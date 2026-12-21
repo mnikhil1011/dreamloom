@@ -493,6 +493,28 @@ void main() {
       h.dispose();
     });
 
+    test(
+      'an unconsumed star pack restored on launch is granted once',
+      () async {
+        final h = Harness(save: readyGame(start));
+        await h.start();
+        final stars = h.game.stars;
+        const e = PurchaseEvent(
+          productId: 'stars_300',
+          status: PurchaseStatus.restored,
+          token: 'tok-pack',
+        );
+        h.billing.emit(e);
+        await h.pump();
+        h.billing.emit(e);
+        await h.pump();
+        expect(h.game.stars, stars + Balance.starPacks['stars_300']!);
+        expect(h.game.grantedTokens, contains('tok-pack'));
+        expect(h.billing.completed.length, 2, reason: 'consumed both times');
+        h.dispose();
+      },
+    );
+
     test('kill mid-purchase, reopen: granted once', () async {
       final h = Harness(save: readyGame(start));
       await h.start();
@@ -596,6 +618,50 @@ void main() {
       expect(inv.claimedUpTo, 3);
       expect(h.analytics.named(Events.inviteQualified).length, 3);
       expect(h.analytics.named(Events.inviteRewardClaimed).length, 2);
+      h.dispose();
+    });
+
+    test('first Dawn reported offline is retried later', () async {
+      final inv = FakeInviteService(online: false);
+      final g = readyGame(start).copyWith(dawnCount: 1);
+      final h = Harness(save: g, invites: inv);
+      await h.start();
+      await h.c.syncInvites();
+      expect(h.game.invite.firstDawnReported, isFalse);
+      inv.online = true;
+      await h.c.syncInvites();
+      expect(inv.firstDawnReported, isTrue);
+      expect(h.game.invite.firstDawnReported, isTrue);
+      h.dispose();
+    });
+
+    test('a failed reward claim is sent again on the next sync', () async {
+      final inv = FakeInviteService();
+      final h = Harness(save: readyGame(start), invites: inv);
+      await h.start();
+      inv.friendsQualified = 1;
+      await h.c.syncInvites();
+      expect(h.game.invite.friendsRewarded, 1);
+      expect(inv.claimedUpTo, 1);
+      inv.claimedUpTo = 0; // the claim never reached the server
+      final stars = h.game.stars;
+      await h.c.syncInvites();
+      expect(inv.claimedUpTo, 1);
+      expect(h.game.stars, stars, reason: 'no second grant');
+      h.dispose();
+    });
+
+    test('rewards the server already granted are not paid twice', () async {
+      final inv = FakeInviteService()
+        ..friendsQualified = 5
+        ..claimedUpTo = 3;
+      final h = Harness(save: readyGame(start), invites: inv);
+      await h.start();
+      await h.c.syncInvites();
+      // Friends 4 and 5 pay 100 each, plus the 5-friend tier's 500.
+      expect(h.game.stars, 100 + 100 + 500);
+      expect(h.game.invite.friendsRewarded, 5);
+      expect(inv.claimedUpTo, 5);
       h.dispose();
     });
 

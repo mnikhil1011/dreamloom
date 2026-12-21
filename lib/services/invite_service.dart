@@ -24,10 +24,18 @@ enum ApplyCodeResult {
 }
 
 class InviteStatus {
-  const InviteStatus({required this.friendsQualified, this.myCode});
+  const InviteStatus({
+    required this.friendsQualified,
+    this.myCode,
+    this.claimedOnServer = 0,
+  });
 
   final int friendsQualified;
   final String? myCode;
+
+  /// Friends whose rewards the server already recorded as granted. A save
+  /// restored from an older backup must not grant those again.
+  final int claimedOnServer;
 }
 
 /// Invite-a-friend client. The server (functions/) enforces every rule;
@@ -104,18 +112,23 @@ class FakeInviteService implements InviteService {
   Future<void> reportFirstDawn() async {
     if (!online) {
       queue.add('firstDawn');
-      return;
+      throw const OfflineException();
     }
     firstDawnReported = true;
   }
 
   @override
   Future<InviteStatus?> status() async => online
-      ? InviteStatus(friendsQualified: friendsQualified, myCode: myCode)
+      ? InviteStatus(
+          friendsQualified: friendsQualified,
+          myCode: myCode,
+          claimedOnServer: claimedUpTo,
+        )
       : null;
 
   @override
   Future<void> claimRewards(int friends) async {
-    if (online) claimedUpTo = friends;
+    if (!online) throw const OfflineException();
+    if (friends > claimedUpTo) claimedUpTo = friends;
   }
 }

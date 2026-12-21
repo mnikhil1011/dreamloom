@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:math' as math;
 
 import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -708,6 +709,19 @@ class GameController extends Notifier<AppModel> {
       }
       final status = await inv.status();
       if (status != null) {
+        final serverClaimed = math.min(
+          status.claimedOnServer,
+          Balance.inviteMaxFriends,
+        );
+        if (serverClaimed > game.invite.friendsRewarded) {
+          // Rewards were granted before (e.g. the save came from an older
+          // backup): keep the ladder perks but don't pay stars twice.
+          _set(
+            game.copyWith(
+              invite: game.invite.copyWith(friendsRewarded: serverClaimed),
+            ),
+          );
+        }
         final before = game.invite.friendsRewarded;
         _set(Engine.applyInviteProgress(game, status.friendsQualified, _now));
         final after = game.invite.friendsRewarded;
@@ -721,8 +735,12 @@ class GameController extends Notifier<AppModel> {
               );
             }
           }
-          await inv.claimRewards(after);
           await _save();
+        }
+        // Tell the server what was granted; retried on later syncs if this
+        // call fails, because the server count stays behind.
+        if (game.invite.friendsRewarded > status.claimedOnServer) {
+          await inv.claimRewards(game.invite.friendsRewarded);
         }
       }
     } on OfflineException {

@@ -1,0 +1,26 @@
+{
+  "name": "dreamloom-functions",
+  "private": true,
+  "description": "Invite-a-friend server for Dreamloom (Firebase Cloud Functions).",
+  "main": "lib/src/index.js",
+  "engines": {
+    "node": "22"
+  },
+  "scripts": {
+    "build": "tsc",
+    "test": "tsc && node --test lib/test/*.test.js",
+    "test:emulator": "tsc && firebase emulators:exec --config ../firebase.json --only firestore --project demo-dreamloom \"node --test lib/test/*.test.js\"",
+    "deploy": "firebase deploy --only functions,firestore:rules"
+  },
+  "dependencies": {
+    "firebase-admin": "^14.7.0",
+    "firebase-functions": "^7.4.1"
+  },
+  "devDependencies": {
+    "@firebase/rules-unit-testing": "^5.0.2",
+    "@types/node": "^22.20.8",
+    "firebase": "^12.19.0",
+    "firebase-tools": "^14.27.0",
+    "typescript": "^5.9.3"
+  }
+}

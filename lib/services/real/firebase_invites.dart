@@ -100,11 +100,13 @@ class FirebaseInvites implements InviteService {
     return InviteStatus(
       friendsQualified: (r['qualified'] as num?)?.toInt() ?? 0,
       myCode: r['code'] as String?,
+      claimedOnServer: (r['claimed'] as num?)?.toInt() ?? 0,
     );
   }
 
   @override
   Future<void> claimRewards(int friends) async {
-    await _call('claimReward', {'upTo': friends});
+    final r = await _call('claimReward', {'upTo': friends});
+    if (r == null) throw const OfflineException();
   }
 }
