@@ -1,0 +1,152 @@
+=== [18:21:44] install
+Performing Streamed Install
+Success
+=== [18:22:14] 1. first launch (cold)
+Starting: Intent { cmp=com.dreamloom.idle/.MainActivity }
+Status: ok
+Activity: com.dreamloom.idle/.MainActivity
+ThisTime: 1811
+TotalTime: 1811
+WaitTime: 2289
+Complete
+=== [18:22:27]   process alive
+=== [18:22:27] 2. tutorial: tap the first loom many times, then try buying
+=== [18:22:30]   tapped 'Flying dreams' at 160 474
+=== [18:22:33]   tapped 'Flying dreams' at 160 474
+=== [18:22:35]   tapped 'Flying dreams' at 160 474
+=== [18:22:37]   tapped 'Flying dreams' at 160 474
+=== [18:22:39]   tapped 'Flying dreams' at 160 474
+=== [18:22:41]   tapped 'Flying dreams' at 160 474
+=== [18:22:43]   tapped 'Flying dreams' at 160 474
+=== [18:22:45]   tapped 'Flying dreams' at 160 474
+=== [18:22:47]   tapped 'Flying dreams' at 160 474
+=== [18:22:49]   tapped 'Flying dreams' at 160 474
+=== [18:22:52]   tapped 'Flying dreams' at 160 474
+=== [18:22:54]   tapped 'Flying dreams' at 160 474
+=== [18:22:57]   tapped 'Flying dreams' at 160 474
+=== [18:23:00]   tapped 'Flying dreams' at 160 474
+=== [18:23:03]   tapped 'Flying dreams' at 160 474
+=== [18:23:05]   tapped 'Flying dreams' at 160 474
+=== [18:23:08]   tapped 'Flying dreams' at 160 474
+=== [18:23:10]   tapped 'Flying dreams' at 160 474
+=== [18:23:12]   tapped 'Flying dreams' at 160 474
+=== [18:23:15]   tapped 'Flying dreams' at 160 474
+=== [18:23:17]   tapped 'Flying dreams' at 160 474
+=== [18:23:19]   tapped 'Flying dreams' at 160 474
+=== [18:23:21]   tapped 'Flying dreams' at 160 474
+=== [18:23:23]   tapped 'Flying dreams' at 160 474
+=== [18:23:25]   tapped 'Flying dreams' at 160 474
+=== [18:23:29]   tapped 'Buy' at 252 479
+=== [18:23:32]   (no 'Level up' on screen)
+=== [18:23:34]   (no 'Unlock' on screen)
+=== [18:23:36]   (no 'Sweet dreams' on screen)
+=== [18:23:39]   tapped 'Flying dreams' at 160 474
+=== [18:23:41]   tapped 'Flying dreams' at 160 474
+=== [18:23:43]   tapped 'Flying dreams' at 160 474
+=== [18:23:45]   tapped 'Flying dreams' at 160 474
+=== [18:23:47]   tapped 'Flying dreams' at 160 474
+=== [18:23:49]   tapped 'Flying dreams' at 160 474
+=== [18:23:51]   tapped 'Flying dreams' at 160 474
+=== [18:23:53]   tapped 'Flying dreams' at 160 474
+=== [18:23:55]   tapped 'Flying dreams' at 160 474
+=== [18:23:57]   tapped 'Flying dreams' at 160 474
+=== [18:23:59]   tapped 'Flying dreams' at 160 474
+=== [18:24:02]   tapped 'Flying dreams' at 160 474
+=== [18:24:04]   tapped 'Flying dreams' at 160 474
+=== [18:24:06]   tapped 'Flying dreams' at 160 474
+=== [18:24:08]   tapped 'Flying dreams' at 160 474
+=== [18:24:10]   tapped 'Flying dreams' at 160 474
+=== [18:24:12]   tapped 'Flying dreams' at 160 474
+=== [18:24:14]   tapped 'Flying dreams' at 160 474
+=== [18:24:16]   tapped 'Flying dreams' at 160 474
+=== [18:24:18]   tapped 'Flying dreams' at 160 474
+=== [18:24:20]   tapped 'Flying dreams' at 160 474
+=== [18:24:22]   tapped 'Flying dreams' at 160 474
+=== [18:24:24]   tapped 'Flying dreams' at 160 474
+=== [18:24:26]   tapped 'Flying dreams' at 160 474
+=== [18:24:28]   tapped 'Flying dreams' at 160 474
+=== [18:24:30]   tapped 'Flying dreams' at 160 474
+=== [18:24:32]   tapped 'Flying dreams' at 160 474
+=== [18:24:34]   tapped 'Flying dreams' at 160 474
+=== [18:24:37]   tapped 'Flying dreams' at 160 474
+=== [18:24:39]   tapped 'Flying dreams' at 160 474
+=== [18:24:41]   tapped 'Flying dreams' at 160 474
+=== [18:24:43]   tapped 'Flying dreams' at 160 474
+=== [18:24:45]   tapped 'Flying dreams' at 160 474
+=== [18:24:47]   tapped 'Flying dreams' at 160 474
+=== [18:24:49]   tapped 'Flying dreams' at 160 474
+=== [18:24:51]   tapped 'Flying dreams' at 160 474
+=== [18:24:53]   tapped 'Flying dreams' at 160 474
+=== [18:24:55]   tapped 'Flying dreams' at 160 474
+=== [18:24:57]   tapped 'Flying dreams' at 160 474
+=== [18:24:59]   tapped 'Flying dreams' at 160 474
+=== [18:25:01] 3. rapid taps on one spot (40 taps, no delay)
+=== [18:25:09]   process alive
+=== [18:25:09] 4. every tab
+=== [18:25:11]   tapped 'Town' at 160 227
+=== [18:25:15]   tapped 'Upgrades' at 96 608
+=== [18:25:20]   tapped 'Helpers' at 160 608
+=== [18:25:24]   tapped 'Dawn' at 224 608
+=== [18:25:29]   tapped 'Shop' at 288 608
+=== [18:25:34]   tapped 'Town' at 160 150
+=== [18:25:35]   tapped 'Achievements' at 196 54
+=== [18:25:41]   tapped 'Friends' at 244 54
+=== [18:25:47]   tapped 'Settings' at 292 54
+=== [18:25:52] 5. kill and reopen
+=== [18:26:03]   process alive
+=== [18:26:03] 6. home, background 75 s, return (welcome back needs helpers)
+=== [18:27:25]   process alive
+=== [18:27:25] 7. clock forward 3 hours while backgrounded
+Mon Dec 21 21:27:26 UTC 2026
+=== [18:27:34]   process alive
+=== [18:27:34] 8. clock back 6 hours while running
+Mon Dec 21 15:27:32 UTC 2026
+=== [18:27:41]   process alive
+=== [18:27:50]   process alive
+=== [18:27:50] 9. airplane mode
+=== [18:28:02]   process alive
+=== [18:28:04]   tapped 'Shop' at 288 608
+=== [18:28:07]   (no 'Watch ad' on screen)
+=== [18:28:17]   process alive
+=== [18:28:18]   (no 'Restore purchases' on screen)
+=== [18:28:24]   process alive
+=== [18:28:25]   tapped 'Friends' at 244 54
+=== [18:28:30]   tapped 'Share' at 164 328
+=== [18:28:35]   process alive
+=== [18:28:43] 10. rotation (app is portrait-locked)
+=== [18:28:49]   process alive
+=== [18:28:51] 11. font scale 1.6 and 2.0
+=== [18:28:55]   process alive
+=== [18:28:57]   tapped 'Shop' at 288 608
+=== [18:29:04]   process alive
+=== [18:29:06]   tapped 'Town' at 160 184
+=== [18:29:11] 12. small screen 480x854 @ 240dpi (320 dp wide)
+=== [18:29:17]   process alive
+=== [18:29:19]   tapped 'Upgrades' at 144 806
+=== [18:29:24]   tapped 'Shop' at 432 806
+=== [18:29:28]   tapped 'Dawn' at 240 563
+=== [18:29:31] 13. tablet 1600x2560 @ 320dpi
+=== [18:29:38]   process alive
+=== [18:29:39]   tapped 'Town' at 320 301
+=== [18:29:46] 14. low memory: trim-memory signals
+=== [18:29:49]   process alive
+=== [18:29:53] 15. process death in background, return from recents
+=== [18:30:04]   process alive
+=== [18:30:04] 16. monkey: 4000 random events, 30 ms apart
+Events injected: 4000
+:Sending rotation degree=0, persist=false
+:Dropped: keys=0 pointers=73 trackballs=0 flips=15 rotations=0
+## Network stats: elapsed time=38015ms (0ms mobile, 0ms wifi, 38015ms not connected)
+// Monkey finished
+=== [18:30:51]   process alive
+=== [18:30:51] 17. second monkey with seed 7, faster
+Events injected: 3000
+:Sending rotation degree=0, persist=false
+:Dropped: keys=0 pointers=31 trackballs=0 flips=5 rotations=0
+## Network stats: elapsed time=19796ms (0ms mobile, 0ms wifi, 19796ms not connected)
+// Monkey finished
+=== [18:31:19]   process alive
+=== [18:31:19] 18. save file
+run-as: package not debuggable: com.dreamloom.idle
+=== [18:31:21] summary
+0
