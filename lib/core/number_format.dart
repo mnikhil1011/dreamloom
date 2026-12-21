@@ -1,0 +1,74 @@
+import 'dart:math' as math;
+
+import '../config/balance.dart';
+
+/// How big numbers are shown to the player (Settings > Number format).
+enum NumberStyle { letters, scientific }
+
+const List<String> _namedSuffixes = ['', 'K', 'M', 'B', 'T'];
+
+/// The suffix for a power-of-1000 tier: '', K, M, B, T, then aa, ab ... zz.
+String suffixForTier(int tier) {
+  if (tier < _namedSuffixes.length) return _namedSuffixes[tier];
+  final index = tier - _namedSuffixes.length;
+  const a = 97; // 'a'
+  final first = index ~/ 26;
+  final second = index % 26;
+  if (first >= 26) return 'zz';
+  return String.fromCharCodes([a + first, a + second]);
+}
+
+/// Clamps [value] into the range the game can show: NaN and negatives
+/// become 0, anything above the cap (including infinity) becomes the cap.
+double clampValue(double value) {
+  if (value.isNaN || value <= 0) return 0;
+  if (value > Balance.valueCap) return Balance.valueCap;
+  return value;
+}
+
+/// Formats an amount with three significant digits: 999, 1.00K, 12.3M,
+/// 1.00aa. Digits are truncated rather than rounded so the display never
+/// shows more than the player has.
+String formatNumber(double value, {NumberStyle style = NumberStyle.letters}) {
+  final negative = !value.isNaN && value < 0;
+  final v = clampValue(negative ? -value : value);
+  final sign = negative ? '-' : '';
+  if (v < 1000) return '$sign${v.floor()}';
+  // Small epsilon guards against 12.3e6 / 1e6 == 12.2999999.
+  final exponent = (math.log(v) / math.ln10 + 1e-12).floor();
+  if (style == NumberStyle.scientific) {
+    final mantissa = _truncate(v / math.pow(10, exponent), 2);
+    return '$sign${mantissa.toStringAsFixed(2)}e$exponent';
+  }
+  var tier = exponent ~/ 3;
+  var scaled = v / math.pow(10, tier * 3);
+  if (scaled >= 1000) {
+    tier += 1;
+    scaled /= 1000;
+  }
+  final String digits;
+  if (scaled >= 100) {
+    digits = _truncate(scaled, 0).toStringAsFixed(0);
+  } else if (scaled >= 10) {
+    digits = _truncate(scaled, 1).toStringAsFixed(1);
+  } else {
+    digits = _truncate(scaled, 2).toStringAsFixed(2);
+  }
+  return '$sign$digits${suffixForTier(tier)}';
+}
+
+double _truncate(double value, int decimals) {
+  final factor = math.pow(10, decimals);
+  return (value * factor * (1 + 1e-12)).floorToDouble() / factor;
+}
+
+/// Formats a duration as 1h 05m, 4m 30s or 12s.
+String formatDuration(Duration d) {
+  if (d.isNegative) return '0s';
+  final h = d.inHours;
+  final m = d.inMinutes % 60;
+  final s = d.inSeconds % 60;
+  if (h > 0) return '${h}h ${m.toString().padLeft(2, '0')}m';
+  if (m > 0) return '${m}m ${s.toString().padLeft(2, '0')}s';
+  return '${s}s';
+}

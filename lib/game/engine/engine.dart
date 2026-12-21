@@ -1,0 +1,730 @@
+import 'dart:math' as math;
+
+import '../../config/balance.dart';
+import '../../core/clock.dart';
+import '../../core/number_format.dart';
+import '../model/game_state.dart';
+import 'economy.dart';
+
+/// How many levels a Buy button buys.
+enum BuyMode { x1, x10, x100, max }
+
+/// Result of coming back after time away.
+class OfflineReport {
+  const OfflineReport({
+    required this.awaySeconds,
+    required this.creditedSeconds,
+    required this.earned,
+  });
+
+  static const none = OfflineReport(
+    awaySeconds: 0,
+    creditedSeconds: 0,
+    earned: 0,
+  );
+
+  /// Real time away (0 if the clock went backwards).
+  final double awaySeconds;
+
+  /// Away time after the offline cap.
+  final double creditedSeconds;
+
+  /// Dreamlight earned while away (before any ad doubling).
+  final double earned;
+
+  bool get worthShowing =>
+      awaySeconds >= Balance.welcomeBackMinSeconds && earned > 0;
+}
+
+/// Result of tapping a nightmare away.
+class NightmareResult {
+  const NightmareResult(this.state, this.reward, {required this.offerAd});
+
+  final GameState state;
+  final double reward;
+
+  /// True on every Nth nightmare while today's ad limit isn't used up.
+  final bool offerAd;
+}
+
+/// Status of the daily chest for today.
+class ChestStatus {
+  const ChestStatus({required this.available, required this.day});
+
+  final bool available;
+
+  /// Streak day (1 to 7) that claiming now would give.
+  final int day;
+
+  int get stars => Balance.dailyChestStars[day - 1];
+}
+
+/// The pure-Dart game engine. Every method takes the state and returns a
+/// new one; when an action isn't allowed the same instance comes back, so
+/// callers can test with [identical].
+abstract final class Engine {
+  /// Longest single step the ticker may apply; longer gaps go through
+  /// [computeOffline] instead.
+  static const double maxTickSeconds = 10;
+
+  // ------------------------------------------------------------- earning
+
+  static GameState addEarnings(GameState s, double amount) {
+    if (amount.isNaN || amount <= 0) return s;
+    return s.copyWith(
+      dreamlight: clampValue(s.dreamlight + amount),
+      totalEarned: clampValue(s.totalEarned + amount),
+      runEarned: clampValue(s.runEarned + amount),
+    );
+  }
+
+  static bool isBoosted(GameState s, DateTime now) =>
+      now.millisecondsSinceEpoch < s.boostEndMs;
+
+  static Duration boostRemaining(GameState s, DateTime now) {
+    final ms = s.boostEndMs - now.millisecondsSinceEpoch;
+    return Duration(milliseconds: math.max(0, ms));
+  }
+
+  /// Advances the game by [dt] seconds of real time.
+  static GameState tick(
+    GameState s,
+    double dt,
+    DateTime now,
+    RandomSource rng,
+  ) {
+    if (dt.isNaN || dt <= 0) return s;
+    dt = math.min(dt, maxTickSeconds);
+    final boosted = isBoosted(s, now);
+    var earned = 0.0;
+    final looms = List<LoomState>.of(s.looms);
+    for (var i = 0; i < looms.length; i++) {
+      final loom = looms[i];
+      if (!loom.owned) continue;
+      final cycle = Economy.milestoneEffect(Balance.looms[i], loom.level).cycle;
+      if (loom.hasHelper) {
+        var p = loom.progress + dt;
+        final cycles = (p / cycle).floor();
+        if (cycles > 0) {
+          earned += cycles * Economy.payoutPerCycle(s, i, boosted: boosted);
+          p -= cycles * cycle;
+        }
+        looms[i] = loom.copyWith(progress: p, running: true);
+      } else if (loom.running) {
+        final p = loom.progress + dt;
+        if (p >= cycle) {
+          earned += Economy.payoutPerCycle(s, i, boosted: boosted);
+          looms[i] = loom.copyWith(progress: 0, running: false);
+        } else {
+          looms[i] = loom.copyWith(progress: p);
+        }
+      }
+    }
+    var next = s.copyWith(
+      looms: List.unmodifiable(looms),
+      lastSeenMs: now.millisecondsSinceEpoch,
+    );
+    next = addEarnings(next, earned);
+    return _tickNightmares(next, dt, rng);
+  }
+
+  static GameState _tickNightmares(GameState s, double dt, RandomSource rng) {
+    if (s.tutorialStep < GameState.tutorialDone) return s;
+    if (s.nightmareVisible) {
+      final left = s.nightmareLeft - dt;
+      return s.copyWith(nightmareLeft: left > 0 ? left : 0);
+    }
+    final timer = s.nightmareTimer - dt;
+    if (timer > 0) return s.copyWith(nightmareTimer: timer);
+    return s.copyWith(
+      nightmareLeft: Balance.nightmareLifetimeSeconds,
+      nightmareCount: s.nightmareCount + 1,
+      nightmareTimer: nextNightmareDelay(rng),
+    );
+  }
+
+  /// Seconds until the next nightmare: uniform in [min, max].
+  static double nextNightmareDelay(RandomSource rng) =>
+      Balance.nightmareMinSeconds +
+      (Balance.nightmareMaxSeconds - Balance.nightmareMinSeconds) *
+          rng.nextDouble().clamp(0.0, 1.0);
+
+  // ---------------------------------------------------------------- looms
+
+  /// Starts one manual cycle of a loom without a helper.
+  static GameState tapLoom(GameState s, int index, DateTime now) {
+    final loom = s.looms[index];
+    if (!loom.owned || loom.hasHelper || loom.running) return s;
+    final next = s
+        .withLoom(index, loom.copyWith(running: true, progress: 0))
+        .copyWith(stats: s.stats.copyWith(taps: s.stats.taps + 1));
+    return _checkTutorial(next, now);
+  }
+
+  /// How many levels [mode] buys right now (0 if none affordable). For
+  /// x10 and x100 the full amount must be affordable.
+  static int levelsFor(GameState s, int index, BuyMode mode) {
+    final def = Balance.looms[index];
+    final owned = s.looms[index].level;
+    switch (mode) {
+      case BuyMode.x1:
+        return 1;
+      case BuyMode.x10:
+        return 10;
+      case BuyMode.x100:
+        return 100;
+      case BuyMode.max:
+        return math.max(1, Economy.maxAffordable(def, owned, s.dreamlight));
+    }
+  }
+
+  static double costFor(GameState s, int index, BuyMode mode) =>
+      Economy.bulkCost(
+        Balance.looms[index],
+        s.looms[index].level,
+        levelsFor(s, index, mode),
+      );
+
+  static bool canBuy(GameState s, int index, BuyMode mode) =>
+      costFor(s, index, mode) <= s.dreamlight;
+
+  static GameState buyLevels(
+    GameState s,
+    int index,
+    BuyMode mode,
+    DateTime now,
+  ) {
+    final count = levelsFor(s, index, mode);
+    final cost = Economy.bulkCost(
+      Balance.looms[index],
+      s.looms[index].level,
+      count,
+    );
+    if (count <= 0 || cost > s.dreamlight) return s;
+    final loom = s.looms[index];
+    final next = s
+        .withLoom(index, loom.copyWith(level: loom.level + count))
+        .copyWith(dreamlight: math.max(0, s.dreamlight - cost));
+    return _checkTutorial(next, now);
+  }
+
+  static bool canHire(GameState s, int index) {
+    final loom = s.looms[index];
+    return loom.owned &&
+        !loom.hasHelper &&
+        s.dreamlight >= Economy.helperCost(Balance.looms[index]);
+  }
+
+  static GameState hireHelper(GameState s, int index, DateTime now) {
+    if (!canHire(s, index)) return s;
+    final loom = s.looms[index];
+    final next = s
+        .withLoom(index, loom.copyWith(hasHelper: true, running: true))
+        .copyWith(
+          dreamlight: s.dreamlight - Economy.helperCost(Balance.looms[index]),
+        );
+    return _checkTutorial(next, now);
+  }
+
+  // ------------------------------------------------------------ upgrades
+
+  static double? loomUpgradeCost(GameState s, int index) {
+    final u = s.looms[index].upgrades;
+    if (u >= Balance.loomUpgradeCostFactors.length) return null;
+    return Economy.loomUpgradeCost(Balance.looms[index], u);
+  }
+
+  static bool canBuyLoomUpgrade(GameState s, int index) {
+    final cost = loomUpgradeCost(s, index);
+    return cost != null && s.looms[index].owned && s.dreamlight >= cost;
+  }
+
+  static GameState buyLoomUpgrade(GameState s, int index, DateTime now) {
+    if (!canBuyLoomUpgrade(s, index)) return s;
+    final cost = loomUpgradeCost(s, index)!;
+    final loom = s.looms[index];
+    final next = s
+        .withLoom(index, loom.copyWith(upgrades: loom.upgrades + 1))
+        .copyWith(
+          dreamlight: s.dreamlight - cost,
+          stats: s.stats.copyWith(upgradesBought: s.stats.upgradesBought + 1),
+        );
+    return _checkTutorial(next, now);
+  }
+
+  /// Whether the next global upgrade is unlocked (every loom at its level).
+  static bool globalUpgradeUnlocked(GameState s) {
+    final i = s.globalUpgrades;
+    if (i >= Balance.globalUpgradeLevels.length) return false;
+    final need = Balance.globalUpgradeLevels[i];
+    return s.looms.every((l) => l.level >= need);
+  }
+
+  static double? globalUpgradeCost(GameState s) {
+    final i = s.globalUpgrades;
+    if (i >= Balance.globalUpgradeCosts.length) return null;
+    return Balance.globalUpgradeCosts[i];
+  }
+
+  static GameState buyGlobalUpgrade(GameState s) {
+    final cost = globalUpgradeCost(s);
+    if (cost == null || !globalUpgradeUnlocked(s) || s.dreamlight < cost) {
+      return s;
+    }
+    return s.copyWith(
+      dreamlight: s.dreamlight - cost,
+      globalUpgrades: s.globalUpgrades + 1,
+    );
+  }
+
+  static double? offlineCapUpgradeCost(GameState s) {
+    final i = s.offlineCapLevel;
+    if (i >= Balance.offlineCapUpgradeCosts.length) return null;
+    return Balance.offlineCapUpgradeCosts[i];
+  }
+
+  static GameState buyOfflineCapUpgrade(GameState s) {
+    final cost = offlineCapUpgradeCost(s);
+    if (cost == null || s.dreamlight < cost) return s;
+    return s.copyWith(
+      dreamlight: s.dreamlight - cost,
+      offlineCapLevel: s.offlineCapLevel + 1,
+    );
+  }
+
+  // ---------------------------------------------------------------- dawn
+
+  /// Ends the night: looms, helpers, loom and global upgrades and
+  /// dreamlight reset; moonstones are added. Stars, purchases, the offline
+  /// cap, boosts, achievements and invite rewards are kept.
+  static GameState dawn(GameState s, DateTime now) {
+    if (!Economy.canDawn(s)) return s;
+    final fresh = GameState.initial(now.millisecondsSinceEpoch);
+    return s.copyWith(
+      looms: fresh.looms,
+      dreamlight: Balance.startingDreamlight,
+      runEarned: 0,
+      moonstones: s.moonstones + Economy.dawnGain(s),
+      dawnCount: s.dawnCount + 1,
+      globalUpgrades: 0,
+      lastDawnMs: now.millisecondsSinceEpoch,
+      lastSeenMs: now.millisecondsSinceEpoch,
+    );
+  }
+
+  // ------------------------------------------------------------- offline
+
+  /// What the town earned while the player was away. Only looms with a
+  /// helper earn; boost time counts only while it was running; away time is
+  /// capped at the offline cap; a clock moved backwards gives nothing.
+  static OfflineReport computeOffline(GameState s, DateTime now) {
+    final nowMs = now.millisecondsSinceEpoch;
+    final awayMs = nowMs - s.lastSeenMs;
+    if (awayMs <= 0) return OfflineReport.none;
+    final away = awayMs / 1000;
+    final credited = math.min(away, Economy.offlineCapSeconds(s));
+    final base = Economy.automatedIncome(s, boosted: false);
+    final boostEndOffset = (s.boostEndMs - s.lastSeenMs) / 1000;
+    final boostedSeconds = boostEndOffset.clamp(0.0, credited);
+    final earned =
+        base * credited + base * (Balance.boostMultiplier - 1) * boostedSeconds;
+    return OfflineReport(
+      awaySeconds: away,
+      creditedSeconds: credited,
+      earned: clampValue(earned),
+    );
+  }
+
+  /// Credits an offline report (optionally doubled) and marks now as seen.
+  /// If the clock went backwards, last-seen is simply reset to now.
+  static GameState applyOffline(
+    GameState s,
+    OfflineReport report,
+    DateTime now, {
+    double multiplier = 1,
+  }) {
+    final next = addEarnings(s, report.earned * multiplier);
+    return next.copyWith(lastSeenMs: now.millisecondsSinceEpoch);
+  }
+
+  static GameState touch(GameState s, DateTime now) =>
+      s.copyWith(lastSeenMs: now.millisecondsSinceEpoch);
+
+  // ----------------------------------------------------- boosts and stars
+
+  static Duration get boostCap =>
+      Duration(milliseconds: (Balance.boostMaxHours * 3600000).round());
+
+  static bool canAddBoost(GameState s, DateTime now) =>
+      boostRemaining(s, now) < boostCap;
+
+  /// Adds [hours] of 2x boost, stacking up to the 12-hour cap.
+  static GameState addBoost(GameState s, DateTime now, double hours) {
+    final nowMs = now.millisecondsSinceEpoch;
+    final start = math.max(s.boostEndMs, nowMs);
+    final end = math.min(
+      start + (hours * 3600000).round(),
+      nowMs + boostCap.inMilliseconds,
+    );
+    return s.copyWith(boostEndMs: math.max(end, s.boostEndMs));
+  }
+
+  static GameState buyBoostWithStars(GameState s, DateTime now) {
+    if (s.stars < Balance.boostStarCost || !canAddBoost(s, now)) return s;
+    return addBoost(
+      s.copyWith(stars: s.stars - Balance.boostStarCost),
+      now,
+      Balance.boostHours,
+    );
+  }
+
+  /// Rewards are sized on the income every owned loom would make running
+  /// non-stop, including the boost if active.
+  static double rewardIncome(GameState s, DateTime now) =>
+      Economy.potentialIncome(s, boosted: isBoosted(s, now));
+
+  static GameState timeWarp(
+    GameState s,
+    DateTime now, {
+    required double hours,
+    required int stars,
+  }) {
+    if (s.stars < stars) return s;
+    final gain = rewardIncome(s, now) * hours * 3600;
+    return addEarnings(s.copyWith(stars: s.stars - stars), gain);
+  }
+
+  // ------------------------------------------------------------ nightmares
+
+  static NightmareResult tapNightmare(GameState s, DateTime now) {
+    if (!s.nightmareVisible) return NightmareResult(s, 0, offerAd: false);
+    final reward = rewardIncome(s, now) * Balance.nightmareRewardSeconds;
+    var next = addEarnings(s, reward).copyWith(
+      nightmareLeft: 0,
+      stats: s.stats.copyWith(nightmaresChased: s.stats.nightmaresChased + 1),
+    );
+    next = rollAdDay(next, now);
+    final offer =
+        s.nightmareCount % Balance.nightmareAdEvery == 0 &&
+        next.nightmareAdsToday < Balance.nightmareAdsPerDay;
+    return NightmareResult(next, reward, offerAd: offer);
+  }
+
+  static double nightmareAdReward(GameState s, DateTime now) =>
+      rewardIncome(s, now) * Balance.nightmareAdRewardSeconds;
+
+  static GameState grantNightmareAd(GameState s, DateTime now) {
+    var next = rollAdDay(s, now);
+    if (next.nightmareAdsToday >= Balance.nightmareAdsPerDay) return s;
+    next = addEarnings(next, nightmareAdReward(s, now));
+    return next.copyWith(nightmareAdsToday: next.nightmareAdsToday + 1);
+  }
+
+  // ------------------------------------------------------- ad day limits
+
+  /// Resets the per-day ad counters when the local day changes.
+  static GameState rollAdDay(GameState s, DateTime now) {
+    final today = localDayIndex(now);
+    if (s.adDay == today) return s;
+    return s.copyWith(adDay: today, freeStarAdsToday: 0, nightmareAdsToday: 0);
+  }
+
+  static int freeStarAdsLeft(GameState s, DateTime now) {
+    final rolled = rollAdDay(s, now);
+    return math.max(0, Balance.freeStarAdsPerDay - rolled.freeStarAdsToday);
+  }
+
+  static GameState grantFreeStars(GameState s, DateTime now) {
+    final next = rollAdDay(s, now);
+    if (next.freeStarAdsToday >= Balance.freeStarAdsPerDay) return s;
+    return next.copyWith(
+      stars: next.stars + Balance.freeStarsPerAd,
+      freeStarAdsToday: next.freeStarAdsToday + 1,
+    );
+  }
+
+  // ----------------------------------------------------------- daily chest
+
+  static ChestStatus chestStatus(GameState s, DateTime now) {
+    final today = localDayIndex(now);
+    if (today <= s.chestLastDay) {
+      // Claimed today, or the clock went backwards: nothing until tomorrow.
+      return ChestStatus(available: false, day: _clampDay(s.chestStreak));
+    }
+    final continues =
+        today == s.chestLastDay + 1 &&
+        s.chestStreak < Balance.dailyChestStars.length;
+    return ChestStatus(available: true, day: continues ? s.chestStreak + 1 : 1);
+  }
+
+  static int _clampDay(int d) =>
+      d.clamp(1, Balance.dailyChestStars.length).toInt();
+
+  static GameState claimChest(GameState s, DateTime now) {
+    final status = chestStatus(s, now);
+    if (!status.available) return s;
+    return s.copyWith(
+      stars: s.stars + status.stars,
+      chestLastDay: localDayIndex(now),
+      chestStreak: status.day,
+      stats: s.stats.copyWith(
+        bestChestStreak: math.max(s.stats.bestChestStreak, status.day),
+      ),
+    );
+  }
+
+  // ---------------------------------------------------------- achievements
+
+  static double achievementProgress(GameState s, AchievementDef a) {
+    switch (a.kind) {
+      case AchievementKind.ownLoom:
+        return s.looms[a.loomIndex].owned ? 1 : 0;
+      case AchievementKind.anyLoomLevel:
+        return s.looms.map((l) => l.level).reduce(math.max).toDouble();
+      case AchievementKind.allLoomsLevel:
+        return s.looms.map((l) => l.level).reduce(math.min).toDouble();
+      case AchievementKind.helpers:
+        return s.looms.where((l) => l.hasHelper).length.toDouble();
+      case AchievementKind.upgradesBought:
+        return s.stats.upgradesBought.toDouble();
+      case AchievementKind.dawns:
+        return s.dawnCount.toDouble();
+      case AchievementKind.totalEarned:
+        return s.totalEarned;
+      case AchievementKind.taps:
+        return s.stats.taps.toDouble();
+      case AchievementKind.nightmares:
+        return s.stats.nightmaresChased.toDouble();
+      case AchievementKind.chestStreak:
+        return s.stats.bestChestStreak.toDouble();
+    }
+  }
+
+  static bool achievementComplete(GameState s, AchievementDef a) =>
+      achievementProgress(s, a) >= a.target;
+
+  static List<AchievementDef> claimableAchievements(GameState s) => [
+    for (final a in Balance.achievements)
+      if (!s.claimedAchievements.contains(a.id) && achievementComplete(s, a)) a,
+  ];
+
+  static GameState claimAchievement(GameState s, String id) {
+    final matches = Balance.achievements.where((a) => a.id == id);
+    if (matches.isEmpty) return s;
+    final a = matches.first;
+    if (s.claimedAchievements.contains(id) || !achievementComplete(s, a)) {
+      return s;
+    }
+    return s.copyWith(
+      stars: s.stars + a.stars,
+      claimedAchievements: {...s.claimedAchievements, id},
+    );
+  }
+
+  // -------------------------------------------------------------- products
+
+  static const String removeAdsId = 'remove_ads';
+  static const String starterPackId = 'starter_pack';
+  static const String goldenLoomId = 'golden_loom';
+  static const Set<String> oneTimeProducts = {
+    removeAdsId,
+    starterPackId,
+    goldenLoomId,
+  };
+  static Set<String> get allProducts => {
+    ...oneTimeProducts,
+    ...Balance.starPacks.keys,
+  };
+
+  /// Grants a confirmed purchase. A token that was already granted returns
+  /// the same state, so a repeated callback never double-grants.
+  static GameState grantPurchase(
+    GameState s,
+    String productId,
+    String token,
+    DateTime now,
+  ) {
+    if (token.isEmpty || s.grantedTokens.contains(token)) return s;
+    var next = s.copyWith(grantedTokens: {...s.grantedTokens, token});
+    switch (productId) {
+      case removeAdsId:
+        next = next.copyWith(removeAds: true);
+      case goldenLoomId:
+        next = next.copyWith(goldenLoom: true);
+      case starterPackId:
+        if (s.starterPackBought) return next;
+        next = addBoost(
+          next.copyWith(
+            starterPackBought: true,
+            stars: next.stars + Balance.starterPackStars,
+          ),
+          now,
+          Balance.starterPackBoostHours,
+        );
+      default:
+        final stars = Balance.starPacks[productId];
+        if (stars == null) return s;
+        next = next.copyWith(stars: next.stars + stars);
+    }
+    return next;
+  }
+
+  /// Re-applies one-time products Play reports as owned (restore).
+  static GameState restoreOwned(GameState s, Iterable<String> productIds) {
+    var next = s;
+    for (final id in productIds) {
+      switch (id) {
+        case removeAdsId when !next.removeAds:
+          next = next.copyWith(removeAds: true);
+        case goldenLoomId when !next.goldenLoom:
+          next = next.copyWith(goldenLoom: true);
+        case starterPackId when !next.starterPackBought:
+          next = next.copyWith(starterPackBought: true);
+        default:
+          break;
+      }
+    }
+    return next;
+  }
+
+  static bool starterPackOffered(GameState s, DateTime now) {
+    final deadline = s.starterPackDeadlineMs;
+    return !s.starterPackBought &&
+        deadline != null &&
+        now.millisecondsSinceEpoch < deadline;
+  }
+
+  // --------------------------------------------------------------- invites
+
+  /// Stars the inviter earns for friend number [n] (1-based).
+  static int inviterStarsForFriend(int n) {
+    if (n > Balance.inviteMaxFriends) return 0;
+    final ladderTop = Balance.inviteLadder.last.friends;
+    return n <= ladderTop
+        ? Balance.inviterStarsPerFriend
+        : Balance.inviteExtraStarsAfterLadder;
+  }
+
+  /// Grants rewards for friends who qualified since the last call.
+  static GameState applyInviteProgress(
+    GameState s,
+    int friendsQualified,
+    DateTime now,
+  ) {
+    final target = math.min(friendsQualified, Balance.inviteMaxFriends);
+    var next = s;
+    for (var n = s.invite.friendsRewarded + 1; n <= target; n++) {
+      next = next.copyWith(stars: next.stars + inviterStarsForFriend(n));
+      for (final tier in Balance.inviteLadder.where((t) => t.friends == n)) {
+        next = next.copyWith(stars: next.stars + tier.stars);
+        if (tier.boostHours > 0) {
+          next = _addBoostUncapped(next, now, tier.boostHours);
+        }
+      }
+    }
+    return next.copyWith(
+      invite: next.invite.copyWith(
+        friendsQualified: math.max(friendsQualified, s.invite.friendsQualified),
+        friendsRewarded: math.max(target, s.invite.friendsRewarded),
+      ),
+    );
+  }
+
+  /// Ladder boosts (24 h) are a gift, so they may exceed the normal cap.
+  static GameState _addBoostUncapped(GameState s, DateTime now, double hours) {
+    final start = math.max(s.boostEndMs, now.millisecondsSinceEpoch);
+    return s.copyWith(boostEndMs: start + (hours * 3600000).round());
+  }
+
+  /// Highest ladder tier reached, or null.
+  static InviteTier? inviteTier(GameState s) {
+    InviteTier? best;
+    for (final t in Balance.inviteLadder) {
+      if (s.invite.friendsRewarded >= t.friends) best = t;
+    }
+    return best;
+  }
+
+  static bool hasGoldenNightcaps(GameState s) => Balance.inviteLadder.any(
+    (t) => t.goldenNightcaps && s.invite.friendsRewarded >= t.friends,
+  );
+
+  static bool hasAurora(GameState s) => Balance.inviteLadder.any(
+    (t) => t.auroraTheme && s.invite.friendsRewarded >= t.friends,
+  );
+
+  static bool isAmbassador(GameState s) => Balance.inviteLadder.any(
+    (t) => t.ambassadorTitle && s.invite.friendsRewarded >= t.friends,
+  );
+
+  /// Whether a code may still be typed in (first 7 days, none applied yet).
+  static bool canEnterInviteCode(GameState s, DateTime now) {
+    final windowMs = Balance.inviteCodeWindowDays * Duration.millisecondsPerDay;
+    return s.invite.appliedCode == null &&
+        now.millisecondsSinceEpoch - s.installMs < windowMs;
+  }
+
+  /// The invited player's own gift, granted once they reach their first Dawn.
+  static GameState grantInviteeGift(GameState s, DateTime now) {
+    if (s.invite.appliedCode == null ||
+        s.invite.inviteeGiftClaimed ||
+        s.dawnCount < 1) {
+      return s;
+    }
+    return addBoost(
+      s.copyWith(
+        stars: s.stars + Balance.inviteeStars,
+        invite: s.invite.copyWith(inviteeGiftClaimed: true),
+      ),
+      now,
+      Balance.inviteeBoostHours,
+    );
+  }
+
+  // -------------------------------------------------------------- tutorial
+
+  /// Tutorial steps: tap the first loom, buy a level, buy the second loom,
+  /// hire a helper, buy an upgrade.
+  static bool tutorialStepDone(GameState s, int step) => switch (step) {
+    0 => s.stats.taps > 0,
+    1 => s.looms[0].level >= 2,
+    2 => s.looms[1].owned,
+    3 => s.looms.any((l) => l.hasHelper),
+    4 => s.stats.upgradesBought > 0,
+    _ => true,
+  };
+
+  static GameState _checkTutorial(GameState s, DateTime now) {
+    var step = s.tutorialStep;
+    if (step >= GameState.tutorialDone) return s;
+    while (step < GameState.tutorialDone && tutorialStepDone(s, step)) {
+      step++;
+    }
+    if (step == s.tutorialStep) return s;
+    return _finishTutorialIfDone(s.copyWith(tutorialStep: step), now);
+  }
+
+  static GameState skipTutorial(GameState s, DateTime now) {
+    if (s.tutorialStep >= GameState.tutorialDone) return s;
+    return _finishTutorialIfDone(
+      s.copyWith(tutorialStep: GameState.tutorialDone),
+      now,
+    );
+  }
+
+  static GameState _finishTutorialIfDone(GameState s, DateTime now) {
+    if (s.tutorialStep < GameState.tutorialDone ||
+        s.starterPackDeadlineMs != null) {
+      return s;
+    }
+    final hours = (Balance.starterPackOfferHours * 3600000).round();
+    return s.copyWith(
+      starterPackDeadlineMs: now.millisecondsSinceEpoch + hours,
+    );
+  }
+
+  static GameState markHint(GameState s, String hint) =>
+      s.hintsSeen.contains(hint)
+      ? s
+      : s.copyWith(hintsSeen: {...s.hintsSeen, hint});
+}
