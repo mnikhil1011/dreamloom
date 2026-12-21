@@ -1,0 +1,125 @@
+=== [18:58:26] install
+Performing Streamed Install
+Success
+=== [18:58:37] 0. let the emulator settle
+=== [18:59:27] 1. first launch (cold)
+Starting: Intent { cmp=com.dreamloom.idle/.MainActivity }
+Status: ok
+LaunchState: COLD
+Activity: com.dreamloom.idle/.MainActivity
+TotalTime: 3422
+WaitTime: 3495
+Complete
+=== [18:59:49]   process alive
+=== [18:59:49] 2. play the tutorial by tapping (about 5 minutes)
+=== [18:59:49]   loom at '540 1624', buy at '901 1624'
+=== [19:00:01]   tapped 'Unlock' at 540 1857
+=== [19:00:14]   tapped 'Unlock' at 540 1857
+=== [19:00:26]   tapped 'Unlock' at 540 1857
+=== [19:00:40]   tapped 'Unlock' at 540 1857
+=== [19:00:50]   Dreamlight 0
+=== [19:01:00]   tapped 'Unlock' at 540 1857
+=== [19:01:12]   tapped 'Unlock' at 540 1857
+=== [19:01:22]   tapped 'Unlock' at 540 1857
+=== [19:01:31]   tapped 'Unlock' at 540 1857
+=== [19:01:41]   Dreamlight 0
+=== [19:01:52]   tapped 'Unlock' at 540 1857
+=== [19:02:02]   tapped 'Unlock' at 540 1857
+=== [19:02:13]   tapped 'Unlock' at 540 1857
+=== [19:02:23]   tapped 'Unlock' at 540 1857
+=== [19:02:33]   Dreamlight 0
+=== [19:02:44]   tapped 'Unlock' at 540 1857
+=== [19:02:55]   tapped 'Unlock' at 540 1857
+=== [19:03:05]   tapped 'Unlock' at 540 1857
+=== [19:03:13]   tapped 'Unlock' at 540 1857
+=== [19:03:21]   Dreamlight 0
+=== [19:03:31]   tapped 'Unlock' at 540 1857
+=== [19:03:41]   tapped 'Unlock' at 540 1857
+=== [19:03:49]   tapped 'Unlock' at 540 1857
+=== [19:03:59]   tapped 'Unlock' at 540 1857
+=== [19:04:08]   Dreamlight 0
+=== [19:04:15]   tapped 'Unlock' at 540 1857
+=== [19:04:26]   tapped 'Unlock' at 540 1857
+=== [19:04:35]   tapped 'Unlock' at 540 1857
+=== [19:04:45]   tapped 'Unlock' at 540 1857
+=== [19:04:54]   Dreamlight 0
+=== [19:05:07]   tapped 'Helpers' at 540 2253
+=== [19:05:13]   tapped 'Hire' at 540 926
+=== [19:05:27]   tapped 'Upgrades' at 324 2253
+=== [19:05:40]   tapped 'Town' at 540 532
+=== [19:05:47]   Dreamlight 0
+=== [19:05:47] 3. rapid taps on one spot (40 taps, no delay)
+=== [19:05:57]   process alive
+=== [19:05:57] 3b. kill with Welcome back open, before Collect
+=== [19:07:33]   Dreamlight 0
+=== [19:07:57]   after reopen: Dreamlight 0
+=== [19:08:01]   (no 'Collect' on screen)
+=== [19:08:06]   Dreamlight 0
+=== [19:08:06] 4. every tab
+=== [19:08:15]   tapped 'Town' at 540 812
+=== [19:08:33]   tapped 'Upgrades' at 324 2253
+=== [19:08:51]   tapped 'Helpers' at 540 2253
+=== [19:09:08]   tapped 'Dawn' at 756 2253
+=== [19:09:24]   tapped 'Shop' at 972 2253
+=== [19:09:37]   tapped 'Town' at 540 532
+=== [19:09:41]   (no 'Achievements' on screen)
+=== [19:09:55]   (no 'Friends' on screen)
+=== [19:10:02]   (no 'Settings' on screen)
+=== [19:10:07] 5. kill and reopen
+=== [19:10:23]   process alive
+=== [19:10:23] 6. home, background 75 s, return (welcome back needs helpers)
+=== [19:11:52]   process alive
+=== [19:11:52] 7. clock forward 3 hours while backgrounded
+Mon Dec 21 22:11:55 UTC 2026
+=== [19:12:13]   process alive
+=== [19:12:13] 8. clock back 6 hours while running
+Mon Dec 21 16:12:12 UTC 2026
+=== [19:12:27]   process alive
+=== [19:12:44]   process alive
+=== [19:12:44] 9. airplane mode
+=== [19:13:05]   process alive
+=== [19:13:09]   tapped 'Shop' at 972 2253
+=== [19:13:15]   (no 'Watch ad' on screen)
+=== [19:13:31]   process alive
+=== [19:13:35]   (no 'Restore purchases' on screen)
+=== [19:13:47]   process alive
+=== [19:13:51]   tapped 'Friends' at 880 207
+=== [19:14:04]   tapped 'Share' at 550 1607
+=== [19:14:14]   process alive
+=== [19:14:23] 10. rotation (app is portrait-locked)
+=== [19:14:33]   process alive
+=== [19:14:35] 11. font scale 1.6 and 2.0
+=== [19:14:47]   process alive
+=== [19:14:51]   tapped 'Shop' at 972 2253
+=== [19:15:14]   process alive
+=== [19:15:19]   tapped 'Town' at 540 598
+=== [19:15:31] 12. small screen 480x854 @ 240dpi (320 dp wide)
+=== [19:15:43]   process alive
+=== [19:15:48]   tapped 'Upgrades' at 144 770
+=== [19:15:59]   tapped 'Shop' at 432 770
+=== [19:16:09]   tapped 'Dawn' at 240 564
+=== [19:16:16] 13. tablet 1600x2560 @ 320dpi
+=== [19:16:31]   process alive
+=== [19:16:35]   tapped 'Town' at 800 517
+=== [19:16:50] 14. low memory: trim-memory signals
+=== [19:16:55]   process alive
+=== [19:16:58] 15. process death in background, return from recents
+=== [19:17:20]   process alive
+=== [19:17:20] 16. monkey: 4000 random events, 30 ms apart
+Events injected: 4000
+:Sending rotation degree=0, persist=false
+:Dropped: keys=0 pointers=0 trackballs=0 flips=15 rotations=0
+## Network stats: elapsed time=104356ms (0ms mobile, 0ms wifi, 104356ms not connected)
+// Monkey finished
+=== [19:19:21]   process alive
+=== [19:19:21] 17. second monkey with seed 7, faster
+   Tuning: 192 (large 576), oom   322,560K, restore limit   107,520K (high-end-gfx)
+// meminfo status was 0
+:Dropped: keys=0 pointers=0 trackballs=0 flips=2 rotations=0
+## Network stats: elapsed time=83632ms (0ms mobile, 0ms wifi, 83632ms not connected)
+** System appears to have crashed at event 1298 of 3000 using seed 7
+=== [19:21:01]   process alive
+=== [19:21:01] 18. save file
+run-as: package not debuggable: com.dreamloom.idle
+=== [19:21:06] summary
+0

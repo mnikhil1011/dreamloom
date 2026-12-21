@@ -1,0 +1,4 @@
+12-21 18:58:44.308 E/ActivityManager(  522): ANR in com.google.android.as
+12-21 19:19:46.195 I/WindowManager(  522): ANR in Window{5e710fe u0 com.google.android.as}. Reason:Input dispatching timed out (5e710fe com.google.android.as (server) is not responding. Waited 5093ms for MotionEvent(deviceId=-1, eventTime=1327986000000, source=TOUCHSCREEN, displayId=0, action=UP, actionButton=0x00000000, flags=0x00000000, metaState=0x00000000, buttonState=0x00000000, classification=NONE, edgeFlags=0x00000000, xPrecision=1.0, yPrecision=1.0, xCursorPosition=nan, yCursorPosition=nan, pointers=[0: (511.8, 325.8)]), policyFlags=0x6b000000)
+12-21 19:20:08.035 E/ActivityManager(  522): ANR in com.google.android.as:captions
+12-21 19:20:08.046 W/Monkey  (14590): ANR in com.google.android.as:captions
