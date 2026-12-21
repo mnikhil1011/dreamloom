@@ -110,8 +110,9 @@ stroke-linejoin="round"/>
 
 # Launcher icon foreground (108 dp safe zone: keep art in the middle 66).
 LAUNCHER_FG = f'''
-<circle cx="60" cy="40" r="17" fill="{GOLD}"/>
-<circle cx="68" cy="34" r="15" fill="#2B2560"/>
+<defs><mask id="crescent"><rect width="108" height="108" fill="#fff"/>
+<circle cx="68" cy="34" r="15" fill="#000"/></mask></defs>
+<circle cx="60" cy="40" r="17" fill="{GOLD}" mask="url(#crescent)"/>
 <rect x="34" y="52" width="40" height="34" rx="8" fill="{GLOW}" stroke="#F6C75A" stroke-width="4"/>
 <path d="M54 54 L54 84 M36 69 L72 69" stroke="#C99A2E" stroke-width="4"/>
 <circle cx="36" cy="34" r="2.5" fill="{GLOW}"/><circle cx="80" cy="56" r="2" fill="{GLOW}"/>'''
