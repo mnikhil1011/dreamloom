@@ -128,6 +128,11 @@ class GameController extends Notifier<AppModel> {
   /// player never sits through an ad that can't pay out.
   bool _adInFlight = false;
 
+  /// Counts Welcome back pop-ups. An absence added to an open pop-up keeps
+  /// the number, so Collect can tell "grown while the ad played" from
+  /// "already collected".
+  int _welcomeBackSerial = 0;
+
   @override
   AppModel build() {
     _s = ref.watch(servicesProvider);
@@ -280,6 +285,7 @@ class GameController extends Notifier<AppModel> {
       // Credited when the player taps Collect or Collect x2. A report
       // still waiting to be collected is added to, never replaced.
       final open = state.welcomeBack;
+      if (open == null) _welcomeBackSerial++;
       _set(game.copyWith(lastSeenMs: now.millisecondsSinceEpoch));
       state = state.copyWith(
         welcomeBack: open == null ? report : open.plus(report),
@@ -499,12 +505,17 @@ class GameController extends Notifier<AppModel> {
   Future<void> collectWelcomeBack({required bool doubled}) async {
     final report = state.welcomeBack;
     if (report == null || _adInFlight) return;
+    final serial = _welcomeBackSerial;
     var multiplier = 1.0;
     if (doubled && await _rewardedAd(AdPlacement.welcomeBack)) {
       multiplier = Balance.offlineDoubleMultiplier;
     }
-    if (state.welcomeBack != report) return; // already collected
-    _set(Engine.addEarnings(game, report.earned * multiplier));
+    final current = state.welcomeBack;
+    if (current == null || serial != _welcomeBackSerial) return; // collected
+    // If the player was away again while the ad played, that time was
+    // added to this pop-up: it is paid too, at x1.
+    final later = math.max(0.0, current.earned - report.earned);
+    _set(Engine.addEarnings(game, report.earned * multiplier + later));
     state = state.copyWith(clearWelcomeBack: true);
     _feedback(Sfx.buy);
     unawaited(
