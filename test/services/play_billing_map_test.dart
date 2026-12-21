@@ -53,4 +53,21 @@ void main() {
     expect(paidWhileClosed.status, PurchaseStatus.restored);
     expect(paidWhileClosed.acknowledged, isFalse);
   });
+
+  pendingRestoreTests();
+}
+
+void pendingRestoreTests() {
+  test('a purchase still waiting for payment is pending, not restored', () {
+    // restorePurchases() marks every purchase Play lists as restored,
+    // including a UPI payment the player hasn't finished yet.
+    final waiting = PlayBilling.mapPurchase(
+      playPurchase(
+        product: 'remove_ads',
+        state: PurchaseStateWrapper.pending,
+        acknowledged: false,
+      ),
+    );
+    expect(waiting.status, PurchaseStatus.pending);
+  });
 }

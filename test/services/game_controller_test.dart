@@ -602,6 +602,24 @@ void main() {
       h.dispose();
     });
 
+    test('a pending purchase found by restore is not granted', () async {
+      final h = Harness(save: readyGame(start));
+      await h.start();
+      h.billing.emit(
+        const PurchaseEvent(
+          productId: 'remove_ads',
+          status: PurchaseStatus.pending,
+          token: 'tok-waiting',
+          acknowledged: false,
+        ),
+      );
+      await h.pump();
+      expect(h.game.removeAds, isFalse);
+      expect(h.model.pendingProducts, {'remove_ads'});
+      expect(h.billing.completed, isEmpty);
+      h.dispose();
+    });
+
     test('kill mid-purchase, reopen: granted once', () async {
       final h = Harness(save: readyGame(start));
       await h.start();
