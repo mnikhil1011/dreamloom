@@ -45,11 +45,15 @@ class SimResult {
     final f = <String>[];
     final three = threeLoomsAt;
     if (three == null || three > SimTargets.threeLoomsMinutes * 60) {
-      f.add('3 looms at ${_m(three)} (target <= ${SimTargets.threeLoomsMinutes} min)');
+      f.add(
+        '3 looms at ${_m(three)} (target <= ${SimTargets.threeLoomsMinutes} min)',
+      );
     }
     final helper = firstHelperAt;
     if (helper == null || helper > SimTargets.firstHelperMinutes * 60) {
-      f.add('first helper at ${_m(helper)} (target <= ${SimTargets.firstHelperMinutes} min)');
+      f.add(
+        'first helper at ${_m(helper)} (target <= ${SimTargets.firstHelperMinutes} min)',
+      );
     }
     if (dawnTimes.isEmpty) {
       f.add('no Dawn reached');
@@ -68,13 +72,17 @@ class SimResult {
     }
     for (var i = 1; i < dawnTimes.length; i++) {
       if (dawnTimes[i] >= dawnTimes[i - 1]) {
-        f.add('Dawn ${i + 1} (${_m(dawnTimes[i])}) not faster than Dawn $i '
-            '(${_m(dawnTimes[i - 1])})');
+        f.add(
+          'Dawn ${i + 1} (${_m(dawnTimes[i])}) not faster than Dawn $i '
+          '(${_m(dawnTimes[i - 1])})',
+        );
       }
     }
     if (maxGapSeconds > SimTargets.maxIdleGapMinutes * 60) {
-      f.add('${_m(maxGapSeconds)} with nothing affordable '
-          '(target <= ${SimTargets.maxIdleGapMinutes} min)');
+      f.add(
+        '${_m(maxGapSeconds)} with nothing affordable '
+        '(target <= ${SimTargets.maxIdleGapMinutes} min)',
+      );
     }
     return f;
   }
@@ -169,7 +177,11 @@ class Simulator {
       }
     }
     if (Engine.globalUpgradeUnlocked(s)) {
-      add('global upgrade', Engine.globalUpgradeCost(s), Engine.buyGlobalUpgrade);
+      add(
+        'global upgrade',
+        Engine.globalUpgradeCost(s),
+        Engine.buyGlobalUpgrade,
+      );
     }
     return options;
   }
@@ -207,7 +219,8 @@ class Simulator {
       }
       // Greedy: buy the best-payback option whenever it is affordable.
       for (var guard = 0; guard < 1000; guard++) {
-        final options = _options(s, now)..sort((a, b) => a.payback.compareTo(b.payback));
+        final options = _options(s, now)
+          ..sort((a, b) => a.payback.compareTo(b.payback));
         if (options.isEmpty) break;
         final best = options.first;
         if (best.cost > s.dreamlight) break;

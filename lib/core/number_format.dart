@@ -37,11 +37,11 @@ String formatNumber(double value, {NumberStyle style = NumberStyle.letters}) {
   // Small epsilon guards against 12.3e6 / 1e6 == 12.2999999.
   final exponent = (math.log(v) / math.ln10 + 1e-12).floor();
   if (style == NumberStyle.scientific) {
-    final mantissa = _truncate(v / math.pow(10, exponent), 2);
+    final mantissa = _truncate(v / math.pow(10.0, exponent), 2);
     return '$sign${mantissa.toStringAsFixed(2)}e$exponent';
   }
   var tier = exponent ~/ 3;
-  var scaled = v / math.pow(10, tier * 3);
+  var scaled = v / math.pow(10.0, tier * 3);
   if (scaled >= 1000) {
     tier += 1;
     scaled /= 1000;
@@ -58,7 +58,7 @@ String formatNumber(double value, {NumberStyle style = NumberStyle.letters}) {
 }
 
 double _truncate(double value, int decimals) {
-  final factor = math.pow(10, decimals);
+  final factor = math.pow(10.0, decimals);
   return (value * factor * (1 + 1e-12)).floorToDouble() / factor;
 }
 

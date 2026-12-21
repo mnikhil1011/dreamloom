@@ -1,0 +1,195 @@
+import 'package:dreamloom/config/balance.dart';
+import 'package:dreamloom/core/clock.dart';
+import 'package:dreamloom/game/engine/economy.dart';
+import 'package:dreamloom/game/engine/engine.dart';
+import 'package:dreamloom/game/model/game_state.dart';
+import 'package:flutter_test/flutter_test.dart';
+
+import '../helpers/fixtures.dart';
+
+void main() {
+  const rng = FixedRandomSource(0.5);
+
+  group('manual looms', () {
+    test('a loom without a helper does nothing until tapped', () {
+      final s = gameWithOneLoom(0, level: 1);
+      final after = Engine.tick(s, 5, t0, rng);
+      expect(after.dreamlight, 0);
+    });
+
+    test('a tap runs exactly one cycle', () {
+      var s = gameWithOneLoom(1, level: 2); // 3 s cycle, 50 x 2 per cycle
+      s = Engine.tapLoom(s, 1, t0);
+      expect(s.looms[1].running, isTrue);
+      s = Engine.tick(s, 2.9, t0, rng);
+      expect(s.dreamlight, 0);
+      s = Engine.tick(s, 0.2, t0, rng);
+      expect(s.dreamlight, 100);
+      expect(s.looms[1].running, isFalse);
+      s = Engine.tick(s, 10, t0, rng);
+      expect(s.dreamlight, 100, reason: 'no second cycle without a tap');
+    });
+
+    test('tapping a running loom does not restart it or count a tap', () {
+      var s = Engine.tapLoom(gameWithOneLoom(1, level: 1), 1, t0);
+      s = Engine.tick(s, 1, t0, rng);
+      final again = Engine.tapLoom(s, 1, t0);
+      expect(identical(again, s), isTrue);
+    });
+
+    test('tapping a locked loom or a helper loom does nothing', () {
+      final s = gameWithOneLoom(1, level: 1);
+      expect(identical(Engine.tapLoom(s, 0, t0), s), isTrue);
+      final h = gameWithOneLoom(1, level: 1, helper: true);
+      expect(identical(Engine.tapLoom(h, 1, t0), h), isTrue);
+    });
+
+    test('taps are counted', () {
+      var s = gameWithOneLoom(0, level: 1);
+      s = Engine.tapLoom(s, 0, t0);
+      expect(s.stats.taps, 1);
+    });
+  });
+
+  group('helper looms', () {
+    test('run on their own at the full rate', () {
+      var s = gameWithOneLoom(1, level: 3, helper: true); // 150 per 3 s
+      for (var i = 0; i < 300; i++) {
+        s = Engine.tick(s, 0.1, t0, rng);
+      }
+      expect(s.dreamlight, closeTo(1500, 1e-6));
+    });
+
+    test('pay several cycles in one long tick and keep the remainder', () {
+      var s = gameWithOneLoom(0, level: 1, helper: true); // 1 per 1 s
+      s = Engine.tick(s, 3.5, t0, rng);
+      expect(s.dreamlight, 3);
+      expect(s.looms[0].progress, closeTo(0.5, 1e-9));
+      s = Engine.tick(s, 0.5, t0, rng);
+      expect(s.dreamlight, 4);
+    });
+
+    test('fast looms below the floor earn the exact rate', () {
+      var s = gameWithOneLoom(0, level: 400, helper: true);
+      final rate = Economy.loomRate(s, 0, boosted: false);
+      for (var i = 0; i < 100; i++) {
+        s = Engine.tick(s, 0.1, t0, rng);
+      }
+      expect(s.dreamlight, closeTo(rate * 10, rate * 0.3));
+    });
+
+    test('boost doubles earnings only while active', () {
+      final base = gameWithOneLoom(0, level: 1, helper: true);
+      final boosted = Engine.addBoost(base, t0, 1);
+      final a = Engine.tick(base, 1, t0, rng);
+      final b = Engine.tick(boosted, 1, t0, rng);
+      expect(b.dreamlight, a.dreamlight * 2);
+      final later = t0.add(const Duration(hours: 2));
+      final c = Engine.tick(boosted, 1, later, rng);
+      expect(c.dreamlight, a.dreamlight);
+    });
+  });
+
+  group('tick bookkeeping', () {
+    test('earnings add to dreamlight, total and run counters', () {
+      var s = gameWithOneLoom(
+        0,
+        level: 1,
+        helper: true,
+      ).copyWith(totalEarned: 100, runEarned: 10);
+      s = Engine.tick(s, 2, t0, rng);
+      expect(s.dreamlight, 2);
+      expect(s.totalEarned, 102);
+      expect(s.runEarned, 12);
+    });
+
+    test('updates last-seen time', () {
+      final s = gameWithOneLoom(0, level: 1);
+      final later = t0.add(const Duration(seconds: 5));
+      expect(Engine.tick(s, 0.1, later, rng).lastSeenMs, ms(later));
+    });
+
+    test('zero, negative and NaN dt change nothing', () {
+      final s = gameWithOneLoom(0, level: 1, helper: true);
+      expect(identical(Engine.tick(s, 0, t0, rng), s), isTrue);
+      expect(identical(Engine.tick(s, -1, t0, rng), s), isTrue);
+      expect(identical(Engine.tick(s, double.nan, t0, rng), s), isTrue);
+    });
+
+    test('a huge dt is clamped to the max tick', () {
+      final s = gameWithOneLoom(0, level: 1, helper: true);
+      final after = Engine.tick(s, 1e9, t0, rng);
+      expect(after.dreamlight, Engine.maxTickSeconds);
+    });
+
+    test('dreamlight never exceeds the cap', () {
+      final s = gameWithLooms(
+        level: 400,
+        helpers: true,
+        upgrades: 3,
+      ).copyWith(dreamlight: 1e300, totalEarned: 1e300, moonstones: 1000000);
+      final after = Engine.tick(s, 10, t0, rng);
+      expect(after.dreamlight, Balance.valueCap);
+      expect(after.totalEarned, Balance.valueCap);
+      expect(after.dreamlight.isFinite, isTrue);
+    });
+
+    test('addEarnings ignores NaN and negatives', () {
+      final s = freshGame();
+      expect(identical(Engine.addEarnings(s, double.nan), s), isTrue);
+      expect(identical(Engine.addEarnings(s, -5), s), isTrue);
+    });
+  });
+
+  group('nightmares', () {
+    test('appear after the timer and fade after 20 s', () {
+      var s = freshGame().copyWith(nightmareTimer: 1);
+      s = Engine.tick(s, 0.5, t0, rng);
+      expect(s.nightmareVisible, isFalse);
+      s = Engine.tick(s, 0.6, t0, rng);
+      expect(s.nightmareVisible, isTrue);
+      expect(s.nightmareCount, 1);
+      expect(s.nightmareLeft, Balance.nightmareLifetimeSeconds);
+      for (var i = 0; i < 199; i++) {
+        s = Engine.tick(s, 0.1, t0, rng);
+      }
+      expect(s.nightmareVisible, isTrue);
+      s = Engine.tick(s, 0.2, t0, rng);
+      expect(s.nightmareVisible, isFalse);
+    });
+
+    test('next delay is between 90 and 180 s', () {
+      expect(Engine.nextNightmareDelay(const FixedRandomSource(0)), 90);
+      expect(Engine.nextNightmareDelay(const FixedRandomSource(0.5)), 135);
+      expect(
+        Engine.nextNightmareDelay(const FixedRandomSource(0.999999)),
+        closeTo(180, 0.001),
+      );
+      expect(Engine.nextNightmareDelay(const FixedRandomSource(5)), 180);
+    });
+
+    test('the timer does not run while a nightmare is visible', () {
+      var s = freshGame().copyWith(nightmareTimer: 0.05);
+      s = Engine.tick(s, 0.1, t0, rng);
+      final timer = s.nightmareTimer;
+      s = Engine.tick(s, 5, t0, rng);
+      expect(s.nightmareTimer, timer);
+    });
+
+    test('no nightmares during the tutorial', () {
+      var s = GameState.initial(ms(t0)).copyWith(nightmareTimer: 0.1);
+      s = Engine.tick(s, 1, t0, rng);
+      expect(s.nightmareVisible, isFalse);
+    });
+
+    test('a long session sees one every 90 to 180 s', () {
+      var s = freshGame();
+      final r = DartRandomSource(3);
+      for (var i = 0; i < 36000; i++) {
+        s = Engine.tick(s, 0.1, t0, r);
+      }
+      // 3600 s: between 3600/200 and 3600/90 nightmares.
+      expect(s.nightmareCount, inInclusiveRange(18, 40));
+    });
+  });
+}

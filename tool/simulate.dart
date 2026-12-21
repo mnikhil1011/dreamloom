@@ -12,7 +12,10 @@ void main(List<String> args) {
     traceMinutes: trace,
     dawnFraction: double.parse(
       args
-          .firstWhere((a) => a.startsWith('--frac='), orElse: () => '--frac=0.25')
+          .firstWhere(
+            (a) => a.startsWith('--frac='),
+            orElse: () => '--frac=0.25',
+          )
           .substring(7),
     ),
   ).run(dawns: args.contains('--trace') ? 1 : SimTargets.dawnsToCheck);
