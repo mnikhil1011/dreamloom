@@ -1,0 +1,49 @@
+# Decisions made during the build
+
+SPEC.md says to ask when something is unclear. The owner gave Claude Code
+full authority to decide, so each call is written down here instead, with
+the reason, so it can be reviewed and changed.
+
+## Balance
+| Spec value | Used | Why |
+|---|---|---|
+| Moonstone divisor 1e9 | **7e7** (`Balance.moonstoneDivisor`) | With 1e9 the first Dawn gave 1–2 moonstones, too little to feel. 7e7 gives about 10 at the first Dawn. |
+| Moonstone bonus +2% each | **+10%** (`Balance.moonstoneBonus`) | With +2% the second night was barely faster, failing the "each Dawn sooner" target. |
+| — | Start with loom 1 at level 1 and 0 dreamlight | The first tap pays at once, which the tutorial needs. |
+| — | Global upgrade costs 1e14 and 1e20; offline cap upgrades 5e4…5e10 | Placed by the simulator so something is always affordable. |
+
+Simulator result (`dart run tool/simulate.dart`): 3 looms at 3.1 min, first
+helper at 4.2 min, nights of 84.7, 61.0, 48.3, 40.1 and 36.0 min, never more
+than 15 min without something to buy. Also checked with a player who taps
+every 1, 2 and 4 s.
+
+## Game rules the spec left open
+- The tutorial has 5 steps (tap, level up, second loom, hire, upgrade) and can be skipped. No nightmares during it.
+- Offline-cap upgrades ("Deeper sleep") are kept through Dawn; they are a convenience, not power.
+- Rewards that pay "N minutes of income" (nightmares, time warps, ad bonus) use the income of every owned loom as if automated, so they stay useful before helpers.
+- Invite ladder boosts (24 h) may go above the 12 h boost cap: they are gifts.
+- Restoring the starter pack (reinstall) restores the purchase but not its 150 stars, which were spent.
+- Ad unit IDs come from build settings; debug builds always use Google's test IDs (`AdUnitIds.forPlacement`).
+
+## Invites
+- Codes look like `DREAM-7K2Q` (no 0/O/1/I/L), 4 characters, longer if the space gets crowded.
+- The server counts the 7-day window from the player's first call to the server (first launch with a connection).
+- The 10-per-day cap uses UTC days. Friends over the cap wait and are promoted the next time the inviter's game asks for its rewards.
+- The server records how many rewards were granted, so restoring an old backup never pays stars twice.
+- "A reinstall on the same account doesn't count": a player can be linked to an inviter only once, and the restored save remembers that its code was already used, so the app won't send it again. A player who wipes the app gets a new anonymous ID, and the server can't tell them apart without a device ID, which the privacy policy promises not to collect. The first-Dawn gate (an hour or more of play per fake friend) and the 10-a-day cap keep this costly, and rewards are in-game only.
+
+## Packages beyond the stack table
+- `share_plus` for the share sheet (the spec's Share button).
+- `in_app_purchase_android` to consume star packs explicitly after granting them (so a crash between payment and grant never loses stars).
+- Links and the Play Install Referrer use two tiny Kotlin bridges (`MainActivity.kt`) instead of packages.
+
+## Firebase setup
+Firebase settings are passed at build time (`--dart-define`), not with a
+committed `google-services.json`. Without them the game runs fully, with
+analytics logged on the device and invites offline. This keeps project
+settings out of git and lets CI build without them.
+
+## Not done here
+- No Android SDK was available in the build container, so the first real
+  `flutter build appbundle` runs in GitHub Actions (CI). All Dart, widget,
+  and server tests ran here.

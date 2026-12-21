@@ -16,11 +16,12 @@ val keyProperties = Properties().apply {
 val hasReleaseKey = keyProperties.getProperty("storeFile") != null
 
 // The AdMob app id is not a secret, but the real one stays out of git:
-// pass -PADMOB_APP_ID=ca-app-pub-xxx~yyy or set it in key.properties.
-// The default is Google's published test app id.
+// pass -PADMOB_APP_ID=ca-app-pub-xxx~yyy or set admobAppId in
+// key.properties. Debug builds always use Google's published test app id.
+val testAdmobAppId = "ca-app-pub-3940256099942544~3347511713"
 val admobAppId: String = (project.findProperty("ADMOB_APP_ID") as String?)
     ?: keyProperties.getProperty("admobAppId")
-    ?: "ca-app-pub-3940256099942544~3347511713"
+    ?: testAdmobAppId
 
 android {
     namespace = "com.dreamloom.idle"
@@ -38,7 +39,7 @@ android {
         targetSdk = 36
         versionCode = flutter.versionCode
         versionName = flutter.versionName
-        manifestPlaceholders["admobAppId"] = admobAppId
+        manifestPlaceholders["admobAppId"] = testAdmobAppId
     }
 
     signingConfigs {
@@ -54,6 +55,7 @@ android {
 
     buildTypes {
         release {
+            manifestPlaceholders["admobAppId"] = admobAppId
             signingConfig = if (hasReleaseKey) {
                 signingConfigs.getByName("release")
             } else {

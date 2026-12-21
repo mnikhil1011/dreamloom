@@ -1,0 +1,113 @@
+# Releasing Dreamloom
+
+Everything secret (upload key, passwords, real ad IDs, Firebase settings)
+stays out of git: `android/key.properties`, `*.jks`, `config/release.env`
+are git-ignored.
+
+## 1. Upload key (once, on your own computer)
+```
+keytool -genkey -v -keystore ~/dreamloom-upload.jks -keyalg RSA -keysize 2048 \
+  -validity 10000 -alias upload
+```
+Choose the password yourself. Back up the `.jks` file and the password
+somewhere safe (a password manager plus an offline copy). Turn on **Play
+App Signing** when you create the app, so a lost upload key can be reset.
+
+Create `android/key.properties` (never commit it):
+```
+storeFile=/full/path/to/dreamloom-upload.jks
+storePassword=...
+keyAlias=upload
+keyPassword=...
+admobAppId=ca-app-pub-XXXXXXXXXXXXXXXX~YYYYYYYYYY
+```
+`admobAppId` is the AdMob **app** ID (with `~`). Debug builds always use
+Google's test app ID.
+
+## 2. Firebase (invites, analytics, crash reports)
+```
+npm install -g firebase-tools
+firebase login
+firebase projects:create dreamloom-<something-unique>
+firebase use dreamloom-<something-unique>
+firebase apps:create android "Dreamloom" --package-name com.dreamloom.idle
+firebase apps:sdkconfig android      # shows api key, app id, sender id
+```
+In the Firebase console:
+- Upgrade to the **Blaze** plan and set a budget alert (a few hundred rupees).
+- Build > Authentication > Sign-in method: enable **Anonymous**.
+- Build > Firestore Database: create it (production mode; the rules below lock it).
+- App Check: register the Android app with **Play Integrity**, pasting the
+  **app signing** SHA-256 from Play Console > Setup > App signing (and the
+  upload key's SHA-256 for internal testing). For debug builds, add the
+  debug token printed in logcat.
+- Analytics and Crashlytics need no extra setup.
+
+Deploy the invite server and the locked-down rules:
+```
+cd functions && npm ci && npm test && cd ..
+firebase deploy --only functions,firestore:rules
+```
+
+## 3. Release settings
+```
+cp config/release.env.example config/release.env
+```
+Fill in the four AdMob rewarded ad unit IDs, the Firebase values from
+`firebase apps:sdkconfig android`, and `SITE_URL`.
+
+## 4. Website (privacy policy + app-ads.txt)
+AdMob reads `app-ads.txt` only from the **root** of the developer website,
+so publish `docs/` as a GitHub *user* site:
+1. Create a public repo named `YOUR-GITHUB-NAME.github.io`.
+2. Run `python3 tool/build_site.py your-support@email` to put your contact
+   email into `docs/privacy.html`.
+3. Put your AdMob publisher ID (`pub-...`) into `docs/app-ads.txt`.
+4. Copy the contents of `docs/` into that repo and push. Pages serves it at
+   `https://YOUR-GITHUB-NAME.github.io`.
+
+Use that address as the website and `…/privacy.html` as the privacy policy
+in Play Console, and as `SITE_URL` in `config/release.env`.
+
+## 5. Build the signed bundle
+Before each release raise the version in `pubspec.yaml`
+(`version: 1.0.1+2`: name 1.0.1, versionCode 2; the code must always go up).
+```
+flutter clean
+flutter pub get
+flutter test
+flutter build appbundle --release --dart-define-from-file=config/release.env
+```
+The bundle is at `build/app/outputs/bundle/release/app-release.aab`.
+
+**Without Android Studio:** the "Release bundle" GitHub Actions workflow
+builds it in the cloud. Add these repository secrets (Settings > Secrets and
+variables > Actions): `UPLOAD_KEYSTORE_BASE64` (`base64 -w0 dreamloom-upload.jks`),
+`UPLOAD_STORE_PASSWORD`, `UPLOAD_KEY_PASSWORD`, `ADMOB_APP_ID`, and
+`RELEASE_ENV` (the whole contents of `config/release.env`). Then run the
+workflow from the Actions tab and download the `.aab` artifact.
+
+## 6. Play Console, in order
+1. Developer account (US$25, ID check, verify a phone).
+2. Payments profile; enrol in the 15% service fee tier.
+3. Create the app: "Dreamloom: Idle Dream Town", English, Game, Free.
+4. App content: paste the answers from `store/play_console_forms.md`.
+5. Store listing: `store/listing.md`, `store/description.txt`, icon, feature graphic, screenshots.
+6. Internal testing: upload the `.aab`, add yourself, install, check a test ad and a licence-tester purchase.
+7. Create the 7 products from `store/products.md`.
+8. Closed test: 12+ testers opted in for 14 days in a row.
+9. Apply for production; then link the app in AdMob.
+10. Production: staged rollout 20%, watch crashes and reviews 2–3 days, then 100%.
+
+## Release checklist
+- [ ] CI green (format, analyze, tests, coverage ≥ 90% of lib/game, simulator, functions)
+- [ ] `version:` raised in pubspec.yaml
+- [ ] `config/release.env` has real ad unit IDs and Firebase values; `key.properties` has the real AdMob app ID
+- [ ] Bundle built with `--dart-define-from-file=config/release.env`
+- [ ] Invite server deployed (`firebase deploy --only functions,firestore:rules`)
+- [ ] Manual checks on a phone (SPEC.md "Manual checklist on real phones"):
+      airplane mode, kill mid-purchase, pending payment, clock changes,
+      reinstall restore, consent form with `--dart-define=CONSENT_DEBUG_EEA=true`,
+      mute settings, largest font size, 360 dp screen
+- [ ] Pre-launch report: no crashes or accessibility errors
+- [ ] `docs/app-ads.txt` published with your publisher ID

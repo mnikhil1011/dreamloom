@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:flutter/foundation.dart';
 import 'package:google_mobile_ads/google_mobile_ads.dart' as gma;
 
 import '../../config/balance.dart';
@@ -28,7 +29,12 @@ abstract final class AdUnitIds {
     defaultValue: _test,
   );
 
-  static String forPlacement(AdPlacement p) => switch (p) {
+  /// Debug and profile builds always use the test unit, whatever was
+  /// passed in, so live ads only ever appear in release builds.
+  static String forPlacement(AdPlacement p, {bool release = kReleaseMode}) =>
+      release ? _configured(p) : _test;
+
+  static String _configured(AdPlacement p) => switch (p) {
     AdPlacement.welcomeBack => welcomeBack,
     AdPlacement.boost => boost,
     AdPlacement.freeStars => freeStars,
