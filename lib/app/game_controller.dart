@@ -231,11 +231,23 @@ class GameController extends Notifier<AppModel> {
       final after = Engine.tick(before, dt, now, _s.random);
       _set(after);
       if (after.tutorialStep != before.tutorialStep) _logTutorial(after);
+      if (_manualSpinFinished(before, after)) {
+        // The payoff of a tap: a soft chime, no buzz.
+        unawaited(_s.audio.play(Sfx.collect));
+      }
     }
     final lastSave = _lastSave ?? now;
     if (now.difference(lastSave) >= Balance.autosaveInterval) {
       unawaited(_save());
     }
+  }
+
+  static bool _manualSpinFinished(GameState before, GameState after) {
+    for (var i = 0; i < after.looms.length; i++) {
+      final a = after.looms[i];
+      if (!a.hasHelper && before.looms[i].running && !a.running) return true;
+    }
+    return false;
   }
 
   /// App went to the background: save right away.

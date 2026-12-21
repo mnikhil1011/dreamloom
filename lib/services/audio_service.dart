@@ -1,5 +1,5 @@
 /// Short sound effects (SPEC.md asset list).
-enum Sfx { tap, buy, milestone, helper, dawn, purchase }
+enum Sfx { tap, collect, buy, milestone, helper, dawn, purchase }
 
 abstract interface class AudioService {
   Future<void> play(Sfx sfx);

@@ -53,6 +53,19 @@ void main() {
     });
   });
 
+  testWidgets('the boost countdown ticks down while you watch', (tester) async {
+    final g = quietGame().copyWith(
+      boostEndMs: appStart
+          .add(const Duration(hours: 1, minutes: 30))
+          .millisecondsSinceEpoch,
+    );
+    final h = AppHarness(save: g);
+    await h.pump(tester);
+    expect(text('2x 1h 30m'), findsOneWidget);
+    await h.play(tester, const Duration(minutes: 2));
+    expect(text('2x 1h 28m'), findsOneWidget);
+  });
+
   group('Town', () {
     testWidgets('owned, next and later looms', (tester) async {
       final h = AppHarness(save: midGame(dreamlight: 1e7));

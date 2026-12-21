@@ -89,23 +89,22 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
     });
     final tab = ref.watch(gameProvider.select((m) => m.tab));
     final c = ref.read(gameProvider.notifier);
-    final now = c.now;
     final dawnReady = ref.watch(
       gameProvider.select((m) => Economy.canDawn(m.game!)),
     );
     WidgetsBinding.instance.addPostFrameCallback((_) => _maybeShowDialog());
     final tabs = [
-      TownTab(now: now),
+      const TownTab(),
       const UpgradesTab(),
       const HelpersTab(),
       const DawnTab(),
-      ShopTab(now: now),
+      const ShopTab(),
     ];
     return Scaffold(
       body: SafeArea(
         child: Column(
           children: [
-            TopBar(now: now),
+            const TopBar(),
             SizedBox(
               height: MediaQuery.sizeOf(context).height * 0.24,
               child: TownScene(animate: widget.animateScene),

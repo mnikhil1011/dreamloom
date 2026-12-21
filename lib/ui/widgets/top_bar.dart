@@ -14,13 +14,13 @@ import 'common.dart';
 /// Dreamlight, income per second, stars, boost timer and the
 /// achievements, friends and settings buttons.
 class TopBar extends ConsumerWidget {
-  const TopBar({super.key, required this.now});
-
-  final DateTime now;
+  const TopBar({super.key});
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final g = ref.watch(gameProvider.select((m) => m.game!));
+    // The game clock, read on every rebuild (every tick), never cached.
+    final now = ref.read(gameProvider.notifier).now;
     final boosted = Engine.isBoosted(g, now);
     final income = Economy.automatedIncome(g, boosted: boosted);
     final claimable = Engine.claimableAchievements(g).length;

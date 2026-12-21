@@ -14,9 +14,7 @@ import 'dialogs.dart';
 // ------------------------------------------------------------------ Town
 
 class TownTab extends ConsumerWidget {
-  const TownTab({super.key, required this.now});
-
-  final DateTime now;
+  const TownTab({super.key});
 
   @override
   Widget build(BuildContext context, WidgetRef ref) => ListView(
@@ -26,7 +24,7 @@ class TownTab extends ConsumerWidget {
       const Center(child: BuyModeToggle()),
       const SizedBox(height: 8),
       for (var i = 0; i < Balance.looms.length; i++) ...[
-        LoomCard(index: i, now: now),
+        LoomCard(index: i),
         const SizedBox(height: 8),
       ],
     ],
@@ -320,13 +318,13 @@ class DawnTab extends ConsumerWidget {
 // ------------------------------------------------------------------ Shop
 
 class ShopTab extends ConsumerWidget {
-  const ShopTab({super.key, required this.now});
-
-  final DateTime now;
+  const ShopTab({super.key});
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final model = ref.watch(gameProvider);
+    // The game clock, read on every rebuild (every tick), never cached.
+    final now = ref.read(gameProvider.notifier).now;
     final g = model.game!;
     final c = ref.read(gameProvider.notifier);
     String price(String id) => model.products[id]?.price ?? '…';

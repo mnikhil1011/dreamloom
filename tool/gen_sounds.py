@@ -43,6 +43,9 @@ def mix(notes, total):
 SOUNDS = {
     # Light pluck.
     'tap': lambda: mix([note(880, 0, 0.15, 0.4, decay=25)], 0.15),
+    # Soft little bell when a spin pays out (quiet: it repeats a lot).
+    'collect': lambda: mix([note(1175, 0, 0.22, 0.22, 16, harmonics=(1.0, 0.2)),
+                            note(1568, 0.04, 0.2, 0.16, 18, harmonics=(1.0, 0.15))], 0.24),
     # Two quick rising notes.
     'buy': lambda: mix([note(660, 0, 0.2, 0.4, 14), note(990, 0.06, 0.25, 0.35, 12)], 0.3),
     # Little arpeggio.

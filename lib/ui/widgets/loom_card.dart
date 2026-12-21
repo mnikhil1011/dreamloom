@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -6,18 +8,208 @@ import '../../app/theme.dart';
 import '../../config/balance.dart';
 import '../../game/engine/economy.dart';
 import '../../game/engine/engine.dart';
+import '../../game/model/game_state.dart';
 import 'common.dart';
 
 /// One loom on the Town tab: icon, name, level, milestone progress,
 /// income, cycle bar and Buy button. Locked looms show their unlock cost.
-class LoomCard extends ConsumerWidget {
-  const LoomCard({super.key, required this.index, required this.now});
+///
+/// Feedback for the first minutes: the icon squishes when tapped, a
+/// "+amount" floats up when the loom pays out, a milestone pops a
+/// "Faster!" label, and a newly unlocked loom pops in. All of it is
+/// skipped when the phone asks for reduced motion.
+class LoomCard extends ConsumerStatefulWidget {
+  const LoomCard({super.key, required this.index});
 
   final int index;
-  final DateTime now;
+
+  /// How often a helper-run loom shows its earnings, so fast looms don't
+  /// flood the screen.
+  static const helperFloatEvery = Duration(milliseconds: 1500);
+
+  /// Shortest gap between two floats on one card.
+  static const minFloatGap = Duration(milliseconds: 350);
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  ConsumerState<LoomCard> createState() => _LoomCardState();
+}
+
+class _Float {
+  _Float(this.text, this.big, this.controller);
+
+  final String text;
+  final bool big;
+  final AnimationController controller;
+}
+
+class _LoomCardState extends ConsumerState<LoomCard>
+    with TickerProviderStateMixin {
+  late final AnimationController _squish = AnimationController(
+    vsync: this,
+    duration: const Duration(milliseconds: 220),
+  );
+  late final AnimationController _pop = AnimationController(
+    vsync: this,
+    duration: const Duration(milliseconds: 450),
+    value: 1,
+  );
+  final List<_Float> _floats = [];
+  DateTime? _lastFloat;
+  DateTime? _helperSince;
+
+  int get index => widget.index;
+
+  /// The game clock, read fresh each time (never cached from a parent).
+  DateTime get now => ref.read(gameProvider.notifier).now;
+
+  bool get _motion => !(MediaQuery.maybeDisableAnimationsOf(context) ?? false);
+
+  @override
+  void dispose() {
+    _squish.dispose();
+    _pop.dispose();
+    for (final f in _floats) {
+      f.controller.dispose();
+    }
+    super.dispose();
+  }
+
+  void _spawn(String text, {bool big = false}) {
+    if (!mounted || !_motion) return;
+    final c = AnimationController(
+      vsync: this,
+      duration: Duration(milliseconds: big ? 1300 : 900),
+    );
+    final f = _Float(text, big, c);
+    c.addStatusListener((status) {
+      if (status == AnimationStatus.completed && mounted) {
+        setState(() => _floats.remove(f));
+        c.dispose();
+      }
+    });
+    setState(() => _floats.add(f));
+    c.forward();
+  }
+
+  /// Compares the loom before and after a change and plays the matching
+  /// feedback.
+  void _onLoomChanged(LoomState? before, LoomState after) {
+    if (before == null) return;
+    final g = ref.read(gameProvider).game!;
+    final def = Balance.looms[index];
+    String fmt(double v) => Economy.format(v, g);
+    final boosted = Engine.isBoosted(g, now);
+
+    if (!before.owned && after.owned) {
+      if (_motion) _pop.forward(from: 0);
+      return;
+    }
+    if (Economy.previousMilestone(after.level) !=
+        Economy.previousMilestone(before.level)) {
+      final was = Economy.milestoneEffect(def, before.level);
+      final is_ = Economy.milestoneEffect(def, after.level);
+      _spawn(
+        is_.cycle < was.cycle
+            ? 'Faster!'
+            : 'Output x${(is_.multiplier / was.multiplier).round()}!',
+        big: true,
+      );
+    }
+    final last = _lastFloat;
+    final gapOk = last == null || now.difference(last) >= LoomCard.minFloatGap;
+    if (!after.hasHelper && before.running && !after.running) {
+      // A manual spin paid out.
+      if (gapOk) {
+        _lastFloat = now;
+        _spawn('+${fmt(Economy.payoutPerCycle(g, index, boosted: boosted))}');
+      }
+    } else if (after.hasHelper) {
+      final since = _helperSince ??= now;
+      final elapsed = now.difference(since);
+      if (elapsed >= LoomCard.helperFloatEvery && gapOk) {
+        _helperSince = now;
+        _lastFloat = now;
+        final rate = Economy.loomRate(g, index, boosted: boosted);
+        _spawn('+${fmt(rate * elapsed.inMilliseconds / 1000)}');
+      }
+    }
+  }
+
+  void _tap() {
+    if (_motion) _squish.forward(from: 0);
+    ref.read(gameProvider.notifier).tapLoom(index);
+  }
+
+  Widget _withFloats(Widget icon) => Stack(
+    clipBehavior: Clip.none,
+    alignment: Alignment.center,
+    children: [
+      AnimatedBuilder(
+        animation: _squish,
+        builder: (context, child) => Transform.scale(
+          scale: 1 - 0.14 * math.sin(math.pi * _squish.value),
+          child: child,
+        ),
+        child: icon,
+      ),
+      for (final f in _floats)
+        Positioned(
+          top: -6,
+          left: -40,
+          right: -40,
+          child: IgnorePointer(
+            child: AnimatedBuilder(
+              animation: f.controller,
+              builder: (context, _) {
+                final t = Curves.easeOut.transform(f.controller.value);
+                return Transform.translate(
+                  offset: Offset(0, -34 * t),
+                  child: Opacity(
+                    opacity: (1 - f.controller.value).clamp(0.0, 1.0),
+                    child: Text(
+                      f.text,
+                      key: const Key('payout-float'),
+                      textAlign: TextAlign.center,
+                      maxLines: 1,
+                      style:
+                          baloo(
+                            f.big ? 16 : 14,
+                            weight: 800,
+                            color: f.big
+                                ? Palette.windowGlow
+                                : Palette.moonGold,
+                          ).copyWith(
+                            shadows: const [
+                              Shadow(color: Color(0xAA000000), blurRadius: 4),
+                            ],
+                          ),
+                    ),
+                  ),
+                );
+              },
+            ),
+          ),
+        ),
+    ],
+  );
+
+  @override
+  Widget build(BuildContext context) {
+    ref.listen<LoomState>(
+      gameProvider.select((m) => m.game!.looms[index]),
+      _onLoomChanged,
+    );
+    return AnimatedBuilder(
+      animation: _pop,
+      builder: (context, child) => Transform.scale(
+        scale: 0.85 + 0.15 * Curves.easeOutBack.transform(_pop.value),
+        child: child,
+      ),
+      child: _card(context),
+    );
+  }
+
+  Widget _card(BuildContext context) {
     final model = ref.watch(gameProvider);
     final g = model.game!;
     final def = Balance.looms[index];
@@ -100,22 +292,24 @@ class LoomCard extends ConsumerWidget {
                 : '${def.name}${loom.hasHelper ? ', run by ${def.helperName}' : ', spinning'}',
             child: GestureDetector(
               key: Key('tap-$index'),
-              onTap: canTap ? () => controller.tapLoom(index) : null,
-              child: Stack(
-                clipBehavior: Clip.none,
-                children: [
-                  _IconDisc(color: color, icon: def.icon, size: 56),
-                  if (loom.hasHelper)
-                    Positioned(
-                      right: -6,
-                      bottom: -6,
-                      child: HelperPortrait(
-                        color: color,
-                        size: 28,
-                        golden: Engine.hasGoldenNightcaps(g),
+              onTap: canTap ? _tap : null,
+              child: _withFloats(
+                Stack(
+                  clipBehavior: Clip.none,
+                  children: [
+                    _IconDisc(color: color, icon: def.icon, size: 56),
+                    if (loom.hasHelper)
+                      Positioned(
+                        right: -6,
+                        bottom: -6,
+                        child: HelperPortrait(
+                          color: color,
+                          size: 28,
+                          golden: Engine.hasGoldenNightcaps(g),
+                        ),
                       ),
-                    ),
-                ],
+                  ],
+                ),
               ),
             ),
           ),
