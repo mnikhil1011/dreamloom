@@ -9,9 +9,10 @@ Licensed under the SIL Open Font License 1.1. Full text: assets/fonts/OFL.txt.
 
 ## Art
 All icons and helper portraits were drawn in code for Dreamloom
-(tool/gen_svgs.py). The pixel-art town (workshops, cottages, townsfolk,
-sheep, trees and tiles) is original art drawn by tool/gen_sprites.py into
-assets/sprites/town.png. No third-party art, so no art licences apply.
+(tool/gen_svgs.py). The town (workshops, cottages, townsfolk, sheep,
+trees, sky and ground) is original vector art drawn in code
+(lib/ui/town/town_art.dart and town_painter.dart). No third-party art, so
+no art licences apply.
 
 ## Sound
 All sound effects were synthesised for Dreamloom (tool/gen_sounds.py).

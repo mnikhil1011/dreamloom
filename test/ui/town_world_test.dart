@@ -2,7 +2,7 @@ import 'dart:ui';
 
 import 'package:dreamloom/config/balance.dart';
 import 'package:dreamloom/game/model/game_state.dart';
-import 'package:dreamloom/ui/town/sprites.g.dart';
+import 'package:dreamloom/ui/town/town_art.dart';
 import 'package:dreamloom/ui/town/town_fx.dart';
 import 'package:dreamloom/ui/town/town_world.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -42,16 +42,9 @@ void main() {
     });
   });
 
-  group('sprites', () {
+  group('art', () {
     test('every sprite the painter can ask for exists', () {
       final names = <String>[
-        'grass0',
-        'grass1',
-        'grass2',
-        'path0',
-        'path1',
-        'plaza',
-        'plot',
         'sign',
         'scaffold',
         'lamp',
@@ -62,55 +55,60 @@ void main() {
         'tree0',
         'tree1',
         'pine',
-        'sheep0',
-        'sheep1',
-        'sheep0x',
-        'sheep1x',
-        'well0',
-        'well1',
-        'well2',
-        for (var k = 0; k < 4; k++) ...['house${k}_on', 'house${k}_off'],
+        'sheep',
+        'cat',
+        'well',
+        'glow',
+        'cloud',
+        for (var k = 0; k < 4; k++) 'house$k',
         for (var i = 0; i < Balance.looms.length; i++) ...[
           for (var t = 0; t < 4; t++) 'shop${i}_t$t',
-          'helper${i}_0',
-          'helper${i}_1',
-          for (final d in ['f', 'b'])
-            for (var f = 0; f < 4; f++) ...[
-              'worker${i}_$d$f',
-              'worker${i}_$d${f}x',
-            ],
+          'worker${i}_f',
+          'worker${i}_b',
         ],
-        for (var k = 0; k < 3; k++)
-          for (final d in ['f', 'b'])
-            for (var f = 0; f < 4; f++) ...[
-              'walker${k}_$d$f',
-              'walker${k}_$d${f}x',
-            ],
+        for (var k = 0; k < 3; k++) ...['walker${k}_f', 'walker${k}_b'],
       ];
       for (final n in names) {
-        expect(townSprites.containsKey(n), isTrue, reason: n);
+        expect(TownArt.defs.containsKey(n), isTrue, reason: n);
       }
     });
 
-    test('sprites fit the atlas and anchors sit inside them', () {
-      for (final MapEntry(:key, :value) in townSprites.entries) {
-        final [x, y, w, h, ax, ay] = value;
-        expect(x + w, lessThanOrEqualTo(512), reason: key);
-        expect(y + h, lessThanOrEqualTo(256), reason: key);
-        expect(ax, inInclusiveRange(0, w), reason: key);
-        expect(ay, inInclusiveRange(0, h), reason: key);
+    test('anchors sit inside their sprites', () {
+      for (final d in TownArt.defs.values) {
+        expect(d.w, greaterThan(0), reason: d.name);
+        expect(d.h, greaterThan(0), reason: d.name);
+        expect(d.ax, inInclusiveRange(0, d.w), reason: d.name);
+        expect(d.ay, inInclusiveRange(0, d.h), reason: d.name);
+      }
+    });
+
+    test('workshop windows, wheel and roof marker sit on the building', () {
+      for (var i = 0; i < Balance.looms.length; i++) {
+        for (var t = 0; t < 4; t++) {
+          final d = TownArt.defs['shop${i}_t$t']!;
+          final box = Rect.fromLTWH(-d.ax, -d.ay, d.w, d.h);
+          expect(d.windows, isNotEmpty, reason: d.name);
+          for (final w in [...d.windows, d.wheel!, d.top!]) {
+            expect(box.contains(Offset(w.dx, w.dy)), isTrue, reason: d.name);
+          }
+        }
+      }
+      for (var k = 0; k < 4; k++) {
+        final d = TownArt.defs['house$k']!;
+        expect(d.windows, isNotEmpty);
+        expect(d.top!.dy, lessThan(-15));
       }
     });
 
     test('workshops grow taller at the big milestones', () {
       for (var i = 0; i < Balance.looms.length; i++) {
-        final heights = [
-          for (var t = 0; t < 4; t++) townSprites['shop${i}_t$t']![3],
+        final tops = [
+          for (var t = 0; t < 4; t++) TownArt.defs['shop${i}_t$t']!.top!.dy,
         ];
         for (var t = 1; t < 4; t++) {
-          expect(heights[t], greaterThanOrEqualTo(heights[t - 1]));
+          expect(tops[t], lessThan(tops[t - 1]), reason: 'loom $i tier $t');
         }
-        expect(heights[3], greaterThan(heights[0] + 15));
+        expect(tops[3], lessThan(tops[0] - 20));
       }
     });
   });
@@ -133,7 +131,7 @@ void main() {
       expect(TownWorld.carriers(const LoomState()), 0);
       expect(TownWorld.carriers(const LoomState(level: 1)), 1);
       expect(TownWorld.carriers(const LoomState(level: 50)), 2);
-      expect(TownWorld.carriers(const LoomState(level: 5000)), 3);
+      expect(TownWorld.carriers(const LoomState(level: 5000)), 4);
     });
 
     test('sleepwalkers grow with the town', () {
@@ -143,7 +141,7 @@ void main() {
         g = g.withLoom(i, const LoomState(level: 1));
       }
       expect(TownWorld.sleepwalkers(g), greaterThan(one));
-      expect(TownWorld.sleepwalkers(g), lessThanOrEqualTo(5));
+      expect(TownWorld.sleepwalkers(g), lessThanOrEqualTo(10));
     });
 
     test('next plot is the first locked loom', () {
@@ -196,7 +194,7 @@ void main() {
   });
 
   group('camera', () {
-    test('art pixels are whole physical pixels', () {
+    test('the town is drawn large enough to read on every phone', () {
       for (final (size, dpr) in [
         (const Size(360, 295), 3.0),
         (const Size(411, 395), 2.625),
@@ -204,9 +202,9 @@ void main() {
         (const Size(360, 190), 3.0),
       ]) {
         final cam = TownWorld.camera(size, dpr);
-        final physicalPerArt = cam.scale * dpr;
-        expect(physicalPerArt, closeTo(physicalPerArt.roundToDouble(), 1e-9));
-        expect(physicalPerArt, greaterThanOrEqualTo(1));
+        // The whole 212-unit-wide town fits across, no smaller than 80%.
+        expect(cam.viewW, lessThanOrEqualTo(212 / 0.8 + 1e-9));
+        expect(cam.scale, greaterThan(0));
       }
     });
 
@@ -220,11 +218,10 @@ void main() {
         final cam = TownWorld.camera(size, dpr);
         for (var i = 0; i < 8; i++) {
           final p = TownWorld.plotCenter(i);
-          final s = townSprites['shop${i}_t3']!;
-          final topLeft = cam.toScreen(p - Offset(s[4] + 0.0, s[5] + 0.0));
-          final bottomRight = cam.toScreen(
-            p + Offset(s[2] - s[4] + 0.0, s[3] - s[5] + 0.0),
-          );
+          final d = TownArt.defs['shop${i}_t3']!;
+          // The visible building: from its roof marker to its footing.
+          final topLeft = cam.toScreen(p + Offset(-d.ax + 8, d.top!.dy));
+          final bottomRight = cam.toScreen(p + Offset(d.w - d.ax - 8, 4));
           final box = Offset.zero & size;
           expect(box.contains(topLeft), isTrue, reason: '$size loom $i');
           expect(
@@ -251,9 +248,16 @@ void main() {
         g = g.withLoom(i, const LoomState(level: 1));
       }
       for (var i = 0; i < 8; i++) {
-        final p = TownWorld.plotCenter(i) + const Offset(0, -6);
-        expect(TownWorld.hitTest(p, g), i);
+        // Near the top of each roof, which nothing in front covers.
+        final top = TownArt.defs['shop${i}_t0']!.top!.dy;
+        final p = TownWorld.plotCenter(i) + Offset(0, top + 4);
+        expect(TownWorld.hitTest(p, g), i, reason: 'loom $i');
       }
+      // Where buildings overlap, the one in front wins.
+      expect(
+        TownWorld.hitTest(TownWorld.plotCenter(0) + const Offset(0, -6), g),
+        0,
+      );
       expect(TownWorld.hitTest(const Offset(0, -200), g), isNull);
     });
 

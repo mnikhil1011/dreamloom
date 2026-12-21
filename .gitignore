@@ -57,3 +57,4 @@ lib/firebase_options.dart
 config/release.env
 functions/node_modules/
 functions/lib/
+.claude/

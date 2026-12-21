@@ -38,7 +38,6 @@ flutter:
   assets:
     - assets/svg/
     - assets/audio/
-    - assets/sprites/
     - CREDITS.md
   fonts:
     - family: Baloo2

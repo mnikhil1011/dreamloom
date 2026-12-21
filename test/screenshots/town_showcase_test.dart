@@ -3,6 +3,7 @@ import 'dart:ui' as ui;
 
 import 'package:dreamloom/game/model/game_state.dart';
 import 'package:dreamloom/ui/town/town_fx.dart';
+import 'package:dreamloom/ui/town/town_art.dart';
 import 'package:dreamloom/ui/town/town_painter.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -19,7 +20,7 @@ void main() {
   const dpr = 3.0;
 
   setUpAll(() async {
-    await TownAtlas.load();
+    await TownArt.bake(6);
   });
 
   GameState town(List<LoomState> looms, {int global = 0}) {
@@ -52,7 +53,7 @@ void main() {
           fx: fx,
         ),
         clock: clock,
-        atlas: TownAtlas.image,
+        art: TownArt.current,
         dpr: dpr,
       ).paint(canvas, size);
       final image = await recorder.endRecording().toImage(

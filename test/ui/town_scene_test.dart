@@ -2,6 +2,7 @@ import 'dart:ui' as ui;
 
 import 'package:dreamloom/game/model/game_state.dart';
 import 'package:dreamloom/ui/town/town_fx.dart';
+import 'package:dreamloom/ui/town/town_art.dart';
 import 'package:dreamloom/ui/town/town_painter.dart';
 import 'package:dreamloom/ui/town/town_world.dart';
 import 'package:dreamloom/ui/widgets/town_scene.dart';
@@ -14,7 +15,7 @@ import '../helpers/app_harness.dart';
 /// showing up as a change in town.
 void main() {
   setUpAll(() async {
-    await TownAtlas.load();
+    await TownArt.bake(6);
   });
 
   Offset onScreen(WidgetTester tester, Offset world) {
@@ -139,7 +140,7 @@ void main() {
       TownPainter(
         snapshot: snapshot,
         clock: clock,
-        atlas: TownAtlas.image,
+        art: TownArt.current,
         dpr: 3,
       ).paint(canvas, size);
       return recorder.endRecording().toImage(size.width ~/ 1, size.height ~/ 1);

@@ -1,5 +1,4 @@
 import 'dart:math' as math;
-import 'dart:ui' as ui;
 
 import 'package:flutter/scheduler.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -10,6 +9,7 @@ import '../../app/theme.dart';
 import '../../config/balance.dart';
 import '../../game/engine/engine.dart';
 import '../../game/model/game_state.dart';
+import '../town/town_art.dart';
 import '../town/town_fx.dart';
 import '../town/town_painter.dart';
 import '../town/town_world.dart';
@@ -34,7 +34,7 @@ class TownSceneState extends ConsumerState<TownScene>
   final ValueNotifier<double> _clock = ValueNotifier(0);
   final List<TownFx> _fx = [];
   double _resumeAt = 0;
-  ui.Image? _atlas = TownAtlas.image;
+  TownArt? _art = TownArt.current;
 
   /// Effects currently showing, for tests.
   @visibleForTesting
@@ -53,17 +53,12 @@ class TownSceneState extends ConsumerState<TownScene>
   @override
   void initState() {
     super.initState();
-    if (_atlas == null) {
-      TownAtlas.load().then((img) {
-        if (mounted) setState(() => _atlas = img);
-      });
-    }
     if (widget.animate) {
       _ticker = createTicker((elapsed) {
         // A restarted ticker counts from zero again; carry on from where
         // the town stopped.
         final t = _resumeAt + elapsed.inMicroseconds / 1e6;
-        // ~30 fps is plenty for pixel art and kind to batteries.
+        // ~30 fps keeps the town smooth and is kind to batteries.
         if (t - _clock.value < 1 / 30) return;
         _clock.value = t;
         if (_fx.isNotEmpty && !_fx.any((f) => f.aliveAt(t))) {
@@ -93,6 +88,18 @@ class TownSceneState extends ConsumerState<TownScene>
     _ticker?.dispose();
     _clock.dispose();
     super.dispose();
+  }
+
+  /// Bakes the town art at this screen's resolution, once.
+  void _ensureArt(Size size, double dpr) {
+    final want = TownWorld.camera(size, dpr).scale * dpr;
+    final have = _art;
+    if (have != null && have.scale >= want.clamp(2.0, 6.0).ceilToDouble()) {
+      return;
+    }
+    TownArt.bake(want).then((art) {
+      if (mounted && art != _art) setState(() => _art = art);
+    });
   }
 
   void _onLooms(List<LoomState>? prev, List<LoomState> next) {
@@ -143,6 +150,8 @@ class TownSceneState extends ConsumerState<TownScene>
     return LayoutBuilder(
       builder: (context, box) {
         final size = box.biggest;
+        final dpr = MediaQuery.devicePixelRatioOf(context);
+        _ensureArt(size, dpr);
         return Stack(
           children: [
             Positioned.fill(
@@ -157,8 +166,8 @@ class TownSceneState extends ConsumerState<TownScene>
                       painter: TownPainter(
                         snapshot: snapshot,
                         clock: _clock,
-                        atlas: _atlas,
-                        dpr: MediaQuery.devicePixelRatioOf(context),
+                        art: _art,
+                        dpr: dpr,
                       ),
                     ),
                   ),

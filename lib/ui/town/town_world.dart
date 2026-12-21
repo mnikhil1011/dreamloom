@@ -4,7 +4,7 @@ import 'dart:ui';
 import '../../config/balance.dart';
 import '../../game/engine/economy.dart';
 import '../../game/model/game_state.dart';
-import 'sprites.g.dart';
+import 'town_art.dart';
 
 /// A tile on the isometric map, by column and row.
 typedef Tile = ({int c, int r});
@@ -104,13 +104,13 @@ abstract final class TownWorld {
   /// capped so the town never gets crowded.
   static int carriers(LoomState l) {
     if (!l.owned) return 0;
-    return math.min(1 + milestones(l.level) ~/ 2, 3);
+    return math.min(1 + milestones(l.level) ~/ 2, 4);
   }
 
-  /// Sleepwalking townsfolk: one more for every two looms owned.
+  /// Sleepwalking townsfolk: two to start, one more for every loom owned.
   static int sleepwalkers(GameState g) {
     final owned = g.looms.where((l) => l.owned).length;
-    return math.min(1 + owned ~/ 2, 5);
+    return math.min(2 + owned, 10);
   }
 
   /// The loom whose plot is next to unlock, or null when all are owned.
@@ -122,23 +122,22 @@ abstract final class TownWorld {
   }
 
   // ------------------------------------------------------------ camera
-  /// Fits the town in a viewport of [size] logical pixels. One art pixel
-  /// is a whole number of physical pixels, so the art stays crisp.
+  /// Fits the town in a viewport of [size] logical pixels. Wide enough to
+  /// read the townsfolk; shrinks a little if the view is too short for the
+  /// whole town, and crops beyond that (short views, like the other tabs,
+  /// show the middle of town at nearly the same zoom).
   static TownCamera camera(Size size, double dpr) {
     final physW = size.width * dpr;
     final physH = size.height * dpr;
-    // Zoom by width so the townsfolk are readable; shrink a step if the
-    // view is too short for the whole town, and crop beyond that (short
-    // views, like the other tabs, show the middle of town at the same zoom).
-    final byWidth = math.max(1, (physW / 212).floor());
-    final byHeight = (physH / 172).floor();
-    final k = math.max(1, math.min(byWidth, math.max(byHeight, byWidth - 1)));
+    final byWidth = physW / 212;
+    final byHeight = physH / 172;
+    final k = math.max(math.min(byWidth, byHeight), byWidth * 0.8);
     final artPerLogical = dpr / k;
     final viewW = size.width * artPerLogical;
     final viewH = size.height * artPerLogical;
-    // The town's buildings span about y = -95 (top of the clock tower) to
-    // y = +44 (front of the first workshop).
-    const contentTop = -96.0;
+    // The town's buildings span about y = -106 (top of the back grand
+    // hall) to y = +44 (front of the first workshop).
+    const contentTop = -104.0;
     const contentBottom = 46.0;
     double top;
     if (viewH >= contentBottom - contentTop + 8) {
@@ -254,16 +253,30 @@ abstract final class TownWorld {
     for (var i = 0; i < plots.length; i++) {
       final p = plotCenter(i);
       final level = g.looms[i].level;
-      final name = level > 0 ? workshopSprite(i, level) : 'plot';
-      final s = townSprites[name]!;
-      // Sprite box, a little generous for small fingers.
-      final rect = Rect.fromLTWH(
-        p.dx - s[4] - 2,
-        p.dy - s[5] - 2,
-        s[2] + 4.0,
-        s[5] + 10.0,
-      );
-      if (rect.contains(world) && p.dy > bestY) {
+      final bool hit;
+      if (level > 0) {
+        // The building's outline: its walls, then the roof narrowing to
+        // the top, with a little room for fingers.
+        final t = tier(level);
+        final top = TownArt.defs[workshopSprite(i, level)]!.top!.dy;
+        final hw = const [10.0, 12.0, 12.5, 14.0][t] + 3;
+        final roofStart = -const [11.0, 17.2, 17.2, 20.2][t] - hw / 2;
+        final rel = world - p;
+        var inside =
+            rel.dx.abs() <= hw && rel.dy <= hw / 2 + 3 && rel.dy >= top;
+        if (inside && rel.dy < roofStart) {
+          inside = rel.dx.abs() <= hw * (rel.dy - top) / (roofStart - top);
+        }
+        hit = inside;
+      } else {
+        // Plots get the whole tile.
+        hit = Rect.fromCenter(
+          center: p + const Offset(0, -3),
+          width: 30,
+          height: 22,
+        ).contains(world);
+      }
+      if (hit && p.dy > bestY) {
         best = i;
         bestY = p.dy;
       }

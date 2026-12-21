@@ -9,9 +9,9 @@ Flutter from [SPEC.md](SPEC.md).
 |---|---|---|---|
 | ![](docs/town/grow_1_start.png) | ![](docs/town/grow_2_first_minutes.png) | ![](docs/town/grow_3_mid.png) | ![](docs/town/grow_4_late.png) |
 
-All pixel art is original, drawn by `tool/gen_sprites.py`. Run it after
-changing a sprite; `CAPTURE_SCREENSHOTS=1 flutter test test/screenshots`
-re-renders these pictures and the store screenshots.
+All town art is original vector art drawn in code
+(`lib/ui/town/town_art.dart`). `CAPTURE_SCREENSHOTS=1 flutter test
+test/screenshots` re-renders these pictures and the store screenshots.
 
 ## Run it
 ```
