@@ -1,0 +1,5 @@
+12-21 18:21:54.849 E/ActivityManager(  526): ANR in com.google.android.apps.nexuslauncher (com.google.android.apps.nexuslauncher/.NexusLauncherActivity)
+12-21 18:21:56.090 D/CoreBackPreview(  526): Window{fc4f73c u0 Application Not Responding: com.google.android.apps.nexuslauncher}: Setting back callback OnBackInvokedCallbackInfo{mCallback=android.window.WindowOnBackInvokedDispatcher$OnBackInvokedCallbackWrapper@9b5052b, mPriority=0, mIsAnimationCallback=false}
+12-21 18:22:06.388 E/ActivityManager(  526): ANR in com.google.android.gms.persistent
+12-21 18:28:20.714 D/CoreBackPreview(  526): Window{fc4f73c u0 Application Not Responding: com.google.android.apps.nexuslauncher}: Setting back callback null
+12-21 18:28:20.740 W/InputManager-JNI(  526): Input channel object 'fc4f73c Application Not Responding: com.google.android.apps.nexuslauncher (client)' was disposed without first being removed with the input manager!

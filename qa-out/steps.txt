@@ -1,0 +1,153 @@
+=== [18:21:48] install
+Performing Streamed Install
+Success
+=== [18:22:00] 1. first launch (cold)
+Starting: Intent { cmp=com.dreamloom.idle/.MainActivity }
+Status: ok
+LaunchState: COLD
+Activity: com.dreamloom.idle/.MainActivity
+TotalTime: 3082
+WaitTime: 3102
+Complete
+=== [18:22:21]   process alive
+=== [18:22:21] 2. tutorial: tap the first loom many times, then try buying
+=== [18:22:25]   (no 'Flying dreams' on screen)
+=== [18:22:29]   (no 'Flying dreams' on screen)
+=== [18:22:33]   (no 'Flying dreams' on screen)
+=== [18:22:36]   (no 'Flying dreams' on screen)
+=== [18:22:40]   (no 'Flying dreams' on screen)
+=== [18:22:43]   (no 'Flying dreams' on screen)
+=== [18:22:47]   (no 'Flying dreams' on screen)
+=== [18:22:50]   (no 'Flying dreams' on screen)
+=== [18:22:53]   (no 'Flying dreams' on screen)
+=== [18:22:57]   (no 'Flying dreams' on screen)
+=== [18:23:01]   (no 'Flying dreams' on screen)
+=== [18:23:05]   (no 'Flying dreams' on screen)
+=== [18:23:09]   (no 'Flying dreams' on screen)
+=== [18:23:13]   (no 'Flying dreams' on screen)
+=== [18:23:18]   (no 'Flying dreams' on screen)
+=== [18:23:22]   (no 'Flying dreams' on screen)
+=== [18:23:26]   (no 'Flying dreams' on screen)
+=== [18:23:29]   (no 'Flying dreams' on screen)
+=== [18:23:33]   (no 'Flying dreams' on screen)
+=== [18:23:37]   (no 'Flying dreams' on screen)
+=== [18:23:41]   (no 'Flying dreams' on screen)
+=== [18:23:46]   (no 'Flying dreams' on screen)
+=== [18:23:49]   (no 'Flying dreams' on screen)
+=== [18:23:53]   (no 'Flying dreams' on screen)
+=== [18:23:58]   (no 'Flying dreams' on screen)
+=== [18:24:05]   (no 'Buy' on screen)
+=== [18:24:10]   (no 'Level up' on screen)
+=== [18:24:15]   (no 'Unlock' on screen)
+=== [18:24:21]   (no 'Sweet dreams' on screen)
+=== [18:24:26]   (no 'Flying dreams' on screen)
+=== [18:24:30]   (no 'Flying dreams' on screen)
+=== [18:24:35]   (no 'Flying dreams' on screen)
+=== [18:24:39]   (no 'Flying dreams' on screen)
+=== [18:24:43]   (no 'Flying dreams' on screen)
+=== [18:24:46]   (no 'Flying dreams' on screen)
+=== [18:24:50]   (no 'Flying dreams' on screen)
+=== [18:24:53]   (no 'Flying dreams' on screen)
+=== [18:24:56]   (no 'Flying dreams' on screen)
+=== [18:25:00]   (no 'Flying dreams' on screen)
+=== [18:25:03]   (no 'Flying dreams' on screen)
+=== [18:25:07]   (no 'Flying dreams' on screen)
+=== [18:25:10]   (no 'Flying dreams' on screen)
+=== [18:25:14]   (no 'Flying dreams' on screen)
+=== [18:25:18]   (no 'Flying dreams' on screen)
+=== [18:25:21]   (no 'Flying dreams' on screen)
+=== [18:25:25]   (no 'Flying dreams' on screen)
+=== [18:25:29]   (no 'Flying dreams' on screen)
+=== [18:25:32]   (no 'Flying dreams' on screen)
+=== [18:25:36]   (no 'Flying dreams' on screen)
+=== [18:25:39]   (no 'Flying dreams' on screen)
+=== [18:25:43]   (no 'Flying dreams' on screen)
+=== [18:25:46]   (no 'Flying dreams' on screen)
+=== [18:25:49]   (no 'Flying dreams' on screen)
+=== [18:25:52]   (no 'Flying dreams' on screen)
+=== [18:25:56]   (no 'Flying dreams' on screen)
+=== [18:25:59]   (no 'Flying dreams' on screen)
+=== [18:26:03]   (no 'Flying dreams' on screen)
+=== [18:26:07]   (no 'Flying dreams' on screen)
+=== [18:26:11]   (no 'Flying dreams' on screen)
+=== [18:26:15]   (no 'Flying dreams' on screen)
+=== [18:26:18]   (no 'Flying dreams' on screen)
+=== [18:26:22]   (no 'Flying dreams' on screen)
+=== [18:26:25]   (no 'Flying dreams' on screen)
+=== [18:26:28]   (no 'Flying dreams' on screen)
+=== [18:26:32]   (no 'Flying dreams' on screen)
+=== [18:26:35]   (no 'Flying dreams' on screen)
+=== [18:26:39]   (no 'Flying dreams' on screen)
+=== [18:26:42]   (no 'Flying dreams' on screen)
+=== [18:26:46]   (no 'Flying dreams' on screen)
+=== [18:26:50] 3. rapid taps on one spot (40 taps, no delay)
+=== [18:26:57]   process alive
+=== [18:26:57] 4. every tab
+=== [18:27:00]   (no 'Town' on screen)
+=== [18:27:08]   (no 'Upgrades' on screen)
+=== [18:27:17]   (no 'Helpers' on screen)
+=== [18:27:25]   (no 'Dawn' on screen)
+=== [18:27:33]   (no 'Shop' on screen)
+=== [18:27:40]   (no 'Town' on screen)
+=== [18:27:43]   (no 'Achievements' on screen)
+=== [18:27:52]   (no 'Friends' on screen)
+=== [18:28:00]   (no 'Settings' on screen)
+=== [18:28:06] 5. kill and reopen
+=== [18:28:20]   process alive
+=== [18:28:20] 6. home, background 75 s, return (welcome back needs helpers)
+=== [18:29:44]   process alive
+=== [18:29:44] 7. clock forward 3 hours while backgrounded
+Mon Dec 21 21:29:46 UTC 2026
+=== [18:29:55]   process alive
+=== [18:29:55] 8. clock back 6 hours while running
+Mon Dec 21 15:29:55 UTC 2026
+=== [18:30:04]   process alive
+=== [18:30:15]   process alive
+=== [18:30:16] 9. airplane mode
+=== [18:30:30]   process alive
+=== [18:30:33]   tapped 'Shop' at 288 608
+=== [18:30:38]   (no 'Watch ad' on screen)
+=== [18:30:49]   process alive
+=== [18:30:52]   (no 'Restore purchases' on screen)
+=== [18:30:59]   process alive
+=== [18:31:02]   tapped 'Friends' at 244 54
+=== [18:31:10]   tapped 'Share' at 164 328
+=== [18:31:16]   process alive
+=== [18:31:25] 10. rotation (app is portrait-locked)
+=== [18:31:31]   process alive
+=== [18:31:33] 11. font scale 1.6 and 2.0
+=== [18:31:41]   process alive
+=== [18:31:44]   tapped 'Shop' at 288 608
+=== [18:31:55]   process alive
+=== [18:31:58]   tapped 'Town' at 160 175
+=== [18:32:06] 12. small screen 480x854 @ 240dpi (320 dp wide)
+=== [18:32:15]   process alive
+=== [18:32:18]   tapped 'Upgrades' at 144 806
+=== [18:32:28]   tapped 'Shop' at 432 806
+=== [18:32:37]   tapped 'Dawn' at 240 563
+=== [18:32:42] 13. tablet 1600x2560 @ 320dpi
+=== [18:32:55]   process alive
+=== [18:32:58]   tapped 'Town' at 800 358
+=== [18:33:10] 14. low memory: trim-memory signals
+=== [18:33:13]   process alive
+=== [18:33:16] 15. process death in background, return from recents
+=== [18:33:18]   killed
+=== [18:33:30]   process alive
+=== [18:33:30] 16. monkey: 4000 random events, 30 ms apart
+Events injected: 4000
+:Sending rotation degree=0, persist=false
+:Dropped: keys=0 pointers=0 trackballs=0 flips=15 rotations=0
+## Network stats: elapsed time=63981ms (0ms mobile, 0ms wifi, 63981ms not connected)
+// Monkey finished
+=== [18:34:45]   process alive
+=== [18:34:45] 17. second monkey with seed 7, faster
+Events injected: 3000
+:Sending rotation degree=0, persist=false
+:Dropped: keys=0 pointers=0 trackballs=0 flips=5 rotations=0
+## Network stats: elapsed time=21564ms (0ms mobile, 0ms wifi, 21564ms not connected)
+// Monkey finished
+=== [18:35:15]   process alive
+=== [18:35:15] 18. save file
+run-as: package not debuggable: com.dreamloom.idle
+=== [18:35:16] summary
+0

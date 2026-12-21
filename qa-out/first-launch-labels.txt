@@ -1,0 +1,3 @@
+"Pixel Launcher isn't responding" [40,258][280,304] false
+'Close app' [16,319][304,367] true
+'Wait' [16,367][304,415] true
