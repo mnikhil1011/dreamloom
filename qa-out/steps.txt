@@ -1,0 +1,195 @@
+=== [18:58:21] install
+Performing Streamed Install
+Success
+=== [18:59:33] 0. let the emulator settle
+=== [19:00:20] 1. first launch (cold)
+Starting: Intent { cmp=com.dreamloom.idle/.MainActivity }
+Status: ok
+Activity: com.dreamloom.idle/.MainActivity
+ThisTime: 1527
+TotalTime: 1527
+WaitTime: 1609
+Complete
+=== [19:00:34]   process alive
+=== [19:00:34] 2. play the tutorial by tapping (about 5 minutes)
+=== [19:00:34]   loom at '', buy at ''
+=== [19:00:37]   (no 'Unlock' on screen)
+=== [19:00:40]   tapped 'Unlock' at 540 1763
+=== [19:00:45]   tapped 'Unlock' at 540 1763
+=== [19:00:49]   tapped 'Unlock' at 540 1763
+=== [19:00:55]   Dreamlight 0
+=== [19:00:58]   tapped 'Unlock' at 540 1763
+=== [19:01:00]   tapped 'Unlock' at 540 1763
+=== [19:01:03]   tapped 'Unlock' at 540 1763
+=== [19:01:06]   tapped 'Unlock' at 540 1763
+=== [19:01:10]   Dreamlight 0
+=== [19:01:12]   tapped 'Unlock' at 540 1763
+=== [19:01:15]   tapped 'Unlock' at 540 1763
+=== [19:01:18]   tapped 'Unlock' at 540 1763
+=== [19:01:21]   tapped 'Unlock' at 540 1763
+=== [19:01:25]   Dreamlight 0
+=== [19:01:28]   tapped 'Unlock' at 540 1763
+=== [19:01:30]   tapped 'Unlock' at 540 1763
+=== [19:01:33]   tapped 'Unlock' at 540 1763
+=== [19:01:36]   tapped 'Unlock' at 540 1763
+=== [19:01:40]   Dreamlight 0
+=== [19:01:42]   tapped 'Unlock' at 540 1763
+=== [19:01:45]   tapped 'Unlock' at 540 1763
+=== [19:01:47]   tapped 'Unlock' at 540 1763
+=== [19:01:50]   tapped 'Unlock' at 540 1763
+=== [19:01:54]   Dreamlight 0
+=== [19:01:57]   tapped 'Unlock' at 540 1763
+=== [19:02:00]   tapped 'Unlock' at 540 1763
+=== [19:02:03]   tapped 'Unlock' at 540 1763
+=== [19:02:06]   tapped 'Unlock' at 540 1763
+=== [19:02:10]   Dreamlight 0
+=== [19:02:12]   tapped 'Unlock' at 540 1763
+=== [19:02:15]   tapped 'Unlock' at 540 1763
+=== [19:02:18]   tapped 'Unlock' at 540 1763
+=== [19:02:20]   tapped 'Unlock' at 540 1763
+=== [19:02:24]   Dreamlight 0
+=== [19:02:27]   tapped 'Unlock' at 540 1763
+=== [19:02:30]   tapped 'Unlock' at 540 1763
+=== [19:02:32]   tapped 'Unlock' at 540 1763
+=== [19:02:35]   tapped 'Unlock' at 540 1763
+=== [19:02:38]   Dreamlight 0
+=== [19:02:41]   tapped 'Unlock' at 540 1763
+=== [19:02:43]   tapped 'Unlock' at 540 1763
+=== [19:02:46]   tapped 'Unlock' at 540 1763
+=== [19:02:49]   tapped 'Unlock' at 540 1763
+=== [19:02:53]   Dreamlight 0
+=== [19:02:55]   tapped 'Unlock' at 540 1763
+=== [19:02:58]   tapped 'Unlock' at 540 1763
+=== [19:03:00]   tapped 'Unlock' at 540 1763
+=== [19:03:03]   tapped 'Unlock' at 540 1763
+=== [19:03:07]   Dreamlight 0
+=== [19:03:10]   tapped 'Unlock' at 540 1763
+=== [19:03:12]   tapped 'Unlock' at 540 1763
+=== [19:03:15]   tapped 'Unlock' at 540 1763
+=== [19:03:18]   tapped 'Unlock' at 540 1763
+=== [19:03:22]   Dreamlight 0
+=== [19:03:24]   tapped 'Unlock' at 540 1763
+=== [19:03:27]   tapped 'Unlock' at 540 1763
+=== [19:03:29]   tapped 'Unlock' at 540 1763
+=== [19:03:33]   tapped 'Unlock' at 540 1763
+=== [19:03:37]   Dreamlight 0
+=== [19:03:40]   tapped 'Unlock' at 540 1763
+=== [19:03:43]   tapped 'Unlock' at 540 1763
+=== [19:03:45]   tapped 'Unlock' at 540 1763
+=== [19:03:48]   tapped 'Unlock' at 540 1763
+=== [19:03:52]   Dreamlight 0
+=== [19:03:55]   tapped 'Unlock' at 540 1763
+=== [19:03:57]   tapped 'Unlock' at 540 1763
+=== [19:04:00]   tapped 'Unlock' at 540 1763
+=== [19:04:03]   tapped 'Unlock' at 540 1763
+=== [19:04:07]   Dreamlight 0
+=== [19:04:10]   tapped 'Unlock' at 540 1763
+=== [19:04:13]   tapped 'Unlock' at 540 1763
+=== [19:04:15]   tapped 'Unlock' at 540 1763
+=== [19:04:18]   tapped 'Unlock' at 540 1763
+=== [19:04:21]   Dreamlight 0
+=== [19:04:24]   tapped 'Unlock' at 540 1763
+=== [19:04:27]   tapped 'Unlock' at 540 1763
+=== [19:04:29]   tapped 'Unlock' at 540 1763
+=== [19:04:32]   tapped 'Unlock' at 540 1763
+=== [19:04:36]   Dreamlight 0
+=== [19:04:38]   tapped 'Unlock' at 540 1763
+=== [19:04:41]   tapped 'Unlock' at 540 1763
+=== [19:04:44]   tapped 'Unlock' at 540 1763
+=== [19:04:46]   tapped 'Unlock' at 540 1763
+=== [19:04:50]   Dreamlight 0
+=== [19:04:53]   tapped 'Unlock' at 540 1763
+=== [19:04:56]   tapped 'Unlock' at 540 1763
+=== [19:04:58]   tapped 'Unlock' at 540 1763
+=== [19:05:01]   tapped 'Unlock' at 540 1763
+=== [19:05:05]   Dreamlight 0
+=== [19:05:09]   tapped 'Unlock' at 540 1763
+=== [19:05:11]   tapped 'Unlock' at 540 1763
+=== [19:05:14]   tapped 'Unlock' at 540 1763
+=== [19:05:16]   tapped 'Unlock' at 540 1763
+=== [19:05:20]   Dreamlight 0
+=== [19:05:23]   tapped 'Unlock' at 540 1763
+=== [19:05:25]   tapped 'Unlock' at 540 1763
+=== [19:05:28]   tapped 'Unlock' at 540 1763
+=== [19:05:30]   tapped 'Unlock' at 540 1763
+=== [19:05:34]   Dreamlight 0
+=== [19:05:40]   tapped 'Helpers' at 540 2190
+=== [19:05:44]   (no 'Hire' on screen)
+=== [19:05:50]   tapped 'Upgrades' at 324 2190
+=== [19:05:58]   tapped 'Town' at 540 460
+=== [19:06:02]   Dreamlight 0
+=== [19:06:02] 3. rapid taps on one spot (40 taps, no delay)
+=== [19:06:18]   process alive
+=== [19:06:18] 3b. kill with Welcome back open, before Collect
+=== [19:07:46]   Dreamlight 0
+=== [19:08:04]   after reopen: 
+=== [19:08:07]   (no 'Collect' on screen)
+=== [19:08:11]   Dreamlight 0
+=== [19:08:11] 4. every tab
+=== [19:08:17]   tapped 'Town' at 540 733
+=== [19:08:26]   tapped 'Upgrades' at 324 2190
+=== [19:08:35]   tapped 'Helpers' at 540 2190
+=== [19:08:44]   tapped 'Dawn' at 756 2190
+=== [19:08:53]   tapped 'Shop' at 972 2190
+=== [19:09:00]   tapped 'Town' at 540 460
+=== [19:09:03]   tapped 'Achievements' at 754 142
+=== [19:09:12]   tapped 'Friends' at 880 142
+=== [19:09:20]   tapped 'Settings' at 1006 142
+=== [19:09:26] 5. kill and reopen
+=== [19:09:38]   process alive
+=== [19:09:38] 6. home, background 75 s, return (welcome back needs helpers)
+=== [19:11:02]   process alive
+=== [19:11:02] 7. clock forward 3 hours while backgrounded
+Mon Dec 21 22:11:04 UTC 2026
+=== [19:11:14]   process alive
+=== [19:11:14] 8. clock back 6 hours while running
+Mon Dec 21 16:11:13 UTC 2026
+=== [19:11:22]   process alive
+=== [19:11:33]   process alive
+=== [19:11:33] 9. airplane mode
+=== [19:11:48]   process alive
+=== [19:11:50]   (no 'Shop' on screen)
+=== [19:11:55]   (no 'Watch ad' on screen)
+=== [19:12:06]   process alive
+=== [19:12:08]   (no 'Restore purchases' on screen)
+=== [19:12:16]   process alive
+=== [19:12:18]   tapped 'Friends' at 880 142
+=== [19:12:26]   tapped 'Share' at 550 1544
+=== [19:12:32]   process alive
+=== [19:12:41] 10. rotation (app is portrait-locked)
+=== [19:12:47]   process alive
+=== [19:12:50] 11. font scale 1.6 and 2.0
+=== [19:12:57]   process alive
+=== [19:13:00]   tapped 'Shop' at 972 2190
+=== [19:13:10]   process alive
+=== [19:13:12]   tapped 'Town' at 540 549
+=== [19:13:19] 12. small screen 480x854 @ 240dpi (320 dp wide)
+=== [19:13:27]   process alive
+=== [19:13:30]   tapped 'Upgrades' at 144 707
+=== [19:13:37]   tapped 'Shop' at 432 707
+=== [19:13:43]   tapped 'Dawn' at 240 538
+=== [19:13:47] 13. tablet 1600x2560 @ 320dpi
+=== [19:13:55]   process alive
+=== [19:13:56]   (no 'Town' on screen)
+=== [19:14:06] 14. low memory: trim-memory signals
+=== [19:14:09]   process alive
+=== [19:14:13] 15. process death in background, return from recents
+=== [19:14:26]   process alive
+=== [19:14:26] 16. monkey: 4000 random events, 30 ms apart
+Events injected: 4000
+:Sending rotation degree=0, persist=false
+:Dropped: keys=1 pointers=19 trackballs=0 flips=15 rotations=0
+## Network stats: elapsed time=82469ms (0ms mobile, 0ms wifi, 82469ms not connected)
+// Monkey finished
+=== [19:16:00]   process alive
+=== [19:16:00] 17. second monkey with seed 7, faster
+Events injected: 3000
+:Sending rotation degree=0, persist=false
+:Dropped: keys=0 pointers=22 trackballs=0 flips=5 rotations=0
+## Network stats: elapsed time=50686ms (0ms mobile, 0ms wifi, 50686ms not connected)
+// Monkey finished
+=== [19:17:01]   process alive
+=== [19:17:01] 18. save file
+run-as: package not debuggable: com.dreamloom.idle
+=== [19:17:06] summary
+0
