@@ -33,6 +33,50 @@ every 1, 2 and 4 s.
 - The server records how many rewards were granted, so restoring an old backup never pays stars twice.
 - "A reinstall on the same account doesn't count": a player can be linked to an inviter only once, and the restored save remembers that its code was already used, so the app won't send it again. A player who wipes the app gets a new anonymous ID, and the server can't tell them apart without a device ID, which the privacy policy promises not to collect. The first-Dawn gate (an hour or more of play per fake friend) and the 10-a-day cap keep this costly, and rewards are in-game only.
 
+## Art direction: a living pixel-art town
+- Feedback asked for a town that looks alive, with every purchase visible
+  on the map. The town is now the main screen (46% of the height on the
+  Town tab, 22% on the others, at the same zoom).
+- Style: crisp original pixel art on a 2.5D isometric map, at night, in the
+  game's palette. Pixel art suits a procedural, license-free pipeline: every
+  sprite is drawn by `tool/gen_sprites.py` from shapes and hand-typed pixel
+  grids, so nothing is copied and there are no asset licences to track.
+  Style references (busy tycoon towns) informed only the feel; no layout,
+  art or characters were taken from any game.
+- One art pixel is always a whole number of physical pixels (`TownWorld.camera`),
+  so the art never blurs.
+- What changes on the map:
+  - Buying a loom: a scaffold goes up, the workshop rises from the
+    ground, then confetti.
+  - Level 25, 100 and 300: the workshop rebuilds bigger (hut, hall, hall
+    with tower, grand hall with gold trim), with scaffolding.
+  - Every other milestone: a burst and a ring.
+  - Each level: the workshop hops and sparkles.
+  - Hiring a helper: the helper drops in and works at the door.
+  - Loom upgrades 1-3: lanterns, a flower bed, then a golden banner.
+  - Global upgrades: lamp posts in the gardens.
+  - Dream carriers (in the loom's colour) walk from cottages to the
+    workshop to the well. There are more of them at milestones, capped
+    at 3 per loom.
+  - Sleepwalkers wander the ring road. There are more as the town grows.
+  - Cottage windows light up with total levels.
+  - Chimney puffs come from working looms, and dream bubbles float up
+    from the cottages.
+  - A bobbing arrow marks idle manual looms and the next affordable plot.
+  - Boost: gold sparkles and faster carriers.
+  - Night sky: clouds, twinkling stars, shooting stars and fireflies.
+- Tapping a workshop spins its loom. Tapping the next plot buys it when
+  affordable; plots further along can't be bought out of order.
+- Motion is pure: every position is a function of the scene clock, so the
+  painter keeps no per-frame state and the tests can check it.
+- Performance: one sprite atlas (512x256), ground tiles in a single
+  `drawAtlas` call, a repaint every 30 fps tick without a widget rebuild
+  (the clock is the painter's `repaint` listenable), and no allocation
+  inside the game ticker. About 1 ms of painting per frame, measured in the
+  debug test VM.
+- Reduced motion (the system's "remove animations" setting) freezes the
+  scene. Purchases still change the map, without effects.
+
 ## Packages beyond the stack table
 - `share_plus` for the share sheet (the spec's Share button).
 - `in_app_purchase_android` to consume star packs explicitly after granting them (so a crash between payment and grant never loses stars).

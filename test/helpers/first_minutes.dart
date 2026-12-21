@@ -48,13 +48,14 @@ Future<FirstMinutesLog> playFirstMinutes(
   double elapsed() => h.clock.now().difference(start).inMilliseconds / 1000.0;
   var nextMinute = 60.0;
 
+  /// Taps [key], scrolling the list to it like a player would. Only
+  /// fails when the control does not exist in the current tab.
   Future<bool> tapIfShown(String key) async {
     final f = find.byKey(Key(key));
-    if (f.evaluate().isEmpty) return false;
-    final hit = f.hitTestable();
-    if (hit.evaluate().isEmpty) {
+    if (f.hitTestable().evaluate().isEmpty) {
       await h.scrollTo(tester, f);
     }
+    if (f.evaluate().isEmpty) return false;
     if (f.hitTestable().evaluate().isEmpty) return false;
     await tester.tap(f.first, warnIfMissed: false);
     await tester.pump();

@@ -1,4 +1,5 @@
 import 'dart:math' as math;
+import 'dart:ui' as ui;
 
 import 'package:flutter/scheduler.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -8,54 +9,137 @@ import '../../app/game_controller.dart';
 import '../../app/theme.dart';
 import '../../config/balance.dart';
 import '../../game/engine/engine.dart';
-import '../painters/town_painter.dart';
+import '../../game/model/game_state.dart';
+import '../town/town_fx.dart';
+import '../town/town_painter.dart';
+import '../town/town_world.dart';
 import 'common.dart';
 
-/// The night skyline in the top third of the screen. Windows light up as
-/// looms are bought, wisps drift to the workshop and nightmares float in.
+/// The living town: every workshop on the map, townsfolk at work, and a
+/// visible change for every purchase. Tapping a workshop spins its loom;
+/// tapping the next plot buys it when you can afford it.
 class TownScene extends ConsumerStatefulWidget {
   const TownScene({super.key, this.animate = true});
 
-  /// Off in widget tests so frames settle.
+  /// Off in widget tests so frames settle; changes still show, frozen.
   final bool animate;
 
   @override
-  ConsumerState<TownScene> createState() => _TownSceneState();
+  ConsumerState<TownScene> createState() => TownSceneState();
 }
 
-class _TownSceneState extends ConsumerState<TownScene>
+class TownSceneState extends ConsumerState<TownScene>
     with SingleTickerProviderStateMixin {
   Ticker? _ticker;
-  double _time = 0;
+  final ValueNotifier<double> _clock = ValueNotifier(0);
+  final List<TownFx> _fx = [];
+  double _resumeAt = 0;
+  ui.Image? _atlas = TownAtlas.image;
+
+  /// Effects currently showing, for tests.
+  @visibleForTesting
+  List<TownFx> get effects => List.unmodifiable(_fx);
+
+  /// Whether the town is animating, for tests.
+  @visibleForTesting
+  bool get ticking => _ticker?.isActive ?? false;
+
+  /// The scene clock in seconds, for tests.
+  @visibleForTesting
+  double get clock => _clock.value;
+
+  bool get _motion => !(MediaQuery.maybeDisableAnimationsOf(context) ?? false);
 
   @override
   void initState() {
     super.initState();
+    if (_atlas == null) {
+      TownAtlas.load().then((img) {
+        if (mounted) setState(() => _atlas = img);
+      });
+    }
     if (widget.animate) {
       _ticker = createTicker((elapsed) {
-        // Repaint at ~30 fps; the scene is slow and gentle.
-        final t = elapsed.inMilliseconds / 1000;
-        if (t - _time >= 1 / 30) setState(() => _time = t);
-      })..start();
+        // A restarted ticker counts from zero again; carry on from where
+        // the town stopped.
+        final t = _resumeAt + elapsed.inMicroseconds / 1e6;
+        // ~30 fps is plenty for pixel art and kind to batteries.
+        if (t - _clock.value < 1 / 30) return;
+        _clock.value = t;
+        if (_fx.isNotEmpty && !_fx.any((f) => f.aliveAt(t))) {
+          setState(_fx.clear);
+        }
+      });
+    }
+  }
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    // With "remove animations" on, the town holds still and asks for no
+    // frames at all; it still repaints when the game changes.
+    final ticker = _ticker;
+    if (ticker == null) return;
+    if (_motion && !ticker.isActive) {
+      _resumeAt = _clock.value;
+      ticker.start();
+    } else if (!_motion && ticker.isActive) {
+      ticker.stop();
     }
   }
 
   @override
   void dispose() {
     _ticker?.dispose();
+    _clock.dispose();
     super.dispose();
+  }
+
+  void _onLooms(List<LoomState>? prev, List<LoomState> next) {
+    if (prev == null || !_motion) return;
+    final added = TownFx.diff(prev, next, _clock.value);
+    if (added.isEmpty) return;
+    setState(() {
+      _fx.removeWhere((f) => !f.aliveAt(_clock.value));
+      _fx.addAll(added);
+    });
+  }
+
+  void _onTap(TapUpDetails d, Size size) {
+    final g = ref.read(gameProvider).game!;
+    final cam = TownWorld.camera(size, MediaQuery.devicePixelRatioOf(context));
+    final i = TownWorld.hitTest(cam.toWorld(d.localPosition), g);
+    if (i == null) return;
+    final c = ref.read(gameProvider.notifier);
+    if (g.looms[i].owned) {
+      if (!g.looms[i].hasHelper && !g.looms[i].running && _motion) {
+        setState(() => _fx.add(TownFx(FxKind.tap, i, _clock.value)));
+      }
+      c.tapLoom(i);
+    } else if (i == TownWorld.nextPlot(g) && Engine.canBuy(g, i, BuyMode.x1)) {
+      c.buyLoom(i, mode: BuyMode.x1);
+    }
   }
 
   @override
   Widget build(BuildContext context) {
-    final model = ref.watch(gameProvider);
-    final g = model.game!;
+    ref.listen(gameProvider.select((m) => m.game!.looms), _onLooms);
+    final g = ref.watch(gameProvider.select((m) => m.game!));
     final c = ref.read(gameProvider.notifier);
     final levels = g.looms.fold<int>(0, (n, l) => n + l.level);
     final owned = g.looms.where((l) => l.owned).length;
-    // Lights grow with total levels; a full town around 8 x 100 levels.
-    final lit = math.min(1.0, 0.06 + levels / (Balance.looms.length * 100));
+    // Cottage lights come on as the town grows.
+    final lit = math.min(1.0, 0.1 + levels / (Balance.looms.length * 60));
     final boosted = Engine.isBoosted(g, c.now);
+    final next = TownWorld.nextPlot(g);
+    final snapshot = TownSnapshot(
+      game: g,
+      boosted: boosted,
+      aurora: Engine.hasAurora(g),
+      litFraction: lit,
+      affordableNext: next != null && Engine.canBuy(g, next, BuyMode.x1),
+      fx: List.of(_fx),
+    );
     return LayoutBuilder(
       builder: (context, box) {
         final size = box.biggest;
@@ -64,24 +148,33 @@ class _TownSceneState extends ConsumerState<TownScene>
             Positioned.fill(
               child: Semantics(
                 label: 'The sleeping town, $owned of 8 dream looms working',
-                child: CustomPaint(
-                  painter: TownPainter(
-                    time: _time,
-                    litFraction: lit,
-                    wisps: owned * 2,
-                    aurora: Engine.hasAurora(g),
-                    boosted: boosted,
+                child: GestureDetector(
+                  key: const Key('town-map'),
+                  behavior: HitTestBehavior.opaque,
+                  onTapUp: (d) => _onTap(d, size),
+                  child: RepaintBoundary(
+                    child: CustomPaint(
+                      painter: TownPainter(
+                        snapshot: snapshot,
+                        clock: _clock,
+                        atlas: _atlas,
+                        dpr: MediaQuery.devicePixelRatioOf(context),
+                      ),
+                    ),
                   ),
                 ),
               ),
             ),
             if (g.nightmareVisible)
-              _Nightmare(
-                key: const Key('nightmare'),
-                area: size,
-                time: _time,
-                lifeLeft: g.nightmareLeft,
-                onTap: c.tapNightmare,
+              ValueListenableBuilder<double>(
+                valueListenable: _clock,
+                builder: (context, t, _) => _Nightmare(
+                  key: const Key('nightmare'),
+                  area: size,
+                  time: t,
+                  lifeLeft: g.nightmareLeft,
+                  onTap: c.tapNightmare,
+                ),
               ),
             if (boosted)
               Positioned(
@@ -125,11 +218,11 @@ class _Nightmare extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    const size = 64.0;
+    const size = 56.0;
     // Drifts across the sky and wobbles; fades out in its last seconds.
     final progress = 1 - lifeLeft / Balance.nightmareLifetimeSeconds;
-    final x = (area.width - size) * (0.1 + 0.8 * progress);
-    final y = area.height * 0.25 + math.sin(time * 2) * 10;
+    final x = (area.width - size - 16) * (0.1 + 0.8 * progress);
+    final y = math.min(area.height * 0.12, 40.0) + math.sin(time * 2) * 8;
     final opacity = lifeLeft < 3 ? (lifeLeft / 3).clamp(0.0, 1.0) : 1.0;
     return Positioned(
       left: x,

@@ -105,8 +105,13 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
         child: Column(
           children: [
             const TopBar(),
-            SizedBox(
-              height: MediaQuery.sizeOf(context).height * 0.24,
+            // The town is the heart of the game: big on the Town tab,
+            // smaller (but still alive) while shopping in other tabs.
+            AnimatedContainer(
+              duration: const Duration(milliseconds: 250),
+              curve: Curves.easeOutCubic,
+              height:
+                  MediaQuery.sizeOf(context).height * (tab == 0 ? 0.46 : 0.22),
               child: TownScene(animate: widget.animateScene),
             ),
             Expanded(

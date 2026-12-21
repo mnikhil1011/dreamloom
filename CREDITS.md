@@ -8,8 +8,10 @@ Baloo 2 by Ek Type (https://github.com/EkType/Baloo2).
 Licensed under the SIL Open Font License 1.1. Full text: assets/fonts/OFL.txt.
 
 ## Art
-All icons, helper portraits and the town scene were drawn in code for
-Dreamloom (tool/gen_svgs.py and lib/ui/painters/). No third-party art.
+All icons and helper portraits were drawn in code for Dreamloom
+(tool/gen_svgs.py). The pixel-art town (workshops, cottages, townsfolk,
+sheep, trees and tiles) is original art drawn by tool/gen_sprites.py into
+assets/sprites/town.png. No third-party art, so no art licences apply.
 
 ## Sound
 All sound effects were synthesised for Dreamloom (tool/gen_sounds.py).
