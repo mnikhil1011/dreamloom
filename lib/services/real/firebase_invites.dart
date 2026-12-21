@@ -8,10 +8,15 @@ import '../invite_service.dart';
 /// Cloud Functions (functions/src/index.ts) and the Play Install Referrer
 /// read through a small Kotlin bridge (MainActivity.kt).
 class FirebaseInvites implements InviteService {
-  FirebaseInvites({FirebaseFunctions? functions})
-    : _functions = functions ?? FirebaseFunctions.instance;
+  FirebaseInvites({FirebaseFunctions? functions, InviteCall? call})
+    : _fn = functions,
+      _callOverride = call;
 
-  final FirebaseFunctions _functions;
+  FirebaseFunctions? _fn;
+  FirebaseFunctions get _functions => _fn ??= FirebaseFunctions.instance;
+
+  /// Replaces the network call in tests.
+  final InviteCall? _callOverride;
   static const _referrer = MethodChannel('com.dreamloom.idle/referrer');
 
   Future<bool> _signIn() async {
@@ -29,6 +34,8 @@ class FirebaseInvites implements InviteService {
     String name, [
     Map<String, Object?> data = const {},
   ]) async {
+    final override = _callOverride;
+    if (override != null) return override(name, data);
     if (!await _signIn()) return null;
     try {
       final r = await _functions.httpsCallable(name).call<Object?>(data);
@@ -87,10 +94,18 @@ class FirebaseInvites implements InviteService {
     };
   }
 
+  /// Without a connection the plugin throws a FirebaseFunctionsException
+  /// (usually "internal" or "unavailable"), which [_call] turns into an
+  /// error map, not null. The server's reportFirstDawn and claimReward
+  /// never answer with an error on success, so any error means "not
+  /// recorded": throw, and the caller retries on the next sync.
+  static void _requireOk(Map<String, Object?>? r) {
+    if (r == null || r.containsKey('error')) throw const OfflineException();
+  }
+
   @override
   Future<void> reportFirstDawn() async {
-    final r = await _call('reportFirstDawn');
-    if (r == null) throw const OfflineException();
+    _requireOk(await _call('reportFirstDawn'));
   }
 
   @override
@@ -106,7 +121,13 @@ class FirebaseInvites implements InviteService {
 
   @override
   Future<void> claimRewards(int friends) async {
-    final r = await _call('claimReward', {'upTo': friends});
-    if (r == null) throw const OfflineException();
+    _requireOk(await _call('claimReward', {'upTo': friends}));
   }
 }
+
+/// A callable Cloud Function: the result map, an `error` map for a
+/// FirebaseFunctionsException, or null when it couldn't be reached.
+typedef InviteCall = Future<Map<String, Object?>?> Function(
+  String name,
+  Map<String, Object?> data,
+);

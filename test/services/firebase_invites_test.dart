@@ -46,4 +46,48 @@ void main() {
       expect(normaliseInviteCode('DREAM-ABCDEFGHIJ'), isNull);
     });
   });
+
+  group('server errors are not mistaken for success', () {
+    // What _call returns when the plugin throws while offline.
+    Future<Map<String, Object?>?> offline(
+      String name,
+      Map<String, Object?> data,
+    ) async => {'error': 'internal', 'reason': null};
+
+    test('first Dawn report offline stays queued', () async {
+      final inv = FirebaseInvites(call: offline);
+      await expectLater(
+        inv.reportFirstDawn(),
+        throwsA(isA<OfflineException>()),
+      );
+    });
+
+    test('reward claim offline stays queued', () async {
+      final inv = FirebaseInvites(call: offline);
+      await expectLater(inv.claimRewards(3), throwsA(isA<OfflineException>()));
+    });
+
+    test('a real answer counts as recorded', () async {
+      final calls = <String>[];
+      final inv = FirebaseInvites(
+        call: (name, data) async {
+          calls.add(name);
+          return {'qualified': false};
+        },
+      );
+      await inv.reportFirstDawn();
+      await inv.claimRewards(1);
+      expect(calls, ['reportFirstDawn', 'claimReward']);
+    });
+
+    test('offline apply stays queued, status is unknown', () async {
+      final inv = FirebaseInvites(call: offline);
+      expect(
+        await inv.applyCode('DREAM-7K2Q', InviteSource.typed),
+        ApplyCodeResult.queued,
+      );
+      expect(await inv.status(), isNull);
+      expect(await inv.ensureCode(), isNull);
+    });
+  });
 }
