@@ -131,6 +131,8 @@ void main() {
           friendsQualified: 4,
           friendsRewarded: 3,
           inviteeGiftClaimed: true,
+          codeConfirmed: true,
+          firstDawnReported: true,
         ),
         settings: const Settings(
           sound: false,

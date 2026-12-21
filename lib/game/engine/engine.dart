@@ -667,6 +667,7 @@ abstract final class Engine {
   /// The invited player's own gift, granted once they reach their first Dawn.
   static GameState grantInviteeGift(GameState s, DateTime now) {
     if (s.invite.appliedCode == null ||
+        !s.invite.codeConfirmed ||
         s.invite.inviteeGiftClaimed ||
         s.dawnCount < 1) {
       return s;

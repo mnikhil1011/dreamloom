@@ -1,0 +1,670 @@
+import 'package:dreamloom/app/game_controller.dart';
+import 'package:dreamloom/config/balance.dart';
+import 'package:dreamloom/core/clock.dart';
+import 'package:dreamloom/game/engine/engine.dart';
+import 'package:dreamloom/game/model/game_state.dart';
+import 'package:dreamloom/services/ads_service.dart';
+import 'package:dreamloom/services/analytics_service.dart';
+import 'package:dreamloom/services/audio_service.dart';
+import 'package:dreamloom/services/billing_service.dart';
+import 'package:dreamloom/services/consent_service.dart';
+import 'package:dreamloom/services/device_services.dart';
+import 'package:dreamloom/services/invite_service.dart';
+import 'package:dreamloom/services/save_service.dart';
+import 'package:dreamloom/services/services.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_test/flutter_test.dart';
+
+/// Builds a controller with fakes and gives tests handles on each.
+class Harness {
+  Harness({
+    GameState? save,
+    AdOutcome adOutcome = AdOutcome.earned,
+    bool billingAvailable = true,
+    FakeInviteService? invites,
+    FakeConsent? consent,
+  }) : clock = FakeClock(DateTime(2027, 3, 10, 12)),
+       saveService = MemorySaveService(save == null ? null : encodeSave(save)),
+       ads = FakeAds(outcome: adOutcome),
+       billing = FakeBilling(isAvailable: billingAvailable),
+       invites = invites ?? FakeInviteService(),
+       consent = consent ?? FakeConsent() {
+    container = ProviderContainer(
+      overrides: [
+        servicesProvider.overrideWithValue(
+          Services.fake(
+            clock: clock,
+            save: saveService,
+            analytics: analytics,
+            ads: ads,
+            billing: billing,
+            audio: audio,
+            haptics: haptics,
+            share: share,
+            invites: this.invites,
+            consent: this.consent,
+          ),
+        ),
+      ],
+    );
+  }
+
+  final FakeClock clock;
+  final MemorySaveService saveService;
+  final FakeAds ads;
+  final FakeBilling billing;
+  final FakeInviteService invites;
+  final FakeConsent consent;
+  final analytics = FakeAnalytics();
+  final audio = FakeAudio();
+  final haptics = FakeHaptics();
+  final share = FakeShare();
+  late final ProviderContainer container;
+
+  GameController get c => container.read(gameProvider.notifier);
+  AppModel get model => container.read(gameProvider);
+  GameState get game => model.game!;
+  DateTime get now => clock.now();
+
+  Future<void> start() async {
+    await c.start();
+    await pump();
+  }
+
+  /// Lets queued microtasks and stream events run.
+  Future<void> pump() async {
+    for (var i = 0; i < 5; i++) {
+      await Future<void>.delayed(Duration.zero);
+    }
+  }
+
+  /// Advances the fake clock in 100 ms ticks.
+  void play(Duration d) {
+    final steps = d.inMilliseconds ~/ 100;
+    for (var i = 0; i < steps; i++) {
+      clock.advance(const Duration(milliseconds: 100));
+      c.advance();
+    }
+  }
+
+  void dispose() => container.dispose();
+}
+
+GameState readyGame(DateTime now, {double dreamlight = 0}) =>
+    Engine.skipTutorial(
+      GameState.initial(now.millisecondsSinceEpoch),
+      now,
+    ).copyWith(dreamlight: dreamlight);
+
+void main() {
+  final start = DateTime(2027, 3, 10, 12);
+
+  group('start-up', () {
+    test('a new player gets a fresh game, saved at once', () async {
+      final h = Harness();
+      await h.start();
+      expect(h.model.loaded, isTrue);
+      expect(h.game.looms[0].level, 1);
+      expect(h.saveService.saves, greaterThanOrEqualTo(1));
+      expect(h.consent.gathered, 1);
+      expect(h.ads.initialised, isTrue);
+      expect(h.model.products.length, 7);
+      expect(h.billing.restores, 1);
+      expect(h.game.invite.myCode, 'DREAM-ME42');
+      h.dispose();
+    });
+
+    test('ads are not started without consent', () async {
+      final h = Harness(consent: FakeConsent(canRequestAds: false));
+      await h.start();
+      expect(h.ads.initialised, isFalse);
+      h.dispose();
+    });
+
+    test('long absence shows Welcome back, short absence is silent', () async {
+      final saved = readyGame(start).copyWith(
+        looms: [
+          const LoomState(level: 1, hasHelper: true),
+          for (var i = 1; i < 8; i++) const LoomState(),
+        ],
+        lastSeenMs: start
+            .subtract(const Duration(hours: 1))
+            .millisecondsSinceEpoch,
+      );
+      final h = Harness(save: saved);
+      await h.start();
+      expect(h.model.welcomeBack, isNotNull);
+      expect(h.model.welcomeBack!.earned, closeTo(3600, 1));
+      expect(h.game.dreamlight, 0, reason: 'not credited until Collect');
+
+      final short = saved.copyWith(
+        lastSeenMs: start
+            .subtract(const Duration(seconds: 30))
+            .millisecondsSinceEpoch,
+      );
+      final h2 = Harness(save: short);
+      await h2.start();
+      expect(h2.model.welcomeBack, isNull);
+      expect(h2.game.dreamlight, closeTo(30, 0.001));
+      h.dispose();
+      h2.dispose();
+    });
+
+    test('a daily chest is offered after the tutorial', () async {
+      final h = Harness(save: readyGame(start));
+      await h.start();
+      expect(h.model.showChest, isTrue);
+      h.c.claimChest();
+      expect(h.game.stars, 5);
+      expect(h.model.showChest, isFalse);
+      expect(h.analytics.named(Events.dailyChestClaim).single.params, {
+        'streak_day': 1,
+      });
+      h.dispose();
+    });
+
+    test('no chest during the tutorial', () async {
+      final h = Harness();
+      await h.start();
+      expect(h.model.showChest, isFalse);
+      h.dispose();
+    });
+  });
+
+  group('play', () {
+    test('tap, buy, hire and upgrade through the controller', () async {
+      final h = Harness(save: readyGame(start, dreamlight: 1e6));
+      await h.start();
+      h.c.tapLoom(0);
+      h.play(const Duration(seconds: 2));
+      h.c.buyLoom(0);
+      expect(h.game.looms[0].level, 2);
+      h.c.setBuyMode(BuyMode.x10);
+      h.c.buyLoom(1);
+      expect(h.game.looms[1].level, 10);
+      h.c.hireHelper(0);
+      expect(h.game.looms[0].hasHelper, isTrue);
+      h.c.buyLoomUpgrade(0);
+      expect(h.game.looms[0].upgrades, 1);
+      expect(h.analytics.named(Events.loomBuy).length, 2);
+      expect(h.analytics.named(Events.loomBuy).last.params['amount'], 10);
+      expect(h.analytics.named(Events.helperHire).length, 1);
+      expect(h.analytics.named(Events.upgradeBuy).single.params, {
+        'upgrade_id': 'flying_1',
+      });
+      expect(h.audio.played, contains(Sfx.helper));
+      expect(h.haptics.light_ + h.haptics.medium_, greaterThan(0));
+      h.dispose();
+    });
+
+    test('a milestone plays the milestone sound', () async {
+      final g = readyGame(start, dreamlight: 1e9);
+      final h = Harness(save: g.withLoom(0, const LoomState(level: 24)));
+      await h.start();
+      h.c.buyLoom(0);
+      expect(h.audio.played.last, Sfx.milestone);
+      h.dispose();
+    });
+
+    test('failed actions do nothing and log nothing', () async {
+      final h = Harness(save: readyGame(start));
+      await h.start();
+      h.c.buyLoom(7);
+      h.c.hireHelper(0);
+      h.c.buyLoomUpgrade(0);
+      h.c.buyGlobalUpgrade();
+      h.c.buyOfflineCapUpgrade();
+      expect(h.analytics.named(Events.loomBuy), isEmpty);
+      expect(h.audio.played, isEmpty);
+      h.dispose();
+    });
+
+    test('ticks earn, and autosave runs every 30 s', () async {
+      final g = readyGame(start)
+          .withLoom(0, const LoomState(level: 1, hasHelper: true));
+      final h = Harness(save: g);
+      await h.start();
+      final saves = h.saveService.saves;
+      h.play(const Duration(seconds: 31));
+      expect(h.game.dreamlight, closeTo(31, 1.01));
+      await h.pump();
+      expect(h.saveService.saves, greaterThan(saves));
+      h.dispose();
+    });
+
+    test('pause saves; resume credits time away', () async {
+      final g = readyGame(start)
+          .withLoom(0, const LoomState(level: 1, hasHelper: true));
+      final h = Harness(save: g);
+      await h.start();
+      final saves = h.saveService.saves;
+      await h.c.onPause();
+      expect(h.saveService.saves, saves + 1);
+      h.clock.advance(const Duration(hours: 3));
+      h.c.onResume();
+      expect(h.model.welcomeBack!.creditedSeconds, 7200);
+      await h.c.collectWelcomeBack(doubled: false);
+      expect(h.game.dreamlight, closeTo(7200, 1));
+      expect(h.model.welcomeBack, isNull);
+      h.dispose();
+    });
+
+    test('a long gap between ticks counts as time away', () async {
+      final g = readyGame(start)
+          .withLoom(0, const LoomState(level: 1, hasHelper: true));
+      final h = Harness(save: g);
+      await h.start();
+      h.clock.advance(const Duration(minutes: 30));
+      h.c.advance();
+      expect(h.model.welcomeBack, isNotNull);
+      h.dispose();
+    });
+
+    test('Dawn resets, logs and saves', () async {
+      final g = readyGame(start)
+          .copyWith(totalEarned: Balance.moonstoneDivisor * 100);
+      final h = Harness(save: g);
+      await h.start();
+      await h.c.dawn();
+      expect(h.game.moonstones, 10);
+      expect(h.game.dawnCount, 1);
+      final e = h.analytics.named(Events.dawn).single.params;
+      expect(e['moonstones_gained'], 10);
+      expect(e['dawn_count'], 1);
+      expect(h.analytics.userProperties['dawn_count'], '1');
+      expect(decodeSave(h.saveService.text!).dawnCount, 1);
+      h.dispose();
+    });
+
+    test('tutorial steps and skip are logged', () async {
+      final h = Harness();
+      await h.start();
+      h.c.tapLoom(0);
+      expect(h.analytics.named(Events.tutorialStep).single.params, {
+        'step': 1,
+        'skipped': 0,
+      });
+      h.c.skipTutorial();
+      expect(h.analytics.named(Events.tutorialStep).last.params['skipped'], 1);
+      expect(h.game.tutorialStep, GameState.tutorialDone);
+      h.dispose();
+    });
+  });
+
+  group('rewarded ads', () {
+    test('Collect x2 doubles only when the ad reward is earned', () async {
+      final g = readyGame(start).copyWith(
+        looms: [
+          const LoomState(level: 1, hasHelper: true),
+          for (var i = 1; i < 8; i++) const LoomState(),
+        ],
+        lastSeenMs: start
+            .subtract(const Duration(hours: 1))
+            .millisecondsSinceEpoch,
+      );
+      final h = Harness(save: g);
+      await h.start();
+      await h.c.collectWelcomeBack(doubled: true);
+      expect(h.game.dreamlight, closeTo(7200, 2));
+      expect(h.ads.shown, [AdPlacement.welcomeBack]);
+      expect(
+        h.analytics.named(Events.offlineCollect).single.params['doubled'],
+        1,
+      );
+      h.dispose();
+
+      final h2 = Harness(save: g, adOutcome: AdOutcome.dismissed);
+      await h2.start();
+      await h2.c.collectWelcomeBack(doubled: true);
+      expect(h2.game.dreamlight, closeTo(3600, 1), reason: 'closed early: x1');
+      h2.dispose();
+    });
+
+    test('a failed load shows the no-ad message and grants nothing', () async {
+      final h = Harness(
+        save: readyGame(start),
+        adOutcome: AdOutcome.unavailable,
+      );
+      await h.start();
+      await h.c.freeStarsWithAd();
+      expect(h.game.stars, 0);
+      expect(h.model.message, Messages.noAd);
+      expect(h.analytics.named(Events.adFailed).length, 1);
+      h.dispose();
+    });
+
+    test('free stars: 3 per ad, 5 a day', () async {
+      final h = Harness(save: readyGame(start));
+      await h.start();
+      for (var i = 0; i < 7; i++) {
+        await h.c.freeStarsWithAd();
+      }
+      expect(h.game.stars, 15);
+      expect(h.ads.shown.length, 5);
+      h.dispose();
+    });
+
+    test('remove_ads skips the ad and still grants', () async {
+      final h = Harness(
+        save: readyGame(start).copyWith(removeAds: true),
+        adOutcome: AdOutcome.unavailable,
+      );
+      await h.start();
+      await h.c.freeStarsWithAd();
+      await h.c.boostWithAd();
+      expect(h.game.stars, 3);
+      expect(Engine.isBoosted(h.game, h.now), isTrue);
+      expect(h.ads.shown, isEmpty);
+      expect(h.model.message, isNot(Messages.noAd));
+      h.dispose();
+    });
+
+    test('boost by ad stacks to 12 h then stops offering', () async {
+      final h = Harness(save: readyGame(start));
+      await h.start();
+      for (var i = 0; i < 4; i++) {
+        await h.c.boostWithAd();
+      }
+      expect(Engine.boostRemaining(h.game, h.now), const Duration(hours: 12));
+      expect(h.ads.shown.length, 3);
+      h.dispose();
+    });
+
+    test('nightmare tap, every 5th offers an ad', () async {
+      final g = readyGame(start).copyWith(
+        nightmareLeft: 10,
+        nightmareCount: 5,
+        looms: [
+          const LoomState(level: 1, hasHelper: true),
+          for (var i = 1; i < 8; i++) const LoomState(),
+        ],
+      );
+      final h = Harness(save: g);
+      await h.start();
+      h.c.tapNightmare();
+      expect(h.model.nightmareAdOffer, isTrue);
+      expect(h.model.lastNightmareReward, 30);
+      await h.c.watchNightmareAd();
+      expect(h.model.nightmareAdOffer, isFalse);
+      expect(h.game.dreamlight, closeTo(30 + 600, 0.01));
+      h.dispose();
+    });
+
+    test('no consent means no ad but the game goes on', () async {
+      final h = Harness(
+        save: readyGame(start),
+        consent: FakeConsent(canRequestAds: false),
+      );
+      await h.start();
+      await h.c.freeStarsWithAd();
+      expect(h.model.message, Messages.noAd);
+      h.dispose();
+    });
+  });
+
+  group('purchases', () {
+    test('purchased: granted, saved, acknowledged, logged', () async {
+      final h = Harness(save: readyGame(start));
+      await h.start();
+      await h.c.buyProduct('stars_300');
+      await h.pump();
+      expect(h.game.stars, 300);
+      expect(h.model.message, Messages.purchaseDone);
+      expect(h.billing.completed.single.productId, 'stars_300');
+      expect(decodeSave(h.saveService.text!).stars, 300);
+      expect(h.analytics.named(Events.purchaseStart).length, 1);
+      expect(h.analytics.named(Events.purchaseDone).length, 1);
+      expect(h.analytics.userProperties['is_payer'], 'true');
+      h.dispose();
+    });
+
+    test('pending then purchased grants once', () async {
+      final h = Harness(save: readyGame(start));
+      await h.start();
+      h.billing.autoResult = PurchaseStatus.pending;
+      await h.c.buyProduct('golden_loom');
+      await h.pump();
+      expect(h.model.pendingProducts, {'golden_loom'});
+      expect(h.model.message, Messages.purchasePending);
+      expect(h.game.goldenLoom, isFalse);
+      h.billing.emit(
+        const PurchaseEvent(
+          productId: 'golden_loom',
+          status: PurchaseStatus.purchased,
+          token: 'upi-1',
+        ),
+      );
+      await h.pump();
+      expect(h.game.goldenLoom, isTrue);
+      expect(h.model.pendingProducts, isEmpty);
+      h.dispose();
+    });
+
+    test('a repeated token never grants twice but is acknowledged', () async {
+      final h = Harness(save: readyGame(start));
+      await h.start();
+      const e = PurchaseEvent(
+        productId: 'stars_80',
+        status: PurchaseStatus.purchased,
+        token: 'same',
+      );
+      h.billing.emit(e);
+      await h.pump();
+      h.billing.emit(e);
+      await h.pump();
+      expect(h.game.stars, 80);
+      expect(h.billing.completed.length, 2);
+      h.dispose();
+    });
+
+    test('cancelled and error end with a message, never silently', () async {
+      final h = Harness(save: readyGame(start));
+      await h.start();
+      h.billing.autoResult = PurchaseStatus.cancelled;
+      await h.c.buyProduct('remove_ads');
+      await h.pump();
+      expect(h.model.message, Messages.purchaseCancelled);
+      expect(h.game.removeAds, isFalse);
+      h.billing.autoResult = PurchaseStatus.error;
+      await h.c.buyProduct('remove_ads');
+      await h.pump();
+      expect(h.model.message, Messages.purchaseFailed);
+      expect(h.analytics.errors.single, isA<PurchaseFailure>());
+      expect(h.analytics.named(Events.purchaseFailed).length, 2);
+      h.dispose();
+    });
+
+    test('billing unavailable shows a message', () async {
+      final h = Harness(save: readyGame(start), billingAvailable: false);
+      await h.start();
+      await h.c.buyProduct('remove_ads');
+      expect(h.model.message, Messages.billingUnavailable);
+      h.dispose();
+    });
+
+    test('restore re-grants owned one-time products', () async {
+      final h = Harness(save: readyGame(start));
+      h.billing.owned = {'remove_ads', 'golden_loom'};
+      await h.start();
+      expect(h.game.removeAds, isTrue, reason: 'restored on launch');
+      expect(h.game.goldenLoom, isTrue);
+      await h.c.restorePurchases();
+      expect(h.model.message, Messages.nothingToRestore);
+      h.dispose();
+    });
+
+    test('kill mid-purchase, reopen: granted once', () async {
+      final h = Harness(save: readyGame(start));
+      await h.start();
+      h.billing.autoResult = null; // app "dies" before Play answers
+      await h.c.buyProduct('remove_ads');
+      await h.c.onPause();
+      final saved = decodeSave(h.saveService.text!);
+      h.dispose();
+
+      final h2 = Harness(save: saved);
+      await h2.start();
+      // On the next launch Play redelivers the unacknowledged purchase.
+      const e = PurchaseEvent(
+        productId: 'remove_ads',
+        status: PurchaseStatus.purchased,
+        token: 'tok-redelivered',
+      );
+      h2.billing.emit(e);
+      await h2.pump();
+      h2.billing.emit(e);
+      await h2.pump();
+      expect(h2.game.removeAds, isTrue);
+      expect(h2.game.grantedTokens, {'tok-redelivered'});
+      h2.dispose();
+    });
+  });
+
+  group('invites', () {
+    test('the install link code is applied automatically', () async {
+      final inv = FakeInviteService(referrer: 'dream-7k2q');
+      final h = Harness(invites: inv);
+      await h.start();
+      expect(h.game.invite.appliedCode, 'DREAM-7K2Q');
+      expect(h.game.invite.codeConfirmed, isTrue);
+      expect(inv.applied, 'DREAM-7K2Q');
+      expect(h.analytics.named(Events.inviteCodeApplied).single.params, {
+        'source': 'link',
+      });
+      h.dispose();
+    });
+
+    test('a typed code works, own and bad codes are refused', () async {
+      final h = Harness();
+      await h.start();
+      await h.c.enterInviteCode('dream-me42');
+      expect(h.model.message, Messages.codeOwn);
+      await h.c.enterInviteCode('???');
+      expect(h.model.message, Messages.codeInvalid);
+      await h.c.enterInviteCode('DREAM-ZZZZ');
+      expect(h.model.message, Messages.codeInvalid);
+      expect(h.game.invite.appliedCode, isNull);
+      await h.c.enterInviteCode(' 7k2q ');
+      expect(h.model.message, Messages.codeOk);
+      expect(h.game.invite.codeConfirmed, isTrue);
+      h.dispose();
+    });
+
+    test('the typing window closes after 7 days', () async {
+      final h = Harness();
+      await h.start();
+      h.clock.advance(const Duration(days: 8));
+      await h.c.enterInviteCode('DREAM-7K2Q');
+      expect(h.model.message, Messages.codeClosed);
+      h.dispose();
+    });
+
+    test('offline: queued, then sent when back online', () async {
+      final inv = FakeInviteService(online: false);
+      final h = Harness(invites: inv);
+      await h.start();
+      expect(h.game.invite.myCode, isNull);
+      await h.c.enterInviteCode('DREAM-7K2Q');
+      expect(h.model.message, Messages.codeQueued);
+      expect(h.game.invite.codeConfirmed, isFalse);
+      inv.online = true;
+      await h.c.syncInvites();
+      expect(h.game.invite.codeConfirmed, isTrue);
+      expect(h.game.invite.myCode, 'DREAM-ME42');
+      h.dispose();
+    });
+
+    test('rewards appear after first Dawn, for both players', () async {
+      final inv = FakeInviteService(referrer: 'DREAM-7K2Q');
+      final g = Engine.skipTutorial(
+        GameState.initial(start.millisecondsSinceEpoch),
+        start,
+      ).copyWith(totalEarned: Balance.moonstoneDivisor * 100);
+      final h = Harness(save: g, invites: inv);
+      await h.start();
+      expect(h.game.stars, 0);
+      await h.c.dawn();
+      await h.pump();
+      expect(h.game.stars, Balance.inviteeStars);
+      expect(inv.firstDawnReported, isTrue);
+      expect(h.game.invite.firstDawnReported, isTrue);
+
+      // A friend of this player qualifies: inviter side.
+      inv.friendsQualified = 3;
+      await h.c.syncInvites();
+      expect(h.game.stars, Balance.inviteeStars + 300);
+      expect(inv.claimedUpTo, 3);
+      expect(h.analytics.named(Events.inviteQualified).length, 3);
+      expect(h.analytics.named(Events.inviteRewardClaimed).length, 2);
+      h.dispose();
+    });
+
+    test('share opens the share sheet with code and link', () async {
+      final h = Harness();
+      await h.start();
+      await h.c.shareInvite();
+      expect(h.share.shared.single, contains('DREAM-ME42'));
+      expect(h.share.shared.single, contains('referrer=DREAM-ME42'));
+      expect(h.analytics.named(Events.inviteShared).length, 1);
+      h.dispose();
+    });
+
+    test('everything works offline', () async {
+      final inv = FakeInviteService(online: false);
+      final h = Harness(invites: inv);
+      await h.start();
+      h.c.tapLoom(0);
+      h.play(const Duration(seconds: 2));
+      expect(h.game.dreamlight, greaterThan(0));
+      await h.c.shareInvite();
+      expect(h.share.shared, isEmpty);
+      expect(h.model.message, contains('offline'));
+      h.dispose();
+    });
+  });
+
+  group('settings and save', () {
+    test('settings persist and mute sounds', () async {
+      final h = Harness(save: readyGame(start, dreamlight: 100));
+      await h.start();
+      h.c.updateSettings((s) => s.copyWith(sound: false, haptics: false));
+      await h.pump();
+      expect(h.audio.enabled, isFalse);
+      h.c.buyLoom(0);
+      expect(h.audio.played, isEmpty);
+      expect(h.haptics.light_, 0);
+      expect(decodeSave(h.saveService.text!).settings.sound, isFalse);
+      h.dispose();
+    });
+
+    test('delete save starts over and restores purchases', () async {
+      final h = Harness(save: readyGame(start, dreamlight: 1e9));
+      h.billing.owned = {'golden_loom'};
+      await h.start();
+      await h.c.deleteSave();
+      await h.pump();
+      expect(h.game.dreamlight, 0);
+      expect(h.game.tutorialStep, 0);
+      expect(h.game.goldenLoom, isTrue);
+      h.dispose();
+    });
+
+    test('an unreadable save is reported and the game still starts', () async {
+      final h = Harness();
+      h.saveService.text = '{bad json';
+      await h.start();
+      expect(h.model.loaded, isTrue);
+      expect(h.analytics.errors, hasLength(1));
+      h.dispose();
+    });
+
+    test('privacy options pass through to the consent tool', () async {
+      final h = Harness(consent: FakeConsent(privacyOptionsRequired: true));
+      await h.start();
+      expect(h.c.privacyOptionsRequired, isTrue);
+      await h.c.showPrivacyOptions();
+      expect(h.consent.optionsShown, 1);
+      h.dispose();
+    });
+  });
+}

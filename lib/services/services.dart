@@ -1,0 +1,79 @@
+import '../core/clock.dart';
+import 'ads_service.dart';
+import 'analytics_service.dart';
+import 'audio_service.dart';
+import 'billing_service.dart';
+import 'consent_service.dart';
+import 'device_services.dart';
+import 'invite_service.dart';
+import 'save_service.dart';
+
+/// Every outside dependency of the game, injected once at start-up.
+/// main.dart builds the real set; tests build [Services.fake].
+class Services {
+  Services({
+    required this.clock,
+    required this.random,
+    required this.save,
+    required this.analytics,
+    required this.ads,
+    required this.consent,
+    required this.billing,
+    required this.audio,
+    required this.haptics,
+    required this.share,
+    required this.invites,
+    this.storeUrl = defaultStoreUrl,
+    this.autoTick = true,
+  });
+
+  static const String defaultStoreUrl =
+      'https://play.google.com/store/apps/details?id=com.dreamloom.idle';
+
+  factory Services.fake({
+    Clock? clock,
+    RandomSource? random,
+    SaveService? save,
+    AnalyticsService? analytics,
+    AdsService? ads,
+    ConsentService? consent,
+    BillingService? billing,
+    AudioService? audio,
+    HapticsService? haptics,
+    ShareService? share,
+    InviteService? invites,
+    bool autoTick = false,
+  }) => Services(
+    clock: clock ?? FakeClock(DateTime(2027, 3, 10, 12)),
+    random: random ?? const FixedRandomSource(0.5),
+    save: save ?? MemorySaveService(),
+    analytics: analytics ?? FakeAnalytics(),
+    ads: ads ?? FakeAds(),
+    consent: consent ?? FakeConsent(),
+    billing: billing ?? FakeBilling(),
+    audio: audio ?? FakeAudio(),
+    haptics: haptics ?? FakeHaptics(),
+    share: share ?? FakeShare(),
+    invites: invites ?? FakeInviteService(),
+    autoTick: autoTick,
+  );
+
+  final Clock clock;
+  final RandomSource random;
+  final SaveService save;
+  final AnalyticsService analytics;
+  final AdsService ads;
+  final ConsentService consent;
+  final BillingService billing;
+  final AudioService audio;
+  final HapticsService haptics;
+  final ShareService share;
+  final InviteService invites;
+
+  /// Play Store link used when sharing an invite.
+  final String storeUrl;
+
+  /// Whether the controller runs its own 10 Hz timer. Tests drive time by
+  /// hand instead.
+  final bool autoTick;
+}

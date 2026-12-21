@@ -1,0 +1,68 @@
+/// Analytics and crash reporting. No names, emails or other personal
+/// details are ever logged (SPEC.md "Analytics events").
+abstract interface class AnalyticsService {
+  Future<void> logEvent(String name, [Map<String, Object> params = const {}]);
+  Future<void> setUserProperty(String name, String value);
+
+  /// Non-fatal error report (save failures, purchase errors).
+  Future<void> recordError(Object error, StackTrace? stack, {String? reason});
+}
+
+/// Event names from the spec, in one place.
+abstract final class Events {
+  static const tutorialStep = 'tutorial_step';
+  static const loomBuy = 'loom_buy';
+  static const helperHire = 'helper_hire';
+  static const upgradeBuy = 'upgrade_buy';
+  static const dawn = 'dawn';
+  static const adOfferShown = 'ad_offer_shown';
+  static const adRewardEarned = 'ad_reward_earned';
+  static const adFailed = 'ad_failed';
+  static const purchaseStart = 'purchase_start';
+  static const purchaseDone = 'purchase_done';
+  static const purchaseFailed = 'purchase_failed';
+  static const offlineCollect = 'offline_collect';
+  static const dailyChestClaim = 'daily_chest_claim';
+  static const inviteScreenOpen = 'invite_screen_open';
+  static const inviteShared = 'invite_shared';
+  static const inviteCodeApplied = 'invite_code_applied';
+  static const inviteQualified = 'invite_qualified';
+  static const inviteRewardClaimed = 'invite_reward_claimed';
+}
+
+class LoggedEvent {
+  const LoggedEvent(this.name, this.params);
+
+  final String name;
+  final Map<String, Object> params;
+
+  @override
+  String toString() => '$name$params';
+}
+
+/// Records everything for tests.
+class FakeAnalytics implements AnalyticsService {
+  final events = <LoggedEvent>[];
+  final userProperties = <String, String>{};
+  final errors = <Object>[];
+
+  Iterable<LoggedEvent> named(String name) =>
+      events.where((e) => e.name == name);
+
+  @override
+  Future<void> logEvent(
+    String name, [
+    Map<String, Object> params = const {},
+  ]) async => events.add(LoggedEvent(name, params));
+
+  @override
+  Future<void> setUserProperty(String name, String value) async =>
+      userProperties[name] = value;
+
+  @override
+  Future<void> recordError(
+    Object error,
+    StackTrace? stack, {
+    String? reason,
+  }) async => errors.add(error);
+}

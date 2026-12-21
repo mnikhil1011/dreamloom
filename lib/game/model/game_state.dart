@@ -140,6 +140,8 @@ class InviteState {
     this.friendsQualified = 0,
     this.friendsRewarded = 0,
     this.inviteeGiftClaimed = false,
+    this.codeConfirmed = false,
+    this.firstDawnReported = false,
   });
 
   /// This player's own code, once the server created it.
@@ -157,18 +159,30 @@ class InviteState {
   /// Whether this player's own "joined with a code" gift was granted.
   final bool inviteeGiftClaimed;
 
+  /// Whether the server accepted [appliedCode]. Until then the request is
+  /// queued and retried.
+  final bool codeConfirmed;
+
+  /// Whether the server has been told about this player's first Dawn.
+  final bool firstDawnReported;
+
   InviteState copyWith({
     String? myCode,
     String? appliedCode,
     int? friendsQualified,
     int? friendsRewarded,
     bool? inviteeGiftClaimed,
+    bool? codeConfirmed,
+    bool? firstDawnReported,
+    bool clearAppliedCode = false,
   }) => InviteState(
     myCode: myCode ?? this.myCode,
-    appliedCode: appliedCode ?? this.appliedCode,
+    appliedCode: clearAppliedCode ? null : appliedCode ?? this.appliedCode,
     friendsQualified: friendsQualified ?? this.friendsQualified,
     friendsRewarded: friendsRewarded ?? this.friendsRewarded,
     inviteeGiftClaimed: inviteeGiftClaimed ?? this.inviteeGiftClaimed,
+    codeConfirmed: codeConfirmed ?? this.codeConfirmed,
+    firstDawnReported: firstDawnReported ?? this.firstDawnReported,
   );
 
   Map<String, Object?> toJson() => {
@@ -177,6 +191,8 @@ class InviteState {
     'friendsQualified': friendsQualified,
     'friendsRewarded': friendsRewarded,
     'inviteeGiftClaimed': inviteeGiftClaimed,
+    'codeConfirmed': codeConfirmed,
+    'firstDawnReported': firstDawnReported,
   };
 
   factory InviteState.fromJson(Map<String, Object?> json) => InviteState(
@@ -185,6 +201,8 @@ class InviteState {
     friendsQualified: _i(json['friendsQualified']),
     friendsRewarded: _i(json['friendsRewarded']),
     inviteeGiftClaimed: _b(json['inviteeGiftClaimed']),
+    codeConfirmed: _b(json['codeConfirmed']),
+    firstDawnReported: _b(json['firstDawnReported']),
   );
 
   @override
@@ -194,7 +212,9 @@ class InviteState {
       other.appliedCode == appliedCode &&
       other.friendsQualified == friendsQualified &&
       other.friendsRewarded == friendsRewarded &&
-      other.inviteeGiftClaimed == inviteeGiftClaimed;
+      other.inviteeGiftClaimed == inviteeGiftClaimed &&
+      other.codeConfirmed == codeConfirmed &&
+      other.firstDawnReported == firstDawnReported;
 
   @override
   int get hashCode => Object.hash(
@@ -203,6 +223,8 @@ class InviteState {
     friendsQualified,
     friendsRewarded,
     inviteeGiftClaimed,
+    codeConfirmed,
+    firstDawnReported,
   );
 }
 

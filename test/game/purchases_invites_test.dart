@@ -153,7 +153,7 @@ void main() {
 
   group('invite rewards (new player)', () {
     GameState invited() => freshGame().copyWith(
-      invite: const InviteState(appliedCode: 'DREAM-7K2Q'),
+      invite: const InviteState(appliedCode: 'DREAM-7K2Q', codeConfirmed: true),
     );
 
     test('gift waits for the first Dawn', () {
@@ -168,6 +168,14 @@ void main() {
       expect(Engine.boostRemaining(after, t0), const Duration(hours: 12));
       expect(after.invite.inviteeGiftClaimed, isTrue);
       expect(identical(Engine.grantInviteeGift(after, t0), after), isTrue);
+    });
+
+    test('an unconfirmed code gets no gift yet', () {
+      final s = freshGame().copyWith(
+        dawnCount: 1,
+        invite: const InviteState(appliedCode: 'DREAM-7K2Q'),
+      );
+      expect(identical(Engine.grantInviteeGift(s, t0), s), isTrue);
     });
 
     test('players without a code get no gift', () {

@@ -19,7 +19,9 @@ void main(List<String> args) {
           .substring(7),
     ),
   ).run(dawns: args.contains('--trace') ? 1 : SimTargets.dawnsToCheck);
-  result.log.forEach(stdout.writeln);
+  for (final line in result.log) {
+    stdout.writeln(line);
+  }
   String m(double? s) =>
       s == null ? 'never' : '${(s / 60).toStringAsFixed(1)} min';
   stdout
@@ -32,7 +34,9 @@ void main(List<String> args) {
     stdout.writeln('All balance targets met.');
   } else {
     stderr.writeln('Balance targets missed:');
-    failures.forEach((f) => stderr.writeln('  - $f'));
+    for (final f in failures) {
+      stderr.writeln('  - $f');
+    }
     exitCode = 1;
   }
 }
