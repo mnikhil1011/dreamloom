@@ -10,6 +10,7 @@ class PurchaseEvent {
     this.token = '',
     this.message,
     this.raw,
+    this.acknowledged = true,
   });
 
   final String productId;
@@ -21,6 +22,12 @@ class PurchaseEvent {
 
   /// The plugin's own object, needed to acknowledge or consume.
   final Object? raw;
+
+  /// Whether Play already has this purchase acknowledged. A restored
+  /// purchase that isn't was never granted: it was paid while the app was
+  /// closed (a slow payment finishing later) or the app died before it
+  /// could grant, so it must be granted in full, not just restored.
+  final bool acknowledged;
 }
 
 /// A product as Play describes it, with Play's own localised price.

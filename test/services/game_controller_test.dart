@@ -555,6 +555,53 @@ void main() {
       },
     );
 
+    test(
+      'a starter pack paid while the app was closed is granted in full',
+      () async {
+        // A slow payment (e.g. UPI) finishes after the app was closed, or
+        // the app died before granting: on the next launch restore reports
+        // it, not yet acknowledged.
+        final h = Harness(save: readyGame(start));
+        await h.start();
+        final stars = h.game.stars;
+        const e = PurchaseEvent(
+          productId: 'starter_pack',
+          status: PurchaseStatus.restored,
+          token: 'tok-unacked',
+          acknowledged: false,
+        );
+        h.billing.emit(e);
+        await h.pump();
+        h.billing.emit(e);
+        await h.pump();
+        expect(h.game.starterPackBought, isTrue);
+        expect(h.game.stars, stars + Balance.starterPackStars);
+        expect(h.game.boostEndMs, greaterThan(start.millisecondsSinceEpoch));
+        expect(h.game.grantedTokens, {'tok-unacked'});
+        expect(h.billing.completed.length, 2, reason: 'acknowledged');
+        expect(decodeSave(h.saveService.text!).starterPackBought, isTrue);
+        h.dispose();
+      },
+    );
+
+    test('an acknowledged starter pack restored after a reinstall gives no '
+        'stars again', () async {
+      final h = Harness(save: readyGame(start));
+      await h.start();
+      final stars = h.game.stars;
+      h.billing.emit(
+        const PurchaseEvent(
+          productId: 'starter_pack',
+          status: PurchaseStatus.restored,
+          token: 'tok-old',
+        ),
+      );
+      await h.pump();
+      expect(h.game.starterPackBought, isTrue);
+      expect(h.game.stars, stars);
+      h.dispose();
+    });
+
     test('kill mid-purchase, reopen: granted once', () async {
       final h = Harness(save: readyGame(start));
       await h.start();
