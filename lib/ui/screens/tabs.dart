@@ -385,7 +385,11 @@ class ShopTab extends ConsumerWidget {
             PopButton(
               key: Key('buy-$id'),
               semanticLabel: 'Buy $title for ${price(id)}',
-              onPressed: () => c.buyProduct(id),
+              // No price from Play yet: the button waits, so the price
+              // always shows before a purchase.
+              onPressed: model.products.containsKey(id)
+                  ? () => c.buyProduct(id)
+                  : null,
               child: Text(price(id)),
             ),
         ],

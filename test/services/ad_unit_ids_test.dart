@@ -17,4 +17,13 @@ void main() {
       expect(AdUnitIds.forPlacement(p, release: true), testId);
     }
   });
+
+  test('failed ad loads back off from 30 s to at most 10 min', () {
+    expect(AdMobAds.retryDelay(1), const Duration(seconds: 30));
+    expect(AdMobAds.retryDelay(2), const Duration(seconds: 60));
+    expect(AdMobAds.retryDelay(4), const Duration(seconds: 240));
+    expect(AdMobAds.retryDelay(5), const Duration(seconds: 480));
+    expect(AdMobAds.retryDelay(6), const Duration(minutes: 10));
+    expect(AdMobAds.retryDelay(50), const Duration(minutes: 10));
+  });
 }

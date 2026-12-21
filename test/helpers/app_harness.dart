@@ -37,7 +37,9 @@ class AppHarness {
     this.adOutcome = AdOutcome.earned,
     FakeInviteService? invites,
     FakeConsent? consent,
+    FakeBilling? billing,
   }) : clock = FakeClock(appStart),
+       billing = billing ?? FakeBilling(),
        saveService = MemorySaveService(save == null ? null : encodeSave(save)),
        invites = invites ?? FakeInviteService(),
        consent = consent ?? FakeConsent();
@@ -48,7 +50,7 @@ class AppHarness {
   final FakeInviteService invites;
   final FakeConsent consent;
   late final ads = FakeAds(outcome: adOutcome);
-  final billing = FakeBilling();
+  final FakeBilling billing;
   final analytics = FakeAnalytics();
   final audio = FakeAudio();
   final share = FakeShare();
@@ -123,8 +125,7 @@ class AppHarness {
   Future<void> tap(WidgetTester tester, String key) async {
     final finder = find.byKey(Key(key));
     await scrollTo(tester, finder);
-    await tester.ensureVisible(finder.first);
-    await tester.pump();
+    await _centre(tester, finder.first);
     await tester.tap(finder.first);
     await settle(tester, frames: 8);
   }
@@ -133,8 +134,7 @@ class AppHarness {
   /// build what is on screen). Tries downwards, then upwards.
   Future<void> scrollTo(WidgetTester tester, Finder finder) async {
     if (finder.evaluate().isNotEmpty) {
-      await tester.ensureVisible(finder.first);
-      await tester.pump();
+      await _centre(tester, finder.first);
       return;
     }
     final list = find.byType(Scrollable).last;
@@ -158,5 +158,15 @@ class AppHarness {
   Future<void> openTab(WidgetTester tester, String label) async {
     await tester.tap(find.text(label).last);
     await settle(tester, frames: 4);
+  }
+
+  /// Scrolls [finder] to the middle of its list, clear of the town scene
+  /// above the list and the navigation bar below it.
+  Future<void> _centre(WidgetTester tester, Finder finder) async {
+    final element = finder.evaluate().single;
+    if (Scrollable.maybeOf(element) != null) {
+      await Scrollable.ensureVisible(element, alignment: 0.5);
+    }
+    await tester.pump();
   }
 }

@@ -170,13 +170,27 @@ class GameController extends Notifier<AppModel> {
 
     _purchases = _s.billing.events.listen(_onPurchase);
     unawaited(_startServices());
-    if (_s.autoTick) {
-      _ticker = Timer.periodic(
-        Duration(milliseconds: 1000 ~/ Balance.ticksPerSecond),
-        (_) => advance(),
-      );
-    }
+    _startTicker();
   }
+
+  void _startTicker() {
+    if (!_s.autoTick || _ticker != null) return;
+    _ticker = Timer.periodic(
+      Duration(milliseconds: 1000 ~/ Balance.ticksPerSecond),
+      (_) => advance(),
+    );
+  }
+
+  /// Stopped in the background: saves battery, and time away is credited
+  /// (with the offline cap) when the app comes back.
+  void _stopTicker() {
+    _ticker?.cancel();
+    _ticker = null;
+  }
+
+  /// Whether the 10 Hz game ticker is running (tests).
+  @visibleForTesting
+  bool get tickerRunning => _ticker != null;
 
   Future<void> _startServices() async {
     try {
@@ -198,7 +212,7 @@ class GameController extends Notifier<AppModel> {
   }
 
   void _dispose() {
-    _ticker?.cancel();
+    _stopTicker();
     _purchases?.cancel();
   }
 
@@ -227,6 +241,7 @@ class GameController extends Notifier<AppModel> {
   /// App went to the background: save right away.
   Future<void> onPause() async {
     if (!state.loaded) return;
+    _stopTicker();
     _set(Engine.touch(game, _now));
     await _save();
   }
@@ -237,6 +252,7 @@ class GameController extends Notifier<AppModel> {
     final now = _now;
     _returnFromAway(now);
     _lastTick = now;
+    _startTicker();
     if (_chestReady()) state = state.copyWith(showChest: true);
     unawaited(syncInvites());
   }
@@ -244,9 +260,13 @@ class GameController extends Notifier<AppModel> {
   void _returnFromAway(DateTime now) {
     final report = Engine.computeOffline(game, now);
     if (report.worthShowing) {
-      // Credited when the player taps Collect or Collect x2.
+      // Credited when the player taps Collect or Collect x2. A report
+      // still waiting to be collected is added to, never replaced.
+      final open = state.welcomeBack;
       _set(game.copyWith(lastSeenMs: now.millisecondsSinceEpoch));
-      state = state.copyWith(welcomeBack: report);
+      state = state.copyWith(
+        welcomeBack: open == null ? report : open.plus(report),
+      );
     } else {
       _set(Engine.applyOffline(game, report, now));
     }
@@ -618,6 +638,7 @@ class GameController extends Notifier<AppModel> {
         _set(Engine.restoreOwned(before, [e.productId]));
         if (!identical(before, game)) {
           await _save();
+          _say(Messages.restored);
           _updatePayerProperties();
         }
         await _complete(e);

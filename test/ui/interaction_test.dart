@@ -194,6 +194,23 @@ void main() {
     expect(h.billing.restores, greaterThanOrEqualTo(2));
   });
 
+  testWidgets('shop: no buying before Play sends the price', (tester) async {
+    final h = AppHarness(
+      save: quietGame(),
+      billing: FakeBilling(prices: const {'stars_80': '₹79'}),
+    );
+    await h.pump(tester);
+    await h.openTab(tester, 'Shop');
+    await h.tap(tester, 'buy-stars_300'); // shows "…", disabled
+    await h.settle(tester);
+    expect(h.billing.bought, isEmpty);
+    expect(h.game.stars, 0);
+    await h.tap(tester, 'buy-stars_80');
+    await h.settle(tester);
+    expect(h.billing.bought, ['stars_80']);
+    expect(h.game.stars, 80);
+  });
+
   testWidgets('shop: pending payment shows waiting', (tester) async {
     final h = AppHarness(save: quietGame());
     await h.pump(tester);

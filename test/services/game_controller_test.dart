@@ -23,6 +23,7 @@ class Harness {
     bool billingAvailable = true,
     FakeInviteService? invites,
     FakeConsent? consent,
+    bool autoTick = false,
   }) : clock = FakeClock(DateTime(2027, 3, 10, 12)),
        saveService = MemorySaveService(save == null ? null : encodeSave(save)),
        ads = FakeAds(outcome: adOutcome),
@@ -43,6 +44,7 @@ class Harness {
             share: share,
             invites: this.invites,
             consent: this.consent,
+            autoTick: autoTick,
           ),
         ),
       ],
@@ -148,6 +150,43 @@ void main() {
       expect(h2.game.dreamlight, closeTo(30, 0.001));
       h.dispose();
       h2.dispose();
+    });
+
+    test('a second absence adds to an uncollected Welcome back', () async {
+      final saved = readyGame(start).copyWith(
+        looms: [
+          const LoomState(level: 1, hasHelper: true),
+          for (var i = 1; i < 8; i++) const LoomState(),
+        ],
+        lastSeenMs: start
+            .subtract(const Duration(hours: 1))
+            .millisecondsSinceEpoch,
+      );
+      final h = Harness(save: saved);
+      await h.start();
+      expect(h.model.welcomeBack!.earned, closeTo(3600, 1));
+      // The player leaves again without collecting.
+      await h.c.onPause();
+      h.clock.advance(const Duration(minutes: 30));
+      h.c.onResume();
+      expect(h.model.welcomeBack!.earned, closeTo(3600 + 1800, 1));
+      expect(h.model.welcomeBack!.awaySeconds, closeTo(5400, 1));
+      await h.c.collectWelcomeBack(doubled: false);
+      expect(h.game.dreamlight, closeTo(5400, 1));
+      h.dispose();
+    });
+
+    test('the ticker stops in the background and restarts on resume', () async {
+      final h = Harness(save: readyGame(start), autoTick: true);
+      await h.start();
+      expect(h.c.tickerRunning, isTrue);
+      await h.c.onPause();
+      expect(h.c.tickerRunning, isFalse);
+      h.c.onResume();
+      final c = h.c;
+      expect(c.tickerRunning, isTrue);
+      h.dispose();
+      expect(c.tickerRunning, isFalse, reason: 'no timer leaks');
     });
 
     test('a daily chest is offered after the tutorial', () async {
@@ -488,6 +527,7 @@ void main() {
       await h.start();
       expect(h.game.removeAds, isTrue, reason: 'restored on launch');
       expect(h.game.goldenLoom, isTrue);
+      expect(h.model.message, Messages.restored, reason: 'player is told');
       await h.c.restorePurchases();
       expect(h.model.message, Messages.nothingToRestore);
       h.dispose();

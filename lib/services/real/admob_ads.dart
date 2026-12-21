@@ -51,7 +51,19 @@ abstract final class AdUnitIds {
 class AdMobAds implements AdsService {
   final Map<AdPlacement, gma.RewardedAd> _ready = {};
   final Map<AdPlacement, Completer<void>> _loading = {};
+  final Map<AdPlacement, int> _failures = {};
   bool _started = false;
+
+  /// On some devices the earned-reward callback lands just after the
+  /// dismissed callback; wait this long before calling it a dismissal.
+  static const lateRewardGrace = Duration(milliseconds: 500);
+
+  /// Retry delay after [failures] failed loads in a row: 30 s, doubling,
+  /// at most 10 minutes (AdMob asks apps not to retry in a tight loop).
+  static Duration retryDelay(int failures) {
+    final seconds = 30 * (1 << (failures - 1).clamp(0, 5));
+    return Duration(seconds: seconds > 600 ? 600 : seconds);
+  }
 
   @override
   Future<void> init() async {
@@ -77,14 +89,17 @@ class AdMobAds implements AdsService {
       rewardedAdLoadCallback: gma.RewardedAdLoadCallback(
         onAdLoaded: (ad) {
           _ready[p] = ad;
+          _failures.remove(p);
           _loading.remove(p);
           done.complete();
         },
         onAdFailedToLoad: (error) {
           _loading.remove(p);
           done.complete();
-          // Retry later; the game never blocks on this.
-          Timer(const Duration(seconds: 30), () {
+          final failures = (_failures[p] ?? 0) + 1;
+          _failures[p] = failures;
+          // Retry later with backoff; the game never blocks on this.
+          Timer(retryDelay(failures), () {
             if (!_ready.containsKey(p)) _load(p);
           });
         },
@@ -109,10 +124,16 @@ class AdMobAds implements AdsService {
     ad.fullScreenContentCallback = gma.FullScreenContentCallback(
       onAdDismissedFullScreenContent: (ad) {
         ad.dispose();
-        if (!result.isCompleted) {
-          result.complete(earned ? AdOutcome.earned : AdOutcome.dismissed);
-        }
         _load(placement);
+        if (earned) {
+          if (!result.isCompleted) result.complete(AdOutcome.earned);
+          return;
+        }
+        Timer(lateRewardGrace, () {
+          if (!result.isCompleted) {
+            result.complete(earned ? AdOutcome.earned : AdOutcome.dismissed);
+          }
+        });
       },
       onAdFailedToShowFullScreenContent: (ad, error) {
         ad.dispose();

@@ -32,6 +32,13 @@ class OfflineReport {
   /// Dreamlight earned while away (before any ad doubling).
   final double earned;
 
+  /// Two absences in a row, both not yet collected.
+  OfflineReport plus(OfflineReport other) => OfflineReport(
+    awaySeconds: awaySeconds + other.awaySeconds,
+    creditedSeconds: creditedSeconds + other.creditedSeconds,
+    earned: clampValue(earned + other.earned),
+  );
+
   bool get worthShowing =>
       awaySeconds >= Balance.welcomeBackMinSeconds && earned > 0;
 }
