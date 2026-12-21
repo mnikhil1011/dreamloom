@@ -1,0 +1,140 @@
+#!/usr/bin/env bash
+# QA bug hunt on an emulator: installs the release APK and runs scripted
+# scenarios (first launch, tutorial taps, kill/reopen, background, clock
+# change, airplane mode, rotation, screen sizes, font scale, low memory,
+# process death, monkey). Screenshots, UI dumps and logcat go to qa-out/.
+set -u
+PKG=com.dreamloom.idle
+OUT=qa-out
+APK=${APK:-build/app/outputs/flutter-apk/app-release.apk}
+mkdir -p "$OUT"
+step=0
+log() { echo "=== [$(date +%T)] $*" | tee -a "$OUT/steps.txt"; }
+shot() { step=$((step+1)); local n; n=$(printf '%02d-%s' "$step" "$1");
+  adb exec-out screencap -p > "$OUT/$n.png" || true
+  adb shell uiautomator dump /sdcard/ui.xml >/dev/null 2>&1 && adb pull /sdcard/ui.xml "$OUT/$n.xml" >/dev/null 2>&1 || true
+  echo "$OUT/$n.xml" > "$OUT/.last"; }
+launch() { adb shell monkey -p $PKG -c android.intent.category.LAUNCHER 1 >/dev/null 2>&1; sleep "${1:-6}"; }
+tap_label() { # tap the first element whose text/desc contains $1 (fresh dump)
+  adb shell uiautomator dump /sdcard/ui.xml >/dev/null 2>&1
+  adb pull /sdcard/ui.xml "$OUT/cur.xml" >/dev/null 2>&1
+  local xy; xy=$(python3 tool/qa/ui.py "$OUT/cur.xml" "$1") || { log "  (no '$1' on screen)"; return 1; }
+  adb shell input tap $xy; log "  tapped '$1' at $xy"; }
+alive() { if adb shell pidof $PKG >/dev/null; then log "  process alive"; else log "  !!! PROCESS NOT RUNNING"; fi; }
+
+adb logcat -c -b all
+adb logcat -G 16M >/dev/null 2>&1 || true
+adb shell getprop ro.build.version.sdk | tee "$OUT/sdk.txt"
+adb root >/dev/null 2>&1; sleep 2
+
+log "install"
+adb install -r "$APK" | tee -a "$OUT/steps.txt"
+
+log "1. first launch (cold)"
+adb shell am start -W -n $PKG/.MainActivity | tee -a "$OUT/steps.txt"
+sleep 8; shot first-launch; alive
+python3 tool/qa/ui.py "$(cat $OUT/.last)" x --all > "$OUT/first-launch-labels.txt" || true
+
+log "2. tutorial: tap the first loom many times, then try buying"
+for i in $(seq 1 25); do tap_label "Flying dreams" >/dev/null || true; sleep 0.4; done
+shot tutorial-after-taps
+for label in "Buy" "Level up" "Unlock" "Sweet dreams"; do tap_label "$label" || true; sleep 1; done
+for i in $(seq 1 40); do tap_label "Flying dreams" >/dev/null || true; sleep 0.3; done
+shot tutorial-progress
+
+log "3. rapid taps on one spot (40 taps, no delay)"
+xy=$(python3 tool/qa/ui.py "$OUT/cur.xml" "Flying dreams" || echo "540 1200")
+for i in $(seq 1 40); do adb shell input tap $xy & done; wait; sleep 2; shot rapid-taps; alive
+
+log "4. every tab"
+for t in Town Upgrades Helpers Dawn Shop; do tap_label "$t" || true; sleep 1.5; shot "tab-$t"; done
+tap_label "Town" || true
+for d in Achievements Friends Settings; do tap_label "$d" || true; sleep 1.5; shot "sheet-$d"; adb shell input keyevent KEYCODE_BACK; sleep 1; done
+
+log "5. kill and reopen"
+adb shell am force-stop $PKG; sleep 1; launch 8; shot reopen-after-kill; alive
+
+log "6. home, background 75 s, return (welcome back needs helpers)"
+adb shell input keyevent KEYCODE_HOME; sleep 75; launch 5; shot back-after-75s; alive
+
+log "7. clock forward 3 hours while backgrounded"
+adb shell input keyevent KEYCODE_HOME; sleep 2
+adb shell settings put global auto_time 0
+adb shell "date \$(date -d @\$(( \$(date +%s) + 10800 )) +%m%d%H%M%Y.%S)" 2>&1 | tee -a "$OUT/steps.txt" || \
+  adb shell "date @\$(( \$(date +%s) + 10800 ))" | tee -a "$OUT/steps.txt"
+launch 5; shot clock-forward-3h; alive
+log "8. clock back 6 hours while running"
+adb shell "date @\$(( \$(date +%s) - 21600 ))" | tee -a "$OUT/steps.txt"
+sleep 5; shot clock-back-6h; alive
+adb shell input keyevent KEYCODE_HOME; sleep 2; launch 5; shot clock-back-reopen; alive
+adb shell settings put global auto_time 1
+
+log "9. airplane mode"
+adb shell cmd connectivity airplane-mode enable; sleep 2
+adb shell am force-stop $PKG; launch 8; shot airplane-launch; alive
+tap_label "Shop" || true; sleep 2
+tap_label "Watch ad" || true; sleep 8; shot airplane-watch-ad; alive
+tap_label "Restore purchases" || true; sleep 4; shot airplane-restore; alive
+tap_label "Friends" || true; sleep 2; shot airplane-friends
+tap_label "Share" || tap_label "Invite" || true; sleep 3; shot airplane-share; alive
+adb shell input keyevent KEYCODE_BACK; sleep 1; adb shell input keyevent KEYCODE_BACK; sleep 1
+adb shell cmd connectivity airplane-mode disable; sleep 3
+launch 3
+
+log "10. rotation (app is portrait-locked)"
+adb shell settings put system accelerometer_rotation 0
+adb shell settings put system user_rotation 1; sleep 3; shot rotated-landscape; alive
+adb shell settings put system user_rotation 0; sleep 2
+
+log "11. font scale 1.6 and 2.0"
+adb shell settings put system font_scale 1.6; sleep 3; shot font-1.6; alive
+tap_label "Shop" || true; sleep 1.5; shot font-1.6-shop
+adb shell settings put system font_scale 2.0; sleep 3; shot font-2.0; alive
+tap_label "Town" || true; sleep 1.5; shot font-2.0-town
+adb shell settings put system font_scale 1.0; sleep 2
+
+log "12. small screen 480x854 @ 240dpi (320 dp wide)"
+adb shell wm size 480x854; adb shell wm density 240; sleep 4; shot small-screen; alive
+for t in Upgrades Shop Dawn; do tap_label "$t" || true; sleep 1.5; shot "small-$t"; done
+log "13. tablet 1600x2560 @ 320dpi"
+adb shell wm size 1600x2560; adb shell wm density 320; sleep 4; shot tablet; alive
+tap_label "Town" || true; sleep 1.5; shot tablet-town
+adb shell wm size reset; adb shell wm density reset; sleep 3
+
+log "14. low memory: trim-memory signals"
+for lvl in RUNNING_MODERATE RUNNING_LOW RUNNING_CRITICAL; do adb shell am send-trim-memory $PKG $lvl; sleep 1; done
+alive
+adb shell input keyevent KEYCODE_HOME; sleep 2
+adb shell am send-trim-memory $PKG COMPLETE; sleep 1
+log "15. process death in background, return from recents"
+adb shell am kill $PKG; sleep 2; adb shell pidof $PKG || log "  killed"
+launch 8; shot after-process-death; alive
+
+log "16. monkey: 4000 random events, 30 ms apart"
+adb shell monkey -p $PKG --throttle 30 --pct-syskeys 0 --pct-appswitch 2 -s 4242 -v 4000 > "$OUT/monkey.txt" 2>&1
+tail -5 "$OUT/monkey.txt" | tee -a "$OUT/steps.txt"
+sleep 2; launch 4; shot after-monkey; alive
+
+log "17. second monkey with seed 7, faster"
+adb shell monkey -p $PKG --throttle 10 --pct-syskeys 0 -s 7 -v 3000 > "$OUT/monkey2.txt" 2>&1
+tail -5 "$OUT/monkey2.txt" | tee -a "$OUT/steps.txt"
+sleep 2; launch 4; shot after-monkey2; alive
+
+log "18. save file"
+adb shell run-as $PKG ls -la app_flutter/ 2>&1 | tee -a "$OUT/steps.txt" || \
+  adb shell ls -la /data/data/$PKG/app_flutter/ | tee -a "$OUT/steps.txt"
+adb shell cat /data/data/$PKG/app_flutter/save.json > "$OUT/save.json" 2>/dev/null || true
+
+adb logcat -d -v time > "$OUT/logcat.txt" 2>&1
+adb logcat -d -b crash > "$OUT/logcat-crash.txt" 2>&1 || true
+adb shell dumpsys meminfo $PKG > "$OUT/meminfo.txt" 2>&1 || true
+adb shell dumpsys gfxinfo $PKG > "$OUT/gfxinfo.txt" 2>&1 || true
+ls /data/anr 2>/dev/null; adb shell ls /data/anr > "$OUT/anr-list.txt" 2>&1 || true
+log "summary"
+grep -E "FATAL EXCEPTION|ANR in|E/flutter|E/AndroidRuntime|Unhandled Exception|Application Not Responding" "$OUT/logcat.txt" | head -50 | tee "$OUT/problems.txt"
+grep -c "" "$OUT/logcat-crash.txt" | tee -a "$OUT/steps.txt"
+echo "----- crash buffer (first 250 lines) -----"
+head -250 "$OUT/logcat-crash.txt"
+echo "----- logcat: errors around the app -----"
+grep -E "Fatal signal|DEBUG   :|AndroidRuntime|E/flutter|I/flutter|F/libc|backtrace|Abort message|Process com.dreamloom.idle|ActivityManager: (Start proc|Process).*dreamloom|Impeller|Vulkan|OpenGL" "$OUT/logcat.txt" | head -200
+exit 0
