@@ -4,6 +4,9 @@ Everything secret (upload key, passwords, real ad IDs, Firebase settings)
 stays out of git: `android/key.properties`, `*.jks`, `config/release.env`
 are git-ignored.
 
+## 0. Tools
+Flutter 3.50 (stable) and JDK 21 (the Android build tools need Java 21).
+
 ## 1. Upload key (once, on your own computer)
 ```
 keytool -genkey -v -keystore ~/dreamloom-upload.jks -keyalg RSA -keysize 2048 \
