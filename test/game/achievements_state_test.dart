@@ -87,9 +87,9 @@ void main() {
       );
       final classic = Balance.classicAchievements.map((a) => a.id).toSet();
       expect(
-        Engine.claimableAchievements(
-          s,
-        ).where((a) => classic.contains(a.id)).length,
+        Engine.claimableAchievements(s)
+            .where((a) => classic.contains(a.id))
+            .length,
         Balance.classicAchievements.length,
       );
     });

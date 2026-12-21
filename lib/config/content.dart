@@ -58,10 +58,13 @@ class Reward {
 }
 
 abstract final class Shards {
-  /// Shards at Dawn = floor((base + perRoot x sqrt(moonstones gained)) x
-  /// perks x town bonus).
-  static const double dawnBase = 4;
-  static const double dawnPerRootMoonstone = 1.2;
+  /// Shards at Dawn = floor((base + min(night minutes, cap) / minutesPer)
+  /// x perks x town bonus). Paid for time spent dreaming, not for the size
+  /// of the moonstone haul, so quick Dawn-spam nights and huge late-game
+  /// numbers don't flood the Moon Tree.
+  static const double dawnBase = 0;
+  static const double dawnMinutesPerShard = 6;
+  static const double dawnMinutesCap = 60;
 }
 
 abstract final class Cards {
@@ -77,10 +80,14 @@ abstract final class Cards {
   /// Copies needed to go from level L to L + 1 (index L - 1). The first
   /// card makes the helper level 1 for free.
   static const List<int> copiesToLevel = [
-    2, 3, 4, 5, 6, 8, 10, 12, 14, 16, //
-    20, 24, 28, 32, 36, 40, 45, 50, 55, 60, //
-    70, 80, 90, 100, 120,
+    2, 2, 3, 3, 4, 5, 6, 7, 8, 10, //
+    12, 14, 16, 18, 20, 24, 28, 32, 36, 40, //
+    45, 50, 55, 60, 70,
   ];
+
+  /// A helper at its max level can be promoted to the next rarity with
+  /// spare copies (common to rare, rare to epic, epic to legendary).
+  static const List<int> promoteCopies = [12, 30, 75];
 
   /// The daily chest gives one card; day 7 gives a rare one.
   static const int chestCards = 1;
@@ -96,6 +103,9 @@ abstract final class Lucid {
 
   /// The bonus after tapping one.
   static const double multiplier = 7;
+
+  /// Catching one also gives helper cards (to the helper nearest a level).
+  static const Reward reward = Reward(cards: 2);
   static const double durationSeconds = 60;
 }
 
@@ -151,12 +161,13 @@ abstract final class Commissions {
 
   /// Rewards: shards = base + dawns / step (capped), stars on every
   /// [starsEvery]-th commission, one card with these rarity odds.
-  static const int shardsBase = 3;
-  static const int shardsDawnStep = 5;
-  static const int shardsMax = 12;
+  static const int shardsBase = 2;
+  static const int shardsDawnStep = 25;
+  static const int shardsMax = 6;
   static const int starsEvery = 3;
   static const int stars = 3;
   static const List<double> cardOdds = [0.70, 0.25, 0.05, 0];
+  static const int cards = 2;
 }
 
 /// What a mission counts.

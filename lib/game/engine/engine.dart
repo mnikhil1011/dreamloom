@@ -448,14 +448,17 @@ abstract final class Engine {
   static List<int> dawnTowns(GameState s) =>
       TownRules.unlocked(s.copyWith(dawnCount: s.dawnCount + 1));
 
-  /// Dream shards a Dawn would give now. Village nights give more (the
-  /// Moon Tree grows there).
-  static int shardsForDawn(GameState s) {
-    final gain = Economy.dawnGain(s);
-    if (gain <= 0) return 0;
-    var v =
-        Shards.dawnBase +
-        Shards.dawnPerRootMoonstone * math.sqrt(gain.toDouble());
+  /// Dream shards a Dawn at [now] would give (default: last seen). Paid by
+  /// the night's length, capped; Village nights give more (the Moon Tree
+  /// grows there).
+  static int shardsForDawn(GameState s, [DateTime? now]) {
+    if (!Economy.canDawn(s)) return 0;
+    final nowMs = now?.millisecondsSinceEpoch ?? s.lastSeenMs;
+    final minutes = ((nowMs - s.lastDawnMs) / 60000).clamp(
+      0.0,
+      Shards.dawnMinutesCap,
+    );
+    var v = Shards.dawnBase + minutes / Shards.dawnMinutesPerShard;
     v *= Perks.value(s, PerkEffect.shardDawnMult);
     if (s.townDef.twist == TownTwist.hearth) v *= Towns.villageShardBonus;
     return v.floor();
@@ -471,7 +474,7 @@ abstract final class Engine {
     final target = town ?? s.town;
     if (!dawnTowns(s).contains(target)) return s;
     final nowMs = now.millisecondsSinceEpoch;
-    final shards = shardsForDawn(s);
+    final shards = shardsForDawn(s, now);
     final ended = s.town;
     var next = _recordTown(s);
     next = Rewards.addShards(next, shards);
@@ -1040,7 +1043,14 @@ abstract final class Engine {
   static GameState tapLucid(GameState s, DateTime now) {
     final next = LucidMoments.tap(s, now);
     if (identical(next, s)) return s;
-    return DreamJarRules.addPoints(next, DreamJar.pointsPerLucid);
+    // A lucid dreamer steers the dream: the card goes to the helper
+    // closest to its next level.
+    return Rewards.grant(
+      DreamJarRules.addPoints(next, DreamJar.pointsPerLucid),
+      Lucid.reward,
+      Seeded.hash(next.stats.lucidCaught, 13),
+      cardLoom: HelperCards.nearestLevelUp(next),
+    );
   }
 
   // -------------------------------------------------------------- dream jar

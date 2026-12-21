@@ -2,6 +2,7 @@ import 'dart:math' as math;
 
 import '../../config/content.dart';
 import '../../config/moon_tree.dart';
+import '../../config/towns.dart';
 import '../model/game_state.dart';
 import 'economy.dart';
 import 'perks.dart';
@@ -75,7 +76,8 @@ abstract final class CommissionRules {
       reward: Reward(
         shards: (shards * mult).round(),
         stars: (stars * mult).round(),
-        cards: 1 + Perks.value(s, PerkEffect.cardDropAdd).round(),
+        cards:
+            Commissions.cards + Perks.value(s, PerkEffect.cardDropAdd).round(),
         cardRarity: rarity,
       ),
     );
@@ -204,7 +206,12 @@ abstract final class CommissionRules {
             now.millisecondsSinceEpoch + _minutesMs(Commissions.arrivalMinutes),
       );
     }
-    return Rewards.grant(next, c.reward, Seeded.hash(c.seq, 9));
+    return Rewards.grant(
+      next,
+      c.reward,
+      Seeded.hash(c.seq, 9),
+      cardLoom: Towns.all[c.town].looms[c.loom].id,
+    );
   }
 
   /// Time left on an accepted commission (zero when over or not started).

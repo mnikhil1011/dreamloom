@@ -29,6 +29,7 @@ class TownDef {
     required this.unlockDawns,
     required this.twist,
     required this.blurb,
+    this.unlockDays = 0,
   });
 
   final String id;
@@ -39,6 +40,10 @@ class TownDef {
 
   /// Dawns needed before a night may be spent here.
   final int unlockDawns;
+
+  /// Whole days since install also needed. Dawns alone would let a
+  /// Dawn-every-few-minutes player race through every town on day one.
+  final int unlockDays;
   final TownTwist twist;
   final String blurb;
 }
@@ -77,11 +82,13 @@ abstract final class Towns {
   /// Costs and outputs of Harbour looms are this many times the Village's.
   /// Nights pace the same (cost and output scale together) but earn
   /// more, so Dawns give about sqrt(scale) times the moonstones.
-  static const double harbourScale = 25;
-  static const double islesScale = 600;
+  static const double harbourScale = 8;
+  static const double islesScale = 80;
 
-  static const int harbourUnlockDawns = 5;
-  static const int islesUnlockDawns = 14;
+  static const int harbourUnlockDawns = 14;
+  static const int harbourUnlockDays = 1;
+  static const int islesUnlockDawns = 30;
+  static const int islesUnlockDays = 6;
 
   /// Village Dawns give this many times the shards.
   static const double villageShardBonus = 1.5;
@@ -123,6 +130,7 @@ abstract final class Towns {
         _LoomSkin('port', 'Faraway-port dreams', 0xFFFFB0C8, 'Atlas'),
       ], harbourScale),
       unlockDawns: harbourUnlockDawns,
+      unlockDays: harbourUnlockDays,
       twist: TownTwist.tides,
       blurb: 'Income rides the tide. Catch the high tide for a bonus.',
     ),
@@ -140,6 +148,7 @@ abstract final class Towns {
         _LoomSkin('picnic', 'Moon-picnic dreams', 0xFFFFF4C8, 'Selene'),
       ], islesScale),
       unlockDawns: islesUnlockDawns,
+      unlockDays: islesUnlockDays,
       twist: TownTwist.winds,
       blurb: 'Island winds: every helper lifts the looms beside it.',
     ),

@@ -29,14 +29,21 @@ class DreamSet {
 }
 
 abstract final class Collections {
-  /// Loom-seconds of running time before the k-th drop (k from 0), on
-  /// average: [meterBase] x (1 + k x [meterGrowth]). The actual threshold
-  /// is drawn uniformly from 0.5x to 1.5x of that.
-  static const double meterBase = 600;
-  static const double meterGrowth = 0.22;
+  /// Loom-seconds of running time before the first drop, on average
+  /// (so the first find comes in the first session).
+  static const double meterFirst = 900;
+
+  /// Before the k-th drop (k from 1): [meterBase] x (1 + (k - 1) x
+  /// [meterGrowth]). Each threshold is drawn from 0.5x to 1.5x of that.
+  static const double meterBase = 40000;
+  static const double meterGrowth = 0.04;
+
+  /// Chance that a drop is picked from the dreams not found yet (else any
+  /// of the 36, so duplicates happen).
+  static const double unfoundBias = 0.6;
 
   /// Offline time fills the meter at this fraction of the online rate.
-  static const double offlineMeterFactor = 0.25;
+  static const double offlineMeterFactor = 0.1;
 
   /// A duplicate find turns into this many shards.
   static const int duplicateShards = 1;

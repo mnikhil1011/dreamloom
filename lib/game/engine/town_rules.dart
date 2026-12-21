@@ -18,10 +18,14 @@ abstract final class TownRules {
     return math.max(0, base - sooner);
   }
 
-  static bool isUnlocked(GameState s, int town) =>
-      town >= 0 &&
-      town < Towns.all.length &&
-      s.dawnCount >= unlockDawns(s, town);
+  /// Whether [town] is open: enough Dawns, and enough days since install
+  /// (measured at last seen, which the ticker keeps current).
+  static bool isUnlocked(GameState s, int town) {
+    if (town < 0 || town >= Towns.all.length) return false;
+    final days = (s.lastSeenMs - s.installMs) / Duration.millisecondsPerDay;
+    return s.dawnCount >= unlockDawns(s, town) &&
+        days >= Towns.all[town].unlockDays;
+  }
 
   /// Indexes of every town the next night may be spent in.
   static List<int> unlocked(GameState s) => [

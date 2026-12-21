@@ -28,30 +28,52 @@ abstract final class HelperCards {
       Cards.maxLevel[card.rarity.clamp(0, 3)] +
       Perks.value(s, PerkEffect.cardMaxLevelAdd).round();
 
-  /// Copies needed for the next level, or null at the cap (or before the
-  /// first card).
+  /// Copies the next step costs: a level below the max, a promotion to
+  /// the next rarity at the max; null when fully maxed or before the
+  /// first card.
   static int? copiesForNext(GameState s, String loomId) {
     final card = of(s, loomId);
-    if (card.level <= 0 || card.level >= maxLevel(s, card)) return null;
-    final i = card.level - 1;
-    return i < Cards.copiesToLevel.length ? Cards.copiesToLevel[i] : null;
+    if (card.level <= 0) return null;
+    if (card.level < maxLevel(s, card)) {
+      final i = card.level - 1;
+      return i < Cards.copiesToLevel.length ? Cards.copiesToLevel[i] : null;
+    }
+    return card.rarity < Rarity.legendary.index
+        ? Cards.promoteCopies[card.rarity]
+        : null;
   }
+
+  /// Whether the next step for [loomId] is a promotion (rarity up).
+  static bool nextIsPromotion(GameState s, String loomId) {
+    final card = of(s, loomId);
+    return card.level > 0 &&
+        card.level >= maxLevel(s, card) &&
+        card.rarity < Rarity.legendary.index;
+  }
+
+  /// Whether [loomId]'s helper can't improve any more (legendary at max);
+  /// further copies would be wasted.
+  static bool isMaxed(GameState s, String loomId) =>
+      of(s, loomId).level > 0 && copiesForNext(s, loomId) == null;
 
   static bool canLevelUp(GameState s, String loomId) {
     final need = copiesForNext(s, loomId);
     return need != null && of(s, loomId).copies >= need;
   }
 
-  /// Spends copies for one level. Refused (same state) if not possible.
+  /// Spends copies for one level, or for a promotion at the max level.
+  /// Refused (same state) if not possible.
   static GameState levelUp(GameState s, String loomId) {
     if (!canLevelUp(s, loomId)) return s;
     final card = of(s, loomId);
     final need = copiesForNext(s, loomId)!;
+    final promote = nextIsPromotion(s, loomId);
     return s.copyWith(
       cards: {
         ...s.cards,
         loomId: card.copyWith(
-          level: card.level + 1,
+          level: promote ? card.level : card.level + 1,
+          rarity: promote ? card.rarity + 1 : card.rarity,
           copies: card.copies - need,
         ),
       },
@@ -80,6 +102,23 @@ abstract final class HelperCards {
         ),
       },
     );
+  }
+
+  /// The helper (any town) fewest copies away from its next level, or
+  /// null when no helper can level. Ties go to the first in town order.
+  static String? nearestLevelUp(GameState s) {
+    String? best;
+    var bestMissing = 1 << 30;
+    for (final def in Towns.allLooms) {
+      final need = copiesForNext(s, def.id);
+      if (need == null) continue;
+      final missing = need - of(s, def.id).copies;
+      if (missing < bestMissing) {
+        bestMissing = missing;
+        best = def.id;
+      }
+    }
+    return best;
   }
 
   /// Sum of every helper's card level.

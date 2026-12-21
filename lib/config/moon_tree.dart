@@ -133,7 +133,7 @@ class SkillNode {
 
 abstract final class MoonTree {
   /// Shard cost per tier.
-  static const List<int> tierCosts = [3, 6, 12, 20, 35, 60, 100];
+  static const List<int> tierCosts = [8, 20, 40, 75, 125, 250, 400];
 
   /// The tree opens after this many Dawns.
   static const int unlockDawns = 1;

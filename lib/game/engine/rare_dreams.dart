@@ -12,10 +12,13 @@ import 'rewards.dart';
 /// dreams drops (duplicates turn into shards).
 abstract final class RareDreams {
   /// Average meter needed for the next drop.
-  static double meanThreshold(GameState s) =>
-      Collections.meterBase *
-      (1 + s.stats.rareDrops * Collections.meterGrowth) /
-      Perks.value(s, PerkEffect.rareDropMult);
+  static double meanThreshold(GameState s) {
+    final k = s.stats.rareDrops;
+    final base = k == 0
+        ? Collections.meterFirst
+        : Collections.meterBase * (1 + (k - 1) * Collections.meterGrowth);
+    return base / Perks.value(s, PerkEffect.rareDropMult);
+  }
 
   /// Adds [loomSeconds] of spinning to the meter.
   static GameState addMeter(GameState s, double loomSeconds) {
@@ -31,10 +34,18 @@ abstract final class RareDreams {
     }
     if (s.rareMeter < s.rareNextAt) return s;
     final all = Collections.allDreams;
+    final unfound = [
+      for (final d in all)
+        if (!s.collection.contains(d.id)) d,
+    ];
+    final fromUnfound =
+        unfound.isNotEmpty &&
+        rng.nextDouble().clamp(0.0, 1.0) < Collections.unfoundBias;
+    final pool = fromUnfound ? unfound : all;
     final pick =
-        all[math.min(
-          all.length - 1,
-          (rng.nextDouble().clamp(0.0, 1.0) * all.length).floor(),
+        pool[math.min(
+          pool.length - 1,
+          (rng.nextDouble().clamp(0.0, 1.0) * pool.length).floor(),
         )];
     var next = s.copyWith(
       rareMeter: math.max(0.0, s.rareMeter - s.rareNextAt),
