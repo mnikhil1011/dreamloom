@@ -11,6 +11,12 @@ const int currentSchemaVersion = 2;
 double _d(Object? v, [double fallback = 0]) =>
     v is num && !v.isNaN ? v.toDouble() : fallback;
 int _i(Object? v, [int fallback = 0]) => v is num ? v.toInt() : fallback;
+
+/// A saved town index; anything out of range means the Village.
+int _townIndex(Object? v) {
+  final t = _i(v);
+  return t >= 0 && t < Towns.all.length ? t : 0;
+}
 bool _b(Object? v, [bool fallback = false]) => v is bool ? v : fallback;
 Set<String> _set(Object? v) =>
     v is List ? v.whereType<String>().toSet() : <String>{};
@@ -852,7 +858,7 @@ class GameState {
       stats: Stats.fromJson(sub('stats')),
       invite: InviteState.fromJson(sub('invite')),
       settings: Settings.fromJson(sub('settings')),
-      town: _i(json['town']).clamp(0, Towns.all.length - 1),
+      town: _townIndex(json['town']),
       shards: _i(json['shards']),
       skills: _set(json['skills']),
       cards: {

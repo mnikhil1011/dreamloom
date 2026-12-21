@@ -102,8 +102,8 @@ abstract final class AchievementRules {
 
   static String _n(double v) {
     if (v < 1e6) return v.round().toString();
-    final exp = (math.log(v) / math.ln10).floor();
-    final mant = v / math.pow(10, exp);
+    final exp = (math.log(v) / math.ln10 + 1e-9).floor();
+    final mant = v / math.pow(10.0, exp);
     return mant == 1 ? '1e$exp' : '${mant.toStringAsFixed(1)}e$exp';
   }
 

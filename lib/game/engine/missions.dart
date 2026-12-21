@@ -56,7 +56,7 @@ abstract final class MissionRules {
       s.stats.bestRunEarned * MissionPool.nightEarnedShare,
     );
     // Round down to 1, 2 or 5 x a power of ten so it reads well.
-    final p = math.pow(10, (math.log(v) / math.ln10).floor()).toDouble();
+    final p = math.pow(10, (math.log(v) / math.ln10 + 1e-9).floor()).toDouble();
     final m = v / p;
     return clampValue(p * (m >= 5 ? 5 : (m >= 2 ? 2 : 1)));
   }
