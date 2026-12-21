@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:dreamloom/app/game_controller.dart';
 import 'package:dreamloom/config/balance.dart';
 import 'package:dreamloom/core/clock.dart';
@@ -20,13 +22,14 @@ class Harness {
   Harness({
     GameState? save,
     AdOutcome adOutcome = AdOutcome.earned,
+    AdsService? ads,
     bool billingAvailable = true,
     FakeInviteService? invites,
     FakeConsent? consent,
     bool autoTick = false,
   }) : clock = FakeClock(DateTime(2027, 3, 10, 12)),
        saveService = MemorySaveService(save == null ? null : encodeSave(save)),
-       ads = FakeAds(outcome: adOutcome),
+       adsService = ads ?? FakeAds(outcome: adOutcome),
        billing = FakeBilling(isAvailable: billingAvailable),
        invites = invites ?? FakeInviteService(),
        consent = consent ?? FakeConsent() {
@@ -37,7 +40,7 @@ class Harness {
             clock: clock,
             save: saveService,
             analytics: analytics,
-            ads: ads,
+            ads: adsService,
             billing: billing,
             audio: audio,
             haptics: haptics,
@@ -53,7 +56,8 @@ class Harness {
 
   final FakeClock clock;
   final MemorySaveService saveService;
-  final FakeAds ads;
+  final AdsService adsService;
+  FakeAds get ads => adsService as FakeAds;
   final FakeBilling billing;
   final FakeInviteService invites;
   final FakeConsent consent;
@@ -90,6 +94,29 @@ class Harness {
   }
 
   void dispose() => container.dispose();
+}
+
+/// An ad that takes as long as the test wants to load and play.
+class SlowAds implements AdsService {
+  int requests = 0;
+  Completer<AdOutcome>? _pending;
+
+  void finish(AdOutcome outcome) => _pending!.complete(outcome);
+
+  @override
+  Future<void> init() async {}
+
+  @override
+  bool get isReady => true;
+
+  @override
+  Future<AdOutcome> showRewarded(
+    AdPlacement placement, {
+    Duration timeout = Balance.adReadyTimeout,
+  }) {
+    requests++;
+    return (_pending = Completer<AdOutcome>()).future;
+  }
 }
 
 GameState readyGame(DateTime now, {double dreamlight = 0}) =>
@@ -331,6 +358,53 @@ void main() {
   });
 
   group('rewarded ads', () {
+    test('a double tap on Collect x2 shows one ad and pays once', () async {
+      final saved = readyGame(start).copyWith(
+        looms: [
+          const LoomState(level: 1, hasHelper: true),
+          for (var i = 1; i < 8; i++) const LoomState(),
+        ],
+        lastSeenMs: start
+            .subtract(const Duration(hours: 1))
+            .millisecondsSinceEpoch,
+      );
+      final ads = SlowAds();
+      final h = Harness(save: saved, ads: ads);
+      await h.start();
+      final first = h.c.collectWelcomeBack(doubled: true);
+      final second = h.c.collectWelcomeBack(doubled: true);
+      // Collect (x1) tapped while the ad is still loading does nothing.
+      final third = h.c.collectWelcomeBack(doubled: false);
+      await h.pump();
+      expect(ads.requests, 1, reason: 'one ad, not one per tap');
+      ads.finish(AdOutcome.earned);
+      await Future.wait([first, second, third]);
+      expect(h.game.dreamlight, closeTo(7200, 1));
+      expect(h.model.welcomeBack, isNull);
+      h.dispose();
+    });
+
+    test('a second ad button while an ad loads is ignored', () async {
+      final ads = SlowAds();
+      final h = Harness(save: readyGame(start), ads: ads);
+      await h.start();
+      final boost = h.c.boostWithAd();
+      final stars = h.c.freeStarsWithAd();
+      await h.pump();
+      expect(ads.requests, 1);
+      ads.finish(AdOutcome.earned);
+      await Future.wait([boost, stars]);
+      expect(Engine.isBoosted(h.game, h.now), isTrue);
+      expect(h.game.stars, 0, reason: 'the second ad never showed');
+      // Once the first ad is over, the next one works again.
+      final again = h.c.freeStarsWithAd();
+      await h.pump();
+      ads.finish(AdOutcome.earned);
+      await again;
+      expect(h.game.stars, Balance.freeStarsPerAd);
+      h.dispose();
+    });
+
     test('Collect x2 doubles only when the ad reward is earned', () async {
       final g = readyGame(start).copyWith(
         looms: [
