@@ -3,7 +3,9 @@ import 'dart:ui' as ui;
 
 import 'package:material_ui/material_ui.dart';
 
+import '../../app/theme.dart';
 import '../../config/balance.dart';
+import '../../config/towns.dart';
 
 /// Where light shows on a sprite, relative to its anchor, in world units.
 class Spot {
@@ -56,7 +58,7 @@ class Baked {
 /// rounded forms) and baked once into one texture at the phone's
 /// resolution, so it is crisp on every screen and cheap to draw.
 class TownArt {
-  TownArt._(this.image, this.sprites, this.scale);
+  TownArt._(this.image, this.sprites, this.scale, this.town);
 
   final ui.Image image;
   final Map<String, Baked> sprites;
@@ -64,35 +66,57 @@ class TownArt {
   /// Atlas pixels per world unit.
   final double scale;
 
-  static final Map<String, ArtDef> defs = {
-    for (final d in _allDefs()) d.name: d,
-  };
+  /// Which town's art this is (see [Towns]).
+  final int town;
+
+  static final Map<int, Map<String, ArtDef>> _defs = {};
+
+  /// Every sprite of [town], by name. Sprite names are the same in every
+  /// town; the looks differ.
+  static Map<String, ArtDef> defsFor(int town) => _defs.putIfAbsent(
+    town,
+    () => {for (final d in _allDefs(town)) d.name: d},
+  );
+
+  /// The Village's sprites.
+  static Map<String, ArtDef> get defs => defsFor(Towns.village);
 
   static TownArt? _cached;
+  static TownArt? _previous;
   static Future<TownArt>? _building;
-  static double _buildingScale = 0;
+  static (double, int)? _buildingFor;
 
-  /// The baked art for [scale] atlas pixels per world unit, reusing the
-  /// last bake when it is close enough.
+  /// The last baked art, whatever its town.
   static TownArt? get current => _cached;
 
-  static Future<TownArt> bake(double scale) {
+  /// Bakes [town]'s art at [scale] atlas pixels per world unit, reusing the
+  /// last bake when it is the same town and sharp enough. Only one town is
+  /// kept in memory.
+  static Future<TownArt> bake(double scale, {int town = Towns.village}) {
     final s = scale.clamp(2.0, 6.0).ceilToDouble();
     final c = _cached;
-    if (c != null && c.scale >= s) return Future.value(c);
-    if (_building != null && _buildingScale >= s) return _building!;
-    _buildingScale = s;
-    return _building = _bake(s).then((art) {
-      _cached?.image.dispose();
+    if (c != null && c.town == town && c.scale >= s) return Future.value(c);
+    final b = _buildingFor;
+    if (_building != null && b != null && b.$2 == town && b.$1 >= s) {
+      return _building!;
+    }
+    _buildingFor = (s, town);
+    final future = _bake(s, town).then((art) {
+      // A frame may still be drawing the art being replaced, so free the
+      // one before it.
+      _previous?.image.dispose();
+      _previous = _cached;
       _cached = art;
       return art;
     });
+    return _building = future;
   }
 
-  static Future<TownArt> _bake(double s) async {
+  static Future<TownArt> _bake(double s, int town) async {
     // Shelf-pack every sprite into an atlas 2048 pixels wide.
     const atlasW = 2048.0;
-    final list = defs.values.toList()..sort((a, b) => b.h.compareTo(a.h));
+    final list = defsFor(town).values.toList()
+      ..sort((a, b) => b.h.compareTo(a.h));
     final places = <String, Rect>{};
     var x = 0.0;
     var y = 0.0;
@@ -126,21 +150,84 @@ class TownArt {
       atlasW.toInt(),
       atlasH.ceil(),
     );
-    return TownArt._(image, {
-      for (final d in list) d.name: Baked(d, places[d.name]!),
-    }, s);
+    return TownArt._(
+      image,
+      {for (final d in list) d.name: Baked(d, places[d.name]!)},
+      s,
+      town,
+    );
   }
 
   /// Test seam: forget the cached bake.
   @visibleForTesting
   static void reset() {
     _cached = null;
+    _previous = null;
     _building = null;
-    _buildingScale = 0;
+    _buildingFor = null;
   }
 }
 
 // ===================================================================== art
+
+/// Each town's building palette.
+class _Look {
+  const _Look({
+    required this.wallLit,
+    required this.wallShade,
+    required this.cottageLit,
+    required this.cottageShade,
+    required this.roofs,
+  });
+
+  final Color wallLit;
+  final Color wallShade;
+  final Color cottageLit;
+  final Color cottageShade;
+  final List<Color> roofs;
+}
+
+const _looks = [
+  // Village: lavender plaster and pastel roofs.
+  _Look(
+    wallLit: Color(0xFFEDE6FF),
+    wallShade: Color(0xFFB9ACE6),
+    cottageLit: Color(0xFFDCD3F5),
+    cottageShade: Color(0xFFA699D6),
+    roofs: [
+      Color(0xFF9C86E0),
+      Color(0xFF79A6E6),
+      Color(0xFFD98CB4),
+      Color(0xFF7FC3B4),
+    ],
+  ),
+  // Harbour: whitewashed sea walls and weathered blue and red roofs.
+  _Look(
+    wallLit: Color(0xFFF3F7FF),
+    wallShade: Color(0xFFA9BCE0),
+    cottageLit: Color(0xFFE6EEFA),
+    cottageShade: Color(0xFF98ABD2),
+    roofs: [
+      Color(0xFF4F7FC4),
+      Color(0xFFD9726A),
+      Color(0xFF5FA7B8),
+      Color(0xFFE0A85E),
+    ],
+  ),
+  // Isles: warm cream stone and bright sky-garden roofs.
+  _Look(
+    wallLit: Color(0xFFFFF4E4),
+    wallShade: Color(0xFFDDBFA6),
+    cottageLit: Color(0xFFFBEBD9),
+    cottageShade: Color(0xFFD5B49B),
+    roofs: [
+      Color(0xFF7FCB9A),
+      Color(0xFFF29E8E),
+      Color(0xFF8FB8F2),
+      Color(0xFFE8C46A),
+    ],
+  ),
+];
 
 const _ink = Color(0xFF231C4A);
 const _wallLit = Color(0xFFEDE6FF);
@@ -564,13 +651,329 @@ void _emblem(Canvas c, String loom, Offset at, Color color) {
         ..strokeCap = StrokeCap.round;
       c.drawLine(at, at + const Offset(0, -2.8), hand);
       c.drawLine(at, at + const Offset(2, 0.6), hand);
+
+    // ---------------------------------------------------------- harbour
+    case 'gull': // a gull in flight
+      final gull = Path()
+        ..moveTo(at.dx - 6, at.dy - 2)
+        ..quadraticBezierTo(at.dx - 3, at.dy - 5, at.dx, at.dy)
+        ..quadraticBezierTo(at.dx + 3, at.dy - 5, at.dx + 6, at.dy - 2)
+        ..quadraticBezierTo(at.dx + 3, at.dy - 2.5, at.dx, at.dy + 1.4)
+        ..quadraticBezierTo(at.dx - 3, at.dy - 2.5, at.dx - 6, at.dy - 2)
+        ..close();
+      c.drawPath(gull, p..color = Colors.white);
+      c.drawCircle(at + const Offset(0, 0.4), 0.5, p..color = _gold);
+    case 'chowder': // a steaming bowl
+      c.drawPath(
+        Path()
+          ..moveTo(at.dx - 4.5, at.dy - 1)
+          ..quadraticBezierTo(at.dx, at.dy + 6, at.dx + 4.5, at.dy - 1)
+          ..close(),
+        p..color = color,
+      );
+      c.drawOval(
+        Rect.fromCenter(center: at + const Offset(0, -1), width: 9, height: 2),
+        p..color = const Color(0xFFFFF1D6),
+      );
+      for (final x in [-1.5, 1.5]) {
+        c.drawPath(
+          Path()
+            ..moveTo(at.dx + x, at.dy - 2.5)
+            ..quadraticBezierTo(
+              at.dx + x - 1.2,
+              at.dy - 4.5,
+              at.dx + x,
+              at.dy - 6,
+            ),
+          Paint()
+            ..style = PaintingStyle.stroke
+            ..strokeWidth = 0.6
+            ..strokeCap = StrokeCap.round
+            ..color = Colors.white70,
+        );
+      }
+    case 'lighthouse': // a tiny striped tower with a beam
+      c.drawPath(
+        _quad(
+          at + const Offset(-2, 4),
+          at + const Offset(2, 4),
+          at + const Offset(1.3, -3),
+          at + const Offset(-1.3, -3),
+        ),
+        p..color = Colors.white,
+      );
+      c.drawRect(
+        Rect.fromLTRB(at.dx - 1.7, at.dy - 0.5, at.dx + 1.7, at.dy + 1.3),
+        p..color = const Color(0xFFE76A63),
+      );
+      c.drawCircle(at + const Offset(0, -4), 1.6, p..color = _gold);
+    case 'mermaid': // a curling tail
+      c.drawPath(
+        Path()
+          ..moveTo(at.dx - 1.5, at.dy - 5)
+          ..quadraticBezierTo(at.dx + 3, at.dy - 1, at.dx, at.dy + 2.5)
+          ..lineTo(at.dx - 1, at.dy + 1.5)
+          ..quadraticBezierTo(at.dx + 1.2, at.dy - 1.5, at.dx - 3, at.dy - 4.5)
+          ..close(),
+        p..color = color,
+      );
+      c.drawPath(
+        Path()
+          ..moveTo(at.dx - 0.5, at.dy + 2)
+          ..lineTo(at.dx - 4, at.dy + 4.5)
+          ..lineTo(at.dx + 3, at.dy + 4.5)
+          ..close(),
+        p..color = _shade(color, 0.15),
+      );
+    case 'treasure': // a chest with a gold glint
+      c.drawRRect(
+        RRect.fromRectAndRadius(
+          Rect.fromCenter(center: at + const Offset(0, 1), width: 8, height: 5),
+          const Radius.circular(0.8),
+        ),
+        p..color = _wood,
+      );
+      c.drawPath(
+        Path()
+          ..moveTo(at.dx - 4, at.dy - 1.4)
+          ..quadraticBezierTo(at.dx, at.dy - 5, at.dx + 4, at.dy - 1.4)
+          ..close(),
+        p..color = _woodLight,
+      );
+      c.drawRect(
+        Rect.fromCenter(
+          center: at + const Offset(0, -0.4),
+          width: 1.6,
+          height: 2,
+        ),
+        p..color = _gold,
+      );
+    case 'ferry': // a little ferry with a funnel
+      c.drawPath(
+        Path()
+          ..moveTo(at.dx - 5, at.dy)
+          ..lineTo(at.dx + 5, at.dy)
+          ..lineTo(at.dx + 3.6, at.dy + 3)
+          ..lineTo(at.dx - 3.6, at.dy + 3)
+          ..close(),
+        p..color = color,
+      );
+      c.drawRect(
+        Rect.fromLTRB(at.dx - 2.5, at.dy - 2.5, at.dx + 2.5, at.dy),
+        p..color = Colors.white,
+      );
+      c.drawRect(
+        Rect.fromLTRB(at.dx + 0.5, at.dy - 5, at.dx + 2, at.dy - 2.5),
+        p..color = const Color(0xFFE76A63),
+      );
+    case 'storm': // a teacup under a little cloud
+      c.drawPath(
+        Path()
+          ..moveTo(at.dx - 3.5, at.dy)
+          ..lineTo(at.dx + 3.5, at.dy)
+          ..quadraticBezierTo(at.dx + 3, at.dy + 4, at.dx, at.dy + 4)
+          ..quadraticBezierTo(at.dx - 3, at.dy + 4, at.dx - 3.5, at.dy)
+          ..close(),
+        p..color = Colors.white,
+      );
+      for (final (o, r) in const [
+        (Offset(-2, -3.5), 1.8),
+        (Offset(0.5, -4.6), 2.2),
+        (Offset(2.8, -3.4), 1.6),
+      ]) {
+        c.drawCircle(at + o, r, p..color = color);
+      }
+      c.drawPath(
+        Path()
+          ..moveTo(at.dx + 0.6, at.dy - 2.6)
+          ..lineTo(at.dx - 0.6, at.dy - 0.8)
+          ..lineTo(at.dx + 0.4, at.dy - 0.8)
+          ..lineTo(at.dx - 0.6, at.dy + 0.8),
+        Paint()
+          ..style = PaintingStyle.stroke
+          ..strokeWidth = 0.5
+          ..color = _gold,
+      );
+    case 'port': // an anchor
+      final ink = Paint()
+        ..style = PaintingStyle.stroke
+        ..strokeWidth = 1
+        ..strokeCap = StrokeCap.round
+        ..color = color;
+      c.drawCircle(at + const Offset(0, -4.2), 1.1, ink);
+      c.drawLine(at + const Offset(0, -3), at + const Offset(0, 3.5), ink);
+      c.drawLine(
+        at + const Offset(-2.2, -1.6),
+        at + const Offset(2.2, -1.6),
+        ink,
+      );
+      c.drawPath(
+        Path()
+          ..moveTo(at.dx - 3.5, at.dy + 0.8)
+          ..quadraticBezierTo(at.dx - 3, at.dy + 4, at.dx, at.dy + 3.8)
+          ..quadraticBezierTo(at.dx + 3, at.dy + 4, at.dx + 3.5, at.dy + 0.8),
+        ink,
+      );
+
+    // ------------------------------------------------------------ isles
+    case 'cloud': // a fluffy cloud
+      for (final (o, r) in const [
+        (Offset(-2.8, 0.6), 2.4),
+        (Offset(0, -1), 3.2),
+        (Offset(3, 0.6), 2.2),
+      ]) {
+        c.drawCircle(at + o, r, p..color = Colors.white);
+      }
+      c.drawRect(
+        Rect.fromLTRB(at.dx - 3, at.dy + 0.5, at.dx + 3, at.dy + 3),
+        p..color = Colors.white,
+      );
+    case 'kite': // a diamond kite with a tail
+      c.drawPath(
+        _quad(
+          at + const Offset(0, -5),
+          at + const Offset(3.5, -1),
+          at + const Offset(0, 3),
+          at + const Offset(-3.5, -1),
+        ),
+        p..color = color,
+      );
+      c.drawLine(
+        at + const Offset(0, -5),
+        at + const Offset(0, 3),
+        Paint()
+          ..color = Colors.white70
+          ..strokeWidth = 0.4,
+      );
+      c.drawPath(
+        Path()
+          ..moveTo(at.dx, at.dy + 3)
+          ..quadraticBezierTo(at.dx + 2, at.dy + 4.5, at.dx, at.dy + 6)
+          ..quadraticBezierTo(at.dx - 2, at.dy + 7.5, at.dx + 1, at.dy + 8.5),
+        Paint()
+          ..style = PaintingStyle.stroke
+          ..strokeWidth = 0.5
+          ..color = _gold,
+      );
+    case 'whale': // a sky whale
+      c.drawPath(
+        Path()
+          ..moveTo(at.dx - 5, at.dy)
+          ..quadraticBezierTo(at.dx - 4, at.dy - 4, at.dx + 1, at.dy - 3.6)
+          ..quadraticBezierTo(at.dx + 5, at.dy - 3, at.dx + 5, at.dy + 0.5)
+          ..quadraticBezierTo(at.dx, at.dy + 3, at.dx - 5, at.dy)
+          ..moveTo(at.dx + 4.6, at.dy - 0.5)
+          ..lineTo(at.dx + 7.4, at.dy - 3)
+          ..lineTo(at.dx + 7, at.dy + 1.4)
+          ..close(),
+        p..color = color,
+      );
+      c.drawCircle(at + const Offset(-2.6, -1.2), 0.5, p..color = _ink);
+    case 'garden': // an upside-down flower
+      c.drawLine(
+        at + const Offset(0, -5),
+        at + const Offset(0, 1),
+        Paint()
+          ..color = _leafLight
+          ..strokeWidth = 0.7,
+      );
+      for (var k = 0; k < 5; k++) {
+        final a = k / 5 * math.pi * 2;
+        c.drawCircle(
+          at + const Offset(0, 2.4) + Offset(math.cos(a), math.sin(a)) * 1.8,
+          1.3,
+          p..color = color,
+        );
+      }
+      c.drawCircle(at + const Offset(0, 2.4), 1, p..color = _gold);
+    case 'comet': // a star with a streaming tail
+      c.drawPath(
+        Path()
+          ..moveTo(at.dx + 2, at.dy - 2)
+          ..lineTo(at.dx - 6, at.dy + 3.5)
+          ..lineTo(at.dx + 0.5, at.dy + 0.5)
+          ..close(),
+        p..color = _tint(color, 0.3).withValues(alpha: 0.8),
+      );
+      c.drawCircle(at + const Offset(2, -2), 2.3, p..color = _gold);
+      c.drawCircle(at + const Offset(1.4, -2.6), 0.8, p..color = Colors.white);
+    case 'aurora': // three wavy ribbons
+      for (var k = 0; k < 3; k++) {
+        c.drawPath(
+          Path()
+            ..moveTo(at.dx - 5, at.dy - 3 + k * 2.4)
+            ..quadraticBezierTo(
+              at.dx - 2,
+              at.dy - 5 + k * 2.4,
+              at.dx,
+              at.dy - 3 + k * 2.4,
+            )
+            ..quadraticBezierTo(
+              at.dx + 2,
+              at.dy - 1 + k * 2.4,
+              at.dx + 5,
+              at.dy - 3 + k * 2.4,
+            ),
+          Paint()
+            ..style = PaintingStyle.stroke
+            ..strokeWidth = 1
+            ..strokeCap = StrokeCap.round
+            ..color = Palette.aurora[k % Palette.aurora.length],
+        );
+      }
+    case 'giant': // a big friendly face
+      c.drawCircle(at, 4.4, p..color = color);
+      c.drawCircle(at + const Offset(-1.5, -0.8), 0.55, p..color = _ink);
+      c.drawCircle(at + const Offset(1.5, -0.8), 0.55, p..color = _ink);
+      c.drawArc(
+        Rect.fromCenter(center: at + const Offset(0, 0.6), width: 4, height: 3),
+        0.3,
+        math.pi - 0.6,
+        false,
+        Paint()
+          ..style = PaintingStyle.stroke
+          ..strokeWidth = 0.5
+          ..color = _ink,
+      );
+    case 'picnic': // a crescent moon over a basket
+      c.drawPath(
+        Path.combine(
+          PathOperation.difference,
+          Path()..addOval(
+            Rect.fromCircle(center: at + const Offset(0, -3), radius: 2.6),
+          ),
+          Path()..addOval(
+            Rect.fromCircle(center: at + const Offset(1.3, -3.8), radius: 2.1),
+          ),
+        ),
+        p..color = _gold,
+      );
+      c.drawRRect(
+        RRect.fromRectAndRadius(
+          Rect.fromCenter(
+            center: at + const Offset(0, 2),
+            width: 7.5,
+            height: 3.6,
+          ),
+          const Radius.circular(1),
+        ),
+        p..color = _woodLight,
+      );
+    default: // a star
+      final star = Path();
+      for (var k = 0; k < 10; k++) {
+        final a = -math.pi / 2 + k * math.pi / 5;
+        final r = k.isEven ? 4.2 : 1.8;
+        final pt = at + Offset(math.cos(a), math.sin(a)) * r;
+        k == 0 ? star.moveTo(pt.dx, pt.dy) : star.lineTo(pt.dx, pt.dy);
+      }
+      c.drawPath(star..close(), p..color = _gold);
   }
 }
 
 // --------------------------------------------------------------- workshops
 
-ArtDef _workshop(int i, int tier) {
-  final def = Balance.looms[i];
+ArtDef _workshop(LoomDef def, _Look look, int tier, int index) {
   final color = Color(def.color);
   const w = 52.0;
   const h = 92.0;
@@ -598,7 +1001,7 @@ ArtDef _workshop(int i, int tier) {
       );
     }
     final base = by - (tier >= 1 ? 2.2 : 0);
-    _block(c, cx, base, hw, bh);
+    _block(c, cx, base, hw, bh, lit: look.wallLit, shade: look.wallShade);
     _door(c, cx, base, hw, hw / 2 - 1.7, tier >= 3 ? 6.5 : 5.2);
     if (tier == 0) {
       _window(c, false, cx, base, hw, 3, 4, 3.4, 4, windows, anchor);
@@ -642,7 +1045,7 @@ ArtDef _workshop(int i, int tier) {
       final th = tier == 2 ? 11.0 : 15.0;
       final tby = ty + 1;
       _chimney(c, Offset(cx + hw - 1.5, ty + 0.5), 6);
-      _block(c, cx, tby, thw, th);
+      _block(c, cx, tby, thw, th, lit: look.wallLit, shade: look.wallShade);
       _window(c, false, cx, tby, thw, 2.2, th - 7.5, 3, 4.4, windows, anchor);
       _window(c, true, cx, tby, thw, 2.4, th - 7.5, 3, 4.4, windows, anchor);
       apex = _roof(c, cx, tby - th, thw, tier == 2 ? 11 : 14, color);
@@ -680,7 +1083,12 @@ ArtDef _workshop(int i, int tier) {
         }
       }
     }
-    _emblem(c, def.id, Offset(cx, apex - 4.5), color);
+    _emblem(
+      c,
+      def.id.replaceFirst(RegExp('^(harbour|isles)_'), ''),
+      Offset(cx, apex - 4.5),
+      color,
+    );
     top = Spot(0, apex - 10 - by);
     // The loom wheel turns on the right wall.
     final wc = _onWall(
@@ -699,7 +1107,7 @@ ArtDef _workshop(int i, int tier) {
   paint(Canvas(rec));
   rec.endRecording().dispose();
   return ArtDef(
-    'shop${i}_t$tier',
+    'shop${index}_t$tier',
     w,
     h,
     cx,
@@ -713,13 +1121,8 @@ ArtDef _workshop(int i, int tier) {
 
 // ---------------------------------------------------------------- cottages
 
-ArtDef _cottage(int k) {
-  const roofs = [
-    Color(0xFF9C86E0),
-    Color(0xFF79A6E6),
-    Color(0xFFD98CB4),
-    Color(0xFF7FC3B4),
-  ];
+ArtDef _cottage(int k, _Look look) {
+  final roofs = look.roofs;
   const cx = 18.0;
   const by = 40.0;
   const anchor = Offset(cx, by);
@@ -730,15 +1133,7 @@ ArtDef _cottage(int k) {
     _shadow(c, const Offset(cx, by + 2.5), 14, 5);
     final hw = 10.0;
     final bh = 9.0 + (k % 3) * 1.5;
-    _block(
-      c,
-      cx,
-      by,
-      hw,
-      bh,
-      lit: const Color(0xFFDCD3F5),
-      shade: const Color(0xFFA699D6),
-    );
+    _block(c, cx, by, hw, bh, lit: look.cottageLit, shade: look.cottageShade);
     _door(c, cx, by, hw, 3.2, 4.6);
     _window(c, false, cx, by, hw, 2.4, bh - 6.5, 2.8, 3.4, windows, anchor);
     _window(c, false, cx, by, hw, 6.4, bh - 6.5, 2.8, 3.4, windows, anchor);
@@ -905,311 +1300,425 @@ ArtDef _simple(
   List<Spot> windows = const [],
 }) => ArtDef(name, w, h, ax, ay, paint, windows: windows);
 
-List<ArtDef> _allDefs() => [
-  for (var i = 0; i < Balance.looms.length; i++)
-    for (var t = 0; t < 4; t++) _workshop(i, t),
-  for (var k = 0; k < 4; k++) _cottage(k),
-  _tree(0),
-  _tree(1),
-  _pine(),
-  for (var i = 0; i < Balance.looms.length; i++) ...[
-    _person(
-      'worker${i}_f',
-      Color(Balance.looms[i].color),
-      _mix(Color(Balance.looms[i].color), const Color(0xFF4A3F8A), 0.45),
-      back: false,
-    ),
-    _person(
-      'worker${i}_b',
-      Color(Balance.looms[i].color),
-      _mix(Color(Balance.looms[i].color), const Color(0xFF4A3F8A), 0.45),
-      back: true,
-    ),
-  ],
-  for (final (k, col) in const [
-    (0, Color(0xFF9DB1FF)),
-    (1, Color(0xFFFFB1CC)),
-    (2, Color(0xFFA8E3BE)),
-  ]) ...[
-    _person('walker${k}_f', _tint(col, 0.3), col, back: false),
-    _person('walker${k}_b', _tint(col, 0.3), col, back: true),
-  ],
-  _simple('bush', 14, 9, 7, 7.5, (c) {
-    _shadow(c, const Offset(7, 7.5), 6, 1.8);
-    for (final (o, r) in const [
-      (Offset(4.5, 5), 3.6),
-      (Offset(9, 5), 3.8),
-      (Offset(7, 3.4), 3.4),
-    ]) {
-      c.drawCircle(
-        o,
-        r,
-        Paint()
-          ..shader = ui.Gradient.radial(o - const Offset(1, 1.2), r * 1.4, [
-            _leafLight,
-            _leafDark,
-          ]),
-      );
-    }
-    c.drawCircle(const Offset(5, 3.5), 0.7, _fill(const Color(0xFFFFB6D5)));
-    c.drawCircle(const Offset(9.5, 4.2), 0.7, _fill(_warm));
-  }),
-  _simple('lamp', 6, 20, 3, 19, (c) {
-    _shadow(c, const Offset(3, 19), 2.5, 1);
-    c.drawRRect(
-      RRect.fromRectAndRadius(
-        const Rect.fromLTWH(2.4, 5, 1.2, 14),
-        const Radius.circular(0.6),
+List<ArtDef> _allDefs(int town) {
+  final look = _looks[town];
+  final looms = Towns.all[town].looms;
+  return [
+    for (var i = 0; i < looms.length; i++)
+      for (var t = 0; t < 4; t++) _workshop(looms[i], look, t, i),
+    for (var k = 0; k < 4; k++) _cottage(k, look),
+    _tree(0),
+    _tree(1),
+    _pine(),
+    for (var i = 0; i < looms.length; i++) ...[
+      _person(
+        'worker${i}_f',
+        Color(looms[i].color),
+        _mix(Color(looms[i].color), const Color(0xFF4A3F8A), 0.45),
+        back: false,
       ),
-      _fill(const Color(0xFF4B4383)),
-    );
-    c.drawRRect(
-      RRect.fromRectAndRadius(
-        const Rect.fromLTWH(0.8, 0.8, 4.4, 4.6),
-        const Radius.circular(1.2),
+      _person(
+        'worker${i}_b',
+        Color(looms[i].color),
+        _mix(Color(looms[i].color), const Color(0xFF4A3F8A), 0.45),
+        back: true,
       ),
-      _fill(const Color(0xFF4B4383)),
-    );
-    c.drawRRect(
-      RRect.fromRectAndRadius(
-        const Rect.fromLTWH(1.5, 1.6, 3, 3),
-        const Radius.circular(0.8),
-      ),
-      _grad(const Offset(0, 1.5), const Offset(0, 4.6), [
-        Colors.white,
-        _warmHot,
-      ]),
-    );
-  }, windows: const [Spot(0, -16, 6)]),
-  _simple('lanterns', 10, 13, 5, 12.5, (c) {
-    c.drawLine(
-      const Offset(5, 12.5),
-      const Offset(5, 3),
-      Paint()
-        ..color = _wood
-        ..strokeWidth = 0.9,
-    );
-    c.drawLine(
-      const Offset(1, 3),
-      const Offset(9, 3),
-      Paint()
-        ..color = _wood
-        ..strokeWidth = 0.7,
-    );
-    for (final x in [1.6, 8.4]) {
+    ],
+    for (final (k, col) in const [
+      (0, Color(0xFF9DB1FF)),
+      (1, Color(0xFFFFB1CC)),
+      (2, Color(0xFFA8E3BE)),
+    ]) ...[
+      _person('walker${k}_f', _tint(col, 0.3), col, back: false),
+      _person('walker${k}_b', _tint(col, 0.3), col, back: true),
+    ],
+    _simple('bush', 14, 9, 7, 7.5, (c) {
+      _shadow(c, const Offset(7, 7.5), 6, 1.8);
+      for (final (o, r) in const [
+        (Offset(4.5, 5), 3.6),
+        (Offset(9, 5), 3.8),
+        (Offset(7, 3.4), 3.4),
+      ]) {
+        c.drawCircle(
+          o,
+          r,
+          Paint()
+            ..shader = ui.Gradient.radial(o - const Offset(1, 1.2), r * 1.4, [
+              _leafLight,
+              _leafDark,
+            ]),
+        );
+      }
+      c.drawCircle(const Offset(5, 3.5), 0.7, _fill(const Color(0xFFFFB6D5)));
+      c.drawCircle(const Offset(9.5, 4.2), 0.7, _fill(_warm));
+    }),
+    _simple('lamp', 6, 20, 3, 19, (c) {
+      _shadow(c, const Offset(3, 19), 2.5, 1);
       c.drawRRect(
         RRect.fromRectAndRadius(
-          Rect.fromCenter(center: Offset(x, 5.6), width: 2.8, height: 3.6),
+          const Rect.fromLTWH(2.4, 5, 1.2, 14),
+          const Radius.circular(0.6),
+        ),
+        _fill(const Color(0xFF4B4383)),
+      );
+      c.drawRRect(
+        RRect.fromRectAndRadius(
+          const Rect.fromLTWH(0.8, 0.8, 4.4, 4.6),
           const Radius.circular(1.2),
         ),
-        _grad(Offset(x, 4), Offset(x, 7.5), [_warm, const Color(0xFFFF9F55)]),
+        _fill(const Color(0xFF4B4383)),
       );
-    }
-  }, windows: const [Spot(-3.4, -6.9, 4), Spot(3.4, -6.9, 4)]),
-  _simple('flowerbed', 20, 11, 10, 8, (c) {
-    c.drawOval(
-      const Rect.fromLTWH(1, 3, 18, 8),
-      _fill(const Color(0xFF5C4775)),
-    );
-    final rnd = math.Random(31);
-    const cols = [
-      Color(0xFFFFB6D5),
-      Color(0xFFFFE2A0),
-      Color(0xFFA9D8FF),
-      Color(0xFFD6B8FF),
-    ];
-    for (var j = 0; j < 14; j++) {
-      final p = Offset(3 + rnd.nextDouble() * 14, 4.5 + rnd.nextDouble() * 5);
-      c.drawCircle(p + const Offset(0, -0.8), 0.5, _fill(_leafLight));
-      c.drawCircle(p, 0.9, _fill(cols[j % 4]));
-    }
-  }),
-  _simple('banner', 10, 22, 1.5, 21, (c) {
-    c.drawLine(
-      const Offset(1.5, 21),
-      const Offset(1.5, 1),
-      Paint()
-        ..color = const Color(0xFFD9A441)
-        ..strokeWidth = 0.9,
-    );
-    c.drawCircle(const Offset(1.5, 1), 1, _fill(_gold));
-    final flag = Path()
-      ..moveTo(2, 2.5)
-      ..lineTo(9.5, 2.5)
-      ..lineTo(9.5, 11.5)
-      ..lineTo(5.75, 9.6)
-      ..lineTo(2, 11.5)
-      ..close();
-    c.drawPath(
-      flag,
-      _grad(const Offset(2, 2), const Offset(9, 11), [
-        const Color(0xFFFFE08A),
-        _gold,
-      ]),
-    );
-    c.drawCircle(const Offset(5.75, 5.8), 1.5, _fill(Colors.white));
-  }),
-  _simple('scaffold', 40, 46, 20, 42, (c) {
-    final pole = Paint()
-      ..color = _woodLight
-      ..strokeWidth = 1.4
-      ..strokeCap = StrokeCap.round;
-    for (final x in [5.0, 20.0, 35.0]) {
-      c.drawLine(Offset(x, 44), Offset(x, 4), pole);
-    }
-    for (final y in [10.0, 21.0, 32.0]) {
-      c.drawLine(Offset(4, y), Offset(36, y), pole..color = _wood);
-    }
-    c.drawLine(
-      const Offset(5, 40),
-      const Offset(20, 10),
-      pole..strokeWidth = 0.8,
-    );
-    c.drawLine(const Offset(20, 40), const Offset(35, 10), pole);
-  }),
-  _simple('sign', 12, 15, 6, 14.5, (c) {
-    c.drawRect(const Rect.fromLTWH(5.2, 6, 1.6, 8.5), _fill(_wood));
-    final board = RRect.fromRectAndRadius(
-      const Rect.fromLTWH(0.5, 0.8, 11, 6.4),
-      const Radius.circular(1.4),
-    );
-    c.drawRRect(
-      board,
-      _grad(const Offset(0, 0), const Offset(0, 7), [
-        const Color(0xFFF7E8CC),
-        const Color(0xFFD9BE96),
-      ]),
-    );
-    c.drawRRect(
-      board,
-      Paint()
-        ..style = PaintingStyle.stroke
-        ..strokeWidth = 0.6
-        ..color = _wood,
-    );
-    // A little "+" for "build here".
-    final plus = Paint()
-      ..color = const Color(0xFF8C6E5A)
-      ..strokeWidth = 1
-      ..strokeCap = StrokeCap.round;
-    c.drawLine(const Offset(6, 2.4), const Offset(6, 5.6), plus);
-    c.drawLine(const Offset(4.4, 4), const Offset(7.6, 4), plus);
-  }),
-  _simple('well', 36, 32, 18, 24, (c) {
-    _shadow(c, const Offset(18, 26), 16, 6);
-    // Stone ring.
-    c.drawOval(
-      const Rect.fromLTWH(3, 16, 30, 14),
-      _fill(const Color(0xFF8A7CC6)),
-    );
-    c.drawOval(
-      const Rect.fromLTWH(3, 14, 30, 13),
-      _grad(const Offset(0, 14), const Offset(0, 27), [
-        const Color(0xFFC9BFF0),
-        const Color(0xFF9C8FD8),
-      ]),
-    );
-    c.drawOval(
-      const Rect.fromLTWH(6, 15.6, 24, 9.4),
-      _grad(const Offset(0, 15), const Offset(0, 25), [
-        const Color(0xFF8EE6FF),
-        const Color(0xFF4CA9E0),
-      ]),
-    );
-    // Arch with a crescent moon.
-    final arch = Paint()
-      ..color = _woodLight
-      ..strokeWidth = 1.8
-      ..strokeCap = StrokeCap.round;
-    c.drawLine(const Offset(7, 20), const Offset(7, 6), arch);
-    c.drawLine(const Offset(29, 20), const Offset(29, 6), arch..color = _wood);
-    c.drawArc(
-      const Rect.fromLTWH(7, 1, 22, 11),
-      math.pi,
-      math.pi,
-      false,
-      arch..color = _woodLight,
-    );
-    c.drawCircle(const Offset(18, 2.4), 2.6, _fill(_gold));
-    c.drawCircle(const Offset(19.2, 1.6), 2.1, _fill(const Color(0xFF5A4E9E)));
-  }, windows: const [Spot(0, -4, 12)]),
-  _simple('sheep', 14, 11, 7, 10, (c) {
-    _shadow(c, const Offset(7, 10), 5.5, 1.4);
-    for (final (o, r) in const [
-      (Offset(4.5, 5.5), 3.2),
-      (Offset(8, 5.2), 3.4),
-      (Offset(6.2, 3.8), 3.0),
-      (Offset(7, 6.6), 3.0),
-    ]) {
-      c.drawCircle(
-        o,
-        r,
+      c.drawRRect(
+        RRect.fromRectAndRadius(
+          const Rect.fromLTWH(1.5, 1.6, 3, 3),
+          const Radius.circular(0.8),
+        ),
+        _grad(const Offset(0, 1.5), const Offset(0, 4.6), [
+          Colors.white,
+          _warmHot,
+        ]),
+      );
+    }, windows: const [Spot(0, -16, 6)]),
+    _simple('lanterns', 10, 13, 5, 12.5, (c) {
+      c.drawLine(
+        const Offset(5, 12.5),
+        const Offset(5, 3),
         Paint()
-          ..shader = ui.Gradient.radial(o - const Offset(1, 1), r * 1.5, [
-            Colors.white,
-            const Color(0xFFD6D0F2),
-          ]),
+          ..color = _wood
+          ..strokeWidth = 0.9,
       );
-    }
-    c.drawOval(
-      const Rect.fromLTWH(9.6, 3, 3.6, 3.4),
-      _fill(const Color(0xFF5D5291)),
-    );
-    c.drawCircle(const Offset(12, 4.2), 0.45, _fill(Colors.white));
-  }),
-  _simple('cat', 10, 9, 5, 8.5, (c) {
-    const fur = Color(0xFF3B3463);
-    c.drawOval(const Rect.fromLTWH(1.5, 3.5, 6, 5), _fill(fur));
-    c.drawCircle(const Offset(6.5, 3.4), 2.3, _fill(fur));
-    for (final x in [5.2, 7.6]) {
+      c.drawLine(
+        const Offset(1, 3),
+        const Offset(9, 3),
+        Paint()
+          ..color = _wood
+          ..strokeWidth = 0.7,
+      );
+      for (final x in [1.6, 8.4]) {
+        c.drawRRect(
+          RRect.fromRectAndRadius(
+            Rect.fromCenter(center: Offset(x, 5.6), width: 2.8, height: 3.6),
+            const Radius.circular(1.2),
+          ),
+          _grad(Offset(x, 4), Offset(x, 7.5), [_warm, const Color(0xFFFF9F55)]),
+        );
+      }
+    }, windows: const [Spot(-3.4, -6.9, 4), Spot(3.4, -6.9, 4)]),
+    _simple('flowerbed', 20, 11, 10, 8, (c) {
+      c.drawOval(
+        const Rect.fromLTWH(1, 3, 18, 8),
+        _fill(const Color(0xFF5C4775)),
+      );
+      final rnd = math.Random(31);
+      const cols = [
+        Color(0xFFFFB6D5),
+        Color(0xFFFFE2A0),
+        Color(0xFFA9D8FF),
+        Color(0xFFD6B8FF),
+      ];
+      for (var j = 0; j < 14; j++) {
+        final p = Offset(3 + rnd.nextDouble() * 14, 4.5 + rnd.nextDouble() * 5);
+        c.drawCircle(p + const Offset(0, -0.8), 0.5, _fill(_leafLight));
+        c.drawCircle(p, 0.9, _fill(cols[j % 4]));
+      }
+    }),
+    _simple('banner', 10, 22, 1.5, 21, (c) {
+      c.drawLine(
+        const Offset(1.5, 21),
+        const Offset(1.5, 1),
+        Paint()
+          ..color = const Color(0xFFD9A441)
+          ..strokeWidth = 0.9,
+      );
+      c.drawCircle(const Offset(1.5, 1), 1, _fill(_gold));
+      final flag = Path()
+        ..moveTo(2, 2.5)
+        ..lineTo(9.5, 2.5)
+        ..lineTo(9.5, 11.5)
+        ..lineTo(5.75, 9.6)
+        ..lineTo(2, 11.5)
+        ..close();
       c.drawPath(
-        _quad(
-          Offset(x - 0.9, 2),
-          Offset(x, 0),
-          Offset(x + 0.9, 2),
-          Offset(x, 2),
-        ),
-        _fill(fur),
+        flag,
+        _grad(const Offset(2, 2), const Offset(9, 11), [
+          const Color(0xFFFFE08A),
+          _gold,
+        ]),
       );
-    }
-    c.drawCircle(const Offset(5.8, 3.3), 0.45, _fill(_warm));
-    c.drawCircle(const Offset(7.4, 3.3), 0.45, _fill(_warm));
-  }),
-  _simple('glow', 16, 16, 8, 8, (c) {
-    c.drawCircle(
-      const Offset(8, 8),
-      8,
-      Paint()
-        ..shader = ui.Gradient.radial(
-          const Offset(8, 8),
-          8,
-          [
-            Colors.white,
-            Colors.white.withValues(alpha: 0.45),
-            Colors.white.withValues(alpha: 0),
-          ],
-          const [0, 0.35, 1],
+      c.drawCircle(const Offset(5.75, 5.8), 1.5, _fill(Colors.white));
+    }),
+    _simple('scaffold', 40, 46, 20, 42, (c) {
+      final pole = Paint()
+        ..color = _woodLight
+        ..strokeWidth = 1.4
+        ..strokeCap = StrokeCap.round;
+      for (final x in [5.0, 20.0, 35.0]) {
+        c.drawLine(Offset(x, 44), Offset(x, 4), pole);
+      }
+      for (final y in [10.0, 21.0, 32.0]) {
+        c.drawLine(Offset(4, y), Offset(36, y), pole..color = _wood);
+      }
+      c.drawLine(
+        const Offset(5, 40),
+        const Offset(20, 10),
+        pole..strokeWidth = 0.8,
+      );
+      c.drawLine(const Offset(20, 40), const Offset(35, 10), pole);
+    }),
+    _simple('sign', 12, 15, 6, 14.5, (c) {
+      c.drawRect(const Rect.fromLTWH(5.2, 6, 1.6, 8.5), _fill(_wood));
+      final board = RRect.fromRectAndRadius(
+        const Rect.fromLTWH(0.5, 0.8, 11, 6.4),
+        const Radius.circular(1.4),
+      );
+      c.drawRRect(
+        board,
+        _grad(const Offset(0, 0), const Offset(0, 7), [
+          const Color(0xFFF7E8CC),
+          const Color(0xFFD9BE96),
+        ]),
+      );
+      c.drawRRect(
+        board,
+        Paint()
+          ..style = PaintingStyle.stroke
+          ..strokeWidth = 0.6
+          ..color = _wood,
+      );
+      // A little "+" for "build here".
+      final plus = Paint()
+        ..color = const Color(0xFF8C6E5A)
+        ..strokeWidth = 1
+        ..strokeCap = StrokeCap.round;
+      c.drawLine(const Offset(6, 2.4), const Offset(6, 5.6), plus);
+      c.drawLine(const Offset(4.4, 4), const Offset(7.6, 4), plus);
+    }),
+    _simple('well', 36, 32, 18, 24, (c) {
+      _shadow(c, const Offset(18, 26), 16, 6);
+      // Stone ring.
+      c.drawOval(
+        const Rect.fromLTWH(3, 16, 30, 14),
+        _fill(const Color(0xFF8A7CC6)),
+      );
+      c.drawOval(
+        const Rect.fromLTWH(3, 14, 30, 13),
+        _grad(const Offset(0, 14), const Offset(0, 27), [
+          const Color(0xFFC9BFF0),
+          const Color(0xFF9C8FD8),
+        ]),
+      );
+      c.drawOval(
+        const Rect.fromLTWH(6, 15.6, 24, 9.4),
+        _grad(const Offset(0, 15), const Offset(0, 25), [
+          const Color(0xFF8EE6FF),
+          const Color(0xFF4CA9E0),
+        ]),
+      );
+      // Arch with a crescent moon.
+      final arch = Paint()
+        ..color = _woodLight
+        ..strokeWidth = 1.8
+        ..strokeCap = StrokeCap.round;
+      c.drawLine(const Offset(7, 20), const Offset(7, 6), arch);
+      c.drawLine(
+        const Offset(29, 20),
+        const Offset(29, 6),
+        arch..color = _wood,
+      );
+      c.drawArc(
+        const Rect.fromLTWH(7, 1, 22, 11),
+        math.pi,
+        math.pi,
+        false,
+        arch..color = _woodLight,
+      );
+      c.drawCircle(const Offset(18, 2.4), 2.6, _fill(_gold));
+      c.drawCircle(
+        const Offset(19.2, 1.6),
+        2.1,
+        _fill(const Color(0xFF5A4E9E)),
+      );
+    }, windows: const [Spot(0, -4, 12)]),
+    _simple('sheep', 14, 11, 7, 10, (c) {
+      _shadow(c, const Offset(7, 10), 5.5, 1.4);
+      for (final (o, r) in const [
+        (Offset(4.5, 5.5), 3.2),
+        (Offset(8, 5.2), 3.4),
+        (Offset(6.2, 3.8), 3.0),
+        (Offset(7, 6.6), 3.0),
+      ]) {
+        c.drawCircle(
+          o,
+          r,
+          Paint()
+            ..shader = ui.Gradient.radial(o - const Offset(1, 1), r * 1.5, [
+              Colors.white,
+              const Color(0xFFD6D0F2),
+            ]),
+        );
+      }
+      c.drawOval(
+        const Rect.fromLTWH(9.6, 3, 3.6, 3.4),
+        _fill(const Color(0xFF5D5291)),
+      );
+      c.drawCircle(const Offset(12, 4.2), 0.45, _fill(Colors.white));
+    }),
+    _simple('cat', 10, 9, 5, 8.5, (c) {
+      const fur = Color(0xFF3B3463);
+      c.drawOval(const Rect.fromLTWH(1.5, 3.5, 6, 5), _fill(fur));
+      c.drawCircle(const Offset(6.5, 3.4), 2.3, _fill(fur));
+      for (final x in [5.2, 7.6]) {
+        c.drawPath(
+          _quad(
+            Offset(x - 0.9, 2),
+            Offset(x, 0),
+            Offset(x + 0.9, 2),
+            Offset(x, 2),
+          ),
+          _fill(fur),
+        );
+      }
+      c.drawCircle(const Offset(5.8, 3.3), 0.45, _fill(_warm));
+      c.drawCircle(const Offset(7.4, 3.3), 0.45, _fill(_warm));
+    }),
+    _simple('glow', 16, 16, 8, 8, (c) {
+      c.drawCircle(
+        const Offset(8, 8),
+        8,
+        Paint()
+          ..shader = ui.Gradient.radial(
+            const Offset(8, 8),
+            8,
+            [
+              Colors.white,
+              Colors.white.withValues(alpha: 0.45),
+              Colors.white.withValues(alpha: 0),
+            ],
+            const [0, 0.35, 1],
+          ),
+      );
+    }),
+    _simple('cloud', 40, 14, 20, 7, (c) {
+      final p = Paint()
+        ..color = const Color(0xFF5A5299)
+        ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 1.6);
+      for (final (o, r) in const [
+        (Offset(10, 8.5), 4.5),
+        (Offset(17, 6), 5.6),
+        (Offset(25, 6.8), 5.0),
+        (Offset(31, 8.6), 3.8),
+      ]) {
+        c.drawCircle(o, r, p);
+      }
+      c.drawRRect(
+        RRect.fromRectAndRadius(
+          const Rect.fromLTWH(6, 7.5, 29, 5),
+          const Radius.circular(2.5),
         ),
-    );
-  }),
-  _simple('cloud', 40, 14, 20, 7, (c) {
-    final p = Paint()
-      ..color = const Color(0xFF5A5299)
-      ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 1.6);
-    for (final (o, r) in const [
-      (Offset(10, 8.5), 4.5),
-      (Offset(17, 6), 5.6),
-      (Offset(25, 6.8), 5.0),
-      (Offset(31, 8.6), 3.8),
-    ]) {
-      c.drawCircle(o, r, p);
-    }
-    c.drawRRect(
-      RRect.fromRectAndRadius(
-        const Rect.fromLTWH(6, 7.5, 29, 5),
-        const Radius.circular(2.5),
-      ),
-      p,
-    );
-  }),
-];
+        p,
+      );
+    }),
+    _simple('boat', 26, 22, 13, 18, (c) {
+      // A little fishing boat with a lamp on the mast.
+      final hull = Path()
+        ..moveTo(1, 12)
+        ..lineTo(25, 12)
+        ..quadraticBezierTo(23, 18.5, 17, 18.5)
+        ..lineTo(8, 18.5)
+        ..quadraticBezierTo(3, 18.5, 1, 12)
+        ..close();
+      c.drawPath(
+        hull,
+        _grad(const Offset(0, 12), const Offset(0, 18.5), [
+          const Color(0xFFD9726A),
+          const Color(0xFF8E3F46),
+        ]),
+      );
+      c.drawRect(
+        const Rect.fromLTWH(2, 11.2, 22, 1.4),
+        _fill(const Color(0xFFF3F7FF)),
+      );
+      c.drawLine(
+        const Offset(12, 11.5),
+        const Offset(12, 1),
+        Paint()
+          ..color = _wood
+          ..strokeWidth = 0.9,
+      );
+      final sail = Path()
+        ..moveTo(12.6, 1.5)
+        ..quadraticBezierTo(19, 5, 20, 10.5)
+        ..lineTo(12.6, 10.5)
+        ..close();
+      c.drawPath(
+        sail,
+        _grad(const Offset(12, 0), const Offset(20, 10), [
+          Colors.white,
+          const Color(0xFFCAD6EE),
+        ]),
+      );
+      c.drawCircle(const Offset(12, 1.6), 1.1, _fill(_warmHot));
+    }, windows: const [Spot(-1, -16.4, 4)]),
+    _simple('lighthouse', 22, 64, 11, 60, (c) {
+      _shadow(c, const Offset(11, 60), 9, 2.5);
+      // A tapering striped tower.
+      for (var k = 0; k < 5; k++) {
+        final y0 = 58 - k * 9.0;
+        final w0 = 7.5 - k * 0.6;
+        final w1 = 7.5 - (k + 1) * 0.6;
+        final band = Path()
+          ..moveTo(11 - w0, y0)
+          ..lineTo(11 + w0, y0)
+          ..lineTo(11 + w1, y0 - 9)
+          ..lineTo(11 - w1, y0 - 9)
+          ..close();
+        c.drawPath(
+          band,
+          _grad(Offset(11 - w0, 0), Offset(11 + w0, 0), [
+            k.isEven ? Colors.white : const Color(0xFFE76A63),
+            k.isEven ? const Color(0xFFB8C2DD) : const Color(0xFF9E3D45),
+          ]),
+        );
+      }
+      c.drawRRect(
+        RRect.fromRectAndRadius(
+          const Rect.fromLTWH(5.5, 6, 11, 7.5),
+          const Radius.circular(1.5),
+        ),
+        _grad(const Offset(0, 6), const Offset(0, 13.5), [Colors.white, _warm]),
+      );
+      final cap = Path()
+        ..moveTo(4.5, 6.5)
+        ..lineTo(11, 0.5)
+        ..lineTo(17.5, 6.5)
+        ..close();
+      c.drawPath(cap, _fill(const Color(0xFF3D3577)));
+    }, windows: const [Spot(0, -50, 14)]),
+    _simple('islet', 40, 34, 20, 10, (c) {
+      // A small floating island: grassy top, rocky underside.
+      final rock = Path()
+        ..moveTo(2, 9)
+        ..quadraticBezierTo(10, 20, 16, 32)
+        ..quadraticBezierTo(20, 35, 24, 30)
+        ..quadraticBezierTo(32, 19, 38, 9)
+        ..close();
+      c.drawPath(
+        rock,
+        _grad(const Offset(0, 8), const Offset(0, 34), [
+          const Color(0xFF8C7AA8),
+          const Color(0xFF3B3266),
+        ]),
+      );
+      c.drawOval(
+        const Rect.fromLTWH(1, 4, 38, 10),
+        _grad(const Offset(0, 4), const Offset(0, 14), [
+          const Color(0xFF8BD6A4),
+          const Color(0xFF4E9A7E),
+        ]),
+      );
+      c.drawCircle(const Offset(13, 5), 3.2, _fill(_leafLight));
+      c.drawCircle(const Offset(16, 3.6), 2.6, _fill(_leaf));
+      c.drawCircle(const Offset(27, 7), 0.8, _fill(const Color(0xFFFFB6D5)));
+    }),
+  ];
+}

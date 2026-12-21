@@ -6,6 +6,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../app/theme.dart';
 import '../../config/balance.dart';
+import '../../config/towns.dart';
 import '../../game/model/game_state.dart';
 import 'town_art.dart';
 import 'town_fx.dart';
@@ -21,6 +22,7 @@ class TownSnapshot {
     required this.litFraction,
     required this.affordableNext,
     required this.fx,
+    this.tide = 1,
   });
 
   final GameState game;
@@ -33,6 +35,9 @@ class TownSnapshot {
   /// The next plot can be bought right now.
   final bool affordableNext;
   final List<TownFx> fx;
+
+  /// Harbour tide multiplier right now (1 elsewhere).
+  final double tide;
 }
 
 const _gold = Color(0xFFF6C75A);
@@ -73,7 +78,7 @@ class TownPainter extends CustomPainter {
     final skyH = ((-78 - cam.top) * cam.scale).clamp(0.0, size.height);
     _sky(canvas, size, skyH, t);
     canvas.drawImageRect(
-      _Ground.image(size, dpr, cam),
+      _Ground.image(size, dpr, cam, g.town),
       Rect.fromLTWH(0, 0, size.width * dpr, size.height * dpr),
       Offset.zero & size,
       _img,
@@ -81,6 +86,8 @@ class TownPainter extends CustomPainter {
     canvas.scale(cam.scale);
     canvas.translate(-cam.left, -cam.top);
     final view = Rect.fromLTWH(cam.left, cam.top, cam.viewW, cam.viewH);
+    if (g.town == Towns.harbour) _sea(canvas, view, t);
+    if (g.town == Towns.isles && art != null) _islets(canvas, art!, view, t);
     _plots(canvas, t);
     final a = art;
     if (a != null) {
@@ -478,7 +485,7 @@ class TownPainter extends CustomPainter {
             // Windows glow, brighter while the loom works.
             final tint = Color.lerp(
               _warm,
-              Color(Balance.looms[i].color),
+              Color(g.townDef.looms[i].color),
               0.35,
             )!;
             for (var w = 0; w < def.windows.length; w++) {
@@ -502,7 +509,7 @@ class TownPainter extends CustomPainter {
               p + Offset(wheel.dx, wheel.dy + hop),
               wheel.r,
               t * speed + i,
-              Color(Balance.looms[i].color),
+              Color(g.townDef.looms[i].color),
             );
           }
         }
@@ -580,7 +587,7 @@ class TownPainter extends CustomPainter {
         );
         final color = w.along < loop.atShop
             ? null
-            : (w.along < loop.atWell ? Color(Balance.looms[i].color) : _warm);
+            : (w.along < loop.atWell ? Color(g.townDef.looms[i].color) : _warm);
         final pos = w.pos + Offset(((k * 5) % 7 - 3).toDouble(), 0);
         final step = t * speed * 9 + k;
         add(pos, (c) {
@@ -622,22 +629,70 @@ class TownPainter extends CustomPainter {
       });
     }
 
-    // Sheep graze in the meadow at the front.
-    for (var k = 0; k < 3; k++) {
-      final base = TownWorld.tileCenter(6 + k, 5 - k * 2) + const Offset(4, 2);
-      final sway = math.sin(t * 0.25 + k * 2);
-      final pos = base + Offset(sway * 8, 0);
-      final graze = math.sin(t * 1.5 + k) > 0.6;
-      add(
-        pos,
-        (c) => _sprite(
-          c,
-          a,
-          'sheep',
-          pos + Offset(0, graze ? 0.6 : 0),
-          flip: math.cos(t * 0.25 + k * 2) < 0,
-        ),
-      );
+    switch (g.town) {
+      case Towns.harbour:
+        // Boats bob at their moorings; the lighthouse turns its beam.
+        for (var k = 0; k < Harbour.moorings.length; k++) {
+          final m = Harbour.moorings[k];
+          final pos =
+              m +
+              Offset(math.sin(t * 0.3 + k) * 3, math.sin(t * 1.3 + k) * 0.8);
+          add(pos, (c) {
+            c.save();
+            c.translate(pos.dx, pos.dy);
+            c.rotate(math.sin(t * 1.1 + k * 2) * 0.06);
+            _sprite(c, a, 'boat', Offset.zero, flip: k.isOdd);
+            c.restore();
+            _glow(
+              c,
+              a,
+              pos + const Offset(0, -16.4),
+              5,
+              _warm,
+              0.7 * _flicker(t, 60 + k),
+            );
+          });
+        }
+        const lh = Offset(-90, -14);
+        add(lh, (c) {
+          _sprite(c, a, 'lighthouse', lh);
+          _beam(c, a, lh + const Offset(0, -50), t);
+        }, -200);
+      case Towns.isles:
+        // Kites tug on their strings in the island wind.
+        for (var k = 0; k < 3; k++) {
+          // Flown from the island's edges, clear of the rooftops.
+          const anchors = [(c: 6, r: 1), (c: 1, r: 6), (c: 2, r: -1)];
+          final anchor =
+              TownWorld.tileCenter(anchors[k].c, anchors[k].r) +
+              const Offset(0, 2);
+          final kite =
+              anchor +
+              Offset(
+                14 + math.sin(t * 0.9 + k) * 5,
+                -38 - k * 6 + math.sin(t * 1.3 + k) * 3,
+              );
+          add(anchor, (c) => _kite(c, anchor, kite, t + k, k));
+        }
+      default:
+        // Sheep graze in the meadow at the front.
+        for (var k = 0; k < 3; k++) {
+          final base =
+              TownWorld.tileCenter(6 + k, 5 - k * 2) + const Offset(4, 2);
+          final sway = math.sin(t * 0.25 + k * 2);
+          final pos = base + Offset(sway * 8, 0);
+          final graze = math.sin(t * 1.5 + k) > 0.6;
+          add(
+            pos,
+            (c) => _sprite(
+              c,
+              a,
+              'sheep',
+              pos + Offset(0, graze ? 0.6 : 0),
+              flip: math.cos(t * 0.25 + k * 2) < 0,
+            ),
+          );
+        }
     }
 
     items.sort((x, y) => x.depth.compareTo(y.depth));
@@ -728,6 +783,158 @@ class TownPainter extends CustomPainter {
       sy: 1 - lift * 0.03,
       sx: 1 + lift * 0.02,
       flip: flip,
+    );
+    c.restore();
+  }
+
+  /// The Harbour sea: its level follows the tide, waves roll in, and the
+  /// moon draws a shimmering path across it.
+  void _sea(Canvas c, Rect view, double t) {
+    final tide = snapshot.tide;
+    final sea = Path()..moveTo(view.left - 4, view.bottom + 4);
+    for (var x = view.left - 4; x <= view.right + 4; x += 3) {
+      sea.lineTo(x, Harbour.waterline(x, tide, t));
+    }
+    sea
+      ..lineTo(view.right + 4, view.bottom + 4)
+      ..close();
+    c.drawPath(
+      sea,
+      Paint()
+        ..shader = ui.Gradient.linear(
+          const Offset(0, 10),
+          const Offset(0, 60),
+          [const Color(0xFF3E6FAF), const Color(0xFF1E3570)],
+        ),
+    );
+    // Foam along the shore.
+    final foam = Path()
+      ..moveTo(view.left - 4, Harbour.waterline(view.left - 4, tide, t));
+    for (var x = view.left - 4; x <= view.right + 4; x += 3) {
+      foam.lineTo(x, Harbour.waterline(x, tide, t));
+    }
+    c.drawPath(
+      foam,
+      Paint()
+        ..style = PaintingStyle.stroke
+        ..strokeWidth = 1.2
+        ..strokeCap = StrokeCap.round
+        ..color = Colors.white.withValues(
+          alpha: 0.55 + 0.2 * math.sin(t * 1.6),
+        ),
+    );
+    // Wave glints drifting toward the shore.
+    final glint = Paint()
+      ..strokeWidth = 0.6
+      ..strokeCap = StrokeCap.round;
+    for (var k = 0; k < 18; k++) {
+      final side = k.isEven ? -1.0 : 1.0;
+      final x = side * (60 + (k * 17) % 50) + math.sin(t * 0.4 + k) * 4;
+      final y =
+          Harbour.waterline(x, tide, t) + 4 + (k * 7) % 14 + ((t * 2 + k) % 3);
+      glint.color = const Color(0xFFBFD8FF)
+          .withValues(alpha: 0.25 + 0.3 * math.sin(t * 2 + k).abs());
+      c.drawLine(Offset(x - 2.5, y), Offset(x + 2.5, y), glint);
+    }
+    // High tide: the water sparkles gold while the bonus can be caught.
+    if (tide >= Towns.highTideThreshold) {
+      for (var k = 0; k < 10; k++) {
+        final side = k.isEven ? -1.0 : 1.0;
+        final x = side * (64 + (k * 13) % 40);
+        final y = Harbour.waterline(x, tide, t) + 6 + (k * 5) % 10;
+        _sparkle(
+          c,
+          Offset(x, y),
+          1.2,
+          _gold.withValues(alpha: 0.5 + 0.5 * math.sin(t * 4 + k)),
+        );
+      }
+    }
+  }
+
+  /// The lighthouse beam sweeping slowly round.
+  void _beam(Canvas c, TownArt a, Offset at, double t) {
+    final ang = math.sin(t * 0.5) * 0.9;
+    final len = 90.0;
+    final dir = Offset(math.cos(ang), math.sin(ang) * 0.35);
+    final side = Offset(-dir.dy, dir.dx) * 9;
+    final beam = Path()
+      ..moveTo(at.dx, at.dy)
+      ..lineTo(at.dx + dir.dx * len + side.dx, at.dy + dir.dy * len + side.dy)
+      ..lineTo(at.dx + dir.dx * len - side.dx, at.dy + dir.dy * len - side.dy)
+      ..close();
+    c.drawPath(
+      beam,
+      Paint()
+        ..blendMode = BlendMode.plus
+        ..shader = ui.Gradient.linear(at, at + dir * len, [
+          _warm.withValues(alpha: 0.35),
+          _warm.withValues(alpha: 0),
+        ]),
+    );
+    _glow(c, a, at, 9, _warm, 0.8);
+  }
+
+  /// Little islets bobbing in the sky around the Floating Isles.
+  void _islets(Canvas c, TownArt a, Rect view, double t) {
+    for (final (k, x, y, sc) in const [
+      (0, -92.0, 34.0, 0.8),
+      (1, 88.0, 26.0, 0.65),
+      (2, -60.0, 58.0, 0.5),
+      (3, 70.0, 60.0, 0.55),
+    ]) {
+      _sprite(
+        c,
+        a,
+        'islet',
+        Offset(x, y + math.sin(t * 0.6 + k * 1.7) * 2.5),
+        scale: sc,
+      );
+    }
+  }
+
+  /// A kite on a string, dancing in the island wind.
+  void _kite(Canvas c, Offset anchor, Offset kite, double t, int k) {
+    final colors = [const Color(0xFFFFB3A8), const Color(0xFF8EC5FF), _gold];
+    final col = colors[k % colors.length];
+    final mid =
+        Offset.lerp(anchor, kite, 0.5)! + Offset(4, 4 + math.sin(t) * 2);
+    c.drawPath(
+      Path()
+        ..moveTo(anchor.dx, anchor.dy)
+        ..quadraticBezierTo(mid.dx, mid.dy, kite.dx, kite.dy),
+      Paint()
+        ..style = PaintingStyle.stroke
+        ..strokeWidth = 0.35
+        ..color = Colors.white.withValues(alpha: 0.6),
+    );
+    c.save();
+    c.translate(kite.dx, kite.dy);
+    c.rotate(math.sin(t * 1.7) * 0.25);
+    c.drawPath(
+      Path()
+        ..moveTo(0, -4.5)
+        ..lineTo(3.2, -0.5)
+        ..lineTo(0, 3.5)
+        ..lineTo(-3.2, -0.5)
+        ..close(),
+      Paint()
+        ..shader = ui.Gradient.linear(
+          const Offset(0, -4.5),
+          const Offset(0, 3.5),
+          [_tint(col, 0.4), col],
+        ),
+    );
+    final tail = Path()..moveTo(0, 3.5);
+    for (var j = 1; j <= 4; j++) {
+      tail.lineTo(math.sin(t * 3 + j) * 1.8, 3.5 + j * 2.4);
+    }
+    c.drawPath(
+      tail,
+      Paint()
+        ..style = PaintingStyle.stroke
+        ..strokeWidth = 0.5
+        ..color = Colors.white70,
     );
     c.restore();
   }
@@ -872,7 +1079,7 @@ class TownPainter extends CustomPainter {
     final cycle = TownWorld.progress(g, i);
     final fast = g.looms[i].level >= Balance.milestoneLevels[2];
     final fill = fast ? 1.0 : cycle;
-    final color = Color(Balance.looms[i].color);
+    final color = Color(g.townDef.looms[i].color);
     if (fill > 0) {
       final f = Rect.fromLTWH(r.left, r.top, r.width * fill, r.height);
       c.drawRRect(
@@ -1005,6 +1212,55 @@ class TownPainter extends CustomPainter {
   // =========================================================== effects
   void _effects(Canvas canvas, double t, Rect view) {
     final p = Paint();
+    if (g.town == Towns.isles) {
+      // Wind streaks sweeping across; stronger with more helpers.
+      final helpers = g.looms.where((l) => l.hasHelper).length;
+      for (var k = 0; k < 6 + helpers; k++) {
+        final ph = (t * 0.25 + k * 0.173) % 1.0;
+        final y = -60 + ((k * 37) % 110).toDouble();
+        final x = view.left - 30 + ph * (view.width + 60);
+        final a = math.sin(ph * math.pi) * 0.45;
+        canvas.drawPath(
+          Path()
+            ..moveTo(x - 18, y)
+            ..quadraticBezierTo(x - 6, y - 3, x, y)
+            ..quadraticBezierTo(x + 4, y + 2.5, x + 2, y + 4),
+          Paint()
+            ..style = PaintingStyle.stroke
+            ..strokeWidth = 0.6
+            ..strokeCap = StrokeCap.round
+            ..color = Colors.white.withValues(alpha: a),
+        );
+      }
+    }
+    if (g.town == Towns.harbour) {
+      // Gulls wheeling over the water.
+      for (var k = 0; k < 4; k++) {
+        final ang = t * (0.35 + k * 0.05) + k * 1.6;
+        final cx = (k.isEven ? -70.0 : 72.0);
+        final o = Offset(
+          cx + math.cos(ang) * 22,
+          -10 + k * 6 + math.sin(ang) * 8,
+        );
+        final flap = math.sin(t * 7 + k) * 1.6;
+        canvas.drawPath(
+          Path()
+            ..moveTo(o.dx - 3.5, o.dy - flap)
+            ..quadraticBezierTo(o.dx - 1.5, o.dy - 1.2, o.dx, o.dy)
+            ..quadraticBezierTo(
+              o.dx + 1.5,
+              o.dy - 1.2,
+              o.dx + 3.5,
+              o.dy - flap,
+            ),
+          Paint()
+            ..style = PaintingStyle.stroke
+            ..strokeWidth = 0.7
+            ..strokeCap = StrokeCap.round
+            ..color = Colors.white.withValues(alpha: 0.85),
+        );
+      }
+    }
     // Dream puffs from working workshops' chimneys.
     for (var i = 0; i < TownWorld.plots.length; i++) {
       final l = g.looms[i];
@@ -1013,7 +1269,7 @@ class TownPainter extends CustomPainter {
       final tier = TownWorld.tier(l.level);
       if (tier == 0) continue;
       final from = base + Offset(tier >= 2 ? 12 : 7.5, tier >= 2 ? -40 : -36);
-      final color = Color(Balance.looms[i].color);
+      final color = Color(g.townDef.looms[i].color);
       for (var k = 0; k < 4; k++) {
         final age = (t * 0.5 + k / 4 + i * 0.21) % 1.0;
         final pos =
@@ -1044,7 +1300,7 @@ class TownPainter extends CustomPainter {
           (from.dx + to.dx) / 2,
           math.min(from.dy, to.dy) - 28,
         );
-        final color = Color(Balance.looms[target].color);
+        final color = Color(g.townDef.looms[target].color);
         final age0 = (t * 0.2 + k * 0.29) % 1.0;
         for (var j = 0; j < 5; j++) {
           final age = age0 - j * 0.025;
@@ -1122,7 +1378,7 @@ class TownPainter extends CustomPainter {
       if (!f.aliveAt(t)) continue;
       final age = t - f.start;
       final base = TownWorld.plotCenter(f.loom);
-      final color = Color(Balance.looms[f.loom].color);
+      final color = Color(g.townDef.looms[f.loom].color);
       switch (f.kind) {
         case FxKind.build:
           if (age < 1.2) _dust(canvas, base, age);
@@ -1255,10 +1511,10 @@ class _Item {
 /// once per screen size into an image.
 abstract final class _Ground {
   static ui.Image? _image;
-  static (Size, double)? _key;
+  static (Size, double, int)? _key;
 
-  static ui.Image image(Size size, double dpr, TownCamera cam) {
-    final key = (size, dpr);
+  static ui.Image image(Size size, double dpr, TownCamera cam, int town) {
+    final key = (size, dpr, town);
     final img = _image;
     if (img != null && _key == key) return img;
     final rec = ui.PictureRecorder();
@@ -1266,7 +1522,7 @@ abstract final class _Ground {
     c.scale(dpr);
     c.scale(cam.scale);
     c.translate(-cam.left, -cam.top);
-    _paint(c, Rect.fromLTWH(cam.left, cam.top, cam.viewW, cam.viewH));
+    _paint(c, Rect.fromLTWH(cam.left, cam.top, cam.viewW, cam.viewH), town);
     final pic = rec.endRecording();
     final out = pic.toImageSync(
       math.max(1, (size.width * dpr).ceil()),
@@ -1279,7 +1535,7 @@ abstract final class _Ground {
     return out;
   }
 
-  static void _paint(Canvas c, Rect view) {
+  static void _paint(Canvas c, Rect view, int town) {
     // Far hills, then near hills, as smooth silhouettes with a misty glow.
     Path hill(double base, double Function(double) h) {
       final p = Path()..moveTo(view.left - 4, base + 30);
@@ -1292,48 +1548,69 @@ abstract final class _Ground {
       return p;
     }
 
-    c.drawPath(
-      hill(-74, (x) => 12 + 7 * math.sin(x / 31) + 4 * math.sin(x / 13 + 1)),
-      Paint()
-        ..shader = ui.Gradient.linear(
-          const Offset(0, -96),
-          const Offset(0, -60),
-          [const Color(0xFF2A2366), const Color(0xFF1C1A4C)],
-        ),
-    );
-    // Far-off windows twinkling on the hills.
-    for (var x = (view.left / 29).floor() * 29.0; x < view.right; x += 29) {
-      final y =
-          -74 - (12 + 7 * math.sin(x / 31) + 4 * math.sin(x / 13 + 1)) * 0.5;
-      c.drawCircle(
-        Offset(x, y),
-        2.2,
+    if (town == Towns.isles) {
+      _farIslands(c, view);
+    } else {
+      c.drawPath(
+        hill(-74, (x) => 12 + 7 * math.sin(x / 31) + 4 * math.sin(x / 13 + 1)),
         Paint()
-          ..shader = ui.Gradient.radial(Offset(x, y), 2.2, [
-            _warm.withValues(alpha: 0.7),
-            _warm.withValues(alpha: 0),
-          ]),
+          ..shader = ui.Gradient.linear(
+            const Offset(0, -96),
+            const Offset(0, -60),
+            [const Color(0xFF2A2366), const Color(0xFF1C1A4C)],
+          ),
       );
-      c.drawCircle(Offset(x, y), 0.45, Paint()..color = _warm);
+      // Far-off windows twinkling on the hills.
+      for (var x = (view.left / 29).floor() * 29.0; x < view.right; x += 29) {
+        final y =
+            -74 - (12 + 7 * math.sin(x / 31) + 4 * math.sin(x / 13 + 1)) * 0.5;
+        c.drawCircle(
+          Offset(x, y),
+          2.2,
+          Paint()
+            ..shader = ui.Gradient.radial(Offset(x, y), 2.2, [
+              _warm.withValues(alpha: 0.7),
+              _warm.withValues(alpha: 0),
+            ]),
+        );
+        c.drawCircle(Offset(x, y), 0.45, Paint()..color = _warm);
+      }
+      c.drawRect(
+        Rect.fromLTRB(view.left, -78, view.right, -62),
+        Paint()
+          ..shader = ui.Gradient.linear(
+            const Offset(0, -78),
+            const Offset(0, -62),
+            [const Color(0x00B8A8FF), const Color(0x30B8A8FF)],
+          ),
+      );
+      c.drawPath(
+        hill(-66, (x) => 7 + 5 * math.sin(x / 23 + 2) + 2 * math.sin(x / 9)),
+        Paint()
+          ..shader = ui.Gradient.linear(
+            const Offset(0, -80),
+            const Offset(0, -50),
+            [const Color(0xFF2E4370), const Color(0xFF243660)],
+          ),
+      );
     }
-    c.drawRect(
-      Rect.fromLTRB(view.left, -78, view.right, -62),
-      Paint()
-        ..shader = ui.Gradient.linear(
-          const Offset(0, -78),
-          const Offset(0, -62),
-          [const Color(0x00B8A8FF), const Color(0x30B8A8FF)],
-        ),
-    );
-    c.drawPath(
-      hill(-66, (x) => 7 + 5 * math.sin(x / 23 + 2) + 2 * math.sin(x / 9)),
-      Paint()
-        ..shader = ui.Gradient.linear(
-          const Offset(0, -80),
-          const Offset(0, -50),
-          [const Color(0xFF2E4370), const Color(0xFF243660)],
-        ),
-    );
+
+    // The Isles float: everything below is clipped to the island, with
+    // its rocky underside hanging beneath.
+    if (town == Towns.isles) {
+      final under = _islandUnderside(view);
+      c.drawPath(
+        under,
+        Paint()
+          ..shader = ui.Gradient.linear(
+            const Offset(0, 0),
+            const Offset(0, 90),
+            [const Color(0xFF7B6A9E), const Color(0xFF2E2758)],
+          ),
+      );
+      c.save();
+      c.clipPath(_island(view));
+    }
 
     // The meadow: lighter toward the well, as if lit by it.
     final meadow = Rect.fromLTRB(view.left, -64, view.right, view.bottom + 2);
@@ -1478,6 +1755,107 @@ abstract final class _Ground {
         c.drawLine(o, o + const Offset(1.2, -2), tuft);
       }
     }
+    if (town == Towns.isles) {
+      c.restore();
+      // A soft grassy lip along the island's edge.
+      c.drawPath(
+        _islandEdge(view),
+        Paint()
+          ..style = PaintingStyle.stroke
+          ..strokeWidth = 2
+          ..color = const Color(0xFF6FB49A),
+      );
+    }
+    if (town == Towns.harbour) {
+      // The beach along the harbour front; the sea is drawn live on top.
+      final sand = Path()..moveTo(view.left - 4, view.bottom + 4);
+      for (var x = view.left - 4; x <= view.right + 4; x += 4) {
+        sand.lineTo(x, Harbour.shore(x) - 7);
+      }
+      sand
+        ..lineTo(view.right + 4, view.bottom + 4)
+        ..close();
+      c.drawPath(
+        sand,
+        Paint()
+          ..shader = ui.Gradient.linear(
+            const Offset(0, 0),
+            const Offset(0, 60),
+            [const Color(0xFFD9C3A0), const Color(0xFFB59C86)],
+          ),
+      );
+    }
+  }
+
+  /// Lower edge of the floating island: a rounded V under the town.
+  static double _edgeY(double x) =>
+      56 * (1 - x.abs() / 118) + 2 * math.sin(x / 9);
+
+  static Path _island(Rect view) {
+    final p = Path()..moveTo(view.left - 4, view.top - 4);
+    p.lineTo(view.right + 4, view.top - 4);
+    for (var x = view.right + 4; x >= view.left - 4; x -= 3) {
+      p.lineTo(x, _edgeY(x));
+    }
+    return p..close();
+  }
+
+  static Path _islandEdge(Rect view) {
+    final p = Path()..moveTo(view.left - 4, _edgeY(view.left - 4));
+    for (var x = view.left - 4; x <= view.right + 4; x += 3) {
+      p.lineTo(x, _edgeY(x));
+    }
+    return p;
+  }
+
+  static Path _islandUnderside(Rect view) {
+    final p = Path()..moveTo(view.left - 4, _edgeY(view.left - 4));
+    for (var x = view.left - 4; x <= view.right + 4; x += 3) {
+      p.lineTo(x, _edgeY(x));
+    }
+    for (var x = view.right + 4; x >= view.left - 4; x -= 5) {
+      final depth = 16 + 14 * (1 - x.abs() / 118) + 5 * math.sin(x / 7);
+      p.lineTo(x, _edgeY(x) + depth);
+    }
+    return p..close();
+  }
+
+  static void _farIslands(Canvas c, Rect view) {
+    for (final (x, y, w) in const [
+      (-80.0, -84.0, 46.0),
+      (-20.0, -92.0, 30.0),
+      (40.0, -86.0, 54.0),
+      (95.0, -80.0, 34.0),
+    ]) {
+      final rock = Path()
+        ..moveTo(x - w / 2, y)
+        ..quadraticBezierTo(x, y + w * 0.55, x + w / 2, y)
+        ..close();
+      c.drawPath(rock, Paint()..color = const Color(0xFF2A2463));
+      c.drawOval(
+        Rect.fromCenter(center: Offset(x, y), width: w, height: w * 0.18),
+        Paint()..color = const Color(0xFF34507A),
+      );
+      c.drawCircle(
+        Offset(x + w * 0.15, y - 1.5),
+        1.4,
+        Paint()
+          ..shader = ui.Gradient.radial(Offset(x + w * 0.15, y - 1.5), 3, [
+            _warm,
+            _warm.withValues(alpha: 0),
+          ]),
+      );
+    }
+    // A bank of soft cloud under the far islands.
+    c.drawRect(
+      Rect.fromLTRB(view.left, -78, view.right, -60),
+      Paint()
+        ..shader = ui.Gradient.linear(
+          const Offset(0, -80),
+          const Offset(0, -60),
+          [const Color(0x00C8BEFF), const Color(0x40C8BEFF)],
+        ),
+    );
   }
 
   static Tile _tileAt(Offset w) {
@@ -1505,4 +1883,17 @@ abstract final class _Ground {
     _image = null;
     _key = null;
   }
+}
+
+/// Where the Harbour's sea meets the land: the front corners of the map.
+abstract final class Harbour {
+  /// Shoreline height at world x, at a middling tide.
+  static double shore(double x) => 68 - x.abs() / 2;
+
+  /// The sea rises with the tide: up to about 4 world units at high tide.
+  static double waterline(double x, double tide, double t) =>
+      shore(x) - (tide - 1.2) * 6 + math.sin(x / 7 + t * 1.6) * 0.8;
+
+  /// Boats' moorings, in the water on either side.
+  static const List<Offset> moorings = [Offset(-86, 46), Offset(84, 44)];
 }

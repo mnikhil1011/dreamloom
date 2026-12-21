@@ -80,6 +80,20 @@ every 1, 2 and 4 s.
   - Loom upgrades 1-3: lanterns, a flower bed, then a golden banner.
   - A glowing pin marks idle manual looms and the next affordable plot,
     whose outline pulses gold.
+- Each town looks different (only the current town's art is baked, to save
+  memory):
+  - Village: lavender plaster, pastel roofs, sheep in the meadow.
+  - Harbour City: whitewashed walls and sea-blue and red roofs. A live sea
+    fills the front corners and rises and falls with the tide. The water
+    sparkles gold while the high-tide bonus can be caught. Boats bob at
+    their moorings, gulls wheel, and a lighthouse sweeps its beam.
+  - Floating Isles: cream stone and garden-bright roofs. The town floats on
+    an island with a rocky underside, among bobbing islets and far-off
+    islands. Kites fly from the edges, and wind streaks grow with the
+    number of helpers (the winds twist).
+  - Each loom has its own rooftop emblem (gull, chowder, lighthouse,
+    mermaid, treasure, ferry, teacup storm, anchor; cloud, kite, whale,
+    upside-down flower, comet, aurora, gentle giant, moon picnic).
 - Tapping a workshop spins its loom. Tapping the next plot buys it when
   affordable. Taps follow each building's outline (walls and roof); where
   buildings overlap, the one in front wins.

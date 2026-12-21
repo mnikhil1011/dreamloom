@@ -91,13 +91,15 @@ class TownSceneState extends ConsumerState<TownScene>
   }
 
   /// Bakes the town art at this screen's resolution, once.
-  void _ensureArt(Size size, double dpr) {
+  void _ensureArt(Size size, double dpr, int town) {
     final want = TownWorld.camera(size, dpr).scale * dpr;
     final have = _art;
-    if (have != null && have.scale >= want.clamp(2.0, 6.0).ceilToDouble()) {
+    if (have != null &&
+        have.town == town &&
+        have.scale >= want.clamp(2.0, 6.0).ceilToDouble()) {
       return;
     }
-    TownArt.bake(want).then((art) {
+    TownArt.bake(want, town: town).then((art) {
       if (mounted && art != _art) setState(() => _art = art);
     });
   }
@@ -136,7 +138,7 @@ class TownSceneState extends ConsumerState<TownScene>
     final levels = g.looms.fold<int>(0, (n, l) => n + l.level);
     final owned = g.looms.where((l) => l.owned).length;
     // Cottage lights come on as the town grows.
-    final lit = math.min(1.0, 0.1 + levels / (Balance.looms.length * 60));
+    final lit = math.min(1.0, 0.1 + levels / (g.looms.length * 60));
     final boosted = Engine.isBoosted(g, c.now);
     final next = TownWorld.nextPlot(g);
     final snapshot = TownSnapshot(
@@ -146,12 +148,13 @@ class TownSceneState extends ConsumerState<TownScene>
       litFraction: lit,
       affordableNext: next != null && Engine.canBuy(g, next, BuyMode.x1),
       fx: List.of(_fx),
+      tide: Engine.tide(g, c.now),
     );
     return LayoutBuilder(
       builder: (context, box) {
         final size = box.biggest;
         final dpr = MediaQuery.devicePixelRatioOf(context);
-        _ensureArt(size, dpr);
+        _ensureArt(size, dpr, g.town);
         return Stack(
           children: [
             Positioned.fill(

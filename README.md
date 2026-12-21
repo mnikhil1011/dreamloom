@@ -9,6 +9,10 @@ Flutter from [SPEC.md](SPEC.md).
 |---|---|---|---|
 | ![](docs/town/grow_1_start.png) | ![](docs/town/grow_2_first_minutes.png) | ![](docs/town/grow_3_mid.png) | ![](docs/town/grow_4_late.png) |
 
+| Harbour City (high tide) | Floating Isles |
+|---|---|
+| ![](docs/town/town_harbour.png) | ![](docs/town/town_isles.png) |
+
 All town art is original vector art drawn in code
 (`lib/ui/town/town_art.dart`). `CAPTURE_SCREENSHOTS=1 flutter test
 test/screenshots` re-renders these pictures and the store screenshots.

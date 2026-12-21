@@ -258,7 +258,7 @@ abstract final class TownWorld {
         // The building's outline: its walls, then the roof narrowing to
         // the top, with a little room for fingers.
         final t = tier(level);
-        final top = TownArt.defs[workshopSprite(i, level)]!.top!.dy;
+        final top = TownArt.defsFor(g.town)[workshopSprite(i, level)]!.top!.dy;
         final hw = const [10.0, 12.0, 12.5, 14.0][t] + 3;
         final roofStart = -const [11.0, 17.2, 17.2, 20.2][t] - hw / 2;
         final rel = world - p;
@@ -288,7 +288,7 @@ abstract final class TownWorld {
   static double progress(GameState g, int i) {
     final l = g.looms[i];
     if (!l.owned) return 0;
-    final cycle = Economy.milestoneEffect(Balance.looms[i], l.level).cycle;
+    final cycle = Economy.milestoneEffect(Economy.loomDef(g, i), l.level).cycle;
     return (l.progress / cycle).clamp(0.0, 1.0);
   }
 }

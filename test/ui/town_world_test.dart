@@ -73,6 +73,37 @@ void main() {
       }
     });
 
+    test('every town has the full set of sprites, with its own workshops', () {
+      final names = TownArt.defsFor(0).keys.toSet();
+      for (var town = 1; town < 3; town++) {
+        expect(TownArt.defsFor(town).keys.toSet(), names, reason: '$town');
+        expect(
+          identical(
+            TownArt.defsFor(town)['shop0_t0'],
+            TownArt.defsFor(0)['shop0_t0'],
+          ),
+          isFalse,
+        );
+      }
+      for (final n in ['boat', 'lighthouse', 'islet']) {
+        expect(names, contains(n));
+      }
+    });
+
+    test('taps find workshops in every town', () {
+      for (var town = 0; town < 3; town++) {
+        var g = quietGame().copyWith(town: town);
+        for (var i = 0; i < 8; i++) {
+          g = g.withLoom(i, const LoomState(level: 120));
+        }
+        for (var i = 0; i < 8; i++) {
+          final top = TownArt.defsFor(town)['shop${i}_t2']!.top!.dy;
+          final p = TownWorld.plotCenter(i) + Offset(0, top + 4);
+          expect(TownWorld.hitTest(p, g), i, reason: 'town $town loom $i');
+        }
+      }
+    });
+
     test('anchors sit inside their sprites', () {
       for (final d in TownArt.defs.values) {
         expect(d.w, greaterThan(0), reason: d.name);

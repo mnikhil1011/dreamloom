@@ -38,9 +38,11 @@ void main() {
     double t, {
     List<TownFx> fx = const [],
     bool boosted = false,
+    double tide = 1,
   }) async {
     final clock = ValueNotifier<double>(t);
     final bytes = await tester.runAsync(() async {
+      final art = await TownArt.bake(6, town: g.town);
       final recorder = ui.PictureRecorder();
       final canvas = Canvas(recorder)..scale(dpr);
       TownPainter(
@@ -51,9 +53,10 @@ void main() {
           litFraction: 0.2 + 0.1 * g.looms.where((l) => l.owned).length,
           affordableNext: true,
           fx: fx,
+          tide: tide,
         ),
         clock: clock,
-        art: TownArt.current,
+        art: art,
         dpr: dpr,
       ).paint(canvas, size);
       final image = await recorder.endRecording().toImage(
@@ -71,6 +74,31 @@ void main() {
       File('docs/town/$name.png').writeAsBytesSync(bytes!);
     }
   }
+
+  testWidgets('each town has its own look', (tester) async {
+    final looms = [
+      for (var i = 0; i < 8; i++)
+        LoomState(
+          level: 160 - i * 18,
+          hasHelper: i < 6,
+          upgrades: i < 3 ? 2 : 0,
+          running: true,
+        ),
+    ];
+    await frame(
+      tester,
+      'town_harbour',
+      town(looms, global: 1).copyWith(town: 1),
+      5,
+      tide: 1.7,
+    );
+    await frame(
+      tester,
+      'town_isles',
+      town(looms, global: 1).copyWith(town: 2),
+      5,
+    );
+  });
 
   testWidgets('the town over a run', (tester) async {
     await frame(tester, 'grow_1_start', town(const [LoomState(level: 3)]), 2);
