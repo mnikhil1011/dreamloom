@@ -358,6 +358,33 @@ void main() {
   });
 
   group('rewarded ads', () {
+    test('away again during the x2 ad: x2 is kept and the rest paid', () async {
+      final saved = readyGame(start).copyWith(
+        looms: [
+          const LoomState(level: 1, hasHelper: true),
+          for (var i = 1; i < 8; i++) const LoomState(),
+        ],
+        lastSeenMs: start
+            .subtract(const Duration(hours: 1))
+            .millisecondsSinceEpoch,
+      );
+      final ads = SlowAds();
+      final h = Harness(save: saved, ads: ads);
+      await h.start();
+      expect(h.model.welcomeBack!.earned, closeTo(3600, 1));
+      // The ad opens; the player leaves it for 30 minutes, comes back and
+      // finishes it.
+      final collect = h.c.collectWelcomeBack(doubled: true);
+      await h.c.onPause();
+      h.clock.advance(const Duration(minutes: 30));
+      h.c.onResume();
+      ads.finish(AdOutcome.earned);
+      await collect;
+      expect(h.model.welcomeBack, isNull, reason: 'the pop-up closes');
+      expect(h.game.dreamlight, closeTo(3600 * 2 + 1800, 1));
+      h.dispose();
+    });
+
     test('a double tap on Collect x2 shows one ad and pays once', () async {
       final saved = readyGame(start).copyWith(
         looms: [
