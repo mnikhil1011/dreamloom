@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../config/balance.dart';
@@ -131,6 +132,10 @@ class GameController extends Notifier<AppModel> {
   GameState get game => state.game!;
   DateTime get _now => _s.clock.now();
 
+  /// The injected clock's time; widgets use this rather than
+  /// DateTime.now() so tests can control time.
+  DateTime get now => _now;
+
   void _set(GameState g) => state = state.copyWith(game: g);
 
   void _say(String text) =>
@@ -256,6 +261,10 @@ class GameController extends Notifier<AppModel> {
     }
   }
 
+  /// Replaces the game state directly. Tests only.
+  @visibleForTesting
+  void debugSetGame(GameState g) => _set(g);
+
   /// Saves now (used after purchases and tests).
   Future<void> saveNow() => _save();
 
@@ -305,10 +314,13 @@ class GameController extends Notifier<AppModel> {
     if (_apply((g) => Engine.tapLoom(g, i, _now))) _feedback(Sfx.tap);
   }
 
-  void buyLoom(int i) {
+  /// Buys levels with the current buy mode, or [mode] if given (the
+  /// Unlock button always buys one).
+  void buyLoom(int i, {BuyMode? mode}) {
     final before = game.looms[i].level;
     final milestoneBefore = Economy.previousMilestone(before);
-    if (!_apply((g) => Engine.buyLevels(g, i, state.buyMode, _now))) return;
+    final m = mode ?? state.buyMode;
+    if (!_apply((g) => Engine.buyLevels(g, i, m, _now))) return;
     final after = game.looms[i].level;
     final hitMilestone = Economy.previousMilestone(after) != milestoneBefore;
     _feedback(hitMilestone ? Sfx.milestone : Sfx.buy, strong: hitMilestone);
@@ -484,8 +496,9 @@ class GameController extends Notifier<AppModel> {
   void tapNightmare() {
     final r = Engine.tapNightmare(game, _now);
     if (identical(r.state, game)) return;
-    _set(r.state);
+    // One update, so listeners see the reward and the new count together.
     state = state.copyWith(
+      game: r.state,
       nightmareAdOffer: r.offerAd,
       lastNightmareReward: r.reward,
     );
@@ -587,6 +600,17 @@ class GameController extends Notifier<AppModel> {
         }
         // Acknowledge or consume straight away, even for a repeat token,
         // so Play never refunds a purchase the player received.
+        await _complete(e);
+      case PurchaseStatus.restored
+          when Balance.starPacks.containsKey(e.productId):
+        // An unconsumed star pack (e.g. the app died before consuming it)
+        // comes back from restore: grant it once by token, then consume.
+        final before = game;
+        _set(Engine.grantPurchase(before, e.productId, e.token, _now));
+        if (!identical(before, game)) {
+          await _save();
+          _say(Messages.purchaseDone);
+        }
         await _complete(e);
       case PurchaseStatus.restored:
         final before = game;
@@ -701,6 +725,8 @@ class GameController extends Notifier<AppModel> {
           await _save();
         }
       }
+    } on OfflineException {
+      // Queued; retried on the next sync.
     } catch (e, st) {
       unawaited(_s.analytics.recordError(e, st, reason: 'invites'));
     } finally {

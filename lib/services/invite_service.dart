@@ -1,5 +1,14 @@
 import 'dart:async';
 
+/// Thrown when an invite request can't reach the server; the action stays
+/// queued and is retried on the next sync.
+class OfflineException implements Exception {
+  const OfflineException();
+
+  @override
+  String toString() => 'offline';
+}
+
 /// Where an applied invite code came from.
 enum InviteSource { link, typed }
 

@@ -1,0 +1,53 @@
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:material_ui/material_ui.dart';
+
+import '../ui/screens/home_screen.dart';
+import 'game_controller.dart';
+import 'theme.dart';
+
+/// Root widget: starts the controller, saves on pause and credits time
+/// away on resume.
+class DreamloomApp extends ConsumerStatefulWidget {
+  const DreamloomApp({super.key, this.animateScene = true});
+
+  /// Turned off in widget tests so frames settle.
+  final bool animateScene;
+
+  @override
+  ConsumerState<DreamloomApp> createState() => _DreamloomAppState();
+}
+
+class _DreamloomAppState extends ConsumerState<DreamloomApp> {
+  late final AppLifecycleListener _lifecycle;
+
+  @override
+  void initState() {
+    super.initState();
+    final c = ref.read(gameProvider.notifier);
+    c.start();
+    _lifecycle = AppLifecycleListener(
+      onPause: c.onPause,
+      onHide: c.onPause,
+      onResume: c.onResume,
+    );
+  }
+
+  @override
+  void dispose() {
+    _lifecycle.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final loaded = ref.watch(gameProvider.select((m) => m.loaded));
+    return MaterialApp(
+      title: 'Dreamloom',
+      debugShowCheckedModeBanner: false,
+      theme: buildTheme(),
+      home: loaded
+          ? HomeScreen(animateScene: widget.animateScene)
+          : const LoadingScreen(),
+    );
+  }
+}

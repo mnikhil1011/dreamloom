@@ -1,0 +1,100 @@
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:material_ui/material_ui.dart';
+
+import '../../app/game_controller.dart';
+import '../../app/theme.dart';
+import '../../core/number_format.dart';
+import '../../game/engine/economy.dart';
+import '../../game/engine/engine.dart';
+import '../screens/achievements_sheet.dart';
+import '../screens/friends_sheet.dart';
+import '../screens/settings_sheet.dart';
+import 'common.dart';
+
+/// Dreamlight, income per second, stars, boost timer and the
+/// achievements, friends and settings buttons.
+class TopBar extends ConsumerWidget {
+  const TopBar({super.key, required this.now});
+
+  final DateTime now;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final g = ref.watch(gameProvider.select((m) => m.game!));
+    final boosted = Engine.isBoosted(g, now);
+    final income = Economy.automatedIncome(g, boosted: boosted);
+    final claimable = Engine.claimableAchievements(g).length;
+    String fmt(double v) => Economy.format(v, g);
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(12, 6, 4, 2),
+      child: Row(
+        children: [
+          const GameIcon('cur_dreamlight', size: 30),
+          const SizedBox(width: 6),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Semantics(
+                  label: 'Dreamlight ${fmt(g.dreamlight)}',
+                  excludeSemantics: true,
+                  child: CountUpText(
+                    key: const Key('dreamlight'),
+                    value: g.dreamlight,
+                    format: fmt,
+                    style: baloo(22, weight: 800, height: 1.1),
+                  ),
+                ),
+                Text(
+                  '${fmt(income)}/s${boosted ? '  •  2x ${formatDuration(Engine.boostRemaining(g, now))}' : ''}',
+                  key: const Key('income'),
+                  style: baloo(
+                    12,
+                    color: boosted ? Palette.moonGold : Palette.textDim,
+                  ),
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                ),
+              ],
+            ),
+          ),
+          const GameIcon('cur_star', size: 20),
+          const SizedBox(width: 3),
+          Text(
+            formatNumber(g.stars.toDouble()),
+            key: const Key('stars'),
+            style: baloo(16, weight: 700),
+          ),
+          IconButton(
+            tooltip: 'Achievements',
+            onPressed: () =>
+                showGameSheet(context, (_) => const AchievementsSheet()),
+            icon: Badge(
+              isLabelVisible: claimable > 0,
+              label: Text('$claimable'),
+              child: const Icon(
+                Icons.emoji_events_rounded,
+                color: Palette.moonGold,
+              ),
+            ),
+          ),
+          IconButton(
+            tooltip: 'Friends',
+            onPressed: () {
+              ref.read(gameProvider.notifier).logInviteScreen();
+              showGameSheet(context, (_) => const FriendsSheet());
+            },
+            icon: const Icon(Icons.group_rounded, color: Palette.text),
+          ),
+          IconButton(
+            tooltip: 'Settings',
+            onPressed: () =>
+                showGameSheet(context, (_) => const SettingsSheet()),
+            icon: const Icon(Icons.settings_rounded, color: Palette.text),
+          ),
+        ],
+      ),
+    );
+  }
+}

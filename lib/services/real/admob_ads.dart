@@ -1,0 +1,120 @@
+import 'dart:async';
+
+import 'package:google_mobile_ads/google_mobile_ads.dart' as gma;
+
+import '../../config/balance.dart';
+import '../ads_service.dart';
+
+/// Rewarded ad unit IDs, passed in at build time with --dart-define. The
+/// defaults are Google's public test IDs, so a debug build can never show
+/// live ads. See config/release.env.example.
+abstract final class AdUnitIds {
+  static const _test = 'ca-app-pub-3940256099942544/5224354917';
+
+  static const welcomeBack = String.fromEnvironment(
+    'AD_UNIT_WELCOME_BACK',
+    defaultValue: _test,
+  );
+  static const boost = String.fromEnvironment(
+    'AD_UNIT_BOOST',
+    defaultValue: _test,
+  );
+  static const freeStars = String.fromEnvironment(
+    'AD_UNIT_FREE_STARS',
+    defaultValue: _test,
+  );
+  static const nightmare = String.fromEnvironment(
+    'AD_UNIT_NIGHTMARE',
+    defaultValue: _test,
+  );
+
+  static String forPlacement(AdPlacement p) => switch (p) {
+    AdPlacement.welcomeBack => welcomeBack,
+    AdPlacement.boost => boost,
+    AdPlacement.freeStars => freeStars,
+    AdPlacement.nightmare => nightmare,
+  };
+
+  static bool get usingTestIds =>
+      [welcomeBack, boost, freeStars, nightmare].every((id) => id == _test);
+}
+
+/// AdMob rewarded ads. One ad is kept loaded per placement and the next
+/// is loaded as soon as one is shown. The reward is granted only from the
+/// earned-reward callback, never on close.
+class AdMobAds implements AdsService {
+  final Map<AdPlacement, gma.RewardedAd> _ready = {};
+  final Map<AdPlacement, Completer<void>> _loading = {};
+  bool _started = false;
+
+  @override
+  Future<void> init() async {
+    if (_started) return;
+    _started = true;
+    await gma.MobileAds.instance.initialize();
+    for (final p in AdPlacement.values) {
+      _load(p);
+    }
+  }
+
+  @override
+  bool get isReady => _ready.isNotEmpty;
+
+  Future<void> _load(AdPlacement p) {
+    final existing = _loading[p];
+    if (existing != null) return existing.future;
+    final done = Completer<void>();
+    _loading[p] = done;
+    gma.RewardedAd.load(
+      adUnitId: AdUnitIds.forPlacement(p),
+      request: const gma.AdRequest(),
+      rewardedAdLoadCallback: gma.RewardedAdLoadCallback(
+        onAdLoaded: (ad) {
+          _ready[p] = ad;
+          _loading.remove(p);
+          done.complete();
+        },
+        onAdFailedToLoad: (error) {
+          _loading.remove(p);
+          done.complete();
+          // Retry later; the game never blocks on this.
+          Timer(const Duration(seconds: 30), () {
+            if (!_ready.containsKey(p)) _load(p);
+          });
+        },
+      ),
+    );
+    return done.future;
+  }
+
+  @override
+  Future<AdOutcome> showRewarded(
+    AdPlacement placement, {
+    Duration timeout = Balance.adReadyTimeout,
+  }) async {
+    if (!_started) return AdOutcome.unavailable;
+    if (!_ready.containsKey(placement)) {
+      await _load(placement).timeout(timeout, onTimeout: () {});
+    }
+    final ad = _ready.remove(placement);
+    if (ad == null) return AdOutcome.unavailable;
+    final result = Completer<AdOutcome>();
+    var earned = false;
+    ad.fullScreenContentCallback = gma.FullScreenContentCallback(
+      onAdDismissedFullScreenContent: (ad) {
+        ad.dispose();
+        if (!result.isCompleted) {
+          result.complete(earned ? AdOutcome.earned : AdOutcome.dismissed);
+        }
+        _load(placement);
+      },
+      onAdFailedToShowFullScreenContent: (ad, error) {
+        ad.dispose();
+        if (!result.isCompleted) result.complete(AdOutcome.unavailable);
+        _load(placement);
+      },
+    );
+    await ad.show(onUserEarnedReward: (_, _) => earned = true);
+    return result.future;
+  }
+}

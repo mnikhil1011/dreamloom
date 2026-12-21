@@ -1,5 +1,5 @@
 name: dreamloom
-description: "A new Flutter project."
+description: "Dreamloom: spin dreams for a sleeping town. An idle game."
 publish_to: 'none'
 version: 0.1.0+1
 
@@ -20,6 +20,7 @@ dependencies:
   flutter_svg: ^2.6.0
   google_mobile_ads: ^9.3.0
   in_app_purchase: ^3.3.2
+  in_app_purchase_android: ^0.5.5
   material_ui: ^1.1.0
   path_provider: ^2.1.7
   share_plus: ^13.3.1
@@ -34,3 +35,11 @@ dev_dependencies:
 
 flutter:
   uses-material-design: true
+  assets:
+    - assets/svg/
+    - assets/audio/
+    - CREDITS.md
+  fonts:
+    - family: Baloo2
+      fonts:
+        - asset: assets/fonts/Baloo2.ttf

@@ -1,0 +1,209 @@
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:material_ui/material_ui.dart';
+
+import '../../app/game_controller.dart';
+import '../../app/theme.dart';
+import '../../game/engine/economy.dart';
+import '../widgets/top_bar.dart';
+import '../widgets/town_scene.dart';
+import '../widgets/tutorial_banner.dart';
+import 'dialogs.dart';
+import 'tabs.dart';
+
+/// The one main screen: top bar, town scene, the current tab and the
+/// bottom navigation. Pop-ups are driven by the controller's model.
+class HomeScreen extends ConsumerStatefulWidget {
+  const HomeScreen({super.key, this.animateScene = true});
+
+  final bool animateScene;
+
+  @override
+  ConsumerState<HomeScreen> createState() => _HomeScreenState();
+}
+
+class _HomeScreenState extends ConsumerState<HomeScreen> {
+  bool _dialogOpen = false;
+
+  /// Shows whichever pop-up the model asks for, one at a time:
+  /// Welcome back, then the daily chest, then the nightmare bonus.
+  void _maybeShowDialog() {
+    if (_dialogOpen || !mounted) return;
+    // Always read the current model: a captured snapshot could be stale
+    // and reopen a pop-up that was just dismissed.
+    final m = ref.read(gameProvider);
+    final now = ref.read(gameProvider.notifier).now;
+    Widget? dialog;
+    if (m.welcomeBack != null) {
+      dialog = const WelcomeBackDialog();
+    } else if (m.showChest) {
+      dialog = ChestDialog(now: now);
+    } else if (m.nightmareAdOffer) {
+      dialog = NightmareAdDialog(now: now);
+    }
+    if (dialog == null) return;
+    _dialogOpen = true;
+    final shown = dialog;
+    showDialog<void>(
+      context: context,
+      barrierDismissible: false,
+      builder: (_) => _AutoClose(
+        stillWanted: (m) => switch (shown) {
+          WelcomeBackDialog() => m.welcomeBack != null,
+          ChestDialog() => m.showChest,
+          _ => m.nightmareAdOffer,
+        },
+        child: shown,
+      ),
+    ).then((_) {
+      _dialogOpen = false;
+      if (mounted) _maybeShowDialog();
+    });
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    ref.listen<AppModel>(gameProvider, (prev, next) {
+      if (next.message != null &&
+          next.message!.isNotEmpty &&
+          next.messageId != prev?.messageId) {
+        ScaffoldMessenger.of(context)
+          ..hideCurrentSnackBar()
+          ..showSnackBar(SnackBar(content: Text(next.message!)));
+      }
+      if (prev?.lastNightmareReward != next.lastNightmareReward &&
+          next.lastNightmareReward > 0 &&
+          next.game!.stats.nightmaresChased !=
+              prev?.game?.stats.nightmaresChased) {
+        ScaffoldMessenger.of(context)
+          ..hideCurrentSnackBar()
+          ..showSnackBar(
+            SnackBar(
+              duration: const Duration(seconds: 2),
+              content: Text(
+                'Nightmare chased away! +${Economy.format(next.lastNightmareReward, next.game!)} dreamlight',
+              ),
+            ),
+          );
+      }
+      WidgetsBinding.instance.addPostFrameCallback((_) => _maybeShowDialog());
+    });
+    final tab = ref.watch(gameProvider.select((m) => m.tab));
+    final c = ref.read(gameProvider.notifier);
+    final now = c.now;
+    final dawnReady = ref.watch(
+      gameProvider.select((m) => Economy.canDawn(m.game!)),
+    );
+    WidgetsBinding.instance.addPostFrameCallback((_) => _maybeShowDialog());
+    final tabs = [
+      TownTab(now: now),
+      const UpgradesTab(),
+      const HelpersTab(),
+      const DawnTab(),
+      ShopTab(now: now),
+    ];
+    return Scaffold(
+      body: SafeArea(
+        child: Column(
+          children: [
+            TopBar(now: now),
+            SizedBox(
+              height: MediaQuery.sizeOf(context).height * 0.24,
+              child: TownScene(animate: widget.animateScene),
+            ),
+            Expanded(
+              child: DecoratedBox(
+                decoration: const BoxDecoration(
+                  gradient: LinearGradient(
+                    begin: Alignment.topCenter,
+                    end: Alignment.bottomCenter,
+                    colors: [Palette.skyBottom, Palette.skyTop],
+                  ),
+                ),
+                child: tabs[tab],
+              ),
+            ),
+            const TutorialBanner(),
+          ],
+        ),
+      ),
+      bottomNavigationBar: NavigationBar(
+        key: const Key('nav'),
+        selectedIndex: tab,
+        backgroundColor: Palette.card,
+        indicatorColor: Palette.moonGold.withValues(alpha: 0.35),
+        height: 64,
+        onDestinationSelected: c.setTab,
+        destinations: [
+          const NavigationDestination(
+            icon: Icon(Icons.nights_stay_rounded),
+            label: 'Town',
+          ),
+          const NavigationDestination(
+            icon: Icon(Icons.auto_awesome_rounded),
+            label: 'Upgrades',
+          ),
+          const NavigationDestination(
+            icon: Icon(Icons.bedtime_rounded),
+            label: 'Helpers',
+          ),
+          NavigationDestination(
+            icon: Badge(
+              isLabelVisible: dawnReady,
+              smallSize: 8,
+              child: const Icon(Icons.wb_twilight_rounded),
+            ),
+            label: 'Dawn',
+          ),
+          const NavigationDestination(
+            icon: Icon(Icons.storefront_rounded),
+            label: 'Shop',
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+/// Closes its dialog when the model no longer wants it shown.
+class _AutoClose extends ConsumerWidget {
+  const _AutoClose({required this.stillWanted, required this.child});
+
+  final bool Function(AppModel) stillWanted;
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    ref.listen<AppModel>(gameProvider, (_, next) {
+      final route = ModalRoute.of(context);
+      if (!stillWanted(next) && route != null && route.isCurrent) {
+        Navigator.of(context).pop();
+      }
+    });
+    return child;
+  }
+}
+
+/// Shown while the save loads.
+class LoadingScreen extends StatelessWidget {
+  const LoadingScreen({super.key});
+
+  @override
+  Widget build(BuildContext context) => Scaffold(
+    body: Center(
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Text(
+            'Dreamloom',
+            style: baloo(36, weight: 800, color: Palette.moonGold),
+          ),
+          const SizedBox(height: 12),
+          Text(
+            'The town is drifting off…',
+            style: baloo(14, color: Palette.textDim),
+          ),
+        ],
+      ),
+    ),
+  );
+}
