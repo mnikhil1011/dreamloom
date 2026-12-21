@@ -1,0 +1,67 @@
+import 'dart:math' as math;
+
+import '../../config/collections.dart';
+import '../../config/moon_tree.dart';
+import '../../core/clock.dart';
+import '../model/game_state.dart';
+import 'perks.dart';
+import 'rewards.dart';
+
+/// Rare dreams: every second a loom spends spinning adds to a hidden luck
+/// meter; when the meter passes a seeded threshold one of the 36 rare
+/// dreams drops (duplicates turn into shards).
+abstract final class RareDreams {
+  /// Average meter needed for the next drop.
+  static double meanThreshold(GameState s) =>
+      Collections.meterBase *
+      (1 + s.stats.rareDrops * Collections.meterGrowth) /
+      Perks.value(s, PerkEffect.rareDropMult);
+
+  /// Adds [loomSeconds] of spinning to the meter.
+  static GameState addMeter(GameState s, double loomSeconds) {
+    if (loomSeconds.isNaN || loomSeconds <= 0) return s;
+    return s.copyWith(rareMeter: s.rareMeter + loomSeconds);
+  }
+
+  /// Draws the first threshold, and drops a dream once the meter is past
+  /// it. At most one drop per call.
+  static GameState tick(GameState s, RandomSource rng) {
+    if (s.rareNextAt <= 0) {
+      return s.copyWith(rareNextAt: _draw(s, rng));
+    }
+    if (s.rareMeter < s.rareNextAt) return s;
+    final all = Collections.allDreams;
+    final pick =
+        all[math.min(
+          all.length - 1,
+          (rng.nextDouble().clamp(0.0, 1.0) * all.length).floor(),
+        )];
+    var next = s.copyWith(
+      rareMeter: math.max(0.0, s.rareMeter - s.rareNextAt),
+      stats: s.stats.copyWith(rareDrops: s.stats.rareDrops + 1),
+    );
+    if (s.collection.contains(pick.id)) {
+      next = Rewards.addShards(next, Collections.duplicateShards);
+    } else {
+      next = next.copyWith(collection: {...s.collection, pick.id});
+    }
+    // Never let a long absence bank more than one extra drop.
+    final threshold = _draw(next, rng);
+    return next.copyWith(
+      rareNextAt: threshold,
+      rareMeter: math.min(next.rareMeter, threshold),
+    );
+  }
+
+  static double _draw(GameState s, RandomSource rng) =>
+      meanThreshold(s) * (0.5 + rng.nextDouble().clamp(0.0, 1.0));
+
+  static int found(GameState s) => s.collection.length;
+
+  static bool setComplete(GameState s, DreamSet set) =>
+      set.dreams.every((d) => s.collection.contains(d.id));
+
+  /// Dreams found in [set].
+  static int foundIn(GameState s, DreamSet set) =>
+      set.dreams.where((d) => s.collection.contains(d.id)).length;
+}

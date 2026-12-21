@@ -1,0 +1,92 @@
+import 'dart:math' as math;
+
+import '../../config/content.dart';
+import '../../config/moon_tree.dart';
+import '../../config/towns.dart';
+import '../model/game_state.dart';
+import 'perks.dart';
+
+/// Helper cards: each loom's helper (by loom id, across towns) collects
+/// cards. The best rarity received sets the max level; copies pay for
+/// levels; each level multiplies that loom's output. Permanent.
+abstract final class HelperCards {
+  static CardState of(GameState s, String loomId) =>
+      s.cards[loomId] ?? const CardState();
+
+  /// Output bonus per level, including perks.
+  static double levelBonus(GameState s) =>
+      Cards.levelBonus + Perks.value(s, PerkEffect.cardLevelBonusAdd);
+
+  /// Output multiplier from [loomId]'s card level.
+  static double multiplier(GameState s, String loomId) {
+    final card = s.cards[loomId];
+    if (card == null || card.level <= 0) return 1;
+    return math.pow(1 + levelBonus(s), card.level).toDouble();
+  }
+
+  static int maxLevel(GameState s, CardState card) =>
+      Cards.maxLevel[card.rarity.clamp(0, 3)] +
+      Perks.value(s, PerkEffect.cardMaxLevelAdd).round();
+
+  /// Copies needed for the next level, or null at the cap (or before the
+  /// first card).
+  static int? copiesForNext(GameState s, String loomId) {
+    final card = of(s, loomId);
+    if (card.level <= 0 || card.level >= maxLevel(s, card)) return null;
+    final i = card.level - 1;
+    return i < Cards.copiesToLevel.length ? Cards.copiesToLevel[i] : null;
+  }
+
+  static bool canLevelUp(GameState s, String loomId) {
+    final need = copiesForNext(s, loomId);
+    return need != null && of(s, loomId).copies >= need;
+  }
+
+  /// Spends copies for one level. Refused (same state) if not possible.
+  static GameState levelUp(GameState s, String loomId) {
+    if (!canLevelUp(s, loomId)) return s;
+    final card = of(s, loomId);
+    final need = copiesForNext(s, loomId)!;
+    return s.copyWith(
+      cards: {
+        ...s.cards,
+        loomId: card.copyWith(
+          level: card.level + 1,
+          copies: card.copies - need,
+        ),
+      },
+      stats: s.stats.copyWith(cardLevelUps: s.stats.cardLevelUps + 1),
+    );
+  }
+
+  /// Adds [count] cards of [rarity] to [loomId]'s helper. The first card
+  /// makes the helper level 1; a rarer card raises the max level.
+  static GameState add(GameState s, String loomId, Rarity rarity, int count) {
+    if (count <= 0 || !Towns.loomById.containsKey(loomId)) return s;
+    final card = of(s, loomId);
+    var copies = card.copies + Cards.copiesPerCard[rarity.index] * count;
+    var level = card.level;
+    if (level == 0) {
+      level = 1;
+      copies -= 1;
+    }
+    return s.copyWith(
+      cards: {
+        ...s.cards,
+        loomId: CardState(
+          rarity: math.max(card.rarity, rarity.index),
+          level: level,
+          copies: math.max(0, copies),
+        ),
+      },
+    );
+  }
+
+  /// Sum of every helper's card level.
+  static int totalLevels(GameState s) =>
+      s.cards.values.fold(0, (sum, c) => sum + c.level);
+
+  /// Helpers whose best card is at least [rarity].
+  static int helpersOfRarity(GameState s, int rarity) =>
+      s.cards.values.where((c) => c.level > 0 && c.rarity >= rarity).length;
+}

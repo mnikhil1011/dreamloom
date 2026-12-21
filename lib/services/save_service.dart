@@ -11,7 +11,47 @@ typedef SaveMigration = Map<String, Object?> Function(Map<String, Object?>);
 final Map<int, SaveMigration> saveMigrations = {
   // v0: saves written before schemaVersion existed. Same shape as v1.
   0: (json) => {...json, 'schemaVersion': 1},
+  // v1 -> v2: content depth (towns, shards, Moon Tree, cards, missions,
+  // commissions, rare dreams, lucid moments, dream jar, events). New fields
+  // default to empty; lifetime counters are seeded from what the save
+  // already shows, so early achievements and missions don't start at 0.
+  1: migrateV1ToV2,
 };
+
+/// Seeds the new v2 counters from a v1 save: every v1 night was in the
+/// Village, the levels and helpers on the board were bought, and each
+/// chest streak day was a chest claimed.
+Map<String, Object?> migrateV1ToV2(Map<String, Object?> json) {
+  final looms = [
+    for (final l in json['looms'] is List ? json['looms'] as List : const [])
+      if (l is Map) l,
+  ];
+  int n(Object? v) => v is num ? v.toInt() : 0;
+  final levels = looms.fold<int>(0, (sum, l) => sum + n(l['level']));
+  final owned = looms.where((l) => n(l['level']) > 0).length;
+  final best = looms.fold<int>(
+    0,
+    (m, l) => n(l['level']) > m ? n(l['level']) : m,
+  );
+  final helpers = looms.where((l) => l['hasHelper'] == true).length;
+  final stats = json['stats'] is Map
+      ? (json['stats'] as Map).cast<String, Object?>()
+      : <String, Object?>{};
+  return {
+    ...json,
+    'schemaVersion': 2,
+    'town': 0,
+    'stats': {
+      ...stats,
+      'levelsBought': levels,
+      'helpersHired': helpers,
+      'chestsClaimed': n(stats['bestChestStreak']),
+      'townNights': [n(json['dawnCount']), 0, 0],
+      'townBestOwned': [owned, 0, 0],
+      'townBestLevel': [best, 0, 0],
+    },
+  };
+}
 
 /// Brings any older save up to [currentSchemaVersion]. Saves from a newer
 /// build are read as-is; unknown fields are ignored by [GameState.fromJson].

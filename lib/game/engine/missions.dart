@@ -1,0 +1,188 @@
+import 'dart:math' as math;
+
+import '../../config/content.dart';
+import '../../config/moon_tree.dart';
+import '../../core/clock.dart';
+import '../../core/number_format.dart';
+import '../model/game_state.dart';
+import 'perks.dart';
+import 'rewards.dart';
+import 'seeded.dart';
+
+/// Daily (3) and weekly (5) missions, drawn from [MissionPool] by the day
+/// and week number, so everyone gets the same set on the same day. Days
+/// are the chest's days ([localDayIndex]); weeks start on Monday.
+abstract final class MissionRules {
+  /// Week number of a day index (day 0, 1 Jan 1970, was a Thursday).
+  static int weekOf(int day) => (day + 3) ~/ 7;
+
+  static final Map<String, MissionTemplate> _templates = {
+    for (final t in [...MissionPool.daily, ...MissionPool.weekly]) t.id: t,
+  };
+
+  static MissionTemplate? template(String id) => _templates[id];
+
+  /// Counter metrics count from when the mission was set; the others are
+  /// a value reached at any moment.
+  static bool isCounter(MissionMetric m) =>
+      m.index < MissionMetric.anyLoomLevel.index;
+
+  static double metric(GameState s, MissionMetric m) => switch (m) {
+    MissionMetric.taps => s.stats.taps.toDouble(),
+    MissionMetric.levelsBought => s.stats.levelsBought.toDouble(),
+    MissionMetric.nightmares => s.stats.nightmaresChased.toDouble(),
+    MissionMetric.helpersHired => s.stats.helpersHired.toDouble(),
+    MissionMetric.lucidCaught => s.stats.lucidCaught.toDouble(),
+    MissionMetric.commissionsDone => s.stats.commissionsDone.toDouble(),
+    MissionMetric.chestsClaimed => s.stats.chestsClaimed.toDouble(),
+    MissionMetric.upgradesBought => s.stats.upgradesBought.toDouble(),
+    MissionMetric.dawns => s.dawnCount.toDouble(),
+    MissionMetric.missionsDone => s.stats.missionsDone.toDouble(),
+    MissionMetric.rareDrops => s.stats.rareDrops.toDouble(),
+    MissionMetric.cardLevelUps => s.stats.cardLevelUps.toDouble(),
+    MissionMetric.skillNodes => s.skills.length.toDouble(),
+    MissionMetric.highTides => s.stats.highTides.toDouble(),
+    MissionMetric.anyLoomLevel =>
+      s.looms.fold<int>(0, (m, l) => math.max(m, l.level)).toDouble(),
+    MissionMetric.loomsOwned => s.looms.where((l) => l.owned).length.toDouble(),
+    MissionMetric.nightEarned => s.runEarned,
+  };
+
+  /// The target for [t] given the player's progress.
+  static double targetFor(GameState s, MissionTemplate t) {
+    if (t.metric != MissionMetric.nightEarned) return t.target;
+    final v = math.max(
+      MissionPool.nightEarnedMin,
+      s.stats.bestRunEarned * MissionPool.nightEarnedShare,
+    );
+    // Round down to 1, 2 or 5 x a power of ten so it reads well.
+    final p = math.pow(10, (math.log(v) / math.ln10).floor()).toDouble();
+    final m = v / p;
+    return clampValue(p * (m >= 5 ? 5 : (m >= 2 ? 2 : 1)));
+  }
+
+  static List<Mission> _generate(
+    GameState s,
+    List<MissionTemplate> pool,
+    int count,
+    int seed,
+  ) => List.unmodifiable([
+    for (final i in Seeded.pick(pool.length, count, seed))
+      () {
+        final t = pool[i];
+        final counter = isCounter(t.metric);
+        return Mission(
+          templateId: t.id,
+          target: targetFor(s, t),
+          baseline: counter ? metric(s, t.metric) : 0,
+          seed: Seeded.hash(seed, i),
+        );
+      }(),
+  ]);
+
+  /// Sets new daily and weekly missions when the day or week has changed.
+  /// A clock moved backwards keeps the current missions.
+  static GameState refresh(GameState s, DateTime now) {
+    final day = localDayIndex(now);
+    final week = weekOf(day);
+    final b = s.missions;
+    final newDay = day > b.day;
+    final newWeek = week > b.week;
+    if (!newDay && !newWeek) return s;
+    return s.copyWith(
+      missions: b.copyWith(
+        day: newDay ? day : null,
+        week: newWeek ? week : null,
+        daily: newDay
+            ? _generate(
+                s,
+                MissionPool.daily,
+                MissionPool.dailyCount,
+                Seeded.hash(day, 101),
+              )
+            : null,
+        weekly: newWeek
+            ? _generate(
+                s,
+                MissionPool.weekly,
+                MissionPool.weeklyCount,
+                Seeded.hash(week, 202),
+              )
+            : null,
+      ),
+    );
+  }
+
+  static List<Mission>? _progressed(GameState s, List<Mission> list) {
+    List<Mission>? out;
+    for (var i = 0; i < list.length; i++) {
+      final m = list[i];
+      if (m.claimed || m.done) continue;
+      final t = template(m.templateId);
+      if (t == null) continue;
+      final v = metric(s, t.metric);
+      final p = isCounter(t.metric) ? v - m.baseline : v;
+      if (p > m.progress) {
+        out ??= List.of(list);
+        out[i] = m.copyWith(progress: p);
+      }
+    }
+    return out;
+  }
+
+  /// Updates mission progress from the game's counters (same state when
+  /// nothing moved).
+  static GameState update(GameState s) {
+    final daily = _progressed(s, s.missions.daily);
+    final weekly = _progressed(s, s.missions.weekly);
+    if (daily == null && weekly == null) return s;
+    return s.copyWith(
+      missions: s.missions.copyWith(
+        daily: daily == null ? null : List.unmodifiable(daily),
+        weekly: weekly == null ? null : List.unmodifiable(weekly),
+      ),
+    );
+  }
+
+  /// The reward for [m], including the Card sense perk.
+  static Reward reward(GameState s, Mission m) {
+    final t = template(m.templateId);
+    if (t == null) return Reward.none;
+    final extra = Perks.value(s, PerkEffect.cardDropAdd).round();
+    return t.reward.cards > 0 ? t.reward.plusCards(extra) : t.reward;
+  }
+
+  /// Claims a finished mission. Same state if it isn't done, was claimed,
+  /// or [index] is out of range.
+  static GameState claim(
+    GameState s, {
+    required bool weekly,
+    required int index,
+  }) {
+    final list = weekly ? s.missions.weekly : s.missions.daily;
+    if (index < 0 || index >= list.length) return s;
+    final m = list[index];
+    if (m.claimed || !m.done) return s;
+    final updated = List.of(list)..[index] = m.copyWith(claimed: true);
+    var next = s.copyWith(
+      missions: weekly
+          ? s.missions.copyWith(weekly: List.unmodifiable(updated))
+          : s.missions.copyWith(daily: List.unmodifiable(updated)),
+      stats: weekly
+          ? null
+          : s.stats.copyWith(missionsDone: s.stats.missionsDone + 1),
+    );
+    next = Rewards.grant(next, reward(s, m), m.seed);
+    return update(next);
+  }
+
+  /// Player-facing text, e.g. "Buy 75 loom levels".
+  static String describe(Mission m) {
+    final t = template(m.templateId);
+    if (t == null) return '';
+    final n = m.target >= 1e6
+        ? formatNumber(m.target)
+        : m.target.round().toString();
+    return t.text.replaceAll('{n}', n);
+  }
+}

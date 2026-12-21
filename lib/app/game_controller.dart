@@ -480,7 +480,7 @@ class GameController extends Notifier<AppModel> {
       multiplier = Balance.offlineDoubleMultiplier;
     }
     if (state.welcomeBack != report) return; // already collected
-    _set(Engine.addEarnings(game, report.earned * multiplier));
+    _set(Engine.collectOffline(game, report, multiplier: multiplier));
     state = state.copyWith(clearWelcomeBack: true);
     _feedback(Sfx.buy);
     unawaited(
@@ -580,7 +580,7 @@ class GameController extends Notifier<AppModel> {
           await _s.billing.available &&
           await _s.billing.buy(
             id,
-            consumable: Balance.starPacks.containsKey(id),
+            consumable: Balance.consumableProducts.contains(id),
           );
     } catch (e, st) {
       unawaited(_s.analytics.recordError(e, st, reason: 'purchase_start'));
@@ -635,7 +635,7 @@ class GameController extends Notifier<AppModel> {
         // so Play never refunds a purchase the player received.
         await _complete(e);
       case PurchaseStatus.restored
-          when Balance.starPacks.containsKey(e.productId):
+          when Balance.consumableProducts.contains(e.productId):
         // An unconsumed star pack (e.g. the app died before consuming it)
         // comes back from restore: grant it once by token, then consume.
         final before = game;

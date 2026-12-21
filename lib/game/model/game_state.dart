@@ -1,11 +1,15 @@
 import '../../config/balance.dart';
+import '../../config/towns.dart';
+import 'content_state.dart';
+
+export 'content_state.dart';
 
 /// The save format version written by this build. Bump it and add a
 /// migration in save_migrations.dart whenever the JSON shape changes.
-const int currentSchemaVersion = 1;
+const int currentSchemaVersion = 2;
 
 double _d(Object? v, [double fallback = 0]) =>
-    v is num ? v.toDouble() : fallback;
+    v is num && !v.isNaN ? v.toDouble() : fallback;
 int _i(Object? v, [int fallback = 0]) => v is num ? v.toInt() : fallback;
 bool _b(Object? v, [bool fallback = false]) => v is bool ? v : fallback;
 Set<String> _set(Object? v) =>
@@ -228,13 +232,31 @@ class InviteState {
   );
 }
 
-/// Counters used for achievements and analytics.
+/// Counters used for achievements, missions and analytics. All of them
+/// survive Dawn.
 class Stats {
   const Stats({
     this.taps = 0,
     this.nightmaresChased = 0,
     this.upgradesBought = 0,
     this.bestChestStreak = 0,
+    this.levelsBought = 0,
+    this.helpersHired = 0,
+    this.lucidCaught = 0,
+    this.commissionsDone = 0,
+    this.missionsDone = 0,
+    this.chestsClaimed = 0,
+    this.jarsOpened = 0,
+    this.highTides = 0,
+    this.shardsEarned = 0,
+    this.rareDrops = 0,
+    this.cardLevelUps = 0,
+    this.eventGoals = 0,
+    this.autoBuys = 0,
+    this.bestRunEarned = 0,
+    this.townNights = const [0, 0, 0],
+    this.townBestOwned = const [0, 0, 0],
+    this.townBestLevel = const [0, 0, 0],
   });
 
   final int taps;
@@ -244,23 +266,115 @@ class Stats {
   final int upgradesBought;
   final int bestChestStreak;
 
+  /// Loom levels bought over the whole game.
+  final int levelsBought;
+  final int helpersHired;
+  final int lucidCaught;
+  final int commissionsDone;
+
+  /// Daily missions claimed (weekly ones are not counted).
+  final int missionsDone;
+  final int chestsClaimed;
+  final int jarsOpened;
+  final int highTides;
+  final int shardsEarned;
+
+  /// Rare dream drops, duplicates included.
+  final int rareDrops;
+  final int cardLevelUps;
+  final int eventGoals;
+
+  /// Levels bought by the Tidy workshop perk.
+  final int autoBuys;
+
+  /// Most dreamlight earned in a single night (updated at Dawn and live).
+  final double bestRunEarned;
+
+  /// Nights finished (Dawns) in each town.
+  final List<int> townNights;
+
+  /// Most looms owned at once in each town.
+  final List<int> townBestOwned;
+
+  /// Highest loom level reached in each town.
+  final List<int> townBestLevel;
+
   Stats copyWith({
     int? taps,
     int? nightmaresChased,
     int? upgradesBought,
     int? bestChestStreak,
+    int? levelsBought,
+    int? helpersHired,
+    int? lucidCaught,
+    int? commissionsDone,
+    int? missionsDone,
+    int? chestsClaimed,
+    int? jarsOpened,
+    int? highTides,
+    int? shardsEarned,
+    int? rareDrops,
+    int? cardLevelUps,
+    int? eventGoals,
+    int? autoBuys,
+    double? bestRunEarned,
+    List<int>? townNights,
+    List<int>? townBestOwned,
+    List<int>? townBestLevel,
   }) => Stats(
     taps: taps ?? this.taps,
     nightmaresChased: nightmaresChased ?? this.nightmaresChased,
     upgradesBought: upgradesBought ?? this.upgradesBought,
     bestChestStreak: bestChestStreak ?? this.bestChestStreak,
+    levelsBought: levelsBought ?? this.levelsBought,
+    helpersHired: helpersHired ?? this.helpersHired,
+    lucidCaught: lucidCaught ?? this.lucidCaught,
+    commissionsDone: commissionsDone ?? this.commissionsDone,
+    missionsDone: missionsDone ?? this.missionsDone,
+    chestsClaimed: chestsClaimed ?? this.chestsClaimed,
+    jarsOpened: jarsOpened ?? this.jarsOpened,
+    highTides: highTides ?? this.highTides,
+    shardsEarned: shardsEarned ?? this.shardsEarned,
+    rareDrops: rareDrops ?? this.rareDrops,
+    cardLevelUps: cardLevelUps ?? this.cardLevelUps,
+    eventGoals: eventGoals ?? this.eventGoals,
+    autoBuys: autoBuys ?? this.autoBuys,
+    bestRunEarned: bestRunEarned ?? this.bestRunEarned,
+    townNights: townNights ?? this.townNights,
+    townBestOwned: townBestOwned ?? this.townBestOwned,
+    townBestLevel: townBestLevel ?? this.townBestLevel,
   );
+
+  /// A copy with [list][index] raised to at least [value].
+  static List<int> raised(List<int> list, int index, int value) {
+    if (list[index] >= value) return list;
+    final next = List<int>.of(list);
+    next[index] = value;
+    return List.unmodifiable(next);
+  }
 
   Map<String, Object?> toJson() => {
     'taps': taps,
     'nightmaresChased': nightmaresChased,
     'upgradesBought': upgradesBought,
     'bestChestStreak': bestChestStreak,
+    'levelsBought': levelsBought,
+    'helpersHired': helpersHired,
+    'lucidCaught': lucidCaught,
+    'commissionsDone': commissionsDone,
+    'missionsDone': missionsDone,
+    'chestsClaimed': chestsClaimed,
+    'jarsOpened': jarsOpened,
+    'highTides': highTides,
+    'shardsEarned': shardsEarned,
+    'rareDrops': rareDrops,
+    'cardLevelUps': cardLevelUps,
+    'eventGoals': eventGoals,
+    'autoBuys': autoBuys,
+    'bestRunEarned': bestRunEarned,
+    'townNights': townNights,
+    'townBestOwned': townBestOwned,
+    'townBestLevel': townBestLevel,
   };
 
   factory Stats.fromJson(Map<String, Object?> json) => Stats(
@@ -268,19 +382,70 @@ class Stats {
     nightmaresChased: _i(json['nightmaresChased']),
     upgradesBought: _i(json['upgradesBought']),
     bestChestStreak: _i(json['bestChestStreak']),
+    levelsBought: _i(json['levelsBought']),
+    helpersHired: _i(json['helpersHired']),
+    lucidCaught: _i(json['lucidCaught']),
+    commissionsDone: _i(json['commissionsDone']),
+    missionsDone: _i(json['missionsDone']),
+    chestsClaimed: _i(json['chestsClaimed']),
+    jarsOpened: _i(json['jarsOpened']),
+    highTides: _i(json['highTides']),
+    shardsEarned: _i(json['shardsEarned']),
+    rareDrops: _i(json['rareDrops']),
+    cardLevelUps: _i(json['cardLevelUps']),
+    eventGoals: _i(json['eventGoals']),
+    autoBuys: _i(json['autoBuys']),
+    bestRunEarned: _d(json['bestRunEarned']),
+    townNights: readInts(json['townNights'], 3),
+    townBestOwned: readInts(json['townBestOwned'], 3),
+    townBestLevel: readInts(json['townBestLevel'], 3),
   );
 
   @override
   bool operator ==(Object other) =>
-      other is Stats &&
-      other.taps == taps &&
-      other.nightmaresChased == nightmaresChased &&
-      other.upgradesBought == upgradesBought &&
-      other.bestChestStreak == bestChestStreak;
+      other is Stats && _jsonEq(other.toJson(), toJson());
 
   @override
-  int get hashCode =>
-      Object.hash(taps, nightmaresChased, upgradesBought, bestChestStreak);
+  int get hashCode => Object.hashAll([
+    taps,
+    nightmaresChased,
+    upgradesBought,
+    bestChestStreak,
+    levelsBought,
+    helpersHired,
+    lucidCaught,
+    commissionsDone,
+    missionsDone,
+    chestsClaimed,
+    jarsOpened,
+    highTides,
+    shardsEarned,
+    rareDrops,
+    cardLevelUps,
+    eventGoals,
+    autoBuys,
+    bestRunEarned,
+    ...townNights,
+    ...townBestOwned,
+    ...townBestLevel,
+  ]);
+}
+
+bool _jsonEq(Map<String, Object?> a, Map<String, Object?> b) {
+  if (a.length != b.length) return false;
+  for (final e in a.entries) {
+    final o = b[e.key];
+    final v = e.value;
+    if (v is List && o is List) {
+      if (v.length != o.length) return false;
+      for (var i = 0; i < v.length; i++) {
+        if (v[i] != o[i]) return false;
+      }
+    } else if (v != o) {
+      return false;
+    }
+  }
+  return true;
 }
 
 /// The complete saved game. Immutable; the engine returns new copies.
@@ -319,9 +484,29 @@ class GameState {
     this.stats = const Stats(),
     this.invite = const InviteState(),
     this.settings = const Settings(),
+    this.town = Towns.village,
+    this.shards = 0,
+    Set<String>? skills,
+    Map<String, CardState>? cards,
+    Set<String>? collection,
+    this.rareMeter = 0,
+    this.rareNextAt = 0,
+    this.missions = const MissionBoard(),
+    this.commissions = const [],
+    this.commissionNextMs = 0,
+    this.commissionSeq = 0,
+    this.lucid = const LucidState(),
+    this.jarStars = 0,
+    this.jarPoints = 0,
+    this.event,
+    this.highTideCycle = -1,
+    this.autoBuyTimer = 0,
   }) : grantedTokens = grantedTokens ?? const {},
        claimedAchievements = claimedAchievements ?? const {},
-       hintsSeen = hintsSeen ?? const {};
+       hintsSeen = hintsSeen ?? const {},
+       skills = skills ?? const {},
+       cards = cards ?? const {},
+       collection = collection ?? const {};
 
   /// A brand-new game started at [nowMs].
   factory GameState.initial(int nowMs) => GameState(
@@ -393,6 +578,54 @@ class GameState {
   final InviteState invite;
   final Settings settings;
 
+  // ------------------------------------------------------ content depth
+
+  /// Index into [Towns.all] of the town this night is in. [looms] are
+  /// that town's looms.
+  final int town;
+
+  /// Dream shards: permanent currency for the Moon Tree.
+  final int shards;
+
+  /// Moon Tree nodes owned.
+  final Set<String> skills;
+
+  /// Helper cards by loom id (unique across towns). Permanent.
+  final Map<String, CardState> cards;
+
+  /// Rare dreams found.
+  final Set<String> collection;
+
+  /// Dream luck: loom-seconds since the last rare dream drop.
+  final double rareMeter;
+
+  /// Meter value at which the next rare dream drops; 0 = not drawn yet.
+  final double rareNextAt;
+  final MissionBoard missions;
+
+  /// Offered and accepted commissions, one per slot.
+  final List<Commission> commissions;
+
+  /// When the next commission arrives if a slot is free; 0 = not yet set.
+  final int commissionNextMs;
+  final int commissionSeq;
+  final LucidState lucid;
+
+  /// Stars waiting in the dream jar, and points towards the next one.
+  final int jarStars;
+  final int jarPoints;
+
+  /// The current or last event, null if the player never joined one.
+  final EventProgress? event;
+
+  /// Tide number whose high-tide bonus was collected (-1 = none).
+  final int highTideCycle;
+
+  /// Seconds until the Tidy workshop perk buys again.
+  final double autoBuyTimer;
+
+  TownDef get townDef => Towns.all[town];
+
   static const int tutorialDone = 5;
 
   bool get nightmareVisible => nightmareLeft > 0;
@@ -431,6 +664,24 @@ class GameState {
     Stats? stats,
     InviteState? invite,
     Settings? settings,
+    int? town,
+    int? shards,
+    Set<String>? skills,
+    Map<String, CardState>? cards,
+    Set<String>? collection,
+    double? rareMeter,
+    double? rareNextAt,
+    MissionBoard? missions,
+    List<Commission>? commissions,
+    int? commissionNextMs,
+    int? commissionSeq,
+    LucidState? lucid,
+    int? jarStars,
+    int? jarPoints,
+    EventProgress? event,
+    bool clearEvent = false,
+    int? highTideCycle,
+    double? autoBuyTimer,
   }) => GameState(
     schemaVersion: schemaVersion ?? this.schemaVersion,
     looms: looms ?? this.looms,
@@ -465,6 +716,23 @@ class GameState {
     stats: stats ?? this.stats,
     invite: invite ?? this.invite,
     settings: settings ?? this.settings,
+    town: town ?? this.town,
+    shards: shards ?? this.shards,
+    skills: skills ?? this.skills,
+    cards: cards ?? this.cards,
+    collection: collection ?? this.collection,
+    rareMeter: rareMeter ?? this.rareMeter,
+    rareNextAt: rareNextAt ?? this.rareNextAt,
+    missions: missions ?? this.missions,
+    commissions: commissions ?? this.commissions,
+    commissionNextMs: commissionNextMs ?? this.commissionNextMs,
+    commissionSeq: commissionSeq ?? this.commissionSeq,
+    lucid: lucid ?? this.lucid,
+    jarStars: jarStars ?? this.jarStars,
+    jarPoints: jarPoints ?? this.jarPoints,
+    event: clearEvent ? null : event ?? this.event,
+    highTideCycle: highTideCycle ?? this.highTideCycle,
+    autoBuyTimer: autoBuyTimer ?? this.autoBuyTimer,
   );
 
   /// Returns a copy with loom [index] replaced.
@@ -508,11 +776,30 @@ class GameState {
     'stats': stats.toJson(),
     'invite': invite.toJson(),
     'settings': settings.toJson(),
+    'town': town,
+    'shards': shards,
+    'skills': skills.toList()..sort(),
+    'cards': {
+      for (final k in cards.keys.toList()..sort()) k: cards[k]!.toJson(),
+    },
+    'collection': collection.toList()..sort(),
+    'rareMeter': rareMeter,
+    'rareNextAt': rareNextAt,
+    'missions': missions.toJson(),
+    'commissions': [for (final c in commissions) c.toJson()],
+    'commissionNextMs': commissionNextMs,
+    'commissionSeq': commissionSeq,
+    'lucid': lucid.toJson(),
+    'jarStars': jarStars,
+    'jarPoints': jarPoints,
+    'event': event?.toJson(),
+    'highTideCycle': highTideCycle,
+    'autoBuyTimer': autoBuyTimer,
   };
 
   /// Reads a save already migrated to [currentSchemaVersion]. Missing or
   /// malformed fields fall back to safe defaults; the loom list is always
-  /// padded or trimmed to the number of looms in [Balance.looms].
+  /// padded or trimmed to eight (the looms of every town).
   factory GameState.fromJson(Map<String, Object?> json) {
     final rawLooms = json['looms'];
     final parsed = <LoomState>[
@@ -565,6 +852,29 @@ class GameState {
       stats: Stats.fromJson(sub('stats')),
       invite: InviteState.fromJson(sub('invite')),
       settings: Settings.fromJson(sub('settings')),
+      town: _i(json['town']).clamp(0, Towns.all.length - 1),
+      shards: _i(json['shards']),
+      skills: _set(json['skills']),
+      cards: {
+        for (final e in sub('cards').entries)
+          if (e.value is Map && Towns.loomById.containsKey(e.key))
+            e.key: CardState.fromJson((e.value as Map).cast<String, Object?>()),
+      },
+      collection: _set(json['collection']),
+      rareMeter: _d(json['rareMeter']),
+      rareNextAt: _d(json['rareNextAt']),
+      missions: MissionBoard.fromJson(sub('missions')),
+      commissions: List.unmodifiable(
+        readMaps(json['commissions']).map(Commission.fromJson),
+      ),
+      commissionNextMs: _i(json['commissionNextMs']),
+      commissionSeq: _i(json['commissionSeq']),
+      lucid: LucidState.fromJson(sub('lucid')),
+      jarStars: _i(json['jarStars']),
+      jarPoints: _i(json['jarPoints']),
+      event: EventProgress.fromJson(json['event']),
+      highTideCycle: _i(json['highTideCycle'], -1),
+      autoBuyTimer: _d(json['autoBuyTimer']),
     );
   }
 }

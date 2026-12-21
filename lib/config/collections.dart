@@ -1,0 +1,134 @@
+/// Rare dreams: 36 collectables in 6 themed sets. Loom cycles fill a hidden
+/// "dream luck" meter; when it passes a seeded threshold a rare dream drops.
+/// A completed set gives a permanent [Perk].
+library;
+
+import 'moon_tree.dart';
+
+class RareDream {
+  const RareDream(this.id, this.name);
+
+  final String id;
+  final String name;
+}
+
+class DreamSet {
+  const DreamSet({
+    required this.id,
+    required this.name,
+    required this.dreams,
+    required this.bonus,
+    required this.bonusText,
+  });
+
+  final String id;
+  final String name;
+  final List<RareDream> dreams;
+  final Perk bonus;
+  final String bonusText;
+}
+
+abstract final class Collections {
+  /// Loom-seconds of running time before the k-th drop (k from 0), on
+  /// average: [meterBase] x (1 + k x [meterGrowth]). The actual threshold
+  /// is drawn uniformly from 0.5x to 1.5x of that.
+  static const double meterBase = 600;
+  static const double meterGrowth = 0.22;
+
+  /// Offline time fills the meter at this fraction of the online rate.
+  static const double offlineMeterFactor = 0.25;
+
+  /// A duplicate find turns into this many shards.
+  static const int duplicateShards = 1;
+
+  static const List<DreamSet> sets = [
+    DreamSet(
+      id: 'cosy',
+      name: 'Cosy Corners',
+      dreams: [
+        RareDream('cosy_fort', 'Blanket-fort kingdom'),
+        RareDream('cosy_rain', 'Rain on a tin roof'),
+        RareDream('cosy_cocoa', 'The cocoa that never cools'),
+        RareDream('cosy_sock', 'The sock that came back'),
+        RareDream('cosy_bread', 'Warm-bread morning'),
+        RareDream('cosy_cat', 'Cat in a sunbeam'),
+      ],
+      bonus: Perk(PerkEffect.incomeMult, 1.25),
+      bonusText: '+25% income everywhere',
+    ),
+    DreamSet(
+      id: 'creatures',
+      name: 'Kind Creatures',
+      dreams: [
+        RareDream('crit_dragon', 'A very polite dragon'),
+        RareDream('crit_snail', 'The snail express'),
+        RareDream('crit_owl', 'Owl librarian'),
+        RareDream('crit_hedgehog', 'Dancing hedgehog'),
+        RareDream('crit_whale', 'Whale lullaby'),
+        RareDream('crit_penguin', 'Penguin postman'),
+      ],
+      bonus: Perk(PerkEffect.cardLevelBonusAdd, 0.03),
+      bonusText: 'Helper card levels give +3% more',
+    ),
+    DreamSet(
+      id: 'sky',
+      name: 'Sky Wanders',
+      dreams: [
+        RareDream('sky_plane', 'Paper-plane pilot'),
+        RareDream('sky_balloon', 'Breakfast in a balloon'),
+        RareDream('sky_trampoline', 'Cloud trampoline'),
+        RareDream('sky_kite', 'A kite with opinions'),
+        RareDream('sky_stairs', 'Stairs to the moon'),
+        RareDream('sky_upward', 'Falling upward'),
+      ],
+      bonus: Perk(PerkEffect.lucidFrequency, 0.85),
+      bonusText: 'Lucid moments come 15% sooner',
+    ),
+    DreamSet(
+      id: 'sea',
+      name: 'Deep Blue',
+      dreams: [
+        RareDream('sea_tea', "The lighthouse keeper's tea"),
+        RareDream('sea_jelly', 'Jellyfish lanterns'),
+        RareDream('sea_bottle', 'A letter in a bottle'),
+        RareDream('sea_library', 'The sunken library'),
+        RareDream('sea_octopus', 'Octopus orchestra'),
+        RareDream('sea_marbles', 'A tide of marbles'),
+      ],
+      bonus: Perk(PerkEffect.offlineCapHours, 2),
+      bonusText: 'Offline earnings cap +2 hours',
+    ),
+    DreamSet(
+      id: 'small',
+      name: 'Small Wonders',
+      dreams: [
+        RareDream('small_fiver', 'Finding a fiver in your coat'),
+        RareDream('small_pancake', 'The perfect pancake flip'),
+        RareDream('small_lights', 'Green lights all the way'),
+        RareDream('small_snow', 'Snow day'),
+        RareDream('small_change', 'Exact change'),
+        RareDream('small_biscuit', 'The last biscuit, saved for you'),
+      ],
+      bonus: Perk(PerkEffect.shardDawnMult, 1.2),
+      bonusText: '+20% shards at Dawn',
+    ),
+    DreamSet(
+      id: 'grand',
+      name: 'Grand Adventures',
+      dreams: [
+        RareDream('grand_pirate', 'Pirate grandma'),
+        RareDream('grand_train', 'A train through the stars'),
+        RareDream('grand_castle', 'Castle made of pillows'),
+        RareDream('grand_hero', 'Tea with your hero'),
+        RareDream('grand_school', 'Flying school'),
+        RareDream('grand_party', "A dragon's birthday party"),
+      ],
+      bonus: Perk(PerkEffect.moonstoneBonusAdd, 0.01),
+      bonusText: 'Each moonstone gives +1% more',
+    ),
+  ];
+
+  static final List<RareDream> allDreams = [
+    for (final set in sets) ...set.dreams,
+  ];
+}

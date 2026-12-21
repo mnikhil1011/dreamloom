@@ -53,12 +53,18 @@ void main() {
     }
   });
 
-  test('about 30 achievements, unique ids, 5 to 20 stars each', () {
+  // Design change (content depth): 30 classic achievements plus tiered
+  // ones, over 100 in all; later tiers pay more than 20 stars.
+  test('30 classic and 100+ achievements in all, unique ids', () {
     final a = Balance.achievements;
-    expect(a.length, inInclusiveRange(28, 32));
+    expect(Balance.classicAchievements.length, 30);
+    expect(a.length, greaterThanOrEqualTo(100));
     expect(a.map((x) => x.id).toSet().length, a.length);
-    for (final x in a) {
+    for (final x in Balance.classicAchievements) {
       expect(x.stars, inInclusiveRange(5, 20), reason: x.id);
+    }
+    for (final x in a) {
+      expect(x.stars, inInclusiveRange(5, 75), reason: x.id);
       expect(x.target, greaterThan(0), reason: x.id);
       expect(x.loomIndex, inInclusiveRange(0, 7), reason: x.id);
     }

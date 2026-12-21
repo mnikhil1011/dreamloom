@@ -1,8 +1,13 @@
 import 'dart:math' as math;
 
 import '../../config/balance.dart';
+import '../../config/moon_tree.dart';
 import '../../core/number_format.dart';
 import '../model/game_state.dart';
+import 'helper_cards.dart';
+import 'lucid_moments.dart';
+import 'perks.dart';
+import 'town_rules.dart';
 
 /// Pure formulas from SPEC.md "Formulas". No state changes happen here.
 abstract final class Economy {
@@ -84,16 +89,47 @@ abstract final class Economy {
 
   static double helperCost(LoomDef def) => def.helperCost;
 
+  /// The definition of loom [index] in the current night's town.
+  static LoomDef loomDef(GameState s, int index) => s.townDef.looms[index];
+
+  /// Helper cost for loom [index] in the current town, after perks.
+  static double helperCostFor(GameState s, int index) =>
+      loomDef(s, index).helperCost * Perks.value(s, PerkEffect.helperCostMult);
+
+  /// Income bonus of each moonstone (0.10 plus perks).
+  static double moonstoneBonus(GameState s) =>
+      Balance.moonstoneBonus + Perks.value(s, PerkEffect.moonstoneBonusAdd);
+
   static double loomUpgradeCost(LoomDef def, int upgradeIndex) =>
       def.baseCost * Balance.loomUpgradeCostFactors[upgradeIndex];
 
   /// Multipliers that apply to every loom.
   static double globalMultiplier(GameState s, {required bool boosted}) {
-    var m = 1 + Balance.moonstoneBonus * s.moonstones;
+    var m = 1 + moonstoneBonus(s) * s.moonstones;
     m *= math.pow(Balance.globalUpgradeMultiplier, s.globalUpgrades);
     if (s.goldenLoom) m *= Balance.goldenLoomMultiplier;
     m *= inviteMultiplier(s.invite.friendsRewarded);
+    m *= Perks.value(s, PerkEffect.incomeMult);
+    m *= Perks.value(s, PerkEffect.townIncomeMult, param: s.town);
     if (boosted) m *= Balance.boostMultiplier;
+    return m;
+  }
+
+  /// Multipliers that change with time: Harbour tides and a running lucid
+  /// moment. Applied by the ticker and by offline time, not by the
+  /// per-cycle figures shown on loom cards.
+  static double timeMultiplier(GameState s, DateTime now) {
+    final ms = now.millisecondsSinceEpoch;
+    return TownRules.timeMultiplier(s, ms) * LucidMoments.multiplierAt(s, ms);
+  }
+
+  /// Multipliers specific to loom [index]: its helper card level, Isle
+  /// winds and the hand-spin perk for looms without a helper.
+  static double loomMultiplier(GameState s, int index) {
+    final loom = s.looms[index];
+    var m = HelperCards.multiplier(s, loomDef(s, index).id);
+    m *= TownRules.windMultiplier(s, index);
+    if (!loom.hasHelper) m *= Perks.value(s, PerkEffect.manualMult);
     return m;
   }
 
@@ -112,16 +148,19 @@ abstract final class Economy {
     int index, {
     required bool boosted,
   }) {
-    final def = Balance.looms[index];
+    final def = loomDef(s, index);
     final loom = s.looms[index];
     if (!loom.owned) return 0;
     final effect = milestoneEffect(def, loom.level);
     final upgrades = math.pow(Balance.loomUpgradeMultiplier, loom.upgrades);
-    return def.output *
-        loom.level *
-        effect.multiplier *
-        upgrades *
-        globalMultiplier(s, boosted: boosted);
+    return clampValue(
+      def.output *
+          loom.level *
+          effect.multiplier *
+          upgrades *
+          loomMultiplier(s, index) *
+          globalMultiplier(s, boosted: boosted),
+    );
   }
 
   /// rate = o * L * M * U * (1 + 0.02 S) * B / t  (plus golden loom, invite
@@ -129,7 +168,7 @@ abstract final class Economy {
   static double loomRate(GameState s, int index, {required bool boosted}) {
     final loom = s.looms[index];
     if (!loom.owned) return 0;
-    final cycle = milestoneEffect(Balance.looms[index], loom.level).cycle;
+    final cycle = milestoneEffect(loomDef(s, index), loom.level).cycle;
     return payoutPerCycle(s, index, boosted: boosted) / cycle;
   }
 
@@ -153,22 +192,31 @@ abstract final class Economy {
     return total;
   }
 
-  /// S_total = floor(sqrt(E / 10^9)).
+  /// S_total = floor(sqrt(E / divisor)).
   static int totalMoonstonesFor(double totalEarned) {
     if (totalEarned <= 0) return 0;
     return math.sqrt(totalEarned / Balance.moonstoneDivisor).floor();
   }
 
-  /// Moonstones a Dawn would add now.
-  static int dawnGain(GameState s) =>
-      math.max(0, totalMoonstonesFor(s.totalEarned) - s.moonstones);
+  /// Moonstones a Dawn would add now. The Dawn chorus perk counts
+  /// lifetime earnings as if they were larger.
+  static int dawnGain(GameState s) => math.max(
+    0,
+    totalMoonstonesFor(
+          clampValue(
+            s.totalEarned * Perks.value(s, PerkEffect.moonstoneYieldMult),
+          ),
+        ) -
+        s.moonstones,
+  );
 
   static bool canDawn(GameState s) => dawnGain(s) >= Balance.dawnMinGain;
 
   /// Offline cap in seconds for the player's cap level.
   static double offlineCapSeconds(GameState s) =>
       (Balance.offlineBaseCapHours +
-          Balance.offlineCapStepHours * s.offlineCapLevel) *
+          Balance.offlineCapStepHours * s.offlineCapLevel +
+          Perks.value(s, PerkEffect.offlineCapHours)) *
       3600;
 
   /// Display string helper so widgets don't format directly.

@@ -71,7 +71,10 @@ void main() {
       );
     });
 
-    test('all 30 can be completed', () {
+    // Design change (content depth): the list grew past 100, so this
+    // checks the 30 classic ones; test/game/content_achievements_test.dart
+    // covers the tiered ones.
+    test('all 30 classic ones can be completed', () {
       final s = gameWithLooms(level: 400, helpers: true).copyWith(
         dawnCount: 10,
         totalEarned: 1e15,
@@ -82,9 +85,12 @@ void main() {
           bestChestStreak: 7,
         ),
       );
+      final classic = Balance.classicAchievements.map((a) => a.id).toSet();
       expect(
-        Engine.claimableAchievements(s).length,
-        Balance.achievements.length,
+        Engine.claimableAchievements(
+          s,
+        ).where((a) => classic.contains(a.id)).length,
+        Balance.classicAchievements.length,
       );
     });
   });

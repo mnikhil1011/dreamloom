@@ -2,6 +2,8 @@
 /// the whole build"). Nothing else in lib/ may hard-code a balance value.
 library;
 
+import 'achievement_list.dart';
+
 /// One dream loom's static definition.
 class LoomDef {
   const LoomDef({
@@ -58,6 +60,27 @@ enum AchievementKind {
   taps,
   nightmares,
   chestStreak,
+  // Content depth (see achievement_list.dart).
+  totalLevels,
+  helpersHired,
+  townsUnlocked,
+  townLoomsOwned,
+  townBestLevel,
+  townNights,
+  moonstones,
+  shardsEarned,
+  skillNodes,
+  missionsDone,
+  commissionsDone,
+  cardLevels,
+  helpersOfRarity,
+  rareDreams,
+  setsComplete,
+  lucidCaught,
+  jarsOpened,
+  highTides,
+  eventGoals,
+  chestsClaimed,
 }
 
 class AchievementDef {
@@ -68,6 +91,8 @@ class AchievementDef {
     this.target, {
     required this.stars,
     this.loomIndex = 0,
+    this.shards = 0,
+    this.param = 0,
   });
 
   final String id;
@@ -78,6 +103,13 @@ class AchievementDef {
 
   /// Only used by [AchievementKind.ownLoom].
   final int loomIndex;
+
+  /// Dream shards granted on claim, on top of [stars].
+  final int shards;
+
+  /// The town for town kinds, the rarity index for
+  /// [AchievementKind.helpersOfRarity].
+  final int param;
 }
 
 /// A rung of the invite-a-friend ladder.
@@ -276,6 +308,16 @@ abstract final class Balance {
   static const double starterPackBoostHours = 12;
   static const double goldenLoomMultiplier = 2;
 
+  /// The dream jar: a small consumable that empties the jar
+  /// (DreamJar in content.dart).
+  static const String dreamJarProductId = 'dream_jar';
+
+  /// Every consumable product id (consumed after granting).
+  static Set<String> get consumableProducts => {
+    ...starPacks.keys,
+    dreamJarProductId,
+  };
+
   /// Stars granted per consumable product id.
   static const Map<String, int> starPacks = {
     'stars_80': 80,
@@ -325,7 +367,14 @@ abstract final class Balance {
   ];
 
   // ---------------------------------------------------------- achievements
-  static const List<AchievementDef> achievements = [
+  /// The 30 launch achievements followed by the tiered content-depth ones.
+  static final List<AchievementDef> achievements = [
+    ...classicAchievements,
+    ...tieredAchievements(),
+  ];
+
+  /// The 30 launch achievements (ids are saved; never rename them).
+  static const List<AchievementDef> classicAchievements = [
     AchievementDef(
       'own_flying',
       'First thread',
