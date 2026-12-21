@@ -1,0 +1,153 @@
+=== [17:50:00] install
+Performing Streamed Install
+Success
+=== [17:50:10] 1. first launch (cold)
+Starting: Intent { cmp=com.dreamloom.idle/.MainActivity }
+Status: ok
+LaunchState: UNKNOWN (0)
+Activity: com.dreamloom.idle/.MainActivity
+WaitTime: 794
+Complete
+=== [17:50:26]   !!! PROCESS NOT RUNNING
+=== [17:50:26] 2. tutorial: tap the first loom many times, then try buying
+=== [17:50:32]   (no 'Flying dreams' on screen)
+=== [17:50:37]   (no 'Flying dreams' on screen)
+=== [17:50:40]   (no 'Flying dreams' on screen)
+=== [17:50:43]   (no 'Flying dreams' on screen)
+=== [17:50:46]   (no 'Flying dreams' on screen)
+=== [17:50:49]   (no 'Flying dreams' on screen)
+=== [17:50:52]   (no 'Flying dreams' on screen)
+=== [17:50:55]   (no 'Flying dreams' on screen)
+=== [17:50:58]   (no 'Flying dreams' on screen)
+=== [17:51:01]   (no 'Flying dreams' on screen)
+=== [17:51:04]   (no 'Flying dreams' on screen)
+=== [17:51:07]   (no 'Flying dreams' on screen)
+=== [17:51:11]   (no 'Flying dreams' on screen)
+=== [17:51:14]   (no 'Flying dreams' on screen)
+=== [17:51:17]   (no 'Flying dreams' on screen)
+=== [17:51:20]   (no 'Flying dreams' on screen)
+=== [17:51:23]   (no 'Flying dreams' on screen)
+=== [17:51:26]   (no 'Flying dreams' on screen)
+=== [17:51:29]   (no 'Flying dreams' on screen)
+=== [17:51:32]   (no 'Flying dreams' on screen)
+=== [17:51:36]   (no 'Flying dreams' on screen)
+=== [17:51:39]   (no 'Flying dreams' on screen)
+=== [17:51:41]   (no 'Flying dreams' on screen)
+=== [17:51:44]   (no 'Flying dreams' on screen)
+=== [17:51:47]   (no 'Flying dreams' on screen)
+=== [17:51:52]   (no 'Buy' on screen)
+=== [17:51:55]   (no 'Level up' on screen)
+=== [17:51:59]   (no 'Unlock' on screen)
+=== [17:52:02]   (no 'Sweet dreams' on screen)
+=== [17:52:05]   (no 'Flying dreams' on screen)
+=== [17:52:08]   (no 'Flying dreams' on screen)
+=== [17:52:10]   (no 'Flying dreams' on screen)
+=== [17:52:13]   (no 'Flying dreams' on screen)
+=== [17:52:15]   (no 'Flying dreams' on screen)
+=== [17:52:18]   (no 'Flying dreams' on screen)
+=== [17:52:21]   (no 'Flying dreams' on screen)
+=== [17:52:25]   (no 'Flying dreams' on screen)
+=== [17:52:28]   (no 'Flying dreams' on screen)
+=== [17:52:31]   (no 'Flying dreams' on screen)
+=== [17:52:33]   (no 'Flying dreams' on screen)
+=== [17:52:35]   (no 'Flying dreams' on screen)
+=== [17:52:38]   (no 'Flying dreams' on screen)
+=== [17:52:40]   (no 'Flying dreams' on screen)
+=== [17:52:42]   (no 'Flying dreams' on screen)
+=== [17:52:45]   (no 'Flying dreams' on screen)
+=== [17:52:47]   (no 'Flying dreams' on screen)
+=== [17:52:50]   (no 'Flying dreams' on screen)
+=== [17:52:52]   (no 'Flying dreams' on screen)
+=== [17:52:54]   (no 'Flying dreams' on screen)
+=== [17:52:57]   (no 'Flying dreams' on screen)
+=== [17:52:59]   (no 'Flying dreams' on screen)
+=== [17:53:01]   (no 'Flying dreams' on screen)
+=== [17:53:04]   (no 'Flying dreams' on screen)
+=== [17:53:06]   (no 'Flying dreams' on screen)
+=== [17:53:09]   (no 'Flying dreams' on screen)
+=== [17:53:11]   (no 'Flying dreams' on screen)
+=== [17:53:13]   (no 'Flying dreams' on screen)
+=== [17:53:16]   (no 'Flying dreams' on screen)
+=== [17:53:18]   (no 'Flying dreams' on screen)
+=== [17:53:20]   (no 'Flying dreams' on screen)
+=== [17:53:23]   (no 'Flying dreams' on screen)
+=== [17:53:25]   (no 'Flying dreams' on screen)
+=== [17:53:28]   (no 'Flying dreams' on screen)
+=== [17:53:30]   (no 'Flying dreams' on screen)
+=== [17:53:32]   (no 'Flying dreams' on screen)
+=== [17:53:35]   (no 'Flying dreams' on screen)
+=== [17:53:37]   (no 'Flying dreams' on screen)
+=== [17:53:39]   (no 'Flying dreams' on screen)
+=== [17:53:42]   (no 'Flying dreams' on screen)
+=== [17:53:44] 3. rapid taps on one spot (40 taps, no delay)
+=== [17:53:49]   !!! PROCESS NOT RUNNING
+=== [17:53:49] 4. every tab
+=== [17:53:51]   (no 'Town' on screen)
+=== [17:53:57]   (no 'Upgrades' on screen)
+=== [17:54:03]   (no 'Helpers' on screen)
+=== [17:54:09]   (no 'Dawn' on screen)
+=== [17:54:15]   (no 'Shop' on screen)
+=== [17:54:20]   (no 'Town' on screen)
+=== [17:54:22]   (no 'Achievements' on screen)
+=== [17:54:29]   (no 'Friends' on screen)
+=== [17:54:36]   (no 'Settings' on screen)
+=== [17:54:41] 5. kill and reopen
+=== [17:54:53]   !!! PROCESS NOT RUNNING
+=== [17:54:53] 6. home, background 75 s, return (welcome back needs helpers)
+=== [17:56:15]   process alive
+=== [17:56:15] 7. clock forward 3 hours while backgrounded
+Mon Dec 21 20:56:17 UTC 2026
+=== [17:56:25]   !!! PROCESS NOT RUNNING
+=== [17:56:25] 8. clock back 6 hours while running
+Mon Dec 21 14:56:25 UTC 2026
+=== [17:56:33]   !!! PROCESS NOT RUNNING
+=== [17:56:42]   !!! PROCESS NOT RUNNING
+=== [17:56:42] 9. airplane mode
+=== [17:56:55]   !!! PROCESS NOT RUNNING
+=== [17:56:57]   (no 'Shop' on screen)
+=== [17:57:01]   (no 'Watch ad' on screen)
+=== [17:57:12]   !!! PROCESS NOT RUNNING
+=== [17:57:14]   (no 'Restore purchases' on screen)
+=== [17:57:20]   !!! PROCESS NOT RUNNING
+=== [17:57:22]   (no 'Friends' on screen)
+=== [17:57:28]   (no 'Share' on screen)
+=== [17:57:30]   (no 'Invite' on screen)
+=== [17:57:36]   !!! PROCESS NOT RUNNING
+=== [17:57:44] 10. rotation (app is portrait-locked)
+=== [17:57:49]   !!! PROCESS NOT RUNNING
+=== [17:57:51] 11. font scale 1.6 and 2.0
+=== [17:57:57]   !!! PROCESS NOT RUNNING
+=== [17:57:59]   (no 'Shop' on screen)
+=== [17:58:08]   !!! PROCESS NOT RUNNING
+=== [17:58:10]   (no 'Town' on screen)
+=== [17:58:16] 12. small screen 480x854 @ 240dpi (320 dp wide)
+=== [17:58:23]   !!! PROCESS NOT RUNNING
+=== [17:58:25]   (no 'Upgrades' on screen)
+=== [17:58:31]   (no 'Shop' on screen)
+=== [17:58:37]   (no 'Dawn' on screen)
+=== [17:58:41] 13. tablet 1600x2560 @ 320dpi
+=== [17:58:49]   !!! PROCESS NOT RUNNING
+=== [17:58:51]   (no 'Town' on screen)
+=== [17:58:59] 14. low memory: trim-memory signals
+=== [17:59:02]   !!! PROCESS NOT RUNNING
+=== [17:59:05] 15. process death in background, return from recents
+=== [17:59:07]   killed
+=== [17:59:18]   process alive
+=== [17:59:18] 16. monkey: 4000 random events, 30 ms apart
+Events injected: 23
+:Sending rotation degree=0, persist=false
+:Dropped: keys=0 pointers=0 trackballs=0 flips=0 rotations=0
+## Network stats: elapsed time=475ms (0ms mobile, 0ms wifi, 475ms not connected)
+** System appears to have crashed at event 23 of 4000 using seed 4242
+=== [17:59:27]   !!! PROCESS NOT RUNNING
+=== [17:59:27] 17. second monkey with seed 7, faster
+Events injected: 2
+:Sending rotation degree=0, persist=false
+:Dropped: keys=0 pointers=0 trackballs=0 flips=0 rotations=0
+## Network stats: elapsed time=289ms (0ms mobile, 0ms wifi, 289ms not connected)
+** System appears to have crashed at event 2 of 3000 using seed 7
+=== [17:59:36]   !!! PROCESS NOT RUNNING
+=== [17:59:36] 18. save file
+run-as: package not debuggable: com.dreamloom.idle
+=== [17:59:36] summary
+349

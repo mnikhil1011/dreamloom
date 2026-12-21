@@ -1,0 +1,155 @@
+--------- beginning of main
+12-21 17:49:56.967 W/OpaSsSharedUtils( 1759): Failed to get weather_background_refresh_delay_seconds flag.
+12-21 17:49:56.975 D/DhcpClient( 1026): Received packet: 02:15:b2:00:00:00 OFFER, ip /10.0.2.16, mask /255.255.255.0, DNS servers: /10.0.2.3 , gateways [/10.0.2.2], lease time 86400, domain null
+12-21 17:49:56.976 D/DhcpClient( 1026): Got pending lease: com.android.networkstack.android.net.DhcpResults@78227676 DHCP server /10.0.2.2 Vendor info null lease 86400 seconds Servername 
+12-21 17:49:56.976 I/MicroDetectionWorker( 1759): Initializing MicroDataManager InitializeType-1, isForced-false, isActivePhoneEnrollment-false isActiveGoogleHomeEnrollment-false
+12-21 17:49:56.976 D/DhcpClient( 1026): Broadcasting DHCPREQUEST ciaddr=0.0.0.0 request=10.0.2.16 serverid=10.0.2.2
+12-21 17:49:56.977 I/MicroDetectionState( 1759): Should stop hotword detection immediately - false
+12-21 17:49:56.981 W/earchbox:search( 1759): Verification of et ff.c() took 226.731ms (44.11 bytecodes/s) (1584B approximate peak alloc)
+12-21 17:49:56.983 W/ziparchive( 1759): Unable to open '/data/user_de/0/com.google.android.gms/app_chimera/m/00000005/GoogleCertificates.dm': No such file or directory
+12-21 17:49:56.983 W/ziparchive( 1759): Unable to open '/data/user_de/0/com.google.android.gms/app_chimera/m/00000005/GoogleCertificates.dm': No such file or directory
+12-21 17:49:56.986 E/AiAiWallpaperEffectsGen( 1666): Failed to load models from assets
+12-21 17:49:56.986 E/AiAiWallpaperEffectsGen( 1666): java.io.FileNotFoundException: midasnet_mobilenetv2_dptmqn_dec128_full_082421_384_384_fp16_opt.tflite
+12-21 17:49:56.986 E/AiAiWallpaperEffectsGen( 1666): 	at android.content.res.AssetManager.nativeOpenAsset(Native Method)
+12-21 17:49:56.986 E/AiAiWallpaperEffectsGen( 1666): 	at android.content.res.AssetManager.open(AssetManager.java:904)
+12-21 17:49:56.986 E/AiAiWallpaperEffectsGen( 1666): 	at android.content.res.AssetManager.open(AssetManager.java:881)
+12-21 17:49:56.986 E/AiAiWallpaperEffectsGen( 1666): 	at jfj.f(PG:1)
+12-21 17:49:56.986 E/AiAiWallpaperEffectsGen( 1666): 	at jfj.e(PG:3)
+12-21 17:49:56.986 E/AiAiWallpaperEffectsGen( 1666): 	at jfj.<init>(PG:4)
+12-21 17:49:56.986 E/AiAiWallpaperEffectsGen( 1666): 	at bty.l(PG:90)
+12-21 17:49:56.986 E/AiAiWallpaperEffectsGen( 1666): 	at bty.a(PG:213)
+12-21 17:49:56.986 E/AiAiWallpaperEffectsGen( 1666): 	at qbx.a(PG:1)
+12-21 17:49:56.986 E/AiAiWallpaperEffectsGen( 1666): 	at bty.l(PG:91)
+12-21 17:49:56.986 E/AiAiWallpaperEffectsGen( 1666): 	at bty.a(PG:213)
+12-21 17:49:56.986 E/AiAiWallpaperEffectsGen( 1666): 	at qbx.a(PG:1)
+12-21 17:49:56.986 E/AiAiWallpaperEffectsGen( 1666): 	at fxy.onCreate(PG:5)
+12-21 17:49:56.986 E/AiAiWallpaperEffectsGen( 1666): 	at android.app.ActivityThread.handleCreateService(ActivityThread.java:4651)
+12-21 17:49:56.986 E/AiAiWallpaperEffectsGen( 1666): 	at android.app.ActivityThread.-$$Nest$mhandleCreateService(Unknown Source:0)
+12-21 17:49:56.986 E/AiAiWallpaperEffectsGen( 1666): 	at android.app.ActivityThread$H.handleMessage(ActivityThread.java:2264)
+12-21 17:49:56.986 E/AiAiWallpaperEffectsGen( 1666): 	at android.os.Handler.dispatchMessage(Handler.java:106)
+12-21 17:49:56.986 E/AiAiWallpaperEffectsGen( 1666): 	at android.os.Looper.loopOnce(Looper.java:205)
+12-21 17:49:56.986 E/AiAiWallpaperEffectsGen( 1666): 	at android.os.Looper.loop(Looper.java:294)
+12-21 17:49:56.986 E/AiAiWallpaperEffectsGen( 1666): 	at android.app.ActivityThread.main(ActivityThread.java:8177)
+12-21 17:49:56.986 E/AiAiWallpaperEffectsGen( 1666): 	at java.lang.reflect.Method.invoke(Native Method)
+12-21 17:49:56.986 E/AiAiWallpaperEffectsGen( 1666): 	at com.android.internal.os.RuntimeInit$MethodAndArgsCaller.run(RuntimeInit.java:552)
+12-21 17:49:56.986 E/AiAiWallpaperEffectsGen( 1666): 	at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:971)
+12-21 17:49:56.991 W/SearchServiceCore( 1759): Abort, client detached.
+12-21 17:49:56.991 W/SearchServiceCore( 1759): Abort, client detached.
+12-21 17:49:56.991 W/SearchServiceCore( 1759): Abort, client detached.
+12-21 17:49:56.991 W/SearchServiceCore( 1759): Abort, client detached.
+12-21 17:49:56.991 W/SearchServiceCore( 1759): Abort, client detached.
+12-21 17:49:56.991 W/SearchServiceCore( 1759): Abort, client detached.
+12-21 17:49:56.991 W/SearchServiceCore( 1759): Abort, client detached.
+12-21 17:49:56.991 W/SearchServiceCore( 1759): Abort, client detached.
+12-21 17:49:56.993 D/Zygote  (  338): Forked child process 2533
+12-21 17:49:56.993 D/DhcpClient( 1026): Received packet: 02:15:b2:00:00:00 ACK: your new IP /10.0.2.16, netmask /255.255.255.0, gateways [/10.0.2.2] DNS servers: /10.0.2.3 , lease time 86400
+12-21 17:49:56.996 I/GsaConfigFlagsSyncer( 1759): Flags not sync'ed yet, syncing.
+12-21 17:49:56.998 D/DhcpClient( 1026): Confirmed lease: com.android.networkstack.android.net.DhcpResults@78227676 DHCP server /10.0.2.2 Vendor info null lease 86400 seconds Servername 
+12-21 17:49:57.004 I/WifiClientModeImpl[47812:wlan0](  528): Update current security type to 0
+--------- beginning of system
+12-21 17:49:57.004 W/ContextImpl(  528): Calling a method in the system process without a qualified user: android.app.ContextImpl.sendStickyBroadcast:1626 com.android.server.wifi.ClientModeImpl.sendNetworkChangeBroadcast:3008 com.android.server.wifi.ClientModeImpl.lambda$sendNetworkChangeBroadcastWithCurrentState$14:2985 com.android.server.wifi.ClientModeImpl.$r8$lambda$q-j88Pjw4gROgoJFr8wBlBVbuJI:0 com.android.server.wifi.ClientModeImpl$$ExternalSyntheticLambda4.send:0 
+12-21 17:49:57.005 I/netd    (  337): interfaceSetCfg(InterfaceConfigurationParcel{ifName: wlan0, hwAddr: , ipv4Addr: 10.0.2.16, prefixLength: 24, flags: []}) <0.19ms>
+12-21 17:49:57.006 D/IpClient/wlan0( 1026): addressUpdated: 10.0.2.16/24 on ifindex 16 flags 0x00000080 scope 0
+12-21 17:49:57.007 W/ActivityManager(  528): Slow operation: 77ms so far, now at startProcess: returned from zygote!
+12-21 17:49:57.014 I/BgTaskExecutorImpl( 1759): Starting EXCLUSIVE background task REFRESH_SEARCH_COOKIES.
+12-21 17:49:57.018 W/ziparchive( 1563): Unable to open '/data/user_de/0/com.google.android.gms/app_chimera/m/00000002/DynamiteLoader.dm': No such file or directory
+12-21 17:49:57.018 W/ziparchive( 1563): Unable to open '/data/user_de/0/com.google.android.gms/app_chimera/m/00000002/DynamiteLoader.dm': No such file or directory
+12-21 17:49:57.022 W/ActivityManager(  528): Slow operation: 92ms so far, now at startProcess: done updating battery stats
+12-21 17:49:57.022 W/ActivityManager(  528): Slow operation: 92ms so far, now at startProcess: building log message
+12-21 17:49:57.022 I/ActivityManager(  528): Start proc 2533:com.google.android.dialer/u0a129 for broadcast {com.google.android.dialer/com.android.dialer.theme.base.ThemeSettingReceiver}
+12-21 17:49:57.022 W/ActivityManager(  528): Slow operation: 92ms so far, now at startProcess: starting to update pids map
+12-21 17:49:57.022 W/ActivityManager(  528): Slow operation: 92ms so far, now at startProcess: done updating pids map
+12-21 17:49:57.022 W/SearchServiceCore( 1759): Abort, client detached.
+12-21 17:49:57.022 W/SearchServiceCore( 1759): Abort, client detached.
+12-21 17:49:57.022 W/SearchServiceCore( 1759): Abort, client detached.
+12-21 17:49:57.022 W/SearchServiceCore( 1759): Abort, client detached.
+12-21 17:49:57.022 W/SearchServiceCore( 1759): Abort, client detached.
+12-21 17:49:57.022 W/SearchServiceCore( 1759): Abort, client detached.
+12-21 17:49:57.022 W/SearchServiceCore( 1759): Abort, client detached.
+12-21 17:49:57.025 W/TimedProcessReaper( 1759): Scheduling killing of process to refresh configuration
+12-21 17:49:57.026 I/ActivityManager(  528): Flag disabled. Ignoring finishAttachApplication from uid: 10117. pid: 2353
+12-21 17:49:57.028 D/CompatibilityChangeReporter( 2353): Compat change id reported: 183155436; UID 10117; state: ENABLED
+12-21 17:49:57.030 I/DynamiteModule( 1563): Considering local module com.google.android.gms.googlecertificates:0 and remote module com.google.android.gms.googlecertificates:7
+12-21 17:49:57.030 I/DynamiteModule( 1563): Selected remote version of com.google.android.gms.googlecertificates, version >= 7
+12-21 17:49:57.033 I/A       ( 1759): Updating Gservices keys
+12-21 17:49:57.033 W/FeatureConnection( 1079): getRegistrationTech: ImsRegistration is null
+12-21 17:49:57.034 I/AiAiNotificationIntelli( 1666): Notification on listener connected.
+12-21 17:49:57.053 W/PermissionManagerService(  528): Datasource AttributionSource { uid = 10141, packageName = com.google.android.gm, attributionTag = null, token = android.os.BinderProxy@546c5fe, next = android.content.AttributionSourceState@fe9e15f } protecting data with platform defined runtime permission android.permission.READ_CONTACTS while not having android.permission.UPDATE_APP_OPS_STATS
+12-21 17:49:57.070 D/BoundBrokerSvc( 1426): onBind: Intent { act=com.google.android.gms.scheduler.ACTION_PROXY_SCHEDULE dat=chimera-action:/... cmp=com.google.android.gms/.chimera.PersistentApiService }
+12-21 17:49:57.070 D/BoundBrokerSvc( 1426): Loading bound service for intent: Intent { act=com.google.android.gms.scheduler.ACTION_PROXY_SCHEDULE dat=chimera-action:/... cmp=com.google.android.gms/.chimera.PersistentApiService }
+12-21 17:49:57.075 I/A       ( 1759): Forwarding trigger sources: 0
+12-21 17:49:57.085 I/BrdcstRcvrMsgr( 1668): disconnect()
+12-21 17:49:57.088 W/FeatureConnection( 1079): getRegistrationTech: ImsRegistration is null
+12-21 17:49:57.088 I/ImsExternalCallTracker( 1079): handleVideoCapabilitiesChanged : isVideoCapable = false
+12-21 17:49:57.088 D/ImsExternalCallTracker( 1079): refreshCallPullState
+12-21 17:49:57.088 I/Telephony( 1079): handleVideoCapabilitesChanged. Video capability - false
+12-21 17:49:57.089 D/Telephony( 1079): isEmergencyPreferredAccount: subId=1, activeData=1
+12-21 17:49:57.089 D/Telephony( 1079): isEmergencyPreferredAccount: Device does not require preference.
+12-21 17:49:57.089 W/Telephony( 1079): registerMmTelCapabilityCallback: registration failed, no ImsService available. Exception: code: 1
+12-21 17:49:57.089 I/Telephony( 1079): isRttCurrentlySupported -- regular acct, hasVoiceAvailability: false
+12-21 17:49:57.089 I/Telephony( 1079):  isRttSupported: false
+12-21 17:49:57.089 I/Telephony( 1079):  alwaysAllowWhileRoaming: false
+12-21 17:49:57.089 I/Telephony( 1079):  isRoaming: false
+12-21 17:49:57.089 I/Telephony( 1079):  isOnWfc: false
+12-21 17:49:57.099 D/DhcpClient( 1026): Scheduling renewal in 43199s
+12-21 17:49:57.099 D/DhcpClient( 1026): Scheduling rebind in 75599s
+12-21 17:49:57.099 D/DhcpClient( 1026): Scheduling expiry in 86399s
+12-21 17:49:57.101 E/WifiStaIfaceAidlImpl(  528): installApfPacketFilter failed with service-specific exception: android.os.ServiceSpecificException:  (code 4)
+12-21 17:49:57.107 I/PrivateComputeServicesApplication( 2373): PrivateComputeServicesApplication#onCreate
+12-21 17:49:57.107 I/PcsFcInit( 2373): Calling BrellaInit for PCS.
+12-21 17:49:57.114 W/earchbox:search( 1759): Long monitor contention with owner Blocking Thread #6 (2431) at void com.google.android.apps.gsa.j.d.d(com.google.android.apps.gsa.j.c)(PG:16) waiters=0 in void com.google.android.apps.gsa.j.d.d(com.google.android.apps.gsa.j.c) for 103ms
+12-21 17:49:57.119 W/SnapshotHandler( 1668): Unable to retrieve flag snapshot for com.google.android.libraries.performance.primes#com.google.android.googlequicksearchbox, using defaults.
+12-21 17:49:57.119 W/SnapshotHandler( 1668): java.io.FileNotFoundException: /data/user_de/0/com.google.android.googlequicksearchbox/files/phenotype/shared/com.google.android.libraries.performance.primes#com.google.android.googlequicksearchbox.pb: open failed: ENOENT (No such file or directory)
+12-21 17:49:57.119 W/SnapshotHandler( 1668): 	at libcore.io.IoBridge.open(IoBridge.java:574)
+12-21 17:49:57.119 W/SnapshotHandler( 1668): 	at java.io.FileInputStream.<init>(FileInputStream.java:160)
+12-21 17:49:57.119 W/SnapshotHandler( 1668): 	at com.google.android.libraries.storage.a.a.v.e(PG:3)
+12-21 17:49:57.119 W/SnapshotHandler( 1668): 	at com.google.android.libraries.storage.a.a.c.e(PG:2)
+12-21 17:49:57.119 W/SnapshotHandler( 1668): 	at com.google.android.libraries.storage.a.g.n.b(PG:1)
+12-21 17:49:57.119 W/SnapshotHandler( 1668): 	at com.google.android.libraries.storage.a.g.m.a(PG:1)
+12-21 17:49:57.119 W/SnapshotHandler( 1668): 	at com.google.android.libraries.storage.a.i.c(PG:2)
+12-21 17:49:57.119 W/SnapshotHandler( 1668): 	at com.google.android.libraries.phenotype.client.stable.aa.b(PG:3)
+12-21 17:49:57.119 W/SnapshotHandler( 1668): 	at com.google.android.libraries.phenotype.client.stable.bb.c(PG:12)
+12-21 17:49:57.119 W/SnapshotHandler( 1668): 	at com.google.android.libraries.phenotype.client.stable.bb.b(PG:3)
+12-21 17:49:57.119 W/SnapshotHandler( 1668): 	at f.a.a.q.a.t.a(PG:1)
+12-21 17:49:57.119 W/SnapshotHandler( 1668): 	at com.google.apps.tiktok.logging.backends.clientlogging.s.a(PG:32)
+12-21 17:49:57.119 W/SnapshotHandler( 1668): 	at com.google.frameworks.client.a.a.a.a.b.a(PG:3)
+12-21 17:49:57.119 W/SnapshotHandler( 1668): 	at com.google.frameworks.client.a.a.a.a.b.a(PG:3)
+12-21 17:49:57.119 W/SnapshotHandler( 1668): 	at com.google.common.f.l.ai(PG:15)
+12-21 17:49:57.119 W/SnapshotHandler( 1668): 	at com.google.common.f.l.p(PG:1)
+12-21 17:49:57.119 W/SnapshotHandler( 1668): 	at com.google.android.apps.gsa.staticplugins.opa.h.j.run(PG:5)
+12-21 17:49:57.119 W/SnapshotHandler( 1668): 	at com.google.apps.tiktok.tracing.ei.run(PG:2)
+12-21 17:49:57.119 W/SnapshotHandler( 1668): 	at java.util.concurrent.Executors$RunnableAdapter.call(Executors.java:487)
+12-21 17:49:57.119 W/SnapshotHandler( 1668): 	at com.google.common.util.concurrent.dy.a(PG:1)
+12-21 17:49:57.119 W/SnapshotHandler( 1668): 	at com.google.common.util.concurrent.cv.run(PG:4)
+12-21 17:49:57.119 W/SnapshotHandler( 1668): 	at com.google.common.util.concurrent.dz.run(PG:1)
+12-21 17:49:57.119 W/SnapshotHandler( 1668): 	at com.google.common.util.concurrent.dn.run(PG:1)
+12-21 17:49:57.119 W/SnapshotHandler( 1668): 	at com.google.common.util.concurrent.do.run(PG:4)
+12-21 17:49:57.119 W/SnapshotHandler( 1668): 	at com.google.android.libraries.i.ae.run(PG:1)
+12-21 17:49:57.119 W/SnapshotHandler( 1668): 	at java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1145)
+12-21 17:49:57.119 W/SnapshotHandler( 1668): 	at java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:644)
+12-21 17:49:57.119 W/SnapshotHandler( 1668): 	at com.google.android.libraries.i.k.run(PG:2)
+12-21 17:49:57.119 W/SnapshotHandler( 1668): 	at com.google.android.libraries.i.p.run(PG:4)
+12-21 17:49:57.119 W/SnapshotHandler( 1668): 	at java.lang.Thread.run(Thread.java:1012)
+12-21 17:49:57.119 W/SnapshotHandler( 1668): Caused by: android.system.ErrnoException: open failed: ENOENT (No such file or directory)
+12-21 17:49:57.119 W/SnapshotHandler( 1668): 	at libcore.io.Linux.open(Native Method)
+12-21 17:49:57.119 W/SnapshotHandler( 1668): 	at libcore.io.ForwardingOs.open(ForwardingOs.java:563)
+12-21 17:49:57.119 W/SnapshotHandler( 1668): 	at libcore.io.BlockGuardOs.open(BlockGuardOs.java:274)
+12-21 17:49:57.119 W/SnapshotHandler( 1668): 	at libcore.io.ForwardingOs.open(ForwardingOs.java:563)
+12-21 17:49:57.119 W/SnapshotHandler( 1668): 	at android.app.ActivityThread$AndroidOs.open(ActivityThread.java:8063)
+12-21 17:49:57.119 W/SnapshotHandler( 1668): 	at libcore.io.IoBridge.open(IoBridge.java:560)
+12-21 17:49:57.119 W/SnapshotHandler( 1668): 	... 29 more
+12-21 17:49:57.120 E/BrdcstRcvrMsgr( 1668): SvcConn: binder null, could not send broadcast of action
+12-21 17:49:57.127 I/A       ( 1759): Using proto config with mendel
+12-21 17:49:57.127 I/A       ( 1759): Proto config empty. Exit merge.
+12-21 17:49:57.127 I/MicroDataManager( 1759): Location for model with model type: 1 and locale: en-US, is : en-US/hotword.data
+12-21 17:49:57.127 I/MicroModelsUtil( 1759): #getHotwordModel [locale: en-US, modelType: 1]
+12-21 17:49:57.156 I/Telephony( 1079): AccountEntry: registerPstnPhoneAccount: Registering account=[[ ] PhoneAccount: ComponentInfo{com.android.phone/com.android.services.telephony.TelephonyConnectionService}, 1, UserHandle{0} Capabilities: CallProvider MultiUser PlaceEmerg SimSub  Audio Routes: BESW Schemes: tel voicemail  Extras: Bundle[{android.telecom.extra.SUPPORTS_VIDEO_CALLING_FALLBACK=true}] GroupId: ***] with Telecom. subId=1
+12-21 17:49:57.157 I/Telecom (  528): : registerPhoneAccount: account=[[ ] PhoneAccount: ComponentInfo{com.android.phone/com.android.services.telephony.TelephonyConnectionService}, 1, UserHandle{0} Capabilities: CallProvider MultiUser PlaceEmerg SimSub  Audio Routes: BESW Schemes: tel voicemail  Extras: Bundle[{android.telecom.extra.SUPPORTS_VIDEO_CALLING_FALLBACK=true}] GroupId: ***]: TSI.rPA(cap)@AE8🔒
+12-21 17:49:57.157 I/Telecom (  528): PhoneAccountRegistrar: Modify account: [ComponentInfo{com.android.phone/com.android.services.telephony.TelephonyConnectionService}, 1, UserHandle{0}]: TSI.rPA(cap)@AE8🔒
+--------- beginning of kernel
+12-21 17:49:57.321 I/logd    (    0): logdr: UID=2000 GID=2000 PID=2540 b tail=0 logMask=99 pid=0 start=0ns deadline=0ns
+12-21 17:49:57.165 I/Telecom (  528): CallsManager: handlePhoneAccountChanged: phoneAccount=[[X] PhoneAccount: ComponentInfo{com.android.phone/com.android.services.telephony.TelephonyConnectionService}, 1, UserHandle{0} Capabilities: CallProvider MultiUser PlaceEmerg SimSub  Audio Routes: BESW Schemes: tel voicemail  Extras: Bundle[{android.telecom.extra.SUPPORTS_VIDEO_CALLING_FALLBACK=true}] GroupId: ***]: TSI.rPA(cap)@AE8🔒
+12-21 17:49:57.178 I/Telecom (  528): PhoneAccountRegistrar: getSimCallManager: SimCallManager for subId 1 queried, returning: null: TSI.rPA(cap)@AE8🔒
+12-21 17:49:57.178 I/Telecom (  528): PhoneAccountRegistrar: Notifying telephony of voice service override change for 1 SIMs, hasService = false: TSI.rPA(cap)@AE8🔒
+12-21 17:49:57.178 I/PhoneInterfaceManager( 1079): setVoiceServiceStateOverride: subId=1, phone=Handler (com.android.internal.telephony.GsmCdmaPhone) {edbd7}, hasService=false, callingPackage=com.android.server.telecom
+12-21 17:49:57.181 I/CallNotifier( 1079): onCallForwardingIndicatorChanged(): subId=1, visible=N

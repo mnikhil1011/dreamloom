@@ -1,0 +1,11 @@
+'Mon, Dec 21 Mon, Dec 21' [31,43][305,60] true
+'Home' [0,24][320,616] false
+'Phone Phone' [18,453][70,512] true
+'Messages Messages' [76,453][128,512] true
+'Gmail Predicted app: Gmail' [134,453][186,512] true
+'Chrome Chrome' [192,453][244,512] true
+'Camera Camera' [250,453][302,512] true
+'Search' [18,535][302,598] true
+'Google app' [22,542][70,590] true
+'Voice search' [202,535][250,598] true
+'Google Lens' [250,535][298,598] true
