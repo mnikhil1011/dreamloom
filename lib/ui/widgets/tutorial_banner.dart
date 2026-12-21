@@ -5,7 +5,6 @@ import '../../app/game_controller.dart';
 import '../../app/theme.dart';
 import '../../game/engine/economy.dart';
 import '../../game/engine/engine.dart';
-import '../../config/balance.dart';
 import '../../game/model/game_state.dart';
 import 'common.dart';
 
@@ -50,11 +49,11 @@ class TutorialBanner extends ConsumerWidget {
   static double? goalCost(GameState g) {
     switch (g.tutorialStep) {
       case 1:
-        return Economy.levelCost(Balance.looms[0], g.looms[0].level);
+        return Economy.levelCost(Engine.loomDef(g, 0), g.looms[0].level);
       case 2:
-        return Balance.looms[1].baseCost;
+        return Engine.loomDef(g, 1).baseCost;
       case 3:
-        return Economy.helperCost(Balance.looms[0]);
+        return Economy.helperCostFor(g, 0);
       case 4:
         double? best;
         for (var i = 0; i < g.looms.length; i++) {

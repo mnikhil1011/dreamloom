@@ -96,7 +96,7 @@ class _LoomCardState extends ConsumerState<LoomCard>
   void _onLoomChanged(LoomState? before, LoomState after) {
     if (before == null) return;
     final g = ref.read(gameProvider).game!;
-    final def = Balance.looms[index];
+    final def = Engine.loomDef(g, index);
     String fmt(double v) => Economy.format(v, g);
     final boosted = Engine.isBoosted(g, now);
 
@@ -212,7 +212,7 @@ class _LoomCardState extends ConsumerState<LoomCard>
   Widget _card(BuildContext context) {
     final model = ref.watch(gameProvider);
     final g = model.game!;
-    final def = Balance.looms[index];
+    final def = Engine.loomDef(g, index);
     final loom = g.looms[index];
     final color = Color(def.color);
     final controller = ref.read(gameProvider.notifier);

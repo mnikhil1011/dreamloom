@@ -3,7 +3,8 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../app/theme.dart';
 
-/// An SVG from assets/svg/.
+/// An SVG from assets/svg/. An unknown name (a loom added to the config
+/// before its art) shows a generic sparkle instead of failing.
 class GameIcon extends StatelessWidget {
   const GameIcon(this.name, {super.key, this.size = 24, this.semantics});
 
@@ -11,13 +12,27 @@ class GameIcon extends StatelessWidget {
   final double size;
   final String? semantics;
 
+  /// What shows when the SVG can't be loaded.
+  static Widget fallback(double size) => Icon(
+    Icons.auto_awesome_rounded,
+    key: const Key('icon-fallback'),
+    size: size * 0.8,
+    color: Palette.windowGlow,
+  );
+
   @override
-  Widget build(BuildContext context) => SvgPicture.asset(
-    'assets/svg/$name.svg',
-    width: size,
-    height: size,
-    semanticsLabel: semantics,
-    excludeFromSemantics: semantics == null,
+  Widget build(BuildContext context) => SizedBox.square(
+    dimension: size,
+    child: name.isEmpty
+        ? fallback(size)
+        : SvgPicture.asset(
+            'assets/svg/$name.svg',
+            width: size,
+            height: size,
+            semanticsLabel: semantics,
+            excludeFromSemantics: semantics == null,
+            errorBuilder: (context, error, stack) => fallback(size),
+          ),
   );
 }
 
