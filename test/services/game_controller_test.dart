@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:dreamloom/app/game_controller.dart';
 import 'package:dreamloom/config/balance.dart';
 import 'package:dreamloom/core/clock.dart';
@@ -755,6 +757,38 @@ void main() {
       h.dispose();
     });
 
+    test('an autosave during Delete save never writes the old town', () async {
+      final clock = FakeClock(start);
+      final save = _GatedSave(
+        encodeSave(readyGame(start, dreamlight: 1e9).copyWith(stars: 500)),
+      );
+      final container = ProviderContainer(
+        overrides: [
+          servicesProvider.overrideWithValue(
+            Services.fake(clock: clock, save: save),
+          ),
+        ],
+      );
+      final c = container.read(gameProvider.notifier);
+      await c.start();
+      final deleting = c.deleteSave();
+      await Future<void>.delayed(Duration.zero);
+      expect(save.deleting, isTrue);
+      // The 30 s autosave fires while the files are being deleted.
+      clock.advance(Balance.autosaveInterval);
+      c.advance();
+      await Future<void>.delayed(Duration.zero);
+      save.finishDelete();
+      await deleting;
+      expect(
+        save.writtenAfterDeleteStarted.where((g) => g.stars == 500),
+        isEmpty,
+        reason: 'the deleted town must not be written back',
+      );
+      expect(decodeSave(save.text!).stars, 0);
+      container.dispose();
+    });
+
     test('an unreadable save is reported and the game still starts', () async {
       final h = Harness();
       h.saveService.text = '{bad json';
@@ -773,4 +807,29 @@ void main() {
       h.dispose();
     });
   });
+}
+
+/// A save whose deleteAll waits until the test lets it finish, and which
+/// records every game written once deleting has started.
+class _GatedSave extends MemorySaveService {
+  _GatedSave(super.text);
+
+  bool deleting = false;
+  final writtenAfterDeleteStarted = <GameState>[];
+  final _gate = Completer<void>();
+
+  void finishDelete() => _gate.complete();
+
+  @override
+  Future<void> save(GameState state) async {
+    if (deleting) writtenAfterDeleteStarted.add(state);
+    await super.save(state);
+  }
+
+  @override
+  Future<void> deleteAll() async {
+    deleting = true;
+    await _gate.future;
+    await super.deleteAll();
+  }
 }
