@@ -20,6 +20,16 @@ tap_label() { # tap the first element whose text/desc contains $1 (fresh dump)
   adb pull /sdcard/ui.xml "$OUT/cur.xml" >/dev/null 2>&1
   local xy; xy=$(python3 tool/qa/ui.py "$OUT/cur.xml" "$1") || { log "  (no '$1' on screen)"; return 1; }
   adb shell input tap $xy; log "  tapped '$1' at $xy"; }
+dismiss() { # close "X isn't responding" and other system dialogs
+  for _ in 1 2 3; do
+    adb shell uiautomator dump /sdcard/ui.xml >/dev/null 2>&1
+    adb pull /sdcard/ui.xml "$OUT/cur.xml" >/dev/null 2>&1
+    local xy; xy=$(python3 tool/qa/ui.py "$OUT/cur.xml" "isn't responding" >/dev/null && python3 tool/qa/ui.py "$OUT/cur.xml" "Wait") || return 0
+    log "  dismissing a system dialog"; adb shell input tap $xy; sleep 2
+  done; }
+dreamlight() { adb shell uiautomator dump /sdcard/ui.xml >/dev/null 2>&1
+  adb pull /sdcard/ui.xml "$OUT/cur.xml" >/dev/null 2>&1
+  python3 tool/qa/ui.py "$OUT/cur.xml" x --all | grep -o "Dreamlight [^']*" | head -1; }
 alive() { if adb shell pidof $PKG >/dev/null; then log "  process alive"; else log "  !!! PROCESS NOT RUNNING"; fi; }
 
 adb logcat -c -b all
@@ -30,24 +40,46 @@ adb root >/dev/null 2>&1; sleep 2
 log "install"
 adb install -r "$APK" | tee -a "$OUT/steps.txt"
 
+log "0. let the emulator settle"
+sleep 45; dismiss; adb shell am broadcast -a android.intent.action.CLOSE_SYSTEM_DIALOGS >/dev/null 2>&1
+
 log "1. first launch (cold)"
 adb shell am start -W -n $PKG/.MainActivity | tee -a "$OUT/steps.txt"
-sleep 8; shot first-launch; alive
+sleep 8; dismiss; shot first-launch; alive
 python3 tool/qa/ui.py "$(cat $OUT/.last)" x --all > "$OUT/first-launch-labels.txt" || true
 
-log "2. tutorial: tap the first loom many times, then try buying"
-for i in $(seq 1 25); do tap_label "Flying dreams" >/dev/null || true; sleep 0.4; done
-shot tutorial-after-taps
-for label in "Buy" "Level up" "Unlock" "Sweet dreams"; do tap_label "$label" || true; sleep 1; done
-for i in $(seq 1 40); do tap_label "Flying dreams" >/dev/null || true; sleep 0.3; done
+log "2. play the tutorial by tapping (about 5 minutes)"
+python3 tool/qa/ui.py "$OUT/$(basename "$(cat $OUT/.last)")" x --all >/dev/null 2>&1 || true
+loom=$(python3 tool/qa/ui.py "$(cat $OUT/.last)" "Flying dreams" || echo "")
+buy=$(python3 tool/qa/ui.py "$(cat $OUT/.last)" "Buy x1" || echo "")
+log "  loom at '$loom', buy at '$buy'"
+end=$(( $(date +%s) + 300 ))
+n=0
+while [ "$(date +%s)" -lt "$end" ]; do
+  [ -n "$loom" ] && adb shell input tap $loom
+  n=$((n+1))
+  if [ $((n % 15)) -eq 0 ]; then
+    [ -n "$buy" ] && adb shell input tap $buy
+    tap_label "Unlock" >/dev/null 2>&1 || true
+  fi
+  if [ $((n % 60)) -eq 0 ]; then dismiss; log "  $(dreamlight)"; fi
+done
 shot tutorial-progress
+tap_label "Helpers" || true; sleep 2; tap_label "Hire" || true; sleep 1; shot helpers-hired
+tap_label "Upgrades" || true; sleep 2; shot upgrades
+tap_label "Town" || true; sleep 2; log "  $(dreamlight)"
 
 log "3. rapid taps on one spot (40 taps, no delay)"
-xy=$(python3 tool/qa/ui.py "$OUT/cur.xml" "Flying dreams" || echo "540 1200")
+xy=${loom:-"540 1200"}
 for i in $(seq 1 40); do adb shell input tap $xy & done; wait; sleep 2; shot rapid-taps; alive
 
+log "3b. kill with Welcome back open, before Collect"
+adb shell input keyevent KEYCODE_HOME; sleep 75; launch 5; dismiss; shot welcome-back-open; log "  $(dreamlight)"
+adb shell am force-stop $PKG; sleep 1; launch 8; dismiss; shot after-kill-before-collect; log "  after reopen: $(dreamlight)"
+tap_label "Collect" || true; sleep 1; log "  $(dreamlight)"
+
 log "4. every tab"
-for t in Town Upgrades Helpers Dawn Shop; do tap_label "$t" || true; sleep 1.5; shot "tab-$t"; done
+for t in Town Upgrades Helpers Dawn Shop; do dismiss; tap_label "$t" || true; sleep 1.5; shot "tab-$t"; done
 tap_label "Town" || true
 for d in Achievements Friends Settings; do tap_label "$d" || true; sleep 1.5; shot "sheet-$d"; adb shell input keyevent KEYCODE_BACK; sleep 1; done
 

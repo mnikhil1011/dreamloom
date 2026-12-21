@@ -65,6 +65,7 @@ jobs:
           target: google_apis
           ram-size: 3072M
           disk-size: 4096M
+          profile: pixel_6
           script: bash tool/qa/device_bughunt.sh
       - uses: actions/upload-artifact@v5
         if: always()
