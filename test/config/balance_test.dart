@@ -82,7 +82,7 @@ void main() {
   });
 
   test('upgrade and offline lists have the right lengths', () {
-    expect(Balance.loomUpgradeCostFactors, [2500, 250000, 25e6]);
+    expect(Balance.loomUpgradeCostFactors, [1000, 250000, 25e6]);
     expect(Balance.globalUpgradeLevels, [100, 200]);
     expect(Balance.globalUpgradeCosts.length, 2);
     expect(Balance.offlineCapUpgradeCosts.length, 4);

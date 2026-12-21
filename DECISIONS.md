@@ -10,10 +10,11 @@ the reason, so it can be reviewed and changed.
 | Moonstone divisor 1e9 | **7e7** (`Balance.moonstoneDivisor`) | With 1e9 the first Dawn gave 1–2 moonstones, too little to feel. 7e7 gives about 10 at the first Dawn. |
 | Moonstone bonus +2% each | **+10%** (`Balance.moonstoneBonus`) | With +2% the second night was barely faster, failing the "each Dawn sooner" target. |
 | — | Start with loom 1 at level 1 and 0 dreamlight | The first tap pays at once, which the tutorial needs. |
+| Loom upgrade cost factors 2500, 250000, 25e6 × base cost | **1000**, 250000, 25e6 | The tutorial's last step ("buy an upgrade") came at 5.5 min; at 1000 it comes at 4.4 min, inside the spec's "first five minutes". |
 | — | Global upgrade costs 1e14 and 1e20; offline cap upgrades 5e4…5e10 | Placed by the simulator so something is always affordable. |
 
 Simulator result (`dart run tool/simulate.dart`): 3 looms at 3.1 min, first
-helper at 4.2 min, nights of 84.7, 61.0, 48.3, 40.1 and 36.0 min, never more
+helper at 4.2 min, nights of 79.3, 54.5, 44.9, 36.4 and 31.2 min, never more
 than 15 min without something to buy. Also checked with a player who taps
 every 1, 2 and 4 s.
 

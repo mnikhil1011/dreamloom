@@ -17,7 +17,11 @@ void main() {
 
       // Pacing targets (SPEC.md: 3 looms within 10 min, helper within 20).
       expect(log.tutorialDoneAt, isNotNull, reason: 'tutorial finished');
-      expect(log.tutorialDoneAt!, lessThan(6 * 60));
+      expect(
+        log.tutorialDoneAt!,
+        lessThan(5 * 60),
+        reason: "SPEC: first five minutes",
+      );
       expect(log.thirdLoomAt, isNotNull);
       expect(log.thirdLoomAt!, lessThan(10 * 60));
       expect(log.firstHelperAt, isNotNull);

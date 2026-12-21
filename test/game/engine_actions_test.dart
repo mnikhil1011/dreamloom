@@ -98,14 +98,14 @@ void main() {
   });
 
   group('loom upgrades', () {
-    test('three per loom at 2,500x, 250,000x and 25,000,000x base', () {
+    test('three per loom at 1,000x, 250,000x and 25,000,000x base', () {
       var s = gameWithOneLoom(0, level: 1, dreamlight: 1e12);
       final costs = <double>[];
       for (var i = 0; i < 3; i++) {
         costs.add(Engine.loomUpgradeCost(s, 0)!);
         s = Engine.buyLoomUpgrade(s, 0, t0);
       }
-      expect(costs, [12500, 1250000, 125e6]);
+      expect(costs, [5000, 1250000, 125e6]);
       expect(s.looms[0].upgrades, 3);
       expect(s.stats.upgradesBought, 3);
       expect(Engine.loomUpgradeCost(s, 0), isNull);
@@ -122,7 +122,7 @@ void main() {
     test('need the loom owned and enough cash', () {
       final s = gameWithOneLoom(0, level: 1, dreamlight: 1e12);
       expect(Engine.canBuyLoomUpgrade(s, 1), isFalse);
-      final poor = gameWithOneLoom(0, level: 1, dreamlight: 12499);
+      final poor = gameWithOneLoom(0, level: 1, dreamlight: 4999);
       expect(Engine.canBuyLoomUpgrade(poor, 0), isFalse);
     });
   });
