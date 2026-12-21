@@ -28,7 +28,12 @@ class GameAudio implements AudioService {
     try {
       final player = _players.putIfAbsent(
         sfx,
-        () => AudioPlayer()..setPlayerMode(PlayerMode.lowLatency),
+        () => AudioPlayer()
+          // Short effects never read their position. The default updater
+          // asks for a callback on every frame while a sound plays, which
+          // wastes battery.
+          ..positionUpdater = null
+          ..setPlayerMode(PlayerMode.lowLatency),
       );
       await player.stop();
       await player.play(AssetSource('audio/${sfx.name}.ogg'), volume: 0.6);
