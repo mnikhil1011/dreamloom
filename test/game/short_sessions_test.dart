@@ -11,8 +11,8 @@ import 'package:flutter_test/flutter_test.dart';
 import '../helpers/fixtures.dart';
 
 /// Helpers on every loom, nothing time-dependent running.
-GameState _idle({int town = 0}) => gameWithLooms(level: 25, helpers: true)
-    .copyWith(
+GameState _idle({int town = 0}) =>
+    gameWithLooms(level: 25, helpers: true).copyWith(
       town: town,
       lastSeenMs: ms(t0),
       lucid: const LucidState(nextMs: 1 << 50),
@@ -211,7 +211,9 @@ void main() {
           CommissionKind.produce) {
         seq++;
       }
-      var s = base.copyWith(commissions: [CommissionRules.generate(base, seq)!]);
+      var s = base.copyWith(
+        commissions: [CommissionRules.generate(base, seq)!],
+      );
       s = Engine.acceptCommission(s, 0, t0);
       final c = s.commissions.single;
       final over = c.durationMs ~/ 1000 * 2; // away twice as long as allowed

@@ -60,7 +60,10 @@ void main() {
   group('unlocks', () {
     test('Harbour needs both Dawns and days', () {
       final need = Towns.harbourUnlockDawns;
-      expect(TownRules.isUnlocked(_veteran(dawns: need - 1, days: 5), 1), false);
+      expect(
+        TownRules.isUnlocked(_veteran(dawns: need - 1, days: 5), 1),
+        false,
+      );
       expect(TownRules.isUnlocked(_veteran(dawns: need, days: 0.5), 1), false);
       expect(TownRules.isUnlocked(_veteran(dawns: need, days: 1), 1), true);
       expect(TownRules.unlocked(_veteran(dawns: need, days: 1)), [0, 1]);
@@ -185,7 +188,10 @@ void main() {
       expect(TownRules.tideIntegral(start, 0), 0);
       expect(TownRules.tideIntegral(start, -3), 0);
       // A whole number of tides averages 1.2.
-      expect(TownRules.tideIntegral(start, 3 * 600), closeTo(3 * 600 * 1.2, 1e-6));
+      expect(
+        TownRules.tideIntegral(start, 3 * 600),
+        closeTo(3 * 600 * 1.2, 1e-6),
+      );
     });
 
     test('only Harbour has tides', () {
@@ -206,21 +212,31 @@ void main() {
       final rng = const FixedRandomSource(0.5);
       final a = Engine.tick(h, 1, high, rng);
       final perCycle = Economy.payoutPerCycle(h, 0, boosted: false);
-      expect(a.dreamlight, closeTo(perCycle * TownRules.tideAt(ms(high)), 1e-6));
+      expect(
+        a.dreamlight,
+        closeTo(perCycle * TownRules.tideAt(ms(high)), 1e-6),
+      );
     });
 
     test('high tide bonus: once per tide, only at high water', () {
       final h = gameWithLooms(level: 5, helpers: true).copyWith(town: 1);
       final cycleStart = (ms(t0) ~/ periodMs + 1) * periodMs;
-      final low = DateTime.fromMillisecondsSinceEpoch(cycleStart + periodMs * 3 ~/ 4);
-      final high = DateTime.fromMillisecondsSinceEpoch(cycleStart + periodMs ~/ 4);
+      final low = DateTime.fromMillisecondsSinceEpoch(
+        cycleStart + periodMs * 3 ~/ 4,
+      );
+      final high = DateTime.fromMillisecondsSinceEpoch(
+        cycleStart + periodMs ~/ 4,
+      );
       expect(Engine.highTideAvailable(h, low), isFalse);
       expect(identical(Engine.collectHighTide(h, low), h), isTrue);
       expect(Engine.highTideAvailable(h, high), isTrue);
       final got = Engine.collectHighTide(h, high);
       expect(
         got.dreamlight - h.dreamlight,
-        closeTo(Engine.rewardIncome(h, high) * Towns.highTideRewardSeconds, 1e-6),
+        closeTo(
+          Engine.rewardIncome(h, high) * Towns.highTideRewardSeconds,
+          1e-6,
+        ),
       );
       expect(got.stats.highTides, 1);
       expect(Engine.highTideAvailable(got, high), isFalse);
@@ -229,7 +245,10 @@ void main() {
       expect(Engine.highTideAvailable(got, next), isTrue);
       // Not in other towns, not during the tutorial.
       expect(Engine.highTideAvailable(h.copyWith(town: 0), high), isFalse);
-      expect(Engine.highTideAvailable(h.copyWith(tutorialStep: 2), high), false);
+      expect(
+        Engine.highTideAvailable(h.copyWith(tutorialStep: 2), high),
+        false,
+      );
     });
 
     test('Tide reader triples the high tide bonus', () {
@@ -243,13 +262,13 @@ void main() {
         gameWithLooms(level: 10).copyWith(
           town: Towns.isles,
           skills: skills,
-          looms: [
-            for (final h in helpers) LoomState(level: 10, hasHelper: h),
-          ],
+          looms: [for (final h in helpers) LoomState(level: 10, hasHelper: h)],
         );
 
     test('each neighbouring helper adds 25%', () {
-      final s = isles(helpers: [true, false, true, true, false, false, false, true]);
+      final s = isles(
+        helpers: [true, false, true, true, false, false, false, true],
+      );
       expect(TownRules.windMultiplier(s, 0), 1);
       expect(TownRules.windMultiplier(s, 1), 1.5);
       expect(TownRules.windMultiplier(s, 2), 1.25);
@@ -268,7 +287,9 @@ void main() {
     });
 
     test('winds show up in the payout', () {
-      final s = isles(helpers: [true, true, false, false, false, false, false, false]);
+      final s = isles(
+        helpers: [true, true, false, false, false, false, false, false],
+      );
       final calm = s.withLoom(0, const LoomState(level: 10));
       expect(
         Economy.payoutPerCycle(s, 1, boosted: false),

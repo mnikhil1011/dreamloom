@@ -22,7 +22,15 @@ GameState _rich() => gameWithLooms(level: 40, helpers: true).copyWith(
   missions: const MissionBoard(
     day: 20000,
     week: 2857,
-    daily: [Mission(templateId: 'd_taps', target: 100, baseline: 4, progress: 9, seed: 3)],
+    daily: [
+      Mission(
+        templateId: 'd_taps',
+        target: 100,
+        baseline: 4,
+        progress: 9,
+        seed: 3,
+      ),
+    ],
     weekly: [Mission(templateId: 'w_rare', target: 3, claimed: true)],
   ),
   commissions: const [
@@ -88,9 +96,15 @@ void main() {
         ..['town'] = 9
         ..['shards'] = 'many'
         ..['skills'] = [1, 'inc_warm', null]
-        ..['cards'] = {'ghost_loom': {'level': 3}, 'flying': 'x'}
+        ..['cards'] = {
+          'ghost_loom': {'level': 3},
+          'flying': 'x',
+        }
         ..['missions'] = {'daily': 'nope'}
-        ..['commissions'] = [{'seq': 1}, 5]
+        ..['commissions'] = [
+          {'seq': 1},
+          5,
+        ]
         ..['lucid'] = []
         ..['event'] = {'currency': 3}
         ..['rareMeter'] = double.nan.toString();
@@ -120,7 +134,10 @@ void main() {
     });
 
     test('missing stat lists load as zeros', () {
-      final s = GameState.fromJson({'schemaVersion': 2, 'stats': {'taps': 3}});
+      final s = GameState.fromJson({
+        'schemaVersion': 2,
+        'stats': {'taps': 3},
+      });
       expect(s.stats.townNights, [0, 0, 0]);
       expect(s.stats.townBestOwned, [0, 0, 0]);
       expect(s.stats.taps, 3);
@@ -129,9 +146,9 @@ void main() {
 
   group('migration v1 to v2', () {
     test('seeds the new counters from the v1 save', () async {
-      final raw =
-          jsonDecode(await File('test/fixtures/saves/save_v1.json').readAsString())
-              as Map<String, Object?>;
+      final raw = jsonDecode(
+        await File('test/fixtures/saves/save_v1.json').readAsString(),
+      ) as Map<String, Object?>;
       final m = migrateV1ToV2(raw);
       expect(m['schemaVersion'], 2);
       final s = decodeSave(jsonEncode(raw));
@@ -175,7 +192,10 @@ void main() {
       expect(s.town, 1);
       expect(s.shards, 42);
       expect(s.skills, contains('dawn_song'));
-      expect(s.cards['flying'], const CardState(rarity: 1, level: 4, copies: 3));
+      expect(
+        s.cards['flying'],
+        const CardState(rarity: 1, level: 4, copies: 3),
+      );
       expect(s.cards['harbour_gull']!.level, 2);
       expect(s.collection.length, 3);
       expect(s.missions.daily.length, 3);

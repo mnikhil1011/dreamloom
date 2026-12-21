@@ -20,7 +20,8 @@ GameState _veteran() {
     lastSeenMs: base.installMs + 30 * 86400000,
     skills: MoonTree.byId.keys.toSet(),
     cards: {
-      for (final l in Towns.allLooms) l.id: const CardState(rarity: 3, level: 25),
+      for (final l in Towns.allLooms)
+        l.id: const CardState(rarity: 3, level: 25),
     },
     collection: {for (final d in Collections.allDreams) d.id},
     stats: base.stats.copyWith(
@@ -150,7 +151,10 @@ void main() {
       final harbour = ready.copyWith(town: 1);
       expect(Engine.shardsForDawn(harbour, long), 10);
       // Clock moved back: no shards, but no negatives either.
-      expect(Engine.shardsForDawn(ready, t0.subtract(const Duration(days: 1))), 0);
+      expect(
+        Engine.shardsForDawn(ready, t0.subtract(const Duration(days: 1))),
+        0,
+      );
       // No Dawn possible: none.
       expect(Engine.shardsForDawn(freshGame(), long), 0);
       // Default time is last seen.

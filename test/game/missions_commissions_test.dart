@@ -50,11 +50,10 @@ void main() {
       // Different days generally draw different sets.
       final days = {
         for (var d = 0; d < 7; d++)
-          MissionRules.refresh(a, DateTime(2027, 3, 11 + d, 9))
-              .missions
-              .daily
-              .map((m) => m.templateId)
-              .join(','),
+          MissionRules.refresh(
+            a,
+            DateTime(2027, 3, 11 + d, 9),
+          ).missions.daily.map((m) => m.templateId).join(','),
       };
       expect(days.length, greaterThan(1));
     });
@@ -82,14 +81,19 @@ void main() {
     test('counters count from when the mission was set', () {
       final s = _board(
         base.copyWith(stats: base.stats.copyWith(levelsBought: 500)),
-        daily: [const Mission(templateId: 'd_levels', target: 75, baseline: 500)],
+        daily: [
+          const Mission(templateId: 'd_levels', target: 75, baseline: 500),
+        ],
       );
       expect(identical(MissionRules.update(s), s), isTrue);
       final bought = s.copyWith(stats: s.stats.copyWith(levelsBought: 540));
       final u = MissionRules.update(bought);
       expect(u.missions.daily.single.progress, 40);
       expect(u.missions.daily.single.done, isFalse);
-      expect(identical(Engine.claimMission(u, weekly: false, index: 0), u), isTrue);
+      expect(
+        identical(Engine.claimMission(u, weekly: false, index: 0), u),
+        isTrue,
+      );
       final done = MissionRules.update(
         bought.copyWith(stats: s.stats.copyWith(levelsBought: 600)),
       );
@@ -112,7 +116,12 @@ void main() {
       final s = _board(
         base.copyWith(stars: 0),
         daily: [
-          const Mission(templateId: 'd_upgrades', target: 2, progress: 2, seed: 4),
+          const Mission(
+            templateId: 'd_upgrades',
+            target: 2,
+            progress: 2,
+            seed: 4,
+          ),
         ],
         weekly: [
           const Mission(templateId: 'w_dawns', target: 3, progress: 3, seed: 5),
@@ -124,9 +133,18 @@ void main() {
       expect(c.stats.missionsDone, 1);
       expect(c.cards.values.fold<int>(0, (a, x) => a + x.level + x.copies), 1);
       expect(c.missions.daily.single.claimed, isTrue);
-      expect(identical(Engine.claimMission(c, weekly: false, index: 0), c), isTrue);
-      expect(identical(Engine.claimMission(c, weekly: false, index: 1), c), isTrue);
-      expect(identical(Engine.claimMission(c, weekly: true, index: -1), c), isTrue);
+      expect(
+        identical(Engine.claimMission(c, weekly: false, index: 0), c),
+        isTrue,
+      );
+      expect(
+        identical(Engine.claimMission(c, weekly: false, index: 1), c),
+        isTrue,
+      );
+      expect(
+        identical(Engine.claimMission(c, weekly: true, index: -1), c),
+        isTrue,
+      );
       final w = Engine.claimMission(c, weekly: true, index: 0);
       expect(w.stars, 25);
       expect(w.stats.missionsDone, 1); // weeklies don't count as dailies
@@ -139,21 +157,39 @@ void main() {
       const noCard = Mission(templateId: 'd_taps', target: 1);
       expect(MissionRules.reward(s, withCard).cards, 2);
       expect(MissionRules.reward(s, noCard).cards, 0);
-      expect(MissionRules.reward(s, const Mission(templateId: '?', target: 1)), Reward.none);
+      expect(
+        MissionRules.reward(s, const Mission(templateId: '?', target: 1)),
+        Reward.none,
+      );
     });
 
     test('night-earned targets follow the best night, rounded', () {
       final t = MissionRules.template('d_night')!;
       expect(MissionRules.targetFor(base, t), MissionPool.nightEarnedMin);
-      final big = base.copyWith(stats: base.stats.copyWith(bestRunEarned: 7.3e12));
+      final big = base.copyWith(
+        stats: base.stats.copyWith(bestRunEarned: 7.3e12),
+      );
       expect(MissionRules.targetFor(big, t), 2e12); // 3.65e12 -> 2e12
-      final huge = base.copyWith(stats: base.stats.copyWith(bestRunEarned: 1e300));
+      final huge = base.copyWith(
+        stats: base.stats.copyWith(bestRunEarned: 1e300),
+      );
       expect(MissionRules.targetFor(huge, t).isFinite, isTrue);
-      expect(MissionRules.describe(const Mission(templateId: 'd_night', target: 2e12)),
-          contains('dreamlight'));
-      expect(MissionRules.describe(const Mission(templateId: 'd_levels', target: 75)),
-          'Buy 75 loom levels');
-      expect(MissionRules.describe(const Mission(templateId: 'gone', target: 1)), '');
+      expect(
+        MissionRules.describe(
+          const Mission(templateId: 'd_night', target: 2e12),
+        ),
+        contains('dreamlight'),
+      );
+      expect(
+        MissionRules.describe(
+          const Mission(templateId: 'd_levels', target: 75),
+        ),
+        'Buy 75 loom levels',
+      );
+      expect(
+        MissionRules.describe(const Mission(templateId: 'gone', target: 1)),
+        '',
+      );
     });
 
     test('every metric reads the game', () {
@@ -186,10 +222,19 @@ void main() {
     });
 
     test('template data', () {
-      final ids = [...MissionPool.daily, ...MissionPool.weekly].map((t) => t.id);
+      final ids = [
+        ...MissionPool.daily,
+        ...MissionPool.weekly,
+      ].map((t) => t.id);
       expect(ids.toSet().length, ids.length);
-      expect(MissionPool.daily.length, greaterThanOrEqualTo(MissionPool.dailyCount));
-      expect(MissionPool.weekly.length, greaterThanOrEqualTo(MissionPool.weeklyCount));
+      expect(
+        MissionPool.daily.length,
+        greaterThanOrEqualTo(MissionPool.dailyCount),
+      );
+      expect(
+        MissionPool.weekly.length,
+        greaterThanOrEqualTo(MissionPool.weeklyCount),
+      );
     });
   });
 
@@ -221,21 +266,37 @@ void main() {
       // Slot full: nothing more arrives.
       final later = CommissionRules.tick(s, after(60));
       expect(later.commissions.length, 1);
-      expect(Commissions.cardOdds.fold<double>(0, (a, b) => a + b), closeTo(1, 1e-9));
+      expect(
+        Commissions.cardOdds.fold<double>(0, (a, b) => a + b),
+        closeTo(1, 1e-9),
+      );
     });
 
     test('generation is deterministic and needs a loom', () {
-      expect(CommissionRules.generate(base, 4), CommissionRules.generate(base, 4));
-      final none = base.copyWith(looms: freshGame().looms.map((_) => const LoomState()).toList());
+      expect(
+        CommissionRules.generate(base, 4),
+        CommissionRules.generate(base, 4),
+      );
+      final none = base.copyWith(
+        looms: freshGame().looms.map((_) => const LoomState()).toList(),
+      );
       expect(CommissionRules.generate(none, 1), isNull);
-      final kinds = {for (var i = 1; i < 30; i++) CommissionRules.generate(base, i)!.kind};
+      final kinds = {
+        for (var i = 1; i < 30; i++) CommissionRules.generate(base, i)!.kind,
+      };
       expect(kinds, CommissionKind.values.toSet());
       // Every third pays stars.
-      expect(CommissionRules.generate(base, 3)!.reward.stars, Commissions.stars);
+      expect(
+        CommissionRules.generate(base, 3)!.reward.stars,
+        Commissions.stars,
+      );
       expect(CommissionRules.generate(base, 4)!.reward.stars, 0);
       // Shards grow with Dawns, up to the cap.
       final vet = base.copyWith(dawnCount: 10000);
-      expect(CommissionRules.generate(vet, 1)!.reward.shards, Commissions.shardsMax);
+      expect(
+        CommissionRules.generate(vet, 1)!.reward.shards,
+        Commissions.shardsMax,
+      );
     });
 
     test('accept, produce, claim', () {
@@ -251,8 +312,14 @@ void main() {
       expect(c.accepted, isTrue);
       expect(identical(Engine.acceptCommission(s, 0, now), s), isTrue);
       expect(identical(Engine.acceptCommission(s, 3, now), s), isTrue);
-      expect(CommissionRules.timeLeft(c, now), Duration(milliseconds: c.durationMs));
-      expect(CommissionRules.timeLeft(CommissionRules.generate(s, 1)!, now), Duration.zero);
+      expect(
+        CommissionRules.timeLeft(c, now),
+        Duration(milliseconds: c.durationMs),
+      );
+      expect(
+        CommissionRules.timeLeft(CommissionRules.generate(s, 1)!, now),
+        Duration.zero,
+      );
       // Not done: can't claim.
       expect(identical(Engine.claimCommission(s, 0, now), s), isTrue);
       final perLoom = List<double>.filled(8, 0)..[c.loom] = c.target;
@@ -269,7 +336,8 @@ void main() {
 
     test('ticking play counts production on the right loom only', () {
       var seq = 1;
-      while (CommissionRules.generate(base, seq)!.kind != CommissionKind.produce) {
+      while (CommissionRules.generate(base, seq)!.kind !=
+          CommissionKind.produce) {
         seq++;
       }
       var s = base.copyWith(
@@ -301,7 +369,8 @@ void main() {
 
     test('reach-level commissions follow the loom level', () {
       var seq = 1;
-      while (CommissionRules.generate(base, seq)!.kind != CommissionKind.reachLevel) {
+      while (CommissionRules.generate(base, seq)!.kind !=
+          CommissionKind.reachLevel) {
         seq++;
       }
       var s = base.copyWith(
@@ -328,14 +397,20 @@ void main() {
       final over = DateTime.fromMillisecondsSinceEpoch(c.deadlineMs);
       final t = CommissionRules.tick(s, over);
       expect(t.commissions, isEmpty);
-      expect(t.commissionNextMs, c.deadlineMs + Commissions.arrivalMinutes * 60000);
+      expect(
+        t.commissionNextMs,
+        c.deadlineMs + Commissions.arrivalMinutes * 60000,
+      );
     });
 
     test('declining frees the slot after a cooldown', () {
       final s = offered();
       final d = Engine.declineCommission(s, 0, after(3));
       expect(d.commissions, isEmpty);
-      expect(d.commissionNextMs, ms(after(3 + Commissions.declineCooldownMinutes)));
+      expect(
+        d.commissionNextMs,
+        ms(after(3 + Commissions.declineCooldownMinutes)),
+      );
       expect(identical(Engine.declineCommission(d, 0, now), d), isTrue);
     });
 

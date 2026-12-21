@@ -88,7 +88,190 @@ committed `google-services.json`. Without them the game runs fully, with
 analytics logged on the device and invites offline. This keeps project
 settings out of git and lets CI build without them.
 
+## Content depth (engine)
+Twelve systems that give players something new in every session for weeks.
+The engine and its tests are done; most screens for them are not yet built
+(see "Not done here"). Every number is in `lib/config/` (`towns.dart`,
+`moon_tree.dart`, `content.dart`, `collections.dart`, `events.dart`,
+`murmurs.dart`, `achievement_list.dart`). Each system has its own rules
+file in `lib/game/engine/`, and `Engine` calls into them. Refused actions
+return the same state object, as before.
+
+- **Towns.** There are three towns: the Village, Harbour City and the
+  Floating Isles. Each has 8 looms with unique ids (`harbour_gull`,
+  `isles_cloud`, ...). Harbour numbers are the Village's ×8 and the Isles'
+  are ×80. The player chooses the town at each Dawn (`Engine.dawn(s, now,
+  town: t)`); `Engine.dawnTowns(s)` lists the choices.
+  - Unlocks need both Dawns and days since install, so a binge can't skip
+    weeks. Harbour opens at 14 Dawns and day 1; the Isles at 30 Dawns and
+    day 6. Moon Tree charters lower the Dawns needed.
+  - Village: shards from Dawn ×1.5. This keeps the first town worth
+    revisiting.
+  - Harbour: the tide multiplies income from 0.6 to 1.8 on a 10-minute
+    sine wave. When the tide is above 1.6, a "high tide" bonus can be
+    collected once per tide. It pays 45 s of income (×3 with Tide reader).
+  - Isles: each helper on a neighbouring loom adds +25% to a loom (+50%
+    with Trade winds).
+- **Dream shards and the Moon Tree.** Shards come from Dawns, missions,
+  commissions, achievements and duplicate rare dreams.
+  - A Dawn pays by night length: 1 shard per 6 minutes, capped at 60
+    minutes, so very short Dawns pay nothing extra. Paying by moonstones
+    made the whole tree buyable on day 1.
+  - The tree has 37 nodes in 5 branches (income, automation, lucid,
+    helpers, Dawn) over 7 tiers. Tier costs are 8 / 20 / 40 / 75 / 125 /
+    250 / 400; about 5,240 shards for all of it. It opens after the first
+    Dawn.
+  - Perks are data (`Perk(effect, value)`), and `Perks.value` reads them
+    with a cache. Completed rare-dream sets also count as perks.
+- **Helper cards.** Each loom's helper collects cards. A common card gives
+  1 copy, rare 4, epic 12, legendary 40.
+  - The first card makes the helper level 1. More copies buy levels: 2, 2,
+    3, ... up to 70 copies per level.
+  - Each level is ×1.15 income for that loom.
+  - Max level by rarity is 5 / 10 / 15 / 20. At the max, copies promote
+    the helper to the next rarity (12 / 30 / 75 copies).
+  - Cards and levels are permanent across Dawns.
+  - Cards come from:
+    - missions and the daily chest (rare on day 7);
+    - commissions (to that commission's own loom);
+    - lucid moments (2 cards to the helper closest to a level);
+    - the dream jar (one rare card);
+    - event goals.
+- **Missions.** There are 3 daily and 5 weekly missions, picked from 11
+  and 12 templates by a hash of the day or week number. Everyone gets the
+  same set on the same day.
+  - Days are the chest's days. Weeks start on Monday.
+  - Counter missions count from when the mission was set. Value missions
+    remember the highest value reached, so a Dawn never undoes them.
+  - A clock moved backwards keeps the current missions.
+  - The "earn in one night" target is half the best night so far, rounded
+    down to 1, 2 or 5 × 10ⁿ.
+- **Achievements.** There are 234: the 30 classic ones plus 204 in tiered
+  ladders. Stars go 5→50 by tier; from the third tier, an achievement
+  also pays tier × 2 shards. Ladder ids must never change, so new tiers
+  go at the end of a ladder.
+- **Rare dreams and collections.** There are 36 dreams in 6 sets of 6.
+  - Each second a loom spins fills a hidden meter. The first drop needs
+    900 loom-seconds; after that 40,000 per drop, rising 4% each drop.
+  - 60% of drops are picked only from dreams not yet found. A duplicate
+    gives 1 shard.
+  - A long absence banks at most one extra drop. Offline time counts
+    at 10%.
+  - Each completed set grants a permanent perk.
+- **Commissions.**
+  - Slots and timing: 1 slot (up to 3 with perks). A new offer every 12
+    minutes, the first after 2. After declining, the next offer comes in 3
+    minutes.
+  - "Produce X": X is 6 minutes of that loom's output at ×1.3.
+  - "Reach level N": 10 minutes, and about 4 minutes of income in levels
+    (at least 3).
+  - Reward: 2-6 shards and 2 cards (common 70%, rare 25%, epic 5%). Every
+    third commission also gives 3 stars.
+  - Targets are sized again when the offer is accepted.
+  - Offline production counts only up to the deadline.
+- **Lucid moments.** A sparkle appears every 6-12 minutes of play for
+  20 s. Tapping it gives ×7 income for 60 s, 2 helper cards and dream-jar
+  points. Offline earnings handle a lucid bonus or boost that ends partway
+  through exactly, by splitting the time at its end.
+- **Dream jar.** The jar fills while the player plays:
+  - 1 point per hand-spun payout, 8 per nightmare and 15 per lucid moment.
+  - 25 points make a star, up to 60 stars.
+  - From 20 stars, the `dream_jar` consumable empties the jar into the
+    player's stars and adds a rare card. `grantPurchase` handles it, with
+    the usual purchase-token check.
+- **Events.** The event framework runs its own small loom economy, with no
+  moonstones, perks or boosts, so new and veteran players compete on the
+  same terms. Goals pay out the moment they are reached.
+  - Time away is credited up to 8 h. An event that ended while the player
+    was away is settled up to its end.
+  - The sample event is the Lantern Festival, 15-18 January 2027 (UTC),
+    with 4 looms and 7 goals (10³ to 4×10⁸ lanterns). The last goal gives
+    a legendary card.
+  - The casual simulator player finishes every goal without paying (day
+    16 of the run).
+- **Morning Murmur.** There are 66 headlines with conditions (in a town,
+  after the first Dawn, boosted, ...) and placeholders for the player's
+  own helper, loom, town and counts. The headline changes every 3 hours.
+- **Short sessions.** Offline earnings are calculated exactly however
+  short the absence. Forty 15-second absences pay the same as one
+  10-minute absence in every town, tides included. Tests cover this, plus
+  a millisecond away, a clock moved back, boost or lucid ends partway
+  through, and the cap.
+- **Save schema 2.** Migration 1→2 sets up the new counters from the old
+  save:
+  - town 0;
+  - levels bought = the sum of levels;
+  - helpers hired;
+  - chests = best streak;
+  - Village nights = Dawns;
+  - Village best owned and best level.
+
+  A town index outside 0-2 in a save loads as the Village.
+- **Number formatting fixes.** `log10` of exact powers of ten (10⁶ gave
+  5.999...) broke two things: mission targets were rounded one step too
+  low, and descriptions read "10.0e5". In addition, an integer `pow`
+  overflowed for 10⁵⁰. All three are fixed.
+
+### 30-day pacing (tool/simulate_long.dart)
+The two simulated players:
+- **Active:** 5 sessions of 30 minutes a day, tapping every 2 s.
+- **Casual:** 3 sessions of 7 minutes a day, with the middle one skipped
+  every third day; tapping every 4 s.
+
+Both buy greedily, do every chore and greet Dawn when it adds 25% more
+moonstones. `test/balance_long_test.dart` checks the targets (both runs
+take about 40 s under `flutter test`):
+- every session on days 1-14 unlocks something (0 dull sessions for both);
+- Harbour opens on day 2 for the active player and day 4 for the casual
+  one;
+- the Isles open on day 7 for both;
+- the event is finished;
+- plenty is left after day 30.
+
+| Day | Player | Dawns | Town | Shards earned | Moon Tree | Card levels | Rare dreams | Sets | Achievements | Missions | Commissions |
+|---|---|---|---|---|---|---|---|---|---|---|---|
+| 1 | active | 34 | village | 280 | 13/37 | 37 | 2/36 | 0 | 67/234 | 3 | 6 |
+| 1 | casual | 1 | village | 44 | 5/37 | 9 | 1/36 | 0 | 26/234 | 3 | 2 |
+| 2 | active | 66 | harbour | 579 | 18/37 | 70 | 5/36 | 0 | 101/234 | 6 | 15 |
+| 2 | casual | 6 | village | 163 | 10/37 | 23 | 2/36 | 0 | 41/234 | 6 | 4 |
+| 3 | active | 75 | harbour | 805 | 20/37 | 98 | 7/36 | 0 | 113/234 | 9 | 25 |
+| 3 | casual | 12 | village | 242 | 12/37 | 26 | 3/36 | 0 | 51/234 | 9 | 4 |
+| 4 | active | 81 | harbour | 1055 | 22/37 | 116 | 11/36 | 0 | 122/234 | 12 | 34 |
+| 4 | casual | 25 | harbour | 391 | 15/37 | 45 | 3/36 | 0 | 75/234 | 12 | 5 |
+| 5 | active | 84 | harbour | 1190 | 23/37 | 126 | 14/36 | 0 | 127/234 | 15 | 41 |
+| 5 | casual | 40 | harbour | 527 | 17/37 | 65 | 4/36 | 0 | 88/234 | 15 | 7 |
+| 7 | active | 90 | isles | 1529 | 25/37 | 176 | 17/36 | 1 | 148/234 | 21 | 52 |
+| 7 | casual | 50 | isles | 758 | 20/37 | 82 | 7/36 | 0 | 113/234 | 21 | 9 |
+| 10 | active | 98 | isles | 2048 | 27/37 | 211 | 24/36 | 2 | 161/234 | 30 | 75 |
+| 10 | casual | 56 | isles | 1016 | 22/37 | 112 | 12/36 | 0 | 122/234 | 30 | 15 |
+| 14 | active | 103 | isles | 2520 | 29/37 | 248 | 30/36 | 2 | 168/234 | 42 | 96 |
+| 14 | casual | 62 | isles | 1356 | 25/37 | 147 | 18/36 | 0 | 135/234 | 42 | 24 |
+| 21 | active | 112 | isles | 3549 | 32/37 | 290 | 36/36 | 6 | 185/234 | 62 | 149 |
+| 21 | casual | 69 | isles | 1803 | 26/37 | 172 | 28/36 | 2 | 148/234 | 60 | 33 |
+| 30 | active | 118 | isles | 4356 | 34/37 | 324 | 36/36 | 6 | 194/234 | 85 | 196 |
+| 30 | casual | 75 | isles | 2311 | 28/37 | 196 | 36/36 | 6 | 163/234 | 82 | 50 |
+
+Notes:
+- The active player's 34 Dawns on day 1 come from quick, cheap early
+  Dawns. They give moonstones but almost no shards, because shards pay by
+  night length. Dawns slow to 1-2 a day once each one needs a much bigger
+  night.
+- The rest of the game is spread across the remaining systems: card
+  levels, promotions, rare dreams, sets and achievements keep coming every
+  day through day 30.
+- After 30 days the active player still has 3 tree nodes, 40 achievements
+  and most helper promotions to go. The casual player has 9 nodes and 71
+  achievements left.
+- Pacing reacts strongly to small tuning changes, so rerun the simulator
+  after any change to these numbers. The simulator itself is
+  deterministic: seed 7, install on 1 January 2027.
+
 ## Not done here
 - No Android SDK was available in the build container, so the first real
   `flutter build appbundle` runs in GitHub Actions (CI). All Dart, widget,
   and server tests ran here.
+- The content-depth systems have engine, save and tests only. Screens for
+  the Moon Tree, helper cards, missions, commissions, collections, the
+  dream jar, events, town choice at Dawn and the Morning Murmur still need
+  building. The new towns' and the event's looms also need icons
+  (`harbour_*`, `isles_*`, `event_lantern_*`).

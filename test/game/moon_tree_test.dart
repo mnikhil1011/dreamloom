@@ -114,11 +114,17 @@ void main() {
         closeTo(g0, 1e-9),
       );
       expect(
-        Economy.globalMultiplier(harbourLights.copyWith(town: 1), boosted: false),
+        Economy.globalMultiplier(
+          harbourLights.copyWith(town: 1),
+          boosted: false,
+        ),
         closeTo(g0 * 1.5, 1e-9),
       );
       expect(
-        Economy.globalMultiplier(_with({'inc_golden', 'inc_starlit'}), boosted: false),
+        Economy.globalMultiplier(
+          _with({'inc_golden', 'inc_starlit'}),
+          boosted: false,
+        ),
         closeTo(g0 * 6, 1e-9),
       );
     });
@@ -133,7 +139,10 @@ void main() {
       final manual = gameWithLooms(level: 10);
       final p = Economy.payoutPerCycle(manual, 0, boosted: false);
       final fingers = manual.copyWith(skills: {'luc_fingers'});
-      expect(Economy.payoutPerCycle(fingers, 0, boosted: false), closeTo(p * 2, 1e-9));
+      expect(
+        Economy.payoutPerCycle(fingers, 0, boosted: false),
+        closeTo(p * 2, 1e-9),
+      );
       final helped = _with({'luc_fingers'});
       expect(
         Economy.payoutPerCycle(helped, 0, boosted: false),
@@ -183,9 +192,10 @@ void main() {
     });
 
     test('Tidy workshop buys the cheapest level every 10 s', () {
-      final s = gameWithLooms(level: 5, dreamlight: 1e9).copyWith(
-        skills: {'auto_tidy'},
-      );
+      final s = gameWithLooms(
+        level: 5,
+        dreamlight: 1e9,
+      ).copyWith(skills: {'auto_tidy'});
       final rng = const FixedRandomSource(0.5);
       var g = Engine.tick(s, 0.1, t0, rng);
       expect(g.stats.autoBuys, 1);
@@ -204,7 +214,10 @@ void main() {
 
     test('lucid perks', () {
       final s = _with({'luc_eyes', 'luc_long', 'luc_echo'});
-      expect(LucidMoments.minGapSeconds(s), closeTo(Lucid.minSeconds * 0.7, 1e-9));
+      expect(
+        LucidMoments.minGapSeconds(s),
+        closeTo(Lucid.minSeconds * 0.7, 1e-9),
+      );
       expect(LucidMoments.durationSeconds(s), Lucid.durationSeconds + 30);
       expect(LucidMoments.multiplierValue(s), 10);
     });
@@ -218,20 +231,35 @@ void main() {
       );
       final restless = _with({'luc_restless'}).copyWith(nightmareTimer: 0.05);
       final t = Engine.tick(restless, 0.1, t0, const FixedRandomSource(0));
-      expect(t.nightmareTimer, closeTo(Balance.nightmareMinSeconds * 0.7, 1e-9));
+      expect(
+        t.nightmareTimer,
+        closeTo(Balance.nightmareMinSeconds * 0.7, 1e-9),
+      );
     });
 
     test('jar, boost, card and commission perks', () {
-      expect(Engine.dreamJarCapacity(_with({'luc_jar'})), DreamJar.capacity + 30);
+      expect(
+        Engine.dreamJarCapacity(_with({'luc_jar'})),
+        DreamJar.capacity + 30,
+      );
       expect(Engine.boostHoursFor(_with({'luc_slumber'}), 4), 6);
       expect(Engine.boostHoursFor(base, 4), 4);
-      expect(HelperCards.levelBonus(_with({'help_words'})), closeTo(0.2, 1e-12));
       expect(
-        HelperCards.maxLevel(_with({'help_lore'}), const CardState(rarity: 0, level: 1)),
+        HelperCards.levelBonus(_with({'help_words'})),
+        closeTo(0.2, 1e-12),
+      );
+      expect(
+        HelperCards.maxLevel(
+          _with({'help_lore'}),
+          const CardState(rarity: 0, level: 1),
+        ),
         Cards.maxLevel[0] + 5,
       );
       expect(CommissionRules.slots(_with({'help_desk', 'help_desk2'})), 3);
-      expect(Perks.value(_with({'help_patron'}), PerkEffect.commissionRewardMult), 1.5);
+      expect(
+        Perks.value(_with({'help_patron'}), PerkEffect.commissionRewardMult),
+        1.5,
+      );
       expect(Perks.value(_with({'help_sense'}), PerkEffect.cardDropAdd), 1);
     });
 
@@ -244,7 +272,10 @@ void main() {
       expect(Economy.dawnGain(chorus), 12); // sqrt(150) = 12.2
       final later = t0.add(const Duration(minutes: 60));
       final plain = Engine.shardsForDawn(ready, later);
-      final song = Engine.shardsForDawn(ready.copyWith(skills: {'dawn_song'}), later);
+      final song = Engine.shardsForDawn(
+        ready.copyWith(skills: {'dawn_song'}),
+        later,
+      );
       expect(song, (plain / 1.0 * 1.5).floor());
     });
 

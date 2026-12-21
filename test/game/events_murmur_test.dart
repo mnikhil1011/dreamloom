@@ -18,8 +18,13 @@ GameState _joined() {
   return EventRules.tick(s, 0.1, _start);
 }
 
-GameState _withLooms(GameState s, List<EventLoom> looms, {double currency = 0}) =>
-    s.copyWith(event: s.event!.copyWith(looms: looms, currency: currency));
+GameState _withLooms(
+  GameState s,
+  List<EventLoom> looms, {
+  double currency = 0,
+}) => s.copyWith(
+  event: s.event!.copyWith(looms: looms, currency: currency),
+);
 
 void main() {
   group('event data', () {
@@ -39,7 +44,10 @@ void main() {
 
     test('active only inside its window', () {
       expect(Engine.activeEvent(_start), same(_e));
-      expect(Engine.activeEvent(_end.subtract(const Duration(milliseconds: 1))), same(_e));
+      expect(
+        Engine.activeEvent(_end.subtract(const Duration(milliseconds: 1))),
+        same(_e),
+      );
       expect(Engine.activeEvent(_end), isNull);
       expect(Engine.activeEvent(t0), isNull);
       expect(EventRules.timeLeft(_start), const Duration(days: 3));
@@ -68,8 +76,14 @@ void main() {
       var s = _joined();
       s = Engine.eventTapLoom(s, 0, _start);
       expect(s.event!.looms.first.running, isTrue);
-      expect(identical(Engine.eventTapLoom(s, 0, _start), s), isTrue); // running
-      expect(identical(Engine.eventTapLoom(s, 1, _start), s), isTrue); // not owned
+      expect(
+        identical(Engine.eventTapLoom(s, 0, _start), s),
+        isTrue,
+      ); // running
+      expect(
+        identical(Engine.eventTapLoom(s, 1, _start), s),
+        isTrue,
+      ); // not owned
       expect(identical(Engine.eventTapLoom(s, 9, _start), s), isTrue);
       final later = _start.add(const Duration(seconds: 3));
       s = Engine.tick(s, 3, later, _rng);
@@ -112,13 +126,21 @@ void main() {
     test('goals pay out in order as they are reached', () {
       var s = _joined();
       s = s.copyWith(stars: 0, event: s.event!.copyWith(earned: 2.5e4));
-      s = EventRules.tick(s, 0.1, _start.add(const Duration(milliseconds: 100)));
+      s = EventRules.tick(
+        s,
+        0.1,
+        _start.add(const Duration(milliseconds: 100)),
+      );
       expect(s.event!.goalsReached, 2);
       expect(s.stats.eventGoals, 2);
       expect(s.stars, 10);
       expect(s.shards, 5);
       s = s.copyWith(event: s.event!.copyWith(earned: 1e12));
-      s = EventRules.tick(s, 0.1, _start.add(const Duration(milliseconds: 200)));
+      s = EventRules.tick(
+        s,
+        0.1,
+        _start.add(const Duration(milliseconds: 200)),
+      );
       expect(s.event!.goalsReached, 7);
       expect(s.cards.values.any((c) => c.rarity == 3), isTrue);
     });
@@ -161,7 +183,10 @@ void main() {
       final settled = EventRules.tick(late, 0.1, DateTime(2027, 3, 1));
       expect(settled.event!.earned, closeTo(rate * 3600, 1e-6));
       expect(settled.event!.lastMs, _e.endMs);
-      expect(identical(EventRules.tick(settled, 0.1, DateTime(2027, 3, 2)), settled), isTrue);
+      expect(
+        identical(EventRules.tick(settled, 0.1, DateTime(2027, 3, 2)), settled),
+        isTrue,
+      );
     });
 
     test('a save naming an unknown event is left alone', () {
@@ -172,9 +197,8 @@ void main() {
     });
 
     test('a new event replaces the progress of an old one', () {
-      final s = freshGame(at: _start).copyWith(
-        event: const EventProgress(id: 'old_event', lastMs: 1),
-      );
+      final s = freshGame(at: _start)
+          .copyWith(event: const EventProgress(id: 'old_event', lastMs: 1));
       expect(EventRules.tick(s, 0.1, _start).event!.id, _e.id);
     });
 
@@ -199,11 +223,10 @@ void main() {
     test('60+ headlines, each fillable', () {
       expect(Murmurs.all.length, greaterThanOrEqualTo(60));
       expect(Murmurs.all.map((m) => m.text).toSet().length, Murmurs.all.length);
-      final vet = gameWithLooms(level: 5, helpers: true).copyWith(
-        dawnCount: 40,
-        moonstones: 12,
-        collection: {'x'},
-      );
+      final vet = gameWithLooms(
+        level: 5,
+        helpers: true,
+      ).copyWith(dawnCount: 40, moonstones: 12, collection: {'x'});
       for (final m in Murmurs.all) {
         final text = MorningMurmur.fill(vet, m.text);
         expect(text, isNot(contains('{')), reason: m.text);
@@ -214,10 +237,26 @@ void main() {
       final s = freshGame();
       final list = MorningMurmur.eligible(s, t0);
       expect(list, isNotEmpty);
-      expect(list.every((m) => m.when == MurmurWhen.always || m.when == MurmurWhen.inVillage), isTrue);
-      final harbour = s.copyWith(town: 1, dawnCount: 20, boostEndMs: ms(t0) + 1000);
+      expect(
+        list.every(
+          (m) => m.when == MurmurWhen.always || m.when == MurmurWhen.inVillage,
+        ),
+        isTrue,
+      );
+      final harbour = s.copyWith(
+        town: 1,
+        dawnCount: 20,
+        boostEndMs: ms(t0) + 1000,
+      );
       final h = MorningMurmur.eligible(harbour, t0).map((m) => m.when).toSet();
-      expect(h, containsAll([MurmurWhen.inHarbour, MurmurWhen.manyDawns, MurmurWhen.boosted]));
+      expect(
+        h,
+        containsAll([
+          MurmurWhen.inHarbour,
+          MurmurWhen.manyDawns,
+          MurmurWhen.boosted,
+        ]),
+      );
       expect(h, isNot(contains(MurmurWhen.inVillage)));
       final isles = s.copyWith(town: 2);
       expect(
@@ -229,19 +268,27 @@ void main() {
     test('the headline holds for a while, then changes', () {
       final s = gameWithLooms(level: 3, helpers: true).copyWith(dawnCount: 3);
       final slot = Murmurs.changeMinutes * 60000;
-      final start = DateTime.fromMillisecondsSinceEpoch((ms(t0) ~/ slot) * slot);
+      final start = DateTime.fromMillisecondsSinceEpoch(
+        (ms(t0) ~/ slot) * slot,
+      );
       final a = Engine.murmur(s, start);
       expect(Engine.murmur(s, start.add(const Duration(minutes: 179))), a);
       final seen = {
         for (var k = 0; k < 20; k++)
-          Engine.murmur(s, start.add(Duration(minutes: Murmurs.changeMinutes * k))),
+          Engine.murmur(
+            s,
+            start.add(Duration(minutes: Murmurs.changeMinutes * k)),
+          ),
       };
       expect(seen.length, greaterThan(5));
     });
 
     test('fills in the player\'s newest helper and town', () {
       final s = gameWithOneLoom(2, helper: true).copyWith(dawnCount: 4);
-      final text = MorningMurmur.fill(s, '{helper} of the {loom} in {town}, {dawns}');
+      final text = MorningMurmur.fill(
+        s,
+        '{helper} of the {loom} in {town}, {dawns}',
+      );
       expect(
         text,
         '${Balance.looms[2].helperName} of the ${Balance.looms[2].name} in Village, 4'

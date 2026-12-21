@@ -17,6 +17,7 @@ int _townIndex(Object? v) {
   final t = _i(v);
   return t >= 0 && t < Towns.all.length ? t : 0;
 }
+
 bool _b(Object? v, [bool fallback = false]) => v is bool ? v : fallback;
 Set<String> _set(Object? v) =>
     v is List ? v.whereType<String>().toSet() : <String>{};
