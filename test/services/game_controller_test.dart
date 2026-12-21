@@ -203,6 +203,33 @@ void main() {
       h.dispose();
     });
 
+    test('killed before Collect: the away time also counts for the '
+        'rare-dream meter', () async {
+      final saved = readyGame(start).copyWith(
+        looms: [
+          const LoomState(level: 1, hasHelper: true),
+          for (var i = 1; i < 8; i++) const LoomState(),
+        ],
+        lastSeenMs: start
+            .subtract(const Duration(hours: 1))
+            .millisecondsSinceEpoch,
+      );
+      final h = Harness(save: saved);
+      await h.start();
+      final report = h.model.welcomeBack!;
+      final collected = Engine.collectOffline(h.game, report);
+      expect(collected.rareMeter, greaterThan(h.game.rareMeter));
+      await h.c.onPause();
+      final text = h.saveService.text!;
+      h.dispose();
+
+      final h2 = Harness(save: decodeSave(text));
+      await h2.start();
+      expect(h2.game.dreamlight, closeTo(collected.dreamlight, 1));
+      expect(h2.game.rareMeter, closeTo(collected.rareMeter, 1e-6));
+      h2.dispose();
+    });
+
     test('an uncollected Welcome back survives the app being killed', () async {
       final saved = readyGame(start).copyWith(
         looms: [

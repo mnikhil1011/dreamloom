@@ -301,7 +301,9 @@ class GameController extends Notifier<AppModel> {
   /// killed) before tapping Collect would lose them for good.
   GameState get _gameToSave {
     final report = state.welcomeBack;
-    return report == null ? game : Engine.addEarnings(game, report.earned);
+    // Same as tapping Collect: dreamlight, commission progress and the
+    // rare-dream meter.
+    return report == null ? game : Engine.collectOffline(game, report);
   }
 
   Future<void> _save() async {
