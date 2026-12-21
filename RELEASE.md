@@ -116,3 +116,10 @@ workflow from the Actions tab and download the `.aab` artifact.
       mute settings, largest font size, 360 dp screen
 - [ ] Pre-launch report: no crashes or accessibility errors
 - [ ] `docs/app-ads.txt` published with your publisher ID
+
+## Test APK for trying the game on a phone
+
+Actions tab > "Test APK" > Run workflow, with a build number. It runs the
+tests, builds a release-mode APK signed with the debug key (test ads,
+Firebase off, no secrets) and attaches it to a pre-release named
+"Test build N". Open that release page on the phone to download and install.
