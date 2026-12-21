@@ -1,0 +1,496 @@
+/// Saved state of the content-depth systems. Immutable, like GameState.
+library;
+
+import '../../config/content.dart';
+
+double readDouble(Object? v, [double fallback = 0]) =>
+    v is num && v.isFinite ? v.toDouble() : fallback;
+int readInt(Object? v, [int fallback = 0]) => v is num ? v.toInt() : fallback;
+bool readBool(Object? v, [bool fallback = false]) => v is bool ? v : fallback;
+Map<String, Object?> readMap(Object? v) =>
+    v is Map ? v.cast<String, Object?>() : const {};
+List<Map<String, Object?>> readMaps(Object? v) => [
+  if (v is List)
+    for (final e in v)
+      if (e is Map) e.cast<String, Object?>(),
+];
+List<int> readInts(Object? v, int length) {
+  final raw = v is List ? v : const [];
+  return List.unmodifiable([
+    for (var i = 0; i < length; i++) i < raw.length ? readInt(raw[i]) : 0,
+  ]);
+}
+
+bool _listEq<T>(List<T> a, List<T> b) {
+  if (a.length != b.length) return false;
+  for (var i = 0; i < a.length; i++) {
+    if (a[i] != b[i]) return false;
+  }
+  return true;
+}
+
+/// One helper's card progress. Permanent (survives Dawn).
+class CardState {
+  const CardState({this.rarity = 0, this.level = 0, this.copies = 0});
+
+  /// Best rarity received (index into [Rarity]); sets the max level.
+  final int rarity;
+
+  /// 0 until the first card arrives.
+  final int level;
+
+  /// Spare copies towards the next level.
+  final int copies;
+
+  Rarity get rarityEnum => Rarity.values[rarity.clamp(0, 3)];
+
+  CardState copyWith({int? rarity, int? level, int? copies}) => CardState(
+    rarity: rarity ?? this.rarity,
+    level: level ?? this.level,
+    copies: copies ?? this.copies,
+  );
+
+  Map<String, Object?> toJson() => {
+    'rarity': rarity,
+    'level': level,
+    'copies': copies,
+  };
+
+  factory CardState.fromJson(Map<String, Object?> json) => CardState(
+    rarity: readInt(json['rarity']).clamp(0, 3),
+    level: readInt(json['level']),
+    copies: readInt(json['copies']),
+  );
+
+  @override
+  bool operator ==(Object other) =>
+      other is CardState &&
+      other.rarity == rarity &&
+      other.level == level &&
+      other.copies == copies;
+
+  @override
+  int get hashCode => Object.hash(rarity, level, copies);
+}
+
+/// One daily or weekly mission.
+class Mission {
+  const Mission({
+    required this.templateId,
+    required this.target,
+    this.baseline = 0,
+    this.progress = 0,
+    this.claimed = false,
+    this.seed = 0,
+  });
+
+  final String templateId;
+  final double target;
+
+  /// Counter value when the mission was set (counter metrics).
+  final double baseline;
+
+  /// Highest progress seen (latched, so a Dawn never undoes it).
+  final double progress;
+  final bool claimed;
+
+  /// Picks which helpers get the reward's cards.
+  final int seed;
+
+  bool get done => progress >= target;
+
+  Mission copyWith({double? progress, bool? claimed}) => Mission(
+    templateId: templateId,
+    target: target,
+    baseline: baseline,
+    progress: progress ?? this.progress,
+    claimed: claimed ?? this.claimed,
+    seed: seed,
+  );
+
+  Map<String, Object?> toJson() => {
+    'templateId': templateId,
+    'target': target,
+    'baseline': baseline,
+    'progress': progress,
+    'claimed': claimed,
+    'seed': seed,
+  };
+
+  factory Mission.fromJson(Map<String, Object?> json) => Mission(
+    templateId: json['templateId'] is String
+        ? json['templateId'] as String
+        : '',
+    target: readDouble(json['target'], 1),
+    baseline: readDouble(json['baseline']),
+    progress: readDouble(json['progress']),
+    claimed: readBool(json['claimed']),
+    seed: readInt(json['seed']),
+  );
+
+  @override
+  bool operator ==(Object other) =>
+      other is Mission &&
+      other.templateId == templateId &&
+      other.target == target &&
+      other.baseline == baseline &&
+      other.progress == progress &&
+      other.claimed == claimed &&
+      other.seed == seed;
+
+  @override
+  int get hashCode =>
+      Object.hash(templateId, target, baseline, progress, claimed, seed);
+}
+
+/// Today's and this week's missions.
+class MissionBoard {
+  const MissionBoard({
+    this.day = -1,
+    this.week = -1,
+    this.daily = const [],
+    this.weekly = const [],
+  });
+
+  /// Day index (as for the chest) the daily missions belong to.
+  final int day;
+
+  /// Week index the weekly missions belong to.
+  final int week;
+  final List<Mission> daily;
+  final List<Mission> weekly;
+
+  MissionBoard copyWith({
+    int? day,
+    int? week,
+    List<Mission>? daily,
+    List<Mission>? weekly,
+  }) => MissionBoard(
+    day: day ?? this.day,
+    week: week ?? this.week,
+    daily: daily ?? this.daily,
+    weekly: weekly ?? this.weekly,
+  );
+
+  Map<String, Object?> toJson() => {
+    'day': day,
+    'week': week,
+    'daily': [for (final m in daily) m.toJson()],
+    'weekly': [for (final m in weekly) m.toJson()],
+  };
+
+  factory MissionBoard.fromJson(Map<String, Object?> json) => MissionBoard(
+    day: readInt(json['day'], -1),
+    week: readInt(json['week'], -1),
+    daily: List.unmodifiable(readMaps(json['daily']).map(Mission.fromJson)),
+    weekly: List.unmodifiable(readMaps(json['weekly']).map(Mission.fromJson)),
+  );
+
+  @override
+  bool operator ==(Object other) =>
+      other is MissionBoard &&
+      other.day == day &&
+      other.week == week &&
+      _listEq(other.daily, daily) &&
+      _listEq(other.weekly, weekly);
+
+  @override
+  int get hashCode =>
+      Object.hash(day, week, Object.hashAll(daily), Object.hashAll(weekly));
+}
+
+/// A townsperson's request. Offered until accepted or declined; once
+/// accepted it must be finished before [deadlineMs].
+class Commission {
+  const Commission({
+    required this.seq,
+    required this.town,
+    required this.loom,
+    required this.kind,
+    required this.target,
+    required this.durationMs,
+    required this.reward,
+    this.acceptedMs = 0,
+    this.progress = 0,
+  });
+
+  /// Running number; also the seed for its rewards.
+  final int seq;
+  final int town;
+  final int loom;
+  final CommissionKind kind;
+
+  /// Dreamlight to produce, or the level to reach.
+  final double target;
+  final int durationMs;
+  final Reward reward;
+
+  /// 0 while only offered.
+  final int acceptedMs;
+
+  /// Dreamlight produced since accepting, or the best level reached.
+  final double progress;
+
+  bool get accepted => acceptedMs > 0;
+  bool get done => accepted && progress >= target;
+  int get deadlineMs => acceptedMs + durationMs;
+
+  Commission copyWith({int? acceptedMs, double? progress}) => Commission(
+    seq: seq,
+    town: town,
+    loom: loom,
+    kind: kind,
+    target: target,
+    durationMs: durationMs,
+    reward: reward,
+    acceptedMs: acceptedMs ?? this.acceptedMs,
+    progress: progress ?? this.progress,
+  );
+
+  Map<String, Object?> toJson() => {
+    'seq': seq,
+    'town': town,
+    'loom': loom,
+    'kind': kind.name,
+    'target': target,
+    'durationMs': durationMs,
+    'stars': reward.stars,
+    'shards': reward.shards,
+    'cards': reward.cards,
+    'cardRarity': reward.cardRarity.index,
+    'acceptedMs': acceptedMs,
+    'progress': progress,
+  };
+
+  factory Commission.fromJson(Map<String, Object?> json) => Commission(
+    seq: readInt(json['seq']),
+    town: readInt(json['town']).clamp(0, 2),
+    loom: readInt(json['loom']).clamp(0, 7),
+    kind: CommissionKind.values.firstWhere(
+      (k) => k.name == json['kind'],
+      orElse: () => CommissionKind.produce,
+    ),
+    target: readDouble(json['target'], 1),
+    durationMs: readInt(json['durationMs']),
+    reward: Reward(
+      stars: readInt(json['stars']),
+      shards: readInt(json['shards']),
+      cards: readInt(json['cards']),
+      cardRarity: Rarity.values[readInt(json['cardRarity']).clamp(0, 3)],
+    ),
+    acceptedMs: readInt(json['acceptedMs']),
+    progress: readDouble(json['progress']),
+  );
+
+  @override
+  bool operator ==(Object other) =>
+      other is Commission &&
+      other.seq == seq &&
+      other.town == town &&
+      other.loom == loom &&
+      other.kind == kind &&
+      other.target == target &&
+      other.durationMs == durationMs &&
+      other.reward == reward &&
+      other.acceptedMs == acceptedMs &&
+      other.progress == progress;
+
+  @override
+  int get hashCode => Object.hash(
+    seq,
+    town,
+    loom,
+    kind,
+    target,
+    durationMs,
+    reward,
+    acceptedMs,
+    progress,
+  );
+}
+
+/// Lucid moments: when the next appears, how long the current one stays
+/// tappable, and when the bonus from the last one ends.
+class LucidState {
+  const LucidState({this.nextMs = 0, this.visibleUntilMs = 0, this.endMs = 0});
+
+  /// 0 = not scheduled yet (scheduled on the first tick after the tutorial).
+  final int nextMs;
+  final int visibleUntilMs;
+  final int endMs;
+
+  LucidState copyWith({int? nextMs, int? visibleUntilMs, int? endMs}) =>
+      LucidState(
+        nextMs: nextMs ?? this.nextMs,
+        visibleUntilMs: visibleUntilMs ?? this.visibleUntilMs,
+        endMs: endMs ?? this.endMs,
+      );
+
+  Map<String, Object?> toJson() => {
+    'nextMs': nextMs,
+    'visibleUntilMs': visibleUntilMs,
+    'endMs': endMs,
+  };
+
+  factory LucidState.fromJson(Map<String, Object?> json) => LucidState(
+    nextMs: readInt(json['nextMs']),
+    visibleUntilMs: readInt(json['visibleUntilMs']),
+    endMs: readInt(json['endMs']),
+  );
+
+  @override
+  bool operator ==(Object other) =>
+      other is LucidState &&
+      other.nextMs == nextMs &&
+      other.visibleUntilMs == visibleUntilMs &&
+      other.endMs == endMs;
+
+  @override
+  int get hashCode => Object.hash(nextMs, visibleUntilMs, endMs);
+}
+
+/// One loom of an event's mini-town (same shape as a town loom).
+class EventLoom {
+  const EventLoom({
+    this.level = 0,
+    this.progress = 0,
+    this.running = false,
+    this.hasHelper = false,
+  });
+
+  final int level;
+  final double progress;
+  final bool running;
+  final bool hasHelper;
+
+  bool get owned => level > 0;
+
+  EventLoom copyWith({
+    int? level,
+    double? progress,
+    bool? running,
+    bool? hasHelper,
+  }) => EventLoom(
+    level: level ?? this.level,
+    progress: progress ?? this.progress,
+    running: running ?? this.running,
+    hasHelper: hasHelper ?? this.hasHelper,
+  );
+
+  Map<String, Object?> toJson() => {
+    'level': level,
+    'progress': progress,
+    'running': running,
+    'hasHelper': hasHelper,
+  };
+
+  factory EventLoom.fromJson(Map<String, Object?> json) => EventLoom(
+    level: readInt(json['level']),
+    progress: readDouble(json['progress']),
+    running: readBool(json['running']),
+    hasHelper: readBool(json['hasHelper']),
+  );
+
+  @override
+  bool operator ==(Object other) =>
+      other is EventLoom &&
+      other.level == level &&
+      other.progress == progress &&
+      other.running == running &&
+      other.hasHelper == hasHelper;
+
+  @override
+  int get hashCode => Object.hash(level, progress, running, hasHelper);
+}
+
+/// Progress in the current (or last) event.
+class EventProgress {
+  const EventProgress({
+    required this.id,
+    this.currency = 0,
+    this.earned = 0,
+    this.looms = const [],
+    this.goalsReached = 0,
+    this.lastMs = 0,
+  });
+
+  final String id;
+
+  /// Spendable event currency.
+  final double currency;
+
+  /// Event currency earned in total (goals measure this).
+  final double earned;
+  final List<EventLoom> looms;
+
+  /// Goals reached so far (goals are reached in order).
+  final int goalsReached;
+
+  /// When event looms last ran (offline time is credited from here).
+  final int lastMs;
+
+  EventProgress copyWith({
+    double? currency,
+    double? earned,
+    List<EventLoom>? looms,
+    int? goalsReached,
+    int? lastMs,
+  }) => EventProgress(
+    id: id,
+    currency: currency ?? this.currency,
+    earned: earned ?? this.earned,
+    looms: looms ?? this.looms,
+    goalsReached: goalsReached ?? this.goalsReached,
+    lastMs: lastMs ?? this.lastMs,
+  );
+
+  EventProgress withLoom(int i, EventLoom loom) {
+    final list = List<EventLoom>.of(looms);
+    list[i] = loom;
+    return copyWith(looms: List.unmodifiable(list));
+  }
+
+  Map<String, Object?> toJson() => {
+    'id': id,
+    'currency': currency,
+    'earned': earned,
+    'looms': [for (final l in looms) l.toJson()],
+    'goalsReached': goalsReached,
+    'lastMs': lastMs,
+  };
+
+  static EventProgress? fromJson(Object? raw) {
+    if (raw is! Map) return null;
+    final json = raw.cast<String, Object?>();
+    final id = json['id'];
+    if (id is! String) return null;
+    return EventProgress(
+      id: id,
+      currency: readDouble(json['currency']),
+      earned: readDouble(json['earned']),
+      looms: List.unmodifiable(readMaps(json['looms']).map(EventLoom.fromJson)),
+      goalsReached: readInt(json['goalsReached']),
+      lastMs: readInt(json['lastMs']),
+    );
+  }
+
+  @override
+  bool operator ==(Object other) =>
+      other is EventProgress &&
+      other.id == id &&
+      other.currency == currency &&
+      other.earned == earned &&
+      _listEq(other.looms, looms) &&
+      other.goalsReached == goalsReached &&
+      other.lastMs == lastMs;
+
+  @override
+  int get hashCode => Object.hash(
+    id,
+    currency,
+    earned,
+    Object.hashAll(looms),
+    goalsReached,
+    lastMs,
+  );
+}

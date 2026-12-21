@@ -102,7 +102,7 @@ Future<void> main() async {
           ? DebugGeography.debugGeographyEea
           : null,
     ),
-    billing: PlayBilling(consumables: Balance.starPacks.keys.toSet()),
+    billing: PlayBilling(consumables: Balance.consumableProducts),
     audio: GameAudio(),
     haptics: const SystemHaptics(),
     share: const SystemShare(),

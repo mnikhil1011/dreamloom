@@ -1,0 +1,103 @@
+import 'dart:math' as math;
+
+import '../../config/collections.dart';
+import '../../config/moon_tree.dart';
+import '../model/game_state.dart';
+
+/// Combines the perks of owned Moon Tree nodes and completed rare-dream
+/// sets. Multiplier effects multiply (1 when none); the rest add (0).
+abstract final class Perks {
+  static const Set<PerkEffect> _multipliers = {
+    PerkEffect.incomeMult,
+    PerkEffect.townIncomeMult,
+    PerkEffect.manualMult,
+    PerkEffect.offlineMult,
+    PerkEffect.helperCostMult,
+    PerkEffect.lucidFrequency,
+    PerkEffect.nightmareRewardMult,
+    PerkEffect.nightmareFrequency,
+    PerkEffect.boostDurationMult,
+    PerkEffect.commissionRewardMult,
+    PerkEffect.rareDropMult,
+    PerkEffect.moonstoneYieldMult,
+    PerkEffect.shardDawnMult,
+    PerkEffect.highTideMult,
+  };
+
+  static bool isMultiplier(PerkEffect e) => _multipliers.contains(e);
+
+  /// Every active perk: owned skill nodes, then completed sets.
+  static List<Perk> active(GameState s) => _cache(s).perks;
+
+  /// Combined value of [effect]. For per-town effects pass the town as
+  /// [param]; perks with another param are ignored.
+  static double value(GameState s, PerkEffect effect, {int? param}) {
+    final c = _cache(s);
+    if (param == null) {
+      return c.totals[effect] ?? (isMultiplier(effect) ? 1.0 : 0.0);
+    }
+    var v = isMultiplier(effect) ? 1.0 : 0.0;
+    for (final p in c.perks) {
+      if (p.effect != effect || p.param != param) continue;
+      v = isMultiplier(effect) ? v * p.value : v + p.value;
+    }
+    return v;
+  }
+
+  /// Night-start loom levels: (how many looms, at which level).
+  static ({int looms, int level}) startLevels(GameState s) {
+    var looms = 0;
+    var level = 0;
+    for (final p in active(s)) {
+      if (p.effect != PerkEffect.startLevels) continue;
+      looms = math.max(looms, p.param);
+      level = math.max(level, p.value.round());
+    }
+    return (looms: looms, level: level);
+  }
+
+  /// Seconds between auto-buys, or null without the perk.
+  static double? autoBuySeconds(GameState s) {
+    double? best;
+    for (final p in active(s)) {
+      if (p.effect != PerkEffect.autoBuySeconds) continue;
+      best = best == null ? p.value : math.min(best, p.value);
+    }
+    return best;
+  }
+
+  /// Sets whose six dreams have all been found.
+  static List<DreamSet> completedSets(GameState s) => [
+    for (final set in Collections.sets)
+      if (set.dreams.every((d) => s.collection.contains(d.id))) set,
+  ];
+
+  static final Expando<_PerkCache> _bySkills = Expando('perks');
+
+  static _PerkCache _cache(GameState s) {
+    final hit = _bySkills[s.skills];
+    if (hit != null && identical(hit.collection, s.collection)) return hit;
+    final perks = <Perk>[
+      for (final id in s.skills)
+        if (MoonTree.byId[id] case final node?) node.perk,
+      for (final set in completedSets(s)) set.bonus,
+    ];
+    final totals = <PerkEffect, double>{};
+    for (final p in perks) {
+      final mult = isMultiplier(p.effect);
+      final prev = totals[p.effect] ?? (mult ? 1.0 : 0.0);
+      totals[p.effect] = mult ? prev * p.value : prev + p.value;
+    }
+    final cache = _PerkCache(s.collection, perks, totals);
+    _bySkills[s.skills] = cache;
+    return cache;
+  }
+}
+
+class _PerkCache {
+  _PerkCache(this.collection, this.perks, this.totals);
+
+  final Set<String> collection;
+  final List<Perk> perks;
+  final Map<PerkEffect, double> totals;
+}

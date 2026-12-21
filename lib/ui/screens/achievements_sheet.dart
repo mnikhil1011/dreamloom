@@ -4,7 +4,6 @@ import 'package:material_ui/material_ui.dart';
 import '../../app/game_controller.dart';
 import '../../app/theme.dart';
 import '../../config/balance.dart';
-import '../../core/number_format.dart';
 import '../../game/engine/engine.dart';
 import '../widgets/common.dart';
 
@@ -83,21 +82,5 @@ class AchievementsSheet extends ConsumerWidget {
     );
   }
 
-  static String _describe(AchievementDef a) {
-    final n = formatNumber(a.target);
-    return switch (a.kind) {
-      AchievementKind.ownLoom => 'Unlock ${Balance.looms[a.loomIndex].name}',
-      AchievementKind.anyLoomLevel => 'Get any loom to level $n',
-      AchievementKind.allLoomsLevel => 'Get every loom to level $n',
-      AchievementKind.helpers =>
-        a.target == 1 ? 'Hire a helper' : 'Hire $n helpers',
-      AchievementKind.upgradesBought => 'Buy $n loom upgrades',
-      AchievementKind.dawns =>
-        a.target == 1 ? 'Reach your first Dawn' : 'Reach $n Dawns',
-      AchievementKind.totalEarned => 'Earn $n dreamlight in total',
-      AchievementKind.taps => 'Spin looms by hand $n times',
-      AchievementKind.nightmares => 'Chase off $n nightmares',
-      AchievementKind.chestStreak => 'Claim the daily chest $n days in a row',
-    };
-  }
+  static String _describe(AchievementDef a) => Engine.achievementText(a);
 }

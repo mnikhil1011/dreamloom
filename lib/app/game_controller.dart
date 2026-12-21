@@ -515,7 +515,12 @@ class GameController extends Notifier<AppModel> {
     // If the player was away again while the ad played, that time was
     // added to this pop-up: it is paid too, at x1.
     final later = math.max(0.0, current.earned - report.earned);
-    _set(Engine.addEarnings(game, report.earned * multiplier + later));
+    _set(
+      Engine.addEarnings(
+        Engine.collectOffline(game, report, multiplier: multiplier),
+        later,
+      ),
+    );
     state = state.copyWith(clearWelcomeBack: true);
     _feedback(Sfx.buy);
     unawaited(
@@ -615,7 +620,7 @@ class GameController extends Notifier<AppModel> {
           await _s.billing.available &&
           await _s.billing.buy(
             id,
-            consumable: Balance.starPacks.containsKey(id),
+            consumable: Balance.consumableProducts.contains(id),
           );
     } catch (e, st) {
       unawaited(_s.analytics.recordError(e, st, reason: 'purchase_start'));
@@ -670,10 +675,11 @@ class GameController extends Notifier<AppModel> {
         // so Play never refunds a purchase the player received.
         await _complete(e);
       case PurchaseStatus.restored
-          when Balance.starPacks.containsKey(e.productId) || !e.acknowledged:
-        // An unconsumed star pack (e.g. the app died before consuming it),
-        // or a one-time product Play hasn't acknowledged yet (paid while
-        // the app was closed), comes back from restore: it was never
+          when Balance.consumableProducts.contains(e.productId) ||
+              !e.acknowledged:
+        // An unconsumed consumable (e.g. the app died before consuming
+        // it), or a one-time product Play hasn't acknowledged yet (paid
+        // while the app was closed), comes back from restore: it was never
         // granted, so grant it in full once by token, then complete it.
         final before = game;
         _set(Engine.grantPurchase(before, e.productId, e.token, _now));

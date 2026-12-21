@@ -23,9 +23,12 @@ final DateTime appStart = DateTime(2027, 3, 10, 12);
 GameState quietGame({double dreamlight = 0, DateTime? now}) {
   final t = now ?? appStart;
   final g = Engine.skipTutorial(GameState.initial(t.millisecondsSinceEpoch), t);
+  // The chest is claimed only to keep its pop-up away; its helper card
+  // (content depth) is dropped so loom output stays at the base numbers.
   return Engine.claimChest(g, t).copyWith(
     dreamlight: dreamlight,
     stars: 0,
+    cards: const {},
     hintsSeen: {'upgrade', 'dawn', 'shop'},
   );
 }

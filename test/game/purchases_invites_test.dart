@@ -76,7 +76,8 @@ void main() {
     });
 
     test('product id lists', () {
-      expect(Engine.allProducts.length, 7);
+      // Design change: the dream jar (a consumable) makes 8.
+      expect(Engine.allProducts.length, 8);
       expect(Engine.oneTimeProducts, {
         'remove_ads',
         'starter_pack',

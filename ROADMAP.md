@@ -50,6 +50,9 @@ Fixes from crash reports, the pre-launch report and reviews only.
   first helper by minute 20, first Dawn at 60–120 minutes.
 
 ## 1.1: about a month after launch
+- **Nightmare Hunt**: a short grid puzzle where the player clears
+  nightmares from a board for shards and cards. It reuses the nightmare
+  art and gives the daily session a skill-based extra.
 - **Remote balance tuning** with Firebase Remote Config: the numbers in
   `lib/config/balance.dart` become defaults that the server can override,
   with the simulator run against any new values before they go live.
@@ -62,7 +65,14 @@ Fixes from crash reports, the pre-launch report and reviews only.
   the first ten minutes with real data.
 
 ## 1.2: month 2
-- **Second town, Harbour City**, opened at the 3rd Dawn, with 8 new looms.
+- **Towns and content screens.** The engine for Harbour City, the
+  Floating Isles, the Moon Tree, helper cards, missions, commissions,
+  collections, the dream jar and events is done (see DECISIONS.md,
+  "Content depth"). This release ships their screens.
+- **Monthly Night Pass**: a free track and a paid track of rewards for
+  missions and Dawns, reset monthly.
+- **Weaver outfits and charm slots**: cosmetic outfits, and charms that
+  hold small perks, bought with stars or earned from events.
 - **Full Moon weekend**: an event with double earnings.
 - **Music**: one licensed or CC0 night-time track. The Music toggle in
   Settings comes back with it (hidden until then; the saved setting is
@@ -70,7 +80,9 @@ Fixes from crash reports, the pre-launch report and reviews only.
 
 ## 1.3: month 3
 - **Cloud save and achievements** through Play Games Services.
-- **Weekly leaderboard** for dreamlight earned.
+- **Weekly dream leagues** of about 30 players at a similar stage,
+  ranked by event-style points, with promotion and relegation. These
+  replace the plain weekly leaderboard.
 
 ## 1.4: month 4
 - **Cosmetic town themes** (lantern festival, snowy night) for stars or
