@@ -123,6 +123,11 @@ class GameController extends Notifier<AppModel> {
   bool _started = false;
   bool _syncingInvites = false;
 
+  /// A rewarded ad is loading or on screen. Further ad requests (a double
+  /// tap, or a second button while the first ad loads) are ignored, so the
+  /// player never sits through an ad that can't pay out.
+  bool _adInFlight = false;
+
   @override
   AppModel build() {
     _s = ref.watch(servicesProvider);
@@ -455,6 +460,16 @@ class GameController extends Notifier<AppModel> {
   /// when the reward should be granted.
   Future<bool> _rewardedAd(AdPlacement placement) async {
     if (game.removeAds) return true;
+    if (_adInFlight) return false;
+    _adInFlight = true;
+    try {
+      return await _showRewardedAd(placement);
+    } finally {
+      _adInFlight = false;
+    }
+  }
+
+  Future<bool> _showRewardedAd(AdPlacement placement) async {
     final p = {'placement': placement.name};
     unawaited(_s.analytics.logEvent(Events.adOfferShown, p));
     AdOutcome outcome;
@@ -483,7 +498,7 @@ class GameController extends Notifier<AppModel> {
   /// If the ad isn't available the player still collects x1.
   Future<void> collectWelcomeBack({required bool doubled}) async {
     final report = state.welcomeBack;
-    if (report == null) return;
+    if (report == null || _adInFlight) return;
     var multiplier = 1.0;
     if (doubled && await _rewardedAd(AdPlacement.welcomeBack)) {
       multiplier = Balance.offlineDoubleMultiplier;
