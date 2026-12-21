@@ -176,6 +176,57 @@ void main() {
       h.dispose();
     });
 
+    test('an uncollected Welcome back survives the app being killed', () async {
+      final saved = readyGame(start).copyWith(
+        looms: [
+          const LoomState(level: 1, hasHelper: true),
+          for (var i = 1; i < 8; i++) const LoomState(),
+        ],
+        lastSeenMs: start
+            .subtract(const Duration(hours: 1))
+            .millisecondsSinceEpoch,
+      );
+      final h = Harness(save: saved);
+      await h.start();
+      expect(h.model.welcomeBack!.earned, closeTo(3600, 1));
+      // The player leaves without tapping Collect and Android kills the
+      // app in the background.
+      await h.c.onPause();
+      final text = h.saveService.text!;
+      expect(h.game.dreamlight, 0, reason: 'still waiting in the pop-up');
+      h.dispose();
+
+      final h2 = Harness(save: decodeSave(text));
+      await h2.start();
+      expect(
+        h2.game.dreamlight,
+        closeTo(3600, 1),
+        reason: 'the hour away is kept (at x1)',
+      );
+      expect(h2.model.welcomeBack, isNull, reason: 'not paid twice');
+      h2.dispose();
+    });
+
+    test('Collect after a save in between pays once', () async {
+      final saved = readyGame(start).copyWith(
+        looms: [
+          const LoomState(level: 1, hasHelper: true),
+          for (var i = 1; i < 8; i++) const LoomState(),
+        ],
+        lastSeenMs: start
+            .subtract(const Duration(hours: 1))
+            .millisecondsSinceEpoch,
+      );
+      final h = Harness(save: saved);
+      await h.start();
+      await h.c.saveNow(); // e.g. the 30 s autosave while the pop-up is open
+      await h.c.collectWelcomeBack(doubled: true);
+      expect(h.game.dreamlight, closeTo(7200, 1));
+      await h.c.saveNow();
+      expect(decodeSave(h.saveService.text!).dreamlight, closeTo(7200, 1));
+      h.dispose();
+    });
+
     test('the ticker stops in the background and restarts on resume', () async {
       final h = Harness(save: readyGame(start), autoTick: true);
       await h.start();

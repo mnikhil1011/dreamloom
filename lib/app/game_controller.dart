@@ -284,11 +284,20 @@ class GameController extends Notifier<AppModel> {
     }
   }
 
+  /// What goes to disk: the game, plus an uncollected Welcome back at x1.
+  /// The pop-up's earnings live only in memory and last-seen has already
+  /// moved on, so without this a player who leaves (or whose app is
+  /// killed) before tapping Collect would lose them for good.
+  GameState get _gameToSave {
+    final report = state.welcomeBack;
+    return report == null ? game : Engine.addEarnings(game, report.earned);
+  }
+
   Future<void> _save() async {
     if (!state.loaded) return;
     _lastSave = _now;
     try {
-      await _s.save.save(game);
+      await _s.save.save(_gameToSave);
     } catch (e, st) {
       unawaited(_s.analytics.recordError(e, st, reason: 'save_write'));
     }
