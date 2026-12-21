@@ -39,5 +39,6 @@ Regenerate assets: `python3 tool/gen_svgs.py`, `python3 tool/gen_sounds.py`,
 `node tool/render_icons.js`, `CAPTURE_SCREENSHOTS=1 flutter test test/screenshots`,
 `python3 tool/build_site.py you@example.com`.
 
-See [RELEASE.md](RELEASE.md) to ship and [DECISIONS.md](DECISIONS.md) for
+See [RELEASE.md](RELEASE.md) to ship, [ROADMAP.md](ROADMAP.md) for what comes
+next and how releases are branched, and [DECISIONS.md](DECISIONS.md) for
 choices made during the build.

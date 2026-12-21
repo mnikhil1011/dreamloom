@@ -73,8 +73,10 @@ Use that address as the website and `…/privacy.html` as the privacy policy
 in Play Console, and as `SITE_URL` in `config/release.env`.
 
 ## 5. Build the signed bundle
-Before each release raise the version in `pubspec.yaml`
-(`version: 1.0.1+2`: name 1.0.1, versionCode 2; the code must always go up).
+Before each release raise the version in `pubspec.yaml`. The versionCode
+is `major*10000 + minor*100 + patch`, so `1.0.1` is `version: 1.0.1+10001`
+and `1.1.0` is `version: 1.1.0+10100`; `tool/check_version.sh` (run by CI)
+enforces it. Branches and tags are described in ROADMAP.md.
 ```
 flutter clean
 flutter pub get

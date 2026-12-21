@@ -21,6 +21,8 @@ jobs:
           flutter-version: '3.50.3'
           cache: true
       - run: flutter pub get
+      - name: Version code follows the release rules
+        run: tool/check_version.sh
       - name: Format
         run: dart format --output=none --set-exit-if-changed lib test tool integration_test
       - name: Analyze

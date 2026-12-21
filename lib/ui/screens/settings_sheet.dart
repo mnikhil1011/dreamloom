@@ -9,6 +9,10 @@ import '../widgets/common.dart';
 import 'credits_screen.dart';
 import 'dialogs.dart';
 
+/// Whether the game ships a music track yet. Until it does, Settings
+/// shows no Music toggle, so no switch does nothing.
+const bool hasMusic = false;
+
 class SettingsSheet extends ConsumerStatefulWidget {
   const SettingsSheet({super.key});
 
@@ -53,12 +57,15 @@ class _SettingsSheetState extends ConsumerState<SettingsSheet> {
                 st.sound,
                 (v) => c.updateSettings((s) => s.copyWith(sound: v)),
               ),
-              toggle(
-                'set-music',
-                'Music',
-                st.music,
-                (v) => c.updateSettings((s) => s.copyWith(music: v)),
-              ),
+              // Music launches later (SPEC.md asset list); the toggle comes
+              // back with the first track. The saved setting is kept.
+              if (hasMusic)
+                toggle(
+                  'set-music',
+                  'Music',
+                  st.music,
+                  (v) => c.updateSettings((s) => s.copyWith(music: v)),
+                ),
               toggle(
                 'set-haptics',
                 'Vibration',

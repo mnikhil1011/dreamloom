@@ -269,6 +269,15 @@ void main() {
     expect(h.game.tutorialStep, 0);
   });
 
+  testWidgets('no Music toggle until the game has music', (tester) async {
+    final h = AppHarness(save: quietGame());
+    await h.pump(tester);
+    await tester.tap(find.byTooltip('Settings'));
+    await h.settle(tester);
+    expect(find.byKey(const Key('set-sound')), findsOneWidget);
+    expect(find.byKey(const Key('set-music')), findsNothing);
+  });
+
   testWidgets('privacy choices appear only where consent applies', (
     tester,
   ) async {
