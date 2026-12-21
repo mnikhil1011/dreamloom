@@ -916,9 +916,11 @@ class GameController extends Notifier<AppModel> {
   /// Deletes the save and starts a brand-new game. Purchases come back
   /// through restore.
   Future<void> deleteSave() async {
-    await _s.save.deleteAll();
+    // Switch to the new game first: an autosave that runs while the files
+    // are being deleted must not write the old town back.
     final fresh = GameState.initial(_now.millisecondsSinceEpoch);
     state = AppModel(game: fresh, products: state.products);
+    await _s.save.deleteAll();
     await _save();
     try {
       await _s.billing.restore();
