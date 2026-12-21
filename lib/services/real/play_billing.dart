@@ -3,6 +3,8 @@ import 'dart:async';
 import 'package:flutter/foundation.dart';
 
 import 'package:in_app_purchase/in_app_purchase.dart' as iap;
+import 'package:in_app_purchase_android/billing_client_wrappers.dart'
+    show PurchaseStateWrapper;
 import 'package:in_app_purchase_android/in_app_purchase_android.dart';
 
 import '../billing_service.dart';
@@ -38,13 +40,20 @@ class PlayBilling implements BillingService {
   /// Maps the plugin's purchase to the game's event.
   @visibleForTesting
   static PurchaseEvent mapPurchase(iap.PurchaseDetails p) {
-    final status = switch (p.status) {
-      iap.PurchaseStatus.purchased => PurchaseStatus.purchased,
-      iap.PurchaseStatus.restored => PurchaseStatus.restored,
-      iap.PurchaseStatus.pending => PurchaseStatus.pending,
-      iap.PurchaseStatus.canceled => PurchaseStatus.cancelled,
-      iap.PurchaseStatus.error => PurchaseStatus.error,
-    };
+    // restorePurchases() marks everything Play lists as restored, including
+    // purchases still waiting for payment. Those are not owned yet.
+    final waiting =
+        p is GooglePlayPurchaseDetails &&
+        p.billingClientPurchase.purchaseState == PurchaseStateWrapper.pending;
+    final status = waiting
+        ? PurchaseStatus.pending
+        : switch (p.status) {
+            iap.PurchaseStatus.purchased => PurchaseStatus.purchased,
+            iap.PurchaseStatus.restored => PurchaseStatus.restored,
+            iap.PurchaseStatus.pending => PurchaseStatus.pending,
+            iap.PurchaseStatus.canceled => PurchaseStatus.cancelled,
+            iap.PurchaseStatus.error => PurchaseStatus.error,
+          };
     return PurchaseEvent(
       productId: p.productID,
       status: status,
