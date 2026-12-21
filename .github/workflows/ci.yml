@@ -32,7 +32,7 @@ jobs:
         run: dart run tool/simulate.dart
       - name: Release bundle (test ad IDs, debug-signed)
         run: flutter build appbundle --release
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v5
         with:
           name: app-release-unsigned-test-ids
           path: build/app/outputs/bundle/release/app-release.aab

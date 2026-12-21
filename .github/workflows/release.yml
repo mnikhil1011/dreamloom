@@ -50,7 +50,7 @@ jobs:
       - name: Clean up secrets
         if: always()
         run: rm -f android/upload-keystore.jks android/key.properties config/release.env
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v5
         with:
           name: dreamloom-release-aab
           path: build/app/outputs/bundle/release/app-release.aab
