@@ -644,9 +644,11 @@ class GameController extends Notifier<AppModel> {
         // so Play never refunds a purchase the player received.
         await _complete(e);
       case PurchaseStatus.restored
-          when Balance.starPacks.containsKey(e.productId):
-        // An unconsumed star pack (e.g. the app died before consuming it)
-        // comes back from restore: grant it once by token, then consume.
+          when Balance.starPacks.containsKey(e.productId) || !e.acknowledged:
+        // An unconsumed star pack (e.g. the app died before consuming it),
+        // or a one-time product Play hasn't acknowledged yet (paid while
+        // the app was closed), comes back from restore: it was never
+        // granted, so grant it in full once by token, then complete it.
         final before = game;
         _set(Engine.grantPurchase(before, e.productId, e.token, _now));
         if (!identical(before, game)) {

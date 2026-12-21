@@ -1,5 +1,7 @@
 import 'dart:async';
 
+import 'package:flutter/foundation.dart';
+
 import 'package:in_app_purchase/in_app_purchase.dart' as iap;
 import 'package:in_app_purchase_android/in_app_purchase_android.dart';
 
@@ -13,7 +15,7 @@ class PlayBilling implements BillingService {
     _sub = iap.InAppPurchase.instance.purchaseStream.listen(
       (list) {
         for (final p in list) {
-          _events.add(_map(p));
+          _events.add(mapPurchase(p));
         }
       },
       onError: (Object e) => _events.add(
@@ -33,7 +35,9 @@ class PlayBilling implements BillingService {
   late final StreamSubscription<List<iap.PurchaseDetails>> _sub;
   final Map<String, iap.ProductDetails> _products = {};
 
-  static PurchaseEvent _map(iap.PurchaseDetails p) {
+  /// Maps the plugin's purchase to the game's event.
+  @visibleForTesting
+  static PurchaseEvent mapPurchase(iap.PurchaseDetails p) {
     final status = switch (p.status) {
       iap.PurchaseStatus.purchased => PurchaseStatus.purchased,
       iap.PurchaseStatus.restored => PurchaseStatus.restored,
@@ -47,6 +51,7 @@ class PlayBilling implements BillingService {
       token: p.verificationData.serverVerificationData,
       message: p.error?.message,
       raw: p,
+      acknowledged: !p.pendingCompletePurchase,
     );
   }
 
