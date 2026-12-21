@@ -5,24 +5,31 @@
 # It reads no secrets: the APK is signed with the throwaway debug key,
 # uses Google's test ad IDs, and has Firebase off (no dart-defines). It is
 # built in release mode so it runs as smoothly as the store version will.
+# Nothing is published unless that exact APK opens on Android 7, 11 and 14
+# emulators (apk-smoke.yml).
 name: Test APK
 
 on:
   workflow_dispatch:
     inputs:
       number:
-        description: 'Test build number (the release is named "Test build N")'
+        description: 'Test build number (the release is named "Test build N"), e.g. 3 or 1.1'
         required: true
 
 permissions:
-  contents: write
+  contents: read
 
 jobs:
-  apk:
+  build:
     runs-on: ubuntu-latest
     timeout-minutes: 40
     steps:
       - uses: actions/checkout@v5
+      - name: Build number is digits and dots
+        env:
+          N: ${{ inputs.number }}
+        run: |
+          case "$N" in ''|*[!0-9.]*) echo "number must be digits and dots"; exit 1;; esac
       - uses: actions/setup-java@v5
         with:
           distribution: temurin
@@ -39,18 +46,43 @@ jobs:
       - run: flutter pub get
       - run: flutter test
       - name: Build the APK (debug key, test ads, Firebase off)
-        run: flutter build apk --release
+        run: |
+          flutter build apk --release
+          tool/check_apk.sh build/app/outputs/flutter-apk/app-release.apk
+      - uses: actions/upload-artifact@v5
+        with:
+          name: test-apk
+          path: build/app/outputs/flutter-apk/app-release.apk
+          retention-days: 14
+
+  smoke:
+    needs: build
+    uses: ./.github/workflows/apk-smoke.yml
+    with:
+      artifact: test-apk
+
+  publish:
+    needs: smoke
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v5
+        with:
+          name: test-apk
       - name: Publish as a pre-release
         env:
           GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
           N: ${{ inputs.number }}
         run: |
-          case "$N" in ''|*[!0-9]*) echo "number must be digits"; exit 1;; esac
-          cp build/app/outputs/flutter-apk/app-release.apk "dreamloom-test-$N.apk"
+          cp app-release.apk "dreamloom-test-$N.apk"
           gh release create "test-build-$N" "dreamloom-test-$N.apk" \
             --prerelease --target "$GITHUB_SHA" \
             --title "Test build $N" \
             --notes "Test build from commit $GITHUB_SHA, for trying the game on a phone. Not for the store.
+
+          Checked before publishing: this exact APK was installed and opened cold on Android 7, 11 and 14 emulators, and the town appeared with no crash.
 
           Install: open this page on your Android phone (signed in to GitHub), tap dreamloom-test-$N.apk, then allow your browser to install apps when Android asks.
 

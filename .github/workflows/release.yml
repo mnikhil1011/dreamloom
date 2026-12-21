@@ -9,6 +9,9 @@ on:
   push:
     tags: ['v*']
 
+permissions:
+  contents: read
+
 jobs:
   bundle:
     runs-on: ubuntu-latest
@@ -54,11 +57,41 @@ jobs:
       - run: flutter test
       - name: Signed bundle
         run: flutter build appbundle --release --dart-define-from-file=config/release.env
+      - name: The same build as an APK, to prove it opens
+        run: |
+          flutter build apk --release --dart-define-from-file=config/release.env
+          tool/check_apk.sh build/app/outputs/flutter-apk/app-release.apk
       - name: Clean up secrets
         if: always()
         run: rm -f android/upload-keystore.jks android/key.properties config/release.env
       - uses: actions/upload-artifact@v5
         with:
-          name: dreamloom-release-aab
+          name: release-apk-for-smoke
+          path: build/app/outputs/flutter-apk/app-release.apk
+          retention-days: 7
+      # Held back until the smoke check passes, so a bundle that would not
+      # open never becomes a downloadable result of this workflow.
+      - uses: actions/upload-artifact@v5
+        with:
+          name: unchecked-release-aab
           path: build/app/outputs/bundle/release/app-release.aab
+          retention-days: 7
+
+  smoke:
+    needs: bundle
+    uses: ./.github/workflows/apk-smoke.yml
+    with:
+      artifact: release-apk-for-smoke
+
+  publish:
+    needs: smoke
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/download-artifact@v5
+        with:
+          name: unchecked-release-aab
+      - uses: actions/upload-artifact@v5
+        with:
+          name: dreamloom-release-aab
+          path: app-release.aab
           retention-days: 30

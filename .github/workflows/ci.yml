@@ -5,10 +5,13 @@ on:
   pull_request:
   workflow_dispatch:
 
+permissions:
+  contents: read
+
 jobs:
   app:
     runs-on: ubuntu-latest
-    timeout-minutes: 40
+    timeout-minutes: 50
     steps:
       - uses: actions/checkout@v5
       - uses: actions/setup-java@v5
@@ -40,6 +43,23 @@ jobs:
           name: app-release-unsigned-test-ids
           path: build/app/outputs/bundle/release/app-release.aab
           retention-days: 7
+      - name: Release APK, the kind phones install (test ad IDs, debug-signed)
+        run: |
+          flutter build apk --release
+          tool/check_apk.sh build/app/outputs/flutter-apk/app-release.apk
+      - uses: actions/upload-artifact@v5
+        with:
+          name: ci-release-apk
+          path: build/app/outputs/flutter-apk/app-release.apk
+          retention-days: 7
+
+  # Does the real APK open? Installs the release APK built above on
+  # Android 7, 11 and 14 emulators, launches it cold and requires the town.
+  apk-smoke:
+    needs: app
+    uses: ./.github/workflows/apk-smoke.yml
+    with:
+      artifact: ci-release-apk
 
   functions:
     runs-on: ubuntu-latest
