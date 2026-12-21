@@ -1,0 +1,271 @@
+--------- beginning of main
+12-21 17:50:13.121 I/dex2oat ( 1745): dex2oat took 429.149ms (671.360ms cpu) (threads: 2) arena alloc=4KB (4696B) java alloc=1037KB (1062056B) native alloc=1872KB (1917344B) free=1711KB (1752672B)
+12-21 17:50:13.244 D/WifiApConfigStore( 1668): 2G band allowed channels are:1,6,11
+12-21 17:50:13.244 E/WifiApConfigStore( 1668): Error reading hotspot configuration java.io.FileNotFoundException: /data/misc/wifi/softap.conf (No such file or directory)
+12-21 17:50:13.244 D/WifiApConfigStore( 1668): Fallback to use default AP configuration
+12-21 17:50:13.282 D/CommandListener( 1524): Clearing all IP addresses on wlan0
+12-21 17:50:13.283 D/WificondControl( 1668): tearing down interfaces in wificond
+12-21 17:50:13.284 E/HalDeviceManager( 1668): isSupported: called but mServiceManager is null!?
+12-21 17:50:13.284 I/WifiNative-wlan0( 1668): Vendor HAL not supported, Ignore stop...
+12-21 17:50:13.286 D/WifiController( 1668): isAirplaneModeOn = false, isWifiEnabled = true, isScanningAvailable = false
+12-21 17:50:13.287 E/SupplicantStaIfaceHal( 1668): Can't call setDebugParams, ISupplicant is null
+12-21 17:50:13.288 W/WifiDiags( 1668): no ring buffers found
+12-21 17:50:13.288 W/WifiDiags( 1668): Failed to start packet fate monitoring
+12-21 17:50:13.288 I/WifiService( 1668): Registering wifi
+12-21 17:50:13.289 I/WifiScanningService( 1668): Creating wifiscanner
+12-21 17:50:13.290 I/WifiScanningService( 1668): Publishing wifiscanner
+12-21 17:50:13.290 I/RttService( 1668): Creating rttmanager
+12-21 17:50:13.291 I/RttService( 1668): Starting rttmanager
+12-21 17:50:13.321 D/PermissionCache( 1514): checking android.permission.MODIFY_AUDIO_SETTINGS for uid=1000 => granted (565 us)
+12-21 17:50:13.321 W/TelecomManager( 1668): Telecom Service not found.
+12-21 17:50:13.322 W/AudioFlinger( 1514): no wake lock to update, system not ready yet
+12-21 17:50:13.323 W/DeviceHAL( 1385): Device 0xf15c23c0 set_mic_mute: Function not implemented
+12-21 17:50:13.339 E/UsbDeviceManagerJNI( 1668): could not open /dev/usb_accessory
+12-21 17:50:13.339 I/zygote64( 1668): Looking for service android.hidl.manager@1.0::IServiceManager/default
+12-21 17:50:13.340 I/zygote64( 1668): Starting thread pool.
+12-21 17:50:13.341 I/zygote64( 1668): Looking for service android.hardware.usb@1.0::IUsb/default
+12-21 17:50:13.341 W//system/bin/hwservicemanager( 1334): getTransportFromManifest: Cannot find entry android.hardware.usb@1.0::IUsb in either framework or device manifest, using default transport.
+12-21 17:50:13.341 E/zygote64( 1668): service android.hardware.usb@1.0::IUsb declares transport method EMPTY but framework expects hwbinder.
+12-21 17:50:13.343 W//system/bin/hwservicemanager( 1334): getTransportFromManifest: Cannot find entry android.hardware.thermal@1.0::IThermal in either framework or device manifest, using default transport.
+12-21 17:50:13.344 E/HardwarePropertiesManagerService-JNI( 1668): Unable to get Thermal service.
+12-21 17:50:13.359 W//system/bin/hwservicemanager( 1334): getTransportFromManifest: Cannot find entry android.hardware.contexthub@1.0::IContexthub in either framework or device manifest, using default transport.
+12-21 17:50:13.359 E/ContextHubService( 1668): Could not load context hub hal
+12-21 17:50:13.359 W/ContextHubService( 1668): No Context Hub Module present
+12-21 17:50:13.384 I/zygote64( 1668): Looking for service android.hardware.biometrics.fingerprint@2.1::IBiometricsFingerprint/default
+12-21 17:50:13.385 I/zygote64( 1668): Starting thread pool.
+12-21 17:50:13.386 I/SELinux ( 1668): SELinux: Loaded file_contexts
+12-21 17:50:13.387 D/FingerprintHal( 1538): ----------------> fingerprint_set_active_group -----------------> path /data/system/users/0/fpdata
+12-21 17:50:13.387 D/FingerprintHal( 1538): ----------------> loadFingerprints ----------------->
+12-21 17:50:13.387 E/FingerprintHal( 1538): Could not load fingerprints from storage at /data/system/users/0/fpdata/emufp.bin; it has not yet been created.
+12-21 17:50:13.387 D/FingerprintHal( 1538): ----------------> loadAuthenticatorId ----------------->
+12-21 17:50:13.387 E/FingerprintHal( 1538): Could not load authenticator id from storage at /data/system/users/0/fpdata/emuauthid.bin; it has not yet been created.
+12-21 17:50:13.387 D/FingerprintHal( 1538): ----------------> get_64bit_rand ----------------->
+12-21 17:50:13.387 D/FingerprintHal( 1538): ----------------> saveAuthenticatorId ----------------->
+12-21 17:50:13.387 D/FingerprintHal( 1538): Save authenticator id (0x6b8b4567327b23c6)
+12-21 17:50:13.392 V/MediaRouter( 1668): Adding route: RouteInfo{ name=Phone, description=null, status=null, category=RouteCategory{ name=System types=ROUTE_TYPE_LIVE_AUDIO ROUTE_TYPE_LIVE_VIDEO  groupable=false }, supportedTypes=ROUTE_TYPE_LIVE_AUDIO ROUTE_TYPE_LIVE_VIDEO , presentationDisplay=null }
+12-21 17:50:13.393 V/MediaRouter( 1668): Selecting route: RouteInfo{ name=Phone, description=null, status=null, category=RouteCategory{ name=System types=ROUTE_TYPE_LIVE_AUDIO ROUTE_TYPE_LIVE_VIDEO  groupable=false }, supportedTypes=ROUTE_TYPE_LIVE_AUDIO ROUTE_TYPE_LIVE_VIDEO , presentationDisplay=null }
+12-21 17:50:13.395 I/WindowManager( 1668): SAFE MODE not enabled
+12-21 17:50:13.416 E/SQLiteLog( 1668): (1) no such table: locksettings
+12-21 17:50:13.445 I/zygote64( 1668): Looking for service android.hidl.manager@1.0::IServiceManager/default
+12-21 17:50:13.446 I/zygote64( 1668): Starting thread pool.
+12-21 17:50:13.447 D/HalDeviceManager( 1668): IWifi registration notification: fqName=android.hardware.wifi@1.0::IWifi, name=default, preexisting=true
+12-21 17:50:13.447 I/WifiScanningService( 1668): Starting wifiscanner
+12-21 17:50:13.449 I/RttService( 1668): Registering rttmanager
+12-21 17:50:13.450 D/WifiController( 1668): WifiController msg { when=-3ms what=155656 target=com.android.internal.util.StateMachine$SmHandler } deferred for 500ms
+12-21 17:50:13.450 I/zygote64( 1668): Looking for service android.hardware.wifi@1.0::IWifi/default
+12-21 17:50:13.450 I/zygote64( 1668): Starting thread pool.
+12-21 17:50:13.453 D/PermissionCache( 1514): checking android.permission.CAPTURE_AUDIO_HOTWORD for uid=1000 => granted (125 us)
+12-21 17:50:13.454 D/ContextHubSystemService( 1668): onBootPhase: PHASE_SYSTEM_SERVICES_READY
+12-21 17:50:13.462 I/DefaultPermGrantPolicy( 1668): Granting permissions to platform components for user 0
+12-21 17:50:13.607 I/DefaultPermGrantPolicy( 1668): Granting permissions to default platform handlers for user 0
+12-21 17:50:13.716 W/zygote64( 1780): Unexpected CPU variant for X86 using defaults: x86_64
+12-21 17:50:13.731 W/zygote64( 1794): Unexpected CPU variant for X86 using defaults: x86_64
+12-21 17:50:13.740 E/hostapd ( 1661): Using interface wlan1 with hwaddr 02:00:00:00:01:00 and ssid "AndroidWifi"
+12-21 17:50:13.741 I/hostapd ( 1661): wlan1: interface state HT_SCAN->ENABLED
+12-21 17:50:13.741 I/hostapd ( 1661): wlan1: AP-ENABLED 
+12-21 17:50:13.746 W//system/bin/sdcard( 1811): Device explicitly enabled sdcardfs
+12-21 17:50:13.752 E/BluetoothAdapter( 1668): Bluetooth binder is null
+12-21 17:50:13.752 E/BluetoothAdapter( 1668): Bluetooth binder is null
+12-21 17:50:13.752 I/AudioFlinger( 1514): systemReady
+12-21 17:50:13.770 W/zygote64( 1825): Unexpected CPU variant for X86 using defaults: x86_64
+12-21 17:50:13.772 D/WebViewFactory( 1668): Setting new address space to 141300560
+12-21 17:50:13.784 E/HalDeviceManager( 1668): Should have at least 1 chip!
+12-21 17:50:13.784 E/HalDeviceManager( 1668): getSupportedIfaceTypesInternal: no chip info found
+12-21 17:50:13.788 I/OMXClient( 1523): Treble IOmx obtained
+12-21 17:50:13.798 I/OMXClient( 1523): Treble IOmx obtained
+12-21 17:50:13.798 I/OMXMaster( 1531): makeComponentInstance(OMX.google.mp3.decoder) in omx@1.0-service process
+12-21 17:50:13.799 W/NetworkManagement( 1668): setDataSaverMode(): already false
+12-21 17:50:13.803 I/OMXClient( 1523): Treble IOmx obtained
+12-21 17:50:13.803 I/OMXMaster( 1531): makeComponentInstance(OMX.google.amrnb.decoder) in omx@1.0-service process
+12-21 17:50:13.808 I/OMXClient( 1523): Treble IOmx obtained
+12-21 17:50:13.808 I/OMXMaster( 1531): makeComponentInstance(OMX.google.amrwb.decoder) in omx@1.0-service process
+12-21 17:50:13.809 W/NetworkManagement( 1668): setDataSaverMode(): already false
+12-21 17:50:13.815 I/OMXClient( 1523): Treble IOmx obtained
+12-21 17:50:13.815 I/OMXMaster( 1531): makeComponentInstance(OMX.google.aac.decoder) in omx@1.0-service process
+12-21 17:50:13.819 I/OMXClient( 1523): Treble IOmx obtained
+12-21 17:50:13.820 I/OMXMaster( 1531): makeComponentInstance(OMX.google.g711.alaw.decoder) in omx@1.0-service process
+12-21 17:50:13.823 I/OMXClient( 1523): Treble IOmx obtained
+12-21 17:50:13.823 I/OMXMaster( 1531): makeComponentInstance(OMX.google.g711.mlaw.decoder) in omx@1.0-service process
+12-21 17:50:13.826 I/OMXClient( 1523): Treble IOmx obtained
+12-21 17:50:13.826 I/OMXMaster( 1531): makeComponentInstance(OMX.google.vorbis.decoder) in omx@1.0-service process
+12-21 17:50:13.826 W/zygote  ( 1513): Suspending all threads took: 5.634ms
+12-21 17:50:13.831 I/OMXClient( 1523): Treble IOmx obtained
+12-21 17:50:13.831 I/OMXMaster( 1531): makeComponentInstance(OMX.google.opus.decoder) in omx@1.0-service process
+12-21 17:50:13.836 I/OMXClient( 1523): Treble IOmx obtained
+12-21 17:50:13.836 I/OMXMaster( 1531): makeComponentInstance(OMX.google.raw.decoder) in omx@1.0-service process
+12-21 17:50:13.841 I/OMXClient( 1523): Treble IOmx obtained
+12-21 17:50:13.841 I/OMXMaster( 1531): makeComponentInstance(OMX.google.aac.encoder) in omx@1.0-service process
+12-21 17:50:13.849 W/zygote64( 1871): Unexpected CPU variant for X86 using defaults: x86_64
+12-21 17:50:13.852 I/OMXClient( 1523): Treble IOmx obtained
+12-21 17:50:13.852 I/OMXMaster( 1531): makeComponentInstance(OMX.google.amrnb.encoder) in omx@1.0-service process
+12-21 17:50:13.861 V/WebViewFactory( 1871): RelroFileCreator (64bit = true),  32-bit lib: /system/app/Chrome/Chrome.apk!/lib/x86/libmonochrome.so, 64-bit lib: /system/app/Chrome/Chrome.apk!/lib/x86_64/libmonochrome.so
+12-21 17:50:13.866 W/zygote  ( 1865): Unexpected CPU variant for X86 using defaults: x86_64
+12-21 17:50:13.872 D/PermissionMonitor( 1668): Monitoring
+12-21 17:50:13.873 D/PermissionMonitor( 1668): Users: 1, Apps: 80
+12-21 17:50:13.891 I/OMXClient( 1523): Treble IOmx obtained
+12-21 17:50:13.891 I/OMXMaster( 1531): makeComponentInstance(OMX.google.amrwb.encoder) in omx@1.0-service process
+12-21 17:50:13.907 I/zygote64( 1871): System.exit called, status: 0
+12-21 17:50:13.907 I/AndroidRuntime( 1871): VM exiting with result code 0, cleanup skipped.
+12-21 17:50:13.913 V/WebViewFactory( 1865): RelroFileCreator (64bit = false),  32-bit lib: /system/app/Chrome/Chrome.apk!/lib/x86/libmonochrome.so, 64-bit lib: /system/app/Chrome/Chrome.apk!/lib/x86_64/libmonochrome.so
+12-21 17:50:13.920 V/SystemUIService( 1825): Starting SystemUI services for user 0.
+12-21 17:50:13.921 I/OMXClient( 1523): Treble IOmx obtained
+12-21 17:50:13.921 I/OMXMaster( 1531): makeComponentInstance(OMX.google.flac.encoder) in omx@1.0-service process
+12-21 17:50:13.952 I/OMXClient( 1523): Treble IOmx obtained
+12-21 17:50:13.952 I/OMXMaster( 1531): makeComponentInstance(OMX.google.gsm.decoder) in omx@1.0-service process
+12-21 17:50:13.956 D/WifiController( 1668): DEFERRED_TOGGLE handled
+12-21 17:50:13.967 I/OMXClient( 1523): Treble IOmx obtained
+12-21 17:50:13.967 I/OMXMaster( 1531): makeComponentInstance(OMX.google.mpeg4.decoder) in omx@1.0-service process
+12-21 17:50:13.972 E/OMXNodeInstance( 1531): getExtensionIndex(0xf2ca0f60:google.mpeg4.decoder, OMX.google.android.index.configureVideoTunnelMode) ERROR: UnsupportedIndex(0x8000101a)
+12-21 17:50:13.972 E/OMXNodeInstance( 1531): getExtensionIndex(0xf2ca0f60:google.mpeg4.decoder, OMX.google.android.index.enableAndroidNativeBuffers) ERROR: UnsupportedIndex(0x8000101a)
+12-21 17:50:13.978 D/GnssLocationProvider( 1668): Link to death notification successful
+12-21 17:50:13.979 E/GnssHAL_GnssInterface( 1530): getExtensionXtra GnssXtra interface not implemented by HAL
+12-21 17:50:13.982 E/GnssHAL_GnssInterface( 1530): getExtensionAGnssRil GnssRil interface not implemented by GNSS HAL
+12-21 17:50:13.982 E/GnssHAL_GnssInterface( 1530): getExtensionAGnss AGnss interface not implemented by GNSS HAL
+12-21 17:50:13.982 E/GnssHAL_GnssInterface( 1530): getExtensionGnssNavigationMessage GnssNavigationMessage interface not implemented by GNSS HAL
+12-21 17:50:13.983 E/GnssHAL_GnssInterface( 1530): getExtensionGnssMeasurement GnssMeasurement interface not implemented by GNSS HAL
+12-21 17:50:13.983 E/GnssHAL_GnssInterface( 1530): getExtensionGnssDebug: GnssDebug interface is not implemented by HAL
+12-21 17:50:13.984 E/GnssHAL_GnssInterface( 1530): getExtensionGnssNi GnssNi interface not implemented by GNSS HAL
+12-21 17:50:13.985 E/GnssHAL_GnssInterface( 1530): getExtensionGnssConfiguration GnssConfiguration interface not implemented by GNSS HAL
+12-21 17:50:13.986 E/GnssHAL_GnssInterface( 1530): getExtensionGnssGeofencing GnssGeofencing interface not implemented by GNSS HAL
+12-21 17:50:13.987 E/GnssHAL_GnssInterface( 1530): gnss flp hw_get_module failed: -2
+12-21 17:50:13.987 E/GnssHAL_GnssInterface( 1530): getExtensionGnssBatching: GnssBatching interface is not implemented by HAL
+12-21 17:50:13.990 I/OMXClient( 1523): Treble IOmx obtained
+12-21 17:50:13.990 I/OMXMaster( 1531): makeComponentInstance(OMX.google.h263.decoder) in omx@1.0-service process
+12-21 17:50:13.991 I/GnssLocationProvider( 1668): WakeLock acquired by sendMessage(INITIALIZE_HANDLER, 0, null)
+12-21 17:50:13.992 E/GnssLocationProvider( 1668): no AGPS interface in set_agps_server
+12-21 17:50:13.994 D/GnssLocationProvider( 1668): gnssSetCapabilitesCb: 0u
+12-21 17:50:13.995 D/GnssLocationProvider( 1668): gnssSetSystemInfoCb: yearOfHw=2015
+12-21 17:50:13.995 V/MediaRouter( 1825): Adding route: RouteInfo{ name=Phone, description=null, status=null, category=RouteCategory{ name=System types=ROUTE_TYPE_LIVE_AUDIO ROUTE_TYPE_LIVE_VIDEO  groupable=false }, supportedTypes=ROUTE_TYPE_LIVE_AUDIO ROUTE_TYPE_LIVE_VIDEO , presentationDisplay=null }
+12-21 17:50:13.995 E/GnssLocationProvider( 1668): Unable to initialize GNSS Xtra interface
+12-21 17:50:13.995 E/GnssLocationProvider( 1668): Unable to Initialize AGnss interface
+12-21 17:50:13.995 E/GnssLocationProvider( 1668): Unable to initialize GNSS Geofencing interface
+12-21 17:50:13.995 E/GnssLocationProvider( 1668): Unable to initialize GNSS NI interface
+12-21 17:50:13.996 E/OMXNodeInstance( 1531): getExtensionIndex(0xf2ca0fc0:google.h263.decoder, OMX.google.android.index.configureVideoTunnelMode) ERROR: UnsupportedIndex(0x8000101a)
+12-21 17:50:13.997 E/OMXNodeInstance( 1531): getExtensionIndex(0xf2ca0fc0:google.h263.decoder, OMX.google.android.index.enableAndroidNativeBuffers) ERROR: UnsupportedIndex(0x8000101a)
+12-21 17:50:13.998 V/MediaRouter( 1825): Selecting route: RouteInfo{ name=Phone, description=null, status=null, category=RouteCategory{ name=System types=ROUTE_TYPE_LIVE_AUDIO ROUTE_TYPE_LIVE_VIDEO  groupable=false }, supportedTypes=ROUTE_TYPE_LIVE_AUDIO ROUTE_TYPE_LIVE_VIDEO , presentationDisplay=null }
+12-21 17:50:14.012 I/OMXClient( 1523): Treble IOmx obtained
+12-21 17:50:14.015 E/ActivityRecognitionHardware( 1668): activity_recognition HAL is deprecated. is_supported is effectively a no-op
+12-21 17:50:14.016 I/GnssLocationProvider( 1668): WakeLock acquired by sendMessage(ENABLE, 1, null)
+12-21 17:50:14.024 I/OMXMaster( 1531): makeComponentInstance(OMX.google.h264.decoder) in omx@1.0-service process
+12-21 17:50:14.028 E/OMXNodeInstance( 1531): getExtensionIndex(0xf2ca0fc0:google.h264.decoder, OMX.google.android.index.configureVideoTunnelMode) ERROR: UnsupportedIndex(0x8000101a)
+12-21 17:50:14.029 E/OMXNodeInstance( 1531): getExtensionIndex(0xf2ca0fc0:google.h264.decoder, OMX.google.android.index.enableAndroidNativeBuffers) ERROR: UnsupportedIndex(0x8000101a)
+12-21 17:50:14.033 I/WifiVendorHal( 1668): Vendor Hal started successfully
+12-21 17:50:14.033 D/WificondControl( 1668): Setting up driver for client mode
+12-21 17:50:14.035 D/CommandListener( 1524): Clearing all IP addresses on wlan0
+12-21 17:50:14.044 I/zygote64( 1668): Looking for service android.hidl.manager@1.0::IServiceManager/default
+12-21 17:50:14.045 I/zygote64( 1668): Starting thread pool.
+12-21 17:50:14.052 I/OMXClient( 1523): Treble IOmx obtained
+12-21 17:50:14.052 I/OMXMaster( 1531): makeComponentInstance(OMX.google.hevc.decoder) in omx@1.0-service process
+12-21 17:50:14.058 W/SoundPool( 1825): Use of stream types is deprecated for operations other than volume control
+12-21 17:50:14.058 W/SoundPool( 1825): See the documentation of SoundPool() for what to use instead with android.media.AudioAttributes to qualify your playback use case
+12-21 17:50:14.060 E/OMXNodeInstance( 1531): getExtensionIndex(0xf2ca0fc0:google.hevc.decoder, OMX.google.android.index.configureVideoTunnelMode) ERROR: UnsupportedIndex(0x8000101a)
+12-21 17:50:14.061 E/OMXNodeInstance( 1531): getExtensionIndex(0xf2ca0fc0:google.hevc.decoder, OMX.google.android.index.enableAndroidNativeBuffers) ERROR: UnsupportedIndex(0x8000101a)
+12-21 17:50:14.062 I/OMXClient( 1523): Treble IOmx obtained
+12-21 17:50:14.062 I/OMXMaster( 1531): makeComponentInstance(OMX.google.vp8.decoder) in omx@1.0-service process
+12-21 17:50:14.063 I/CommonTimeManagementService( 1668): No common time service detected on this platform.  Common time services will be unavailable.
+12-21 17:50:14.064 I/InputReader( 1668): Reconfiguring input devices.  changes=0x00000020
+12-21 17:50:14.067 I/InputReader( 1668): Reconfiguring input devices.  changes=0x00000010
+12-21 17:50:14.072 E/OMXNodeInstance( 1531): getExtensionIndex(0xf2ca0fc0:google.vp8.decoder, OMX.google.android.index.configureVideoTunnelMode) ERROR: UnsupportedIndex(0x8000101a)
+12-21 17:50:14.072 E/OMXNodeInstance( 1531): getExtensionIndex(0xf2ca0fc0:google.vp8.decoder, OMX.google.android.index.enableAndroidNativeBuffers) ERROR: UnsupportedIndex(0x8000101a)
+12-21 17:50:14.073 I/zygote  ( 1865): System.exit called, status: 0
+12-21 17:50:14.073 I/AndroidRuntime( 1865): VM exiting with result code 0, cleanup skipped.
+12-21 17:50:14.075 I/OMXClient( 1523): Treble IOmx obtained
+12-21 17:50:14.076 I/OMXMaster( 1531): makeComponentInstance(OMX.google.vp9.decoder) in omx@1.0-service process
+12-21 17:50:14.078 E/OMXNodeInstance( 1531): getExtensionIndex(0xf2ca13e0:google.vp9.decoder, OMX.google.android.index.configureVideoTunnelMode) ERROR: UnsupportedIndex(0x8000101a)
+12-21 17:50:14.078 E/OMXNodeInstance( 1531): getExtensionIndex(0xf2ca13e0:google.vp9.decoder, OMX.google.android.index.enableAndroidNativeBuffers) ERROR: UnsupportedIndex(0x8000101a)
+12-21 17:50:14.091 I/GnssLocationProvider( 1668): WakeLock released by handleMessage(INITIALIZE_HANDLER, 0, null)
+12-21 17:50:14.112 I/OMXClient( 1523): Treble IOmx obtained
+12-21 17:50:14.112 I/OMXMaster( 1531): makeComponentInstance(OMX.google.h263.encoder) in omx@1.0-service process
+12-21 17:50:14.113 W/zygote64( 1938): Unexpected CPU variant for X86 using defaults: x86_64
+12-21 17:50:14.114 I/SoftMPEG4Encoder( 1531): Construct SoftMPEG4Encoder
+12-21 17:50:14.115 W/OMXUtils( 1523): do not know color format 0x7f000789 = 2130708361
+12-21 17:50:14.115 E/OMXNodeInstance( 1531): getConfig(0xf2ca13e0:google.h263.encoder, ConfigAndroidIntraRefresh(0x6f60000a)) ERROR: Undefined(0x80001001)
+12-21 17:50:14.128 W/GnssHAL_GnssInterface( 1530): setCallback called more than once. Unexpected unless test.
+12-21 17:50:14.129 D/GnssLocationProvider( 1668): gnssSetSystemInfoCb: yearOfHw=2015
+12-21 17:50:14.132 D/GnssLocationProvider( 1668): gnssSetCapabilitesCb: 0u
+12-21 17:50:14.133 D/GnssLocationProvider( 1668): gnssSetSystemInfoCb: yearOfHw=2015
+12-21 17:50:14.133 E/GnssLocationProvider( 1668): Unable to initialize GNSS Xtra interface
+12-21 17:50:14.133 E/GnssLocationProvider( 1668): Unable to Initialize AGnss interface
+12-21 17:50:14.133 E/GnssLocationProvider( 1668): Unable to initialize GNSS Geofencing interface
+12-21 17:50:14.133 E/GnssLocationProvider( 1668): Unable to initialize GNSS NI interface
+12-21 17:50:14.133 E/GnssLocationProvider( 1668): no AGPS interface in set_agps_server
+12-21 17:50:14.133 E/GnssLocationProvider( 1668): Failed to initialize GNSS batching
+12-21 17:50:14.136 I/GnssLocationProvider( 1668): WakeLock released by handleMessage(ENABLE, 1, null)
+12-21 17:50:14.137 W/zygote64( 1949): Unexpected CPU variant for X86 using defaults: x86_64
+12-21 17:50:14.139 I/OMXClient( 1523): Treble IOmx obtained
+12-21 17:50:14.139 I/OMXMaster( 1531): makeComponentInstance(OMX.google.h264.encoder) in omx@1.0-service process
+12-21 17:50:14.142 W/OMXUtils( 1523): do not know color format 0x7f000789 = 2130708361
+12-21 17:50:14.161 I/OMXClient( 1523): Treble IOmx obtained
+12-21 17:50:14.161 I/OMXMaster( 1531): makeComponentInstance(OMX.google.mpeg4.encoder) in omx@1.0-service process
+12-21 17:50:14.161 I/SoftMPEG4Encoder( 1531): Construct SoftMPEG4Encoder
+12-21 17:50:14.162 W/OMXUtils( 1523): do not know color format 0x7f000789 = 2130708361
+12-21 17:50:14.162 E/OMXNodeInstance( 1531): getConfig(0xf2ca13e0:google.mpeg4.encoder, ConfigAndroidIntraRefresh(0x6f60000a)) ERROR: Undefined(0x80001001)
+12-21 17:50:14.171 I/OMXClient( 1523): Treble IOmx obtained
+12-21 17:50:14.171 I/OMXMaster( 1531): makeComponentInstance(OMX.google.vp8.encoder) in omx@1.0-service process
+12-21 17:50:14.187 D/PermissionCache( 1401): checking android.permission.READ_FRAME_BUFFER for uid=1000 => granted (376 us)
+12-21 17:50:14.188 D/gralloc_ranchu( 1391): gralloc_alloc: Creating ashmem region of size 823296
+12-21 17:50:14.189 W/OMXUtils( 1523): do not know color format 0x7f000789 = 2130708361
+12-21 17:50:14.189 E/OMXNodeInstance( 1531): getConfig(0xf2ca13e0:google.vp8.encoder, ConfigAndroidIntraRefresh(0x6f60000a)) ERROR: Undefined(0x80001001)
+12-21 17:50:14.195 D/        ( 1401): HostConnection::get() New Host Connection established 0x727e0a71f120, tid 1732
+12-21 17:50:14.196 I/OMXClient( 1523): Treble IOmx obtained
+12-21 17:50:14.199 I/wpa_supplicant( 1926): Processing hidl events on FD 4
+12-21 17:50:14.202 I/zygote64( 1668): Looking for service android.hardware.wifi.supplicant@1.0::ISupplicant/default
+12-21 17:50:14.203 I/OMXClient( 1523): Treble IOmx obtained
+12-21 17:50:14.203 W/MediaCodecList( 1523): unable to open media codecs configuration xml file: /data/misc/media/media_codecs_profiling_results.xml
+12-21 17:50:14.203 I/zygote64( 1668): Starting thread pool.
+12-21 17:50:14.204 I/wpa_supplicant( 1926): Successfully initialized wpa_supplicant
+12-21 17:50:14.206 I/OMXClient( 1825): Treble IOmx obtained
+12-21 17:50:14.207 I/OMXClient( 1668): Treble IOmx obtained
+12-21 17:50:14.207 I/OMXMaster( 1531): makeComponentInstance(OMX.google.vorbis.decoder) in omx@1.0-service process
+12-21 17:50:14.209 I/OMXMaster( 1531): makeComponentInstance(OMX.google.vorbis.decoder) in omx@1.0-service process
+12-21 17:50:14.209 I/wpa_supplicant( 1926): rfkill: Cannot open RFKILL control device
+12-21 17:50:14.209 E/OMXNodeInstance( 1531): getConfig(0xf2ca10e0:google.vorbis.decoder, ConfigAndroidVendorExtension(0x6f100004)) ERROR: Undefined(0x80001001)
+12-21 17:50:14.210 E/OMXNodeInstance( 1531): getConfig(0xf2ca12c0:google.vorbis.decoder, ConfigAndroidVendorExtension(0x6f100004)) ERROR: Undefined(0x80001001)
+12-21 17:50:14.212 W//system/bin/hw/android.hidl.allocator@1.0-service( 1384): ashmem_create_region(32768) returning hidl_memory(0x79a84a02c2f0, 32768)
+12-21 17:50:14.213 W//system/bin/hw/android.hidl.allocator@1.0-service( 1384): ashmem_create_region(32768) returning hidl_memory(0x79a84a02c2f0, 32768)
+12-21 17:50:14.216 D/        ( 1392): HostConnection::get() New Host Connection established 0x7cf8af43e000, tid 1443
+12-21 17:50:14.226 W//system/bin/hw/android.hidl.allocator@1.0-service( 1384): ashmem_create_region(32768) returning hidl_memory(0x79a84a02c2f0, 32768)
+12-21 17:50:14.226 I/chatty  ( 1384): uid=1000(system) allocator@1.0-s identical 1 line
+12-21 17:50:14.227 W//system/bin/hw/android.hidl.allocator@1.0-service( 1384): ashmem_create_region(32768) returning hidl_memory(0x79a84a02c2f0, 32768)
+12-21 17:50:14.235 D/RttService( 1668): SCAN_AVAILABLE : 1
+12-21 17:50:14.236 I/WifiScanningService( 1668): wifi driver unloaded
+12-21 17:50:14.237 D/RttService( 1668): DefaultState got{ when=-1ms what=160513 target=com.android.internal.util.StateMachine$SmHandler }
+12-21 17:50:14.238 W//system/bin/hw/android.hidl.allocator@1.0-service( 1384): ashmem_create_region(32768) returning hidl_memory(0x79a84a02c2f0, 32768)
+12-21 17:50:14.239 I/chatty  ( 1384): uid=1000(system) allocator@1.0-s identical 2 lines
+12-21 17:50:14.247 W//system/bin/hw/android.hidl.allocator@1.0-service( 1384): ashmem_create_region(32768) returning hidl_memory(0x79a84a02c2f0, 32768)
+12-21 17:50:14.248 I/zygote64( 1668): ThreadFlipBegin blocked for 11.041ms
+12-21 17:50:14.250 W//system/bin/hw/android.hidl.allocator@1.0-service( 1384): ashmem_create_region(32768) returning hidl_memory(0x79a84a02c2f0, 32768)
+12-21 17:50:14.260 I/chatty  ( 1384): uid=1000(system) allocator@1.0-s identical 8 lines
+12-21 17:50:14.263 W//system/bin/hw/android.hidl.allocator@1.0-service( 1384): ashmem_create_region(32768) returning hidl_memory(0x79a84a02c2f0, 32768)
+12-21 17:50:14.263 I/zygote64( 1668): IncrementDisableThreadFlip blocked for 25.758ms
+12-21 17:50:14.263 I/zygote64( 1668): IncrementDisableThreadFlip blocked for 15.883ms
+12-21 17:50:14.264 I/zygote64( 1668): IncrementDisableThreadFlip blocked for 19.419ms
+12-21 17:50:14.265 I/zygote64( 1668): IncrementDisableThreadFlip blocked for 16.829ms
+12-21 17:50:14.274 W//system/bin/hw/android.hidl.allocator@1.0-service( 1384): ashmem_create_region(32768) returning hidl_memory(0x79a84a02c2f0, 32768)
+12-21 17:50:14.278 I/chatty  ( 1384): uid=1000(system) allocator@1.0-s identical 3 lines
+12-21 17:50:14.279 W//system/bin/hw/android.hidl.allocator@1.0-service( 1384): ashmem_create_region(32768) returning hidl_memory(0x79a84a02c2f0, 32768)
+12-21 17:50:14.283 E/wpa_supplicant( 1926): global ctrl interface @android:wpa_wlan0 matches ctrl interface wlan0 - do not open per-interface ctrl interface
+12-21 17:50:14.296 W/DirectBootExitBR( 1794): User is in direct boot mode.
+12-21 17:50:14.335 I/wpa_supplicant( 1926): rfkill: Cannot get wiphy information
+12-21 17:50:14.337 E/wpa_supplicant( 1926): global ctrl interface @android:wpa_wlan0 matches ctrl interface wlan0 - do not open per-interface ctrl interface
+12-21 17:50:14.372 D/CryptKeeper( 1949): Disabling component ComponentInfo{com.android.settings/com.android.settings.CryptKeeper}
+12-21 17:50:14.394 I/SupplicantStaIfaceHal( 1668): Completed initialization of ISupplicant interfaces.
+12-21 17:50:14.402 I/OMXClient( 1668): Treble IOmx obtained
+12-21 17:50:14.406 I/OMXMaster( 1531): makeComponentInstance(OMX.google.vorbis.decoder) in omx@1.0-service process
+12-21 17:50:14.408 E/OMXNodeInstance( 1531): getConfig(0xf2ca1200:google.vorbis.decoder, ConfigAndroidVendorExtension(0x6f100004)) ERROR: Undefined(0x80001001)
+12-21 17:50:14.416 W//system/bin/hw/android.hidl.allocator@1.0-service( 1384): ashmem_create_region(32768) returning hidl_memory(0x79a84a02c2f0, 32768)
+12-21 17:50:14.439 I/chatty  ( 1384): uid=1000(system) allocator@1.0-s identical 6 lines
+12-21 17:50:14.455 W//system/bin/hw/android.hidl.allocator@1.0-service( 1384): ashmem_create_region(32768) returning hidl_memory(0x79a84a02c2f0, 32768)
+12-21 17:50:14.464 D/WifiConfigManager( 1668): Legacy store files not found. No migration needed!
+12-21 17:50:14.478 I/AccountsDb( 1668): Creating DE database for user 0
+12-21 17:50:14.480 I/OMXClient( 1825): Treble IOmx obtained
+12-21 17:50:14.480 I/OMXMaster( 1531): makeComponentInstance(OMX.google.vorbis.decoder) in omx@1.0-service process
+12-21 17:50:14.483 E/OMXNodeInstance( 1531): getConfig(0xf291f120:google.vorbis.decoder, ConfigAndroidVendorExtension(0x6f100004)) ERROR: Undefined(0x80001001)
+12-21 17:50:14.493 W//system/bin/hw/android.hidl.allocator@1.0-service( 1384): ashmem_create_region(32768) returning hidl_memory(0x79a84a02c2f0, 32768)
+12-21 17:50:14.507 I/chatty  ( 1384): uid=1000(system) allocator@1.0-s identical 10 lines
+12-21 17:50:14.507 W//system/bin/hw/android.hidl.allocator@1.0-service( 1384): ashmem_create_region(32768) returning hidl_memory(0x79a84a02c2f0, 32768)
+12-21 17:50:14.516 D/        ( 1392): HostConnection::get() New Host Connection established 0x7cf8af43e180, tid 1450
+12-21 17:50:14.519 D/SurfaceFlinger( 1401): duplicate layer name: changing BlackSurface to BlackSurface#1
+12-21 17:50:14.519 W//system/bin/hw/android.hidl.allocator@1.0-service( 1384): ashmem_create_region(32768) returning hidl_memory(0x79a84a02c2f0, 32768)
+12-21 17:50:14.523 W/zygote64( 1668): Long monitor contention with owner Binder:1668_4 (1809) at boolean com.android.server.am.ActivityManagerService.finishActivity(android.os.IBinder, int, android.content.Intent, int)(ActivityManagerService.java:5001) waiters=2 in android.app.ContentProviderHolder com.android.server.am.ActivityManagerService.getContentProviderImpl(android.app.IApplicationThread, java.lang.String, android.os.IBinder, boolean, int) for 119ms
+12-21 17:50:14.525 W//system/bin/hw/android.hidl.allocator@1.0-service( 1384): ashmem_create_region(32768) returning hidl_memory(0x79a84a02c2f0, 32768)

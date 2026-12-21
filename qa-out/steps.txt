@@ -1,0 +1,5 @@
+=== [17:50:27] install
+Performing Streamed Install
+Success
+=== [17:51:04] 1. first launch (cold)
+Starting: Intent { cmp=com.dreamloom.idle/.MainActivity }
