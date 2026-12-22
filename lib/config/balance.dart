@@ -236,7 +236,9 @@ abstract final class Balance {
   static const double startingDreamlight = 0;
 
   // ----------------------------------------------------------- milestones
-  static const List<int> milestoneLevels = [25, 50, 100, 200, 300, 400];
+  /// The first four are also the loom workshops' new looks (Tiers.levels
+  /// 10, 25, 50, 100): a tier-up is this milestone's x2.
+  static const List<int> milestoneLevels = [10, 25, 50, 100, 200, 300, 400];
   static const double minCycleSeconds = 0.25;
 
   /// Once the cycle is at its floor, each further milestone multiplies
@@ -264,7 +266,7 @@ abstract final class Balance {
   /// first Dawn at 211 min and made every later Dawn slower). With 7e7 and
   /// +10% per moonstone the first five nights last about 85, 61, 48, 40 and
   /// 36 minutes. See DECISIONS.md.
-  static const double moonstoneDivisor = 7e7;
+  static const double moonstoneDivisor = 3e8;
   static const double moonstoneBonus = 0.1;
 
   /// Moonstones never go past this (far beyond any real save; keeps the

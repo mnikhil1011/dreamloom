@@ -7,8 +7,11 @@ import 'simulator.dart';
 
 void main(List<String> args) {
   final trace = args.contains('--trace') ? 10.0 : 0.0;
+  final playtest = args.contains('--playtest');
   final result = Simulator(
     verbose: args.contains('--verbose'),
+    tapIntervalSeconds: playtest ? 3 : 2,
+    readSecondsPerBuy: playtest ? 2 : 0,
     traceMinutes: trace,
     dawnFraction: double.parse(
       args
@@ -31,6 +34,10 @@ void main(List<String> args) {
   stdout
     ..writeln('3 looms:      ${m(result.threeLoomsAt)}')
     ..writeln('first helper: ${m(result.firstHelperAt)}')
+    ..writeln('first buy:    ${m(result.firstUpgradeAt)}')
+    ..writeln('first look:   ${m(result.lookChanges.firstOrNull)}')
+    ..writeln('6 looms:      ${m(result.sixLoomsAt)}')
+    ..writeln('ready idle:   ${result.readyIdleMax.round()} s')
     ..writeln('nights:       ${result.dawnTimes.map(m).join(', ')}')
     ..writeln('longest wait: ${m(result.maxGapSeconds)}');
   final failures = [...result.failures(), ...result.pacingFailures()];

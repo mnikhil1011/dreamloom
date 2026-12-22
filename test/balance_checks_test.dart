@@ -33,11 +33,13 @@ void main() {
       }
     });
 
-    test('no night is more than 25% longer than the one before', () {
+    // 1.4: tier-ups double a station, so a night that crosses a tier
+    // level runs quicker than its neighbours (was 25%).
+    test('no night is more than 30% longer than the one before', () {
       for (var i = 1; i < r.dawnTimes.length; i++) {
         expect(
           r.dawnTimes[i],
-          lessThanOrEqualTo(r.dawnTimes[i - 1] * 1.25),
+          lessThanOrEqualTo(r.dawnTimes[i - 1] * 1.3),
           reason: 'night ${i + 1}',
         );
       }

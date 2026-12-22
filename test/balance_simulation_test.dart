@@ -14,8 +14,29 @@ void main() {
   test('targets hold for faster and slower tappers', () {
     for (final tap in [1.0, 4.0]) {
       final result = Simulator(tapIntervalSeconds: tap).run();
-      expect(result.failures(), isEmpty, reason: 'tap every $tap s');
+      // A slower player may take up to twice as long to the first hire.
+      expect(
+        result.failures(slack: tap > 2 ? 2 : 1),
+        isEmpty,
+        reason: 'tap every $tap s',
+      );
     }
+  });
+
+  test('the first hour (1.4 plan): first buy, looks, six looms', () {
+    final r = Simulator().run(dawns: 1);
+    expect(r.firstHourFailures(), isEmpty, reason: r.timeline().join('\n'));
+    // The Dream Post opens within 30 s and the first keeper by 3 min.
+    expect(r.unlockTimes['post'], lessThanOrEqualTo(30));
+    expect(r.firstHelperAt, lessThanOrEqualTo(3 * 60));
+    expect(r.lookChanges.first, lessThanOrEqualTo(5 * 60));
+  });
+
+  test('a playtest-like player (slower taps, reading cards) still makes '
+      'the first Dawn in 60-90 min', () {
+    final r = Simulator.playtest().run(dawns: 1);
+    expect(r.dawnTimes.single, inInclusiveRange(60 * 60, 90 * 60));
+    expect(r.firstUpgradeAt, lessThanOrEqualTo(60));
   });
 
   test('unlocks come on time, and something new every few minutes', () {
@@ -37,7 +58,7 @@ void main() {
   test('first day pacing details', () {
     final r = Simulator().run(dawns: 1);
     expect(r.threeLoomsAt, lessThanOrEqualTo(10 * 60));
-    expect(r.firstHelperAt, lessThanOrEqualTo(20 * 60));
-    expect(r.dawnTimes.single, inInclusiveRange(60 * 60, 120 * 60));
+    expect(r.firstHelperAt, lessThanOrEqualTo(3 * 60));
+    expect(r.dawnTimes.single, inInclusiveRange(60 * 60, 90 * 60));
   });
 }

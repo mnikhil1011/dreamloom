@@ -105,6 +105,11 @@ abstract final class Pipeline {
       ? math.pow(Stations.keeperLevelBonus, st.keeperLevel - 1).toDouble()
       : 1;
 
+  /// The building-look boost of the well and the Post at [level]: x2 for
+  /// each tier above the first (Tiers).
+  static double tierMultiplier(int level) =>
+      math.pow(Tiers.multiplier, Tiers.of(level) - 1).toDouble();
+
   // ---------------------------------------------------------------- well
 
   static int wellLevel(GameState s) => math.max(1, s.well.level);
@@ -113,6 +118,7 @@ abstract final class Pipeline {
     Stations.wellBaseRate *
         townScale(s) *
         math.pow(Stations.wellLevelRate, level - 1) *
+        tierMultiplier(level) *
         keeperMultiplier(s.well) *
         Perks.value(s, PerkEffect.wellRateMult),
   );
@@ -143,6 +149,7 @@ abstract final class Pipeline {
     Stations.postBaseLoad *
         townScale(s) *
         math.pow(Stations.postLevelLoad, level - 1) *
+        tierMultiplier(level) *
         keeperMultiplier(s.post) *
         Perks.value(s, PerkEffect.carrierLoadMult),
   );
@@ -539,7 +546,9 @@ abstract final class Pipeline {
     final loomBoost = boostFactor(s, StationId.looms, ms);
     final postNow = postOpen(s) ? postFactor(s, ms) : 0.0;
 
-    // A hand draw at the well.
+    var extraDraws = 0;
+    var extraRounds = 0;
+    // A hand draw at the well; a queued tap starts the next one.
     if (!wellSt.keeper && wellSt.running) {
       final p = wellSt.progress + dt;
       if (p >= Stations.wellCycleSeconds) {
@@ -548,6 +557,14 @@ abstract final class Pipeline {
       } else {
         wellSt = wellSt.copyWith(progress: p);
       }
+    }
+    if (!wellSt.keeper && !wellSt.running && wellSt.queued > 0) {
+      wellSt = wellSt.copyWith(
+        running: true,
+        progress: 0,
+        queued: wellSt.queued - 1,
+      );
+      extraDraws++;
     }
 
     // Hand spins at the looms; helper looms only animate here.
@@ -585,6 +602,16 @@ abstract final class Pipeline {
           looms[i] = loom.copyWith(progress: p);
         }
       }
+      // A queued spin starts as soon as the loom is free and the bucket
+      // holds moonlight.
+      final now = looms[i];
+      if (!now.hasHelper && !now.running && now.queued > 0 && stock > 0) {
+        looms[i] = now.copyWith(
+          running: true,
+          progress: 0,
+          queued: now.queued - 1,
+        );
+      }
     }
 
     // A hand-sent delivery round.
@@ -598,6 +625,14 @@ abstract final class Pipeline {
       } else {
         postSt = postSt.copyWith(progress: p);
       }
+    }
+    if (!postSt.keeper && !postSt.running && postSt.queued > 0 && porch > 0) {
+      postSt = postSt.copyWith(
+        running: true,
+        progress: 0,
+        queued: postSt.queued - 1,
+      );
+      extraRounds++;
     }
 
     // The keepers' flow.
@@ -636,9 +671,11 @@ abstract final class Pipeline {
         .copyWith(
           looms: List.unmodifiable(looms),
           porch: run.porch,
-          stats: totalProduced > 0
+          stats: totalProduced > 0 || extraDraws > 0 || extraRounds > 0
               ? s.stats.copyWith(
                   woven: clampValue(s.stats.woven + totalProduced),
+                  wellDraws: s.stats.wellDraws + extraDraws,
+                  deliveries: s.stats.deliveries + extraRounds,
                 )
               : null,
         )

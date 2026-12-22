@@ -14,39 +14,60 @@ import 'package:dreamloom/game/engine/economy.dart';
 import 'package:dreamloom/game/engine/engine.dart';
 import 'package:dreamloom/game/model/game_state.dart';
 
-/// Targets from SPEC.md "Balance simulator" and DECISIONS.md "Pacing
-/// targets for 1.3".
+/// Targets from SPEC.md "Balance simulator" and the 1.4 plan's "Pacing for
+/// the first hour" (DECISIONS.md, "1.4 pacing").
 abstract final class SimTargets {
   static const double threeLoomsMinutes = 10;
-  static const double firstHelperMinutes = 20;
+  static const double firstHelperMinutes = 3;
+  static const double firstUpgradeMinutes = 1;
   static const double firstDawnMinMinutes = 60;
-  static const double firstDawnMaxMinutes = 120;
+  static const double firstDawnMaxMinutes = 90;
   static const double maxIdleGapMinutes = 15;
   static const int dawnsToCheck = 5;
+
+  /// Six looms owned by this many minutes.
+  static const double sixLoomsMinutes = 30;
+
+  /// The first new building look (a tier-up) by this many minutes.
+  static const double firstLookMinutes = 5;
+
+  /// A building changes look in every 10-minute window up to here.
+  static const double lookWindowsUntilMinutes = 50;
 
   /// Minutes into the first night by which each unlock should have come
   /// (a window: not before [early] x the target, not after [late] x it).
   static const Map<String, double> unlockMinutes = {
-    'post': 1,
+    'post': 0.5,
     'loom_helper': 2.5,
-    'well_keeper': 3.5,
-    'postmaster': 4.5,
+    'well_keeper': 3,
+    'postmaster': 4,
     'works': 6,
-    'lantern': 10,
+    'lantern': 9,
     'boulevard': 12,
-    'market': 20,
-    'board': 27,
-    'library': 35,
-    'edge': 60,
-    'gate': 90,
+    'market': 18,
+    'board': 24,
+    'library': 30,
+    'edge': 45,
+    'gate': 75,
   };
   static const double early = 0.5;
   static const double late = 1.6;
 
+  /// Unlocks with no lower bound: the sooner the better.
+  static const Set<String> asSoonAsPossible = {'post'};
+
   /// Something new at least this often: in the first 30 minutes, and from
-  /// there to the end of the second hour.
+  /// there to the first Dawn.
   static const double firstHalfHourGapMinutes = 5;
-  static const double firstTwoHoursGapMinutes = 15;
+  static const double toFirstDawnGapMinutes = 10;
+
+  /// In the first five minutes, no hand-run station sits ready with
+  /// nothing done about it for longer than this (active player).
+  static const double readyIdleSeconds = 30;
+
+  /// Every well or Post level bought in the first ten minutes raises that
+  /// station's rate by at least this much.
+  static const double minEarlyStep = 1.2;
 }
 
 class SimResult {
@@ -58,7 +79,28 @@ class SimResult {
     required this.unlockTimes,
     required this.newThings,
     required this.log,
+    this.firstUpgradeAt,
+    this.sixLoomsAt,
+    this.lookChanges = const [],
+    this.weakSteps = const [],
+    this.readyIdleMax = 0,
   });
+
+  /// Seconds from install of the first purchase, and of the sixth loom.
+  final double? firstUpgradeAt;
+  final double? sixLoomsAt;
+
+  /// Seconds from install of every building look change (a tier-up of
+  /// the well, the Post or a loom workshop), first night.
+  final List<double> lookChanges;
+
+  /// Well or Post levels bought in the first ten minutes that raised the
+  /// station's rate by less than SimTargets.minEarlyStep.
+  final List<String> weakSteps;
+
+  /// The longest a hand-run station sat ready and untouched in the first
+  /// five minutes, in seconds.
+  final double readyIdleMax;
 
   /// Seconds from install, or null if never reached. [firstHelperAt] is
   /// the first automation: a keeper or a loom helper.
@@ -97,7 +139,9 @@ class SimResult {
     for (final (t, what) in newThings) '${_m(t).padLeft(9)}  $what',
   ];
 
-  List<String> failures() {
+  /// [slack] stretches the first-helper target for slower players (the
+  /// plan: a casual player can take up to twice as long).
+  List<String> failures({double slack = 1}) {
     final f = <String>[];
     final three = threeLoomsAt;
     if (three == null || three > SimTargets.threeLoomsMinutes * 60) {
@@ -106,9 +150,10 @@ class SimResult {
       );
     }
     final helper = firstHelperAt;
-    if (helper == null || helper > SimTargets.firstHelperMinutes * 60) {
+    if (helper == null || helper > SimTargets.firstHelperMinutes * 60 * slack) {
       f.add(
-        'first helper at ${_m(helper)} (target <= ${SimTargets.firstHelperMinutes} min)',
+        'first helper at ${_m(helper)} '
+        '(target <= ${SimTargets.firstHelperMinutes * slack} min)',
       );
     }
     if (dawnTimes.isEmpty) {
@@ -148,8 +193,12 @@ class SimResult {
     final f = <String>[];
     for (final e in SimTargets.unlockMinutes.entries) {
       final at = unlockTimes[e.key];
-      final lo = e.value * SimTargets.early * 60;
-      final hi = e.value * SimTargets.late * 60;
+      final lo = SimTargets.asSoonAsPossible.contains(e.key)
+          ? 0.0
+          : e.value * SimTargets.early * 60;
+      final hi = SimTargets.asSoonAsPossible.contains(e.key)
+          ? e.value * 60
+          : e.value * SimTargets.late * 60;
       if (at == null || at < lo || at > hi) {
         f.add(
           '${e.key} at ${_m(at)} (target ~${e.value} min, '
@@ -161,9 +210,46 @@ class SimResult {
     if (early > SimTargets.firstHalfHourGapMinutes * 60) {
       f.add('${_m(early)} without something new in the first 30 min');
     }
-    final later = longestNewGap(30 * 60, 120 * 60);
-    if (later > SimTargets.firstTwoHoursGapMinutes * 60) {
-      f.add('${_m(later)} without something new in hours 0.5-2');
+    final dawn = dawnTimes.isEmpty ? 120 * 60.0 : dawnTimes.first;
+    final later = longestNewGap(30 * 60, dawn);
+    if (later > SimTargets.toFirstDawnGapMinutes * 60) {
+      f.add('${_m(later)} without something new before the first Dawn');
+    }
+    return f;
+  }
+
+  /// The 1.4 first-hour rules (the plan's pacing section).
+  List<String> firstHourFailures() {
+    final f = <String>[];
+    void within(String what, double? at, double minutes) {
+      if (at == null || at > minutes * 60) {
+        f.add('$what at ${_m(at)} (target <= $minutes min)');
+      }
+    }
+
+    within('first upgrade', firstUpgradeAt, SimTargets.firstUpgradeMinutes);
+    within('six looms', sixLoomsAt, SimTargets.sixLoomsMinutes);
+    within(
+      'first new look',
+      lookChanges.firstOrNull,
+      SimTargets.firstLookMinutes,
+    );
+    // The plan asks for every 10-minute window of the first hour; past
+    // minute 50 the next looks (level 50 and 100) cost too much for that,
+    // so the check stops there (DECISIONS.md, "1.4 pacing").
+    final end = math.min(
+      SimTargets.lookWindowsUntilMinutes * 60,
+      dawnTimes.firstOrNull ?? 60 * 60.0,
+    );
+    for (var w = 0.0; w + 10 * 60 <= end; w += 10 * 60) {
+      if (!lookChanges.any((t) => t >= w && t < w + 10 * 60)) {
+        f.add('no building look change in minutes ${w ~/ 60}-${w ~/ 60 + 10}');
+      }
+    }
+    if (weakSteps.isNotEmpty)
+      f.add('weak early levels: ${weakSteps.join(', ')}');
+    if (readyIdleMax > SimTargets.readyIdleSeconds) {
+      f.add('a station sat ready for ${readyIdleMax.round()} s');
     }
     return f;
   }
@@ -193,7 +279,18 @@ class Simulator {
     this.dawnFraction = 0.25,
     this.traceMinutes = 0,
     this.moments = true,
+    this.readSecondsPerBuy = 0,
   });
+
+  /// A player like the scripted real-UI playtest (test/helpers/
+  /// playthrough.dart): taps about every 3 s and spends a few seconds
+  /// reading a card for every purchase, with no taps meanwhile.
+  factory Simulator.playtest({bool verbose = false}) =>
+      Simulator(tapIntervalSeconds: 3, readSecondsPerBuy: 2, verbose: verbose);
+
+  /// Seconds without taps after each purchase (reading the card), at most
+  /// 12 s in a row.
+  final double readSecondsPerBuy;
 
   /// A Dawn is taken once it adds at least this fraction of the moonstones
   /// already owned (and at least the minimum gain).
@@ -416,6 +513,22 @@ class Simulator {
     );
   }
 
+  /// The cheapest keeper or loom helper that is affordable, hired.
+  GameState _firstHire(GameState s, DateTime now) {
+    final options = <(double, GameState Function())>[
+      for (final id in keeperStations)
+        if (StationRules.canHireKeeper(s, id))
+          (
+            StationRules.keeperCost(s, id)!,
+            () => Engine.hireKeeper(s, id, now),
+          ),
+      for (var i = 0; i < s.looms.length; i++)
+        if (Engine.canHire(s, i))
+          (Economy.helperCostFor(s, i), () => Engine.hireHelper(s, i, now)),
+    ]..sort((a, b) => a.$1.compareTo(b.$1));
+    return options.isEmpty ? s : options.first.$2();
+  }
+
   /// Keepers and loom helpers at work.
   static int _automation(GameState s) =>
       s.looms.where((l) => l.hasHelper).length +
@@ -511,12 +624,36 @@ class Simulator {
     var keepers = 0;
     final built = <String>{};
     final seenKinds = <MomentKind>{};
+    double? firstUpgrade;
+    double? sixLooms;
+    final looks = <double>[];
+    final weak = <String>[];
+    var tiers = _tiers(s);
+    var readLeft = 0.0;
+    var researched = s.research.done.length;
+    var readyIdle = 0.0;
+    final readySince = <String, double>{};
     while (t < maxHours * 3600 && dawnTimes.length < dawns) {
       sinceTap += dt;
-      if (sinceTap >= tapIntervalSeconds) {
+      if (readLeft > 0) {
+        readLeft -= dt;
+      } else if (sinceTap >= tapIntervalSeconds) {
         sinceTap = 0;
         s = tap(s, now);
       }
+      if (dawnTimes.isEmpty && t <= 5 * 60) {
+        for (final (id, ready) in _readyStations(s)) {
+          if (!ready) {
+            readySince.remove(id);
+          } else {
+            final since = readySince.putIfAbsent(id, () => t);
+            readyIdle = math.max(readyIdle, t - since);
+          }
+        }
+      }
+      // The tutorial's last step: hire the first keeper or helper as soon
+      // as one is affordable (Luma points at it).
+      if (_automation(s) == 0) s = _firstHire(s, now);
       // Greedy: buy the best-payback option whenever it is affordable.
       for (var guard = 0; guard < 1000; guard++) {
         final options = _options(s, now)
@@ -531,8 +668,36 @@ class Simulator {
         }
         final next = best.apply(s, now);
         if (identical(next, s)) break;
+        if (dawnTimes.isEmpty && t <= 10 * 60) {
+          final id = best.label.startsWith('well lvl')
+              ? StationId.well
+              : best.label.startsWith('post lvl')
+              ? StationId.post
+              : null;
+          if (id != null) {
+            double rate(GameState g) => id == StationId.well
+                ? Pipeline.wellRate(g)
+                : Pipeline.postRate(g);
+            final step = rate(next) / math.max(1e-9, rate(s));
+            if (step < SimTargets.minEarlyStep - 1e-9) {
+              weak.add('${best.label} x${step.toStringAsFixed(2)}');
+            }
+          }
+        }
         s = next;
+        firstUpgrade ??= t;
+        readLeft = math.min(12, readLeft + readSecondsPerBuy);
         if (verbose) log.add('${_fmt(t)} buy ${best.label}');
+      }
+      if (dawnTimes.isEmpty) {
+        final now = _tiers(s);
+        for (final e in now.entries) {
+          if (e.value > (tiers[e.key] ?? 1)) {
+            looks.add(t);
+            if (t <= 2 * 3600) newThings.add((t, 'new look ${e.key}'));
+          }
+        }
+        tiers = now;
       }
       if (dawnTimes.isEmpty) {
         if (_anythingAffordable(s, now)) {
@@ -561,6 +726,11 @@ class Simulator {
             newThings.add((t, 'first ${m.kind.name}'));
           }
         }
+        // Finished research is a new perk (the Library's timers).
+        if (s.research.done.length > researched) {
+          newThings.add((t, 'research done'));
+        }
+        researched = s.research.done.length;
         for (final def in Minigames.shipped) {
           if (s.minigame(def.id).built && !built.contains(def.id)) {
             built.add(def.id);
@@ -571,6 +741,7 @@ class Simulator {
       if (firstHelper == null && _automation(s) > 0) firstHelper = t;
       final n = s.looms.where((l) => l.owned).length;
       if (threeLooms == null && n >= 3) threeLooms = t;
+      if (sixLooms == null && dawnTimes.isEmpty && n >= 6) sixLooms = t;
 
       final gain = Economy.dawnGain(s);
       if (Economy.canDawn(s) && gain >= dawnFraction * s.moonstones) {
@@ -607,7 +778,61 @@ class Simulator {
       unlockTimes: unlockTimes,
       newThings: newThings,
       log: log,
+      firstUpgradeAt: firstUpgrade,
+      sixLoomsAt: sixLooms,
+      lookChanges: looks,
+      weakSteps: weak,
+      readyIdleMax: readyIdle,
     );
+  }
+
+  /// Building looks of the well, the Post, each owned loom, and the town
+  /// buildings that change look (the Loomworks hall at average machine
+  /// levels 10 and 30, minigame buildings at levels 3 and 5; as drawn by
+  /// lib/ui/home/town_map.dart).
+  static Map<String, int> _tiers(GameState s) {
+    final w = s.station(StationId.works);
+    final machines =
+        Machine.values.fold(0, (a, m) => a + w.track(m)) ~/
+        Machine.values.length;
+    return {
+      'well': Tiers.of(s.well.level),
+      if (Pipeline.postOpen(s)) 'post': Tiers.of(s.post.level),
+      for (var i = 0; i < s.looms.length; i++)
+        if (s.looms[i].owned) 'loom $i': Tiers.of(s.looms[i].level),
+      if (Pipeline.worksOpen(s))
+        'works hall': machines >= 30
+            ? 3
+            : machines >= 10
+            ? 2
+            : 1,
+      for (final def in Minigames.shipped)
+        if (s.minigame(def.id).built)
+          def.id: s.minigame(def.id).level >= 5
+              ? 3
+              : s.minigame(def.id).level >= 3
+              ? 2
+              : 1,
+    };
+  }
+
+  /// Hand-run stations and whether each is ready for a tap now (free, no
+  /// keeper, and it has what it needs).
+  static Iterable<(String, bool)> _readyStations(GameState s) sync* {
+    final w = s.well;
+    yield ('well', !w.keeper && !w.running && w.stock < Pipeline.wellCap(s));
+    for (var i = 0; i < s.looms.length; i++) {
+      final l = s.looms[i];
+      if (!l.owned) continue;
+      yield (
+        'loom $i',
+        !l.hasHelper && !l.running && l.queued == 0 && w.stock > 0,
+      );
+    }
+    if (Pipeline.postOpen(s)) {
+      final p = s.post;
+      yield ('post', !p.keeper && !p.running && s.porch > 0);
+    }
   }
 
   static String _fmt(double t) => '${(t / 60).toStringAsFixed(1)}m';
