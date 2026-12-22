@@ -34,7 +34,14 @@ class TownSceneState extends ConsumerState<TownScene>
   final ValueNotifier<double> _clock = ValueNotifier(0);
   final List<TownFx> _fx = [];
   double _resumeAt = 0;
-  TownArt? _art = TownArt.current;
+  TownArt? _art;
+
+  /// Shows [art], holding it so a later bake can't free it under us.
+  void _show(TownArt? art) {
+    if (identical(art, _art)) return;
+    _art?.release(this);
+    _art = art?..hold(this);
+  }
 
   /// Effects currently showing, for tests.
   @visibleForTesting
@@ -53,6 +60,8 @@ class TownSceneState extends ConsumerState<TownScene>
   @override
   void initState() {
     super.initState();
+    final current = TownArt.current;
+    if (current != null && !current.isDisposed) _show(current);
     if (widget.animate) {
       _ticker = createTicker((elapsed) {
         // A restarted ticker counts from zero again; carry on from where
@@ -85,6 +94,7 @@ class TownSceneState extends ConsumerState<TownScene>
 
   @override
   void dispose() {
+    _art?.release(this);
     _ticker?.dispose();
     _clock.dispose();
     super.dispose();
@@ -100,7 +110,14 @@ class TownSceneState extends ConsumerState<TownScene>
       return;
     }
     TownArt.bake(want, town: town).then((art) {
-      if (mounted && art != _art) setState(() => _art = art);
+      // A bake for a town we have since left is not shown.
+      if (!mounted ||
+          art == _art ||
+          art.isDisposed ||
+          art.town != ref.read(gameProvider).game!.town) {
+        return;
+      }
+      setState(() => _show(art));
     });
   }
 

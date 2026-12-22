@@ -69,6 +69,35 @@ class TownArt {
   /// Which town's art this is (see [Towns]).
   final int town;
 
+  final Set<Object> _holders = {};
+  bool _retired = false;
+  bool _disposed = false;
+
+  /// Whether the image was freed. Freed art must never be drawn.
+  bool get isDisposed => _disposed;
+
+  /// Marks the art as shown by [who] (a scene), so a newer bake never
+  /// frees it while it is still on screen.
+  void hold(Object who) => _holders.add(who);
+
+  /// [who] no longer shows this art. Replaced art is freed once nobody
+  /// shows it.
+  void release(Object who) {
+    _holders.remove(who);
+    if (_retired && _holders.isEmpty) _free();
+  }
+
+  void _retire() {
+    _retired = true;
+    if (_holders.isEmpty) _free();
+  }
+
+  void _free() {
+    if (_disposed) return;
+    _disposed = true;
+    image.dispose();
+  }
+
   static final Map<int, Map<String, ArtDef>> _defs = {};
 
   /// Every sprite of [town], by name. Sprite names are the same in every
@@ -102,9 +131,9 @@ class TownArt {
     }
     _buildingFor = (s, town);
     final future = _bake(s, town).then((art) {
-      // A frame may still be drawing the art being replaced, so free the
-      // one before it.
-      _previous?.image.dispose();
+      // A frame may still be drawing the art being replaced, so retire
+      // the one before it; it is freed once no scene shows it.
+      _previous?._retire();
       _previous = _cached;
       _cached = art;
       return art;
