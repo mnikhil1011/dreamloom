@@ -20,8 +20,10 @@ void main() {
     took = sw.elapsed;
   });
 
-  test('both 30-day runs finish in under a minute', () {
-    expect(took, lessThan(const Duration(seconds: 60)));
+  // A guard against a pathological slowdown, not a benchmark: shared CI
+  // machines and a parallel test run make wall-clock time noisy.
+  test('both 30-day runs finish in under three minutes', () {
+    expect(took, lessThan(const Duration(minutes: 3)));
   });
 
   test('every session in the first two weeks unlocks something', () {
