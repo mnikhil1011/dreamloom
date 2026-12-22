@@ -399,3 +399,49 @@ Targets for 1.3 ("after"):
 4. **Story intro.** A short, skippable opening, shown once. Luma, a small lantern-moth who keeps the dream looms lit (an original character), explains the world: the town's dreams have gone dim, so weave dreams and grow the town until it glows at dawn. Luma then stays as the tutorial guide, speaking in short bubbles.
 5. **Tutorial.** An animated pointing finger plus a pulsing circle on the exact target for every step, with the rest of the screen dimmed. Tapping the target advances the step. Steps show only where they can be done.
 6. **Acceptance.** Before and after screenshots at 1080×2400 for the first minute, mid-game and Harbour go in the 1.3 report. 1.3 ships only if it is clearly better side by side, and only after the six-version launch check.
+
+## Core loop redesign for 1.3: the town is the game
+Owner feedback: "we just tap one button? We should tap different things for different things to happen, and it should also have automated stuff and many more things."
+
+### The loop in plain words
+At night the town makes dreams in three steps, and each step is a place on the map that you tap:
+1. **Moon Well (gather).** Tap the well to draw moonlight. Moonlight is the raw material, and it fills a bucket at the well.
+2. **Looms (weave).** Each loom workshop spins moonlight into one kind of dream. Tap a loom to spin. Dreams stack on the workshop's porch.
+3. **Dream Post (deliver).** Carriers walk the lanes and take dreams from the porches to the Post. Tap the Post to send a delivery round into the sleeping houses. Each delivery pays dreamlight, the money.
+
+Each station has its own tap, animation and sound: buckets splash, wheels spin, letters fly. The whole town earns only as fast as its slowest step, so the player has to look at the map and fix the bottleneck. More buckets, faster looms, more carriers or a bigger Post: that's the decision-making.
+
+### Automation the player earns and can see
+- **Keepers.** Every station can hire a keeper, who then runs it without taps and while the player is away:
+  - a Well-keeper at the Moon Well;
+  - loom helpers at the looms (the existing helpers);
+  - a Postmaster at the Dream Post.
+  Keepers are visible characters doing the job: hauling buckets, working the loom, sorting letters.
+- **Carriers.** Visible walkers on the lanes between stations. Upgrades add carriers, speed and load size.
+- **Keeper skills.** Each keeper type has an active skill on a cooldown: a Well surge (×3 gather for 30 s), a Loom rush and a Post express. Tapping a keeper uses it, which is something to do on every visit. The helper cards' rarity and level now feed these skills.
+
+### Varied progression in the first hours
+New places and mechanics unlock in order, not just bigger numbers. Target times are for the active player in the simulation:
+- **Minute 0:** the Moon Well and loom 1 (Flying dreams). Luma's intro.
+- **About 1 min:** the Dream Post (first deliveries pay).
+- **About 3 min:** the Well-keeper. **About 5 min:** the first loom helper. **About 8 min:** the Postmaster.
+- **About 10 min:** the **Lantern Workshop**, a new station. Tap it to light lanterns, which give a short boost to one station. It becomes the home of lucid moments.
+- **About 20 min:** the **Dream Library**, a new station. Research runs over real time (minutes to hours): permanent upgrades and new mechanics. This replaces the flat global upgrades list.
+- **About 40 min:** the **Request Board**, the home of commissions. Townsfolk ask for specific dreams, and fulfilling them pays stars and cards.
+- **About 1-2 h:** the **Moon Gate**, a new station. Dawn happens here, and events and the next towns open from it.
+- **Day 2+:** the Harbour's **Tide Dock**, which replaces the Post (ships carry dreams; the tide sets ship capacity). The Isles' **Wind Lift** (kites carry dreams; wind sets speed).
+Looms 2-8 still unlock with dreamlight, spread across this timeline.
+
+### What stays
+These all stay, tied to stations: towns and their twists, Dawn, moonstones and the Moon Tree, helper cards, missions, achievements, rare dreams, commissions, lucid moments, the dream jar, events, ads, the shop and cloud save.
+
+### Engine shape (for the implementation)
+- **Stations:** well, looms[8], post, plus the unlockable lantern, library, board and gate. Each station has a level, a keeper (bool or level), stock and its own upgrades.
+- **Production per second:**
+  - gather = wellRate(level, keeper, perks);
+  - each loom converts at most spinRate(level) moonlight into dreams of its value;
+  - deliver = postRate(level, carriers, speed, load).
+  - Income is computed from the steady state of this flow; stocks have caps, so idle time saturates. Offline earnings use the same flow, automated stations only.
+- **Taps:** a tap does one manual cycle of that station (draw, spin or send), as looms do now.
+- **Save:** schema v3 with a migration that gives existing players stations matching their progress, so no one loses value.
+- **Balance:** the 30-day simulation is updated for the pipeline. Pacing targets: the unlock times above; the first Dawn on day 1; Harbour by day 2-4; the Isles by day 7; the Moon Tree takes weeks; no dull sessions.
