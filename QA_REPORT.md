@@ -30,6 +30,7 @@ Baseline (main @ 2c6173c): format, analyze and all 353 tests green.
 | 16 | Medium (latent) | Events | Once an ended event was settled, `EventRules.tick` returned early and **never joined the next event**. It hits every player who joined the Lantern Festival, as soon as a second event is added. | PR #14 (`qa/fix-event-next-join`) |
 | 17 | Low | Shop / offline | With no network (or no Play Store) every price stays "…" forever, with no message. | In TODO.md (#9), builder |
 | 18 | Low | Tutorial | The step-1 banner ("Tap Flying dreams…") shows on Shop and Dawn too, where it can't be done, and covers the bottom of the list on 320 dp screens. | In TODO.md (#8), builder |
+| 19 | Low | Accessibility / input | The top bar's Journal, Friends and Settings buttons were 40 × 40 dp (compact density), below the 48 dp guideline, side by side in the corner. No overlapping tap targets on any tab. | PR #17 (`qa/fix-top-bar-tap-targets`) |
 | 9 | Info | Cheats | Moving the clock forward (or back, then forward) credits up to the offline cap, and boosts end by wall-clock time. Usual for offline idle games; chest is protected against going backwards. | Accepted |
 
 ### Checked and fine
@@ -65,6 +66,14 @@ Run 4 (main @ 101d306): again no app crashes or app ANRs. The second monkey stop
 Reviewed `lib/game/engine/**` (commissions, events, lucid moments, dream jar, missions) and the v1→v2 save migration. Findings 13–16 above. Checked and fine: migration seeds counters from v1 saves and drops other towns' commissions at Dawn; the lucid scheduler and commission timers repair a schedule that a clock jump broke; the dream jar caps points at capacity and grants on a confirmed purchase whatever the fill; event offline credit is capped and stops at the event end. Balance simulator: 3 looms 3.1 min, first helper 4.2 min, first Dawn 79 min, all targets met.
 
 Gap analysis against the top idle games: `TODO.md` (PR #15).
+
+### Round 3 (22 Dec)
+- **Test build 1.1** (tag `test-build-1.1` = 253e930): the published APK contains `WorkDatabase_Impl`, so the R8 fix is in. That commit passed the release-APK launch check on API 24/30/34 and QA device run 2 (API 34 and 26, no crashes).
+- Tap targets: a semantics walk on every tab found no overlaps; the top bar's buttons were too small (finding 19).
+- Screen sizes: every tab lays out without overflow at 320×568, landscape 860×411 and an 800×1280 tablet (the app is portrait-locked; landscape is a guard). On the device, rotation kept the process alive.
+- Saving during the town's build animations: animations are UI only; saving mid-animation keeps every purchase and a reopen doesn't replay them (PR #18, tests only).
+- Playtest of the modern art: PLAYTEST.md (PR #16).
+- GitHub Actions has refused to start jobs since about 02:40 UTC (billing or spending-limit annotation), so device run 5 and PR CI are blocked; local checks are green.
 
 ### Test coverage added
 - #6: randomized engine invariants (5 seeds × 3,000 random actions incl.
