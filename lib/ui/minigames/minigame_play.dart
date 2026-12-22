@@ -48,6 +48,7 @@ class PlaySummary {
     this.boostMinutes = 0,
     this.best = 0,
     this.newBest = false,
+    this.nookFull = false,
   });
 
   final MinigameTier tier;
@@ -64,6 +65,10 @@ class PlaySummary {
   final double boostMinutes;
   final double best;
   final bool newBest;
+
+  /// The play earned a tamed nightmare but the Companion Nook was full,
+  /// so it got away.
+  final bool nookFull;
 
   static PlaySummary of(
     MinigameKind kind,
@@ -91,6 +96,11 @@ class PlaySummary {
       boostMinutes: reward.boostMinutes,
       best: after.minigame(kind.id).best,
       newBest: score > oldBest && score > 0,
+      nookFull:
+          r.tier != null &&
+          reward.tamed > 0 &&
+          after.companions.nook.length - before.companions.nook.length <
+              reward.tamed,
     );
   }
 }
@@ -591,6 +601,17 @@ class ResultPanel extends StatelessWidget {
                   ),
                 ),
                 Text(next, style: baloo(13, color: Palette.textDim)),
+                if (s.nookFull)
+                  Padding(
+                    padding: const EdgeInsets.only(top: 6),
+                    child: Text(
+                      'The Companion Nook is full, so this tamed nightmare '
+                      'got away. Wake the ones that are ready to make room.',
+                      key: const Key('mg-nook-full'),
+                      textAlign: TextAlign.center,
+                      style: baloo(13, color: Palette.moonGold),
+                    ),
+                  ),
                 const SizedBox(height: 12),
                 Wrap(
                   alignment: WrapAlignment.center,
