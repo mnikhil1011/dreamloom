@@ -9,14 +9,23 @@ Licensed under the SIL Open Font License 1.1. Full text: assets/fonts/OFL.txt.
 
 ## Art
 All icons and helper portraits were drawn in code for Dreamloom
-(tool/gen_svgs.py). The town (workshops, cottages, townsfolk, sheep,
-trees, sky and ground) is original vector art drawn in code
-(lib/ui/town/town_art.dart and town_painter.dart). No third-party art, so
-no art licences apply.
+(tool/gen_svgs.py).
 
-## Sound
-All sound effects were synthesised for Dreamloom (tool/gen_sounds.py).
-No third-party audio. No music at launch.
+The 1.3 town is pre-rendered 3D (tool/render3d). Most of it is original
+geometry made for Dreamloom: the Moon Well, loom workshops, Dream Post,
+Moon Gate, the districts, townsfolk and keepers, Luma, the companions and
+the story pictures. Some buildings, trees and props come from the KayKit
+Medieval Hexagon Pack and KayKit Halloween Bits by Kay Lousberg
+(kaylousberg.com), released under CC0 1.0 (public domain). Thank you, Kay.
+Sources and commits are listed in assets/3d/LICENSES.md.
+
+The 1.2 town (lib/ui/town) is original vector art drawn in code.
+
+## Sound and music
+All sound effects, the night ambience and the music ("Moonthread
+Lullaby") were synthesised in code for Dreamloom (tool/gen_sounds.py and
+tool/gen_audio). The melody and arrangement are original. No third-party
+audio. Details in assets/audio/LICENSES.md.
 
 ## Software
 Flutter and Dart (BSD-3-Clause), flutter_riverpod (MIT), flutter_svg (MIT),
