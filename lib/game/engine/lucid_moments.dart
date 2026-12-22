@@ -61,6 +61,11 @@ abstract final class LucidMoments {
     if (l.visibleUntilMs - ms > visibleMs) {
       return s.copyWith(lucid: l.copyWith(visibleUntilMs: ms + visibleMs));
     }
+    // Likewise a running bonus can't last longer than a fresh one.
+    final durationMs = (durationSeconds(s) * 1000).round();
+    if (l.endMs - ms > durationMs) {
+      return s.copyWith(lucid: l.copyWith(endMs: ms + durationMs));
+    }
     if (ms < l.nextMs) return s;
     // Due: show one and schedule the next after it fades.
     return s.copyWith(

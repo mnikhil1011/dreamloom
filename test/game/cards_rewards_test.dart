@@ -310,6 +310,29 @@ void main() {
       final r = LucidMoments.tick(running, now, const FixedRandomSource(0));
       expect(r.lucid.endMs, at(Lucid.durationSeconds.round()));
     });
+
+    test('a small clock jump back never stretches a running bonus', () {
+      // Tapped, then the clock went back 10 minutes: less than the gap
+      // between moments, so the schedule is kept, but x7 must not last
+      // eleven minutes.
+      final back = base.copyWith(
+        lucid: LucidState(nextMs: at(300), endMs: at(600)),
+      );
+      final t = LucidMoments.tick(back, now, const FixedRandomSource(0));
+      expect(t.lucid.endMs, at(Lucid.durationSeconds.round()));
+      expect(t.lucid.nextMs, at(300));
+      // Without a jump the bonus is left alone.
+      final fine = base.copyWith(
+        lucid: LucidState(nextMs: at(300), endMs: at(30)),
+      );
+      expect(
+        identical(
+          LucidMoments.tick(fine, now, const FixedRandomSource(0)),
+          fine,
+        ),
+        isTrue,
+      );
+    });
   });
 
   group('rare dreams', () {
