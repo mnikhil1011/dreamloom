@@ -116,7 +116,11 @@ Not scheduled; each needs a reason from analytics or player feedback first.
   (`CAPTURE_SCREENSHOTS=1 flutter test test/screenshots`).
 
 ## After 1.3 (from the fun-gap research)
-- Night Flight: a 30-second mini-game (fly through the sky catching dreams).
+- More minigames, each in its own building (the design is in DECISIONS.md, "Minigames in buildings"). 1.3 ships Nightmare Run and Bottle the Nightmare; next come:
+  - Night Flight (Luma's Perch, 5 a day);
+  - Conveyor Sort (Sorting Hall, unlimited with a cooldown);
+  - Constellation Trace (Observatory, 1 a night);
+  - Haggle (Merchant's Stall, 3 a day).
 - Timers of different lengths: some actions take minutes, others hours or days.
 - Cosy decorations placed by the player that raise house pay.
 - Resident stories: 5 steps each, ending in a postcard collection.

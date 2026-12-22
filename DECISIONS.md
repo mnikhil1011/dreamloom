@@ -524,3 +524,26 @@ For the update after 1.3, in ROADMAP.md:
 - cosy decorations that raise house pay;
 - 5-step resident stories that end in postcards;
 - later: weather and seasons.
+
+### Minigames in buildings (owner: "minigames in specific building which we can build ... like a 3 times a day thing ... some unlimited ... we make nightmares in one, in one we dodge nightmares")
+Each minigame lives in a building that you build in a district and then upgrade. Upgrades raise rewards and add plays.
+- A play is 30-90 s, done with one thumb.
+- Rewards feed the economy: dreamlight, stars, shards, cards, keeper-skill charges and rare dreams.
+- Each game has its own play limit. Plays recharge over real time.
+- Results never depend on luck alone: a score sets the reward tier (bronze, silver, gold).
+- Original designs. All of them respect reduced motion (slower speed, no screen shake).
+
+| Minigame | Building / district | Plays | How it plays | Rewards |
+|---|---|---|---|---|
+| **Nightmare Run** | Lantern Watchtower, Nightmare Edge | 3 a day (+1 per tower level, max 5) | Luma flies along the mist edge. Swipe up and down to dodge nightmares and catch dream-sparks; the speed rises. | big: shards, stars, a card at gold |
+| **Bottle the Nightmare** | Nightmare Lab, Nightmare Edge | unlimited, 4-minute cooldown | Nightmares float about a jar. Trace a loop round one to catch it. Catch three of a kind to brew a "tamed nightmare", which powers a 10-minute station boost. | station boosts, dreamlight, a small chance of a rare dream |
+| **Night Flight** | Luma's Perch, Stargazing Hill | 5 a day | Tap to flap through the night sky, collecting lost dreams between star arches. | dreamlight, lucid-moment charges |
+| **Conveyor Sort** | Sorting Hall, Loomworks | unlimited, 2-minute cooldown | Dreams slide down a belt; swipe each into the right bottle before it falls. | factory multiplier for 15 minutes, dreamlight |
+| **Constellation Trace** | Observatory, Stargazing Hill | 1 a night | Trace star patterns from memory. | research speed-up, shards |
+| **Haggle** | Merchant's Stall, Market Square | 3 a day | Stop a swinging price needle in the sweet spot for 3 rounds. | better market prices for an hour, stars |
+
+**In 1.3:** Nightmare Run and Bottle the Nightmare, the owner's own two examples. Both live in Nightmare Edge, and the district is about them.
+
+**Next updates:** Night Flight, then Conveyor Sort, Constellation Trace and Haggle. They are listed in ROADMAP.md.
+
+Engine side: each minigame has a definition (building, unlock, plays, recharge, reward table by tier) and state (plays left, recharge time, best score). `finishMinigame(id, score)` pays out once per play; double-finish is guarded. The simulation's active player plays the limited games daily at an average score, so rewards are balanced against the 30-day targets.
