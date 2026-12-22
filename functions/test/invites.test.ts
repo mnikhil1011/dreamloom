@@ -4,7 +4,7 @@ import { initializeApp, getApps } from 'firebase-admin/app';
 import { getFirestore } from 'firebase-admin/firestore';
 import { FirestoreStore } from '../src/firestore_store';
 import {
-  DAILY_CAP, ENTRY_WINDOW_MS, Invites, MAX_FRIENDS, dayKey, normaliseCode,
+  DAILY_CAP, ENTRY_WINDOW_MS, Invites, MAX_FRIENDS, MIN_PLAY_MS, dayKey, normaliseCode,
 } from '../src/invites';
 import { MemoryStore, type Store } from '../src/store';
 
@@ -128,7 +128,6 @@ for (const backend of backends) {
         const c = await inv.createCode('carol', T0);
         await inv.createCode('bob', T0);
         assert.equal((await inv.applyCode('bob', a, T0)).ok, true);
-        assert.deepEqual(await inv.applyCode('bob', a, T0), { ok: false, reason: 'already-applied' });
         assert.deepEqual(await inv.applyCode('bob', c, T0), { ok: false, reason: 'already-applied' });
       });
 
@@ -142,6 +141,17 @@ for (const backend of backends) {
         });
       });
 
+      it('the same code sent again (a lost answer, retried) is accepted', async () => {
+        const a = await inv.createCode('alice', T0);
+        await inv.createCode('bob', T0);
+        assert.equal((await inv.applyCode('bob', a, T0)).ok, true);
+        assert.deepEqual(await inv.applyCode('bob', a.toLowerCase(), T0 + 5000), {
+          ok: true, inviter: 'alice',
+        });
+        const s = await inv.listRewards('alice', T0 + 6000);
+        assert.equal(s.pending, 1, 'still one friend');
+      });
+
       it('a friend who reached Dawn before the code arrived still qualifies', async () => {
         const a = await inv.createCode('alice', T0);
         await inv.createCode('bob', T0);
@@ -152,6 +162,28 @@ for (const backend of backends) {
     });
 
     describe('first Dawn and rewards', () => {
+      it('a first Dawn reported moments after install waits until real play time has passed', async () => {
+        // A script with fresh accounts can call createCode, applyCode and
+        // reportFirstDawn back to back; a real first Dawn takes far longer.
+        const [bob] = await friends('alice', 1);
+        assert.deepEqual(await inv.reportFirstDawn(bob, T0 + 1000), { qualified: false });
+        let s = await inv.listRewards('alice', T0 + 2000);
+        assert.equal(s.qualified, 0);
+        assert.equal(s.waiting, 1);
+        s = await inv.listRewards('alice', T0 + MIN_PLAY_MS);
+        assert.equal(s.qualified, 1, 'qualifies once the time has passed');
+        assert.equal(s.waiting, 0);
+      });
+
+      it('a code applied right after a too-quick first Dawn also waits', async () => {
+        const a = await inv.createCode('alice', T0);
+        await inv.createCode('bob', T0);
+        await inv.reportFirstDawn('bob', T0 + 1000);
+        assert.equal((await inv.applyCode('bob', a, T0 + 2000)).ok, true);
+        assert.equal((await inv.listRewards('alice', T0 + 3000)).qualified, 0);
+        assert.equal((await inv.listRewards('alice', T0 + MIN_PLAY_MS)).qualified, 1);
+      });
+
       it('a friend qualifies at first Dawn, reported once', async () => {
         const [bob] = await friends('alice', 1);
         assert.deepEqual(await inv.reportFirstDawn(bob, T0 + 3600_000), { qualified: true });
@@ -168,8 +200,8 @@ for (const backend of backends) {
 
       it('at most 10 friends qualify per day; the rest wait for tomorrow', async () => {
         const ids = await friends('alice', DAILY_CAP + 3);
-        for (const id of ids) await inv.reportFirstDawn(id, T0 + 1000);
-        let s = await inv.listRewards('alice', T0 + 2000);
+        for (const id of ids) await inv.reportFirstDawn(id, T0 + MIN_PLAY_MS);
+        let s = await inv.listRewards('alice', T0 + MIN_PLAY_MS + 1000);
         assert.equal(s.qualified, DAILY_CAP);
         assert.equal(s.waiting, 3);
         // Later the same day: still capped.
@@ -183,14 +215,14 @@ for (const backend of backends) {
 
       it('rewards are recorded once and never above what qualified', async () => {
         const ids = await friends('alice', 3);
-        await inv.reportFirstDawn(ids[0], T0 + 1000);
-        await inv.reportFirstDawn(ids[1], T0 + 1000);
+        await inv.reportFirstDawn(ids[0], T0 + MIN_PLAY_MS);
+        await inv.reportFirstDawn(ids[1], T0 + MIN_PLAY_MS);
         assert.deepEqual(await inv.claimReward('alice', 5), { claimed: 2 });
         assert.deepEqual(await inv.claimReward('alice', 1), { claimed: 2 }, 'never goes down');
         assert.deepEqual(await inv.claimReward('alice', 'lots'), { claimed: 2 });
-        const s = await inv.listRewards('alice', T0 + 2000);
+        const s = await inv.listRewards('alice', T0 + MIN_PLAY_MS + 1000);
         assert.equal(s.claimed, 2);
-        await inv.reportFirstDawn(ids[2], T0 + 3000);
+        await inv.reportFirstDawn(ids[2], T0 + MIN_PLAY_MS + 3000);
         assert.deepEqual(await inv.claimReward('alice', 3), { claimed: 3 });
       });
 

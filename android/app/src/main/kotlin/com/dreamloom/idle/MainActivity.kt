@@ -49,13 +49,16 @@ class MainActivity : FlutterActivity() {
         }
     }
 
-    private fun readReferrer(result: MethodChannel.Result) {
-        val client = InstallReferrerClient.newBuilder(applicationContext).build()
-        var answered = false
+    private fun readReferrer(raw: MethodChannel.Result) {
+        // Once only, on the main thread, from whichever callback comes first.
+        val result = OnceResult(raw)
+        val client = try {
+            InstallReferrerClient.newBuilder(applicationContext).build()
+        } catch (_: Exception) {
+            return result.success(null)
+        }
         fun answer(value: String?) {
-            if (answered) return
-            answered = true
-            runOnUiThread { result.success(value) }
+            result.success(value)
             try { client.endConnection() } catch (_: Exception) {}
         }
         try {

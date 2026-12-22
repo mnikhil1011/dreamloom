@@ -12,11 +12,20 @@ import type { Store, Tx, Doc } from './store';
  *   players/{uid}       code, installTime, invitedBy, firstDawn, claimed
  *   codes/{code}        owner
  *   referrals/{friend}  inviter, status (pending|waiting|qualified), time,
- *                       qualifiedAt, qualifiedDay
+ *                       qualifiedAt, qualifiedDay, notBefore (waiting
+ *                       for MIN_PLAY_MS)
  */
 export const ENTRY_WINDOW_MS = 7 * 24 * 3600 * 1000;
 export const DAILY_CAP = 10;
 export const MAX_FRIENDS = 50;
+/**
+ * A friend qualifies no sooner than this after their first call to the
+ * server (about install). A real first Dawn takes over an hour of play;
+ * without this, a script with fresh anonymous accounts could create,
+ * apply and report Dawn back to back. Earlier reports wait, and are
+ * promoted by the inviter's next listRewards.
+ */
+export const MIN_PLAY_MS = 20 * 60 * 1000;
 export const CODE_ALPHABET = '23456789ABCDEFGHJKMNPQRSTUVWXYZ';
 export const CODE_LENGTH = 4;
 const MAX_CODE_TRIES = 12;
@@ -89,7 +98,13 @@ export class Invites {
       const referral = await tx.get('referrals', uid);
       const codeDoc = code ? await tx.get('codes', code) : null;
       const installTime = (player?.installTime as number | undefined) ?? now;
-      if (player?.invitedBy || referral) return { ok: false, reason: 'already-applied' };
+      const linkedTo = (referral?.inviter ?? player?.invitedBy) as string | undefined;
+      if (linkedTo) {
+        // The same code again is a retry whose answer was lost (a timeout
+        // after the commit): answer as before, so the app keeps the code.
+        if (codeDoc && codeDoc.owner === linkedTo) return { ok: true, inviter: linkedTo };
+        return { ok: false, reason: 'already-applied' };
+      }
       if (now - installTime > ENTRY_WINDOW_MS) return { ok: false, reason: 'window-closed' };
       if (!code || !codeDoc) return { ok: false, reason: 'invalid' };
       const inviter = codeDoc.owner as string;
@@ -100,7 +115,10 @@ export class Invites {
       const reached = typeof player?.firstDawn === 'number';
       let status = reached ? 'waiting' : 'pending';
       const extra: Doc = {};
-      if (reached && (await this.qualifiedToday(tx, inviter, now)) < DAILY_CAP) {
+      const notBefore = installTime + MIN_PLAY_MS;
+      if (reached && now < notBefore) {
+        extra.notBefore = notBefore;
+      } else if (reached && (await this.qualifiedToday(tx, inviter, now)) < DAILY_CAP) {
         status = 'qualified';
         extra.qualifiedAt = now;
         extra.qualifiedDay = dayKey(now);
@@ -121,19 +139,19 @@ export class Invites {
       }
       let qualified = false;
       let status: string | null = null;
+      const installTime = (player?.installTime as number | undefined) ?? now;
+      const notBefore = installTime + MIN_PLAY_MS;
       if (referral && referral.status === 'pending') {
         const inviter = referral.inviter as string;
-        qualified = (await this.qualifiedToday(tx, inviter, now)) < DAILY_CAP;
+        qualified =
+          now >= notBefore && (await this.qualifiedToday(tx, inviter, now)) < DAILY_CAP;
         status = qualified ? 'qualified' : 'waiting';
       }
-      tx.update('players', uid, {
-        firstDawn: now,
-        installTime: (player?.installTime as number | undefined) ?? now,
-      });
+      tx.update('players', uid, { firstDawn: now, installTime });
       if (status) {
         tx.update('referrals', uid, qualified
           ? { status, qualifiedAt: now, qualifiedDay: dayKey(now) }
-          : { status });
+          : now < notBefore ? { status, notBefore } : { status });
       }
       return { qualified };
     });
@@ -157,7 +175,8 @@ export class Invites {
         .sort((a, b) => (a.data.time as number) - (b.data.time as number));
       let stillWaiting = 0;
       for (const r of waiting) {
-        if (todayCount < DAILY_CAP) {
+        const notBefore = typeof r.data.notBefore === 'number' ? r.data.notBefore : 0;
+        if (todayCount < DAILY_CAP && now >= notBefore) {
           tx.update('referrals', r.id, { status: 'qualified', qualifiedAt: now, qualifiedDay: today });
           todayCount++;
           qualified++;

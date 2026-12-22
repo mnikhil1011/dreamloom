@@ -1,7 +1,9 @@
 import 'dart:async';
+import 'dart:io';
 
 import 'package:dreamloom/app/game_controller.dart';
 import 'package:dreamloom/config/balance.dart';
+import 'package:dreamloom/config/collections.dart';
 import 'package:dreamloom/core/clock.dart';
 import 'package:dreamloom/game/engine/engine.dart';
 import 'package:dreamloom/game/model/game_state.dart';
@@ -1095,6 +1097,317 @@ void main() {
       h.dispose();
     });
   });
+
+  group('review: lifecycle and money paths', () {
+    test('autosave keeps running after the clock moves backwards', () async {
+      final h = Harness(save: readyGame(start));
+      await h.start();
+      h.play(const Duration(seconds: 31));
+      await h.pump();
+      final saves = h.saveService.saves;
+      h.clock.advance(const Duration(hours: -2));
+      h.play(const Duration(seconds: 31));
+      await h.pump();
+      expect(h.saveService.saves, greaterThan(saves));
+      h.dispose();
+    });
+
+    test('ads start once consent is given later in Privacy choices', () async {
+      final consent = FakeConsent(canRequestAds: false);
+      final h = Harness(save: readyGame(start), consent: consent);
+      await h.start();
+      expect(h.ads.initialised, isFalse);
+      consent.canRequestAds = true; // the player changed their choice
+      await h.c.showPrivacyOptions();
+      expect(h.ads.initialised, isTrue);
+      h.dispose();
+    });
+
+    test(
+      'ads start on first use if the consent check failed at launch',
+      () async {
+        final consent = _ThrowingConsent();
+        final h = Harness(save: readyGame(start), consent: consent);
+        await h.start();
+        await h.c.boostWithAd();
+        expect(h.ads.initialised, isTrue);
+        expect(h.ads.shown, [AdPlacement.boost]);
+        h.dispose();
+      },
+    );
+
+    test(
+      'a star pack is not consumed when its grant could not be saved',
+      () async {
+        final save = _FailingSave(encodeSave(readyGame(start)));
+        final billing = FakeBilling();
+        final container = ProviderContainer(
+          overrides: [
+            servicesProvider.overrideWithValue(
+              Services.fake(
+                clock: FakeClock(start),
+                save: save,
+                billing: billing,
+              ),
+            ),
+          ],
+        );
+        final c = container.read(gameProvider.notifier);
+        await c.start();
+        save.fail = true;
+        billing.emit(
+          const PurchaseEvent(
+            productId: 'stars_300',
+            status: PurchaseStatus.purchased,
+            token: 'tok-1',
+          ),
+        );
+        for (var i = 0; i < 5; i++) {
+          await Future<void>.delayed(Duration.zero);
+        }
+        expect(
+          billing.completed,
+          isEmpty,
+          reason: 'consumed but not on disk: a kill now loses the stars',
+        );
+        // Once a save works, the next restore completes it.
+        save.fail = false;
+        await c.saveNow();
+        billing.emit(
+          const PurchaseEvent(
+            productId: 'stars_300',
+            status: PurchaseStatus.restored,
+            token: 'tok-1',
+          ),
+        );
+        for (var i = 0; i < 5; i++) {
+          await Future<void>.delayed(Duration.zero);
+        }
+        expect(billing.completed, hasLength(1));
+        expect(container.read(gameProvider).game!.stars, 300);
+        container.dispose();
+      },
+    );
+
+    test('disposed while the save loads: no ticker, no errors', () async {
+      final save = _SlowLoad(encodeSave(readyGame(start)));
+      final container = ProviderContainer(
+        overrides: [
+          servicesProvider.overrideWithValue(
+            Services.fake(clock: FakeClock(start), save: save, autoTick: true),
+          ),
+        ],
+      );
+      final c = container.read(gameProvider.notifier);
+      final starting = c.start();
+      container.dispose();
+      save.finish();
+      await starting;
+      for (var i = 0; i < 5; i++) {
+        await Future<void>.delayed(Duration.zero);
+      }
+      expect(c.tickerRunning, isFalse, reason: 'a timer leaked');
+    });
+
+    test('sent to the background while loading: the ticker stays off and '
+        'the game is saved', () async {
+      final save = _SlowLoad(encodeSave(readyGame(start)));
+      final container = ProviderContainer(
+        overrides: [
+          servicesProvider.overrideWithValue(
+            Services.fake(clock: FakeClock(start), save: save, autoTick: true),
+          ),
+        ],
+      );
+      final c = container.read(gameProvider.notifier);
+      final starting = c.start();
+      await c.onPause();
+      save.finish();
+      await starting;
+      expect(c.tickerRunning, isFalse, reason: 'ticking in the background');
+      final saves = save.saves;
+      c.onResume();
+      expect(c.tickerRunning, isTrue);
+      expect(saves, greaterThan(0), reason: 'the pause save was skipped');
+      container.dispose();
+    });
+
+    test(
+      'Restore with nothing missing says so, even while the game ticks',
+      () async {
+        final h = Harness(save: readyGame(start));
+        await h.start();
+        h.billing.onRestore = () => h.play(const Duration(seconds: 1));
+        await h.c.restorePurchases();
+        expect(h.model.message, Messages.nothingToRestore);
+        h.dispose();
+      },
+    );
+
+    test('Share while the code is still being fetched waits for it', () async {
+      final invites = _SlowCodeInvites();
+      final h = Harness(save: readyGame(start), invites: invites);
+      await h.start(); // the launch sync is now waiting for the code
+      final sharing = h.c.shareInvite();
+      invites.release();
+      await sharing;
+      expect(h.share.shared, hasLength(1));
+      h.dispose();
+    });
+
+    test('a double tap on Buy starts one purchase', () async {
+      final h = Harness(save: readyGame(start));
+      await h.start();
+      h.billing.autoResult = null;
+      await Future.wait([
+        h.c.buyProduct('remove_ads'),
+        h.c.buyProduct('remove_ads'),
+      ]);
+      expect(h.billing.bought, ['remove_ads']);
+      h.dispose();
+    });
+
+    test('Delete save follows the fresh game\'s sound setting', () async {
+      final h = Harness(save: readyGame(start));
+      await h.start();
+      h.c.updateSettings((s) => s.copyWith(sound: false));
+      expect(h.audio.enabled, isFalse);
+      await h.c.deleteSave();
+      expect(h.game.settings.sound, isTrue);
+      expect(h.audio.enabled, isTrue);
+      h.dispose();
+    });
+
+    test('a failing Delete save is reported, not thrown', () async {
+      final save = _FailingSave(encodeSave(readyGame(start)))
+        ..failDelete = true;
+      final analytics = FakeAnalytics();
+      final container = ProviderContainer(
+        overrides: [
+          servicesProvider.overrideWithValue(
+            Services.fake(
+              clock: FakeClock(start),
+              save: save,
+              analytics: analytics,
+            ),
+          ),
+        ],
+      );
+      final c = container.read(gameProvider.notifier);
+      await c.start();
+      await c.deleteSave();
+      expect(analytics.errors, isNotEmpty);
+      expect(container.read(gameProvider).game!.tutorialStep, 0);
+      container.dispose();
+    });
+
+    test('every analytics event fits Firebase\'s limits', () async {
+      final g = readyGame(start)
+          .copyWith(totalEarned: Balance.moonstoneDivisor * 100, stars: 500);
+      final h = Harness(save: g);
+      await h.start();
+      h.c.tapLoom(0);
+      h.c.buyLoom(0);
+      h.c.buyLoom(1);
+      h.c.hireHelper(0);
+      h.c.buyLoomUpgrade(0);
+      await h.c.boostWithAd();
+      await h.c.freeStarsWithAd();
+      h.c.claimChest();
+      h.c.logJournal('missions');
+      h.c.logInviteScreen();
+      await h.c.shareInvite();
+      h.billing.autoResult = PurchaseStatus.error;
+      await h.c.buyProduct('stars_80');
+      h.billing.emit(
+        PurchaseEvent(
+          productId: 'remove_ads',
+          status: PurchaseStatus.error,
+          message:
+              'PlatformException(BillingResponse.serviceUnavailable, '
+              'The service is currently unavailable. ${'x' * 200})',
+        ),
+      );
+      h.billing.autoResult = PurchaseStatus.purchased;
+      await h.c.buyProduct('stars_80');
+      await h.pump();
+      await h.c.dawn();
+      await h.pump();
+      expect(h.analytics.events, isNotEmpty);
+      final name = RegExp(r'^[A-Za-z][A-Za-z0-9_]{0,39}$');
+      for (final e in h.analytics.events) {
+        expect(e.name, matches(name), reason: '$e');
+        expect(e.name.startsWith(RegExp('firebase_|google_|ga_')), isFalse);
+        expect(e.params.length, lessThanOrEqualTo(25), reason: '$e');
+        e.params.forEach((k, v) {
+          expect(k, matches(name), reason: '$e');
+          expect(v is String || v is num, isTrue, reason: '$e: $k');
+          if (v is String) {
+            expect(v.length, lessThanOrEqualTo(100), reason: '$e: $k');
+          }
+        });
+      }
+      h.analytics.userProperties.forEach((k, v) {
+        expect(k.length, lessThanOrEqualTo(24), reason: k);
+        expect(v.length, lessThanOrEqualTo(36), reason: k);
+      });
+      h.dispose();
+    });
+
+    test('away again during the x2 ad: the later absence also fills the '
+        'rare-dream meter', () async {
+      final saved = readyGame(start).copyWith(
+        looms: [
+          const LoomState(level: 1, hasHelper: true),
+          for (var i = 1; i < 8; i++) const LoomState(),
+        ],
+        lastSeenMs: start
+            .subtract(const Duration(hours: 1))
+            .millisecondsSinceEpoch,
+      );
+      final ads = SlowAds();
+      final h = Harness(save: saved, ads: ads);
+      await h.start();
+      final meter = h.game.rareMeter;
+      final collect = h.c.collectWelcomeBack(doubled: true);
+      await h.c.onPause();
+      h.clock.advance(const Duration(minutes: 30));
+      h.c.onResume();
+      ads.finish(AdOutcome.earned);
+      await collect;
+      // Both absences, 90 minutes with one helper.
+      expect(
+        h.game.rareMeter - meter,
+        closeTo(5400 * Collections.offlineMeterFactor, 1e-6),
+      );
+      h.dispose();
+    });
+
+    test(
+      'a pending purchase that comes back from Restore stops waiting',
+      () async {
+        final h = Harness(save: readyGame(start));
+        await h.start();
+        h.billing.autoResult = PurchaseStatus.pending;
+        await h.c.buyProduct('golden_loom');
+        await h.pump();
+        expect(h.model.pendingProducts, {'golden_loom'});
+        // Paid by UPI meanwhile; the player taps Restore.
+        h.billing.emit(
+          const PurchaseEvent(
+            productId: 'golden_loom',
+            status: PurchaseStatus.restored,
+            token: 'upi-2',
+            acknowledged: false,
+          ),
+        );
+        await h.pump();
+        expect(h.game.goldenLoom, isTrue);
+        expect(h.model.pendingProducts, isEmpty);
+        h.dispose();
+      },
+    );
+  });
 }
 
 /// A save whose deleteAll waits until the test lets it finish, and which
@@ -1146,5 +1459,61 @@ class _OneAtATimeShare implements ShareService {
     }
     opened++;
     return (_open = Completer<bool>()).future;
+  }
+}
+
+/// A save that can be told to fail.
+class _FailingSave extends MemorySaveService {
+  _FailingSave(super.text);
+
+  bool fail = false;
+  bool failDelete = false;
+
+  @override
+  Future<void> save(GameState state) async {
+    if (fail) throw const FileSystemException('disk full');
+    await super.save(state);
+  }
+
+  @override
+  Future<void> deleteAll() async {
+    if (failDelete) throw const FileSystemException('busy');
+    await super.deleteAll();
+  }
+}
+
+/// A save whose load waits until the test lets it finish.
+class _SlowLoad extends MemorySaveService {
+  _SlowLoad(super.text);
+
+  final _gate = Completer<void>();
+
+  void finish() => _gate.complete();
+
+  @override
+  Future<LoadResult> load() async {
+    await _gate.future;
+    return super.load();
+  }
+}
+
+/// UMP when the consent check fails (e.g. no connection at launch).
+class _ThrowingConsent extends FakeConsent {
+  _ThrowingConsent() : super(canRequestAds: true);
+
+  @override
+  Future<void> gather() async => throw StateError('no connection');
+}
+
+/// Invites whose code takes as long as the test wants.
+class _SlowCodeInvites extends FakeInviteService {
+  final _gate = Completer<void>();
+
+  void release() => _gate.complete();
+
+  @override
+  Future<String?> ensureCode() async {
+    await _gate.future;
+    return super.ensureCode();
   }
 }

@@ -81,15 +81,16 @@ class FirebaseInvites implements InviteService {
   @override
   Future<ApplyCodeResult> applyCode(String code, InviteSource source) async {
     final r = await _call('applyCode', {'code': code, 'source': source.name});
-    if (r == null) return ApplyCodeResult.queued;
+    // The server answers every verdict on a code as data ({ok, reason}).
+    // A call error (offline, App Check not ready, a busy transaction,
+    // quota) says nothing about the code: keep it and try again later.
+    // Read as "invalid", it would be dropped for good, gift and all.
+    if (r == null || r.containsKey('error')) return ApplyCodeResult.queued;
     if (r['ok'] == true) return ApplyCodeResult.ok;
-    return switch (r['reason'] ?? r['error']) {
+    return switch (r['reason']) {
       'own-code' => ApplyCodeResult.ownCode,
       'already-applied' => ApplyCodeResult.alreadyApplied,
       'window-closed' => ApplyCodeResult.windowClosed,
-      'unavailable' ||
-      'internal' ||
-      'deadline-exceeded' => ApplyCodeResult.queued,
       _ => ApplyCodeResult.invalid,
     };
   }

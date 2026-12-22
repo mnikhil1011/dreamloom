@@ -1,8 +1,59 @@
+import 'dart:async';
+
 import 'package:dreamloom/core/clock.dart';
 import 'package:dreamloom/game/model/game_state.dart';
 import 'package:dreamloom/services/cloud_save.dart';
 import 'package:dreamloom/services/save_service.dart';
 import 'package:flutter_test/flutter_test.dart';
+
+/// A cloud whose uploads wait until the test lets them finish.
+class GatedCloud extends FakeCloudSave {
+  GatedCloud() : super();
+
+  final gates = <Completer<void>>[];
+
+  @override
+  Future<bool> save(
+    String data, {
+    required String description,
+    required int playedMs,
+    required int progress,
+  }) async {
+    final gate = Completer<void>();
+    gates.add(gate);
+    await gate.future;
+    return super.save(
+      data,
+      description: description,
+      playedMs: playedMs,
+      progress: progress,
+    );
+  }
+
+  void releaseAll() {
+    for (final g in gates) {
+      if (!g.isCompleted) g.complete();
+    }
+  }
+}
+
+/// A phone save whose writes wait until the test lets them finish.
+class GatedLocal extends MemorySaveService {
+  Completer<void>? gate;
+
+  @override
+  Future<void> save(GameState state) async {
+    final g = gate;
+    if (g != null) await g.future;
+    await super.save(state);
+  }
+}
+
+Future<void> settle() async {
+  for (var i = 0; i < 10; i++) {
+    await Future<void>.delayed(Duration.zero);
+  }
+}
 
 void main() {
   late MemorySaveService local;
@@ -114,5 +165,104 @@ void main() {
     await plain.save(game(7));
     expect((await plain.load()).state!.totalEarned, 7);
     expect(await plain.flush(), isFalse);
+  });
+
+  test('an upload of the old town that finishes after Delete save does not '
+      'clear the reset flag', () async {
+    final gated = GatedCloud();
+    final svc = CloudBackedSaveService(
+      local: local,
+      cloud: gated,
+      clock: clock,
+      resetFlag: flag,
+    );
+    await svc.save(game(5e6, dawns: 3)); // the old town starts uploading
+    await settle();
+    expect(gated.gates, hasLength(1));
+    await svc.deleteAll();
+    await svc.save(game(0)); // the fresh game
+    gated.releaseAll(); // the old upload lands after the reset
+    await settle();
+    gated.releaseAll();
+    await settle();
+    // The cloud must end up with the fresh game, or the flag must still be
+    // set; never the old town with the flag cleared.
+    final cloudDawns = decodeSave(gated.data!).dawnCount;
+    expect(
+      cloudDawns == 0 || await flag.isSet(),
+      isTrue,
+      reason: 'the old town would come back at the next start',
+    );
+    expect(await svc.flush(), isTrue);
+    gated.releaseAll();
+    await settle();
+    expect(decodeSave(gated.data!).dawnCount, 0);
+    expect(await flag.isSet(), isFalse);
+    expect((await svc.load()).state!.dawnCount, 0);
+  });
+
+  test('a phone write of the old town still running during Delete save is '
+      'never uploaded', () async {
+    final slow = GatedLocal()..gate = Completer<void>();
+    final svc = CloudBackedSaveService(
+      local: slow,
+      cloud: cloud,
+      clock: clock,
+      resetFlag: flag,
+    );
+    final old = svc.save(game(5e6, dawns: 3)); // autosave of the old town
+    final reset = svc.deleteAll();
+    slow.gate!.complete();
+    await old;
+    await reset;
+    await settle();
+    expect(
+      cloud.data == null || decodeSave(cloud.data!).dawnCount == 0,
+      isTrue,
+      reason: 'the old town reached the cloud after the reset',
+    );
+    expect(await flag.isSet(), isTrue);
+  });
+
+  test('a save made while an upload runs is uploaded by flush', () async {
+    final gated = GatedCloud();
+    final svc = CloudBackedSaveService(
+      local: local,
+      cloud: gated,
+      clock: clock,
+      resetFlag: flag,
+    );
+    await svc.save(game(1));
+    await settle();
+    await svc.save(game(2));
+    final flushed = svc.flush();
+    await settle();
+    gated.releaseAll();
+    await settle();
+    gated.releaseAll();
+    expect(await flushed, isTrue);
+    expect(decodeSave(gated.data!).totalEarned, 2);
+  });
+
+  test('flush reports a save made after the last upload as not sent', () async {
+    await save.save(game(1));
+    await settle();
+    expect(cloud.uploads, 1);
+    cloud.offline = true;
+    await save.save(game(2));
+    expect(await save.flush(), isFalse);
+  });
+
+  test('uploads keep going after the clock moves backwards', () async {
+    await save.save(game(1));
+    await settle();
+    expect(cloud.uploads, 1);
+    clock.advance(const Duration(hours: -5));
+    await save.save(game(2));
+    await settle();
+    clock.advance(const Duration(minutes: 3));
+    await save.save(game(3));
+    await settle();
+    expect(cloud.uploads, greaterThan(1));
   });
 }

@@ -182,7 +182,18 @@ class GameController extends Notifier<AppModel> {
   DateTime? _lastTick;
   DateTime? _lastSave;
   bool _started = false;
-  bool _syncingInvites = false;
+
+  /// The invite sync that is running, if any.
+  Future<void>? _inviteSync;
+
+  /// The provider was disposed: async work still running must not touch
+  /// the state (Riverpod throws) or start timers.
+  bool _disposed = false;
+
+  /// The app is in the background (a pause came, no resume since). Also
+  /// tracked before the save has loaded, so a pause during start-up isn't
+  /// lost.
+  bool _inBackground = false;
 
   /// A rewarded ad is loading or on screen. Further ad requests (a double
   /// tap, or a second button while the first ad loads) are ignored, so the
@@ -196,6 +207,11 @@ class GameController extends Notifier<AppModel> {
   /// the number, so Collect can tell "grown while the ad played" from
   /// "already collected".
   int _welcomeBackSerial = 0;
+
+  /// The absences in the open Welcome back, oldest first. Collect pays the
+  /// ones added while its ad played on their own, so each keeps its own
+  /// commission deadlines and rare-dream meter.
+  final List<OfflineReport> _welcomeBackParts = [];
 
   @override
   AppModel build() {
@@ -229,6 +245,7 @@ class GameController extends Notifier<AppModel> {
     } catch (e) {
       result = LoadResult(null, SaveSource.none, errors: [e]);
     }
+    if (_disposed) return;
     for (final e in result.errors) {
       unawaited(_s.analytics.recordError(e, null, reason: 'save_load'));
     }
@@ -241,15 +258,18 @@ class GameController extends Notifier<AppModel> {
     _lastTick = now;
     _lastSave = now;
     state = state.copyWith(showChest: _chestReady());
-    if (result.state == null) await _save();
+    // Sent to the background while loading: that pause found nothing to
+    // save, so save now, and leave the ticker off until the app returns.
+    if (result.state == null || _inBackground) await _save();
+    if (_disposed) return;
 
     _purchases = _s.billing.events.listen(_onPurchase);
     unawaited(_startServices());
-    _startTicker();
+    if (!_inBackground) _startTicker();
   }
 
   void _startTicker() {
-    if (!_s.autoTick || _ticker != null) return;
+    if (_disposed || !_s.autoTick || _ticker != null) return;
     _ticker = Timer.periodic(
       Duration(milliseconds: 1000 ~/ Balance.ticksPerSecond),
       (_) => advance(),
@@ -270,13 +290,15 @@ class GameController extends Notifier<AppModel> {
   Future<void> _startServices() async {
     try {
       await _s.consent.gather();
-      if (_s.consent.canRequestAds) await _s.ads.init();
     } catch (e, st) {
-      unawaited(_s.analytics.recordError(e, st, reason: 'ads_init'));
+      // Consent from an earlier launch may still allow ads.
+      unawaited(_s.analytics.recordError(e, st, reason: 'consent'));
     }
+    await _initAds();
     try {
       if (await _s.billing.available) {
         final products = await _s.billing.loadProducts(Engine.allProducts);
+        if (_disposed) return;
         state = state.copyWith(products: {for (final p in products) p.id: p});
         await _s.billing.restore();
       }
@@ -286,7 +308,23 @@ class GameController extends Notifier<AppModel> {
     await syncInvites(firstLaunch: true);
   }
 
+  bool _adsStarted = false;
+
+  /// Starts the ads SDK as soon as consent allows it: at launch, after the
+  /// player changes their Privacy choices, or at the first ad if the
+  /// consent check failed at launch. Safe to call again.
+  Future<void> _initAds() async {
+    if (_adsStarted || !_s.consent.canRequestAds) return;
+    try {
+      await _s.ads.init();
+      _adsStarted = true;
+    } catch (e, st) {
+      unawaited(_s.analytics.recordError(e, st, reason: 'ads_init'));
+    }
+  }
+
   void _dispose() {
+    _disposed = true;
     _stopTicker();
     _purchases?.cancel();
   }
@@ -294,7 +332,7 @@ class GameController extends Notifier<AppModel> {
   /// Called by the ticker (10 Hz) or by tests. Long gaps (the app was
   /// suspended without a pause event) are credited as offline time.
   void advance() {
-    if (!state.loaded) return;
+    if (_disposed || !state.loaded) return;
     final now = _now;
     final last = _lastTick ?? now;
     _lastTick = now;
@@ -326,8 +364,10 @@ class GameController extends Notifier<AppModel> {
         unawaited(_s.audio.play(Sfx.collect));
       }
     }
-    final lastSave = _lastSave ?? now;
-    if (now.difference(lastSave) >= Balance.autosaveInterval) {
+    // A clock moved backwards counts as due: otherwise autosave would stop
+    // until the clock caught up with the last save.
+    final sinceSave = now.difference(_lastSave ?? now);
+    if (sinceSave.isNegative || sinceSave >= Balance.autosaveInterval) {
       unawaited(_save());
     }
   }
@@ -342,7 +382,8 @@ class GameController extends Notifier<AppModel> {
 
   /// App went to the background: save right away.
   Future<void> onPause() async {
-    if (!state.loaded) return;
+    _inBackground = true;
+    if (_disposed || !state.loaded) return;
     _stopTicker();
     _set(Engine.touch(game, _now));
     await _save();
@@ -353,7 +394,8 @@ class GameController extends Notifier<AppModel> {
 
   /// App came back: credit the time away.
   void onResume() {
-    if (!state.loaded) return;
+    _inBackground = false;
+    if (_disposed || !state.loaded) return;
     final now = _now;
     _returnFromAway(now);
     _refreshMissionsQuietly(now);
@@ -369,7 +411,11 @@ class GameController extends Notifier<AppModel> {
       // Credited when the player taps Collect or Collect x2. A report
       // still waiting to be collected is added to, never replaced.
       final open = state.welcomeBack;
-      if (open == null) _welcomeBackSerial++;
+      if (open == null) {
+        _welcomeBackSerial++;
+        _welcomeBackParts.clear();
+      }
+      _welcomeBackParts.add(report);
       _set(game.copyWith(lastSeenMs: now.millisecondsSinceEpoch));
       state = state.copyWith(
         welcomeBack: open == null ? report : open.plus(report),
@@ -397,13 +443,16 @@ class GameController extends Notifier<AppModel> {
     return g;
   }
 
-  Future<void> _save() async {
-    if (!state.loaded) return;
+  /// Writes the game. False when the write failed.
+  Future<bool> _save() async {
+    if (_disposed || !state.loaded) return false;
     _lastSave = _now;
     try {
       await _s.save.save(_gameToSave);
+      return true;
     } catch (e, st) {
       unawaited(_s.analytics.recordError(e, st, reason: 'save_write'));
+      return false;
     }
   }
 
@@ -567,7 +616,8 @@ class GameController extends Notifier<AppModel> {
     if (_adInFlight) return false;
     _adInFlight = true;
     try {
-      return await _showRewardedAd(placement);
+      final earned = await _showRewardedAd(placement);
+      return earned && !_disposed;
     } finally {
       _adInFlight = false;
     }
@@ -578,13 +628,17 @@ class GameController extends Notifier<AppModel> {
     unawaited(_s.analytics.logEvent(Events.adOfferShown, p));
     AdOutcome outcome;
     try {
-      outcome = _s.consent.canRequestAds
-          ? await _s.ads.showRewarded(placement)
-          : AdOutcome.unavailable;
+      if (_s.consent.canRequestAds) {
+        await _initAds();
+        outcome = await _s.ads.showRewarded(placement);
+      } else {
+        outcome = AdOutcome.unavailable;
+      }
     } catch (e, st) {
       unawaited(_s.analytics.recordError(e, st, reason: 'ad_show'));
       outcome = AdOutcome.unavailable;
     }
+    if (_disposed) return false;
     switch (outcome) {
       case AdOutcome.earned:
         unawaited(_s.analytics.logEvent(Events.adRewardEarned, p));
@@ -604,21 +658,22 @@ class GameController extends Notifier<AppModel> {
     final report = state.welcomeBack;
     if (report == null || _adInFlight) return;
     final serial = _welcomeBackSerial;
+    final parts = _welcomeBackParts.length;
     var multiplier = 1.0;
     if (doubled && await _rewardedAd(AdPlacement.welcomeBack)) {
       multiplier = Balance.offlineDoubleMultiplier;
     }
+    if (_disposed) return;
     final current = state.welcomeBack;
     if (current == null || serial != _welcomeBackSerial) return; // collected
     // If the player was away again while the ad played, that time was
-    // added to this pop-up: it is paid too, at x1.
-    final later = math.max(0.0, current.earned - report.earned);
-    _set(
-      Engine.addEarnings(
-        Engine.collectOffline(game, report, multiplier: multiplier),
-        later,
-      ),
-    );
+    // added to this pop-up: it is paid too, at x1, like any absence.
+    var g = Engine.collectOffline(game, report, multiplier: multiplier);
+    for (final later in _welcomeBackParts.skip(parts)) {
+      g = Engine.collectOffline(g, later);
+    }
+    _welcomeBackParts.clear();
+    _set(g);
     state = state.copyWith(clearWelcomeBack: true);
     _feedback(Sfx.buy);
     unawaited(
@@ -1079,7 +1134,14 @@ class GameController extends Notifier<AppModel> {
 
   // ------------------------------------------------------------ purchases
 
+  /// Play's purchase sheet is being opened. A second tap meanwhile would
+  /// start a second flow, which Play refuses with an error message (or,
+  /// for a product just bought, "already owned").
+  bool _buying = false;
+
   Future<void> buyProduct(String id) async {
+    if (_buying) return;
+    _buying = true;
     unawaited(_s.analytics.logEvent(Events.purchaseStart, {'product_id': id}));
     bool started;
     try {
@@ -1092,7 +1154,10 @@ class GameController extends Notifier<AppModel> {
     } catch (e, st) {
       unawaited(_s.analytics.recordError(e, st, reason: 'purchase_start'));
       started = false;
+    } finally {
+      _buying = false;
     }
+    if (_disposed) return;
     if (!started) {
       _say(Messages.billingUnavailable);
       unawaited(
@@ -1104,32 +1169,50 @@ class GameController extends Notifier<AppModel> {
     }
   }
 
+  /// Counts purchase events that changed the game, so Restore can tell
+  /// whether it found anything (the game itself changes with every tick).
+  int _purchaseChanges = 0;
+
   Future<void> restorePurchases() async {
     try {
-      final before = game;
+      final before = _purchaseChanges;
       await _s.billing.restore();
       // Restored events arrive on the stream; give them a moment.
       await Future<void>.delayed(Duration.zero);
+      if (_disposed) return;
       _say(
-        identical(before, game) ? Messages.nothingToRestore : Messages.restored,
+        _purchaseChanges == before
+            ? Messages.nothingToRestore
+            : Messages.restored,
       );
     } catch (e, st) {
       unawaited(_s.analytics.recordError(e, st, reason: 'restore'));
-      _say(Messages.billingUnavailable);
+      if (!_disposed) _say(Messages.billingUnavailable);
     }
   }
 
   Future<void> _onPurchase(PurchaseEvent e) async {
-    if (!state.loaded) return;
+    if (_disposed || !state.loaded) return;
     final pending = {...state.pendingProducts}..remove(e.productId);
+    // Owned now, however it arrived (a pending payment that completed can
+    // come back through Restore): it is no longer waiting.
+    if (e.status == PurchaseStatus.restored &&
+        pending.length != state.pendingProducts.length) {
+      state = state.copyWith(pendingProducts: pending);
+    }
     switch (e.status) {
       case PurchaseStatus.purchased:
         final before = game;
         _set(Engine.grantPurchase(before, e.productId, e.token, _now));
+        if (!identical(before, game)) _purchaseChanges++;
         _revealCards(before, game, DreamJar.bonusCard);
         state = state.copyWith(pendingProducts: pending);
-        if (!identical(before, game)) {
-          await _save();
+        final changed = !identical(before, game);
+        // Saved before Play is told, even for a repeat token whose first
+        // grant may not have reached the disk.
+        final saved = await _save();
+        if (_disposed) return;
+        if (changed) {
           _feedback(Sfx.purchase, strong: true);
           _say(Messages.purchaseDone);
           unawaited(
@@ -1140,8 +1223,11 @@ class GameController extends Notifier<AppModel> {
           _updatePayerProperties();
         }
         // Acknowledge or consume straight away, even for a repeat token,
-        // so Play never refunds a purchase the player received.
-        await _complete(e);
+        // so Play never refunds a purchase the player received. Not if the
+        // grant couldn't be saved: a consumed purchase that isn't on disk
+        // is lost if the app dies now, while an open one comes back from
+        // restore at the next launch.
+        if (saved) await _complete(e);
       case PurchaseStatus.restored
           when Balance.consumableProducts.contains(e.productId) ||
               !e.acknowledged:
@@ -1151,21 +1237,23 @@ class GameController extends Notifier<AppModel> {
         // granted, so grant it in full once by token, then complete it.
         final before = game;
         _set(Engine.grantPurchase(before, e.productId, e.token, _now));
+        if (!identical(before, game)) _purchaseChanges++;
         _revealCards(before, game, DreamJar.bonusCard);
-        if (!identical(before, game)) {
-          await _save();
-          _say(Messages.purchaseDone);
-        }
-        await _complete(e);
+        final saved = await _save();
+        if (_disposed) return;
+        if (!identical(before, game)) _say(Messages.purchaseDone);
+        if (saved) await _complete(e);
       case PurchaseStatus.restored:
         final before = game;
         _set(Engine.restoreOwned(before, [e.productId]));
+        if (!identical(before, game)) _purchaseChanges++;
+        final saved = await _save();
+        if (_disposed) return;
         if (!identical(before, game)) {
-          await _save();
           _say(Messages.restored);
           _updatePayerProperties();
         }
-        await _complete(e);
+        if (saved) await _complete(e);
       case PurchaseStatus.pending:
         state = state.copyWith(
           pendingProducts: {...state.pendingProducts, e.productId},
@@ -1186,7 +1274,7 @@ class GameController extends Notifier<AppModel> {
         unawaited(
           _s.analytics.logEvent(Events.purchaseFailed, {
             'product_id': e.productId,
-            'reason': e.message ?? 'error',
+            'reason': analyticsText(e.message ?? 'error'),
           }),
         );
         unawaited(
@@ -1218,13 +1306,20 @@ class GameController extends Notifier<AppModel> {
 
   /// Applies queued invite actions and pulls friend progress. Safe to call
   /// any time; does nothing while offline and retries on the next call.
-  Future<void> syncInvites({bool firstLaunch = false}) async {
-    if (!state.loaded || _syncingInvites) return;
-    _syncingInvites = true;
+  /// A call while a sync runs joins that sync, so a caller that needs its
+  /// result (Share needs the code) waits for it rather than finding none.
+  Future<void> syncInvites({bool firstLaunch = false}) {
+    if (_disposed || !state.loaded) return Future.value();
+    return _inviteSync ??= _syncInvites(firstLaunch)
+        .whenComplete(() => _inviteSync = null);
+  }
+
+  Future<void> _syncInvites(bool firstLaunch) async {
     try {
       final inv = _s.invites;
       if (game.invite.myCode == null) {
         final code = await inv.ensureCode();
+        if (_disposed) return;
         if (code != null) {
           _set(game.copyWith(invite: game.invite.copyWith(myCode: code)));
         }
@@ -1233,6 +1328,7 @@ class GameController extends Notifier<AppModel> {
           game.invite.appliedCode == null &&
           Engine.canEnterInviteCode(game, _now)) {
         final ref = await inv.installReferrerCode();
+        if (_disposed) return;
         final code = ref == null ? null : normaliseInviteCode(ref);
         if (code != null && code != game.invite.myCode) {
           _set(game.copyWith(invite: game.invite.copyWith(appliedCode: code)));
@@ -1244,15 +1340,18 @@ class GameController extends Notifier<AppModel> {
       final pending = game.invite.appliedCode;
       if (pending != null && !game.invite.codeConfirmed) {
         final r = await inv.applyCode(pending, InviteSource.link);
+        if (_disposed) return;
         _handleApplyResult(r, quiet: true);
       }
       if (game.dawnCount >= 1 && !game.invite.firstDawnReported) {
         await inv.reportFirstDawn();
+        if (_disposed) return;
         _set(
           game.copyWith(invite: game.invite.copyWith(firstDawnReported: true)),
         );
       }
       final status = await inv.status();
+      if (_disposed) return;
       if (status != null) {
         final serverClaimed = math.min(
           status.claimedOnServer,
@@ -1292,8 +1391,6 @@ class GameController extends Notifier<AppModel> {
       // Queued; retried on the next sync.
     } catch (e, st) {
       unawaited(_s.analytics.recordError(e, st, reason: 'invites'));
-    } finally {
-      _syncingInvites = false;
     }
   }
 
@@ -1346,6 +1443,7 @@ class GameController extends Notifier<AppModel> {
     } catch (_) {
       r = ApplyCodeResult.queued;
     }
+    if (_disposed) return;
     _handleApplyResult(r);
     await _save();
   }
@@ -1361,6 +1459,7 @@ class GameController extends Notifier<AppModel> {
   Future<void> shareInvite() async {
     if (game.invite.myCode == null) {
       await syncInvites();
+      if (_disposed) return;
       if (game.invite.myCode == null) {
         _say(
           'You’re offline. Your invite code will appear when you’re back online.',
@@ -1396,7 +1495,10 @@ class GameController extends Notifier<AppModel> {
 
   bool get privacyOptionsRequired => _s.consent.privacyOptionsRequired;
 
-  Future<void> showPrivacyOptions() => _s.consent.showPrivacyOptions();
+  Future<void> showPrivacyOptions() async {
+    await _s.consent.showPrivacyOptions();
+    await _initAds();
+  }
 
   /// Deletes the save and starts a brand-new game. Purchases come back
   /// through restore.
@@ -1407,11 +1509,20 @@ class GameController extends Notifier<AppModel> {
     _stashedEvent = null;
     _eventOffset = Duration.zero;
     state = AppModel(game: fresh, products: state.products);
-    await _s.save.deleteAll();
+    // The fresh game's settings: sound on, even if the old game had it off.
+    _s.audio.enabled = fresh.settings.sound;
+    try {
+      await _s.save.deleteAll();
+    } catch (e, st) {
+      // The fresh game is written over the old one below all the same.
+      unawaited(_s.analytics.recordError(e, st, reason: 'save_delete'));
+    }
     await _save();
     try {
       await _s.billing.restore();
-    } catch (_) {}
+    } catch (e, st) {
+      unawaited(_s.analytics.recordError(e, st, reason: 'restore'));
+    }
   }
 }
 
@@ -1424,6 +1535,11 @@ class PurchaseFailure implements Exception {
   @override
   String toString() => 'Purchase of $productId failed: ${message ?? 'error'}';
 }
+
+/// Firebase drops (or cuts) event parameter strings over 100 characters,
+/// and Play's error messages can be longer.
+String analyticsText(String text) =>
+    text.length <= 100 ? text : text.substring(0, 100);
 
 /// Player-facing rarity name.
 String rarityName(Rarity r) => switch (r) {

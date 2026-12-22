@@ -1,6 +1,8 @@
 package com.dreamloom.idle
 
 import android.app.Activity
+import android.os.Handler
+import android.os.Looper
 import android.util.Log
 import com.google.android.gms.games.PlayGames
 import com.google.android.gms.games.PlayGamesSdk
@@ -8,6 +10,30 @@ import com.google.android.gms.games.SnapshotsClient
 import com.google.android.gms.games.snapshot.SnapshotMetadataChange
 import io.flutter.plugin.common.BinaryMessenger
 import io.flutter.plugin.common.MethodChannel
+import java.util.concurrent.atomic.AtomicBoolean
+
+/**
+ * Answers a method call exactly once, on the main thread. Task listeners
+ * can fail half-way (a close that throws after the answer was sent), and
+ * Flutter throws on a second answer; an exception in a Task listener is
+ * not caught by Flutter and would crash the app.
+ */
+class OnceResult(private val result: MethodChannel.Result) {
+    private val answered = AtomicBoolean(false)
+
+    private fun answer(block: () -> Unit) {
+        if (!answered.compareAndSet(false, true)) return
+        if (Looper.myLooper() == Looper.getMainLooper()) {
+            block()
+        } else {
+            Handler(Looper.getMainLooper()).post { block() }
+        }
+    }
+
+    fun success(value: Any?) = answer { result.success(value) }
+
+    fun error(code: String, message: String?) = answer { result.error(code, message, null) }
+}
 
 /**
  * Google Play Games saved games, for cloud save.
@@ -28,19 +54,25 @@ class CloudSaveBridge(private val activity: Activity, messenger: BinaryMessenger
         } catch (_: Exception) {
             false
         }
-        channel.setMethodCallHandler { call, result ->
-            when (call.method) {
-                "available" -> result.success(start())
-                "signIn" -> signIn(call.argument<Boolean>("interactive") == true, result)
-                "load" -> load(result)
-                "save" -> save(
-                    call.argument<String>("data") ?: "",
-                    call.argument<String>("description") ?: "",
-                    (call.argument<Number>("playedMs") ?: 0).toLong(),
-                    (call.argument<Number>("progress") ?: 0).toLong(),
-                    result,
-                )
-                else -> result.notImplemented()
+        channel.setMethodCallHandler { call, raw ->
+            val result = OnceResult(raw)
+            try {
+                when (call.method) {
+                    "available" -> result.success(start())
+                    "signIn" -> signIn(call.argument<Boolean>("interactive") == true, result)
+                    "load" -> load(result)
+                    "save" -> save(
+                        call.argument<String>("data") ?: "",
+                        call.argument<String>("description") ?: "",
+                        (call.argument<Number>("playedMs") ?: 0).toLong(),
+                        (call.argument<Number>("progress") ?: 0).toLong(),
+                        result,
+                    )
+                    else -> raw.notImplemented()
+                }
+            } catch (e: Exception) {
+                Log.w(TAG, "${call.method} failed", e)
+                result.error("failed", e.message)
             }
         }
     }
@@ -58,13 +90,18 @@ class CloudSaveBridge(private val activity: Activity, messenger: BinaryMessenger
         }
     }
 
-    private fun signIn(interactive: Boolean, result: MethodChannel.Result) {
+    private fun signIn(interactive: Boolean, result: OnceResult) {
         if (!start()) return result.success(false)
         try {
             val client = PlayGames.getGamesSignInClient(activity)
             val task = if (interactive) client.signIn() else client.isAuthenticated()
             task.addOnCompleteListener { t ->
-                result.success(t.isSuccessful && t.result?.isAuthenticated() == true)
+                val ok = try {
+                    t.isSuccessful && t.result?.isAuthenticated() == true
+                } catch (e: Exception) {
+                    false
+                }
+                result.success(ok)
             }
         } catch (e: Exception) {
             Log.w(TAG, "sign-in failed", e)
@@ -72,28 +109,36 @@ class CloudSaveBridge(private val activity: Activity, messenger: BinaryMessenger
         }
     }
 
-    private fun load(result: MethodChannel.Result) {
+    private fun load(result: OnceResult) {
         if (!start()) return result.success(null)
         try {
             val snapshots = PlayGames.getSnapshotsClient(activity)
             snapshots.open(SNAPSHOT, true, SnapshotsClient.RESOLUTION_POLICY_MOST_RECENTLY_MODIFIED)
                 .addOnCompleteListener { t ->
-                    val snapshot = if (t.isSuccessful) t.result?.data else null
+                    val snapshot = try {
+                        if (t.isSuccessful) t.result?.data else null
+                    } catch (e: Exception) {
+                        null
+                    }
                     if (snapshot == null) {
-                        result.error("open-failed", t.exception?.message, null)
+                        result.error("open-failed", t.exception?.message)
                         return@addOnCompleteListener
                     }
                     try {
                         val bytes = snapshot.snapshotContents.readFully()
                         result.success(if (bytes.isEmpty()) null else String(bytes, Charsets.UTF_8))
                     } catch (e: Exception) {
-                        result.error("read-failed", e.message, null)
+                        result.error("read-failed", e.message)
                     } finally {
-                        snapshots.discardAndClose(snapshot)
+                        try {
+                            snapshots.discardAndClose(snapshot)
+                        } catch (e: Exception) {
+                            Log.w(TAG, "close failed", e)
+                        }
                     }
                 }
         } catch (e: Exception) {
-            result.error("load-failed", e.message, null)
+            result.error("load-failed", e.message)
         }
     }
 
@@ -102,14 +147,18 @@ class CloudSaveBridge(private val activity: Activity, messenger: BinaryMessenger
         description: String,
         playedMs: Long,
         progress: Long,
-        result: MethodChannel.Result,
+        result: OnceResult,
     ) {
         if (!start()) return result.success(false)
         try {
             val snapshots = PlayGames.getSnapshotsClient(activity)
             snapshots.open(SNAPSHOT, true, SnapshotsClient.RESOLUTION_POLICY_MOST_RECENTLY_MODIFIED)
                 .addOnCompleteListener { t ->
-                    val snapshot = if (t.isSuccessful) t.result?.data else null
+                    val snapshot = try {
+                        if (t.isSuccessful) t.result?.data else null
+                    } catch (e: Exception) {
+                        null
+                    }
                     if (snapshot == null) {
                         result.success(false)
                         return@addOnCompleteListener
@@ -125,8 +174,12 @@ class CloudSaveBridge(private val activity: Activity, messenger: BinaryMessenger
                             .addOnCompleteListener { c -> result.success(c.isSuccessful) }
                     } catch (e: Exception) {
                         Log.w(TAG, "save failed", e)
-                        snapshots.discardAndClose(snapshot)
                         result.success(false)
+                        try {
+                            snapshots.discardAndClose(snapshot)
+                        } catch (closeError: Exception) {
+                            Log.w(TAG, "close failed", closeError)
+                        }
                     }
                 }
         } catch (e: Exception) {

@@ -90,4 +90,53 @@ void main() {
       expect(await inv.ensureCode(), isNull);
     });
   });
+
+  group('applying a code', () {
+    test('any call error keeps the code queued, never drops it', () async {
+      // App Check failing on a first launch, a contended transaction, quota:
+      // none of these says anything about the code itself.
+      for (final code in [
+        'unauthenticated',
+        'permission-denied',
+        'failed-precondition',
+        'resource-exhausted',
+        'aborted',
+        'cancelled',
+        'unknown',
+        'invalid-argument',
+      ]) {
+        final inv = FirebaseInvites(
+          call: (name, data) async => {'error': code, 'reason': null},
+        );
+        expect(
+          await inv.applyCode('DREAM-7K2Q', InviteSource.link),
+          ApplyCodeResult.queued,
+          reason: code,
+        );
+      }
+    });
+
+    test('the server\'s own answers are read as they are', () async {
+      Future<ApplyCodeResult> answer(Map<String, Object?> r) =>
+          FirebaseInvites(call: (name, data) async => r)
+              .applyCode('DREAM-7K2Q', InviteSource.typed);
+      expect(await answer({'ok': true, 'inviter': 'x'}), ApplyCodeResult.ok);
+      expect(
+        await answer({'ok': false, 'reason': 'invalid'}),
+        ApplyCodeResult.invalid,
+      );
+      expect(
+        await answer({'ok': false, 'reason': 'own-code'}),
+        ApplyCodeResult.ownCode,
+      );
+      expect(
+        await answer({'ok': false, 'reason': 'already-applied'}),
+        ApplyCodeResult.alreadyApplied,
+      );
+      expect(
+        await answer({'ok': false, 'reason': 'window-closed'}),
+        ApplyCodeResult.windowClosed,
+      );
+    });
+  });
 }

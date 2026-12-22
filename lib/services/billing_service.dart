@@ -85,6 +85,9 @@ class FakeBilling implements BillingService {
   /// One-time products [restore] reports as owned.
   Set<String> owned = {};
 
+  /// Runs at the start of [restore] (tests: time passing meanwhile).
+  void Function()? onRestore;
+
   /// If set, [buy] immediately emits this status for the product.
   PurchaseStatus? autoResult = PurchaseStatus.purchased;
   int _token = 0;
@@ -127,6 +130,7 @@ class FakeBilling implements BillingService {
   @override
   Future<void> restore() async {
     restores++;
+    onRestore?.call();
     for (final id in owned) {
       emit(
         PurchaseEvent(

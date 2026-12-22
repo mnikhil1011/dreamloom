@@ -50,6 +50,7 @@ abstract final class AdUnitIds {
 /// earned-reward callback, never on close.
 class AdMobAds implements AdsService {
   final Map<AdPlacement, gma.RewardedAd> _ready = {};
+  final Map<AdPlacement, DateTime> _loadedAt = {};
   final Map<AdPlacement, Completer<void>> _loading = {};
   final Map<AdPlacement, int> _failures = {};
   bool _started = false;
@@ -60,6 +61,16 @@ class AdMobAds implements AdsService {
 
   /// Retry delay after [failures] failed loads in a row: 30 s, doubling,
   /// at most 10 minutes (AdMob asks apps not to retry in a tight loop).
+  /// AdMob ads expire an hour after loading; one kept longer is thrown
+  /// away and a new one loaded, so a player back from a long break isn't
+  /// shown an ad that can't play or pay.
+  static const maxAge = Duration(minutes: 55);
+
+  static bool isFresh(DateTime loadedAt, DateTime now) {
+    final age = now.difference(loadedAt);
+    return !age.isNegative && age < maxAge;
+  }
+
   static Duration retryDelay(int failures) {
     final seconds = 30 * (1 << (failures - 1).clamp(0, 5));
     return Duration(seconds: seconds > 600 ? 600 : seconds);
@@ -89,6 +100,7 @@ class AdMobAds implements AdsService {
       rewardedAdLoadCallback: gma.RewardedAdLoadCallback(
         onAdLoaded: (ad) {
           _ready[p] = ad;
+          _loadedAt[p] = DateTime.now();
           _failures.remove(p);
           _loading.remove(p);
           done.complete();
@@ -114,6 +126,11 @@ class AdMobAds implements AdsService {
     Duration timeout = Balance.adReadyTimeout,
   }) async {
     if (!_started) return AdOutcome.unavailable;
+    final loadedAt = _loadedAt[placement];
+    if (_ready.containsKey(placement) &&
+        (loadedAt == null || !isFresh(loadedAt, DateTime.now()))) {
+      _ready.remove(placement)?.dispose();
+    }
     if (!_ready.containsKey(placement)) {
       await _load(placement).timeout(timeout, onTimeout: () {});
     }
