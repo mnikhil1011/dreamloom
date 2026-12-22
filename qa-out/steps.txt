@@ -1,0 +1,101 @@
+=== [18:04:19] install
+Performing Streamed Install
+Success
+=== [18:04:26] 0. let the emulator settle
+=== [18:05:14] 1. first launch (cold)
+Starting: Intent { cmp=com.dreamloom.idle/.MainActivity }
+Status: ok
+LaunchState: COLD
+Activity: com.dreamloom.idle/.MainActivity
+TotalTime: 1304
+WaitTime: 1310
+Complete
+=== [18:05:35]   process alive
+=== [18:05:35] 2. new player: Luma's story, then her finger tutorial (up to 8 minutes)
+=== [18:05:42]   first screen after 7 s
+=== [18:06:16]   Luma: This is the Moon Well. Moonlight pools here every night. / Tap to continue
+=== [18:06:26]   Luma: A loom spins moonlight into dreams. This one does flying dreams. / Tap to continue
+=== [18:06:36]   Luma: Tap it to spin. Finished dreams stack up on the porch, all fluffy. / Give the loom a spin!
+=== [18:14:14]   !!! tutorial not finished after 8 minutes (last: Tap it to spin. Finished dreams stack up on the porch, all fluffy. / Give the loom a spin!)
+=== [18:14:23]   tapped 'Tab 3 of 5' at 540 2253
+=== [18:14:29]   (no 'Hire' on screen)
+=== [18:14:32]   (no 'Train' on screen)
+=== [18:14:42]   tapped 'Tab 2 of 5' at 324 2253
+=== [18:14:53]   tapped 'Tab 1 of 5' at 108 2253
+=== [18:14:58]   Dreamlight 0
+=== [18:14:58] 3. rapid taps on one spot (40 taps, no delay)
+=== [18:15:07]   process alive
+=== [18:15:07] 3b. kill with Welcome back open, before Collect
+=== [18:16:40]   Dreamlight 0
+=== [18:17:01]   after reopen: Dreamlight 0
+=== [18:17:04]   (no 'Collect' on screen)
+=== [18:17:08]   Dreamlight 0
+=== [18:17:08] 4. every tab
+=== [18:17:14]   tapped 'Tab 1 of 5' at 108 2253
+=== [18:17:27]   tapped 'Tab 2 of 5' at 324 2253
+=== [18:17:41]   tapped 'Tab 3 of 5' at 540 2253
+=== [18:17:56]   tapped 'Tab 4 of 5' at 756 2253
+=== [18:18:12]   tapped 'Tab 5 of 5' at 972 2253
+=== [18:18:23]   tapped 'Tab 1 of 5' at 108 2253
+=== [18:18:26]   (no 'Journal' on screen)
+=== [18:18:38]   tapped 'Friends' at 880 207
+=== [18:18:45]   (no 'Settings' on screen)
+=== [18:18:50] 5. kill and reopen
+=== [18:19:03]   process alive
+=== [18:19:03] 6. home, background 75 s, return (welcome back needs helpers)
+=== [18:20:30]   process alive
+=== [18:20:30] 7. clock forward 3 hours while backgrounded
+Tue Dec 22 21:20:33 UTC 2026
+=== [18:20:48]   process alive
+=== [18:20:48] 8. clock back 6 hours while running
+Tue Dec 22 15:20:48 UTC 2026
+=== [18:21:00]   process alive
+=== [18:21:13]   process alive
+=== [18:21:14] 9. airplane mode
+=== [18:21:28]   process alive
+=== [18:21:32]   tapped 'Shop' at 972 2253
+=== [18:21:37]   (no 'Watch ad' on screen)
+=== [18:21:50]   process alive
+=== [18:21:52]   (no 'Restore purchases' on screen)
+=== [18:22:03]   process alive
+=== [18:22:06]   tapped 'Friends' at 880 207
+=== [18:22:17]   (no 'Share' on screen)
+=== [18:22:21]   (no 'Invite' on screen)
+=== [18:22:30]   process alive
+=== [18:22:40] 10. rotation (app is portrait-locked)
+=== [18:22:47]   process alive
+=== [18:22:49] 11. font scale 1.6 and 2.0
+=== [18:22:58]   process alive
+=== [18:23:02]   tapped 'Shop' at 972 2253
+=== [18:23:21]   process alive
+=== [18:23:24]   tapped 'Tab 1 of 5' at 108 2253
+=== [18:23:34] 12. small screen 480x854 @ 240dpi (320 dp wide)
+=== [18:23:43]   process alive
+=== [18:23:46]   tapped 'Upgrades' at 144 770
+=== [18:23:53]   tapped 'Shop' at 432 770
+=== [18:24:00]   tapped 'Dawn' at 336 770
+=== [18:24:04] 13. tablet 1600x2560 @ 320dpi
+=== [18:24:19]   process alive
+=== [18:24:23]   tapped 'Tab 1 of 5' at 160 2344
+=== [18:24:35] 14. low memory: trim-memory signals
+=== [18:24:39]   process alive
+=== [18:24:43] 15. process death in background, return from recents
+=== [18:25:00]   process alive
+=== [18:25:00] 16. monkey: 4000 random events, 30 ms apart
+Events injected: 4000
+:Sending rotation degree=0, persist=false
+:Dropped: keys=0 pointers=0 trackballs=0 flips=15 rotations=0
+## Network stats: elapsed time=86637ms (0ms mobile, 0ms wifi, 86637ms not connected)
+// Monkey finished
+=== [18:26:36]   process alive
+=== [18:26:36] 17. second monkey with seed 7, faster
+Events injected: 3000
+:Sending rotation degree=0, persist=false
+:Dropped: keys=0 pointers=0 trackballs=0 flips=5 rotations=0
+## Network stats: elapsed time=44041ms (0ms mobile, 0ms wifi, 44041ms not connected)
+// Monkey finished
+=== [18:27:30]   process alive
+=== [18:27:30] 18. save file
+run-as: package not debuggable: com.dreamloom.idle
+=== [18:27:31] summary
+0
