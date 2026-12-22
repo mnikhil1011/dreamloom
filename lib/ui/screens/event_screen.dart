@@ -273,19 +273,25 @@ class _EventLoomCard extends ConsumerWidget {
         children: [
           Row(
             children: [
-              GestureDetector(
-                key: Key('event-tap-$index'),
-                onTap: canTap ? () => c.eventTapLoom(index) : null,
-                child: Container(
-                  width: 50,
-                  height: 50,
-                  padding: const EdgeInsets.all(7),
-                  decoration: BoxDecoration(
-                    shape: BoxShape.circle,
-                    color: color.withValues(alpha: l.owned ? 0.35 : 0.12),
-                    border: Border.all(color: color, width: 2),
+              Semantics(
+                button: canTap,
+                label: canTap
+                    ? 'Launch ${def.name}'
+                    : '${def.name}${l.hasHelper ? ', run by ${def.helperName}' : ''}',
+                child: GestureDetector(
+                  key: Key('event-tap-$index'),
+                  onTap: canTap ? () => c.eventTapLoom(index) : null,
+                  child: Container(
+                    width: 50,
+                    height: 50,
+                    padding: const EdgeInsets.all(7),
+                    decoration: BoxDecoration(
+                      shape: BoxShape.circle,
+                      color: color.withValues(alpha: l.owned ? 0.35 : 0.12),
+                      border: Border.all(color: color, width: 2),
+                    ),
+                    child: GameIcon(def.icon, size: 34),
                   ),
-                  child: GameIcon(def.icon, size: 34),
                 ),
               ),
               const SizedBox(width: 10),

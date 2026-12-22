@@ -318,9 +318,18 @@ class _NodeView extends StatelessWidget {
         const Color(0x55F4F1FF),
       ),
     };
+    // Read as "Warm threads, ready to grow, 8 shards", not as the enum
+    // name and the label twice.
+    final status = switch (state) {
+      NodeState.owned => 'grown',
+      NodeState.available => 'ready to grow, ${node.cost} shards',
+      NodeState.tooExpensive => 'needs ${node.cost} shards',
+      NodeState.locked => 'locked, ${node.cost} shards',
+    };
     return Semantics(
       button: true,
-      label: '${node.name}, ${state.name}',
+      label: '${node.name}, $status',
+      excludeSemantics: true,
       child: GestureDetector(
         key: Key('node-${node.id}'),
         behavior: HitTestBehavior.opaque,
