@@ -17,6 +17,9 @@ const tutorialSteps = [
   ('Open Upgrades and buy one.', 1),
 ];
 
+/// The bottom tabs' names, for "the next step is on ..." pointers.
+const tabNames = ['Town', 'Upgrades', 'Helpers', 'Dawn', 'Shop'];
+
 /// One-time hints shown when something new unlocks.
 enum Hint { upgrade, dawn, shop }
 
@@ -79,15 +82,24 @@ class TutorialBanner extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final g = ref.watch(gameProvider.select((m) => m.game!));
+    final current = ref.watch(gameProvider.select((m) => m.tab));
     final c = ref.read(gameProvider.notifier);
     String text;
     int tab;
     double? goal;
+    var pointing = false;
     VoidCallback onClose;
     String closeLabel;
     if (g.tutorialStep < GameState.tutorialDone) {
       (text, tab) = tutorialSteps[g.tutorialStep];
       goal = goalCost(g);
+      if (tab != current) {
+        // The step can't be done here (it covered the Shop list on small
+        // phones): a one-line pointer to its tab instead.
+        text = 'Next step is on the ${tabNames[tab]} tab. Tap to go there.';
+        goal = null;
+        pointing = true;
+      }
       onClose = c.skipTutorial;
       closeLabel = 'Skip';
     } else {
@@ -116,9 +128,12 @@ class TutorialBanner extends ConsumerWidget {
               padding: const EdgeInsets.fromLTRB(12, 6, 4, 6),
               child: Row(
                 children: [
-                  const _Bounce(
+                  _Bounce(
                     child: Icon(
-                      Icons.touch_app_rounded,
+                      pointing
+                          ? Icons.arrow_downward_rounded
+                          : Icons.touch_app_rounded,
+                      key: Key(pointing ? 'tutorial-pointer' : 'tutorial-hand'),
                       color: Palette.moonGold,
                     ),
                   ),

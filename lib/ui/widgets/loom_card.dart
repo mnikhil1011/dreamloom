@@ -10,6 +10,7 @@ import '../../game/engine/economy.dart';
 import '../../game/engine/engine.dart';
 import '../../game/model/game_state.dart';
 import 'common.dart';
+import 'pulse.dart';
 
 /// One loom on the Town tab: icon, name, level, milestone progress,
 /// income, cycle bar and Buy button. Locked looms show their unlock cost.
@@ -297,7 +298,13 @@ class _LoomCardState extends ConsumerState<LoomCard>
                 Stack(
                   clipBehavior: Clip.none,
                   children: [
-                    _IconDisc(color: color, icon: def.icon, size: 56),
+                    // Tutorial step 1: a ring pulses round the loom to
+                    // tap (it holds still with reduced motion).
+                    PulseRing(
+                      key: Key('tap-ring-$index'),
+                      active: canTap && index == 0 && g.tutorialStep == 0,
+                      child: _IconDisc(color: color, icon: def.icon, size: 56),
+                    ),
                     if (loom.hasHelper)
                       Positioned(
                         right: -6,
