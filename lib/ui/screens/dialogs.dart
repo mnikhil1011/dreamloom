@@ -23,6 +23,7 @@ Future<void> confirmDawn(
   final ok = await showDialog<bool>(
     context: context,
     builder: (context) => AlertDialog(
+      scrollable: true,
       title: Text('End the night?', style: baloo(20, weight: 700)),
       content: Text(
         'You’ll gain $gain moonstones and $shards dream shards, and the next '
@@ -60,6 +61,7 @@ class WelcomeBackDialog extends ConsumerWidget {
     final away = Duration(seconds: report.awaySeconds.round());
     final capped = report.creditedSeconds < report.awaySeconds;
     return AlertDialog(
+      scrollable: true,
       key: const Key('welcome-back'),
       title: Text('Welcome back!', style: baloo(22, weight: 800)),
       content: Column(
@@ -122,6 +124,7 @@ class ChestDialog extends ConsumerWidget {
     final status = Engine.chestStatus(g, now);
     final c = ref.read(gameProvider.notifier);
     return AlertDialog(
+      scrollable: true,
       key: const Key('chest'),
       title: Text('Daily dream chest', style: baloo(20, weight: 800)),
       content: Column(
@@ -197,6 +200,7 @@ class NightmareAdDialog extends ConsumerWidget {
     final g = ref.watch(gameProvider.select((m) => m.game!));
     final c = ref.read(gameProvider.notifier);
     return AlertDialog(
+      scrollable: true,
       key: const Key('nightmare-ad'),
       title: Text('A big nightmare!', style: baloo(20, weight: 800)),
       content: Column(
@@ -255,6 +259,7 @@ class _DeleteDialogState extends State<_DeleteDialog> {
 
   @override
   Widget build(BuildContext context) => AlertDialog(
+    scrollable: true,
     title: Text('Delete your save?', style: baloo(20, weight: 700)),
     content: Column(
       mainAxisSize: MainAxisSize.min,
