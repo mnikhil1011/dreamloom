@@ -13,6 +13,7 @@ import '../widgets/town_scene.dart';
 import '../widgets/tutorial_banner.dart';
 import 'dialogs.dart';
 import 'tabs.dart';
+import '../widgets/ui_zoom.dart';
 
 /// The one main screen: top bar, town scene, the current tab and the
 /// bottom navigation. Pop-ups are driven by the controller's model.
@@ -51,30 +52,32 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
     showDialog<void>(
       context: context,
       barrierDismissible: false,
-      builder: (_) => PopScope(
-        // Back answers the pop-up instead of just hiding it (it would come
-        // straight back, as the model still wants it): Welcome back
-        // collects, the chest waits for later, the nightmare offer is
-        // declined.
-        canPop: false,
-        onPopInvokedWithResult: (didPop, _) {
-          if (didPop) return;
-          switch (shown) {
-            case WelcomeBackDialog():
-              c.collectWelcomeBack(doubled: false);
-            case ChestDialog():
-              c.dismissChest();
-            default:
-              c.dismissNightmareAd();
-          }
-        },
-        child: _AutoClose(
-          stillWanted: (m) => switch (shown) {
-            WelcomeBackDialog() => m.welcomeBack != null,
-            ChestDialog() => m.showChest,
-            _ => m.nightmareAdOffer,
+      builder: (_) => UiZoom(
+        child: PopScope(
+          // Back answers the pop-up instead of just hiding it (it would come
+          // straight back, as the model still wants it): Welcome back
+          // collects, the chest waits for later, the nightmare offer is
+          // declined.
+          canPop: false,
+          onPopInvokedWithResult: (didPop, _) {
+            if (didPop) return;
+            switch (shown) {
+              case WelcomeBackDialog():
+                c.collectWelcomeBack(doubled: false);
+              case ChestDialog():
+                c.dismissChest();
+              default:
+                c.dismissNightmareAd();
+            }
           },
-          child: shown,
+          child: _AutoClose(
+            stillWanted: (m) => switch (shown) {
+              WelcomeBackDialog() => m.welcomeBack != null,
+              ChestDialog() => m.showChest,
+              _ => m.nightmareAdOffer,
+            },
+            child: shown,
+          ),
         ),
       ),
     ).then((_) {
@@ -131,110 +134,115 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
       onPopInvokedWithResult: (didPop, _) {
         if (!didPop) c.setTab(0);
       },
-      child: Scaffold(
-        body: SafeArea(
-          child: Column(
-            children: [
-              const ReadableWidth(
-                child: Column(children: [TopBar(), MurmurTicker()]),
-              ),
-              Expanded(
-                child: LayoutBuilder(
-                  builder: (context, box) {
-                    // The town is the heart of the game: big on the Town
-                    // tab, smaller (but still alive) while shopping in other
-                    // tabs. On a short window or with a big font it gives
-                    // way, so the list below always keeps room.
-                    final want =
-                        MediaQuery.sizeOf(context).height *
-                        (tab == 0 ? 0.46 : 0.22);
-                    final room = box.maxHeight * (tab == 0 ? 0.6 : 0.4);
-                    return Column(
-                      children: [
-                        AnimatedContainer(
-                          duration:
-                              (MediaQuery.maybeDisableAnimationsOf(context) ??
-                                  false)
-                              ? Duration.zero
-                              : const Duration(milliseconds: 250),
-                          curve: Curves.easeOutCubic,
-                          height: want < room ? want : room,
-                          // Lucid moments, the tide gauge and reveals float
-                          // above the town in their own layer.
-                          child: Stack(
-                            children: [
-                              Positioned.fill(
-                                child: TownScene(animate: widget.animateScene),
-                              ),
-                              const Positioned.fill(child: HomeOverlay()),
-                            ],
-                          ),
-                        ),
-                        Expanded(
-                          child: DecoratedBox(
-                            decoration: const BoxDecoration(
-                              gradient: LinearGradient(
-                                begin: Alignment.topCenter,
-                                end: Alignment.bottomCenter,
-                                colors: [Palette.skyBottom, Palette.skyTop],
-                              ),
+      // Tablets zoom the whole screen, the town included.
+      child: UiZoom(
+        child: Scaffold(
+          body: SafeArea(
+            child: Column(
+              children: [
+                const ReadableWidth(
+                  child: Column(children: [TopBar(), MurmurTicker()]),
+                ),
+                Expanded(
+                  child: LayoutBuilder(
+                    builder: (context, box) {
+                      // The town is the heart of the game: big on the Town
+                      // tab, smaller (but still alive) while shopping in other
+                      // tabs. On a short window or with a big font it gives
+                      // way, so the list below always keeps room.
+                      final want =
+                          MediaQuery.sizeOf(context).height *
+                          (tab == 0 ? 0.46 : 0.22);
+                      final room = box.maxHeight * (tab == 0 ? 0.6 : 0.4);
+                      return Column(
+                        children: [
+                          AnimatedContainer(
+                            duration:
+                                (MediaQuery.maybeDisableAnimationsOf(context) ??
+                                    false)
+                                ? Duration.zero
+                                : const Duration(milliseconds: 250),
+                            curve: Curves.easeOutCubic,
+                            height: want < room ? want : room,
+                            // Lucid moments, the tide gauge and reveals float
+                            // above the town in their own layer.
+                            child: Stack(
+                              children: [
+                                Positioned.fill(
+                                  child: TownScene(
+                                    animate: widget.animateScene,
+                                  ),
+                                ),
+                                const Positioned.fill(child: HomeOverlay()),
+                              ],
                             ),
-                            child: ReadableWidth(child: tabs[tab]),
                           ),
-                        ),
-                      ],
-                    );
-                  },
+                          Expanded(
+                            child: DecoratedBox(
+                              decoration: const BoxDecoration(
+                                gradient: LinearGradient(
+                                  begin: Alignment.topCenter,
+                                  end: Alignment.bottomCenter,
+                                  colors: [Palette.skyBottom, Palette.skyTop],
+                                ),
+                              ),
+                              child: ReadableWidth(child: tabs[tab]),
+                            ),
+                          ),
+                        ],
+                      );
+                    },
+                  ),
                 ),
-              ),
-              const TutorialBanner(),
-            ],
+                const TutorialBanner(),
+              ],
+            ),
           ),
-        ),
-        // Labels of five tabs share the width: bigger text would wrap
-        // ("Upgrade/s") and overflow the bar, so it grows only where there
-        // is room.
-        bottomNavigationBar: MediaQuery.withClampedTextScaling(
-          maxScaleFactor: MediaQuery.sizeOf(context).width < 400 ? 1.0 : 1.3,
-          child: NavigationBar(
-            key: const Key('nav'),
-            selectedIndex: tab,
-            backgroundColor: Palette.card,
-            indicatorColor: Palette.moonGold.withValues(alpha: 0.35),
-            height: 64,
-            onDestinationSelected: c.setTab,
-            destinations: [
-              NavigationDestination(
-                icon: CountBadge(
-                  count: claim.commissions,
-                  child: const Icon(Icons.nights_stay_rounded),
+          // Labels of five tabs share the width: bigger text would wrap
+          // ("Upgrade/s") and overflow the bar, so it grows only where there
+          // is room.
+          bottomNavigationBar: MediaQuery.withClampedTextScaling(
+            maxScaleFactor: MediaQuery.sizeOf(context).width < 400 ? 1.0 : 1.3,
+            child: NavigationBar(
+              key: const Key('nav'),
+              selectedIndex: tab,
+              backgroundColor: Palette.card,
+              indicatorColor: Palette.moonGold.withValues(alpha: 0.35),
+              height: 64,
+              onDestinationSelected: c.setTab,
+              destinations: [
+                NavigationDestination(
+                  icon: CountBadge(
+                    count: claim.commissions,
+                    child: const Icon(Icons.nights_stay_rounded),
+                  ),
+                  label: 'Town',
                 ),
-                label: 'Town',
-              ),
-              const NavigationDestination(
-                icon: Icon(Icons.auto_awesome_rounded),
-                label: 'Upgrades',
-              ),
-              NavigationDestination(
-                icon: CountBadge(
-                  count: claim.cardsReady,
-                  child: const Icon(Icons.bedtime_rounded),
+                const NavigationDestination(
+                  icon: Icon(Icons.auto_awesome_rounded),
+                  label: 'Upgrades',
                 ),
-                label: 'Helpers',
-              ),
-              NavigationDestination(
-                icon: Badge(
-                  isLabelVisible: dawnReady,
-                  smallSize: 8,
-                  child: const Icon(Icons.wb_twilight_rounded),
+                NavigationDestination(
+                  icon: CountBadge(
+                    count: claim.cardsReady,
+                    child: const Icon(Icons.bedtime_rounded),
+                  ),
+                  label: 'Helpers',
                 ),
-                label: 'Dawn',
-              ),
-              const NavigationDestination(
-                icon: Icon(Icons.storefront_rounded),
-                label: 'Shop',
-              ),
-            ],
+                NavigationDestination(
+                  icon: Badge(
+                    isLabelVisible: dawnReady,
+                    smallSize: 8,
+                    child: const Icon(Icons.wb_twilight_rounded),
+                  ),
+                  label: 'Dawn',
+                ),
+                const NavigationDestination(
+                  icon: Icon(Icons.storefront_rounded),
+                  label: 'Shop',
+                ),
+              ],
+            ),
           ),
         ),
       ),

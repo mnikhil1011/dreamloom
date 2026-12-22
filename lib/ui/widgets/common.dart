@@ -2,6 +2,7 @@ import 'package:flutter_svg/flutter_svg.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../app/theme.dart';
+import 'ui_zoom.dart';
 
 /// An SVG from assets/svg/. An unknown name (a loom added to the config
 /// before its art) shows a generic sparkle instead of failing.
@@ -388,14 +389,19 @@ Future<T?> showGameSheet<T>(BuildContext context, WidgetBuilder builder) =>
       shape: const RoundedRectangleBorder(
         borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
       ),
-      builder: (context) => SafeArea(
-        child: ConstrainedBox(
-          constraints: BoxConstraints(
-            maxHeight: MediaQuery.sizeOf(context).height * 0.85,
-          ),
-          child: Padding(
-            padding: const EdgeInsets.fromLTRB(16, 8, 8, 16),
-            child: builder(context),
+      // Tablets zoom the sheet like the screen behind it.
+      builder: (_) => UiZoom(
+        child: Builder(
+          builder: (context) => SafeArea(
+            child: ConstrainedBox(
+              constraints: BoxConstraints(
+                maxHeight: MediaQuery.sizeOf(context).height * 0.85,
+              ),
+              child: Padding(
+                padding: const EdgeInsets.fromLTRB(16, 8, 8, 16),
+                child: builder(context),
+              ),
+            ),
           ),
         ),
       ),

@@ -10,6 +10,7 @@ import '../../game/engine/engine.dart';
 import '../../game/model/game_state.dart';
 import '../widgets/common.dart';
 import '../widgets/content_widgets.dart';
+import '../widgets/ui_zoom.dart';
 
 const _lantern = Color(0xFFFFC27A);
 
@@ -109,9 +110,9 @@ class EventBanner extends ConsumerWidget {
 class EventScreen extends ConsumerStatefulWidget {
   const EventScreen({super.key});
 
-  static Future<void> open(BuildContext context) =>
-      Navigator.of(context)
-          .push(MaterialPageRoute<void>(builder: (_) => const EventScreen()));
+  static Future<void> open(BuildContext context) => Navigator.of(context).push(
+    MaterialPageRoute<void>(builder: (_) => const UiZoom(child: EventScreen())),
+  );
 
   @override
   ConsumerState<EventScreen> createState() => _EventScreenState();

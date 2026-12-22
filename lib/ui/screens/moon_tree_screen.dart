@@ -11,6 +11,7 @@ import '../../game/engine/engine.dart';
 import '../../game/model/game_state.dart';
 import '../widgets/common.dart';
 import '../widgets/content_widgets.dart';
+import '../widgets/ui_zoom.dart';
 
 /// How a node looks.
 enum NodeState { owned, available, tooExpensive, locked }
@@ -108,8 +109,11 @@ class TreeLayout {
 class MoonTreeScreen extends ConsumerStatefulWidget {
   const MoonTreeScreen({super.key});
 
-  static Future<void> open(BuildContext context) => Navigator.of(context)
-      .push(MaterialPageRoute<void>(builder: (_) => const MoonTreeScreen()));
+  static Future<void> open(BuildContext context) => Navigator.of(context).push(
+    MaterialPageRoute<void>(
+      builder: (_) => const UiZoom(child: MoonTreeScreen()),
+    ),
+  );
 
   @override
   ConsumerState<MoonTreeScreen> createState() => _MoonTreeScreenState();

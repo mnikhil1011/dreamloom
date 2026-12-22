@@ -9,6 +9,7 @@ import '../../core/number_format.dart';
 import '../../game/engine/economy.dart';
 import '../../game/engine/engine.dart';
 import '../widgets/common.dart';
+import '../widgets/ui_zoom.dart';
 
 /// Asks before ending the night.
 Future<void> confirmDawn(
@@ -22,26 +23,28 @@ Future<void> confirmDawn(
   final next = Towns.all[town ?? g.town];
   final ok = await showDialog<bool>(
     context: context,
-    builder: (context) => AlertDialog(
-      scrollable: true,
-      title: Text('End the night?', style: baloo(20, weight: 700)),
-      content: Text(
-        'You’ll gain $gain moonstones and $shards dream shards, and the next '
-        'night is in ${next.name}. Your looms, helpers and upgrades will '
-        'reset; moonstones, shards, cards, stars and purchases stay.',
-        style: baloo(14),
+    builder: (context) => UiZoom(
+      child: AlertDialog(
+        scrollable: true,
+        title: Text('End the night?', style: baloo(20, weight: 700)),
+        content: Text(
+          'You’ll gain $gain moonstones and $shards dream shards, and the next '
+          'night is in ${next.name}. Your looms, helpers and upgrades will '
+          'reset; moonstones, shards, cards, stars and purchases stay.',
+          style: baloo(14),
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(context, false),
+            child: const Text('Not yet'),
+          ),
+          FilledButton(
+            key: const Key('dawn-confirm'),
+            onPressed: () => Navigator.pop(context, true),
+            child: const Text('Welcome the dawn'),
+          ),
+        ],
       ),
-      actions: [
-        TextButton(
-          onPressed: () => Navigator.pop(context, false),
-          child: const Text('Not yet'),
-        ),
-        FilledButton(
-          key: const Key('dawn-confirm'),
-          onPressed: () => Navigator.pop(context, true),
-          child: const Text('Welcome the dawn'),
-        ),
-      ],
     ),
   );
   if (ok == true) await ref.read(gameProvider.notifier).dawn(town: town);
@@ -236,7 +239,7 @@ class NightmareAdDialog extends ConsumerWidget {
 Future<void> confirmDeleteSave(BuildContext context, WidgetRef ref) async {
   final ok = await showDialog<bool>(
     context: context,
-    builder: (context) => const _DeleteDialog(),
+    builder: (context) => const UiZoom(child: _DeleteDialog()),
   );
   if (ok == true) await ref.read(gameProvider.notifier).deleteSave();
 }
