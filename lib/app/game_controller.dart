@@ -208,6 +208,11 @@ class GameController extends Notifier<AppModel> {
   /// "already collected".
   int _welcomeBackSerial = 0;
 
+  /// The absences in the open Welcome back, oldest first. Collect pays the
+  /// ones added while its ad played on their own, so each keeps its own
+  /// commission deadlines and rare-dream meter.
+  final List<OfflineReport> _welcomeBackParts = [];
+
   @override
   AppModel build() {
     _s = ref.watch(servicesProvider);
@@ -406,7 +411,11 @@ class GameController extends Notifier<AppModel> {
       // Credited when the player taps Collect or Collect x2. A report
       // still waiting to be collected is added to, never replaced.
       final open = state.welcomeBack;
-      if (open == null) _welcomeBackSerial++;
+      if (open == null) {
+        _welcomeBackSerial++;
+        _welcomeBackParts.clear();
+      }
+      _welcomeBackParts.add(report);
       _set(game.copyWith(lastSeenMs: now.millisecondsSinceEpoch));
       state = state.copyWith(
         welcomeBack: open == null ? report : open.plus(report),
@@ -649,6 +658,7 @@ class GameController extends Notifier<AppModel> {
     final report = state.welcomeBack;
     if (report == null || _adInFlight) return;
     final serial = _welcomeBackSerial;
+    final parts = _welcomeBackParts.length;
     var multiplier = 1.0;
     if (doubled && await _rewardedAd(AdPlacement.welcomeBack)) {
       multiplier = Balance.offlineDoubleMultiplier;
@@ -657,14 +667,13 @@ class GameController extends Notifier<AppModel> {
     final current = state.welcomeBack;
     if (current == null || serial != _welcomeBackSerial) return; // collected
     // If the player was away again while the ad played, that time was
-    // added to this pop-up: it is paid too, at x1.
-    final later = math.max(0.0, current.earned - report.earned);
-    _set(
-      Engine.addEarnings(
-        Engine.collectOffline(game, report, multiplier: multiplier),
-        later,
-      ),
-    );
+    // added to this pop-up: it is paid too, at x1, like any absence.
+    var g = Engine.collectOffline(game, report, multiplier: multiplier);
+    for (final later in _welcomeBackParts.skip(parts)) {
+      g = Engine.collectOffline(g, later);
+    }
+    _welcomeBackParts.clear();
+    _set(g);
     state = state.copyWith(clearWelcomeBack: true);
     _feedback(Sfx.buy);
     unawaited(

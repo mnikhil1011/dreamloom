@@ -3,6 +3,7 @@ import 'dart:io';
 
 import 'package:dreamloom/app/game_controller.dart';
 import 'package:dreamloom/config/balance.dart';
+import 'package:dreamloom/config/collections.dart';
 import 'package:dreamloom/core/clock.dart';
 import 'package:dreamloom/game/engine/engine.dart';
 import 'package:dreamloom/game/model/game_state.dart';
@@ -1350,6 +1351,35 @@ void main() {
         expect(k.length, lessThanOrEqualTo(24), reason: k);
         expect(v.length, lessThanOrEqualTo(36), reason: k);
       });
+      h.dispose();
+    });
+
+    test('away again during the x2 ad: the later absence also fills the '
+        'rare-dream meter', () async {
+      final saved = readyGame(start).copyWith(
+        looms: [
+          const LoomState(level: 1, hasHelper: true),
+          for (var i = 1; i < 8; i++) const LoomState(),
+        ],
+        lastSeenMs: start
+            .subtract(const Duration(hours: 1))
+            .millisecondsSinceEpoch,
+      );
+      final ads = SlowAds();
+      final h = Harness(save: saved, ads: ads);
+      await h.start();
+      final meter = h.game.rareMeter;
+      final collect = h.c.collectWelcomeBack(doubled: true);
+      await h.c.onPause();
+      h.clock.advance(const Duration(minutes: 30));
+      h.c.onResume();
+      ads.finish(AdOutcome.earned);
+      await collect;
+      // Both absences, 90 minutes with one helper.
+      expect(
+        h.game.rareMeter - meter,
+        closeTo(5400 * Collections.offlineMeterFactor, 1e-6),
+      );
       h.dispose();
     });
   });
