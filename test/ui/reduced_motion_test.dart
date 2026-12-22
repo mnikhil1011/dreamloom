@@ -28,9 +28,13 @@ void main() {
     await h.pump(tester, reduceMotion: true, animateScene: true);
     expect(find.byKey(const Key('tutorial')), findsOneWidget);
     await expectStill(tester, 'home with the tutorial');
-    // A tap pays out and the dreamlight count changes: no count-up tween.
+    // A spin and a delivery pay out and the dreamlight count changes: no
+    // count-up tween.
     await h.tap(tester, 'tap-0');
     await h.play(tester, const Duration(seconds: 2));
+    h.c.debugSetGame(h.game.copyWith(unlocked: {...h.game.unlocked, 'post'}));
+    h.c.tapPost();
+    await h.play(tester, const Duration(seconds: 5));
     expect(h.game.dreamlight, greaterThan(0));
     await expectStill(tester, 'after a payout');
   });

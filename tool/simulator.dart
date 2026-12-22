@@ -28,9 +28,9 @@ abstract final class SimTargets {
   /// (a window: not before [early] x the target, not after [late] x it).
   static const Map<String, double> unlockMinutes = {
     'post': 1,
-    'well_keeper': 3,
+    'loom_helper': 2.5,
+    'well_keeper': 3.5,
     'postmaster': 4.5,
-    'loom_helper': 5,
     'works': 6,
     'lantern': 10,
     'boulevard': 12,
@@ -510,6 +510,7 @@ class Simulator {
     var owned = 1;
     var keepers = 0;
     final built = <String>{};
+    final seenKinds = <MomentKind>{};
     while (t < maxHours * 3600 && dawnTimes.length < dawns) {
       sinceTap += dt;
       if (sinceTap >= tapIntervalSeconds) {
@@ -541,7 +542,7 @@ class Simulator {
         }
       }
       // Something new: an unlock, a new loom, a keeper, a minigame
-      // building (first 2 hours).
+      // building, a map-moment kind (first 2 hours).
       if (t <= 2 * 3600) {
         for (final id in s.unlocked) {
           if (unlockTimes.containsKey(id)) continue;
@@ -554,6 +555,12 @@ class Simulator {
         final k = _automation(s);
         if (k > keepers) newThings.add((t, 'keeper or helper hired'));
         keepers = k;
+        // A map-moment kind seen for the first time is new too.
+        for (final m in Engine.moments(s, now)) {
+          if (seenKinds.add(m.kind)) {
+            newThings.add((t, 'first ${m.kind.name}'));
+          }
+        }
         for (final def in Minigames.shipped) {
           if (s.minigame(def.id).built && !built.contains(def.id)) {
             built.add(def.id);

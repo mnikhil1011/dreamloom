@@ -245,7 +245,7 @@ abstract final class Balance {
 
   // ------------------------------------------------------------- upgrades
   /// Three upgrades per loom, cost = factor x base cost.
-  static const List<double> loomUpgradeCostFactors = [1000, 250000, 25e6];
+  static const List<double> loomUpgradeCostFactors = [300, 250000, 25e6];
   static const double loomUpgradeMultiplier = 3;
 
   /// Global upgrades unlock when every loom reaches these levels.

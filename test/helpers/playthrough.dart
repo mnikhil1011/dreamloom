@@ -113,6 +113,7 @@ void _tapAll(AppHarness h) {
     if (l.owned && !l.hasHelper && !l.running) h.c.tapLoom(i);
   }
   h.c.tapPost();
+  h.c.runLine();
 }
 
 /// Buys the cheapest next level among looms up to [maxIndex] while it
@@ -163,6 +164,28 @@ void _greedy(AppHarness h) {
   for (var i = 0; i < h.game.looms.length; i++) {
     if (Engine.canHire(h.game, i)) h.c.hireHelper(i);
     if (Engine.canBuyLoomUpgrade(h.game, i)) h.c.buyLoomUpgrade(i);
+  }
+  // The town: a lantern on the slowest station, the best price at the
+  // market, and machines, town levels and research while they are cheap.
+  h.c.lightLantern(Engine.stationRates(h.game, now).bottleneck);
+  if (Pipeline.marketOpen(h.game)) {
+    h.c.setFeatured(Pipeline.bestKind(h.game, now.millisecondsSinceEpoch));
+  }
+  bool cheap(double? cost) => cost != null && cost < h.game.dreamlight * 0.1;
+  for (final m in Machine.values) {
+    while (cheap(StationRules.machineCost(h.game, m))) {
+      final before = h.game;
+      h.c.buyMachine(m);
+      if (identical(before, h.game)) break;
+    }
+  }
+  for (final id in townStations) {
+    if (cheap(StationRules.levelCost(h.game, id))) h.c.upgradeStation(id);
+  }
+  for (final r in StationRules.researchAvailable(h.game)) {
+    if (StationRules.canStartResearch(h.game, r.id) && cheap(r.cost)) {
+      h.c.startResearch(r.id);
+    }
   }
   final next = h.game.looms.indexWhere((l) => !l.owned);
   if (next >= 0) {

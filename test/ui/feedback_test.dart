@@ -126,7 +126,7 @@ void main() {
     await h.tap(tester, 'tap-0');
     await h.play(tester, const Duration(milliseconds: 1200));
     expect(floats, findsNothing);
-    expect(h.game.dreamlight, greaterThan(0), reason: 'the game still pays');
+    expect(h.game.porch, greaterThan(0), reason: 'the game still spins');
   });
 
   group('sound', () {

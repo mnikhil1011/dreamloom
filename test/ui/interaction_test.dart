@@ -31,13 +31,14 @@ void main() {
     // taps the name or "tap to spin" text got nothing for minutes.
     final h = AppHarness();
     await h.pump(tester);
+    // A spin puts a dream on the porch (the Dream Post pays it).
     await h.tap(tester, 'level-0');
     await h.play(tester, const Duration(seconds: 2));
-    expect(h.game.dreamlight, 1);
+    expect(h.game.porch, 1);
     await tester.tap(find.textContaining('tap to spin').first);
     await h.settle(tester, frames: 8);
     await h.play(tester, const Duration(seconds: 2));
-    expect(h.game.dreamlight, 2);
+    expect(h.game.porch, 2);
   });
 
   testWidgets('the tutorial guides through all five steps', (tester) async {
@@ -48,11 +49,14 @@ void main() {
     expect(step(), contains('Tap Flying dreams'));
     await h.tap(tester, 'tap-0');
     await h.play(tester, const Duration(seconds: 2));
-    expect(h.game.dreamlight, 1);
+    expect(h.game.porch, 1);
     expect(step(), contains('second level'));
-    // Earn by tapping until a level is affordable.
+    // Earn by spinning and sending the Post (once it opens) until a
+    // level is affordable.
     while (!Engine.canBuy(h.game, 0, BuyMode.x1)) {
+      h.c.tapWell();
       await h.tap(tester, 'tap-0');
+      h.c.tapPost();
       await h.play(tester, const Duration(milliseconds: 1100));
     }
     await h.tap(tester, 'buy-0');

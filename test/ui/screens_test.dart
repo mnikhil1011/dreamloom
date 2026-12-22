@@ -113,20 +113,8 @@ void main() {
       await h.pump(tester);
       await h.openTab(tester, 'Upgrades');
       expect(button(tester, 'up-0-buy').onPressed, isNotNull);
-      await h.scrollTo(tester, find.byKey(const Key('up-global')));
-      expect(find.text('Moonlit workshop I'), findsOneWidget);
-      expect(
-        text('All looms to level ${Balance.globalUpgradeLevels.first}'),
-        findsOneWidget,
-      );
-      expect(button(tester, 'up-global-buy').onPressed, isNull);
-      // Affordable rows come before locked ones.
-      final keys = tester
-          .widgetList<GlowCard>(find.byType(GlowCard))
-          .map((w) => (w.key as ValueKey<String>?)?.value)
-          .whereType<String>()
-          .toList();
-      expect(keys.indexOf('up-0'), lessThan(keys.indexOf('up-global')));
+      // The flat global upgrades became Dream Library research (schema
+      // 3), so none is offered here any more.
       await h.scrollTo(tester, find.byKey(const Key('up-offline')));
       expect(text('Deeper sleep'), findsOneWidget);
     });

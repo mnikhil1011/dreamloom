@@ -360,6 +360,13 @@ abstract final class Unlocks {
       station: StationId.post,
     ),
     UnlockDef(
+      id: 'loom_helper',
+      title: 'Loom helpers',
+      blurb: 'Helpers spin a loom on their own.',
+      need: UnlockNeed.earned,
+      amount: 250,
+    ),
+    UnlockDef(
       id: 'well_keeper',
       title: 'A Well-keeper',
       blurb: 'Hire a keeper to draw moonlight for you, even while away.',
@@ -372,13 +379,6 @@ abstract final class Unlocks {
       blurb: 'The Postmaster sends deliveries without a tap.',
       need: UnlockNeed.earned,
       amount: 900,
-    ),
-    UnlockDef(
-      id: 'loom_helper',
-      title: 'Loom helpers',
-      blurb: 'Helpers spin a loom on their own.',
-      need: UnlockNeed.earned,
-      amount: 1500,
     ),
     UnlockDef(
       id: 'works',
