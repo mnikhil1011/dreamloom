@@ -415,13 +415,16 @@ class GameController extends Notifier<AppModel> {
     return g;
   }
 
-  Future<void> _save() async {
-    if (!state.loaded) return;
+  /// Writes the game. False when the write failed.
+  Future<bool> _save() async {
+    if (!state.loaded) return false;
     _lastSave = _now;
     try {
       await _s.save.save(_gameToSave);
+      return true;
     } catch (e, st) {
       unawaited(_s.analytics.recordError(e, st, reason: 'save_write'));
+      return false;
     }
   }
 
@@ -1149,8 +1152,11 @@ class GameController extends Notifier<AppModel> {
         _set(Engine.grantPurchase(before, e.productId, e.token, _now));
         _revealCards(before, game, DreamJar.bonusCard);
         state = state.copyWith(pendingProducts: pending);
-        if (!identical(before, game)) {
-          await _save();
+        final changed = !identical(before, game);
+        // Saved before Play is told, even for a repeat token whose first
+        // grant may not have reached the disk.
+        final saved = await _save();
+        if (changed) {
           _feedback(Sfx.purchase, strong: true);
           _say(Messages.purchaseDone);
           unawaited(
@@ -1161,8 +1167,11 @@ class GameController extends Notifier<AppModel> {
           _updatePayerProperties();
         }
         // Acknowledge or consume straight away, even for a repeat token,
-        // so Play never refunds a purchase the player received.
-        await _complete(e);
+        // so Play never refunds a purchase the player received. Not if the
+        // grant couldn't be saved: a consumed purchase that isn't on disk
+        // is lost if the app dies now, while an open one comes back from
+        // restore at the next launch.
+        if (saved) await _complete(e);
       case PurchaseStatus.restored
           when Balance.consumableProducts.contains(e.productId) ||
               !e.acknowledged:
@@ -1173,20 +1182,18 @@ class GameController extends Notifier<AppModel> {
         final before = game;
         _set(Engine.grantPurchase(before, e.productId, e.token, _now));
         _revealCards(before, game, DreamJar.bonusCard);
-        if (!identical(before, game)) {
-          await _save();
-          _say(Messages.purchaseDone);
-        }
-        await _complete(e);
+        final saved = await _save();
+        if (!identical(before, game)) _say(Messages.purchaseDone);
+        if (saved) await _complete(e);
       case PurchaseStatus.restored:
         final before = game;
         _set(Engine.restoreOwned(before, [e.productId]));
+        final saved = await _save();
         if (!identical(before, game)) {
-          await _save();
           _say(Messages.restored);
           _updatePayerProperties();
         }
-        await _complete(e);
+        if (saved) await _complete(e);
       case PurchaseStatus.pending:
         state = state.copyWith(
           pendingProducts: {...state.pendingProducts, e.productId},

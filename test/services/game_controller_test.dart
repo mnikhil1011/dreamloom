@@ -1134,6 +1134,59 @@ void main() {
         h.dispose();
       },
     );
+
+    test(
+      'a star pack is not consumed when its grant could not be saved',
+      () async {
+        final save = _FailingSave(encodeSave(readyGame(start)));
+        final billing = FakeBilling();
+        final container = ProviderContainer(
+          overrides: [
+            servicesProvider.overrideWithValue(
+              Services.fake(
+                clock: FakeClock(start),
+                save: save,
+                billing: billing,
+              ),
+            ),
+          ],
+        );
+        final c = container.read(gameProvider.notifier);
+        await c.start();
+        save.fail = true;
+        billing.emit(
+          const PurchaseEvent(
+            productId: 'stars_300',
+            status: PurchaseStatus.purchased,
+            token: 'tok-1',
+          ),
+        );
+        for (var i = 0; i < 5; i++) {
+          await Future<void>.delayed(Duration.zero);
+        }
+        expect(
+          billing.completed,
+          isEmpty,
+          reason: 'consumed but not on disk: a kill now loses the stars',
+        );
+        // Once a save works, the next restore completes it.
+        save.fail = false;
+        await c.saveNow();
+        billing.emit(
+          const PurchaseEvent(
+            productId: 'stars_300',
+            status: PurchaseStatus.restored,
+            token: 'tok-1',
+          ),
+        );
+        for (var i = 0; i < 5; i++) {
+          await Future<void>.delayed(Duration.zero);
+        }
+        expect(billing.completed, hasLength(1));
+        expect(container.read(gameProvider).game!.stars, 300);
+        container.dispose();
+      },
+    );
   });
 }
 
