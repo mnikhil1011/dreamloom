@@ -75,6 +75,13 @@ Gap analysis against the top idle games: `TODO.md` (PR #15).
 - Playtest of the modern art: PLAYTEST.md (PR #16).
 - GitHub Actions has refused to start jobs since about 02:40 UTC (billing or spending-limit annotation), so device run 5 and PR CI are blocked; local checks are green.
 
+### Round 4 (22 Dec, 1.3 start; main @ 4078f8c)
+- PRs #13–#18 are merged. GitHub Actions works again.
+- Main's API 24 launch-check failure on 4078f8c was a **flake**: that commit only changes DECISIONS.md and ROADMAP.md, d210884 passed on API 24, and a re-run passed.
+- The 1.3 pieces on main so far are plans (DECISIONS.md: visual overhaul, core loop, districts) plus **edge-to-edge and predictive back** (d210884). Reviewed: Scaffold and sheets use SafeArea and the M3 NavigationBar pads itself. On API 26 (3-button nav) nothing sits under the bars. Nothing to fix.
+- Device run 6 (release APK): no crashes, no app ANRs, empty crash buffer on API 34 and 26. API 26 played the tutorial (3.96K dreamlight in 5 min) and kept it through a kill. The builder's "Store unavailable / Retry" and "Next step is on the Town tab" fixes work on the device. API 34's gameplay steps were blocked by the emulator's own launcher ANR dialog; the script now taps "Close app" and taps Pip's Hire button at the row's right edge (helper rows are one merged node).
+- Next: review each 1.3 code piece as it lands (pipeline engine and schema v3 migration, districts and map, Luma lessons, finger tutorial, audio). Playtest the first 1.3 build as a new player.
+
 ### Test coverage added
 - #6: randomized engine invariants (5 seeds × 3,000 random actions incl.
   clock jumps both ways; state sanity and exact save round trips).
