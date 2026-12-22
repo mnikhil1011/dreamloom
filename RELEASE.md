@@ -151,3 +151,30 @@ To keep one test key for all future test builds:
    intentionally fixed because the key is only for test builds.
 After that, the next test build needs one last uninstall. Every test build
 after it installs over the last and keeps progress.
+
+From 1.3 on, the Test APK workflow stops with an error if the secret is
+missing, so a per-run key can't slip out by mistake. To publish one anyway,
+tick `allow_per_run_key` when you start the run.
+
+### Updating a test build and keeping progress
+- **Phone already has 1.2.1 or older:** uninstall it once before installing
+  1.3. Those builds used a per-run key, so Android refuses 1.3 as an update.
+  That one uninstall loses the old progress, unless cloud save is on.
+- **From 1.3 on:** download the new APK and install it over the old one.
+  Android keeps the app's data, and the save loads in the new version.
+- **What makes that work:**
+  - Every test build is signed with the same fixed test key.
+  - versionCode always goes up: major×10000 + minor×100 + patch, from the
+    build number you type, so 1.3 is 10300 and 1.3.1 is 10301. Never reuse
+    or lower a number.
+  - The save file carries `schemaVersion`. Every format change adds a step
+    to `saveMigrations` in `lib/services/save_service.dart`, so any older
+    save loads in any newer version. Tests keep a save fixture for every format
+    version (`test/fixtures/saves/`) and load each one in the current build.
+- **Going back to an older version is not supported.** Android refuses to
+  install a lower versionCode over a newer one; uninstalling first wipes the
+  progress. If an older build ever reads a newer save (via cloud save, say),
+  it ignores fields it doesn't know.
+- **Store builds** are signed with the Play key, so a test build and the
+  Play Store version can't update each other. That is expected: testers
+  uninstall the test build once when moving to the store version.
