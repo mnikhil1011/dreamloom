@@ -35,7 +35,9 @@ Baseline (main @ 2c6173c): format, analyze and all 353 tests green.
 | 21 | Low | 1.3 audio / Settings | The Music switch was shown, but no `MusicService` is created anywhere, so it does nothing. Hidden until music is wired in, with a test that keeps them in step. | PR #20 (`qa/fix-music-toggle-does-nothing`) |
 | 22 | Low (latent) | 1.3 intro | Luma's intro restarted its picture drift on every MediaQuery change (bars or keyboard under edge-to-edge), so the picture snapped back mid-pan. | PR #21 (`qa/fix-intro-kenburns-restart`) |
 | 23 | Medium | Minigames / companions | Bottle the Nightmare (every 4 min) pays a tamed nightmare at silver and gold, but the Companion Nook holds 3 (8 h each). When it's full the engine drops the reward, and the result card silently left it out. It now says the Nook is full. Builder's choice: turn the overflow into essence, or warn before a play. | PR #23 (`qa/fix-bottle-nook-full`) |
-| 24 | Medium | Minigames / exploit | The running score isn't saved. Killing the app mid-run and choosing "continue" within 30 min starts a fresh run on the same spent play, so a limited Nightmare Run (3 a day, the big rewards) can be retried until gold. Fix needs the score (or a "finished at kill" marker) in the save: builder's engine and model. | Reported to builder |
+| 24 | Medium (fixed by builder in 8b5d5df) | Minigames / exploit | The running score isn't saved. Killing the app mid-run and choosing "continue" within 30 min starts a fresh run on the same spent play, so a limited Nightmare Run (3 a day, the big rewards) can be retried until gold. Fix needs the score (or a "finished at kill" marker) in the save: builder's engine and model. | Reported to builder |
+| 25 | Low | 1.3 guide | After Dawn, Luma's Moon Tree lesson stays up over the Welcome-back card (playtest after 5 min and after 3 h away): the finger points at the Dawn tab while Collect sits dimmed behind. New lessons already wait for Welcome back; one already playing doesn't. | Reported to builder |
+| 26 | Low | 1.3 HUD | At font scale 2.0 the HUD goal pill truncates ("Dream Post: spin 40 m..."). | Reported to builder |
 | 9 | Info | Cheats | Moving the clock forward (or back, then forward) credits up to the offline cap, and boosts end by wall-clock time. Usual for offline idle games; chest is protected against going backwards. | Accepted |
 
 ### Checked and fine
@@ -92,6 +94,12 @@ Reviewed the world sprite system (SpriteBank, budgets, FrameBudget), Luma's intr
 
 ### Round 6 (22 Dec, minigames and companions, main @ f2c6c54)
 Reviewed `MinigameRules` (build and upgrade, plays and recharge, clock moved back, pay-once, forfeit after 30 min), the play session and result card, and `CompanionRules` (hatch, duplicates to levels or essence, active slots, feeding, waking at Dawn). Findings 23–24. Checked and fine: finish pays exactly once (double tap, back, close); recharge restarts when the clock moves back; feeding checks both costs; duplicates at max level become essence. README refreshed for 1.3 (PR #22). The repo is public on purpose for now (owner).
+
+### Round 7 (22 Dec, release candidate test-build-1.3, main @ 8b5d5df)
+- **Device runs (API 34 and 26, release APK):** no crashes and no app ANRs through first launch, kill and reopen, clock forward 3 h and back 6 h, airplane mode, font 1.6 and 2.0, small screen, tablet, trim-memory, process death, and 7,000 monkey events. Cold start 0.6 s on API 26. Memory 235 MB PSS (1.2: about 200–208 MB). Jank numbers match 1.2 on the software-GPU emulator, so they say nothing about phones.
+- The device script still taps 1.2 labels, so on device it stopped at Luma's first step. It needs a 1.3 update (tap the guide circle). The full first night was played in the widget playtest instead: 65 min to 6 looms, 2.6 h to the first Dawn, and the welcome back after 3 h worked.
+- Main's CI failure on 8b5d5df (API 24 "first screen never appeared") passed on re-run, so it was a flaky emulator. The Test APK smoke passed on all six versions.
+- Checked: welcome-back collect (double-tap and ad guard), research rush (one-tap star spend, consistent with the Shop), and the builder's fixes for 23 and 24. A keyboard left over after the monkey run didn't reproduce: closing Settings by back or by tapping outside hides it.
 
 ### Test coverage added
 - #6: randomized engine invariants (5 seeds × 3,000 random actions incl.
