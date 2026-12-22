@@ -1,6 +1,6 @@
 # "Does the real APK open?" Installs the exact release-mode APK that would
 # be shipped on emulators at the oldest supported Android (7.0, API 24),
-# Android 11, 14, 16 and 17 (API 30, 34, 36, 37), launches it cold and
+# Android 11, 14, 15, 16 and 17 (API 30, 34, 35, 36, 37), launches it cold and
 # checks that the town
 # appears with no crash or ANR. Other workflows call this before they
 # publish anything; it can also be run by hand on any published test build.
@@ -29,7 +29,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        api: [24, 30, 34, 36, 37]
+        api: [24, 30, 34, 35, 36, 37]
     steps:
       - uses: actions/checkout@v5
       - name: Get the APK from this run

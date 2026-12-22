@@ -333,8 +333,8 @@ Notes:
 - The dream jar's price and the event's real-date run are only tested with
   fakes; real prices come from Play.
 
-## Android 16 and 17
-- The launch check that gates every test and release APK runs on Android 7, 11, 14, 16 and 17 (API 24, 30, 34, 36, 37). If CI has no image yet for a new version, it checks the newest one there is and says so in the run summary, so the gate never silently shrinks.
+## Android 15, 16 and 17
+- The launch check that gates every test and release APK runs on Android 7, 11, 14, 15, 16 and 17 (API 24, 30, 34, 35, 36, 37). The versions run in parallel, so every push gets the full set. If CI has no image yet for a new version, it checks the newest one there is and says so in the run summary, so the gate never silently shrinks.
 - `targetSdk` and `compileSdk` are 36 (Android 16). That's what Play requires now, and Android 17 runs the app with Android 16 behaviour. Moving to target 37 is a deliberate step for later: it removes the large-screen orientation opt-out entirely.
 - Behaviour that matters on 15+ and how the game meets it:
   - **Edge to edge (forced from target 35):** Flutter draws under the system bars, and every screen pads with SafeArea or MediaQuery insets.
