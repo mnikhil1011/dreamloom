@@ -636,7 +636,9 @@ class TownScene {
           start: 1.2,
         ),
       );
-    // Luma hovers by the well.
+    // Luma hovers by the well. During the tutorial she sits inside the
+    // circle round the well, so she takes no taps then: they reach the
+    // well (a tap on her opens Ask Luma, which would steal the first step).
     out.add(
       _Want(
         'luma',
@@ -644,7 +646,7 @@ class TownScene {
         frames: SpriteAnims.lumaHover,
         bob: 0.12,
         glow: 1,
-        tappable: true,
+        tappable: g.tutorialStep >= GameState.tutorialDone,
         label: 'Luma',
       ),
     );
