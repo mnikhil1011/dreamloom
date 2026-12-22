@@ -2,6 +2,7 @@ import 'package:dreamloom/config/stations.dart';
 import 'package:dreamloom/core/clock.dart';
 import 'package:dreamloom/game/engine/engine.dart';
 import 'package:dreamloom/game/model/game_state.dart';
+import 'package:dreamloom/ui/home/resources.dart';
 import 'package:dreamloom/ui/home/town_map.dart';
 import 'package:dreamloom/ui/world/sprite_bank.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -31,7 +32,14 @@ GameState playedFor(Duration d, {DateTime? end}) {
   }
   return s.copyWith(
     lastSeenMs: stop.millisecondsSinceEpoch,
-    hintsSeen: {...s.hintsSeen, 'intro', 'upgrade', 'dawn', 'shop'},
+    hintsSeen: {
+      ...s.hintsSeen,
+      'intro',
+      'upgrade',
+      'dawn',
+      'shop',
+      for (final r in Resource.values) r.hint,
+    },
     seenLessons: {...s.seenLessons, for (final l in Lessons.all) l.id},
   );
 }

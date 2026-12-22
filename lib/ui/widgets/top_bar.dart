@@ -8,6 +8,7 @@ import '../../game/engine/economy.dart';
 import '../../game/engine/engine.dart';
 import '../screens/friends_sheet.dart';
 import '../screens/journal_sheet.dart';
+import '../home/resources.dart';
 import '../screens/settings_sheet.dart';
 import 'common.dart';
 import 'content_widgets.dart';
@@ -37,57 +38,92 @@ class TopBar extends ConsumerWidget {
         padding: const EdgeInsets.fromLTRB(12, 6, 4, 2),
         child: Row(
           children: [
-            const GameIcon('cur_dreamlight', size: 30),
-            const SizedBox(width: 6),
+            // The currencies explain themselves on a tap (1.4): the whole
+            // dreamlight block, and the stars with their number.
             Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  Semantics(
-                    label: 'Dreamlight ${fmt(g.dreamlight)}',
-                    excludeSemantics: true,
-                    child: CountUpText(
-                      key: const Key('dreamlight'),
-                      value: g.dreamlight,
-                      format: fmt,
-                      fit: true,
-                      style: baloo(22, weight: 800, height: 1.1),
-                    ),
-                  ),
-                  FittedBox(
-                    fit: BoxFit.scaleDown,
-                    alignment: Alignment.centerLeft,
-                    child: Text(
-                      // Before any keeper the town earns only by hand:
-                      // say what tapping is worth instead of "0/s".
-                      '${income <= 0 && byHand > 0 ? 'Tap for up to ${fmt(byHand)}/s' : '${fmt(income)}/s'}'
-                      '${boosted ? '  •  2x ${formatDuration(Engine.boostRemaining(g, now))}' : ''}',
-                      key: const Key('income'),
-                      style: baloo(
-                        12,
-                        color: boosted ? Palette.moonGold : Palette.textDim,
+              child: InkWell(
+                key: const Key('info-dreamlight'),
+                borderRadius: BorderRadius.circular(12),
+                onTap: () => ResourceSheet.open(context, Resource.dreamlight),
+                child: ConstrainedBox(
+                  constraints: const BoxConstraints(minHeight: 48),
+                  child: Row(
+                    children: [
+                      const GameIcon('cur_dreamlight', size: 30),
+                      const SizedBox(width: 6),
+                      Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            Semantics(
+                              label: 'Dreamlight ${fmt(g.dreamlight)}',
+                              excludeSemantics: true,
+                              child: CountUpText(
+                                key: const Key('dreamlight'),
+                                value: g.dreamlight,
+                                format: fmt,
+                                fit: true,
+                                style: baloo(22, weight: 800, height: 1.1),
+                              ),
+                            ),
+                            FittedBox(
+                              fit: BoxFit.scaleDown,
+                              alignment: Alignment.centerLeft,
+                              child: Text(
+                                // Before any keeper the town earns only by
+                                // hand: say what tapping is worth instead
+                                // of "0/s".
+                                '${income <= 0 && byHand > 0 ? 'Tap for up to ${fmt(byHand)}/s' : '${fmt(income)}/s'}'
+                                '${boosted ? '  •  2x ${formatDuration(Engine.boostRemaining(g, now))}' : ''}',
+                                key: const Key('income'),
+                                style: baloo(
+                                  12,
+                                  color: boosted
+                                      ? Palette.moonGold
+                                      : Palette.textDim,
+                                ),
+                                maxLines: 1,
+                              ),
+                            ),
+                          ],
+                        ),
                       ),
-                      maxLines: 1,
-                    ),
+                    ],
                   ),
-                ],
+                ),
               ),
             ),
-            const GameIcon('cur_star', size: 20),
-            const SizedBox(width: 3),
-            // Capped rather than Flexible: a Flexible took half the spare
-            // width on wide screens and left it empty after Settings.
-            ConstrainedBox(
-              constraints: const BoxConstraints(maxWidth: 72),
-              child: FittedBox(
-                fit: BoxFit.scaleDown,
-                alignment: Alignment.centerLeft,
-                child: Text(
-                  formatNumber(g.stars.toDouble()),
-                  key: const Key('stars'),
-                  maxLines: 1,
-                  style: baloo(16, weight: 700),
+            InkWell(
+              key: const Key('info-stars'),
+              borderRadius: BorderRadius.circular(12),
+              onTap: () => ResourceSheet.open(context, Resource.stars),
+              child: ConstrainedBox(
+                constraints: const BoxConstraints(minHeight: 48, minWidth: 48),
+                child: Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    const SizedBox(width: 4),
+                    const GameIcon('cur_star', size: 20),
+                    const SizedBox(width: 3),
+                    // Capped rather than Flexible: a Flexible took half the
+                    // spare width on wide screens and left it empty after
+                    // Settings.
+                    ConstrainedBox(
+                      constraints: const BoxConstraints(maxWidth: 72),
+                      child: FittedBox(
+                        fit: BoxFit.scaleDown,
+                        alignment: Alignment.centerLeft,
+                        child: Text(
+                          formatNumber(g.stars.toDouble()),
+                          key: const Key('stars'),
+                          maxLines: 1,
+                          style: baloo(16, weight: 700),
+                        ),
+                      ),
+                    ),
+                    const SizedBox(width: 4),
+                  ],
                 ),
               ),
             ),

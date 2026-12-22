@@ -629,13 +629,22 @@ class GameController extends Notifier<AppModel> {
       unawaited(_s.analytics.logEvent(event, params));
 
   /// A hand draw at the Moon Well.
+  /// Starts a hand draw (or saves the tap while one runs). A draw that
+  /// starts has the well's own sound (1.4); a queued tap a plain tap.
   void tapWell() {
-    if (_apply((g) => Engine.tapWell(g, _now))) _feedback(Sfx.tap);
+    final wasRunning = game.well.running;
+    if (_apply((g) => Engine.tapWell(g, _now))) {
+      _feedback(wasRunning ? Sfx.tap : Sfx.wellSplash);
+    }
   }
 
-  /// A hand-sent delivery round from the Dream Post.
+  /// A hand-sent delivery round from the Dream Post (its paper whoosh and
+  /// bell when a round starts).
   void tapPost() {
-    if (_apply((g) => Engine.tapPost(g, _now))) _feedback(Sfx.tap);
+    final wasRunning = game.post.running;
+    if (_apply((g) => Engine.tapPost(g, _now))) {
+      _feedback(wasRunning ? Sfx.tap : Sfx.postSend);
+    }
   }
 
   /// Runs the Loomworks line by hand for a while.

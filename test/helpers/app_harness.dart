@@ -23,6 +23,7 @@ import 'package:dreamloom/services/services.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:dreamloom/ui/home/resources.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import 'package:dreamloom/ui/guide/guide_overlay.dart';
@@ -48,7 +49,14 @@ GameState quietGame({double dreamlight = 0, DateTime? now}) {
     dreamlight: dreamlight,
     stars: 0,
     cards: const {},
-    hintsSeen: {'upgrade', 'dawn', 'shop', 'intro'},
+    // Luma's first word on each resource is heard too (1.4).
+    hintsSeen: {
+      'upgrade',
+      'dawn',
+      'shop',
+      'intro',
+      for (final r in Resource.values) r.hint,
+    },
     // Luma's lessons are heard: none covers the town unless a test asks.
     seenLessons: {for (final l in Lessons.all) l.id},
   );
@@ -312,10 +320,25 @@ class AppHarness {
     if (container.read(gameProvider).tab != 0) await openTab(tester, 'Town');
     final view = tester.getSize(find.byType(WorldHome));
     final topLeft = tester.getTopLeft(find.byType(WorldHome));
-    final at = w.screenOf(id);
-    final want = Offset(view.width / 2, view.height * 0.45);
+    // The badge in the clear band of map: below the HUD, above an open
+    // card.
+    var top = view.height * 0.25;
+    final hud = find.byType(HudChips);
+    if (hud.evaluate().isNotEmpty) {
+      top = math.max(top, tester.getRect(hud).bottom - topLeft.dy + 30);
+    }
+    var bottom = view.height * 0.6;
+    final panel = find.byKey(const Key('station-panel'));
+    if (panel.evaluate().isNotEmpty) {
+      bottom = math.min(
+        bottom,
+        tester.getRect(panel.last).top - topLeft.dy - 30,
+      );
+    }
+    if (bottom < top + 24) bottom = top + 24;
+    final at = w.badgeOf(id) ?? w.screenOf(id);
     if (at != null) {
-      home.camera.panBy(want - at);
+      home.camera.panBy(Offset(view.width / 2, (top + bottom) / 2) - at);
       await tester.pump();
     }
     final badge = w.badgeOf(id);

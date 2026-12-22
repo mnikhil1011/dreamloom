@@ -246,8 +246,9 @@ class SimResult {
         f.add('no building look change in minutes ${w ~/ 60}-${w ~/ 60 + 10}');
       }
     }
-    if (weakSteps.isNotEmpty)
+    if (weakSteps.isNotEmpty) {
       f.add('weak early levels: ${weakSteps.join(', ')}');
+    }
     if (readyIdleMax > SimTargets.readyIdleSeconds) {
       f.add('a station sat ready for ${readyIdleMax.round()} s');
     }

@@ -448,6 +448,10 @@ class WorldPainter extends CustomPainter {
       final r = f.screenRect(at, s);
       if (!r.inflate(80).overlaps(view)) continue;
       fx.syncBubble(time);
+      final up = ws.tierUpAt;
+      if (up != null && time - up < 0.9) {
+        _paintScaffold(canvas, r, at, time - up);
+      }
       if (fx.working) _paintWork(canvas, ws, fx, at, r);
       final rx = math.max(18.0, r.width * 0.34);
       final base = Rect.fromCenter(center: at, width: rx * 2, height: rx * 0.9);
@@ -615,6 +619,30 @@ class WorldPainter extends CustomPainter {
           );
         }
     }
+  }
+
+  /// Scaffolding over a building in the first part of its tier-up show,
+  /// fading as the new look arrives.
+  void _paintScaffold(Canvas canvas, Rect r, Offset at, double k) {
+    final f = bank.frame('prop_scaffold');
+    if (f == null) return;
+    final s = r.width * 1.05 / f.info.width;
+    final topLeft = at - f.anchor * s;
+    final dst = Rect.fromLTWH(
+      topLeft.dx,
+      topLeft.dy,
+      f.info.width * s,
+      f.info.height * s,
+    );
+    final a = k < 0.6 ? 1.0 : 1 - (k - 0.6) / 0.3;
+    canvas.drawImageRect(
+      f.color.page,
+      f.color.rect,
+      dst,
+      Paint()
+        ..filterQuality = FilterQuality.medium
+        ..color = Color.fromRGBO(255, 255, 255, a.clamp(0.0, 1.0)),
+    );
   }
 
   /// The bucket gauge beside the well: how much moonlight it holds.

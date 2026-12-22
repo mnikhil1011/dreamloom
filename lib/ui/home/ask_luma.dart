@@ -9,6 +9,7 @@ import '../guide/luma_bubble.dart';
 import '../guide/luma_lessons.dart';
 import '../widgets/common.dart';
 import 'home_controller.dart';
+import 'resources.dart';
 
 /// The engine's lesson ids (Lessons.all) and Luma's lines for them
 /// (luma_lessons.dart). Most share the word; a few engine lessons point
@@ -126,6 +127,8 @@ class AskLumaSheet extends ConsumerWidget {
               ref.read(lumaReplayProvider.notifier).ask(l.id);
             },
           ),
+        const Divider(),
+        const Glossary(),
       ],
     );
   }

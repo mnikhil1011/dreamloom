@@ -240,6 +240,15 @@ class StationCard extends ConsumerWidget {
     final w = g.well;
     final cap = Pipeline.wellCap(g);
     return [
+      TakesMakes(
+        takes: 'nothing',
+        makes:
+            '${formatNumber(Pipeline.wellRate(g) * Stations.wellCycleSeconds)} moonlight a draw',
+      ),
+      NextLook(
+        id: StationId.well,
+        level: StationRules.level(g, StationId.well),
+      ),
       _Stat(
         'Draws ${formatNumber(rates.well)} moonlight/s',
         'Bucket ${formatNumber(w.stock)} / ${formatNumber(cap)}',
@@ -311,7 +320,14 @@ class StationCard extends ConsumerWidget {
     }
     final rate = rates.looms.length > i ? rates.looms[i] : 0.0;
     final upCost = Engine.loomUpgradeCost(g, i);
+    final perSpin = Economy.basePerCycle(g, i);
     return [
+      TakesMakes(
+        takes: 'moonlight',
+        makes:
+            '${formatNumber(perSpin)} ${perSpin == 1 ? 'dream' : 'dreams'} a spin',
+      ),
+      NextLook(id: StationId.looms, level: l.level),
       _Stat(
         'Spins ${formatNumber(rate)} dreams/s',
         l.hasHelper
@@ -433,6 +449,14 @@ class StationCard extends ConsumerWidget {
     final carrierCost = StationRules.carrierCost(g);
     final speedCost = StationRules.speedCost(g);
     return [
+      TakesMakes(
+        takes: '${formatNumber(Pipeline.roundLoad(g))} dreams a round',
+        makes: 'dreamlight',
+      ),
+      NextLook(
+        id: StationId.post,
+        level: StationRules.level(g, StationId.post),
+      ),
       _Stat(
         'Delivers ${formatNumber(rates.post)} dreams/s',
         'Porches ${formatNumber(g.porch)} waiting · ${Pipeline.carriers(g)} carriers',
@@ -1315,6 +1339,90 @@ class PeekCard extends ConsumerWidget {
             const SizedBox(width: 4),
           ],
         ),
+      ),
+    );
+  }
+}
+
+/// "Takes moonlight, makes 1 dream a spin" (1.4): what a station turns
+/// into what, in one line on its card.
+class TakesMakes extends StatelessWidget {
+  const TakesMakes({super.key, required this.takes, required this.makes});
+
+  final String takes;
+  final String makes;
+
+  @override
+  Widget build(BuildContext context) => Padding(
+    padding: const EdgeInsets.only(bottom: 4),
+    child: Text.rich(
+      TextSpan(
+        children: [
+          TextSpan(
+            text: 'Takes ',
+            style: baloo(13, color: Palette.textDim),
+          ),
+          TextSpan(text: takes, style: baloo(13, weight: 700)),
+          TextSpan(
+            text: ', makes ',
+            style: baloo(13, color: Palette.textDim),
+          ),
+          TextSpan(
+            text: makes,
+            style: baloo(13, weight: 700, color: Palette.moonGold),
+          ),
+        ],
+      ),
+      key: const Key('card-takes-makes'),
+    ),
+  );
+}
+
+/// "Next look at Lv 25 (4 to go), x2 dreams" with a small silhouette of
+/// it (1.4 building tiers).
+class NextLook extends StatelessWidget {
+  const NextLook({super.key, required this.id, required this.level});
+
+  final StationId id;
+  final int level;
+
+  /// The line's text (tests).
+  static String text(StationId id, int level) {
+    final next = Tiers.nextLevel(level);
+    if (next == null) {
+      return 'Final look: ${Tiers.name(id, Tiers.of(level))}';
+    }
+    final left = next - level;
+    return 'Next look at Lv $next ($left to go), x2 ${Tiers.doubles[id]}';
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final next = Tiers.nextLevel(level);
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 4),
+      child: Row(
+        children: [
+          // The next look, as a dark shape: what the building grows into.
+          Opacity(
+            opacity: next == null ? 0.9 : 0.55,
+            child: Icon(
+              next == null ? Icons.star_rounded : Icons.house_siding_rounded,
+              key: const Key('card-next-look-silhouette'),
+              size: 22,
+              color: next == null ? Palette.moonGold : const Color(0xFF0B0A24),
+              shadows: const [Shadow(color: Color(0x88FFE7A3), blurRadius: 6)],
+            ),
+          ),
+          const SizedBox(width: 6),
+          Expanded(
+            child: Text(
+              text(id, level),
+              key: const Key('card-next-look'),
+              style: baloo(13, weight: 700, color: Palette.text),
+            ),
+          ),
+        ],
       ),
     );
   }

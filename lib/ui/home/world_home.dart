@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:math' as math;
 
 import 'package:flutter/scheduler.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -22,6 +23,7 @@ import '../companions/active_companion_overlay.dart';
 import 'ask_luma.dart';
 import 'home_controller.dart';
 import 'minigame_entry.dart';
+import 'resources.dart';
 import 'sprite_source.dart';
 import 'station_cards.dart';
 import 'town_map.dart';
@@ -142,6 +144,9 @@ class WorldHomeState extends ConsumerState<WorldHome>
 
   @override
   void dispose() {
+    for (final t in _showTimers) {
+      t.cancel();
+    }
     home.removeListener(_onHome);
     _fxTimer?.cancel();
     _fx.dispose();
@@ -185,10 +190,16 @@ class WorldHomeState extends ConsumerState<WorldHome>
     for (final d in ev.opened) {
       _reveal(d);
     }
+    if (prev != null) _tierUps(prev, g);
+    _explainResource(g);
     final levels = _fingerprint(g);
     levels.forEach((id, v) {
       final before = _levels[id] ?? 0;
-      if (v > before) _celebrate(id, g, grew: ev.grew.contains(_spriteFor(id)));
+      // The Moon Well, the Post and the looms have their own tier-up show.
+      final flow = id == 'well' || id == 'post' || id.startsWith('loom_');
+      if (v > before) {
+        _celebrate(id, g, grew: !flow && ev.grew.contains(_spriteFor(id)));
+      }
     });
     _levels = levels;
   }
@@ -250,6 +261,129 @@ class WorldHomeState extends ConsumerState<WorldHome>
       }
     }
   }
+
+  /// Tier-ups between [a] and [b] (the Moon Well, the Post, each loom):
+  /// each gets its show.
+  void _tierUps(GameState a, GameState b) {
+    if (a.town != b.town || a.dawnCount != b.dawnCount) return;
+    void check(String sprite, StationId id, int before, int after) {
+      final t0 = Tiers.of(before), t1 = Tiers.of(after);
+      if (t1 > t0 && before > 0) tierUp(sprite, id, t1);
+    }
+
+    check('well', StationId.well, a.well.level, b.well.level);
+    check('post', StationId.post, a.post.level, b.post.level);
+    for (var i = 0; i < b.looms.length && i < a.looms.length; i++) {
+      check('loom_$i', StationId.looms, a.looms[i].level, b.looms[i].level);
+    }
+  }
+
+  final _showTimers = <Timer>[];
+
+  /// The tier-up show (1.4), about 2 s: scaffolding and dust, the new
+  /// look pops in with a bounce and sparkles, a banner names it and its
+  /// x2, and the camera leans in a little. Luma explains the first one.
+  void tierUp(String sprite, StationId id, int tier) {
+    final s = town.scene.byId(sprite);
+    if (s == null) return;
+    final view = _view;
+    final reduce = MediaQuery.maybeDisableAnimationsOf(context) ?? false;
+    final at = s.pos;
+    final g = ref.read(gameProvider).game!;
+    final name = id == StationId.looms
+        ? '${Engine.loomDef(g, int.parse(sprite.substring(5))).name} loom'
+        : stationName(g, StationRef(id));
+    final what = Tiers.doubles[id]!;
+    final text = '$name: ${Tiers.name(id, tier)}, x2 $what';
+    setState(() => _banner = ('tier-up', text, _now));
+    _runFx();
+    pop('New look!', WorldPoint(at.x, at.z, 1.9), big: true);
+    final bank = _bank;
+    if (bank != null) unawaited(bank.ensure(['prop_scaffold']));
+    if (view != null && !reduce && home.animate) {
+      s.tierUpAt = view.time;
+      final zoom = home.camera.zoom;
+      home.flyTo(
+        at,
+        zoom: math.min(1.6, zoom * 1.15),
+        duration: const Duration(milliseconds: 500),
+      );
+      // Dust as the scaffold comes down, sparkles as the new look lands.
+      _showTimers
+        ..add(
+          Timer(const Duration(milliseconds: 500), () {
+            _view?.sparks(
+              WorldPoint(at.x, at.z, 0.2),
+              count: 22,
+              color: const Color(0xFFBDB2A0),
+              cap: budget.particleCap,
+              speed: 160,
+            );
+          }),
+        )
+        ..add(
+          Timer(const Duration(milliseconds: 1200), () {
+            _view?.sparks(
+              WorldPoint(at.x, at.z, 0.9),
+              count: 26,
+              color: Palette.moonGold,
+              cap: budget.particleCap,
+              speed: 340,
+            );
+          }),
+        )
+        ..add(
+          Timer(const Duration(milliseconds: 2200), () {
+            if (!mounted) return;
+            s.tierUpAt = null;
+            home.flyTo(
+              at,
+              zoom: zoom,
+              duration: const Duration(milliseconds: 600),
+            );
+          }),
+        );
+    }
+    // The first one: Luma says what a new look means.
+    if (!g.hintsSeen.contains(tierHint)) {
+      ref.read(gameProvider.notifier).markHint(tierHint);
+      _showTimers.add(
+        Timer(const Duration(milliseconds: 2400), () {
+          if (!mounted) return;
+          setState(
+            () => _banner = (
+              'tier-luma',
+              'Luma: Every new look doubles what that building makes. '
+                  'The next one comes at level ${_nextTierLevel(tier)}!',
+              _now,
+            ),
+          );
+          _runFx();
+        }),
+      );
+    }
+  }
+
+  /// Luma names each resource the first time it is earned (1.4), one at
+  /// a time, once the tutorial's first steps are done.
+  void _explainResource(GameState g) {
+    if (g.tutorialStep < 3 || _banner != null) return;
+    final r = resourceToExplain(g);
+    if (r == null) return;
+    _banner = ('luma-${r.name}', 'Luma: ${r.luma}', _now);
+    _runFx();
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted) return;
+      ref.read(gameProvider.notifier).markHint(r.hint);
+      setState(() {});
+    });
+  }
+
+  /// The hint id for Luma's first tier-up line.
+  static const tierHint = 'tier_up';
+
+  static String _nextTierLevel(int tier) =>
+      tier < Tiers.levels.length ? '${Tiers.levels[tier]}' : 'the top';
 
   String _spriteFor(String id) {
     if (id.startsWith('keeper_')) return id;
@@ -968,7 +1102,10 @@ class StationPanel extends ConsumerWidget {
         upgradeKey: home.upgradeKey,
         hireKey: home.hireKey,
         changes: home,
-        current: () => home.cardGeneration == generation,
+        // Only the card at the current size owns the guide's keys (the
+        // one sliding away during a resize does not).
+        current: () =>
+            home.cardGeneration == generation && home.panelSize == size,
         child: c,
       );
       final peek = size == PanelSize.peek;
