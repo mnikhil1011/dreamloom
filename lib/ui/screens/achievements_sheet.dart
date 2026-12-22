@@ -183,13 +183,14 @@ class _AchievementsSheetState extends ConsumerState<AchievementsSheet> {
       labelStyle: baloo(13, weight: 700),
       showCheckmark: false,
     );
-    return Column(
-      mainAxisSize: MainAxisSize.min,
-      children: [
-        const SheetTitle('Achievements'),
-        Padding(
-          padding: const EdgeInsets.only(right: 8),
-          child: Row(
+    // The summary and filters scroll with the list, so a big font on a
+    // small phone never squeezes the list out of the sheet.
+    final header = Padding(
+      padding: const EdgeInsets.only(right: 8, bottom: 6),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
             children: [
               Expanded(
                 child: Column(
@@ -217,11 +218,8 @@ class _AchievementsSheetState extends ConsumerState<AchievementsSheet> {
               ],
             ],
           ),
-        ),
-        const SizedBox(height: 6),
-        Align(
-          alignment: Alignment.centerLeft,
-          child: Wrap(
+          const SizedBox(height: 6),
+          Wrap(
             spacing: 6,
             runSpacing: 4,
             children: [
@@ -230,24 +228,31 @@ class _AchievementsSheetState extends ConsumerState<AchievementsSheet> {
               chip(_Filter.done, 'Done ($done)'),
             ],
           ),
-        ),
-        const SizedBox(height: 6),
+          if (items.isEmpty)
+            Padding(
+              padding: const EdgeInsets.all(24),
+              child: Text(
+                _filter == _Filter.ready
+                    ? 'Nothing to claim yet. Keep dreaming!'
+                    : 'None yet.',
+                style: baloo(14, color: Palette.textDim),
+              ),
+            ),
+        ],
+      ),
+    );
+    return Column(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        const SheetTitle('Achievements'),
         Flexible(
-          child: items.isEmpty
-              ? Padding(
-                  padding: const EdgeInsets.all(24),
-                  child: Text(
-                    _filter == _Filter.ready
-                        ? 'Nothing to claim yet. Keep dreaming!'
-                        : 'None yet.',
-                    style: baloo(14, color: Palette.textDim),
-                  ),
-                )
-              : ListView.builder(
-                  key: const Key('achievements-list'),
-                  shrinkWrap: true,
-                  itemCount: items.length,
-                  itemBuilder: (context, i) => switch (items[i]) {
+          child: ListView.builder(
+            key: const Key('achievements-list'),
+            shrinkWrap: true,
+            itemCount: items.length + 1,
+            itemBuilder: (context, i) => i == 0
+                ? header
+                : switch (items[i - 1]) {
                     final _Header h => _HeaderTile(h),
                     final _Row r => Padding(
                       padding: const EdgeInsets.only(bottom: 6, right: 8),
@@ -264,7 +269,7 @@ class _AchievementsSheetState extends ConsumerState<AchievementsSheet> {
                       ),
                     ),
                   },
-                ),
+          ),
         ),
       ],
     );
@@ -372,7 +377,7 @@ class _AchievementTile extends StatelessWidget {
   }
 }
 
-/// "Tier 3 of 13" with a dot per rung (dots cap at 15).
+/// "Tier 3 of 13" with a dot per rung.
 class _RungDots extends StatelessWidget {
   const _RungDots({
     required this.rung,
@@ -385,28 +390,29 @@ class _RungDots extends StatelessWidget {
   final bool claimed;
 
   @override
-  Widget build(BuildContext context) => Row(
+  // A Wrap, not a Row: with big text the dots move under the label.
+  Widget build(BuildContext context) => Wrap(
+    spacing: 6,
+    runSpacing: 3,
+    crossAxisAlignment: WrapCrossAlignment.center,
     children: [
       Text('Tier $rung of $rungs', style: baloo(11, color: Palette.textDim)),
-      const SizedBox(width: 6),
-      Expanded(
-        child: Wrap(
-          spacing: 3,
-          runSpacing: 3,
-          children: [
-            for (var k = 1; k <= rungs; k++)
-              Container(
-                width: 6,
-                height: 6,
-                decoration: BoxDecoration(
-                  shape: BoxShape.circle,
-                  color: k < rung || (k == rung && claimed)
-                      ? Palette.moonGold
-                      : const Color(0x44FFFFFF),
-                ),
+      Wrap(
+        spacing: 3,
+        runSpacing: 3,
+        children: [
+          for (var k = 1; k <= rungs; k++)
+            Container(
+              width: 6,
+              height: 6,
+              decoration: BoxDecoration(
+                shape: BoxShape.circle,
+                color: k < rung || (k == rung && claimed)
+                    ? Palette.moonGold
+                    : const Color(0x44FFFFFF),
               ),
-          ],
-        ),
+            ),
+        ],
       ),
     ],
   );
