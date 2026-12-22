@@ -1,12 +1,12 @@
 import 'dart:math' as math;
 
 import '../../config/balance.dart';
+import '../../config/moon_tree.dart';
 import '../../config/stations.dart';
 import '../../core/number_format.dart';
 import '../model/game_state.dart';
 import 'economy.dart';
 import 'perks.dart';
-import '../../config/moon_tree.dart';
 
 /// What the next unlock needs, for the UI's teaser.
 class UnlockProgress {
@@ -50,8 +50,14 @@ abstract final class UnlockRules {
   /// Progress towards [u] as (have, need).
   static (double, double) measure(GameState s, UnlockDef u) => switch (u.need) {
     UnlockNeed.none => (1, 0),
-    UnlockNeed.woven => (s.stats.woven, u.amount),
-    UnlockNeed.earned => (s.totalEarned, u.amount),
+    // Dreamlight in hand counts too (it was all earned), so a state
+    // given dreamlight some other way (a restored backup, a test) is
+    // consistent with it.
+    UnlockNeed.woven => (
+      math.max(s.stats.woven, math.max(s.totalEarned, s.dreamlight)),
+      u.amount,
+    ),
+    UnlockNeed.earned => (math.max(s.totalEarned, s.dreamlight), u.amount),
     UnlockNeed.dawns => (s.dawnCount.toDouble(), u.amount),
     UnlockNeed.firstDawn => (
       s.dawnCount >= 1

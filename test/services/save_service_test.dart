@@ -1,6 +1,7 @@
 import 'dart:convert';
 import 'dart:io';
 
+import 'package:dreamloom/game/engine/economy.dart';
 import 'package:dreamloom/game/engine/engine.dart';
 import 'package:dreamloom/game/model/game_state.dart';
 import 'package:dreamloom/services/save_service.dart';
@@ -188,6 +189,63 @@ void main() {
       expect(s.invite.myCode, 'DREAM-ABCD');
       expect(s.settings.music, isFalse);
       expect(s.stats.taps, 321);
+    });
+
+    test('v2 to v3: nobody loses income, and progress opens the town', () {
+      for (final name in ['save_v0.json', 'save_v1.json', 'save_v2.json']) {
+        final raw = jsonDecode(
+          File('test/fixtures/saves/$name').readAsStringSync(),
+        ) as Map<String, Object?>;
+        // The v2 state as the old game read it: helper looms' rates.
+        var v2 = raw;
+        while (((v2['schemaVersion'] as num?) ?? 0) < 2) {
+          v2 = saveMigrations[((v2['schemaVersion'] as num?) ?? 0).toInt()]!(
+            v2,
+          );
+        }
+        final old = GameState.fromJson(v2);
+        var oldIncome = 0.0;
+        for (var i = 0; i < old.looms.length; i++) {
+          if (old.looms[i].hasHelper) {
+            oldIncome += Economy.loomRate(old, i, boosted: false);
+          }
+        }
+        final now = decodeSave(
+          File('test/fixtures/saves/$name').readAsStringSync(),
+        );
+        expect(
+          Economy.automatedIncome(now, boosted: false),
+          greaterThanOrEqualTo(oldIncome * (1 - 1e-9)),
+          reason: name,
+        );
+        if (old.looms.any((l) => l.hasHelper)) {
+          expect(now.well.keeper, isTrue, reason: name);
+          expect(now.post.keeper, isTrue, reason: name);
+        }
+        expect(now.stats.woven, old.totalEarned, reason: name);
+        expect(Pipeline.postOpen(now), old.totalEarned > 0, reason: name);
+        // With every loom worked by hand too: the well and Post keep up.
+        if (old.totalEarned > 0) {
+          var all = 0.0;
+          for (var i = 0; i < old.looms.length; i++) {
+            if (old.looms[i].owned) {
+              all += Economy.loomRate(old, i, boosted: false);
+            }
+          }
+          expect(
+            Economy.potentialIncome(now, boosted: false),
+            greaterThanOrEqualTo(all * (1 - 1e-9)),
+            reason: name,
+          );
+        }
+      }
+    });
+
+    test('v2 to v3 of a brand-new save gives a fresh town', () {
+      final s = decodeSave(jsonEncode({'schemaVersion': 2}));
+      expect(s.well.level, greaterThanOrEqualTo(1));
+      expect(s.post.keeper, isFalse);
+      expect(s.unlocked, containsAll(['well', 'loom']));
     });
 
     test('there is a migration for every version below current', () {

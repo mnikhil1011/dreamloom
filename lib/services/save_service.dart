@@ -1,6 +1,9 @@
 import 'dart:convert';
 import 'dart:io';
 
+import '../config/stations.dart';
+import '../game/engine/pipeline.dart';
+import '../game/engine/unlocks.dart';
 import '../game/model/game_state.dart';
 
 /// Upgrades a save map from one schema version to the next.
@@ -16,6 +19,9 @@ final Map<int, SaveMigration> saveMigrations = {
   // default to empty; lifetime counters are seeded from what the save
   // already shows, so early achievements and missions don't start at 0.
   1: migrateV1ToV2,
+  // v2 -> v3: the town is the game (well, looms, Post, keepers, districts,
+  // research, map moments, lessons). See migrateV2ToV3.
+  2: migrateV2ToV3,
 };
 
 /// Seeds the new v2 counters from a v1 save: every v1 night was in the
@@ -51,6 +57,63 @@ Map<String, Object?> migrateV1ToV2(Map<String, Object?> json) {
       'townBestLevel': [best, 0, 0],
     },
   };
+}
+
+/// Gives a v2 save the stations its progress has earned, so nobody loses
+/// income: the well and the Post are fitted to keep up with every owned
+/// loom, and if any loom had a helper the Well-keeper and Postmaster are
+/// hired (so the night's automated income is at least what it was).
+/// Dreams spun so far are seeded from the lifetime dreamlight, and every
+/// unlock that progress meets is opened. Lessons for what the player
+/// already knows (the looms, helpers, Dawn, the systems they have used)
+/// count as seen.
+Map<String, Object?> migrateV2ToV3(Map<String, Object?> json) {
+  var s = GameState.fromJson({...json, 'schemaVersion': 3});
+  s = s.copyWith(stats: s.stats.copyWith(woven: s.totalEarned), porch: 0);
+  final helpers = s.looms.any((l) => l.hasHelper);
+  if (helpers || s.totalEarned > 0) {
+    s = s
+        .withStation(
+          StationId.well,
+          s.well.copyWith(keeper: helpers, keeperLevel: helpers ? 1 : 0),
+        )
+        .withStation(
+          StationId.post,
+          s.post.copyWith(
+            level: 1,
+            carriers: Stations.startCarriers,
+            keeper: helpers,
+            keeperLevel: helpers ? 1 : 0,
+          ),
+        );
+    final fit = Pipeline.fitLevels(s);
+    s = s
+        .withStation(StationId.well, s.well.copyWith(level: fit.well))
+        .withStation(StationId.post, s.post.copyWith(level: fit.post));
+    s = s.withStation(
+      StationId.well,
+      s.well.copyWith(stock: Pipeline.wellCap(s)),
+    );
+  }
+  s = UnlockRules.update(s);
+  if (helpers)
+    s = s.copyWith(
+      unlocked: {...s.unlocked, 'well_keeper', 'loom_helper', 'postmaster'},
+    );
+  final known = <String>{
+    'well',
+    'loom',
+    if (s.totalEarned > 0) ...['post', 'upgrades'],
+    if (helpers) ...['well_keeper', 'loom_helper', 'postmaster'],
+    if (s.dawnCount > 0) ...['dawn', 'moon_tree', 'gate'],
+    if (s.cards.isNotEmpty) 'cards',
+    if (s.collection.isNotEmpty) 'rare_dreams',
+    if (s.stats.missionsDone > 0) 'missions',
+    if (s.stats.commissionsDone > 0) 'commissions',
+    if (s.town > 0 || s.dawnCount > 0) 'towns',
+  };
+  s = s.copyWith(seenLessons: {...s.seenLessons, ...known});
+  return s.toJson();
 }
 
 /// Brings any older save up to [currentSchemaVersion]. Saves from a newer

@@ -20,6 +20,8 @@ import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 
+import '../helpers/fixtures.dart' show withTown;
+
 /// Builds a controller with fakes and gives tests handles on each.
 class Harness {
   Harness({
@@ -31,7 +33,11 @@ class Harness {
     FakeConsent? consent,
     bool autoTick = false,
   }) : clock = FakeClock(DateTime(2027, 3, 10, 12)),
-       saveService = MemorySaveService(save == null ? null : encodeSave(save)),
+       // Saves written by tests get the stations their looms need (see
+       // withTown), so helper looms earn as they did before stations.
+       saveService = MemorySaveService(
+         save == null ? null : encodeSave(withTown(save)),
+       ),
        adsService = ads ?? FakeAds(outcome: adOutcome),
        billing = FakeBilling(isAvailable: billingAvailable),
        invites = invites ?? FakeInviteService(),
@@ -1013,7 +1019,7 @@ void main() {
       await h.start();
       h.c.tapLoom(0);
       h.play(const Duration(seconds: 2));
-      expect(h.game.dreamlight, greaterThan(0));
+      expect(h.game.stats.woven, greaterThan(0));
       await h.c.shareInvite();
       expect(h.share.shared, isEmpty);
       expect(h.model.message, contains('offline'));

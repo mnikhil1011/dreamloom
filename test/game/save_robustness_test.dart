@@ -4,6 +4,7 @@ import 'dart:math' as math;
 import 'package:dreamloom/config/balance.dart';
 import 'package:dreamloom/config/content.dart';
 import 'package:dreamloom/config/events.dart';
+import 'package:dreamloom/config/stations.dart';
 import 'package:dreamloom/core/clock.dart';
 import 'package:dreamloom/game/engine/engine.dart';
 import 'package:dreamloom/game/model/game_state.dart';
@@ -508,10 +509,61 @@ void main() {
           eventGoals: 16,
           autoBuys: 17,
           bestRunEarned: 18,
+          wellDraws: 19,
+          deliveries: 20,
+          skillsUsed: 21,
+          researchDone: 22,
+          lanternsLit: 23,
+          momentsCaught: 24,
+          stationLevels: 25,
+          keepersHired: 26,
+          bestWellLevel: 27,
+          woven: 28,
           townNights: [1, 2, 3],
           townBestOwned: [4, 5, 6],
           townBestLevel: [7, 8, 9],
         ),
+        porch: 3.5,
+        unlocked: const {'well', 'post', 'market'},
+        seenLessons: const {'well', 'moments'},
+        research: const ResearchState(
+          done: {'res_buckets'},
+          activeId: 'res_satchels',
+          startMs: 5,
+          endMs: 9,
+        ),
+        moments: const MomentBoard(
+          active: [
+            MapMoment(
+              seq: 4,
+              kind: MomentKind.merchant,
+              untilMs: 99,
+              price: 12,
+              rarity: 1,
+              sinceMs: 3,
+            ),
+          ],
+          nextMs: 77,
+          seq: 4,
+        ),
+        stations: {
+          for (final id in StationId.values)
+            id: StationState(
+              level: id.index + 2,
+              keeper: true,
+              keeperLevel: 2,
+              stock: 1.5,
+              carriers: 2,
+              speed: 1,
+              skillEndMs: 3,
+              skillReadyMs: 4,
+              boostEndMs: 5,
+              tracks: const [1, 2, 3],
+              runEndMs: 6,
+              choice: 1,
+              meter: 0.25,
+            ),
+        },
         invite: const InviteState(
           myCode: 'A',
           appliedCode: 'B',

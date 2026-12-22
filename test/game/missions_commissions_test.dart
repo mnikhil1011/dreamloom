@@ -453,18 +453,10 @@ void main() {
       );
       s = Engine.acceptCommission(s, 0, now);
       final loom = s.commissions.single.loom;
-      final cycle = Economy.milestoneEffect(
-        Economy.loomDef(s, loom),
-        s.looms[loom].level,
-      ).cycle;
-      final looms = List.of(s.looms)
-        ..[loom] = s.looms[loom].copyWith(progress: cycle - 0.05);
-      s = s.copyWith(looms: looms);
+      // Dreams flow steadily: 0.1 s of this loom's share of the delivery.
       final t = Engine.tick(s, 0.1, now, const FixedRandomSource(0.5));
-      expect(
-        t.commissions.single.progress,
-        closeTo(Economy.payoutPerCycle(s, loom, boosted: false), 1e-6),
-      );
+      final rate = Economy.loomRate(s, loom, boosted: false);
+      expect(t.commissions.single.progress, closeTo(rate * 0.1, rate * 1e-9));
       expect(t.commissions.single.progress, greaterThan(0));
       // Production elsewhere doesn't count.
       final other = CommissionRules.addProduced(

@@ -548,8 +548,13 @@ abstract final class Engine {
     final credited = math.min(away, Economy.offlineCapSeconds(s));
     final flow = Pipeline.offline(s, s.lastSeenMs, credited);
     var weighted = 0.0;
-    for (final (start, len, rate) in flow.phases) {
-      weighted += rate * offlineMultiplierSeconds(s, start, len);
+    // Each phase weighs the boost, lucid and tide multipliers over its own
+    // stretch: the difference of their running integral from the start.
+    for (final (at, len, rate) in flow.phases) {
+      weighted +=
+          rate *
+          (offlineMultiplierSeconds(s, s.lastSeenMs, at + len) -
+              offlineMultiplierSeconds(s, s.lastSeenMs, at));
     }
     final earned = clampValue(
       weighted *

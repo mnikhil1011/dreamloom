@@ -127,39 +127,24 @@ void main() {
     });
   });
 
-  group('global upgrades', () {
-    test('locked until every loom reaches 100, then 200', () {
-      final s = gameWithLooms(level: 99, dreamlight: 1e25);
+  group('global upgrades (replaced by research)', () {
+    test('none can be bought any more', () {
+      final s = gameWithLooms(level: 200, dreamlight: 1e25);
       expect(Engine.globalUpgradeUnlocked(s), isFalse);
+      expect(Engine.globalUpgradeCost(s), isNull);
       expect(identical(Engine.buyGlobalUpgrade(s), s), isTrue);
-      final at100 = gameWithLooms(level: 100, dreamlight: 1e25);
-      expect(Engine.globalUpgradeUnlocked(at100), isTrue);
-      final one = Engine.buyGlobalUpgrade(at100);
-      expect(one.globalUpgrades, 1);
-      expect(one.dreamlight, 1e25 - Balance.globalUpgradeCosts[0]);
-      expect(Engine.globalUpgradeUnlocked(one), isFalse, reason: 'needs 200');
-      final at200 = one.copyWith(
-        looms: [for (final l in one.looms) l.copyWith(level: 200)],
-      );
-      final two = Engine.buyGlobalUpgrade(at200);
-      expect(two.globalUpgrades, 2);
-      expect(Engine.globalUpgradeCost(two), isNull);
-      expect(Engine.globalUpgradeUnlocked(two), isFalse);
     });
 
-    test('triples every loom', () {
+    test('a migrated save keeps its upgrades until Dawn', () {
       final s = gameWithLooms(level: 100, dreamlight: 1e25);
-      final before = Economy.potentialIncome(s, boosted: false);
-      final after = Engine.buyGlobalUpgrade(s);
+      final kept = s.copyWith(globalUpgrades: 1);
       expect(
-        Economy.potentialIncome(after, boosted: false),
-        closeTo(before * 3, before * 1e-9),
+        Economy.potentialIncome(kept, boosted: false),
+        closeTo(
+          Economy.potentialIncome(s, boosted: false) * 3,
+          Economy.potentialIncome(s, boosted: false) * 1e-9,
+        ),
       );
-    });
-
-    test('needs enough cash', () {
-      final s = gameWithLooms(level: 100, dreamlight: 1);
-      expect(identical(Engine.buyGlobalUpgrade(s), s), isTrue);
     });
   });
 

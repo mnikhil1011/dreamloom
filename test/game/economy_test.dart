@@ -201,7 +201,10 @@ void main() {
     test('automated income only counts looms with helpers', () {
       final s = gameWithLooms(level: 10);
       expect(Economy.automatedIncome(s, boosted: false), 0);
-      final withOne = s.withLoom(2, s.looms[2].copyWith(hasHelper: true));
+      // The Well-keeper and Postmaster too: no keeper, no flow.
+      final withOne = withTown(
+        s.withLoom(2, s.looms[2].copyWith(hasHelper: true)),
+      );
       expect(
         Economy.automatedIncome(withOne, boosted: false),
         closeTo(Economy.loomRate(withOne, 2, boosted: false), 1e-9),

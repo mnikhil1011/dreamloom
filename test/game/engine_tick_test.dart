@@ -22,12 +22,18 @@ void main() {
       s = Engine.tapLoom(s, 1, t0);
       expect(s.looms[1].running, isTrue);
       s = Engine.tick(s, 2.9, t0, rng);
-      expect(s.dreamlight, 0);
+      expect(s.porch, 0);
       s = Engine.tick(s, 0.2, t0, rng);
-      expect(s.dreamlight, 100);
+      expect(s.porch, 100, reason: 'the dreams wait on the porch');
+      expect(s.dreamlight, 0, reason: 'nothing pays until the Post');
       expect(s.looms[1].running, isFalse);
       s = Engine.tick(s, 10, t0, rng);
-      expect(s.dreamlight, 100, reason: 'no second cycle without a tap');
+      expect(s.porch, 100, reason: 'no second cycle without a tap');
+      // One hand-sent delivery round takes them to town.
+      s = Engine.tapPost(s, t0);
+      s = Engine.tick(s, 4.1, t0, rng);
+      expect(s.dreamlight, 100);
+      expect(s.porch, 0);
     });
 
     test('tapping a running loom does not restart it or count a tap', () {
@@ -60,13 +66,13 @@ void main() {
       expect(s.dreamlight, closeTo(1500, 1e-6));
     });
 
-    test('pay several cycles in one long tick and keep the remainder', () {
+    test('flow steadily through one long tick', () {
       var s = gameWithOneLoom(0, level: 1, helper: true); // 1 per 1 s
       s = Engine.tick(s, 3.5, t0, rng);
-      expect(s.dreamlight, 3);
+      expect(s.dreamlight, closeTo(3.5, 1e-9));
       expect(s.looms[0].progress, closeTo(0.5, 1e-9));
       s = Engine.tick(s, 0.5, t0, rng);
-      expect(s.dreamlight, 4);
+      expect(s.dreamlight, closeTo(4, 1e-9));
     });
 
     test('fast looms below the floor earn the exact rate', () {

@@ -204,17 +204,17 @@ void main() {
 
     test('tides scale ticked income', () {
       final base = gameWithLooms(level: 1, helpers: true);
-      final h = base.copyWith(town: Towns.harbour);
+      final h = withTown(base.copyWith(town: Towns.harbour));
       // At a high-tide moment.
       final high = DateTime.fromMillisecondsSinceEpoch(
         (ms(t0) ~/ periodMs) * periodMs + periodMs ~/ 4,
       );
       final rng = const FixedRandomSource(0.5);
       final a = Engine.tick(h, 1, high, rng);
-      final perCycle = Economy.payoutPerCycle(h, 0, boosted: false);
+      final perSecond = Economy.automatedIncome(h, boosted: false);
       expect(
         a.dreamlight,
-        closeTo(perCycle * TownRules.tideAt(ms(high)), 1e-6),
+        closeTo(perSecond * TownRules.tideAt(ms(high)), perSecond * 1e-9),
       );
     });
 

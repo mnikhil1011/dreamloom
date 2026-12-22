@@ -1,4 +1,5 @@
 import 'package:dreamloom/config/balance.dart';
+import 'package:dreamloom/config/stations.dart';
 import 'package:dreamloom/game/engine/engine.dart';
 import 'package:dreamloom/game/model/game_state.dart';
 
@@ -24,13 +25,15 @@ GameState gameWithLooms({
   DateTime? at,
 }) {
   final base = freshGame(at: at);
-  return base.copyWith(
-    dreamlight: dreamlight,
-    moonstones: moonstones,
-    looms: [
-      for (var i = 0; i < Balance.looms.length; i++)
-        LoomState(level: level, hasHelper: helpers, upgrades: upgrades),
-    ],
+  return withTown(
+    base.copyWith(
+      dreamlight: dreamlight,
+      moonstones: moonstones,
+      looms: [
+        for (var i = 0; i < Balance.looms.length; i++)
+          LoomState(level: level, hasHelper: helpers, upgrades: upgrades),
+      ],
+    ),
   );
 }
 
@@ -43,13 +46,61 @@ GameState gameWithOneLoom(
   DateTime? at,
 }) {
   final base = freshGame(at: at);
-  return base.copyWith(
-    dreamlight: dreamlight,
-    looms: [
-      for (var i = 0; i < Balance.looms.length; i++)
-        i == index
-            ? LoomState(level: level, hasHelper: helper)
-            : const LoomState(),
-    ],
+  return withTown(
+    base.copyWith(
+      dreamlight: dreamlight,
+      looms: [
+        for (var i = 0; i < Balance.looms.length; i++)
+          i == index
+              ? LoomState(level: level, hasHelper: helper)
+              : const LoomState(),
+      ],
+    ),
+  );
+}
+
+/// Unlocks that make a test town work like the town before stations:
+/// the Post, keepers, lucid moments (Lantern Workshop) and commissions
+/// (Request Board). The districts that change income (Loomworks, Market,
+/// Nightmare Edge) stay closed unless a test reaches them.
+const Set<String> classicUnlocks = {
+  'well',
+  'loom',
+  'post',
+  'well_keeper',
+  'loom_helper',
+  'postmaster',
+  'lantern',
+  'board',
+};
+
+/// [s] with the Post built and the well and Post fitted to its looms (so
+/// the looms are the bottleneck, as before stations). With [keepers] (by
+/// default: when any loom has a helper) the Well-keeper and Postmaster are
+/// hired, so helper looms earn on their own exactly as before.
+GameState withTown(GameState s, {bool? keepers}) {
+  final hire = keepers ?? s.looms.any((l) => l.hasHelper);
+  var next = s.copyWith(unlocked: {...s.unlocked, ...classicUnlocks});
+  next = next
+      .withStation(
+        StationId.well,
+        next.well.copyWith(keeper: hire, keeperLevel: hire ? 1 : 0),
+      )
+      .withStation(
+        StationId.post,
+        next.post.copyWith(
+          level: 1,
+          carriers: Stations.startCarriers,
+          keeper: hire,
+          keeperLevel: hire ? 1 : 0,
+        ),
+      );
+  final fit = Pipeline.fitLevels(next);
+  next = next
+      .withStation(StationId.well, next.well.copyWith(level: fit.well))
+      .withStation(StationId.post, next.post.copyWith(level: fit.post));
+  return next.withStation(
+    StationId.well,
+    next.well.copyWith(stock: Pipeline.wellCap(next)),
   );
 }

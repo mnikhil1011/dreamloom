@@ -652,13 +652,13 @@ abstract final class Pipeline {
   /// Jams and mist don't happen while away. Skills, lanterns, a hand run
   /// of the Loomworks line, Market price changes and Isles gusts that
   /// change partway through split the time exactly. Returns the end
-  /// stocks, the dreams woven, the delivery phases (absolute start ms,
-  /// length s, rate x value factor) and each helper loom's share.
+  /// stocks, the dreams woven, the delivery phases (start in seconds after
+  /// [startMs], length s, rate x value factor) and each helper loom's share.
   static ({
     double well,
     double porch,
     double woven,
-    List<(int, double, double)> phases,
+    List<(double, double, double)> phases,
     List<double> loomShare,
   })
   offline(GameState s, int startMs, double seconds) {
@@ -693,7 +693,7 @@ abstract final class Pipeline {
     var w = s.well.stock;
     var p = s.porch;
     var woven = 0.0;
-    final phases = <(int, double, double)>[];
+    final phases = <(double, double, double)>[];
     final wCap = wellCap(s);
     final pCap = porchCap(s);
     final caps = [
@@ -724,7 +724,7 @@ abstract final class Pipeline {
       woven += run.woven;
       final value = valueFactor(s, mid);
       for (final (t, len, rate) in run.phases) {
-        phases.add((startMs + ((a + t) * 1000).round(), len, rate * value));
+        phases.add((a + t, len, rate * value));
       }
     }
     return (

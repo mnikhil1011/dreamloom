@@ -2,6 +2,7 @@ import 'package:dreamloom/config/balance.dart';
 import 'package:dreamloom/config/collections.dart';
 import 'package:dreamloom/config/content.dart';
 import 'package:dreamloom/config/moon_tree.dart';
+import 'package:dreamloom/config/stations.dart';
 import 'package:dreamloom/core/clock.dart';
 import 'package:dreamloom/game/engine/economy.dart';
 import 'package:dreamloom/game/engine/engine.dart';
@@ -213,27 +214,26 @@ void main() {
     });
 
     test('lucid perks', () {
-      final s = _with({'luc_eyes', 'luc_long', 'luc_echo'});
+      final s = _with({'luc_eyes', 'luc_echo'});
       expect(
         LucidMoments.minGapSeconds(s),
         closeTo(Lucid.minSeconds * 0.7, 1e-9),
       );
-      expect(LucidMoments.durationSeconds(s), Lucid.durationSeconds + 30);
       expect(LucidMoments.multiplierValue(s), 10);
     });
 
-    test('nightmare perks', () {
-      final s = _with({'luc_net'}).copyWith(nightmareLeft: 5);
-      final plain = base.copyWith(nightmareLeft: 5);
+    test('retargeted lucid nodes speed up the stations', () {
       expect(
-        Engine.tapNightmare(s, t0).reward,
-        closeTo(Engine.tapNightmare(plain, t0).reward * 2, 1e-6),
+        Pipeline.wellRate(_with({'luc_net'})),
+        closeTo(Pipeline.wellRate(base) * 1.5, 1e-9),
       );
-      final restless = _with({'luc_restless'}).copyWith(nightmareTimer: 0.05);
-      final t = Engine.tick(restless, 0.1, t0, const FixedRandomSource(0));
       expect(
-        t.nightmareTimer,
-        closeTo(Balance.nightmareMinSeconds * 0.7, 1e-9),
+        Pipeline.carrierLoad(_with({'luc_long'})),
+        closeTo(Pipeline.carrierLoad(base) * 1.5, 1e-9),
+      );
+      expect(
+        Pipeline.skillCooldown(_with({'luc_restless'}), StationId.well),
+        closeTo(Pipeline.skillCooldown(base, StationId.well) * 0.7, 1e-9),
       );
     });
 
