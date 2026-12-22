@@ -1265,6 +1265,17 @@ void main() {
       expect(h.billing.bought, ['remove_ads']);
       h.dispose();
     });
+
+    test('Delete save follows the fresh game\'s sound setting', () async {
+      final h = Harness(save: readyGame(start));
+      await h.start();
+      h.c.updateSettings((s) => s.copyWith(sound: false));
+      expect(h.audio.enabled, isFalse);
+      await h.c.deleteSave();
+      expect(h.game.settings.sound, isTrue);
+      expect(h.audio.enabled, isTrue);
+      h.dispose();
+    });
   });
 }
 

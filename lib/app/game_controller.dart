@@ -1494,6 +1494,8 @@ class GameController extends Notifier<AppModel> {
     _stashedEvent = null;
     _eventOffset = Duration.zero;
     state = AppModel(game: fresh, products: state.products);
+    // The fresh game's settings: sound on, even if the old game had it off.
+    _s.audio.enabled = fresh.settings.sound;
     await _s.save.deleteAll();
     await _save();
     try {
