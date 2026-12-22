@@ -88,6 +88,9 @@ class OfflineInvites implements InviteService {
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
   await SystemChrome.setPreferredOrientations([DeviceOrientation.portraitUp]);
+  // Draw under the status and navigation bars on every Android version
+  // (forced from Android 15 anyway); screens pad with the safe area.
+  await SystemChrome.setEnabledSystemUIMode(SystemUiMode.edgeToEdge);
   final firebase = await _startFirebase();
   final AnalyticsService analytics = firebase
       ? FirebaseAnalyticsService()
