@@ -434,7 +434,7 @@ void main() {
     test('tutorial steps and skip are logged', () async {
       final h = Harness();
       await h.start();
-      h.c.tapLoom(0);
+      h.c.tapWell();
       expect(h.analytics.named(Events.tutorialStep).single.params, {
         'step': 1,
         'skipped': 0,

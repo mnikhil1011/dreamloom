@@ -21,6 +21,8 @@ import 'services/real/admob_ads.dart';
 import 'services/real/device_impls.dart';
 import 'services/real/firebase_analytics_service.dart';
 import 'services/real/firebase_invites.dart';
+import 'services/real/music_players.dart';
+import 'services/music_service.dart';
 import 'services/real/play_billing.dart';
 import 'services/real/ump_consent.dart';
 import 'services/cloud_save.dart';
@@ -119,6 +121,7 @@ Future<void> main() async {
     haptics: const SystemHaptics(),
     share: const SystemShare(),
     invites: firebase ? FirebaseInvites() : OfflineInvites(),
+    music: MusicService(players: AudioplayersLoopPlayer.create),
   );
   runApp(
     ProviderScope(

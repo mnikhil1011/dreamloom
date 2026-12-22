@@ -20,6 +20,7 @@ import '../services/analytics_service.dart';
 import '../services/audio_service.dart';
 import '../services/billing_service.dart';
 import '../services/invite_service.dart';
+import '../services/music_service.dart';
 import '../services/cloud_save.dart';
 import '../services/save_service.dart';
 import '../services/services.dart';
@@ -279,6 +280,8 @@ class GameController extends Notifier<AppModel> {
     g = Engine.rollAdDay(g, now);
     state = state.copyWith(game: g);
     _s.audio.enabled = g.settings.sound;
+    _s.music.musicEnabled = g.settings.music;
+    _s.music.soundEnabled = g.settings.sound;
     _returnFromAway(now);
     _refreshMissionsQuietly(now);
     _lastTick = now;
@@ -290,8 +293,27 @@ class GameController extends Notifier<AppModel> {
     if (_disposed) return;
 
     _purchases = _s.billing.events.listen(_onPurchase);
+    unawaited(_startMusic());
     unawaited(_startServices());
     if (!_inBackground) _startTicker();
+  }
+
+  /// The lullaby layers the town has earned: one, plus the Loomworks,
+  /// the Market and Stargazing Hill.
+  static int musicLayers(GameState g) => musicLayersFor(
+    loomworks: UnlockRules.isOpen(g, 'works'),
+    market: UnlockRules.isOpen(g, 'market'),
+    hill: UnlockRules.isOpen(g, 'library'),
+  );
+
+  static bool _harbour(GameState g) => g.townDef.twist == TownTwist.tides;
+
+  Future<void> _startMusic() async {
+    try {
+      await _s.music.start(layers: musicLayers(game), harbour: _harbour(game));
+    } catch (e, st) {
+      unawaited(_s.analytics.recordError(e, st, reason: 'music_start'));
+    }
   }
 
   void _startTicker() {
@@ -393,6 +415,8 @@ class GameController extends Notifier<AppModel> {
             'minutes': (now.millisecondsSinceEpoch - after.installMs) ~/ 60000,
           });
         }
+        // A new district may bring a new lullaby layer.
+        _s.music.setLayers(musicLayers(after));
         unawaited(_save());
       }
       if (_manualSpinFinished(before, after)) {
@@ -618,6 +642,60 @@ class GameController extends Notifier<AppModel> {
     });
   }
 
+  /// Buys [mode]'s levels of station [id] at once (x1, x10, x100 or as
+  /// many as affordable): one sound, one log line.
+  void upgradeStationBy(StationId id, BuyMode mode) {
+    final plan = stationPlan(game, id, mode);
+    if (plan.count <= 0 || plan.cost > game.dreamlight) return;
+    final before = game.station(id).level;
+    final ok = _apply((g) {
+      var next = g;
+      for (var i = 0; i < plan.count; i++) {
+        final after = Engine.buyStationLevel(next, id, _now);
+        if (identical(after, next)) break;
+        next = after;
+      }
+      return next;
+    });
+    if (!ok) return;
+    _feedback(plan.count > 1 ? Sfx.milestone : Sfx.buy, strong: plan.count > 1);
+    _logStation(StationEvents.stationLevel, {
+      'station': id.name,
+      'level': game.station(id).level,
+      'amount': game.station(id).level - before,
+    });
+  }
+
+  /// How many levels of station [id] [mode] buys now, and their total
+  /// cost. x10 and x100 need the whole amount; max buys what is
+  /// affordable (at least the next level's price is shown).
+  static ({int count, double cost}) stationPlan(
+    GameState g,
+    StationId id,
+    BuyMode mode,
+  ) {
+    final want = switch (mode) {
+      BuyMode.x1 => 1,
+      BuyMode.x10 => 10,
+      BuyMode.x100 => 100,
+      BuyMode.max => 1000,
+    };
+    var s = g.copyWith(dreamlight: double.maxFinite);
+    var count = 0;
+    var cost = 0.0;
+    final now = DateTime.fromMillisecondsSinceEpoch(g.lastSeenMs);
+    for (var i = 0; i < want; i++) {
+      final c = StationRules.levelCost(s, id);
+      if (c == null) break;
+      if (mode == BuyMode.max && count > 0 && cost + c > g.dreamlight) break;
+      cost += c;
+      count++;
+      s = StationRules.buyLevel(s, id, now);
+    }
+    if (mode != BuyMode.max && count < want) return (count: 0, cost: cost);
+    return (count: count, cost: cost);
+  }
+
   void buyCarrier() {
     if (!_apply((g) => Engine.buyCarrier(g, _now))) return;
     _feedback(Sfx.buy);
@@ -841,6 +919,27 @@ class GameController extends Notifier<AppModel> {
 
   void markHint(String hint) => _apply((g) => Engine.markHint(g, hint));
 
+  /// Luma's opening story was shown (once per save).
+  static const introHint = 'intro';
+  bool get introSeen => game.hintsSeen.contains(introHint);
+
+  void markIntroSeen() {
+    if (!_apply((g) => Engine.markHint(g, introHint))) return;
+    unawaited(_save());
+  }
+
+  /// The guided first steps ended (all five done, or skipped). Luma's
+  /// first three lessons are part of them, so they count as seen.
+  void finishTutorial({required bool skipped}) {
+    if (skipped) {
+      skipTutorial();
+    }
+    for (final id in const ['well', 'loom', 'post']) {
+      _apply((g) => Engine.markLessonSeen(g, id));
+    }
+    unawaited(_save());
+  }
+
   // ----------------------------------------------------------------- dawn
 
   /// Ends the night; the next one is spent in [town] (default: the same
@@ -852,6 +951,9 @@ class GameController extends Notifier<AppModel> {
     final shards = Engine.shardsForDawn(before, now);
     if (!_apply((g) => Engine.dawn(g, now, town: town))) return;
     _feedback(Sfx.dawn, strong: true);
+    // The music dips under the dawn jingle; a new town may bring the sea.
+    _s.music.duck();
+    _s.music.setHarbour(_harbour(game));
     final minutes = (now.millisecondsSinceEpoch - before.lastDawnMs) / 60000;
     unawaited(
       _s.analytics.logEvent(Events.dawn, {
@@ -1769,6 +1871,8 @@ class GameController extends Notifier<AppModel> {
     final next = change(game.settings);
     _set(game.copyWith(settings: next));
     _s.audio.enabled = next.sound;
+    _s.music.musicEnabled = next.music;
+    _s.music.soundEnabled = next.sound;
     unawaited(_save());
   }
 
@@ -1790,6 +1894,8 @@ class GameController extends Notifier<AppModel> {
     state = AppModel(game: fresh, products: state.products);
     // The fresh game's settings: sound on, even if the old game had it off.
     _s.audio.enabled = fresh.settings.sound;
+    _s.music.musicEnabled = fresh.settings.music;
+    _s.music.soundEnabled = fresh.settings.sound;
     try {
       await _s.save.deleteAll();
     } catch (e, st) {

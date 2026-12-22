@@ -1,4 +1,6 @@
 import 'package:dreamloom/config/balance.dart';
+import 'package:dreamloom/config/stations.dart';
+import 'package:dreamloom/core/clock.dart';
 import 'package:dreamloom/game/engine/economy.dart';
 import 'package:dreamloom/game/engine/engine.dart';
 import 'package:dreamloom/game/model/game_state.dart';
@@ -206,26 +208,34 @@ void main() {
     test('advances through the five steps in order', () {
       var s = GameState.initial(ms(t0)).copyWith(dreamlight: 1e9);
       expect(s.tutorialStep, 0);
+      s = Engine.tapWell(s, t0);
+      expect(s.tutorialStep, 1, reason: 'drew moonlight');
+      // The bucket fills, then the loom can spin it.
+      s = Engine.tick(s, 3, t0, const FixedRandomSource(0.5));
       s = Engine.tapLoom(s, 0, t0);
-      expect(s.tutorialStep, 1);
-      s = Engine.buyLevels(s, 0, BuyMode.x1, t0);
-      expect(s.tutorialStep, 2);
-      s = Engine.buyLevels(s, 1, BuyMode.x1, t0);
-      expect(s.tutorialStep, 3);
-      s = Engine.hireHelper(s, 0, t0);
-      expect(s.tutorialStep, 4);
+      expect(s.tutorialStep, 2, reason: 'spun a loom');
+      s = Engine.tick(s, 10, t0, const FixedRandomSource(0.5));
+      s = s.copyWith(porch: 5, unlocked: {...s.unlocked, 'post'});
+      s = UnlockRules.update(s);
+      s = Engine.tapPost(s, t0);
+      expect(s.tutorialStep, 3, reason: 'sent a delivery');
+      s = Engine.buyStationLevel(s, StationId.well, t0);
+      expect(s.tutorialStep, 4, reason: 'bought an upgrade');
       expect(s.starterPackDeadlineMs, isNull);
-      s = Engine.buyLoomUpgrade(s, 0, t0);
+      s = Engine.hireHelper(s, 0, t0);
       expect(s.tutorialStep, GameState.tutorialDone);
       expect(s.starterPackDeadlineMs, ms(t0) + 72 * 3600000);
     });
 
     test('steps done early are skipped over', () {
       var s = GameState.initial(ms(t0)).copyWith(dreamlight: 1e9);
-      s = Engine.buyLevels(s, 0, BuyMode.x10, t0); // level 11 already
+      s = Engine.buyLevels(s, 0, BuyMode.x10, t0); // an upgrade already
       expect(s.tutorialStep, 0, reason: 'step 0 still needs a tap');
-      s = Engine.tapLoom(s, 0, t0);
-      expect(s.tutorialStep, 2);
+      s = Engine.tapWell(s, t0);
+      expect(s.tutorialStep, 1);
+      s = Engine.tick(s, 3, t0, const FixedRandomSource(0.5));
+      s = Engine.hireHelper(s, 0, t0); // spins on its own: step 1 done
+      expect(s.tutorialStep, 2, reason: 'the Post is still to come');
     });
 
     test('skip finishes it and starts the starter pack offer', () {

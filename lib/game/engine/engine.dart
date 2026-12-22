@@ -206,7 +206,8 @@ abstract final class Engine {
       manualPayouts: flow.manualPayouts,
       loomSeconds: flow.loomSeconds,
     );
-    return EventRules.tick(next, dt, now);
+    next = EventRules.tick(next, dt, now);
+    return _checkTutorial(next, now);
   }
 
   /// Lucid moments, rare dreams, the dream jar, missions, commissions and
@@ -701,16 +702,16 @@ abstract final class Engine {
   }) => Pipeline.ratesAt(s, now, automatedOnly: automatedOnly);
 
   static GameState tapWell(GameState s, DateTime now) =>
-      StationRules.tapWell(s, now);
+      _checkTutorial(StationRules.tapWell(s, now), now);
 
   static GameState tapPost(GameState s, DateTime now) =>
-      StationRules.tapPost(s, now);
+      _checkTutorial(StationRules.tapPost(s, now), now);
 
   static GameState runLine(GameState s, DateTime now) =>
       StationRules.runLine(s, now);
 
   static GameState buyStationLevel(GameState s, StationId id, DateTime now) =>
-      StationRules.buyLevel(s, id, now);
+      _checkTutorial(StationRules.buyLevel(s, id, now), now);
 
   static GameState buyCarrier(GameState s, DateTime now) =>
       StationRules.buyCarrier(s, now);
@@ -722,7 +723,7 @@ abstract final class Engine {
       StationRules.buyMachine(s, m, now);
 
   static GameState hireKeeper(GameState s, StationId id, DateTime now) =>
-      StationRules.hireKeeper(s, id, now);
+      _checkTutorial(StationRules.hireKeeper(s, id, now), now);
 
   static GameState trainKeeper(GameState s, StationId id, DateTime now) =>
       StationRules.trainKeeper(s, id, now);
@@ -1257,14 +1258,20 @@ abstract final class Engine {
 
   // -------------------------------------------------------------- tutorial
 
-  /// Tutorial steps: tap the first loom, buy a level, buy the second loom,
-  /// hire a helper, buy an upgrade.
+  /// Tutorial steps (1.3, the station pipeline): tap the Moon Well, tap a
+  /// loom, send a delivery from the Dream Post, buy a first upgrade (a
+  /// station level, loom level or loom upgrade), hire a first keeper or
+  /// loom helper.
   static bool tutorialStepDone(GameState s, int step) => switch (step) {
-    0 => s.stats.taps > 0,
-    1 => s.looms[0].level >= 2,
-    2 => s.looms[1].owned,
-    3 => s.looms.any((l) => l.hasHelper),
-    4 => s.stats.upgradesBought > 0,
+    0 => s.stats.wellDraws > 0 || s.well.keeper,
+    1 =>
+      s.stats.woven > 0 || s.looms.any((l) => l.running || l.hasHelper),
+    2 => s.stats.deliveries > 0 || s.post.keeper,
+    3 =>
+      s.stats.stationLevels > 0 ||
+          s.stats.levelsBought > 0 ||
+          s.stats.upgradesBought > 0,
+    4 => s.stats.keepersHired > 0 || s.looms.any((l) => l.hasHelper),
     _ => true,
   };
 

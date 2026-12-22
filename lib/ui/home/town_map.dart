@@ -1,0 +1,1192 @@
+import 'dart:math' as math;
+import 'dart:ui';
+
+import '../../config/stations.dart';
+import '../../config/towns.dart';
+import '../../game/engine/economy.dart';
+import '../../game/engine/engine.dart';
+import '../../game/model/game_state.dart';
+import '../world/sprite_catalog.dart';
+import '../world/world_camera.dart';
+import '../world/world_scene.dart';
+
+/// Where everything stands on the big night map, and how the scene is
+/// kept in step with the game.
+///
+/// The map is Districts.width x Districts.height cells (12 x 9). Cells
+/// map to the projected plane (u = x − z across the screen, v = x + z
+/// down it), so the district grid reads as a grid on screen: three
+/// columns and three rows of districts, Lantern Square in the middle.
+/// At zoom 1 that is about four phone screens across and two down; at
+/// the 0.6 zoom-out a little over two by one.
+abstract final class TownMap {
+  /// Projected units per map cell, across and down.
+  static const double cellU = 4.2;
+  static const double cellV = 9.0;
+
+  /// The world point at projected (u, v).
+  static WorldPoint uv(double u, double v, [double y = 0]) =>
+      WorldPoint((u + v) / 2, (v - u) / 2, y);
+
+  /// The centre of district [d] in the world.
+  static WorldPoint centreOf(DistrictId d) {
+    final def = Districts.byId(d);
+    final cx = def.x + def.w / 2 - Districts.width / 2;
+    final cy = def.y + def.h / 2 - Districts.height / 2;
+    return uv(cx * cellU, cy * cellV);
+  }
+
+  /// How far a district's buildings reach from its centre (world units).
+  static double radiusOf(DistrictId d) => d == DistrictId.square ? 6.2 : 4.3;
+
+  /// Camera bounds (projected units): the whole map plus a margin.
+  static const Rect bounds = Rect.fromLTRB(-27, -38, 27, 38);
+
+  /// The night meadow under everything.
+  static const double groundRadius = 28;
+
+  /// Hex cell centres, as in the renderer's layouts: `[2q + r, √3·r]`.
+  static WorldPoint hex(double q, double r) =>
+      WorldPoint(2 * q + r, math.sqrt(3) * r);
+
+  /// The eight loom workshops around the Moon Well, in loom order.
+  static final List<WorldPoint> loomPlots = [
+    hex(-1, -1),
+    hex(2, -2),
+    hex(-2, 1),
+    hex(2, 0),
+    hex(-1, 2),
+    hex(1, 1),
+    hex(-2, 2),
+    hex(3, -2),
+  ];
+
+  static const WorldPoint well = WorldPoint(0, 0);
+  static final WorldPoint post = hex(0, -2.6);
+  static const WorldPoint lantern = WorldPoint(-5.0, -1.4);
+
+  /// Where the camera starts: the well, a little up so the looms behind
+  /// it are in view.
+  static const WorldPoint home = WorldPoint(-0.9, -0.9);
+
+  static WorldPoint _at(DistrictId d, double dx, double dz, [double y = 0]) {
+    final c = centreOf(d);
+    return WorldPoint(c.x + dx, c.z + dz, y);
+  }
+
+  /// The world point to fly to or point at for a station.
+  static WorldPoint stationPoint(StationId id, {int loom = 0}) =>
+      switch (id) {
+        StationId.well => well,
+        StationId.looms => loomPlots[loom.clamp(0, 7)],
+        StationId.post => post,
+        StationId.lantern => lantern,
+        StationId.works => _at(DistrictId.works, -1, -1.2),
+        StationId.boulevard => _at(DistrictId.boulevard, 1.4, -1.8),
+        StationId.market => _at(DistrictId.market, -1.6, -0.6),
+        StationId.library => _at(DistrictId.hill, 0, -0.8),
+        StationId.edge => _at(DistrictId.edge, 0, -2.4),
+        StationId.gate => centreOf(DistrictId.gate),
+      };
+
+  /// The sprite id of a station on the map.
+  static String stationSprite(StationId id, {int loom = 0}) => switch (id) {
+    StationId.looms => 'loom_$loom',
+    StationId.works => 'works',
+    StationId.edge => 'edge',
+    _ => id.name,
+  };
+
+  /// Workshop tier (1-4) for a loom level: a storey at 10, 25 and 50.
+  static int loomTier(int level) => level >= 50
+      ? 4
+      : level >= 25
+      ? 3
+      : level >= 10
+      ? 2
+      : 1;
+
+  /// Building tier (1-3) for a station or machine level.
+  static int tier3(int level) => level >= 30
+      ? 3
+      : level >= 10
+      ? 2
+      : 1;
+
+  /// Town buildings (max level 5) grow at levels 3 and 5.
+  static int townTier(int level) => level >= 5
+      ? 3
+      : level >= 3
+      ? 2
+      : 1;
+
+  /// Moon Well look: the plain well until level 10.
+  static String wellSprite(int level) =>
+      level >= 10 ? 'moon_well' : 'moon_well_basic';
+
+  /// The loom workshop sprite for [town] at [tier].
+  static String workshopSprite(GameState g, int tier) =>
+      switch (g.townDef.twist) {
+        TownTwist.hearth => 'loom_workshop_$tier',
+        TownTwist.tides => 'harbour_workshop_t$tier',
+        TownTwist.winds => 'isles_workshop_t$tier',
+      };
+
+  static String cottage(GameState g, String variant) =>
+      '${switch (g.townDef.twist) {
+        TownTwist.hearth => 'village',
+        TownTwist.tides => 'harbour',
+        TownTwist.winds => 'isles',
+      }}_cottage_$variant';
+
+  /// Moon Gate power: 0 locked, 1 open, 2 after a Dawn, 3 ready for one.
+  static int gatePower(GameState g, bool open) {
+    if (!open) return 0;
+    if (Economy.canDawn(g)) return 3;
+    return g.dawnCount > 0 ? 2 : 1;
+  }
+
+  static KeeperRole? roleOf(StationId id) => switch (id) {
+    StationId.well => KeeperRole.wellkeeper,
+    StationId.post => KeeperRole.postmaster,
+    StationId.works => KeeperRole.foreman,
+    StationId.boulevard => KeeperRole.usher,
+    StationId.market => KeeperRole.stallkeeper,
+    StationId.library => KeeperRole.astronomer,
+    StationId.edge => KeeperRole.warden,
+    _ => null,
+  };
+
+  static DistrictId? districtForSprites(WorldDistrict d) => switch (d) {
+    WorldDistrict.lanternSquare => DistrictId.square,
+    WorldDistrict.loomworks => DistrictId.works,
+    WorldDistrict.boulevard => DistrictId.boulevard,
+    WorldDistrict.market => DistrictId.market,
+    WorldDistrict.hill => DistrictId.hill,
+    WorldDistrict.edge => DistrictId.edge,
+    WorldDistrict.gate => DistrictId.gate,
+    _ => null,
+  };
+
+  static WorldDistrict worldDistrict(DistrictId d) => switch (d) {
+    DistrictId.square => WorldDistrict.lanternSquare,
+    DistrictId.works => WorldDistrict.loomworks,
+    DistrictId.boulevard => WorldDistrict.boulevard,
+    DistrictId.market => WorldDistrict.market,
+    DistrictId.hill => WorldDistrict.hill,
+    DistrictId.edge => WorldDistrict.edge,
+    DistrictId.gate => WorldDistrict.gate,
+  };
+
+  static String groundOf(DistrictId d) => switch (d) {
+    DistrictId.square => 'ground_meadow',
+    DistrictId.works => 'ground_loomworks',
+    DistrictId.boulevard => 'ground_boulevard',
+    DistrictId.market => 'ground_market',
+    DistrictId.hill => 'ground_hill',
+    DistrictId.edge => 'ground_edge',
+    DistrictId.gate => 'ground_hill',
+  };
+}
+
+/// One sprite the scene should show now (the sync turns it into a
+/// [WorldSprite], or updates the one it already has).
+class _Want {
+  _Want(
+    this.id,
+    this.pos, {
+    this.sprite,
+    this.frames,
+    this.fps = 10,
+    this.scale = 1,
+    this.tint,
+    this.glow = 1,
+    this.pulse = 0,
+    this.bob = 0,
+    this.tappable = false,
+    this.silhouette = false,
+    this.overMist = false,
+    this.opacity = 1,
+    this.label,
+    this.flip = false,
+  });
+
+  final String id;
+  final WorldPoint pos;
+  final String? sprite;
+  final List<String>? frames;
+  final double fps;
+  final double scale;
+  final Color? tint;
+  final double glow;
+  final double pulse;
+  final double bob;
+  final bool tappable;
+  final bool silhouette;
+  final bool overMist;
+  final double opacity;
+  final String? label;
+  final bool flip;
+}
+
+/// What a sync noticed: districts that just opened (to reveal), and
+/// station tiers that grew (to celebrate).
+class SyncEvents {
+  final opened = <DistrictId>[];
+  final grew = <String>[];
+  bool namesChanged = false;
+}
+
+/// Keeps one [WorldScene] in step with the game state: buildings at
+/// their tier, keepers in their outfits, carriers on the lanes, map
+/// moments, and mist over locked districts. Sprites are updated in place
+/// so walkers keep walking and tapped buildings keep their squash.
+class TownScene {
+  TownScene() {
+    scene = WorldScene(
+      bounds: TownMap.bounds,
+      home: TownMap.home,
+      groundRadius: TownMap.groundRadius,
+      districts: {WorldDistrict.lanternSquare},
+    );
+  }
+
+  late WorldScene scene;
+  final _open = <DistrictId>{};
+  final _tiers = <String, String>{};
+  bool _first = true;
+  int _namesHash = 0;
+
+  /// Districts open at the last sync.
+  Set<DistrictId> get openDistricts => _open;
+
+  /// Brings the scene up to date with [g] at [now].
+  SyncEvents sync(GameState g, DateTime now) {
+    final ev = SyncEvents();
+    final views = Engine.districts(g);
+    final open = {
+      for (final v in views)
+        if (v.open) v.def.id,
+    };
+    if (!_first) {
+      for (final d in open) {
+        if (!_open.contains(d)) ev.opened.add(d);
+      }
+    }
+    _open
+      ..clear()
+      ..addAll(open);
+
+    final wants = <_Want>[];
+    final walkers = <_WalkerWant>[];
+    _square(g, now, wants, walkers);
+    for (final v in views) {
+      if (v.def.id == DistrictId.square) continue;
+      if (v.open) {
+        _district(g, now, v.def.id, wants, walkers);
+      } else {
+        _locked(g, v, wants);
+      }
+    }
+    _scenery(g, open, wants);
+    _moments(g, now, open, wants);
+    _apply(wants);
+    _applyWalkers(walkers);
+    _mists(views);
+
+    // Tier changes (a workshop grew a storey) for the celebration.
+    for (final w in wants) {
+      if (!w.tappable || w.sprite == null) continue;
+      final before = _tiers[w.id];
+      if (before != null && before != w.sprite && !_first) ev.grew.add(w.id);
+      _tiers[w.id] = w.sprite!;
+    }
+
+    final districts = {
+      WorldDistrict.lanternSquare,
+      for (final d in DistrictId.values) TownMap.worldDistrict(d),
+    };
+    scene = WorldScene(
+      grounds: [
+        for (final d in DistrictId.values)
+          if (d != DistrictId.gate)
+            GroundPatch(
+              TownMap.groundOf(d),
+              TownMap.centreOf(d),
+              opacity: open.contains(d) ? 1 : 0.55,
+            ),
+      ],
+      sprites: scene.sprites,
+      walkers: scene.walkers,
+      mists: scene.mists,
+      bounds: TownMap.bounds,
+      home: TownMap.home,
+      groundRadius: TownMap.groundRadius,
+      districts: districts,
+    );
+    final hash = Object.hashAllUnordered(scene.spriteNames.toSet());
+    ev.namesChanged = hash != _namesHash;
+    _namesHash = hash;
+    _first = false;
+    return ev;
+  }
+
+  // ----------------------------------------------------------- the square
+
+  void _square(
+    GameState g,
+    DateTime now,
+    List<_Want> out,
+    List<_WalkerWant> walkers,
+  ) {
+    final wellLevel = StationRules.level(g, StationId.well);
+    out.add(
+      _Want(
+        'well',
+        TownMap.well,
+        sprite: TownMap.wellSprite(wellLevel),
+        glow: 0.55,
+        pulse: 0.2,
+        tappable: true,
+        label: 'Moon Well, level $wellLevel',
+      ),
+    );
+    // Owned looms at their tier, and the next one as a ghostly plot.
+    var shownPlot = false;
+    for (var i = 0; i < g.looms.length; i++) {
+      final l = g.looms[i];
+      final def = Engine.loomDef(g, i);
+      if (!l.owned) {
+        if (shownPlot) continue;
+        shownPlot = true;
+        out.add(
+          _Want(
+            'loom_$i',
+            TownMap.loomPlots[i],
+            sprite: TownMap.workshopSprite(g, 1),
+            tint: Color(def.color),
+            opacity: 0.42,
+            glow: 0,
+            scale: 0.9,
+            tappable: true,
+            label: 'Empty plot: build the ${def.name} loom',
+          ),
+        );
+        continue;
+      }
+      out.add(
+        _Want(
+          'loom_$i',
+          TownMap.loomPlots[i],
+          sprite: TownMap.workshopSprite(g, TownMap.loomTier(l.level)),
+          tint: Color(def.color),
+          glow: l.running || l.hasHelper ? 1 : 0.7,
+          tappable: true,
+          label: '${def.name} loom, level ${l.level}',
+        ),
+      );
+      if (l.hasHelper) {
+        final p = TownMap.loomPlots[i];
+        out.add(
+          _Want(
+            'helper_$i',
+            WorldPoint(p.x + 0.95, p.z + 0.75),
+            sprite: SpriteAnims.villagerIdle(
+              villagerPalettes[i % villagerPalettes.length],
+            ),
+            scale: 0.9,
+            glow: 0.6,
+            label: '${def.helperName}, spinning',
+          ),
+        );
+      }
+    }
+    if (Pipeline.postOpen(g)) {
+      final level = StationRules.level(g, StationId.post);
+      out.add(
+        _Want(
+          'post',
+          TownMap.post,
+          sprite: 'dream_post',
+          scale: 0.82 + 0.03 * math.min(level, 6),
+          tappable: true,
+          label: 'Dream Post, level $level',
+        ),
+      );
+    } else {
+      out.add(
+        _Want(
+          'post',
+          TownMap.post,
+          sprite: 'dream_post',
+          silhouette: true,
+          scale: 0.82,
+          label: 'The Dream Post (soon)',
+        ),
+      );
+    }
+    if (StationRules.isOpen(g, StationId.lantern)) {
+      out.add(
+        _Want(
+          'lantern',
+          TownMap.lantern,
+          sprite: 'village_workshop_t2',
+          tint: const Color(0xFFFFC46B),
+          tappable: true,
+          label: 'Lantern Workshop',
+        ),
+      );
+    }
+
+    // Keepers at the well and the Post.
+    for (final id in [StationId.well, StationId.post]) {
+      final st = g.station(id);
+      if (!st.keeper) continue;
+      final role = TownMap.roleOf(id)!;
+      final c = TownMap.stationPoint(id);
+      walkers.add(
+        _WalkerWant(
+          'keeper_${id.name}',
+          role: role,
+          level: st.keeperLevel,
+          path: [
+            WorldPoint(c.x + 0.9, c.z - 0.6),
+            WorldPoint(c.x + 1.3, c.z + 0.6),
+            WorldPoint(c.x + 0.2, c.z + 1.0),
+          ],
+          label: '${Stations.keeperName[id]}, level ${st.keeperLevel}',
+        ),
+      );
+    }
+    // Carriers walk well -> looms -> Post and back.
+    final carriers = Pipeline.postOpen(g) ? Pipeline.carriers(g) : 0;
+    final owned = [
+      for (var i = 0; i < g.looms.length; i++)
+        if (g.looms[i].owned) TownMap.loomPlots[i],
+    ];
+    final route = <WorldPoint>[
+      const WorldPoint(0.9, 0.7),
+      for (final p in owned.take(4)) WorldPoint(p.x + 0.8, p.z + 0.9),
+      WorldPoint(TownMap.post.x + 1.0, TownMap.post.z + 0.9),
+    ];
+    for (var i = 0; i < math.min(carriers, 6); i++) {
+      walkers.add(
+        _WalkerWant(
+          'carrier_$i',
+          palette: villagerPalettes[i % villagerPalettes.length],
+          path: route.length >= 2
+              ? route
+              : [route.first, WorldPoint(route.first.x + 1, route.first.z)],
+          speed: 0.7 + 0.05 * math.min(g.post.speed, 8),
+          start: i * 3.7,
+          label: 'Carrier',
+        ),
+      );
+    }
+    // Townsfolk strolling round the well.
+    final ring = [
+      for (var i = 0; i < 8; i++)
+        WorldPoint(
+          math.cos(i / 8 * math.pi * 2) * 2.05,
+          math.sin(i / 8 * math.pi * 2) * 2.05,
+        ),
+    ];
+    walkers
+      ..add(_WalkerWant('folk_0', palette: 'pink', path: ring, start: 0.4))
+      ..add(
+        _WalkerWant(
+          'folk_1',
+          palette: 'lavender',
+          path: ring.reversed.toList(),
+          start: 5.1,
+        ),
+      )
+      ..add(
+        _WalkerWant(
+          'folk_2',
+          palette: 'mint',
+          path: const [
+            WorldPoint(-0.6, 1.4),
+            WorldPoint(-0.3, 3.0),
+            WorldPoint(-2.0, 2.6),
+            WorldPoint(-1.8, 1.0),
+          ],
+          start: 1.2,
+        ),
+      );
+    // Luma hovers by the well.
+    out.add(
+      _Want(
+        'luma',
+        const WorldPoint(1.2, 1.9, 1.4),
+        frames: SpriteAnims.lumaHover,
+        bob: 0.12,
+        glow: 1,
+        tappable: true,
+        label: 'Luma',
+      ),
+    );
+    // The active companion drifts near Luma.
+    final active = g.companions.active.where((c) => c.isNotEmpty);
+    if (active.isNotEmpty && companionIds.contains(active.first)) {
+      out.add(
+        _Want(
+          'companion',
+          const WorldPoint(-0.9, 0.9, 1.0),
+          frames: SpriteAnims.companionFloat(active.first),
+          fps: 6,
+          bob: 0.1,
+          label: 'Your companion',
+        ),
+      );
+    }
+  }
+
+  // ------------------------------------------------------------ districts
+
+  void _district(
+    GameState g,
+    DateTime now,
+    DistrictId d,
+    List<_Want> out,
+    List<_WalkerWant> walkers,
+  ) {
+    WorldPoint at(double dx, double dz, [double y = 0]) =>
+        TownMap._at(d, dx, dz, y);
+    final ms = now.millisecondsSinceEpoch;
+    switch (d) {
+      case DistrictId.square:
+        break;
+      case DistrictId.works:
+        final w = g.station(StationId.works);
+        int track(Machine m) => w.track(m);
+        final hallTier = TownMap.tier3(
+          Machine.values.fold(0, (a, m) => a + track(m)) ~/ 3,
+        );
+        out.add(
+          _Want(
+            'works',
+            at(-1, -1.2),
+            sprite: 'loomworks_hall_$hallTier',
+            tappable: true,
+            label: 'Loomworks hall',
+          ),
+        );
+        final spots = [at(1.7, 0.2), at(0.3, 1.7), at(-1.9, 1.0)];
+        for (final m in Machine.values) {
+          final level = track(m);
+          out.add(
+            _Want(
+              'works_${m.name}',
+              spots[m.index],
+              sprite: 'machine_${m.name}_${TownMap.tier3(level)}',
+              opacity: level > 0 ? 1 : 0.5,
+              tappable: true,
+              label: '${m.name} machine, level $level',
+            ),
+          );
+        }
+        final running = Pipeline.lineRunning(g, ms) || w.keeper;
+        out
+          ..add(
+            _Want(
+              'works_belt_a',
+              at(-0.6, 2.9),
+              sprite: 'conveyor_x_${running ? 3 : 1}',
+              tappable: true,
+            ),
+          )
+          ..add(
+            _Want(
+              'works_belt_b',
+              at(1.5, 2.9),
+              sprite: 'conveyor_x_${running ? 2 : 1}',
+              tappable: true,
+            ),
+          );
+      case DistrictId.boulevard:
+        final level = StationRules.level(g, StationId.boulevard);
+        out
+          ..add(
+            _Want(
+              'boulevard',
+              at(1.4, -1.8),
+              sprite: TownMap.cottage(g, 'b'),
+              tappable: true,
+              label: 'Night Usher lodge, level $level',
+            ),
+          )
+          ..add(_Want('blv_cottage', at(-2.0, -1.2), sprite: TownMap.cottage(g, 'a')))
+          ..add(_Want('blv_bunting', at(-0.2, 0.2), sprite: 'bunting'));
+        final lamps = [
+          'lamp_post_banner_pink',
+          'lamp_post_banner_blue',
+          'lamp_post_double',
+          'lamp_post_banner_pink',
+          'lamp_post_banner_blue',
+        ];
+        for (var i = 0; i < 2 + math.min(level, 3); i++) {
+          out.add(
+            _Want(
+              'blv_lamp_$i',
+              at(-2.6 + i * 1.3, 1.6 - i * 0.2),
+              sprite: lamps[i],
+            ),
+          );
+        }
+      case DistrictId.market:
+        final level = StationRules.level(g, StationId.market);
+        final stalls = [at(-1.6, -0.6), at(0.6, -1.7), at(1.6, 0.6)];
+        for (var i = 0; i < math.min(3, level); i++) {
+          out.add(
+            _Want(
+              i == 0 ? 'market' : 'market_$i',
+              stalls[i],
+              sprite: 'market_stall_${i + 1}',
+              tappable: true,
+              label: 'Market stall',
+            ),
+          );
+        }
+        out.add(_Want('mkt_awning', at(-0.8, 1.5), sprite: 'market_awning'));
+        if (UnlockRules.isOpen(g, 'board')) {
+          out.add(
+            _Want(
+              'board',
+              at(2.4, -1.4),
+              sprite: 'request_board',
+              tappable: true,
+              label: 'Request Board',
+            ),
+          );
+        }
+      case DistrictId.hill:
+        out
+          ..add(
+            _Want(
+              'library',
+              at(0, -0.8),
+              sprite: g.research.running
+                  ? 'observatory_open'
+                  : 'observatory_closed',
+              tappable: true,
+              label: 'Observatory and Dream Library',
+            ),
+          )
+          ..add(_Want('hill_scope', at(2.0, 0.9), sprite: 'telescope'))
+          ..add(_Want('hill_perch', at(-2.0, 0.7), sprite: 'luma_perch'));
+      case DistrictId.edge:
+        final level = StationRules.level(g, StationId.edge);
+        final run = g.minigame('nightmare_run').level;
+        final bottle = g.minigame('bottle').level;
+        out
+          ..add(
+            _Want(
+              'edge',
+              at(0, -2.4),
+              sprite: 'ward_wall',
+              scale: 0.9 + 0.04 * level,
+              tappable: true,
+              label: 'Ward wall, level $level',
+            ),
+          )
+          ..add(
+            _Want(
+              'watchtower',
+              at(-1.9, 0),
+              sprite: 'watchtower_${TownMap.townTier(math.max(1, run))}',
+              opacity: run > 0 ? 1 : 0.55,
+              pulse: 0.3,
+              tappable: true,
+              label: 'Lantern Watchtower',
+            ),
+          )
+          ..add(
+            _Want(
+              'lab',
+              at(1.7, -0.3),
+              sprite: 'nightmare_lab_${TownMap.townTier(math.max(1, bottle))}',
+              opacity: bottle > 0 ? 1 : 0.55,
+              tappable: true,
+              label: 'Nightmare Lab',
+            ),
+          )
+          ..add(
+            _Want(
+              'nook',
+              at(0.2, 1.9),
+              sprite: 'companion_nook',
+              tappable: true,
+              label: 'Companion Nook',
+            ),
+          );
+      case DistrictId.gate:
+        out.add(
+          _Want(
+            'gate',
+            TownMap.centreOf(d),
+            sprite: 'moon_gate_${TownMap.gatePower(g, true)}',
+            pulse: 0.35,
+            tappable: true,
+            label: 'The Moon Gate',
+          ),
+        );
+    }
+    // The district's keeper walks its rounds.
+    final station = Districts.byId(d).stations.firstOrNull;
+    if (station != null) {
+      final role = TownMap.roleOf(station);
+      final st = g.station(station);
+      if (role != null && st.keeper) {
+        walkers.add(
+          _WalkerWant(
+            'keeper_${station.name}',
+            role: role,
+            level: st.keeperLevel,
+            path: [at(-1.2, 0.8), at(0.4, 0.4), at(1.0, 1.4), at(-0.6, 1.8)],
+            label: '${Stations.keeperName[station]}, level ${st.keeperLevel}',
+          ),
+        );
+      }
+    }
+    walkers.add(
+      _WalkerWant(
+        'folk_${d.name}',
+        palette: villagerPalettes[d.index % villagerPalettes.length],
+        path: [at(-2.2, 2.4), at(0.6, 2.6), at(2.4, 1.0), at(0.2, -0.2)],
+        start: d.index * 1.3,
+      ),
+    );
+  }
+
+  /// A locked district: dark silhouettes under mist, and the "?" sign.
+  void _locked(GameState g, DistrictView v, List<_Want> out) {
+    final d = v.def.id;
+    WorldPoint at(double dx, double dz) => TownMap._at(d, dx, dz);
+    final shapes = switch (d) {
+      DistrictId.works => [
+        ('loomworks_hall_1', at(-1, -1.2)),
+        ('machine_polisher_1', at(1.7, 0.2)),
+        ('conveyor_x_1', at(-0.6, 2.9)),
+      ],
+      DistrictId.boulevard => [
+        (TownMap.cottage(g, 'b'), at(1.4, -1.8)),
+        ('lamp_post_double', at(-1.4, 1.4)),
+        ('bunting', at(-0.2, 0.2)),
+      ],
+      DistrictId.market => [
+        ('market_stall_1', at(-1.6, -0.6)),
+        ('market_stall_2', at(0.6, -1.7)),
+      ],
+      DistrictId.hill => [
+        ('observatory_closed', at(0, -0.8)),
+        ('telescope', at(2.0, 0.9)),
+      ],
+      DistrictId.edge => [
+        ('watchtower_1', at(-1.9, 0)),
+        ('ward_wall', at(0, -2.4)),
+      ],
+      DistrictId.gate => [('moon_gate_0', TownMap.centreOf(d))],
+      DistrictId.square => <(String, WorldPoint)>[],
+    };
+    for (var i = 0; i < shapes.length; i++) {
+      out.add(
+        _Want(
+          'locked_${d.name}_$i',
+          shapes[i].$2,
+          sprite: shapes[i].$1,
+          silhouette: true,
+        ),
+      );
+    }
+    out.add(
+      _Want(
+        'sign_${d.name}',
+        at(0.6, 0.6),
+        sprite: 'mist_sign',
+        scale: 1.1,
+        overMist: true,
+        pulse: 0.3,
+        tappable: true,
+        label: 'Locked: ${v.def.name}',
+      ),
+    );
+  }
+
+  // -------------------------------------------------------------- scenery
+
+  static List<(String, WorldPoint)>? _sceneryCache;
+
+  /// Trees round the square, woods between districts, and stepping
+  /// stones along the roads. Fixed (seeded) so they never jump.
+  void _scenery(GameState g, Set<DistrictId> open, List<_Want> out) {
+    final items = _sceneryCache ??= _buildScenery();
+    for (var i = 0; i < items.length; i++) {
+      out.add(_Want('scn_$i', items[i].$2, sprite: items[i].$1));
+    }
+    // Cottages of the town (their look changes with the town).
+    const homes = [
+      (WorldPoint(4.4, 3.4), 'a'),
+      (WorldPoint(-4.6, 4.0), 'b'),
+      (WorldPoint(5.4, -1.0), 'b'),
+      (WorldPoint(-3.4, -5.2), 'a'),
+    ];
+    for (var i = 0; i < homes.length; i++) {
+      out.add(
+        _Want('home_$i', homes[i].$1, sprite: TownMap.cottage(g, homes[i].$2)),
+      );
+    }
+  }
+
+  static List<(String, WorldPoint)> _buildScenery() {
+    final r = math.Random(21);
+    final out = <(String, WorldPoint)>[];
+    final centres = {
+      for (final d in DistrictId.values) d: TownMap.centreOf(d),
+    };
+    bool clear(WorldPoint p, double pad) {
+      for (final e in centres.entries) {
+        if (p.distanceTo(e.value) < TownMap.radiusOf(e.key) + pad) {
+          return false;
+        }
+      }
+      // Off the roads.
+      for (final c in centres.values) {
+        final len = math.sqrt(c.x * c.x + c.z * c.z);
+        if (len < 1e-6) continue;
+        final t = (p.x * c.x + p.z * c.z) / (len * len);
+        if (t <= 0 || t >= 1) continue;
+        final dx = p.x - c.x * t, dz = p.z - c.z * t;
+        if (math.sqrt(dx * dx + dz * dz) < 1.3) return false;
+      }
+      return true;
+    }
+
+    const trees = [
+      'tree_pine',
+      'tree_pine_small',
+      'tree_blossom',
+      'tree_pine',
+      'tree_grove',
+    ];
+    // A ring round Lantern Square.
+    for (var i = 0; i < 16; i++) {
+      final a = i / 16 * math.pi * 2 + r.nextDouble() * 0.2;
+      final rr = 6.8 + r.nextDouble() * 1.2;
+      final p = WorldPoint(math.cos(a) * rr, math.sin(a) * rr);
+      if (clear(p, -6.2 + 6.8)) out.add((trees[i % trees.length], p));
+    }
+    // Woods between the districts.
+    var tries = 0;
+    while (out.length < 90 && tries++ < 900) {
+      final a = r.nextDouble() * math.pi * 2;
+      final rr = 7 + r.nextDouble() * (TownMap.groundRadius - 8.5);
+      final p = WorldPoint(math.cos(a) * rr, math.sin(a) * rr);
+      if (!clear(p, 0.8)) continue;
+      if (out.any((o) => o.$2.distanceTo(p) < 1.2)) continue;
+      out.add((trees[r.nextInt(trees.length)], p));
+    }
+    // A few rocks and lamps.
+    for (var i = 0; i < 10; i++) {
+      final a = r.nextDouble() * math.pi * 2;
+      final rr = 7 + r.nextDouble() * 14;
+      final p = WorldPoint(math.cos(a) * rr, math.sin(a) * rr);
+      if (clear(p, 0.5)) out.add((i.isEven ? 'rock' : 'crates', p));
+    }
+    // Roads: stepping stones and friendly lamps to each district.
+    for (final e in centres.entries) {
+      if (e.key == DistrictId.square) continue;
+      final c = e.value;
+      final len = math.sqrt(c.x * c.x + c.z * c.z);
+      final from = 6.4, to = len - TownMap.radiusOf(e.key) - 0.3;
+      var k = 0;
+      for (var s = from; s < to; s += 1.5, k++) {
+        final p = WorldPoint(c.x / len * s, c.z / len * s);
+        out.add((k.isEven ? 'path_stones_a' : 'path_stones_b', p));
+        if (k % 3 == 1) {
+          final nx = -c.z / len * 0.9, nz = c.x / len * 0.9;
+          out.add(('lamp_post_friendly', WorldPoint(p.x + nx, p.z + nz)));
+        }
+      }
+    }
+    // Lamps round the well.
+    out
+      ..add(('lamp_post_friendly', const WorldPoint(1.3, 1.0)))
+      ..add(('lamp_post_double', const WorldPoint(-1.4, -1.2)))
+      ..add(('lamp_post_banner_pink', const WorldPoint(1.6, -1.4)))
+      ..add(('lamp_post_friendly', const WorldPoint(-1.6, 1.3)));
+    return out;
+  }
+
+  // -------------------------------------------------------------- moments
+
+  /// The sprite id of map moment [seq] (parade floats add `_<i>`).
+  static String momentId(int seq) => 'moment_$seq';
+
+  /// Parses a moment sprite id back to its seq.
+  static int? momentSeq(String id) {
+    if (!id.startsWith('moment_')) return null;
+    final rest = id.substring(7).split('_').first;
+    return int.tryParse(rest);
+  }
+
+  void _moments(
+    GameState g,
+    DateTime now,
+    Set<DistrictId> open,
+    List<_Want> out,
+  ) {
+    for (final m in Engine.moments(g, now)) {
+      if (m.kind == MomentKind.lucid) continue;
+      final home = open.contains(m.district) ? m.district : DistrictId.square;
+      final c = TownMap.centreOf(home);
+      final a = (m.seq * 2.399963) % (math.pi * 2);
+      final rr = home == DistrictId.square ? 3.0 : 2.4;
+      var p = WorldPoint(c.x + math.cos(a) * rr, c.z + math.sin(a) * rr);
+      final id = momentId(m.seq);
+      final loom = m.target >= 100 ? m.target - 100 : null;
+      switch (m.kind) {
+        case MomentKind.fallingStar:
+          out.add(
+            _Want(
+              id,
+              WorldPoint(p.x, p.z, 1.1),
+              sprite: 'moment_falling_star',
+              bob: 0.15,
+              tappable: true,
+              label: 'A falling star: catch it!',
+            ),
+          );
+        case MomentKind.sleepwalker:
+          out.add(
+            _Want(
+              id,
+              p,
+              sprite: 'moment_lost_sleepwalker_${m.seq % 4}',
+              bob: 0.04,
+              tappable: true,
+              label: 'A lost sleepwalker: guide them home',
+            ),
+          );
+        case MomentKind.jammedLoom:
+          if (loom != null && loom < 8 && g.looms[loom].owned) {
+            final lp = TownMap.loomPlots[loom];
+            p = WorldPoint(lp.x + 0.2, lp.z + 0.2, 0.6);
+          } else {
+            p = WorldPoint(p.x, p.z, 0.4);
+          }
+          out.add(
+            _Want(
+              id,
+              p,
+              frames: SpriteAnims.jamSparkle,
+              fps: 8,
+              tappable: true,
+              label: 'A jam: tap to clear it',
+            ),
+          );
+        case MomentKind.merchant:
+          out.add(
+            _Want(
+              id,
+              p,
+              sprite: 'moment_merchant_cart',
+              tappable: true,
+              label: 'The dream merchant',
+            ),
+          );
+        case MomentKind.townsfolk:
+          out.add(
+            _Want(
+              id,
+              p,
+              sprite: SpriteAnims.villagerIdle('pink'),
+              bob: 0.06,
+              tappable: true,
+              label: 'A townsperson with a request',
+            ),
+          );
+        case MomentKind.parade:
+          const floats = [
+            'parade_float_moon',
+            'parade_float_sheep',
+            'parade_float_star',
+          ];
+          for (var i = 0; i < math.min(m.count, 3); i++) {
+            out.add(
+              _Want(
+                '${id}_$i',
+                WorldPoint(c.x - 2.4 + i * 1.8, c.z + 2.2 - i * 0.3),
+                sprite: floats[(m.seq + i) % 3],
+                tappable: true,
+                label: 'A parade float: tap for a prize',
+              ),
+            );
+          }
+        case MomentKind.mist:
+          const kinds = ['wisp', 'puff', 'kitten'];
+          out.add(
+            _Want(
+              id,
+              WorldPoint(p.x, p.z, 0.3),
+              frames: SpriteAnims.mistling(kinds[m.seq % 3]),
+              fps: 6,
+              bob: 0.08,
+              tappable: true,
+              label: 'A mist creature: chase it off',
+            ),
+          );
+        case MomentKind.nightmare:
+          out.add(
+            _Want(
+              id,
+              WorldPoint(p.x, p.z, 1.0),
+              frames: SpriteAnims.nightmare,
+              fps: 6,
+              bob: 0.12,
+              tappable: true,
+              label: 'A nightmare: chase it away!',
+            ),
+          );
+        case MomentKind.lucid:
+          break;
+      }
+    }
+  }
+
+  // ---------------------------------------------------------------- apply
+
+  void _apply(List<_Want> wants) {
+    final byId = {for (final s in scene.sprites) s.id: s};
+    final keep = <WorldSprite>[];
+    for (final w in wants) {
+      final s = byId.remove(w.id);
+      if (s == null) {
+        keep.add(
+          WorldSprite(
+            id: w.id,
+            sprite: w.sprite,
+            frames: w.frames,
+            fps: w.fps,
+            pos: w.pos,
+            scale: w.scale,
+            tint: w.tint,
+            glow: w.glow,
+            pulse: w.pulse,
+            bob: w.bob,
+            tappable: w.tappable,
+            silhouette: w.silhouette,
+            overMist: w.overMist,
+            opacity: w.opacity,
+            semanticLabel: w.label,
+            flip: w.flip,
+          ),
+        );
+        continue;
+      }
+      s
+        ..sprite = w.sprite
+        ..frames = w.frames
+        ..fps = w.fps
+        ..pos = w.pos
+        ..scale = w.scale
+        ..tint = w.tint
+        ..glow = w.glow
+        ..pulse = w.pulse
+        ..bob = w.bob
+        ..tappable = w.tappable
+        ..silhouette = w.silhouette
+        ..overMist = w.overMist
+        ..opacity = w.opacity
+        ..semanticLabel = w.label;
+      keep.add(s);
+    }
+    scene.sprites
+      ..clear()
+      ..addAll(keep);
+  }
+
+  void _applyWalkers(List<_WalkerWant> wants) {
+    final byId = {for (final w in scene.walkers) w.id: w};
+    final keep = <Walker>[];
+    for (final w in wants) {
+      final old = byId.remove(w.id);
+      if (old != null && old.idle == w.idle && old.path.length == w.path.length) {
+        keep.add(old);
+        continue;
+      }
+      keep.add(
+        Walker(
+          id: w.id,
+          walk: w.walk,
+          idle: w.idle,
+          path: w.path,
+          speed: w.speed,
+          start: w.start,
+          semanticLabel: w.label,
+        ),
+      );
+    }
+    scene.walkers
+      ..clear()
+      ..addAll(keep);
+  }
+
+  void _mists(List<DistrictView> views) {
+    final byId = {for (final m in scene.mists) m.id: m};
+    final keep = <MistZone>[];
+    for (final v in views) {
+      if (v.def.id == DistrictId.square) continue;
+      final id = v.def.id.name;
+      final m = byId[id];
+      if (!v.open) {
+        keep.add(
+          m ??
+              MistZone(
+                id: id,
+                centre: TownMap.centreOf(v.def.id),
+                radius: TownMap.radiusOf(v.def.id),
+                title: v.def.name,
+                hint: v.def.teaser.replaceAll('...', '…'),
+              ),
+        );
+      } else if (m != null) {
+        // Just opened: roll the mist back, then drop it.
+        if (!m.revealing && m.opacity > 0) {
+          if (_first) continue;
+          m.reveal();
+        }
+        if (m.opacity > 0) keep.add(m);
+      }
+    }
+    scene.mists
+      ..clear()
+      ..addAll(keep);
+  }
+}
+
+class _WalkerWant {
+  _WalkerWant(
+    this.id, {
+    KeeperRole? role,
+    int level = 1,
+    String? palette,
+    required this.path,
+    this.speed = 0.55,
+    this.start = 0,
+    this.label,
+  }) : walk = role != null
+           ? SpriteAnims.keeperWalk(role, level)
+           : SpriteAnims.villagerWalk(palette ?? 'blue'),
+       idle = role != null
+           ? SpriteAnims.keeperIdle(role, level)
+           : SpriteAnims.villagerIdle(palette ?? 'blue');
+
+  final String id;
+  final List<String> walk;
+  final String idle;
+  final List<WorldPoint> path;
+  final double speed;
+  final double start;
+  final String? label;
+}

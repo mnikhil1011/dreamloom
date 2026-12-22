@@ -7,6 +7,7 @@ import 'cloud_save.dart';
 import 'consent_service.dart';
 import 'device_services.dart';
 import 'invite_service.dart';
+import 'music_service.dart';
 import 'save_service.dart';
 
 /// Every outside dependency of the game, injected once at start-up.
@@ -25,9 +26,14 @@ class Services {
     required this.share,
     required this.invites,
     this.cloud = const NoCloudSave(),
+    MusicService? music,
     this.storeUrl = defaultStoreUrl,
     this.autoTick = true,
-  });
+  }) : music = music ?? silentMusic();
+
+  /// Music that plays nothing (tests, and anywhere no player is set).
+  static MusicService silentMusic() =>
+      MusicService(players: FakeLoopPlayer.new, autoTick: false);
 
   static const String defaultStoreUrl =
       'https://play.google.com/store/apps/details?id=com.dreamloom.idle';
@@ -45,6 +51,7 @@ class Services {
     ShareService? share,
     InviteService? invites,
     CloudSave? cloud,
+    MusicService? music,
     bool autoTick = false,
   }) => Services(
     clock: clock ?? FakeClock(DateTime(2027, 3, 10, 12)),
@@ -59,6 +66,7 @@ class Services {
     share: share ?? FakeShare(),
     invites: invites ?? FakeInviteService(),
     cloud: cloud ?? const NoCloudSave(),
+    music: music,
     autoTick: autoTick,
   );
 
@@ -77,6 +85,9 @@ class Services {
   /// Play Games saved games. The save service keeps it up to date; the
   /// settings screen uses it to sign in.
   final CloudSave cloud;
+
+  /// The night's lullaby and ambience (layers, Harbour water, ducking).
+  final MusicService music;
 
   /// Play Store link used when sharing an invite.
   final String storeUrl;
