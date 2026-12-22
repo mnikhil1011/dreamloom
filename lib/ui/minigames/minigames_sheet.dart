@@ -1,0 +1,544 @@
+import 'dart:async';
+
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:material_ui/material_ui.dart';
+
+import '../../app/game_controller.dart';
+import '../../app/theme.dart';
+import '../../config/minigames.dart';
+import '../../config/stations.dart';
+import '../../core/number_format.dart';
+import '../../game/engine/engine.dart';
+import '../../game/model/game_state.dart';
+import '../guide/luma_bubble.dart';
+import '../guide/luma_lessons.dart' show LumaMood;
+import '../widgets/common.dart';
+import 'bottle_screen.dart';
+import 'minigame_play.dart';
+import 'minigame_session.dart';
+import 'nightmare_run_screen.dart';
+
+/// Opens the Minigames sheet. With [focus], that game is listed first
+/// with its "how to play" open (e.g. when its building is tapped).
+Future<void> showMinigamesSheet(
+  BuildContext context,
+  WidgetRef ref, {
+  MinigameKind? focus,
+}) => showGameSheet<void>(context, (_) => MinigamesSheet(focus: focus));
+
+/// Luma's "how to play" for each game.
+const Map<MinigameKind, String> minigameHowTo = {
+  MinigameKind.nightmareRun:
+      'Drag left and right to glide past the storm puffs, and scoop up the '
+      'golden dream motes. Five motes in a row raise your multiplier! '
+      'Three hearts, about fifty seconds, and it speeds up as you go.',
+  MinigameKind.bottle:
+      'Little nightmares drift about my Lab. Tap one just as its ring of '
+      'light hugs it to bottle it. Three of a kind brew a tamed nightmare, '
+      'which sleeps a night in the Companion Nook.',
+  MinigameKind.nightFlight:
+      'Tap to flap through the night sky and gather lost dreams between '
+      'the star arches.',
+  MinigameKind.conveyorSort:
+      'Dreams slide down a belt: swipe each into the right bottle before '
+      'it falls off the end.',
+  MinigameKind.constellation:
+      'The stars show a pattern for a moment. Trace it from memory!',
+  MinigameKind.haggle:
+      'A price needle swings to and fro. Stop it in the sweet spot, three '
+      'rounds in a row.',
+};
+
+/// The sprite of a minigame's building at [level].
+String minigameBuildingAsset(MinigameKind k, int level) {
+  final tier = level <= 1 ? 1 : (level <= 3 ? 2 : 3);
+  return switch (k) {
+    MinigameKind.nightmareRun => 'assets/3d/webp/edge/watchtower_$tier.webp',
+    MinigameKind.bottle => 'assets/3d/webp/edge/nightmare_lab_$tier.webp',
+    MinigameKind.nightFlight => 'assets/3d/webp/hill/luma_perch.webp',
+    MinigameKind.conveyorSort =>
+      'assets/3d/webp/loomworks/machine_bottler.webp',
+    MinigameKind.constellation => 'assets/3d/webp/hill/observatory_closed.webp',
+    MinigameKind.haggle => 'assets/3d/webp/market/market_awning.webp',
+  };
+}
+
+/// Opens [kind]'s game screen.
+Future<void> openMinigame(BuildContext context, MinigameKind kind) =>
+    switch (kind) {
+      MinigameKind.nightmareRun => showNightmareRun(context),
+      MinigameKind.bottle => showBottleGame(context),
+      _ => Future<void>.value(),
+    };
+
+/// Every minigame: built ones with their plays and cooldowns, ones that
+/// can be built (with the cost), locked ones, and the ones still to come.
+class MinigamesSheet extends ConsumerStatefulWidget {
+  const MinigamesSheet({super.key, this.focus});
+
+  final MinigameKind? focus;
+
+  @override
+  ConsumerState<MinigamesSheet> createState() => _MinigamesSheetState();
+}
+
+class _MinigamesSheetState extends ConsumerState<MinigamesSheet> {
+  Timer? _timer;
+
+  @override
+  void initState() {
+    super.initState();
+    // Plays and cooldowns count down once a second.
+    _timer = Timer.periodic(const Duration(seconds: 1), (_) {
+      if (mounted) setState(() {});
+    });
+  }
+
+  @override
+  void dispose() {
+    _timer?.cancel();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final g = ref.watch(gameProvider.select((m) => m.game!));
+    final focus = widget.focus;
+    // The focused game first, then the playable ones, then those to come.
+    final kinds = [
+      ?focus,
+      for (final k in MinigameKind.values)
+        if (k != focus && k.def.shipped) k,
+      for (final k in MinigameKind.values)
+        if (k != focus && !k.def.shipped) k,
+    ];
+    return Column(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        const SheetTitle('Minigames'),
+        Flexible(
+          child: ListView(
+            key: const Key('minigames-list'),
+            shrinkWrap: true,
+            padding: const EdgeInsets.only(right: 8, bottom: 8),
+            children: [
+              Padding(
+                padding: const EdgeInsets.only(bottom: 10),
+                child: Text(
+                  'Each game lives in a building you build. Some have a few '
+                  'plays a day, others only need a short rest.',
+                  style: baloo(13, color: Palette.textDim),
+                ),
+              ),
+              for (final k in kinds)
+                Padding(
+                  padding: const EdgeInsets.only(bottom: 10),
+                  child: _GameCard(kind: k, game: g, expanded: k == focus),
+                ),
+            ],
+          ),
+        ),
+      ],
+    );
+  }
+}
+
+class _GameCard extends ConsumerStatefulWidget {
+  const _GameCard({
+    required this.kind,
+    required this.game,
+    required this.expanded,
+  });
+
+  final MinigameKind kind;
+  final GameState game;
+  final bool expanded;
+
+  @override
+  ConsumerState<_GameCard> createState() => _GameCardState();
+}
+
+class _GameCardState extends ConsumerState<_GameCard> {
+  late bool _how = widget.expanded;
+
+  @override
+  Widget build(BuildContext context) {
+    final c = ref.read(gameProvider.notifier);
+    final g = widget.game;
+    final k = widget.kind;
+    final def = k.def;
+    final now = c.now;
+    final st = g.minigame(def.id);
+    final district = Districts.byId(def.district).name;
+    final available = MinigameRules.available(g, def);
+    final open = available && MinigameSession.hasOpenPlay(c, k);
+    final cost = MinigameRules.buildCost(g, def);
+    final id = def.id;
+
+    final Widget status;
+    final List<Widget> actions = [];
+    if (!def.shipped) {
+      status = _Line(
+        icon: Icons.hourglass_empty_rounded,
+        text: 'Coming in a later update',
+      );
+    } else if (!available) {
+      final unlock = Unlocks.byId[def.unlock];
+      status = _Line(
+        icon: Icons.lock_rounded,
+        text: 'Opens with ${unlock?.title ?? district}',
+      );
+    } else if (!st.built) {
+      final can = cost != null && g.dreamlight >= cost;
+      status = _Line(
+        icon: Icons.construction_rounded,
+        text: 'Build the ${def.building} to play',
+      );
+      actions.add(
+        FilledButton(
+          key: Key('mg-build-$id'),
+          onPressed: can ? () => c.buildMinigame(id) : null,
+          child: Text.rich(
+            TextSpan(
+              children: [
+                const TextSpan(text: 'Build  '),
+                iconSpan('cur_dreamlight'),
+                TextSpan(text: ' ${formatNumber(cost ?? 0)}'),
+              ],
+            ),
+          ),
+        ),
+      );
+    } else {
+      status = _PlaysLine(kind: k, game: g, now: now);
+      if (cost != null) {
+        final can = g.dreamlight >= cost;
+        actions.add(
+          OutlinedButton(
+            key: Key('mg-upgrade-$id'),
+            onPressed: can ? () => c.buildMinigame(id) : null,
+            style: OutlinedButton.styleFrom(
+              foregroundColor: Palette.text,
+              minimumSize: const Size(48, 44),
+              side: BorderSide(
+                color: can ? Palette.moonGold : const Color(0x44F4F1FF),
+              ),
+              shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(14),
+              ),
+            ),
+            child: Semantics(
+              label:
+                  'Upgrade to level ${st.level + 1} for '
+                  '${formatNumber(cost)} dreamlight',
+              excludeSemantics: true,
+              child: Text.rich(
+                TextSpan(
+                  children: [
+                    const TextSpan(text: 'Upgrade  '),
+                    iconSpan('cur_dreamlight', size: 14),
+                    TextSpan(text: ' ${formatNumber(cost)}'),
+                  ],
+                ),
+                maxLines: 1,
+                style: baloo(14, weight: 700),
+              ),
+            ),
+          ),
+        );
+      }
+      final canPlay = open || MinigameRules.canStart(g, id, now);
+      actions.add(
+        FilledButton(
+          key: Key(open ? 'mg-continue-$id' : 'mg-play-$id'),
+          onPressed: canPlay && k.playable
+              ? () => openMinigame(context, k)
+              : null,
+          child: Text(open ? 'Continue' : 'Play'),
+        ),
+      );
+    }
+
+    final locked = !def.shipped || !available;
+    return Semantics(
+      container: true,
+      label: def.name,
+      child: GlowCard(
+        key: Key('minigame-$id'),
+        color: locked ? Palette.locked : Palette.card,
+        glow: open ? Palette.moonGold : (st.built ? Palette.aurora[1] : null),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Row(
+              children: [
+                _BuildingArt(kind: k, level: st.level, locked: locked),
+                const SizedBox(width: 10),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Row(
+                        children: [
+                          Expanded(
+                            child: Text(
+                              def.name,
+                              style: baloo(17, weight: 800),
+                            ),
+                          ),
+                          IconButton(
+                            key: Key('mg-how-$id'),
+                            tooltip: _how ? 'Hide how to play' : 'How to play',
+                            onPressed: () => setState(() => _how = !_how),
+                            icon: Icon(
+                              _how
+                                  ? Icons.expand_less_rounded
+                                  : Icons.help_outline_rounded,
+                              color: Palette.windowGlow,
+                            ),
+                          ),
+                        ],
+                      ),
+                      Text(
+                        st.built
+                            ? '${def.building} · level ${st.level} · $district'
+                            : '${def.building} · $district',
+                        style: baloo(12, color: Palette.textDim),
+                      ),
+                      const SizedBox(height: 4),
+                      status,
+                    ],
+                  ),
+                ),
+              ],
+            ),
+            if (open)
+              Padding(
+                padding: const EdgeInsets.only(top: 6),
+                child: _Line(
+                  icon: Icons.play_circle_rounded,
+                  text: 'A play is waiting to be finished',
+                  color: Palette.moonGold,
+                ),
+              ),
+            if (def.shipped) ...[
+              const SizedBox(height: 6),
+              _Medals(def: def, best: st.best),
+            ],
+            AnimatedSize(
+              duration: const Duration(milliseconds: 200),
+              child: _how
+                  ? Padding(
+                      key: Key('mg-howto-$id'),
+                      padding: const EdgeInsets.only(top: 4),
+                      child: Row(
+                        crossAxisAlignment: CrossAxisAlignment.end,
+                        children: [
+                          const LumaPortrait(size: 52, mood: LumaMood.happy),
+                          const SizedBox(width: 8),
+                          Expanded(
+                            child: SpeechBubble(
+                              child: Text(
+                                minigameHowTo[k]!,
+                                style: baloo(13.5, color: bubbleInk),
+                              ),
+                            ),
+                          ),
+                        ],
+                      ),
+                    )
+                  : const SizedBox(width: double.infinity),
+            ),
+            if (actions.isNotEmpty) ...[
+              const SizedBox(height: 8),
+              SizedBox(
+                width: double.infinity,
+                child: Wrap(
+                  alignment: WrapAlignment.end,
+                  spacing: 8,
+                  runSpacing: 8,
+                  children: actions,
+                ),
+              ),
+            ],
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+class _Line extends StatelessWidget {
+  const _Line({required this.icon, required this.text, this.color});
+  final IconData icon;
+  final String text;
+  final Color? color;
+
+  @override
+  Widget build(BuildContext context) => Row(
+    children: [
+      Icon(icon, size: 16, color: color ?? Palette.textDim),
+      const SizedBox(width: 5),
+      Expanded(
+        child: Text(
+          text,
+          style: baloo(13, weight: 600, color: color ?? Palette.textDim),
+        ),
+      ),
+    ],
+  );
+}
+
+/// Plays left today (pips) and when the next one comes, or the cooldown.
+class _PlaysLine extends StatelessWidget {
+  const _PlaysLine({required this.kind, required this.game, required this.now});
+  final MinigameKind kind;
+  final GameState game;
+  final DateTime now;
+
+  @override
+  Widget build(BuildContext context) {
+    final def = kind.def;
+    final ready = MinigameRules.readyAt(game, def.id, now);
+    final wait = ready == null ? null : formatDuration(ready.difference(now));
+    if (def.limited) {
+      final left = MinigameRules.playsLeft(game, def.id, now) ?? 0;
+      final max = MinigameRules.maxPlays(game, def) ?? 0;
+      final text = left > 0
+          ? '$left of $max plays left today'
+          : 'No plays left${wait == null ? '' : ' · next in $wait'}';
+      return Semantics(
+        label: text,
+        excludeSemantics: true,
+        child: Row(
+          key: Key('mg-plays-${def.id}'),
+          children: [
+            for (var i = 0; i < max; i++)
+              Container(
+                width: 11,
+                height: 11,
+                margin: const EdgeInsets.only(right: 3),
+                decoration: BoxDecoration(
+                  shape: BoxShape.circle,
+                  color: i < left ? Palette.moonGold : const Color(0x33F4F1FF),
+                ),
+              ),
+            const SizedBox(width: 4),
+            Expanded(
+              child: Text(
+                text,
+                style: baloo(13, weight: 600, color: Palette.text),
+              ),
+            ),
+          ],
+        ),
+      );
+    }
+    final text = wait == null
+        ? 'Ready to play · unlimited'
+        : 'Resting · ready in $wait';
+    return Row(
+      key: Key('mg-plays-${def.id}'),
+      children: [
+        Icon(
+          wait == null ? Icons.all_inclusive_rounded : Icons.timer_rounded,
+          size: 16,
+          color: wait == null ? const Color(0xFF8FF0D0) : Palette.textDim,
+        ),
+        const SizedBox(width: 5),
+        Expanded(
+          child: Text(
+            text,
+            style: baloo(
+              13,
+              weight: 600,
+              color: wait == null ? const Color(0xFF8FF0D0) : Palette.textDim,
+            ),
+          ),
+        ),
+      ],
+    );
+  }
+}
+
+class _Medals extends StatelessWidget {
+  const _Medals({required this.def, required this.best});
+  final MinigameDef def;
+  final double best;
+
+  @override
+  Widget build(BuildContext context) {
+    final t = def.thresholds;
+    return Wrap(
+      spacing: 10,
+      runSpacing: 4,
+      crossAxisAlignment: WrapCrossAlignment.center,
+      children: [
+        for (final tier in MinigameTier.values)
+          Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              TierMedal(tier: tier, size: 16),
+              const SizedBox(width: 3),
+              Text(
+                '${t[tier.index].round()}',
+                style: baloo(12, weight: 700, color: Palette.textDim),
+              ),
+            ],
+          ),
+        if (best > 0)
+          Text(
+            'Best ${best.round()}',
+            style: baloo(12, weight: 700, color: Palette.windowGlow),
+          ),
+      ],
+    );
+  }
+}
+
+class _BuildingArt extends StatelessWidget {
+  const _BuildingArt({
+    required this.kind,
+    required this.level,
+    required this.locked,
+  });
+  final MinigameKind kind;
+  final int level;
+  final bool locked;
+
+  @override
+  Widget build(BuildContext context) {
+    Widget img = Image.asset(
+      minigameBuildingAsset(kind, level),
+      fit: BoxFit.contain,
+      filterQuality: FilterQuality.medium,
+      excludeFromSemantics: true,
+      errorBuilder: (_, _, _) =>
+          const Icon(Icons.videogame_asset_rounded, color: Palette.textDim),
+    );
+    if (locked) {
+      img = Opacity(
+        opacity: 0.5,
+        child: ColorFiltered(
+          colorFilter: const ColorFilter.mode(
+            Color(0xFF3A3470),
+            BlendMode.srcATop,
+          ),
+          child: img,
+        ),
+      );
+    } else if (level == 0) {
+      img = Opacity(opacity: 0.55, child: img);
+    }
+    return Container(
+      width: 64,
+      height: 64,
+      padding: const EdgeInsets.all(4),
+      decoration: BoxDecoration(
+        color: const Color(0x22000000),
+        borderRadius: BorderRadius.circular(14),
+      ),
+      child: img,
+    );
+  }
+}
