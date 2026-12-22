@@ -385,3 +385,23 @@ only at Lv 1 and Lv 25, which saves about 0.5 MB.
     with `src/kaykit_adventurers/`.
   - The old `lamp_post`, `loomworks_hall` and `machine_*` are superseded by
     the 1.3 versions.
+
+## 1.4 building looks (tiers)
+
+`tool/render3d/tiers.js` builds five looks each for the Moon Well, the loom
+workshop and the Dream Post (levels 1/10/25/50/100, per the 1.4 plan), plus
+the between-tier props. Specs are in `specs13.js`; the sheet is
+`sheet_tiers.jpg` (`python3 tool/render3d/make_tier_sheet.py`).
+
+| Sprites (in `showpieces/`) | Layers | Notes |
+|---|---|---|
+| `moon_well_t1..t5` | glow | + `moon_well_tN_crank` (glow) |
+| `loom_workshop_t1..t5` | glow, roof | neutral: roof, awnings, smoke, ribbons tint per dream; + `loom_workshop_tN_wheel` (glow) |
+| `dream_post_t1..t5` | glow | |
+| `prop_flag`, `prop_lamp`, `prop_flowerbox`, `prop_weathervane`, `prop_bunting`, `prop_bench`, `prop_scaffold` | glow | placed round a base; scaffold for the tier-up show |
+
+Each tier is about 10% bigger around the same ground origin, so a sprite
+swaps in place at the same world point. The `_crank`/`_wheel` layers face the
+camera square-on so they can be rotated in 2D: draw them with their
+`anchor` at the building's ground point (it lies outside the layer, so it
+can be negative) and rotate about `pivot`, the hub pixel the manifest records.
