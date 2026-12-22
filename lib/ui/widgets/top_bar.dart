@@ -11,6 +11,7 @@ import '../screens/journal_sheet.dart';
 import '../screens/settings_sheet.dart';
 import 'common.dart';
 import 'content_widgets.dart';
+import 'pulse.dart';
 
 /// Dreamlight, income per second, stars, boost timer and the
 /// Journal, friends and settings buttons.
@@ -87,12 +88,19 @@ class TopBar extends ConsumerWidget {
               key: const Key('journal'),
               tooltip: 'Journal',
               onPressed: () => JournalSheet.open(context),
-              icon: CountBadge(
-                count: claim.journal > 0 ? claim.journal : null,
-                show: claim.journal > 0 || claim.skillReady,
-                child: const Icon(
-                  Icons.auto_stories_rounded,
-                  color: Palette.moonGold,
+              // Pulses while an achievement waits to be claimed: in the
+              // playtest 22 piled up unseen and stars stayed at 0.
+              icon: PulseRing(
+                key: const Key('journal-pulse'),
+                active: claim.achievements > 0,
+                spread: 8,
+                child: CountBadge(
+                  count: claim.journal > 0 ? claim.journal : null,
+                  show: claim.journal > 0 || claim.skillReady,
+                  child: const Icon(
+                    Icons.auto_stories_rounded,
+                    color: Palette.moonGold,
+                  ),
                 ),
               ),
             ),
