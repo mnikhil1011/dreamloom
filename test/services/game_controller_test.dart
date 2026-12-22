@@ -1253,6 +1253,18 @@ void main() {
       expect(h.share.shared, hasLength(1));
       h.dispose();
     });
+
+    test('a double tap on Buy starts one purchase', () async {
+      final h = Harness(save: readyGame(start));
+      await h.start();
+      h.billing.autoResult = null;
+      await Future.wait([
+        h.c.buyProduct('remove_ads'),
+        h.c.buyProduct('remove_ads'),
+      ]);
+      expect(h.billing.bought, ['remove_ads']);
+      h.dispose();
+    });
   });
 }
 

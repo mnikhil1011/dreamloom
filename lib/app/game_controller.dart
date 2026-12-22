@@ -1125,7 +1125,14 @@ class GameController extends Notifier<AppModel> {
 
   // ------------------------------------------------------------ purchases
 
+  /// Play's purchase sheet is being opened. A second tap meanwhile would
+  /// start a second flow, which Play refuses with an error message (or,
+  /// for a product just bought, "already owned").
+  bool _buying = false;
+
   Future<void> buyProduct(String id) async {
+    if (_buying) return;
+    _buying = true;
     unawaited(_s.analytics.logEvent(Events.purchaseStart, {'product_id': id}));
     bool started;
     try {
@@ -1138,6 +1145,8 @@ class GameController extends Notifier<AppModel> {
     } catch (e, st) {
       unawaited(_s.analytics.recordError(e, st, reason: 'purchase_start'));
       started = false;
+    } finally {
+      _buying = false;
     }
     if (_disposed) return;
     if (!started) {
