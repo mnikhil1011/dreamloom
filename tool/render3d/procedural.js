@@ -249,7 +249,12 @@ function groundDisc(T, opt) {
   let sd = opt.seed ?? 3; const rnd = () => (sd = (sd * 16807) % 2147483647) / 2147483647;
   for (let i = 0; i < pos.count; i += 3) {
     const x = pos.getX(i), z = pos.getZ(i); const n = h(x * 0.7, z * 0.7) * 0.5 + 0.5;
-    const c = base.clone().lerp(alt, n * 0.8).lerp(dark, rnd() * 0.35);
+    let c = base.clone().lerp(alt, n * 0.8).lerp(dark, rnd() * 0.35);
+    const cx = (pos.getX(i) + pos.getX(i + 1) + pos.getX(i + 2)) / 3, cz = (pos.getZ(i) + pos.getZ(i + 1) + pos.getZ(i + 2)) / 3;
+    for (const pt of (opt.patches || [])) { const d = Math.hypot(cx - pt.p[0], cz - pt.p[1]) / pt.r + (rnd() - 0.5) * 0.35; if (d < 1) c = c.lerp(new T.Color(pt.color), Math.min(1, (1 - d) * 2) * (pt.k ?? 0.8)); }
+    for (const pa of (opt.paths || [])) { const [a, b, w, col] = pa; const dx = b[0] - a[0], dz = b[1] - a[1]; const L2 = dx * dx + dz * dz;
+      const t = Math.max(0, Math.min(1, ((cx - a[0]) * dx + (cz - a[1]) * dz) / L2)); const d = Math.hypot(cx - a[0] - t * dx, cz - a[1] - t * dz) + (rnd() - 0.5) * 0.12;
+      if (d < w) c = new T.Color(col).lerp(new T.Color(0x000000), rnd() * 0.12); }
     for (let k = 0; k < 3; k++) cols.push(c.r, c.g, c.b);
   }
   geo.setAttribute('color', new T.Float32BufferAttribute(cols, 3));
@@ -282,9 +287,32 @@ function waterPlane(T, opt) {
   const g = new T.Group(); const me = new T.Mesh(geo, m); me.receiveShadow = true; g.add(me); return g;
 }
 
-const BUILDERS = { groundDisc, waterPlane, boat, lighthouse, dock, floatingRock, banner, orb, kite, waterPatch, conveyor, machine, chimneyStack, questionSign };
+import { BUILD } from './buildings.js';
+import { CREATURES } from './creatures.js';
+
+// A cluster of flowers and grass tufts for the meadow.
+function flowerPatch(T, opt) {
+  const g = new T.Group(); let sd = opt.seed ?? 5; const rnd = () => (sd = (sd * 16807) % 2147483647) / 2147483647;
+  const R = opt.R ?? 0.5, n = opt.n ?? 18;
+  const cols = opt.colors ?? [0xffb8d8, 0xd8c4ff, 0xfff0a8, 0xbfe0ff];
+  const stem = mat(T, 0x3f8a70), tuft = mat(T, 0x4f9a78, { flat: true });
+  for (let i = 0; i < n; i++) {
+    const a = rnd() * Math.PI * 2, d = Math.sqrt(rnd()) * R; const x = Math.cos(a) * d, z = Math.sin(a) * d;
+    g.add(mesh(T, new T.CylinderGeometry(0.01, 0.01, 0.12, 4), stem, [x, 0.06, z]));
+    const c = cols[Math.floor(rnd() * cols.length)];
+    const f = mesh(T, new T.SphereGeometry(0.05, 7, 5), mat(T, c, { emissive: c, ei: 0.12, flat: false }), [x, 0.125, z]); f.scale.y = 0.6; g.add(f);
+  }
+  for (let i = 0; i < n * 0.6; i++) {
+    const a = rnd() * Math.PI * 2, d = Math.sqrt(rnd()) * R * 1.2; const t = mesh(T, new T.ConeGeometry(0.04, 0.1, 4), tuft, [Math.cos(a) * d, 0.05, Math.sin(a) * d]); t.rotation.y = rnd(); g.add(t);
+  }
+  return g;
+}
+
+const BUILDERS = { flowerPatch, groundDisc, waterPlane, boat, lighthouse, dock, floatingRock, banner, orb, kite, waterPatch, conveyor, machine, chimneyStack, questionSign };
 
 export function buildProc(name, opt, T) {
+  if (BUILD[name]) return BUILD[name](opt);
+  if (CREATURES[name]) return CREATURES[name](opt);
   const f = BUILDERS[name];
   if (!f) throw new Error('unknown procedural part ' + name);
   return f(T, opt);

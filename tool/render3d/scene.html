@@ -79,6 +79,7 @@ const G = {
   rimStrength: { value: 0.55 },
   windowColor: { value: new THREE.Color(1.0, 0.52, 0.2) },
   windowGlow: { value: 2.6 },
+  grad: { value: 1.0 }, gradY0: { value: 0.0 },
 };
 
 function cellArrays(key) {
@@ -106,16 +107,19 @@ function patchMaterial(src, key, opts = {}) {
     uSelfGlow: { value: opts.selfGlow ? 1 : 0 },
     uSelfMask: { value: opts.selfMask ?? 1 },
     uSelfRoof: { value: opts.selfRoof ? 1 : 0 },
+    uGrad: G.grad, uGradY0: G.gradY0,
   };
   m.userData.U = U;
   m.onBeforeCompile = (sh) => {
     Object.assign(sh.uniforms, U);
+    sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nvarying float vDlY;')
+      .replace('#include <project_vertex>', '#include <project_vertex>\nvDlY = (modelMatrix * vec4(transformed, 1.0)).y;');
     sh.fragmentShader = sh.fragmentShader
       .replace('#include <common>', `#include <common>
         uniform int uMode; uniform vec3 uRim; uniform float uRimK; uniform vec3 uWin; uniform float uWinK;
         uniform int uCells; uniform vec4 uRemap[32]; uniform float uGlowC[32]; uniform float uRoofC[32]; uniform float uRef[32];
         uniform vec3 uTint; uniform float uSelfGlow; uniform float uSelfMask; uniform float uSelfRoof;
-        float dlCellGlow = 0.0; float dlCellRoof = 0.0; int dlCell = 0;`)
+        float dlCellGlow = 0.0; float dlCellRoof = 0.0; int dlCell = 0; varying float vDlY; uniform float uGrad; uniform float uGradY0;`)
       .replace('#include <map_fragment>', `#include <map_fragment>
         #ifdef USE_MAP
         if (uCells == 1) {
@@ -131,6 +135,7 @@ function patchMaterial(src, key, opts = {}) {
         }
         #endif
         diffuseColor.rgb *= uTint;
+        if (uCells == 0 && uGrad > 0.0) diffuseColor.rgb *= mix(1.0 - 0.22 * uGrad, 1.0 + 0.04 * uGrad, clamp((vDlY - uGradY0) / 0.9, 0.0, 1.0));
         if (uSelfGlow > 0.5) dlCellGlow = uSelfMask;
         if (uSelfRoof > 0.5) dlCellRoof = 1.0;
         if (uMode == 2 && dlCellRoof > 0.5) diffuseColor.rgb = vec3(0.92);`)
@@ -206,6 +211,7 @@ let composer = null, gtao = null, curW = 0, curH = 0;
 function setSize(w, h) {
   if (w === curW && h === curH) return;
   curW = w; curH = h; renderer.setSize(w, h, false);
+  if (composer) { composer.renderTarget1.dispose(); composer.renderTarget2.dispose(); composer.passes.forEach(p => p.dispose && p.dispose()); }
   composer = new EffectComposer(renderer, new THREE.WebGLRenderTarget(w, h, { type: THREE.HalfFloatType, samples: 4 }));
   composer.addPass(new RenderPass(scene, camera));
   gtao = new GTAOPass(scene, camera, w, h);
@@ -217,11 +223,11 @@ function setSize(w, h) {
   composer.addPass(new OutputPass());
 }
 
-function placeCamera(ppu, w, h, target) {
+function placeCamera(ppu, w, h, target, cam = {}) {
   // ppu: output pixels per world unit. Ortho half-extents in world units.
   const hw = w / (ppu * SS) / 2, hh = h / (ppu * SS) / 2;
   camera.left = -hw; camera.right = hw; camera.top = hh; camera.bottom = -hh;
-  const el = THREE.MathUtils.degToRad(CAM_ELEV), az = THREE.MathUtils.degToRad(CAM_AZIM);
+  const el = THREE.MathUtils.degToRad(cam.elev ?? CAM_ELEV), az = THREE.MathUtils.degToRad(cam.azim ?? CAM_AZIM);
   const d = 30;
   camera.position.set(target.x + d * Math.cos(el) * Math.sin(az), target.y + d * Math.sin(el), target.z + d * Math.cos(el) * Math.cos(az));
   camera.lookAt(target); camera.near = 0.1; camera.far = 100; camera.updateProjectionMatrix(); camera.updateMatrixWorld(true);
@@ -311,6 +317,8 @@ function setPalette(pal) {
 }
 
 async function build(spec) {
+  // free the previous build (procedural geometry is unique per build)
+  root.traverse(o => { if (o.isMesh) { if (!o.geometry.userData.cached) o.geometry.dispose(); (Array.isArray(o.material) ? o.material : [o.material]).forEach(m => m.dispose()); } });
   while (root.children.length) root.remove(root.children[0]);
   mixers.length = 0; clearWarm();
   setPalette(spec.palette);
@@ -324,6 +332,12 @@ async function build(spec) {
   catcher.position.y = spec.groundY ?? 0;
   hemi.intensity = spec.hemi ?? 1.5;
   moon.intensity = spec.moon ?? 2.6;
+  // optional mood colours (story frames): sky/ground hemisphere, moon, back light
+  hemi.color.set(spec.hemiColor ?? 0x9aa4ff); hemi.groundColor.set(spec.hemiGround ?? 0x4a3266);
+  moon.color.set(spec.moonColor ?? 0xd8dcff); back.color.set(spec.backColor ?? 0xc89cff); back.intensity = spec.back ?? 1.6;
+  G.windowGlow.value = spec.windowGlow ?? 2.6;
+  if (spec.emissiveK !== undefined) root.traverse(o => { if (o.isMesh && o.material.emissiveIntensity !== undefined) o.material.emissiveIntensity *= spec.emissiveK; });
+  (spec.ptLights || []).forEach(l => { const pl = new THREE.PointLight(l.color ?? 0xffc070, l.i ?? 3, l.d ?? 3, 1.5); pl.position.set(...l.p); root.add(pl); });
 }
 
 // ---------- capture -------------------------------------------------------
@@ -407,12 +421,13 @@ window.DL = {
     await build(spec);
     catcherWanted = spec.shadowCatcher !== false;
     const target = new THREE.Vector3(...(spec.target || [0, 0.8, 0]));
-    placeCamera(ppu, W * SS, H * SS, target);
+    placeCamera(ppu, W * SS, H * SS, target, spec.cam || {});
     moon.target.position.copy(target);
     moon.position.copy(target).add(new THREE.Vector3(-4, 9, 5).multiplyScalar(Math.max(1, (spec.shadowExtent ?? 8) / 8)));
     moon.target.updateMatrixWorld();
     if (spec.bg) scene.background = new THREE.Color(spec.bg); else scene.background = null;
     G.windowGlow.value = spec.windowGlow ?? 2.6;
+    G.grad.value = spec.grad ?? 0.0; G.gradY0.value = spec.gradY0 ?? 0.0;
     // anchor: where the world origin (ground centre) lands in the full canvas
     const o = new THREE.Vector3(...(spec.anchor || [0, 0, 0])).project(camera);
     const ax = (o.x * 0.5 + 0.5) * W, ay = (-o.y * 0.5 + 0.5) * H;

@@ -167,4 +167,8 @@ add({ name: 'conveyor_z', dir: 'loomworks', group: 'belt', palette: LW, target: 
 add({ name: 'conveyor_x_empty', dir: 'loomworks', group: 'belt', palette: LW, target: [0, 0.3, 0], canvas: [800, 600], glow: false, parts: [{ proc: 'conveyor', len: 2.0, jars: 0 }] });
 add({ name: 'mist_sign', dir: 'props', group: 'prop', palette: V, target: [0, 0.8, 0], canvas: [500, 600], parts: [{ proc: 'questionSign' }] });
 
+// Phase 2 (1.3) sprite set: procedural showpieces, townsfolk, Luma,
+// companions, district sets and map moments.
+for (const s of require('./specs13.js').SPRITES) add({ palette: V, ...s });
+
 module.exports = { SPRITES, PPU, STYLE, fixedRoof };

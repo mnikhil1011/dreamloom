@@ -66,20 +66,22 @@ function village() {
   const R = 8.5;
   const plaza = [0, 0, 0];
   const items = [
-    { s: 'well', p: plaza, scale: 1.7 },
-    { s: 'village_workshop_t4', p: hex(-1, -1), tint: LOOM.flying, label: 'Flying dreams' },
-    { s: 'village_workshop_t3', p: hex(2, -2), tint: LOOM.sweet },
-    { s: 'village_workshop_t2', p: hex(-2, 1), tint: LOOM.ocean },
-    { s: 'village_workshop_t1', p: hex(2, 0), tint: LOOM.friends },
-    { s: 'village_workshop_t2', p: hex(-1, 2), tint: LOOM.music },
+    { s: 'moon_well', p: plaza, scale: 1.0 },
+    { s: 'loom_workshop_4', p: hex(-1, -1), tint: LOOM.flying, label: 'Flying dreams' },
+    { s: 'loom_workshop_3', p: hex(2, -2), tint: LOOM.sweet },
+    { s: 'loom_workshop_2', p: hex(-2, 1), tint: LOOM.ocean },
+    { s: 'loom_workshop_1', p: hex(2, 0), tint: LOOM.friends },
+    { s: 'loom_workshop_2', p: hex(-1, 2), tint: LOOM.music },
     { s: 'village_cottage_a', p: [3.2, 0, 2.6] },
-    { s: 'village_cottage_b', p: hex(0, -2.6) },
+    { s: 'dream_post', p: hex(0, -2.6), scale: 0.9 },
     { s: 'tree_pine', p: [-4.6, 0, -0.2] }, { s: 'tree_blossom', p: [1.0, 0, -3.0] }, { s: 'tree_pine_small', p: [4.3, 0, -1.6] },
     { s: 'tree_blossom', p: [-3.2, 0, 4.5] }, { s: 'tree_pine', p: [5.2, 0, 2.6] }, { s: 'tree_pine_small', p: [-5.6, 0, 2.2] },
-    { s: 'lamp_post', p: [1.3, 0, 1.0], scale: 1.1 }, { s: 'lamp_post', p: [-1.4, 0, -1.2], scale: 1.1 }, { s: 'lamp_post', p: [1.6, 0, -1.4], scale: 1.1 }, { s: 'lamp_post', p: [-1.6, 0, 1.3], scale: 1.1 },
+    { s: 'lamp_post_friendly', p: [1.3, 0, 1.0] }, { s: 'lamp_post_double', p: [-1.4, 0, -1.2] }, { s: 'lamp_post_banner_pink', p: [1.6, 0, -1.4] }, { s: 'lamp_post_friendly', p: [-1.6, 0, 1.3] },
     { s: 'tree_grove', p: [-5.4, 0, -3.6] }, { s: 'tree_pine', p: [-2.4, 0, -5.4] }, { s: 'tree_blossom', p: [3.8, 0, -4.6] },
-    { s: 'crates', p: [-2.6, 0, -0.1] },
-    { s: 'helper_walk_1', p: [0.9, 0, 0.3] }, { s: 'helper_walk_5', p: [-0.6, 0, 0.9] }, { s: 'helper_idle_0', p: [0.2, 0, -1.0] }, { s: 'helper_walk_3', p: [-2.1, 0, 2.6] }, { s: 'helper_walk_6', p: [2.9, 0, -0.9] },
+    { s: 'crates', p: [-2.6, 0, -0.1] }, { s: 'luma_perch', p: [2.6, 0, 1.2] },
+    { s: 'villager_blue_walk_1', p: [0.9, 0, 0.6] }, { s: 'villager_pink_walk_4', p: [-0.6, 0, 1.1] }, { s: 'wellkeeper_l10_idle', p: [0.55, 0, -0.95] },
+    { s: 'postmaster_l5_walk_2', p: [-0.3, 0, -2.0] }, { s: 'villager_mint_walk_3', p: [-2.1, 0, 2.6] }, { s: 'usher_l25_walk_0', p: [2.9, 0, -0.9] }, { s: 'villager_lavender_idle', p: [1.9, 0, 1.9] },
+    { s: 'luma_idle_2', p: [1.2, 1.4, 1.9] }, { s: 'snorebat_idle_1', p: [-0.9, 1.0, 0.9] },
   ];
   const pg = groundPalette('village');
   const shops = items.filter(i => /workshop|cottage/.test(i.s)).map(i => i.p);
@@ -149,7 +151,7 @@ function map() {
   const R = 15;
   const V = village();
   const offset = (p, o) => [p[0] + o[0], 0, p[2] + o[2]];
-  const items = V.items.filter(i => !i.s.startsWith('helper')).map(i => ({ ...i }));
+  const items = V.items.filter(i => !/^(villager|wellkeeper|postmaster|usher|luma|glimmerling)/.test(i.s)).map(i => ({ ...i }));
   // Districts (centres) in world units. Camera: +x+z is toward the viewer.
   const D = {
     loomworks: [7, 0, -4], boulevard: [-4, 0, -8], market: [-8, 0, 3], hill: [2.5, 0, -10.5], edge: [9, 0, 3.5], gate: [3, 0, 8.5],

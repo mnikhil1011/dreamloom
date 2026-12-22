@@ -10,8 +10,16 @@ The rendered sprites in `assets/3d/sprites/` and `assets/3d/webp/` are made
 from these models plus original procedural geometry
 (`tool/render3d/procedural.js`: boats, lighthouse, dock, floating rock,
 banners, kites, conveyor belts, dream machines, chimney stacks, "?" sign,
-meadow ground, water). The procedural geometry is original work for Dreamloom,
-so it has no third-party licence.
+meadow ground, water) and, for 1.3, everything in `tool/render3d/kit.js`,
+`buildings.js`, `creatures.js` and `story.js`: the Moon Well, loom workshops,
+Dream Post, Moon Gate, all district buildings and props, the townsfolk and
+keepers, Luma, the nine companions, mist creatures, map moments, district
+grounds, the intro story frames, and the mist overlay (`make_mist.py`). The
+procedural geometry and textures are original work for Dreamloom, written in
+this repository, so they have no third-party licence. No new third-party files
+were added for 1.3. (The 1.3 townsfolk replace the KayKit Mage look; the Mage
+file stays only because the 1.2 `helper_*` sprites still use it, and can be
+deleted together with them.)
 
 | Pack (folder) | Author | Licence | Source (creator-published GitHub mirror) | Licence text | Files used |
 |---|---|---|---|---|---|

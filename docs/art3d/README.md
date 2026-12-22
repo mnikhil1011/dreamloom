@@ -262,3 +262,114 @@ hero props before launch.
 - Add a CREDITS line for KayKit. It is optional, since the packs are CC0.
 - `tool/render3d/node_modules` and `out/` are ignored through
   `tool/render3d/.gitignore`.
+
+## 8. The 1.3 sprite set (phase 2)
+
+Everything in this section is **original procedural geometry** written for
+Dreamloom (no new third-party files; see `assets/3d/LICENSES.md`). It uses the
+same camera, lights and **240 ppu**, so it shares one scale with the 1.2
+sprites, and every sprite has a manifest anchor (ground origin).
+
+New tooling:
+
+| File | Role |
+|---|---|
+| `kit.js` | Shared helpers: rounded boxes, the night palette, house shell, windows, lanterns, flowers, crescent and star shapes |
+| `buildings.js` | Showpieces, district buildings, props and map-moment props |
+| `creatures.js` | Townsfolk and keepers (with walk/idle/lost/cheer poses and outfit levels), Luma, companions, mist creatures |
+| `specs13.js` | Every 1.3 sprite spec (appended to `sprites.js`) |
+| `story.js` | Luma's intro story scenes (`render.js story`) |
+| `make_mist.py` | The tileable mist overlay and a mist puff |
+
+`render.js sprites @13` renders just the 1.3 set (about 12 minutes on
+SwiftShader). `scene.html` gained a camera override (`spec.cam {elev, azim}`)
+for front-facing portraits, mood light colours (`hemiColor`, `moonColor`,
+`backColor`), `emissiveK`, extra point lights, and it now frees GPU memory
+between renders. Without that, long runs ran out of memory.
+
+### Sprite list (WebP, colour + `_glow` + `_roof` layers)
+
+| Group (folder) | Sprites | WebP |
+|---|---|---|
+| Showpieces (`showpieces/`) | `moon_well`, `moon_well_basic` (glowing pool, crescent arch, bucket winch), `loom_workshop_1..4` (1-4 storeys; big window with a visible loom frame and wheel, plus an outer loom wheel; **roof mask for the loom tint**), `dream_post` (letter chutes, balloon mast), `moon_gate_0..3` (runes and portal glow brighter with power) | 570 KB |
+| Villagers (`folk/`) | `villager_{blue,pink,mint,lavender}_walk_0..5` and `_idle`: nightcaps, pyjamas and slippers, eyes closed | 137 KB |
+| Keepers (`keepers/`) | `{wellkeeper,postmaster,foreman,usher,stallkeeper,astronomer,warden}_l{1,5,10,25}_walk_0..5` and `_idle`. Lv 1 is the role outfit with its item (bucket, satchel, goggles and wrench, lantern pole, apron, star robe, ward-lantern); **Lv 5 adds a hat, Lv 10 a tool, Lv 25 a glowing trim** | 1.02 MB |
+| Card portraits (`portraits/`) | `portrait_{role}_l1`, `portrait_{role}_l25`, `portrait_villager_{palette}` (front view, 560 ppu) | 254 KB |
+| Luma (`luma/`) | `luma_idle_0..7` (hover loop), `luma_talk`, `luma_point`, `luma_happy`, `luma_portrait`, `luma_portrait_happy` (1100 ppu) | 221 KB |
+| Story (`story/`) | `story_1_dim_town`, `story_2_luma_wakes`, `story_3_looms_glow`, `story_4_dawn` (1080x1350, full frames; the caption text is in the manifest and is not baked in) | 435 KB |
+| Companions (`companions/`) | `{puddlemoth,snorebat,glimmerling,boohum,sheetling,lanternshade,halodrift,starwing,dawnfeather}_idle_0..5` and `_portrait`. The guardians are round moonlight spirits with feather wings, a light ring and a comet tail; no religious motifs | 437 KB |
+| Loomworks (`loomworks/`) | `loomworks_hall_1..3` (sawtooth factory: more chimneys, and a dream tank at tier 3), `machine_{polisher,bottler,ribboner}_1..3` (gauges at 2, a glowing core at 3), `conveyor_x_1..3` (1-3 jars) | 645 KB (with the 1.2 set) |
+| Sleepwalk Boulevard (`boulevard/`) | `lamp_post_friendly`, `lamp_post_double`, `lamp_post_banner_pink/_blue` (curly posts with round lamps, replacing the gallows-like 1.2 post), `bunting`, `parade_float_{moon,sheep,star}` | 139 KB |
+| Market Square (`market/`) | `market_stall_1..3` (jars / fruit / cloth; striped awnings, then lanterns and a sign, then crates), `market_awning`, `request_board` | 115 KB |
+| Stargazing Hill (`hill/`) | `observatory_closed`, `observatory_open` (the dome splits and the telescope looks out), `telescope`, `luma_perch` | 102 KB |
+| Nightmare Edge (`edge/`) | `watchtower_1..3` (the ward-lantern grows, then banners, then ward stones), `nightmare_lab_1..3` (more jar shelves, a sign, then a glass dome with a napping nightmare), `companion_nook`, `ward_wall`, `mistling_{wisp,puff,kitten}_0..3` (cute-spooky) | 317 KB |
+| Map moments (`moments/`) | `moment_falling_star`, `moment_lost_sleepwalker_0..3` (a "?" bubble, one per palette), `moment_jam_sparkle_0..2`, `moment_merchant_cart`, `moment_nightmare_0..3` (a grumpy storm-puff) | 100 KB |
+| Grounds (`ground/`) | `ground_{meadow,loomworks,boulevard,market,hill,edge}`: a meadow disc per district with flower patches, paths and plazas, at **160 ppu** (scale ×1.5 to match) | 298 KB |
+| FX (`fx/`) | `mist_tile` (512² tileable, for locked districts; scroll it slowly), `mist_puff` | 74 KB |
+
+**Totals.** 462 sprites in the manifest, 915 WebP files, **5.72 MB** (1.2
+and 1.3 together; the PNG masters are 34 MB and stay out of the APK). That
+leaves about 2.3 MB of the ~8 MB budget. The keepers are the largest group
+(4 levels × 7 roles × 7 frames). If size gets tight, render keeper walks
+only at Lv 1 and Lv 25, which saves about 0.5 MB.
+
+### Using them in Flutter
+
+- **Facing.** Walkers face +Z: on screen they walk down-left. Flip
+  horizontally for down-right. For up-left and up-right, reuse the frames
+  flipped; at this size the back view is barely noticeable. Luma, the
+  companions and the mist creatures face the camera.
+- **Frames.** Walk cycles run at about 8–10 fps. Luma's hover is 8 frames at
+  about 10 fps; companion floats are 6 frames at about 6 fps. Add a small
+  sine bob in code for extra float.
+- **Rarity scarf and level badge** are left to the UI layer (DECISIONS):
+  draw a coloured scarf strip over the neck of the portrait or sprite, and the
+  level badge above the head.
+- **Roof tint.** `loom_workshop_*` have `_roof` masks and are tinted per loom
+  exactly like the 1.2 workshops. Every other new building has a fixed roof
+  colour.
+- **Glow.** Additive, as in 1.2. Pulse `moon_gate_*_glow` and
+  `watchtower_*_glow` slowly. Swap `moon_gate_0..3` as the gate powers up.
+- **Story.** Show the four story frames full-screen, with the captions from
+  `manifest.json` in Baloo2.
+- **Mist.** Tile `fx/mist_tile` over locked districts at 50–70% opacity,
+  drifting about 8 px/s. Put `mistling_*` and `moment_nightmare_*` on top.
+
+### Mock-ups and sheets
+
+- `mock_home.jpg`: the Village with the Moon Well, the loom workshops (tiers
+  1–4, tinted), the Dream Post, the friendly lamps, Luma's Perch, Luma,
+  a Snorebat, villagers and keepers.
+- `sheet_showpieces`, `sheet_townsfolk`, `sheet_portraits`, `sheet_luma`
+  (with the story frames), `sheet_companions`, `sheet_districts`,
+  `sheet_moments` and `sheet_grounds` (with the mist tile).
+- `mock_harbour`, `mock_loomworks` and `mock_map` are unchanged from 1.2.
+
+### Honest notes on phase 2
+
+- **Strongest:** Luma (big-eyed and readable even at 160 px), the companions
+  and ghosts, the Moon Gate power states, the Dream Post, the market stalls
+  and the story frames. The new curly lamp posts fix the "gallows" look.
+- **Townsfolk:**
+  - They are small (about 130 px tall at 240 ppu, about 80 px on the phone).
+  - The walk cycle is a gentle 6-frame waddle. It reads as sleepy, but it is
+    not a crisp run.
+  - Identity comes mostly from colour and hat, and the hand items are tiny at
+    phone size.
+  - The portraits carry the detail.
+- **`luma_point`:** the pointing arm is mostly hidden by the fuzzy ruff. It
+  needs a longer arm, or a version mirrored by the UI with an arrow.
+- **Glow colours:**
+  - Strong emissives wash towards white under the tone mapper, so glowing
+    parts were toned down and the bloom is left to the glow layer.
+  - In the mock, the Moon Well crescent still blooms large; lower its glow
+    alpha in code if it distracts.
+- **Procedural pieces vs KayKit:** the procedural buildings are cleaner and
+  more "toy-like" than the KayKit parts. They sit together fine, but the
+  village now leans procedural. The 1.2 KayKit workshops are still rendered
+  for the Harbour and the Isles.
+- **Still from 1.2:**
+  - `helper_*` (the Mage) is superseded by the townsfolk. Delete it, and
+    `src/kaykit_adventurers/Mage.glb`, once `lib/` stops using it.
+  - The old `lamp_post`, `loomworks_hall` and `machine_*` are superseded by
+    the 1.3 versions.

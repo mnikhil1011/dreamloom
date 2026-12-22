@@ -52,7 +52,8 @@ async function withPage(fn, viewport = { width: 1080, height: 2400 }) {
 
 async function renderSprites(filter) {
   const { SPRITES } = require('./sprites.js');
-  const list = SPRITES.filter(s => !filter || new RegExp(filter).test(s.name));
+  const set13 = filter === '@13' ? new Set(require('./specs13.js').SPRITES.map(s => s.name)) : null;
+  const list = SPRITES.filter(s => set13 ? set13.has(s.name) : (!filter || new RegExp(filter).test(s.name)));
   const manPath = path.join(OUT, 'manifest.json');
   const manifest = fs.existsSync(manPath) ? JSON.parse(fs.readFileSync(manPath, 'utf8')) : {};
   await withPage(async (page, base) => {
@@ -192,11 +193,49 @@ async function look(file, filter) {
   }, { width: 1600, height: 900 });
 }
 
+// Luma intro story frames: 3D scene + sky + additive glow, full-screen.
+async function story() {
+  delete require.cache[require.resolve('./story.js')];
+  const { FRAMES } = require('./story.js');
+  const SKY = { night_dim: ['#0b0a1f', '#1a1640', '#2a2350'], night: ['#120f33', '#2a2063', '#4a3a86'], dawn: ['#3a3a7a', '#c97aa8', '#ffc89a'] };
+  const manPath = path.join(OUT, 'manifest.json');
+  const manifest = JSON.parse(fs.readFileSync(manPath, 'utf8'));
+  await withPage(async (page, base) => {
+    await page.goto(base + '/tool/render3d/scene.html');
+    await page.waitForFunction('window.DL_READY === true');
+    for (const f of FRAMES) {
+      const t0 = Date.now();
+      const r = await page.evaluate(s => window.DL.render(s), { name: f.name, ...f.spec });
+      const png = await page.evaluate(async ([r, sky, mood]) => {
+        const W = r.w, H = r.h; const c = document.createElement('canvas'); c.width = W; c.height = H; const g = c.getContext('2d');
+        const gr = g.createLinearGradient(0, 0, 0, H); gr.addColorStop(0, sky[0]); gr.addColorStop(0.55, sky[1]); gr.addColorStop(1, sky[2]); g.fillStyle = gr; g.fillRect(0, 0, W, H);
+        let sd = 9; const rnd = () => (sd = (sd * 16807) % 2147483647) / 2147483647;
+        if (mood !== 'dawn') { for (let i = 0; i < 160; i++) { g.globalAlpha = 0.3 + rnd() * 0.7; g.fillStyle = '#fff'; g.beginPath(); g.arc(rnd() * W, rnd() * H * 0.45, rnd() * 1.8 + 0.4, 0, 7); g.fill(); } g.globalAlpha = 1;
+          const mg = g.createRadialGradient(W * 0.78, H * 0.1, 10, W * 0.78, H * 0.1, 160); mg.addColorStop(0, mood === 'night_dim' ? 'rgba(220,225,255,0.5)' : 'rgba(230,235,255,0.8)'); mg.addColorStop(1, 'rgba(200,200,255,0)'); g.fillStyle = mg; g.fillRect(0, 0, W, H);
+          const mc = document.createElement('canvas'); mc.width = mc.height = 120; const m2 = mc.getContext('2d'); m2.fillStyle = '#f4f2ff'; m2.beginPath(); m2.arc(60, 60, 46, 0, 7); m2.fill(); m2.globalCompositeOperation = 'destination-out'; m2.beginPath(); m2.arc(82, 50, 42, 0, 7); m2.fill(); g.drawImage(mc, W * 0.78 - 60, H * 0.1 - 60); }
+        else { const sg = g.createRadialGradient(W * 0.5, H * 0.42, 20, W * 0.5, H * 0.42, W * 0.8); sg.addColorStop(0, 'rgba(255,220,170,0.75)'); sg.addColorStop(1, 'rgba(255,180,160,0)'); g.fillStyle = sg; g.fillRect(0, 0, W, H); }
+        const load = (u) => new Promise(res => { const i = new Image(); i.onload = () => res(i); i.src = u; });
+        const col = await load(r.color); g.drawImage(col, 0, 0);
+        if (r.glow) { const gl = await load(r.glow); g.globalCompositeOperation = 'lighter';
+          for (const [b, a] of [[28, 0.6], [10, 0.6], [0, 0.35]]) { g.filter = b ? `blur(${b}px)` : 'none'; g.globalAlpha = a; g.drawImage(gl, 0, 0); }
+          g.filter = 'none'; g.globalAlpha = 1; g.globalCompositeOperation = 'source-over'; }
+        const v = g.createRadialGradient(W / 2, H / 2, H * 0.35, W / 2, H / 2, H * 0.8); v.addColorStop(0, 'rgba(10,8,30,0)'); v.addColorStop(1, mood === 'dawn' ? 'rgba(60,30,60,0.35)' : 'rgba(5,4,20,0.6)'); g.fillStyle = v; g.fillRect(0, 0, W, H);
+        return c.toDataURL('image/png');
+      }, [r, SKY[f.mood], f.mood]);
+      savePng(path.join(OUT, 'story', f.name + '.png'), png);
+      manifest[f.name] = { file: 'story/' + f.name + '.png', w: r.w, h: r.h, anchor: [0, 0], ppu: f.spec.ppu, glow: false, roof: false, group: 'story', caption: f.caption };
+      console.log(f.name, Date.now() - t0, 'ms');
+    }
+  }, { width: 1080, height: 1350 });
+  fs.writeFileSync(manPath, JSON.stringify(manifest, null, 1));
+}
+
 (async () => {
   const [cmd = 'all', arg] = process.argv.slice(2);
   if (cmd === 'sprites') await renderSprites(arg);
   else if (cmd === 'webp') await packWebp();
   else if (cmd === 'mock') { for (const t of (arg ? [arg] : ['village', 'harbour', 'loomworks', 'map'])) await mock(t); }
+  else if (cmd === 'story') await story();
   else if (cmd === 'look') await look(arg, process.argv[4]);
   else if (cmd === 'contact') await contact(arg || '.');
   else if (cmd === 'all') { await renderSprites(); await packWebp(); for (const t of ['village', 'harbour', 'loomworks', 'map']) await mock(t); }

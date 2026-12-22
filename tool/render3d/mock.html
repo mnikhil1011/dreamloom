@@ -200,7 +200,7 @@ window.compose = async (d) => {
     const base = '/assets/3d/sprites/' + m.file.replace(/\.png$/, '');
     S[n] = { m, img: await img(base + '.png'), glow: m.glow ? await img(base + '_glow.png') : null, roof: m.roof ? await img(base + '_roof.png') : null };
   }
-  const placed = d.items.map((it, k) => ({ ...it, pt: d.points[k] })).filter(i => S[i.s]).sort((a, b) => a.pt[1] - b.pt[1]);
+  const placed = d.items.map((it, k) => ({ ...it, pt: d.points[k] })).filter(i => S[i.s]).sort((a, b) => (a.pt[1] + (a.p?.[1] ?? 0) * d.ppu * 0.866 + (a.z ?? 0)) - (b.pt[1] + (b.p?.[1] ?? 0) * d.ppu * 0.866 + (b.z ?? 0)));
   const draw = (it, sprite) => {
     const s = S[it.s]; const k = d.ppu / s.m.ppu * (it.scale ?? 1);
     const x = it.pt[0] - s.m.anchor[0] * k, y = d.top + it.pt[1] - s.m.anchor[1] * k;
