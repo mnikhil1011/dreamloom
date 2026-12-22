@@ -281,107 +281,128 @@ class _LoomCardState extends ConsumerState<LoomCard>
         : 0.0;
     final canTap = !loom.hasHelper && !loom.running;
 
+    // Big text on a narrow screen (2x on a phone) wrapped the card to
+    // four lines and showed one loom per screen: there the Buy button
+    // moves under the name and runs the full width.
+    final textScale = MediaQuery.textScalerOf(context).scale(14) / 14;
+    final compact = MediaQuery.sizeOf(context).width / textScale < 300;
+    // The name and "tap to spin" text spin the loom too: the tutorial
+    // says "Tap Flying dreams", and players tap the words.
+    final Widget spin = Semantics(
+      button: canTap,
+      label: canTap
+          ? 'Spin ${def.name}'
+          : '${def.name}${loom.hasHelper ? ', run by ${def.helperName}' : ', spinning'}',
+      child: GestureDetector(
+        key: Key('tap-$index'),
+        onTap: canTap ? _tap : null,
+        child: _withFloats(
+          Stack(
+            clipBehavior: Clip.none,
+            children: [
+              // Tutorial step 1: a ring pulses round the loom to
+              // tap (it holds still with reduced motion).
+              PulseRing(
+                key: Key('tap-ring-$index'),
+                active: canTap && index == 0 && g.tutorialStep == 0,
+                child: _IconDisc(color: color, icon: def.icon, size: 56),
+              ),
+              if (loom.hasHelper)
+                Positioned(
+                  right: -6,
+                  bottom: -6,
+                  child: HelperPortrait(
+                    color: color,
+                    size: 28,
+                    golden: Engine.hasGoldenNightcaps(g),
+                  ),
+                ),
+            ],
+          ),
+        ),
+      ),
+    );
+    final Widget info = GestureDetector(
+      behavior: HitTestBehavior.opaque,
+      excludeFromSemantics: true,
+      onTap: canTap ? _tap : null,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text.rich(
+            TextSpan(
+              children: [
+                TextSpan(text: def.name),
+                TextSpan(
+                  text: '  Lv ${loom.level}',
+                  style: baloo(13, weight: 700, color: color),
+                ),
+              ],
+            ),
+            key: Key('level-$index'),
+            style: baloo(15, weight: 700),
+            maxLines: 2,
+            overflow: TextOverflow.ellipsis,
+          ),
+          const SizedBox(height: 2),
+          Semantics(
+            label: next == null
+                ? 'All milestones reached'
+                : 'Next milestone at level $next',
+            child: SoftBar(value: milestoneProgress, color: color, height: 4),
+          ),
+          const SizedBox(height: 4),
+          Text(
+            fast || loom.hasHelper
+                ? '${fmt(rate)}/s'
+                : '${fmt(Economy.payoutPerCycle(g, index, boosted: boosted))} per spin'
+                      '${canTap ? ' • tap to spin' : ''}',
+            style: baloo(12, color: Palette.textDim),
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+          ),
+          const SizedBox(height: 3),
+          SoftBar(value: cycleProgress, color: Palette.windowGlow),
+        ],
+      ),
+    );
+    final Widget buy = PopButton(
+      maxWidth: compact ? double.infinity : 128,
+      key: Key('buy-$index'),
+      semanticLabel: 'Buy $count levels of ${def.name}',
+      onPressed: affordable ? () => controller.buyLoom(index) : null,
+      child: Text(
+        compact ? 'Buy x$count  ${fmt(cost)}' : 'Buy x$count\n${fmt(cost)}',
+        maxLines: compact ? 1 : 2,
+      ),
+    );
     return GlowCard(
       key: Key('loom-$index'),
       glow: loom.running || loom.hasHelper ? color : null,
-      child: Row(
-        children: [
-          Semantics(
-            button: canTap,
-            label: canTap
-                ? 'Spin ${def.name}'
-                : '${def.name}${loom.hasHelper ? ', run by ${def.helperName}' : ', spinning'}',
-            child: GestureDetector(
-              key: Key('tap-$index'),
-              onTap: canTap ? _tap : null,
-              child: _withFloats(
-                Stack(
-                  clipBehavior: Clip.none,
+      child: compact
+          ? Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                Row(
                   children: [
-                    // Tutorial step 1: a ring pulses round the loom to
-                    // tap (it holds still with reduced motion).
-                    PulseRing(
-                      key: Key('tap-ring-$index'),
-                      active: canTap && index == 0 && g.tutorialStep == 0,
-                      child: _IconDisc(color: color, icon: def.icon, size: 56),
-                    ),
-                    if (loom.hasHelper)
-                      Positioned(
-                        right: -6,
-                        bottom: -6,
-                        child: HelperPortrait(
-                          color: color,
-                          size: 28,
-                          golden: Engine.hasGoldenNightcaps(g),
-                        ),
-                      ),
+                    spin,
+                    const SizedBox(width: 10),
+                    Expanded(child: info),
                   ],
                 ),
-              ),
+                const SizedBox(height: 8),
+                buy,
+              ],
+            )
+          : Row(
+              children: [
+                spin,
+                const SizedBox(width: 10),
+                Expanded(child: info),
+                const SizedBox(width: 8),
+                buy,
+              ],
             ),
-          ),
-          const SizedBox(width: 10),
-          Expanded(
-            // The name and "tap to spin" text spin the loom too: the
-            // tutorial says "Tap Flying dreams", and players tap the words.
-            child: GestureDetector(
-              behavior: HitTestBehavior.opaque,
-              excludeFromSemantics: true,
-              onTap: canTap ? _tap : null,
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text.rich(
-                    TextSpan(
-                      children: [
-                        TextSpan(text: def.name),
-                        TextSpan(
-                          text: '  Lv ${loom.level}',
-                          style: baloo(13, weight: 700, color: color),
-                        ),
-                      ],
-                    ),
-                    key: Key('level-$index'),
-                    style: baloo(15, weight: 700),
-                    maxLines: 2,
-                    overflow: TextOverflow.ellipsis,
-                  ),
-                  const SizedBox(height: 2),
-                  Semantics(
-                    label: next == null
-                        ? 'All milestones reached'
-                        : 'Next milestone at level $next',
-                    child: SoftBar(
-                      value: milestoneProgress,
-                      color: color,
-                      height: 4,
-                    ),
-                  ),
-                  const SizedBox(height: 4),
-                  Text(
-                    fast || loom.hasHelper
-                        ? '${fmt(rate)}/s'
-                        : '${fmt(Economy.payoutPerCycle(g, index, boosted: boosted))} per spin'
-                              '${canTap ? ' • tap to spin' : ''}',
-                    style: baloo(12, color: Palette.textDim),
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                  ),
-                  const SizedBox(height: 3),
-                  SoftBar(value: cycleProgress, color: Palette.windowGlow),
-                ],
-              ),
-            ),
-          ),
-          const SizedBox(width: 8),
-          PopButton(
-            key: Key('buy-$index'),
-            semanticLabel: 'Buy $count levels of ${def.name}',
-            onPressed: affordable ? () => controller.buyLoom(index) : null,
-            child: Text('Buy x$count\n${fmt(cost)}'),
-          ),
-        ],
-      ),
     );
   }
 }

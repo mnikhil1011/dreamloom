@@ -153,7 +153,12 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                       final want =
                           MediaQuery.sizeOf(context).height *
                           (tab == 0 ? 0.46 : 0.22);
-                      final room = box.maxHeight * (tab == 0 ? 0.6 : 0.4);
+                      // With big text the cards need more of it.
+                      final big =
+                          MediaQuery.textScalerOf(context).scale(10) >= 15;
+                      final room =
+                          box.maxHeight *
+                          (tab == 0 ? (big ? 0.45 : 0.6) : (big ? 0.3 : 0.4));
                       return Column(
                         children: [
                           AnimatedContainer(
