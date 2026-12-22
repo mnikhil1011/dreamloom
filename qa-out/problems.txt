@@ -1,0 +1,3 @@
+12-22 17:53:23.399 I/WindowManager(  518): ANR in Window{99d3a5e u0 InputMethod}. Reason:Input dispatching timed out (99d3a5e InputMethod (server) is not responding. Waited 5007ms for TouchModeEvent(inTouchMode=true))
+12-22 17:53:23.910 E/ActivityManager(  518): ANR in com.google.android.inputmethod.latin
+12-22 17:53:23.911 W/Monkey  (14670): ANR in com.google.android.inputmethod.latin
