@@ -32,6 +32,10 @@ every 1, 2 and 4 s.
 - The 10-per-day cap uses UTC days. Friends over the cap wait and are promoted the next time the inviter's game asks for its rewards.
 - The server records how many rewards were granted, so restoring an old backup never pays stars twice.
 - "A reinstall on the same account doesn't count": a player can be linked to an inviter only once, and the restored save remembers that its code was already used, so the app won't send it again. A player who wipes the app gets a new anonymous ID, and the server can't tell them apart without a device ID, which the privacy policy promises not to collect. The first-Dawn gate (an hour or more of play per fake friend) and the 10-a-day cap keep this costly, and rewards are in-game only.
+- A referral qualifies no sooner than 20 minutes after the friend's first server call, so a script with fresh accounts can't farm gifts. An earlier first-Dawn report waits, and the inviter's next reward check promotes it.
+- Applying the same inviter's code again gets the same "ok", so a retry after a lost answer is safe. Any call error (App Check not ready, busy, quota) keeps the code queued instead of dropping it.
+- Purchases: Play is told the purchase is done (acknowledge or consume) only after the grant is saved to disk. Otherwise the next launch's restore grants it, exactly once.
+- Known gaps for later: refunds and revoked purchases aren't taken back (that needs server-side purchase checks), there's no per-player rate limit, and App Check tokens aren't limited-use.
 
 ## Art direction: a living modern town (art v2)
 - Feedback on v1 (pixel art): "not that pixelated ... a mix between pixel
