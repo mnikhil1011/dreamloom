@@ -100,8 +100,7 @@ void main() {
     );
     final h = AppHarness(save: g);
     await h.pump(tester, reduceMotion: true);
-    await h.tapMap(tester, 'loom_0');
-    await h.settle(tester);
+    await h.openCard(tester, 'loom_0');
     await h.tap(tester, 'card-up-x1');
     expect(h.game.looms[0].level, 31);
     await expectStill(tester, 'after a purchase');

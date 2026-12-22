@@ -149,8 +149,8 @@ class LumaGuideState extends ConsumerState<LumaGuide> {
       0 => lesson.doIt ?? 'Tap the well!',
       1 => 'Give the loom a spin!',
       2 => 'Send a delivery!',
-      3 => 'Tap a station, then Upgrade!',
-      _ => 'Tap the helper, then Hire!',
+      3 => 'Tap the arrow badge, then Upgrade!',
+      _ => 'Tap the arrow badge, then Hire!',
     };
     if (again) {
       final line = switch (step) {
@@ -159,11 +159,11 @@ class LumaGuideState extends ConsumerState<LumaGuide> {
         2 => 'Dreams on the porches? Send them from the Dream Post!',
         3 =>
           home.selected == null
-              ? 'Tap a station to open its card.'
+              ? 'Tap the little arrow badge over a station to open its card.'
               : 'Now press Upgrade! Watch it grow.',
         _ =>
           home.selected == null
-              ? 'Tap the station to open its card.'
+              ? 'Tap the arrow badge over the station to open its card.'
               : 'Press Hire! They will work all night.',
       };
       return [
@@ -226,11 +226,13 @@ class LumaGuideState extends ConsumerState<LumaGuide> {
             ? slow
             : flowStations.firstWhere(can, orElse: () => slow);
         sprite = pick == StationId.looms ? 'loom_0' : pick.name;
-        // Its card open: point at its Upgrade button.
+        // Its card open: point at its Upgrade button (the peek strip has
+        // one too).
         if (home.selected?.spriteId == sprite) {
           final r = _inPanel(home.upgradeKey, overlay);
           if (r != null) return r;
         }
+        return _badgeRect(sprite, overlay) ?? _spriteRect(sprite, overlay);
       default:
         sprite = Engine.canHire(g, 0)
             ? 'loom_0'
@@ -238,12 +240,35 @@ class LumaGuideState extends ConsumerState<LumaGuide> {
             ? 'well'
             : 'post';
         if (home.selected?.spriteId == sprite) {
+          // Hire lives on the whole card: open it out from a peek.
+          if (home.panelSize == PanelSize.peek) {
+            WidgetsBinding.instance.addPostFrameCallback(
+              (_) => home.growPanel(),
+            );
+            return null;
+          }
           final r = _inPanel(home.hireKey, overlay);
           if (r != null) return r;
         }
+        return _badgeRect(sprite, overlay) ?? _spriteRect(sprite, overlay);
     }
     return _spriteRect(sprite, overlay);
   };
+
+  /// A circle round sprite [id]'s upgrade badge (which opens its card).
+  Rect? _badgeRect(String id, RenderBox overlay) {
+    final state = home.worldHomeKey.currentState;
+    final p = state?.badgeOf(id);
+    final box = home.worldHomeKey.currentContext?.findRenderObject();
+    if (p == null || box is! RenderBox || !box.attached) return null;
+    final c = overlay.globalToLocal(box.localToGlobal(p));
+    final r = Rect.fromCircle(center: c, radius: 26);
+    if (!(Offset.zero & overlay.size).deflate(24).contains(c)) {
+      // Off screen: let the sprite circle bring the camera round.
+      return null;
+    }
+    return r;
+  }
 
   /// The button under [key] on the open station card, scrolled into view
   /// first when the card is taller than its panel (big text, small phone).

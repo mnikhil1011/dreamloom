@@ -71,7 +71,7 @@ void main() {
     final g = playedFor(const Duration(minutes: 6));
     final h = await _open(tester, g);
     final w = tester.state<WorldHomeState>(find.byType(WorldHome));
-    w.tapSprite('post');
+    w.openCard('post');
     await h.settle(tester, frames: 20);
     expect(find.byKey(const Key('station-panel')), findsOneWidget);
     await capture(tester, _screen, 'station_card');
@@ -101,7 +101,9 @@ void main() {
 
   testWidgets('welcome back', (tester) async {
     final away = appStart.subtract(const Duration(hours: 2));
-    final g = playedFor(const Duration(minutes: 10), end: away);
+    // 15 minutes in, the first loom helper spins while away (1.4 pacing:
+    // at 10 the keepers run the well and the Post, but no loom).
+    final g = playedFor(const Duration(minutes: 15), end: away);
     final h = await _open(tester, g);
     expect(find.byKey(const Key('welcome-back')), findsOneWidget);
     await h.settle(tester, frames: 30);

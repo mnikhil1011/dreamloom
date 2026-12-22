@@ -8,6 +8,7 @@ import 'package:dreamloom/services/audio_service.dart';
 import 'package:dreamloom/services/billing_service.dart';
 import 'package:dreamloom/services/consent_service.dart';
 import 'package:dreamloom/services/save_service.dart';
+import 'package:dreamloom/ui/home/luma_guide.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -51,7 +52,15 @@ void main() {
     expect(h.analytics.named(Events.tutorialStep).length, 5);
     // Luma's first lessons count as seen; nothing is left dimmed.
     expect(h.game.seenLessons, containsAll(['well', 'loom', 'post']));
-    expect(find.byKey(const Key('guide-skip')), findsNothing);
+    // The tutorial's own steps are over. (1.4: the keepers open early, so
+    // their lesson may follow straight on; it is not a tutorial step.)
+    final playing = tester
+        .state<LumaGuideState>(find.byType(LumaGuide))
+        .playing;
+    expect(playing, isNot(startsWith('tut-')));
+    if (playing.isEmpty) {
+      expect(find.byKey(const Key('guide-skip')), findsNothing);
+    }
   });
 
   testWidgets('skip ends the tutorial and starts the starter pack offer', (
@@ -69,8 +78,7 @@ void main() {
   testWidgets('x10 and Max on a card buy many levels at once', (tester) async {
     final h = AppHarness(save: quietGame(dreamlight: 1e6));
     await h.pump(tester);
-    await h.tapMap(tester, 'loom_0');
-    await h.settle(tester);
+    await h.openCard(tester, 'loom_0');
     await h.tap(tester, 'card-up-x10');
     expect(h.game.looms[0].level, 11);
     await h.tap(tester, 'card-up-max');
@@ -137,7 +145,8 @@ void main() {
     expect(await h.tapMap(tester, 'moment_${MomentView.nightmareSeq}'), isTrue);
     await h.settle(tester);
     expect(h.game.nightmareVisible, isFalse);
-    expect(h.game.dreamlight, closeTo(300, 0.01));
+    // Level 10 is the loom's first new look (x2), so the prize doubles.
+    expect(h.game.dreamlight, closeTo(600, 0.01));
     expect(find.textContaining('Nightmare chased away'), findsOneWidget);
   });
 

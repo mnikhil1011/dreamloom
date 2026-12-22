@@ -1156,3 +1156,166 @@ class GuideTarget extends StatelessWidget {
     );
   }
 }
+
+/// The card at peek size (1.4): one strip with the station's name and
+/// level, its single Upgrade button with the price, a chevron to open
+/// the whole card and a close button. The map stays free above it.
+class PeekCard extends ConsumerWidget {
+  const PeekCard({
+    super.key,
+    required this.selected,
+    this.onGrow,
+    this.onClose,
+  });
+
+  final StationRef selected;
+  final VoidCallback? onGrow;
+  final VoidCallback? onClose;
+
+  /// The strip's height at normal text size.
+  static const double height = 76;
+
+  /// The strip's height with the (capped) text size.
+  static double heightFor(BuildContext context) {
+    final scale = MediaQuery.textScalerOf(context)
+        .clamp(maxScaleFactor: 1.3)
+        .scale(1);
+    return height + 14 * (scale - 1);
+  }
+
+  /// The strip's one action: (label, price, onPressed, key), or null when
+  /// the station has no simple upgrade (the Loomworks, the Gate).
+  static (String, String, VoidCallback?, String)? action(
+    GameState g,
+    GameController c,
+    StationRef r,
+  ) {
+    if (r.board) return null;
+    if (r.station == StationId.looms) {
+      final i = r.loom;
+      final l = g.looms[i];
+      final cost = Engine.costFor(g, i, BuyMode.x1);
+      final can = Engine.canBuy(g, i, BuyMode.x1);
+      if (!l.owned) {
+        final prev = i == 0 || g.looms[i - 1].owned;
+        return (
+          'Build',
+          Economy.format(cost, g),
+          prev && can ? () => c.buyLoom(i, mode: BuyMode.x1) : null,
+          'card-build',
+        );
+      }
+      return (
+        'Upgrade',
+        Economy.format(cost, g),
+        can ? () => c.buyLoom(i, mode: BuyMode.x1) : null,
+        'peek-up',
+      );
+    }
+    final id = r.station;
+    if (StationRules.levelCost(g, id) == null) return null;
+    final p = GameController.stationPlan(g, id, BuyMode.x1);
+    return (
+      'Upgrade',
+      Economy.format(p.cost, g),
+      p.count > 0 && p.cost <= g.dreamlight
+          ? () => c.upgradeStationBy(id, BuyMode.x1)
+          : null,
+      'peek-up',
+    );
+  }
+
+  static String? _level(GameState g, StationRef r) {
+    if (r.board) return null;
+    return switch (r.station) {
+      StationId.looms =>
+        g.looms[r.loom].owned ? 'Lv ${g.looms[r.loom].level}' : null,
+      StationId.works || StationId.gate => null,
+      _ => 'Lv ${StationRules.level(g, r.station)}',
+    };
+  }
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final g = ref.watch(gameProvider.select((m) => m.game!));
+    final c = ref.read(gameProvider.notifier);
+    final r = selected;
+    final act = action(g, c, r);
+    final level = _level(g, r);
+    // The strip keeps its height: big text is capped here (the full card
+    // shows everything at any size).
+    return MediaQuery.withClampedTextScaling(
+      maxScaleFactor: 1.3,
+      child: SizedBox(
+        key: Key('card-peek-${r.spriteId}'),
+        height: heightFor(context),
+        child: Row(
+          children: [
+            const SizedBox(width: 4),
+            IconButton(
+              key: const Key('panel-full'),
+              tooltip: 'Show the whole card',
+              onPressed: onGrow,
+              icon: const Icon(
+                Icons.keyboard_arrow_up_rounded,
+                color: Palette.textDim,
+              ),
+            ),
+            Expanded(
+              child: Column(
+                mainAxisAlignment: MainAxisAlignment.center,
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    stationName(g, r),
+                    key: const Key('card-title'),
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: baloo(16, weight: 800),
+                  ),
+                  if (level != null)
+                    Text(
+                      level,
+                      maxLines: 1,
+                      style: baloo(13, weight: 700, color: Palette.moonGold),
+                    ),
+                ],
+              ),
+            ),
+            if (act != null)
+              GuideTarget(
+                kind: act.$4 == 'peek-up' ? 'upgrade' : 'none',
+                child: PopButton(
+                  key: Key(act.$4),
+                  minWidth: 0,
+                  maxWidth: 150,
+                  semanticLabel: '${act.$1} for ${act.$2} dreamlight',
+                  onPressed: act.$3,
+                  child: Column(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      Text(
+                        act.$1,
+                        style: baloo(13, weight: 800, color: Palette.skyTop),
+                      ),
+                      Text(
+                        act.$2,
+                        style: baloo(12, weight: 700, color: Palette.skyTop),
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+            IconButton(
+              key: const Key('card-close'),
+              tooltip: 'Close',
+              onPressed: onClose,
+              icon: const Icon(Icons.close_rounded, color: Palette.textDim),
+            ),
+            const SizedBox(width: 4),
+          ],
+        ),
+      ),
+    );
+  }
+}

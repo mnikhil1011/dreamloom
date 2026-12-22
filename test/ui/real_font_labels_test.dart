@@ -47,7 +47,7 @@ void main() {
         expect(lines(label), lessThan(1.5), reason: label);
       }
       // The x1 / x10 / Max buttons on a station card.
-      await h.tapMap(tester, 'loom_0');
+      await h.openCard(tester, 'loom_0');
       await h.settle(tester);
       for (final label in ['x1', 'x10']) {
         expect(lines(label), lessThan(1.5), reason: label);

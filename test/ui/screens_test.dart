@@ -71,12 +71,11 @@ void main() {
       final h = AppHarness(save: midGame(dreamlight: 1e7));
       await h.pump(tester);
       // Owned looms show their level on their card.
-      await h.tapMap(tester, 'loom_1');
-      await h.settle(tester);
+      await h.openCard(tester, 'loom_1');
       expect(text('Lv 12'), findsOneWidget);
       // The next loom is an empty plot to build on; later ones are not on
       // the map yet.
-      await h.tapMap(tester, 'loom_3');
+      await h.tapMap(tester, 'loom_3'); // an empty plot opens its card
       await h.settle(tester);
       expect(text(Balance.looms[3].name), findsWidgets);
       await h.scrollTo(tester, find.byKey(const Key('card-build')));
@@ -88,16 +87,14 @@ void main() {
       final g = midGame(dreamlight: 0);
       final h = AppHarness(save: g);
       await h.pump(tester);
-      await h.tapMap(tester, 'loom_1');
-      await h.settle(tester);
+      await h.openCard(tester, 'loom_1');
       expect(button(tester, 'card-up-x1').onPressed, isNull);
       h.c.debugSetGame(h.game.copyWith(dreamlight: 1e9));
       await h.settle(tester);
       // (So much dreamlight opens new districts, whose reveal closes the
       // card: open it again.)
       if (find.byKey(const Key('card-up-x1')).evaluate().isEmpty) {
-        await h.tapMap(tester, 'loom_1');
-        await h.settle(tester);
+        await h.openCard(tester, 'loom_1');
       }
       expect(button(tester, 'card-up-x1').onPressed, isNotNull);
     });

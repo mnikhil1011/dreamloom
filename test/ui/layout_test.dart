@@ -58,8 +58,7 @@ void main() {
         await h.pump(tester, width: w, textScale: s);
         // Every kind of station card lays out.
         for (final id in ['well', 'loom_0', 'post', 'loom_7']) {
-          await h.tapMap(tester, id);
-          await h.settle(tester, frames: 2);
+          await h.openCard(tester, id);
           final panel = find.byKey(const Key('station-panel-scroll'));
           if (panel.evaluate().isNotEmpty) {
             await tester.drag(panel.last, const Offset(0, -2000));

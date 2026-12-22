@@ -15,6 +15,7 @@ import '../world/frame_budget.dart';
 import '../world/sprite_bank.dart';
 import '../world/world_camera.dart';
 import '../world/world_scene.dart';
+import '../world/world_painter.dart';
 import '../world/world_view.dart';
 import '../../config/minigames.dart';
 import '../companions/active_companion_overlay.dart';
@@ -125,6 +126,9 @@ class WorldHomeState extends ConsumerState<WorldHome>
         bank.dispose();
         return;
       }
+      town.manifest = bank.manifest;
+      final g = ref.read(gameProvider).game;
+      if (g != null) town.sync(g, ref.read(gameProvider.notifier).now);
       setState(() => _bank = bank);
     } catch (e) {
       debugPrint('Sprite bank failed to load: $e');
@@ -166,8 +170,13 @@ class WorldHomeState extends ConsumerState<WorldHome>
     'market': g.station(StationId.market).level,
   };
 
+  GameState? _prev;
+
   void _sync(GameState g) {
     final now = ref.read(gameProvider.notifier).now;
+    final prev = _prev;
+    _prev = g;
+    if (prev != null) _gainPops(prev, g);
     final ev = town.sync(g, now);
     final bank = _bank;
     if (ev.namesChanged && bank != null) {
@@ -182,6 +191,64 @@ class WorldHomeState extends ConsumerState<WorldHome>
       if (v > before) _celebrate(id, g, grew: ev.grew.contains(_spriteFor(id)));
     });
     _levels = levels;
+  }
+
+  /// When a hand cycle ends, what it made floats up, named: "+6
+  /// moonlight", "+1 dream", "+12 dreamlight" (keeper stations stay quiet).
+  void _gainPops(GameState a, GameState b) {
+    bool ended(double p0, bool r0, double p1, bool r1) =>
+        r0 && (!r1 || p1 < p0);
+    if (!b.well.keeper &&
+        ended(
+          a.well.progress,
+          a.well.running,
+          b.well.progress,
+          b.well.running,
+        )) {
+      final got = b.well.stock - a.well.stock;
+      if (got > 0) {
+        final at = TownMap.well;
+        pop(
+          '+${formatNumber(got)} moonlight',
+          WorldPoint(at.x, at.z, 1.5),
+          color: const Color(0xFFB8E8FF),
+        );
+      }
+    }
+    for (var i = 0; i < b.looms.length && i < a.looms.length; i++) {
+      final l0 = a.looms[i], l1 = b.looms[i];
+      if (l1.hasHelper ||
+          !ended(l0.progress, l0.running, l1.progress, l1.running)) {
+        continue;
+      }
+      final made = b.stats.woven - a.stats.woven;
+      final at = TownMap.loomPlots[i];
+      pop(
+        made >= 1
+            ? '+${formatNumber(made)} ${made == 1 ? 'dream' : 'dreams'}'
+            : '+dreams',
+        WorldPoint(at.x, at.z, 1.5),
+        color: Color(Engine.loomDef(b, i).color),
+      );
+    }
+    if (!b.post.keeper &&
+        ended(
+          a.post.progress,
+          a.post.running,
+          b.post.progress,
+          b.post.running,
+        )) {
+      final got = b.totalEarned - a.totalEarned;
+      if (got > 0) {
+        final at = TownMap.post;
+        pop(
+          '+${Economy.format(got, b)} dreamlight',
+          WorldPoint(at.x, at.z, 1.6),
+          color: Palette.moonGold,
+          big: true,
+        );
+      }
+    }
   }
 
   String _spriteFor(String id) {
@@ -255,19 +322,94 @@ class WorldHomeState extends ConsumerState<WorldHome>
     return home.camera.toScreen(WorldPoint(s.pos.x, s.pos.z, s.pos.y + 0.45));
   }
 
+  /// The screen point (in this widget) of map sprite [id]'s upgrade
+  /// badge, if it has one and its art is loaded (tests and Luma).
+  Offset? badgeOf(String id) {
+    final s = town.scene.byId(id);
+    if (s == null || s.fx?.badge != true || s.silhouette) return null;
+    return StationFxLayout.badge(_screenRect(s));
+  }
+
+  /// Sprite [s]'s box on screen; before its art arrives, a box of about
+  /// a building's size over its ground point.
+  Rect _screenRect(WorldSprite s) {
+    final at = home.camera.toScreen(s.pos);
+    final f = _bank?.frame(s.nameAt(0));
+    if (f != null) {
+      final scale = home.camera.spriteScale(f.info.ppu) * s.scale;
+      return f.screenRect(at, scale);
+    }
+    final z = home.camera.zoom;
+    return Rect.fromLTRB(
+      at.dx - 60 * z,
+      at.dy - 100 * z,
+      at.dx + 60 * z,
+      at.dy,
+    );
+  }
+
+  /// A badge under [p] of a station whose art isn't loaded.
+  WorldSprite? _badgeNear(Offset p) {
+    for (final s in town.scene.sprites) {
+      if (s.fx?.badge != true || !s.tappable || s.silhouette) continue;
+      if (_bank?.frame(s.nameAt(0)) != null) continue;
+      final b = StationFxLayout.badge(_screenRect(s));
+      if ((b - p).distance <= StationFxLayout.badgeHitRadius) return s;
+    }
+    return null;
+  }
+
   void _onTap(WorldHit hit) {
     switch (hit) {
+      case BadgeHit(:final sprite):
+        openCard(sprite.id);
       case SpriteHit(:final sprite):
         tapSprite(sprite.id);
       case MistHit(:final zone):
         _mistInfo(zone);
       case GroundHit(:final screen):
         final near = _nearest(screen);
+        // As on the drawn map: something alive first, then a badge.
+        final badge = near != null && near.fx == null
+            ? null
+            : _badgeNear(screen);
+        if (badge != null) {
+          openCard(badge.id);
+          return;
+        }
         if (near != null) {
           near.squashAt = _view?.time;
           tapSprite(near.id);
         }
     }
+  }
+
+  void _onLongPress(WorldHit hit) {
+    switch (hit) {
+      case BadgeHit(:final sprite) || SpriteHit(:final sprite):
+        openCard(sprite.id);
+      case GroundHit(:final screen):
+        final near = _nearest(screen);
+        if (near != null) openCard(near.id);
+      case MistHit():
+        break;
+    }
+  }
+
+  /// Opens the card of the station drawn as map sprite [id] (its upgrade
+  /// badge, a long press). Returns whether there was one.
+  bool openCard(String id) {
+    final r = id.startsWith('keeper_')
+        ? StationRef(
+            StationId.values.firstWhere(
+              (x) => x.name == id.substring(7),
+              orElse: () => StationId.well,
+            ),
+          )
+        : StationRef.fromSprite(id);
+    if (r == null) return false;
+    _open(r);
+    return true;
   }
 
   /// A tappable sprite near [p] whose art isn't loaded (slow phones):
@@ -321,6 +463,7 @@ class WorldHomeState extends ConsumerState<WorldHome>
         c.useKeeperSkill(station);
         pop('${skillName(station)}!', WorldPoint(at.x, at.z, 1.4), big: true);
         _view?.sparks(at, count: 20, color: Palette.aurora[0]);
+        return;
       }
       return _open(StationRef(station));
     }
@@ -346,56 +489,91 @@ class WorldHomeState extends ConsumerState<WorldHome>
     }
     final r = StationRef.fromSprite(id);
     if (r == null) return;
-    _act(r, g, at);
-    // In the first three guided steps a tap just does the thing; cards
-    // come in with the upgrade step.
-    if (g.tutorialStep >= 3) _open(r);
+    // 1.4: a tap only does the station's job; its card opens from the
+    // upgrade badge or a long press. Stations with no job of their own
+    // (the Boulevard, the Market ...) still open their card on a tap.
+    if (!_act(r, g, at)) _open(r);
   }
 
-  /// The station's own tap: draw, spin, send, run.
-  void _act(StationRef r, GameState g, WorldPoint at) {
+  /// Whether a tap on [r] has a job of its own.
+  static bool hasJob(StationRef r) => switch (r.station) {
+    StationId.well || StationId.looms || StationId.post => true,
+    StationId.works => true,
+    _ => false,
+  };
+
+  /// The station's own tap: draw, spin, send, run. Returns false when
+  /// the station has no job of its own (its card opens instead).
+  ///
+  /// Every pop names what it is about (1.4): the gains themselves float
+  /// up when a cycle ends (see [_gainPops]).
+  bool _act(StationRef r, GameState g, WorldPoint at) {
     final c = ref.read(gameProvider.notifier);
     final lift = WorldPoint(at.x, at.z, 1.3);
     switch (r.station) {
       case StationId.well:
         if (g.well.keeper) {
-          pop('The keeper is on it', lift);
-          return;
+          pop('The keeper draws moonlight', lift);
+          return true;
         }
         final before = c.game;
         c.tapWell();
-        if (!identical(before, c.game)) {
+        final after = c.game;
+        if (identical(before, after)) {
+          if (g.well.queued >= StationState.maxQueue) {
+            pop('Moonlight queue full', lift, color: Palette.textDim);
+          } else {
+            pop('Bucket full of moonlight', lift, color: Palette.textDim);
+          }
+        } else if (after.well.queued > g.well.queued) {
+          pop('Queued moonlight ${after.well.queued}/3', lift);
+        } else {
           _view?.sparks(
             WorldPoint(at.x, at.z, 0.4),
             count: 18,
             color: const Color(0xFF8FD8FF),
             cap: budget.particleCap,
           );
-          pop('Splash!', lift, color: const Color(0xFFB8E8FF));
-        } else if (g.well.running) {
-          pop('Drawing…', lift);
+          pop('Drawing moonlight', lift, color: const Color(0xFFB8E8FF));
         }
       case StationId.looms:
         final l = g.looms[r.loom];
-        if (!l.owned || l.hasHelper) return;
+        // An empty plot has no job yet: its card (Build) opens.
+        if (!l.owned) return false;
+        if (l.hasHelper) {
+          pop('${Engine.loomDef(g, r.loom).helperName} spins dreams', lift);
+          return true;
+        }
+        final color = Color(Engine.loomDef(g, r.loom).color);
         final before = c.game;
         c.tapLoom(r.loom);
-        if (!identical(before, c.game)) {
-          _view?.sparks(
-            at,
-            count: 14,
-            color: Color(Engine.loomDef(g, r.loom).color),
-            cap: budget.particleCap,
-          );
-          pop('Spin!', lift, color: Color(Engine.loomDef(g, r.loom).color));
-        } else if (g.well.stock <= 0) {
-          pop('Needs moonlight', lift, color: Palette.textDim);
+        final after = c.game;
+        if (identical(before, after)) {
+          if (l.queued >= StationState.maxQueue) {
+            pop('Dream queue full', lift, color: Palette.textDim);
+          } else if (g.well.stock <= 0) {
+            pop('Needs moonlight', lift, color: Palette.textDim);
+          }
+        } else if (after.looms[r.loom].queued > l.queued) {
+          pop('Queued dream ${after.looms[r.loom].queued}/3', lift);
+        } else {
+          _view?.sparks(at, count: 14, color: color, cap: budget.particleCap);
+          pop('Spinning a dream', lift, color: color);
         }
       case StationId.post:
-        if (!Pipeline.postOpen(g) || g.post.keeper) return;
+        if (!Pipeline.postOpen(g) || g.post.keeper) return true;
         final before = c.game;
         c.tapPost();
-        if (!identical(before, c.game)) {
+        final after = c.game;
+        if (identical(before, after)) {
+          if (g.post.queued >= StationState.maxQueue) {
+            pop('Delivery queue full', lift, color: Palette.textDim);
+          } else if (g.porch <= 0) {
+            pop('No dreams to deliver', lift, color: Palette.textDim);
+          }
+        } else if (after.post.queued > g.post.queued) {
+          pop('Queued delivery ${after.post.queued}/3', lift);
+        } else {
           _view?.sparks(
             at,
             count: 16,
@@ -404,20 +582,19 @@ class WorldHomeState extends ConsumerState<WorldHome>
             speed: 300,
           );
           pop(
-            '+${formatNumber(Pipeline.roundLoad(g))} sent',
+            '${formatNumber(Pipeline.roundLoad(g))} dreams sent',
             lift,
             color: Palette.moonGold,
           );
-        } else if (g.porch <= 0) {
-          pop('Porches empty', lift, color: Palette.textDim);
         }
       case StationId.works:
         final before = c.game;
         c.runLine();
-        if (!identical(before, c.game)) pop('Line running!', lift);
+        if (!identical(before, c.game)) pop('Line running: polish', lift);
       default:
-        break;
+        return false;
     }
+    return true;
   }
 
   void _open(StationRef r) {
@@ -525,6 +702,7 @@ class WorldHomeState extends ConsumerState<WorldHome>
                     camera: home.camera,
                     budget: budget,
                     onTap: _onTap,
+                    onLongPress: _onLongPress,
                     frozenTime: widget.animate ? null : 2.3,
                     semanticLabel: 'Town map',
                   ),
@@ -535,7 +713,18 @@ class WorldHomeState extends ConsumerState<WorldHome>
                 behavior: HitTestBehavior.translucent,
                 onTapUp: (d) {
                   final near = _nearestAny(d.localPosition);
+                  final alive =
+                      near != null && town.scene.byId(near)?.fx == null;
+                  final badge = alive ? null : _badgeNear(d.localPosition);
+                  if (badge != null) {
+                    openCard(badge.id);
+                    return;
+                  }
                   if (near != null) tapSprite(near);
+                },
+                onLongPressStart: (d) {
+                  final near = _nearestAny(d.localPosition);
+                  if (near != null) openCard(near);
                 },
               ),
             ),
@@ -755,7 +944,10 @@ class _PopPainter extends CustomPainter {
   bool shouldRepaint(_PopPainter old) => true;
 }
 
-/// The station card in a panel sliding up from the bottom of the map.
+/// The station card in a panel sliding up from the bottom of the map, at
+/// one of three sizes (1.4): full, a peek strip (name, level, one Upgrade
+/// button and its price), or closed. Swipe it up or down, or use the
+/// chevron; the last size is kept for the session.
 class StationPanel extends ConsumerWidget {
   const StationPanel({super.key, required this.home});
 
@@ -765,61 +957,77 @@ class StationPanel extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final selected = home.selected;
     final generation = home.cardGeneration;
+    final size = home.panelSize;
     final reduce = MediaQuery.maybeDisableAnimationsOf(context) ?? false;
     final maxH = MediaQuery.sizeOf(context).height * 0.5;
-    return AnimatedSwitcher(
-      duration: Duration(milliseconds: reduce ? 0 : 260),
-      switchInCurve: Curves.easeOutCubic,
-      transitionBuilder: (child, a) => SlideTransition(
-        position: Tween(begin: const Offset(0, 1), end: Offset.zero).animate(a),
-        child: child,
-      ),
-      child: selected == null
-          ? const SizedBox.shrink(key: ValueKey('no-card'))
-          : GestureDetector(
-              key: ValueKey('panel-${selected.spriteId}'),
-              onVerticalDragEnd: (d) {
-                if ((d.primaryVelocity ?? 0) > 300) home.select(null);
-              },
-              child: Container(
-                key: const Key('station-panel'),
-                constraints: BoxConstraints(maxHeight: maxH),
-                decoration: BoxDecoration(
-                  color: Palette.card.withValues(alpha: 0.97),
-                  borderRadius: const BorderRadius.vertical(
-                    top: Radius.circular(22),
+    final Widget child;
+    if (selected == null) {
+      child = const SizedBox.shrink(key: ValueKey('no-card'));
+    } else {
+      Widget guide(Widget c) => GuideScope(
+        upgradeKey: home.upgradeKey,
+        hireKey: home.hireKey,
+        changes: home,
+        current: () => home.cardGeneration == generation,
+        child: c,
+      );
+      final peek = size == PanelSize.peek;
+      child = GestureDetector(
+        key: ValueKey('panel-${selected.spriteId}-${size.name}'),
+        onVerticalDragEnd: (d) {
+          final v = d.primaryVelocity ?? 0;
+          if (v > 300) home.shrinkPanel();
+          if (v < -300) home.growPanel();
+        },
+        child: Container(
+          key: const Key('station-panel'),
+          constraints: BoxConstraints(maxHeight: maxH),
+          decoration: BoxDecoration(
+            color: Palette.card.withValues(alpha: 0.97),
+            borderRadius: const BorderRadius.vertical(top: Radius.circular(22)),
+            border: Border(
+              top: BorderSide(color: Palette.moonGold.withValues(alpha: 0.5)),
+            ),
+            boxShadow: const [
+              BoxShadow(color: Color(0x88000010), blurRadius: 20),
+            ],
+          ),
+          child: peek
+              ? guide(
+                  PeekCard(
+                    selected: selected,
+                    onGrow: home.growPanel,
+                    onClose: () => home.select(null),
                   ),
-                  border: Border(
-                    top: BorderSide(
-                      color: Palette.moonGold.withValues(alpha: 0.5),
-                    ),
-                  ),
-                  boxShadow: const [
-                    BoxShadow(color: Color(0x88000010), blurRadius: 20),
-                  ],
-                ),
-                child: Column(
+                )
+              : Column(
                   mainAxisSize: MainAxisSize.min,
                   children: [
-                    Container(
-                      margin: const EdgeInsets.only(top: 6),
-                      width: 40,
-                      height: 4,
-                      decoration: BoxDecoration(
-                        color: Palette.textDim,
-                        borderRadius: BorderRadius.circular(2),
+                    Semantics(
+                      button: true,
+                      label: 'Make the card smaller',
+                      excludeSemantics: true,
+                      child: InkResponse(
+                        key: const Key('panel-peek'),
+                        onTap: home.shrinkPanel,
+                        radius: 28,
+                        child: const SizedBox(
+                          width: 64,
+                          height: 22,
+                          child: Icon(
+                            Icons.keyboard_arrow_down_rounded,
+                            color: Palette.textDim,
+                            size: 22,
+                          ),
+                        ),
                       ),
                     ),
                     Flexible(
                       child: SingleChildScrollView(
                         key: const Key('station-panel-scroll'),
-                        padding: const EdgeInsets.fromLTRB(16, 2, 8, 14),
-                        child: GuideScope(
-                          upgradeKey: home.upgradeKey,
-                          hireKey: home.hireKey,
-                          changes: home,
-                          current: () => home.cardGeneration == generation,
-                          child: StationCard(
+                        padding: const EdgeInsets.fromLTRB(16, 0, 8, 14),
+                        child: guide(
+                          StationCard(
                             selected: selected,
                             onClose: () => home.select(null),
                             onGo: (r) {
@@ -835,8 +1043,24 @@ class StationPanel extends ConsumerWidget {
                     ),
                   ],
                 ),
-              ),
-            ),
+        ),
+      );
+    }
+    return AnimatedSwitcher(
+      duration: Duration(milliseconds: reduce ? 0 : 220),
+      switchInCurve: Curves.easeOutCubic,
+      transitionBuilder: (child, a) => SizeTransition(
+        sizeFactor: a,
+        alignment: Alignment.bottomCenter,
+        child: SlideTransition(
+          position: Tween(
+            begin: const Offset(0, 0.3),
+            end: Offset.zero,
+          ).animate(a),
+          child: child,
+        ),
+      ),
+      child: child,
     );
   }
 }

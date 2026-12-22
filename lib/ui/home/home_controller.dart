@@ -8,6 +8,10 @@ import 'station_cards.dart';
 import 'town_map.dart';
 import 'world_home.dart';
 
+/// How much of a station card shows (1.4): all of it, a strip with the
+/// name and one Upgrade button, or nothing.
+enum PanelSize { full, peek, closed }
+
 /// Shared by the world, its station panel, the HUD and Luma's guide: the
 /// camera, which station card is open, and the keys the guide points at.
 class HomeController extends ChangeNotifier {
@@ -40,13 +44,48 @@ class HomeController extends ChangeNotifier {
   int get cardGeneration => _generation;
   StationRef? get selected => _selected;
 
-  /// Opens [r]'s card (or closes the panel with null).
+  PanelSize _size = PanelSize.full;
+
+  /// The size a card opens at: the last open size this session (full or
+  /// peek).
+  PanelSize _open = PanelSize.full;
+
+  /// How much of the card shows ([PanelSize.closed] when none is open).
+  PanelSize get panelSize => _selected == null ? PanelSize.closed : _size;
+
+  /// The size the next card opens at.
+  PanelSize get openSize => _open;
+
+  /// Opens [r]'s card (or closes the panel with null), at the size last
+  /// used.
   void select(StationRef? r) {
     if (r == _selected) return;
     _selected = r;
+    if (r != null) _size = _open;
     _generation++;
     notifyListeners();
   }
+
+  /// Grows or shrinks the open card; [PanelSize.closed] closes it. Full
+  /// and peek are remembered for the next card.
+  void setPanelSize(PanelSize size) {
+    if (size == PanelSize.closed) {
+      select(null);
+      return;
+    }
+    _open = size;
+    if (_size == size) return;
+    _size = size;
+    notifyListeners();
+  }
+
+  /// One step smaller (a swipe down): full to peek, peek to closed.
+  void shrinkPanel() => setPanelSize(
+    panelSize == PanelSize.full ? PanelSize.peek : PanelSize.closed,
+  );
+
+  /// One step bigger (a swipe up, the chevron).
+  void growPanel() => setPanelSize(PanelSize.full);
 
   /// Glides the camera to [p] (at [zoom], if given).
   void flyTo(WorldPoint p, {double? zoom, Duration? duration}) {

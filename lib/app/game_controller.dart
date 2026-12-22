@@ -957,9 +957,15 @@ class GameController extends Notifier<AppModel> {
     if (skipped) {
       skipTutorial();
     }
-    for (final id in const ['well', 'loom', 'post', 'upgrades']) {
-      _apply((g) => Engine.markLessonSeen(g, id));
-    }
+    // All four in one change: a listener that looks for a due lesson
+    // between them would otherwise start the loom's lesson again.
+    _apply((g) {
+      var next = g;
+      for (final id in const ['well', 'loom', 'post', 'upgrades']) {
+        next = Engine.markLessonSeen(next, id);
+      }
+      return next;
+    });
     unawaited(_save());
   }
 

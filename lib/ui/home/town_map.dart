@@ -1,12 +1,15 @@
 import 'dart:math' as math;
 import 'dart:ui';
 
+import 'package:material_ui/material_ui.dart' show Icons;
+
 import '../../config/stations.dart';
 import '../../config/towns.dart';
 import '../../game/engine/economy.dart';
 import '../../game/engine/engine.dart';
 import '../../game/model/game_state.dart';
 import '../world/sprite_catalog.dart';
+import '../world/sprite_manifest.dart';
 import '../world/world_camera.dart';
 import '../world/world_scene.dart';
 
@@ -134,9 +137,57 @@ abstract final class TownMap {
       ? 2
       : 1;
 
-  /// Moon Well look: the plain well until level 10.
+  /// Moon Well look without the tier art: the plain well until level 10.
   static String wellSprite(int level) =>
       level >= 10 ? 'moon_well' : 'moon_well_basic';
+
+  /// On-map width (full-size pixels) of each station's first look; every
+  /// later look is [tierGrowth] wider. The tier art itself grows much
+  /// more than that (a loom's fifth look is almost three times its first),
+  /// which would swallow the neighbouring plots, so it is drawn at this
+  /// size instead.
+  static const Map<StationId, double> tierBaseWidth = {
+    StationId.well: 560,
+    StationId.looms: 540,
+    StationId.post: 580,
+  };
+  static const double tierGrowth = 0.12;
+
+  /// The look of flow station [id] at [level]: `<base>_t<tier>` when the
+  /// art is in [manifest] (Village only; other towns keep their own
+  /// workshops), else [fallback] drawn [Tiers.fallbackScaleStep] bigger
+  /// per tier. Returns the sprite, its scale and its turning layer (crank
+  /// or wheel), if any.
+  static ({String sprite, double scale, String? turning}) tierLook(
+    StationId id,
+    int level, {
+    required String fallback,
+    double fallbackScale = 1,
+    SpriteManifest? manifest,
+    bool village = true,
+  }) {
+    final tier = Tiers.of(level);
+    final name = '${Tiers.spriteBase[id]}_t$tier';
+    final info = village ? manifest?.sprites[name] : null;
+    if (info == null) {
+      return (
+        sprite: fallback,
+        scale: fallbackScale * (1 + Tiers.fallbackScaleStep * (tier - 1)),
+        turning: null,
+      );
+    }
+    final want = tierBaseWidth[id]! * (1 + tierGrowth * (tier - 1));
+    final layer = switch (id) {
+      StationId.well => '${name}_crank',
+      StationId.looms => '${name}_wheel',
+      _ => null,
+    };
+    return (
+      sprite: name,
+      scale: want / info.width,
+      turning: layer != null && manifest!.contains(layer) ? layer : null,
+    );
+  }
 
   /// The loom workshop sprite for [town] at [tier].
   static String workshopSprite(GameState g, int tier) =>
@@ -222,8 +273,10 @@ class _Want {
     this.overMist = false,
     this.opacity = 1,
     this.label,
+    this.fx,
   });
 
+  final StationFx? fx;
   final String id;
   final WorldPoint pos;
   final String? sprite;
@@ -265,6 +318,10 @@ class TownScene {
   }
 
   late final WorldScene scene;
+
+  /// The sprite manifest, once the bank is loaded: tier art is used when
+  /// it is listed here.
+  SpriteManifest? manifest;
   final _grounds = <GroundPatch>[];
   final _open = <DistrictId>{};
   final _tiers = <String, String>{};
@@ -343,15 +400,27 @@ class TownScene {
     List<_WalkerWant> walkers,
   ) {
     final wellLevel = StationRules.level(g, StationId.well);
+    final village = g.townDef.twist == TownTwist.hearth;
+    final wellLook = TownMap.tierLook(
+      StationId.well,
+      wellLevel,
+      fallback: TownMap.wellSprite(wellLevel),
+      manifest: manifest,
+      village: village,
+    );
     out.add(
       _Want(
         'well',
         TownMap.well,
-        sprite: TownMap.wellSprite(wellLevel),
+        sprite: wellLook.sprite,
+        scale: wellLook.scale,
         glow: 0.55,
         pulse: 0.2,
         tappable: true,
-        label: 'Moon Well, level $wellLevel',
+        label:
+            'Moon Well, level $wellLevel, '
+            '${Tiers.name(StationId.well, Tiers.of(wellLevel))}',
+        fx: _wellFx(g, now)..turning = wellLook.turning,
       ),
     );
     // Owned looms at their tier, and the next one as a ghostly plot.
@@ -366,26 +435,51 @@ class TownScene {
           _Want(
             'loom_$i',
             TownMap.loomPlots[i],
-            sprite: TownMap.workshopSprite(g, 1),
+            sprite: TownMap.tierLook(
+              StationId.looms,
+              1,
+              fallback: TownMap.workshopSprite(g, 1),
+              manifest: manifest,
+              village: village,
+            ).sprite,
             tint: Color(def.color),
             opacity: 0.42,
             glow: 0,
-            scale: 0.9,
+            scale:
+                0.9 *
+                TownMap.tierLook(
+                  StationId.looms,
+                  1,
+                  fallback: TownMap.workshopSprite(g, 1),
+                  manifest: manifest,
+                  village: village,
+                ).scale,
             tappable: true,
             label: 'Empty plot: build the ${def.name} loom',
           ),
         );
         continue;
       }
+      final look = TownMap.tierLook(
+        StationId.looms,
+        l.level,
+        fallback: TownMap.workshopSprite(g, TownMap.loomTier(l.level)),
+        manifest: manifest,
+        village: village,
+      );
       out.add(
         _Want(
           'loom_$i',
           TownMap.loomPlots[i],
-          sprite: TownMap.workshopSprite(g, TownMap.loomTier(l.level)),
+          sprite: look.sprite,
+          scale: look.scale,
           tint: Color(def.color),
           glow: l.running || l.hasHelper ? 1 : 0.7,
           tappable: true,
-          label: '${def.name} loom, level ${l.level}',
+          label:
+              '${def.name} loom, level ${l.level}, '
+              '${Tiers.name(StationId.looms, Tiers.of(l.level))}',
+          fx: _loomFx(g, i)..turning = look.turning,
         ),
       );
       if (l.hasHelper) {
@@ -406,14 +500,25 @@ class TownScene {
     }
     if (Pipeline.postOpen(g)) {
       final level = StationRules.level(g, StationId.post);
+      final look = TownMap.tierLook(
+        StationId.post,
+        level,
+        fallback: 'dream_post',
+        fallbackScale: 0.82,
+        manifest: manifest,
+        village: village,
+      );
       out.add(
         _Want(
           'post',
           TownMap.post,
-          sprite: 'dream_post',
-          scale: 0.82 + 0.03 * math.min(level, 6),
+          sprite: look.sprite,
+          scale: look.scale,
           tappable: true,
-          label: 'Dream Post, level $level',
+          label:
+              'Dream Post, level $level, '
+              '${Tiers.name(StationId.post, Tiers.of(level))}',
+          fx: _postFx(g),
         ),
       );
     } else {
@@ -421,9 +526,23 @@ class TownScene {
         _Want(
           'post',
           TownMap.post,
-          sprite: 'dream_post',
+          sprite: TownMap.tierLook(
+            StationId.post,
+            1,
+            fallback: 'dream_post',
+            fallbackScale: 0.82,
+            manifest: manifest,
+            village: village,
+          ).sprite,
           silhouette: true,
-          scale: 0.82,
+          scale: TownMap.tierLook(
+            StationId.post,
+            1,
+            fallback: 'dream_post',
+            fallbackScale: 0.82,
+            manifest: manifest,
+            village: village,
+          ).scale,
           label: 'The Dream Post (soon)',
         ),
       );
@@ -531,6 +650,96 @@ class TownScene {
     );
   }
 
+  // ------------------------------------------------------------ station fx
+
+  /// The Moon Well's live layer: drawing, its bucket, and whether it wants
+  /// a tap.
+  StationFx _wellFx(GameState g, DateTime now) {
+    final w = g.well;
+    final cap = Pipeline.wellCap(g);
+    final fx = StationFx(StationFxKind.well)
+      ..working = w.running || w.keeper
+      ..progress = w.keeper
+          ? 0
+          : (w.progress / Stations.wellCycleSeconds).clamp(0.0, 1.0)
+      ..fill = cap <= 0 ? 0 : (w.stock / cap).clamp(0.0, 1.0)
+      ..color = const Color(0xFF8FD8FF)
+      ..queued = w.keeper ? 0 : w.queued
+      ..keeper = w.keeper
+      ..skillReady =
+          w.keeper && StationRules.canUseSkill(g, StationId.well, now)
+      ..icon = Icons.water_drop_rounded.codePoint
+      ..badge = true
+      ..badgeGold = StationRules.canBuyLevel(g, StationId.well);
+    if (!w.keeper && !w.running && w.queued == 0 && w.stock < cap) {
+      fx.ready = ReadyKind.ready;
+    }
+    return fx;
+  }
+
+  /// A loom's live layer: its wheel and the moonlight thread from the
+  /// well, the spin ring, queued spins, and ready or "needs moonlight".
+  StationFx _loomFx(GameState g, int i) {
+    final l = g.looms[i];
+    final cycle = Economy.milestoneEffect(
+      Engine.loomDef(g, i),
+      math.max(1, l.level),
+    ).cycle;
+    final fx = StationFx(StationFxKind.loom)
+      ..working = l.running || l.hasHelper
+      ..progress = l.hasHelper ? 0 : (l.progress / cycle).clamp(0.0, 1.0)
+      ..color = Color(Engine.loomDef(g, i).color)
+      ..queued = l.hasHelper ? 0 : l.queued
+      ..keeper = l.hasHelper
+      ..from = TownMap.well
+      ..icon = Icons.autorenew_rounded.codePoint
+      ..badge = true
+      ..badgeGold = Engine.canBuy(g, i, BuyMode.x1);
+    if (!l.hasHelper && !l.running && l.queued == 0) {
+      if (g.well.stock > 0) {
+        fx.ready = ReadyKind.ready;
+      } else if (!g.well.running && g.well.queued == 0) {
+        fx
+          ..ready = ReadyKind.blocked
+          ..need = 'Needs moonlight'
+          ..needFrom = TownMap.well;
+      }
+    }
+    return fx;
+  }
+
+  /// The Dream Post's live layer: letters flying, the round's ring, and
+  /// ready or "needs dreams".
+  StationFx _postFx(GameState g) {
+    final p = g.post;
+    final fx = StationFx(StationFxKind.post)
+      ..working = p.running || (p.keeper && g.porch > 0)
+      ..progress = p.keeper
+          ? 0
+          : (p.progress / Pipeline.tripSeconds(g)).clamp(0.0, 1.0)
+      ..fill = (g.porch / math.max(1e-9, Pipeline.porchCap(g))).clamp(0.0, 1.0)
+      ..color = const Color(0xFFF6C75A)
+      ..queued = p.keeper ? 0 : p.queued
+      ..keeper = p.keeper
+      ..icon = Icons.mail_rounded.codePoint
+      ..badge = true
+      ..badgeGold =
+          StationRules.canBuyLevel(g, StationId.post) ||
+          (StationRules.carrierCost(g) ?? double.infinity) <= g.dreamlight;
+    if (!p.keeper && !p.running && p.queued == 0) {
+      if (g.porch > 0) {
+        fx.ready = ReadyKind.ready;
+      } else if (!g.looms.any((l) => l.running || l.hasHelper)) {
+        final first = g.looms.indexWhere((l) => l.owned);
+        fx
+          ..ready = ReadyKind.blocked
+          ..need = 'Needs dreams'
+          ..needFrom = TownMap.loomPlots[math.max(0, first)];
+      }
+    }
+    return fx;
+  }
+
   // ------------------------------------------------------------ districts
 
   void _district(
@@ -559,6 +768,12 @@ class TownScene {
             sprite: 'loomworks_hall_$hallTier',
             tappable: true,
             label: 'Loomworks hall',
+            fx: StationFx(StationFxKind.post)
+              ..badge = true
+              ..badgeGold = Machine.values.any((m) {
+                final c = StationRules.machineCost(g, m);
+                return c != null && c <= g.dreamlight;
+              }),
           ),
         );
         final spots = [at(1.7, 0.2), at(0.3, 1.7), at(-1.9, 1.0)];
@@ -1072,7 +1287,7 @@ class TownScene {
             overMist: w.overMist,
             opacity: w.opacity,
             semanticLabel: w.label,
-          ),
+          )..fx = w.fx,
         );
         continue;
       }
@@ -1090,12 +1305,35 @@ class TownScene {
         ..silhouette = w.silhouette
         ..overMist = w.overMist
         ..opacity = w.opacity
-        ..semanticLabel = w.label;
+        ..semanticLabel = w.label
+        ..fx = _mergeFx(s.fx, w.fx);
       keep.add(s);
     }
     scene.sprites
       ..clear()
       ..addAll(keep);
+  }
+
+  /// Keeps the bubble's bounce clock when a station's fx is refreshed.
+  static StationFx? _mergeFx(StationFx? old, StationFx? next) {
+    if (next == null || old == null || old.kind != next.kind) return next;
+    old
+      ..working = next.working
+      ..progress = next.progress
+      ..fill = next.fill
+      ..color = next.color
+      ..queued = next.queued
+      ..ready = next.ready
+      ..icon = next.icon
+      ..need = next.need
+      ..needFrom = next.needFrom
+      ..keeper = next.keeper
+      ..skillReady = next.skillReady
+      ..badge = next.badge
+      ..badgeGold = next.badgeGold
+      ..from = next.from
+      ..turning = next.turning;
+    return old;
   }
 
   void _applyWalkers(List<_WalkerWant> wants) {

@@ -301,6 +301,34 @@ class AppHarness {
     return true;
   }
 
+  /// Opens map sprite [id]'s card like a player (1.4): brings it into
+  /// view, then taps its upgrade badge (a long press when its art is not
+  /// loaded). False when it is not on the map.
+  Future<bool> openCard(WidgetTester tester, String id) async {
+    final w = _world;
+    if (w == null || w.town.scene.byId(id) == null) return false;
+    // Bring it into the clear band first (tapMap's pan) without tapping.
+    final home = w.widget.home;
+    if (container.read(gameProvider).tab != 0) await openTab(tester, 'Town');
+    final view = tester.getSize(find.byType(WorldHome));
+    final topLeft = tester.getTopLeft(find.byType(WorldHome));
+    final at = w.screenOf(id);
+    final want = Offset(view.width / 2, view.height * 0.45);
+    if (at != null) {
+      home.camera.panBy(want - at);
+      await tester.pump();
+    }
+    final badge = w.badgeOf(id);
+    if (badge != null) {
+      await tester.tapAt(topLeft + badge);
+    } else {
+      w.openCard(id);
+    }
+    await tester.pump();
+    await settle(tester);
+    return true;
+  }
+
   /// Plays Luma's guide like a player who follows the finger: taps the
   /// circled thing when she waits for it, else taps to read on. Returns
   /// whether a guide step was showing.
@@ -342,9 +370,13 @@ class AppHarness {
 
   /// One level for loom [i] from its card on the map.
   Future<void> levelLoom(WidgetTester tester, int i) async {
-    await tapMap(tester, 'loom_$i');
-    await settle(tester);
-    await tap(tester, 'card-up-x1');
+    await openCard(tester, 'loom_$i');
+    if (container.read(gameProvider).game != null &&
+        find.byKey(const Key('card-up-x1')).evaluate().isEmpty) {
+      await tap(tester, 'peek-up');
+    } else {
+      await tap(tester, 'card-up-x1');
+    }
   }
 
   /// Skips the opening story when it shows.

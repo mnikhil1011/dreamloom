@@ -72,6 +72,13 @@ class WorldSprite {
   /// When a tap squash started (scene seconds), or null.
   double? squashAt;
 
+  /// A station's working animation, ring, queue pips, ready bubble and
+  /// upgrade badge (null for everything else).
+  StationFx? fx;
+
+  /// When a tier-up show started (scene seconds), or null.
+  double? tierUpAt;
+
   /// A per-sprite phase so flickers and bobs are not in lockstep.
   late final double phase = (id.hashCode & 0xffff) / 0xffff * math.pi * 2;
 
@@ -100,6 +107,22 @@ class WorldSprite {
     return (1 + 0.12 * w, 1 - 0.14 * w);
   }
 
+  /// The pop-in scale of a tier-up show at [t]: scaffolding for 0.5 s,
+  /// the old building out (0.3 s), the new one in with an overshoot
+  /// (0.4 s), then it settles (1 outside the show).
+  double tierUpScale(double t) {
+    final s = tierUpAt;
+    if (s == null) return 1;
+    final k = t - s;
+    if (k < 0.5 || k >= 1.6) return 1;
+    if (k < 0.8) return 1 - 0.25 * ((k - 0.5) / 0.3);
+    if (k < 1.2) {
+      final u = (k - 0.8) / 0.4;
+      return 0.75 + 0.45 * math.sin(u * math.pi / 2) - 0.2 * u * u;
+    }
+    return 1 + 0.05 * math.sin((k - 1.2) / 0.4 * math.pi);
+  }
+
   /// Glow strength with flicker and pulse at time [t].
   double glowAt(double t) {
     if (glow <= 0) return 0;
@@ -114,6 +137,79 @@ class WorldSprite {
     }
     if (pulse > 0) g *= 1 - pulse * (0.5 + 0.5 * math.sin(t * 1.4 + phase));
     return g;
+  }
+}
+
+/// What a hand-run station's bubble says.
+enum ReadyKind {
+  /// Nothing to show (busy, or a keeper runs it).
+  none,
+
+  /// Free and it has what it needs: tap me!
+  ready,
+
+  /// Free but missing an input ([StationFx.need]).
+  blocked,
+}
+
+/// Which working animation a station plays.
+enum StationFxKind { well, loom, post }
+
+/// The live layer over a station (1.4): what it is doing and whether it
+/// wants the player. Set by the town sync; the bubble's start time is
+/// kept by the painter (for its bounce).
+class StationFx {
+  StationFx(this.kind);
+
+  final StationFxKind kind;
+
+  /// A cycle runs (by hand or by its keeper).
+  bool working = false;
+
+  /// 0 to 1 through the current hand cycle (the ring round its base).
+  double progress = 0;
+
+  /// How full the station's store is (the well bucket's gauge), 0 to 1.
+  double fill = 0;
+  Color color = const Color(0xFFFFE7A3);
+
+  /// Taps saved while busy (the pips).
+  int queued = 0;
+  ReadyKind ready = ReadyKind.none;
+
+  /// The ready bubble's icon (a Material icon code point).
+  int icon = 0;
+
+  /// What a blocked station needs ("Needs moonlight") and where that
+  /// comes from (the arrow).
+  String? need;
+  WorldPoint? needFrom;
+
+  /// A keeper runs it (no bubble; a ready skill glows instead).
+  bool keeper = false;
+  bool skillReady = false;
+
+  /// The upgrade badge: shown, and gold when an upgrade is affordable.
+  bool badge = false;
+  bool badgeGold = false;
+
+  /// Where the thread to a loom starts (the Moon Well).
+  WorldPoint? from;
+
+  /// The turning layer (crank or wheel) drawn over the building while it
+  /// works, if the art has one.
+  String? turning;
+
+  /// Scene time the current bubble appeared.
+  double? readyAt;
+  ReadyKind _shown = ReadyKind.none;
+
+  /// Starts the bubble's bounce when [ready] changes (called at paint).
+  void syncBubble(double t) {
+    if (ready != _shown) {
+      _shown = ready;
+      readyAt = ready == ReadyKind.none ? null : t;
+    }
   }
 }
 
@@ -282,6 +378,8 @@ class WorldScene {
     for (final s in [...sprites, ...walkers]) {
       if (s.sprite != null) yield s.sprite!;
       if (s.frames != null) yield* s.frames!;
+      final turning = s.fx?.turning;
+      if (turning != null) yield turning;
       if (s is Walker) yield s.idle;
     }
   }

@@ -23,6 +23,7 @@ class SpriteInfo {
     this.roof = false,
     this.group = '',
     this.caption,
+    this.pivot,
   });
 
   factory SpriteInfo.fromJson(String name, Map<String, Object?> j) {
@@ -38,6 +39,13 @@ class SpriteInfo {
       roof: j['roof'] == true,
       group: (j['group'] as String?) ?? '',
       caption: j['caption'] as String?,
+      pivot: switch (j['pivot']) {
+        final List<Object?> p when p.length == 2 => Offset(
+          (p[0]! as num).toDouble(),
+          (p[1]! as num).toDouble(),
+        ),
+        _ => null,
+      },
     );
   }
 
@@ -59,6 +67,10 @@ class SpriteInfo {
 
   /// Story frames carry their caption here (not baked into the picture).
   final String? caption;
+
+  /// Turning layers (a well crank, a loom wheel): the pixel they rotate
+  /// about. Their [anchor] is the building's ground point.
+  final Offset? pivot;
 
   String get _stem => file.substring(0, file.length - 4);
 
