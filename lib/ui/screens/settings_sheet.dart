@@ -82,6 +82,12 @@ class _SettingsSheetState extends ConsumerState<SettingsSheet> {
                 st.scientific,
                 (v) => c.updateSettings((s) => s.copyWith(scientific: v)),
               ),
+              toggle(
+                'set-goal-chips',
+                'Show goal chips on the map',
+                st.goalChips,
+                (v) => c.updateSettings((s) => s.copyWith(goalChips: v)),
+              ),
               const CloudSaveTile(),
               const Divider(),
               ListTile(

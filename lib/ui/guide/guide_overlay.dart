@@ -114,6 +114,7 @@ class GuideOverlay extends StatefulWidget {
     this.step,
     this.onStepDone,
     this.onSkip,
+    this.onSettings,
     this.skipLabel = 'Skip',
   });
 
@@ -123,6 +124,9 @@ class GuideOverlay extends StatefulWidget {
   final GuideStep? step;
   final VoidCallback? onStepDone;
   final VoidCallback? onSkip;
+
+  /// A Settings button beside Skip, if given.
+  final VoidCallback? onSettings;
   final String skipLabel;
 
   @override
@@ -138,6 +142,13 @@ class GuideOverlayState extends State<GuideOverlay>
   Rect? _target;
   int _line = 0;
   bool _typed = false;
+
+  /// The player closed Luma's speech bubble for this step (her finger
+  /// stays on the target).
+  bool _bubbleHidden = false;
+
+  /// Whether the bubble is closed (tests).
+  bool get bubbleHidden => _bubbleHidden;
 
   /// The cut-out now, in overlay coordinates (tests).
   Rect? get target => _target;
@@ -169,6 +180,7 @@ class GuideOverlayState extends State<GuideOverlay>
       _line = 0;
       _typed = false;
       _target = null;
+      _bubbleHidden = false;
     }
     // Only tick (follow the target) while there is a step to show.
     if (widget.step != null && !_ticker.isActive) _ticker.start();
@@ -308,7 +320,7 @@ class GuideOverlayState extends State<GuideOverlay>
             ),
           ),
           if (hole != null) _finger(hole, reduce),
-          _luma(step, hole),
+          if (_bubbleHidden) _reopen(step, hole) else _luma(step, hole),
           _skipButton(),
         ],
       ],
@@ -430,6 +442,48 @@ class GuideOverlayState extends State<GuideOverlay>
         ),
       ],
     );
+    final closable = Stack(
+      clipBehavior: Clip.none,
+      children: [
+        bubble,
+        Positioned(
+          right: -6,
+          top: -14,
+          child: Semantics(
+            button: true,
+            label: 'Hide Luma',
+            excludeSemantics: true,
+            child: GestureDetector(
+              key: const Key('guide-bubble-close'),
+              behavior: HitTestBehavior.opaque,
+              onTap: () => setState(() => _bubbleHidden = true),
+              child: SizedBox(
+                width: 48,
+                height: 48,
+                child: Center(
+                  child: Container(
+                    width: 26,
+                    height: 26,
+                    decoration: BoxDecoration(
+                      color: const Color(0xEE1B1842),
+                      shape: BoxShape.circle,
+                      border: Border.all(
+                        color: Palette.moonGold.withValues(alpha: 0.6),
+                      ),
+                    ),
+                    child: const Icon(
+                      Icons.close_rounded,
+                      size: 16,
+                      color: Palette.text,
+                    ),
+                  ),
+                ),
+              ),
+            ),
+          ),
+        ),
+      ],
+    );
     // Never over the target: big text or a small screen shrinks the
     // bubble to the room between the target and the screen edge.
     final topEdge = pad.top + 64;
@@ -452,7 +506,33 @@ class GuideOverlayState extends State<GuideOverlay>
           child: FittedBox(
             fit: BoxFit.scaleDown,
             alignment: top ? Alignment.topLeft : Alignment.bottomLeft,
-            child: SizedBox(width: size.width - 28, child: bubble),
+            child: SizedBox(width: size.width - 28, child: closable),
+          ),
+        ),
+      ),
+    );
+  }
+
+  /// With the bubble closed: a small Luma in the corner brings it back.
+  Widget _reopen(GuideStep step, Rect? hole) {
+    final size = MediaQuery.sizeOf(context);
+    final pad = MediaQuery.paddingOf(context);
+    final top = hole != null && hole.center.dy > size.height * 0.5;
+    return Positioned(
+      left: 14,
+      top: top ? pad.top + 64 : null,
+      bottom: top ? null : pad.bottom + 28,
+      child: Semantics(
+        button: true,
+        label: 'Show Luma again',
+        excludeSemantics: true,
+        child: GestureDetector(
+          key: const Key('guide-bubble-open'),
+          behavior: HitTestBehavior.opaque,
+          onTap: () => setState(() => _bubbleHidden = false),
+          child: LumaPortrait(
+            mood: step.lines[_line.clamp(0, step.lines.length - 1)].mood,
+            size: 52,
           ),
         ),
       ),
@@ -461,25 +541,48 @@ class GuideOverlayState extends State<GuideOverlay>
 
   Widget _skipButton() {
     final pad = MediaQuery.paddingOf(context);
+    final settings = widget.onSettings;
     return Positioned(
       top: pad.top + 10,
       right: 12,
-      child: Semantics(
-        button: true,
-        label: 'Skip tutorial',
-        excludeSemantics: true,
-        onTap: widget.onSkip,
-        child: TextButton(
-          key: const Key('guide-skip'),
-          onPressed: widget.onSkip,
-          style: TextButton.styleFrom(
-            foregroundColor: Palette.text,
-            backgroundColor: const Color(0x66000020),
-            minimumSize: const Size(64, 44),
-            shape: const StadiumBorder(),
-          ),
-          child: Text(widget.skipLabel, style: baloo(14, weight: 700)),
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          if (settings != null) ...[
+            IconButton(
+              key: const Key('guide-settings'),
+              tooltip: 'Settings',
+              onPressed: settings,
+              style: IconButton.styleFrom(
+                backgroundColor: const Color(0x66000020),
+                minimumSize: const Size(44, 44),
+              ),
+              icon: const Icon(Icons.settings_rounded, color: Palette.text),
+            ),
+            const SizedBox(width: 6),
+          ],
+          _skip(),
+        ],
+      ),
+    );
+  }
+
+  Widget _skip() {
+    return Semantics(
+      button: true,
+      label: 'Skip tutorial',
+      excludeSemantics: true,
+      onTap: widget.onSkip,
+      child: TextButton(
+        key: const Key('guide-skip'),
+        onPressed: widget.onSkip,
+        style: TextButton.styleFrom(
+          foregroundColor: Palette.text,
+          backgroundColor: const Color(0x66000020),
+          minimumSize: const Size(64, 44),
+          shape: const StadiumBorder(),
         ),
+        child: Text(widget.skipLabel, style: baloo(14, weight: 700)),
       ),
     );
   }

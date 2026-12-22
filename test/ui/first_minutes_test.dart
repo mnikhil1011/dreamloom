@@ -18,19 +18,21 @@ void main() {
       await h.pump(tester, width: width, textScale: scale);
       final log = await playFirstMinutes(tester, h, minutes: 15);
 
-      // Pacing for a player who only taps what the screen shows. In 1.3
-      // the well and the Post come first and the tutorial's helper and
-      // upgrade cost a few minutes of saving (was: tutorial in 5 min,
-      // third loom in 10, helper in 8, a purchase every 90 s; the
-      // simulator's player, tool/simulator.dart, still meets those).
+      // Pacing for a player who only taps what the screen shows (1.4
+      // plan: first upgrade by 1:00, first keeper by 3:00). Measured:
+      // first buy 0:22, tutorial and first keeper 2:54, third loom 7:22,
+      // longest wait 1:58. (1.3: tutorial under 12 min, helper under 8,
+      // a purchase every 4 min.)
+      expect(log.purchases, isNotEmpty);
+      expect(log.purchases.first, lessThanOrEqualTo(60));
       expect(log.tutorialDoneAt, isNotNull, reason: 'tutorial finished');
-      expect(log.tutorialDoneAt!, lessThan(12 * 60));
+      expect(log.tutorialDoneAt!, lessThanOrEqualTo(4 * 60));
       expect(log.thirdLoomAt, isNotNull);
-      expect(log.thirdLoomAt!, lessThan(15 * 60));
+      expect(log.thirdLoomAt!, lessThan(9 * 60));
       expect(log.firstHelperAt, isNotNull);
-      expect(log.firstHelperAt!, lessThan(8 * 60));
-      // Something to buy at least every four minutes early on.
-      expect(log.longestWait, lessThanOrEqualTo(240));
+      expect(log.firstHelperAt!, lessThanOrEqualTo(3 * 60));
+      // Something to buy at least every two and a half minutes.
+      expect(log.longestWait, lessThanOrEqualTo(150));
       // Progress grows every minute: never fewer looms than the minute
       // before, and the tutorial only moves forward.
       for (var i = 1; i < log.minutes.length; i++) {

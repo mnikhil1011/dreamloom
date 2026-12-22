@@ -453,7 +453,7 @@ abstract final class Unlocks {
       title: 'A Well-keeper',
       blurb: 'Hire a keeper to draw moonlight for you, even while away.',
       need: UnlockNeed.earned,
-      amount: 450,
+      amount: 150,
     ),
     UnlockDef(
       id: 'postmaster',

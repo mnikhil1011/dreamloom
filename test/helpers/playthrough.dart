@@ -1,24 +1,40 @@
 import 'package:dreamloom/app/game_controller.dart';
 import 'package:dreamloom/config/balance.dart';
+import 'package:dreamloom/config/minigames.dart';
 import 'package:dreamloom/config/stations.dart';
 import 'package:dreamloom/game/engine/economy.dart';
 import 'package:dreamloom/game/engine/engine.dart';
 import 'package:dreamloom/game/model/game_state.dart';
 import 'package:flutter_test/flutter_test.dart';
 
+import '../../tool/simulator.dart';
 import 'app_harness.dart';
 
 /// Moments the play-through reports, e.g. for store screenshots.
 typedef Checkpoint = Future<void> Function(String name);
 
+/// How the scripted player shops during the night.
+enum Shopper {
+  /// Best payback first, the way the card tips steer a player (fix the
+  /// slowest step, then whatever pays back soonest): the simulator's
+  /// ranking, applied to the live game.
+  payback,
+
+  /// A casual player: keepers, the slowest station, then the cheapest
+  /// loom levels, looking at the shop every 15 s.
+  casual,
+}
+
 /// A scripted player: new install, the tutorial through the real UI, then
-/// a simple greedy strategy on the fake clock until all eight looms are
-/// owned and the first Dawn is reached through the Dawn tab.
+/// a shopping strategy on the fake clock until all eight looms are owned
+/// and the first Dawn is reached through the Dawn tab.
 Future<Duration> runPlaythrough(
   WidgetTester tester,
   AppHarness h, {
   Checkpoint? checkpoint,
+  Shopper shopper = Shopper.payback,
 }) async {
+  final sim = Simulator.playtest();
   // ---- Tutorial, through the UI: skip the story, then follow Luma's
   // finger. While she waits (the Post being built, saving up), the
   // player works the stations by hand.
@@ -46,7 +62,9 @@ Future<Duration> runPlaythrough(
   final started = h.clock.now();
   var shotLooms = false;
   while (!Economy.canDawn(h.game) || h.game.looms.any((l) => !l.owned)) {
-    for (var s = 0; s < 60; s++) {
+    // A look at the shop every 15 s (1.4: was every minute, which left
+    // this player far behind the simulator's playtest-like player).
+    for (var s = 0; s < 15; s++) {
       _tapAll(h);
       h.clock.advance(const Duration(seconds: 1));
       h.c.advance();
@@ -56,7 +74,41 @@ Future<Duration> runPlaythrough(
     if (h.container.read(gameProvider).nightmareAdOffer) {
       await h.c.watchNightmareAd();
     }
-    _greedy(h);
+    switch (shopper) {
+      case Shopper.payback:
+        // What a player does on the map between purchases (keeper
+        // skills, a lantern, the market's featured dream, the things to
+        // catch, a minigame round), then the purchases, best payback
+        // first. The same player as the simulator's playtest model.
+        final now = h.clock.now();
+        for (final id in flowStations) {
+          h.c.useKeeperSkill(id);
+        }
+        h.c.lightLantern(Engine.stationRates(h.game, now).bottleneck);
+        if (Pipeline.marketOpen(h.game)) {
+          h.c.setFeatured(
+            Pipeline.bestKind(h.game, now.millisecondsSinceEpoch),
+          );
+        }
+        for (final m in Engine.moments(h.game, now)) {
+          if (m.kind == MomentKind.merchant &&
+              m.price > h.game.dreamlight * 0.2) {
+            h.c.dismissMoment(m.seq);
+          } else {
+            h.c.tapMoment(m.seq);
+          }
+        }
+        var g = h.game;
+        for (final def in Minigames.shipped) {
+          if (def.limited && MinigameRules.canStart(g, def.id, now)) {
+            g = MinigameRules.simulatePlay(g, def.id, now);
+          }
+        }
+        g = sim.buyBest(g, now);
+        if (!identical(g, h.game)) h.c.debugSetGame(g);
+      case Shopper.casual:
+        _greedy(h);
+    }
     if (!shotLooms && h.game.looms.where((l) => l.owned).length >= 6) {
       shotLooms = true;
       await h.settle(tester, frames: 2);
@@ -109,8 +161,18 @@ void _tapAll(AppHarness h) {
 
 /// Buys the cheapest next level among looms up to [maxIndex] while it
 /// leaves at least [reserve] unspent.
-void _greedyLevels(AppHarness h, {int maxIndex = 7, double reserve = 0}) {
+void _greedyLevels(
+  AppHarness h, {
+  int maxIndex = 7,
+  double reserve = 0,
+  bool whileSlowest = false,
+}) {
   for (var guard = 0; guard < 500; guard++) {
+    if (whileSlowest &&
+        Engine.stationRates(h.game, h.clock.now()).bottleneck !=
+            StationId.looms) {
+      return;
+    }
     var best = -1;
     var bestCost = double.infinity;
     for (var i = 0; i <= maxIndex; i++) {
@@ -187,5 +249,7 @@ void _greedy(AppHarness h) {
       return; // save up for the next loom
     }
   }
-  _greedyLevels(h);
+  // Loom levels only while the looms are the slowest step (the card's
+  // "slowing you" tip): otherwise save for the well or the Post.
+  _greedyLevels(h, whileSlowest: true);
 }

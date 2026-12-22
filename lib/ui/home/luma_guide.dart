@@ -17,6 +17,9 @@ import '../guide/luma_lessons.dart';
 import '../world/world_camera.dart';
 import '../world/world_scene.dart';
 import 'ask_luma.dart';
+import '../screens/settings_sheet.dart';
+import '../widgets/common.dart';
+import 'chip_dismissals.dart';
 import 'home_controller.dart';
 import 'station_cards.dart';
 import 'town_map.dart';
@@ -74,6 +77,12 @@ class LumaGuideState extends ConsumerState<LumaGuide> {
     if (replay != null) {
       ref.read(lumaReplayProvider.notifier).clear();
       return _startLesson(replay, replay: true);
+    }
+    // Welcome back comes first (QA round 7: the Moon Tree lesson covered
+    // its card after a Dawn): a lesson waits, unseen, until it is
+    // collected, then starts again.
+    if (m.welcomeBack != null && _tag.startsWith('lesson-')) {
+      return _play('', _none);
     }
     if (_tag.startsWith('replay-') || _tag.startsWith('lesson-')) return;
     if (g.tutorialStep < GameState.tutorialDone) {
@@ -524,6 +533,8 @@ class LumaGuideState extends ConsumerState<LumaGuide> {
           steps: _steps,
           active: _steps.isNotEmpty,
           onFinished: _onFinished,
+          onSettings: () =>
+              showGameSheet<void>(context, (_) => const SettingsSheet()),
           child: widget.child,
         ),
         if (waiting)
@@ -568,10 +579,18 @@ class _WaitChip extends ConsumerWidget {
             ? 'Nice! Keep delivering: a helper costs ${Economy.format(Economy.helperCostFor(g, 0), g)}.'
             : 'Helpers are coming! Keep the dreams flowing${next != null ? ': ${next.text.toLowerCase()}' : ''}.',
     };
-    return IgnorePointer(
+    final dismissals = ref.watch(chipDismissalsProvider);
+    final content = 'wait-$step-${next?.def.id}';
+    if (dismissals['luma-wait'] == content) return const SizedBox.shrink();
+    return Dismissible(
+      key: ValueKey(content),
+      direction: DismissDirection.horizontal,
+      onDismissed: (_) => ref
+          .read(chipDismissalsProvider.notifier)
+          .dismiss('luma-wait', content),
       child: Container(
         key: const Key('luma-wait'),
-        padding: const EdgeInsets.fromLTRB(6, 6, 14, 6),
+        padding: const EdgeInsets.fromLTRB(6, 0, 0, 0),
         decoration: BoxDecoration(
           color: const Color(0xEE1B1842),
           borderRadius: BorderRadius.circular(30),
@@ -582,6 +601,27 @@ class _WaitChip extends ConsumerWidget {
             const LumaPortrait(size: 44, mood: LumaMood.happy),
             const SizedBox(width: 8),
             Expanded(child: Text(text, style: baloo(13.5, weight: 700))),
+            Semantics(
+              button: true,
+              label: 'Close',
+              excludeSemantics: true,
+              child: GestureDetector(
+                key: const Key('luma-wait-close'),
+                behavior: HitTestBehavior.opaque,
+                onTap: () => ref
+                    .read(chipDismissalsProvider.notifier)
+                    .dismiss('luma-wait', content),
+                child: const SizedBox(
+                  width: 48,
+                  height: 48,
+                  child: Icon(
+                    Icons.close_rounded,
+                    size: 18,
+                    color: Palette.textDim,
+                  ),
+                ),
+              ),
+            ),
           ],
         ),
       ),
