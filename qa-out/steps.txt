@@ -1,0 +1,161 @@
+=== [16:09:50] install
+Performing Streamed Install
+Success
+=== [16:10:00] 0. let the emulator settle
+=== [16:10:47] 1. first launch (cold)
+Starting: Intent { cmp=com.dreamloom.idle/.MainActivity }
+Status: ok
+LaunchState: COLD
+Activity: com.dreamloom.idle/.MainActivity
+TotalTime: 2046
+WaitTime: 2159
+Complete
+=== [16:11:05]   process alive
+=== [16:11:05] 2. play the tutorial by tapping (about 5 minutes)
+=== [16:12:38]   town ready 93 s after the first screenshot
+=== [16:12:38]   loom at '', buy at ''
+=== [16:12:43]   (no 'Unlock' on screen)
+=== [16:12:47]   (no 'Unlock' on screen)
+=== [16:12:50]   (no 'Unlock' on screen)
+=== [16:12:55]   (no 'Unlock' on screen)
+=== [16:13:02]   Dreamlight 0
+=== [16:13:06]   (no 'Unlock' on screen)
+=== [16:13:09]   (no 'Unlock' on screen)
+=== [16:13:13]   (no 'Unlock' on screen)
+=== [16:13:18]   (no 'Unlock' on screen)
+=== [16:13:25]   Dreamlight 0
+=== [16:13:29]   (no 'Unlock' on screen)
+=== [16:13:33]   (no 'Unlock' on screen)
+=== [16:13:37]   (no 'Unlock' on screen)
+=== [16:13:41]   (no 'Unlock' on screen)
+=== [16:13:49]   Dreamlight 0
+=== [16:13:52]   (no 'Unlock' on screen)
+=== [16:13:57]   (no 'Unlock' on screen)
+=== [16:14:01]   (no 'Unlock' on screen)
+=== [16:14:05]   (no 'Unlock' on screen)
+=== [16:14:11]   Dreamlight 0
+=== [16:14:15]   (no 'Unlock' on screen)
+=== [16:14:18]   (no 'Unlock' on screen)
+=== [16:14:23]   (no 'Unlock' on screen)
+=== [16:14:27]   (no 'Unlock' on screen)
+=== [16:14:36]   Dreamlight 0
+=== [16:14:40]   (no 'Unlock' on screen)
+=== [16:14:44]   (no 'Unlock' on screen)
+=== [16:14:49]   (no 'Unlock' on screen)
+=== [16:14:53]   (no 'Unlock' on screen)
+=== [16:15:01]   Dreamlight 0
+=== [16:15:05]   (no 'Unlock' on screen)
+=== [16:15:09]   (no 'Unlock' on screen)
+=== [16:15:12]   (no 'Unlock' on screen)
+=== [16:15:17]   (no 'Unlock' on screen)
+=== [16:15:24]   Dreamlight 0
+=== [16:15:28]   (no 'Unlock' on screen)
+=== [16:15:33]   (no 'Unlock' on screen)
+=== [16:15:36]   (no 'Unlock' on screen)
+=== [16:15:39]   (no 'Unlock' on screen)
+=== [16:15:46]   Dreamlight 0
+=== [16:15:51]   (no 'Unlock' on screen)
+=== [16:15:55]   (no 'Unlock' on screen)
+=== [16:15:59]   (no 'Unlock' on screen)
+=== [16:16:02]   (no 'Unlock' on screen)
+=== [16:16:10]   Dreamlight 0
+=== [16:16:14]   (no 'Unlock' on screen)
+=== [16:16:19]   (no 'Unlock' on screen)
+=== [16:16:23]   (no 'Unlock' on screen)
+=== [16:16:27]   (no 'Unlock' on screen)
+=== [16:16:34]   Dreamlight 0
+=== [16:16:37]   (no 'Unlock' on screen)
+=== [16:16:42]   (no 'Unlock' on screen)
+=== [16:16:46]   (no 'Unlock' on screen)
+=== [16:16:50]   (no 'Unlock' on screen)
+=== [16:16:57]   Dreamlight 0
+=== [16:17:01]   (no 'Unlock' on screen)
+=== [16:17:05]   (no 'Unlock' on screen)
+=== [16:17:09]   (no 'Unlock' on screen)
+=== [16:17:13]   (no 'Unlock' on screen)
+=== [16:17:21]   Dreamlight 0
+=== [16:17:24]   (no 'Unlock' on screen)
+=== [16:17:28]   (no 'Unlock' on screen)
+=== [16:17:31]   (no 'Unlock' on screen)
+=== [16:17:35]   (no 'Unlock' on screen)
+=== [16:17:43]   Dreamlight 0
+=== [16:17:55]   (no 'Helpers' on screen)
+=== [16:18:16]   tapped 'Upgrades' at 324 2253
+=== [16:18:30]   tapped 'Town' at 540 1084
+=== [16:18:36]   Dreamlight 0
+=== [16:18:36] 3. rapid taps on one spot (40 taps, no delay)
+=== [16:18:49]   process alive
+=== [16:18:49] 3b. kill with Welcome back open, before Collect
+=== [16:20:24]   Dreamlight 0
+=== [16:20:45]   after reopen: Dreamlight 0
+=== [16:20:49]   (no 'Collect' on screen)
+=== [16:20:54]   Dreamlight 0
+=== [16:20:54] 4. every tab
+=== [16:21:00]   tapped 'Town' at 540 1084
+=== [16:21:14]   tapped 'Upgrades' at 324 2253
+=== [16:21:31]   (no 'Helpers' on screen)
+=== [16:21:47]   tapped 'Dawn' at 756 2253
+=== [16:22:01]   tapped 'Shop' at 972 2253
+=== [16:22:13]   tapped 'Town' at 540 1084
+=== [16:22:16]   (no 'Achievements' on screen)
+=== [16:22:29]   (no 'Friends' on screen)
+=== [16:22:36]   (no 'Settings' on screen)
+=== [16:22:41] 5. kill and reopen
+=== [16:22:55]   process alive
+=== [16:22:55] 6. home, background 75 s, return (welcome back needs helpers)
+=== [16:24:23]   process alive
+=== [16:24:23] 7. clock forward 3 hours while backgrounded
+Tue Dec 22 19:24:26 UTC 2026
+=== [16:24:40]   process alive
+=== [16:24:40] 8. clock back 6 hours while running
+Tue Dec 22 13:24:39 UTC 2026
+=== [16:24:53]   process alive
+=== [16:25:11]   process alive
+=== [16:25:11] 9. airplane mode
+=== [16:25:30]   process alive
+=== [16:25:32]   (no 'Shop' on screen)
+=== [16:25:38]   (no 'Watch ad' on screen)
+=== [16:25:52]   process alive
+=== [16:25:55]   (no 'Restore purchases' on screen)
+=== [16:26:05]   process alive
+=== [16:26:08]   tapped 'Friends' at 880 207
+=== [16:26:21]   (no 'Share' on screen)
+=== [16:26:25]   (no 'Invite' on screen)
+=== [16:26:33]   process alive
+=== [16:26:43] 10. rotation (app is portrait-locked)
+=== [16:26:50]   process alive
+=== [16:26:52] 11. font scale 1.6 and 2.0
+=== [16:27:04]   process alive
+=== [16:27:07]   tapped 'Shop' at 972 2253
+=== [16:27:28]   process alive
+=== [16:27:31]   tapped 'Town' at 540 1084
+=== [16:27:41] 12. small screen 480x854 @ 240dpi (320 dp wide)
+=== [16:27:52]   process alive
+=== [16:27:55]   tapped 'Upgrades' at 144 770
+=== [16:28:04]   tapped 'Shop' at 432 770
+=== [16:28:12]   tapped 'Dawn' at 336 770
+=== [16:28:18] 13. tablet 1600x2560 @ 320dpi
+=== [16:28:34]   process alive
+=== [16:28:39]   tapped 'Town' at 800 1124
+=== [16:28:55] 14. low memory: trim-memory signals
+=== [16:28:59]   process alive
+=== [16:29:04] 15. process death in background, return from recents
+=== [16:29:21]   process alive
+=== [16:29:21] 16. monkey: 4000 random events, 30 ms apart
+Events injected: 4000
+:Sending rotation degree=0, persist=false
+:Dropped: keys=0 pointers=0 trackballs=0 flips=15 rotations=0
+## Network stats: elapsed time=114577ms (0ms mobile, 0ms wifi, 114577ms not connected)
+// Monkey finished
+=== [16:31:30]   process alive
+=== [16:31:30] 17. second monkey with seed 7, faster
+Events injected: 3000
+:Sending rotation degree=0, persist=false
+:Dropped: keys=0 pointers=0 trackballs=0 flips=5 rotations=0
+## Network stats: elapsed time=57504ms (0ms mobile, 0ms wifi, 57504ms not connected)
+// Monkey finished
+=== [16:32:39]   process alive
+=== [16:32:39] 18. save file
+run-as: package not debuggable: com.dreamloom.idle
+=== [16:32:43] summary
+0
