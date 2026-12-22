@@ -445,3 +445,30 @@ These all stay, tied to stations: towns and their twists, Dawn, moonstones and t
 - **Taps:** a tap does one manual cycle of that station (draw, spin or send), as looms do now.
 - **Save:** schema v3 with a migration that gives existing players stations matching their progress, so no one loses value.
 - **Balance:** the 30-day simulation is updated for the pipeline. Pacing targets: the unlock times above; the first Dawn on day 1; Harbour by day 2-4; the Isles by day 7; the Moon Tree takes weeks; no dull sessions.
+
+### More from the owner, folded into the redesign
+"the tutorial should explain everything what does what, and the game should have many dimensions, not just tapping a button, we should tap and interact with passive and active things ... upgrades should be done more properly like clicking something and something happening"
+
+1. **Luma explains every system as it unlocks.** This covers each station, keeper, keeper skill, upgrade kind, carrier, the Library, the Board, the Gate, Dawn, the Moon Tree, cards, missions, rare dreams, events, towns and the shop.
+   - Each unlock in the engine's schedule has an id, and the UI keys a short guided moment to it: Luma appears, the camera pans to the new thing, a finger and circle point at it, and there are 1-3 speech bubbles on what it does and why it matters. The player then does it once.
+   - Each lesson is shown once (a set of seen ids in the save) and can be replayed from a "Ask Luma" help list.
+2. **Many dimensions: active and passive.**
+   - Passive:
+     - keepers running stations;
+     - carriers on routes;
+     - Library research on real-time timers;
+     - idle and offline income;
+     - tides and winds;
+     - lanterns that burn down.
+   - Active, on the map:
+     - tapping each station;
+     - keeper skills on cooldowns;
+     - **map moments** that appear and wait to be tapped: a falling star to catch (a burst of moonlight), a lost sleepwalker to guide home (a tip), a jammed loom to un-stick (it slows its station until tapped), nightmares to chase off, lucid bubbles, a passing dream merchant with a timed offer, and request-board townsfolk with speech bubbles.
+     - The engine owns the rules and timers for map moments; the UI draws and animates them.
+   - Choices: which bottleneck to upgrade, what to research, which requests to take, which town to go to at Dawn.
+3. **Upgrades feel physical.**
+   - Every upgrade is done on the thing itself: tap the station on the map to open its card with Upgrade, Hire and Skill buttons.
+   - Upgrading plays an animation on the map: scaffolding, a bounce, the building growing a floor or a bigger wheel, a keeper getting a new hat, a carrier added walking out of the Post.
+   - A floating "+N/s" shows on that station, and the bottleneck indicator moves.
+   - Tier milestones change the building's look.
+   - Numbers are secondary to what you see.
