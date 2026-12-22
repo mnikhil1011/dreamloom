@@ -376,3 +376,26 @@ Notes:
   - **Predictive back (on by default at target 36):** Flutter's embedding handles it. Routes use Navigator pops and never intercept `onBackPressed`.
   - **16 KB memory pages:** `tool/check_apk.sh` fails the build if any arm64 or x86_64 native library isn't 16 KB aligned.
   - **Notification, exact-alarm and foreground-service rules:** they don't apply. The game posts no notifications, sets no alarms and runs no foreground services.
+
+## Visual overhaul for 1.3 (owner feedback on test build 1.2)
+The owner played 1.2 on his phone and said it looks very bad. He asked for: a tutorial that shows exactly where to tap; a story intro with a guide; art and animation about 10× better. The "before" shots are in docs/before_1.2/.
+
+What's wrong with 1.2 (our own read of the screenshots):
+- The town is a thin strip, about 35% of a 20:9 screen, with 8 tiny buildings. The loom list takes the rest, so the game reads as a spreadsheet.
+- Code-drawn flat shapes: no real light, shadow or material. Lots of tiny bars, badges and pins add noise.
+- No story or character, and a text-only tutorial banner.
+
+Targets for 1.3 ("after"):
+1. **Art.** Pre-rendered 3D sprites from CC0 models (licences in assets/3d/LICENSES.md), lit at night: moonlight key, warm window and lantern lights, soft shadows, ambient occlusion. A separate glow layer makes windows flicker. Fallback if no suitable CC0 set is reachable: higher-detail 2D with Flutter fragment shaders for light and bloom.
+2. **Layout.**
+   - The town fills about 65% of the screen with fewer, bigger buildings in view, and the camera can pan.
+   - Looms move into a draggable bottom sheet with a compact row each.
+   - Pins and progress bars appear only on the selected or affordable building.
+3. **Animation.**
+   - Idle motion on every building and character.
+   - Squash and stretch on taps; juicy number pops; particles for coins and dreams.
+   - Smooth sheet and tab transitions.
+   - All of it respects reduced motion.
+4. **Story intro.** A short, skippable opening, shown once. Luma, a small lantern-moth who keeps the dream looms lit (an original character), explains the world: the town's dreams have gone dim, so weave dreams and grow the town until it glows at dawn. Luma then stays as the tutorial guide, speaking in short bubbles.
+5. **Tutorial.** An animated pointing finger plus a pulsing circle on the exact target for every step, with the rest of the screen dimmed. Tapping the target advances the step. Steps show only where they can be done.
+6. **Acceptance.** Before and after screenshots at 1080×2400 for the first minute, mid-game and Harbour go in the 1.3 report. 1.3 ships only if it is clearly better side by side, and only after the six-version launch check.
