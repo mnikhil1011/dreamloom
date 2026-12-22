@@ -4,6 +4,7 @@ import 'package:material_ui/material_ui.dart';
 import '../../app/game_controller.dart';
 import '../../app/theme.dart';
 import '../../game/engine/economy.dart';
+import '../widgets/common.dart';
 import '../widgets/content_widgets.dart';
 import '../widgets/home_overlay.dart';
 import '../widgets/murmur_ticker.dart';
@@ -108,8 +109,9 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
       body: SafeArea(
         child: Column(
           children: [
-            const TopBar(),
-            const MurmurTicker(),
+            const ReadableWidth(
+              child: Column(children: [TopBar(), MurmurTicker()]),
+            ),
             Expanded(
               child: LayoutBuilder(
                 builder: (context, box) {
@@ -147,7 +149,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                               colors: [Palette.skyBottom, Palette.skyTop],
                             ),
                           ),
-                          child: tabs[tab],
+                          child: ReadableWidth(child: tabs[tab]),
                         ),
                       ),
                     ],
@@ -159,45 +161,51 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
           ],
         ),
       ),
-      bottomNavigationBar: NavigationBar(
-        key: const Key('nav'),
-        selectedIndex: tab,
-        backgroundColor: Palette.card,
-        indicatorColor: Palette.moonGold.withValues(alpha: 0.35),
-        height: 64,
-        onDestinationSelected: c.setTab,
-        destinations: [
-          NavigationDestination(
-            icon: CountBadge(
-              count: claim.commissions,
-              child: const Icon(Icons.nights_stay_rounded),
+      // Labels of five tabs share the width: bigger text would wrap
+      // ("Upgrade/s") and overflow the bar, so it grows only where there
+      // is room.
+      bottomNavigationBar: MediaQuery.withClampedTextScaling(
+        maxScaleFactor: MediaQuery.sizeOf(context).width < 400 ? 1.0 : 1.3,
+        child: NavigationBar(
+          key: const Key('nav'),
+          selectedIndex: tab,
+          backgroundColor: Palette.card,
+          indicatorColor: Palette.moonGold.withValues(alpha: 0.35),
+          height: 64,
+          onDestinationSelected: c.setTab,
+          destinations: [
+            NavigationDestination(
+              icon: CountBadge(
+                count: claim.commissions,
+                child: const Icon(Icons.nights_stay_rounded),
+              ),
+              label: 'Town',
             ),
-            label: 'Town',
-          ),
-          const NavigationDestination(
-            icon: Icon(Icons.auto_awesome_rounded),
-            label: 'Upgrades',
-          ),
-          NavigationDestination(
-            icon: CountBadge(
-              count: claim.cardsReady,
-              child: const Icon(Icons.bedtime_rounded),
+            const NavigationDestination(
+              icon: Icon(Icons.auto_awesome_rounded),
+              label: 'Upgrades',
             ),
-            label: 'Helpers',
-          ),
-          NavigationDestination(
-            icon: Badge(
-              isLabelVisible: dawnReady,
-              smallSize: 8,
-              child: const Icon(Icons.wb_twilight_rounded),
+            NavigationDestination(
+              icon: CountBadge(
+                count: claim.cardsReady,
+                child: const Icon(Icons.bedtime_rounded),
+              ),
+              label: 'Helpers',
             ),
-            label: 'Dawn',
-          ),
-          const NavigationDestination(
-            icon: Icon(Icons.storefront_rounded),
-            label: 'Shop',
-          ),
-        ],
+            NavigationDestination(
+              icon: Badge(
+                isLabelVisible: dawnReady,
+                smallSize: 8,
+                child: const Icon(Icons.wb_twilight_rounded),
+              ),
+              label: 'Dawn',
+            ),
+            const NavigationDestination(
+              icon: Icon(Icons.storefront_rounded),
+              label: 'Shop',
+            ),
+          ],
+        ),
       ),
     );
   }

@@ -246,6 +246,27 @@ class ShrinkToFit extends StatelessWidget {
   );
 }
 
+/// Keeps [child] at a readable width on tablets and landscape windows
+/// (large screens ignore the portrait lock), centred at the top.
+class ReadableWidth extends StatelessWidget {
+  const ReadableWidth({super.key, required this.child});
+
+  /// Wide enough for every card on a phone, narrow enough that bars and
+  /// rows don't stretch across a tablet.
+  static const double max = 720;
+
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) => Align(
+    alignment: Alignment.topCenter,
+    child: ConstrainedBox(
+      constraints: const BoxConstraints(maxWidth: max),
+      child: child,
+    ),
+  );
+}
+
 /// A thin rounded progress bar.
 class SoftBar extends StatelessWidget {
   const SoftBar({
@@ -286,23 +307,45 @@ class CountUpText extends StatelessWidget {
     required this.value,
     required this.format,
     this.style,
+    this.fit = false,
   });
 
   final double value;
   final String Function(double) format;
   final TextStyle? style;
 
-  @override
-  Widget build(BuildContext context) => TweenAnimationBuilder<double>(
-    tween: Tween(end: value),
-    duration: const Duration(milliseconds: 300),
-    builder: (context, v, _) => Text(
+  /// Shrink to fit the width instead of ending in "...".
+  final bool fit;
+
+  Widget _text(double v) {
+    final text = Text(
       format(v),
       style: style,
       maxLines: 1,
-      overflow: TextOverflow.ellipsis,
-    ),
-  );
+      overflow: fit ? null : TextOverflow.ellipsis,
+    );
+    return fit
+        ? FittedBox(
+            fit: BoxFit.scaleDown,
+            alignment: Alignment.centerLeft,
+            child: text,
+          )
+        : text;
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    // With "remove animations" the number simply changes: no tween, and no
+    // ticker running on every game tick.
+    if (MediaQuery.maybeDisableAnimationsOf(context) ?? false) {
+      return _text(value);
+    }
+    return TweenAnimationBuilder<double>(
+      tween: Tween(end: value),
+      duration: const Duration(milliseconds: 300),
+      builder: (context, v, _) => _text(v),
+    );
+  }
 }
 
 /// Title row used at the top of sheets and dialogs.

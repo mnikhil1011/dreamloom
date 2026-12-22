@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../../app/theme.dart';
+import '../widgets/common.dart';
 
 /// Shows CREDITS.md (bundled as an asset), as the spec requires.
 class CreditsScreen extends StatelessWidget {
@@ -16,10 +17,12 @@ class CreditsScreen extends StatelessWidget {
       future: DefaultAssetBundle.of(context).loadString('CREDITS.md'),
       builder: (context, snap) => SingleChildScrollView(
         padding: const EdgeInsets.all(16),
-        child: Text(
-          (snap.data ?? '').replaceAll('#', '').trim(),
-          key: const Key('credits-text'),
-          style: baloo(14),
+        child: ReadableWidth(
+          child: Text(
+            (snap.data ?? '').replaceAll('#', '').trim(),
+            key: const Key('credits-text'),
+            style: baloo(14),
+          ),
         ),
       ),
     ),

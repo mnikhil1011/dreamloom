@@ -140,18 +140,20 @@ class _EventScreenState extends ConsumerState<EventScreen> {
         foregroundColor: Palette.text,
         title: Text(e?.name ?? 'Festival', style: baloo(20, weight: 800)),
       ),
-      body: e == null
-          ? Center(
-              child: Padding(
-                padding: const EdgeInsets.all(24),
-                child: Text(
-                  'The festival is over. Thank you for every lantern!',
-                  textAlign: TextAlign.center,
-                  style: baloo(16),
+      body: ReadableWidth(
+        child: e == null
+            ? Center(
+                child: Padding(
+                  padding: const EdgeInsets.all(24),
+                  child: Text(
+                    'The festival is over. Thank you for every lantern!',
+                    textAlign: TextAlign.center,
+                    style: baloo(16),
+                  ),
                 ),
-              ),
-            )
-          : _body(g, e, now),
+              )
+            : _body(g, e, now),
+      ),
     );
   }
 
