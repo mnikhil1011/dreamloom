@@ -455,7 +455,12 @@ window.DL = {
     out.w = box.x1 - box.x0 + 1; out.h = box.y1 - box.y0 + 1;
     out.anchor = [Math.round(ax - box.x0), Math.round(ay - box.y0)];
     out.ppu = ppu;
-    if (spec.points) out.points = spec.points.map(pt => { const v = new THREE.Vector3(...pt).project(camera);
+    // pivotName: a named object (a wheel or crank hub) whose projected
+    // centre is appended to the points, for code-driven rotation.
+    let pts = spec.points;
+    if (spec.pivotName) { root.updateMatrixWorld(true); const pv = root.getObjectByName(spec.pivotName);
+      if (pv) { const v = new THREE.Vector3(); pv.getWorldPosition(v); pts = (pts || []).concat([[v.x, v.y, v.z]]); } }
+    if (pts) out.points = pts.map(pt => { const v = new THREE.Vector3(...pt).project(camera);
       return [Math.round(((v.x * 0.5 + 0.5) * W - box.x0) * 10) / 10, Math.round(((-v.y * 0.5 + 0.5) * H - box.y0) * 10) / 10]; });
     return out;
   },

@@ -75,11 +75,15 @@ class SpriteInfo {
   /// Big sprites (buildings, portraits, story frames) are packs of their
   /// own: only the tiers in use are decoded, and batching gains nothing
   /// for one big blit anyway.
+  ///
+  /// Family packs are marked `family:` so a family of small sprites never
+  /// shares an id with a big sprite of the same name (`moon_well_t1` and
+  /// `moon_well`).
   String get pack {
     if (width * height > bigSpritePixels) return '$folder/$name';
     return _folderPacks.contains(folder)
         ? folder
-        : '$folder/${spriteFamily(name)}';
+        : '$folder/family:${spriteFamily(name)}';
   }
 
   /// Above this many pixels a sprite gets its own pack.
