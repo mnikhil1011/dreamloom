@@ -57,6 +57,9 @@ Map<String, Object?> migrateV1ToV2(Map<String, Object?> json) {
 /// build are read as-is; unknown fields are ignored by [GameState.fromJson].
 Map<String, Object?> migrateSave(Map<String, Object?> json) {
   final raw = json['schemaVersion'];
+  if (raw is num && !raw.isFinite) {
+    throw FormatException('Bad save schema version $raw');
+  }
   var version = raw is num ? raw.toInt() : 0;
   var out = json;
   while (version < currentSchemaVersion) {
