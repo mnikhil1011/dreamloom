@@ -1,0 +1,133 @@
+=== [18:55:31] install
+Performing Streamed Install
+Success
+=== [18:55:55] 0. let the emulator settle
+=== [18:56:41] 1. first launch (cold)
+Starting: Intent { cmp=com.dreamloom.idle/.MainActivity }
+Status: ok
+Activity: com.dreamloom.idle/.MainActivity
+ThisTime: 741
+TotalTime: 741
+WaitTime: 748
+Complete
+=== [18:56:55]   process alive
+=== [18:56:55] 2. new player: Luma's story, then her finger tutorial (up to 12 minutes)
+=== [18:56:59]   first screen after 3 s
+=== [18:57:19]   Luma: This is the Moon Well. Moonlight pools here every night. / Tap to continue
+=== [18:57:24]   Luma: Tap it to draw a bucket. Moonlight is what dreams are made of. Also my snacks. / Tap the well!
+=== [18:57:27]   circle at 538 1078
+=== [18:57:30]   Luma: A loom spins moonlight into dreams. This one does flying dreams. / Tap to continue
+=== [18:57:35]   Luma: Tap it to spin. Finished dreams stack up on the porch, all fluffy. / Give the loom a spin!
+=== [18:57:39]   circle at 404 824
+=== [18:57:41]   Luma: Keep spinning! The Dream Post opens soon: spin 39 more dreams.
+=== [18:57:51]   Luma: Keep spinning! The Dream Post opens soon: spin 37 more dreams.
+=== [18:58:01]   Luma: Keep spinning! The Dream Post opens soon: spin 35 more dreams.
+=== [18:58:10]   Luma: Keep spinning! The Dream Post opens soon: spin 33 more dreams.
+=== [18:58:21]   Luma: Keep spinning! The Dream Post opens soon: spin 31 more dreams.
+=== [18:58:30]   Luma: Keep spinning! The Dream Post opens soon: spin 29 more dreams.
+=== [18:58:40]   Luma: Keep spinning! The Dream Post opens soon: spin 27 more dreams.
+=== [18:58:49]   Luma: Keep spinning! The Dream Post opens soon: spin 25 more dreams.
+=== [18:59:00]   Luma: Keep spinning! The Dream Post opens soon: spin 23 more dreams.
+=== [18:59:10]   Luma: Keep spinning! The Dream Post opens soon: spin 21 more dreams.
+=== [18:59:20]   Luma: Keep spinning! The Dream Post opens soon: spin 19 more dreams.
+=== [18:59:29]   Luma: Keep spinning! The Dream Post opens soon: spin 17 more dreams.
+=== [18:59:39]   Luma: Keep spinning! The Dream Post opens soon: spin 15 more dreams.
+=== [18:59:49]   Luma: Keep spinning! The Dream Post opens soon: spin 13 more dreams.
+=== [18:59:59]   Luma: Keep spinning! The Dream Post opens soon: spin 11 more dreams.
+=== [19:00:09]   Luma: Keep spinning! The Dream Post opens soon: spin 9 more dreams.
+=== [19:00:19]   Luma: Keep spinning! The Dream Post opens soon: spin 7 more dreams.
+=== [19:00:29]   Luma: Keep spinning! The Dream Post opens soon: spin 5 more dreams.
+=== [19:00:39]   Luma: Keep spinning! The Dream Post opens soon: spin 3 more dreams.
+=== [19:00:49]   Luma: Keep spinning! The Dream Post opens soon: spin 1 more dreams.
+=== [19:00:59]   Luma: Tap it to send a round. No stamps needed. Moths can't lick stamps anyway. / Send a delivery!
+=== [19:01:03]   circle at 740 696
+=== [19:01:05]   Luma: Draw, spin, send! Save a little dreamlight for your first upgrade.
+=== [19:01:12]   Luma: New storey at Lv 10 · faster at Lv 25
+=== [19:01:15]   circle at 346 490
+=== [19:01:30]   Dreamlight 6
+=== [19:03:17]   Dreamlight 6
+=== [19:05:05]   Dreamlight 6
+=== [19:06:55]   Dreamlight 6
+=== [19:08:44]   Dreamlight 6
+=== [19:09:20]   !!! tutorial not finished after 12 minutes (last: New storey at Lv 10 · faster at Lv 25)
+=== [19:09:24]   tapped 'Tab 3 of 5' at 540 2190
+=== [19:09:27]   tapped 'Hire' at 943 1848
+=== [19:09:32]   tapped 'Tab 2 of 5' at 324 2190
+=== [19:09:38]   tapped 'Tab 1 of 5' at 108 2190
+=== [19:09:42]   Dreamlight 6
+=== [19:09:42] 3. rapid taps on one spot (40 taps, no delay)
+=== [19:09:51]   process alive
+=== [19:09:51] 3b. kill with Welcome back open, before Collect
+=== [19:11:17]   Dreamlight 6
+=== [19:11:33]   after reopen: Dreamlight 6
+=== [19:11:35]   (no 'Collect' on screen)
+=== [19:11:37]   Dreamlight 6
+=== [19:11:37] 4. every tab
+=== [19:11:40]   tapped 'Tab 1 of 5' at 108 2190
+=== [19:11:47]   tapped 'Tab 2 of 5' at 324 2190
+=== [19:11:54]   tapped 'Tab 3 of 5' at 540 2190
+=== [19:12:00]   tapped 'Tab 4 of 5' at 756 2190
+=== [19:12:07]   tapped 'Tab 5 of 5' at 972 2190
+=== [19:12:12]   tapped 'Tab 1 of 5' at 108 2190
+=== [19:12:14]   tapped 'Journal' at 754 142
+=== [19:12:20]   (no 'Friends' on screen)
+=== [19:12:26]   (no 'Settings' on screen)
+=== [19:12:30] 5. kill and reopen
+=== [19:12:43]   process alive
+=== [19:12:43] 6. home, background 75 s, return (welcome back needs helpers)
+=== [19:14:06]   process alive
+=== [19:14:06] 7. clock forward 3 hours while backgrounded
+Tue Dec 22 22:14:08 UTC 2026
+=== [19:14:16]   process alive
+=== [19:14:16] 8. clock back 6 hours while running
+Tue Dec 22 16:14:15 UTC 2026
+=== [19:14:23]   process alive
+=== [19:14:33]   process alive
+=== [19:14:33] 9. airplane mode
+=== [19:14:47]   process alive
+=== [19:14:49]   tapped 'Shop' at 972 2190
+=== [19:14:53]   (no 'Watch ad' on screen)
+=== [19:15:03]   process alive
+=== [19:15:04]   (no 'Restore purchases' on screen)
+=== [19:15:10]   process alive
+=== [19:15:12]   tapped 'Friends' at 880 142
+=== [19:15:18]   (no 'Share' on screen)
+=== [19:15:19]   (no 'Invite' on screen)
+=== [19:15:24]   process alive
+=== [19:15:33] 10. rotation (app is portrait-locked)
+=== [19:15:40]   process alive
+=== [19:15:42] 11. font scale 1.6 and 2.0
+=== [19:15:47]   process alive
+=== [19:15:48]   tapped 'Shop' at 972 2190
+=== [19:15:57]   process alive
+=== [19:15:59]   tapped 'Tab 1 of 5' at 108 2190
+=== [19:16:05] 12. small screen 480x854 @ 240dpi (320 dp wide)
+=== [19:16:11]   process alive
+=== [19:16:13]   tapped 'Upgrades' at 144 707
+=== [19:16:18]   tapped 'Shop' at 432 707
+=== [19:16:23]   tapped 'Dawn' at 336 707
+=== [19:16:26] 13. tablet 1600x2560 @ 320dpi
+=== [19:16:33]   process alive
+=== [19:16:35]   tapped 'Tab 1 of 5' at 160 2368
+=== [19:16:43] 14. low memory: trim-memory signals
+=== [19:16:46]   process alive
+=== [19:16:49] 15. process death in background, return from recents
+=== [19:17:02]   process alive
+=== [19:17:02] 16. monkey: 4000 random events, 30 ms apart
+Events injected: 4000
+:Sending rotation degree=0, persist=false
+:Dropped: keys=0 pointers=15 trackballs=0 flips=15 rotations=0
+## Network stats: elapsed time=53808ms (0ms mobile, 0ms wifi, 53808ms not connected)
+// Monkey finished
+=== [19:18:04]   process alive
+=== [19:18:05] 17. second monkey with seed 7, faster
+Events injected: 3000
+:Sending rotation degree=0, persist=false
+:Dropped: keys=0 pointers=20 trackballs=0 flips=5 rotations=0
+## Network stats: elapsed time=27510ms (0ms mobile, 0ms wifi, 27510ms not connected)
+// Monkey finished
+=== [19:18:41]   process alive
+=== [19:18:41] 18. save file
+run-as: package not debuggable: com.dreamloom.idle
+=== [19:18:42] summary
+0
