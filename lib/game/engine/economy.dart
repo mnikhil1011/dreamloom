@@ -7,6 +7,7 @@ import '../model/game_state.dart';
 import 'helper_cards.dart';
 import 'lucid_moments.dart';
 import 'perks.dart';
+import 'pipeline.dart';
 import 'town_rules.dart';
 
 /// Pure formulas from SPEC.md "Formulas". No state changes happen here.
@@ -142,12 +143,9 @@ abstract final class Economy {
     return m;
   }
 
-  /// Dreamlight paid by one completed cycle of loom [index].
-  static double payoutPerCycle(
-    GameState s,
-    int index, {
-    required bool boosted,
-  }) {
+  /// Dreams (in base value, before the global multipliers) one cycle of
+  /// loom [index] spins out of moonlight.
+  static double basePerCycle(GameState s, int index) {
     final def = loomDef(s, index);
     final loom = s.looms[index];
     if (!loom.owned) return 0;
@@ -159,12 +157,32 @@ abstract final class Economy {
           effect.multiplier *
           upgrades *
           loomMultiplier(s, index) *
-          globalMultiplier(s, boosted: boosted),
+          Perks.value(s, PerkEffect.loomSpinMult),
     );
   }
 
+  /// Loom [index]'s spinning capacity in base value per second: the most
+  /// moonlight it can turn into dreams.
+  static double loomCapacity(GameState s, int index) {
+    final loom = s.looms[index];
+    if (!loom.owned) return 0;
+    final cycle = milestoneEffect(loomDef(s, index), loom.level).cycle;
+    return basePerCycle(s, index) / cycle;
+  }
+
+  /// Dreamlight one completed cycle of loom [index] is worth once
+  /// delivered.
+  static double payoutPerCycle(
+    GameState s,
+    int index, {
+    required bool boosted,
+  }) => clampValue(
+    basePerCycle(s, index) * globalMultiplier(s, boosted: boosted),
+  );
+
   /// rate = o * L * M * U * (1 + 0.02 S) * B / t  (plus golden loom, invite
-  /// and global upgrades), in dreamlight per second.
+  /// and global upgrades), in dreamlight per second: what the loom earns
+  /// when the well and the Post keep up with it.
   static double loomRate(GameState s, int index, {required bool boosted}) {
     final loom = s.looms[index];
     if (!loom.owned) return 0;
@@ -172,25 +190,22 @@ abstract final class Economy {
     return payoutPerCycle(s, index, boosted: boosted) / cycle;
   }
 
-  /// Income per second of looms that run on their own (have a helper).
-  static double automatedIncome(GameState s, {required bool boosted}) {
-    var total = 0.0;
-    for (var i = 0; i < s.looms.length; i++) {
-      if (s.looms[i].hasHelper) total += loomRate(s, i, boosted: boosted);
-    }
-    return total;
-  }
+  /// Income per second of the stations that run on their own (keepers):
+  /// the pipeline's steady state, limited by its slowest step.
+  static double automatedIncome(GameState s, {required bool boosted}) =>
+      clampValue(
+        Pipeline.flow(s, automatedOnly: true) *
+            globalMultiplier(s, boosted: boosted),
+      );
 
-  /// Income per second if every owned loom ran non-stop. Used to size
-  /// rewards (nightmares, time warps, ad bonuses) so they stay useful
-  /// before the first helper is hired.
-  static double potentialIncome(GameState s, {required bool boosted}) {
-    var total = 0.0;
-    for (var i = 0; i < s.looms.length; i++) {
-      total += loomRate(s, i, boosted: boosted);
-    }
-    return total;
-  }
+  /// Income per second if every station ran non-stop (as if every keeper
+  /// were hired). Used to size rewards (nightmares, time warps, ad
+  /// bonuses) so they stay useful before keepers are hired.
+  static double potentialIncome(GameState s, {required bool boosted}) =>
+      clampValue(
+        Pipeline.flow(s, automatedOnly: false) *
+            globalMultiplier(s, boosted: boosted),
+      );
 
   /// S_total = floor(sqrt(E / divisor)).
   static int totalMoonstonesFor(double totalEarned) {

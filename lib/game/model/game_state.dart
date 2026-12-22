@@ -1,14 +1,17 @@
 import '../../config/balance.dart';
 import '../../config/collections.dart';
 import '../../config/moon_tree.dart';
+import '../../config/stations.dart';
 import '../../config/towns.dart';
 import 'content_state.dart';
+import 'station_state.dart';
 
 export 'content_state.dart';
+export 'station_state.dart';
 
 /// The save format version written by this build. Bump it and add a
 /// migration in save_migrations.dart whenever the JSON shape changes.
-const int currentSchemaVersion = 2;
+const int currentSchemaVersion = 3;
 
 // Save readers (see content_state.dart): never throw, never NaN or
 // infinity, counts never negative.
@@ -279,6 +282,16 @@ class Stats {
     this.eventGoals = 0,
     this.autoBuys = 0,
     this.bestRunEarned = 0,
+    this.wellDraws = 0,
+    this.deliveries = 0,
+    this.skillsUsed = 0,
+    this.researchDone = 0,
+    this.lanternsLit = 0,
+    this.momentsCaught = 0,
+    this.stationLevels = 0,
+    this.keepersHired = 0,
+    this.bestWellLevel = 0,
+    this.woven = 0,
     this.townNights = const [0, 0, 0],
     this.townBestOwned = const [0, 0, 0],
     this.townBestLevel = const [0, 0, 0],
@@ -315,6 +328,32 @@ class Stats {
   /// Most dreamlight earned in a single night (updated at Dawn and live).
   final double bestRunEarned;
 
+  /// Hand draws at the Moon Well.
+  final int wellDraws;
+
+  /// Hand-sent delivery rounds at the Post.
+  final int deliveries;
+
+  /// Keeper skills used.
+  final int skillsUsed;
+  final int researchDone;
+  final int lanternsLit;
+
+  /// Map moments caught (nightmares and lucid bubbles have their own).
+  final int momentsCaught;
+
+  /// Well, Post, carrier and speed levels bought.
+  final int stationLevels;
+
+  /// Well-keepers and Postmasters hired (loom helpers are helpersHired).
+  final int keepersHired;
+
+  /// Highest Moon Well level reached.
+  final int bestWellLevel;
+
+  /// Dreams spun in total, in base value (opens the Dream Post).
+  final double woven;
+
   /// Nights finished (Dawns) in each town.
   final List<int> townNights;
 
@@ -343,6 +382,16 @@ class Stats {
     int? eventGoals,
     int? autoBuys,
     double? bestRunEarned,
+    int? wellDraws,
+    int? deliveries,
+    int? skillsUsed,
+    int? researchDone,
+    int? lanternsLit,
+    int? momentsCaught,
+    int? stationLevels,
+    int? keepersHired,
+    int? bestWellLevel,
+    double? woven,
     List<int>? townNights,
     List<int>? townBestOwned,
     List<int>? townBestLevel,
@@ -365,6 +414,16 @@ class Stats {
     eventGoals: eventGoals ?? this.eventGoals,
     autoBuys: autoBuys ?? this.autoBuys,
     bestRunEarned: bestRunEarned ?? this.bestRunEarned,
+    wellDraws: wellDraws ?? this.wellDraws,
+    deliveries: deliveries ?? this.deliveries,
+    skillsUsed: skillsUsed ?? this.skillsUsed,
+    researchDone: researchDone ?? this.researchDone,
+    lanternsLit: lanternsLit ?? this.lanternsLit,
+    momentsCaught: momentsCaught ?? this.momentsCaught,
+    stationLevels: stationLevels ?? this.stationLevels,
+    keepersHired: keepersHired ?? this.keepersHired,
+    bestWellLevel: bestWellLevel ?? this.bestWellLevel,
+    woven: woven ?? this.woven,
     townNights: townNights ?? this.townNights,
     townBestOwned: townBestOwned ?? this.townBestOwned,
     townBestLevel: townBestLevel ?? this.townBestLevel,
@@ -397,6 +456,16 @@ class Stats {
     'eventGoals': eventGoals,
     'autoBuys': autoBuys,
     'bestRunEarned': bestRunEarned,
+    'wellDraws': wellDraws,
+    'deliveries': deliveries,
+    'skillsUsed': skillsUsed,
+    'researchDone': researchDone,
+    'lanternsLit': lanternsLit,
+    'momentsCaught': momentsCaught,
+    'stationLevels': stationLevels,
+    'keepersHired': keepersHired,
+    'bestWellLevel': bestWellLevel,
+    'woven': woven,
     'townNights': townNights,
     'townBestOwned': townBestOwned,
     'townBestLevel': townBestLevel,
@@ -421,6 +490,16 @@ class Stats {
     eventGoals: _n(json['eventGoals']),
     autoBuys: _n(json['autoBuys']),
     bestRunEarned: _d(json['bestRunEarned']),
+    wellDraws: _n(json['wellDraws']),
+    deliveries: _n(json['deliveries']),
+    skillsUsed: _n(json['skillsUsed']),
+    researchDone: _n(json['researchDone']),
+    lanternsLit: _n(json['lanternsLit']),
+    momentsCaught: _n(json['momentsCaught']),
+    stationLevels: _n(json['stationLevels']),
+    keepersHired: _n(json['keepersHired']),
+    bestWellLevel: _n(json['bestWellLevel']),
+    woven: _d(json['woven']),
     townNights: readInts(json['townNights'], 3),
     townBestOwned: readInts(json['townBestOwned'], 3),
     townBestLevel: readInts(json['townBestLevel'], 3),
@@ -450,6 +529,16 @@ class Stats {
     eventGoals,
     autoBuys,
     bestRunEarned,
+    wellDraws,
+    deliveries,
+    skillsUsed,
+    researchDone,
+    lanternsLit,
+    momentsCaught,
+    stationLevels,
+    keepersHired,
+    bestWellLevel,
+    woven,
     ...townNights,
     ...townBestOwned,
     ...townBestLevel,
@@ -526,14 +615,28 @@ class GameState {
     this.event,
     this.highTideCycle = -1,
     this.autoBuyTimer = 0,
-  }) : grantedTokens = grantedTokens ?? const {},
+    Map<StationId, StationState>? stations,
+    this.porch = 0,
+    Set<String>? unlocked,
+    Set<String>? seenLessons,
+    this.research = const ResearchState(),
+    this.moments = const MomentBoard(),
+  }) : stations = stations ?? _emptyStations,
+       unlocked = unlocked ?? const {},
+       seenLessons = seenLessons ?? const {},
+       grantedTokens = grantedTokens ?? const {},
        claimedAchievements = claimedAchievements ?? const {},
        hintsSeen = hintsSeen ?? const {},
        skills = skills ?? const {},
        cards = cards ?? const {},
        collection = collection ?? const {};
 
-  /// A brand-new game started at [nowMs].
+  static final Map<StationId, StationState> _emptyStations = Map.unmodifiable(
+    {for (final id in StationId.values) id: const StationState()},
+  );
+
+  /// A brand-new game started at [nowMs]: the Moon Well (its bucket full)
+  /// and the first loom.
   factory GameState.initial(int nowMs) => GameState(
     looms: [
       for (var i = 0; i < Balance.looms.length; i++)
@@ -543,6 +646,15 @@ class GameState {
     lastSeenMs: nowMs,
     installMs: nowMs,
     lastDawnMs: nowMs,
+    stations: Map.unmodifiable({
+      ..._emptyStations,
+      StationId.well: const StationState(
+        level: 1,
+        stock: Stations.wellBaseRate * Stations.wellCapSeconds,
+      ),
+      StationId.looms: const StationState(level: 1),
+    }),
+    unlocked: const {'well', 'loom'},
   );
 
   final int schemaVersion;
@@ -649,6 +761,26 @@ class GameState {
   /// Seconds until the Tidy workshop perk buys again.
   final double autoBuyTimer;
 
+  // ------------------------------------------------------- dream pipeline
+
+  /// Every station, by id (always all of them; unbuilt ones at level 0).
+  final Map<StationId, StationState> stations;
+
+  /// Dreams waiting on the loom porches for the Post (base value).
+  final double porch;
+
+  /// Unlock ids reached (Unlocks.schedule); kept forever.
+  final Set<String> unlocked;
+
+  /// Luma's lessons already shown (Lessons.all).
+  final Set<String> seenLessons;
+  final ResearchState research;
+  final MomentBoard moments;
+
+  StationState station(StationId id) => stations[id] ?? const StationState();
+  StationState get well => station(StationId.well);
+  StationState get post => station(StationId.post);
+
   TownDef get townDef => Towns.all[town];
 
   static const int tutorialDone = 5;
@@ -707,6 +839,12 @@ class GameState {
     bool clearEvent = false,
     int? highTideCycle,
     double? autoBuyTimer,
+    Map<StationId, StationState>? stations,
+    double? porch,
+    Set<String>? unlocked,
+    Set<String>? seenLessons,
+    ResearchState? research,
+    MomentBoard? moments,
   }) => GameState(
     schemaVersion: schemaVersion ?? this.schemaVersion,
     looms: looms ?? this.looms,
@@ -758,7 +896,17 @@ class GameState {
     event: clearEvent ? null : event ?? this.event,
     highTideCycle: highTideCycle ?? this.highTideCycle,
     autoBuyTimer: autoBuyTimer ?? this.autoBuyTimer,
+    stations: stations ?? this.stations,
+    porch: porch ?? this.porch,
+    unlocked: unlocked ?? this.unlocked,
+    seenLessons: seenLessons ?? this.seenLessons,
+    research: research ?? this.research,
+    moments: moments ?? this.moments,
   );
+
+  /// Returns a copy with station [id] replaced.
+  GameState withStation(StationId id, StationState st) =>
+      copyWith(stations: Map.unmodifiable({...stations, id: st}));
 
   /// Returns a copy with loom [index] replaced.
   GameState withLoom(int index, LoomState loom) {
@@ -820,6 +968,14 @@ class GameState {
     'event': event?.toJson(),
     'highTideCycle': highTideCycle,
     'autoBuyTimer': autoBuyTimer,
+    'stations': {
+      for (final id in StationId.values) id.name: station(id).toJson(),
+    },
+    'porch': porch,
+    'unlocked': unlocked.toList()..sort(),
+    'seenLessons': seenLessons.toList()..sort(),
+    'research': research.toJson(),
+    'moments': moments.toJson(),
   };
 
   /// Reads a save already migrated to [currentSchemaVersion]. Missing or
@@ -915,6 +1071,12 @@ class GameState {
       event: EventProgress.fromJson(json['event']),
       highTideCycle: _i(json['highTideCycle'], -1),
       autoBuyTimer: _d(json['autoBuyTimer']),
+      stations: readStations(json['stations']),
+      porch: _d(json['porch']),
+      unlocked: _known(json['unlocked'], Unlocks.byId.containsKey),
+      seenLessons: _known(json['seenLessons'], Lessons.byId.containsKey),
+      research: ResearchState.fromJson(sub('research')),
+      moments: MomentBoard.fromJson(sub('moments')),
     );
   }
 }

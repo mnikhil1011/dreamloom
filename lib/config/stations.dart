@@ -1,0 +1,960 @@
+/// The dream pipeline (DECISIONS.md, "Core loop redesign for 1.3"): the
+/// Moon Well gathers moonlight, the looms spin it into dreams, the Dream
+/// Post delivers them for dreamlight. Every number of the stations, the
+/// unlock schedule, Luma's lessons, Library research and map moments lives
+/// here; nothing else in lib/ may hard-code them.
+library;
+
+import 'moon_tree.dart';
+
+/// Every station on the map. [looms] stands for all eight loom workshops
+/// together (their shared keeper skill and lantern boost); each loom keeps
+/// its own state in GameState.looms. Saved by name: never rename.
+enum StationId {
+  /// Lantern Square: the Moon Well.
+  well,
+
+  /// Lantern Square: the eight looms.
+  looms,
+
+  /// Lantern Square: the Dream Post (Tide Dock, Wind Lift).
+  post,
+
+  /// Lantern Square: the Lantern Workshop.
+  lantern,
+
+  /// Loomworks: the conveyor line and its machines.
+  works,
+
+  /// Sleepwalk Boulevard.
+  boulevard,
+
+  /// Market Square: stalls, the Request Board and the merchant.
+  market,
+
+  /// Stargazing Hill: the Observatory's Dream Library.
+  library,
+
+  /// Nightmare Edge: the wall of ward-lanterns.
+  edge,
+
+  /// The Moon Gate: Dawn and events.
+  gate,
+}
+
+/// The three stations of the flow, in order.
+const List<StationId> flowStations = [
+  StationId.well,
+  StationId.looms,
+  StationId.post,
+];
+
+/// Stations whose level is kept through Dawn (they don't make income
+/// directly, so keeping them can't speed nights up).
+const List<StationId> townStations = [
+  StationId.lantern,
+  StationId.boulevard,
+  StationId.library,
+  StationId.edge,
+  StationId.gate,
+];
+
+/// Stations a keeper can be hired for with dreamlight (loom helpers are
+/// hired per loom). Keepers are kept through Dawn.
+const List<StationId> keeperStations = [
+  StationId.well,
+  StationId.post,
+  StationId.works,
+  StationId.boulevard,
+  StationId.market,
+  StationId.library,
+  StationId.edge,
+];
+
+/// Loomworks machines (StationState.tracks indexes).
+enum Machine {
+  /// x value of every dream passing.
+  polisher,
+
+  /// x batch: the Post takes more per round.
+  bottler,
+
+  /// A chance of a helper card as dreams pass.
+  ribboner,
+}
+
+abstract final class Stations {
+  // ------------------------------------------------------------- Moon Well
+  /// Moonlight per second at level 1 (Village; later towns scale it).
+  static const double wellBaseRate = 1.5;
+
+  /// Each well level multiplies the gather rate by this.
+  static const double wellLevelRate = 1.22;
+
+  /// Cost of the second level; each later level costs [wellCostGrowth]
+  /// times the one before.
+  static const double wellBaseCost = 8;
+  static const double wellCostGrowth = 1.27;
+
+  /// A hand draw takes this long and brings up this many seconds of
+  /// gathering.
+  static const double wellCycleSeconds = 2;
+
+  /// The bucket holds this many seconds of gathering.
+  static const double wellCapSeconds = 60;
+
+  // ------------------------------------------------------------ Dream Post
+  /// Dreams one carrier takes per round at level 1.
+  static const double postBaseLoad = 6;
+  static const double postLevelLoad = 1.22;
+  static const double postBaseCost = 10;
+  static const double postCostGrowth = 1.27;
+
+  /// Seconds for one delivery round at speed level 0.
+  static const double postTripSeconds = 4;
+
+  /// Carriers: the Post starts with one; more cost [carrierBaseCost] x
+  /// [carrierCostGrowth]^(carriers - 1), up to [maxCarriers].
+  static const int startCarriers = 1;
+  static const int maxCarriers = 6;
+  static const double carrierBaseCost = 60;
+  static const double carrierCostGrowth = 9;
+
+  /// Each speed level makes rounds this much faster (+15%), up to
+  /// [maxSpeed].
+  static const double speedStep = 0.15;
+  static const int maxSpeed = 10;
+  static const double speedBaseCost = 120;
+  static const double speedCostGrowth = 4;
+
+  /// The porches hold this many seconds of the looms' spinning.
+  static const double porchCapSeconds = 60;
+
+  // ------------------------------------------------------------- keepers
+  /// Hire costs (Village; later towns scale them). Loom helpers keep
+  /// their own cost (LoomDef.helperCost).
+  static const Map<StationId, double> keeperCost = {
+    StationId.well: 120,
+    StationId.post: 2500,
+    StationId.works: 2e4,
+    StationId.boulevard: 1e5,
+    StationId.market: 1e6,
+    StationId.library: 1e7,
+    StationId.edge: 1e8,
+  };
+
+  /// Player-facing keeper names.
+  static const Map<StationId, String> keeperName = {
+    StationId.well: 'Well-keeper',
+    StationId.post: 'Postmaster',
+    StationId.works: 'Foreman',
+    StationId.boulevard: 'Night Usher',
+    StationId.market: 'Stallkeeper',
+    StationId.library: 'Astronomer',
+    StationId.edge: 'Warden',
+  };
+
+  /// Keeper training: level 2 costs [keeperTrainBaseCost] (x the station's
+  /// hire cost), each later level [keeperTrainGrowth] times more. Each
+  /// level multiplies the station's rate by [keeperLevelBonus]. Keepers and
+  /// their levels are kept through Dawn and across towns.
+  static const double keeperTrainBaseCost = 15;
+  static const double keeperTrainGrowth = 12;
+  static const double keeperLevelBonus = 1.2;
+  static const int maxKeeperLevel = 10;
+
+  // --------------------------------------------------------- keeper skills
+  /// Well surge, Loom rush and Post express: x[skillMultiplier] for
+  /// [skillSeconds], then a [skillCooldownSeconds] recharge.
+  static const double skillMultiplier = 3;
+  static const double skillSeconds = 30;
+  static const double skillCooldownSeconds = 240;
+
+  /// Helper cards feed the skills: +[skillSecondsPerRarity] seconds per
+  /// rarity step of the town's best helper card, and +[skillMultPerLevels]
+  /// to the multiplier per [skillLevelsStep] card levels in the town (at
+  /// most +[skillMultMaxBonus]).
+  static const double skillSecondsPerRarity = 5;
+  static const double skillMultPerLevels = 0.1;
+  static const int skillLevelsStep = 10;
+  static const double skillMultMaxBonus = 1;
+
+  /// Each keeper level shortens the cooldown by this share (at most 50%).
+  static const double skillCooldownPerKeeperLevel = 0.03;
+
+  // ------------------------------------------------------ Lantern Workshop
+  /// Lanterns refill one every [lanternRechargeSeconds]; the workshop holds
+  /// [lanternBaseMax] + (level - 1). Lighting one boosts a flow station
+  /// x[lanternMultiplier] for [lanternSeconds] (stacking up to
+  /// [lanternMaxSeconds]).
+  static const double lanternRechargeSeconds = 90;
+  static const int lanternBaseMax = 2;
+  static const double lanternMultiplier = 2;
+  static const double lanternSeconds = 60;
+  static const double lanternMaxSeconds = 300;
+
+  // ------------------------------------------------- town station levels
+  /// Levels of the Lantern Workshop, Boulevard, Market, Library, Edge and
+  /// Moon Gate cost base x growth^(level - 1) dreamlight (Village prices)
+  /// up to [townStationMaxLevel]. All but the Market's are kept through
+  /// Dawn.
+  static const int townStationMaxLevel = 5;
+  static const double townStationCostGrowth = 30;
+  static const Map<StationId, double> townStationBaseCost = {
+    StationId.lantern: 2e3,
+    StationId.boulevard: 5e4,
+    StationId.market: 2e5,
+    StationId.library: 1e6,
+    StationId.edge: 1e7,
+    StationId.gate: 2e8,
+  };
+
+  /// Library: research runs this much faster per level above 1.
+  static const double libraryLevelSpeed = 0.25;
+
+  /// Boulevard: tips and parade prizes +25% per level above 1.
+  static const double boulevardLevelTips = 0.25;
+
+  /// Nightmare Edge: shard and star rewards +1 per two levels.
+  static const int edgeLevelsPerBonus = 2;
+
+  // -------------------------------------------------------------- Loomworks
+  /// Machine levels cost base x town scale x growth^level dreamlight and
+  /// are reset at Dawn, like the Well and Post.
+  static const List<double> machineBaseCost = [600, 900, 1500];
+  static const double machineCostGrowth = 1.6;
+  static const int maxMachineLevel = 60;
+
+  /// Polisher: dreams are worth +[polishPerLevel] per level.
+  static const double polishPerLevel = 0.08;
+
+  /// Bottler: the Post's rounds carry +[bottlePerLevel] per level.
+  static const double bottlePerLevel = 0.06;
+
+  /// Ribboner: per level, this many helper cards per minute of running.
+  static const double ribbonCardsPerMinute = 0.02;
+
+  /// Without a Foreman, a tap runs the line for this long.
+  static const double lineRunSeconds = 45;
+
+  // ---------------------------------------------------------------- Market
+  /// Each dream kind's price drifts: a seeded value in
+  /// [priceMin]..[priceMax] that holds for [priceMinutes]. The featured
+  /// kind's share of sales is paid at that price (never below 1, so a bad
+  /// price never costs anything). Market levels add [marketLevelBonus] to
+  /// the featured price.
+  static const double priceMinutes = 8;
+  static const double priceMin = 0.8;
+  static const double priceMax = 1.8;
+  static const double marketLevelBonus = 0.05;
+
+  // ------------------------------------------------------------ Boulevard
+  /// A sleepwalker parade passes every [paradeMinutes] of play with
+  /// [paradeFloats] floats to tap, each worth a tip.
+  static const double paradeMinutes = 6;
+  static const int paradeFloats = 5;
+
+  /// The Night Usher guides sleepwalkers home on their own for this share
+  /// of the tip.
+  static const double usherShare = 0.5;
+
+  // ---------------------------------------------------------- Nightmare Edge
+  /// Mist creatures dim the station they creep towards after
+  /// [mistGraceSeconds], to x[mistDim], until chased off. The Warden chases
+  /// them for this share of the reward.
+  static const double mistGraceSeconds = 20;
+  static const double mistDim = 0.75;
+  static const int mistShards = 1;
+  static const int mistStarsEvery = 3;
+  static const double wardenShare = 0.5;
+
+  /// Moon Gate: Dawn shards +10% per level above 1.
+  static const double gateLevelShards = 0.1;
+
+  /// Commission shards and stars +10% per Market level above 1.
+  static const double marketLevelReward = 0.1;
+
+  // ---------------------------------------------------------------- twists
+  /// Isles Wind Lift: the wind changes every [windGustSeconds] to a value
+  /// in [windMin]..[windMax] (seeded by the gust number) and multiplies
+  /// the lift's speed.
+  static const double windGustSeconds = 180;
+  static const double windMin = 0.7;
+  static const double windMax = 1.6;
+}
+
+// ------------------------------------------------------------------ unlocks
+
+/// What an unlock waits for.
+enum UnlockNeed {
+  /// Nothing: open from the start.
+  none,
+
+  /// Dreams spun in total (base value, every night).
+  woven,
+
+  /// Dreamlight earned in total.
+  earned,
+
+  /// Dawns greeted.
+  dawns,
+
+  /// A Dawn would give enough moonstones (or one was greeted already).
+  firstDawn,
+}
+
+class UnlockDef {
+  const UnlockDef({
+    required this.id,
+    required this.title,
+    required this.blurb,
+    required this.need,
+    this.amount = 0,
+    this.station,
+    this.district,
+  });
+
+  /// Stable id; also the id of Luma's lesson for it. Saved: never rename.
+  final String id;
+  final String title;
+  final String blurb;
+  final UnlockNeed need;
+  final double amount;
+
+  /// The station this builds, if any.
+  final StationId? station;
+
+  /// The district this opens, if any.
+  final DistrictId? district;
+}
+
+/// The order new places and mechanics open in during the first hours.
+/// Looms 2-8 also open with dreamlight in between. Target times (active
+/// player) and the simulated ones are in DECISIONS.md.
+abstract final class Unlocks {
+  static const List<UnlockDef> schedule = [
+    UnlockDef(
+      id: 'well',
+      title: 'The Moon Well',
+      blurb: 'Tap the well to draw moonlight, the stuff dreams are made of.',
+      need: UnlockNeed.none,
+      station: StationId.well,
+      district: DistrictId.square,
+    ),
+    UnlockDef(
+      id: 'loom',
+      title: 'The first loom',
+      blurb: 'Tap a loom to spin moonlight into dreams.',
+      need: UnlockNeed.none,
+      station: StationId.looms,
+    ),
+    UnlockDef(
+      id: 'post',
+      title: 'The Dream Post',
+      blurb: 'Carriers take dreams to the sleeping houses. Deliveries pay.',
+      need: UnlockNeed.woven,
+      amount: 15,
+      station: StationId.post,
+    ),
+    UnlockDef(
+      id: 'well_keeper',
+      title: 'A Well-keeper',
+      blurb: 'Hire a keeper to draw moonlight for you, even while away.',
+      need: UnlockNeed.earned,
+      amount: 40,
+    ),
+    UnlockDef(
+      id: 'loom_helper',
+      title: 'Loom helpers',
+      blurb: 'Helpers spin a loom on their own.',
+      need: UnlockNeed.earned,
+      amount: 300,
+    ),
+    UnlockDef(
+      id: 'works',
+      title: 'Loomworks',
+      blurb: 'Conveyor machines polish, bottle and ribbon your dreams.',
+      need: UnlockNeed.earned,
+      amount: 1500,
+      station: StationId.works,
+      district: DistrictId.works,
+    ),
+    UnlockDef(
+      id: 'postmaster',
+      title: 'The Postmaster',
+      blurb: 'The Postmaster sends deliveries without a tap.',
+      need: UnlockNeed.earned,
+      amount: 4000,
+    ),
+    UnlockDef(
+      id: 'lantern',
+      title: 'The Lantern Workshop',
+      blurb: 'Light lanterns to boost a station for a minute.',
+      need: UnlockNeed.earned,
+      amount: 1.2e4,
+      station: StationId.lantern,
+    ),
+    UnlockDef(
+      id: 'boulevard',
+      title: 'Sleepwalk Boulevard',
+      blurb: 'Guide sleepwalkers home for tips. Parades pass by.',
+      need: UnlockNeed.earned,
+      amount: 4e4,
+      station: StationId.boulevard,
+      district: DistrictId.boulevard,
+    ),
+    UnlockDef(
+      id: 'market',
+      title: 'Market Square',
+      blurb: 'Dream prices drift: feature the kind in demand.',
+      need: UnlockNeed.earned,
+      amount: 2.5e5,
+      station: StationId.market,
+      district: DistrictId.market,
+    ),
+    UnlockDef(
+      id: 'board',
+      title: 'The Request Board',
+      blurb: 'Townsfolk ask for dreams and pay in shards, stars and cards.',
+      need: UnlockNeed.earned,
+      amount: 1.2e6,
+    ),
+    UnlockDef(
+      id: 'library',
+      title: 'Stargazing Hill',
+      blurb: 'The Observatory researches upgrades over real time.',
+      need: UnlockNeed.earned,
+      amount: 6e6,
+      station: StationId.library,
+      district: DistrictId.hill,
+    ),
+    UnlockDef(
+      id: 'edge',
+      title: 'Nightmare Edge',
+      blurb: 'Chase off mist creatures with ward-lanterns for shards.',
+      need: UnlockNeed.earned,
+      amount: 2e8,
+      station: StationId.edge,
+      district: DistrictId.edge,
+    ),
+    UnlockDef(
+      id: 'gate',
+      title: 'The Moon Gate',
+      blurb: 'Greet Dawn here for moonstones. Events and towns open here.',
+      need: UnlockNeed.firstDawn,
+      station: StationId.gate,
+      district: DistrictId.gate,
+    ),
+  ];
+
+  static final Map<String, UnlockDef> byId = {
+    for (final u in schedule) u.id: u,
+  };
+
+  /// The unlock that builds [station], if any.
+  static UnlockDef? forStation(StationId station) {
+    for (final u in schedule) {
+      if (u.station == station) return u;
+    }
+    return null;
+  }
+}
+
+// ---------------------------------------------------------------- districts
+
+/// The districts of the big map, in unlock order. Saved by name.
+enum DistrictId { square, works, boulevard, market, hill, edge, gate }
+
+class DistrictDef {
+  const DistrictDef({
+    required this.id,
+    required this.name,
+    required this.unlock,
+    required this.x,
+    required this.y,
+    required this.w,
+    required this.h,
+    required this.stations,
+    required this.teaserId,
+    required this.teaser,
+  });
+
+  final DistrictId id;
+  final String name;
+
+  /// The unlock (Unlocks.schedule id) that opens it.
+  final String unlock;
+
+  /// Position and size in abstract map cells: the world is
+  /// [Districts.width] x [Districts.height] cells, (0, 0) top left.
+  final int x;
+  final int y;
+  final int w;
+  final int h;
+  final List<StationId> stations;
+
+  /// Stable id of the teaser line shown on the misty plot.
+  final String teaserId;
+  final String teaser;
+}
+
+abstract final class Districts {
+  /// About 4 x 3 screens, 3 x 3 cells each.
+  static const int width = 12;
+  static const int height = 9;
+
+  static const List<DistrictDef> all = [
+    DistrictDef(
+      id: DistrictId.square,
+      name: 'Lantern Square',
+      unlock: 'well',
+      x: 4,
+      y: 3,
+      w: 4,
+      h: 3,
+      stations: [
+        StationId.well,
+        StationId.looms,
+        StationId.post,
+        StationId.lantern,
+      ],
+      teaserId: 'tease_square',
+      teaser: 'The heart of town, where the moonlight pools.',
+    ),
+    DistrictDef(
+      id: DistrictId.works,
+      name: 'Loomworks',
+      unlock: 'works',
+      x: 8,
+      y: 3,
+      w: 4,
+      h: 3,
+      stations: [StationId.works],
+      teaserId: 'tease_works',
+      teaser: 'You hear machines humming...',
+    ),
+    DistrictDef(
+      id: DistrictId.boulevard,
+      name: 'Sleepwalk Boulevard',
+      unlock: 'boulevard',
+      x: 0,
+      y: 3,
+      w: 4,
+      h: 3,
+      stations: [StationId.boulevard],
+      teaserId: 'tease_boulevard',
+      teaser: 'Soft footsteps shuffle in the mist...',
+    ),
+    DistrictDef(
+      id: DistrictId.market,
+      name: 'Market Square',
+      unlock: 'market',
+      x: 4,
+      y: 6,
+      w: 4,
+      h: 3,
+      stations: [StationId.market],
+      teaserId: 'tease_market',
+      teaser: 'Someone is haggling over a dream...',
+    ),
+    DistrictDef(
+      id: DistrictId.hill,
+      name: 'Stargazing Hill',
+      unlock: 'library',
+      x: 4,
+      y: 0,
+      w: 4,
+      h: 3,
+      stations: [StationId.library],
+      teaserId: 'tease_hill',
+      teaser: 'A telescope glints on the hilltop...',
+    ),
+    DistrictDef(
+      id: DistrictId.edge,
+      name: 'Nightmare Edge',
+      unlock: 'edge',
+      x: 8,
+      y: 0,
+      w: 4,
+      h: 3,
+      stations: [StationId.edge],
+      teaserId: 'tease_edge',
+      teaser: 'Something stirs where the mist is thickest...',
+    ),
+    DistrictDef(
+      id: DistrictId.gate,
+      name: 'The Moon Gate',
+      unlock: 'gate',
+      x: 0,
+      y: 0,
+      w: 4,
+      h: 3,
+      stations: [StationId.gate],
+      teaserId: 'tease_gate',
+      teaser: 'An old gate waits for the dawn.',
+    ),
+  ];
+
+  static DistrictDef byId(DistrictId id) => all[id.index];
+
+  /// The district a station stands in.
+  static DistrictDef of(StationId station) =>
+      all.firstWhere((d) => d.stations.contains(station));
+}
+
+// ------------------------------------------------------------------ lessons
+
+/// When one of Luma's lessons becomes due.
+enum LessonTrigger {
+  /// The unlock with the lesson's id is open.
+  unlock,
+
+  /// A keeper skill can be used for the first time.
+  keeperSkill,
+
+  /// A station level or loom upgrade is affordable.
+  upgrades,
+
+  /// A second carrier can be bought.
+  carriers,
+
+  /// A map moment is on the map.
+  moments,
+
+  /// A commission is on the Request Board.
+  commissions,
+
+  /// Research can be started.
+  research,
+
+  /// A Dawn can be greeted.
+  dawn,
+
+  /// After the first Dawn.
+  moonTree,
+
+  /// A helper card arrived.
+  cards,
+
+  /// Missions are set.
+  missions,
+
+  /// A rare dream was found.
+  rareDreams,
+
+  /// An event is running and the Moon Gate is open.
+  events,
+
+  /// A second town is open.
+  towns,
+
+  /// Enough stars for something in the shop.
+  shop,
+}
+
+class LessonDef {
+  const LessonDef(this.id, this.title, this.trigger, {this.bubbles = 2});
+
+  /// Stable id (saved in seenLessons). Unlock lessons share the unlock id.
+  final String id;
+  final String title;
+  final LessonTrigger trigger;
+
+  /// Speech bubbles Luma uses (a hint for the UI).
+  final int bubbles;
+}
+
+abstract final class Lessons {
+  /// In priority order: when several are due the first one is shown.
+  static const List<LessonDef> all = [
+    LessonDef('well', 'Draw moonlight', LessonTrigger.unlock, bubbles: 3),
+    LessonDef('loom', 'Spin dreams', LessonTrigger.unlock),
+    LessonDef('post', 'Deliver dreams', LessonTrigger.unlock, bubbles: 3),
+    LessonDef('upgrades', 'Fix the slowest step', LessonTrigger.upgrades),
+    LessonDef('well_keeper', 'Keepers', LessonTrigger.unlock),
+    LessonDef('keeper_skill', 'Keeper skills', LessonTrigger.keeperSkill),
+    LessonDef('loom_helper', 'Loom helpers', LessonTrigger.unlock),
+    LessonDef('works', 'Loomworks', LessonTrigger.unlock, bubbles: 3),
+    LessonDef('postmaster', 'The Postmaster', LessonTrigger.unlock),
+    LessonDef('carriers', 'Carriers', LessonTrigger.carriers),
+    LessonDef('moments', 'Things to catch', LessonTrigger.moments),
+    LessonDef('lantern', 'Lanterns', LessonTrigger.unlock),
+    LessonDef('boulevard', 'Sleepwalkers', LessonTrigger.unlock),
+    LessonDef('market', 'The market', LessonTrigger.unlock, bubbles: 3),
+    LessonDef('board', 'Requests', LessonTrigger.unlock),
+    LessonDef('commissions', 'A townsfolk request', LessonTrigger.commissions),
+    LessonDef('missions', 'Missions', LessonTrigger.missions),
+    LessonDef('library', 'Research', LessonTrigger.unlock),
+    LessonDef('research', 'Your first research', LessonTrigger.research),
+    LessonDef('edge', 'Nightmare Edge', LessonTrigger.unlock),
+    LessonDef('gate', 'The Moon Gate', LessonTrigger.unlock),
+    LessonDef('dawn', 'Dawn', LessonTrigger.dawn, bubbles: 3),
+    LessonDef('moon_tree', 'The Moon Tree', LessonTrigger.moonTree),
+    LessonDef('cards', 'Helper cards', LessonTrigger.cards),
+    LessonDef('rare_dreams', 'Rare dreams', LessonTrigger.rareDreams),
+    LessonDef('events', 'Events', LessonTrigger.events),
+    LessonDef('towns', 'New towns', LessonTrigger.towns),
+    LessonDef('shop', 'The shop', LessonTrigger.shop, bubbles: 1),
+  ];
+
+  static final Map<String, LessonDef> byId = {for (final l in all) l.id: l};
+
+  /// The shop lesson waits for this many stars.
+  static const int shopStars = 30;
+}
+
+// ----------------------------------------------------------------- research
+
+class ResearchDef {
+  const ResearchDef({
+    required this.id,
+    required this.name,
+    required this.description,
+    required this.perk,
+    required this.minutes,
+    required this.cost,
+    this.requires,
+  });
+
+  /// Saved: never rename.
+  final String id;
+  final String name;
+  final String description;
+  final Perk perk;
+
+  /// Real time the research takes at Library level 1.
+  final double minutes;
+
+  /// Dreamlight to start it.
+  final double cost;
+
+  /// Research that must be finished first.
+  final String? requires;
+}
+
+abstract final class Research {
+  /// Finishing early costs one star per this many minutes left (at least
+  /// one).
+  static const double rushMinutesPerStar = 10;
+
+  /// Permanent upgrades and new mechanics; they replace the old flat
+  /// global upgrades. Kept through Dawn and across towns.
+  static const List<ResearchDef> all = [
+    ResearchDef(
+      id: 'res_buckets',
+      name: 'Deeper buckets',
+      description: 'The Moon Well gathers 50% faster',
+      perk: Perk(PerkEffect.wellRateMult, 1.5),
+      minutes: 5,
+      cost: 1e4,
+    ),
+    ResearchDef(
+      id: 'res_satchels',
+      name: 'Padded satchels',
+      description: 'Carriers carry 50% more',
+      perk: Perk(PerkEffect.carrierLoadMult, 1.5),
+      minutes: 8,
+      cost: 4e4,
+      requires: 'res_buckets',
+    ),
+    ResearchDef(
+      id: 'res_wheels',
+      name: 'Oiled wheels',
+      description: 'Looms spin 25% faster',
+      perk: Perk(PerkEffect.loomSpinMult, 1.25),
+      minutes: 12,
+      cost: 2e5,
+      requires: 'res_satchels',
+    ),
+    ResearchDef(
+      id: 'res_porches',
+      name: 'Wide porches',
+      description: 'Buckets and porches hold twice as much',
+      perk: Perk(PerkEffect.stockCapMult, 2),
+      minutes: 20,
+      cost: 1e6,
+      requires: 'res_wheels',
+    ),
+    ResearchDef(
+      id: 'res_moonlit',
+      name: 'Moonlit workshop',
+      description: '+50% income everywhere',
+      perk: Perk(PerkEffect.incomeMult, 1.5),
+      minutes: 30,
+      cost: 1e7,
+      requires: 'res_porches',
+    ),
+    ResearchDef(
+      id: 'res_drills',
+      name: 'Keeper drills',
+      description: 'Keeper skills last 50% longer',
+      perk: Perk(PerkEffect.skillDurationMult, 1.5),
+      minutes: 45,
+      cost: 1e8,
+      requires: 'res_moonlit',
+    ),
+    ResearchDef(
+      id: 'res_wicks',
+      name: 'Brighter wicks',
+      description: 'Lanterns refill twice as fast',
+      perk: Perk(PerkEffect.lanternRechargeMult, 0.5),
+      minutes: 60,
+      cost: 1e9,
+      requires: 'res_drills',
+    ),
+    ResearchDef(
+      id: 'res_ledger',
+      name: 'Night ledger',
+      description: 'Offline earnings cap +2 hours',
+      perk: Perk(PerkEffect.offlineCapHours, 2),
+      minutes: 90,
+      cost: 1e10,
+      requires: 'res_wicks',
+    ),
+    ResearchDef(
+      id: 'res_pump',
+      name: 'Moon pump',
+      description: 'The Moon Well gathers twice as fast',
+      perk: Perk(PerkEffect.wellRateMult, 2),
+      minutes: 120,
+      cost: 1e12,
+      requires: 'res_ledger',
+    ),
+    ResearchDef(
+      id: 'res_routes',
+      name: 'Short cuts',
+      description: 'Carriers carry twice as much',
+      perk: Perk(PerkEffect.carrierLoadMult, 2),
+      minutes: 180,
+      cost: 1e14,
+      requires: 'res_pump',
+    ),
+    ResearchDef(
+      id: 'res_moonlit2',
+      name: 'Moonlit workshop II',
+      description: 'Double income everywhere',
+      perk: Perk(PerkEffect.incomeMult, 2),
+      minutes: 360,
+      cost: 1e17,
+      requires: 'res_routes',
+    ),
+    ResearchDef(
+      id: 'res_express',
+      name: 'Express whistles',
+      description: 'Keeper skills recharge 25% faster',
+      perk: Perk(PerkEffect.skillCooldownMult, 0.75),
+      minutes: 480,
+      cost: 1e20,
+      requires: 'res_moonlit2',
+    ),
+    ResearchDef(
+      id: 'res_moonlit3',
+      name: 'Moonlit workshop III',
+      description: 'Double income everywhere',
+      perk: Perk(PerkEffect.incomeMult, 2),
+      minutes: 720,
+      cost: 1e24,
+      requires: 'res_express',
+    ),
+  ];
+
+  static final Map<String, ResearchDef> byId = {for (final r in all) r.id: r};
+}
+
+// -------------------------------------------------------------- map moments
+
+/// Things that appear on the map and wait to be tapped. Each belongs to a
+/// district and only comes once it is open. Nightmares and lucid bubbles
+/// keep their own timers (content.dart, balance.dart) but show through the
+/// same list (MomentRules.visible).
+enum MomentKind {
+  /// Stargazing Hill: a burst of moonlight for the well.
+  fallingStar,
+
+  /// Sleepwalk Boulevard: guide them home for a tip.
+  sleepwalker,
+
+  /// Loomworks: slows one station until tapped (never while away).
+  jammedLoom,
+
+  /// Market Square: a timed offer of a helper card for dreamlight.
+  merchant,
+
+  /// Market Square (Request Board): brings a commission offer now.
+  townsfolk,
+
+  /// Sleepwalk Boulevard: a parade of floats, each tap a prize.
+  parade,
+
+  /// Nightmare Edge: dims a station if ignored; chase it for shards.
+  mist,
+
+  /// The existing nightmare.
+  nightmare,
+
+  /// The existing lucid bubble (Lantern Workshop).
+  lucid,
+}
+
+abstract final class Moments {
+  /// Seconds of active play between new moments, uniform in [min, max].
+  /// Nightmares (90-180 s), lucid bubbles and parades come on their own
+  /// timers, so the map has something to tap about every 30-90 s.
+  static const double minGapSeconds = 35;
+  static const double maxGapSeconds = 80;
+
+  /// While another moment is on the map a due one waits this long.
+  static const double retrySeconds = 5;
+
+  /// How long each stays before it fades on its own.
+  static const Map<MomentKind, double> lifetimeSeconds = {
+    MomentKind.fallingStar: 12,
+    MomentKind.sleepwalker: 20,
+    MomentKind.jammedLoom: 60,
+    MomentKind.merchant: 30,
+    MomentKind.townsfolk: 30,
+    MomentKind.parade: 40,
+    MomentKind.mist: 90,
+  };
+
+  /// Relative odds of each kind (kinds that can't happen now are skipped).
+  static const Map<MomentKind, int> weights = {
+    MomentKind.fallingStar: 4,
+    MomentKind.sleepwalker: 4,
+    MomentKind.jammedLoom: 3,
+    MomentKind.merchant: 1,
+    MomentKind.townsfolk: 2,
+    MomentKind.mist: 2,
+  };
+
+  /// The district each kind belongs to (it comes once that is open).
+  static const Map<MomentKind, String> unlock = {
+    MomentKind.fallingStar: 'library',
+    MomentKind.sleepwalker: 'boulevard',
+    MomentKind.jammedLoom: 'works',
+    MomentKind.merchant: 'market',
+    MomentKind.townsfolk: 'board',
+    MomentKind.parade: 'boulevard',
+    MomentKind.mist: 'edge',
+    MomentKind.lucid: 'lantern',
+  };
+
+  /// A falling star fills the bucket with this many seconds of gathering
+  /// (any overflow is paid as dreamlight, so it is never wasted).
+  static const double starSeconds = 30;
+
+  /// A sleepwalker's tip, and each parade float: seconds of income.
+  static const double tipSeconds = 20;
+
+  /// A jammed station runs at this share of its speed.
+  static const double jamFactor = 0.5;
+
+  /// The merchant's card costs this many seconds of income.
+  static const double merchantPriceSeconds = 90;
+
+  /// Card rarity odds of the merchant's offer.
+  static const List<double> merchantOdds = [0.7, 0.25, 0.05, 0];
+
+  /// Dream jar points for every moment caught.
+  static const int jarPoints = 3;
+}

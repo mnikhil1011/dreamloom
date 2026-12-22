@@ -91,6 +91,29 @@ enum PerkEffect {
 
   /// Added to the Isles wind bonus per neighbouring helper.
   windBonusAdd,
+
+  // The dream pipeline (stations.dart).
+
+  /// Moon Well gather rate x value.
+  wellRateMult,
+
+  /// Dream Post carrier load x value.
+  carrierLoadMult,
+
+  /// Loom spin speed (capacity) x value.
+  loomSpinMult,
+
+  /// Keeper skill cooldowns x value.
+  skillCooldownMult,
+
+  /// Keeper skills last x value.
+  skillDurationMult,
+
+  /// Bucket and porch capacity x value.
+  stockCapMult,
+
+  /// Lantern refill time x value.
+  lanternRechargeMult,
 }
 
 /// One effect with its value; [param] is a town or loom count when the
@@ -217,7 +240,7 @@ abstract final class MoonTree {
       branch: SkillBranch.automation,
       tier: 2,
       perk: Perk(PerkEffect.helperCostMult, 0.5),
-      description: 'Helpers cost half as much',
+      description: 'Helpers and keepers cost half as much',
       requires: ['auto_shift'],
     ),
     SkillNode(
@@ -226,7 +249,9 @@ abstract final class MoonTree {
       branch: SkillBranch.automation,
       tier: 3,
       perk: Perk(PerkEffect.startLevels, 10, param: 3),
-      description: 'Each night starts with the first 3 looms at level 10',
+      description:
+          'Each night starts with the first 3 looms at level 10, and a well '
+          'and Post to match',
       requires: ['auto_hands'],
     ),
     SkillNode(
@@ -235,7 +260,7 @@ abstract final class MoonTree {
       branch: SkillBranch.automation,
       tier: 4,
       perk: Perk(PerkEffect.autoBuySeconds, 10),
-      description: 'Buys the cheapest loom level for you every 10 seconds',
+      description: 'Every 10 seconds, buys a level for your slowest station',
       requires: ['auto_head'],
     ),
     SkillNode(
@@ -285,29 +310,29 @@ abstract final class MoonTree {
     ),
     SkillNode(
       id: 'luc_net',
-      name: 'Nightmare net',
+      name: 'Deep well',
       branch: SkillBranch.lucid,
       tier: 3,
-      perk: Perk(PerkEffect.nightmareRewardMult, 2),
-      description: 'Nightmare rewards doubled',
+      perk: Perk(PerkEffect.wellRateMult, 1.5),
+      description: 'The Moon Well gathers 50% faster',
       requires: ['luc_eyes'],
     ),
     SkillNode(
       id: 'luc_long',
-      name: 'Long lucid',
+      name: 'Sturdy satchels',
       branch: SkillBranch.lucid,
       tier: 4,
-      perk: Perk(PerkEffect.lucidDurationAdd, 30),
-      description: 'Lucid bonus lasts 30 seconds longer',
+      perk: Perk(PerkEffect.carrierLoadMult, 1.5),
+      description: 'Carriers carry 50% more',
       requires: ['luc_net'],
     ),
     SkillNode(
       id: 'luc_restless',
-      name: 'Restless nights',
+      name: 'Quick hands',
       branch: SkillBranch.lucid,
       tier: 5,
-      perk: Perk(PerkEffect.nightmareFrequency, 0.7),
-      description: 'Nightmares show up 30% more often',
+      perk: Perk(PerkEffect.skillCooldownMult, 0.7),
+      description: 'Keeper skills recharge 30% faster',
       requires: ['luc_long'],
     ),
     SkillNode(
