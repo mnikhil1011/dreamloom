@@ -38,6 +38,8 @@ Baseline (main @ 2c6173c): format, analyze and all 353 tests green.
 | 24 | Medium (fixed by builder in 8b5d5df) | Minigames / exploit | The running score isn't saved. Killing the app mid-run and choosing "continue" within 30 min starts a fresh run on the same spent play, so a limited Nightmare Run (3 a day, the big rewards) can be retried until gold. Fix needs the score (or a "finished at kill" marker) in the save: builder's engine and model. | Reported to builder |
 | 25 | Low | 1.3 guide | After Dawn, Luma's Moon Tree lesson stays up over the Welcome-back card (playtest after 5 min and after 3 h away): the finger points at the Dawn tab while Collect sits dimmed behind. New lessons already wait for Welcome back; one already playing doesn't. | Reported to builder |
 | 26 | Low | 1.3 HUD | At font scale 2.0 the HUD goal pill truncates ("Dream Post: spin 40 m..."). | Reported to builder |
+| 27 | Medium | 1.3 tutorial | Luma hovers inside the tutorial circle round the Moon Well. A tap on the circle's middle hit her and opened Ask Luma instead of drawing moonlight; she then asked for the well again, so a player could loop (8 min on the emulator). | PR #25 (`qa/fix-luma-steals-tutorial-tap`) |
+| 28 | Low | 1.4 chips | Closed map chips are kept in memory only, so they all come back after the app restarts. The 1.4 plan says a closed chip returns only when its content changes. | Reported to builder |
 | 9 | Info | Cheats | Moving the clock forward (or back, then forward) credits up to the offline cap, and boosts end by wall-clock time. Usual for offline idle games; chest is protected against going backwards. | Accepted |
 
 ### Checked and fine
@@ -100,6 +102,11 @@ Reviewed `MinigameRules` (build and upgrade, plays and recharge, clock moved bac
 - The device script still taps 1.2 labels, so on device it stopped at Luma's first step. It needs a 1.3 update (tap the guide circle). The full first night was played in the widget playtest instead: 65 min to 6 looms, 2.6 h to the first Dawn, and the welcome back after 3 h worked.
 - Main's CI failure on 8b5d5df (API 24 "first screen never appeared") passed on re-run, so it was a flaky emulator. The Test APK smoke passed on all six versions.
 - Checked: welcome-back collect (double-tap and ad guard), research rush (one-tap star spend, consistent with the Shop), and the builder's fixes for 23 and 24. A keyboard left over after the monkey run didn't reproduce: closing Settings by back or by tapping outside hides it.
+
+### Round 8 (22 Dec, device script for 1.3+, start of 1.4 review, main @ 9f5b9cc)
+- `tool/qa/device_bughunt.sh` plays 1.3+ as a new player: it taps through the story, follows Luma's circle (found in the screenshot by `tool/qa/ring.py`, since the circle has no accessibility node), and logs her lines (`tool/qa/luma.py`). On API 26 it reached the Dream Post at 3:20 and the first upgrade step, and it found finding 27.
+- The QA playtest logs the 1.4 plan's pacing milestones (PR #24). 1.3 baseline: Post 1:20 (81 taps), first keeper 20:25, 6 looms 63:25, first Dawn 2:35, longest gap 6:35.
+- 1.4 review so far: the tap queue (well, loom, Post; at most 3; saved and clamped on load; pips hidden once a keeper takes over), no ad offers in the tutorial or the first 10 minutes, the tier x2 for the well and the Post, and chip closing (keyed by stable content). Finding 28.
 
 ### Test coverage added
 - #6: randomized engine invariants (5 seeds × 3,000 random actions incl.
