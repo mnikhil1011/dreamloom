@@ -548,7 +548,7 @@ Each minigame lives in a building that you build in a district and then upgrade.
 
 Engine side: each minigame has a definition (building, unlock, plays, recharge, reward table by tier) and state (plays left, recharge time, best score). `finishMinigame(id, score)` pays out once per play; double-finish is guarded. The simulation's active player plays the limited games daily at an average score, so rewards are balanced against the 30-day targets.
 
-### Workers and pets (owner: "we also have workers and pets and all right")
+### Workers and companions (owner: "we also have workers and pets and all right")
 **Workers** are the people of the town, and every one of them is visible on the map with its own look and level badge:
 - keepers at the stations;
 - carriers on the lanes;
@@ -560,16 +560,16 @@ Engine side: each minigame has a definition (building, unlock, plays, recharge, 
 
 Helper cards are their portraits: card rarity shows as a coloured scarf, and the level shows on a badge over their head. A keeper's look changes at levels 5, 10 and 25: a new hat, a tool, then a glowing trim.
 
-**Pets** are dream creatures, original designs:
-- **Getting one:** brew a tamed nightmare in Bottle the Nightmare, then let it sleep a night in the **Pet Nook** (a small building in Nightmare Edge). It wakes as a pet: the nightmare turns sweet.
-- **Pets in 1.3:**
-  - Puddlemoth (+5% moonlight);
-  - Snorebat (Post deliveries carry +1);
-  - Velvet Gloom (+10% offline time cap);
-  - Hiccup Wisp (map moments appear 10% more often);
-  - Pillowbeast (keeper skills recharge 10% faster);
-  - Glimmerling (+5% rare-dream luck).
-- **Your active pet:** you choose one. It follows you around the map, trotting where the camera looks, and its bonus applies. The others nap in the Pet Nook.
-- **Feeding:** spending a pet's favourite dream kind on it raises its level from 1 to 5, which raises its bonus.
-- **In 1.3:** the six pets, hatching, one active pet that follows the camera, feeding and levels, and a simple Pet Nook screen.
-- **Next update:** cosmetic variants (colours and accessories from events and rare sets), more pets (from other minigames and towns), petting animations, and pets helping at stations.
+**Companions** (owner: "not compulsory pets ... unique stuff like ghosts and angels ... which increases dreams/nightmares"). Companions are unique dreamy beings, all original and family-friendly, in three families:
+- **Dream pets**, cosy creatures that boost dream production: Puddlemoth (+moonlight), Snorebat (+1 per Post delivery), Glimmerling (+rare-dream luck).
+- **Friendly ghosts**, shy and giggly, that boost nightmare work: Boo-Hum (+tamed-nightmare yield in Bottle the Nightmare), Sheetling (+Nightmare Run sparks), Lantern Shade (wards on the Edge last longer).
+- **Guardians**, gentle winged spirits made of moonlight (not religious figures), that boost both or the whole town: Halo Drift (+dreams and +nightmares), Starwing (keeper skills recharge faster), Dawnfeather (+Dawn shards).
+
+How it works:
+- **Getting one:** a tamed nightmare from Bottle the Nightmare sleeps a night in the **Companion Nook**, a building in Nightmare Edge. It wakes as a companion: a pet, a ghost, or rarely a guardian. Repeat copies become feed.
+- **Nightmares as a resource:** "nightmare essence" from the minigames and the Edge brews boosts and feeds ghosts. Dreams feed pets, and guardians eat both.
+- **Choosing:** you choose one active companion; a second slot comes from the Moon Tree. Active companions drift after the camera on the map, and the rest rest in the Nook.
+- **Levelling:** feeding raises a companion from level 1 to 5, and its bonus grows with it.
+- **Optional:** the town works fine without any.
+- **In 1.3:** the 9 companions, hatching, 1 active slot, feeding and levels, and a simple Nook screen.
+- **Next update:** cosmetic variants (colours and accessories from events and rare sets), more companions from the other minigames and towns, interaction animations, and companions helping at stations.

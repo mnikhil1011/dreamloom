@@ -121,7 +121,7 @@ Not scheduled; each needs a reason from analytics or player feedback first.
   - Conveyor Sort (Sorting Hall, unlimited with a cooldown);
   - Constellation Trace (Observatory, 1 a night);
   - Haggle (Merchant's Stall, 3 a day).
-- Pets, part 2: cosmetic variants (colours and accessories from events and rare sets), more pets from other minigames and towns, petting animations, and pets helping at stations (1.3 ships 6 pets, hatching, one active pet, feeding and levels).
+- Companions, part 2 (pets, friendly ghosts and guardians): cosmetic variants (colours and accessories from events and rare sets), more companions from other minigames and towns, interaction animations, and companions helping at stations. 1.3 ships 9 companions, hatching, one active slot, feeding and levels.
 - Timers of different lengths: some actions take minutes, others hours or days.
 - Cosy decorations placed by the player that raise house pay.
 - Resident stories: 5 steps each, ending in a postcard collection.
