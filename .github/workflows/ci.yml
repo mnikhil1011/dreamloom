@@ -54,7 +54,7 @@ jobs:
           retention-days: 7
 
   # Does the real APK open? Installs the release APK built above on
-  # Android 7, 11 and 14 emulators, launches it cold and requires the town.
+  # Android 7, 11, 14, 16 and 17 emulators, launches it cold and requires the town.
   apk-smoke:
     needs: app
     uses: ./.github/workflows/apk-smoke.yml

@@ -5,7 +5,7 @@
 # It reads no secrets: the APK is signed with the throwaway debug key,
 # uses Google's test ad IDs, and has Firebase off (no dart-defines). It is
 # built in release mode so it runs as smoothly as the store version will.
-# Nothing is published unless that exact APK opens on Android 7, 11 and 14
+# Nothing is published unless that exact APK opens on Android 7, 11, 14, 16 and 17
 # emulators (apk-smoke.yml).
 name: Test APK
 
@@ -82,7 +82,7 @@ jobs:
             --title "Test build $N" \
             --notes "Test build from commit $GITHUB_SHA, for trying the game on a phone. Not for the store.
 
-          Checked before publishing: this exact APK was installed and opened cold on Android 7, 11 and 14 emulators, and the town appeared with no crash.
+          Checked before publishing: this exact APK was installed and opened cold on Android 7, 11, 14, 16 and 17 emulators (API 24, 30, 34, 36, 37; the run summary says if a newer image stood in for one not yet available), and the town appeared with no crash.
 
           Install: open this page on your Android phone (signed in to GitHub), tap dreamloom-test-$N.apk, then allow your browser to install apps when Android asks.
 
