@@ -444,6 +444,92 @@ void main() {
       expect(again.toJson(), s.toJson());
     });
 
+    test('every saved field differs from its default and round-trips', () {
+      // A guard for new fields: each must be written by toJson, read back
+      // by fromJson, and set to a non-default value here.
+      final s = _rich().copyWith(
+        dreamlight: 11,
+        totalEarned: 12e9,
+        runEarned: 13,
+        moonstones: 14,
+        dawnCount: 15,
+        globalUpgrades: 1,
+        offlineCapLevel: 2,
+        boostEndMs: 17,
+        lastSeenMs: 18,
+        installMs: 19,
+        lastDawnMs: 20,
+        starterPackDeadlineMs: 21,
+        removeAds: true,
+        goldenLoom: true,
+        starterPackBought: true,
+        hintsSeen: {'hint'},
+        tutorialStep: 3,
+        nightmareTimer: 22,
+        nightmareLeft: 23,
+        nightmareCount: 24,
+        adDay: 25,
+        freeStarAdsToday: 2,
+        nightmareAdsToday: 1,
+        settings: const Settings(sound: false),
+        commissionNextMs: 26,
+        commissionSeq: 27,
+        jarPoints: 4,
+        highTideCycle: 28,
+        autoBuyTimer: 2.5,
+        stats: const Stats(
+          taps: 1,
+          nightmaresChased: 2,
+          upgradesBought: 3,
+          bestChestStreak: 4,
+          levelsBought: 5,
+          helpersHired: 6,
+          lucidCaught: 7,
+          commissionsDone: 8,
+          missionsDone: 9,
+          chestsClaimed: 10,
+          jarsOpened: 11,
+          highTides: 12,
+          shardsEarned: 13,
+          rareDrops: 14,
+          cardLevelUps: 15,
+          eventGoals: 16,
+          autoBuys: 17,
+          bestRunEarned: 18,
+          townNights: [1, 2, 3],
+          townBestOwned: [4, 5, 6],
+          townBestLevel: [7, 8, 9],
+        ),
+        invite: const InviteState(
+          myCode: 'A',
+          appliedCode: 'B',
+          friendsQualified: 3,
+          friendsRewarded: 2,
+          inviteeGiftClaimed: true,
+          codeConfirmed: true,
+          firstDawnReported: true,
+        ),
+      );
+      final json = s.toJson();
+      final defaults = GameState.fromJson(const {}).toJson();
+      for (final key in json.keys) {
+        if (key == 'schemaVersion') continue;
+        expect(
+          jsonEncode(json[key]),
+          isNot(jsonEncode(defaults[key])),
+          reason: '$key is at its default in this test',
+        );
+      }
+      for (final key in ['stats', 'invite']) {
+        final sub = json[key]! as Map<String, Object?>;
+        final def = defaults[key]! as Map<String, Object?>;
+        for (final k in sub.keys) {
+          expect(sub[k], isNot(def[k]), reason: '$key.$k at its default');
+        }
+      }
+      expect(decodeSave(encodeSave(s)).toJson(), json);
+    });
+
     test('a very large save loads quickly', () {
       final json = _rich().toJson()
         ..['grantedTokens'] = [for (var i = 0; i < 50000; i++) 'token-$i']
