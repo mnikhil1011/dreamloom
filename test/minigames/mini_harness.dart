@@ -69,10 +69,13 @@ class MiniHarness {
     await tester.pumpWidget(
       UncontrolledProviderScope(
         container: container,
-        child: MaterialApp(
-          theme: buildTheme(),
-          debugShowCheckedModeBanner: false,
-          home: child,
+        child: RepaintBoundary(
+          key: const Key('shot'),
+          child: MaterialApp(
+            theme: buildTheme(),
+            debugShowCheckedModeBanner: false,
+            home: child,
+          ),
         ),
       ),
     );
@@ -91,7 +94,8 @@ class Opener extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) => Scaffold(
     backgroundColor: Palette.skyTop,
-    body: Center(
+    body: Align(
+      alignment: const Alignment(0, -0.85),
       child: FilledButton(
         key: const Key('open'),
         onPressed: () => open(context, ref),

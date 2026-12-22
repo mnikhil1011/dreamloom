@@ -270,13 +270,15 @@ class NightmareRun {
     if (hearts <= 0) _end();
   }
 
-  void _end() {
+  void _end({bool early = false}) {
     if (over) return;
     over = true;
-    score += hearts * heartBonus;
+    // Hearts kept to the end are worth a bonus (not when leaving early).
+    if (!early) score += hearts * heartBonus;
     events.add(RunEvent(RunEventKind.over, x, playerY, value: score));
   }
 
-  /// Ends the run now (the player left early); the score so far counts.
-  void endNow() => _end();
+  /// Ends the run now (the player left early); the score so far counts,
+  /// without the hearts bonus.
+  void endNow() => _end(early: true);
 }

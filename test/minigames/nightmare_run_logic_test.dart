@@ -166,6 +166,15 @@ void main() {
       expect(run.hearts, NightmareRun.maxHearts - 1);
     });
 
+    test('leaving early keeps the score but not the hearts bonus', () {
+      final run = NightmareRun(random: DartRandomSource(1))..score = 120;
+      run.endNow();
+      expect(run.over, isTrue);
+      expect(run.score, 120);
+      run.step(1);
+      expect(run.score, 120);
+    });
+
     test('the pool never grows', () {
       final run = play(9, idle);
       expect(run.pool.length, NightmareRun.poolSize);
