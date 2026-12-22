@@ -12,8 +12,10 @@ import 'dialogs.dart';
 import '../widgets/ui_zoom.dart';
 
 /// Whether the game ships music: the 1.3 lullaby (MusicService). Music
-/// and Sound are separate switches; ambience follows Sound.
-const bool hasMusic = true;
+/// and Sound are separate switches; ambience follows Sound. Off until the
+/// app creates and starts a MusicService, so the switch never does
+/// nothing (test/qa/music_switch_test.dart checks this).
+const bool hasMusic = false;
 
 class SettingsSheet extends ConsumerStatefulWidget {
   const SettingsSheet({super.key});

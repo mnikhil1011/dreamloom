@@ -8,6 +8,7 @@ import 'package:dreamloom/services/audio_service.dart';
 import 'package:dreamloom/services/billing_service.dart';
 import 'package:dreamloom/services/consent_service.dart';
 import 'package:dreamloom/services/save_service.dart';
+import 'package:dreamloom/ui/screens/settings_sheet.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -295,6 +296,11 @@ void main() {
     await tester.tap(find.byTooltip('Settings'));
     await h.settle(tester);
     expect(find.byKey(const Key('set-sound')), findsOneWidget);
+    if (!hasMusic) {
+      // Hidden until music is wired in.
+      expect(find.byKey(const Key('set-music')), findsNothing);
+      return;
+    }
     expect(find.byKey(const Key('set-music')), findsOneWidget);
     await tester.tap(find.byKey(const Key('set-music')));
     await h.settle(tester);
