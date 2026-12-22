@@ -51,7 +51,7 @@ adb shell am start -W -n $PKG/.MainActivity | tee -a "$OUT/steps.txt"
 sleep 8; dismiss; shot first-launch; alive
 python3 tool/qa/ui.py "$(cat $OUT/.last)" x --all > "$OUT/first-launch-labels.txt" || true
 
-log "2. new player: Luma's story, then her finger tutorial (up to 8 minutes)"
+log "2. new player: Luma's story, then her finger tutorial (up to 12 minutes)"
 # 1.3+: the story is tap-to-continue; the tutorial dims the town and
 # circles what to tap. The circle has no accessibility node, so
 # tool/qa/ring.py finds it in a screenshot. "Tap to continue" lines are
@@ -73,11 +73,15 @@ for i in $(seq 1 10); do
   adb shell input tap $((W / 2)) $((H / 2)); sleep 2
 done
 has 'Story, part' && log "  !!! still on the story after 10 taps"
-rings=""; last=""; loom=""; end=$(( $(date +%s) + 480 )); n=0
+rings=""; last=""; loom=""; quiet=0; end=$(( $(date +%s) + 720 )); n=0
 while [ "$(date +%s)" -lt "$end" ]; do
   dump; n=$((n+1))
-  if ! has 'Tutorial'; then log "  tutorial finished (no guide overlay)"; break; fi
   bubble=$(python3 tool/qa/luma.py "$OUT/cur.xml")
+  # Luma waits without dimming ("Keep spinning!"): only no overlay and no
+  # bubble three times running means the tutorial is over.
+  if ! has 'Tutorial' && [ -z "$bubble" ]; then
+    quiet=$((quiet+1)); [ "$quiet" -ge 3 ] && { log "  tutorial finished (no guide, no bubble)"; break; }
+  else quiet=0; fi
   if [ "$bubble" != "$last" ]; then log "  Luma: $bubble"; last=$bubble; shot guide; fi
   # Luma's bubble ends with a new line and "Tap to continue"; the overlay's
   # own label ("Tutorial, Double tap to continue") must not match.
@@ -92,12 +96,12 @@ while [ "$(date +%s)" -lt "$end" ]; do
     loom=$ring
   else
     # Luma is waiting: work the places she circled, by hand.
-    for r in $rings; do adb shell input tap ${r/,/ }; done
+    for r in $rings; do for _ in 1 2 3; do adb shell input tap ${r/,/ }; sleep 0.3; done; done
   fi
   sleep 1
   [ $((n % 30)) -eq 0 ] && { dismiss; log "  $(dreamlight)"; }
 done
-has 'Tutorial' && log "  !!! tutorial not finished after 8 minutes (last: $last)"
+has 'Tutorial' && log "  !!! tutorial not finished after 12 minutes (last: $last)"
 shot tutorial-progress
 tap_label "Tab 3 of 5" || true; sleep 2
 tap_label "Hire" || tap_label "Train" || true; sleep 1; shot keepers
