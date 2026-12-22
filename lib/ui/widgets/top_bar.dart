@@ -72,7 +72,6 @@ class TopBar extends ConsumerWidget {
             ),
           ),
           IconButton(
-            visualDensity: VisualDensity.compact,
             key: const Key('journal'),
             tooltip: 'Journal',
             onPressed: () => JournalSheet.open(context),
@@ -86,7 +85,6 @@ class TopBar extends ConsumerWidget {
             ),
           ),
           IconButton(
-            visualDensity: VisualDensity.compact,
             tooltip: 'Friends',
             onPressed: () {
               ref.read(gameProvider.notifier).logInviteScreen();
@@ -95,7 +93,6 @@ class TopBar extends ConsumerWidget {
             icon: const Icon(Icons.group_rounded, color: Palette.text),
           ),
           IconButton(
-            visualDensity: VisualDensity.compact,
             tooltip: 'Settings',
             onPressed: () =>
                 showGameSheet(context, (_) => const SettingsSheet()),
