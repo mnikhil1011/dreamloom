@@ -79,7 +79,9 @@ while [ "$(date +%s)" -lt "$end" ]; do
   if ! has 'Tutorial'; then log "  tutorial finished (no guide overlay)"; break; fi
   bubble=$(python3 tool/qa/luma.py "$OUT/cur.xml")
   if [ "$bubble" != "$last" ]; then log "  Luma: $bubble"; last=$bubble; shot guide; fi
-  if xy=$(python3 tool/qa/ui.py "$OUT/cur.xml" "Tap to continue"); then
+  # Luma's bubble ends with a new line and "Tap to continue"; the overlay's
+  # own label ("Tutorial, Double tap to continue") must not match.
+  if xy=$(python3 tool/qa/ui.py "$OUT/cur.xml" $'\nTap to continue'); then
     adb shell input tap $xy; sleep 1; continue
   fi
   adb exec-out screencap -p > "$OUT/cur.png"
