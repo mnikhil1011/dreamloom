@@ -1,0 +1,126 @@
+=== [19:29:27] install
+Performing Streamed Install
+Success
+=== [19:29:34] 0. let the emulator settle
+=== [19:30:22] 1. first launch (cold)
+Starting: Intent { cmp=com.dreamloom.idle/.MainActivity }
+Status: ok
+LaunchState: COLD
+Activity: com.dreamloom.idle/.MainActivity
+TotalTime: 1944
+WaitTime: 1994
+Complete
+=== [19:30:45]   process alive
+=== [19:30:45] 2. new player: Luma's story, then her finger tutorial (up to 12 minutes)
+=== [19:30:53]   first screen after 8 s
+=== [19:31:38]   Luma: This is the Moon Well. Moonlight pools here every night. / Tap to continue
+=== [19:31:53]   Luma: Tap it to draw a bucket. Moonlight is what dreams are made of. Also my snacks. / Tap the well!
+=== [19:32:08]   circle at 496 1068
+=== [19:32:13]   Luma: Lessons you have heard show up here, to hear again.
+=== [19:32:32]   Luma: Tap the Moon Well to draw some moonlight! / Tap the well!
+=== [19:32:49]   Luma: Lessons you have heard show up here, to hear again.
+=== [19:33:10]   Luma: Tap the Moon Well to draw some moonlight! / Tap the well!
+=== [19:33:29]   Luma: Lessons you have heard show up here, to hear again.
+=== [19:33:48]   Luma: Tap the Moon Well to draw some moonlight! / Tap the well!
+=== [19:34:02]   Luma: Lessons you have heard show up here, to hear again.
+=== [19:34:20]   Luma: Tap the Moon Well to draw some moonlight! / Tap the well!
+=== [19:34:42]   Luma: Lessons you have heard show up here, to hear again.
+=== [19:35:03]   Luma: Tap the Moon Well to draw some moonlight! / Tap the well!
+=== [19:35:24]   Luma: Lessons you have heard show up here, to hear again.
+=== [19:35:41]   Luma: Tap the Moon Well to draw some moonlight! / Tap the well!
+=== [19:35:58]   Luma: Lessons you have heard show up here, to hear again.
+=== [19:36:19]   Luma: Tap the Moon Well to draw some moonlight! / Tap the well!
+=== [19:36:40]   Luma: Lessons you have heard show up here, to hear again.
+=== [19:36:56]   Luma: Tap the Moon Well to draw some moonlight! / Tap the well!
+=== [19:37:17]   Luma: Lessons you have heard show up here, to hear again.
+=== [19:37:34]   Luma: Tap the Moon Well to draw some moonlight! / Tap the well!
+=== [19:37:56]   Luma: Lessons you have heard show up here, to hear again.
+=== [19:38:14]   Luma: Tap the Moon Well to draw some moonlight! / Tap the well!
+=== [19:38:30]   Luma: Lessons you have heard show up here, to hear again.
+=== [19:38:51]   Luma: Tap the Moon Well to draw some moonlight! / Tap the well!
+=== [19:39:07]   Luma: Lessons you have heard show up here, to hear again.
+=== [19:39:26]   Luma: Tap the Moon Well to draw some moonlight! / Tap the well!
+=== [19:39:47]   Luma: A loom spins moonlight into dreams. This one does flying dreams. / Tap to continue
+=== [19:40:01]   Luma: Tap it to spin. Finished dreams stack up on the porch, all fluffy. / Give the loom a spin!
+=== [19:40:15]   circle at 404 856
+=== [19:40:19]   Luma: Keep spinning! The Dream Post opens soon: spin 39 more dreams.
+=== [19:40:40]   Luma: Keep spinning! The Dream Post opens soon: spin 37 more dreams.
+=== [19:41:04]   Dreamlight 0
+=== [19:41:08]   Luma: Keep spinning! The Dream Post opens soon: spin 36 more dreams.
+=== [19:41:32]   Luma: Keep spinning! The Dream Post opens soon: spin 35 more dreams.
+=== [19:41:54]   Luma: Keep spinning! The Dream Post opens soon: spin 34 more dreams.
+=== [19:42:17]   Luma: Keep spinning! The Dream Post opens soon: spin 33 more dreams.
+=== [19:42:38]   Luma: Keep spinning! The Dream Post opens soon: spin 32 more dreams.
+=== [19:43:03]   Luma: Keep spinning! The Dream Post opens soon: spin 30 more dreams.
+=== [19:43:26]   Luma: Keep spinning! The Dream Post opens soon: spin 29 more dreams.
+=== [19:43:57]   tapped 'Tab 3 of 5' at 540 2253
+=== [19:44:02]   tapped 'Hire' at 540 653
+=== [19:44:08]   tapped 'Tab 2 of 5' at 324 2253
+=== [19:44:16]   tapped 'Tab 1 of 5' at 108 2253
+=== [19:44:21]   Dreamlight 0
+=== [19:44:21] 3. rapid taps on one spot (40 taps, no delay)
+=== [19:44:33]   process alive
+=== [19:44:33] 3b. kill with Welcome back open, before Collect
+=== [19:46:09]   Dreamlight 0
+=== [19:46:30]   after reopen: Dreamlight 0
+=== [19:46:34]   (no 'Collect' on screen)
+=== [19:46:40]   Dreamlight 0
+=== [19:46:40] 4. every tab
+=== [19:46:46]   tapped 'Tab 1 of 5' at 108 2253
+=== [19:47:03]   tapped 'Tab 2 of 5' at 324 2253
+=== [19:47:14]   tapped 'Tab 3 of 5' at 540 2253
+=== [19:47:24]   tapped 'Tab 4 of 5' at 756 2253
+=== [19:47:33]   tapped 'Tab 5 of 5' at 972 2253
+=== [19:47:41]   tapped 'Tab 1 of 5' at 108 2253
+=== [19:47:43]   (no 'Journal' on screen)
+=== [19:47:58]   (no 'Friends' on screen)
+=== [19:48:05]   (no 'Settings' on screen)
+=== [19:48:11] 5. kill and reopen
+=== [19:48:24]   process alive
+=== [19:48:24] 6. home, background 75 s, return (welcome back needs helpers)
+=== [19:49:53]   process alive
+=== [19:49:53] 7. clock forward 3 hours while backgrounded
+Tue Dec 22 22:49:56 UTC 2026
+=== [19:50:12]   process alive
+=== [19:50:12] 8. clock back 6 hours while running
+Tue Dec 22 16:50:12 UTC 2026
+=== [19:50:28]   process alive
+=== [19:50:45]   process alive
+=== [19:50:45] 9. airplane mode
+=== [19:51:02]   process alive
+=== [19:51:04]   (no 'Shop' on screen)
+=== [19:51:09]   (no 'Watch ad' on screen)
+=== [19:51:25]   process alive
+=== [19:51:29]   (no 'Restore purchases' on screen)
+=== [19:51:40]   process alive
+=== [19:51:43]   tapped 'Friends' at 880 207
+=== [19:51:56]   tapped 'Share' at 550 1607
+=== [19:52:04]   process alive
+=== [19:52:13] 10. rotation (app is portrait-locked)
+=== [19:52:21]   process alive
+=== [19:52:24] 11. font scale 1.6 and 2.0
+=== [19:52:35]   process alive
+=== [19:52:39]   tapped 'Shop' at 972 2253
+=== [19:52:52]   process alive
+=== [19:52:54]   tapped 'Tab 1 of 5' at 108 2253
+=== [19:53:07] 12. small screen 480x854 @ 240dpi (320 dp wide)
+=== [19:53:47]   !!! PROCESS NOT RUNNING
+=== [19:53:47]   tapped 'Upgrades' at 324 2253
+=== [19:53:48]   tapped 'Shop' at 972 2253
+=== [19:53:50]   tapped 'Dawn' at 540 1654
+=== [19:53:52] 13. tablet 1600x2560 @ 320dpi
+=== [19:53:56]   !!! PROCESS NOT RUNNING
+=== [19:53:56]   tapped 'Tab 1 of 5' at 108 2253
+=== [19:54:00] 14. low memory: trim-memory signals
+=== [19:54:03]   !!! PROCESS NOT RUNNING
+=== [19:54:06] 15. process death in background, return from recents
+=== [19:54:08]   killed
+=== [19:54:16]   !!! PROCESS NOT RUNNING
+=== [19:54:16] 16. monkey: 4000 random events, 30 ms apart
+adb: device 'emulator-5554' not found
+=== [19:54:22]   !!! PROCESS NOT RUNNING
+=== [19:54:22] 17. second monkey with seed 7, faster
+adb: device 'emulator-5554' not found
+=== [19:54:28]   !!! PROCESS NOT RUNNING
+=== [19:54:28] 18. save file
+adb: device 'emulator-5554' not found
