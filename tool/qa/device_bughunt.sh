@@ -50,7 +50,7 @@ python3 tool/qa/ui.py "$(cat $OUT/.last)" x --all > "$OUT/first-launch-labels.tx
 
 log "2. play the tutorial by tapping (about 5 minutes)"
 python3 tool/qa/ui.py "$OUT/$(basename "$(cat $OUT/.last)")" x --all >/dev/null 2>&1 || true
-loom=$(python3 tool/qa/ui.py "$(cat $OUT/.last)" "Flying dreams" || echo "")
+loom=$(python3 tool/qa/ui.py "$(cat $OUT/.last)" "Spin Flying dreams" || echo "")
 buy=$(python3 tool/qa/ui.py "$(cat $OUT/.last)" "Buy x1" || echo "")
 log "  loom at '$loom', buy at '$buy'"
 end=$(( $(date +%s) + 300 ))
