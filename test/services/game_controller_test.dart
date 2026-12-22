@@ -1110,6 +1110,30 @@ void main() {
       expect(h.saveService.saves, greaterThan(saves));
       h.dispose();
     });
+
+    test('ads start once consent is given later in Privacy choices', () async {
+      final consent = FakeConsent(canRequestAds: false);
+      final h = Harness(save: readyGame(start), consent: consent);
+      await h.start();
+      expect(h.ads.initialised, isFalse);
+      consent.canRequestAds = true; // the player changed their choice
+      await h.c.showPrivacyOptions();
+      expect(h.ads.initialised, isTrue);
+      h.dispose();
+    });
+
+    test(
+      'ads start on first use if the consent check failed at launch',
+      () async {
+        final consent = _ThrowingConsent();
+        final h = Harness(save: readyGame(start), consent: consent);
+        await h.start();
+        await h.c.boostWithAd();
+        expect(h.ads.initialised, isTrue);
+        expect(h.ads.shown, [AdPlacement.boost]);
+        h.dispose();
+      },
+    );
   });
 }
 

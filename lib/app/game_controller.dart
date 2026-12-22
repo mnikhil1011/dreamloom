@@ -270,10 +270,11 @@ class GameController extends Notifier<AppModel> {
   Future<void> _startServices() async {
     try {
       await _s.consent.gather();
-      if (_s.consent.canRequestAds) await _s.ads.init();
     } catch (e, st) {
-      unawaited(_s.analytics.recordError(e, st, reason: 'ads_init'));
+      // Consent from an earlier launch may still allow ads.
+      unawaited(_s.analytics.recordError(e, st, reason: 'consent'));
     }
+    await _initAds();
     try {
       if (await _s.billing.available) {
         final products = await _s.billing.loadProducts(Engine.allProducts);
@@ -284,6 +285,21 @@ class GameController extends Notifier<AppModel> {
       unawaited(_s.analytics.recordError(e, st, reason: 'billing_init'));
     }
     await syncInvites(firstLaunch: true);
+  }
+
+  bool _adsStarted = false;
+
+  /// Starts the ads SDK as soon as consent allows it: at launch, after the
+  /// player changes their Privacy choices, or at the first ad if the
+  /// consent check failed at launch. Safe to call again.
+  Future<void> _initAds() async {
+    if (_adsStarted || !_s.consent.canRequestAds) return;
+    try {
+      await _s.ads.init();
+      _adsStarted = true;
+    } catch (e, st) {
+      unawaited(_s.analytics.recordError(e, st, reason: 'ads_init'));
+    }
   }
 
   void _dispose() {
@@ -580,9 +596,12 @@ class GameController extends Notifier<AppModel> {
     unawaited(_s.analytics.logEvent(Events.adOfferShown, p));
     AdOutcome outcome;
     try {
-      outcome = _s.consent.canRequestAds
-          ? await _s.ads.showRewarded(placement)
-          : AdOutcome.unavailable;
+      if (_s.consent.canRequestAds) {
+        await _initAds();
+        outcome = await _s.ads.showRewarded(placement);
+      } else {
+        outcome = AdOutcome.unavailable;
+      }
     } catch (e, st) {
       unawaited(_s.analytics.recordError(e, st, reason: 'ad_show'));
       outcome = AdOutcome.unavailable;
@@ -1398,7 +1417,10 @@ class GameController extends Notifier<AppModel> {
 
   bool get privacyOptionsRequired => _s.consent.privacyOptionsRequired;
 
-  Future<void> showPrivacyOptions() => _s.consent.showPrivacyOptions();
+  Future<void> showPrivacyOptions() async {
+    await _s.consent.showPrivacyOptions();
+    await _initAds();
+  }
 
   /// Deletes the save and starts a brand-new game. Purchases come back
   /// through restore.
