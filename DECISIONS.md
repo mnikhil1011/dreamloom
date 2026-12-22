@@ -24,6 +24,7 @@ every 1, 2 and 4 s.
 - Rewards that pay "N minutes of income" (nightmares, time warps, ad bonus) use the income of every owned loom as if automated, so they stay useful before helpers.
 - Invite ladder boosts (24 h) may go above the 12 h boost cap: they are gifts.
 - Restoring the starter pack (reinstall) restores the purchase but not its 150 stars, which were spent.
+- Daily ad limits reset only when a later local day starts, like the chest: moving the clock or time zone back a day keeps today's counts. A lucid bonus is never longer than a fresh one, whatever the clock does.
 - Ad unit IDs come from build settings; debug builds always use Google's test IDs (`AdUnitIds.forPlacement`).
 
 ## Invites
@@ -137,7 +138,8 @@ return the same state object, as before.
     revisiting.
   - Harbour: the tide multiplies income from 0.6 to 1.8 on a 10-minute
     sine wave. When the tide is above 1.6, a "high tide" bonus can be
-    collected once per tide. It pays 45 s of income (×3 with Tide reader).
+    collected once per tide, Dawn or not. It pays 45 s of income (×3
+    with Tide reader).
   - Isles: each helper on a neighbouring loom adds +25% to a loom (+50%
     with Trade winds).
 - **Dream shards and the Moon Tree.** Shards come from Dawns, missions,
@@ -244,6 +246,14 @@ return the same state object, as before.
   - Village best owned and best level.
 
   A town index outside 0-2 in a save loads as the Village.
+- **Damaged saves.** Loading never throws on a JSON object and never
+  loads NaN or infinity (an infinite number would make every later save
+  fail to encode). Non-numbers and infinities fall back to the default;
+  counts and levels are at least 0; indexes (chest streak, upgrades,
+  card levels, event goals) are clamped to their tables; unknown skill,
+  rare dream and achievement ids are dropped; event looms are padded or
+  trimmed to the event's; mission and commission targets are at least
+  1. Text that isn't a save object is a FormatException.
 - **Number formatting fixes.** `log10` of exact powers of ten (10⁶ gave
   5.999...) broke two things: mission targets were rounded one step too
   low, and descriptions read "10.0e5". In addition, an integer `pow`
@@ -269,35 +279,46 @@ take about 40 s under `flutter test`):
 |---|---|---|---|---|---|---|---|---|---|---|---|
 | 1 | active | 34 | village | 280 | 13/37 | 37 | 2/36 | 0 | 67/234 | 3 | 6 |
 | 1 | casual | 1 | village | 44 | 5/37 | 9 | 1/36 | 0 | 26/234 | 3 | 2 |
-| 2 | active | 66 | harbour | 579 | 18/37 | 70 | 5/36 | 0 | 101/234 | 6 | 15 |
+| 2 | active | 66 | harbour | 579 | 18/37 | 70 | 5/36 | 0 | 100/234 | 6 | 15 |
 | 2 | casual | 6 | village | 163 | 10/37 | 23 | 2/36 | 0 | 41/234 | 6 | 4 |
-| 3 | active | 75 | harbour | 805 | 20/37 | 98 | 7/36 | 0 | 113/234 | 9 | 25 |
-| 3 | casual | 12 | village | 242 | 12/37 | 26 | 3/36 | 0 | 51/234 | 9 | 4 |
-| 4 | active | 81 | harbour | 1055 | 22/37 | 116 | 11/36 | 0 | 122/234 | 12 | 34 |
-| 4 | casual | 25 | harbour | 391 | 15/37 | 45 | 3/36 | 0 | 75/234 | 12 | 5 |
-| 5 | active | 84 | harbour | 1190 | 23/37 | 126 | 14/36 | 0 | 127/234 | 15 | 41 |
-| 5 | casual | 40 | harbour | 527 | 17/37 | 65 | 4/36 | 0 | 88/234 | 15 | 7 |
-| 7 | active | 90 | isles | 1529 | 25/37 | 176 | 17/36 | 1 | 148/234 | 21 | 52 |
-| 7 | casual | 50 | isles | 758 | 20/37 | 82 | 7/36 | 0 | 113/234 | 21 | 9 |
-| 10 | active | 98 | isles | 2048 | 27/37 | 211 | 24/36 | 2 | 161/234 | 30 | 75 |
-| 10 | casual | 56 | isles | 1016 | 22/37 | 112 | 12/36 | 0 | 122/234 | 30 | 15 |
-| 14 | active | 103 | isles | 2520 | 29/37 | 248 | 30/36 | 2 | 168/234 | 42 | 96 |
-| 14 | casual | 62 | isles | 1356 | 25/37 | 147 | 18/36 | 0 | 135/234 | 42 | 24 |
-| 21 | active | 112 | isles | 3549 | 32/37 | 290 | 36/36 | 6 | 185/234 | 62 | 149 |
-| 21 | casual | 69 | isles | 1803 | 26/37 | 172 | 28/36 | 2 | 148/234 | 60 | 33 |
-| 30 | active | 118 | isles | 4356 | 34/37 | 324 | 36/36 | 6 | 194/234 | 85 | 196 |
-| 30 | casual | 75 | isles | 2311 | 28/37 | 196 | 36/36 | 6 | 163/234 | 82 | 50 |
+| 3 | active | 75 | harbour | 805 | 20/37 | 95 | 7/36 | 0 | 113/234 | 9 | 25 |
+| 3 | casual | 12 | village | 242 | 12/37 | 27 | 3/36 | 0 | 51/234 | 9 | 4 |
+| 4 | active | 81 | harbour | 1078 | 22/37 | 116 | 11/36 | 0 | 123/234 | 12 | 37 |
+| 4 | casual | 23 | harbour | 379 | 15/37 | 47 | 3/36 | 0 | 72/234 | 12 | 5 |
+| 5 | active | 85 | harbour | 1211 | 23/37 | 126 | 13/36 | 0 | 128/234 | 14 | 42 |
+| 5 | casual | 39 | harbour | 528 | 17/37 | 66 | 3/36 | 0 | 88/234 | 15 | 7 |
+| 7 | active | 91 | isles | 1583 | 25/37 | 166 | 18/36 | 0 | 149/234 | 20 | 57 |
+| 7 | casual | 50 | isles | 768 | 20/37 | 83 | 6/36 | 0 | 113/234 | 21 | 10 |
+| 10 | active | 100 | isles | 2092 | 28/37 | 211 | 25/36 | 0 | 160/234 | 29 | 83 |
+| 10 | casual | 56 | isles | 1021 | 22/37 | 113 | 12/36 | 0 | 122/234 | 30 | 16 |
+| 14 | active | 106 | isles | 2644 | 30/37 | 249 | 30/36 | 2 | 171/234 | 41 | 106 |
+| 14 | casual | 61 | isles | 1317 | 24/37 | 147 | 19/36 | 0 | 134/234 | 40 | 23 |
+| 21 | active | 115 | isles | 3596 | 32/37 | 292 | 36/36 | 6 | 186/234 | 59 | 156 |
+| 21 | casual | 66 | isles | 1721 | 26/37 | 179 | 29/36 | 3 | 148/234 | 53 | 32 |
+| 30 | active | 121 | isles | 4442 | 35/37 | 326 | 36/36 | 6 | 195/234 | 78 | 210 |
+| 30 | casual | 73 | isles | 2231 | 28/37 | 201 | 36/36 | 6 | 161/234 | 71 | 47 |
 
 Notes:
 - The active player's 34 Dawns on day 1 come from quick, cheap early
   Dawns. They give moonstones but almost no shards, because shards pay by
   night length. Dawns slow to 1-2 a day once each one needs a much bigger
   night.
+- Reviewed (engine review, December 2026) and kept. Once a few Moon Tree
+  nodes are bought, nights last 2-5 minutes, so the simulated player's
+  "Dawn at +25% moonstones" rule fires about every 4 minutes. That is
+  the simulated player being over-eager, not Dawns being too cheap: an
+  active player who waits until a Dawn doubles their moonstones greets
+  15 Dawns on day 1 and ends the day with more moonstones (400,000
+  against 230,000), and still opens Harbour City on day 2 and the
+  Isles on day 7. Spamming Dawns can't skip content (towns also need
+  days since install) or farm the tree (shards pay by night length).
+  So no numbers changed; if day 1 feels busy in playtests, the fix is a
+  hint on the Dawn screen, not a new gate.
 - The rest of the game is spread across the remaining systems: card
   levels, promotions, rare dreams, sets and achievements keep coming every
   day through day 30.
-- After 30 days the active player still has 3 tree nodes, 40 achievements
-  and most helper promotions to go. The casual player has 9 nodes and 71
+- After 30 days the active player still has 2 tree nodes, 39 achievements
+  and most helper promotions to go. The casual player has 9 nodes and 73
   achievements left.
 - Pacing reacts strongly to small tuning changes, so rerun the simulator
   after any change to these numbers. The simulator itself is
