@@ -225,6 +225,23 @@ class MistZone {
 
   /// 0 hides it; animate down to reveal the district.
   double opacity;
+
+  double _fadeRate = 0;
+  double _fadeTo = 0;
+
+  /// Starts the unlock reveal: the mist rolls back over [seconds].
+  void reveal({double seconds = 1.6}) {
+    _fadeTo = 0;
+    _fadeRate = opacity / seconds;
+  }
+
+  bool get revealing => _fadeRate > 0;
+
+  void update(double dt) {
+    if (_fadeRate <= 0) return;
+    opacity = (opacity - _fadeRate * dt).clamp(_fadeTo, 1.0);
+    if (opacity <= _fadeTo) _fadeRate = 0;
+  }
 }
 
 /// Everything the world view draws.
@@ -273,6 +290,31 @@ class WorldScene {
     for (final w in walkers) {
       w.update(dt);
     }
+    for (final m in mists) {
+      m.update(dt);
+    }
+  }
+
+  /// Unlocks a district: rolls its mist back and turns its silhouettes
+  /// into the real sprites (those listed in [ids], or all silhouettes
+  /// within the mist's radius). The camera fly-in and Luma's lesson are
+  /// the caller's.
+  void revealDistrict(String mistId, {Iterable<String>? ids}) {
+    final m = mists.where((z) => z.id == mistId).firstOrNull;
+    if (m == null) return;
+    m.reveal();
+    final only = ids?.toSet();
+    for (final s in sprites) {
+      if (!s.silhouette) continue;
+      if (only != null
+          ? only.contains(s.id)
+          : s.pos.distanceTo(m.centre) <= m.radius) {
+        s.silhouette = false;
+      }
+    }
+    sprites.removeWhere(
+      (s) => s.overMist && s.pos.distanceTo(m.centre) <= m.radius,
+    );
   }
 
   WorldSprite? byId(String id) {

@@ -216,7 +216,20 @@ class WorldViewState extends State<WorldView>
     super.dispose();
   }
 
-  /// Taps [hit] as if the player did (squash, sparks, callback).
+  /// Feedback on a sprite without a tap (a keeper worked the station, an
+  /// upgrade landed): squash it and burst [count] sparks of [color].
+  void poke(
+    String id, {
+    int count = 10,
+    Color color = const Color(0xFFFFE7A3),
+  }) {
+    final s = widget.scene.byId(id);
+    if (s == null) return;
+    s.squashAt = time;
+    particles.burst(s.pos, count: count, color: color, cap: budget.particleCap);
+  }
+
+  /// Taps at [local] as if the player did (squash, sparks, callback).
   void tapAt(Offset local) {
     final hit = hitTestWorld(
       scene: widget.scene,

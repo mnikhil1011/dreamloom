@@ -62,6 +62,17 @@ void main() {
     expect(key.currentState!.particles.particles, isEmpty);
   });
 
+  testWidgets('poke squashes a sprite and sparks without a tap', (
+    tester,
+  ) async {
+    final (_, hits, key) = await pumpWorld(tester);
+    key.currentState!.poke('post', count: 6);
+    await tester.pump();
+    expect(hits, isEmpty);
+    expect(key.currentState!.widget.scene.byId('post')!.squashAt, isNotNull);
+    expect(key.currentState!.particles.particles, hasLength(6));
+  });
+
   testWidgets('dragging pans; double-tapping the ground recentres', (
     tester,
   ) async {

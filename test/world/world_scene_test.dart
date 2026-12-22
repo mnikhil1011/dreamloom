@@ -90,6 +90,23 @@ void main() {
     expect(s.squashScale(1.5), (1.0, 1.0));
   });
 
+  test('revealing a district rolls the mist back and lifts silhouettes', () {
+    final scene = lanternSquareDemo();
+    final hall = scene.byId('lw_hall')!;
+    expect(hall.silhouette, isTrue);
+    expect(scene.byId('lw_sign'), isNotNull);
+    scene.revealDistrict('loomworks');
+    expect(hall.silhouette, isFalse);
+    expect(scene.byId('lw_sign'), isNull, reason: 'the "?" sign goes');
+    final mist = scene.mists.single;
+    expect(mist.revealing, isTrue);
+    scene.update(0.8);
+    expect(mist.opacity, inExclusiveRange(0, 0.85));
+    scene.update(1.0);
+    expect(mist.opacity, 0);
+    expect(mist.revealing, isFalse);
+  });
+
   test('the frame budget sheds load on slow frames and recovers', () {
     final b = FrameBudget();
     expect(b.level, 3);

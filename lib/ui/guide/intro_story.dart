@@ -113,6 +113,11 @@ class IntroStoryState extends State<IntroStory>
   @override
   void dispose() {
     _kb.dispose();
+    // The four frames are about 5.8 MB each decoded; the story is shown
+    // once, so give the memory back to the town.
+    for (var i = 0; i < storyFrames.length; i++) {
+      unawaited(AssetImage(storyAsset(i)).evict());
+    }
     super.dispose();
   }
 

@@ -188,6 +188,18 @@ the 240 ppu render to 180 ppu and the size falls by about 40% again.
    - Put the "?" sign and its label on top.
    - On unlock, fade the mist and swap the silhouettes for the real sprites.
 
+**Built in 1.3: `lib/ui/world/`.** `SpriteBank` loads the manifest and
+packs sprites into runtime atlases per pack (an animation family, one big
+building, or a folder of small props), at a decode scale chosen per device
+(`SpriteQuality`: 0.625 / 0.8 / 1.0), with mirrored walker frames and a
+baked half-resolution bloom, and frees least-recently-drawn packs over a
+byte budget. `WorldCamera` is the projection above plus pan, pinch zoom
+(0.6-1.6), fling, bounds and fly-to. `WorldView` draws grounds (feathered
+into one big night meadow), depth-sorted `drawAtlas` batches, additive
+glow with flicker, fireflies, particles, tap squash and mist over locked
+districts. `lantern_square_demo.dart` lays out the village mock-up.
+Screenshots: `docs/screens13/`.
+
 ## 6. Honest assessment
 
 The `compare_*.jpg` images show the current build and the prototype side by
