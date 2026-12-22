@@ -1259,7 +1259,7 @@ class GameController extends Notifier<AppModel> {
         unawaited(
           _s.analytics.logEvent(Events.purchaseFailed, {
             'product_id': e.productId,
-            'reason': e.message ?? 'error',
+            'reason': analyticsText(e.message ?? 'error'),
           }),
         );
         unawaited(
@@ -1520,6 +1520,11 @@ class PurchaseFailure implements Exception {
   @override
   String toString() => 'Purchase of $productId failed: ${message ?? 'error'}';
 }
+
+/// Firebase drops (or cuts) event parameter strings over 100 characters,
+/// and Play's error messages can be longer.
+String analyticsText(String text) =>
+    text.length <= 100 ? text : text.substring(0, 100);
 
 /// Player-facing rarity name.
 String rarityName(Rarity r) => switch (r) {

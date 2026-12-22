@@ -1299,6 +1299,59 @@ void main() {
       expect(container.read(gameProvider).game!.tutorialStep, 0);
       container.dispose();
     });
+
+    test('every analytics event fits Firebase\'s limits', () async {
+      final g = readyGame(start)
+          .copyWith(totalEarned: Balance.moonstoneDivisor * 100, stars: 500);
+      final h = Harness(save: g);
+      await h.start();
+      h.c.tapLoom(0);
+      h.c.buyLoom(0);
+      h.c.buyLoom(1);
+      h.c.hireHelper(0);
+      h.c.buyLoomUpgrade(0);
+      await h.c.boostWithAd();
+      await h.c.freeStarsWithAd();
+      h.c.claimChest();
+      h.c.logJournal('missions');
+      h.c.logInviteScreen();
+      await h.c.shareInvite();
+      h.billing.autoResult = PurchaseStatus.error;
+      await h.c.buyProduct('stars_80');
+      h.billing.emit(
+        PurchaseEvent(
+          productId: 'remove_ads',
+          status: PurchaseStatus.error,
+          message:
+              'PlatformException(BillingResponse.serviceUnavailable, '
+              'The service is currently unavailable. ${'x' * 200})',
+        ),
+      );
+      h.billing.autoResult = PurchaseStatus.purchased;
+      await h.c.buyProduct('stars_80');
+      await h.pump();
+      await h.c.dawn();
+      await h.pump();
+      expect(h.analytics.events, isNotEmpty);
+      final name = RegExp(r'^[A-Za-z][A-Za-z0-9_]{0,39}$');
+      for (final e in h.analytics.events) {
+        expect(e.name, matches(name), reason: '$e');
+        expect(e.name.startsWith(RegExp('firebase_|google_|ga_')), isFalse);
+        expect(e.params.length, lessThanOrEqualTo(25), reason: '$e');
+        e.params.forEach((k, v) {
+          expect(k, matches(name), reason: '$e');
+          expect(v is String || v is num, isTrue, reason: '$e: $k');
+          if (v is String) {
+            expect(v.length, lessThanOrEqualTo(100), reason: '$e: $k');
+          }
+        });
+      }
+      h.analytics.userProperties.forEach((k, v) {
+        expect(k.length, lessThanOrEqualTo(24), reason: k);
+        expect(v.length, lessThanOrEqualTo(36), reason: k);
+      });
+      h.dispose();
+    });
   });
 }
 
