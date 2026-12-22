@@ -1187,6 +1187,26 @@ void main() {
         container.dispose();
       },
     );
+
+    test('disposed while the save loads: no ticker, no errors', () async {
+      final save = _SlowLoad(encodeSave(readyGame(start)));
+      final container = ProviderContainer(
+        overrides: [
+          servicesProvider.overrideWithValue(
+            Services.fake(clock: FakeClock(start), save: save, autoTick: true),
+          ),
+        ],
+      );
+      final c = container.read(gameProvider.notifier);
+      final starting = c.start();
+      container.dispose();
+      save.finish();
+      await starting;
+      for (var i = 0; i < 5; i++) {
+        await Future<void>.delayed(Duration.zero);
+      }
+      expect(c.tickerRunning, isFalse, reason: 'a timer leaked');
+    });
   });
 }
 

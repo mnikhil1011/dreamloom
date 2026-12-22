@@ -184,6 +184,10 @@ class GameController extends Notifier<AppModel> {
   bool _started = false;
   bool _syncingInvites = false;
 
+  /// The provider was disposed: async work still running must not touch
+  /// the state (Riverpod throws) or start timers.
+  bool _disposed = false;
+
   /// A rewarded ad is loading or on screen. Further ad requests (a double
   /// tap, or a second button while the first ad loads) are ignored, so the
   /// player never sits through an ad that can't pay out.
@@ -229,6 +233,7 @@ class GameController extends Notifier<AppModel> {
     } catch (e) {
       result = LoadResult(null, SaveSource.none, errors: [e]);
     }
+    if (_disposed) return;
     for (final e in result.errors) {
       unawaited(_s.analytics.recordError(e, null, reason: 'save_load'));
     }
@@ -242,6 +247,7 @@ class GameController extends Notifier<AppModel> {
     _lastSave = now;
     state = state.copyWith(showChest: _chestReady());
     if (result.state == null) await _save();
+    if (_disposed) return;
 
     _purchases = _s.billing.events.listen(_onPurchase);
     unawaited(_startServices());
@@ -249,7 +255,7 @@ class GameController extends Notifier<AppModel> {
   }
 
   void _startTicker() {
-    if (!_s.autoTick || _ticker != null) return;
+    if (_disposed || !_s.autoTick || _ticker != null) return;
     _ticker = Timer.periodic(
       Duration(milliseconds: 1000 ~/ Balance.ticksPerSecond),
       (_) => advance(),
@@ -278,6 +284,7 @@ class GameController extends Notifier<AppModel> {
     try {
       if (await _s.billing.available) {
         final products = await _s.billing.loadProducts(Engine.allProducts);
+        if (_disposed) return;
         state = state.copyWith(products: {for (final p in products) p.id: p});
         await _s.billing.restore();
       }
@@ -303,6 +310,7 @@ class GameController extends Notifier<AppModel> {
   }
 
   void _dispose() {
+    _disposed = true;
     _stopTicker();
     _purchases?.cancel();
   }
@@ -310,7 +318,7 @@ class GameController extends Notifier<AppModel> {
   /// Called by the ticker (10 Hz) or by tests. Long gaps (the app was
   /// suspended without a pause event) are credited as offline time.
   void advance() {
-    if (!state.loaded) return;
+    if (_disposed || !state.loaded) return;
     final now = _now;
     final last = _lastTick ?? now;
     _lastTick = now;
@@ -360,7 +368,7 @@ class GameController extends Notifier<AppModel> {
 
   /// App went to the background: save right away.
   Future<void> onPause() async {
-    if (!state.loaded) return;
+    if (_disposed || !state.loaded) return;
     _stopTicker();
     _set(Engine.touch(game, _now));
     await _save();
@@ -371,7 +379,7 @@ class GameController extends Notifier<AppModel> {
 
   /// App came back: credit the time away.
   void onResume() {
-    if (!state.loaded) return;
+    if (_disposed || !state.loaded) return;
     final now = _now;
     _returnFromAway(now);
     _refreshMissionsQuietly(now);
@@ -417,7 +425,7 @@ class GameController extends Notifier<AppModel> {
 
   /// Writes the game. False when the write failed.
   Future<bool> _save() async {
-    if (!state.loaded) return false;
+    if (_disposed || !state.loaded) return false;
     _lastSave = _now;
     try {
       await _s.save.save(_gameToSave);
@@ -588,7 +596,8 @@ class GameController extends Notifier<AppModel> {
     if (_adInFlight) return false;
     _adInFlight = true;
     try {
-      return await _showRewardedAd(placement);
+      final earned = await _showRewardedAd(placement);
+      return earned && !_disposed;
     } finally {
       _adInFlight = false;
     }
@@ -609,6 +618,7 @@ class GameController extends Notifier<AppModel> {
       unawaited(_s.analytics.recordError(e, st, reason: 'ad_show'));
       outcome = AdOutcome.unavailable;
     }
+    if (_disposed) return false;
     switch (outcome) {
       case AdOutcome.earned:
         unawaited(_s.analytics.logEvent(Events.adRewardEarned, p));
@@ -632,6 +642,7 @@ class GameController extends Notifier<AppModel> {
     if (doubled && await _rewardedAd(AdPlacement.welcomeBack)) {
       multiplier = Balance.offlineDoubleMultiplier;
     }
+    if (_disposed) return;
     final current = state.welcomeBack;
     if (current == null || serial != _welcomeBackSerial) return; // collected
     // If the player was away again while the ad played, that time was
@@ -1117,6 +1128,7 @@ class GameController extends Notifier<AppModel> {
       unawaited(_s.analytics.recordError(e, st, reason: 'purchase_start'));
       started = false;
     }
+    if (_disposed) return;
     if (!started) {
       _say(Messages.billingUnavailable);
       unawaited(
@@ -1134,17 +1146,18 @@ class GameController extends Notifier<AppModel> {
       await _s.billing.restore();
       // Restored events arrive on the stream; give them a moment.
       await Future<void>.delayed(Duration.zero);
+      if (_disposed) return;
       _say(
         identical(before, game) ? Messages.nothingToRestore : Messages.restored,
       );
     } catch (e, st) {
       unawaited(_s.analytics.recordError(e, st, reason: 'restore'));
-      _say(Messages.billingUnavailable);
+      if (!_disposed) _say(Messages.billingUnavailable);
     }
   }
 
   Future<void> _onPurchase(PurchaseEvent e) async {
-    if (!state.loaded) return;
+    if (_disposed || !state.loaded) return;
     final pending = {...state.pendingProducts}..remove(e.productId);
     switch (e.status) {
       case PurchaseStatus.purchased:
@@ -1156,6 +1169,7 @@ class GameController extends Notifier<AppModel> {
         // Saved before Play is told, even for a repeat token whose first
         // grant may not have reached the disk.
         final saved = await _save();
+        if (_disposed) return;
         if (changed) {
           _feedback(Sfx.purchase, strong: true);
           _say(Messages.purchaseDone);
@@ -1183,12 +1197,14 @@ class GameController extends Notifier<AppModel> {
         _set(Engine.grantPurchase(before, e.productId, e.token, _now));
         _revealCards(before, game, DreamJar.bonusCard);
         final saved = await _save();
+        if (_disposed) return;
         if (!identical(before, game)) _say(Messages.purchaseDone);
         if (saved) await _complete(e);
       case PurchaseStatus.restored:
         final before = game;
         _set(Engine.restoreOwned(before, [e.productId]));
         final saved = await _save();
+        if (_disposed) return;
         if (!identical(before, game)) {
           _say(Messages.restored);
           _updatePayerProperties();
@@ -1247,12 +1263,13 @@ class GameController extends Notifier<AppModel> {
   /// Applies queued invite actions and pulls friend progress. Safe to call
   /// any time; does nothing while offline and retries on the next call.
   Future<void> syncInvites({bool firstLaunch = false}) async {
-    if (!state.loaded || _syncingInvites) return;
+    if (_disposed || !state.loaded || _syncingInvites) return;
     _syncingInvites = true;
     try {
       final inv = _s.invites;
       if (game.invite.myCode == null) {
         final code = await inv.ensureCode();
+        if (_disposed) return;
         if (code != null) {
           _set(game.copyWith(invite: game.invite.copyWith(myCode: code)));
         }
@@ -1261,6 +1278,7 @@ class GameController extends Notifier<AppModel> {
           game.invite.appliedCode == null &&
           Engine.canEnterInviteCode(game, _now)) {
         final ref = await inv.installReferrerCode();
+        if (_disposed) return;
         final code = ref == null ? null : normaliseInviteCode(ref);
         if (code != null && code != game.invite.myCode) {
           _set(game.copyWith(invite: game.invite.copyWith(appliedCode: code)));
@@ -1272,15 +1290,18 @@ class GameController extends Notifier<AppModel> {
       final pending = game.invite.appliedCode;
       if (pending != null && !game.invite.codeConfirmed) {
         final r = await inv.applyCode(pending, InviteSource.link);
+        if (_disposed) return;
         _handleApplyResult(r, quiet: true);
       }
       if (game.dawnCount >= 1 && !game.invite.firstDawnReported) {
         await inv.reportFirstDawn();
+        if (_disposed) return;
         _set(
           game.copyWith(invite: game.invite.copyWith(firstDawnReported: true)),
         );
       }
       final status = await inv.status();
+      if (_disposed) return;
       if (status != null) {
         final serverClaimed = math.min(
           status.claimedOnServer,
@@ -1374,6 +1395,7 @@ class GameController extends Notifier<AppModel> {
     } catch (_) {
       r = ApplyCodeResult.queued;
     }
+    if (_disposed) return;
     _handleApplyResult(r);
     await _save();
   }
@@ -1389,6 +1411,7 @@ class GameController extends Notifier<AppModel> {
   Future<void> shareInvite() async {
     if (game.invite.myCode == null) {
       await syncInvites();
+      if (_disposed) return;
       if (game.invite.myCode == null) {
         _say(
           'You’re offline. Your invite code will appear when you’re back online.',
