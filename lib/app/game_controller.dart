@@ -300,8 +300,21 @@ class GameController extends Notifier<AppModel> {
       _returnFromAway(now);
     } else {
       final before = game;
-      var after = Engine.tick(before, dt, now, _s.random);
-      if (state.eventPreview) after = EventRules.tick(after, dt, eventNow);
+      GameState after;
+      if (state.eventPreview) {
+        // The preview's event runs on its own clock only; the real clock
+        // would settle it as long over (or not yet begun).
+        final ev = before.event;
+        after = Engine.tick(
+          before.copyWith(clearEvent: true),
+          dt,
+          now,
+          _s.random,
+        ).copyWith(event: ev, clearEvent: ev == null);
+        after = EventRules.tick(after, dt, eventNow);
+      } else {
+        after = Engine.tick(before, dt, now, _s.random);
+      }
       _set(after);
       if (after.tutorialStep != before.tutorialStep) _logTutorial(after);
       _revealTick(before, after);
