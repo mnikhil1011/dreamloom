@@ -1382,6 +1382,31 @@ void main() {
       );
       h.dispose();
     });
+
+    test(
+      'a pending purchase that comes back from Restore stops waiting',
+      () async {
+        final h = Harness(save: readyGame(start));
+        await h.start();
+        h.billing.autoResult = PurchaseStatus.pending;
+        await h.c.buyProduct('golden_loom');
+        await h.pump();
+        expect(h.model.pendingProducts, {'golden_loom'});
+        // Paid by UPI meanwhile; the player taps Restore.
+        h.billing.emit(
+          const PurchaseEvent(
+            productId: 'golden_loom',
+            status: PurchaseStatus.restored,
+            token: 'upi-2',
+            acknowledged: false,
+          ),
+        );
+        await h.pump();
+        expect(h.game.goldenLoom, isTrue);
+        expect(h.model.pendingProducts, isEmpty);
+        h.dispose();
+      },
+    );
   });
 }
 

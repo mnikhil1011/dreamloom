@@ -1194,6 +1194,12 @@ class GameController extends Notifier<AppModel> {
   Future<void> _onPurchase(PurchaseEvent e) async {
     if (_disposed || !state.loaded) return;
     final pending = {...state.pendingProducts}..remove(e.productId);
+    // Owned now, however it arrived (a pending payment that completed can
+    // come back through Restore): it is no longer waiting.
+    if (e.status == PurchaseStatus.restored &&
+        pending.length != state.pendingProducts.length) {
+      state = state.copyWith(pendingProducts: pending);
+    }
     switch (e.status) {
       case PurchaseStatus.purchased:
         final before = game;
