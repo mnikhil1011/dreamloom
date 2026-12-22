@@ -1242,6 +1242,17 @@ void main() {
         h.dispose();
       },
     );
+
+    test('Share while the code is still being fetched waits for it', () async {
+      final invites = _SlowCodeInvites();
+      final h = Harness(save: readyGame(start), invites: invites);
+      await h.start(); // the launch sync is now waiting for the code
+      final sharing = h.c.shareInvite();
+      invites.release();
+      await sharing;
+      expect(h.share.shared, hasLength(1));
+      h.dispose();
+    });
   });
 }
 

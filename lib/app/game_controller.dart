@@ -182,7 +182,9 @@ class GameController extends Notifier<AppModel> {
   DateTime? _lastTick;
   DateTime? _lastSave;
   bool _started = false;
-  bool _syncingInvites = false;
+
+  /// The invite sync that is running, if any.
+  Future<void>? _inviteSync;
 
   /// The provider was disposed: async work still running must not touch
   /// the state (Riverpod throws) or start timers.
@@ -1280,9 +1282,15 @@ class GameController extends Notifier<AppModel> {
 
   /// Applies queued invite actions and pulls friend progress. Safe to call
   /// any time; does nothing while offline and retries on the next call.
-  Future<void> syncInvites({bool firstLaunch = false}) async {
-    if (_disposed || !state.loaded || _syncingInvites) return;
-    _syncingInvites = true;
+  /// A call while a sync runs joins that sync, so a caller that needs its
+  /// result (Share needs the code) waits for it rather than finding none.
+  Future<void> syncInvites({bool firstLaunch = false}) {
+    if (_disposed || !state.loaded) return Future.value();
+    return _inviteSync ??= _syncInvites(firstLaunch)
+        .whenComplete(() => _inviteSync = null);
+  }
+
+  Future<void> _syncInvites(bool firstLaunch) async {
     try {
       final inv = _s.invites;
       if (game.invite.myCode == null) {
@@ -1359,8 +1367,6 @@ class GameController extends Notifier<AppModel> {
       // Queued; retried on the next sync.
     } catch (e, st) {
       unawaited(_s.analytics.recordError(e, st, reason: 'invites'));
-    } finally {
-      _syncingInvites = false;
     }
   }
 
