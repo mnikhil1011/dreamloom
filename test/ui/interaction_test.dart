@@ -24,6 +24,22 @@ void main() {
     expect(find.byKey(const Key('dreamlight')), findsOneWidget);
   });
 
+  testWidgets('tapping the loom name or text spins it, not just the icon', (
+    tester,
+  ) async {
+    // QA device run: the tutorial says "Tap Flying dreams"; a player who
+    // taps the name or "tap to spin" text got nothing for minutes.
+    final h = AppHarness();
+    await h.pump(tester);
+    await h.tap(tester, 'level-0');
+    await h.play(tester, const Duration(seconds: 2));
+    expect(h.game.dreamlight, 1);
+    await tester.tap(find.textContaining('tap to spin').first);
+    await h.settle(tester, frames: 8);
+    await h.play(tester, const Duration(seconds: 2));
+    expect(h.game.dreamlight, 2);
+  });
+
   testWidgets('the tutorial guides through all five steps', (tester) async {
     final h = AppHarness();
     await h.pump(tester);

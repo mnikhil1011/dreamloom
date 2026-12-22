@@ -315,48 +315,55 @@ class _LoomCardState extends ConsumerState<LoomCard>
           ),
           const SizedBox(width: 10),
           Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text.rich(
-                  TextSpan(
-                    children: [
-                      TextSpan(text: def.name),
-                      TextSpan(
-                        text: '  Lv ${loom.level}',
-                        style: baloo(13, weight: 700, color: color),
-                      ),
-                    ],
+            // The name and "tap to spin" text spin the loom too: the
+            // tutorial says "Tap Flying dreams", and players tap the words.
+            child: GestureDetector(
+              behavior: HitTestBehavior.opaque,
+              excludeFromSemantics: true,
+              onTap: canTap ? _tap : null,
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text.rich(
+                    TextSpan(
+                      children: [
+                        TextSpan(text: def.name),
+                        TextSpan(
+                          text: '  Lv ${loom.level}',
+                          style: baloo(13, weight: 700, color: color),
+                        ),
+                      ],
+                    ),
+                    key: Key('level-$index'),
+                    style: baloo(15, weight: 700),
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
                   ),
-                  key: Key('level-$index'),
-                  style: baloo(15, weight: 700),
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                ),
-                const SizedBox(height: 2),
-                Semantics(
-                  label: next == null
-                      ? 'All milestones reached'
-                      : 'Next milestone at level $next',
-                  child: SoftBar(
-                    value: milestoneProgress,
-                    color: color,
-                    height: 4,
+                  const SizedBox(height: 2),
+                  Semantics(
+                    label: next == null
+                        ? 'All milestones reached'
+                        : 'Next milestone at level $next',
+                    child: SoftBar(
+                      value: milestoneProgress,
+                      color: color,
+                      height: 4,
+                    ),
                   ),
-                ),
-                const SizedBox(height: 4),
-                Text(
-                  fast || loom.hasHelper
-                      ? '${fmt(rate)}/s'
-                      : '${fmt(Economy.payoutPerCycle(g, index, boosted: boosted))} per spin'
-                            '${canTap ? ' • tap to spin' : ''}',
-                  style: baloo(12, color: Palette.textDim),
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                ),
-                const SizedBox(height: 3),
-                SoftBar(value: cycleProgress, color: Palette.windowGlow),
-              ],
+                  const SizedBox(height: 4),
+                  Text(
+                    fast || loom.hasHelper
+                        ? '${fmt(rate)}/s'
+                        : '${fmt(Economy.payoutPerCycle(g, index, boosted: boosted))} per spin'
+                              '${canTap ? ' • tap to spin' : ''}',
+                    style: baloo(12, color: Palette.textDim),
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                  ),
+                  const SizedBox(height: 3),
+                  SoftBar(value: cycleProgress, color: Palette.windowGlow),
+                ],
+              ),
             ),
           ),
           const SizedBox(width: 8),
