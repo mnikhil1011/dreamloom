@@ -136,3 +136,18 @@ Cloud save is off until the build has a Play Games project id:
    `android/key.properties`. It is not a secret.
 Without the id the app runs exactly as before: saves stay on the phone and
 Settings shows no Cloud save row. The APK smoke check covers both.
+
+## Test builds: one fixed test key (do this once)
+Test builds are signed with a throwaway key, never the Play key. Without a
+fixed one, every CI run makes a new key, so Android refuses to install a test
+build over the previous one: you have to uninstall first and lose progress.
+To keep one test key for all future test builds:
+1. On any computer with Java, run:
+   `keytool -genkeypair -keystore test.jks -alias dreamloom-test -storepass dreamloom-test -keypass dreamloom-test -keyalg RSA -keysize 2048 -validity 10000 -dname "CN=Dreamloom test"`
+2. Run `base64 -w0 test.jks` (macOS: `base64 -i test.jks`) and copy the output.
+3. In GitHub, open the repo, then Settings > Secrets and variables > Actions >
+   New repository secret. Name it `TEST_KEYSTORE_B64` and paste the output.
+4. Delete test.jks if you like. The secret is enough, and the passwords are
+   intentionally fixed because the key is only for test builds.
+After that, the next test build needs one last uninstall. Every test build
+after it installs over the last and keeps progress.

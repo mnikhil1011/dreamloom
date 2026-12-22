@@ -54,7 +54,19 @@ android {
         resValue("string", "game_services_project_id", playGamesAppId)
     }
 
+    // Test builds: one fixed throwaway key (from the TEST_KEYSTORE_B64
+    // Actions secret, decoded to a temp file by test-apk.yml), so each test
+    // build installs over the last and keeps progress. Never the Play key.
+    val testKeystore = System.getenv("DREAMLOOM_TEST_KEYSTORE")?.let { file(it) }
     signingConfigs {
+        if (testKeystore != null && testKeystore.exists()) {
+            create("test") {
+                storeFile = testKeystore
+                storePassword = "dreamloom-test"
+                keyAlias = "dreamloom-test"
+                keyPassword = "dreamloom-test"
+            }
+        }
         if (hasReleaseKey) {
             create("release") {
                 storeFile = file(keyProperties.getProperty("storeFile"))
@@ -70,6 +82,8 @@ android {
             manifestPlaceholders["admobAppId"] = admobAppId
             signingConfig = if (hasReleaseKey) {
                 signingConfigs.getByName("release")
+            } else if (signingConfigs.findByName("test") != null) {
+                signingConfigs.getByName("test")
             } else {
                 signingConfigs.getByName("debug")
             }

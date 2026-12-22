@@ -1,9 +1,9 @@
-# Builds an APK anyone with access to this private repo can install on a
+# Builds an APK anyone with access to this repo can install on a
 # phone to try the game, and attaches it to a GitHub pre-release.
 # Run it by hand from the Actions tab ("Test APK" > Run workflow).
 #
-# It reads no secrets: the APK is signed with the throwaway debug key,
-# uses Google's test ad IDs, and has Firebase off (no dart-defines). It is
+# The only secret it reads is TEST_KEYSTORE_B64, a throwaway key just for
+# test builds (never the Play key). The APK uses Google's test ad IDs, and has Firebase off (no dart-defines). It is
 # built in release mode so it runs as smoothly as the store version will.
 # Nothing is published unless that exact APK opens on Android 7, 11, 14, 15, 16 and 17
 # emulators (apk-smoke.yml).
@@ -45,7 +45,21 @@ jobs:
           test ! -e config/release.env
       - run: flutter pub get
       - run: flutter test
-      - name: Build the APK (debug key, test ads, Firebase off)
+      # The fixed test key lets each test build install over the last.
+      # Without the secret, a throwaway per-run key is used and the phone
+      # must uninstall the previous test build first.
+      - name: Fixed test signing key
+        env:
+          TEST_KEYSTORE_B64: ${{ secrets.TEST_KEYSTORE_B64 }}
+        run: |
+          if [ -n "$TEST_KEYSTORE_B64" ]; then
+            echo "$TEST_KEYSTORE_B64" | base64 -d > "$RUNNER_TEMP/test.jks"
+            echo "DREAMLOOM_TEST_KEYSTORE=$RUNNER_TEMP/test.jks" >> "$GITHUB_ENV"
+            echo "Signed with the fixed test key."
+          else
+            echo "::warning::No TEST_KEYSTORE_B64 secret: signed with a per-run key, so this build won't install over the previous test build. See RELEASE.md 'Test builds'."
+          fi
+      - name: Build the APK (test key, test ads, Firebase off)
         run: |
           flutter build apk --release
           tool/check_apk.sh build/app/outputs/flutter-apk/app-release.apk
