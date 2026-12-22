@@ -31,6 +31,9 @@ Baseline (main @ 2c6173c): format, analyze and all 353 tests green.
 | 17 | Low | Shop / offline | With no network (or no Play Store) every price stays "…" forever, with no message. | In TODO.md (#9), builder |
 | 18 | Low | Tutorial | The step-1 banner ("Tap Flying dreams…") shows on Shop and Dawn too, where it can't be done, and covers the bottom of the list on 320 dp screens. | In TODO.md (#8), builder |
 | 19 | Low | Accessibility / input | The top bar's Journal, Friends and Settings buttons were 40 × 40 dp (compact density), below the 48 dp guideline, side by side in the corner. No overlapping tap targets on any tab. | PR #17 (`qa/fix-top-bar-tap-targets`) |
+| 20 | Medium (latent) | 1.3 world / memory | `SpriteBank`: a sprite that fails to decode (missing or corrupt asset, or out of memory) made `ensure()` throw an uncaught error (fatal in Crashlytics), and the images already decoded for that pack leaked. | PR #19 (`qa/fix-sprite-pack-load-failure`) |
+| 21 | Low | 1.3 audio / Settings | The Music switch was shown, but no `MusicService` is created anywhere, so it does nothing. Hidden until music is wired in, with a test that keeps them in step. | PR #20 (`qa/fix-music-toggle-does-nothing`) |
+| 22 | Low (latent) | 1.3 intro | Luma's intro restarted its picture drift on every MediaQuery change (bars or keyboard under edge-to-edge), so the picture snapped back mid-pan. | PR #21 (`qa/fix-intro-kenburns-restart`) |
 | 9 | Info | Cheats | Moving the clock forward (or back, then forward) credits up to the offline cap, and boosts end by wall-clock time. Usual for offline idle games; chest is protected against going backwards. | Accepted |
 
 ### Checked and fine
@@ -81,6 +84,9 @@ Gap analysis against the top idle games: `TODO.md` (PR #15).
 - The 1.3 pieces on main so far are plans (DECISIONS.md: visual overhaul, core loop, districts) plus **edge-to-edge and predictive back** (d210884). Reviewed: Scaffold and sheets use SafeArea and the M3 NavigationBar pads itself. On API 26 (3-button nav) nothing sits under the bars. Nothing to fix.
 - Device run 6 (release APK): no crashes, no app ANRs, empty crash buffer on API 34 and 26. API 26 played the tutorial (3.96K dreamlight in 5 min) and kept it through a kill. The builder's "Store unavailable / Retry" and "Next step is on the Town tab" fixes work on the device. API 34's gameplay steps were blocked by the emulator's own launcher ANR dialog; the script now taps "Close app" and taps Pip's Hire button at the row's right edge (helper rows are one merged node).
 - Next: review each 1.3 code piece as it lands (pipeline engine and schema v3 migration, districts and map, Luma lessons, finger tutorial, audio). Playtest the first 1.3 build as a new player.
+
+### Round 5 (22 Dec, 1.3 pieces on main @ 59aa16e)
+Reviewed the world sprite system (SpriteBank, budgets, FrameBudget), Luma's intro and guide, and music and ambience. Findings 20–22. Checked and fine: the per-district memory budgets (the builder's perf test holds the low-quality budget); FrameBudget steps quality slowly, so one hiccup doesn't change it; the intro evicts its 4 frames on dispose. Still to wire (not bugs yet): the world, intro, guide and MusicService aren't used by the app yet, and nothing chooses `SpriteQuality` from the phone's RAM, so it defaults to `normal`. Check again when they're integrated, then playtest 1.3 as a new player.
 
 ### Test coverage added
 - #6: randomized engine invariants (5 seeds × 3,000 random actions incl.
