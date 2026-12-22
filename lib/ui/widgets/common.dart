@@ -181,8 +181,13 @@ class _PopButtonState extends State<PopButton>
           onTap: enabled ? _tap : null,
           child: AnimatedContainer(
             duration: const Duration(milliseconds: 200),
+            // The width is capped so a long price or a big font shrinks
+            // the label instead of squeezing the rest of the row.
             constraints: BoxConstraints(
               minWidth: widget.minWidth,
+              maxWidth: widget.maxWidth < widget.minWidth
+                  ? widget.minWidth
+                  : widget.maxWidth,
               minHeight: 44,
             ),
             padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
@@ -215,6 +220,30 @@ class _PopButtonState extends State<PopButton>
       ),
     );
   }
+}
+
+/// Lays [child] out at full width and, if it is taller than
+/// [maxFraction] of the screen (big fonts on a small or landscape
+/// window), shrinks it to fit rather than pushing the rest off screen.
+class ShrinkToFit extends StatelessWidget {
+  const ShrinkToFit({super.key, required this.child, this.maxFraction = 0.3});
+
+  final Widget child;
+  final double maxFraction;
+
+  @override
+  Widget build(BuildContext context) => LayoutBuilder(
+    builder: (context, box) => ConstrainedBox(
+      constraints: BoxConstraints(
+        maxHeight: MediaQuery.sizeOf(context).height * maxFraction,
+      ),
+      child: FittedBox(
+        fit: BoxFit.scaleDown,
+        alignment: Alignment.topCenter,
+        child: SizedBox(width: box.maxWidth, child: child),
+      ),
+    ),
+  );
 }
 
 /// A thin rounded progress bar.
@@ -287,7 +316,12 @@ class SheetTitle extends StatelessWidget {
   Widget build(BuildContext context) => Row(
     children: [
       Expanded(
-        child: Text(title, style: Theme.of(context).textTheme.titleLarge),
+        child: Text(
+          title,
+          maxLines: 2,
+          overflow: TextOverflow.ellipsis,
+          style: Theme.of(context).textTheme.titleLarge,
+        ),
       ),
       IconButton(
         tooltip: 'Close',

@@ -97,76 +97,84 @@ class TutorialBanner extends ConsumerWidget {
       onClose = () => c.markHint(hint.name);
       closeLabel = 'Got it';
     }
-    return Padding(
-      padding: const EdgeInsets.fromLTRB(10, 0, 10, 6),
-      child: Material(
-        key: const Key('tutorial'),
-        color: Palette.cardHigh,
-        borderRadius: BorderRadius.circular(16),
-        elevation: 4,
-        shadowColor: Palette.moonGold,
-        child: InkWell(
+    // Steps and hints are short, but at 2x text on a small phone they could
+    // push the town and the list off screen: past a third of the height,
+    // the banner shrinks to fit.
+    return ShrinkToFit(
+      child: Padding(
+        padding: const EdgeInsets.fromLTRB(10, 0, 10, 6),
+        child: Material(
+          key: const Key('tutorial'),
+          color: Palette.cardHigh,
           borderRadius: BorderRadius.circular(16),
-          onTap: () => c.setTab(tab),
-          child: Padding(
-            padding: const EdgeInsets.fromLTRB(12, 6, 4, 6),
-            child: Row(
-              children: [
-                const _Bounce(
-                  child: Icon(Icons.touch_app_rounded, color: Palette.moonGold),
-                ),
-                const SizedBox(width: 8),
-                Expanded(
-                  child: Column(
-                    mainAxisSize: MainAxisSize.min,
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(
-                        text,
-                        key: const Key('tutorial-text'),
-                        style: baloo(14, weight: 600),
-                      ),
-                      // Saving up: show how close it is, so a wait never
-                      // feels like being stuck.
-                      if (goal != null && g.dreamlight < goal) ...[
-                        const SizedBox(height: 3),
-                        Row(
-                          children: [
-                            Expanded(
-                              flex: 3,
-                              child: SoftBar(
-                                key: const Key('tutorial-progress'),
-                                value: (g.dreamlight / goal).clamp(0.0, 1.0),
-                                color: Palette.moonGold,
-                                height: 5,
-                              ),
-                            ),
-                            const SizedBox(width: 6),
-                            Flexible(
-                              flex: 2,
-                              child: FittedBox(
-                                fit: BoxFit.scaleDown,
-                                alignment: Alignment.centerRight,
-                                child: Text(
-                                  '${Economy.format(g.dreamlight, g)} / ${Economy.format(goal, g)}',
-                                  key: const Key('tutorial-goal'),
-                                  maxLines: 1,
-                                  style: baloo(11, color: Palette.textDim),
+          elevation: 4,
+          shadowColor: Palette.moonGold,
+          child: InkWell(
+            borderRadius: BorderRadius.circular(16),
+            onTap: () => c.setTab(tab),
+            child: Padding(
+              padding: const EdgeInsets.fromLTRB(12, 6, 4, 6),
+              child: Row(
+                children: [
+                  const _Bounce(
+                    child: Icon(
+                      Icons.touch_app_rounded,
+                      color: Palette.moonGold,
+                    ),
+                  ),
+                  const SizedBox(width: 8),
+                  Expanded(
+                    child: Column(
+                      mainAxisSize: MainAxisSize.min,
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          text,
+                          key: const Key('tutorial-text'),
+                          style: baloo(14, weight: 600),
+                        ),
+                        // Saving up: show how close it is, so a wait never
+                        // feels like being stuck.
+                        if (goal != null && g.dreamlight < goal) ...[
+                          const SizedBox(height: 3),
+                          Row(
+                            children: [
+                              Expanded(
+                                flex: 3,
+                                child: SoftBar(
+                                  key: const Key('tutorial-progress'),
+                                  value: (g.dreamlight / goal).clamp(0.0, 1.0),
+                                  color: Palette.moonGold,
+                                  height: 5,
                                 ),
                               ),
-                            ),
-                          ],
-                        ),
+                              const SizedBox(width: 6),
+                              Flexible(
+                                flex: 2,
+                                child: FittedBox(
+                                  fit: BoxFit.scaleDown,
+                                  alignment: Alignment.centerRight,
+                                  child: Text(
+                                    '${Economy.format(g.dreamlight, g)} / ${Economy.format(goal, g)}',
+                                    key: const Key('tutorial-goal'),
+                                    maxLines: 1,
+                                    style: baloo(11, color: Palette.textDim),
+                                  ),
+                                ),
+                              ),
+                            ],
+                          ),
+                        ],
                       ],
-                    ],
+                    ),
                   ),
-                ),
-                TextButton(
-                  key: const Key('tutorial-close'),
-                  onPressed: onClose,
-                  child: Text(closeLabel),
-                ),
-              ],
+                  TextButton(
+                    key: const Key('tutorial-close'),
+                    onPressed: onClose,
+                    child: Text(closeLabel),
+                  ),
+                ],
+              ),
             ),
           ),
         ),

@@ -110,34 +110,49 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
           children: [
             const TopBar(),
             const MurmurTicker(),
-            // The town is the heart of the game: big on the Town tab,
-            // smaller (but still alive) while shopping in other tabs.
-            AnimatedContainer(
-              duration: const Duration(milliseconds: 250),
-              curve: Curves.easeOutCubic,
-              height:
-                  MediaQuery.sizeOf(context).height * (tab == 0 ? 0.46 : 0.22),
-              // Lucid moments, the tide gauge and reveals float above the
-              // town in their own layer.
-              child: Stack(
-                children: [
-                  Positioned.fill(
-                    child: TownScene(animate: widget.animateScene),
-                  ),
-                  const Positioned.fill(child: HomeOverlay()),
-                ],
-              ),
-            ),
             Expanded(
-              child: DecoratedBox(
-                decoration: const BoxDecoration(
-                  gradient: LinearGradient(
-                    begin: Alignment.topCenter,
-                    end: Alignment.bottomCenter,
-                    colors: [Palette.skyBottom, Palette.skyTop],
-                  ),
-                ),
-                child: tabs[tab],
+              child: LayoutBuilder(
+                builder: (context, box) {
+                  // The town is the heart of the game: big on the Town
+                  // tab, smaller (but still alive) while shopping in other
+                  // tabs. On a short window or with a big font it gives
+                  // way, so the list below always keeps room.
+                  final want =
+                      MediaQuery.sizeOf(context).height *
+                      (tab == 0 ? 0.46 : 0.22);
+                  final room = box.maxHeight * (tab == 0 ? 0.6 : 0.4);
+                  return Column(
+                    children: [
+                      AnimatedContainer(
+                        duration: const Duration(milliseconds: 250),
+                        curve: Curves.easeOutCubic,
+                        height: want < room ? want : room,
+                        // Lucid moments, the tide gauge and reveals float
+                        // above the town in their own layer.
+                        child: Stack(
+                          children: [
+                            Positioned.fill(
+                              child: TownScene(animate: widget.animateScene),
+                            ),
+                            const Positioned.fill(child: HomeOverlay()),
+                          ],
+                        ),
+                      ),
+                      Expanded(
+                        child: DecoratedBox(
+                          decoration: const BoxDecoration(
+                            gradient: LinearGradient(
+                              begin: Alignment.topCenter,
+                              end: Alignment.bottomCenter,
+                              colors: [Palette.skyBottom, Palette.skyTop],
+                            ),
+                          ),
+                          child: tabs[tab],
+                        ),
+                      ),
+                    ],
+                  );
+                },
               ),
             ),
             const TutorialBanner(),

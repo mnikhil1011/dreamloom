@@ -7,6 +7,7 @@ import 'package:dreamloom/services/ads_service.dart';
 import 'package:dreamloom/services/analytics_service.dart';
 import 'package:dreamloom/services/audio_service.dart';
 import 'package:dreamloom/services/billing_service.dart';
+import 'package:dreamloom/services/cloud_save.dart';
 import 'package:dreamloom/services/consent_service.dart';
 import 'package:dreamloom/services/device_services.dart';
 import 'package:dreamloom/services/invite_service.dart';
@@ -41,6 +42,7 @@ class AppHarness {
     FakeInviteService? invites,
     FakeConsent? consent,
     FakeBilling? billing,
+    this.cloud = const NoCloudSave(),
   }) : clock = FakeClock(appStart),
        billing = billing ?? FakeBilling(),
        saveService = MemorySaveService(save == null ? null : encodeSave(save)),
@@ -54,6 +56,7 @@ class AppHarness {
   final FakeConsent consent;
   late final ads = FakeAds(outcome: adOutcome);
   final FakeBilling billing;
+  final CloudSave cloud;
   final analytics = FakeAnalytics();
   final audio = FakeAudio();
   final share = FakeShare();
@@ -70,12 +73,24 @@ class AppHarness {
     double height = 860,
     double textScale = 1,
     bool animateScene = false,
+    bool boldText = false,
+    bool reduceMotion = false,
   }) async {
     tester.view.physicalSize = Size(width * 3, height * 3);
     tester.view.devicePixelRatio = 3;
     tester.platformDispatcher.textScaleFactorTestValue = textScale;
     addTearDown(tester.view.reset);
     addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
+    if (boldText || reduceMotion) {
+      tester.platformDispatcher.accessibilityFeaturesTestValue =
+          FakeAccessibilityFeatures(
+            boldText: boldText,
+            disableAnimations: reduceMotion,
+          );
+      addTearDown(
+        tester.platformDispatcher.clearAccessibilityFeaturesTestValue,
+      );
+    }
     container = ProviderContainer(
       overrides: [
         servicesProvider.overrideWithValue(
@@ -89,6 +104,7 @@ class AppHarness {
             share: share,
             invites: invites,
             consent: consent,
+            cloud: cloud,
           ),
         ),
       ],
