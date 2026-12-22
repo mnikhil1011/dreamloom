@@ -118,6 +118,8 @@ class WorldHomeState extends ConsumerState<WorldHome>
     final g = ref.read(gameProvider).game!;
     town.sync(g, ref.read(gameProvider.notifier).now);
     _levels = _fingerprint(g);
+    // The first change after opening gets its pops and tier-ups too.
+    _prev = g;
     unawaited(_loadBank());
   }
 
@@ -1087,6 +1089,9 @@ class _PopPainter extends CustomPainter {
 /// one of three sizes (1.4): full, a peek strip (name, level, one Upgrade
 /// button and its price), or closed. Swipe it up or down, or use the
 /// chevron; the last size is kept for the session.
+/// How far the full card was pulled down past its top in this drag.
+double _pull = 0;
+
 class StationPanel extends ConsumerWidget {
   const StationPanel({super.key, required this.home});
 
@@ -1121,73 +1126,91 @@ class StationPanel extends ConsumerWidget {
           if (v > 300) home.shrinkPanel();
           if (v < -300) home.growPanel();
         },
-        child: Container(
-          key: const Key('station-panel'),
-          constraints: BoxConstraints(maxHeight: maxH),
-          decoration: BoxDecoration(
-            color: Palette.card.withValues(alpha: 0.97),
-            borderRadius: const BorderRadius.vertical(top: Radius.circular(22)),
-            border: Border(
-              top: BorderSide(color: Palette.moonGold.withValues(alpha: 0.5)),
+        // The full card scrolls: pulling down past its top shrinks it.
+        child: NotificationListener<ScrollNotification>(
+          onNotification: (n) {
+            if (n.metrics.axis != Axis.vertical) return false;
+            if (n is ScrollStartNotification) _pull = 0;
+            if (n is OverscrollNotification && n.dragDetails != null) {
+              _pull += n.overscroll;
+              if (_pull < -24 && home.panelSize == PanelSize.full) {
+                _pull = 0;
+                home.shrinkPanel();
+              }
+            }
+            return false;
+          },
+          child: Container(
+            key: const Key('station-panel'),
+            constraints: BoxConstraints(maxHeight: maxH),
+            decoration: BoxDecoration(
+              color: Palette.card.withValues(alpha: 0.97),
+              borderRadius: const BorderRadius.vertical(
+                top: Radius.circular(22),
+              ),
+              border: Border(
+                top: BorderSide(color: Palette.moonGold.withValues(alpha: 0.5)),
+              ),
+              boxShadow: const [
+                BoxShadow(color: Color(0x88000010), blurRadius: 20),
+              ],
             ),
-            boxShadow: const [
-              BoxShadow(color: Color(0x88000010), blurRadius: 20),
-            ],
-          ),
-          child: peek
-              ? guide(
-                  PeekCard(
-                    selected: selected,
-                    onGrow: home.growPanel,
-                    onClose: () => home.select(null),
+            child: peek
+                ? guide(
+                    PeekCard(
+                      selected: selected,
+                      onGrow: home.growPanel,
+                      onClose: () => home.select(null),
+                    ),
+                  )
+                : Column(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      Semantics(
+                        button: true,
+                        label: 'Make the card smaller',
+                        excludeSemantics: true,
+                        child: InkResponse(
+                          key: const Key('panel-peek'),
+                          onTap: home.shrinkPanel,
+                          radius: 28,
+                          // A grab handle: wide and tall enough for a thumb.
+                          child: const SizedBox(
+                            width: 120,
+                            height: 40,
+                            child: Icon(
+                              Icons.keyboard_arrow_down_rounded,
+                              color: Palette.textDim,
+                              size: 22,
+                            ),
+                          ),
+                        ),
+                      ),
+                      Flexible(
+                        child: SingleChildScrollView(
+                          key: const Key('station-panel-scroll'),
+                          padding: const EdgeInsets.fromLTRB(16, 0, 8, 14),
+                          child: guide(
+                            StationCard(
+                              selected: selected,
+                              onClose: () => home.select(null),
+                              // "Fix it" (1.4): the slowest station's card,
+                              // whole, with its Upgrade buttons in view.
+                              onGo: (r) {
+                                home.select(r);
+                                home.setPanelSize(PanelSize.full);
+                                final p = r.station == StationId.looms
+                                    ? TownMap.loomPlots[r.loom]
+                                    : TownMap.stationPoint(r.station);
+                                home.showAbovePanel(p);
+                              },
+                            ),
+                          ),
+                        ),
+                      ),
+                    ],
                   ),
-                )
-              : Column(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    Semantics(
-                      button: true,
-                      label: 'Make the card smaller',
-                      excludeSemantics: true,
-                      child: InkResponse(
-                        key: const Key('panel-peek'),
-                        onTap: home.shrinkPanel,
-                        radius: 28,
-                        child: const SizedBox(
-                          width: 64,
-                          height: 22,
-                          child: Icon(
-                            Icons.keyboard_arrow_down_rounded,
-                            color: Palette.textDim,
-                            size: 22,
-                          ),
-                        ),
-                      ),
-                    ),
-                    Flexible(
-                      child: SingleChildScrollView(
-                        key: const Key('station-panel-scroll'),
-                        padding: const EdgeInsets.fromLTRB(16, 0, 8, 14),
-                        child: guide(
-                          StationCard(
-                            selected: selected,
-                            onClose: () => home.select(null),
-                            // "Fix it" (1.4): the slowest station's card,
-                            // whole, with its Upgrade buttons in view.
-                            onGo: (r) {
-                              home.select(r);
-                              home.setPanelSize(PanelSize.full);
-                              final p = r.station == StationId.looms
-                                  ? TownMap.loomPlots[r.loom]
-                                  : TownMap.stationPoint(r.station);
-                              home.showAbovePanel(p);
-                            },
-                          ),
-                        ),
-                      ),
-                    ),
-                  ],
-                ),
+          ),
         ),
       );
     }

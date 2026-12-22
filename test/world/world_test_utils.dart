@@ -68,8 +68,7 @@ Future<Size> capture(
     if (captureScreens) {
       final data = await image.toByteData(format: ui.ImageByteFormat.png);
       Directory(dir).createSync(recursive: true);
-      File('$dir/$name.png')
-          .writeAsBytesSync(data!.buffer.asUint8List());
+      File('$dir/$name.png').writeAsBytesSync(data!.buffer.asUint8List());
     }
     image.dispose();
     return size;

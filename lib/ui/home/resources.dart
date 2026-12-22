@@ -341,6 +341,21 @@ class FlowExplainer extends ConsumerWidget {
               'dreamlight: the town\'s money.',
         ),
         const SizedBox(height: 6),
+        // The owner's question, answered in his words.
+        Text(
+          'What happens if I spin a house?',
+          key: const Key('spin-a-house'),
+          style: baloo(15, weight: 800),
+        ),
+        Text(
+          'The house is a loom. A spin takes a little moonlight from the '
+          'well and makes ${formatNumber(perSpin)} '
+          '${perSpin == 1 ? 'dream' : 'dreams'}. They wait on its porch '
+          'until the Post sends them, and every dream sent pays '
+          'dreamlight.',
+          style: baloo(14),
+        ),
+        const SizedBox(height: 6),
         Text(
           'Spend dreamlight on upgrades (the arrow badge over each '
           'building) and keepers, who do the tapping for you, even while '
