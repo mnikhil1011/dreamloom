@@ -299,6 +299,26 @@ void main() {
       );
     });
 
+    test('accepting keeps the offered loom and kind after new looms', () {
+      // QA review: accept() re-generated the offer from the current board,
+      // so after buying a new loom an offer for Flying dreams could turn
+      // into a commission for another loom when accepted.
+      final early = base.copyWith(
+        looms: [
+          for (var i = 0; i < base.looms.length; i++)
+            i < 2 ? base.looms[i] : const LoomState(),
+        ],
+      );
+      for (var seq = 1; seq <= 12; seq++) {
+        final offer = CommissionRules.generate(early, seq)!;
+        final later = early.copyWith(commissions: [offer], looms: base.looms);
+        final c = Engine.acceptCommission(later, 0, now).commissions.single;
+        expect(c.accepted, isTrue);
+        expect(c.loom, offer.loom, reason: 'seq $seq');
+        expect(c.kind, offer.kind, reason: 'seq $seq');
+      }
+    });
+
     test('accept, produce, claim', () {
       var s = offered();
       // Find a produce commission by trying seeds.
