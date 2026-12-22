@@ -506,6 +506,45 @@ So the map keeps offering something to tap everywhere.
 - **Long term:** at least one new thing per session for the first two weeks (the simulation's dull-session check).
 - The 30-day simulation logs every unlock with its time, and test/balance_long_test.dart checks these gaps. The 1.3 report includes the unlock timeline.
 
+### 1.3 pacing: what the simulations give (feature/pipeline)
+The station pipeline is tuned against these targets. `tool/simulate.dart` prints the first-two-hours timeline and `test/balance_simulation_test.dart` checks it (each unlock between 0.5x and 1.6x its target time; at most 5 min without something new in the first 30 min and 15 min up to hour 2).
+
+| Unlock (`lib/config/stations.dart`) | Needs | Target | Simulated (tap every 2 s) |
+|---|---|---|---|
+| Dream Post | 40 woven | 1 min | 1.3 min |
+| Loom helpers | 250 earned | 2.5 min | 2.8 min |
+| Well-keeper | 400 | 3.5 min | 3.5 min |
+| Postmaster | 900 | 4.5 min | 4.5 min |
+| Loomworks (district) | 3,000 | 6 min | 6.0 min |
+| Lantern Workshop | 12,000 | 10 min | 8.3 min |
+| Sleepwalk Boulevard (district) | 40,000 | 12 min | 10.6 min |
+| Market Square (district) | 250,000 | 20 min | 16.0 min |
+| Commission Board | 3e6 | 27 min | 21.0 min |
+| Stargazing Hill / Library (district) | 2.5e7 | 35 min | 31.0 min |
+| Nightmare Edge (district) | 8e8 | 60 min | 55.0 min |
+| Moon Gate (district) | first possible Dawn | 90 min | 91.0 min |
+
+Other new things in the timeline: first nightmare 3.8 min, first jammed loom 8.0, parade 16.6, lucid 17.3, merchant 29.1, falling star 49.5, Nightmare Lab built 62.7, Lantern Watchtower built 73.1. Nights: 91, 26, 20, 20, 14 min. Later nights of non-stop play shrink to about 7-18 min (night 15), because keepers, research and town buildings stay through Dawn; `test/balance_checks_test.dart` now allows 5-60 min (was 15-60).
+
+Tuning that got there: Market price cap 1.4 (1.8 halved the first night), well and Post cost growth 1.32, machine cost growth 2.2 and Polisher +5% a level, Postmaster 800 dreamlight, lanterns 30 s every 3 min, first loom upgrade 300x base (the tutorial asks for it), Nightmare Run 1/3/6 shards, one shard on every other mist, tier-7 Moon Tree nodes 600 shards, moonstones capped at 1e18.
+
+30 days (`tool/simulate_long.dart`; the active player also plays the limited minigames daily at a silver average, Bottle the Nightmare once a session, and keeps companions):
+
+| Day | Player | Dawns | Town | Moonstones | Shards earned | Moon Tree |
+|---|---|---|---|---|---|---|
+| 1 | active | 18 | village | 1,742 | 231 | 12/38 |
+| 1 | casual | 0 | village | 0 | 9 | 0/38 |
+| 2 | active | 56 | harbour | 1.5e9 | 648 | 19/38 |
+| 2 | casual | 1 | village | 14 | 52 | 5/38 |
+| 7 | active | 79 | isles | 2.3e12 | 1,936 | 27/38 |
+| 7 | casual | 20 | harbour | 1.1e9 | 629 | 18/38 |
+| 14 | active | 96 | isles | 1.8e14 | 3,590 | 32/38 |
+| 14 | casual | 36 | isles | 1.4e12 | 1,331 | 24/38 |
+| 30 | active | 109 | isles | 3.9e15 | 6,280 | 36/38 |
+| 30 | casual | 48 | isles | 3.1e13 | 2,200 | 28/38 |
+
+First reached: active: every district, first companion and 5 research on day 1, Harbour day 2, Isles day 7. Casual: first Dawn and every district on day 2, Harbour day 5, Isles day 11. Dull sessions in days 1-14: active 0, casual 1. **Changed target:** the casual player's first Dawn moves from day 1 to day 2-3. A 60-120 minute first night can't fit into three 7-minute sessions and a 2-hour offline cap.
+
 ### Must-haves from the fun-gap research ("Dreamloom feature research" doc), also in 1.3
 1. **Tap feedback:** every tap gets a sound, a haptic, a squash, particles and a number pop within 0.1 s.
 2. **Music and night ambience:** a lullaby that gains layers as the town grows, plus crickets and wind chimes. Original or CC0 / commercial-OK with no attribution, licences recorded in assets/audio/LICENSES.md. Separate music and sound toggles.
