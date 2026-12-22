@@ -1,0 +1,284 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<title>Dreamloom 3D art mock-up</title>
+<style>
+@font-face { font-family: Baloo2; src: url(/assets/fonts/Baloo2.ttf); }
+html, body { margin: 0; background: #0c0a24; }
+canvas { display: block; }
+</style>
+</head>
+<body>
+<canvas id="c"></canvas>
+<script>
+// 2D compositor for the mock-ups. It draws exactly what the Flutter side
+// would: sky, a pre-rendered ground backdrop, y-sorted sprites anchored at
+// world points, roof masks tinted per loom, additive glow layers with bloom,
+// fireflies, mist over locked districts, and a UI sketch on top.
+const $ = (id) => document.getElementById(id);
+const img = (src) => new Promise((res, rej) => { const i = new Image(); i.onload = () => res(i); i.onerror = () => rej(new Error('load ' + src)); i.src = src; });
+let seed = 7; const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+
+function layer(w, h) { const c = document.createElement('canvas'); c.width = w; c.height = h; return c; }
+
+function sky(g, W, H, horizon) {
+  const gr = g.createLinearGradient(0, 0, 0, horizon + 200);
+  gr.addColorStop(0, '#0b0a26'); gr.addColorStop(0.45, '#1d1850'); gr.addColorStop(0.8, '#3a2c74'); gr.addColorStop(1, '#5a3f86');
+  g.fillStyle = gr; g.fillRect(0, 0, W, H);
+  // stars
+  for (let i = 0; i < W * horizon / 2600; i++) {
+    const x = rnd() * W, y = rnd() * horizon * 0.95, r = rnd() < 0.08 ? 2.2 : 0.6 + rnd() * 1.1;
+    g.globalAlpha = 0.35 + rnd() * 0.65; g.fillStyle = rnd() < 0.2 ? '#ffe9b8' : '#e8e6ff';
+    g.beginPath(); g.arc(x, y, r, 0, 7); g.fill();
+    if (r > 2) { g.globalAlpha = 0.25; g.fillRect(x - 7, y - 0.6, 14, 1.2); g.fillRect(x - 0.6, y - 7, 1.2, 14); }
+  }
+  g.globalAlpha = 1;
+  // aurora-ish ribbons, very soft
+  g.save(); g.globalCompositeOperation = 'lighter'; g.filter = 'blur(40px)';
+  for (let i = 0; i < 3; i++) { g.fillStyle = ['rgba(120,90,220,0.18)', 'rgba(90,160,220,0.12)', 'rgba(220,120,200,0.10)'][i];
+    g.beginPath(); g.ellipse(W * (0.25 + i * 0.25), horizon * (0.55 + i * 0.1), W * 0.35, 60, -0.15 + i * 0.1, 0, 7); g.fill(); }
+  g.restore();
+  // distant hills behind the island rim
+  for (let k = 0; k < 2; k++) {
+    g.fillStyle = k ? '#2a2258' : '#221c4a';
+    g.beginPath(); g.moveTo(0, horizon + 80);
+    for (let x = 0; x <= W; x += 40) g.lineTo(x, horizon - 40 - k * 30 + Math.sin(x / (180 + k * 90) + k * 2) * (40 + k * 20) + Math.sin(x / 61) * 6);
+    g.lineTo(W, H); g.lineTo(0, H); g.fill();
+  }
+}
+
+function moon(g, x, y, r) {
+  g.save(); g.globalCompositeOperation = 'lighter';
+  const halo = g.createRadialGradient(x, y, r * 0.5, x, y, r * 5);
+  halo.addColorStop(0, 'rgba(255,230,170,0.45)'); halo.addColorStop(0.3, 'rgba(200,170,255,0.15)'); halo.addColorStop(1, 'rgba(0,0,0,0)');
+  g.fillStyle = halo; g.fillRect(x - r * 5, y - r * 5, r * 10, r * 10); g.restore();
+  const m = layer(r * 2 + 4, r * 2 + 4), mg = m.getContext('2d');
+  const body = mg.createRadialGradient(r * 0.8, r * 0.7, r * 0.2, r + 2, r + 2, r);
+  body.addColorStop(0, '#fff6d8'); body.addColorStop(1, '#f2cf88');
+  mg.fillStyle = body; mg.beginPath(); mg.arc(r + 2, r + 2, r, 0, 7); mg.fill();
+  mg.globalCompositeOperation = 'destination-out'; mg.beginPath(); mg.arc(r + 2 + r * 0.55, r + 2 - r * 0.25, r * 0.9, 0, 7); mg.fill();
+  g.drawImage(m, x - r - 2, y - r - 2);
+}
+
+function tinted(sprite, roof, color) {
+  // roof mask multiplied by the loom colour, drawn over the sprite.
+  const c = layer(sprite.width, sprite.height), g = c.getContext('2d');
+  g.drawImage(sprite, 0, 0);
+  const t = layer(sprite.width, sprite.height), tg = t.getContext('2d');
+  // The roof is rendered lit in a neutral light grey, so multiplying the
+  // sprite's own roof pixels by the loom colour keeps all the shading.
+  tg.drawImage(sprite, 0, 0); tg.globalCompositeOperation = 'multiply'; tg.fillStyle = color; tg.fillRect(0, 0, t.width, t.height);
+  tg.globalCompositeOperation = 'destination-in'; tg.drawImage(roof, 0, 0);
+  g.drawImage(t, 0, 0); return c;
+}
+
+function silhouette(sprite) {
+  const c = layer(sprite.width, sprite.height), g = c.getContext('2d');
+  g.drawImage(sprite, 0, 0); g.globalCompositeOperation = 'source-in';
+  const gr = g.createLinearGradient(0, 0, 0, c.height); gr.addColorStop(0, '#3a3270'); gr.addColorStop(1, '#221c48');
+  g.fillStyle = gr; g.fillRect(0, 0, c.width, c.height); return c;
+}
+
+function mistBlob(g, x, y, rx, ry, strength = 1) {
+  g.save();
+  for (let i = 0; i < 26; i++) {
+    const a = rnd() * Math.PI * 2, d = Math.sqrt(rnd());
+    const cx = x + Math.cos(a) * rx * d * 0.85, cy = y + Math.sin(a) * ry * d * 0.85, r = (0.25 + rnd() * 0.35) * rx;
+    const gr = g.createRadialGradient(cx, cy, 0, cx, cy, r);
+    const al = (0.16 + rnd() * 0.12) * strength;
+    gr.addColorStop(0, `rgba(196,186,236,${al})`); gr.addColorStop(0.6, `rgba(150,140,210,${al * 0.55})`); gr.addColorStop(1, 'rgba(120,110,190,0)');
+    g.fillStyle = gr; g.beginPath(); g.ellipse(cx, cy, r, r * (ry / rx) * 1.1, 0, 0, 7); g.fill();
+  }
+  // wispy streaks
+  g.globalAlpha = 0.25 * strength; g.strokeStyle = '#d8d0ff'; g.lineWidth = 3; g.filter = 'blur(3px)';
+  for (let i = 0; i < 6; i++) { const yy = y - ry * 0.6 + i * ry * 0.22; g.beginPath(); g.moveTo(x - rx * 0.7, yy); g.bezierCurveTo(x - rx * 0.2, yy - 30, x + rx * 0.2, yy + 30, x + rx * 0.7, yy - 8); g.stroke(); }
+  g.restore();
+}
+
+function fireflies(g, W, y0, y1, n, scale = 1) {
+  g.save(); g.globalCompositeOperation = 'lighter';
+  for (let i = 0; i < n; i++) {
+    const x = rnd() * W, y = y0 + rnd() * (y1 - y0), r = (6 + rnd() * 9) * scale;
+    const col = rnd() < 0.6 ? '255,214,110' : '190,240,120';
+    const gr = g.createRadialGradient(x, y, 0, x, y, r);
+    gr.addColorStop(0, `rgba(${col},0.9)`); gr.addColorStop(0.12, `rgba(${col},0.45)`); gr.addColorStop(0.4, `rgba(${col},0.12)`); gr.addColorStop(1, `rgba(${col},0)`);
+    g.fillStyle = gr; g.fillRect(x - r, y - r, r * 2, r * 2);
+  }
+  g.restore();
+}
+
+function dreamTrail(g, a, b, color) {
+  g.save(); g.globalCompositeOperation = 'lighter';
+  const mx = (a[0] + b[0]) / 2, my = Math.min(a[1], b[1]) - 120;
+  g.strokeStyle = color; g.globalAlpha = 0.25; g.lineWidth = 6; g.filter = 'blur(4px)';
+  g.beginPath(); g.moveTo(a[0], a[1]); g.quadraticCurveTo(mx, my, b[0], b[1]); g.stroke();
+  g.filter = 'none'; g.globalAlpha = 1;
+  for (let i = 1; i < 5; i++) { const t = i / 5; const x = (1 - t) * (1 - t) * a[0] + 2 * (1 - t) * t * mx + t * t * b[0]; const y = (1 - t) * (1 - t) * a[1] + 2 * (1 - t) * t * my + t * t * b[1];
+    const r = 14; const gr = g.createRadialGradient(x, y, 0, x, y, r); gr.addColorStop(0, '#fff'); gr.addColorStop(0.3, color); gr.addColorStop(1, 'rgba(0,0,0,0)'); g.fillStyle = gr; g.fillRect(x - r, y - r, 2 * r, 2 * r); }
+  g.restore();
+}
+
+function roundRect(g, x, y, w, h, r) { g.beginPath(); g.roundRect(x, y, w, h, r); }
+
+async function svg(name) {
+  try {
+    let t = await (await fetch(`/assets/svg/${name}.svg`)).text();
+    if (!/<svg[^>]*\swidth=/.test(t)) t = t.replace('<svg', '<svg width="256" height="256"');
+    return await img('data:image/svg+xml;charset=utf-8,' + encodeURIComponent(t));
+  } catch { return null; }
+}
+
+async function hud(g, W, d) {
+  // Top HUD
+  const grad = g.createLinearGradient(0, 0, 0, 230); grad.addColorStop(0, 'rgba(10,8,34,0.85)'); grad.addColorStop(1, 'rgba(10,8,34,0)');
+  g.fillStyle = grad; g.fillRect(0, 0, W, 230);
+  const coin = await svg('cur_dreamlight'), star = await svg('cur_star');
+  if (coin) g.drawImage(coin, 40, 46, 84, 84);
+  g.fillStyle = '#fff'; g.font = '700 72px Baloo2'; g.fillText(d.money, 140, 112);
+  g.fillStyle = '#ffd27a'; g.font = '600 36px Baloo2'; g.fillText(d.rate, 144, 156);
+  if (star) g.drawImage(star, W - 300, 70, 52, 52);
+  g.fillStyle = '#fff'; g.font = '700 46px Baloo2'; g.fillText(d.stars, W - 238, 112);
+  // settings dot
+  g.fillStyle = 'rgba(255,255,255,0.9)'; g.beginPath(); g.arc(W - 70, 96, 30, 0, 7); g.fill(); g.fillStyle = '#2a2160'; g.beginPath(); g.arc(W - 70, 96, 12, 0, 7); g.fill();
+  // Tonight's wish chip
+  roundRect(g, 40, 196, 520, 74, 37); g.fillStyle = 'rgba(30,24,72,0.82)'; g.fill(); g.strokeStyle = 'rgba(255,210,122,0.6)'; g.lineWidth = 3; g.stroke();
+  g.fillStyle = '#ffd27a'; g.font = '700 32px Baloo2'; g.fillText('★', 66, 244); g.fillStyle = '#fff'; g.font = '600 30px Baloo2'; g.fillText(d.wish, 104, 244);
+}
+
+async function sheet(g, W, H, top, d) {
+  // Compact bottom sheet with the loom list.
+  g.save(); g.shadowColor = 'rgba(0,0,0,0.5)'; g.shadowBlur = 40;
+  roundRect(g, 0, top, W, H - top + 40, 48); g.fillStyle = '#231c55'; g.fill(); g.restore();
+  g.fillStyle = 'rgba(255,255,255,0.25)'; roundRect(g, W / 2 - 60, top + 18, 120, 10, 5); g.fill();
+  // x1 / x10 / Max pill
+  const opts = ['x1', 'x10', 'x100', 'Max'];
+  roundRect(g, W - 470, top + 46, 430, 64, 32); g.fillStyle = '#17123d'; g.fill();
+  opts.forEach((o, i) => { if (i === 0) { roundRect(g, W - 466 + i * 107, top + 50, 103, 56, 28); g.fillStyle = '#ffd27a'; g.fill(); }
+    g.fillStyle = i === 0 ? '#2a1d4a' : '#cfc8ff'; g.font = '700 30px Baloo2'; g.textAlign = 'center'; g.fillText(o, W - 414 + i * 107, top + 89); });
+  g.textAlign = 'left';
+  g.fillStyle = '#fff'; g.font = '700 40px Baloo2'; g.fillText(d.sheetTitle, 44, top + 92);
+  let y = top + 140;
+  for (const c of d.cards) {
+    roundRect(g, 32, y, W - 64, 150, 34); g.fillStyle = '#2f2768'; g.fill();
+    g.fillStyle = c.color; g.globalAlpha = 0.22; g.beginPath(); g.arc(112, y + 75, 56, 0, 7); g.fill(); g.globalAlpha = 1;
+    g.strokeStyle = c.color; g.lineWidth = 5; g.beginPath(); g.arc(112, y + 75, 56, 0, 7); g.stroke();
+    const ic = c.icon ? await svg(c.icon) : null; if (ic) g.drawImage(ic, 76, y + 39, 72, 72);
+    g.fillStyle = '#fff'; g.font = '700 38px Baloo2'; g.fillText(c.name, 196, y + 62);
+    g.fillStyle = c.color; g.font = '700 30px Baloo2'; g.fillText(c.lv, 196 + g.measureText(c.name).width * 1.27 + 16, y + 62);
+    g.fillStyle = 'rgba(255,255,255,0.15)'; roundRect(g, 196, y + 86, 440, 16, 8); g.fill();
+    g.fillStyle = c.color; roundRect(g, 196, y + 86, 440 * c.p, 16, 8); g.fill();
+    g.fillStyle = '#cfc8ff'; g.font = '600 28px Baloo2'; g.fillText(c.rate, 196, y + 134);
+    roundRect(g, W - 300, y + 24, 236, 102, 30); g.fillStyle = c.can ? '#ffd27a' : '#3c3380'; g.fill();
+    g.fillStyle = c.can ? '#2a1d4a' : '#9c93d8'; g.font = '700 32px Baloo2'; g.textAlign = 'center';
+    g.fillText('Buy x1', W - 182, y + 66); g.fillText(c.cost, W - 182, y + 108); g.textAlign = 'left';
+    y += 168;
+  }
+  // tab bar
+  const tb = H - 170; g.fillStyle = '#1a1442'; g.fillRect(0, tb, W, 170);
+  const tabs = ['Town', 'Upgrades', 'Helpers', 'Dawn', 'Shop'];
+  tabs.forEach((t, i) => { const x = W / 10 + i * W / 5;
+    if (i === 0) { roundRect(g, x - 92, tb + 18, 184, 80, 40); g.fillStyle = '#4a3d8f'; g.fill(); }
+    g.fillStyle = i === 0 ? '#ffd27a' : '#bdb5f0'; g.beginPath(); g.arc(x, tb + 58, 22, 0, 7); g.fill();
+    g.fillStyle = '#fff'; g.font = '600 30px Baloo2'; g.textAlign = 'center'; g.fillText(t, x, tb + 140); g.textAlign = 'left'; });
+}
+
+window.compose = async (d) => {
+  const [W, H] = d.canvas; const cv = $('c'); cv.width = W; cv.height = H; const g = cv.getContext('2d');
+  await document.fonts.load('700 40px Baloo2');
+  const bd = await img(d.backdrop);
+  const horizon = d.horizon;
+  sky(g, W, H, horizon);
+  moon(g, W * 0.82, d.map ? 260 : Math.max(330, horizon * 0.7), d.map ? 70 : 52);
+  g.drawImage(bd, 0, d.top);
+
+  // Load sprites.
+  const need = [...new Set(d.items.map(i => i.s))];
+  const S = {};
+  for (const n of need) {
+    const m = d.manifest[n]; if (!m) { console.error('missing sprite', n); continue; }
+    const base = '/assets/3d/sprites/' + m.file.replace(/\.png$/, '');
+    S[n] = { m, img: await img(base + '.png'), glow: m.glow ? await img(base + '_glow.png') : null, roof: m.roof ? await img(base + '_roof.png') : null };
+  }
+  const placed = d.items.map((it, k) => ({ ...it, pt: d.points[k] })).filter(i => S[i.s]).sort((a, b) => (a.pt[1] + (a.p?.[1] ?? 0) * d.ppu * 0.866 + (a.z ?? 0)) - (b.pt[1] + (b.p?.[1] ?? 0) * d.ppu * 0.866 + (b.z ?? 0)));
+  const draw = (it, sprite) => {
+    const s = S[it.s]; const k = d.ppu / s.m.ppu * (it.scale ?? 1);
+    const x = it.pt[0] - s.m.anchor[0] * k, y = d.top + it.pt[1] - s.m.anchor[1] * k;
+    g.drawImage(sprite, x, y, sprite.width * k, sprite.height * k);
+    return [x, y, k];
+  };
+  const glows = [];
+  for (const it of placed.filter(i => !i.overMist)) {
+    const s = S[it.s];
+    if (it.silhouette) continue;   // drawn after the mist
+    const sp = (it.tint && s.roof) ? tinted(s.img, s.roof, it.tint) : s.img;
+    const [x, y, k] = draw(it, sp);
+    if (s.glow) glows.push([s.glow, x, y, k]);
+  }
+  // Additive window glow: a wide bloom pass and a crisp pass.
+  g.save(); g.globalCompositeOperation = 'lighter';
+  for (const [gl, x, y, k] of glows) {
+    g.filter = `blur(${Math.round(16 * k * 1.6)}px)`; g.globalAlpha = 0.9; g.drawImage(gl, x, y, gl.width * k, gl.height * k);
+    g.filter = `blur(${Math.round(5 * k * 1.6)}px)`; g.globalAlpha = 0.8; g.drawImage(gl, x, y, gl.width * k, gl.height * k);
+    g.filter = 'none'; g.globalAlpha = 0.6; g.drawImage(gl, x, y, gl.width * k, gl.height * k);
+  }
+  g.restore();
+
+  // Lighthouse beam, water glints (Harbour).
+  for (const it of placed.filter(i => i.beam)) {
+    const k = d.ppu; const lx = it.pt[0], ly = d.top + it.pt[1] - it.beam * 0.866 * k;
+    g.save(); g.globalCompositeOperation = 'lighter';
+    const gr = g.createRadialGradient(lx, ly, 0, lx, ly, 900); gr.addColorStop(0, 'rgba(255,230,160,0.55)'); gr.addColorStop(1, 'rgba(255,230,160,0)');
+    g.fillStyle = gr; g.beginPath(); g.moveTo(lx, ly); g.lineTo(lx - 900, ly + 40); g.lineTo(lx - 860, ly + 220); g.closePath(); g.filter = 'blur(10px)'; g.fill();
+    const h = g.createRadialGradient(lx, ly, 0, lx, ly, 90); h.addColorStop(0, 'rgba(255,240,190,0.9)'); h.addColorStop(1, 'rgba(255,200,120,0)'); g.filter = 'none'; g.fillStyle = h; g.fillRect(lx - 90, ly - 90, 180, 180);
+    g.restore();
+  }
+  if (d.ui && /Harbour/.test(d.ui.sheetTitle)) {
+    const bdc = layer(bd.width, bd.height), bg = bdc.getContext('2d'); bg.drawImage(bd, 0, 0); const px = bg.getImageData(0, 0, bd.width, bd.height).data;
+    g.save(); g.globalCompositeOperation = 'lighter';
+    for (let i = 0; i < 1500; i++) { const x = Math.floor(rnd() * bd.width), y = Math.floor(rnd() * bd.height); const o = (y * bd.width + x) * 4;
+      if (!(px[o + 2] > px[o] + 30 && px[o + 2] > px[o + 1] + 15 && px[o + 3] > 200)) continue;
+      const near = Math.max(0, 1 - Math.abs(x - W * 0.82) / 260); if (near <= 0 && rnd() > 0.12) continue; g.globalAlpha = 0.08 + near * 0.45; g.fillStyle = near > 0.3 ? '#ffe7b0' : '#9fb8ff';
+      g.fillRect(x, d.top + y, 8 + rnd() * 22 * (0.4 + near), 2); }
+    g.restore();
+  }
+
+  // Dream trails between buildings (in the loom colour).
+  for (const [a, b, c] of d.trails || []) dreamTrail(g, [d.points[a][0], d.top + d.points[a][1] - 60], [d.points[b][0], d.top + d.points[b][1] - 90], c);
+
+  // Mist over locked districts, then signs and labels on top.
+  for (const m of d.mist || []) mistBlob(g, m.pt[0], d.top + m.pt[1] - m.ry * 0.25, m.rx, m.ry, 1.1);
+  // Silhouettes of what is inside, dim through the mist, then a veil on top.
+  for (const it of placed.filter(i => i.silhouette)) { g.globalAlpha = 0.55; draw(it, silhouette(S[it.s].img)); g.globalAlpha = 1; }
+  for (const m of d.mist || []) mistBlob(g, m.pt[0], d.top + m.pt[1] - m.ry * 0.1, m.rx * 0.9, m.ry * 0.8, 0.45);
+  for (const it of placed.filter(i => i.overMist)) { const [x, y, k] = draw(it, S[it.s].img); if (S[it.s].glow) { g.save(); g.globalCompositeOperation = 'lighter'; g.filter = 'blur(8px)'; g.drawImage(S[it.s].glow, x, y, S[it.s].glow.width * k, S[it.s].glow.height * k); g.restore(); } }
+  for (const l of d.labels || []) {
+    const [x1, y0] = l.pt; const y = d.top + y0 - 150;
+    g.font = '700 46px Baloo2'; const w = Math.max(g.measureText(l.t).width, 0) + 70;
+    const x = Math.min(W - w / 2 - 20, Math.max(w / 2 + 20, x1));
+    roundRect(g, x - w / 2, y - 50, w, 104, 30); g.fillStyle = 'rgba(28,22,70,0.78)'; g.fill(); g.strokeStyle = 'rgba(210,200,255,0.5)'; g.lineWidth = 3; g.stroke();
+    g.fillStyle = '#fff'; g.textAlign = 'center'; g.fillText(l.t, x, y + 2);
+    g.font = '600 28px Baloo2'; g.fillStyle = '#cfc8ff'; g.fillText(l.sub, x, y + 38); g.textAlign = 'left';
+  }
+
+  // Soft global bloom + fireflies + vignette.
+  const copy = layer(W, H); copy.getContext('2d').drawImage(cv, 0, 0);
+  g.save(); g.globalCompositeOperation = 'screen'; g.globalAlpha = 0.12; g.filter = 'blur(28px)'; g.drawImage(copy, 0, 0); g.restore();
+  fireflies(g, W, horizon, d.top + d.view[1] - 40, d.map ? 120 : 46, d.map ? 0.8 : 1);
+  const vg = g.createRadialGradient(W / 2, d.top + d.view[1] * 0.5, Math.min(W, H) * 0.35, W / 2, d.top + d.view[1] * 0.5, Math.max(W, H) * 0.75);
+  vg.addColorStop(0, 'rgba(0,0,0,0)'); vg.addColorStop(1, 'rgba(8,4,30,0.55)'); g.fillStyle = vg; g.fillRect(0, 0, W, H);
+
+  if (!d.map) { await hud(g, W, d.ui); await sheet(g, W, H, d.top + d.view[1] - 30, d.ui); }
+  else {
+    // Map overlay: title chip and compass.
+    roundRect(g, 40, 40, 620, 110, 40); g.fillStyle = 'rgba(28,22,70,0.8)'; g.fill();
+    g.fillStyle = '#fff'; g.font = '700 54px Baloo2'; g.fillText('The night town', 80, 114);
+    g.fillStyle = 'rgba(28,22,70,0.8)'; g.beginPath(); g.arc(W - 110, 110, 70, 0, 7); g.fill();
+    g.fillStyle = '#ffd27a'; g.beginPath(); g.moveTo(W - 110 + 40, 110 - 30); g.lineTo(W - 110 - 12, 110 - 8); g.lineTo(W - 110 + 8, 110 + 12); g.fill();
+    g.fillStyle = '#fff'; g.font = '600 30px Baloo2'; g.textAlign = 'center'; g.fillText('next: Loomworks', W - 110, 220); g.textAlign = 'left';
+  }
+  window.MOCK_READY = true;
+};
+</script>
+</body>
+</html>

@@ -11,9 +11,9 @@ import 'credits_screen.dart';
 import 'dialogs.dart';
 import '../widgets/ui_zoom.dart';
 
-/// Whether the game ships a music track yet. Until it does, Settings
-/// shows no Music toggle, so no switch does nothing.
-const bool hasMusic = false;
+/// Whether the game ships music: the 1.3 lullaby (MusicService). Music
+/// and Sound are separate switches; ambience follows Sound.
+const bool hasMusic = true;
 
 class SettingsSheet extends ConsumerStatefulWidget {
   const SettingsSheet({super.key});
@@ -59,8 +59,8 @@ class _SettingsSheetState extends ConsumerState<SettingsSheet> {
                 st.sound,
                 (v) => c.updateSettings((s) => s.copyWith(sound: v)),
               ),
-              // Music launches later (SPEC.md asset list); the toggle comes
-              // back with the first track. The saved setting is kept.
+              // Saved in Settings.music; the controller passes it to the
+              // MusicService (see lib/services/music_service.dart).
               if (hasMusic)
                 toggle(
                   'set-music',

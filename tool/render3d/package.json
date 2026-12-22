@@ -1,0 +1,13 @@
+{
+  "name": "dreamloom-render3d",
+  "private": true,
+  "version": "0.1.0",
+  "description": "Pre-renders Dreamloom town sprites from CC0 3D models with three.js in headless Chromium.",
+  "scripts": {
+    "render": "node render.js all",
+    "mock": "node render.js mock"
+  },
+  "dependencies": {
+    "three": "0.170.0"
+  }
+}

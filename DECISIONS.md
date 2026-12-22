@@ -524,3 +524,52 @@ For the update after 1.3, in ROADMAP.md:
 - cosy decorations that raise house pay;
 - 5-step resident stories that end in postcards;
 - later: weather and seasons.
+
+### Minigames in buildings (owner: "minigames in specific building which we can build ... like a 3 times a day thing ... some unlimited ... we make nightmares in one, in one we dodge nightmares")
+Each minigame lives in a building that you build in a district and then upgrade. Upgrades raise rewards and add plays.
+- A play is 30-90 s, done with one thumb.
+- Rewards feed the economy: dreamlight, stars, shards, cards, keeper-skill charges and rare dreams.
+- Each game has its own play limit. Plays recharge over real time.
+- Results never depend on luck alone: a score sets the reward tier (bronze, silver, gold).
+- Original designs. All of them respect reduced motion (slower speed, no screen shake).
+
+| Minigame | Building / district | Plays | How it plays | Rewards |
+|---|---|---|---|---|
+| **Nightmare Run** | Lantern Watchtower, Nightmare Edge | 3 a day (+1 per tower level, max 5) | Luma flies along the mist edge. Swipe up and down to dodge nightmares and catch dream-sparks; the speed rises. | big: shards, stars, a card at gold |
+| **Bottle the Nightmare** | Nightmare Lab, Nightmare Edge | unlimited, 4-minute cooldown | Nightmares float about a jar. Trace a loop round one to catch it. Catch three of a kind to brew a "tamed nightmare", which powers a 10-minute station boost. | station boosts, dreamlight, a small chance of a rare dream |
+| **Night Flight** | Luma's Perch, Stargazing Hill | 5 a day | Tap to flap through the night sky, collecting lost dreams between star arches. | dreamlight, lucid-moment charges |
+| **Conveyor Sort** | Sorting Hall, Loomworks | unlimited, 2-minute cooldown | Dreams slide down a belt; swipe each into the right bottle before it falls. | factory multiplier for 15 minutes, dreamlight |
+| **Constellation Trace** | Observatory, Stargazing Hill | 1 a night | Trace star patterns from memory. | research speed-up, shards |
+| **Haggle** | Merchant's Stall, Market Square | 3 a day | Stop a swinging price needle in the sweet spot for 3 rounds. | better market prices for an hour, stars |
+
+**In 1.3:** Nightmare Run and Bottle the Nightmare, the owner's own two examples. Both live in Nightmare Edge, and the district is about them.
+
+**Next updates:** Night Flight, then Conveyor Sort, Constellation Trace and Haggle. They are listed in ROADMAP.md.
+
+Engine side: each minigame has a definition (building, unlock, plays, recharge, reward table by tier) and state (plays left, recharge time, best score). `finishMinigame(id, score)` pays out once per play; double-finish is guarded. The simulation's active player plays the limited games daily at an average score, so rewards are balanced against the 30-day targets.
+
+### Workers and companions (owner: "we also have workers and pets and all right")
+**Workers** are the people of the town, and every one of them is visible on the map with its own look and level badge:
+- keepers at the stations;
+- carriers on the lanes;
+- foremen in the Loomworks;
+- the Night Usher on the Boulevard;
+- stallkeepers in the Market;
+- the astronomer;
+- wardens on the Edge.
+
+Helper cards are their portraits: card rarity shows as a coloured scarf, and the level shows on a badge over their head. A keeper's look changes at levels 5, 10 and 25: a new hat, a tool, then a glowing trim.
+
+**Companions** (owner: "not compulsory pets ... unique stuff like ghosts and angels ... which increases dreams/nightmares"). Companions are unique dreamy beings, all original and family-friendly, in three families:
+- **Dream pets**, cosy creatures that boost dream production: Puddlemoth (+moonlight), Snorebat (+1 per Post delivery), Glimmerling (+rare-dream luck).
+- **Friendly ghosts**, shy and giggly, that boost nightmare work: Boo-Hum (+tamed-nightmare yield in Bottle the Nightmare), Sheetling (+Nightmare Run sparks), Lantern Shade (wards on the Edge last longer).
+- **Guardians**, gentle winged spirits made of moonlight (not religious figures), that boost both or the whole town: Halo Drift (+dreams and +nightmares), Starwing (keeper skills recharge faster), Dawnfeather (+Dawn shards).
+
+How it works:
+- **Getting one:** a tamed nightmare from Bottle the Nightmare sleeps a night in the **Companion Nook**, a building in Nightmare Edge. It wakes as a companion: a pet, a ghost, or rarely a guardian. Repeat copies become feed.
+- **Nightmares as a resource:** "nightmare essence" from the minigames and the Edge brews boosts and feeds ghosts. Dreams feed pets, and guardians eat both.
+- **Choosing:** you choose one active companion; a second slot comes from the Moon Tree. Active companions drift after the camera on the map, and the rest rest in the Nook.
+- **Levelling:** feeding raises a companion from level 1 to 5, and its bonus grows with it.
+- **Optional:** the town works fine without any.
+- **In 1.3:** the 9 companions, hatching, 1 active slot, feeding and levels, and a simple Nook screen.
+- **Next update:** cosmetic variants (colours and accessories from events and rare sets), more companions from the other minigames and towns, interaction animations, and companions helping at stations.

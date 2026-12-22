@@ -36,7 +36,7 @@ class GameAudio implements AudioService {
           ..setPlayerMode(PlayerMode.lowLatency),
       );
       await player.stop();
-      await player.play(AssetSource('audio/${sfx.name}.ogg'), volume: 0.6);
+      await player.play(AssetSource('audio/${sfx.file}'), volume: 0.6);
     } catch (_) {
       // A missing sound must never break the game.
     }

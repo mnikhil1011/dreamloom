@@ -1,5 +1,35 @@
-/// Short sound effects (SPEC.md asset list).
-enum Sfx { tap, collect, buy, milestone, helper, dawn, purchase }
+/// Short sound effects (SPEC.md asset list, plus the 1.3 station sounds
+/// in docs/audio/README.md). [file] is relative to `assets/audio/`.
+enum Sfx {
+  tap('tap.ogg'),
+  collect('collect.ogg'),
+  buy('buy.ogg'),
+  milestone('milestone.ogg'),
+  helper('helper.ogg'),
+  dawn('dawn.ogg'),
+  purchase('purchase.ogg'),
+
+  /// Moon Well: a bucket "bloop" with droplets.
+  wellSplash('sfx/well_splash.ogg'),
+
+  /// Dream Post: a paper whoosh and a bell ting.
+  postSend('sfx/post_send.ogg'),
+
+  /// Loomworks machines and conveyors.
+  machineClunk('sfx/machine_clunk.ogg'),
+
+  /// Sleepwalk Boulevard parade.
+  paradeChime('sfx/parade_chime.ogg'),
+
+  /// A mystery plot's mist clearing.
+  mistPuff('sfx/mist_puff.ogg'),
+
+  /// Stargazing Hill telescope.
+  telescopeTing('sfx/telescope_ting.ogg');
+
+  const Sfx(this.file);
+  final String file;
+}
 
 abstract interface class AudioService {
   Future<void> play(Sfx sfx);

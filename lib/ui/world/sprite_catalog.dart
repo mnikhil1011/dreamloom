@@ -1,0 +1,233 @@
+import 'sprite_manifest.dart';
+
+/// The places on the 1.3 map. Each loads its own sprites on demand.
+enum WorldDistrict {
+  lanternSquare,
+  loomworks,
+  boulevard,
+  market,
+  hill,
+  edge,
+  gate,
+  harbour,
+  isles,
+}
+
+/// The keeper and worker roles (docs/art3d/README.md, section 8).
+enum KeeperRole {
+  wellkeeper,
+  postmaster,
+  foreman,
+  usher,
+  stallkeeper,
+  astronomer,
+  warden,
+}
+
+/// Outfit levels that have their own sprites: a hat at 5, a tool at 10 and
+/// a glowing trim at 25.
+const keeperOutfitLevels = [1, 5, 10, 25];
+
+/// The outfit sprite level for a keeper at [level].
+int keeperOutfit(int level) =>
+    keeperOutfitLevels.lastWhere((l) => level >= l, orElse: () => 1);
+
+const villagerPalettes = ['blue', 'pink', 'mint', 'lavender'];
+
+const companionIds = [
+  'puddlemoth',
+  'snorebat',
+  'glimmerling',
+  'boohum',
+  'sheetling',
+  'lanternshade',
+  'halodrift',
+  'starwing',
+  'dawnfeather',
+];
+
+/// 1.2 sprites that the 1.3 set replaced. They stay in the manifest for
+/// the renderer's old mock-ups but are never packed or drawn.
+const supersededSprites = {
+  'lamp_post',
+  'well',
+  'loomworks_hall',
+  'machine_polisher',
+  'machine_bottler',
+  'machine_ribboner',
+  'conveyor_x',
+  'conveyor_z',
+  'conveyor_x_empty',
+};
+
+List<String> _frames(String base, int n) => [
+  for (var i = 0; i < n; i++) '${base}_$i',
+];
+
+/// The sprites of one animation, in order.
+abstract final class SpriteAnims {
+  /// 6-frame waddle, about 10 fps.
+  static List<String> villagerWalk(String palette) =>
+      _frames('villager_${palette}_walk', 6);
+  static String villagerIdle(String palette) => 'villager_${palette}_idle';
+
+  static List<String> keeperWalk(KeeperRole role, int level) =>
+      _frames('${role.name}_l${keeperOutfit(level)}_walk', 6);
+  static String keeperIdle(KeeperRole role, int level) =>
+      '${role.name}_l${keeperOutfit(level)}_idle';
+
+  /// Luma's 8-frame hover loop, about 10 fps.
+  static final lumaHover = _frames('luma_idle', 8);
+
+  /// A companion's 6-frame float, about 6 fps.
+  static List<String> companionFloat(String id) => _frames('${id}_idle', 6);
+
+  static List<String> mistling(String kind) => _frames('mistling_$kind', 4);
+  static final nightmare = _frames('moment_nightmare', 4);
+  static final jamSparkle = _frames('moment_jam_sparkle', 3);
+}
+
+/// Shown everywhere: Luma, townsfolk, the shared props and the mist.
+final List<String> commonSprites = [
+  ...SpriteAnims.lumaHover,
+  'luma_talk',
+  'luma_point',
+  'luma_happy',
+  for (final p in villagerPalettes) ...[
+    ...SpriteAnims.villagerWalk(p),
+    SpriteAnims.villagerIdle(p),
+  ],
+  'tree_pine',
+  'tree_pine_small',
+  'tree_blossom',
+  'tree_grove',
+  'rock',
+  'crates',
+  'path_stones_a',
+  'path_stones_b',
+  'fence_wood',
+  'fence_wood_gate',
+  'lamp_standing',
+  'mist_sign',
+  'fx_mist_tile',
+  'fx_mist_puff',
+  'lamp_post_friendly',
+  'lamp_post_double',
+  'lamp_post_banner_pink',
+  'lamp_post_banner_blue',
+  'bunting',
+  'moment_falling_star',
+  for (var i = 0; i < 4; i++) 'moment_lost_sleepwalker_$i',
+];
+
+List<String> _keeper(KeeperRole r, [int level = 1]) => [
+  ...SpriteAnims.keeperWalk(r, level),
+  SpriteAnims.keeperIdle(r, level),
+];
+
+/// The sprites each district needs, beyond [commonSprites]. Keepers are
+/// listed at outfit level 1; ask the bank for higher levels as they come.
+final Map<WorldDistrict, List<String>> districtSprites = {
+  WorldDistrict.lanternSquare: [
+    'ground_meadow',
+    'moon_well',
+    'moon_well_basic',
+    for (var t = 1; t <= 4; t++) 'loom_workshop_$t',
+    'dream_post',
+    'luma_perch',
+    'village_cottage_a',
+    ..._keeper(KeeperRole.wellkeeper),
+    ..._keeper(KeeperRole.postmaster),
+    ...SpriteAnims.companionFloat('snorebat'),
+  ],
+  WorldDistrict.loomworks: [
+    'ground_loomworks',
+    for (var t = 1; t <= 3; t++) ...[
+      'loomworks_hall_$t',
+      'machine_polisher_$t',
+      'machine_bottler_$t',
+      'machine_ribboner_$t',
+      'conveyor_x_$t',
+    ],
+    ...SpriteAnims.jamSparkle,
+    ..._keeper(KeeperRole.foreman),
+  ],
+  WorldDistrict.boulevard: [
+    'ground_boulevard',
+    'parade_float_moon',
+    'parade_float_sheep',
+    'parade_float_star',
+    ..._keeper(KeeperRole.usher),
+  ],
+  WorldDistrict.market: [
+    'ground_market',
+    for (var t = 1; t <= 3; t++) 'market_stall_$t',
+    'market_awning',
+    'request_board',
+    'moment_merchant_cart',
+    ..._keeper(KeeperRole.stallkeeper),
+  ],
+  WorldDistrict.hill: [
+    'ground_hill',
+    'observatory_closed',
+    'observatory_open',
+    'telescope',
+    ..._keeper(KeeperRole.astronomer),
+  ],
+  WorldDistrict.edge: [
+    'ground_edge',
+    for (var t = 1; t <= 3; t++) ...['watchtower_$t', 'nightmare_lab_$t'],
+    'companion_nook',
+    'ward_wall',
+    for (final k in ['wisp', 'puff', 'kitten']) ...SpriteAnims.mistling(k),
+    ...SpriteAnims.nightmare,
+    ..._keeper(KeeperRole.warden),
+  ],
+  WorldDistrict.gate: [for (var p = 0; p <= 3; p++) 'moon_gate_$p'],
+  WorldDistrict.harbour: [
+    for (var t = 1; t <= 4; t++) 'harbour_workshop_t$t',
+    'harbour_cottage_a',
+    'harbour_cottage_b',
+    'harbour_boat',
+    'harbour_boat_small',
+    'harbour_lighthouse',
+    'harbour_dock',
+  ],
+  WorldDistrict.isles: [
+    for (var t = 1; t <= 4; t++) 'isles_workshop_t$t',
+    'isles_cottage_a',
+    'isles_cottage_b',
+    'isles_rock_base',
+    'isles_cloud',
+    'isles_kite',
+  ],
+};
+
+/// Every sprite name the UI code refers to, for the manifest test.
+Set<String> get allReferencedSprites => {
+  ...commonSprites,
+  for (final l in districtSprites.values) ...l,
+  for (final r in KeeperRole.values)
+    for (final lv in keeperOutfitLevels) ..._keeper(r, lv),
+  for (final c in companionIds) ...[
+    ...SpriteAnims.companionFloat(c),
+    '${c}_portrait',
+  ],
+  'luma_portrait',
+  'luma_portrait_happy',
+  for (final s in storyFrames) s,
+};
+
+/// The four intro story frames, in order.
+const storyFrames = [
+  'story_1_dim_town',
+  'story_2_luma_wakes',
+  'story_3_looms_glow',
+  'story_4_dawn',
+];
+
+/// The packs [names] fall into (skipping superseded or unknown sprites).
+Set<String> packsFor(SpriteManifest m, Iterable<String> names) => {
+  for (final n in names)
+    if (m[n] != null && !supersededSprites.contains(n)) m[n]!.pack,
+};

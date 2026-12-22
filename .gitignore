@@ -60,3 +60,4 @@ functions/lib/
 .claude/
 qa-playtest/
 qa-playtest-log.txt
+assets/3d/sprites/**/*.png

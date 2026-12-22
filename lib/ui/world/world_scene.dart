@@ -1,0 +1,343 @@
+import 'dart:math' as math;
+import 'dart:ui';
+
+import 'sprite_catalog.dart';
+import 'world_camera.dart';
+
+/// Something drawn in the world from the sprite bank: a building, a prop,
+/// a character or a map moment.
+class WorldSprite {
+  WorldSprite({
+    required this.id,
+    this.sprite,
+    this.frames,
+    this.fps = 10,
+    required this.pos,
+    this.scale = 1,
+    this.tint,
+    this.flip = false,
+    this.silhouette = false,
+    this.glow = 1,
+    this.flicker = 0.12,
+    this.pulse = 0,
+    this.bob = 0,
+    this.tappable = true,
+    this.overMist = false,
+    this.depthBias = 0,
+    this.opacity = 1,
+    this.semanticLabel,
+  }) : assert(sprite != null || (frames != null && frames.isNotEmpty));
+
+  /// A stable id the game uses (station id, walker id, moment id…).
+  final String id;
+
+  /// A still sprite, or…
+  String? sprite;
+
+  /// …an animation played at [fps].
+  List<String>? frames;
+  double fps;
+
+  WorldPoint pos;
+  double scale;
+
+  /// Roof tint (loom colour) for sprites with a roof mask.
+  Color? tint;
+  bool flip;
+
+  /// Drawn as a flat dark shape (locked districts under mist).
+  bool silhouette;
+
+  /// Glow layer strength (0 = off).
+  double glow;
+
+  /// Candle-flicker depth of the glow (0..1).
+  double flicker;
+
+  /// Slow glow breathing depth (Moon Gate, watchtower), 0..1.
+  double pulse;
+
+  /// Gentle hover amplitude in world units (Luma, companions).
+  double bob;
+  bool tappable;
+
+  /// Drawn after the mist (the "?" signs).
+  bool overMist;
+
+  /// Nudges the depth order (positive = drawn later, in front).
+  double depthBias;
+  double opacity;
+  String? semanticLabel;
+
+  /// When a tap squash started (scene seconds), or null.
+  double? squashAt;
+
+  /// A per-sprite phase so flickers and bobs are not in lockstep.
+  late final double phase = (id.hashCode & 0xffff) / 0xffff * math.pi * 2;
+
+  /// The sprite to draw at scene time [t].
+  String nameAt(double t) {
+    final f = frames;
+    if (f == null) return sprite!;
+    final i = ((t + phase) * fps).floor() % f.length;
+    return f[i];
+  }
+
+  /// Back-to-front order: the anchor's ground depth (x + z), so hovering
+  /// things sort by where they hover over, not by their height.
+  double get depth => pos.x + pos.z + depthBias;
+
+  /// The hover offset at time [t].
+  double bobAt(double t) => bob == 0 ? 0 : math.sin(t * 2.1 + phase) * bob;
+
+  /// Squash-and-stretch (x, y) scale at time [t], 0.35 s after a tap.
+  (double, double) squashScale(double t) {
+    final s = squashAt;
+    if (s == null) return (1, 1);
+    final k = (t - s) / 0.35;
+    if (k < 0 || k >= 1) return (1, 1);
+    final w = math.sin(k * math.pi * 2) * (1 - k);
+    return (1 + 0.12 * w, 1 - 0.14 * w);
+  }
+
+  /// Glow strength with flicker and pulse at time [t].
+  double glowAt(double t) {
+    if (glow <= 0) return 0;
+    var g = glow;
+    if (flicker > 0) {
+      // Two incommensurate sines and a fast jitter read as candle light.
+      final n =
+          math.sin(t * 7.3 + phase) * 0.5 +
+          math.sin(t * 13.1 + phase * 2.3) * 0.3 +
+          math.sin(t * 29.7 + phase * 0.7) * 0.2;
+      g *= 1 - flicker * (0.5 + 0.5 * n);
+    }
+    if (pulse > 0) g *= 1 - pulse * (0.5 + 0.5 * math.sin(t * 1.4 + phase));
+    return g;
+  }
+}
+
+/// A townsperson or keeper walking a looped path, at about 10 fps.
+class Walker extends WorldSprite {
+  Walker({
+    required super.id,
+    required List<String> walk,
+    required this.idle,
+    required this.path,
+    this.speed = 0.55,
+    this.pauseSeconds = 1.6,
+    super.fps = 10,
+    super.scale,
+    super.semanticLabel,
+    double start = 0,
+  }) : assert(path.length >= 2),
+       super(frames: walk, pos: path.first, glow: 0.8, flicker: 0.05) {
+    _walk = walk;
+    _seg = 0;
+    _along = 0;
+    _advanceBy(start, allowPause: false);
+  }
+
+  final String idle;
+  final List<WorldPoint> path;
+
+  /// World units per second.
+  final double speed;
+
+  /// How long they stop at each waypoint.
+  final double pauseSeconds;
+
+  late List<String> _walk;
+  late int _seg;
+  late double _along;
+  double _pause = 0;
+
+  bool get paused => _pause > 0;
+
+  void update(double dt) {
+    if (_pause > 0) {
+      _pause -= dt;
+      if (_pause <= 0) {
+        frames = _walk;
+        sprite = null;
+      }
+      return;
+    }
+    _advanceBy(dt * speed);
+  }
+
+  void _advanceBy(double d, {bool allowPause = true}) {
+    var left = d;
+    while (left > 0) {
+      final a = path[_seg], b = path[(_seg + 1) % path.length];
+      final len = math.max(1e-6, a.distanceTo(b));
+      final remain = len - _along;
+      if (left < remain) {
+        _along += left;
+        left = 0;
+      } else {
+        left -= remain;
+        _seg = (_seg + 1) % path.length;
+        _along = 0;
+        if (allowPause && pauseSeconds > 0 && _seg % 2 == 0) {
+          _pause = pauseSeconds;
+          sprite = idle;
+          frames = null;
+          left = 0;
+        }
+      }
+    }
+    final a = path[_seg], b = path[(_seg + 1) % path.length];
+    final len = math.max(1e-6, a.distanceTo(b));
+    pos = WorldPoint.lerp(a, b, _along / len);
+    // Frames face down-left (+Z). Mirror when heading right on screen.
+    final screenDx = (b.x - b.z) - (a.x - a.z);
+    if (screenDx.abs() > 1e-6) flip = screenDx > 0;
+  }
+}
+
+/// A flat ground backdrop (a district's meadow disc), drawn first.
+class GroundPatch {
+  const GroundPatch(this.sprite, this.pos, {this.opacity = 1});
+  final String sprite;
+  final WorldPoint pos;
+  final double opacity;
+}
+
+/// A locked district under drifting mist, with its "?" sign and hint.
+class MistZone {
+  MistZone({
+    required this.id,
+    required this.centre,
+    required this.radius,
+    required this.title,
+    required this.hint,
+    this.opacity = 0.85,
+  });
+
+  final String id;
+  final WorldPoint centre;
+
+  /// World units.
+  final double radius;
+  final String title;
+  final String hint;
+
+  /// 0 hides it; animate down to reveal the district.
+  double opacity;
+
+  double _fadeRate = 0;
+  double _fadeTo = 0;
+
+  /// Starts the unlock reveal: the mist rolls back over [seconds].
+  void reveal({double seconds = 1.6}) {
+    _fadeTo = 0;
+    _fadeRate = opacity / seconds;
+  }
+
+  bool get revealing => _fadeRate > 0;
+
+  void update(double dt) {
+    if (_fadeRate <= 0) return;
+    opacity = (opacity - _fadeRate * dt).clamp(_fadeTo, 1.0);
+    if (opacity <= _fadeTo) _fadeRate = 0;
+  }
+}
+
+/// Everything the world view draws.
+class WorldScene {
+  WorldScene({
+    this.grounds = const [],
+    List<WorldSprite>? sprites,
+    List<Walker>? walkers,
+    List<MistZone>? mists,
+    this.bounds,
+    this.home = const WorldPoint(0, 0),
+    this.districts = const {WorldDistrict.lanternSquare},
+    this.groundRadius = 14,
+  }) : sprites = sprites ?? [],
+       walkers = walkers ?? [],
+       mists = mists ?? [];
+
+  final List<GroundPatch> grounds;
+  final List<WorldSprite> sprites;
+  final List<Walker> walkers;
+  final List<MistZone> mists;
+
+  /// Camera bounds in projected units (u = x − z, v = x + z).
+  final Rect? bounds;
+  final WorldPoint home;
+
+  /// Districts whose sprites the bank should load.
+  final Set<WorldDistrict> districts;
+
+  /// Radius of the night meadow under everything, in world units.
+  final double groundRadius;
+
+  /// Every sprite name the scene can draw right now (for loading).
+  Iterable<String> get spriteNames sync* {
+    for (final g in grounds) {
+      yield g.sprite;
+    }
+    for (final s in [...sprites, ...walkers]) {
+      if (s.sprite != null) yield s.sprite!;
+      if (s.frames != null) yield* s.frames!;
+      if (s is Walker) yield s.idle;
+    }
+  }
+
+  void update(double dt) {
+    for (final w in walkers) {
+      w.update(dt);
+    }
+    for (final m in mists) {
+      m.update(dt);
+    }
+  }
+
+  /// Unlocks a district: rolls its mist back and turns its silhouettes
+  /// into the real sprites (those listed in [ids], or all silhouettes
+  /// within the mist's radius). The camera fly-in and Luma's lesson are
+  /// the caller's.
+  void revealDistrict(String mistId, {Iterable<String>? ids}) {
+    final m = mists.where((z) => z.id == mistId).firstOrNull;
+    if (m == null) return;
+    m.reveal();
+    final only = ids?.toSet();
+    for (final s in sprites) {
+      if (!s.silhouette) continue;
+      if (only != null
+          ? only.contains(s.id)
+          : s.pos.distanceTo(m.centre) <= m.radius) {
+        s.silhouette = false;
+      }
+    }
+    sprites.removeWhere(
+      (s) => s.overMist && s.pos.distanceTo(m.centre) <= m.radius,
+    );
+  }
+
+  WorldSprite? byId(String id) {
+    for (final s in sprites) {
+      if (s.id == id) return s;
+    }
+    for (final s in walkers) {
+      if (s.id == id) return s;
+    }
+    return null;
+  }
+}
+
+/// Back-to-front order for drawing (ties broken by x − z, then id, so the
+/// order is stable frame to frame).
+List<WorldSprite> depthSorted(Iterable<WorldSprite> items) {
+  final l = items.toList();
+  l.sort((a, b) {
+    final c = a.depth.compareTo(b.depth);
+    if (c != 0) return c;
+    final u = (a.pos.x - a.pos.z).compareTo(b.pos.x - b.pos.z);
+    if (u != 0) return u;
+    return a.id.compareTo(b.id);
+  });
+  return l;
+}
