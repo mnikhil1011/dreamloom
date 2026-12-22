@@ -326,8 +326,10 @@ class GameController extends Notifier<AppModel> {
         unawaited(_s.audio.play(Sfx.collect));
       }
     }
-    final lastSave = _lastSave ?? now;
-    if (now.difference(lastSave) >= Balance.autosaveInterval) {
+    // A clock moved backwards counts as due: otherwise autosave would stop
+    // until the clock caught up with the last save.
+    final sinceSave = now.difference(_lastSave ?? now);
+    if (sinceSave.isNegative || sinceSave >= Balance.autosaveInterval) {
       unawaited(_save());
     }
   }

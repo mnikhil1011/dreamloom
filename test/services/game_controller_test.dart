@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:io';
 
 import 'package:dreamloom/app/game_controller.dart';
 import 'package:dreamloom/config/balance.dart';
@@ -1095,6 +1096,21 @@ void main() {
       h.dispose();
     });
   });
+
+  group('review: lifecycle and money paths', () {
+    test('autosave keeps running after the clock moves backwards', () async {
+      final h = Harness(save: readyGame(start));
+      await h.start();
+      h.play(const Duration(seconds: 31));
+      await h.pump();
+      final saves = h.saveService.saves;
+      h.clock.advance(const Duration(hours: -2));
+      h.play(const Duration(seconds: 31));
+      await h.pump();
+      expect(h.saveService.saves, greaterThan(saves));
+      h.dispose();
+    });
+  });
 }
 
 /// A save whose deleteAll waits until the test lets it finish, and which
@@ -1146,5 +1162,61 @@ class _OneAtATimeShare implements ShareService {
     }
     opened++;
     return (_open = Completer<bool>()).future;
+  }
+}
+
+/// A save that can be told to fail.
+class _FailingSave extends MemorySaveService {
+  _FailingSave(super.text);
+
+  bool fail = false;
+  bool failDelete = false;
+
+  @override
+  Future<void> save(GameState state) async {
+    if (fail) throw const FileSystemException('disk full');
+    await super.save(state);
+  }
+
+  @override
+  Future<void> deleteAll() async {
+    if (failDelete) throw const FileSystemException('busy');
+    await super.deleteAll();
+  }
+}
+
+/// A save whose load waits until the test lets it finish.
+class _SlowLoad extends MemorySaveService {
+  _SlowLoad(super.text);
+
+  final _gate = Completer<void>();
+
+  void finish() => _gate.complete();
+
+  @override
+  Future<LoadResult> load() async {
+    await _gate.future;
+    return super.load();
+  }
+}
+
+/// UMP when the consent check fails (e.g. no connection at launch).
+class _ThrowingConsent extends FakeConsent {
+  _ThrowingConsent() : super(canRequestAds: true);
+
+  @override
+  Future<void> gather() async => throw StateError('no connection');
+}
+
+/// Invites whose code takes as long as the test wants.
+class _SlowCodeInvites extends FakeInviteService {
+  final _gate = Completer<void>();
+
+  void release() => _gate.complete();
+
+  @override
+  Future<String?> ensureCode() async {
+    await _gate.future;
+    return super.ensureCode();
   }
 }
