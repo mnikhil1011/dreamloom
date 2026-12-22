@@ -612,3 +612,96 @@ How it works:
 - **Optional:** the town works fine without any.
 - **In 1.3:** the 9 companions, hatching, 1 active slot, feeding and levels, and a simple Nook screen.
 - **Next update:** cosmetic variants (colours and accessories from events and rare sets), more companions from the other minigames and towns, interaction animations, and companions helping at stations.
+
+## 1.4: owner feedback round (feedback14)
+The owner's notes on the 1.3 build asked for fewer early spins, something to watch while a station works, a signal when it can be tapped again, closable mission chips, buildings that grow fancier with upgrades, a way to hide the station card, and an explanation of the currencies ("what happens if I spin a house?"). The plan's M1-M8 items are all in. What follows records where the build differs from the plan, and why.
+
+### 1.4 pacing (M4)
+The simulator (`dart run tool/simulate.dart`, and `--playtest` for a slower player who taps every 3 s and reads each card for 2 s) and the scripted UI runs (test/ui/first_minutes_test.dart, test/ui/playthrough_test.dart) measured:
+
+| Moment | Plan target | Sim (active) | Sim (playtest) | UI run |
+|---|---|---|---|---|
+| Dream Post opens | about 4 spins | 0.1 min (4 dreams) | 0.2 min | 4 spins |
+| First upgrade | by 1:00 | 0.2 min | 0.3 min | 22 s |
+| First keeper | by 3:00 | 1.5 min | 3.3 min | 108-118 s |
+| First new look | by 5:00 | 3.4 min | 4.3 min | - |
+| 6 looms | by 30:00 | 18.8 min | 20.3 min | - |
+| First Dawn | 60-90 min | 74.7 min | 76.6 min | 72.4 min |
+| Later nights | shorter each time | 26.7, 20.2, 18.1, 15.5 | 27.4, 18.9, 18.3, 15.9 | - |
+
+The UI playthrough's Dawn (72.4 min) is within 25% of the playtest simulator's (76.6 min), as the plan asks. Changes that got there:
+- The Dream Post opens at 4 woven dreams (the plan said about 4 spins; one spin is one dream at the start).
+- Unlocks moved earlier: loom helper 300, well keeper 150 (plan: 450; at 450 the first keeper came at 4.1 min in the sim), Postmaster 1,500, Loomworks 8,000.
+- Well keeper costs 100. Well and Post levels give x1.2 each, with cost growth 1.34.
+- Loom milestones are at 10, 25, 50, 100, 200, 300 and 400; the first four are the looks.
+- `moonstoneDivisor` is now 3e8, so the first Dawn pays about 10 moonstones at the new pace.
+- Research times are shorter, so the Library pays off inside the first night.
+
+Deviations from the plan's rules:
+- **"+20% per early upgrade"** is checked for well and Post levels (x1.2 each). A loom level adds a flat share of its base, so its first levels are worth more than +20% and its later ones less; the loom milestones (x2) make up the difference.
+- **Look windows** are checked up to 50 minutes. After that, upgrades buy whatever is slowest and the looks drift with it.
+- **Night-to-night rule:** each night must be at most 30% shorter than the one before (plan: 25%). At 25% the second night had to stay above 56 min, which undid the early pacing.
+- **Late nights** (8-14 min each in the 15-night simulation) may also grow by up to 4 minutes over the night before. A night that crosses a tier level runs a few minutes quicker than its neighbours, so the night after looks long next to it.
+- **First-hire rule:** the simulator counts the first keeper or helper of any kind, since the well keeper now comes first.
+- **The playtest simulator's first keeper (3.3 min) is just over the 3:00 target.** Its player taps every 3 s and reads for 2 s before each purchase. The active simulator (1.5 min) and the scripted UI run (under 2 min) meet the target.
+- **The UI playthrough** shops with the simulator's payback ranking, and also catches moments, plays the minigames and uses keeper skills, like the simulator. A greedy "cheapest first" shopper is kept as a second test with a looser limit (under 2.5 h), because without those extras a Dawn took 140-220 min.
+
+### Station taps and the card (M1)
+- A tap on a station does its job only. The card opens from the arrow badge over the building (gold when an upgrade is affordable) or from a long press.
+- Stations with no tap job (the Library, the Market, an empty plot) still open their card on a tap; otherwise a tap there would do nothing.
+- A tap on a keeper uses its skill and opens no card.
+- The card has three sizes: full, peek (a 76 dp strip showing the name, level, Upgrade and an X) and closed. Change size with the chevron, a swipe on the card, or by pulling a scrolled-to-top card down. The size is kept for the session.
+- At peek size the camera moves only if the strip would cover the station.
+- Luma's upgrade and hire steps point at the badge, and grow a peek card back to full when she needs its button.
+
+### Queued taps and signals (M2)
+- Up to 3 taps wait in a queue per station, shown as pips; a fourth says "queue full".
+- A free station shows a ready bubble with its icon and a bounce. The bubble's clock starts on the frame the station becomes free.
+- A station that cannot start shows a grey bubble naming what it needs ("Needs moonlight", "Needs dreams"), with an arrow toward the station that makes it.
+- Ready or blocked stations off screen get a 48 dp arrow at the screen edge; a tap on it glides the camera there.
+- Under a keeper the bubbles hide, and a ring glows when the keeper's skill is ready.
+
+### Working animations (M3)
+- Each station gets a progress ring.
+- The well: a water swirl, its turning crank layer (from the tier art, about its manifest pivot) and a bucket gauge. Looms: a thread from the well with travelling motes, plus the turning wheel layer. The Post: envelopes flying.
+- With reduced motion, the turning parts run at 0.3x, and there is no blur and no shake.
+- Everything is drawn in one extra pass per frame with no allocations in the loop: TextPainters for the icons are cached.
+- The working sound reuses the existing splash and send sounds, played once when a cycle starts and quietly on a queued tap. No new audio files.
+
+### Chips (M5)
+- Every map chip has a 48 dp X and a horizontal swipe. A closed chip folds into the goals button, which shows a dot when a folded chip has news.
+- A chip comes back by itself only when its content changes: a new next unlock, a new wish or a new event. A countdown ticking down does not count.
+- Settings has "Show goal chips on the map".
+- Short toast banners (level-ups, tier-ups, Luma's resource lines) disappear after about 3 s and ignore taps, so they have no X.
+- Luma's speech bubble can be closed in the tutorial. Her finger stays, and a small button brings the bubble back.
+
+### Resources explained (M6)
+- A flow strip under the top bar shows moonlight, dreams and dreamlight with their amounts and rates. A tap opens a one-screen explainer that ends with "What happens if I spin a house?".
+- The dreamlight and star counters open an info sheet for that currency.
+- Ask Luma has a glossary of all seven resources.
+- Every pop names its resource, for example "+6 moonlight", "Queued dream 2/3" or "Shoo! +120 dreamlight". test/home/feedback14_test.dart reads the pop calls in the source to keep it so.
+- Each card has a "Takes X, makes Y" line.
+- Luma names each resource the first time it is earned. She says one line at a time, and waits until the tutorial's first steps are done.
+
+### Building looks (M7)
+- The well, the looms and the Post change look at levels 1, 10, 25, 50 and 100. Each new look is worth x2. For the looms this is their existing milestones, so the looms gain no extra multiplier.
+- The art is `<base>_t1..t5` from assets/3d/sprites/showpieces. A missing sprite falls back to the old one, drawn 8% bigger per tier.
+- The art's own sizes differ a lot between tiers; at native size the t3-to-t4 step of the loom and the Post overlapped the neighbouring plots. So each tier is drawn at a fixed width per station that grows by 12% per tier. Tap areas follow the drawn size.
+- The tier-up show lasts about 2 s: a scaffold, dust, the new look popping in with a bounce, sparkles, a banner such as "Moon Well: Stone Well, x2 moonlight" and a 15% camera lean. Luma explains the first one.
+- The card's "Next look" line shows an icon silhouette, not the next sprite, so that the next look stays a surprise.
+- Props every 5 levels (S1) are not in this update.
+
+### QA round 7 (M8) and the smaller items
+- Welcome back now shows before any lesson, and the lesson waits until it is closed.
+- At font scale 2.0 the HUD chips use two lines and a narrower maximum width, so the goal pill is no longer cut off.
+- A Settings button sits beside "Skip" in Luma's tutorial overlay.
+- The bottleneck tip's button now says "Fix it" and opens the slowest station's card at full size (S5).
+- No ad offers during the tutorial or in the first 10 minutes after install.
+- The haptics switch (S7) already existed as "Vibration".
+- S3 and S4 are partly covered by the flow strip and the explainer. S2 and S6 were skipped, as the plan allows.
+
+### Saves
+No schema change. The new fields (queued taps, the goal-chip setting) default when missing. test/fixtures/saves/save_v3_1_3.json is a 45-minute 1.3 save; test/services/save_service_test.dart checks that it loads with every level, keeper, unlock and currency intact.
+
+### Screenshots
+They are in docs/screens14/; docs/screens13/ stays as the "before". To regenerate them, run `CAPTURE_SCREENSHOTS=1 flutter test test/home/home_screens14_test.dart`. moon_well_tiers.png draws the real tier art to scale.

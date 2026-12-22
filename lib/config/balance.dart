@@ -262,10 +262,10 @@ abstract final class Balance {
 
   // ------------------------------------------------------------ prestige
   /// Total moonstones = floor(sqrt(E / divisor)).
-  /// Tuned by tool/simulate.dart (spec start: 1e9 and 0.02, which put the
-  /// first Dawn at 211 min and made every later Dawn slower). With 7e7 and
-  /// +10% per moonstone the first five nights last about 85, 61, 48, 40 and
-  /// 36 minutes. See DECISIONS.md.
+  /// Tuned by tool/simulate.dart for the 1.4 pacing: with 3e8 and +10% per
+  /// moonstone the first five nights last about 75, 27, 20, 18 and 16
+  /// minutes, and the first Dawn pays about 10 moonstones. See DECISIONS.md
+  /// ("1.4 pacing").
   static const double moonstoneDivisor = 3e8;
   static const double moonstoneBonus = 0.1;
 

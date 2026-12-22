@@ -93,6 +93,7 @@ void main() {
     expect(Balance.globalUpgradeLevels, [100, 200]);
     expect(Balance.globalUpgradeCosts.length, 2);
     expect(Balance.offlineCapUpgradeCosts.length, 4);
-    expect(Balance.milestoneLevels, [25, 50, 100, 200, 300, 400]);
+    // 1.4: the looms' first milestone is their second look, at level 10.
+    expect(Balance.milestoneLevels, [10, 25, 50, 100, 200, 300, 400]);
   });
 }
