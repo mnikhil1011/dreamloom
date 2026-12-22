@@ -4,7 +4,6 @@ import 'dart:math' as math;
 import 'package:dreamloom/core/clock.dart';
 import 'package:dreamloom/game/engine/engine.dart';
 import 'package:dreamloom/game/engine/seeded.dart';
-import 'package:dreamloom/game/model/game_state.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import '../helpers/fixtures.dart';
