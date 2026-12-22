@@ -631,9 +631,9 @@ class GameState {
        cards = cards ?? const {},
        collection = collection ?? const {};
 
-  static final Map<StationId, StationState> _emptyStations = Map.unmodifiable(
-    {for (final id in StationId.values) id: const StationState()},
-  );
+  static final Map<StationId, StationState> _emptyStations = Map.unmodifiable({
+    for (final id in StationId.values) id: const StationState(),
+  });
 
   /// A brand-new game started at [nowMs]: the Moon Well (its bucket full)
   /// and the first loom.

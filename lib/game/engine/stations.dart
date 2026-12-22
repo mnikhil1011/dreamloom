@@ -1,0 +1,610 @@
+import 'dart:math' as math;
+
+import '../../config/content.dart';
+import '../../config/moon_tree.dart';
+import '../../config/stations.dart';
+import '../../core/number_format.dart';
+import '../model/game_state.dart';
+import 'economy.dart';
+import 'perks.dart';
+import 'pipeline.dart';
+import 'rewards.dart';
+import 'seeded.dart';
+import 'unlocks.dart';
+
+/// Station actions: hand cycles, levels, carriers, machines, keepers,
+/// keeper skills, lanterns, the Market's featured dream and Library
+/// research. Refused actions return the same state object.
+abstract final class StationRules {
+  static int _ms(DateTime t) => t.millisecondsSinceEpoch;
+
+  /// Whether station [id] is on the map (built or due).
+  static bool isOpen(GameState s, StationId id) => switch (id) {
+    StationId.well || StationId.looms => true,
+    StationId.post => Pipeline.postOpen(s),
+    _ => UnlockRules.isOpen(s, Unlocks.forStation(id)!.id),
+  };
+
+  /// The station's level, counting a due station as level 1.
+  static int level(GameState s, StationId id) {
+    final l = s.station(id).level;
+    if (id == StationId.well || id == StationId.looms) return math.max(1, l);
+    return isOpen(s, id) ? math.max(1, l) : 0;
+  }
+
+  // --------------------------------------------------------- hand cycles
+
+  /// Starts a hand draw at the Moon Well (no Well-keeper).
+  static GameState tapWell(GameState s, DateTime now) {
+    final w = s.well;
+    if (w.keeper || w.running) return s;
+    return s
+        .withStation(StationId.well, w.copyWith(running: true, progress: 0))
+        .copyWith(
+          stats: s.stats.copyWith(
+            taps: s.stats.taps + 1,
+            wellDraws: s.stats.wellDraws + 1,
+          ),
+        );
+  }
+
+  /// Sends a delivery round from the Post (no Postmaster; something on
+  /// the porches).
+  static GameState tapPost(GameState s, DateTime now) {
+    final p = s.post;
+    if (!Pipeline.postOpen(s) || p.keeper || p.running || s.porch <= 0) {
+      return s;
+    }
+    return s
+        .withStation(
+          StationId.post,
+          p.copyWith(
+            running: true,
+            progress: 0,
+            level: math.max(1, p.level),
+            carriers: math.max(Stations.startCarriers, p.carriers),
+          ),
+        )
+        .copyWith(
+          stats: s.stats.copyWith(
+            taps: s.stats.taps + 1,
+            deliveries: s.stats.deliveries + 1,
+          ),
+        );
+  }
+
+  /// Runs the Loomworks line for a while (no Foreman).
+  static GameState runLine(GameState s, DateTime now) {
+    final w = s.station(StationId.works);
+    if (!Pipeline.worksOpen(s) || w.keeper || _ms(now) < w.runEndMs) return s;
+    return s
+        .withStation(
+          StationId.works,
+          w.copyWith(
+            level: math.max(1, w.level),
+            runEndMs: _ms(now) + (Stations.lineRunSeconds * 1000).round(),
+          ),
+        )
+        .copyWith(stats: s.stats.copyWith(taps: s.stats.taps + 1));
+  }
+
+  // -------------------------------------------------------------- levels
+
+  /// Cost of the next level of [id] (null at the max or for stations
+  /// without levels: the looms, Loomworks).
+  static double? levelCost(GameState s, StationId id) {
+    final l = level(s, id);
+    if (l <= 0) return null;
+    final scale = Pipeline.townScale(s);
+    switch (id) {
+      case StationId.well:
+        return Economy.clampCost(
+          Stations.wellBaseCost *
+              scale *
+              math.pow(Stations.wellCostGrowth, l - 1),
+        );
+      case StationId.post:
+        return Economy.clampCost(
+          Stations.postBaseCost *
+              scale *
+              math.pow(Stations.postCostGrowth, l - 1),
+        );
+      case StationId.looms || StationId.works:
+        return null;
+      default:
+        if (l >= Stations.townStationMaxLevel) return null;
+        return Stations.townStationBaseCost[id]! *
+            math.pow(Stations.townStationCostGrowth, l - 1);
+    }
+  }
+
+  static bool canBuyLevel(GameState s, StationId id) {
+    final c = levelCost(s, id);
+    return c != null && c <= s.dreamlight;
+  }
+
+  /// Buys one level of [id].
+  static GameState buyLevel(GameState s, StationId id, DateTime now) {
+    final cost = levelCost(s, id);
+    if (cost == null || cost > s.dreamlight) return s;
+    final l = level(s, id) + 1;
+    var st = s.station(id).copyWith(level: l);
+    if (id == StationId.post) {
+      st = st.copyWith(carriers: math.max(Stations.startCarriers, st.carriers));
+    }
+    return s
+        .withStation(id, st)
+        .copyWith(
+          dreamlight: math.max(0, s.dreamlight - cost),
+          stats: s.stats.copyWith(
+            stationLevels: s.stats.stationLevels + 1,
+            bestWellLevel: id == StationId.well
+                ? math.max(s.stats.bestWellLevel, l)
+                : null,
+          ),
+        );
+  }
+
+  /// Cost of the next carrier (null at the max or before the Post).
+  static double? carrierCost(GameState s) {
+    final n = Pipeline.carriers(s);
+    if (n <= 0 || n >= Stations.maxCarriers) return null;
+    return Stations.carrierBaseCost *
+        Pipeline.townScale(s) *
+        math.pow(Stations.carrierCostGrowth, n - 1);
+  }
+
+  static GameState buyCarrier(GameState s, DateTime now) {
+    final cost = carrierCost(s);
+    if (cost == null || cost > s.dreamlight) return s;
+    final p = s.post;
+    return s
+        .withStation(
+          StationId.post,
+          p.copyWith(
+            level: math.max(1, p.level),
+            carriers: Pipeline.carriers(s) + 1,
+          ),
+        )
+        .copyWith(
+          dreamlight: math.max(0, s.dreamlight - cost),
+          stats: s.stats.copyWith(stationLevels: s.stats.stationLevels + 1),
+        );
+  }
+
+  /// Cost of the next carrier speed level.
+  static double? speedCost(GameState s) {
+    if (!Pipeline.postOpen(s) || s.post.speed >= Stations.maxSpeed) {
+      return null;
+    }
+    return Stations.speedBaseCost *
+        Pipeline.townScale(s) *
+        math.pow(Stations.speedCostGrowth, s.post.speed);
+  }
+
+  static GameState buySpeed(GameState s, DateTime now) {
+    final cost = speedCost(s);
+    if (cost == null || cost > s.dreamlight) return s;
+    final p = s.post;
+    return s
+        .withStation(
+          StationId.post,
+          p.copyWith(level: math.max(1, p.level), speed: p.speed + 1),
+        )
+        .copyWith(
+          dreamlight: math.max(0, s.dreamlight - cost),
+          stats: s.stats.copyWith(stationLevels: s.stats.stationLevels + 1),
+        );
+  }
+
+  /// Cost of the next level of Loomworks machine [m].
+  static double? machineCost(GameState s, Machine m) {
+    if (!Pipeline.worksOpen(s)) return null;
+    final l = s.station(StationId.works).track(m);
+    if (l >= Stations.maxMachineLevel) return null;
+    return Economy.clampCost(
+      Stations.machineBaseCost[m.index] *
+          Pipeline.townScale(s) *
+          math.pow(Stations.machineCostGrowth, l),
+    );
+  }
+
+  static GameState buyMachine(GameState s, Machine m, DateTime now) {
+    final cost = machineCost(s, m);
+    if (cost == null || cost > s.dreamlight) return s;
+    final w = s.station(StationId.works);
+    return s
+        .withStation(
+          StationId.works,
+          w.withTrack(m, w.track(m) + 1).copyWith(level: math.max(1, w.level)),
+        )
+        .copyWith(
+          dreamlight: math.max(0, s.dreamlight - cost),
+          stats: s.stats.copyWith(stationLevels: s.stats.stationLevels + 1),
+        );
+  }
+
+  // ------------------------------------------------------------- keepers
+
+  /// The unlock a keeper for [id] waits for.
+  static String? _keeperUnlock(StationId id) => switch (id) {
+    StationId.well => 'well_keeper',
+    StationId.post => 'postmaster',
+    StationId.looms || StationId.lantern || StationId.gate => null,
+    _ => Unlocks.forStation(id)!.id,
+  };
+
+  /// Whether a keeper can be hired at [id] now (unlocked, station open).
+  static bool keeperAvailable(GameState s, StationId id) {
+    final unlock = _keeperUnlock(id);
+    return unlock != null && UnlockRules.isOpen(s, unlock) && isOpen(s, id);
+  }
+
+  /// Hire cost of [id]'s keeper, always in dreamlight; cards only make
+  /// keepers stronger.
+  static double? keeperCost(GameState s, StationId id) {
+    final base = Stations.keeperCost[id];
+    if (base == null) return null;
+    return base *
+        Pipeline.townScale(s) *
+        Perks.value(s, PerkEffect.helperCostMult);
+  }
+
+  static bool canHireKeeper(GameState s, StationId id) {
+    final cost = keeperCost(s, id);
+    return cost != null &&
+        !s.station(id).keeper &&
+        keeperAvailable(s, id) &&
+        cost <= s.dreamlight;
+  }
+
+  /// Hires [id]'s keeper (kept through Dawn and across towns).
+  static GameState hireKeeper(GameState s, StationId id, DateTime now) {
+    if (!canHireKeeper(s, id)) return s;
+    final st = s.station(id);
+    return s
+        .withStation(
+          id,
+          st.copyWith(
+            keeper: true,
+            keeperLevel: 1,
+            running: false,
+            progress: 0,
+            level: math.max(1, st.level),
+            carriers: id == StationId.post
+                ? math.max(Stations.startCarriers, st.carriers)
+                : null,
+          ),
+        )
+        .copyWith(
+          dreamlight: math.max(0, s.dreamlight - keeperCost(s, id)!),
+          stats: s.stats.copyWith(keepersHired: s.stats.keepersHired + 1),
+        );
+  }
+
+  /// Cost of training [id]'s keeper one level.
+  static double? trainCost(GameState s, StationId id) {
+    final st = s.station(id);
+    final hire = keeperCost(s, id);
+    if (!st.keeper ||
+        hire == null ||
+        st.keeperLevel >= Stations.maxKeeperLevel) {
+      return null;
+    }
+    return hire *
+        Stations.keeperTrainBaseCost *
+        math.pow(Stations.keeperTrainGrowth, st.keeperLevel - 1);
+  }
+
+  static GameState trainKeeper(GameState s, StationId id, DateTime now) {
+    final cost = trainCost(s, id);
+    if (cost == null || cost > s.dreamlight) return s;
+    final st = s.station(id);
+    return s
+        .withStation(id, st.copyWith(keeperLevel: st.keeperLevel + 1))
+        .copyWith(dreamlight: math.max(0, s.dreamlight - cost));
+  }
+
+  // ------------------------------------------------------ keeper skills
+
+  /// Whether [id] has a keeper whose skill can be used (Well surge, Loom
+  /// rush, Post express).
+  static bool hasSkill(GameState s, StationId id) => switch (id) {
+    StationId.well => s.well.keeper,
+    StationId.looms => s.looms.any((l) => l.hasHelper),
+    StationId.post => s.post.keeper && Pipeline.postOpen(s),
+    _ => false,
+  };
+
+  static bool canUseSkill(GameState s, StationId id, DateTime now) =>
+      hasSkill(s, id) && _ms(now) >= s.station(id).skillReadyMs;
+
+  /// Time until [id]'s skill can be used again.
+  static Duration skillCooldownLeft(GameState s, StationId id, DateTime now) =>
+      Duration(
+        milliseconds: math.max(0, s.station(id).skillReadyMs - _ms(now)),
+      );
+
+  /// Uses [id]'s keeper skill: x3 (more with cards) for 30 s (longer with
+  /// rarer cards), then a cooldown.
+  static GameState useSkill(GameState s, StationId id, DateTime now) {
+    if (!canUseSkill(s, id, now)) return s;
+    final ms = _ms(now);
+    final st = s.station(id);
+    return s
+        .withStation(
+          id,
+          st.copyWith(
+            skillEndMs: ms + (Pipeline.skillSeconds(s) * 1000).round(),
+            skillReadyMs: ms + (Pipeline.skillCooldown(s, id) * 1000).round(),
+          ),
+        )
+        .copyWith(stats: s.stats.copyWith(skillsUsed: s.stats.skillsUsed + 1));
+  }
+
+  // ----------------------------------------------------------- lanterns
+
+  static int lanternMax(GameState s) =>
+      Stations.lanternBaseMax + math.max(0, level(s, StationId.lantern) - 1);
+
+  static double lanternRecharge(GameState s) =>
+      Stations.lanternRechargeSeconds *
+      Perks.value(s, PerkEffect.lanternRechargeMult);
+
+  /// Whole lanterns ready to light.
+  static int lanterns(GameState s) => isOpen(s, StationId.lantern)
+      ? s.station(StationId.lantern).stock.floor()
+      : 0;
+
+  /// Lights a lantern over flow station [target]: x2 for a minute.
+  static GameState lightLantern(GameState s, StationId target, DateTime now) {
+    if (!flowStations.contains(target) || lanterns(s) < 1) return s;
+    final ms = _ms(now);
+    final lantern = s.station(StationId.lantern);
+    final st = s.station(target);
+    final end = math.min(
+      math.max(ms, st.boostEndMs) + (Stations.lanternSeconds * 1000).round(),
+      ms + (Stations.lanternMaxSeconds * 1000).round(),
+    );
+    return s
+        .withStation(
+          StationId.lantern,
+          lantern.copyWith(
+            stock: lantern.stock - 1,
+            level: math.max(1, lantern.level),
+          ),
+        )
+        .withStation(
+          target,
+          st.copyWith(boostEndMs: math.max(end, st.boostEndMs)),
+        )
+        .copyWith(
+          stats: s.stats.copyWith(lanternsLit: s.stats.lanternsLit + 1),
+        );
+  }
+
+  // -------------------------------------------------------------- market
+
+  /// Features dream kind (loom) [loom] at the Market (no Stallkeeper).
+  static GameState setFeatured(GameState s, int loom) {
+    final m = s.station(StationId.market);
+    if (!Pipeline.marketOpen(s) ||
+        loom < 0 ||
+        loom >= s.looms.length ||
+        !s.looms[loom].owned ||
+        m.choice == loom) {
+      return s;
+    }
+    return s.withStation(
+      StationId.market,
+      m.copyWith(choice: loom, level: math.max(1, m.level)),
+    );
+  }
+
+  // ------------------------------------------------------------ research
+
+  static bool libraryOpen(GameState s) => isOpen(s, StationId.library);
+
+  /// Real minutes [r] takes at the Library's level.
+  static double researchMinutes(GameState s, ResearchDef r) =>
+      r.minutes /
+      (1 + Stations.libraryLevelSpeed * (level(s, StationId.library) - 1));
+
+  /// Research whose prerequisite is done and which isn't done or running.
+  static List<ResearchDef> researchAvailable(GameState s) => [
+    for (final r in Research.all)
+      if (!s.research.done.contains(r.id) &&
+          s.research.activeId != r.id &&
+          (r.requires == null || s.research.done.contains(r.requires)))
+        r,
+  ];
+
+  static bool canStartResearch(GameState s, String id) {
+    final r = Research.byId[id];
+    return r != null &&
+        libraryOpen(s) &&
+        !s.research.running &&
+        researchAvailable(s).contains(r) &&
+        r.cost <= s.dreamlight;
+  }
+
+  /// Starts research [id]; it finishes in real time.
+  static GameState startResearch(GameState s, String id, DateTime now) {
+    if (!canStartResearch(s, id)) return s;
+    final r = Research.byId[id]!;
+    final ms = _ms(now);
+    return s.copyWith(
+      dreamlight: math.max(0, s.dreamlight - r.cost),
+      research: s.research.copyWith(
+        activeId: id,
+        startMs: ms,
+        endMs: ms + (researchMinutes(s, r) * 60000).round(),
+      ),
+    );
+  }
+
+  /// 0 to 1 for the running research (0 when none).
+  static double researchProgress(GameState s, DateTime now) {
+    final r = s.research;
+    if (!r.running || r.endMs <= r.startMs) return 0;
+    return ((_ms(now) - r.startMs) / (r.endMs - r.startMs))
+        .clamp(0.0, 1.0)
+        .toDouble();
+  }
+
+  /// Stars to finish the running research now (null when none).
+  static int? rushCost(GameState s, DateTime now) {
+    final r = s.research;
+    if (!r.running) return null;
+    final minutes = math.max(0, r.endMs - _ms(now)) / 60000;
+    return math.max(1, (minutes / Research.rushMinutesPerStar).ceil());
+  }
+
+  /// Finishes the running research now for stars.
+  static GameState rushResearch(GameState s, DateTime now) {
+    final cost = rushCost(s, now);
+    if (cost == null || cost > s.stars) return s;
+    return finishResearch(
+      s.copyWith(
+        stars: s.stars - cost,
+        research: s.research.copyWith(endMs: _ms(now)),
+      ),
+      now,
+    );
+  }
+
+  /// Completes the running research once its time is up. A clock moved
+  /// back can't make it run longer than a fresh one.
+  static GameState finishResearch(GameState s, DateTime now) {
+    final r = s.research;
+    final id = r.activeId;
+    if (id == null) return s;
+    final ms = _ms(now);
+    final def = Research.byId[id]!;
+    final fresh = (researchMinutes(s, def) * 60000).round();
+    if (r.endMs - ms > fresh) {
+      return s.copyWith(
+        research: r.copyWith(startMs: ms, endMs: ms + fresh),
+      );
+    }
+    if (ms < r.endMs) return s;
+    return s.copyWith(
+      research: r.copyWith(done: {...r.done, id}, clearActive: true),
+      stats: s.stats.copyWith(researchDone: s.stats.researchDone + 1),
+    );
+  }
+
+  // ----------------------------------------------------------------- tick
+
+  /// Lanterns refill, research finishes (the Astronomer queues the next),
+  /// and the Loomworks Ribboner ties cards while the line runs.
+  static GameState tick(GameState s, double dt, DateTime now) {
+    var next = s;
+    final ms = _ms(now);
+    if (isOpen(next, StationId.lantern)) {
+      final l = next.station(StationId.lantern);
+      final max = lanternMax(next).toDouble();
+      if (l.stock < max) {
+        next = next.withStation(
+          StationId.lantern,
+          l.copyWith(
+            stock: math.min(max, l.stock + dt / lanternRecharge(next)),
+          ),
+        );
+      }
+    }
+    next = finishResearch(next, now);
+    if (!next.research.running && next.station(StationId.library).keeper) {
+      final options = researchAvailable(next)
+        ..sort((a, b) => a.cost.compareTo(b.cost));
+      if (options.isNotEmpty) next = startResearch(next, options.first.id, now);
+    }
+    final works = next.station(StationId.works);
+    final ribbons = works.track(Machine.ribboner);
+    if (ribbons > 0 && Pipeline.lineRunning(next, ms)) {
+      var meter =
+          works.meter + dt / 60 * Stations.ribbonCardsPerMinute * ribbons;
+      var cards = 0;
+      while (meter >= 1 && cards < 5) {
+        meter -= 1;
+        cards++;
+      }
+      next = next.withStation(StationId.works, works.copyWith(meter: meter));
+      if (cards > 0) {
+        next = Rewards.grant(
+          next,
+          Reward(cards: cards),
+          Seeded.hash(next.stats.woven.floor(), 31),
+        );
+      }
+    }
+    return next;
+  }
+
+  /// A new night: the Well and Post back to the levels the starting looms
+  /// need, stocks reset, Loomworks machines and the Market level reset.
+  /// Keepers, keeper levels, skills and town stations are kept.
+  static GameState nightStart(GameState s) {
+    final fit = Pipeline.fitLevels(
+      s
+          .withStation(StationId.well, s.well.copyWith(level: 1))
+          .withStation(
+            StationId.post,
+            s.post.copyWith(
+              level: 1,
+              carriers: Stations.startCarriers,
+              speed: 0,
+            ),
+          ),
+    );
+    final postOpen = Pipeline.postOpen(s);
+    var next = s
+        .withStation(
+          StationId.well,
+          s.well.copyWith(level: fit.well, running: false, progress: 0),
+        )
+        .withStation(
+          StationId.post,
+          s.post.copyWith(
+            level: postOpen ? fit.post : 0,
+            carriers: postOpen ? Stations.startCarriers : 0,
+            speed: 0,
+            running: false,
+            progress: 0,
+          ),
+        )
+        .withStation(
+          StationId.works,
+          s
+              .station(StationId.works)
+              .copyWith(tracks: const [0, 0, 0], runEndMs: 0),
+        )
+        .withStation(
+          StationId.market,
+          s
+              .station(StationId.market)
+              .copyWith(level: isOpen(s, StationId.market) ? 1 : 0, choice: -1),
+        );
+    next = next.withStation(
+      StationId.well,
+      next.well.copyWith(stock: Pipeline.wellCap(next)),
+    );
+    return next.copyWith(porch: 0);
+  }
+
+  /// The dreamlight cost of every kind of purchase as one number (for
+  /// "anything affordable" checks): the cheapest station purchase.
+  static double cheapestStationCost(GameState s) {
+    var best = double.infinity;
+    for (final c in [
+      levelCost(s, StationId.well),
+      levelCost(s, StationId.post),
+      carrierCost(s),
+      speedCost(s),
+      for (final m in Machine.values) machineCost(s, m),
+    ]) {
+      if (c != null && c < best) best = c;
+    }
+    return clampValue(best);
+  }
+}

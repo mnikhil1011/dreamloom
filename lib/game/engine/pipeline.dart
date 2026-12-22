@@ -136,9 +136,8 @@ abstract final class Pipeline {
   static int postLevel(GameState s) =>
       postOpen(s) ? math.max(1, s.post.level) : 0;
 
-  static int carriers(GameState s) => postOpen(s)
-      ? math.max(Stations.startCarriers, s.post.carriers)
-      : 0;
+  static int carriers(GameState s) =>
+      postOpen(s) ? math.max(Stations.startCarriers, s.post.carriers) : 0;
 
   static double _loadAtLevel(GameState s, int level) => clampValue(
     Stations.postBaseLoad *
@@ -274,8 +273,7 @@ abstract final class Pipeline {
   static double windAt(GameState s, int ms) =>
       s.townDef.twist == TownTwist.winds ? windOfGust(gustOf(ms)) : 1;
 
-  static int gustOf(int ms) =>
-      (ms / (Stations.windGustSeconds * 1000)).floor();
+  static int gustOf(int ms) => (ms / (Stations.windGustSeconds * 1000)).floor();
 
   static double windOfGust(int gust) =>
       Stations.windMin +

@@ -176,7 +176,8 @@ class StationState {
       other.choice == choice &&
       other.meter == meter &&
       other.tracks.length == tracks.length &&
-      Iterable.generate(tracks.length).every((i) => other.tracks[i] == tracks[i]);
+      Iterable.generate(tracks.length)
+          .every((i) => other.tracks[i] == tracks[i]);
 
   @override
   int get hashCode => Object.hash(
