@@ -1,0 +1,601 @@
+import 'dart:math' as math;
+
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:material_ui/material_ui.dart';
+
+import '../../app/game_controller.dart';
+import '../../app/theme.dart';
+import '../../config/moon_tree.dart';
+import '../../game/engine/engine.dart';
+import '../../game/model/game_state.dart';
+import '../widgets/common.dart';
+import '../widgets/content_widgets.dart';
+
+/// How a node looks.
+enum NodeState { owned, available, tooExpensive, locked }
+
+NodeState nodeState(GameState g, SkillNode n) {
+  if (g.skills.contains(n.id)) return NodeState.owned;
+  if (!SkillRules.reachable(g, n.id) || !SkillRules.treeOpen(g)) {
+    return NodeState.locked;
+  }
+  return g.shards >= n.cost ? NodeState.available : NodeState.tooExpensive;
+}
+
+extension BranchLook on SkillBranch {
+  String get label => switch (this) {
+    SkillBranch.income => 'Income',
+    SkillBranch.automation => 'Workshop',
+    SkillBranch.lucid => 'Lucid',
+    SkillBranch.helpers => 'Helpers',
+    SkillBranch.dawn => 'Dawn',
+  };
+
+  Color get color => switch (this) {
+    SkillBranch.income => Palette.moonGold,
+    SkillBranch.automation => const Color(0xFF39D3A6),
+    SkillBranch.lucid => const Color(0xFFC86BFA),
+    SkillBranch.helpers => const Color(0xFFFF9FC8),
+    SkillBranch.dawn => const Color(0xFF7FB2FF),
+  };
+
+  IconData get icon => switch (this) {
+    SkillBranch.income => Icons.auto_awesome_rounded,
+    SkillBranch.automation => Icons.precision_manufacturing_rounded,
+    SkillBranch.lucid => Icons.visibility_rounded,
+    SkillBranch.helpers => Icons.style_rounded,
+    SkillBranch.dawn => Icons.wb_twilight_rounded,
+  };
+}
+
+/// Where each node sits: 5 branch columns, 7 tier rows (tier 1 at the
+/// bottom, where the trunk is). Two nodes of one branch and tier stack.
+class TreeLayout {
+  TreeLayout(this.width) {
+    var y = bottomPad;
+    for (var t = 1; t <= 7; t++) {
+      var slots = 1;
+      for (final b in SkillBranch.values) {
+        slots = math.max(slots, _cell(b, t).length);
+      }
+      rowTop[t] = y;
+      for (final b in SkillBranch.values) {
+        final cell = _cell(b, t);
+        for (var k = 0; k < cell.length; k++) {
+          // Rows are built bottom-up: the first node of a cell is lowest.
+          centres[cell[k].id] = Offset(
+            (b.index + 0.5) * colWidth,
+            y + (k + 0.5) * slotHeight + labelHeight / 2,
+          );
+        }
+      }
+      y += slots * slotHeight;
+    }
+    height = y + topPad;
+  }
+
+  static const double slotHeight = 96;
+  static const double labelHeight = 30;
+  static const double bottomPad = 70;
+  static const double topPad = 70;
+
+  final double width;
+  late final double height;
+  final Map<int, double> rowTop = {};
+
+  /// Disc centre of each node, measured from the bottom of the tree.
+  final Map<String, Offset> centres = {};
+
+  double get colWidth => width / SkillBranch.values.length;
+
+  double get disc => math.min(46, colWidth * 0.62);
+
+  static List<SkillNode> _cell(SkillBranch b, int tier) => [
+    for (final n in MoonTree.nodes)
+      if (n.branch == b && n.tier == tier) n,
+  ];
+
+  /// [centres] flipped to top-down screen coordinates.
+  Offset at(String id) {
+    final c = centres[id]!;
+    return Offset(c.dx, height - c.dy);
+  }
+}
+
+/// The Moon Tree: 37 perks in 5 branches over 7 tiers, bought with dream
+/// shards. Tap a node for its effect and cost.
+class MoonTreeScreen extends ConsumerStatefulWidget {
+  const MoonTreeScreen({super.key});
+
+  static Future<void> open(BuildContext context) => Navigator.of(context)
+      .push(MaterialPageRoute<void>(builder: (_) => const MoonTreeScreen()));
+
+  @override
+  ConsumerState<MoonTreeScreen> createState() => _MoonTreeScreenState();
+}
+
+class _MoonTreeScreenState extends ConsumerState<MoonTreeScreen>
+    with SingleTickerProviderStateMixin {
+  late final AnimationController _burst = AnimationController(
+    vsync: this,
+    duration: const Duration(milliseconds: 1100),
+  );
+  String? _burstAt;
+
+  bool get _motion => !(MediaQuery.maybeDisableAnimationsOf(context) ?? false);
+
+  @override
+  void dispose() {
+    _burst.dispose();
+    super.dispose();
+  }
+
+  Future<void> _openNode(SkillNode n) async {
+    final bought = await showGameSheet<bool>(
+      context,
+      (_) => SkillDetailSheet(node: n),
+    );
+    if (bought == true && mounted) {
+      setState(() => _burstAt = n.id);
+      if (_motion) {
+        _burst.forward(from: 0);
+      } else {
+        _burst.value = 1;
+      }
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final g = ref.watch(gameProvider.select((m) => m.game!));
+    final owned = g.skills.length;
+    final open = SkillRules.treeOpen(g);
+    return Scaffold(
+      key: const Key('moon-tree'),
+      backgroundColor: Palette.skyTop,
+      appBar: AppBar(
+        backgroundColor: Palette.skyTop,
+        foregroundColor: Palette.text,
+        title: Text('Moon Tree', style: baloo(20, weight: 800)),
+        actions: [
+          Padding(
+            padding: const EdgeInsets.only(right: 14),
+            child: Center(
+              child: ShardAmount(
+                g.shards,
+                size: 18,
+                textKey: const Key('tree-shards'),
+              ),
+            ),
+          ),
+        ],
+      ),
+      body: Column(
+        children: [
+          Padding(
+            padding: const EdgeInsets.fromLTRB(16, 4, 16, 8),
+            child: Column(
+              children: [
+                Text(
+                  open
+                      ? '$owned of ${MoonTree.nodes.length} grown · ${SkillRules.shardsToComplete(g)} shards to bloom fully'
+                      : 'The Moon Tree opens after your first Dawn.',
+                  key: const Key('tree-summary'),
+                  textAlign: TextAlign.center,
+                  style: baloo(13, color: Palette.textDim),
+                ),
+                const SizedBox(height: 6),
+                SoftBar(value: owned / MoonTree.nodes.length),
+                const SizedBox(height: 8),
+                Wrap(
+                  alignment: WrapAlignment.center,
+                  spacing: 10,
+                  runSpacing: 4,
+                  children: [
+                    for (final b in SkillBranch.values)
+                      Row(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          Icon(b.icon, size: 14, color: b.color),
+                          const SizedBox(width: 3),
+                          Text(
+                            b.label,
+                            style: baloo(12, weight: 700, color: b.color),
+                          ),
+                        ],
+                      ),
+                  ],
+                ),
+              ],
+            ),
+          ),
+          Expanded(
+            child: LayoutBuilder(
+              builder: (context, box) {
+                final layout = TreeLayout(box.maxWidth);
+                return SingleChildScrollView(
+                  key: const Key('tree-scroll'),
+                  reverse: true,
+                  child: SizedBox(
+                    width: box.maxWidth,
+                    height: layout.height,
+                    child: Stack(
+                      children: [
+                        Positioned.fill(
+                          child: RepaintBoundary(
+                            child: CustomPaint(
+                              painter: _TreePainter(layout, g.skills),
+                            ),
+                          ),
+                        ),
+                        for (final n in MoonTree.nodes)
+                          _positioned(layout, n, g),
+                        if (_burstAt != null)
+                          Positioned.fill(
+                            child: IgnorePointer(
+                              child: AnimatedBuilder(
+                                animation: _burst,
+                                builder: (context, _) => CustomPaint(
+                                  painter: _BurstPainter(
+                                    layout.at(_burstAt!),
+                                    _burst.value,
+                                    MoonTree.byId[_burstAt!]!.branch.color,
+                                  ),
+                                ),
+                              ),
+                            ),
+                          ),
+                      ],
+                    ),
+                  ),
+                );
+              },
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _positioned(TreeLayout layout, SkillNode n, GameState g) {
+    final c = layout.at(n.id);
+    final w = layout.colWidth - 4;
+    return Positioned(
+      left: c.dx - w / 2,
+      top: c.dy - layout.disc / 2,
+      width: w,
+      child: _NodeView(
+        node: n,
+        state: nodeState(g, n),
+        disc: layout.disc,
+        onTap: () => _openNode(n),
+      ),
+    );
+  }
+}
+
+class _NodeView extends StatelessWidget {
+  const _NodeView({
+    required this.node,
+    required this.state,
+    required this.disc,
+    required this.onTap,
+  });
+
+  final SkillNode node;
+  final NodeState state;
+  final double disc;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final color = node.branch.color;
+    final (fill, ring, iconColor) = switch (state) {
+      NodeState.owned => (color, Palette.windowGlow, Palette.skyTop),
+      NodeState.available => (Palette.cardHigh, color, color),
+      NodeState.tooExpensive => (
+        Palette.card,
+        color.withValues(alpha: 0.45),
+        color.withValues(alpha: 0.6),
+      ),
+      NodeState.locked => (
+        Palette.locked,
+        const Color(0x33F4F1FF),
+        const Color(0x55F4F1FF),
+      ),
+    };
+    return Semantics(
+      button: true,
+      label: '${node.name}, ${state.name}',
+      child: GestureDetector(
+        key: Key('node-${node.id}'),
+        behavior: HitTestBehavior.opaque,
+        onTap: onTap,
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Container(
+              width: disc,
+              height: disc,
+              decoration: BoxDecoration(
+                shape: BoxShape.circle,
+                color: fill,
+                border: Border.all(color: ring, width: 2.5),
+                boxShadow: [
+                  if (state == NodeState.owned || state == NodeState.available)
+                    BoxShadow(
+                      color: color.withValues(
+                        alpha: state == NodeState.owned ? 0.7 : 0.45,
+                      ),
+                      blurRadius: state == NodeState.owned ? 16 : 10,
+                    ),
+                ],
+              ),
+              child: Icon(
+                state == NodeState.locked
+                    ? Icons.lock_rounded
+                    : node.branch.icon,
+                size: disc * 0.5,
+                color: iconColor,
+              ),
+            ),
+            const SizedBox(height: 2),
+            SizedBox(
+              height: TreeLayout.labelHeight,
+              child: FittedBox(
+                fit: BoxFit.scaleDown,
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Text(
+                      node.name,
+                      textAlign: TextAlign.center,
+                      maxLines: 1,
+                      style: baloo(
+                        11,
+                        weight: 700,
+                        color: state == NodeState.locked
+                            ? Palette.textDim
+                            : Palette.text,
+                      ),
+                    ),
+                    Text(
+                      state == NodeState.owned ? 'Grown' : '${node.cost} ✦',
+                      maxLines: 1,
+                      style: baloo(
+                        10,
+                        weight: 700,
+                        color: state == NodeState.available
+                            ? Palette.moonGold
+                            : Palette.textDim,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+/// Night sky, a trunk, and glowing vines between nodes.
+class _TreePainter extends CustomPainter {
+  _TreePainter(this.layout, this.owned);
+
+  final TreeLayout layout;
+  final Set<String> owned;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    // Soft stars, the same every time.
+    final rng = math.Random(7);
+    final star = Paint()..color = Palette.windowGlow.withValues(alpha: 0.5);
+    for (var k = 0; k < 70; k++) {
+      canvas.drawCircle(
+        Offset(rng.nextDouble() * size.width, rng.nextDouble() * size.height),
+        0.5 + rng.nextDouble() * 1.2,
+        star,
+      );
+    }
+    // The moon above the crown.
+    final moon = Offset(size.width / 2, 34);
+    canvas.drawCircle(
+      moon,
+      40,
+      Paint()
+        ..shader = RadialGradient(
+          colors: [
+            Palette.windowGlow.withValues(alpha: 0.35),
+            Palette.windowGlow.withValues(alpha: 0),
+          ],
+        ).createShader(Rect.fromCircle(center: moon, radius: 40)),
+    );
+    canvas.drawCircle(moon, 16, Paint()..color = Palette.windowGlow);
+    // The trunk rises from the ground into each branch's first node.
+    final ground = Offset(size.width / 2, size.height - 8);
+    final trunk = Paint()
+      ..color = const Color(0xFF4A3F8C)
+      ..strokeWidth = 10
+      ..strokeCap = StrokeCap.round
+      ..style = PaintingStyle.stroke;
+    canvas.drawLine(ground, Offset(ground.dx, ground.dy - 40), trunk);
+    for (final n in MoonTree.nodes.where((n) => n.requires.isEmpty)) {
+      final to = layout.at(n.id);
+      final path = Path()
+        ..moveTo(ground.dx, ground.dy - 36)
+        ..quadraticBezierTo(to.dx, ground.dy - 30, to.dx, to.dy);
+      canvas.drawPath(path, trunk..strokeWidth = 6);
+    }
+    // Vines from each node to what it needs.
+    for (final n in MoonTree.nodes) {
+      final to = layout.at(n.id);
+      for (final r in n.requires) {
+        final from = layout.at(r);
+        final lit = owned.contains(r);
+        final mid = Offset((from.dx + to.dx) / 2, (from.dy + to.dy) / 2);
+        final path = Path()
+          ..moveTo(from.dx, from.dy)
+          ..quadraticBezierTo(from.dx, mid.dy, to.dx, to.dy);
+        if (lit) {
+          canvas.drawPath(
+            path,
+            Paint()
+              ..color = n.branch.color.withValues(alpha: 0.35)
+              ..strokeWidth = 9
+              ..style = PaintingStyle.stroke
+              ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 4),
+          );
+        }
+        canvas.drawPath(
+          path,
+          Paint()
+            ..color = lit ? n.branch.color : const Color(0xFF3A3478)
+            ..strokeWidth = lit ? 3.5 : 3
+            ..strokeCap = StrokeCap.round
+            ..style = PaintingStyle.stroke,
+        );
+      }
+    }
+  }
+
+  @override
+  bool shouldRepaint(_TreePainter old) =>
+      old.layout.width != layout.width || old.owned != owned;
+}
+
+/// A ring and rays bursting from a node that was just bought.
+class _BurstPainter extends CustomPainter {
+  _BurstPainter(this.centre, this.t, this.color);
+
+  final Offset centre;
+  final double t;
+  final Color color;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    if (t <= 0 || t >= 1) return;
+    final fade = 1 - t;
+    final ring = Paint()
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = 4 * fade + 1
+      ..color = color.withValues(alpha: fade);
+    canvas.drawCircle(centre, 20 + 70 * t, ring);
+    final ray = Paint()
+      ..color = Palette.windowGlow.withValues(alpha: fade)
+      ..strokeWidth = 3
+      ..strokeCap = StrokeCap.round;
+    for (var k = 0; k < 12; k++) {
+      final a = k * math.pi / 6;
+      final d = Offset(math.cos(a), math.sin(a));
+      canvas.drawLine(
+        centre + d * (24 + 40 * t),
+        centre + d * (34 + 60 * t),
+        ray,
+      );
+    }
+  }
+
+  @override
+  bool shouldRepaint(_BurstPainter old) => old.t != t || old.centre != centre;
+}
+
+/// A node's effect, cost and Grow button.
+class SkillDetailSheet extends ConsumerWidget {
+  const SkillDetailSheet({super.key, required this.node});
+
+  final SkillNode node;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final g = ref.watch(gameProvider.select((m) => m.game!));
+    final state = nodeState(g, node);
+    final missing = [
+      for (final r in node.requires)
+        if (!g.skills.contains(r)) MoonTree.byId[r]!.name,
+    ];
+    final color = node.branch.color;
+    final String status = switch (state) {
+      NodeState.owned => 'Grown. This perk is yours for good.',
+      NodeState.available => 'Ready to grow.',
+      NodeState.tooExpensive =>
+        'You need ${node.cost - g.shards} more shards. Dawns, missions and commissions give shards.',
+      NodeState.locked =>
+        !SkillRules.treeOpen(g)
+            ? 'The Moon Tree opens after your first Dawn.'
+            : 'Grow ${missing.join(' and ')} first.',
+    };
+    return Column(
+      key: const Key('skill-detail'),
+      mainAxisSize: MainAxisSize.min,
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        SheetTitle(node.name),
+        Padding(
+          padding: const EdgeInsets.only(right: 8),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Row(
+                children: [
+                  Icon(node.branch.icon, color: color, size: 18),
+                  const SizedBox(width: 6),
+                  Flexible(
+                    child: Text(
+                      '${node.branch.label} branch · tier ${node.tier}',
+                      style: baloo(13, weight: 700, color: color),
+                    ),
+                  ),
+                ],
+              ),
+              const SizedBox(height: 10),
+              Text(
+                node.description,
+                key: const Key('skill-effect'),
+                style: baloo(17, weight: 700),
+              ),
+              const SizedBox(height: 10),
+              Text(status, style: baloo(13, color: Palette.textDim)),
+              const SizedBox(height: 14),
+              Row(
+                children: [
+                  ShardAmount(node.cost, size: 18),
+                  const SizedBox(width: 8),
+                  Expanded(
+                    child: Text(
+                      '(you have ${g.shards})',
+                      style: baloo(12, color: Palette.textDim),
+                    ),
+                  ),
+                  if (state != NodeState.owned)
+                    PopButton(
+                      key: const Key('skill-buy'),
+                      semanticLabel: 'Grow ${node.name}',
+                      color: color,
+                      onPressed: state == NodeState.available
+                          ? () {
+                              if (ref
+                                  .read(gameProvider.notifier)
+                                  .buySkill(node.id)) {
+                                Navigator.of(context).pop(true);
+                              }
+                            }
+                          : null,
+                      child: const Text('Grow'),
+                    )
+                  else
+                    const Icon(
+                      Icons.check_circle_rounded,
+                      color: Palette.moonGold,
+                    ),
+                ],
+              ),
+            ],
+          ),
+        ),
+      ],
+    );
+  }
+}

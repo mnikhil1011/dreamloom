@@ -7,9 +7,17 @@ import '../../config/balance.dart';
 import '../../core/number_format.dart';
 import '../../game/engine/economy.dart';
 import '../../game/engine/engine.dart';
+import '../../config/content.dart';
+import '../../config/moon_tree.dart';
+import '../../config/towns.dart';
+import '../widgets/commission_card.dart';
 import '../widgets/common.dart';
+import '../widgets/content_widgets.dart';
 import '../widgets/loom_card.dart';
+import 'cards_sheet.dart';
 import 'dialogs.dart';
+import 'event_screen.dart';
+import 'moon_tree_screen.dart';
 
 // ------------------------------------------------------------------ Town
 
@@ -21,6 +29,8 @@ class TownTab extends ConsumerWidget {
     key: const Key('town-list'),
     padding: const EdgeInsets.fromLTRB(12, 8, 12, 24),
     children: [
+      const EventBanner(),
+      const CommissionPanel(),
       const Center(child: BuyModeToggle()),
       const SizedBox(height: 8),
       for (var i = 0; i < Balance.looms.length; i++) ...[
@@ -66,8 +76,8 @@ class UpgradesTab extends ConsumerWidget {
     final c = ref.read(gameProvider.notifier);
     String fmt(double v) => Economy.format(v, g);
     final items = <_UpgradeItem>[];
-    for (var i = 0; i < Balance.looms.length; i++) {
-      final def = Balance.looms[i];
+    for (var i = 0; i < g.looms.length; i++) {
+      final def = Engine.loomDef(g, i);
       final cost = Engine.loomUpgradeCost(g, i);
       if (cost == null) continue;
       final loom = g.looms[i];

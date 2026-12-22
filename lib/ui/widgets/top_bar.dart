@@ -6,13 +6,14 @@ import '../../app/theme.dart';
 import '../../core/number_format.dart';
 import '../../game/engine/economy.dart';
 import '../../game/engine/engine.dart';
-import '../screens/achievements_sheet.dart';
 import '../screens/friends_sheet.dart';
+import '../screens/journal_sheet.dart';
 import '../screens/settings_sheet.dart';
 import 'common.dart';
+import 'content_widgets.dart';
 
 /// Dreamlight, income per second, stars, boost timer and the
-/// achievements, friends and settings buttons.
+/// Journal, friends and settings buttons.
 class TopBar extends ConsumerWidget {
   const TopBar({super.key});
 
@@ -23,7 +24,7 @@ class TopBar extends ConsumerWidget {
     final now = ref.read(gameProvider.notifier).now;
     final boosted = Engine.isBoosted(g, now);
     final income = Economy.automatedIncome(g, boosted: boosted);
-    final claimable = Engine.claimableAchievements(g).length;
+    final claim = Claimables.of(g);
     String fmt(double v) => Economy.format(v, g);
     return Padding(
       padding: const EdgeInsets.fromLTRB(12, 6, 4, 2),
@@ -67,14 +68,14 @@ class TopBar extends ConsumerWidget {
             style: baloo(16, weight: 700),
           ),
           IconButton(
-            tooltip: 'Achievements',
-            onPressed: () =>
-                showGameSheet(context, (_) => const AchievementsSheet()),
-            icon: Badge(
-              isLabelVisible: claimable > 0,
-              label: Text('$claimable'),
+            key: const Key('journal'),
+            tooltip: 'Journal',
+            onPressed: () => JournalSheet.open(context),
+            icon: CountBadge(
+              count: claim.journal > 0 ? claim.journal : null,
+              show: claim.journal > 0 || claim.skillReady,
               child: const Icon(
-                Icons.emoji_events_rounded,
+                Icons.auto_stories_rounded,
                 color: Palette.moonGold,
               ),
             ),
