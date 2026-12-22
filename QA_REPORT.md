@@ -21,9 +21,15 @@ Baseline (main @ 2c6173c): format, analyze and all 353 tests green.
 | 6 | Low | Ads / lifecycle | If the Collect x2 ad keeps the app away > 60 s, the returning report is merged into the open one; the ad's x2 is then dropped ("already collected") and the pop-up stays. Earnings aren't lost. | Fixed in #7 (`qa/fix-x2-dropped-after-long-ad`, stacked on #4) |
 | 7 | Low | Save | If loading fails completely (every file unreadable, or the save folder can't be read), a fresh game is saved at once and the next saves rotate the unreadable files away, so nothing is left to recover by hand. Consider moving unreadable files to `save.json.corrupt-<time>` first. | Open |
 | 8 | Low | Save | `deleteSave` can race the 30 s autosave: an autosave of the old town during `deleteAll` writes it back, and it ends up in `save.json.bak`. | Fixed in #8 (`qa/fix-delete-save-race`) |
-| 10 | Medium | Share / crash rate | A double tap on **Share** (Friends) makes share_plus throw `Share callback error` for the second call; the uncaught error is sent to Crashlytics as **fatal**, inflating the crash rate the release rules watch. | Fixed in #10 (`qa/fix-double-share-tap`) |
+| 10 | Medium | Share / crash rate | A double tap on **Share** (Friends) makes share_plus throw `Share callback error` for the second call; the uncaught error is sent to Crashlytics as **fatal**, inflating the crash rate the release rules watch. | Fixed in #10 (`qa/fix-double-share-tap`), merged |
 | 11 | Low | Performance | New town art: the cached ground image is keyed on the widget size, and the town's height animates (46% ↔ 22%) for 250 ms on every tab switch, so the ground is re-rasterised (`toImageSync`, full width) on each animation frame. Likely jank on low-end phones during tab switches. Suggest keying on width/dpr only, or caching at the tall size and clipping. Builder's area, not changed. | Open (reported) |
 | 12 | Low | Layout | At font scale 1.6–2.0 on a 360 dp phone the tutorial banner grows to ~4 lines and, with the town at 46% of the height, the list shows about one card; the nav label "Upgrades" is cut to "Upgrade". Playable, but cramped. | Open (reported) |
+| 13 | Medium | Save / content | After the content engine: the save written while Welcome back is open credited only dreamlight, so a kill before Collect lost the offline part of **commission and rare-dream progress**. The save now uses `Engine.collectOffline`. | Fixed in #11 (`qa/fix-welcome-back-save-content`), merged |
+| 14 | **High** (first minutes) | Tutorial / input | Device run 3: step 1 says "Tap Flying dreams to spin your first dream." and the card reads "tap to spin", but **only the 56 dp icon** spins. Five minutes of tapping the card's name and text on the emulator earned **0** and the tutorial stayed on step 1. A real first-time player would likely quit here. | PR #12 (`qa/fix-loom-card-tap-area`) |
+| 15 | Medium | Commissions | `accept()` regenerated the offer from the current board, so after buying a new loom an offer for one loom became a **commission for a different loom** (and card reward) when accepted. | PR #13 (`qa/fix-commission-accept-loom`) |
+| 16 | Medium (latent) | Events | Once an ended event was settled, `EventRules.tick` returned early and **never joined the next event**. It hits every player who joined the Lantern Festival, as soon as a second event is added. | PR #14 (`qa/fix-event-next-join`) |
+| 17 | Low | Shop / offline | With no network (or no Play Store) every price stays "…" forever, with no message. | In TODO.md (#9), builder |
+| 18 | Low | Tutorial | The step-1 banner ("Tap Flying dreams…") shows on Shop and Dawn too, where it can't be done, and covers the bottom of the list on 320 dp screens. | In TODO.md (#8), builder |
 | 9 | Info | Cheats | Moving the clock forward (or back, then forward) credits up to the offline cap, and boosts end by wall-clock time. Usual for offline idle games; chest is protected against going backwards. | Accepted |
 
 ### Checked and fine
@@ -51,8 +57,17 @@ dialog during the first minutes, so the gameplay steps of that run were
 blocked; run 3 dismisses system dialogs, uses a Pixel 6 screen and plays to
 the first helper to check Welcome back and kill-before-Collect on device.
 
+Run 3 (main @ 58d2f1a, Pixel 6): no app crashes or app ANRs and an empty crash buffer on both API levels. The tutorial taps landed on the middle of the loom card and earned nothing, which is how finding 14 was found. The ANRs in logcat are the emulator's own `com.google.android.as` and the keyboard. Frame stats are meaningless on the software-rendered emulator (GPU 4950 ms).
+
+Run 4 (main @ 101d306): again no app crashes or app ANRs. The second monkey stopped at event about 1,270 because the system keyboard stopped responding, not Dreamloom. On API 26 the "The town is drifting off…" loading screen was still up 8 s after a cold start, so run 5 waits for the town and logs how long it takes.
+
+### Round 2 (content engine, main @ 58d2f1a → 101d306)
+Reviewed `lib/game/engine/**` (commissions, events, lucid moments, dream jar, missions) and the v1→v2 save migration. Findings 13–16 above. Checked and fine: migration seeds counters from v1 saves and drops other towns' commissions at Dawn; the lucid scheduler and commission timers repair a schedule that a clock jump broke; the dream jar caps points at capacity and grants on a confirmed purchase whatever the fill; event offline credit is capped and stops at the event end. Balance simulator: 3 looms 3.1 min, first helper 4.2 min, first Dawn 79 min, all targets met.
+
+Gap analysis against the top idle games: `TODO.md` (PR #15).
+
 ### Test coverage added
 - #6: randomized engine invariants (5 seeds × 3,000 random actions incl.
   clock jumps both ways; state sanity and exact save round trips).
 - Regression tests for every fix above (controller, billing mapping,
-  invites client).
+  invites client, loom card tap area, commissions, events).
