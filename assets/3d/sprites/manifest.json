@@ -1,0 +1,730 @@
+{
+ "village_workshop_t1": {
+  "file": "village/village_workshop_t1.png",
+  "w": 432,
+  "h": 324,
+  "anchor": [
+   173,
+   241
+  ],
+  "ppu": 240,
+  "glow": true,
+  "roof": true,
+  "group": "workshop"
+ },
+ "village_workshop_t2": {
+  "file": "village/village_workshop_t2.png",
+  "w": 566,
+  "h": 430,
+  "anchor": [
+   210,
+   308
+  ],
+  "ppu": 240,
+  "glow": true,
+  "roof": true,
+  "group": "workshop"
+ },
+ "village_workshop_t3": {
+  "file": "village/village_workshop_t3.png",
+  "w": 611,
+  "h": 486,
+  "anchor": [
+   260,
+   292
+  ],
+  "ppu": 240,
+  "glow": true,
+  "roof": true,
+  "group": "workshop"
+ },
+ "village_workshop_t4": {
+  "file": "village/village_workshop_t4.png",
+  "w": 802,
+  "h": 645,
+  "anchor": [
+   293,
+   371
+  ],
+  "ppu": 240,
+  "glow": true,
+  "roof": true,
+  "group": "workshop"
+ },
+ "harbour_workshop_t1": {
+  "file": "harbour/harbour_workshop_t1.png",
+  "w": 432,
+  "h": 324,
+  "anchor": [
+   173,
+   241
+  ],
+  "ppu": 240,
+  "glow": true,
+  "roof": true,
+  "group": "workshop"
+ },
+ "harbour_workshop_t2": {
+  "file": "harbour/harbour_workshop_t2.png",
+  "w": 566,
+  "h": 430,
+  "anchor": [
+   210,
+   308
+  ],
+  "ppu": 240,
+  "glow": true,
+  "roof": true,
+  "group": "workshop"
+ },
+ "harbour_workshop_t3": {
+  "file": "harbour/harbour_workshop_t3.png",
+  "w": 611,
+  "h": 486,
+  "anchor": [
+   260,
+   292
+  ],
+  "ppu": 240,
+  "glow": true,
+  "roof": true,
+  "group": "workshop"
+ },
+ "harbour_workshop_t4": {
+  "file": "harbour/harbour_workshop_t4.png",
+  "w": 802,
+  "h": 645,
+  "anchor": [
+   293,
+   371
+  ],
+  "ppu": 240,
+  "glow": true,
+  "roof": true,
+  "group": "workshop"
+ },
+ "isles_workshop_t1": {
+  "file": "isles/isles_workshop_t1.png",
+  "w": 838,
+  "h": 626,
+  "anchor": [
+   423,
+   241
+  ],
+  "ppu": 240,
+  "glow": true,
+  "roof": true,
+  "group": "workshop"
+ },
+ "isles_workshop_t2": {
+  "file": "isles/isles_workshop_t2.png",
+  "w": 972,
+  "h": 735,
+  "anchor": [
+   459,
+   308
+  ],
+  "ppu": 240,
+  "glow": true,
+  "roof": true,
+  "group": "workshop"
+ },
+ "isles_workshop_t3": {
+  "file": "isles/isles_workshop_t3.png",
+  "w": 1045,
+  "h": 1000,
+  "anchor": [
+   495,
+   579
+  ],
+  "ppu": 240,
+  "glow": true,
+  "roof": true,
+  "group": "workshop"
+ },
+ "isles_workshop_t4": {
+  "file": "isles/isles_workshop_t4.png",
+  "w": 1080,
+  "h": 1000,
+  "anchor": [
+   530,
+   579
+  ],
+  "ppu": 240,
+  "glow": true,
+  "roof": true,
+  "group": "workshop"
+ },
+ "village_cottage_a": {
+  "file": "village/village_cottage_a.png",
+  "w": 425,
+  "h": 312,
+  "anchor": [
+   166,
+   242
+  ],
+  "ppu": 240,
+  "glow": true,
+  "roof": false,
+  "group": "cottage"
+ },
+ "village_cottage_b": {
+  "file": "village/village_cottage_b.png",
+  "w": 444,
+  "h": 397,
+  "anchor": [
+   157,
+   332
+  ],
+  "ppu": 240,
+  "glow": true,
+  "roof": false,
+  "group": "cottage"
+ },
+ "harbour_cottage_a": {
+  "file": "harbour/harbour_cottage_a.png",
+  "w": 425,
+  "h": 312,
+  "anchor": [
+   166,
+   242
+  ],
+  "ppu": 240,
+  "glow": true,
+  "roof": false,
+  "group": "cottage"
+ },
+ "harbour_cottage_b": {
+  "file": "harbour/harbour_cottage_b.png",
+  "w": 444,
+  "h": 397,
+  "anchor": [
+   157,
+   332
+  ],
+  "ppu": 240,
+  "glow": true,
+  "roof": false,
+  "group": "cottage"
+ },
+ "isles_cottage_a": {
+  "file": "isles/isles_cottage_a.png",
+  "w": 425,
+  "h": 312,
+  "anchor": [
+   166,
+   242
+  ],
+  "ppu": 240,
+  "glow": true,
+  "roof": false,
+  "group": "cottage"
+ },
+ "isles_cottage_b": {
+  "file": "isles/isles_cottage_b.png",
+  "w": 444,
+  "h": 397,
+  "anchor": [
+   157,
+   332
+  ],
+  "ppu": 240,
+  "glow": true,
+  "roof": false,
+  "group": "cottage"
+ },
+ "tree_pine": {
+  "file": "props/tree_pine.png",
+  "w": 292,
+  "h": 276,
+  "anchor": [
+   87,
+   229
+  ],
+  "ppu": 240,
+  "glow": true,
+  "roof": false,
+  "group": "prop"
+ },
+ "tree_pine_small": {
+  "file": "props/tree_pine_small.png",
+  "w": 231,
+  "h": 235,
+  "anchor": [
+   67,
+   200
+  ],
+  "ppu": 240,
+  "glow": true,
+  "roof": false,
+  "group": "prop"
+ },
+ "tree_blossom": {
+  "file": "props/tree_blossom.png",
+  "w": 277,
+  "h": 263,
+  "anchor": [
+   82,
+   218
+  ],
+  "ppu": 240,
+  "glow": true,
+  "roof": false,
+  "group": "prop"
+ },
+ "tree_grove": {
+  "file": "props/tree_grove.png",
+  "w": 579,
+  "h": 385,
+  "anchor": [
+   231,
+   281
+  ],
+  "ppu": 240,
+  "glow": true,
+  "roof": false,
+  "group": "prop"
+ },
+ "lamp_post": {
+  "file": "props/lamp_post.png",
+  "w": 248,
+  "h": 233,
+  "anchor": [
+   79,
+   217
+  ],
+  "ppu": 240,
+  "glow": true,
+  "roof": false,
+  "group": "prop"
+ },
+ "lamp_standing": {
+  "file": "props/lamp_standing.png",
+  "w": 106,
+  "h": 86,
+  "anchor": [
+   39,
+   66
+  ],
+  "ppu": 240,
+  "glow": true,
+  "roof": false,
+  "group": "prop"
+ },
+ "well": {
+  "file": "props/well.png",
+  "w": 319,
+  "h": 285,
+  "anchor": [
+   112,
+   229
+  ],
+  "ppu": 240,
+  "glow": true,
+  "roof": false,
+  "group": "prop"
+ },
+ "fence_wood": {
+  "file": "props/fence_wood.png",
+  "w": 291,
+  "h": 227,
+  "anchor": [
+   278,
+   244
+  ],
+  "ppu": 240,
+  "glow": true,
+  "roof": false,
+  "group": "prop"
+ },
+ "fence_wood_gate": {
+  "file": "props/fence_wood_gate.png",
+  "w": 291,
+  "h": 227,
+  "anchor": [
+   278,
+   244
+  ],
+  "ppu": 240,
+  "glow": true,
+  "roof": false,
+  "group": "prop"
+ },
+ "path_stones_a": {
+  "file": "props/path_stones_a.png",
+  "w": 276,
+  "h": 152,
+  "anchor": [
+   140,
+   79
+  ],
+  "ppu": 240,
+  "glow": true,
+  "roof": false,
+  "group": "prop"
+ },
+ "path_stones_b": {
+  "file": "props/path_stones_b.png",
+  "w": 253,
+  "h": 127,
+  "anchor": [
+   136,
+   75
+  ],
+  "ppu": 240,
+  "glow": true,
+  "roof": false,
+  "group": "prop"
+ },
+ "crates": {
+  "file": "props/crates.png",
+  "w": 183,
+  "h": 129,
+  "anchor": [
+   111,
+   68
+  ],
+  "ppu": 240,
+  "glow": true,
+  "roof": false,
+  "group": "prop"
+ },
+ "rock": {
+  "file": "props/rock.png",
+  "w": 141,
+  "h": 112,
+  "anchor": [
+   59,
+   78
+  ],
+  "ppu": 240,
+  "glow": true,
+  "roof": false,
+  "group": "prop"
+ },
+ "helper_walk_0": {
+  "file": "helpers/helper_walk_0.png",
+  "w": 192,
+  "h": 170,
+  "anchor": [
+   62,
+   135
+  ],
+  "ppu": 240,
+  "glow": false,
+  "roof": false,
+  "group": "helper"
+ },
+ "helper_walk_1": {
+  "file": "helpers/helper_walk_1.png",
+  "w": 190,
+  "h": 168,
+  "anchor": [
+   62,
+   133
+  ],
+  "ppu": 240,
+  "glow": false,
+  "roof": false,
+  "group": "helper"
+ },
+ "helper_walk_2": {
+  "file": "helpers/helper_walk_2.png",
+  "w": 193,
+  "h": 171,
+  "anchor": [
+   63,
+   136
+  ],
+  "ppu": 240,
+  "glow": false,
+  "roof": false,
+  "group": "helper"
+ },
+ "helper_walk_3": {
+  "file": "helpers/helper_walk_3.png",
+  "w": 193,
+  "h": 170,
+  "anchor": [
+   64,
+   136
+  ],
+  "ppu": 240,
+  "glow": false,
+  "roof": false,
+  "group": "helper"
+ },
+ "helper_walk_4": {
+  "file": "helpers/helper_walk_4.png",
+  "w": 192,
+  "h": 170,
+  "anchor": [
+   64,
+   136
+  ],
+  "ppu": 240,
+  "glow": false,
+  "roof": false,
+  "group": "helper"
+ },
+ "helper_walk_5": {
+  "file": "helpers/helper_walk_5.png",
+  "w": 191,
+  "h": 168,
+  "anchor": [
+   64,
+   134
+  ],
+  "ppu": 240,
+  "glow": false,
+  "roof": false,
+  "group": "helper"
+ },
+ "helper_walk_6": {
+  "file": "helpers/helper_walk_6.png",
+  "w": 193,
+  "h": 171,
+  "anchor": [
+   63,
+   136
+  ],
+  "ppu": 240,
+  "glow": false,
+  "roof": false,
+  "group": "helper"
+ },
+ "helper_walk_7": {
+  "file": "helpers/helper_walk_7.png",
+  "w": 192,
+  "h": 170,
+  "anchor": [
+   62,
+   135
+  ],
+  "ppu": 240,
+  "glow": false,
+  "roof": false,
+  "group": "helper"
+ },
+ "helper_idle_0": {
+  "file": "helpers/helper_idle_0.png",
+  "w": 193,
+  "h": 171,
+  "anchor": [
+   63,
+   137
+  ],
+  "ppu": 240,
+  "glow": false,
+  "roof": false,
+  "group": "helper"
+ },
+ "helper_idle_1": {
+  "file": "helpers/helper_idle_1.png",
+  "w": 192,
+  "h": 171,
+  "anchor": [
+   63,
+   136
+  ],
+  "ppu": 240,
+  "glow": false,
+  "roof": false,
+  "group": "helper"
+ },
+ "harbour_boat": {
+  "file": "harbour/harbour_boat.png",
+  "w": 178,
+  "h": 404,
+  "anchor": [
+   104,
+   335
+  ],
+  "ppu": 240,
+  "glow": true,
+  "roof": false,
+  "group": "prop"
+ },
+ "harbour_boat_small": {
+  "file": "harbour/harbour_boat_small.png",
+  "w": 283,
+  "h": 194,
+  "anchor": [
+   137,
+   152
+  ],
+  "ppu": 240,
+  "glow": true,
+  "roof": false,
+  "group": "prop"
+ },
+ "harbour_lighthouse": {
+  "file": "harbour/harbour_lighthouse.png",
+  "w": 725,
+  "h": 934,
+  "anchor": [
+   275,
+   790
+  ],
+  "ppu": 240,
+  "glow": true,
+  "roof": false,
+  "group": "prop"
+ },
+ "harbour_dock": {
+  "file": "harbour/harbour_dock.png",
+  "w": 797,
+  "h": 392,
+  "anchor": [
+   408,
+   270
+  ],
+  "ppu": 240,
+  "glow": true,
+  "roof": false,
+  "group": "prop"
+ },
+ "isles_rock_base": {
+  "file": "isles/isles_rock_base.png",
+  "w": 957,
+  "h": 742,
+  "anchor": [
+   483,
+   237
+  ],
+  "ppu": 240,
+  "glow": true,
+  "roof": false,
+  "group": "prop"
+ },
+ "isles_cloud": {
+  "file": "isles/isles_cloud.png",
+  "w": 684,
+  "h": 545,
+  "anchor": [
+   347,
+   299
+  ],
+  "ppu": 240,
+  "glow": false,
+  "roof": false,
+  "group": "prop"
+ },
+ "isles_kite": {
+  "file": "isles/isles_kite.png",
+  "w": 106,
+  "h": 328,
+  "anchor": [
+   55,
+   94
+  ],
+  "ppu": 240,
+  "glow": false,
+  "roof": false,
+  "group": "prop"
+ },
+ "loomworks_hall": {
+  "file": "loomworks/loomworks_hall.png",
+  "w": 948,
+  "h": 787,
+  "anchor": [
+   373,
+   561
+  ],
+  "ppu": 240,
+  "glow": true,
+  "roof": false,
+  "group": "district"
+ },
+ "machine_polisher": {
+  "file": "loomworks/machine_polisher.png",
+  "w": 502,
+  "h": 474,
+  "anchor": [
+   168,
+   387
+  ],
+  "ppu": 240,
+  "glow": true,
+  "roof": false,
+  "group": "machine"
+ },
+ "machine_bottler": {
+  "file": "loomworks/machine_bottler.png",
+  "w": 518,
+  "h": 474,
+  "anchor": [
+   168,
+   387
+  ],
+  "ppu": 240,
+  "glow": true,
+  "roof": false,
+  "group": "machine"
+ },
+ "machine_ribboner": {
+  "file": "loomworks/machine_ribboner.png",
+  "w": 492,
+  "h": 474,
+  "anchor": [
+   168,
+   387
+  ],
+  "ppu": 240,
+  "glow": true,
+  "roof": false,
+  "group": "machine"
+ },
+ "conveyor_x": {
+  "file": "loomworks/conveyor_x.png",
+  "w": 524,
+  "h": 316,
+  "anchor": [
+   232,
+   197
+  ],
+  "ppu": 240,
+  "glow": true,
+  "roof": false,
+  "group": "belt"
+ },
+ "conveyor_z": {
+  "file": "loomworks/conveyor_z.png",
+  "w": 523,
+  "h": 315,
+  "anchor": [
+   232,
+   197
+  ],
+  "ppu": 240,
+  "glow": true,
+  "roof": false,
+  "group": "belt"
+ },
+ "conveyor_x_empty": {
+  "file": "loomworks/conveyor_x_empty.png",
+  "w": 524,
+  "h": 316,
+  "anchor": [
+   232,
+   197
+  ],
+  "ppu": 240,
+  "glow": false,
+  "roof": false,
+  "group": "belt"
+ },
+ "mist_sign": {
+  "file": "props/mist_sign.png",
+  "w": 335,
+  "h": 391,
+  "anchor": [
+   85,
+   348
+  ],
+  "ppu": 240,
+  "glow": true,
+  "roof": false,
+  "group": "prop"
+ }
+}

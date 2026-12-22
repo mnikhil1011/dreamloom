@@ -1,0 +1,455 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<title>Dreamloom sprite renderer</title>
+<style>html,body{margin:0;background:transparent}canvas{display:block}</style>
+<script type="importmap">
+{ "imports": {
+  "three": "/tool/render3d/node_modules/three/build/three.module.js",
+  "three/addons/": "/tool/render3d/node_modules/three/examples/jsm/"
+} }
+</script>
+</head>
+<body>
+<script type="module">
+// Dreamloom sprite renderer: one fixed 3/4 orthographic camera, night lighting,
+// palette-cell recolouring, and separate passes for colour, window glow and
+// roof (tint) masks. Driven by render.js through window.DL.* calls.
+import * as THREE from 'three';
+import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
+import * as SkeletonUtils from 'three/addons/utils/SkeletonUtils.js';
+import { EffectComposer } from 'three/addons/postprocessing/EffectComposer.js';
+import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
+import { GTAOPass } from 'three/addons/postprocessing/GTAOPass.js';
+import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
+import { buildProc } from './procedural.js';
+
+const SRC = '/assets/3d/src/';
+let SS = 2;                   // supersampling factor (spec.ss overrides)
+const CAM_ELEV = 30;          // degrees above the horizon
+const CAM_AZIM = 45;          // degrees around Y (camera looks from +X+Z)
+
+// ---------- palette cells ------------------------------------------------
+// The KayKit packs colour everything from one 1024x1024 texture made of 8x4
+// vertical gradient swatches. A "cell" is a swatch index (row*8+col).
+// Shader uniforms let us recolour cells, make cells emissive (windows,
+// lantern glass), and isolate cells into a roof mask for runtime tinting.
+const PAL = {
+  medieval: { glow: [], roof: [], remap: {} },
+  halloween: { glow: [], roof: [], remap: {} },
+  none: { glow: [], roof: [], remap: {} },
+};
+const refLum = {};      // palette -> Float32Array(32) mean luminance per cell
+
+function paletteOf(url) {
+  if (url.includes('kaykit_medieval')) return 'medieval';
+  if (url.includes('kaykit_halloween')) return 'halloween';
+  return 'none';
+}
+
+const loader = new GLTFLoader();
+const cache = new Map();
+function loadGLTF(path) {
+  if (!cache.has(path)) cache.set(path, loader.loadAsync(SRC + path + (path.match(/\.gl(b|tf)$/) ? '' : '.gltf')));
+  return cache.get(path);
+}
+
+function computeRefLum(tex, key) {
+  if (refLum[key]) return;
+  const img = tex.image; const c = document.createElement('canvas');
+  c.width = 64; c.height = 32; const g = c.getContext('2d');
+  g.drawImage(img, 0, 0, 64, 32);
+  const d = g.getImageData(0, 0, 64, 32).data; const out = new Float32Array(32);
+  for (let cy = 0; cy < 4; cy++) for (let cx = 0; cx < 8; cx++) {
+    let s = 0, n = 0;
+    for (let y = cy * 8 + 1; y < cy * 8 + 7; y++) for (let x = cx * 8 + 2; x < cx * 8 + 6; x++) {
+      const i = (y * 64 + x) * 4; const r = (d[i] / 255) ** 2.2, gg = (d[i + 1] / 255) ** 2.2, b = (d[i + 2] / 255) ** 2.2;
+      s += 0.2126 * r + 0.7152 * gg + 0.0722 * b; n++;
+    }
+    out[cy * 8 + cx] = Math.max(s / n, 0.002);
+  }
+  refLum[key] = out;
+}
+
+// Global render state shared by every patched material.
+const G = {
+  mode: { value: 0 },                       // 0 colour, 1 glow mask, 2 roof mask, 3 cell debug
+  rimColor: { value: new THREE.Color(0.55, 0.62, 1.0) },
+  rimStrength: { value: 0.55 },
+  windowColor: { value: new THREE.Color(1.0, 0.52, 0.2) },
+  windowGlow: { value: 2.6 },
+};
+
+function cellArrays(key) {
+  const p = PAL[key];
+  const remap = new Array(32).fill(0).map(() => new THREE.Vector4(0, 0, 0, 0));
+  for (const [cell, hex] of Object.entries(p.remap)) {
+    const c = new THREE.Color(hex); remap[+cell].set(c.r, c.g, c.b, 1);
+  }
+  const glow = new Array(32).fill(0); p.glow.forEach(i => glow[i] = 1);
+  const roof = new Array(32).fill(0); p.roof.forEach(i => roof[i] = 1);
+  return { remap, glow, roof };
+}
+
+function patchMaterial(src, key, opts = {}) {
+  const m = new THREE.MeshStandardMaterial({ map: src.map || null, color: src.color ? src.color.clone() : 0xffffff,
+    roughness: 0.82, metalness: 0.0, transparent: false, side: THREE.FrontSide });
+  if (src.map) { src.map.colorSpace = THREE.SRGBColorSpace; src.map.anisotropy = 4; }
+  const arr = cellArrays(key);
+  const U = {
+    uMode: G.mode, uRim: G.rimColor, uRimK: G.rimStrength, uWin: G.windowColor, uWinK: G.windowGlow,
+    uCells: { value: key === 'none' ? 0 : 1 },
+    uRemap: { value: arr.remap }, uGlowC: { value: arr.glow }, uRoofC: { value: arr.roof },
+    uRef: { value: Array.from(refLum[key] || new Float32Array(32).fill(0.2)) },
+    uTint: { value: new THREE.Color(opts.tint ?? 0xffffff) },
+    uSelfGlow: { value: opts.selfGlow ? 1 : 0 },
+    uSelfMask: { value: opts.selfMask ?? 1 },
+    uSelfRoof: { value: opts.selfRoof ? 1 : 0 },
+  };
+  m.userData.U = U;
+  m.onBeforeCompile = (sh) => {
+    Object.assign(sh.uniforms, U);
+    sh.fragmentShader = sh.fragmentShader
+      .replace('#include <common>', `#include <common>
+        uniform int uMode; uniform vec3 uRim; uniform float uRimK; uniform vec3 uWin; uniform float uWinK;
+        uniform int uCells; uniform vec4 uRemap[32]; uniform float uGlowC[32]; uniform float uRoofC[32]; uniform float uRef[32];
+        uniform vec3 uTint; uniform float uSelfGlow; uniform float uSelfMask; uniform float uSelfRoof;
+        float dlCellGlow = 0.0; float dlCellRoof = 0.0; int dlCell = 0;`)
+      .replace('#include <map_fragment>', `#include <map_fragment>
+        #ifdef USE_MAP
+        if (uCells == 1) {
+          vec2 cuv = fract(vMapUv);
+          int cx = int(floor(cuv.x * 8.0)); int cy = int(floor(cuv.y * 4.0));
+          dlCell = clamp(cy * 8 + cx, 0, 31);
+          dlCellGlow = uGlowC[dlCell]; dlCellRoof = uRoofC[dlCell];
+          vec4 rm = uRemap[dlCell];
+          if (rm.a > 0.5) {
+            float l = dot(diffuseColor.rgb, vec3(0.2126, 0.7152, 0.0722));
+            diffuseColor.rgb = rm.rgb * clamp(l / uRef[dlCell], 0.55, 1.6);
+          }
+        }
+        #endif
+        diffuseColor.rgb *= uTint;
+        if (uSelfGlow > 0.5) dlCellGlow = uSelfMask;
+        if (uSelfRoof > 0.5) dlCellRoof = 1.0;
+        if (uMode == 2 && dlCellRoof > 0.5) diffuseColor.rgb = vec3(0.92);`)
+      .replace('#include <emissivemap_fragment>', `#include <emissivemap_fragment>
+        totalEmissiveRadiance += uWin * uWinK * dlCellGlow * (uSelfGlow > 0.5 ? 0.15 : 0.65 + 0.35 * diffuseColor.r);`)
+      .replace('#include <dithering_fragment>', `#include <dithering_fragment>
+        {
+          vec3 Vd = isOrthographic ? vec3(0.0, 0.0, 1.0) : normalize(vViewPosition);
+          vec3 Nn = normalize(normal);
+          float ndv = clamp(dot(Nn, Vd), 0.0, 1.0);
+          float rim = pow(1.0 - ndv, 2.5) * uRimK * (0.35 + 0.65 * clamp(Nn.y * 0.5 + 0.6, 0.0, 1.0));
+          if (uMode == 0) gl_FragColor.rgb += uRim * rim * (1.0 - dlCellGlow);
+        }
+        if (uMode == 1) gl_FragColor = vec4(vec3(dlCellGlow), 1.0);
+        if (uMode == 2) gl_FragColor = vec4(gl_FragColor.rgb * dlCellRoof, 1.0);
+        if (uMode == 3) gl_FragColor = vec4(float(dlCell % 8) / 7.0, float(dlCell / 8) / 3.0, dlCellGlow, 1.0);`);
+  };
+  m.customProgramCacheKey = () => 'dl-' + key;
+  return m;
+}
+
+function applyMaterials(root, key, opts) {
+  root.traverse(o => {
+    if (o.isMesh) {
+      o.castShadow = opts.castShadow ?? true; o.receiveShadow = true;
+      const mats = Array.isArray(o.material) ? o.material : [o.material];
+      const nm = mats.map(mm => patchMaterial(mm, key, { ...opts, skinned: o.isSkinnedMesh }));
+      o.material = Array.isArray(o.material) ? nm : nm[0];
+    }
+  });
+}
+
+// ---------- renderer, scene, lights --------------------------------------
+const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true, preserveDrawingBuffer: true });
+renderer.setPixelRatio(1);
+renderer.shadowMap.enabled = true;
+renderer.shadowMap.type = THREE.VSMShadowMap;
+renderer.toneMapping = THREE.ACESFilmicToneMapping;
+renderer.toneMappingExposure = 1.25;
+renderer.outputColorSpace = THREE.SRGBColorSpace;
+renderer.setClearColor(0x000000, 0);
+document.body.appendChild(renderer.domElement);
+
+const scene = new THREE.Scene();
+const camera = new THREE.OrthographicCamera(-1, 1, 1, -1, -100, 100);
+const root = new THREE.Group(); scene.add(root);
+
+// Night lighting rig. Moon key from upper-left-behind the camera, cool fill
+// from the sky, a warm-violet bounce from the ground, and a back rim light.
+const hemi = new THREE.HemisphereLight(0x9aa4ff, 0x4a3266, 1.5); scene.add(hemi);
+const moon = new THREE.DirectionalLight(0xd8dcff, 2.6);
+moon.position.set(-4, 9, 5); moon.castShadow = true;
+moon.shadow.mapSize.set(2048, 2048); moon.shadow.radius = 9; moon.shadow.blurSamples = 16;
+moon.shadow.bias = -0.0004; moon.shadow.normalBias = 0.02;
+const sc = moon.shadow.camera; sc.left = -8; sc.right = 8; sc.top = 8; sc.bottom = -8; sc.near = 0.1; sc.far = 40;
+scene.add(moon); scene.add(moon.target);
+const back = new THREE.DirectionalLight(0xc89cff, 1.6); back.position.set(3, 4, -6); scene.add(back);
+const fill = new THREE.DirectionalLight(0x6070c0, 0.35); fill.position.set(6, 2, 4); scene.add(fill);
+
+// Shadow catcher: receives only shadows, so sprites carry a soft contact shadow.
+const catcher = new THREE.Mesh(new THREE.PlaneGeometry(60, 60), new THREE.ShadowMaterial({ color: 0x0a0620, opacity: 0.5 }));
+catcher.rotation.x = -Math.PI / 2; catcher.receiveShadow = true; scene.add(catcher);
+
+const warmLights = [];
+function clearWarm() { warmLights.forEach(l => scene.remove(l)); warmLights.length = 0; }
+function addWarm(p, color = 0xffb060, intensity = 2.5, dist = 3.5) {
+  const l = new THREE.PointLight(color, intensity, dist, 1.6); l.position.set(p[0], p[1], p[2]);
+  scene.add(l); warmLights.push(l);
+}
+
+// Composer for GTAO (ambient occlusion) on the colour pass.
+let composer = null, gtao = null, curW = 0, curH = 0;
+function setSize(w, h) {
+  if (w === curW && h === curH) return;
+  curW = w; curH = h; renderer.setSize(w, h, false);
+  composer = new EffectComposer(renderer, new THREE.WebGLRenderTarget(w, h, { type: THREE.HalfFloatType, samples: 4 }));
+  composer.addPass(new RenderPass(scene, camera));
+  gtao = new GTAOPass(scene, camera, w, h);
+  gtao.output = GTAOPass.OUTPUT.Default;
+  gtao.blendIntensity = 0.9;
+  gtao.updateGtaoMaterial({ radius: 0.35, distanceExponent: 1.5, thickness: 1.2, scale: 1.0, samples: 16 });
+  gtao.updatePdMaterial({ lumaPhi: 10, depthPhi: 2, normalPhi: 3, radius: 6, rings: 2, samples: 16 });
+  composer.addPass(gtao);
+  composer.addPass(new OutputPass());
+}
+
+function placeCamera(ppu, w, h, target) {
+  // ppu: output pixels per world unit. Ortho half-extents in world units.
+  const hw = w / (ppu * SS) / 2, hh = h / (ppu * SS) / 2;
+  camera.left = -hw; camera.right = hw; camera.top = hh; camera.bottom = -hh;
+  const el = THREE.MathUtils.degToRad(CAM_ELEV), az = THREE.MathUtils.degToRad(CAM_AZIM);
+  const d = 30;
+  camera.position.set(target.x + d * Math.cos(el) * Math.sin(az), target.y + d * Math.sin(el), target.z + d * Math.cos(el) * Math.cos(az));
+  camera.lookAt(target); camera.near = 0.1; camera.far = 100; camera.updateProjectionMatrix(); camera.updateMatrixWorld(true);
+}
+
+// ---------- building a spec into the scene -------------------------------
+const mixers = [];
+async function addPart(part, parent) {
+  let obj;
+  if (part.proc) {
+    obj = buildProc(part.proc, part, THREE);
+    const key = 'none';
+    obj.traverse(o => { if (o.isMesh) { o.castShadow = true; o.receiveShadow = true;
+      const sm = o.material; const pm = patchMaterial(sm, key, { tint: 0xffffff, selfGlow: !!o.userData.glow, selfMask: o.userData.glow ?? 1, selfRoof: !!o.userData.roof });
+      if (sm.emissive && o.userData.glow) { pm.emissive = sm.emissive; pm.emissiveIntensity = sm.emissiveIntensity; }
+      if (sm.vertexColors) pm.vertexColors = true;
+      pm.flatShading = !!sm.flatShading; o.material = pm; } });
+  } else {
+    const g = await loadGLTF(part.m);
+    const key = paletteOf(part.m);
+    g.scene.traverse(o => { if (o.isMesh && o.material.map) computeRefLum(o.material.map, key); });
+    obj = SkeletonUtils.clone(g.scene);
+    if (part.pick) {
+      let found = null; obj.traverse(o => { if (!found && o.name === part.pick) found = o; });
+      if (!found) throw new Error('no node ' + part.pick + ' in ' + part.m);
+      found.parent.remove(found); found.position.set(0, 0, 0); found.rotation.set(0, 0, 0);
+      found.children.slice().forEach(c => found.remove(c));
+      obj = new THREE.Group(); obj.add(found);
+    }
+    let savedPal = null;
+    if (part.palette) { savedPal = JSON.parse(JSON.stringify(PAL)); setPalette(part.palette); }
+    applyMaterials(obj, key, { tint: part.tint });
+    if (savedPal) Object.assign(PAL, savedPal);
+    if (part.clip && g.animations.length) {
+      const mixer = new THREE.AnimationMixer(obj);
+      const clip = THREE.AnimationClip.findByName(g.animations, part.clip);
+      const act = mixer.clipAction(clip); act.play();
+      mixer.setTime((part.t ?? 0) * clip.duration);
+      mixers.push(mixer);
+    }
+    if (part.hide) obj.traverse(o => { if (part.hide.some(h => o.name.includes(h))) o.visible = false; });
+    if (part.spin) obj.traverse(o => { for (const [n, ang] of Object.entries(part.spin)) if (o.name === n) o.rotation.z += THREE.MathUtils.degToRad(ang); });
+  }
+  const p = part.p || [0, 0, 0];
+  obj.position.set(p[0], p[1], p[2]);
+  if (part.r) obj.rotation.y = THREE.MathUtils.degToRad(part.r);
+  if (part.rx) obj.rotation.x = THREE.MathUtils.degToRad(part.rx);
+  if (part.rz) obj.rotation.z = THREE.MathUtils.degToRad(part.rz);
+  const s = part.s ?? 1; if (Array.isArray(s)) obj.scale.set(...s); else obj.scale.setScalar(s);
+  if (part.noShadow) obj.traverse(o => { if (o.isMesh) o.castShadow = false; });
+  parent.add(obj);
+  return obj;
+}
+
+// Put warm point lights just outside every cluster of window (glow-cell)
+// vertices, so windows spill candle light onto walls, sills and ground.
+function autoLights(max, intensity) {
+  root.updateMatrixWorld(true);
+  const bins = new Map(); const v = new THREE.Vector3(), n = new THREE.Vector3();
+  root.traverse(o => {
+    if (!o.isMesh || o.isSkinnedMesh || !o.material.userData?.U) return;
+    const U = o.material.userData.U; if (!U.uCells.value) return;
+    const glow = U.uGlowC.value; const geo = o.geometry; const uv = geo.attributes.uv; if (!uv) return;
+    const pos = geo.attributes.position, nor = geo.attributes.normal; const nm = new THREE.Matrix3().getNormalMatrix(o.matrixWorld);
+    for (let i = 0; i < pos.count; i++) {
+      const u = ((uv.getX(i) % 1) + 1) % 1, w = ((uv.getY(i) % 1) + 1) % 1;
+      const c = Math.min(31, Math.floor(w * 4) * 8 + Math.floor(u * 8));
+      if (!glow[c]) continue;
+      v.fromBufferAttribute(pos, i).applyMatrix4(o.matrixWorld);
+      n.fromBufferAttribute(nor, i).applyMatrix3(nm).normalize();
+      const k = [Math.round(v.x / 0.35), Math.round(v.y / 0.35), Math.round(v.z / 0.35)].join(',');
+      const b = bins.get(k) || { p: new THREE.Vector3(), n: new THREE.Vector3(), c: 0 };
+      b.p.add(v); b.n.add(n); b.c++; bins.set(k, b);
+    }
+  });
+  const list = [...bins.values()].sort((a, b) => b.c - a.c).slice(0, max);
+  for (const b of list) {
+    b.p.divideScalar(b.c); b.n.normalize();
+    const p = b.p.clone().addScaledVector(b.n, 0.22);
+    addWarm([p.x, p.y, p.z], 0xffb468, intensity, 1.3);
+  }
+}
+
+function setPalette(pal) {
+  // pal: { medieval: {glow:[], roof:[], remap:{cell:hex}}, halloween: {...} }
+  for (const k of Object.keys(PAL)) PAL[k] = { glow: [], roof: [], remap: {}, ...(pal?.[k] || {}) };
+}
+
+async function build(spec) {
+  while (root.children.length) root.remove(root.children[0]);
+  mixers.length = 0; clearWarm();
+  setPalette(spec.palette);
+  for (const part of spec.parts) await addPart(part, root);
+  (spec.lights || []).forEach(l => addWarm(l.p, l.color, l.i, l.d));
+  if (spec.autoLights !== false) autoLights(spec.autoLights?.max ?? 6, spec.autoLights?.i ?? 1.1);
+  catcher.visible = spec.shadowCatcher !== false;
+  const ext = spec.shadowExtent ?? 8; sc.left = -ext; sc.right = ext; sc.top = ext; sc.bottom = -ext; sc.far = 40 + ext * 2;
+  moon.position.set(-4, 9, 5).multiplyScalar(Math.max(1, ext / 8)); sc.updateProjectionMatrix();
+  moon.shadow.mapSize.set(ext > 8 ? 4096 : 2048, ext > 8 ? 4096 : 2048); if (moon.shadow.map) { moon.shadow.map.dispose(); moon.shadow.map = null; }
+  catcher.position.y = spec.groundY ?? 0;
+  hemi.intensity = spec.hemi ?? 1.5;
+  moon.intensity = spec.moon ?? 2.6;
+}
+
+// ---------- capture -------------------------------------------------------
+function grab() {
+  return renderer.domElement;
+}
+
+function renderPass(mode, ao) {
+  G.mode.value = mode;
+  if (mode === 0) {
+    renderer.toneMapping = THREE.ACESFilmicToneMapping;
+    catcher.visible = catcherWanted;
+    if (ao) { composer.render(); return; }
+    renderer.render(scene, camera); return;
+  }
+  // Masks: flat output, no tone mapping, no shadow catcher.
+  renderer.toneMapping = THREE.NoToneMapping;
+  catcher.visible = false;
+  const bg = scene.background; scene.background = null;
+  renderer.setClearColor(0x000000, 0);
+  renderer.render(scene, camera);
+  scene.background = bg;
+}
+let catcherWanted = true;
+
+// Downsample the SS canvas into an output canvas.
+function downsample(w, h) {
+  const c = document.createElement('canvas'); c.width = w; c.height = h;
+  const g = c.getContext('2d'); g.imageSmoothingQuality = 'high';
+  g.drawImage(renderer.domElement, 0, 0, w, h); return c;
+}
+
+function alphaBox(c, thr = 3) {
+  const d = c.getContext('2d').getImageData(0, 0, c.width, c.height).data;
+  let x0 = c.width, y0 = c.height, x1 = -1, y1 = -1;
+  for (let y = 0; y < c.height; y++) for (let x = 0; x < c.width; x++) {
+    if (d[(y * c.width + x) * 4 + 3] > thr) { if (x < x0) x0 = x; if (x > x1) x1 = x; if (y < y0) y0 = y; if (y > y1) y1 = y; }
+  }
+  return x1 < 0 ? null : { x0, y0, x1, y1 };
+}
+
+function crop(c, b) {
+  const o = document.createElement('canvas'); o.width = b.x1 - b.x0 + 1; o.height = b.y1 - b.y0 + 1;
+  o.getContext('2d').drawImage(c, -b.x0, -b.y0); return o;
+}
+
+// Turn a glow mask (rgb = intensity on opaque geometry) into an RGBA layer:
+// warm colour, alpha = mask, plus an optional soft halo.
+function maskToLayer(c, color, halo) {
+  const w = c.width, h = c.height; const g = c.getContext('2d');
+  const id = g.getImageData(0, 0, w, h); const d = id.data;
+  for (let i = 0; i < d.length; i += 4) {
+    const a = (d[i] / 255) * (d[i + 3] / 255);
+    d[i] = color[0]; d[i + 1] = color[1]; d[i + 2] = color[2]; d[i + 3] = Math.round(a * 255);
+  }
+  const o = document.createElement('canvas'); o.width = w; o.height = h; const og = o.getContext('2d');
+  const tmp = document.createElement('canvas'); tmp.width = w; tmp.height = h; tmp.getContext('2d').putImageData(id, 0, 0);
+  if (halo > 0) { og.filter = `blur(${halo}px)`; og.globalAlpha = 0.9; og.drawImage(tmp, 0, 0); og.drawImage(tmp, 0, 0); og.filter = 'none'; og.globalAlpha = 1; }
+  og.drawImage(tmp, 0, 0);
+  return o;
+}
+
+function roofToLayer(c) {
+  // rgb holds the lit roof shading; turn into white-ish greyscale with alpha.
+  const w = c.width, h = c.height; const g = c.getContext('2d');
+  const id = g.getImageData(0, 0, w, h); const d = id.data;
+  for (let i = 0; i < d.length; i += 4) {
+    const l = Math.max(d[i], d[i + 1], d[i + 2]);
+    const a = l > 4 ? 255 : 0;
+    d[i] = d[i + 1] = d[i + 2] = Math.min(255, l); d[i + 3] = a * (d[i + 3] / 255);
+  }
+  g.putImageData(id, 0, 0); return c;
+}
+
+window.DL = {
+  async render(spec) {
+    const ppu = spec.ppu ?? 200;
+    SS = spec.ss ?? 2;
+    const W = spec.canvas?.[0] ?? 1024, H = spec.canvas?.[1] ?? 1024;
+    setSize(W * SS, H * SS);
+    await build(spec);
+    catcherWanted = spec.shadowCatcher !== false;
+    const target = new THREE.Vector3(...(spec.target || [0, 0.8, 0]));
+    placeCamera(ppu, W * SS, H * SS, target);
+    moon.target.position.copy(target);
+    moon.position.copy(target).add(new THREE.Vector3(-4, 9, 5).multiplyScalar(Math.max(1, (spec.shadowExtent ?? 8) / 8)));
+    moon.target.updateMatrixWorld();
+    if (spec.bg) scene.background = new THREE.Color(spec.bg); else scene.background = null;
+    G.windowGlow.value = spec.windowGlow ?? 2.6;
+    // anchor: where the world origin (ground centre) lands in the full canvas
+    const o = new THREE.Vector3(...(spec.anchor || [0, 0, 0])).project(camera);
+    const ax = (o.x * 0.5 + 0.5) * W, ay = (-o.y * 0.5 + 0.5) * H;
+
+    const out = {};
+    renderPass(0, spec.ao !== false);
+    const col = downsample(W, H);
+    let box = spec.noCrop ? { x0: 0, y0: 0, x1: W - 1, y1: H - 1 } : alphaBox(col);
+    if (!box) return { empty: true };
+    const pad = spec.pad ?? 6;
+    box = { x0: Math.max(0, box.x0 - pad), y0: Math.max(0, box.y0 - pad), x1: Math.min(W - 1, box.x1 + pad), y1: Math.min(H - 1, box.y1 + pad) };
+    out.color = crop(col, box).toDataURL('image/png');
+    if (spec.glow !== false) {
+      renderPass(1);
+      const gm = downsample(W, H);
+      const layer = maskToLayer(gm, spec.glowColor || [255, 190, 110], spec.halo ?? 0);
+      out.glow = crop(layer, box).toDataURL('image/png');
+    }
+    if (spec.roof) {
+      renderPass(2);
+      const rm = roofToLayer(downsample(W, H));
+      out.roof = crop(rm, box).toDataURL('image/png');
+    }
+    if (spec.debugCells) { renderPass(3); out.debug = crop(downsample(W, H), box).toDataURL('image/png'); }
+    out.w = box.x1 - box.x0 + 1; out.h = box.y1 - box.y0 + 1;
+    out.anchor = [Math.round(ax - box.x0), Math.round(ay - box.y0)];
+    out.ppu = ppu;
+    if (spec.points) out.points = spec.points.map(pt => { const v = new THREE.Vector3(...pt).project(camera);
+      return [Math.round(((v.x * 0.5 + 0.5) * W - box.x0) * 10) / 10, Math.round(((-v.y * 0.5 + 0.5) * H - box.y0) * 10) / 10]; });
+    return out;
+  },
+  // Project world points with the current camera (for backdrops / slot maps).
+  project(points, W, H) {
+    return points.map(p => { const v = new THREE.Vector3(...p).project(camera); return [(v.x * 0.5 + 0.5) * W, (-v.y * 0.5 + 0.5) * H]; });
+  },
+};
+window.DL_READY = true;
+</script>
+</body>
+</html>
