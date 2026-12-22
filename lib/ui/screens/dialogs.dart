@@ -9,6 +9,7 @@ import '../../core/number_format.dart';
 import '../../game/engine/economy.dart';
 import '../../game/engine/engine.dart';
 import '../widgets/common.dart';
+import '../widgets/ui_zoom.dart';
 
 /// Asks before ending the night.
 Future<void> confirmDawn(
@@ -22,25 +23,28 @@ Future<void> confirmDawn(
   final next = Towns.all[town ?? g.town];
   final ok = await showDialog<bool>(
     context: context,
-    builder: (context) => AlertDialog(
-      title: Text('End the night?', style: baloo(20, weight: 700)),
-      content: Text(
-        'You’ll gain $gain moonstones and $shards dream shards, and the next '
-        'night is in ${next.name}. Your looms, helpers and upgrades will '
-        'reset; moonstones, shards, cards, stars and purchases stay.',
-        style: baloo(14),
+    builder: (context) => UiZoom(
+      child: AlertDialog(
+        scrollable: true,
+        title: Text('End the night?', style: baloo(20, weight: 700)),
+        content: Text(
+          'You’ll gain $gain moonstones and $shards dream shards, and the next '
+          'night is in ${next.name}. Your looms, helpers and upgrades will '
+          'reset; moonstones, shards, cards, stars and purchases stay.',
+          style: baloo(14),
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(context, false),
+            child: const Text('Not yet'),
+          ),
+          FilledButton(
+            key: const Key('dawn-confirm'),
+            onPressed: () => Navigator.pop(context, true),
+            child: const Text('Welcome the dawn'),
+          ),
+        ],
       ),
-      actions: [
-        TextButton(
-          onPressed: () => Navigator.pop(context, false),
-          child: const Text('Not yet'),
-        ),
-        FilledButton(
-          key: const Key('dawn-confirm'),
-          onPressed: () => Navigator.pop(context, true),
-          child: const Text('Welcome the dawn'),
-        ),
-      ],
     ),
   );
   if (ok == true) await ref.read(gameProvider.notifier).dawn(town: town);
@@ -60,6 +64,7 @@ class WelcomeBackDialog extends ConsumerWidget {
     final away = Duration(seconds: report.awaySeconds.round());
     final capped = report.creditedSeconds < report.awaySeconds;
     return AlertDialog(
+      scrollable: true,
       key: const Key('welcome-back'),
       title: Text('Welcome back!', style: baloo(22, weight: 800)),
       content: Column(
@@ -122,6 +127,7 @@ class ChestDialog extends ConsumerWidget {
     final status = Engine.chestStatus(g, now);
     final c = ref.read(gameProvider.notifier);
     return AlertDialog(
+      scrollable: true,
       key: const Key('chest'),
       title: Text('Daily dream chest', style: baloo(20, weight: 800)),
       content: Column(
@@ -151,8 +157,13 @@ class ChestDialog extends ConsumerWidget {
                   child: Column(
                     children: [
                       Text('Day $d', style: baloo(11, color: Palette.textDim)),
-                      Text(
-                        '${Balance.dailyChestStars[d - 1]}★',
+                      Text.rich(
+                        TextSpan(
+                          children: [
+                            TextSpan(text: '${Balance.dailyChestStars[d - 1]}'),
+                            iconSpan('cur_star', size: 14),
+                          ],
+                        ),
                         style: baloo(15, weight: 700),
                       ),
                     ],
@@ -192,6 +203,7 @@ class NightmareAdDialog extends ConsumerWidget {
     final g = ref.watch(gameProvider.select((m) => m.game!));
     final c = ref.read(gameProvider.notifier);
     return AlertDialog(
+      scrollable: true,
       key: const Key('nightmare-ad'),
       title: Text('A big nightmare!', style: baloo(20, weight: 800)),
       content: Column(
@@ -227,7 +239,7 @@ class NightmareAdDialog extends ConsumerWidget {
 Future<void> confirmDeleteSave(BuildContext context, WidgetRef ref) async {
   final ok = await showDialog<bool>(
     context: context,
-    builder: (context) => const _DeleteDialog(),
+    builder: (context) => const UiZoom(child: _DeleteDialog()),
   );
   if (ok == true) await ref.read(gameProvider.notifier).deleteSave();
 }
@@ -250,6 +262,7 @@ class _DeleteDialogState extends State<_DeleteDialog> {
 
   @override
   Widget build(BuildContext context) => AlertDialog(
+    scrollable: true,
     title: Text('Delete your save?', style: baloo(20, weight: 700)),
     content: Column(
       mainAxisSize: MainAxisSize.min,

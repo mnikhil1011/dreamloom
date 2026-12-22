@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -614,17 +616,54 @@ class _TownChoice extends ConsumerWidget {
 
 // ------------------------------------------------------------------ Shop
 
-class ShopTab extends ConsumerWidget {
+class ShopTab extends ConsumerStatefulWidget {
   const ShopTab({super.key});
 
+  /// How long prices may take before the shop says the store is
+  /// unavailable (offline, or no Play Store).
+  static const Duration storeTimeout = Duration(seconds: 8);
+
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  ConsumerState<ShopTab> createState() => _ShopTabState();
+}
+
+class _ShopTabState extends ConsumerState<ShopTab> {
+  Timer? _wait;
+  bool _timedOut = false;
+
+  @override
+  void initState() {
+    super.initState();
+    _arm();
+  }
+
+  /// Gives the store another [ShopTab.storeTimeout] to send prices.
+  void _arm() {
+    _wait?.cancel();
+    _timedOut = false;
+    _wait = Timer(ShopTab.storeTimeout, () {
+      if (mounted) setState(() => _timedOut = true);
+    });
+  }
+
+  @override
+  void dispose() {
+    _wait?.cancel();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
     final model = ref.watch(gameProvider);
     // The game clock, read on every rebuild (every tick), never cached.
     final now = ref.read(gameProvider.notifier).now;
     final g = model.game!;
     final c = ref.read(gameProvider.notifier);
-    String price(String id) => model.products[id]?.price ?? '…';
+    // Prices come from Play. Without them (offline, no Play Store) the
+    // buttons used to say "…" for ever: after a while the shop says so.
+    final storeDown = _timedOut && model.products.isEmpty;
+    String price(String id) =>
+        model.products[id]?.price ?? (_timedOut ? '—' : '…');
     final pending = model.pendingProducts;
 
     Widget product(
@@ -695,7 +734,7 @@ class ShopTab extends ConsumerWidget {
       String key,
       String title,
       String detail,
-      String button,
+      Widget button,
       VoidCallback? onPressed,
     ) => GlowCard(
       key: Key(key),
@@ -715,7 +754,7 @@ class ShopTab extends ConsumerWidget {
             key: Key('$key-go'),
             semanticLabel: title,
             onPressed: onPressed,
-            child: Text(button),
+            child: button,
           ),
         ],
       ),
@@ -736,6 +775,38 @@ class ShopTab extends ConsumerWidget {
       children: [
         Text('Treasures', style: baloo(18, weight: 700)),
         const SizedBox(height: 6),
+        if (storeDown) ...[
+          GlowCard(
+            key: const Key('store-unavailable'),
+            child: Row(
+              children: [
+                const Icon(Icons.cloud_off_rounded, color: Palette.textDim),
+                const SizedBox(width: 10),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text('Store unavailable', style: baloo(15, weight: 700)),
+                      Text(
+                        'Prices could not be loaded. Check your connection '
+                        'and try again.',
+                        style: baloo(12, color: Palette.textDim),
+                      ),
+                    ],
+                  ),
+                ),
+                const SizedBox(width: 8),
+                PopButton(
+                  key: const Key('store-retry'),
+                  semanticLabel: 'Try loading the store again',
+                  onPressed: () => setState(_arm),
+                  child: const Text('Retry'),
+                ),
+              ],
+            ),
+          ),
+          const SizedBox(height: 8),
+        ],
         if (Engine.starterPackOffered(g, now)) ...[
           product(
             'starter_pack',
@@ -781,7 +852,7 @@ class ShopTab extends ConsumerWidget {
           canBoost
               ? 'Doubles all earnings, even while away. Stacks to ${Balance.boostMaxHours.toInt()} h.'
               : 'Boost is full (${Balance.boostMaxHours.toInt()} h).',
-          '${Balance.boostStarCost} ★',
+          starPrice(Balance.boostStarCost),
           canBoost && g.stars >= Balance.boostStarCost
               ? c.boostWithStars
               : null,
@@ -791,7 +862,7 @@ class ShopTab extends ConsumerWidget {
           'warp-short',
           'Time warp, 1 hour',
           'Earn ${fmt(warpShort)} now.',
-          '${Balance.timeWarpShortStars} ★',
+          starPrice(Balance.timeWarpShortStars),
           g.stars >= Balance.timeWarpShortStars
               ? () => c.timeWarp(long: false)
               : null,
@@ -801,7 +872,7 @@ class ShopTab extends ConsumerWidget {
           'warp-long',
           'Time warp, 4 hours',
           'Earn ${fmt(warpLong)} now.',
-          '${Balance.timeWarpLongStars} ★',
+          starPrice(Balance.timeWarpLongStars),
           g.stars >= Balance.timeWarpLongStars
               ? () => c.timeWarp(long: true)
               : null,
@@ -813,7 +884,7 @@ class ShopTab extends ConsumerWidget {
           'boost-ad',
           '2x boost, ${Balance.boostHours.toInt()} hours',
           'Watch a short ad.',
-          adLabel,
+          Text(adLabel),
           canBoost ? c.boostWithAd : null,
         ),
         const SizedBox(height: 8),
@@ -821,7 +892,7 @@ class ShopTab extends ConsumerWidget {
           'stars-ad',
           '${Balance.freeStarsPerAd} free stars',
           '$adsLeft left today.',
-          adLabel,
+          Text(adLabel),
           adsLeft > 0 ? c.freeStarsWithAd : null,
         ),
         const SizedBox(height: 16),
@@ -841,6 +912,16 @@ class ShopTab extends ConsumerWidget {
     );
   }
 }
+
+/// A price in stars: the amount and the star icon.
+Widget starPrice(int stars) => Text.rich(
+  TextSpan(
+    children: [
+      TextSpan(text: '$stars '),
+      iconSpan('cur_star', size: 15),
+    ],
+  ),
+);
 
 /// The dream jar: fills with stars as you play; from 20 stars it can be
 /// opened with a small purchase (stars plus a rare helper card).
@@ -931,7 +1012,16 @@ class _DreamJarCard extends ConsumerWidget {
               onPressed: canOpen && loaded
                   ? ref.read(gameProvider.notifier).buyDreamJar
                   : null,
-              child: Text(canOpen ? price : 'From\n${DreamJar.openMinimum}★'),
+              child: canOpen
+                  ? Text(price)
+                  : Text.rich(
+                      TextSpan(
+                        children: [
+                          TextSpan(text: 'From\n${DreamJar.openMinimum}'),
+                          iconSpan('cur_star', size: 14),
+                        ],
+                      ),
+                    ),
             ),
         ],
       ),

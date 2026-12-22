@@ -472,3 +472,55 @@ These all stay, tied to stations: towns and their twists, Dawn, moonstones and t
    - A floating "+N/s" shows on that station, and the bottleneck indicator moves.
    - Tier milestones change the building's look.
    - Numbers are secondary to what you see.
+
+### The big map and its districts (owner: "the map is also v small ... scroll up down right left ... factories and sleep walks ... different different things ... progression should happen faster")
+The night town becomes a large world, about 4×3 screens.
+- **Navigation:** drag to pan, pinch to zoom (0.6-1.6×), double-tap to recentre, and a mini-compass that points to the next goal.
+- **Districts:** different districts sit in different places. Each has its own look, its own tap mechanic, its own keeper (automation) and its own visual upgrades. All of them feed the same money, dreamlight.
+- **Locked districts** are visible under drifting mist, with a silhouette and a "?" sign that hints at what's inside ("You hear machines humming…"). Unlocking plays a reveal: the mist rolls back, the camera flies in and Luma explains.
+
+Districts, in unlock order. Target times are for the active player; the casual player can be up to 2× slower.
+
+| # | District | When | Tap / active | Automation | What you see grow |
+|---|---|---|---|---|---|
+| 1 | **Lantern Square** (start) | 0 min | Moon Well: draw moonlight. Looms: spin. Dream Post: send deliveries. | Well-keeper, loom helpers, Postmaster | buckets, bigger wheels, extra floors, more carriers |
+| 2 | **Loomworks** (factory) | about 6 min | Dreams ride conveyor lines through machines (Polisher ×value, Bottler ×batch, Ribboner ×cards chance). Tap a machine to run a cycle; clear jams. | Foremen run lines | belts lengthen, new machines bolt on, chimneys puff |
+| 3 | **Sleepwalk Boulevard** | about 12 min | Sleepwalkers wander. Tap one, then a house, to guide them home for a tip. Every few minutes a sleepwalker parade passes: tap floats for prizes. | Night Usher guides automatically | lamp posts, banners, longer parades |
+| 4 | **Market Square** | about 20 min | Stalls sell dream kinds at prices that drift with demand: pick what to sell. The Request Board (commissions) and the travelling merchant live here. | Stallkeepers sell at the best price | more stalls, awnings, crowds |
+| 5 | **Stargazing Hill** | about 35 min | The Observatory's Library researches over real time, so you choose what to research. Catch falling stars with the telescope. | Astronomer queues research | telescope grows, domes open |
+| 6 | **Nightmare Edge** | about 60 min | Mist creatures creep from the edge. Tap to light ward-lanterns and chase them off, for shards and stars. If ignored, they dim nearby stations. | Wardens keep lanterns lit | the wall of light grows, the mist recedes |
+| 7 | **Moon Gate** | about 90 min | Dawn (the prestige reset) happens here as a sunrise show. Events open here too. | — | the gate's runes light up |
+| 8 | **Harbour City**, **Sky Isles** | day 2+ / day 7 | Towns reached through the Moon Gate at Dawn, each with its own districts and twist (tide dock, wind lift) | per town | per town |
+
+Each district introduces one or two map-moment types:
+- falling stars (Hill);
+- a jammed machine (Loomworks);
+- a lost sleepwalker and the parade (Boulevard);
+- the merchant (Market);
+- mist creatures (Edge).
+
+So the map keeps offering something to tap everywhere.
+
+### Pacing targets for 1.3 (owner: "progression should happen faster")
+- **Unlock cadence:** something genuinely new about every 2-5 min in the first 30 min, and every 10-15 min through the first 2 hours. "New" means a station, district, mechanic, keeper, map-moment type or feature.
+- **Long term:** at least one new thing per session for the first two weeks (the simulation's dull-session check).
+- The 30-day simulation logs every unlock with its time, and test/balance_long_test.dart checks these gaps. The 1.3 report includes the unlock timeline.
+
+### Must-haves from the fun-gap research ("Dreamloom feature research" doc), also in 1.3
+1. **Tap feedback:** every tap gets a sound, a haptic, a squash, particles and a number pop within 0.1 s.
+2. **Music and night ambience:** a lullaby that gains layers as the town grows, plus crickets and wind chimes. Original or CC0 / commercial-OK with no attribution, licences recorded in assets/audio/LICENSES.md. Separate music and sound toggles.
+3. **Dawn feels like a win:** a sunrise scene, moonstones fly to the Moon Tree, and the next night starts with the first keeper already hired.
+4. **A living town:** sleepers are visible in windows, and dream bubbles rise from houses when deliveries land.
+5. **One next goal on screen:** a "Tonight's wish" chip from Luma. Tapping it pans the camera to the place.
+6. **Mystery plots:** misty "?" plots and districts for things not yet open.
+7. **Welcome back as a show:** the camera sweeps over porches full of dreams; one tap collects everything.
+8. **Fair automation:** keepers are always buyable with dreamlight. Cards only boost keepers. The player chooses research.
+9. **A humour pass** on Luma's lines, station text and upgrade names.
+10. **Smooth on cheap phones:** walkers and particles are capped by device speed, with a frame-rate check on the Android 7 emulator.
+
+For the update after 1.3, in ROADMAP.md:
+- a 30-second Night Flight mini-game;
+- timers of different lengths (minutes, hours, days);
+- cosy decorations that raise house pay;
+- 5-step resident stories that end in postcards;
+- later: weather and seasons.

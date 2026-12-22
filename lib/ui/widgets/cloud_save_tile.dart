@@ -29,8 +29,16 @@ class _CloudSaveTileState extends ConsumerState<CloudSaveTile> {
   }
 
   Future<void> _check() async {
-    final available = await _cloud.available();
-    final signedIn = available && await _cloud.signIn();
+    bool available;
+    bool signedIn;
+    try {
+      available = await _cloud.available();
+      signedIn = available && await _cloud.signIn();
+    } catch (_) {
+      // A Play Games error hides the row rather than crashing Settings.
+      available = false;
+      signedIn = false;
+    }
     if (!mounted) return;
     setState(() {
       _available = available;
@@ -39,33 +47,40 @@ class _CloudSaveTileState extends ConsumerState<CloudSaveTile> {
   }
 
   Future<void> _act() async {
+    // A second tap while working would sign in or upload twice.
+    if (_busy) return;
     setState(() => _busy = true);
-    String note;
-    if (!_signedIn) {
-      _signedIn = await _cloud.signIn(interactive: true);
-      note = _signedIn
-          ? 'Signed in. Your town is backed up.'
-          : "Couldn't sign in.";
-    } else {
-      final save = ref.read(servicesProvider).save;
-      final ok = save is CloudBackedSaveService && await save.flush();
-      note = ok
-          ? 'Saved to the cloud.'
-          : "Couldn't reach the cloud. Try later.";
-    }
-    if (_signedIn) {
-      // Sign-in alone uploads nothing; make sure the cloud has this town.
-      final save = ref.read(servicesProvider).save;
-      if (save is CloudBackedSaveService) {
-        await ref.read(gameProvider.notifier).saveNow();
-        await save.flush();
+    const unreachable = "Couldn't reach the cloud. Try later.";
+    var note = unreachable;
+    try {
+      final wasSignedIn = _signedIn;
+      if (!wasSignedIn) _signedIn = await _cloud.signIn(interactive: true);
+      if (!_signedIn) {
+        note = "Couldn't sign in.";
+      } else {
+        // Sign-in alone uploads nothing; make sure the cloud has the
+        // latest of this town.
+        final save = ref.read(servicesProvider).save;
+        var ok = false;
+        if (save is CloudBackedSaveService) {
+          await ref.read(gameProvider.notifier).saveNow();
+          ok = await save.flush();
+        }
+        note = !wasSignedIn
+            ? 'Signed in. Your town is backed up.'
+            : (ok ? 'Saved to the cloud.' : unreachable);
+      }
+    } catch (_) {
+      // A Play Games error: say so; the spinner must never stay for ever.
+      note = unreachable;
+    } finally {
+      if (mounted) {
+        setState(() {
+          _busy = false;
+          _note = note;
+        });
       }
     }
-    if (!mounted) return;
-    setState(() {
-      _busy = false;
-      _note = note;
-    });
   }
 
   @override

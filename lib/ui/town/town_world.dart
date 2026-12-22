@@ -126,12 +126,21 @@ abstract final class TownWorld {
   /// read the townsfolk; shrinks a little if the view is too short for the
   /// whole town, and crops beyond that (short views, like the other tabs,
   /// show the middle of town at nearly the same zoom).
+  /// Logical pixels per world unit at which the townsfolk read well.
+  static const double readableZoom = 2.0;
+
   static TownCamera camera(Size size, double dpr) {
     final physW = size.width * dpr;
     final physH = size.height * dpr;
     final byWidth = physW / 212;
     final byHeight = physH / 172;
-    final k = math.max(math.min(byWidth, byHeight), byWidth * 0.8);
+    // Cropping is only worth it while the whole town would be too small
+    // to read: on a tablet or a landscape window the width rule alone
+    // zoomed in so far that the roofs and the sky were cut off.
+    final k = math.max(
+      math.min(byWidth, byHeight),
+      math.min(byWidth * 0.8, readableZoom * dpr),
+    );
     final artPerLogical = dpr / k;
     final viewW = size.width * artPerLogical;
     final viewH = size.height * artPerLogical;
