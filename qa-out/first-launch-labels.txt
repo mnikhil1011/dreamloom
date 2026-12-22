@@ -1,0 +1,23 @@
+'Dreamlight 0' [126,153][162,216] false
+'0/s' [126,216][170,261] false
+'0' [666,177][692,237] false
+'1' [691,144][817,270] true
+'Friends' [817,144][943,270] true
+'Settings' [943,144][1070,270] true
+'The sleeping town, 1 of 8 dream looms working' [0,275][1080,1307] true
+'x1' [204,1328][372,1454] true
+'x10' [372,1328][540,1454] true
+'x100' [540,1328][708,1454] true
+'Max' [708,1328][876,1454] true
+'Flying dreams  Lv 1\nNext milestone at level 25\n1 per spin • tap to spin' [32,1475][1049,1688] false
+'Spin Flying dreams' [63,1508][210,1655] true
+'Buy 1 levels of Flying dreams\nBuy x1\n5' [786,1508][1017,1655] false
+'Sweet dreams\nUnlock for 75\nUnlock Sweet dreams\nUnlock\n75' [32,1709][1049,1919] false
+'Locked dream\nUnlock for 900\nUnlock Ocean dreams\nUnlock\n900' [32,1940][1049,1996] false
+'Tap Flying dreams to spin your first dream.' [26,1996][1054,2153] true
+'Skip' [875,2012][1043,2138] true
+'Town\nTab 1 of 5' [0,2169][216,2337] true
+'Upgrades\nTab 2 of 5' [216,2169][432,2337] true
+'Helpers\nTab 3 of 5' [432,2169][648,2337] true
+'Dawn\nTab 4 of 5' [648,2169][864,2337] true
+'Shop\nTab 5 of 5' [864,2169][1080,2337] true
