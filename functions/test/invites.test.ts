@@ -128,7 +128,6 @@ for (const backend of backends) {
         const c = await inv.createCode('carol', T0);
         await inv.createCode('bob', T0);
         assert.equal((await inv.applyCode('bob', a, T0)).ok, true);
-        assert.deepEqual(await inv.applyCode('bob', a, T0), { ok: false, reason: 'already-applied' });
         assert.deepEqual(await inv.applyCode('bob', c, T0), { ok: false, reason: 'already-applied' });
       });
 
@@ -140,6 +139,17 @@ for (const backend of backends) {
         assert.deepEqual(await inv.applyCode('dan', a, T0 + ENTRY_WINDOW_MS + 1), {
           ok: false, reason: 'window-closed',
         });
+      });
+
+      it('the same code sent again (a lost answer, retried) is accepted', async () => {
+        const a = await inv.createCode('alice', T0);
+        await inv.createCode('bob', T0);
+        assert.equal((await inv.applyCode('bob', a, T0)).ok, true);
+        assert.deepEqual(await inv.applyCode('bob', a.toLowerCase(), T0 + 5000), {
+          ok: true, inviter: 'alice',
+        });
+        const s = await inv.listRewards('alice', T0 + 6000);
+        assert.equal(s.pending, 1, 'still one friend');
       });
 
       it('a friend who reached Dawn before the code arrived still qualifies', async () => {

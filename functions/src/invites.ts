@@ -89,7 +89,13 @@ export class Invites {
       const referral = await tx.get('referrals', uid);
       const codeDoc = code ? await tx.get('codes', code) : null;
       const installTime = (player?.installTime as number | undefined) ?? now;
-      if (player?.invitedBy || referral) return { ok: false, reason: 'already-applied' };
+      const linkedTo = (referral?.inviter ?? player?.invitedBy) as string | undefined;
+      if (linkedTo) {
+        // The same code again is a retry whose answer was lost (a timeout
+        // after the commit): answer as before, so the app keeps the code.
+        if (codeDoc && codeDoc.owner === linkedTo) return { ok: true, inviter: linkedTo };
+        return { ok: false, reason: 'already-applied' };
+      }
       if (now - installTime > ENTRY_WINDOW_MS) return { ok: false, reason: 'window-closed' };
       if (!code || !codeDoc) return { ok: false, reason: 'invalid' };
       const inviter = codeDoc.owner as string;
