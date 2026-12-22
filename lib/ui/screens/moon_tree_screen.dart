@@ -6,6 +6,7 @@ import 'package:material_ui/material_ui.dart';
 import '../../app/game_controller.dart';
 import '../../app/theme.dart';
 import '../../config/moon_tree.dart';
+import '../../core/number_format.dart';
 import '../../game/engine/engine.dart';
 import '../../game/model/game_state.dart';
 import '../widgets/common.dart';
@@ -172,41 +173,44 @@ class _MoonTreeScreenState extends ConsumerState<MoonTreeScreen>
       ),
       body: Column(
         children: [
-          Padding(
-            padding: const EdgeInsets.fromLTRB(16, 4, 16, 8),
-            child: Column(
-              children: [
-                Text(
-                  open
-                      ? '$owned of ${MoonTree.nodes.length} grown · ${SkillRules.shardsToComplete(g)} shards to bloom fully'
-                      : 'The Moon Tree opens after your first Dawn.',
-                  key: const Key('tree-summary'),
-                  textAlign: TextAlign.center,
-                  style: baloo(13, color: Palette.textDim),
-                ),
-                const SizedBox(height: 6),
-                SoftBar(value: owned / MoonTree.nodes.length),
-                const SizedBox(height: 8),
-                Wrap(
-                  alignment: WrapAlignment.center,
-                  spacing: 10,
-                  runSpacing: 4,
-                  children: [
-                    for (final b in SkillBranch.values)
-                      Row(
-                        mainAxisSize: MainAxisSize.min,
-                        children: [
-                          Icon(b.icon, size: 14, color: b.color),
-                          const SizedBox(width: 3),
-                          Text(
-                            b.label,
-                            style: baloo(12, weight: 700, color: b.color),
-                          ),
-                        ],
-                      ),
-                  ],
-                ),
-              ],
+          ShrinkToFit(
+            maxFraction: 0.25,
+            child: Padding(
+              padding: const EdgeInsets.fromLTRB(16, 4, 16, 8),
+              child: Column(
+                children: [
+                  Text(
+                    open
+                        ? '$owned of ${MoonTree.nodes.length} grown · ${SkillRules.shardsToComplete(g)} shards to bloom fully'
+                        : 'The Moon Tree opens after your first Dawn.',
+                    key: const Key('tree-summary'),
+                    textAlign: TextAlign.center,
+                    style: baloo(13, color: Palette.textDim),
+                  ),
+                  const SizedBox(height: 6),
+                  SoftBar(value: owned / MoonTree.nodes.length),
+                  const SizedBox(height: 8),
+                  Wrap(
+                    alignment: WrapAlignment.center,
+                    spacing: 10,
+                    runSpacing: 4,
+                    children: [
+                      for (final b in SkillBranch.values)
+                        Row(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            Icon(b.icon, size: 14, color: b.color),
+                            const SizedBox(width: 3),
+                            Text(
+                              b.label,
+                              style: baloo(12, weight: 700, color: b.color),
+                            ),
+                          ],
+                        ),
+                    ],
+                  ),
+                ],
+              ),
             ),
           ),
           Expanded(
@@ -542,65 +546,66 @@ class SkillDetailSheet extends ConsumerWidget {
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         SheetTitle(node.name),
+        Flexible(
+          child: SingleChildScrollView(
+            padding: const EdgeInsets.only(right: 8),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Row(
+                  children: [
+                    Icon(node.branch.icon, color: color, size: 18),
+                    const SizedBox(width: 6),
+                    Flexible(
+                      child: Text(
+                        '${node.branch.label} branch · tier ${node.tier}',
+                        style: baloo(13, weight: 700, color: color),
+                      ),
+                    ),
+                  ],
+                ),
+                const SizedBox(height: 10),
+                Text(
+                  node.description,
+                  key: const Key('skill-effect'),
+                  style: baloo(17, weight: 700),
+                ),
+                const SizedBox(height: 10),
+                Text(status, style: baloo(13, color: Palette.textDim)),
+                const SizedBox(height: 4),
+                Text(
+                  'You have ${formatNumber(g.shards.toDouble())} shards.',
+                  style: baloo(12, color: Palette.textDim),
+                ),
+              ],
+            ),
+          ),
+        ),
+        // The price and Grow stay in view however big the text is.
         Padding(
-          padding: const EdgeInsets.only(right: 8),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
+          padding: const EdgeInsets.fromLTRB(0, 14, 8, 0),
+          child: Row(
             children: [
-              Row(
-                children: [
-                  Icon(node.branch.icon, color: color, size: 18),
-                  const SizedBox(width: 6),
-                  Flexible(
-                    child: Text(
-                      '${node.branch.label} branch · tier ${node.tier}',
-                      style: baloo(13, weight: 700, color: color),
-                    ),
-                  ),
-                ],
-              ),
-              const SizedBox(height: 10),
-              Text(
-                node.description,
-                key: const Key('skill-effect'),
-                style: baloo(17, weight: 700),
-              ),
-              const SizedBox(height: 10),
-              Text(status, style: baloo(13, color: Palette.textDim)),
-              const SizedBox(height: 14),
-              Row(
-                children: [
-                  ShardAmount(node.cost, size: 18),
-                  const SizedBox(width: 8),
-                  Expanded(
-                    child: Text(
-                      '(you have ${g.shards})',
-                      style: baloo(12, color: Palette.textDim),
-                    ),
-                  ),
-                  if (state != NodeState.owned)
-                    PopButton(
-                      key: const Key('skill-buy'),
-                      semanticLabel: 'Grow ${node.name}',
-                      color: color,
-                      onPressed: state == NodeState.available
-                          ? () {
-                              if (ref
-                                  .read(gameProvider.notifier)
-                                  .buySkill(node.id)) {
-                                Navigator.of(context).pop(true);
-                              }
-                            }
-                          : null,
-                      child: const Text('Grow'),
-                    )
-                  else
-                    const Icon(
-                      Icons.check_circle_rounded,
-                      color: Palette.moonGold,
-                    ),
-                ],
-              ),
+              ShardAmount(node.cost, size: 18),
+              const Spacer(),
+              if (state != NodeState.owned)
+                PopButton(
+                  key: const Key('skill-buy'),
+                  semanticLabel: 'Grow ${node.name}',
+                  color: color,
+                  onPressed: state == NodeState.available
+                      ? () {
+                          if (ref
+                              .read(gameProvider.notifier)
+                              .buySkill(node.id)) {
+                            Navigator.of(context).pop(true);
+                          }
+                        }
+                      : null,
+                  child: const Text('Grow'),
+                )
+              else
+                const Icon(Icons.check_circle_rounded, color: Palette.moonGold),
             ],
           ),
         ),
