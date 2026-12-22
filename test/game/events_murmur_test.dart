@@ -57,6 +57,51 @@ void main() {
     });
   });
 
+  group('a second event', () {
+    final next = EventDef(
+      id: 'test_next',
+      name: 'Next',
+      currency: 'tokens',
+      startMs: _e.endMs + 7 * Duration.millisecondsPerDay,
+      endMs: _e.endMs + 10 * Duration.millisecondsPerDay,
+      looms: _e.looms,
+      goals: _e.goals,
+      blurb: '',
+    );
+
+    test('joins after an earlier event was settled', () {
+      GameEvents.all.add(next);
+      addTearDown(() => GameEvents.all.remove(next));
+      var s = _joined();
+      expect(s.event!.id, _e.id);
+      // Away until after the first event ended: settled on return.
+      s = EventRules.tick(s, 0.1, _end.add(const Duration(days: 1)));
+      expect(s.event!.id, _e.id);
+      // The next event starts: the player joins it.
+      final during = DateTime.fromMillisecondsSinceEpoch(next.startMs + 1000);
+      s = EventRules.tick(s, 0.1, during);
+      expect(s.event?.id, next.id);
+      expect(s.event!.goalsReached, 0);
+      expect(s.event!.looms.first.level, 1);
+    });
+
+    test('an unsettled old event is settled, then the new one joined', () {
+      GameEvents.all.add(next);
+      addTearDown(() => GameEvents.all.remove(next));
+      var s = _withLooms(_joined(), [
+        const EventLoom(level: 10, hasHelper: true),
+        const EventLoom(),
+        const EventLoom(),
+        const EventLoom(),
+      ]);
+      final during = DateTime.fromMillisecondsSinceEpoch(next.startMs + 1000);
+      s = EventRules.tick(s, 0.1, during);
+      s = EventRules.tick(s, 0.1, during);
+      expect(s.event?.id, next.id);
+      expect(s.stats.eventGoals, greaterThan(0));
+    });
+  });
+
   group('playing the event', () {
     test('ticking during the event joins it with the first loom', () {
       final s = _joined();
