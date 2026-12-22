@@ -18,12 +18,14 @@ class UiZoom extends StatelessWidget {
   /// Shortest side where tablets start.
   static const double tabletFrom = 600;
 
-  /// The zoom for a screen of [size]: 1.2 at 600 dp, growing to 1.5 at
-  /// 750 dp and wider.
+  /// The zoom for a screen of [size]: from 1.2 to 1.5, as much as keeps
+  /// at least a 480 x 640 dp layout (a landscape tablet keeps room for the
+  /// town and the list).
   static double factorFor(Size size) {
-    final s = size.shortestSide;
-    if (s < tabletFrom) return 1;
-    return (s / 500).clamp(1.2, 1.5);
+    if (size.shortestSide < tabletFrom) return 1;
+    final w = size.width / 480;
+    final h = size.height / 640;
+    return (w < h ? w : h).clamp(1.2, 1.5);
   }
 
   @override

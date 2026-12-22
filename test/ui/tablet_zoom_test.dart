@@ -10,9 +10,11 @@ void main() {
   test('zoom by screen size', () {
     expect(UiZoom.factorFor(const Size(412, 915)), 1);
     expect(UiZoom.factorFor(const Size(915, 412)), 1);
-    expect(UiZoom.factorFor(const Size(600, 960)), 1.2);
+    expect(UiZoom.factorFor(const Size(600, 960)), 1.25);
+    expect(UiZoom.factorFor(const Size(884, 1104)), 1.5);
     expect(UiZoom.factorFor(const Size(800, 1280)), 1.5);
-    expect(UiZoom.factorFor(const Size(1280, 800)), 1.5);
+    expect(UiZoom.factorFor(const Size(1280, 800)), 1.25);
+    expect(UiZoom.factorFor(const Size(1024, 600)), 1.2);
   });
 
   Future<double> buyHeight(WidgetTester tester, Size size) async {

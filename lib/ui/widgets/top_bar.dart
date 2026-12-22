@@ -72,7 +72,10 @@ class TopBar extends ConsumerWidget {
             ),
             const GameIcon('cur_star', size: 20),
             const SizedBox(width: 3),
-            Flexible(
+            // Capped rather than Flexible: a Flexible took half the spare
+            // width on wide screens and left it empty after Settings.
+            ConstrainedBox(
+              constraints: const BoxConstraints(maxWidth: 72),
               child: FittedBox(
                 fit: BoxFit.scaleDown,
                 alignment: Alignment.centerLeft,
