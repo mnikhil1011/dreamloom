@@ -799,7 +799,10 @@ class _ShopTabState extends ConsumerState<ShopTab> {
                 PopButton(
                   key: const Key('store-retry'),
                   semanticLabel: 'Try loading the store again',
-                  onPressed: () => setState(_arm),
+                  onPressed: () {
+                    setState(_arm);
+                    ref.read(gameProvider.notifier).reloadProducts();
+                  },
                   child: const Text('Retry'),
                 ),
               ],

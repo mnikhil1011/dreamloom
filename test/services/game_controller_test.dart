@@ -4,6 +4,7 @@ import 'dart:io';
 import 'package:dreamloom/app/game_controller.dart';
 import 'package:dreamloom/config/balance.dart';
 import 'package:dreamloom/config/collections.dart';
+import 'package:dreamloom/config/stations.dart';
 import 'package:dreamloom/core/clock.dart';
 import 'package:dreamloom/game/engine/engine.dart';
 import 'package:dreamloom/game/model/game_state.dart';
@@ -29,6 +30,7 @@ class Harness {
     AdOutcome adOutcome = AdOutcome.earned,
     AdsService? ads,
     bool billingAvailable = true,
+    FakeBilling? store,
     FakeInviteService? invites,
     FakeConsent? consent,
     bool autoTick = false,
@@ -39,7 +41,7 @@ class Harness {
          save == null ? null : encodeSave(withTown(save)),
        ),
        adsService = ads ?? FakeAds(outcome: adOutcome),
-       billing = FakeBilling(isAvailable: billingAvailable),
+       billing = store ?? FakeBilling(isAvailable: billingAvailable),
        invites = invites ?? FakeInviteService(),
        consent = consent ?? FakeConsent() {
     container = ProviderContainer(
@@ -629,7 +631,105 @@ void main() {
     });
   });
 
+  group('stations', () {
+    test('hand cycles at the well and the Post pay through the town', () async {
+      final h = Harness(save: readyGame(start));
+      await h.start();
+      h.c.tapWell();
+      h.c.tapWell(); // a double tap starts one draw
+      expect(h.game.stats.wellDraws, 1);
+      h.c.tapLoom(0);
+      h.play(const Duration(seconds: 3));
+      expect(h.game.porch, greaterThan(0));
+      h.c.tapPost();
+      h.play(const Duration(seconds: 5));
+      expect(h.game.dreamlight, greaterThan(0));
+      expect(h.game.stats.deliveries, 1);
+      expect(h.audio.played, contains(Sfx.tap));
+      h.dispose();
+    });
+
+    test(
+      'keepers, levels, skills and lessons through the controller',
+      () async {
+        final h = Harness(save: readyGame(start, dreamlight: 1e6));
+        await h.start();
+        final saves = h.saveService.saves;
+        h.c.hireKeeper(StationId.well);
+        expect(h.game.well.keeper, isTrue);
+        expect(h.saveService.saves, greaterThan(saves), reason: 'saved');
+        h.c.hireKeeper(StationId.well); // twice: refused, no second charge
+        expect(h.analytics.named(StationEvents.keeperHire).length, 1);
+        final level = h.game.well.level;
+        h.c.upgradeStation(StationId.well);
+        expect(h.game.well.level, level + 1);
+        h.c.useKeeperSkill(StationId.well);
+        expect(h.game.stats.skillsUsed, 1);
+        h.c.useKeeperSkill(StationId.well); // cooling down
+        expect(h.game.stats.skillsUsed, 1);
+        h.c.trainKeeper(StationId.well);
+        expect(h.game.well.keeperLevel, 2);
+        final lesson = Engine.lessonDue(h.game, h.clock.now());
+        expect(lesson, isNotNull);
+        h.c.markLessonSeen(lesson!.id);
+        expect(h.game.seenLessons, contains(lesson.id));
+        expect(h.analytics.named(StationEvents.lessonSeen).length, 1);
+        h.c.markLessonSeen(lesson.id);
+        expect(h.analytics.named(StationEvents.lessonSeen).length, 1);
+        h.dispose();
+      },
+    );
+
+    test('a map moment is tapped once', () async {
+      final h = Harness(save: readyGame(start, dreamlight: 1e9));
+      await h.start();
+      final now = h.clock.now().millisecondsSinceEpoch;
+      h.c.debugSetGame(
+        h.game.copyWith(
+          moments: MomentBoard(
+            active: [
+              MapMoment(
+                seq: 1,
+                kind: MomentKind.sleepwalker,
+                untilMs: now + 20000,
+                sinceMs: now,
+              ),
+            ],
+            nextMs: now + 60000,
+            seq: 1,
+          ),
+        ),
+      );
+      final before = h.game.dreamlight;
+      h.c.tapMoment(1);
+      h.c.tapMoment(1);
+      expect(h.game.dreamlight, greaterThan(before));
+      expect(h.game.stats.momentsCaught, 1);
+      expect(h.analytics.named(StationEvents.momentTap).length, 1);
+      h.dispose();
+    });
+  });
+
   group('purchases', () {
+    test('Retry loads the store again, once for a double tap', () async {
+      final store = _FlakyBilling();
+      final h = Harness(save: readyGame(start), store: store);
+      await h.start();
+      expect(h.model.products, isEmpty, reason: 'the store was down');
+      store.up = true;
+      final first = h.c.reloadProducts();
+      final second = h.c.reloadProducts();
+      await Future.wait([first, second]);
+      expect(store.loads, 1, reason: 'one load for the double tap');
+      expect(h.model.products.length, 7);
+      // A store that is still down leaves the shop as it was.
+      store.up = false;
+      await h.c.reloadProducts();
+      expect(store.loads, 1);
+      expect(h.model.products.length, 7);
+      h.dispose();
+    });
+
     test('purchased: granted, saved, acknowledged, logged', () async {
       final h = Harness(save: readyGame(start));
       await h.start();
@@ -1521,5 +1621,23 @@ class _SlowCodeInvites extends FakeInviteService {
   Future<String?> ensureCode() async {
     await _gate.future;
     return super.ensureCode();
+  }
+}
+
+/// A store that answers only once [up] (and counts product loads).
+class _FlakyBilling extends FakeBilling {
+  _FlakyBilling() : super(isAvailable: true);
+
+  bool up = false;
+  int loads = 0;
+
+  @override
+  Future<bool> get available async => up;
+
+  @override
+  Future<List<ProductInfo>> loadProducts(Set<String> ids) async {
+    loads++;
+    await Future<void>.delayed(Duration.zero);
+    return super.loadProducts(ids);
   }
 }

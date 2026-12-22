@@ -9,6 +9,7 @@ import '../config/collections.dart';
 import '../config/content.dart';
 import '../config/events.dart';
 import '../config/moon_tree.dart';
+import '../config/stations.dart';
 import '../config/towns.dart';
 import '../game/engine/economy.dart';
 import '../game/engine/engine.dart';
@@ -60,6 +61,24 @@ abstract final class ContentEvents {
   static const achievementClaim = 'achievement_claim';
   static const eventGoal = 'event_goal';
   static const journalOpen = 'journal_open';
+}
+
+/// Analytics events of the town's stations, districts, map moments and
+/// lessons.
+abstract final class StationEvents {
+  static const stationLevel = 'station_level';
+  static const keeperHire = 'keeper_hire';
+  static const keeperTrain = 'keeper_train';
+  static const keeperSkill = 'keeper_skill';
+  static const carrierBuy = 'carrier_buy';
+  static const machineBuy = 'machine_buy';
+  static const lanternLight = 'lantern_light';
+  static const marketFeature = 'market_feature';
+  static const researchStart = 'research_start';
+  static const researchRush = 'research_rush';
+  static const momentTap = 'moment_tap';
+  static const lessonSeen = 'lesson_seen';
+  static const unlock = 'town_unlock';
 }
 
 enum RevealKind { card, dream, duplicate, goal }
@@ -359,6 +378,16 @@ class GameController extends Notifier<AppModel> {
       _set(after);
       if (after.tutorialStep != before.tutorialStep) _logTutorial(after);
       _revealTick(before, after);
+      if (!identical(after.unlocked, before.unlocked)) {
+        // Something new opened in town: log it and keep it.
+        for (final id in after.unlocked.difference(before.unlocked)) {
+          _logStation(StationEvents.unlock, {
+            'unlock_id': id,
+            'minutes': (now.millisecondsSinceEpoch - after.installMs) ~/ 60000,
+          });
+        }
+        unawaited(_save());
+      }
       if (_manualSpinFinished(before, after)) {
         // The payoff of a tap: a soft chime, no buzz.
         unawaited(_s.audio.play(Sfx.collect));
@@ -416,7 +445,9 @@ class GameController extends Notifier<AppModel> {
         _welcomeBackParts.clear();
       }
       _welcomeBackParts.add(report);
-      _set(game.copyWith(lastSeenMs: now.millisecondsSinceEpoch));
+      // The stocks move to where the absence left them now; the
+      // dreamlight waits for Collect.
+      _set(Engine.settleOffline(game, report, now));
       state = state.copyWith(
         welcomeBack: open == null ? report : open.plus(report),
       );
@@ -547,6 +578,158 @@ class GameController extends Notifier<AppModel> {
         'upgrade_id': '${Engine.loomDef(game, i).id}_$n',
       }),
     );
+  }
+
+  // ------------------------------------------------------------- stations
+
+  void _logStation(String event, Map<String, Object> params) =>
+      unawaited(_s.analytics.logEvent(event, params));
+
+  /// A hand draw at the Moon Well.
+  void tapWell() {
+    if (_apply((g) => Engine.tapWell(g, _now))) _feedback(Sfx.tap);
+  }
+
+  /// A hand-sent delivery round from the Dream Post.
+  void tapPost() {
+    if (_apply((g) => Engine.tapPost(g, _now))) _feedback(Sfx.tap);
+  }
+
+  /// Runs the Loomworks line by hand for a while.
+  void runLine() {
+    if (_apply((g) => Engine.runLine(g, _now))) _feedback(Sfx.tap);
+  }
+
+  /// Buys one level of station [id] (the well, the Post or a district
+  /// building).
+  void upgradeStation(StationId id) {
+    if (!_apply((g) => Engine.buyStationLevel(g, id, _now))) return;
+    _feedback(Sfx.buy);
+    _logStation(StationEvents.stationLevel, {
+      'station': id.name,
+      'level': game.station(id).level,
+    });
+  }
+
+  void buyCarrier() {
+    if (!_apply((g) => Engine.buyCarrier(g, _now))) return;
+    _feedback(Sfx.buy);
+    _logStation(StationEvents.carrierBuy, {
+      'carriers': game.post.carriers,
+      'speed': game.post.speed,
+    });
+  }
+
+  void buyCarrierSpeed() {
+    if (!_apply((g) => Engine.buySpeed(g, _now))) return;
+    _feedback(Sfx.buy);
+    _logStation(StationEvents.carrierBuy, {
+      'carriers': game.post.carriers,
+      'speed': game.post.speed,
+    });
+  }
+
+  void buyMachine(Machine m) {
+    if (!_apply((g) => Engine.buyMachine(g, m, _now))) return;
+    _feedback(Sfx.buy);
+    _logStation(StationEvents.machineBuy, {
+      'machine': m.name,
+      'level': game.station(StationId.works).track(m),
+    });
+  }
+
+  void hireKeeper(StationId id) {
+    if (!_apply((g) => Engine.hireKeeper(g, id, _now))) return;
+    _feedback(Sfx.helper, strong: true);
+    _logStation(StationEvents.keeperHire, {'station': id.name});
+    unawaited(_save());
+  }
+
+  void trainKeeper(StationId id) {
+    if (!_apply((g) => Engine.trainKeeper(g, id, _now))) return;
+    _feedback(Sfx.buy);
+    _logStation(StationEvents.keeperTrain, {
+      'station': id.name,
+      'level': game.station(id).keeperLevel,
+    });
+  }
+
+  /// Well surge, Loom rush or Post express.
+  void useKeeperSkill(StationId id) {
+    if (!_apply((g) => Engine.useKeeperSkill(g, id, _now))) return;
+    _feedback(Sfx.milestone, strong: true);
+    _logStation(StationEvents.keeperSkill, {'station': id.name});
+  }
+
+  void lightLantern(StationId id) {
+    if (!_apply((g) => Engine.lightLantern(g, id, _now))) return;
+    _feedback(Sfx.collect);
+    _logStation(StationEvents.lanternLight, {'station': id.name});
+  }
+
+  /// Features dream kind (loom) [loom] at the Market.
+  void setFeatured(int loom) {
+    if (!_apply((g) => Engine.setFeatured(g, loom))) return;
+    _feedback(Sfx.tap);
+    _logStation(StationEvents.marketFeature, {
+      'loom_id': Engine.loomDef(game, loom).id,
+    });
+  }
+
+  void startResearch(String id) {
+    if (!_apply((g) => Engine.startResearch(g, id, _now))) return;
+    _feedback(Sfx.buy);
+    _logStation(StationEvents.researchStart, {'research_id': id});
+    unawaited(_save());
+  }
+
+  void rushResearch() {
+    final id = game.research.activeId;
+    final cost = StationRules.rushCost(game, _now);
+    if (id == null || cost == null) return;
+    if (!_apply((g) => Engine.rushResearch(g, _now))) return;
+    _feedback(Sfx.purchase, strong: true);
+    _logStation(StationEvents.researchRush, {'research_id': id, 'stars': cost});
+    unawaited(_save());
+  }
+
+  // ----------------------------------------------------------- map moments
+
+  /// Taps a map moment (MomentView.seq): a falling star, a sleepwalker, a
+  /// jam, the merchant's offer, a townsperson, a parade float, mist, the
+  /// nightmare or the lucid bubble.
+  void tapMoment(int seq) {
+    if (seq == MomentView.nightmareSeq) return tapNightmare();
+    if (seq == MomentView.lucidSeq) return tapLucid();
+    final view = [
+      for (final m in Engine.moments(game, _now))
+        if (m.seq == seq) m,
+    ];
+    if (view.isEmpty) return;
+    final before = game;
+    if (!_apply((g) => Engine.tapMoment(g, seq, _now))) return;
+    final kind = view.first.kind;
+    if (kind == MomentKind.merchant) {
+      _revealCards(before, game, view.first.rarity);
+    }
+    _feedback(
+      kind == MomentKind.jammedLoom ? Sfx.tap : Sfx.collect,
+      strong: kind == MomentKind.merchant,
+    );
+    _logStation(StationEvents.momentTap, {'kind': kind.name});
+  }
+
+  /// Waves a moment away (the merchant's offer, a townsperson).
+  void dismissMoment(int seq) =>
+      _apply((g) => Engine.dismissMoment(g, seq, _now));
+
+  // -------------------------------------------------------------- lessons
+
+  /// Marks Luma's lesson [id] as seen (see Engine.lessonDue).
+  void markLessonSeen(String id) {
+    if (!_apply((g) => Engine.markLessonSeen(g, id))) return;
+    _logStation(StationEvents.lessonSeen, {'lesson_id': id});
+    unawaited(_save());
   }
 
   void buyGlobalUpgrade() {
@@ -1138,6 +1321,24 @@ class GameController extends Notifier<AppModel> {
   /// start a second flow, which Play refuses with an error message (or,
   /// for a product just bought, "already owned").
   bool _buying = false;
+  bool _reloadingProducts = false;
+
+  /// Loads the store's products again (the shop's Retry on "Store
+  /// unavailable"). A double tap loads once.
+  Future<void> reloadProducts() async {
+    if (_reloadingProducts || _disposed) return;
+    _reloadingProducts = true;
+    try {
+      if (!await _s.billing.available) return;
+      final products = await _s.billing.loadProducts(Engine.allProducts);
+      if (_disposed) return;
+      state = state.copyWith(products: {for (final p in products) p.id: p});
+    } catch (e, st) {
+      unawaited(_s.analytics.recordError(e, st, reason: 'billing_reload'));
+    } finally {
+      _reloadingProducts = false;
+    }
+  }
 
   Future<void> buyProduct(String id) async {
     if (_buying) return;
