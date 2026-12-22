@@ -137,17 +137,47 @@ Cloud save is off until the build has a Play Games project id:
 Without the id the app runs exactly as before: saves stay on the phone and
 Settings shows no Cloud save row. The APK smoke check covers both.
 
-## Test builds: one fixed test key (do this once)
-Test builds are signed with a throwaway key, never the Play key. Without a
-fixed one, every CI run makes a new key, so Android refuses to install a test
-build over the previous one: you have to uninstall first and lose progress.
-To keep one test key for all future test builds:
-1. On any computer with Java, run:
-   `keytool -genkeypair -keystore test.jks -alias dreamloom-test -storepass dreamloom-test -keypass dreamloom-test -keyalg RSA -keysize 2048 -validity 10000 -dname "CN=Dreamloom test"`
-2. Run `base64 -w0 test.jks` (macOS: `base64 -i test.jks`) and copy the output.
-3. In GitHub, open the repo, then Settings > Secrets and variables > Actions >
-   New repository secret. Name it `TEST_KEYSTORE_B64` and paste the output.
-4. Delete test.jks if you like. The secret is enough, and the passwords are
-   intentionally fixed because the key is only for test builds.
-After that, the next test build needs one last uninstall. Every test build
-after it installs over the last and keeps progress.
+## Test builds: one fixed, public test key
+Test builds are signed with one fixed test key, so each test build installs
+over the last and keeps progress. That way testers and friends can update
+without losing anything.
+
+- **Where it lives:** `android/test-signing/dreamloom-test-public.jks`
+  (alias and both passwords `dreamloom-test`). Certificate SHA-256:
+  `24:19:2F:B3:AE:11:11:23:E2:58:CC:2D:16:40:34:ED:C6:A6:D2:89:B0:B4:AB:17:3F:66:87:55:3D:D0:49:45`.
+- **This key is public.** The repo is public, so anyone can sign an APK with
+  it that installs as an update over a Dreamloom *test* build and reads its
+  save. The owner accepted this so test builds can be shared without a
+  laptop. Install test builds only from this repo's releases.
+- **Never for the Play Store.** Store builds use the separate upload key
+  (above). Three guards stop a mix-up:
+  - `build.gradle.kts` refuses a release key file under `test-signing/`;
+  - `release.yml` fails if the APK carries this certificate;
+  - `test-apk.yml` fails if a test build carries any other certificate.
+- **Optional override:** the `TEST_KEYSTORE_B64` Actions secret, if set,
+  replaces the committed file. It must hold this same key
+  (`base64 -w0 android/test-signing/dreamloom-test-public.jks`), or test
+  builds stop installing over each other.
+
+### Updating a test build and keeping progress
+- **Phone already has 1.2.1 or older:** uninstall it once before installing
+  1.3. Those builds used a per-run key, so Android refuses 1.3 as an update.
+  That one uninstall loses the old progress, unless cloud save is on.
+- **From 1.3 on:** download the new APK and install it over the old one.
+  Android keeps the app's data, and the save loads in the new version.
+- **What makes that work:**
+  - Every test build is signed with the same fixed test key.
+  - versionCode always goes up: major×10000 + minor×100 + patch, from the
+    build number you type, so 1.3 is 10300 and 1.3.1 is 10301. Never reuse
+    or lower a number.
+  - The save file carries `schemaVersion`. Every format change adds a step
+    to `saveMigrations` in `lib/services/save_service.dart`, so any older
+    save loads in any newer version. Tests keep a save fixture for every format
+    version (`test/fixtures/saves/`) and load each one in the current build.
+- **Going back to an older version is not supported.** Android refuses to
+  install a lower versionCode over a newer one; uninstalling first wipes the
+  progress. If an older build ever reads a newer save (via cloud save, say),
+  it ignores fields it doesn't know.
+- **Store builds** are signed with the Play key, so a test build and the
+  Play Store version can't update each other. That is expected: testers
+  uninstall the test build once when moving to the store version.

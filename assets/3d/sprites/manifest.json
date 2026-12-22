@@ -4659,11 +4659,11 @@
  },
  "halodrift_idle_0": {
   "file": "companions/halodrift_idle_0.png",
-  "w": 121,
-  "h": 88,
+  "w": 122,
+  "h": 98,
   "anchor": [
    66,
-   106
+   114
   ],
   "ppu": 240,
   "glow": true,
@@ -4672,11 +4672,11 @@
  },
  "halodrift_idle_1": {
   "file": "companions/halodrift_idle_1.png",
-  "w": 98,
-  "h": 106,
+  "w": 121,
+  "h": 99,
   "anchor": [
    66,
-   129
+   120
   ],
   "ppu": 240,
   "glow": true,
@@ -4685,11 +4685,11 @@
  },
  "halodrift_idle_2": {
   "file": "companions/halodrift_idle_2.png",
-  "w": 99,
-  "h": 106,
+  "w": 122,
+  "h": 99,
   "anchor": [
    66,
-   129
+   120
   ],
   "ppu": 240,
   "glow": true,
@@ -4699,10 +4699,10 @@
  "halodrift_idle_3": {
   "file": "companions/halodrift_idle_3.png",
   "w": 121,
-  "h": 88,
+  "h": 98,
   "anchor": [
    66,
-   106
+   114
   ],
   "ppu": 240,
   "glow": true,
@@ -4711,11 +4711,11 @@
  },
  "halodrift_idle_4": {
   "file": "companions/halodrift_idle_4.png",
-  "w": 101,
-  "h": 104,
+  "w": 121,
+  "h": 98,
   "anchor": [
    66,
-   116
+   108
   ],
   "ppu": 240,
   "glow": true,
@@ -4724,11 +4724,11 @@
  },
  "halodrift_idle_5": {
   "file": "companions/halodrift_idle_5.png",
-  "w": 97,
-  "h": 107,
+  "w": 120,
+  "h": 98,
   "anchor": [
    66,
-   119
+   108
   ],
   "ppu": 240,
   "glow": true,
@@ -4737,11 +4737,11 @@
  },
  "halodrift_portrait": {
   "file": "companions/halodrift_portrait.png",
-  "w": 417,
-  "h": 531,
+  "w": 529,
+  "h": 422,
   "anchor": [
    294,
-   664
+   555
   ],
   "ppu": 900,
   "glow": true,

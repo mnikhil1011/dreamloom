@@ -2,8 +2,8 @@
 # phone to try the game, and attaches it to a GitHub pre-release.
 # Run it by hand from the Actions tab ("Test APK" > Run workflow).
 #
-# The only secret it reads is TEST_KEYSTORE_B64, a throwaway key just for
-# test builds (never the Play key). The APK uses Google's test ad IDs, and has Firebase off (no dart-defines). It is
+# It is signed with the public test key in android/test-signing/ (or the
+# same key from the optional TEST_KEYSTORE_B64 secret), never the Play key. The APK uses Google's test ad IDs, and has Firebase off (no dart-defines). It is
 # built in release mode so it runs as smoothly as the store version will.
 # Nothing is published unless that exact APK opens on Android 7, 11, 14, 15, 16 and 17
 # emulators (apk-smoke.yml).
@@ -30,6 +30,21 @@ jobs:
           N: ${{ inputs.number }}
         run: |
           case "$N" in ''|*[!0-9.]*) echo "number must be digits and dots"; exit 1;; esac
+      # Android installs an update over the old app only if the signing key
+      # matches and versionCode is not lower. versionCode = major*10000 +
+      # minor*100 + patch, so 1.2.1 -> 10201 and 1.3 -> 10300.
+      - name: Version code from the build number
+        env:
+          N: ${{ inputs.number }}
+        run: |
+          IFS=. read -r a b c rest <<< "$N"
+          if [ -n "$rest" ] || [ "${b:-0}" -gt 99 ] || [ "${c:-0}" -gt 99 ]; then
+            echo "number must be major[.minor[.patch]] with minor and patch below 100"; exit 1
+          fi
+          code=$(( 10#${a:-0} * 10000 + 10#${b:-0} * 100 + 10#${c:-0} ))
+          echo "BUILD_NAME=$N" >> "$GITHUB_ENV"
+          echo "BUILD_CODE=$code" >> "$GITHUB_ENV"
+          echo "versionName $N, versionCode $code"
       - uses: actions/setup-java@v5
         with:
           distribution: temurin
@@ -45,9 +60,11 @@ jobs:
           test ! -e config/release.env
       - run: flutter pub get
       - run: flutter test
-      # The fixed test key lets each test build install over the last.
-      # Without the secret, a throwaway per-run key is used and the phone
-      # must uninstall the previous test build first.
+      # Every test build is signed with the same fixed test key, so each one
+      # installs over the last and keeps progress. The key is committed
+      # (android/test-signing/) and therefore public: test builds only,
+      # never Play. The TEST_KEYSTORE_B64 secret, if set, overrides it and
+      # must hold the same key.
       - name: Fixed test signing key
         env:
           TEST_KEYSTORE_B64: ${{ secrets.TEST_KEYSTORE_B64 }}
@@ -55,14 +72,21 @@ jobs:
           if [ -n "$TEST_KEYSTORE_B64" ]; then
             echo "$TEST_KEYSTORE_B64" | base64 -d > "$RUNNER_TEMP/test.jks"
             echo "DREAMLOOM_TEST_KEYSTORE=$RUNNER_TEMP/test.jks" >> "$GITHUB_ENV"
-            echo "Signed with the fixed test key."
+            echo "Signed with the test key from the secret."
           else
-            echo "::warning::No TEST_KEYSTORE_B64 secret: signed with a per-run key, so this build won't install over the previous test build. See RELEASE.md 'Test builds'."
+            echo "DREAMLOOM_TEST_KEYSTORE=$GITHUB_WORKSPACE/android/test-signing/dreamloom-test-public.jks" >> "$GITHUB_ENV"
+            echo "Signed with the committed public test key."
           fi
       - name: Build the APK (test key, test ads, Firebase off)
         run: |
-          flutter build apk --release
+          flutter build apk --release --build-name "$BUILD_NAME" --build-number "$BUILD_CODE"
           tool/check_apk.sh build/app/outputs/flutter-apk/app-release.apk
+      # Same certificate every time, or the build won't install over the last.
+      - name: Signed with the fixed test key
+        run: |
+          got=$(tool/apk_cert.sh build/app/outputs/flutter-apk/app-release.apk)
+          echo "certificate SHA-256: $got"
+          test "$got" = "24192fb3ae111123e258cc2d164034edc6a6d289b0b4ab173f6687553dd04945"
       - uses: actions/upload-artifact@v5
         with:
           name: test-apk

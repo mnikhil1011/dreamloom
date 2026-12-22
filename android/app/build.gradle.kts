@@ -54,9 +54,10 @@ android {
         resValue("string", "game_services_project_id", playGamesAppId)
     }
 
-    // Test builds: one fixed throwaway key (from the TEST_KEYSTORE_B64
-    // Actions secret, decoded to a temp file by test-apk.yml), so each test
-    // build installs over the last and keeps progress. Never the Play key.
+    // Test builds: one fixed, PUBLIC test key (android/test-signing/, or the
+    // same key from the TEST_KEYSTORE_B64 secret), set by test-apk.yml, so
+    // each test build installs over the last and keeps progress. It is
+    // public, so it must never sign a Play build: see the check below.
     val testKeystore = System.getenv("DREAMLOOM_TEST_KEYSTORE")?.let { file(it) }
     signingConfigs {
         if (testKeystore != null && testKeystore.exists()) {
@@ -68,6 +69,9 @@ android {
             }
         }
         if (hasReleaseKey) {
+            require(!keyProperties.getProperty("storeFile").orEmpty().contains("test-signing")) {
+                "The public test key must never sign a release build."
+            }
             create("release") {
                 storeFile = file(keyProperties.getProperty("storeFile"))
                 storePassword = keyProperties.getProperty("storePassword")

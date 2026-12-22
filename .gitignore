@@ -61,3 +61,5 @@ functions/lib/
 qa-playtest/
 qa-playtest-log.txt
 assets/3d/sprites/**/*.png
+# The public test-build key (RELEASE.md "Test builds"). Never the Play key.
+!android/test-signing/dreamloom-test-public.jks

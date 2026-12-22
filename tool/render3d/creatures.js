@@ -309,8 +309,10 @@ export function companion(opt) {
     if (kind === 'halodrift') {
       add(f, sph(0.13, 24, 18), M(0xbfd8ff, { em: 0x6f9ae0, ei: 0.3 }), [0, 0, 0], { glow: 0.2 });
       add(f, cone(0.1, 0.3, 16), M(0xbfd8ff, { em: 0x6f9ae0, ei: 0.25 }), [0, -0.2, -0.04], { rot: [Math.PI + 0.2, 0, 0], glow: 0.15 });
-      const ring = grp(f, [0, 0, 0], [deg(70), ph, deg(20)]); add(ring, tor(0.24, 0.012, 6, 40), G(0xfff0c0, 1.4), [0, 0, 0], { glow: true });
-      for (let i = 0; i < 3; i++) add(ring, sph(0.018, 8, 6), G(0xffffff, 1.5), [Math.cos(i * 2.1) * 0.24, Math.sin(i * 2.1) * 0.24, 0], { glow: true });
+      // A Saturn-style ring with a fixed, nearly flat tilt, so it never passes
+      // edge-on across the face; the motes orbit along it instead.
+      const ring = grp(f, [0, -0.06, 0], [deg(-58), 0, deg(10)]); add(ring, tor(0.24, 0.012, 6, 40), G(0xfff0c0, 1.4), [0, 0, 0], { glow: true });
+      for (let i = 0; i < 3; i++) add(ring, sph(0.018, 8, 6), G(0xffffff, 1.5), [Math.cos(i * 2.1 + ph) * 0.24, Math.sin(i * 2.1 + ph) * 0.24, 0], { glow: true });
       eyesSimple(f, [0, 0.01, 0.12], 0.02, 0.045, { closed: true }); blush(f, [0, -0.025, 0.115], 0.018, 0.07); smile(f, [0, -0.035, 0.125], 0.013);
     }
     if (kind === 'starwing') add(f, extrude(star(0.15, 0.085, 5), 0.08, 0.035), M(0xc8c0f8, { em: 0x8f80e0, ei: 0.3 }), [0, 0, 0], { glow: 0.2 });
