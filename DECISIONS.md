@@ -547,3 +547,29 @@ Each minigame lives in a building that you build in a district and then upgrade.
 **Next updates:** Night Flight, then Conveyor Sort, Constellation Trace and Haggle. They are listed in ROADMAP.md.
 
 Engine side: each minigame has a definition (building, unlock, plays, recharge, reward table by tier) and state (plays left, recharge time, best score). `finishMinigame(id, score)` pays out once per play; double-finish is guarded. The simulation's active player plays the limited games daily at an average score, so rewards are balanced against the 30-day targets.
+
+### Workers and pets (owner: "we also have workers and pets and all right")
+**Workers** are the people of the town, and every one of them is visible on the map with its own look and level badge:
+- keepers at the stations;
+- carriers on the lanes;
+- foremen in the Loomworks;
+- the Night Usher on the Boulevard;
+- stallkeepers in the Market;
+- the astronomer;
+- wardens on the Edge.
+
+Helper cards are their portraits: card rarity shows as a coloured scarf, and the level shows on a badge over their head. A keeper's look changes at levels 5, 10 and 25: a new hat, a tool, then a glowing trim.
+
+**Pets** are dream creatures, original designs:
+- **Getting one:** brew a tamed nightmare in Bottle the Nightmare, then let it sleep a night in the **Pet Nook** (a small building in Nightmare Edge). It wakes as a pet: the nightmare turns sweet.
+- **Pets in 1.3:**
+  - Puddlemoth (+5% moonlight);
+  - Snorebat (Post deliveries carry +1);
+  - Velvet Gloom (+10% offline time cap);
+  - Hiccup Wisp (map moments appear 10% more often);
+  - Pillowbeast (keeper skills recharge 10% faster);
+  - Glimmerling (+5% rare-dream luck).
+- **Your active pet:** you choose one. It follows you around the map, trotting where the camera looks, and its bonus applies. The others nap in the Pet Nook.
+- **Feeding:** spending a pet's favourite dream kind on it raises its level from 1 to 5, which raises its bonus.
+- **In 1.3:** the six pets, hatching, one active pet that follows the camera, feeding and levels, and a simple Pet Nook screen.
+- **Next update:** cosmetic variants (colours and accessories from events and rare sets), more pets (from other minigames and towns), petting animations, and pets helping at stations.
