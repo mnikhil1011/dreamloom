@@ -3,6 +3,7 @@ import 'ads_service.dart';
 import 'analytics_service.dart';
 import 'audio_service.dart';
 import 'billing_service.dart';
+import 'cloud_save.dart';
 import 'consent_service.dart';
 import 'device_services.dart';
 import 'invite_service.dart';
@@ -23,6 +24,7 @@ class Services {
     required this.haptics,
     required this.share,
     required this.invites,
+    this.cloud = const NoCloudSave(),
     this.storeUrl = defaultStoreUrl,
     this.autoTick = true,
   });
@@ -42,6 +44,7 @@ class Services {
     HapticsService? haptics,
     ShareService? share,
     InviteService? invites,
+    CloudSave? cloud,
     bool autoTick = false,
   }) => Services(
     clock: clock ?? FakeClock(DateTime(2027, 3, 10, 12)),
@@ -55,6 +58,7 @@ class Services {
     haptics: haptics ?? FakeHaptics(),
     share: share ?? FakeShare(),
     invites: invites ?? FakeInviteService(),
+    cloud: cloud ?? const NoCloudSave(),
     autoTick: autoTick,
   );
 
@@ -69,6 +73,10 @@ class Services {
   final HapticsService haptics;
   final ShareService share;
   final InviteService invites;
+
+  /// Play Games saved games. The save service keeps it up to date; the
+  /// settings screen uses it to sign in.
+  final CloudSave cloud;
 
   /// Play Store link used when sharing an invite.
   final String storeUrl;

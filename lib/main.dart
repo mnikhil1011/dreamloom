@@ -23,6 +23,7 @@ import 'services/real/firebase_analytics_service.dart';
 import 'services/real/firebase_invites.dart';
 import 'services/real/play_billing.dart';
 import 'services/real/ump_consent.dart';
+import 'services/cloud_save.dart';
 import 'services/save_service.dart';
 import 'services/services.dart';
 
@@ -91,10 +92,18 @@ Future<void> main() async {
   final AnalyticsService analytics = firebase
       ? FirebaseAnalyticsService()
       : const DebugAnalytics();
+  final cloud = PlayGamesCloudSave();
   final services = Services(
     clock: const SystemClock(),
     random: DartRandomSource(),
-    save: FileSaveService(getApplicationDocumentsDirectory),
+    // On the phone first; a copy in Play Games saved games when signed in.
+    save: CloudBackedSaveService(
+      local: FileSaveService(getApplicationDocumentsDirectory),
+      cloud: cloud,
+      clock: const SystemClock(),
+      resetFlag: FileResetFlag(getApplicationDocumentsDirectory),
+    ),
+    cloud: cloud,
     analytics: analytics,
     ads: AdMobAds(),
     consent: UmpConsent(

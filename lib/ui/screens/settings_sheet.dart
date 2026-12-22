@@ -5,6 +5,7 @@ import '../../app/game_controller.dart';
 import '../../app/links.dart';
 import '../../app/theme.dart';
 import '../../game/engine/engine.dart';
+import '../widgets/cloud_save_tile.dart';
 import '../widgets/common.dart';
 import 'credits_screen.dart';
 import 'dialogs.dart';
@@ -78,6 +79,7 @@ class _SettingsSheetState extends ConsumerState<SettingsSheet> {
                 st.scientific,
                 (v) => c.updateSettings((s) => s.copyWith(scientific: v)),
               ),
+              const CloudSaveTile(),
               const Divider(),
               if (c.privacyOptionsRequired)
                 ListTile(

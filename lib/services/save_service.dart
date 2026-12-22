@@ -79,7 +79,7 @@ GameState decodeSave(String text) {
 
 String encodeSave(GameState s) => jsonEncode(s.toJson());
 
-enum SaveSource { main, temp, backup, none }
+enum SaveSource { main, temp, backup, cloud, none }
 
 class LoadResult {
   const LoadResult(this.state, this.source, {this.errors = const []});

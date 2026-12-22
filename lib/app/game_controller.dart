@@ -13,6 +13,7 @@ import '../services/analytics_service.dart';
 import '../services/audio_service.dart';
 import '../services/billing_service.dart';
 import '../services/invite_service.dart';
+import '../services/cloud_save.dart';
 import '../services/save_service.dart';
 import '../services/services.dart';
 
@@ -266,6 +267,9 @@ class GameController extends Notifier<AppModel> {
     _stopTicker();
     _set(Engine.touch(game, _now));
     await _save();
+    // Keep the cloud copy fresh when the player leaves.
+    final save = _s.save;
+    if (save is CloudBackedSaveService) unawaited(save.flush());
   }
 
   /// App came back: credit the time away.
