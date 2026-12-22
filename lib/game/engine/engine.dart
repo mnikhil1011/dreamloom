@@ -488,7 +488,6 @@ abstract final class Engine {
       globalUpgrades: 0,
       lastDawnMs: nowMs,
       lastSeenMs: nowMs,
-      highTideCycle: -1,
       commissions: List.unmodifiable([
         for (final c in s.commissions)
           if (c.town == target) c,
