@@ -34,6 +34,8 @@ Baseline (main @ 2c6173c): format, analyze and all 353 tests green.
 | 20 | Medium (latent) | 1.3 world / memory | `SpriteBank`: a sprite that fails to decode (missing or corrupt asset, or out of memory) made `ensure()` throw an uncaught error (fatal in Crashlytics), and the images already decoded for that pack leaked. | PR #19 (`qa/fix-sprite-pack-load-failure`) |
 | 21 | Low | 1.3 audio / Settings | The Music switch was shown, but no `MusicService` is created anywhere, so it does nothing. Hidden until music is wired in, with a test that keeps them in step. | PR #20 (`qa/fix-music-toggle-does-nothing`) |
 | 22 | Low (latent) | 1.3 intro | Luma's intro restarted its picture drift on every MediaQuery change (bars or keyboard under edge-to-edge), so the picture snapped back mid-pan. | PR #21 (`qa/fix-intro-kenburns-restart`) |
+| 23 | Medium | Minigames / companions | Bottle the Nightmare (every 4 min) pays a tamed nightmare at silver and gold, but the Companion Nook holds 3 (8 h each). When it's full the engine drops the reward, and the result card silently left it out. It now says the Nook is full. Builder's choice: turn the overflow into essence, or warn before a play. | PR #23 (`qa/fix-bottle-nook-full`) |
+| 24 | Medium | Minigames / exploit | The running score isn't saved. Killing the app mid-run and choosing "continue" within 30 min starts a fresh run on the same spent play, so a limited Nightmare Run (3 a day, the big rewards) can be retried until gold. Fix needs the score (or a "finished at kill" marker) in the save: builder's engine and model. | Reported to builder |
 | 9 | Info | Cheats | Moving the clock forward (or back, then forward) credits up to the offline cap, and boosts end by wall-clock time. Usual for offline idle games; chest is protected against going backwards. | Accepted |
 
 ### Checked and fine
@@ -87,6 +89,9 @@ Gap analysis against the top idle games: `TODO.md` (PR #15).
 
 ### Round 5 (22 Dec, 1.3 pieces on main @ 59aa16e)
 Reviewed the world sprite system (SpriteBank, budgets, FrameBudget), Luma's intro and guide, and music and ambience. Findings 20–22. Checked and fine: the per-district memory budgets (the builder's perf test holds the low-quality budget); FrameBudget steps quality slowly, so one hiccup doesn't change it; the intro evicts its 4 frames on dispose. Still to wire (not bugs yet): the world, intro, guide and MusicService aren't used by the app yet, and nothing chooses `SpriteQuality` from the phone's RAM, so it defaults to `normal`. Check again when they're integrated, then playtest 1.3 as a new player.
+
+### Round 6 (22 Dec, minigames and companions, main @ f2c6c54)
+Reviewed `MinigameRules` (build and upgrade, plays and recharge, clock moved back, pay-once, forfeit after 30 min), the play session and result card, and `CompanionRules` (hatch, duplicates to levels or essence, active slots, feeding, waking at Dawn). Findings 23–24. Checked and fine: finish pays exactly once (double tap, back, close); recharge restarts when the clock moves back; feeding checks both costs; duplicates at max level become essence. README refreshed for 1.3 (PR #22). The repo is public on purpose for now (owner).
 
 ### Test coverage added
 - #6: randomized engine invariants (5 seeds × 3,000 random actions incl.
