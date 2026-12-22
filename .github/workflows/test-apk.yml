@@ -2,8 +2,8 @@
 # phone to try the game, and attaches it to a GitHub pre-release.
 # Run it by hand from the Actions tab ("Test APK" > Run workflow).
 #
-# The only secret it reads is TEST_KEYSTORE_B64, a throwaway key just for
-# test builds (never the Play key). The APK uses Google's test ad IDs, and has Firebase off (no dart-defines). It is
+# It is signed with the public test key in android/test-signing/ (or the
+# same key from the optional TEST_KEYSTORE_B64 secret), never the Play key. The APK uses Google's test ad IDs, and has Firebase off (no dart-defines). It is
 # built in release mode so it runs as smoothly as the store version will.
 # Nothing is published unless that exact APK opens on Android 7, 11, 14, 15, 16 and 17
 # emulators (apk-smoke.yml).
@@ -15,10 +15,6 @@ on:
       number:
         description: 'Test build number (the release is named "Test build N"), e.g. 3 or 1.1'
         required: true
-      allow_per_run_key:
-        description: 'Publish even without the TEST_KEYSTORE_B64 secret (the build will not install over earlier test builds)'
-        type: boolean
-        default: false
 
 permissions:
   contents: read
@@ -64,9 +60,11 @@ jobs:
           test ! -e config/release.env
       - run: flutter pub get
       - run: flutter test
-      # The fixed test key lets each test build install over the last.
-      # Without the secret, a throwaway per-run key is used and the phone
-      # must uninstall the previous test build first.
+      # Every test build is signed with the same fixed test key, so each one
+      # installs over the last and keeps progress. The key is committed
+      # (android/test-signing/) and therefore public: test builds only,
+      # never Play. The TEST_KEYSTORE_B64 secret, if set, overrides it and
+      # must hold the same key.
       - name: Fixed test signing key
         env:
           TEST_KEYSTORE_B64: ${{ secrets.TEST_KEYSTORE_B64 }}
@@ -74,17 +72,21 @@ jobs:
           if [ -n "$TEST_KEYSTORE_B64" ]; then
             echo "$TEST_KEYSTORE_B64" | base64 -d > "$RUNNER_TEMP/test.jks"
             echo "DREAMLOOM_TEST_KEYSTORE=$RUNNER_TEMP/test.jks" >> "$GITHUB_ENV"
-            echo "Signed with the fixed test key."
-          elif [ "${{ inputs.allow_per_run_key }}" = "true" ]; then
-            echo "::warning::No TEST_KEYSTORE_B64 secret: signed with a per-run key, so this build won't install over the previous test build. See RELEASE.md 'Test builds'."
+            echo "Signed with the test key from the secret."
           else
-            echo "::error::No TEST_KEYSTORE_B64 secret. Test builds must use the fixed test key so they install over each other and keep progress. Add the secret (RELEASE.md 'Test builds'), or re-run with allow_per_run_key."
-            exit 1
+            echo "DREAMLOOM_TEST_KEYSTORE=$GITHUB_WORKSPACE/android/test-signing/dreamloom-test-public.jks" >> "$GITHUB_ENV"
+            echo "Signed with the committed public test key."
           fi
       - name: Build the APK (test key, test ads, Firebase off)
         run: |
           flutter build apk --release --build-name "$BUILD_NAME" --build-number "$BUILD_CODE"
           tool/check_apk.sh build/app/outputs/flutter-apk/app-release.apk
+      # Same certificate every time, or the build won't install over the last.
+      - name: Signed with the fixed test key
+        run: |
+          got=$(tool/apk_cert.sh build/app/outputs/flutter-apk/app-release.apk)
+          echo "certificate SHA-256: $got"
+          test "$got" = "24192fb3ae111123e258cc2d164034edc6a6d289b0b4ab173f6687553dd04945"
       - uses: actions/upload-artifact@v5
         with:
           name: test-apk

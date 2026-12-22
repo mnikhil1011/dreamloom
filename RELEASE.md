@@ -137,24 +137,27 @@ Cloud save is off until the build has a Play Games project id:
 Without the id the app runs exactly as before: saves stay on the phone and
 Settings shows no Cloud save row. The APK smoke check covers both.
 
-## Test builds: one fixed test key (do this once)
-Test builds are signed with a throwaway key, never the Play key. Without a
-fixed one, every CI run makes a new key, so Android refuses to install a test
-build over the previous one: you have to uninstall first and lose progress.
-To keep one test key for all future test builds:
-1. On any computer with Java, run:
-   `keytool -genkeypair -keystore test.jks -alias dreamloom-test -storepass dreamloom-test -keypass dreamloom-test -keyalg RSA -keysize 2048 -validity 10000 -dname "CN=Dreamloom test"`
-2. Run `base64 -w0 test.jks` (macOS: `base64 -i test.jks`) and copy the output.
-3. In GitHub, open the repo, then Settings > Secrets and variables > Actions >
-   New repository secret. Name it `TEST_KEYSTORE_B64` and paste the output.
-4. Delete test.jks if you like. The secret is enough, and the passwords are
-   intentionally fixed because the key is only for test builds.
-After that, the next test build needs one last uninstall. Every test build
-after it installs over the last and keeps progress.
+## Test builds: one fixed, public test key
+Test builds are signed with one fixed test key, so each test build installs
+over the last and keeps progress. That way testers and friends can update
+without losing anything.
 
-From 1.3 on, the Test APK workflow stops with an error if the secret is
-missing, so a per-run key can't slip out by mistake. To publish one anyway,
-tick `allow_per_run_key` when you start the run.
+- **Where it lives:** `android/test-signing/dreamloom-test-public.jks`
+  (alias and both passwords `dreamloom-test`). Certificate SHA-256:
+  `24:19:2F:B3:AE:11:11:23:E2:58:CC:2D:16:40:34:ED:C6:A6:D2:89:B0:B4:AB:17:3F:66:87:55:3D:D0:49:45`.
+- **This key is public.** The repo is public, so anyone can sign an APK with
+  it that installs as an update over a Dreamloom *test* build and reads its
+  save. The owner accepted this so test builds can be shared without a
+  laptop. Install test builds only from this repo's releases.
+- **Never for the Play Store.** Store builds use the separate upload key
+  (above). Three guards stop a mix-up:
+  - `build.gradle.kts` refuses a release key file under `test-signing/`;
+  - `release.yml` fails if the APK carries this certificate;
+  - `test-apk.yml` fails if a test build carries any other certificate.
+- **Optional override:** the `TEST_KEYSTORE_B64` Actions secret, if set,
+  replaces the committed file. It must hold this same key
+  (`base64 -w0 android/test-signing/dreamloom-test-public.jks`), or test
+  builds stop installing over each other.
 
 ### Updating a test build and keeping progress
 - **Phone already has 1.2.1 or older:** uninstall it once before installing
