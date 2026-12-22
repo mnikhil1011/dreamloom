@@ -507,9 +507,11 @@ abstract final class Engine {
   ]);
 
   /// A new night's looms, with the Head start and Morning crew perks.
+  /// The first loom's helper always stays, so a Dawn followed by time away
+  /// never pays nothing (playtest: "I lost everything").
   static List<LoomState> _nightStartLooms(GameState s) {
     final start = Perks.startLevels(s);
-    final crew = Perks.value(s, PerkEffect.startHelpers).round();
+    final crew = math.max(1, Perks.value(s, PerkEffect.startHelpers).round());
     return List.unmodifiable([
       for (var i = 0; i < Towns.all.first.looms.length; i++)
         LoomState(

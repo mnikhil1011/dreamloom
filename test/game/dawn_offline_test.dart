@@ -38,10 +38,23 @@ void main() {
       final after = Engine.dawn(ready(), t0);
       expect(after.looms[0].level, Balance.startingFirstLoomLevel);
       expect(after.looms.skip(1).every((l) => l.level == 0), isTrue);
-      expect(after.looms.every((l) => !l.hasHelper && l.upgrades == 0), isTrue);
+      expect(after.looms.every((l) => l.upgrades == 0), isTrue);
+      // The first loom's helper stays; every other helper goes home.
+      expect(after.looms[0].hasHelper, isTrue);
+      expect(after.looms[0].running, isTrue);
+      expect(after.looms.skip(1).every((l) => !l.hasHelper), isTrue);
       expect(after.globalUpgrades, 0);
       expect(after.dreamlight, Balance.startingDreamlight);
       expect(after.runEarned, 0);
+    });
+
+    test('time away right after a Dawn still pays (first helper stays)', () {
+      final after = Engine.dawn(ready(), t0);
+      final report = Engine.computeOffline(
+        after.copyWith(lastSeenMs: ms(t0)),
+        t0.add(const Duration(hours: 3)),
+      );
+      expect(report.earned, greaterThan(0));
     });
 
     test('keeps moonstones, stars, golden_loom, remove_ads and more', () {

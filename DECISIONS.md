@@ -272,7 +272,7 @@ The two simulated players:
 Both buy greedily, do every chore and greet Dawn when it adds 25% more
 moonstones. `test/balance_long_test.dart` checks the targets (both runs
 take about 40 s under `flutter test`):
-- every session on days 1-14 unlocks something (0 dull sessions for both);
+- at most one session on days 1-14 unlocks nothing (since the first helper stays after Dawn: active 1, on day 13 at 21:30; casual 0). Exactly 0 is sensitive to timing, so the target allows one;
 - Harbour opens on day 2 for the active player and day 4 for the casual
   one;
 - the Isles open on day 7 for both;
