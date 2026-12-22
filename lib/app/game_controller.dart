@@ -1149,15 +1149,21 @@ class GameController extends Notifier<AppModel> {
     }
   }
 
+  /// Counts purchase events that changed the game, so Restore can tell
+  /// whether it found anything (the game itself changes with every tick).
+  int _purchaseChanges = 0;
+
   Future<void> restorePurchases() async {
     try {
-      final before = game;
+      final before = _purchaseChanges;
       await _s.billing.restore();
       // Restored events arrive on the stream; give them a moment.
       await Future<void>.delayed(Duration.zero);
       if (_disposed) return;
       _say(
-        identical(before, game) ? Messages.nothingToRestore : Messages.restored,
+        _purchaseChanges == before
+            ? Messages.nothingToRestore
+            : Messages.restored,
       );
     } catch (e, st) {
       unawaited(_s.analytics.recordError(e, st, reason: 'restore'));
@@ -1172,6 +1178,7 @@ class GameController extends Notifier<AppModel> {
       case PurchaseStatus.purchased:
         final before = game;
         _set(Engine.grantPurchase(before, e.productId, e.token, _now));
+        if (!identical(before, game)) _purchaseChanges++;
         _revealCards(before, game, DreamJar.bonusCard);
         state = state.copyWith(pendingProducts: pending);
         final changed = !identical(before, game);
@@ -1204,6 +1211,7 @@ class GameController extends Notifier<AppModel> {
         // granted, so grant it in full once by token, then complete it.
         final before = game;
         _set(Engine.grantPurchase(before, e.productId, e.token, _now));
+        if (!identical(before, game)) _purchaseChanges++;
         _revealCards(before, game, DreamJar.bonusCard);
         final saved = await _save();
         if (_disposed) return;
@@ -1212,6 +1220,7 @@ class GameController extends Notifier<AppModel> {
       case PurchaseStatus.restored:
         final before = game;
         _set(Engine.restoreOwned(before, [e.productId]));
+        if (!identical(before, game)) _purchaseChanges++;
         final saved = await _save();
         if (_disposed) return;
         if (!identical(before, game)) {

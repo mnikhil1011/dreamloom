@@ -1230,6 +1230,18 @@ void main() {
       expect(saves, greaterThan(0), reason: 'the pause save was skipped');
       container.dispose();
     });
+
+    test(
+      'Restore with nothing missing says so, even while the game ticks',
+      () async {
+        final h = Harness(save: readyGame(start));
+        await h.start();
+        h.billing.onRestore = () => h.play(const Duration(seconds: 1));
+        await h.c.restorePurchases();
+        expect(h.model.message, Messages.nothingToRestore);
+        h.dispose();
+      },
+    );
   });
 }
 
