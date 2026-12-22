@@ -1,0 +1,276 @@
+=== [16:10:08] install
+Performing Streamed Install
+Success
+=== [16:10:25] 0. let the emulator settle
+=== [16:11:11] 1. first launch (cold)
+Starting: Intent { cmp=com.dreamloom.idle/.MainActivity }
+Status: ok
+Activity: com.dreamloom.idle/.MainActivity
+ThisTime: 606
+TotalTime: 606
+WaitTime: 621
+Complete
+=== [16:11:26]   process alive
+=== [16:11:26] 2. play the tutorial by tapping (about 5 minutes)
+=== [16:12:56]   town ready 90 s after the first screenshot
+=== [16:12:56]   loom at '', buy at ''
+=== [16:12:58]   (no 'Unlock' on screen)
+=== [16:12:59]   (no 'Unlock' on screen)
+=== [16:13:01]   (no 'Unlock' on screen)
+=== [16:13:02]   (no 'Unlock' on screen)
+=== [16:13:05]   Dreamlight 0
+=== [16:13:06]   (no 'Unlock' on screen)
+=== [16:13:07]   (no 'Unlock' on screen)
+=== [16:13:09]   (no 'Unlock' on screen)
+=== [16:13:10]   (no 'Unlock' on screen)
+=== [16:13:13]   Dreamlight 0
+=== [16:13:14]   (no 'Unlock' on screen)
+=== [16:13:16]   (no 'Unlock' on screen)
+=== [16:13:17]   (no 'Unlock' on screen)
+=== [16:13:18]   (no 'Unlock' on screen)
+=== [16:13:21]   Dreamlight 0
+=== [16:13:22]   (no 'Unlock' on screen)
+=== [16:13:24]   (no 'Unlock' on screen)
+=== [16:13:25]   (no 'Unlock' on screen)
+=== [16:13:26]   (no 'Unlock' on screen)
+=== [16:13:29]   Dreamlight 0
+=== [16:13:30]   (no 'Unlock' on screen)
+=== [16:13:32]   (no 'Unlock' on screen)
+=== [16:13:33]   (no 'Unlock' on screen)
+=== [16:13:35]   (no 'Unlock' on screen)
+=== [16:13:37]   Dreamlight 0
+=== [16:13:39]   (no 'Unlock' on screen)
+=== [16:13:40]   (no 'Unlock' on screen)
+=== [16:13:41]   (no 'Unlock' on screen)
+=== [16:13:43]   (no 'Unlock' on screen)
+=== [16:13:45]   Dreamlight 0
+=== [16:13:47]   (no 'Unlock' on screen)
+=== [16:13:48]   (no 'Unlock' on screen)
+=== [16:13:49]   (no 'Unlock' on screen)
+=== [16:13:51]   (no 'Unlock' on screen)
+=== [16:13:54]   Dreamlight 0
+=== [16:13:55]   (no 'Unlock' on screen)
+=== [16:13:56]   (no 'Unlock' on screen)
+=== [16:13:58]   (no 'Unlock' on screen)
+=== [16:13:59]   (no 'Unlock' on screen)
+=== [16:14:02]   Dreamlight 0
+=== [16:14:03]   (no 'Unlock' on screen)
+=== [16:14:05]   (no 'Unlock' on screen)
+=== [16:14:06]   (no 'Unlock' on screen)
+=== [16:14:07]   (no 'Unlock' on screen)
+=== [16:14:10]   Dreamlight 0
+=== [16:14:11]   (no 'Unlock' on screen)
+=== [16:14:13]   (no 'Unlock' on screen)
+=== [16:14:14]   (no 'Unlock' on screen)
+=== [16:14:16]   (no 'Unlock' on screen)
+=== [16:14:18]   Dreamlight 0
+=== [16:14:20]   (no 'Unlock' on screen)
+=== [16:14:21]   (no 'Unlock' on screen)
+=== [16:14:22]   (no 'Unlock' on screen)
+=== [16:14:24]   (no 'Unlock' on screen)
+=== [16:14:26]   Dreamlight 0
+=== [16:14:28]   (no 'Unlock' on screen)
+=== [16:14:29]   (no 'Unlock' on screen)
+=== [16:14:30]   (no 'Unlock' on screen)
+=== [16:14:32]   (no 'Unlock' on screen)
+=== [16:14:34]   Dreamlight 0
+=== [16:14:36]   (no 'Unlock' on screen)
+=== [16:14:37]   (no 'Unlock' on screen)
+=== [16:14:39]   (no 'Unlock' on screen)
+=== [16:14:40]   (no 'Unlock' on screen)
+=== [16:14:43]   Dreamlight 0
+=== [16:14:44]   (no 'Unlock' on screen)
+=== [16:14:45]   (no 'Unlock' on screen)
+=== [16:14:47]   (no 'Unlock' on screen)
+=== [16:14:48]   (no 'Unlock' on screen)
+=== [16:14:51]   Dreamlight 0
+=== [16:14:52]   (no 'Unlock' on screen)
+=== [16:14:54]   (no 'Unlock' on screen)
+=== [16:14:55]   (no 'Unlock' on screen)
+=== [16:14:56]   (no 'Unlock' on screen)
+=== [16:14:59]   Dreamlight 0
+=== [16:15:00]   (no 'Unlock' on screen)
+=== [16:15:02]   (no 'Unlock' on screen)
+=== [16:15:03]   (no 'Unlock' on screen)
+=== [16:15:05]   (no 'Unlock' on screen)
+=== [16:15:08]   Dreamlight 0
+=== [16:15:09]   (no 'Unlock' on screen)
+=== [16:15:10]   (no 'Unlock' on screen)
+=== [16:15:12]   (no 'Unlock' on screen)
+=== [16:15:13]   (no 'Unlock' on screen)
+=== [16:15:16]   Dreamlight 0
+=== [16:15:17]   (no 'Unlock' on screen)
+=== [16:15:19]   (no 'Unlock' on screen)
+=== [16:15:20]   (no 'Unlock' on screen)
+=== [16:15:21]   (no 'Unlock' on screen)
+=== [16:15:24]   Dreamlight 0
+=== [16:15:25]   (no 'Unlock' on screen)
+=== [16:15:27]   (no 'Unlock' on screen)
+=== [16:15:28]   (no 'Unlock' on screen)
+=== [16:15:30]   (no 'Unlock' on screen)
+=== [16:15:32]   Dreamlight 0
+=== [16:15:34]   (no 'Unlock' on screen)
+=== [16:15:35]   (no 'Unlock' on screen)
+=== [16:15:37]   (no 'Unlock' on screen)
+=== [16:15:38]   (no 'Unlock' on screen)
+=== [16:15:41]   Dreamlight 0
+=== [16:15:42]   (no 'Unlock' on screen)
+=== [16:15:43]   (no 'Unlock' on screen)
+=== [16:15:45]   (no 'Unlock' on screen)
+=== [16:15:46]   (no 'Unlock' on screen)
+=== [16:15:49]   Dreamlight 0
+=== [16:15:50]   (no 'Unlock' on screen)
+=== [16:15:52]   (no 'Unlock' on screen)
+=== [16:15:53]   (no 'Unlock' on screen)
+=== [16:15:54]   (no 'Unlock' on screen)
+=== [16:15:57]   Dreamlight 0
+=== [16:15:59]   (no 'Unlock' on screen)
+=== [16:16:00]   (no 'Unlock' on screen)
+=== [16:16:02]   (no 'Unlock' on screen)
+=== [16:16:03]   (no 'Unlock' on screen)
+=== [16:16:06]   Dreamlight 0
+=== [16:16:07]   (no 'Unlock' on screen)
+=== [16:16:08]   (no 'Unlock' on screen)
+=== [16:16:10]   (no 'Unlock' on screen)
+=== [16:16:11]   (no 'Unlock' on screen)
+=== [16:16:14]   Dreamlight 0
+=== [16:16:15]   (no 'Unlock' on screen)
+=== [16:16:17]   (no 'Unlock' on screen)
+=== [16:16:18]   (no 'Unlock' on screen)
+=== [16:16:20]   (no 'Unlock' on screen)
+=== [16:16:22]   Dreamlight 0
+=== [16:16:24]   (no 'Unlock' on screen)
+=== [16:16:25]   (no 'Unlock' on screen)
+=== [16:16:27]   (no 'Unlock' on screen)
+=== [16:16:28]   (no 'Unlock' on screen)
+=== [16:16:31]   Dreamlight 0
+=== [16:16:32]   (no 'Unlock' on screen)
+=== [16:16:34]   (no 'Unlock' on screen)
+=== [16:16:35]   (no 'Unlock' on screen)
+=== [16:16:37]   (no 'Unlock' on screen)
+=== [16:16:39]   Dreamlight 0
+=== [16:16:41]   (no 'Unlock' on screen)
+=== [16:16:42]   (no 'Unlock' on screen)
+=== [16:16:44]   (no 'Unlock' on screen)
+=== [16:16:45]   (no 'Unlock' on screen)
+=== [16:16:48]   Dreamlight 0
+=== [16:16:49]   (no 'Unlock' on screen)
+=== [16:16:51]   (no 'Unlock' on screen)
+=== [16:16:52]   (no 'Unlock' on screen)
+=== [16:16:54]   (no 'Unlock' on screen)
+=== [16:16:57]   Dreamlight 0
+=== [16:16:58]   (no 'Unlock' on screen)
+=== [16:16:59]   (no 'Unlock' on screen)
+=== [16:17:01]   (no 'Unlock' on screen)
+=== [16:17:02]   (no 'Unlock' on screen)
+=== [16:17:05]   Dreamlight 0
+=== [16:17:07]   (no 'Unlock' on screen)
+=== [16:17:08]   (no 'Unlock' on screen)
+=== [16:17:09]   (no 'Unlock' on screen)
+=== [16:17:11]   (no 'Unlock' on screen)
+=== [16:17:14]   Dreamlight 0
+=== [16:17:15]   (no 'Unlock' on screen)
+=== [16:17:17]   (no 'Unlock' on screen)
+=== [16:17:18]   (no 'Unlock' on screen)
+=== [16:17:19]   (no 'Unlock' on screen)
+=== [16:17:22]   Dreamlight 0
+=== [16:17:23]   (no 'Unlock' on screen)
+=== [16:17:25]   (no 'Unlock' on screen)
+=== [16:17:26]   (no 'Unlock' on screen)
+=== [16:17:28]   (no 'Unlock' on screen)
+=== [16:17:31]   Dreamlight 0
+=== [16:17:32]   (no 'Unlock' on screen)
+=== [16:17:33]   (no 'Unlock' on screen)
+=== [16:17:35]   (no 'Unlock' on screen)
+=== [16:17:36]   (no 'Unlock' on screen)
+=== [16:17:39]   Dreamlight 0
+=== [16:17:40]   (no 'Unlock' on screen)
+=== [16:17:42]   (no 'Unlock' on screen)
+=== [16:17:43]   (no 'Unlock' on screen)
+=== [16:17:45]   (no 'Unlock' on screen)
+=== [16:17:48]   Dreamlight 0
+=== [16:17:49]   (no 'Unlock' on screen)
+=== [16:17:50]   (no 'Unlock' on screen)
+=== [16:17:52]   (no 'Unlock' on screen)
+=== [16:17:53]   (no 'Unlock' on screen)
+=== [16:17:56]   Dreamlight 0
+=== [16:18:00]   (no 'Helpers' on screen)
+=== [16:18:08]   tapped 'Upgrades' at 324 2190
+=== [16:18:13]   tapped 'Town' at 540 1053
+=== [16:18:17]   Dreamlight 0
+=== [16:18:17] 3. rapid taps on one spot (40 taps, no delay)
+=== [16:18:26]   process alive
+=== [16:18:26] 3b. kill with Welcome back open, before Collect
+=== [16:19:51]   Dreamlight 0
+=== [16:20:06]   after reopen: Dreamlight 0
+=== [16:20:08]   (no 'Collect' on screen)
+=== [16:20:10]   Dreamlight 0
+=== [16:20:10] 4. every tab
+=== [16:20:13]   tapped 'Town' at 540 1053
+=== [16:20:19]   tapped 'Upgrades' at 324 2190
+=== [16:20:25]   (no 'Helpers' on screen)
+=== [16:20:31]   tapped 'Dawn' at 756 2190
+=== [16:20:38]   tapped 'Shop' at 972 2190
+=== [16:20:43]   tapped 'Town' at 540 1053
+=== [16:20:44]   (no 'Achievements' on screen)
+=== [16:20:50]   (no 'Friends' on screen)
+=== [16:20:55]   (no 'Settings' on screen)
+=== [16:20:59] 5. kill and reopen
+=== [16:21:11]   process alive
+=== [16:21:11] 6. home, background 75 s, return (welcome back needs helpers)
+=== [16:22:33]   process alive
+=== [16:22:33] 7. clock forward 3 hours while backgrounded
+Tue Dec 22 19:22:35 UTC 2026
+=== [16:22:42]   process alive
+=== [16:22:42] 8. clock back 6 hours while running
+Tue Dec 22 13:22:42 UTC 2026
+=== [16:22:49]   process alive
+=== [16:22:59]   process alive
+=== [16:22:59] 9. airplane mode
+=== [16:23:12]   process alive
+=== [16:23:14]   tapped 'Shop' at 972 2190
+=== [16:23:17]   (no 'Watch ad' on screen)
+=== [16:23:27]   process alive
+=== [16:23:28]   (no 'Restore purchases' on screen)
+=== [16:23:34]   process alive
+=== [16:23:36]   tapped 'Friends' at 880 142
+=== [16:23:41]   (no 'Share' on screen)
+=== [16:23:42]   (no 'Invite' on screen)
+=== [16:23:47]   process alive
+=== [16:23:56] 10. rotation (app is portrait-locked)
+=== [16:24:01]   process alive
+=== [16:24:03] 11. font scale 1.6 and 2.0
+=== [16:24:08]   process alive
+=== [16:24:09]   tapped 'Shop' at 972 2190
+=== [16:24:18]   process alive
+=== [16:24:19]   tapped 'Town' at 540 1053
+=== [16:24:25] 12. small screen 480x854 @ 240dpi (320 dp wide)
+=== [16:24:31]   process alive
+=== [16:24:32]   tapped 'Upgrades' at 144 707
+=== [16:24:37]   tapped 'Shop' at 432 707
+=== [16:24:41]   tapped 'Dawn' at 336 707
+=== [16:24:45] 13. tablet 1600x2560 @ 320dpi
+=== [16:24:51]   process alive
+=== [16:24:53]   tapped 'Town' at 800 1136
+=== [16:25:00] 14. low memory: trim-memory signals
+=== [16:25:03]   process alive
+=== [16:25:06] 15. process death in background, return from recents
+=== [16:25:18]   process alive
+=== [16:25:18] 16. monkey: 4000 random events, 30 ms apart
+Events injected: 4000
+:Sending rotation degree=0, persist=false
+:Dropped: keys=1 pointers=6 trackballs=0 flips=15 rotations=0
+## Network stats: elapsed time=44109ms (0ms mobile, 0ms wifi, 44109ms not connected)
+// Monkey finished
+=== [16:26:11]   process alive
+=== [16:26:11] 17. second monkey with seed 7, faster
+Events injected: 3000
+:Sending rotation degree=0, persist=false
+:Dropped: keys=0 pointers=13 trackballs=0 flips=5 rotations=0
+## Network stats: elapsed time=26162ms (0ms mobile, 0ms wifi, 26162ms not connected)
+// Monkey finished
+=== [16:26:45]   process alive
+=== [16:26:45] 18. save file
+run-as: package not debuggable: com.dreamloom.idle
+=== [16:26:47] summary
+0
