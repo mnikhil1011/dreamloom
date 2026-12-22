@@ -75,19 +75,31 @@ abstract final class TownMap {
   }
 
   /// The world point to fly to or point at for a station.
-  static WorldPoint stationPoint(StationId id, {int loom = 0}) =>
-      switch (id) {
-        StationId.well => well,
-        StationId.looms => loomPlots[loom.clamp(0, 7)],
-        StationId.post => post,
-        StationId.lantern => lantern,
-        StationId.works => _at(DistrictId.works, -1, -1.2),
-        StationId.boulevard => _at(DistrictId.boulevard, 1.4, -1.8),
-        StationId.market => _at(DistrictId.market, -1.6, -0.6),
-        StationId.library => _at(DistrictId.hill, 0, -0.8),
-        StationId.edge => _at(DistrictId.edge, 0, -2.4),
-        StationId.gate => centreOf(DistrictId.gate),
-      };
+  static WorldPoint stationPoint(StationId id, {int loom = 0}) => switch (id) {
+    StationId.well => well,
+    StationId.looms => loomPlots[loom.clamp(0, 7)],
+    StationId.post => post,
+    StationId.lantern => lantern,
+    StationId.works => _at(DistrictId.works, -1, -1.2),
+    StationId.boulevard => _at(DistrictId.boulevard, 1.4, -1.8),
+    StationId.market => _at(DistrictId.market, -1.6, -0.6),
+    StationId.library => _at(DistrictId.hill, 0, -0.8),
+    StationId.edge => _at(DistrictId.edge, 0, -2.4),
+    StationId.gate => centreOf(DistrictId.gate),
+  };
+
+  /// The layout point of map sprite [id] when it is a station (before the
+  /// scene has placed it), else null.
+  static WorldPoint? stationPointOf(String id) {
+    if (id.startsWith('loom_')) {
+      final i = int.tryParse(id.substring(5));
+      return i == null ? null : stationPoint(StationId.looms, loom: i);
+    }
+    for (final s in StationId.values) {
+      if (stationSprite(s) == id) return stationPoint(s);
+    }
+    return null;
+  }
 
   /// The sprite id of a station on the map.
   static String stationSprite(StationId id, {int loom = 0}) => switch (id) {
@@ -208,7 +220,6 @@ class _Want {
     this.overMist = false,
     this.opacity = 1,
     this.label,
-    this.flip = false,
   });
 
   final String id;
@@ -226,7 +237,6 @@ class _Want {
   final bool overMist;
   final double opacity;
   final String? label;
-  final bool flip;
 }
 
 /// What a sync noticed: districts that just opened (to reveal), and
@@ -244,6 +254,7 @@ class SyncEvents {
 class TownScene {
   TownScene() {
     scene = WorldScene(
+      grounds: _grounds,
       bounds: TownMap.bounds,
       home: TownMap.home,
       groundRadius: TownMap.groundRadius,
@@ -251,7 +262,8 @@ class TownScene {
     );
   }
 
-  late WorldScene scene;
+  late final WorldScene scene;
+  final _grounds = <GroundPatch>[];
   final _open = <DistrictId>{};
   final _tiers = <String, String>{};
   bool _first = true;
@@ -302,12 +314,9 @@ class TownScene {
       _tiers[w.id] = w.sprite!;
     }
 
-    final districts = {
-      WorldDistrict.lanternSquare,
-      for (final d in DistrictId.values) TownMap.worldDistrict(d),
-    };
-    scene = WorldScene(
-      grounds: [
+    _grounds
+      ..clear()
+      ..addAll([
         for (final d in DistrictId.values)
           if (d != DistrictId.gate)
             GroundPatch(
@@ -315,15 +324,7 @@ class TownScene {
               TownMap.centreOf(d),
               opacity: open.contains(d) ? 1 : 0.55,
             ),
-      ],
-      sprites: scene.sprites,
-      walkers: scene.walkers,
-      mists: scene.mists,
-      bounds: TownMap.bounds,
-      home: TownMap.home,
-      groundRadius: TownMap.groundRadius,
-      districts: districts,
-    );
+      ]);
     final hash = Object.hashAllUnordered(scene.spriteNames.toSet());
     ev.namesChanged = hash != _namesHash;
     _namesHash = hash;
@@ -616,7 +617,13 @@ class TownScene {
               label: 'Night Usher lodge, level $level',
             ),
           )
-          ..add(_Want('blv_cottage', at(-2.0, -1.2), sprite: TownMap.cottage(g, 'a')))
+          ..add(
+            _Want(
+              'blv_cottage',
+              at(-2.0, -1.2),
+              sprite: TownMap.cottage(g, 'a'),
+            ),
+          )
           ..add(_Want('blv_bunting', at(-0.2, 0.2), sprite: 'bunting'));
         final lamps = [
           'lamp_post_banner_pink',
@@ -841,9 +848,7 @@ class TownScene {
   static List<(String, WorldPoint)> _buildScenery() {
     final r = math.Random(21);
     final out = <(String, WorldPoint)>[];
-    final centres = {
-      for (final d in DistrictId.values) d: TownMap.centreOf(d),
-    };
+    final centres = {for (final d in DistrictId.values) d: TownMap.centreOf(d)};
     bool clear(WorldPoint p, double pad) {
       for (final e in centres.entries) {
         if (p.distanceTo(e.value) < TownMap.radiusOf(e.key) + pad) {
@@ -1079,7 +1084,6 @@ class TownScene {
             overMist: w.overMist,
             opacity: w.opacity,
             semanticLabel: w.label,
-            flip: w.flip,
           ),
         );
         continue;
@@ -1111,7 +1115,9 @@ class TownScene {
     final keep = <Walker>[];
     for (final w in wants) {
       final old = byId.remove(w.id);
-      if (old != null && old.idle == w.idle && old.path.length == w.path.length) {
+      if (old != null &&
+          old.idle == w.idle &&
+          old.path.length == w.path.length) {
         keep.add(old);
         continue;
       }

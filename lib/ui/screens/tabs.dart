@@ -12,36 +12,14 @@ import '../../game/engine/engine.dart';
 import '../../config/content.dart';
 import '../../config/moon_tree.dart';
 import '../../config/towns.dart';
-import '../widgets/commission_card.dart';
 import '../widgets/common.dart';
 import '../widgets/content_widgets.dart';
-import '../widgets/loom_card.dart';
+import '../../config/stations.dart';
+import '../home/station_cards.dart';
 import 'cards_sheet.dart';
 import 'dialogs.dart';
 import 'event_screen.dart';
 import 'moon_tree_screen.dart';
-
-// ------------------------------------------------------------------ Town
-
-class TownTab extends ConsumerWidget {
-  const TownTab({super.key});
-
-  @override
-  Widget build(BuildContext context, WidgetRef ref) => ListView(
-    key: const Key('town-list'),
-    padding: const EdgeInsets.fromLTRB(12, 8, 12, 24),
-    children: [
-      const EventBanner(),
-      const CommissionPanel(),
-      const Center(child: BuyModeToggle()),
-      const SizedBox(height: 8),
-      for (var i = 0; i < Balance.looms.length; i++) ...[
-        LoomCard(index: i),
-        const SizedBox(height: 8),
-      ],
-    ],
-  );
-}
 
 // -------------------------------------------------------------- Upgrades
 
@@ -143,45 +121,165 @@ class UpgradesTab extends ConsumerWidget {
         child: Text('Every upgrade is yours. Time for Dawn!'),
       );
     }
-    return ListView.separated(
+    Widget item(_UpgradeItem u) => Opacity(
+      opacity: u.locked ? 0.5 : 1,
+      child: GlowCard(
+        key: Key(u.key),
+        child: Row(
+          children: [
+            if (u.icon != null) GameIcon(u.icon!, size: 40),
+            const SizedBox(width: 10),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(u.title, style: baloo(15, weight: 700)),
+                  Text(
+                    u.locked ? u.lockedReason ?? '' : u.effect,
+                    style: baloo(12, color: Palette.textDim),
+                  ),
+                ],
+              ),
+            ),
+            const SizedBox(width: 8),
+            PopButton(
+              key: Key('${u.key}-buy'),
+              semanticLabel: 'Buy ${u.title}',
+              onPressed: u.affordable && !u.locked ? u.onBuy : null,
+              child: Text(fmt(u.cost)),
+            ),
+          ],
+        ),
+      ),
+    );
+    final stations = [
+      for (final id in const [
+        StationId.well,
+        StationId.post,
+        StationId.lantern,
+        StationId.boulevard,
+        StationId.market,
+        StationId.library,
+        StationId.edge,
+      ])
+        if (StationRules.isOpen(g, id)) id,
+    ];
+    return ListView(
       key: const Key('upgrades-list'),
       padding: const EdgeInsets.all(12),
-      itemCount: items.length,
-      separatorBuilder: (_, _) => const SizedBox(height: 8),
-      itemBuilder: (context, i) {
-        final u = items[i];
-        return Opacity(
-          opacity: u.locked ? 0.5 : 1,
-          child: GlowCard(
-            key: Key(u.key),
-            child: Row(
-              children: [
-                if (u.icon != null) GameIcon(u.icon!, size: 40),
-                const SizedBox(width: 10),
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(u.title, style: baloo(15, weight: 700)),
-                      Text(
-                        u.locked ? u.lockedReason ?? '' : u.effect,
-                        style: baloo(12, color: Palette.textDim),
-                      ),
-                    ],
-                  ),
-                ),
-                const SizedBox(width: 8),
-                PopButton(
-                  key: Key('${u.key}-buy'),
-                  semanticLabel: 'Buy ${u.title}',
-                  onPressed: u.affordable && !u.locked ? u.onBuy : null,
-                  child: Text(fmt(u.cost)),
-                ),
-              ],
+      children: [
+        const _Section('Stations'),
+        for (final id in stations) ...[
+          StationRow(station: StationRef(id)),
+          const SizedBox(height: 8),
+        ],
+        for (var i = 0; i < g.looms.length; i++)
+          if (g.looms[i].owned) ...[
+            StationRow(station: StationRef.loom(i)),
+            const SizedBox(height: 8),
+          ],
+        const _Section('Boosts'),
+        if (items.isEmpty)
+          Padding(
+            padding: const EdgeInsets.all(12),
+            child: Text(
+              'Every boost is yours. Time for Dawn!',
+              style: baloo(14, color: Palette.textDim),
             ),
           ),
-        );
-      },
+        for (final u in items) ...[item(u), const SizedBox(height: 8)],
+      ],
+    );
+  }
+}
+
+class _Section extends StatelessWidget {
+  const _Section(this.title);
+  final String title;
+
+  @override
+  Widget build(BuildContext context) => Padding(
+    padding: const EdgeInsets.fromLTRB(4, 6, 4, 6),
+    child: Text(title, style: baloo(17, weight: 800, color: Palette.moonGold)),
+  );
+}
+
+/// One station in the Upgrades list: level, an x1 upgrade, and its full
+/// card on tap.
+class StationRow extends ConsumerWidget {
+  const StationRow({super.key, required this.station});
+
+  final StationRef station;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final g = ref.watch(gameProvider.select((m) => m.game!));
+    final c = ref.read(gameProvider.notifier);
+    final r = station;
+    final id = r.station;
+    final isLoom = id == StationId.looms;
+    final level = isLoom ? g.looms[r.loom].level : StationRules.level(g, id);
+    final double? cost;
+    final bool can;
+    if (isLoom) {
+      cost = Engine.costFor(g, r.loom, BuyMode.x1);
+      can = Engine.canBuy(g, r.loom, BuyMode.x1);
+    } else {
+      cost = StationRules.levelCost(g, id);
+      can = StationRules.canBuyLevel(g, id);
+    }
+    final bottleneck =
+        Pipeline.postOpen(g) &&
+        Engine.stationRates(g, c.now).bottleneck == id &&
+        flowStations.contains(id);
+    return GestureDetector(
+      key: Key('station-row-${r.spriteId}'),
+      behavior: HitTestBehavior.opaque,
+      onTap: () => showGameSheet<void>(
+        context,
+        (ctx) =>
+            StationCard(selected: r, onClose: () => Navigator.of(ctx).pop()),
+      ),
+      child: GlowCard(
+        glow: bottleneck ? const Color(0xFFFFB454) : null,
+        child: Row(
+          children: [
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    '${stationName(g, r)} · Lv $level',
+                    style: baloo(15, weight: 700),
+                  ),
+                  Text(
+                    bottleneck
+                        ? 'Slowing the flow: upgrade it!'
+                        : 'Tap for its card',
+                    style: baloo(
+                      12,
+                      color: bottleneck
+                          ? const Color(0xFFFFB454)
+                          : Palette.textDim,
+                    ),
+                  ),
+                ],
+              ),
+            ),
+            const SizedBox(width: 8),
+            PopButton(
+              key: Key('station-up-${r.spriteId}'),
+              semanticLabel: 'Upgrade ${stationName(g, r)}',
+              onPressed: can
+                  ? () => isLoom
+                        ? c.buyLoom(r.loom, mode: BuyMode.x1)
+                        : c.upgradeStation(id)
+                  : null,
+              child: Text(cost == null ? 'Max' : Economy.format(cost, g)),
+            ),
+          ],
+        ),
+      ),
     );
   }
 }
@@ -196,12 +294,20 @@ class HelpersTab extends ConsumerWidget {
     final g = ref.watch(gameProvider.select((m) => m.game!));
     final c = ref.read(gameProvider.notifier);
     final golden = Engine.hasGoldenNightcaps(g);
+    final keepers = [
+      for (final id in keeperStations)
+        if (StationRules.isOpen(g, id)) id,
+    ];
     return ListView.separated(
       key: const Key('helpers-list'),
       padding: const EdgeInsets.all(12),
-      itemCount: g.looms.length + 1,
+      itemCount: g.looms.length + 1 + keepers.length,
       separatorBuilder: (_, _) => const SizedBox(height: 8),
       itemBuilder: (context, row) {
+        if (row > 0 && row <= keepers.length) {
+          return KeeperRow(station: keepers[row - 1]);
+        }
+        if (row > keepers.length) row -= keepers.length;
         if (row == 0) {
           return Align(
             alignment: Alignment.centerRight,
@@ -328,6 +434,79 @@ class HelpersTab extends ConsumerWidget {
   }
 }
 
+/// A station keeper in the Keepers tab: hire, then train.
+class KeeperRow extends ConsumerWidget {
+  const KeeperRow({super.key, required this.station});
+
+  final StationId station;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final g = ref.watch(gameProvider.select((m) => m.game!));
+    final c = ref.read(gameProvider.notifier);
+    final id = station;
+    final st = g.station(id);
+    final name = Stations.keeperName[id] ?? 'Keeper';
+    final where = stationName(g, StationRef(id));
+    final double? cost;
+    final bool can;
+    if (st.keeper) {
+      cost = StationRules.trainCost(g, id);
+      can = cost != null && cost <= g.dreamlight;
+    } else {
+      cost = StationRules.keeperCost(g, id);
+      can = StationRules.canHireKeeper(g, id);
+    }
+    final available = st.keeper || StationRules.keeperAvailable(g, id);
+    return GlowCard(
+      key: Key('keeper-${id.name}'),
+      glow: st.keeper ? Palette.aurora[0] : null,
+      child: Row(
+        children: [
+          Icon(
+            st.keeper ? Icons.face_retouching_natural : Icons.person_add_alt,
+            color: st.keeper ? Palette.moonGold : Palette.textDim,
+            size: 36,
+          ),
+          const SizedBox(width: 10),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  st.keeper ? '$name · Lv ${st.keeperLevel}' : name,
+                  style: baloo(15, weight: 700),
+                ),
+                Text(
+                  st.keeper
+                      ? 'Runs the $where for you'
+                      : available
+                      ? 'Hire to run the $where without taps'
+                      : 'Not hiring yet',
+                  style: baloo(12, color: Palette.textDim),
+                ),
+              ],
+            ),
+          ),
+          const SizedBox(width: 8),
+          PopButton(
+            key: Key('keeper-${st.keeper ? 'train' : 'hire'}-${id.name}'),
+            semanticLabel: '${st.keeper ? 'Train' : 'Hire'} the $name',
+            onPressed: can
+                ? () => st.keeper ? c.trainKeeper(id) : c.hireKeeper(id)
+                : null,
+            child: Text(
+              cost == null
+                  ? (st.keeper ? 'Max' : 'Hire')
+                  : '${st.keeper ? 'Train' : 'Hire'}\n${Economy.format(cost, g)}',
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
 // ------------------------------------------------------------------ Dawn
 
 /// One line on how each town plays.
@@ -370,6 +549,7 @@ class _DawnTabState extends ConsumerState<DawnTab> {
       key: const Key('dawn-tab'),
       padding: const EdgeInsets.all(16),
       children: [
+        const EventBanner(),
         const Center(child: GameIcon('cur_moonstone', size: 72)),
         const SizedBox(height: 8),
         Text(

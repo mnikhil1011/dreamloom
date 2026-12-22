@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:dreamloom/app/app.dart';
 import 'package:dreamloom/app/game_controller.dart';
 import 'package:dreamloom/core/clock.dart';
@@ -12,12 +14,20 @@ import 'package:dreamloom/services/cloud_save.dart';
 import 'package:dreamloom/services/consent_service.dart';
 import 'package:dreamloom/services/device_services.dart';
 import 'package:dreamloom/services/invite_service.dart';
+import 'package:dreamloom/services/music_service.dart';
 import 'package:dreamloom/services/save_service.dart';
 import 'package:dreamloom/services/services.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 
+import 'package:dreamloom/ui/guide/guide_overlay.dart';
+import 'package:dreamloom/ui/home/sprite_source.dart';
+import 'package:dreamloom/ui/home/world_home.dart';
+import 'package:dreamloom/ui/world/sprite_bank.dart';
+
+import '../world/world_test_utils.dart' show loadManifest;
 import 'fixtures.dart' show withTown;
 
 final DateTime appStart = DateTime(2027, 3, 10, 12);
@@ -37,6 +47,15 @@ GameState quietGame({double dreamlight = 0, DateTime? now}) {
   );
 }
 
+/// A sprite bank whose pictures never arrive: the world runs on its
+/// layout alone, as on a phone with slow storage (and no real image
+/// decoding inside fake async).
+SpriteBank slowSpriteBank() => SpriteBank(
+  manifest: loadManifest(),
+  loader: (_) => Completer<Uint8List>().future,
+  budgetBytes: 64 << 20,
+);
+
 /// Runs the whole app with fake services inside a widget test.
 class AppHarness {
   AppHarness({
@@ -46,12 +65,18 @@ class AppHarness {
     FakeConsent? consent,
     FakeBilling? billing,
     this.cloud = const NoCloudSave(),
-  }) : clock = FakeClock(appStart),
+    SpriteBank Function()? sprites,
+    this.music,
+
+    /// Keep [save] exactly (no [withTown] fitting).
+    bool asIs = false,
+  }) : sprites = sprites ?? slowSpriteBank,
+       clock = FakeClock(appStart),
        billing = billing ?? FakeBilling(),
        // Saves written by tests get the stations their looms need (see
        // withTown), so helper looms earn as they did before stations.
        saveService = MemorySaveService(
-         save == null ? null : encodeSave(withTown(save)),
+         save == null ? null : encodeSave(asIs ? save : withTown(save)),
        ),
        invites = invites ?? FakeInviteService(),
        consent = consent ?? FakeConsent();
@@ -64,6 +89,10 @@ class AppHarness {
   late final ads = FakeAds(outcome: adOutcome);
   final FakeBilling billing;
   final CloudSave cloud;
+
+  /// Builds the world's sprite bank (see [slowSpriteBank]).
+  final SpriteBank Function() sprites;
+  final MusicService? music;
   final analytics = FakeAnalytics();
   final audio = FakeAudio();
   final share = FakeShare();
@@ -114,8 +143,10 @@ class AppHarness {
             invites: invites,
             consent: consent,
             cloud: cloud,
+            music: music,
           ),
         ),
+        spriteBankLoaderProvider.overrideWithValue(() async => sprites()),
       ],
     );
     addTearDown(container.dispose);
@@ -196,5 +227,76 @@ class AppHarness {
       await Scrollable.ensureVisible(element, alignment: 0.5);
     }
     await tester.pump();
+  }
+
+  // ------------------------------------------------------------ the map
+
+  WorldHomeState get world => _world!;
+  WorldHomeState? get _world => find.byType(WorldHome).evaluate().isEmpty
+      ? null
+      : (find.byType(WorldHome).evaluate().first as StatefulElement).state
+            as WorldHomeState;
+
+  /// Taps map sprite [id] like a player: pans so it sits in the upper
+  /// middle of the map, then taps it. False when it is not on the map.
+  Future<bool> tapMap(WidgetTester tester, String id) async {
+    final w = _world;
+    if (w == null) return false;
+    final s = w.town.scene.byId(id);
+    if (s == null) return false;
+    final home = w.widget.home;
+    if (container.read(gameProvider).tab != 0) await openTab(tester, 'Town');
+    final at = w.screenOf(id);
+    final view = tester.getSize(find.byType(WorldHome));
+    final topLeft = tester.getTopLeft(find.byType(WorldHome));
+    final safe =
+        at != null &&
+        at.dx > 40 &&
+        at.dx < view.width - 40 &&
+        at.dy > 190 &&
+        at.dy < view.height * 0.48;
+    if (!safe) {
+      // A drag that brings it to the upper middle (clamped at the edges).
+      final want = Offset(view.width / 2, view.height * 0.36);
+      home.camera.panBy(want - (at ?? want));
+      await tester.pump();
+    }
+    final p = w.screenOf(id)!;
+    await tester.tapAt(topLeft + p);
+    await tester.pump();
+    return true;
+  }
+
+  /// Plays Luma's guide like a player who follows the finger: taps the
+  /// circled thing when she waits for it, else taps to read on. Returns
+  /// whether a guide step was showing.
+  Future<bool> followLuma(WidgetTester tester, {int taps = 6}) async {
+    var any = false;
+    for (var i = 0; i < taps; i++) {
+      final f = find.byType(GuideOverlay);
+      if (f.evaluate().isEmpty) return any;
+      final o = tester.state<GuideOverlayState>(f.first);
+      if (o.widget.step == null) return any;
+      any = true;
+      final origin = tester.getTopLeft(f.first);
+      if (o.waitingForTarget && o.target != null) {
+        await tester.tapAt(origin + o.target!.center);
+      } else {
+        // Anywhere outside the circle reads on (top left is always clear
+        // of the target, the skip button and Luma).
+        await tester.tapAt(origin + const Offset(30, 260));
+      }
+      await settle(tester, frames: 3);
+    }
+    return any;
+  }
+
+  /// Skips the opening story when it shows.
+  Future<void> skipIntro(WidgetTester tester) async {
+    final skip = find.byKey(const Key('intro-skip'));
+    if (skip.evaluate().isNotEmpty) {
+      await tester.tap(skip);
+      await settle(tester);
+    }
   }
 }

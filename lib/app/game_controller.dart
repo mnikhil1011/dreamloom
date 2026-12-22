@@ -929,12 +929,13 @@ class GameController extends Notifier<AppModel> {
   }
 
   /// The guided first steps ended (all five done, or skipped). Luma's
-  /// first three lessons are part of them, so they count as seen.
+  /// first lessons (well, loom, post, upgrades) are part of them, so they
+  /// count as seen.
   void finishTutorial({required bool skipped}) {
     if (skipped) {
       skipTutorial();
     }
-    for (final id in const ['well', 'loom', 'post']) {
+    for (final id in const ['well', 'loom', 'post', 'upgrades']) {
       _apply((g) => Engine.markLessonSeen(g, id));
     }
     unawaited(_save());

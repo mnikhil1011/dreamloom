@@ -3,7 +3,6 @@ import 'dart:ui' as ui;
 
 import 'package:dreamloom/game/engine/engine.dart';
 import 'package:dreamloom/game/model/game_state.dart';
-import 'package:dreamloom/ui/town/town_art.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -26,7 +25,6 @@ void main() {
       final loader = FontLoader(family)..addFont(rootBundle.load(asset));
       await loader.load();
     }
-    await TownArt.bake(6);
   });
 
   Future<void> shoot(WidgetTester tester, String name) async {

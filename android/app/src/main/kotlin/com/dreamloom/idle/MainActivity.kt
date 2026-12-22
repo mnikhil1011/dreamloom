@@ -1,8 +1,11 @@
 package com.dreamloom.idle
 
+import android.app.ActivityManager
 import android.content.ActivityNotFoundException
+import android.content.Context
 import android.content.Intent
 import android.net.Uri
+import android.os.Build
 import com.android.installreferrer.api.InstallReferrerClient
 import com.android.installreferrer.api.InstallReferrerStateListener
 import io.flutter.embedding.android.FlutterActivity
@@ -10,9 +13,10 @@ import io.flutter.embedding.engine.FlutterEngine
 import io.flutter.plugin.common.MethodChannel
 
 /**
- * Two small bridges so the game needs no extra Flutter packages:
+ * Small bridges so the game needs no extra Flutter packages:
  *  - links: opens a web page (privacy policy, store page) in the browser.
  *  - referrer: reads the Play Install Referrer once, for invite codes.
+ *  - device: Android version and memory, to pick the sprite quality.
  * Cloud save (Play Games saved games) lives in [CloudSaveBridge].
  */
 class MainActivity : FlutterActivity() {
@@ -39,6 +43,27 @@ class MainActivity : FlutterActivity() {
         }
 
         CloudSaveBridge(this, messenger)
+
+        MethodChannel(messenger, "com.dreamloom.idle/device").setMethodCallHandler { call, result ->
+            if (call.method != "info") {
+                result.notImplemented()
+                return@setMethodCallHandler
+            }
+            try {
+                val am = getSystemService(Context.ACTIVITY_SERVICE) as ActivityManager
+                val mem = ActivityManager.MemoryInfo()
+                am.getMemoryInfo(mem)
+                result.success(
+                    mapOf(
+                        "sdk" to Build.VERSION.SDK_INT,
+                        "totalRam" to mem.totalMem,
+                        "lowRam" to am.isLowRamDevice,
+                    )
+                )
+            } catch (e: Exception) {
+                result.error("no-info", e.message, null)
+            }
+        }
 
         MethodChannel(messenger, "com.dreamloom.idle/referrer").setMethodCallHandler { call, result ->
             if (call.method != "getReferrer") {

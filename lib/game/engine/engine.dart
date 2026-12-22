@@ -1264,8 +1264,7 @@ abstract final class Engine {
   /// loom helper.
   static bool tutorialStepDone(GameState s, int step) => switch (step) {
     0 => s.stats.wellDraws > 0 || s.well.keeper,
-    1 =>
-      s.stats.woven > 0 || s.looms.any((l) => l.running || l.hasHelper),
+    1 => s.stats.woven > 0 || s.looms.any((l) => l.running || l.hasHelper),
     2 => s.stats.deliveries > 0 || s.post.keeper,
     3 =>
       s.stats.stationLevels > 0 ||

@@ -1,3 +1,5 @@
+import '../home/ask_luma.dart';
+
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -82,6 +84,21 @@ class _SettingsSheetState extends ConsumerState<SettingsSheet> {
               ),
               const CloudSaveTile(),
               const Divider(),
+              ListTile(
+                key: const Key('open-ask-luma'),
+                contentPadding: EdgeInsets.zero,
+                leading: const Icon(
+                  Icons.auto_awesome_rounded,
+                  color: Palette.moonGold,
+                ),
+                title: Text('Ask Luma', style: baloo(15)),
+                subtitle: Text(
+                  'Hear her lessons again',
+                  style: baloo(12, color: Palette.textDim),
+                ),
+                trailing: const Icon(Icons.chevron_right_rounded),
+                onTap: () => AskLumaSheet.open(context),
+              ),
               if (c.privacyOptionsRequired)
                 ListTile(
                   key: const Key('privacy-choices'),

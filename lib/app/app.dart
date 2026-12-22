@@ -1,6 +1,7 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../services/music_service.dart';
 import '../ui/screens/home_screen.dart';
 import 'game_controller.dart';
 import 'theme.dart';
@@ -19,6 +20,7 @@ class DreamloomApp extends ConsumerStatefulWidget {
 
 class _DreamloomAppState extends ConsumerState<DreamloomApp> {
   late final AppLifecycleListener _lifecycle;
+  late final MusicLifecycle _music;
 
   @override
   void initState() {
@@ -30,11 +32,14 @@ class _DreamloomAppState extends ConsumerState<DreamloomApp> {
       onHide: c.onPause,
       onResume: c.onResume,
     );
+    // The music pauses in the background and comes back on resume.
+    _music = MusicLifecycle(ref.read(servicesProvider).music)..attach();
   }
 
   @override
   void dispose() {
     _lifecycle.dispose();
+    _music.detach();
     super.dispose();
   }
 

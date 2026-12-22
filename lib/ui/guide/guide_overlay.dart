@@ -157,7 +157,7 @@ class GuideOverlayState extends State<GuideOverlay>
   @override
   void initState() {
     super.initState();
-    _ticker.start();
+    if (widget.step != null) _ticker.start();
   }
 
   @override
@@ -169,12 +169,17 @@ class GuideOverlayState extends State<GuideOverlay>
       _typed = false;
       _target = null;
     }
+    // Only tick (follow the target) while there is a step to show.
+    if (widget.step != null && !_ticker.isActive) _ticker.start();
   }
 
   void _tick(Duration d) {
     _t = d.inMicroseconds / 1e6;
     final step = widget.step;
-    if (step == null) return;
+    if (step == null) {
+      _ticker.stop();
+      return;
+    }
     final box = _overlayKey.currentContext?.findRenderObject();
     Rect? r;
     if (box is RenderBox && box.hasSize) r = step.targetResolver(box);

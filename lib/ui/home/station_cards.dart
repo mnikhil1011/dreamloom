@@ -1,0 +1,1145 @@
+import 'dart:math' as math;
+
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:material_ui/material_ui.dart';
+
+import '../../app/game_controller.dart';
+import '../../app/theme.dart';
+import '../../config/stations.dart';
+import '../../core/number_format.dart';
+import '../../game/engine/economy.dart';
+import '../../game/engine/engine.dart';
+import '../../game/model/game_state.dart';
+import '../screens/cards_sheet.dart';
+import '../widgets/commission_card.dart';
+import '../widgets/common.dart';
+import 'minigame_entry.dart';
+
+/// What the station panel shows: a station, one loom, or the Request
+/// Board.
+@immutable
+class StationRef {
+  const StationRef(this.station, {this.loom = 0, this.board = false});
+  const StationRef.loom(int i) : this(StationId.looms, loom: i);
+  const StationRef.board() : this(StationId.market, board: true);
+
+  final StationId station;
+  final int loom;
+  final bool board;
+
+  /// The map sprite this card belongs to.
+  String get spriteId => board
+      ? 'board'
+      : switch (station) {
+          StationId.looms => 'loom_$loom',
+          StationId.works => 'works',
+          StationId.edge => 'edge',
+          _ => station.name,
+        };
+
+  /// The station a map sprite id opens, if any.
+  static StationRef? fromSprite(String id) {
+    if (id.startsWith('loom_')) {
+      final i = int.tryParse(id.substring(5));
+      return i == null ? null : StationRef.loom(i);
+    }
+    if (id.startsWith('works')) return const StationRef(StationId.works);
+    if (id.startsWith('market')) return const StationRef(StationId.market);
+    return switch (id) {
+      'well' => const StationRef(StationId.well),
+      'post' => const StationRef(StationId.post),
+      'lantern' => const StationRef(StationId.lantern),
+      'boulevard' => const StationRef(StationId.boulevard),
+      'board' => const StationRef.board(),
+      'library' => const StationRef(StationId.library),
+      'edge' => const StationRef(StationId.edge),
+      'gate' => const StationRef(StationId.gate),
+      _ => null,
+    };
+  }
+
+  @override
+  bool operator ==(Object other) =>
+      other is StationRef &&
+      other.station == station &&
+      other.loom == loom &&
+      other.board == board;
+
+  @override
+  int get hashCode => Object.hash(station, loom, board);
+}
+
+/// Human names.
+String stationName(GameState g, StationRef r) {
+  if (r.board) return 'Request Board';
+  return switch (r.station) {
+    StationId.well => 'Moon Well',
+    StationId.looms => '${Engine.loomDef(g, r.loom).name} loom',
+    StationId.post => switch (g.townDef.id) {
+      'harbour' => 'Tide Dock',
+      'isles' => 'Wind Lift',
+      _ => 'Dream Post',
+    },
+    StationId.lantern => 'Lantern Workshop',
+    StationId.works => 'Loomworks',
+    StationId.boulevard => 'Sleepwalk Boulevard',
+    StationId.market => 'Market Square',
+    StationId.library => 'Dream Library',
+    StationId.edge => 'Nightmare Edge',
+    StationId.gate => 'The Moon Gate',
+  };
+}
+
+String skillName(StationId id) => switch (id) {
+  StationId.well => 'Well surge',
+  StationId.looms => 'Loom rush',
+  StationId.post => 'Post express',
+  _ => 'Skill',
+};
+
+String _flowName(GameState g, StationId id) => switch (id) {
+  StationId.well => 'The Moon Well',
+  StationId.looms => 'The looms',
+  _ => 'The ${stationName(g, StationRef(id))}',
+};
+
+/// The card for [selected]: level, rate, the bottleneck, its keeper and
+/// skill, and upgrades. [onGo] moves the panel to another station (the
+/// bottleneck's "Go there").
+class StationCard extends ConsumerWidget {
+  const StationCard({
+    super.key,
+    required this.selected,
+    this.onClose,
+    this.onGo,
+  });
+
+  final StationRef selected;
+  final VoidCallback? onClose;
+  final ValueChanged<StationRef>? onGo;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final g = ref.watch(gameProvider.select((m) => m.game!));
+    final c = ref.read(gameProvider.notifier);
+    final now = c.now;
+    final r = selected;
+    final body = <Widget>[];
+    final rates = Engine.stationRates(g, now);
+    String? level;
+    switch (r.station) {
+      case _ when r.board:
+        body.add(const CommissionPanel());
+      case StationId.well:
+        level = 'Lv ${StationRules.level(g, StationId.well)}';
+        body.addAll(_well(context, g, c, rates));
+      case StationId.looms:
+        final l = g.looms[r.loom];
+        level = l.owned ? 'Lv ${l.level}' : null;
+        body.addAll(_loom(context, g, c, rates, r.loom));
+      case StationId.post:
+        level = 'Lv ${StationRules.level(g, StationId.post)}';
+        body.addAll(_post(context, g, c, rates));
+      case StationId.lantern:
+        level = 'Lv ${StationRules.level(g, StationId.lantern)}';
+        body.addAll(_lantern(g, c));
+      case StationId.works:
+        body.addAll(_works(g, c, now));
+      case StationId.boulevard:
+        level = 'Lv ${StationRules.level(g, StationId.boulevard)}';
+        body.addAll(_townStation(g, c, StationId.boulevard));
+      case StationId.market:
+        level = 'Lv ${StationRules.level(g, StationId.market)}';
+        body.addAll(_market(g, c, now));
+      case StationId.library:
+        level = 'Lv ${StationRules.level(g, StationId.library)}';
+        body.addAll(_library(g, c, now));
+      case StationId.edge:
+        level = 'Lv ${StationRules.level(g, StationId.edge)}';
+        body.addAll(_edge(context, ref, g));
+      case StationId.gate:
+        body.addAll(_gate(g, c));
+    }
+    return Column(
+      key: Key('card-${r.spriteId}'),
+      mainAxisSize: MainAxisSize.min,
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        Row(
+          children: [
+            Expanded(
+              child: Text.rich(
+                TextSpan(
+                  children: [
+                    TextSpan(
+                      text: stationName(g, r),
+                      style: baloo(19, weight: 800),
+                    ),
+                    if (level != null)
+                      TextSpan(
+                        text: '  $level',
+                        style: baloo(15, weight: 700, color: Palette.moonGold),
+                      ),
+                  ],
+                ),
+                key: const Key('card-title'),
+              ),
+            ),
+            IconButton(
+              key: const Key('card-close'),
+              tooltip: 'Close',
+              onPressed: onClose,
+              icon: const Icon(Icons.close_rounded, color: Palette.textDim),
+            ),
+          ],
+        ),
+        ...body,
+      ],
+    );
+  }
+
+  // ---------------------------------------------------------- the flow
+
+  Widget _bottleneck(GameState g, StationRates rates, StationId here) {
+    if (!Pipeline.postOpen(g)) return const SizedBox.shrink();
+    final slow = rates.bottleneck;
+    if (slow == here) {
+      return _Banner(
+        key: const Key('card-bottleneck'),
+        color: const Color(0xFFFFB454),
+        icon: Icons.warning_amber_rounded,
+        text: '${_flowName(g, here)} is slowing you: upgrade it!',
+      );
+    }
+    final target = slow == StationId.looms
+        ? StationRef.loom(_slowestLoom(g))
+        : StationRef(slow);
+    return _Banner(
+      key: const Key('card-bottleneck-elsewhere'),
+      color: Palette.textDim,
+      icon: Icons.speed_rounded,
+      text: '${_flowName(g, slow)} is the slowest step.',
+      action: onGo == null ? null : ('Go there', () => onGo!(target)),
+    );
+  }
+
+  static int _slowestLoom(GameState g) {
+    var best = 0;
+    for (var i = 0; i < g.looms.length; i++) {
+      if (g.looms[i].owned && g.looms[i].level < g.looms[best].level) best = i;
+    }
+    return best;
+  }
+
+  List<Widget> _well(
+    BuildContext context,
+    GameState g,
+    GameController c,
+    StationRates rates,
+  ) {
+    final w = g.well;
+    final cap = Pipeline.wellCap(g);
+    return [
+      _Stat(
+        'Draws ${formatNumber(rates.well)} moonlight/s',
+        'Bucket ${formatNumber(w.stock)} / ${formatNumber(cap)}',
+      ),
+      SoftBar(value: cap <= 0 ? 0 : (w.stock / cap).clamp(0.0, 1.0)),
+      const SizedBox(height: 6),
+      _bottleneck(g, rates, StationId.well),
+      _StationUpgrade(id: StationId.well, effect: _effect(g, StationId.well)),
+      if (!w.keeper)
+        _ActButton(
+          label: w.running ? 'Drawing…' : 'Draw moonlight',
+          icon: Icons.water_drop_rounded,
+          onPressed: w.running ? null : c.tapWell,
+        ),
+      _keeperRow(g, c, StationId.well),
+      _skillRow(g, c, StationId.well),
+    ];
+  }
+
+  String _effect(GameState g, StationId id) {
+    final now = DateTime.fromMillisecondsSinceEpoch(g.lastSeenMs);
+    final st = g.station(id);
+    final up = g.withStation(
+      id,
+      st.copyWith(level: StationRules.level(g, id) + 1),
+    );
+    final a = Engine.stationRates(g, now), b = Engine.stationRates(up, now);
+    return switch (id) {
+      StationId.well =>
+        '+${formatNumber(math.max(0, b.well - a.well))} moonlight/s',
+      StationId.post =>
+        '+${formatNumber(math.max(0, b.post - a.post))} dreams/s delivered',
+      _ => '',
+    };
+  }
+
+  List<Widget> _loom(
+    BuildContext context,
+    GameState g,
+    GameController c,
+    StationRates rates,
+    int i,
+  ) {
+    final l = g.looms[i];
+    final def = Engine.loomDef(g, i);
+    if (!l.owned) {
+      final cost = Engine.costFor(g, i, BuyMode.x1);
+      final prev = i == 0 || g.looms[i - 1].owned;
+      return [
+        Text(
+          prev
+              ? 'An empty plot. Build a loom here to spin ${def.name.toLowerCase()} dreams.'
+              : 'Build the loom before this one first.',
+          style: baloo(14, color: Palette.textDim),
+        ),
+        const SizedBox(height: 10),
+        Center(
+          child: PopButton(
+            key: const Key('card-build'),
+            maxWidth: 220,
+            semanticLabel: 'Build the ${def.name} loom',
+            onPressed: prev && Engine.canBuy(g, i, BuyMode.x1)
+                ? () => c.buyLoom(i, mode: BuyMode.x1)
+                : null,
+            child: Text('Build for ${Economy.format(cost, g)}'),
+          ),
+        ),
+      ];
+    }
+    final rate = rates.looms.length > i ? rates.looms[i] : 0.0;
+    final upCost = Engine.loomUpgradeCost(g, i);
+    return [
+      _Stat(
+        'Spins ${formatNumber(rate)} dreams/s',
+        l.hasHelper
+            ? '${def.helperName} spins it for you'
+            : (l.running ? 'Spinning…' : 'Tap the loom to spin'),
+      ),
+      if (l.running && !l.hasHelper) SoftBar(value: l.progress.clamp(0, 1)),
+      const SizedBox(height: 6),
+      _bottleneck(g, rates, StationId.looms),
+      _BuyRow(
+        effect: _loomEffect(g, i),
+        options: [
+          for (final m in const [BuyMode.x1, BuyMode.x10, BuyMode.max])
+            (
+              m,
+              Engine.levelsFor(g, i, m),
+              Engine.costFor(g, i, m),
+              Engine.canBuy(g, i, m) ? () => c.buyLoom(i, mode: m) : null,
+            ),
+        ],
+        format: (v) => Economy.format(v, g),
+      ),
+      if (!l.hasHelper)
+        _ActButton(
+          label: l.running
+              ? 'Spinning…'
+              : g.well.stock <= 0
+              ? 'Needs moonlight from the well'
+              : 'Spin dreams',
+          icon: Icons.autorenew_rounded,
+          onPressed: l.running || g.well.stock <= 0 ? null : () => c.tapLoom(i),
+        ),
+      // The loom's helper.
+      _Row(
+        title: def.helperName,
+        subtitle: l.hasHelper
+            ? 'Spinning without taps, even while you sleep'
+            : UnlockRules.isOpen(g, 'loom_helper')
+            ? 'Spins this loom on their own'
+            : 'Helpers open soon',
+        trailing: l.hasHelper
+            ? _levelUpCard(g, c, def.id)
+            : GuideTarget(
+                kind: 'hire',
+                child: PopButton(
+                  key: const Key('card-hire'),
+                  semanticLabel: 'Hire ${def.helperName}',
+                  onPressed: Engine.canHire(g, i)
+                      ? () => c.hireHelper(i)
+                      : null,
+                  child: Text(
+                    'Hire\n${Economy.format(Economy.helperCostFor(g, i), g)}',
+                  ),
+                ),
+              ),
+      ),
+      _skillRow(g, c, StationId.looms),
+      if (upCost != null)
+        _Row(
+          title: '${def.name} upgrade ${'I' * (l.upgrades + 1)}',
+          subtitle: 'x2 ${def.name.toLowerCase()} output',
+          trailing: PopButton(
+            key: const Key('card-loom-upgrade'),
+            semanticLabel: 'Buy the ${def.name} upgrade',
+            onPressed: Engine.canBuyLoomUpgrade(g, i)
+                ? () => c.buyLoomUpgrade(i)
+                : null,
+            child: Text(Economy.format(upCost, g)),
+          ),
+        ),
+    ];
+  }
+
+  String _loomEffect(GameState g, int i) {
+    final next = Economy.nextMilestone(g.looms[i].level);
+    final tier = g.looms[i].level;
+    final storey = tier < 10
+        ? 10
+        : tier < 25
+        ? 25
+        : tier < 50
+        ? 50
+        : null;
+    return [
+      if (storey != null) 'New storey at Lv $storey',
+      if (next != null) 'faster at Lv $next',
+    ].join(' · ');
+  }
+
+  Widget _levelUpCard(GameState g, GameController c, String loomId) {
+    final info = CardInfo(g, loomId);
+    if (!info.canLevel) {
+      return const Icon(Icons.check_circle_rounded, color: Palette.moonGold);
+    }
+    return PopButton(
+      key: const Key('card-level-up'),
+      color: Palette.aurora[1],
+      onPressed: () => c.levelUpCard(loomId),
+      child: Text(info.promote ? 'Promote' : 'Level up'),
+    );
+  }
+
+  List<Widget> _post(
+    BuildContext context,
+    GameState g,
+    GameController c,
+    StationRates rates,
+  ) {
+    final p = g.post;
+    if (!Pipeline.postOpen(g)) {
+      final next = Engine.nextUnlock(g);
+      return [
+        Text(
+          'The Dream Post opens soon. ${next?.def.id == 'post' ? next!.text : ''}',
+          style: baloo(14, color: Palette.textDim),
+        ),
+      ];
+    }
+    final carrierCost = StationRules.carrierCost(g);
+    final speedCost = StationRules.speedCost(g);
+    return [
+      _Stat(
+        'Delivers ${formatNumber(rates.post)} dreams/s',
+        'Porches ${formatNumber(g.porch)} waiting · ${Pipeline.carriers(g)} carriers',
+      ),
+      const SizedBox(height: 6),
+      _bottleneck(g, rates, StationId.post),
+      _StationUpgrade(id: StationId.post, effect: _effect(g, StationId.post)),
+      if (!p.keeper)
+        _ActButton(
+          label: p.running
+              ? 'Delivering…'
+              : g.porch <= 0
+              ? 'Spin dreams first'
+              : 'Send a delivery',
+          icon: Icons.mail_rounded,
+          onPressed: p.running || g.porch <= 0 ? null : c.tapPost,
+        ),
+      _keeperRow(g, c, StationId.post),
+      _skillRow(g, c, StationId.post),
+      _Row(
+        title: 'Hire a carrier',
+        subtitle: 'Another walker on the lanes',
+        trailing: PopButton(
+          key: const Key('card-carrier'),
+          onPressed: carrierCost != null && carrierCost <= g.dreamlight
+              ? c.buyCarrier
+              : null,
+          child: Text(
+            carrierCost == null ? 'All hired' : Economy.format(carrierCost, g),
+          ),
+        ),
+      ),
+      _Row(
+        title: 'Comfier slippers',
+        subtitle: 'Carriers walk faster',
+        trailing: PopButton(
+          key: const Key('card-speed'),
+          onPressed: speedCost != null && speedCost <= g.dreamlight
+              ? c.buyCarrierSpeed
+              : null,
+          child: Text(
+            speedCost == null ? 'Fastest' : Economy.format(speedCost, g),
+          ),
+        ),
+      ),
+    ];
+  }
+
+  // ------------------------------------------------------------ keepers
+
+  Widget _keeperRow(GameState g, GameController c, StationId id) {
+    final st = g.station(id);
+    final name = Stations.keeperName[id] ?? 'Keeper';
+    if (st.keeper) {
+      final train = StationRules.trainCost(g, id);
+      return _Row(
+        title: '$name · Lv ${st.keeperLevel}',
+        subtitle: 'Runs it for you, even while away',
+        trailing: PopButton(
+          key: const Key('card-train'),
+          semanticLabel: 'Train the $name',
+          onPressed: train != null && train <= g.dreamlight
+              ? () => c.trainKeeper(id)
+              : null,
+          child: Text(
+            train == null ? 'Max' : 'Train\n${Economy.format(train, g)}',
+          ),
+        ),
+      );
+    }
+    final available = StationRules.keeperAvailable(g, id);
+    final cost = StationRules.keeperCost(g, id);
+    return _Row(
+      title: name,
+      subtitle: available
+          ? 'Hire them to run it without taps'
+          : 'Not hiring yet: ${Engine.nextUnlock(g)?.text ?? 'soon'}',
+      trailing: GuideTarget(
+        kind: 'hire',
+        child: PopButton(
+          key: const Key('card-hire'),
+          semanticLabel: 'Hire the $name',
+          onPressed: StationRules.canHireKeeper(g, id)
+              ? () => c.hireKeeper(id)
+              : null,
+          child: Text(
+            cost == null ? 'Hire' : 'Hire\n${Economy.format(cost, g)}',
+          ),
+        ),
+      ),
+    );
+  }
+
+  Widget _skillRow(GameState g, GameController c, StationId id) {
+    if (!StationRules.hasSkill(g, id)) return const SizedBox.shrink();
+    return SkillButton(station: id);
+  }
+
+  // --------------------------------------------------------- the others
+
+  List<Widget> _lantern(GameState g, GameController c) {
+    final n = StationRules.lanterns(g);
+    final max = StationRules.lanternMax(g);
+    return [
+      _Stat(
+        '$n of $max lanterns lit and ready',
+        'A lantern doubles a station for ${Stations.lanternSeconds.round()} s',
+      ),
+      const SizedBox(height: 6),
+      Wrap(
+        spacing: 8,
+        runSpacing: 8,
+        alignment: WrapAlignment.center,
+        children: [
+          for (final id in flowStations)
+            PopButton(
+              key: Key('card-lantern-${id.name}'),
+              color: const Color(0xFFFFC46B),
+              onPressed: n > 0 ? () => c.lightLantern(id) : null,
+              child: Text(switch (id) {
+                StationId.well => 'Well',
+                StationId.looms => 'Looms',
+                _ => 'Post',
+              }),
+            ),
+        ],
+      ),
+      const SizedBox(height: 8),
+      const _StationUpgrade(
+        id: StationId.lantern,
+        effect: '+1 lantern',
+        modes: [BuyMode.x1],
+      ),
+    ];
+  }
+
+  List<Widget> _works(GameState g, GameController c, DateTime now) {
+    final w = g.station(StationId.works);
+    final ms = now.millisecondsSinceEpoch;
+    final running = Pipeline.lineRunning(g, ms);
+    String name(Machine m) => switch (m) {
+      Machine.polisher => 'Polisher',
+      Machine.bottler => 'Bottler',
+      Machine.ribboner => 'Ribboner',
+    };
+    String what(Machine m) => switch (m) {
+      Machine.polisher =>
+        'x${Pipeline.polish(g).toStringAsFixed(2)} dream value',
+      Machine.bottler => 'x${Pipeline.bottle(g).toStringAsFixed(2)} per round',
+      Machine.ribboner => 'Ties helper cards as dreams pass',
+    };
+    return [
+      _Stat(
+        w.keeper
+            ? 'The Foreman keeps the line running'
+            : running
+            ? 'The line is running (${((w.runEndMs - ms) / 1000).ceil()} s)'
+            : 'The line is idle: run it!',
+        'Dreams ride the belt through every machine',
+      ),
+      if (!w.keeper)
+        _ActButton(
+          label: running ? 'Running…' : 'Run the line',
+          icon: Icons.precision_manufacturing_rounded,
+          onPressed: running ? null : c.runLine,
+        ),
+      for (final m in Machine.values)
+        _Row(
+          title: '${name(m)} · Lv ${w.track(m)}',
+          subtitle: what(m),
+          trailing: () {
+            final cost = StationRules.machineCost(g, m);
+            return PopButton(
+              key: Key('card-machine-${m.name}'),
+              onPressed: cost != null && cost <= g.dreamlight
+                  ? () => c.buyMachine(m)
+                  : null,
+              child: Text(cost == null ? 'Max' : Economy.format(cost, g)),
+            );
+          }(),
+        ),
+      _keeperRow(g, c, StationId.works),
+    ];
+  }
+
+  List<Widget> _townStation(GameState g, GameController c, StationId id) {
+    final text = switch (id) {
+      StationId.boulevard =>
+        'Guide lost sleepwalkers home for tips. Parades bring prizes.',
+      _ => '',
+    };
+    return [
+      Text(text, style: baloo(13, color: Palette.textDim)),
+      const SizedBox(height: 6),
+      _keeperRow(g, c, id),
+      _StationUpgrade(id: id, effect: 'Bigger tips', modes: const [BuyMode.x1]),
+    ];
+  }
+
+  List<Widget> _market(GameState g, GameController c, DateTime now) {
+    final ms = now.millisecondsSinceEpoch;
+    final featured = Pipeline.featured(g, ms);
+    final period = Pipeline.pricePeriod(ms);
+    final best = Pipeline.bestKind(g, ms);
+    return [
+      Text(
+        'Prices drift. Feature the dream in demand.',
+        style: baloo(13, color: Palette.textDim),
+      ),
+      const SizedBox(height: 6),
+      Wrap(
+        spacing: 6,
+        runSpacing: 6,
+        children: [
+          for (var i = 0; i < g.looms.length; i++)
+            if (g.looms[i].owned)
+              ChoiceChip(
+                key: Key('card-feature-$i'),
+                selected: featured == i,
+                onSelected: (_) => c.setFeatured(i),
+                label: Text(
+                  '${Engine.loomDef(g, i).name} '
+                  'x${Pipeline.priceOf(g, i, period).toStringAsFixed(2)}'
+                  '${i == best ? ' ★' : ''}',
+                  style: baloo(12, weight: 700),
+                ),
+              ),
+        ],
+      ),
+      const SizedBox(height: 6),
+      _keeperRow(g, c, StationId.market),
+      const _StationUpgrade(
+        id: StationId.market,
+        effect: 'Better prices',
+        modes: [BuyMode.x1],
+      ),
+    ];
+  }
+
+  List<Widget> _library(GameState g, GameController c, DateTime now) {
+    final res = g.research;
+    final list = StationRules.researchAvailable(g);
+    final rush = StationRules.rushCost(g, now);
+    return [
+      if (res.running) ...[
+        _Stat(
+          'Researching ${Research.byId[res.activeId]?.name ?? ''}',
+          '${formatDuration(Duration(milliseconds: math.max(0, res.endMs - now.millisecondsSinceEpoch)))} left',
+        ),
+        SoftBar(value: StationRules.researchProgress(g, now)),
+        if (rush != null)
+          Align(
+            alignment: Alignment.centerRight,
+            child: TextButton(
+              key: const Key('card-rush'),
+              onPressed: g.stars >= rush ? c.rushResearch : null,
+              child: Text('Finish now: $rush stars'),
+            ),
+          ),
+      ] else
+        Text(
+          'Choose what to study next. Research runs in real time.',
+          style: baloo(13, color: Palette.textDim),
+        ),
+      for (final r in list.take(6))
+        _Row(
+          title: r.name,
+          subtitle:
+              '${r.description} · ${formatDuration(Duration(minutes: StationRules.researchMinutes(g, r).round()))}',
+          trailing: PopButton(
+            key: Key('card-research-${r.id}'),
+            onPressed: StationRules.canStartResearch(g, r.id)
+                ? () => c.startResearch(r.id)
+                : null,
+            child: Text(Economy.format(r.cost, g)),
+          ),
+        ),
+      _keeperRow(g, c, StationId.library),
+      const _StationUpgrade(
+        id: StationId.library,
+        effect: 'Faster research',
+        modes: [BuyMode.x1],
+      ),
+    ];
+  }
+
+  List<Widget> _edge(BuildContext context, WidgetRef ref, GameState g) {
+    final c = ref.read(gameProvider.notifier);
+    return [
+      Text(
+        'Mist creatures creep in from here. Chase them off for shards.',
+        style: baloo(13, color: Palette.textDim),
+      ),
+      const SizedBox(height: 6),
+      Wrap(
+        spacing: 8,
+        runSpacing: 8,
+        alignment: WrapAlignment.center,
+        children: [
+          PopButton(
+            key: const Key('card-watchtower'),
+            color: Palette.aurora[1],
+            maxWidth: 150,
+            onPressed: () => openMinigame(context, 'nightmare_run'),
+            child: const Text('Watchtower'),
+          ),
+          PopButton(
+            key: const Key('card-lab'),
+            color: Palette.aurora[2],
+            maxWidth: 150,
+            onPressed: () => openMinigame(context, 'bottle'),
+            child: const Text('Nightmare Lab'),
+          ),
+          PopButton(
+            key: const Key('card-nook'),
+            color: Palette.aurora[0],
+            maxWidth: 150,
+            onPressed: () => openCompanionNook(context),
+            child: const Text('Companion Nook'),
+          ),
+        ],
+      ),
+      const SizedBox(height: 6),
+      _keeperRow(g, c, StationId.edge),
+      const _StationUpgrade(
+        id: StationId.edge,
+        effect: 'Wards last longer',
+        modes: [BuyMode.x1],
+      ),
+    ];
+  }
+
+  List<Widget> _gate(GameState g, GameController c) {
+    final can = Economy.canDawn(g);
+    return [
+      Text(
+        can
+            ? 'The runes glow. Greet the Dawn for ${Economy.dawnGain(g)} moonstones!'
+            : 'The gate waits for the dawn. Keep weaving.',
+        style: baloo(14),
+      ),
+      const SizedBox(height: 8),
+      Center(
+        child: PopButton(
+          key: const Key('card-dawn'),
+          maxWidth: 220,
+          onPressed: () => c.setTab(HomeTabs.dawn),
+          child: const Text('Open Dawn'),
+        ),
+      ),
+    ];
+  }
+}
+
+/// Bottom-bar tab indexes.
+abstract final class HomeTabs {
+  static const town = 0;
+  static const upgrades = 1;
+  static const keepers = 2;
+  static const dawn = 3;
+  static const shop = 4;
+}
+
+/// A keeper skill with its cooldown: ready, running, or recharging.
+class SkillButton extends ConsumerWidget {
+  const SkillButton({super.key, required this.station});
+
+  final StationId station;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final g = ref.watch(gameProvider.select((m) => m.game!));
+    final c = ref.read(gameProvider.notifier);
+    final now = c.now;
+    final ms = now.millisecondsSinceEpoch;
+    final st = g.station(station);
+    final active = Pipeline.skillActive(g, station, ms);
+    final ready = StationRules.canUseSkill(g, station, now);
+    final left = StationRules.skillCooldownLeft(g, station, now);
+    final total = Pipeline.skillCooldown(g, station) * 1000;
+    final frac = total <= 0 ? 1.0 : 1 - left.inMilliseconds / total;
+    final mult = Pipeline.skillMultiplier(g);
+    return _Row(
+      title: skillName(station),
+      subtitle: active
+          ? 'x${mult.toStringAsFixed(1)} for ${((st.skillEndMs - ms) / 1000).ceil()} s more!'
+          : ready
+          ? 'x${mult.toStringAsFixed(1)} for ${Pipeline.skillSeconds(g).round()} s'
+          : 'Recharging: ${formatDuration(left)}',
+      trailing: SizedBox(
+        width: 88,
+        height: 48,
+        child: Stack(
+          alignment: Alignment.center,
+          children: [
+            if (!ready)
+              SizedBox.square(
+                dimension: 44,
+                child: CircularProgressIndicator(
+                  key: const Key('skill-cooldown'),
+                  value: frac.clamp(0.0, 1.0),
+                  strokeWidth: 4,
+                  color: Palette.aurora[0],
+                  backgroundColor: Palette.cardHigh,
+                ),
+              ),
+            if (ready)
+              PopButton(
+                key: const Key('card-skill'),
+                minWidth: 84,
+                color: Palette.aurora[0],
+                semanticLabel: 'Use ${skillName(station)}',
+                onPressed: () => c.useKeeperSkill(station),
+                child: const Text('Use!'),
+              )
+            else
+              Icon(
+                active ? Icons.bolt_rounded : Icons.hourglass_bottom_rounded,
+                color: active ? Palette.moonGold : Palette.textDim,
+                size: 20,
+              ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+/// x1 / x10 / Max level buttons for a station.
+class _StationUpgrade extends ConsumerWidget {
+  const _StationUpgrade({
+    required this.id,
+    required this.effect,
+    this.modes = const [BuyMode.x1, BuyMode.x10, BuyMode.max],
+  });
+
+  final StationId id;
+  final String effect;
+  final List<BuyMode> modes;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final g = ref.watch(gameProvider.select((m) => m.game!));
+    final c = ref.read(gameProvider.notifier);
+    if (StationRules.levelCost(g, id) == null) {
+      return Padding(
+        padding: const EdgeInsets.only(top: 8),
+        child: Text(
+          'Fully upgraded!',
+          textAlign: TextAlign.center,
+          style: baloo(14, weight: 700, color: Palette.moonGold),
+        ),
+      );
+    }
+    return _BuyRow(
+      effect: effect,
+      options: [
+        for (final m in modes)
+          () {
+            final p = GameController.stationPlan(g, id, m);
+            return (
+              m,
+              p.count,
+              p.cost,
+              p.count > 0 && p.cost <= g.dreamlight
+                  ? () => c.upgradeStationBy(id, m)
+                  : null,
+            );
+          }(),
+      ],
+      format: (v) => Economy.format(v, g),
+    );
+  }
+}
+
+class _BuyRow extends StatelessWidget {
+  const _BuyRow({
+    required this.effect,
+    required this.options,
+    required this.format,
+  });
+
+  final String effect;
+  final List<(BuyMode, int, double, VoidCallback?)> options;
+  final String Function(double) format;
+
+  @override
+  Widget build(BuildContext context) {
+    return Padding(
+      padding: const EdgeInsets.only(top: 8),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Row(
+            children: [
+              const Icon(
+                Icons.upgrade_rounded,
+                color: Palette.moonGold,
+                size: 20,
+              ),
+              const SizedBox(width: 4),
+              Text('Upgrade', style: baloo(15, weight: 800)),
+              const SizedBox(width: 8),
+              Expanded(
+                child: Text(
+                  effect,
+                  key: const Key('card-effect'),
+                  maxLines: 2,
+                  overflow: TextOverflow.ellipsis,
+                  style: baloo(12, color: Palette.textDim),
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: 6),
+          Row(
+            children: [
+              for (final (m, n, cost, onTap) in options) ...[
+                if (m != options.first.$1) const SizedBox(width: 8),
+                Expanded(
+                  child: GuideTarget(
+                    kind: m == options.first.$1 ? 'upgrade' : 'none',
+                    child: PopButton(
+                      key: Key('card-up-${m.name}'),
+                      minWidth: 0,
+                      maxWidth: 400,
+                      semanticLabel:
+                          'Upgrade ${m == BuyMode.max ? 'as much as you can' : m.name}',
+                      onPressed: onTap,
+                      child: Column(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          Text(
+                            m == BuyMode.max
+                                ? 'Max${n > 0 ? ' (+$n)' : ''}'
+                                : m.name,
+                            style: baloo(
+                              13,
+                              weight: 800,
+                              color: Palette.skyTop,
+                            ),
+                          ),
+                          Text(
+                            n > 0 ? format(cost) : '—',
+                            style: baloo(
+                              12,
+                              weight: 700,
+                              color: Palette.skyTop,
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ),
+                ),
+              ],
+            ],
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _Stat extends StatelessWidget {
+  const _Stat(this.main, this.sub);
+  final String main;
+  final String sub;
+
+  @override
+  Widget build(BuildContext context) => Padding(
+    padding: const EdgeInsets.only(bottom: 4),
+    child: Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text(main, key: const Key('card-rate'), style: baloo(15, weight: 700)),
+        Text(sub, style: baloo(12, color: Palette.textDim)),
+      ],
+    ),
+  );
+}
+
+class _Banner extends StatelessWidget {
+  const _Banner({
+    super.key,
+    required this.color,
+    required this.icon,
+    required this.text,
+    this.action,
+  });
+
+  final Color color;
+  final IconData icon;
+  final String text;
+  final (String, VoidCallback)? action;
+
+  @override
+  Widget build(BuildContext context) => Container(
+    margin: const EdgeInsets.only(bottom: 6),
+    padding: const EdgeInsets.fromLTRB(10, 6, 6, 6),
+    decoration: BoxDecoration(
+      color: color.withValues(alpha: 0.16),
+      borderRadius: BorderRadius.circular(12),
+      border: Border.all(color: color.withValues(alpha: 0.6)),
+    ),
+    child: Row(
+      children: [
+        Icon(icon, color: color, size: 20),
+        const SizedBox(width: 8),
+        Expanded(
+          child: Text(text, style: baloo(13, weight: 700, color: color)),
+        ),
+        if (action != null)
+          TextButton(
+            key: const Key('card-go'),
+            onPressed: action!.$2,
+            child: Text(action!.$1, style: baloo(13, weight: 800)),
+          ),
+      ],
+    ),
+  );
+}
+
+class _ActButton extends StatelessWidget {
+  const _ActButton({
+    required this.label,
+    required this.icon,
+    required this.onPressed,
+  });
+
+  final String label;
+  final IconData icon;
+  final VoidCallback? onPressed;
+
+  @override
+  Widget build(BuildContext context) => Padding(
+    padding: const EdgeInsets.symmetric(vertical: 4),
+    child: FilledButton.icon(
+      key: const Key('card-act'),
+      onPressed: onPressed,
+      icon: Icon(icon),
+      label: Text(label, style: baloo(15, weight: 800, color: Palette.skyTop)),
+      style: FilledButton.styleFrom(minimumSize: const Size.fromHeight(46)),
+    ),
+  );
+}
+
+class _Row extends StatelessWidget {
+  const _Row({required this.title, required this.subtitle, this.trailing});
+
+  final String title;
+  final String subtitle;
+  final Widget? trailing;
+
+  @override
+  Widget build(BuildContext context) => Padding(
+    padding: const EdgeInsets.symmetric(vertical: 4),
+    child: Row(
+      children: [
+        Expanded(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(title, style: baloo(14, weight: 700)),
+              Text(subtitle, style: baloo(12, color: Palette.textDim)),
+            ],
+          ),
+        ),
+        if (trailing != null) ...[const SizedBox(width: 8), trailing!],
+      ],
+    ),
+  );
+}
+
+/// Gives the station panel's card the guide's keys, so Luma can point at
+/// its first upgrade and hire buttons.
+class GuideScope extends InheritedWidget {
+  const GuideScope({
+    super.key,
+    required this.upgradeKey,
+    required this.hireKey,
+    required super.child,
+  });
+
+  final GlobalKey upgradeKey;
+  final GlobalKey hireKey;
+
+  @override
+  bool updateShouldNotify(GuideScope old) =>
+      old.upgradeKey != upgradeKey || old.hireKey != hireKey;
+}
+
+/// Wraps [child] in the guide's key for [kind] ('upgrade' or 'hire')
+/// when the card is in the station panel.
+class GuideTarget extends StatelessWidget {
+  const GuideTarget({super.key, required this.kind, required this.child});
+
+  final String kind;
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) {
+    final s = context.dependOnInheritedWidgetOfExactType<GuideScope>();
+    if (s == null || (kind != 'hire' && kind != 'upgrade')) return child;
+    return KeyedSubtree(
+      key: kind == 'hire' ? s.hireKey : s.upgradeKey,
+      child: child,
+    );
+  }
+}

@@ -1,0 +1,481 @@
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:material_ui/material_ui.dart';
+
+import '../../app/game_controller.dart';
+import '../../app/theme.dart';
+import '../../config/stations.dart';
+import '../../game/engine/engine.dart';
+import '../../game/model/game_state.dart';
+import '../guide/guide_overlay.dart';
+import '../guide/intro_story.dart';
+import '../guide/lesson_player.dart';
+import '../guide/luma_bubble.dart';
+import '../guide/luma_lessons.dart';
+import '../world/world_camera.dart';
+import '../world/world_scene.dart';
+import 'ask_luma.dart';
+import 'home_controller.dart';
+import 'station_cards.dart';
+import 'town_map.dart';
+
+/// Luma over the whole home: the opening story (once), the five guided
+/// first steps (a finger and a circle on the thing to tap, the rest
+/// dimmed), then a short lesson whenever something new comes up, and
+/// replays from "Ask Luma".
+class LumaGuide extends ConsumerStatefulWidget {
+  const LumaGuide({super.key, required this.home, required this.child});
+
+  final HomeController home;
+  final Widget child;
+
+  @override
+  ConsumerState<LumaGuide> createState() => LumaGuideState();
+}
+
+class LumaGuideState extends ConsumerState<LumaGuide> {
+  static const _none = <GuideStep>[];
+
+  /// What is playing: `tut-N`, `tut-N-wait`, `tut-N-again-K`, `lesson-ID`,
+  /// `replay-ID`, or empty for nothing.
+  String _tag = '';
+  List<GuideStep> _steps = _none;
+  int _again = 0;
+  DateTime _lastLessonEnd = DateTime.fromMillisecondsSinceEpoch(0);
+  bool _finishing = false;
+
+  HomeController get home => widget.home;
+  GameController get _c => ref.read(gameProvider.notifier);
+  GameState get _g => ref.read(gameProvider).game!;
+
+  /// What Luma is showing now (tests).
+  String get playing => _tag;
+
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addPostFrameCallback((_) => _update());
+  }
+
+  bool get _introDue =>
+      !_c.introSeen && _g.tutorialStep < GameState.tutorialDone;
+
+  // ----------------------------------------------------------- choosing
+
+  void _update() {
+    if (!mounted) return;
+    final m = ref.read(gameProvider);
+    final g = m.game;
+    if (g == null) return;
+    if (_introDue) return _play('', _none);
+    final replay = ref.read(lumaReplayProvider);
+    if (replay != null) {
+      ref.read(lumaReplayProvider.notifier).clear();
+      return _startLesson(replay, replay: true);
+    }
+    if (_tag.startsWith('replay-') || _tag.startsWith('lesson-')) return;
+    if (g.tutorialStep < GameState.tutorialDone) {
+      if (m.tab != HomeTabs.town) return _play('', _none);
+      final step = g.tutorialStep;
+      if (!_tag.startsWith('tut-$step')) {
+        _again = 0;
+        _play(_tutTag(g, step), _tutorialSteps(g, step, again: false));
+      } else if (_tag.endsWith('-wait') && _canDo(g, step)) {
+        _play(_tutTag(g, step), _tutorialSteps(g, step, again: false));
+      }
+      return;
+    }
+    if (_tag.startsWith('tut-')) _play('', _none);
+    if (!_finishing && g.tutorialStep >= GameState.tutorialDone) {
+      // Only once per save: the engine moved past the last step.
+      if (!g.seenLessons.contains('upgrades')) {
+        _finishing = true;
+        _c.finishTutorial(skipped: false);
+      }
+    }
+    if (m.tab != HomeTabs.town || m.welcomeBack != null) return;
+    if (ModalRoute.of(context)?.isCurrent == false) return;
+    if (_c.now.difference(_lastLessonEnd) < const Duration(seconds: 4)) return;
+    final due = Engine.lessonDue(g, _c.now);
+    if (due != null) _startLesson(due.id);
+  }
+
+  void _play(String tag, List<GuideStep> steps) {
+    if (tag == _tag && identical(steps, _steps)) return;
+    setState(() {
+      _tag = tag;
+      _steps = steps;
+    });
+  }
+
+  // ------------------------------------------------------------ the tutorial
+
+  static String _tutTag(GameState g, int step) =>
+      _canDo(g, step) ? 'tut-$step' : 'tut-$step-wait';
+
+  /// Whether step [step]'s target exists yet (the Post is built, someone
+  /// can be hired).
+  static bool _canDo(GameState g, int step) => switch (step) {
+    2 => Pipeline.postOpen(g),
+    4 =>
+      UnlockRules.isOpen(g, 'loom_helper') ||
+          StationRules.keeperAvailable(g, StationId.well),
+    _ => true,
+  };
+
+  List<GuideStep> _tutorialSteps(GameState g, int step, {required bool again}) {
+    if (!_canDo(g, step)) return _none;
+    final lesson = switch (step) {
+      0 => lessons['well']!,
+      1 => lessons['loom']!,
+      2 => lessons['post']!,
+      3 => lessons['upgrades']!,
+      _ => lessons['keepers']!,
+    };
+    final target = _tutorialTarget(step);
+    final doIt = switch (step) {
+      0 => lesson.doIt ?? 'Tap the well!',
+      1 => 'Give the loom a spin!',
+      2 => 'Send a delivery!',
+      3 => 'Tap a station, then Upgrade!',
+      _ => 'Tap the helper, then Hire!',
+    };
+    if (again) {
+      final line = switch (step) {
+        0 => 'Tap the Moon Well to draw some moonlight!',
+        1 => 'The loom needs moonlight from the well. Then give it a spin!',
+        2 => 'Dreams on the porches? Send them from the Dream Post!',
+        3 =>
+          home.selected == null
+              ? 'Tap a station to open its card.'
+              : 'Now press Upgrade! Watch it grow.',
+        _ =>
+          home.selected == null
+              ? 'Tap the station to open its card.'
+              : 'Press Hire! They will work all night.',
+      };
+      return [
+        GuideStep(
+          id: 'tut-$step-again-$_again',
+          targetResolver: target,
+          lines: [LumaLine(line, LumaMood.happy)],
+          doIt: doIt,
+          waitForTarget: true,
+        ),
+      ];
+    }
+    return [
+      GuideStep(
+        id: 'tut-$step',
+        targetResolver: target,
+        lines: step == 4
+            ? const [
+                LumaLine(
+                  'Helpers and keepers run a station for you, even while you sleep. Especially then.',
+                ),
+                LumaLine(
+                  'Open a card and hire one. They work for warm cocoa and a nice hat.',
+                  LumaMood.happy,
+                ),
+              ]
+            : lesson.lines,
+        doIt: doIt,
+        waitForTarget: true,
+      ),
+    ];
+  }
+
+  /// Where each step points. Followed every frame, so it moves with the
+  /// pipeline: no moonlight yet points back at the well, an open card
+  /// points at its button.
+  GuideTargetResolver _tutorialTarget(int step) => (overlay) {
+    final g = ref.read(gameProvider).game;
+    if (g == null) return null;
+    String sprite;
+    switch (step) {
+      case 0:
+        sprite = 'well';
+      case 1:
+        sprite = g.well.stock > 0 || g.looms[0].running ? 'loom_0' : 'well';
+      case 2:
+        sprite = g.porch > 0 || g.looms.any((l) => l.running)
+            ? 'post'
+            : g.well.stock > 0
+            ? 'loom_0'
+            : 'well';
+      case 3:
+        if (home.selected != null) {
+          final r = GuideTargets.widget(home.upgradeKey)(overlay);
+          if (r != null) return r;
+        }
+        final slow = Engine.stationRates(g, _c.now).bottleneck;
+        sprite = slow == StationId.looms ? 'loom_0' : slow.name;
+      default:
+        if (home.selected != null) {
+          final r = GuideTargets.widget(home.hireKey)(overlay);
+          if (r != null) return r;
+        }
+        sprite = UnlockRules.isOpen(g, 'loom_helper') ? 'loom_0' : 'well';
+    }
+    return _spriteRect(sprite, overlay);
+  };
+
+  Rect? _spriteRect(String id, RenderBox overlay, {double radius = 50}) {
+    final state = home.worldHomeKey.currentState;
+    final s = state?.town.scene.byId(id);
+    final p = s?.pos ?? TownMap.stationPointOf(id);
+    if (p == null) return null;
+    return GuideTargets.world(
+      worldKey: home.worldHomeKey,
+      camera: home.camera,
+      point: p,
+      radius: radius,
+      lift: 0.55,
+    )(overlay);
+  }
+
+  void _onFinished(bool skipped) {
+    final tag = _tag;
+    if (tag.startsWith('tut-')) {
+      if (skipped) {
+        _finishing = true;
+        _c.finishTutorial(skipped: true);
+        _play('', _none);
+        return;
+      }
+      // The overlay saw the target tapped; the engine decides whether
+      // the step is done. If not (the loom had no moonlight yet), Luma
+      // nudges again.
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (!mounted || _tag != tag) return;
+        final g = _g;
+        if (g.tutorialStep >= GameState.tutorialDone) return _update();
+        final step = g.tutorialStep;
+        if (!tag.startsWith('tut-$step')) return _update();
+        _again++;
+        _play('tut-$step-again-$_again', _tutorialSteps(g, step, again: true));
+      });
+      return;
+    }
+    if (tag.startsWith('lesson-')) {
+      _c.markLessonSeen(tag.substring(7));
+    }
+    _lastLessonEnd = _c.now;
+    _play('', _none);
+    WidgetsBinding.instance.addPostFrameCallback((_) => _update());
+  }
+
+  // ------------------------------------------------------------- lessons
+
+  void _startLesson(String engineId, {bool replay = false}) {
+    final lesson = lessonForEngine(engineId);
+    final point = _targetPoint(lesson.target);
+    if (point != null) {
+      final district = lesson.target.startsWith('district:');
+      home.select(null);
+      home.flyTo(point, zoom: district ? 0.85 : 1.0);
+    }
+    _play(
+      '${replay ? 'replay' : 'lesson'}-$engineId',
+      lessonSteps(lesson, _lessonTarget(lesson.target)),
+    );
+  }
+
+  WorldPoint? _targetPoint(String target) {
+    final (kind, name) = _split(target);
+    return switch (kind) {
+      'district' => TownMap.centreOf(_district(name)),
+      'station' =>
+        home.worldHomeKey.currentState?.town.scene
+                .byId(_stationSprite(name))
+                ?.pos ??
+            TownMap.stationPointOf(_stationSprite(name)),
+      'moment' => _momentSprite(name)?.pos,
+      _ => null,
+    };
+  }
+
+  static (String, String) _split(String target) {
+    final i = target.indexOf(':');
+    return i < 0
+        ? (target, '')
+        : (target.substring(0, i), target.substring(i + 1));
+  }
+
+  static DistrictId _district(String name) => switch (name) {
+    'loomworks' => DistrictId.works,
+    'boulevard' => DistrictId.boulevard,
+    'market' => DistrictId.market,
+    'hill' => DistrictId.hill,
+    'edge' => DistrictId.edge,
+    'gate' => DistrictId.gate,
+    _ => DistrictId.square,
+  };
+
+  static String _stationSprite(String name) => switch (name) {
+    'wellkeeper' => 'keeper_well',
+    'dock' => 'post',
+    _ => name,
+  };
+
+  WorldSprite? _momentSprite(String kind) {
+    final state = home.worldHomeKey.currentState;
+    if (state == null) return null;
+    final g = _g;
+    final want = switch (kind) {
+      'falling_star' => MomentKind.fallingStar,
+      'lost_sleepwalker' => MomentKind.sleepwalker,
+      'jam' => MomentKind.jammedLoom,
+      'merchant' => MomentKind.merchant,
+      'nightmare' => MomentKind.nightmare,
+      'lucid' => MomentKind.lucid,
+      _ => null,
+    };
+    if (want == null) return null;
+    for (final m in Engine.moments(g, _c.now)) {
+      if (m.kind != want) continue;
+      final s =
+          state.town.scene.byId('moment_${m.seq}') ??
+          state.town.scene.byId('moment_${m.seq}_0');
+      if (s != null) return s;
+    }
+    return null;
+  }
+
+  GuideTargetResolver _lessonTarget(String target) {
+    final (kind, name) = _split(target);
+    switch (kind) {
+      case 'station':
+        return (o) => _spriteRect(_stationSprite(name), o);
+      case 'district':
+        return (o) {
+          final p = TownMap.centreOf(_district(name));
+          return GuideTargets.world(
+            worldKey: home.worldHomeKey,
+            camera: home.camera,
+            point: p,
+            radius: 110,
+            lift: 0.6,
+          )(o);
+        };
+      case 'moment':
+        return (o) {
+          final s = _momentSprite(name);
+          if (s == null) return null;
+          return GuideTargets.world(
+            worldKey: home.worldHomeKey,
+            camera: home.camera,
+            point: s.pos,
+            radius: 40,
+          )(o);
+        };
+      case 'button':
+        return (o) =>
+            GuideTargets.widget(home.hireKey)(o) ?? _spriteRect('well', o);
+      case 'tab':
+        final i = switch (name) {
+          'moon_tree' => HomeTabs.dawn,
+          'cards' => HomeTabs.keepers,
+          'shop' => HomeTabs.shop,
+          _ => null,
+        };
+        if (i == null) return GuideTargets.none;
+        return GuideTargets.widget(home.navKeys[i]);
+    }
+    return GuideTargets.none;
+  }
+
+  // ---------------------------------------------------------------- build
+
+  @override
+  Widget build(BuildContext context) {
+    ref.listen(gameProvider, (prev, next) {
+      if (prev?.game?.tutorialStep != next.game?.tutorialStep ||
+          prev?.tab != next.tab ||
+          prev?.welcomeBack != next.welcomeBack ||
+          !identical(prev?.game?.unlocked, next.game?.unlocked) ||
+          _tag.isEmpty ||
+          _tag.endsWith('-wait')) {
+        _update();
+      }
+    });
+    ref.listen(lumaReplayProvider, (_, next) {
+      if (next != null) _update();
+    });
+    final g = ref.watch(gameProvider.select((m) => m.game!));
+    final introDue =
+        !g.hintsSeen.contains(GameController.introHint) &&
+        g.tutorialStep < GameState.tutorialDone;
+    final tab = ref.watch(gameProvider.select((m) => m.tab));
+    final waiting =
+        _tag.endsWith('-wait') &&
+        tab == HomeTabs.town &&
+        g.tutorialStep < GameState.tutorialDone;
+    return Stack(
+      fit: StackFit.expand,
+      children: [
+        LessonPlayer(
+          key: const Key('luma-guide'),
+          steps: _steps,
+          active: _steps.isNotEmpty,
+          onFinished: _onFinished,
+          child: widget.child,
+        ),
+        if (waiting)
+          Positioned(
+            left: 12,
+            right: 12,
+            bottom: MediaQuery.paddingOf(context).bottom + 96,
+            child: _WaitChip(g: g, step: g.tutorialStep),
+          ),
+        if (introDue)
+          Positioned.fill(
+            child: IntroStory(
+              key: const Key('intro-story'),
+              onDone: () {
+                _c.markIntroSeen();
+                WidgetsBinding.instance.addPostFrameCallback((_) => _update());
+              },
+            ),
+          ),
+      ],
+    );
+  }
+}
+
+/// While a tutorial step waits on the town (the Post is still being
+/// built), Luma says what is coming, without blocking the map.
+class _WaitChip extends StatelessWidget {
+  const _WaitChip({required this.g, required this.step});
+
+  final GameState g;
+  final int step;
+
+  @override
+  Widget build(BuildContext context) {
+    final next = Engine.nextUnlock(g);
+    final text = switch (step) {
+      2 =>
+        'Keep spinning! The Dream Post opens soon${next?.def.id == 'post' ? ': ${next!.text.toLowerCase()}' : ''}.',
+      _ =>
+        'Helpers are coming! Keep the dreams flowing${next != null ? ': ${next.text.toLowerCase()}' : ''}.',
+    };
+    return IgnorePointer(
+      child: Container(
+        key: const Key('luma-wait'),
+        padding: const EdgeInsets.fromLTRB(6, 6, 14, 6),
+        decoration: BoxDecoration(
+          color: const Color(0xEE1B1842),
+          borderRadius: BorderRadius.circular(30),
+          border: Border.all(color: Palette.moonGold.withValues(alpha: 0.5)),
+        ),
+        child: Row(
+          children: [
+            const LumaPortrait(size: 44, mood: LumaMood.happy),
+            const SizedBox(width: 8),
+            Expanded(child: Text(text, style: baloo(13.5, weight: 700))),
+          ],
+        ),
+      ),
+    );
+  }
+}

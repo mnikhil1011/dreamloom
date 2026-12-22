@@ -5,7 +5,6 @@ import '../../app/game_controller.dart';
 import '../../app/theme.dart';
 import '../../config/balance.dart';
 import '../../config/towns.dart';
-import '../../core/number_format.dart';
 import '../../game/engine/economy.dart';
 import '../../game/engine/engine.dart';
 import '../widgets/common.dart';
@@ -48,71 +47,6 @@ Future<void> confirmDawn(
     ),
   );
   if (ok == true) await ref.read(gameProvider.notifier).dawn(town: town);
-}
-
-/// Shown on return after more than a minute away.
-class WelcomeBackDialog extends ConsumerWidget {
-  const WelcomeBackDialog({super.key});
-
-  @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final model = ref.watch(gameProvider);
-    final report = model.welcomeBack;
-    final g = model.game!;
-    final c = ref.read(gameProvider.notifier);
-    if (report == null) return const SizedBox.shrink();
-    final away = Duration(seconds: report.awaySeconds.round());
-    final capped = report.creditedSeconds < report.awaySeconds;
-    return AlertDialog(
-      scrollable: true,
-      key: const Key('welcome-back'),
-      title: Text('Welcome back!', style: baloo(22, weight: 800)),
-      content: Column(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          Text(
-            'The town kept dreaming for ${formatDuration(away)}.',
-            textAlign: TextAlign.center,
-            style: baloo(14),
-          ),
-          const SizedBox(height: 10),
-          Row(
-            mainAxisAlignment: MainAxisAlignment.center,
-            children: [
-              const GameIcon('cur_dreamlight', size: 32),
-              const SizedBox(width: 6),
-              Flexible(
-                child: Text(
-                  Economy.format(report.earned, g),
-                  key: const Key('welcome-amount'),
-                  style: baloo(26, weight: 800, color: Palette.moonGold),
-                ),
-              ),
-            ],
-          ),
-          if (capped)
-            Text(
-              'Your helpers rest after ${formatDuration(Duration(seconds: report.creditedSeconds.round()))}. Upgrade “Deeper sleep” to dream longer.',
-              textAlign: TextAlign.center,
-              style: baloo(12, color: Palette.textDim),
-            ),
-        ],
-      ),
-      actionsAlignment: MainAxisAlignment.center,
-      actions: [
-        TextButton(
-          key: const Key('collect'),
-          onPressed: () => c.collectWelcomeBack(doubled: false),
-          child: const Text('Collect'),
-        ),
-        FilledButton(
-          key: const Key('collect-x2'),
-          onPressed: () => c.collectWelcomeBack(doubled: true),
-          child: Text(g.removeAds ? 'Collect x2' : 'Collect x2 (ad)'),
-        ),
-      ],
-    );
-  }
 }
 
 /// The daily chest pop-up with the 7-day ladder.

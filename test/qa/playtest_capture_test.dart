@@ -1,7 +1,6 @@
 import 'dart:io';
 import 'dart:ui' as ui;
 
-import 'package:dreamloom/ui/town/town_art.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -24,7 +23,6 @@ void main() {
       final loader = FontLoader(family)..addFont(rootBundle.load(asset));
       await loader.load();
     }
-    await TownArt.bake(6);
   });
 
   testWidgets('playtest: first launch to first Dawn and back', (tester) async {

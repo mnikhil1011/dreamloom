@@ -9,14 +9,17 @@ import '../widgets/content_widgets.dart';
 import '../widgets/home_overlay.dart';
 import '../widgets/murmur_ticker.dart';
 import '../widgets/top_bar.dart';
-import '../widgets/town_scene.dart';
-import '../widgets/tutorial_banner.dart';
+import '../widgets/ui_zoom.dart';
+import '../home/home_controller.dart';
+import '../home/hud.dart';
+import '../home/luma_guide.dart';
+import '../home/world_home.dart';
 import 'dialogs.dart';
 import 'tabs.dart';
-import '../widgets/ui_zoom.dart';
 
-/// The one main screen: top bar, town scene, the current tab and the
-/// bottom navigation. Pop-ups are driven by the controller's model.
+/// The one main screen: top bar, the town map (the Town tab) or the
+/// current tab, and the bottom navigation, with Luma's guide over it all.
+/// Pop-ups are driven by the controller's model.
 class HomeScreen extends ConsumerStatefulWidget {
   const HomeScreen({super.key, this.animateScene = true});
 
@@ -28,9 +31,19 @@ class HomeScreen extends ConsumerStatefulWidget {
 
 class _HomeScreenState extends ConsumerState<HomeScreen> {
   bool _dialogOpen = false;
+  final home = HomeController();
 
-  /// Shows whichever pop-up the model asks for, one at a time:
-  /// Welcome back, then the daily chest, then the nightmare bonus.
+  /// Bumped at each Dawn: the sunrise wash plays once per bump.
+  int _dawnWash = 0;
+
+  @override
+  void dispose() {
+    home.dispose();
+    super.dispose();
+  }
+
+  /// Shows whichever pop-up the model asks for, one at a time: the daily
+  /// chest, then the nightmare bonus. (Welcome back plays on the map.)
   void _maybeShowDialog() {
     if (_dialogOpen || !mounted) return;
     // Always read the current model: a captured snapshot could be stale
@@ -38,9 +51,8 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
     final m = ref.read(gameProvider);
     final now = ref.read(gameProvider.notifier).now;
     Widget? dialog;
-    if (m.welcomeBack != null) {
-      dialog = const WelcomeBackDialog();
-    } else if (m.showChest) {
+    if (m.welcomeBack != null) return;
+    if (m.showChest) {
       dialog = ChestDialog(now: now);
     } else if (m.nightmareAdOffer) {
       dialog = NightmareAdDialog(now: now);
@@ -55,15 +67,12 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
       builder: (_) => UiZoom(
         child: PopScope(
           // Back answers the pop-up instead of just hiding it (it would come
-          // straight back, as the model still wants it): Welcome back
-          // collects, the chest waits for later, the nightmare offer is
-          // declined.
+          // straight back, as the model still wants it): the chest waits
+          // for later, the nightmare offer is declined.
           canPop: false,
           onPopInvokedWithResult: (didPop, _) {
             if (didPop) return;
             switch (shown) {
-              case WelcomeBackDialog():
-                c.collectWelcomeBack(doubled: false);
               case ChestDialog():
                 c.dismissChest();
               default:
@@ -72,7 +81,6 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
           },
           child: _AutoClose(
             stillWanted: (m) => switch (shown) {
-              WelcomeBackDialog() => m.welcomeBack != null,
               ChestDialog() => m.showChest,
               _ => m.nightmareAdOffer,
             },
@@ -111,6 +119,14 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
             ),
           );
       }
+      final before = prev?.game?.dawnCount ?? 0;
+      if (prev?.game != null && (next.game?.dawnCount ?? 0) > before) {
+        // A new night: back to the town for the sunrise.
+        home.select(null);
+        home.flyTo(home.camera.home, zoom: 1);
+        if (next.tab != 0) ref.read(gameProvider.notifier).setTab(0);
+        setState(() => _dawnWash++);
+      }
       WidgetsBinding.instance.addPostFrameCallback((_) => _maybeShowDialog());
     });
     final tab = ref.watch(gameProvider.select((m) => m.tab));
@@ -124,15 +140,17 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
     );
     final claim = ref.watch(gameProvider.select((m) => Claimables.of(m.game!)));
     WidgetsBinding.instance.addPostFrameCallback((_) => _maybeShowDialog());
-    final tabs = [
-      const TownTab(),
+    final tabs = <Widget>[
+      const SizedBox.shrink(),
       const UpgradesTab(),
       const HelpersTab(),
       const DawnTab(),
       const ShopTab(),
     ];
-    // Back on another tab returns to the Town first; from the Town it
-    // leaves the app as usual (the game saves on pause).
+    final onTown = tab == 0;
+    // Back closes an open station card first (the world handles it), then
+    // returns to the Town from another tab; from the Town it leaves the
+    // app as usual (the game saves on pause).
     return PopScope(
       canPop: tab == 0,
       onPopInvokedWithResult: (didPop, _) {
@@ -141,123 +159,212 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
       // Tablets zoom the whole screen, the town included.
       child: UiZoom(
         key: ValueKey(bold),
-        child: Scaffold(
-          body: SafeArea(
-            child: Column(
+        child: LumaGuide(
+          home: home,
+          child: Scaffold(
+            body: Stack(
               children: [
-                const ReadableWidth(
-                  child: Column(children: [TopBar(), MurmurTicker()]),
-                ),
-                Expanded(
-                  child: LayoutBuilder(
-                    builder: (context, box) {
-                      // The town is the heart of the game: big on the Town
-                      // tab, smaller (but still alive) while shopping in other
-                      // tabs. On a short window or with a big font it gives
-                      // way, so the list below always keeps room.
-                      final want =
-                          MediaQuery.sizeOf(context).height *
-                          (tab == 0 ? 0.46 : 0.22);
-                      // With big text the cards need more of it.
-                      final big =
-                          MediaQuery.textScalerOf(context).scale(10) >= 15;
-                      final room =
-                          box.maxHeight *
-                          (tab == 0 ? (big ? 0.45 : 0.6) : (big ? 0.3 : 0.4));
-                      return Column(
-                        children: [
-                          AnimatedContainer(
-                            duration:
-                                (MediaQuery.maybeDisableAnimationsOf(context) ??
-                                    false)
-                                ? Duration.zero
-                                : const Duration(milliseconds: 250),
-                            curve: Curves.easeOutCubic,
-                            height: want < room ? want : room,
-                            // Lucid moments, the tide gauge and reveals float
-                            // above the town in their own layer.
-                            child: Stack(
-                              children: [
-                                Positioned.fill(
-                                  child: TownScene(
-                                    animate: widget.animateScene,
-                                  ),
-                                ),
-                                const Positioned.fill(child: HomeOverlay()),
-                              ],
-                            ),
-                          ),
-                          Expanded(
-                            child: DecoratedBox(
-                              decoration: const BoxDecoration(
-                                gradient: LinearGradient(
-                                  begin: Alignment.topCenter,
-                                  end: Alignment.bottomCenter,
-                                  colors: [Palette.skyBottom, Palette.skyTop],
-                                ),
-                              ),
-                              child: ReadableWidth(child: tabs[tab]),
-                            ),
-                          ),
-                        ],
-                      );
-                    },
+                // The town keeps its state on other tabs but stops
+                // drawing and ticking.
+                Positioned.fill(
+                  child: Offstage(
+                    offstage: !onTown,
+                    child: TickerMode(
+                      enabled: onTown,
+                      child: WorldHome(
+                        key: home.worldHomeKey,
+                        home: home,
+                        animate: widget.animateScene,
+                      ),
+                    ),
                   ),
                 ),
-                const TutorialBanner(),
+                if (!onTown)
+                  Positioned.fill(
+                    child: DecoratedBox(
+                      decoration: const BoxDecoration(
+                        gradient: LinearGradient(
+                          begin: Alignment.topCenter,
+                          end: Alignment.bottomCenter,
+                          colors: [Palette.skyBottom, Palette.skyTop],
+                        ),
+                      ),
+                      child: SafeArea(
+                        bottom: false,
+                        child: Padding(
+                          padding: const EdgeInsets.only(top: 92),
+                          child: ReadableWidth(child: tabs[tab]),
+                        ),
+                      ),
+                    ),
+                  ),
+                Positioned(
+                  left: 0,
+                  top: 0,
+                  right: 0,
+                  child: SafeArea(
+                    bottom: false,
+                    child: Column(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        const ReadableWidth(
+                          child: Column(children: [TopBar(), MurmurTicker()]),
+                        ),
+                        if (onTown) HudChips(home: home),
+                      ],
+                    ),
+                  ),
+                ),
+                if (onTown)
+                  const Positioned.fill(
+                    top: 140,
+                    bottom: 0,
+                    child: HomeOverlay(),
+                  ),
+                if (_dawnWash > 0)
+                  Positioned.fill(
+                    child: DawnWash(key: ValueKey('dawn-wash-$_dawnWash')),
+                  ),
               ],
             ),
-          ),
-          // Labels of five tabs share the width: bigger text would wrap
-          // ("Upgrade/s") and overflow the bar, so it grows only where there
-          // is room.
-          bottomNavigationBar: MediaQuery.withClampedTextScaling(
-            maxScaleFactor: MediaQuery.sizeOf(context).width < 400 ? 1.0 : 1.3,
-            child: NavigationBar(
-              key: const Key('nav'),
-              selectedIndex: tab,
-              backgroundColor: Palette.card,
-              indicatorColor: Palette.moonGold.withValues(alpha: 0.35),
-              height: 64,
-              onDestinationSelected: c.setTab,
-              destinations: [
-                NavigationDestination(
-                  icon: CountBadge(
-                    count: claim.commissions,
-                    child: const Icon(Icons.nights_stay_rounded),
+            // Labels of five tabs share the width: bigger text would wrap
+            // ("Upgrade/s") and overflow the bar, so it grows only where
+            // there is room.
+            bottomNavigationBar: MediaQuery.withClampedTextScaling(
+              maxScaleFactor: MediaQuery.sizeOf(context).width < 400
+                  ? 1.0
+                  : 1.3,
+              child: NavigationBar(
+                key: const Key('nav'),
+                selectedIndex: tab,
+                backgroundColor: Palette.card,
+                indicatorColor: Palette.moonGold.withValues(alpha: 0.35),
+                height: 64,
+                onDestinationSelected: (i) {
+                  home.select(null);
+                  c.setTab(i);
+                },
+                destinations: [
+                  NavigationDestination(
+                    key: home.navKeys[0],
+                    icon: CountBadge(
+                      count: claim.commissions,
+                      child: const Icon(Icons.nights_stay_rounded),
+                    ),
+                    label: 'Town',
                   ),
-                  label: 'Town',
-                ),
-                const NavigationDestination(
-                  icon: Icon(Icons.auto_awesome_rounded),
-                  label: 'Upgrades',
-                ),
-                NavigationDestination(
-                  icon: CountBadge(
-                    count: claim.cardsReady,
-                    child: const Icon(Icons.bedtime_rounded),
+                  NavigationDestination(
+                    key: home.navKeys[1],
+                    icon: const Icon(Icons.auto_awesome_rounded),
+                    label: 'Upgrades',
                   ),
-                  label: 'Helpers',
-                ),
-                NavigationDestination(
-                  icon: Badge(
-                    isLabelVisible: dawnReady,
-                    smallSize: 8,
-                    child: const Icon(Icons.wb_twilight_rounded),
+                  NavigationDestination(
+                    key: home.navKeys[2],
+                    icon: CountBadge(
+                      count: claim.cardsReady,
+                      child: const Icon(Icons.bedtime_rounded),
+                    ),
+                    label: 'Keepers',
                   ),
-                  label: 'Dawn',
-                ),
-                const NavigationDestination(
-                  icon: Icon(Icons.storefront_rounded),
-                  label: 'Shop',
-                ),
-              ],
+                  NavigationDestination(
+                    key: home.navKeys[3],
+                    icon: Badge(
+                      isLabelVisible: dawnReady,
+                      smallSize: 8,
+                      child: const Icon(Icons.wb_twilight_rounded),
+                    ),
+                    label: 'Dawn',
+                  ),
+                  NavigationDestination(
+                    key: home.navKeys[4],
+                    icon: const Icon(Icons.storefront_rounded),
+                    label: 'Shop',
+                  ),
+                ],
+              ),
             ),
           ),
         ),
       ),
     );
   }
+}
+
+/// The sunrise after Dawn: a warm wash rises over the town and fades.
+class DawnWash extends StatefulWidget {
+  const DawnWash({super.key});
+
+  @override
+  State<DawnWash> createState() => _DawnWashState();
+}
+
+class _DawnWashState extends State<DawnWash>
+    with SingleTickerProviderStateMixin {
+  late final AnimationController _a = AnimationController(
+    vsync: this,
+    duration: const Duration(milliseconds: 2600),
+  );
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    if (_a.status == AnimationStatus.dismissed) {
+      final reduce = MediaQuery.maybeDisableAnimationsOf(context) ?? false;
+      if (reduce) {
+        _a.value = 1;
+      } else {
+        _a.forward();
+      }
+    }
+  }
+
+  @override
+  void dispose() {
+    _a.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) => IgnorePointer(
+    child: AnimatedBuilder(
+      animation: _a,
+      builder: (context, _) {
+        final t = _a.value;
+        if (t >= 1) return const SizedBox.shrink();
+        // Rises for the first 40%, glows, then fades.
+        final rise = Curves.easeOutCubic.transform((t / 0.4).clamp(0, 1));
+        final fade = t < 0.55 ? 1.0 : 1 - (t - 0.55) / 0.45;
+        return Opacity(
+          key: const Key('dawn-wash'),
+          opacity: fade.clamp(0.0, 1.0),
+          child: DecoratedBox(
+            decoration: BoxDecoration(
+              gradient: LinearGradient(
+                begin: Alignment.bottomCenter,
+                end: Alignment.topCenter,
+                stops: [0, 0.35 * rise + 0.05, 0.8 * rise + 0.1],
+                colors: const [
+                  Color(0xCCFFB86B),
+                  Color(0x88FF8FA3),
+                  Color(0x00FFD9A0),
+                ],
+              ),
+            ),
+            child: Align(
+              alignment: const Alignment(0, -0.2),
+              child: Opacity(
+                opacity: rise,
+                child: Text(
+                  'Good morning, town!',
+                  style: baloo(28, weight: 800, color: Palette.text),
+                ),
+              ),
+            ),
+          ),
+        );
+      },
+    ),
+  );
 }
 
 /// Closes its dialog when the model no longer wants it shown.

@@ -1,0 +1,227 @@
+import 'dart:async';
+
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:material_ui/material_ui.dart';
+
+import '../../app/game_controller.dart';
+import '../../app/theme.dart';
+import '../../core/number_format.dart';
+import '../../game/engine/economy.dart';
+import '../../game/engine/engine.dart';
+import '../widgets/common.dart';
+import '../world/world_camera.dart';
+import 'home_controller.dart';
+import 'town_map.dart';
+
+/// Welcome back as a show: the camera sweeps over the Moon Well, the
+/// looms and the Dream Post while their totals float up, then returns
+/// home. The Collect card waits at the bottom from the first moment.
+class WelcomeShowHost extends ConsumerStatefulWidget {
+  const WelcomeShowHost({super.key, required this.home, required this.pop});
+
+  final HomeController home;
+
+  /// Floats a number up from a world point (the world home's pops).
+  final void Function(String text, WorldPoint at, {bool big}) pop;
+
+  @override
+  ConsumerState<WelcomeShowHost> createState() => _WelcomeShowHostState();
+}
+
+class _WelcomeShowHostState extends ConsumerState<WelcomeShowHost> {
+  final _timers = <Timer>[];
+  OfflineReport? _shown;
+
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      final r = ref.read(gameProvider).welcomeBack;
+      if (r != null && mounted) _start(r);
+    });
+  }
+
+  @override
+  void dispose() {
+    for (final t in _timers) {
+      t.cancel();
+    }
+    super.dispose();
+  }
+
+  void _start(OfflineReport r) {
+    if (identical(_shown, r)) return;
+    _shown = r;
+    final home = widget.home;
+    home.select(null);
+    final g = ref.read(gameProvider).game!;
+    final stops = <(WorldPoint, String, bool)>[
+      (TownMap.well, 'Moonlight kept flowing', false),
+      (
+        TownMap.loomPlots.first,
+        r.woven >= 1
+            ? '+${formatNumber(r.woven)} dreams spun'
+            : 'The looms kept spinning',
+        false,
+      ),
+      (TownMap.post, '+${Economy.format(r.earned, g)} dreamlight', true),
+    ];
+    final reduce = MediaQuery.maybeDisableAnimationsOf(context) ?? false;
+    if (!home.animate || reduce) {
+      for (final (p, text, big) in stops) {
+        widget.pop(text, WorldPoint(p.x, p.z, 1.6), big: big);
+      }
+      return;
+    }
+    for (var i = 0; i < stops.length; i++) {
+      final (p, text, big) = stops[i];
+      _timers.add(
+        Timer(Duration(milliseconds: 900 * i), () {
+          if (!mounted) return;
+          home.flyTo(
+            p,
+            zoom: 1.15,
+            duration: const Duration(milliseconds: 750),
+          );
+          _timers.add(
+            Timer(const Duration(milliseconds: 600), () {
+              if (mounted) {
+                widget.pop(text, WorldPoint(p.x, p.z, 1.6), big: big);
+              }
+            }),
+          );
+        }),
+      );
+    }
+    _timers.add(
+      Timer(const Duration(milliseconds: 3000), () {
+        if (mounted) home.flyTo(TownMap.home, zoom: 1);
+      }),
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final report = ref.watch(gameProvider.select((m) => m.welcomeBack));
+    ref.listen(gameProvider.select((m) => m.welcomeBack), (prev, next) {
+      if (next != null && prev == null) _start(next);
+      if (next == null) _shown = null;
+    });
+    if (report == null) return const SizedBox.shrink();
+    return Align(
+      alignment: Alignment.bottomCenter,
+      child: Padding(
+        padding: const EdgeInsets.fromLTRB(14, 0, 14, 14),
+        child: WelcomeBackCard(report: report),
+      ),
+    );
+  }
+}
+
+/// The card: how long, how much, and Collect / Collect x2.
+class WelcomeBackCard extends ConsumerWidget {
+  const WelcomeBackCard({super.key, required this.report});
+
+  final OfflineReport report;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final g = ref.watch(gameProvider.select((m) => m.game!));
+    final c = ref.read(gameProvider.notifier);
+    final away = Duration(seconds: report.awaySeconds.round());
+    final capped = report.creditedSeconds < report.awaySeconds;
+    return Container(
+      key: const Key('welcome-back'),
+      decoration: BoxDecoration(
+        color: Palette.card.withValues(alpha: 0.97),
+        borderRadius: BorderRadius.circular(24),
+        border: Border.all(color: Palette.moonGold.withValues(alpha: 0.6)),
+        boxShadow: const [BoxShadow(color: Color(0x99000010), blurRadius: 18)],
+      ),
+      child: Padding(
+        padding: const EdgeInsets.fromLTRB(18, 14, 18, 14),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Text('Welcome back!', style: baloo(24, weight: 800)),
+            Text(
+              'The town kept dreaming for ${formatDuration(away)}.',
+              textAlign: TextAlign.center,
+              style: baloo(14, color: Palette.textDim),
+            ),
+            const SizedBox(height: 8),
+            Row(
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: [
+                const GameIcon('cur_dreamlight', size: 34),
+                const SizedBox(width: 6),
+                Flexible(
+                  child: Text(
+                    Economy.format(report.earned, g),
+                    key: const Key('welcome-amount'),
+                    style: baloo(30, weight: 800, color: Palette.moonGold),
+                  ),
+                ),
+              ],
+            ),
+            if (capped)
+              Text(
+                'Your keepers rest after ${formatDuration(Duration(seconds: report.creditedSeconds.round()))}. Upgrade “Deeper sleep” to dream longer.',
+                textAlign: TextAlign.center,
+                style: baloo(12, color: Palette.textDim),
+              ),
+            const SizedBox(height: 10),
+            Row(
+              children: [
+                Expanded(
+                  child: OutlinedButton(
+                    key: const Key('collect'),
+                    onPressed: () => c.collectWelcomeBack(doubled: false),
+                    style: OutlinedButton.styleFrom(
+                      minimumSize: const Size.fromHeight(48),
+                    ),
+                    child: Text('Collect', style: baloo(16, weight: 800)),
+                  ),
+                ),
+                const SizedBox(width: 10),
+                Expanded(
+                  child: FilledButton(
+                    key: const Key('collect-x2'),
+                    onPressed: () => c.collectWelcomeBack(doubled: true),
+                    style: FilledButton.styleFrom(
+                      minimumSize: const Size.fromHeight(48),
+                    ),
+                    child: FittedBox(
+                      fit: BoxFit.scaleDown,
+                      child: Row(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          if (!g.removeAds) ...[
+                            const Icon(
+                              Icons.play_circle_fill_rounded,
+                              size: 20,
+                              color: Palette.skyTop,
+                            ),
+                            const SizedBox(width: 6),
+                          ],
+                          Text(
+                            'Collect x2',
+                            style: baloo(
+                              16,
+                              weight: 800,
+                              color: Palette.skyTop,
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ),
+                ),
+              ],
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
