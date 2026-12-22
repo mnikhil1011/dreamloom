@@ -49,9 +49,18 @@ sleep 8; dismiss; shot first-launch; alive
 python3 tool/qa/ui.py "$(cat $OUT/.last)" x --all > "$OUT/first-launch-labels.txt" || true
 
 log "2. play the tutorial by tapping (about 5 minutes)"
-python3 tool/qa/ui.py "$OUT/$(basename "$(cat $OUT/.last)")" x --all >/dev/null 2>&1 || true
-loom=$(python3 tool/qa/ui.py "$(cat $OUT/.last)" "Spin Flying dreams" || echo "")
-buy=$(python3 tool/qa/ui.py "$(cat $OUT/.last)" "Buy x1" || echo "")
+# Wait for the town (the loading screen can last a while on a slow
+# emulator) and get past system dialogs; log how long it took.
+loom=""; t0=$(date +%s)
+while [ -z "$loom" ] && [ $(( $(date +%s) - t0 )) -lt 90 ]; do
+  dismiss
+  adb shell uiautomator dump /sdcard/ui.xml >/dev/null 2>&1
+  adb pull /sdcard/ui.xml "$OUT/cur.xml" >/dev/null 2>&1
+  loom=$(python3 tool/qa/ui.py "$OUT/cur.xml" "Spin Flying dreams" || echo "")
+  [ -z "$loom" ] && sleep 3
+done
+buy=$(python3 tool/qa/ui.py "$OUT/cur.xml" "Buy x1" || echo "")
+log "  town ready $(( $(date +%s) - t0 )) s after the first screenshot"
 log "  loom at '$loom', buy at '$buy'"
 end=$(( $(date +%s) + 300 ))
 n=0
