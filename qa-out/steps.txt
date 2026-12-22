@@ -1,0 +1,181 @@
+=== [07:42:28] install
+Performing Streamed Install
+Success
+=== [07:42:39] 0. let the emulator settle
+=== [07:43:26]   dismissing a system dialog
+=== [07:43:31] 1. first launch (cold)
+Starting: Intent { cmp=com.dreamloom.idle/.MainActivity }
+Status: ok
+LaunchState: COLD
+Activity: com.dreamloom.idle/.MainActivity
+TotalTime: 2237
+WaitTime: 2296
+Complete
+=== [07:43:45]   dismissing a system dialog
+=== [07:43:50]   dismissing a system dialog
+=== [07:43:56]   dismissing a system dialog
+=== [07:44:06]   process alive
+=== [07:44:06] 2. play the tutorial by tapping (about 5 minutes)
+=== [07:44:10]   dismissing a system dialog
+=== [07:44:27]   dismissing a system dialog
+=== [07:44:43]   dismissing a system dialog
+=== [07:44:59]   dismissing a system dialog
+=== [07:45:14]   dismissing a system dialog
+=== [07:45:29]   dismissing a system dialog
+=== [07:45:41]   town ready 95 s after the first screenshot
+=== [07:45:41]   loom at '', buy at ''
+=== [07:45:44]   (no 'Unlock' on screen)
+=== [07:45:48]   (no 'Unlock' on screen)
+=== [07:45:51]   (no 'Unlock' on screen)
+=== [07:45:54]   (no 'Unlock' on screen)
+=== [07:45:57]   dismissing a system dialog
+=== [07:46:05]   
+=== [07:46:09]   (no 'Unlock' on screen)
+=== [07:46:11]   (no 'Unlock' on screen)
+=== [07:46:15]   (no 'Unlock' on screen)
+=== [07:46:18]   (no 'Unlock' on screen)
+=== [07:46:21]   dismissing a system dialog
+=== [07:46:29]   
+=== [07:46:33]   (no 'Unlock' on screen)
+=== [07:46:36]   (no 'Unlock' on screen)
+=== [07:46:39]   (no 'Unlock' on screen)
+=== [07:46:42]   (no 'Unlock' on screen)
+=== [07:46:45]   dismissing a system dialog
+=== [07:46:54]   
+=== [07:46:58]   (no 'Unlock' on screen)
+=== [07:47:00]   (no 'Unlock' on screen)
+=== [07:47:03]   (no 'Unlock' on screen)
+=== [07:47:07]   (no 'Unlock' on screen)
+=== [07:47:10]   dismissing a system dialog
+=== [07:47:19]   
+=== [07:47:22]   (no 'Unlock' on screen)
+=== [07:47:25]   (no 'Unlock' on screen)
+=== [07:47:28]   (no 'Unlock' on screen)
+=== [07:47:32]   (no 'Unlock' on screen)
+=== [07:47:35]   dismissing a system dialog
+=== [07:47:43]   
+=== [07:47:46]   (no 'Unlock' on screen)
+=== [07:47:49]   (no 'Unlock' on screen)
+=== [07:47:53]   (no 'Unlock' on screen)
+=== [07:47:56]   (no 'Unlock' on screen)
+=== [07:47:59]   dismissing a system dialog
+=== [07:48:08]   
+=== [07:48:12]   (no 'Unlock' on screen)
+=== [07:48:15]   (no 'Unlock' on screen)
+=== [07:48:19]   (no 'Unlock' on screen)
+=== [07:48:23]   (no 'Unlock' on screen)
+=== [07:48:26]   dismissing a system dialog
+=== [07:48:34]   
+=== [07:48:37]   (no 'Unlock' on screen)
+=== [07:48:40]   (no 'Unlock' on screen)
+=== [07:48:43]   (no 'Unlock' on screen)
+=== [07:48:46]   (no 'Unlock' on screen)
+=== [07:48:49]   dismissing a system dialog
+=== [07:48:58]   
+=== [07:49:01]   (no 'Unlock' on screen)
+=== [07:49:05]   (no 'Unlock' on screen)
+=== [07:49:08]   (no 'Unlock' on screen)
+=== [07:49:11]   (no 'Unlock' on screen)
+=== [07:49:14]   dismissing a system dialog
+=== [07:49:22]   
+=== [07:49:25]   (no 'Unlock' on screen)
+=== [07:49:29]   (no 'Unlock' on screen)
+=== [07:49:32]   (no 'Unlock' on screen)
+=== [07:49:35]   (no 'Unlock' on screen)
+=== [07:49:38]   dismissing a system dialog
+=== [07:49:47]   
+=== [07:49:49]   (no 'Unlock' on screen)
+=== [07:49:53]   (no 'Unlock' on screen)
+=== [07:49:56]   (no 'Unlock' on screen)
+=== [07:49:58]   (no 'Unlock' on screen)
+=== [07:50:01]   dismissing a system dialog
+=== [07:50:10]   
+=== [07:50:14]   (no 'Unlock' on screen)
+=== [07:50:17]   (no 'Unlock' on screen)
+=== [07:50:20]   (no 'Unlock' on screen)
+=== [07:50:23]   (no 'Unlock' on screen)
+=== [07:50:26]   dismissing a system dialog
+=== [07:50:35]   
+=== [07:50:38]   (no 'Unlock' on screen)
+=== [07:50:42]   (no 'Unlock' on screen)
+=== [07:50:50]   (no 'Helpers' on screen)
+=== [07:50:55]   (no 'Hire' on screen)
+=== [07:51:04]   (no 'Upgrades' on screen)
+=== [07:51:14]   (no 'Town' on screen)
+=== [07:51:20]   
+=== [07:51:20] 3. rapid taps on one spot (40 taps, no delay)
+=== [07:51:30]   process alive
+=== [07:51:30] 3b. kill with Welcome back open, before Collect
+=== [07:53:01]   Dreamlight 0
+=== [07:53:22]   after reopen: Dreamlight 0
+=== [07:53:25]   (no 'Collect' on screen)
+=== [07:53:29]   Dreamlight 0
+=== [07:53:29] 4. every tab
+=== [07:53:35]   tapped 'Town' at 540 791
+=== [07:53:46]   tapped 'Upgrades' at 324 2253
+=== [07:53:59]   tapped 'Helpers' at 540 2253
+=== [07:54:10]   tapped 'Dawn' at 756 2253
+=== [07:54:20]   tapped 'Shop' at 972 2253
+=== [07:54:27]   tapped 'Town' at 540 539
+=== [07:54:30]   (no 'Achievements' on screen)
+=== [07:54:39]   tapped 'Friends' at 880 207
+=== [07:54:49]   tapped 'Settings' at 1006 207
+=== [07:54:56] 5. kill and reopen
+=== [07:55:11]   process alive
+=== [07:55:11] 6. home, background 75 s, return (welcome back needs helpers)
+=== [07:56:36]   process alive
+=== [07:56:36] 7. clock forward 3 hours while backgrounded
+Tue Dec 22 10:56:38 UTC 2026
+=== [07:56:48]   process alive
+=== [07:56:48] 8. clock back 6 hours while running
+Tue Dec 22 04:56:47 UTC 2026
+=== [07:56:57]   process alive
+=== [07:57:09]   process alive
+=== [07:57:09] 9. airplane mode
+=== [07:57:26]   process alive
+=== [07:57:29]   tapped 'Shop' at 972 2253
+=== [07:57:34]   (no 'Watch ad' on screen)
+=== [07:57:46]   process alive
+=== [07:57:48]   (no 'Restore purchases' on screen)
+=== [07:57:56]   process alive
+=== [07:57:59]   tapped 'Friends' at 880 207
+=== [07:58:08]   tapped 'Share' at 550 1607
+=== [07:58:16]   process alive
+=== [07:58:26] 10. rotation (app is portrait-locked)
+=== [07:58:34]   process alive
+=== [07:58:36] 11. font scale 1.6 and 2.0
+=== [07:58:43]   process alive
+=== [07:58:45]   tapped 'Shop' at 972 2253
+=== [07:58:59]   process alive
+=== [07:59:02]   tapped 'Town' at 540 539
+=== [07:59:09] 12. small screen 480x854 @ 240dpi (320 dp wide)
+=== [07:59:16]   process alive
+=== [07:59:18]   tapped 'Upgrades' at 144 770
+=== [07:59:24]   tapped 'Shop' at 432 770
+=== [07:59:30]   tapped 'Dawn' at 240 568
+=== [07:59:34] 13. tablet 1600x2560 @ 320dpi
+=== [07:59:44]   process alive
+=== [07:59:47]   tapped 'Town' at 800 586
+=== [07:59:57] 14. low memory: trim-memory signals
+=== [08:00:01]   process alive
+=== [08:00:04] 15. process death in background, return from recents
+=== [08:00:06]   killed
+=== [08:00:19]   process alive
+=== [08:00:19] 16. monkey: 4000 random events, 30 ms apart
+Events injected: 4000
+:Sending rotation degree=0, persist=false
+:Dropped: keys=0 pointers=0 trackballs=0 flips=15 rotations=0
+## Network stats: elapsed time=74303ms (0ms mobile, 0ms wifi, 74303ms not connected)
+// Monkey finished
+=== [08:01:45]   process alive
+=== [08:01:45] 17. second monkey with seed 7, faster
+Events injected: 3000
+:Sending rotation degree=0, persist=false
+:Dropped: keys=0 pointers=0 trackballs=0 flips=5 rotations=0
+## Network stats: elapsed time=47470ms (0ms mobile, 0ms wifi, 47470ms not connected)
+// Monkey finished
+=== [08:02:45]   process alive
+=== [08:02:45] 18. save file
+run-as: package not debuggable: com.dreamloom.idle
+=== [08:02:47] summary
+0
