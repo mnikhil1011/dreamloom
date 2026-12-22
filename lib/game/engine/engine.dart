@@ -710,10 +710,12 @@ abstract final class Engine {
 
   // ------------------------------------------------------- ad day limits
 
-  /// Resets the per-day ad counters when the local day changes.
+  /// Resets the per-day ad counters when a new local day starts. A day
+  /// earlier than the counters' (clock or time zone moved back) keeps
+  /// them, like the chest, so the limits can't be refilled that way.
   static GameState rollAdDay(GameState s, DateTime now) {
     final today = localDayIndex(now);
-    if (s.adDay == today) return s;
+    if (today <= s.adDay) return s;
     return s.copyWith(adDay: today, freeStarAdsToday: 0, nightmareAdsToday: 0);
   }
 
