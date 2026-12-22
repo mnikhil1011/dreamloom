@@ -48,38 +48,59 @@ adb shell am start -W -n $PKG/.MainActivity | tee -a "$OUT/steps.txt"
 sleep 8; dismiss; shot first-launch; alive
 python3 tool/qa/ui.py "$(cat $OUT/.last)" x --all > "$OUT/first-launch-labels.txt" || true
 
-log "2. play the tutorial by tapping (about 5 minutes)"
-# Wait for the town (the loading screen can last a while on a slow
-# emulator) and get past system dialogs; log how long it took.
-loom=""; t0=$(date +%s)
-while [ -z "$loom" ] && [ $(( $(date +%s) - t0 )) -lt 90 ]; do
-  dismiss
-  adb shell uiautomator dump /sdcard/ui.xml >/dev/null 2>&1
-  adb pull /sdcard/ui.xml "$OUT/cur.xml" >/dev/null 2>&1
-  loom=$(python3 tool/qa/ui.py "$OUT/cur.xml" "Spin Flying dreams" || echo "")
-  [ -z "$loom" ] && sleep 3
+log "2. new player: Luma's story, then her finger tutorial (up to 8 minutes)"
+# 1.3+: the story is tap-to-continue; the tutorial dims the town and
+# circles what to tap. The circle has no accessibility node, so
+# tool/qa/ring.py finds it in a screenshot. "Tap to continue" lines are
+# tapped on Luma's bubble. While Luma waits (e.g. "spin 40 more"), the
+# places she circled before are tapped by hand.
+dump() { adb shell uiautomator dump /sdcard/ui.xml >/dev/null 2>&1; adb pull /sdcard/ui.xml "$OUT/cur.xml" >/dev/null 2>&1; }
+has() { grep -q "$1" "$OUT/cur.xml" 2>/dev/null; }
+size=$(adb shell wm size | grep -o '[0-9]*x[0-9]*' | tail -1); W=${size%x*}; H=${size#*x}
+t0=$(date +%s)
+while [ $(( $(date +%s) - t0 )) -lt 90 ]; do
+  dismiss; dump
+  has 'Story, part' && break; has 'Tutorial' && break; has 'Town map' && break
+  sleep 3
 done
-buy=$(python3 tool/qa/ui.py "$OUT/cur.xml" "Buy x1" || echo "")
-log "  town ready $(( $(date +%s) - t0 )) s after the first screenshot"
-log "  loom at '$loom', buy at '$buy'"
-end=$(( $(date +%s) + 300 ))
-n=0
+log "  first screen after $(( $(date +%s) - t0 )) s"
+for i in $(seq 1 10); do
+  dump; has 'Story, part' || break
+  [ "$i" = 1 ] && shot story
+  adb shell input tap $((W / 2)) $((H / 2)); sleep 2
+done
+has 'Story, part' && log "  !!! still on the story after 10 taps"
+rings=""; last=""; loom=""; end=$(( $(date +%s) + 480 )); n=0
 while [ "$(date +%s)" -lt "$end" ]; do
-  [ -n "$loom" ] && adb shell input tap $loom
-  n=$((n+1))
-  if [ $((n % 15)) -eq 0 ]; then
-    [ -n "$buy" ] && adb shell input tap $buy
-    tap_label "Unlock" >/dev/null 2>&1 || true
+  dump; n=$((n+1))
+  if ! has 'Tutorial'; then log "  tutorial finished (no guide overlay)"; break; fi
+  bubble=$(python3 tool/qa/luma.py "$OUT/cur.xml")
+  if [ "$bubble" != "$last" ]; then log "  Luma: $bubble"; last=$bubble; shot guide; fi
+  if xy=$(python3 tool/qa/ui.py "$OUT/cur.xml" "Tap to continue"); then
+    adb shell input tap $xy; sleep 1; continue
   fi
-  if [ $((n % 60)) -eq 0 ]; then dismiss; log "  $(dreamlight)"; fi
+  adb exec-out screencap -p > "$OUT/cur.png"
+  ring=$(python3 tool/qa/ring.py "$OUT/cur.png" || true)
+  if [ -n "$ring" ]; then
+    adb shell input tap $ring
+    case " $rings " in *" ${ring// /,} "*) ;; *) rings="$rings ${ring// /,}"; log "  circle at $ring";; esac
+    loom=$ring
+  else
+    # Luma is waiting: work the places she circled, by hand.
+    for r in $rings; do adb shell input tap ${r/,/ }; done
+  fi
+  sleep 1
+  [ $((n % 30)) -eq 0 ] && { dismiss; log "  $(dreamlight)"; }
 done
+has 'Tutorial' && log "  !!! tutorial not finished after 8 minutes (last: $last)"
 shot tutorial-progress
-tap_label "Helpers" || true; sleep 2; adb shell uiautomator dump /sdcard/ui.xml >/dev/null 2>&1; adb pull /sdcard/ui.xml "$OUT/cur.xml" >/dev/null 2>&1; hire=$(python3 tool/qa/ui.py "$OUT/cur.xml" "Hire Pip" --right || echo ""); [ -n "$hire" ] && adb shell input tap $hire && log "  tapped Hire Pip at $hire"; sleep 1; shot helpers-hired
-tap_label "Upgrades" || true; sleep 2; shot upgrades
-tap_label "Town" || true; sleep 2; log "  $(dreamlight)"
+tap_label "Tab 3 of 5" || true; sleep 2
+tap_label "Hire" || tap_label "Train" || true; sleep 1; shot keepers
+tap_label "Tab 2 of 5" || true; sleep 2; shot upgrades
+tap_label "Tab 1 of 5" || true; sleep 2; log "  $(dreamlight)"
 
 log "3. rapid taps on one spot (40 taps, no delay)"
-xy=${loom:-"540 1200"}
+xy=${loom:-"$((W / 2)) $((H / 2))"}
 for i in $(seq 1 40); do adb shell input tap $xy & done; wait; sleep 2; shot rapid-taps; alive
 
 log "3b. kill with Welcome back open, before Collect"
@@ -88,9 +109,9 @@ adb shell am force-stop $PKG; sleep 1; launch 8; dismiss; shot after-kill-before
 tap_label "Collect" || true; sleep 1; log "  $(dreamlight)"
 
 log "4. every tab"
-for t in Town Upgrades Helpers Dawn Shop; do dismiss; tap_label "$t" || true; sleep 1.5; shot "tab-$t"; done
-tap_label "Town" || true
-for d in Achievements Friends Settings; do tap_label "$d" || true; sleep 1.5; shot "sheet-$d"; adb shell input keyevent KEYCODE_BACK; sleep 1; done
+for i in 1 2 3 4 5; do dismiss; tap_label "Tab $i of 5" || true; sleep 1.5; shot "tab-$i"; done
+tap_label "Tab 1 of 5" || true
+for d in Journal Friends Settings; do tap_label "$d" || true; sleep 1.5; shot "sheet-$d"; adb shell input keyevent KEYCODE_BACK; sleep 1; done
 
 log "5. kill and reopen"
 adb shell am force-stop $PKG; sleep 1; launch 8; shot reopen-after-kill; alive
@@ -131,7 +152,7 @@ log "11. font scale 1.6 and 2.0"
 adb shell settings put system font_scale 1.6; sleep 3; shot font-1.6; alive
 tap_label "Shop" || true; sleep 1.5; shot font-1.6-shop
 adb shell settings put system font_scale 2.0; sleep 3; shot font-2.0; alive
-tap_label "Town" || true; sleep 1.5; shot font-2.0-town
+tap_label "Tab 1 of 5" || true; sleep 1.5; shot font-2.0-town
 adb shell settings put system font_scale 1.0; sleep 2
 
 log "12. small screen 480x854 @ 240dpi (320 dp wide)"
@@ -139,7 +160,7 @@ adb shell wm size 480x854; adb shell wm density 240; sleep 4; shot small-screen;
 for t in Upgrades Shop Dawn; do tap_label "$t" || true; sleep 1.5; shot "small-$t"; done
 log "13. tablet 1600x2560 @ 320dpi"
 adb shell wm size 1600x2560; adb shell wm density 320; sleep 4; shot tablet; alive
-tap_label "Town" || true; sleep 1.5; shot tablet-town
+tap_label "Tab 1 of 5" || true; sleep 1.5; shot tablet-town
 adb shell wm size reset; adb shell wm density reset; sleep 3
 
 log "14. low memory: trim-memory signals"
