@@ -843,6 +843,16 @@ class GameController extends Notifier<AppModel> {
     return true;
   }
 
+  /// Keeps the running score of the play of minigame [id] in the game
+  /// state, and in the save when [persist] (the app is going away), so a
+  /// killed app finishes the play with it rather than replaying it.
+  void checkpointMinigame(String id, double score, {bool persist = false}) {
+    final changed = _apply(
+      (g) => Engine.checkpointMinigame(g, id, score, _now),
+    );
+    if (persist && changed) unawaited(_save());
+  }
+
   /// Ends the play of minigame [id] with [score] and pays its tier, once.
   MinigameResult? finishMinigame(String id, double score) {
     final before = game;

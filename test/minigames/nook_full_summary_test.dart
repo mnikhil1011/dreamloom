@@ -27,6 +27,12 @@ void main() {
     final s = PlaySummary.of(MinigameKind.bottle, started, r.state, r, 9);
     expect(s.tamed, 0);
     expect(s.nookFull, isTrue);
+    // It became essence instead of getting away.
+    expect(
+      r.state.companions.essence - started.companions.essence,
+      greaterThanOrEqualTo(Companions.duplicateEssence),
+    );
+    expect(r.state.companions.nook.length, Companions.nookSize);
   });
 
   test('with room in the Nook the tamed nightmare is counted', () {

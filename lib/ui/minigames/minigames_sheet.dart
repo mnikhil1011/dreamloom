@@ -254,7 +254,7 @@ class _GameCardState extends ConsumerState<_GameCard> {
           onPressed: canPlay && k.playable
               ? () => openMinigame(context, k)
               : null,
-          child: Text(open ? 'Continue' : 'Play'),
+          child: Text(open ? 'Finish' : 'Play'),
         ),
       );
     }

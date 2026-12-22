@@ -768,6 +768,13 @@ abstract final class Engine {
   static GameState startMinigame(GameState s, String id, DateTime now) =>
       MinigameRules.start(s, id, now);
 
+  static GameState checkpointMinigame(
+    GameState s,
+    String id,
+    double score,
+    DateTime now,
+  ) => MinigameRules.checkpoint(s, id, score, now);
+
   static MinigameResult finishMinigame(
     GameState s,
     String id,

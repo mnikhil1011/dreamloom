@@ -123,6 +123,26 @@ void main() {
       expect(s.phase, PlayPhase.leaving);
     });
 
+    testWidgets('the running score is saved as it plays and on pause', (
+      tester,
+    ) async {
+      final s = await openRun(tester);
+      go(s);
+      s.run.score = 60;
+      for (var i = 0; i < 70; i++) {
+        s.advance(1 / 60);
+      }
+      final kept = h.game.minigame('nightmare_run').runScore;
+      expect(kept, greaterThanOrEqualTo(60), reason: 'saved each second');
+      s.run.score = kept.round() + 300;
+      tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.inactive);
+      await frames(tester, n: 2);
+      final st = h.game.minigame('nightmare_run');
+      expect(st.playing, isTrue, reason: 'nothing paid yet');
+      expect(st.runScore, kept.round() + 300, reason: 'saved on pause');
+      tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.resumed);
+    });
+
     testWidgets(
       'app pause pauses without paying; resume and finish pays once',
       (tester) async {

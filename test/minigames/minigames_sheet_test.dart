@@ -113,23 +113,30 @@ void main() {
     expect(find.text('No plays left · next in 8h 00m'), findsOneWidget);
   });
 
-  testWidgets('a play left open offers Continue, which resumes it', (
+  testWidgets('a play left open offers Finish, which pays its saved score', (
     tester,
   ) async {
-    final h = await openSheet(
-      tester,
-      () => Engine.startMinigame(edgeGame(), 'nightmare_run', t0),
-    );
+    final h = await openSheet(tester, () {
+      final g = Engine.startMinigame(edgeGame(), 'nightmare_run', t0);
+      return Engine.checkpointMinigame(g, 'nightmare_run', 120, t0);
+    });
     expect(find.text('A play is waiting to be finished'), findsOneWidget);
     expect(find.text('2 of 3 plays left today'), findsOneWidget);
+    expect(find.text('Finish'), findsOneWidget);
     await tester.tap(find.byKey(const Key('mg-continue-nightmare_run')));
     await frames(tester, n: 6);
-    expect(find.byType(NightmareRunScreen), findsOneWidget);
+    final now = h.clock.now();
     expect(
-      MinigameRules.playsLeft(h.game, 'nightmare_run', h.clock.now()),
+      MinigameRules.playsLeft(h.game, 'nightmare_run', now),
       2,
-      reason: 'resumed, not charged again',
+      reason: 'finished, not charged again',
     );
+    expect(
+      MinigameRules.inProgress(h.game, 'nightmare_run', now),
+      isFalse,
+      reason: 'paid with the saved score, not replayed',
+    );
+    expect(h.game.minigame('nightmare_run').best, 120);
   });
 
   testWidgets('Play opens the game; the sheet shows the play used', (

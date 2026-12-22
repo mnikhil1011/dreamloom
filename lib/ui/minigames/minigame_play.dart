@@ -67,7 +67,7 @@ class PlaySummary {
   final bool newBest;
 
   /// The play earned a tamed nightmare but the Companion Nook was full,
-  /// so it got away.
+  /// so it became nightmare essence.
   final bool nookFull;
 
   static PlaySummary of(
@@ -111,10 +111,11 @@ class PlaySummary {
 ///   resumed), and paid by [MinigameSession.finish], which pays at most
 ///   once.
 /// - Back asks first; leaving pays the score so far.
-/// - Going to the background pauses; nothing is paid until the player
-///   finishes or leaves. If the app is killed, the play stays open in the
-///   save and the Minigames sheet offers to continue it (the engine
-///   forfeits it after 30 minutes).
+/// - The score so far is saved every second and when the app goes to the
+///   background, which also pauses. If the app is killed, the play stays
+///   open in the save and the Minigames sheet offers to finish it: it is
+///   paid with the saved score, never replayed (the engine forfeits it
+///   after 30 minutes).
 /// - Closing the screen any other way pays the score so far.
 ///
 /// One ticker drives the game; the playfield repaints through [frame], so
@@ -149,6 +150,7 @@ abstract class MinigameHostState<W extends ConsumerStatefulWidget>
   bool reducedMotion = false;
   Duration _last = Duration.zero;
   PlaySummary? summary;
+  double _sinceCheckpoint = 0;
 
   static const double readySeconds = 1.4;
 
@@ -166,6 +168,12 @@ abstract class MinigameHostState<W extends ConsumerStatefulWidget>
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (!mounted) return;
       final ok = session.begin();
+      if (ok && session.resumed) {
+        // Left open when the app was killed: finish it with the score it
+        // had, rather than playing the spent play again.
+        _complete(session.resumedScore);
+        return;
+      }
       // Rebuild either way: back now asks before leaving.
       setState(() {
         if (!ok) phase = PlayPhase.refused;
@@ -202,7 +210,15 @@ abstract class MinigameHostState<W extends ConsumerStatefulWidget>
         if (countdown <= 0) setState(() => phase = PlayPhase.playing);
       case PlayPhase.playing:
         stepGame(dt);
-        if (gameOver) _complete();
+        if (gameOver) {
+          _complete(gameScore);
+        } else {
+          _sinceCheckpoint += dt;
+          if (_sinceCheckpoint >= 1) {
+            _sinceCheckpoint = 0;
+            session.checkpoint(gameScore);
+          }
+        }
       case PlayPhase.done:
         // Let the last sparks fade.
         stepGame(dt);
@@ -214,11 +230,10 @@ abstract class MinigameHostState<W extends ConsumerStatefulWidget>
     frame.value++;
   }
 
-  /// Pays the play (once) and shows the result.
-  void _complete() {
+  /// Pays the play (once) with [score] and shows the result.
+  void _complete(double score) {
     if (phase == PlayPhase.done) return;
     final before = controller.game;
-    final score = gameScore;
     final r = session.finish(score);
     final after = controller.game;
     setState(() {
@@ -233,7 +248,7 @@ abstract class MinigameHostState<W extends ConsumerStatefulWidget>
   void finishNow() {
     if (phase == PlayPhase.done || phase == PlayPhase.refused) return;
     endGameNow();
-    _complete();
+    _complete(gameScore);
   }
 
   void pause() {
@@ -269,7 +284,11 @@ abstract class MinigameHostState<W extends ConsumerStatefulWidget>
 
   @override
   void didChangeAppLifecycleState(AppLifecycleState state) {
-    if (state != AppLifecycleState.resumed) pause();
+    if (state != AppLifecycleState.resumed) {
+      // Saved now: the app may be killed while it is away.
+      if (phase != PlayPhase.done) session.checkpoint(gameScore, persist: true);
+      pause();
+    }
   }
 
   @override
@@ -606,7 +625,8 @@ class ResultPanel extends StatelessWidget {
                     padding: const EdgeInsets.only(top: 6),
                     child: Text(
                       'The Companion Nook is full, so this tamed nightmare '
-                      'got away. Wake the ones that are ready to make room.',
+                      'became nightmare essence. Wake the ones that are ready '
+                      'to make room.',
                       key: const Key('mg-nook-full'),
                       textAlign: TextAlign.center,
                       style: baloo(13, color: Palette.moonGold),

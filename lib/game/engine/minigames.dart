@@ -175,11 +175,31 @@ abstract final class MinigameRules {
         ...next.minigames,
         id: st.copyWith(
           startedMs: ms,
+          runScore: 0,
           plays: def.limited ? st.plays - 1 : st.plays,
           rechargeMs: def.limited
               ? (st.rechargeMs == 0 ? ms + step : st.rechargeMs)
               : ms + (def.cooldownMinutes * 60000).round(),
         ),
+      }),
+    );
+  }
+
+  /// Saves the score of the play in progress so far (it only goes up). A
+  /// play left open when the app was killed is finished with it.
+  static GameState checkpoint(
+    GameState s,
+    String id,
+    double score,
+    DateTime now,
+  ) {
+    final st = s.minigame(id);
+    if (!_open(st.startedMs, _ms(now))) return s;
+    if (!score.isFinite || score <= st.runScore) return s;
+    return s.copyWith(
+      minigames: Map.unmodifiable({
+        ...s.minigames,
+        id: st.copyWith(runScore: score),
       }),
     );
   }
@@ -210,7 +230,7 @@ abstract final class MinigameRules {
         s.copyWith(
           minigames: Map.unmodifiable({
             ...s.minigames,
-            id: st.copyWith(startedMs: 0),
+            id: st.copyWith(startedMs: 0, runScore: 0),
           }),
         ),
         null,
@@ -222,7 +242,11 @@ abstract final class MinigameRules {
     var next = s.copyWith(
       minigames: Map.unmodifiable({
         ...s.minigames,
-        id: st.copyWith(startedMs: 0, best: math.max(st.best, clean)),
+        id: st.copyWith(
+          startedMs: 0,
+          runScore: 0,
+          best: math.max(st.best, clean),
+        ),
       }),
     );
     final paid = _pay(next, def, def.rewards[tier.index], st, now, partial);
@@ -280,6 +304,12 @@ abstract final class MinigameRules {
           nook: List.unmodifiable(nook.take(Companions.nookSize)),
         ),
       );
+      // A full Nook: the extra tamed nightmares become essence instead of
+      // getting away.
+      final overflow = nook.length - Companions.nookSize;
+      if (overflow > 0) {
+        next = addEssence(next, overflow * Companions.duplicateEssence * 1.0);
+      }
     }
     if (r.boostMinutes > 0) {
       // A tamed nightmare powers the slowest station for a while.

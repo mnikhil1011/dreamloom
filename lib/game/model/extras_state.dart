@@ -12,6 +12,7 @@ class MinigameState {
     this.rechargeMs = 0,
     this.best = 0,
     this.startedMs = 0,
+    this.runScore = 0,
   });
 
   /// Building level; 0 = not built.
@@ -29,6 +30,11 @@ class MinigameState {
   /// the one finish that clears it.
   final int startedMs;
 
+  /// The score of the play in progress so far, saved as it is played. A
+  /// play left open (the app was killed) is finished with it, not
+  /// replayed.
+  final double runScore;
+
   bool get built => level > 0;
   bool get playing => startedMs > 0;
 
@@ -38,12 +44,14 @@ class MinigameState {
     int? rechargeMs,
     double? best,
     int? startedMs,
+    double? runScore,
   }) => MinigameState(
     level: level ?? this.level,
     plays: plays ?? this.plays,
     rechargeMs: rechargeMs ?? this.rechargeMs,
     best: best ?? this.best,
     startedMs: startedMs ?? this.startedMs,
+    runScore: runScore ?? this.runScore,
   );
 
   Map<String, Object?> toJson() => {
@@ -52,6 +60,7 @@ class MinigameState {
     'rechargeMs': rechargeMs,
     'best': best,
     'startedMs': startedMs,
+    'runScore': runScore,
   };
 
   factory MinigameState.fromJson(Map<String, Object?> json) => MinigameState(
@@ -60,6 +69,7 @@ class MinigameState {
     rechargeMs: readInt(json['rechargeMs']),
     best: readAmount(json['best']),
     startedMs: readInt(json['startedMs']),
+    runScore: readAmount(json['runScore']),
   );
 
   @override
@@ -69,10 +79,12 @@ class MinigameState {
       other.plays == plays &&
       other.rechargeMs == rechargeMs &&
       other.best == best &&
-      other.startedMs == startedMs;
+      other.startedMs == startedMs &&
+      other.runScore == runScore;
 
   @override
-  int get hashCode => Object.hash(level, plays, rechargeMs, best, startedMs);
+  int get hashCode =>
+      Object.hash(level, plays, rechargeMs, best, startedMs, runScore);
 }
 
 /// Reads the minigame map: unknown ids are dropped.

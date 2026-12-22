@@ -38,8 +38,9 @@ bool belowBronze(MinigameKind kind, double score) =>
 /// One play of a minigame, from start (or resume) to the single payout.
 ///
 /// [begin] uses a play through the controller, or picks up a play that is
-/// already in progress (the app was closed mid-game: the play was spent
-/// and saved, so it is resumed rather than charged again). [finish] pays
+/// already in progress (the app was killed mid-game: the play was spent
+/// and saved with its running score, so it is finished with that score,
+/// never replayed: [resumedScore]). [finish] pays
 /// through `finishMinigame` at most once, however often it is called: a
 /// double tap, the back button and the screen closing all go through it.
 class MinigameSession {
@@ -58,6 +59,16 @@ class MinigameSession {
 
   /// The play was already in progress when this session began.
   bool get resumed => _resumed;
+
+  /// The score saved for the play that was resumed.
+  double get resumedScore => controller.game.minigame(kind.id).runScore;
+
+  /// Saves the score so far (see `GameController.checkpointMinigame`).
+  void checkpoint(double score, {bool persist = false}) {
+    if (!_begun || _finished || _resumed) return;
+    controller.checkpointMinigame(kind.id, score, persist: persist);
+  }
+
   MinigameResult? get result => _result;
 
   /// Whether a play of [kind] is waiting to be finished (spent, not paid).
