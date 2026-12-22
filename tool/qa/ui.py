@@ -8,6 +8,8 @@ import xml.etree.ElementTree as ET
 
 path, needle = sys.argv[1], sys.argv[2].lower()
 show_all = '--all' in sys.argv
+# --right: tap near the right edge (the button of a merged list row).
+right = '--right' in sys.argv
 root = ET.parse(path).getroot()
 found = False
 for node in root.iter('node'):
@@ -19,7 +21,7 @@ for node in root.iter('node'):
     if needle in label.lower():
         m = re.findall(r'\d+', node.get('bounds'))
         x1, y1, x2, y2 = map(int, m)
-        print((x1 + x2) // 2, (y1 + y2) // 2)
+        print(x2 - 100 if right else (x1 + x2) // 2, (y1 + y2) // 2)
         found = True
         break
 sys.exit(0 if found or show_all else 1)

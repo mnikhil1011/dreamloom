@@ -24,7 +24,7 @@ dismiss() { # close "X isn't responding" and other system dialogs
   for _ in 1 2 3; do
     adb shell uiautomator dump /sdcard/ui.xml >/dev/null 2>&1
     adb pull /sdcard/ui.xml "$OUT/cur.xml" >/dev/null 2>&1
-    local xy; xy=$(python3 tool/qa/ui.py "$OUT/cur.xml" "isn't responding" >/dev/null && python3 tool/qa/ui.py "$OUT/cur.xml" "Wait") || return 0
+    local xy; xy=$(python3 tool/qa/ui.py "$OUT/cur.xml" "isn't responding" >/dev/null && python3 tool/qa/ui.py "$OUT/cur.xml" "Close app") || return 0
     log "  dismissing a system dialog"; adb shell input tap $xy; sleep 2
   done; }
 dreamlight() { adb shell uiautomator dump /sdcard/ui.xml >/dev/null 2>&1
@@ -74,7 +74,7 @@ while [ "$(date +%s)" -lt "$end" ]; do
   if [ $((n % 60)) -eq 0 ]; then dismiss; log "  $(dreamlight)"; fi
 done
 shot tutorial-progress
-tap_label "Helpers" || true; sleep 2; tap_label "Hire" || true; sleep 1; shot helpers-hired
+tap_label "Helpers" || true; sleep 2; adb shell uiautomator dump /sdcard/ui.xml >/dev/null 2>&1; adb pull /sdcard/ui.xml "$OUT/cur.xml" >/dev/null 2>&1; hire=$(python3 tool/qa/ui.py "$OUT/cur.xml" "Hire Pip" --right || echo ""); [ -n "$hire" ] && adb shell input tap $hire && log "  tapped Hire Pip at $hire"; sleep 1; shot helpers-hired
 tap_label "Upgrades" || true; sleep 2; shot upgrades
 tap_label "Town" || true; sleep 2; log "  $(dreamlight)"
 
