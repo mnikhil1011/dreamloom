@@ -185,7 +185,7 @@ void main() {
       expect(d.stats.townBestLevel[0], 33);
       expect(d.stats.townBestOwned[0], 8);
       expect(d.stats.bestRunEarned, 5e9);
-      expect(d.highTideCycle, -1);
+      expect(d.highTideCycle, s.highTideCycle); // once per tide, Dawn or not
       expect(d.lastDawnMs, ms(later));
     });
 

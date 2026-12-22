@@ -178,12 +178,20 @@ abstract final class CommissionRules {
       slot >= 0 && slot < s.commissions.length;
 
   /// Accepts an offer. The target is re-sized to the loom as it is now
-  /// (an offer may have waited a while). Refused when there is no loom.
+  /// (an offer may have waited a while); the loom stays the one offered
+  /// while it is owned. Refused when there is no loom.
   static GameState accept(GameState s, int slot, DateTime now) {
     if (!_valid(s, slot) || s.commissions[slot].accepted) return s;
     final offer = s.commissions[slot];
     // Keep the loom and kind the player saw; only the target is re-sized.
-    final fresh = generate(s, offer.seq, loom: offer.loom, kind: offer.kind);
+    // An offer from another town (before a Dawn) picks afresh.
+    final same = offer.town == s.town;
+    final fresh = generate(
+      s,
+      offer.seq,
+      loom: same ? offer.loom : null,
+      kind: same ? offer.kind : null,
+    );
     if (fresh == null) return s;
     var c = fresh.copyWith(acceptedMs: now.millisecondsSinceEpoch);
     if (c.kind == CommissionKind.reachLevel) {

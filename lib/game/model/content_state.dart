@@ -1,11 +1,40 @@
 /// Saved state of the content-depth systems. Immutable, like GameState.
 library;
 
-import '../../config/content.dart';
+import 'dart:math' as math;
 
+import '../../config/balance.dart';
+import '../../config/content.dart';
+import '../../config/events.dart';
+
+/// Save readers: anything that isn't a finite number of the right kind
+/// falls back, so a damaged save never throws or loads NaN or infinity
+/// (which would make the next save fail to encode).
 double readDouble(Object? v, [double fallback = 0]) =>
     v is num && v.isFinite ? v.toDouble() : fallback;
-int readInt(Object? v, [int fallback = 0]) => v is num ? v.toInt() : fallback;
+
+/// [readDouble] within 0..[Balance.valueCap] (amounts, meters, timers).
+double readAmount(Object? v, [double fallback = 0]) {
+  final d = readDouble(v, fallback);
+  return d > 0 ? math.min(d, Balance.valueCap) : 0;
+}
+
+int readInt(Object? v, [int fallback = 0]) =>
+    v is num && v.isFinite ? v.toInt() : fallback;
+
+/// [readInt], but never below 0 (counts and levels).
+int readCount(Object? v) {
+  final i = readInt(v);
+  return i > 0 ? i : 0;
+}
+
+/// [readInt] clamped to [min]..[max].
+int readIntIn(Object? v, int min, int max, [int fallback = 0]) {
+  final i = readInt(v, fallback);
+  return i < min ? min : (i > max ? max : i);
+}
+
+String? readString(Object? v) => v is String ? v : null;
 bool readBool(Object? v, [bool fallback = false]) => v is bool ? v : fallback;
 Map<String, Object?> readMap(Object? v) =>
     v is Map ? v.cast<String, Object?>() : const {};
@@ -17,7 +46,7 @@ List<Map<String, Object?>> readMaps(Object? v) => [
 List<int> readInts(Object? v, int length) {
   final raw = v is List ? v : const [];
   return List.unmodifiable([
-    for (var i = 0; i < length; i++) i < raw.length ? readInt(raw[i]) : 0,
+    for (var i = 0; i < length; i++) i < raw.length ? readCount(raw[i]) : 0,
   ]);
 }
 
@@ -56,10 +85,13 @@ class CardState {
     'copies': copies,
   };
 
+  /// Highest level any card can have (legendary plus every perk).
+  static int get levelLimit => Cards.copiesToLevel.length;
+
   factory CardState.fromJson(Map<String, Object?> json) => CardState(
-    rarity: readInt(json['rarity']).clamp(0, 3),
-    level: readInt(json['level']),
-    copies: readInt(json['copies']),
+    rarity: readIntIn(json['rarity'], 0, 3),
+    level: readIntIn(json['level'], 0, levelLimit),
+    copies: readCount(json['copies']),
   );
 
   @override
@@ -121,7 +153,8 @@ class Mission {
     templateId: json['templateId'] is String
         ? json['templateId'] as String
         : '',
-    target: readDouble(json['target'], 1),
+    // A target below 1 would make the mission done (and free) at once.
+    target: math.max(1.0, readDouble(json['target'], 1)),
     baseline: readDouble(json['baseline']),
     progress: readDouble(json['progress']),
     claimed: readBool(json['claimed']),
@@ -264,22 +297,22 @@ class Commission {
 
   factory Commission.fromJson(Map<String, Object?> json) => Commission(
     seq: readInt(json['seq']),
-    town: readInt(json['town']).clamp(0, 2),
-    loom: readInt(json['loom']).clamp(0, 7),
+    town: readIntIn(json['town'], 0, 2),
+    loom: readIntIn(json['loom'], 0, 7),
     kind: CommissionKind.values.firstWhere(
       (k) => k.name == json['kind'],
       orElse: () => CommissionKind.produce,
     ),
-    target: readDouble(json['target'], 1),
-    durationMs: readInt(json['durationMs']),
+    target: math.max(1.0, readDouble(json['target'], 1)),
+    durationMs: readCount(json['durationMs']),
     reward: Reward(
-      stars: readInt(json['stars']),
-      shards: readInt(json['shards']),
-      cards: readInt(json['cards']),
-      cardRarity: Rarity.values[readInt(json['cardRarity']).clamp(0, 3)],
+      stars: readCount(json['stars']),
+      shards: readCount(json['shards']),
+      cards: readCount(json['cards']),
+      cardRarity: Rarity.values[readIntIn(json['cardRarity'], 0, 3)],
     ),
     acceptedMs: readInt(json['acceptedMs']),
-    progress: readDouble(json['progress']),
+    progress: readAmount(json['progress']),
   );
 
   @override
@@ -385,8 +418,8 @@ class EventLoom {
   };
 
   factory EventLoom.fromJson(Map<String, Object?> json) => EventLoom(
-    level: readInt(json['level']),
-    progress: readDouble(json['progress']),
+    level: readCount(json['level']),
+    progress: readAmount(json['progress']),
     running: readBool(json['running']),
     hasHelper: readBool(json['hasHelper']),
   );
@@ -464,12 +497,23 @@ class EventProgress {
     final json = raw.cast<String, Object?>();
     final id = json['id'];
     if (id is! String) return null;
+    // Looms match the event's own (the engine indexes both lists).
+    final def = GameEvents.byId(id);
+    final looms = readMaps(json['looms']).map(EventLoom.fromJson).toList();
+    final count = def?.looms.length ?? looms.length;
     return EventProgress(
       id: id,
-      currency: readDouble(json['currency']),
-      earned: readDouble(json['earned']),
-      looms: List.unmodifiable(readMaps(json['looms']).map(EventLoom.fromJson)),
-      goalsReached: readInt(json['goalsReached']),
+      currency: readAmount(json['currency']),
+      earned: readAmount(json['earned']),
+      looms: List.unmodifiable([
+        for (var i = 0; i < count; i++)
+          i < looms.length ? looms[i] : const EventLoom(),
+      ]),
+      goalsReached: readIntIn(
+        json['goalsReached'],
+        0,
+        def?.goals.length ?? 1 << 30,
+      ),
       lastMs: readInt(json['lastMs']),
     );
   }

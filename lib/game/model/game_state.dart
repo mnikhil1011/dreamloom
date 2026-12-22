@@ -1,4 +1,6 @@
 import '../../config/balance.dart';
+import '../../config/collections.dart';
+import '../../config/moon_tree.dart';
 import '../../config/towns.dart';
 import 'content_state.dart';
 
@@ -8,9 +10,11 @@ export 'content_state.dart';
 /// migration in save_migrations.dart whenever the JSON shape changes.
 const int currentSchemaVersion = 2;
 
-double _d(Object? v, [double fallback = 0]) =>
-    v is num && !v.isNaN ? v.toDouble() : fallback;
-int _i(Object? v, [int fallback = 0]) => v is num ? v.toInt() : fallback;
+// Save readers (see content_state.dart): never throw, never NaN or
+// infinity, counts never negative.
+double _d(Object? v, [double fallback = 0]) => readAmount(v, fallback);
+int _i(Object? v, [int fallback = 0]) => readInt(v, fallback);
+int _n(Object? v) => readCount(v);
 
 /// A saved town index; anything out of range means the Village.
 int _townIndex(Object? v) {
@@ -21,6 +25,16 @@ int _townIndex(Object? v) {
 bool _b(Object? v, [bool fallback = false]) => v is bool ? v : fallback;
 Set<String> _set(Object? v) =>
     v is List ? v.whereType<String>().toSet() : <String>{};
+
+/// [_set] keeping only ids the game knows (unknown ones would inflate
+/// counts such as "nodes owned" or "dreams found").
+Set<String> _known(Object? v, bool Function(String id) known) =>
+    _set(v).where(known).toSet();
+
+final Set<String> _achievementIds = {
+  for (final a in Balance.achievements) a.id,
+};
+final Set<String> _dreamIds = {for (final d in Collections.allDreams) d.id};
 
 /// Per-loom progress.
 class LoomState {
@@ -70,11 +84,15 @@ class LoomState {
   };
 
   factory LoomState.fromJson(Map<String, Object?> json) => LoomState(
-    level: _i(json['level']),
+    level: _n(json['level']),
     progress: _d(json['progress']),
     running: _b(json['running']),
     hasHelper: _b(json['hasHelper']),
-    upgrades: _i(json['upgrades']),
+    upgrades: readIntIn(
+      json['upgrades'],
+      0,
+      Balance.loomUpgradeCostFactors.length,
+    ),
   );
 
   @override
@@ -207,10 +225,10 @@ class InviteState {
   };
 
   factory InviteState.fromJson(Map<String, Object?> json) => InviteState(
-    myCode: json['myCode'] as String?,
-    appliedCode: json['appliedCode'] as String?,
-    friendsQualified: _i(json['friendsQualified']),
-    friendsRewarded: _i(json['friendsRewarded']),
+    myCode: readString(json['myCode']),
+    appliedCode: readString(json['appliedCode']),
+    friendsQualified: _n(json['friendsQualified']),
+    friendsRewarded: _n(json['friendsRewarded']),
     inviteeGiftClaimed: _b(json['inviteeGiftClaimed']),
     codeConfirmed: _b(json['codeConfirmed']),
     firstDawnReported: _b(json['firstDawnReported']),
@@ -385,23 +403,23 @@ class Stats {
   };
 
   factory Stats.fromJson(Map<String, Object?> json) => Stats(
-    taps: _i(json['taps']),
-    nightmaresChased: _i(json['nightmaresChased']),
-    upgradesBought: _i(json['upgradesBought']),
-    bestChestStreak: _i(json['bestChestStreak']),
-    levelsBought: _i(json['levelsBought']),
-    helpersHired: _i(json['helpersHired']),
-    lucidCaught: _i(json['lucidCaught']),
-    commissionsDone: _i(json['commissionsDone']),
-    missionsDone: _i(json['missionsDone']),
-    chestsClaimed: _i(json['chestsClaimed']),
-    jarsOpened: _i(json['jarsOpened']),
-    highTides: _i(json['highTides']),
-    shardsEarned: _i(json['shardsEarned']),
-    rareDrops: _i(json['rareDrops']),
-    cardLevelUps: _i(json['cardLevelUps']),
-    eventGoals: _i(json['eventGoals']),
-    autoBuys: _i(json['autoBuys']),
+    taps: _n(json['taps']),
+    nightmaresChased: _n(json['nightmaresChased']),
+    upgradesBought: _n(json['upgradesBought']),
+    bestChestStreak: _n(json['bestChestStreak']),
+    levelsBought: _n(json['levelsBought']),
+    helpersHired: _n(json['helpersHired']),
+    lucidCaught: _n(json['lucidCaught']),
+    commissionsDone: _n(json['commissionsDone']),
+    missionsDone: _n(json['missionsDone']),
+    chestsClaimed: _n(json['chestsClaimed']),
+    jarsOpened: _n(json['jarsOpened']),
+    highTides: _n(json['highTides']),
+    shardsEarned: _n(json['shardsEarned']),
+    rareDrops: _n(json['rareDrops']),
+    cardLevelUps: _n(json['cardLevelUps']),
+    eventGoals: _n(json['eventGoals']),
+    autoBuys: _n(json['autoBuys']),
     bestRunEarned: _d(json['bestRunEarned']),
     townNights: readInts(json['townNights'], 3),
     townBestOwned: readInts(json['townBestOwned'], 3),
@@ -829,45 +847,60 @@ class GameState {
       dreamlight: _d(json['dreamlight']),
       totalEarned: _d(json['totalEarned']),
       runEarned: _d(json['runEarned']),
-      moonstones: _i(json['moonstones']),
-      stars: _i(json['stars']),
-      dawnCount: _i(json['dawnCount']),
-      globalUpgrades: _i(json['globalUpgrades']),
-      offlineCapLevel: _i(json['offlineCapLevel']),
+      moonstones: _n(json['moonstones']),
+      stars: _n(json['stars']),
+      dawnCount: _n(json['dawnCount']),
+      globalUpgrades: readIntIn(
+        json['globalUpgrades'],
+        0,
+        Balance.globalUpgradeCosts.length,
+      ),
+      offlineCapLevel: readIntIn(
+        json['offlineCapLevel'],
+        0,
+        Balance.offlineCapUpgradeCosts.length,
+      ),
       boostEndMs: _i(json['boostEndMs']),
       lastSeenMs: _i(json['lastSeenMs']),
       installMs: _i(json['installMs']),
       lastDawnMs: _i(json['lastDawnMs']),
       chestLastDay: _i(json['chestLastDay'], -1),
-      chestStreak: _i(json['chestStreak']),
+      chestStreak: readIntIn(
+        json['chestStreak'],
+        0,
+        Balance.dailyChestStars.length,
+      ),
       starterPackDeadlineMs: json['starterPackDeadlineMs'] is num
-          ? (json['starterPackDeadlineMs'] as num).toInt()
+          ? _i(json['starterPackDeadlineMs'])
           : null,
       removeAds: _b(json['removeAds']),
       goldenLoom: _b(json['goldenLoom']),
       starterPackBought: _b(json['starterPackBought']),
       grantedTokens: _set(json['grantedTokens']),
-      claimedAchievements: _set(json['claimedAchievements']),
+      claimedAchievements: _known(
+        json['claimedAchievements'],
+        _achievementIds.contains,
+      ),
       hintsSeen: _set(json['hintsSeen']),
-      tutorialStep: _i(json['tutorialStep']),
+      tutorialStep: readIntIn(json['tutorialStep'], 0, GameState.tutorialDone),
       nightmareTimer: _d(json['nightmareTimer'], Balance.nightmareMinSeconds),
       nightmareLeft: _d(json['nightmareLeft']),
-      nightmareCount: _i(json['nightmareCount']),
+      nightmareCount: _n(json['nightmareCount']),
       adDay: _i(json['adDay'], -1),
-      freeStarAdsToday: _i(json['freeStarAdsToday']),
-      nightmareAdsToday: _i(json['nightmareAdsToday']),
+      freeStarAdsToday: _n(json['freeStarAdsToday']),
+      nightmareAdsToday: _n(json['nightmareAdsToday']),
       stats: Stats.fromJson(sub('stats')),
       invite: InviteState.fromJson(sub('invite')),
       settings: Settings.fromJson(sub('settings')),
       town: _townIndex(json['town']),
-      shards: _i(json['shards']),
-      skills: _set(json['skills']),
+      shards: _n(json['shards']),
+      skills: _known(json['skills'], MoonTree.byId.containsKey),
       cards: {
         for (final e in sub('cards').entries)
           if (e.value is Map && Towns.loomById.containsKey(e.key))
             e.key: CardState.fromJson((e.value as Map).cast<String, Object?>()),
       },
-      collection: _set(json['collection']),
+      collection: _known(json['collection'], _dreamIds.contains),
       rareMeter: _d(json['rareMeter']),
       rareNextAt: _d(json['rareNextAt']),
       missions: MissionBoard.fromJson(sub('missions')),
@@ -875,10 +908,10 @@ class GameState {
         readMaps(json['commissions']).map(Commission.fromJson),
       ),
       commissionNextMs: _i(json['commissionNextMs']),
-      commissionSeq: _i(json['commissionSeq']),
+      commissionSeq: _n(json['commissionSeq']),
       lucid: LucidState.fromJson(sub('lucid')),
-      jarStars: _i(json['jarStars']),
-      jarPoints: _i(json['jarPoints']),
+      jarStars: _n(json['jarStars']),
+      jarPoints: _n(json['jarPoints']),
       event: EventProgress.fromJson(json['event']),
       highTideCycle: _i(json['highTideCycle'], -1),
       autoBuyTimer: _d(json['autoBuyTimer']),

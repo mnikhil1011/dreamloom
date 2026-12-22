@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:dreamloom/config/content.dart';
 import 'package:dreamloom/config/towns.dart';
 import 'package:dreamloom/core/clock.dart';
@@ -38,6 +40,48 @@ void main() {
       // Same day: nothing changes.
       final later = t0.add(const Duration(hours: 3));
       expect(identical(MissionRules.refresh(a, later), a), isTrue);
+    });
+
+    test('a new mission is never already done (or free) when it is set', () {
+      // Mid-night at midnight: big looms, every loom owned, a big night.
+      final strong = gameWithLooms(level: 300).copyWith(
+        runEarned: 1e15,
+        stats: base.stats.copyWith(bestRunEarned: 1e15),
+      );
+      for (var d = 0; d < 120; d++) {
+        final day = DateTime(2027, 3, 1 + d, 0, 0, 1);
+        final s = Engine.refreshMissions(strong, day);
+        expect(s.missions.daily.length, MissionPool.dailyCount);
+        expect(s.missions.weekly.length, MissionPool.weeklyCount);
+        for (final m in [...s.missions.daily, ...s.missions.weekly]) {
+          expect(m.target, greaterThanOrEqualTo(1), reason: m.templateId);
+          expect(m.done, isFalse, reason: '${m.templateId} on $day');
+        }
+      }
+    });
+
+    test('a value mission already reached asks for the next step', () {
+      final strong = gameWithLooms(level: 120).copyWith(runEarned: 3e9);
+      // Everyone gets the same templates on a day; only targets differ.
+      for (var d = 0; d < 60; d++) {
+        final day = DateTime(2027, 3, 1 + d, 0, 0, 1);
+        final a = Engine.refreshMissions(strong, day).missions;
+        final b = Engine.refreshMissions(base, day).missions;
+        String ids(List<Mission> l) => l.map((m) => m.templateId).join();
+        expect(ids(a.daily), ids(b.daily));
+        expect(ids(a.weekly), ids(b.weekly));
+        for (final m in [...a.daily, ...a.weekly]) {
+          switch (m.templateId) {
+            case 'd_level50' || 'w_level200':
+              expect(m.target, 200, reason: m.templateId); // next milestone
+            case 'd_night':
+              expect(m.target, 5e9);
+          }
+        }
+      }
+      // Every loom owned: "own 5 looms" can't go higher, so it is swapped.
+      final t = MissionRules.template('d_owned')!;
+      expect(t.target, lessThan(8));
     });
 
     test('a new day replaces the dailies but keeps the week', () {
@@ -192,6 +236,22 @@ void main() {
       );
     });
 
+    test('night-earned targets stay right above 1e19 (no int overflow)', () {
+      final t = MissionRules.template('d_night')!;
+      for (var e = 7; e <= 300; e++) {
+        for (final m in [1.0, 3.0, 7.0]) {
+          final best = m * math.pow(10.0, e);
+          final s = base.copyWith(
+            stats: base.stats.copyWith(bestRunEarned: best),
+          );
+          final want = best * MissionPool.nightEarnedShare;
+          final got = MissionRules.targetFor(s, t);
+          expect(got, greaterThan(want / 5.01), reason: '$best');
+          expect(got, lessThanOrEqualTo(want * 1.0001), reason: '$best');
+        }
+      }
+    });
+
     test('every metric reads the game', () {
       for (final m in MissionMetric.values) {
         expect(MissionRules.metric(base, m), greaterThanOrEqualTo(0));
@@ -270,6 +330,33 @@ void main() {
         Commissions.cardOdds.fold<double>(0, (a, b) => a + b),
         closeTo(1, 1e-9),
       );
+    });
+
+    test('accepting keeps the offered loom when more looms were bought', () {
+      // Offered while only the first two looms were owned.
+      final early = base.copyWith(
+        looms: [
+          for (var i = 0; i < 8; i++)
+            LoomState(level: i < 2 ? 10 : 0, hasHelper: i < 2),
+        ],
+      );
+      for (var seq = 1; seq <= 20; seq++) {
+        final offer = CommissionRules.generate(early, seq)!;
+        final s = early.copyWith(
+          commissions: [offer],
+          looms: base.looms, // then every loom was bought
+        );
+        final c = Engine.acceptCommission(s, 0, now).commissions.single;
+        expect(c.loom, offer.loom, reason: 'seq $seq');
+        expect(c.kind, offer.kind, reason: 'seq $seq');
+        expect(c.accepted, isTrue);
+      }
+      // An offer whose loom is no longer owned (a Dawn reset the town)
+      // is re-aimed at an owned one.
+      final offer = CommissionRules.generate(base, 2)!;
+      final reset = freshGame().copyWith(commissions: [offer]);
+      final c = Engine.acceptCommission(reset, 0, now).commissions.single;
+      expect(reset.looms[c.loom].owned, isTrue);
     });
 
     test('generation is deterministic and needs a loom', () {

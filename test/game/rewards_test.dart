@@ -226,9 +226,28 @@ void main() {
     });
   });
 
+  _adDayClockTests();
+
   test('rollAdDay keeps counters on the same day', () {
     final s = Engine.grantFreeStars(freshGame(), t0);
     expect(identical(Engine.rollAdDay(s, t0), s), isTrue);
     expect(localDayIndex(t0), s.adDay);
+  });
+}
+
+void _adDayClockTests() {
+  test('a clock or time zone moved back a day does not refill ad limits', () {
+    var s = freshGame();
+    for (var i = 0; i < Balance.freeStarAdsPerDay; i++) {
+      s = Engine.grantFreeStars(s, t0);
+    }
+    expect(Engine.freeStarAdsLeft(s, t0), 0);
+    final yesterday = t0.subtract(const Duration(days: 1));
+    expect(Engine.freeStarAdsLeft(s, yesterday), 0);
+    expect(identical(Engine.grantFreeStars(s, yesterday), s), isTrue);
+    // Back to today (or to a real tomorrow) works as before.
+    expect(Engine.freeStarAdsLeft(s, t0), 0);
+    final tomorrow = t0.add(const Duration(days: 1));
+    expect(Engine.freeStarAdsLeft(s, tomorrow), Balance.freeStarAdsPerDay);
   });
 }

@@ -251,6 +251,24 @@ void main() {
       );
     });
 
+    test('a Dawn back into Harbour City does not reopen the same tide', () {
+      final high = DateTime.fromMillisecondsSinceEpoch(
+        (ms(t0) ~/ periodMs + 1) * periodMs + periodMs ~/ 4,
+      );
+      final h = _veteran(dawns: 20, days: 3, town: Towns.harbour).copyWith(
+        looms: [for (var i = 0; i < 8; i++) const LoomState(level: 5)],
+        lastSeenMs: ms(high),
+        installMs: ms(high) - 3 * _day,
+      );
+      final got = Engine.collectHighTide(h, high);
+      expect(got.stats.highTides, 1);
+      final dawned = Engine.dawn(got, high, town: Towns.harbour);
+      expect(dawned.dawnCount, h.dawnCount + 1);
+      expect(Engine.highTideAvailable(dawned, high), isFalse);
+      final next = high.add(Duration(milliseconds: periodMs));
+      expect(Engine.highTideAvailable(dawned, next), isTrue);
+    });
+
     test('Tide reader triples the high tide bonus', () {
       final h = freshGame().copyWith(skills: {'dawn_tide'});
       expect(TownRules.highTideSeconds(h), Towns.highTideRewardSeconds * 3);

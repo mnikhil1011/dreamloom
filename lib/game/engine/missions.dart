@@ -1,5 +1,6 @@
 import 'dart:math' as math;
 
+import '../../config/balance.dart';
 import '../../config/content.dart';
 import '../../config/moon_tree.dart';
 import '../../core/clock.dart';
@@ -56,29 +57,73 @@ abstract final class MissionRules {
       s.stats.bestRunEarned * MissionPool.nightEarnedShare,
     );
     // Round down to 1, 2 or 5 x a power of ten so it reads well.
-    final p = math.pow(10, (math.log(v) / math.ln10 + 1e-9).floor()).toDouble();
+    // 10.0, not 10: an int power overflows past 10^18.
+    final p = math
+        .pow(10.0, (math.log(v) / math.ln10 + 1e-9).floor())
+        .toDouble();
     final m = v / p;
     return clampValue(p * (m >= 5 ? 5 : (m >= 2 ? 2 : 1)));
   }
 
+  /// The next 1, 2 or 5 x 10^n strictly above [v].
+  static double _nextRound(double v) {
+    var p = math.pow(10.0, (math.log(v) / math.ln10 + 1e-9).floor()).toDouble();
+    for (;;) {
+      for (final m in const [1, 2, 5]) {
+        if (p * m > v) return clampValue(p * m);
+      }
+      p *= 10;
+    }
+  }
+
+  /// A target for a value mission the player has already reached
+  /// ([now] >= the usual target): the next step up, or null when there is
+  /// none (every loom is already owned).
+  static double? _raised(MissionMetric m, double now) => switch (m) {
+    MissionMetric.anyLoomLevel => (Balance.milestoneLevels.firstWhere(
+      (l) => l > now,
+      orElse: () => (now ~/ 100 + 1) * 100,
+    )).toDouble(),
+    MissionMetric.loomsOwned => now < Balance.looms.length ? now + 1 : null,
+    MissionMetric.nightEarned =>
+      now >= Balance.valueCap ? null : _nextRound(now),
+    _ => null,
+  };
+
+  /// Draws [count] missions from [pool] in a seeded order. A value
+  /// mission the player has already reached (a loom past level 50 at
+  /// midnight, a night already over the target) would be done the moment
+  /// it is set, so its target is raised to the next step; if there is no
+  /// next step, the next template in the order is used instead.
   static List<Mission> _generate(
     GameState s,
     List<MissionTemplate> pool,
     int count,
     int seed,
-  ) => List.unmodifiable([
-    for (final i in Seeded.pick(pool.length, count, seed))
-      () {
-        final t = pool[i];
-        final counter = isCounter(t.metric);
-        return Mission(
+  ) {
+    final out = <Mission>[];
+    for (final i in Seeded.pick(pool.length, pool.length, seed)) {
+      if (out.length >= count) break;
+      final t = pool[i];
+      final counter = isCounter(t.metric);
+      var target = targetFor(s, t);
+      final now = metric(s, t.metric);
+      if (!counter && now >= target) {
+        final raised = _raised(t.metric, now);
+        if (raised == null) continue;
+        target = raised;
+      }
+      out.add(
+        Mission(
           templateId: t.id,
-          target: targetFor(s, t),
-          baseline: counter ? metric(s, t.metric) : 0,
+          target: target,
+          baseline: counter ? now : 0,
           seed: Seeded.hash(seed, i),
-        );
-      }(),
-  ]);
+        ),
+      );
+    }
+    return List.unmodifiable(out);
+  }
 
   /// Sets new daily and weekly missions when the day or week has changed.
   /// A clock moved backwards keeps the current missions.

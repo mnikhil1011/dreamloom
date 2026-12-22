@@ -55,7 +55,12 @@ GameState _rich() => gameWithLooms(level: 40, helpers: true).copyWith(
     id: 'lantern_2027',
     currency: 5,
     earned: 50,
-    looms: [EventLoom(level: 3, hasHelper: true, progress: 0.5, running: true)],
+    looms: [
+      EventLoom(level: 3, hasHelper: true, progress: 0.5, running: true),
+      EventLoom(),
+      EventLoom(),
+      EventLoom(),
+    ],
     goalsReached: 1,
     lastMs: 8,
   ),
