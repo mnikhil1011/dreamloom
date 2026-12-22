@@ -42,7 +42,7 @@ abstract final class TownMap {
   /// Camera bounds (projected units): the whole map plus a margin, more
   /// at the top and bottom so the northern edge scrolls clear of the top
   /// bar and the southern edge clear of a station card.
-  static const Rect bounds = Rect.fromLTRB(-27, -46, 27, 44);
+  static const Rect bounds = Rect.fromLTRB(-27, -50, 27, 44);
 
   /// The night meadow under everything.
   static const double groundRadius = 28;

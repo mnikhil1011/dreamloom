@@ -25,6 +25,7 @@ class TopBar extends ConsumerWidget {
     final now = ref.read(gameProvider.notifier).now;
     final boosted = Engine.isBoosted(g, now);
     final income = Economy.automatedIncome(g, boosted: boosted);
+    final byHand = income > 0 ? 0.0 : Engine.stationRates(g, now).income;
     final claim = Claimables.of(g);
     String fmt(double v) => Economy.format(v, g);
     // The bar is a dense row of numbers and buttons: past 1.5x its text
@@ -58,7 +59,10 @@ class TopBar extends ConsumerWidget {
                     fit: BoxFit.scaleDown,
                     alignment: Alignment.centerLeft,
                     child: Text(
-                      '${fmt(income)}/s${boosted ? '  •  2x ${formatDuration(Engine.boostRemaining(g, now))}' : ''}',
+                      // Before any keeper the town earns only by hand:
+                      // say what tapping is worth instead of "0/s".
+                      '${income <= 0 && byHand > 0 ? 'Tap for up to ${fmt(byHand)}/s' : '${fmt(income)}/s'}'
+                      '${boosted ? '  •  2x ${formatDuration(Engine.boostRemaining(g, now))}' : ''}',
                       key: const Key('income'),
                       style: baloo(
                         12,

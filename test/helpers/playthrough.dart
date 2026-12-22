@@ -32,8 +32,10 @@ Future<Duration> runPlaythrough(
     }
     if (!await h.followLuma(tester)) {
       _tapAll(h);
-      // Saving for the first keeper: grow the town meanwhile.
-      if (h.game.tutorialStep == 4) _greedy(h);
+      // Saving for the first helper: only the spare goes on levels.
+      if (h.game.tutorialStep == 4) {
+        _greedyLevels(h, reserve: Economy.helperCostFor(h.game, 0));
+      }
     }
     await h.play(tester, const Duration(seconds: 1));
   }
@@ -58,6 +60,7 @@ Future<Duration> runPlaythrough(
     if (!shotLooms && h.game.looms.where((l) => l.owned).length >= 6) {
       shotLooms = true;
       await h.settle(tester, frames: 2);
+      await _hearLuma(tester, h);
       await checkpoint?.call('looms');
     }
     final elapsed = h.clock.now().difference(started);
@@ -66,6 +69,7 @@ Future<Duration> runPlaythrough(
     }
   }
   await h.settle(tester, frames: 3);
+  await _hearLuma(tester, h);
   await checkpoint?.call('night');
 
   // ---- Dawn, through the UI.
@@ -79,6 +83,16 @@ Future<Duration> runPlaythrough(
   expect(h.game.looms.where((l) => l.owned).length, 1);
   await h.openTab(tester, 'Town');
   return h.clock.now().difference(started);
+}
+
+/// Luma's lessons for what opened meanwhile, heard out (she leaves a few
+/// seconds between lessons).
+Future<void> _hearLuma(WidgetTester tester, AppHarness h) async {
+  for (var i = 0; i < 30; i++) {
+    if (await h.followLuma(tester)) continue;
+    await h.play(tester, const Duration(seconds: 6));
+    if (!await h.followLuma(tester)) break;
+  }
 }
 
 /// One hand cycle wherever there is no keeper: the well, the looms and

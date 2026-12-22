@@ -89,10 +89,13 @@ class LumaGuideState extends ConsumerState<LumaGuide> {
     }
     if (_tag.startsWith('tut-')) _play('', _none);
     if (!_finishing && g.tutorialStep >= GameState.tutorialDone) {
-      // Only once per save: the engine moved past the last step.
+      // Only once per save: the engine moved past the last step (and the
+      // first lessons count as heard: look again next frame).
       if (!g.seenLessons.contains('upgrades')) {
         _finishing = true;
         _c.finishTutorial(skipped: false);
+        WidgetsBinding.instance.addPostFrameCallback((_) => _update());
+        return;
       }
     }
     if (m.tab != HomeTabs.town || m.welcomeBack != null) return;
@@ -214,10 +217,6 @@ class LumaGuideState extends ConsumerState<LumaGuide> {
             ? 'loom_0'
             : 'well';
       case 3:
-        if (home.selected != null) {
-          final r = _inPanel(home.upgradeKey, overlay);
-          if (r != null) return r;
-        }
         // The slowest step when it is affordable, else whatever is.
         final slow = Engine.stationRates(g, _c.now).bottleneck;
         bool can(StationId id) => id == StationId.looms
@@ -227,16 +226,21 @@ class LumaGuideState extends ConsumerState<LumaGuide> {
             ? slow
             : flowStations.firstWhere(can, orElse: () => slow);
         sprite = pick == StationId.looms ? 'loom_0' : pick.name;
-      default:
-        if (home.selected != null) {
-          final r = _inPanel(home.hireKey, overlay);
+        // Its card open: point at its Upgrade button.
+        if (home.selected?.spriteId == sprite) {
+          final r = _inPanel(home.upgradeKey, overlay);
           if (r != null) return r;
         }
+      default:
         sprite = Engine.canHire(g, 0)
             ? 'loom_0'
             : StationRules.canHireKeeper(g, StationId.well)
             ? 'well'
             : 'post';
+        if (home.selected?.spriteId == sprite) {
+          final r = _inPanel(home.hireKey, overlay);
+          if (r != null) return r;
+        }
     }
     return _spriteRect(sprite, overlay);
   };
@@ -267,13 +271,34 @@ class LumaGuideState extends ConsumerState<LumaGuide> {
     final s = state?.town.scene.byId(id);
     final p = s?.pos ?? TownMap.stationPointOf(id);
     if (p == null) return null;
-    return GuideTargets.world(
-      worldKey: home.worldHomeKey,
-      camera: home.camera,
-      point: p,
-      radius: radius,
-      lift: 0.55,
-    )(overlay);
+    return _inView(
+      p,
+      GuideTargets.world(
+        worldKey: home.worldHomeKey,
+        camera: home.camera,
+        point: p,
+        radius: radius,
+        lift: 0.55,
+      )(overlay),
+      overlay,
+    );
+  }
+
+  DateTime? _lastRefly;
+
+  /// A circle off screen (the camera was dragged, a walker wandered) brings
+  /// the camera back to it rather than pointing at nothing.
+  Rect? _inView(WorldPoint p, Rect? r, RenderBox overlay) {
+    if (r == null || !overlay.hasSize) return r;
+    final view = (Offset.zero & overlay.size).deflate(24);
+    if (view.contains(r.center)) return r;
+    final now = DateTime.now();
+    final last = _lastRefly;
+    if (last == null || now.difference(last) > const Duration(seconds: 1)) {
+      _lastRefly = now;
+      home.flyTo(p);
+    }
+    return null;
   }
 
   void _onFinished(bool skipped) {
@@ -392,24 +417,32 @@ class LumaGuideState extends ConsumerState<LumaGuide> {
       case 'district':
         return (o) {
           final p = TownMap.centreOf(_district(name));
-          return GuideTargets.world(
-            worldKey: home.worldHomeKey,
-            camera: home.camera,
-            point: p,
-            radius: 110,
-            lift: 0.6,
-          )(o);
+          return _inView(
+            p,
+            GuideTargets.world(
+              worldKey: home.worldHomeKey,
+              camera: home.camera,
+              point: p,
+              radius: 110,
+              lift: 0.6,
+            )(o),
+            o,
+          );
         };
       case 'moment':
         return (o) {
           final s = _momentSprite(name);
           if (s == null) return null;
-          return GuideTargets.world(
-            worldKey: home.worldHomeKey,
-            camera: home.camera,
-            point: s.pos,
-            radius: 40,
-          )(o);
+          return _inView(
+            s.pos,
+            GuideTargets.world(
+              worldKey: home.worldHomeKey,
+              camera: home.camera,
+              point: s.pos,
+              radius: 40,
+            )(o),
+            o,
+          );
         };
       case 'button':
         return (o) =>

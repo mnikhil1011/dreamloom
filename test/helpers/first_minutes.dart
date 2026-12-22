@@ -207,9 +207,6 @@ Future<FirstMinutesLog> playFirstMinutes(
     await h.play(tester, Duration(seconds: roundSeconds));
     if (elapsed() >= nextMinute) {
       nextMinute += 60;
-      debugPrint(
-        'MIN ${log.minutes.length} step ${h.game.tutorialStep} dl ${h.game.dreamlight.toStringAsFixed(0)} looms $owned well ${h.game.well.level} post ${h.game.post.level} postOpen ${Pipeline.postOpen(h.game)} l0 ${h.game.looms[0].level} luma $luma purchases ${log.purchases.length}',
-      );
       log.minutes.add((
         looms: owned,
         helpers: h.game.looms.where((l) => l.hasHelper).length,

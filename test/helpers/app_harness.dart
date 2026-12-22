@@ -314,6 +314,13 @@ class AppHarness {
       any = true;
       final origin = tester.getTopLeft(f.first);
       if (o.waitingForTarget && o.target != null) {
+        // Let the circle come to rest (a card still sliding up) first.
+        for (var k = 0; k < 20; k++) {
+          final was = o.target;
+          await tester.pump(const Duration(milliseconds: 50));
+          if (o.target == was) break;
+        }
+        if (o.target == null) continue;
         await tester.tapAt(origin + o.target!.center);
       } else {
         // Anywhere outside the circle reads on (top left is always clear
