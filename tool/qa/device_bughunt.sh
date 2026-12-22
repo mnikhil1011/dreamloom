@@ -32,6 +32,9 @@ dreamlight() { adb shell uiautomator dump /sdcard/ui.xml >/dev/null 2>&1
   python3 tool/qa/ui.py "$OUT/cur.xml" x --all | grep -o "Dreamlight [^']*" | head -1; }
 alive() { if adb shell pidof $PKG >/dev/null; then log "  process alive"; else log "  !!! PROCESS NOT RUNNING"; fi; }
 
+# ring.py needs Pillow; say so loudly if it can't be had.
+python3 -c "import PIL" 2>/dev/null || pip3 install --quiet --user pillow 2>&1 | tail -1 || true
+python3 -c "import PIL" 2>/dev/null || echo "!!! Pillow missing: the guide circle can't be found" >> "$OUT/problems.txt"
 adb logcat -c -b all
 adb logcat -G 16M >/dev/null 2>&1 || true
 adb shell getprop ro.build.version.sdk | tee "$OUT/sdk.txt"
