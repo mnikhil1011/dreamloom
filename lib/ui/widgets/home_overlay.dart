@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:math' as math;
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -258,15 +259,24 @@ class _RevealToastState extends ConsumerState<RevealToast>
   )..addStatusListener(_onStatus);
   int? _showing;
 
+  /// Times the toast when animations are off: an AnimationController
+  /// would run 20x faster then (the toast flashed for 0.16 s) and would
+  /// still tick every frame.
+  Timer? _timer;
+
   void _onStatus(AnimationStatus s) {
-    if (s == AnimationStatus.completed && mounted) {
-      _showing = null;
-      ref.read(gameProvider.notifier).dismissReveal();
-    }
+    if (s == AnimationStatus.completed) _done();
+  }
+
+  void _done() {
+    if (!mounted) return;
+    _showing = null;
+    ref.read(gameProvider.notifier).dismissReveal();
   }
 
   @override
   void dispose() {
+    _timer?.cancel();
     _life.dispose();
     super.dispose();
   }
@@ -276,15 +286,21 @@ class _RevealToastState extends ConsumerState<RevealToast>
     final reveals = ref.watch(gameProvider.select((m) => m.reveals));
     if (reveals.isEmpty) return const SizedBox.shrink();
     final r = reveals.first;
+    final motion = !(MediaQuery.maybeDisableAnimationsOf(context) ?? false);
     if (_showing != r.serial) {
       _showing = r.serial;
-      // Started after this frame: starting it during build would rebuild
-      // the animated child mid-build.
-      WidgetsBinding.instance.addPostFrameCallback((_) {
-        if (mounted && _showing == r.serial) _life.forward(from: 0);
-      });
+      _timer?.cancel();
+      if (motion) {
+        // Started after this frame: starting it during build would
+        // rebuild the animated child mid-build.
+        WidgetsBinding.instance.addPostFrameCallback((_) {
+          if (mounted && _showing == r.serial) _life.forward(from: 0);
+        });
+      } else {
+        _life.value = 0;
+        _timer = Timer(RevealToast.showFor, _done);
+      }
     }
-    final motion = !(MediaQuery.maybeDisableAnimationsOf(context) ?? false);
     final color = r.rarity != null
         ? rarityColor(r.rarity!)
         : switch (r.kind) {

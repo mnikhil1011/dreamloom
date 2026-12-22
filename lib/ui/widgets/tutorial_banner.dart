@@ -199,9 +199,17 @@ class _BounceState extends State<_Bounce> with SingleTickerProviderStateMixin {
   );
 
   @override
-  void initState() {
-    super.initState();
-    _c.repeat(reverse: true);
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    // Holds still with "remove animations" on.
+    final still = MediaQuery.maybeDisableAnimationsOf(context) ?? false;
+    if (still) {
+      _c
+        ..stop()
+        ..value = 0;
+    } else if (!_c.isAnimating) {
+      _c.repeat(reverse: true);
+    }
   }
 
   @override

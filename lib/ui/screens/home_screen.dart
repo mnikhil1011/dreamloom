@@ -152,7 +152,11 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                     return Column(
                       children: [
                         AnimatedContainer(
-                          duration: const Duration(milliseconds: 250),
+                          duration:
+                              (MediaQuery.maybeDisableAnimationsOf(context) ??
+                                  false)
+                              ? Duration.zero
+                              : const Duration(milliseconds: 250),
                           curve: Curves.easeOutCubic,
                           height: want < room ? want : room,
                           // Lucid moments, the tide gauge and reveals float

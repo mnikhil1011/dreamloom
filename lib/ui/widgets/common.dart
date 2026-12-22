@@ -164,7 +164,9 @@ class _PopButtonState extends State<PopButton>
   }
 
   void _tap() {
-    _c.reverse().then((_) => _c.forward());
+    if (!(MediaQuery.maybeDisableAnimationsOf(context) ?? false)) {
+      _c.reverse().then((_) => _c.forward());
+    }
     widget.onPressed?.call();
   }
 
@@ -180,7 +182,9 @@ class _PopButtonState extends State<PopButton>
         child: GestureDetector(
           onTap: enabled ? _tap : null,
           child: AnimatedContainer(
-            duration: const Duration(milliseconds: 200),
+            duration: (MediaQuery.maybeDisableAnimationsOf(context) ?? false)
+                ? Duration.zero
+                : const Duration(milliseconds: 200),
             // The width is capped so a long price or a big font shrinks
             // the label instead of squeezing the rest of the row.
             constraints: BoxConstraints(
