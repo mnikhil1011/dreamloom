@@ -60,8 +60,8 @@ void main() {
     final a = TownMap.centreOf(DistrictId.square);
     final b = TownMap.centreOf(DistrictId.works);
     w.widget.home.flyTo(
-      WorldPoint((a.x + b.x) / 2, (a.z + b.z) / 2),
-      zoom: 0.8,
+      WorldPoint(a.x + (b.x - a.x) * 0.8, a.z + (b.z - a.z) * 0.8),
+      zoom: 0.78,
     );
     await h.settle(tester);
     await capture(tester, _screen, 'loomworks_10min');

@@ -736,21 +736,21 @@ class StationCard extends ConsumerWidget {
             key: const Key('card-watchtower'),
             color: Palette.aurora[1],
             maxWidth: 150,
-            onPressed: () => openMinigame(context, 'nightmare_run'),
+            onPressed: () => openTownMinigame(context, ref, 'nightmare_run'),
             child: const Text('Watchtower'),
           ),
           PopButton(
             key: const Key('card-lab'),
             color: Palette.aurora[2],
             maxWidth: 150,
-            onPressed: () => openMinigame(context, 'bottle'),
+            onPressed: () => openTownMinigame(context, ref, 'bottle'),
             child: const Text('Nightmare Lab'),
           ),
           PopButton(
             key: const Key('card-nook'),
             color: Palette.aurora[0],
             maxWidth: 150,
-            onPressed: () => openCompanionNook(context),
+            onPressed: () => openTownNook(context, ref),
             child: const Text('Companion Nook'),
           ),
         ],
@@ -1108,17 +1108,24 @@ class _Row extends StatelessWidget {
 }
 
 /// Gives the station panel's card the guide's keys, so Luma can point at
-/// its first upgrade and hire buttons.
+/// its first upgrade and hire buttons. Only the card that is [current]
+/// holds them (the outgoing card of a switch is still on screen).
 class GuideScope extends InheritedWidget {
   const GuideScope({
     super.key,
     required this.upgradeKey,
     required this.hireKey,
+    required this.changes,
+    required this.current,
     required super.child,
   });
 
   final GlobalKey upgradeKey;
   final GlobalKey hireKey;
+
+  /// Notifies when the open card changes.
+  final Listenable changes;
+  final bool Function() current;
 
   @override
   bool updateShouldNotify(GuideScope old) =>
@@ -1126,7 +1133,7 @@ class GuideScope extends InheritedWidget {
 }
 
 /// Wraps [child] in the guide's key for [kind] ('upgrade' or 'hire')
-/// when the card is in the station panel.
+/// when the card is the station panel's current one.
 class GuideTarget extends StatelessWidget {
   const GuideTarget({super.key, required this.kind, required this.child});
 
@@ -1137,8 +1144,14 @@ class GuideTarget extends StatelessWidget {
   Widget build(BuildContext context) {
     final s = context.dependOnInheritedWidgetOfExactType<GuideScope>();
     if (s == null || (kind != 'hire' && kind != 'upgrade')) return child;
-    return KeyedSubtree(
-      key: kind == 'hire' ? s.hireKey : s.upgradeKey,
+    return ListenableBuilder(
+      listenable: s.changes,
+      builder: (context, child) => s.current()
+          ? KeyedSubtree(
+              key: kind == 'hire' ? s.hireKey : s.upgradeKey,
+              child: child!,
+            )
+          : KeyedSubtree(child: child!),
       child: child,
     );
   }

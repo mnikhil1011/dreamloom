@@ -4,6 +4,7 @@ import 'package:material_ui/material_ui.dart';
 import '../../app/game_controller.dart';
 import '../../app/theme.dart';
 import '../../config/stations.dart';
+import '../../game/engine/economy.dart';
 import '../../game/engine/engine.dart';
 import '../../game/model/game_state.dart';
 import '../guide/guide_overlay.dart';
@@ -114,11 +115,18 @@ class LumaGuideState extends ConsumerState<LumaGuide> {
 
   /// Whether step [step]'s target exists yet (the Post is built, someone
   /// can be hired).
+  /// Steps 3 and 4 wait until the player can afford them: the map stays
+  /// free to play meanwhile.
   static bool _canDo(GameState g, int step) => switch (step) {
     2 => Pipeline.postOpen(g),
+    3 =>
+      StationRules.canBuyLevel(g, StationId.well) ||
+          StationRules.canBuyLevel(g, StationId.post) ||
+          Engine.canBuy(g, 0, BuyMode.x1),
     4 =>
-      UnlockRules.isOpen(g, 'loom_helper') ||
-          StationRules.keeperAvailable(g, StationId.well),
+      Engine.canHire(g, 0) ||
+          StationRules.canHireKeeper(g, StationId.well) ||
+          StationRules.canHireKeeper(g, StationId.post),
     _ => true,
   };
 
@@ -207,14 +215,25 @@ class LumaGuideState extends ConsumerState<LumaGuide> {
           final r = GuideTargets.widget(home.upgradeKey)(overlay);
           if (r != null) return r;
         }
+        // The slowest step when it is affordable, else whatever is.
         final slow = Engine.stationRates(g, _c.now).bottleneck;
-        sprite = slow == StationId.looms ? 'loom_0' : slow.name;
+        bool can(StationId id) => id == StationId.looms
+            ? Engine.canBuy(g, 0, BuyMode.x1)
+            : StationRules.canBuyLevel(g, id);
+        final pick = can(slow)
+            ? slow
+            : flowStations.firstWhere(can, orElse: () => slow);
+        sprite = pick == StationId.looms ? 'loom_0' : pick.name;
       default:
         if (home.selected != null) {
           final r = GuideTargets.widget(home.hireKey)(overlay);
           if (r != null) return r;
         }
-        sprite = UnlockRules.isOpen(g, 'loom_helper') ? 'loom_0' : 'well';
+        sprite = Engine.canHire(g, 0)
+            ? 'loom_0'
+            : StationRules.canHireKeeper(g, StationId.well)
+            ? 'well'
+            : 'post';
     }
     return _spriteRect(sprite, overlay);
   };
@@ -456,8 +475,11 @@ class _WaitChip extends StatelessWidget {
     final text = switch (step) {
       2 =>
         'Keep spinning! The Dream Post opens soon${next?.def.id == 'post' ? ': ${next!.text.toLowerCase()}' : ''}.',
+      3 => 'Draw, spin, send! Save a little dreamlight for your first upgrade.',
       _ =>
-        'Helpers are coming! Keep the dreams flowing${next != null ? ': ${next.text.toLowerCase()}' : ''}.',
+        UnlockRules.isOpen(g, 'loom_helper')
+            ? 'Nice! Keep delivering: a helper costs ${Economy.format(Economy.helperCostFor(g, 0), g)}.'
+            : 'Helpers are coming! Keep the dreams flowing${next != null ? ': ${next.text.toLowerCase()}' : ''}.',
     };
     return IgnorePointer(
       child: Container(

@@ -527,20 +527,6 @@ class TownScene {
         label: 'Luma',
       ),
     );
-    // The active companion drifts near Luma.
-    final active = g.companions.active.where((c) => c.isNotEmpty);
-    if (active.isNotEmpty && companionIds.contains(active.first)) {
-      out.add(
-        _Want(
-          'companion',
-          const WorldPoint(-0.9, 0.9, 1.0),
-          frames: SpriteAnims.companionFloat(active.first),
-          fps: 6,
-          bob: 0.1,
-          label: 'Your companion',
-        ),
-      );
-    }
   }
 
   // ------------------------------------------------------------ districts

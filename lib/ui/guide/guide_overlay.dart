@@ -369,15 +369,17 @@ class GuideOverlayState extends State<GuideOverlay>
                   Row(
                     mainAxisSize: MainAxisSize.min,
                     children: [
-                      Text(
-                        hint,
-                        key: const Key('guide-hint'),
-                        style: baloo(
-                          13,
-                          weight: 700,
-                          color: waiting
-                              ? const Color(0xFFB0640A)
-                              : bubbleInk.withValues(alpha: 0.6),
+                      Flexible(
+                        child: Text(
+                          hint,
+                          key: const Key('guide-hint'),
+                          style: baloo(
+                            13,
+                            weight: 700,
+                            color: waiting
+                                ? const Color(0xFFB0640A)
+                                : bubbleInk.withValues(alpha: 0.6),
+                          ),
                         ),
                       ),
                       if (!waiting) ...[

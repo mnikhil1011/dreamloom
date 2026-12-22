@@ -1,5 +1,3 @@
-import 'dart:math' as math;
-
 import 'package:dreamloom/app/game_controller.dart';
 import 'package:dreamloom/config/balance.dart';
 import 'package:dreamloom/config/stations.dart';
@@ -38,9 +36,10 @@ class FirstMinutesLog {
 }
 
 /// A new player's first [minutes] minutes, played only through what is on
-/// screen: tap the loom cards, press Buy and Unlock, follow the tutorial
-/// to the Helpers and Upgrades tabs, and tap nightmares. One action
-/// round every [roundSeconds] of game time.
+/// screen: the opening story, Luma's finger (tap what she circles), then
+/// the town map (tap the well, the looms, the Post and nightmares), the
+/// station cards (build looms) and the Upgrades and Keepers tabs. One
+/// action round every [roundSeconds] of game time.
 Future<FirstMinutesLog> playFirstMinutes(
   WidgetTester tester,
   AppHarness h, {
@@ -51,9 +50,9 @@ Future<FirstMinutesLog> playFirstMinutes(
   final start = h.clock.now();
   double elapsed() => h.clock.now().difference(start).inMilliseconds / 1000.0;
   var nextMinute = 60.0;
+  await h.skipIntro(tester);
 
-  /// Taps [key], scrolling the list to it like a player would. Only
-  /// fails when the control does not exist in the current tab.
+  /// Taps [key] in the current tab, scrolling to it like a player would.
   Future<bool> tapIfShown(String key) async {
     final f = find.byKey(Key(key));
     if (f.hitTestable().evaluate().isEmpty) {
@@ -66,115 +65,141 @@ Future<FirstMinutesLog> playFirstMinutes(
     return true;
   }
 
+  Future<void> closeCard() async {
+    h.world.widget.home.select(null);
+    await tester.pump();
+  }
+
   int spentMarker() =>
       h.game.looms.fold<int>(0, (n, l) => n + l.level + l.upgrades) +
-      h.game.looms.where((l) => l.hasHelper).length;
+      h.game.looms.where((l) => l.hasHelper).length +
+      h.game.well.level +
+      h.game.post.level +
+      keeperStations.where((id) => h.game.station(id).keeper).length;
 
   while (elapsed() < minutes * 60) {
     final before = spentMarker();
-    final tab = h.container.read(gameProvider).tab;
-    if (tab != 0) await h.openTab(tester, 'Town');
-
-    // Draw moonlight at the well (through the controller until the town
-    // screen has its own Moon Well control).
-    h.c.tapWell();
-    // Tap every idle loom card that is on screen.
-    for (var i = 0; i < Balance.looms.length; i++) {
-      final l = h.game.looms[i];
-      if (l.owned && !l.hasHelper && !l.running) {
-        // The card when it is on screen; the town scene's loom otherwise.
-        if (!await tapIfShown('tap-$i')) h.c.tapLoom(i);
+    if (h.container.read(gameProvider).tab != 0) {
+      await h.openTab(tester, 'Town');
+    }
+    final guided = h.game.tutorialStep < GameState.tutorialDone;
+    // Luma first: while she circles something, that is all there is.
+    final luma = await h.followLuma(tester, taps: 4);
+    if (!luma) {
+      // The hand cycles, on the map.
+      if (!h.game.well.keeper && !h.game.well.running) {
+        await h.tapMap(tester, 'well');
       }
-    }
-    // What the tutorial asks for next is worth saving for: the first
-    // loom helper, then the first upgrade.
-    final step = h.game.tutorialStep;
-    final saveFor = switch (step) {
-      3 when UnlockRules.isOpen(h.game, 'loom_helper') => Economy.helperCostFor(
-        h.game,
-        0,
-      ),
-      4 => Engine.loomUpgradeCost(h.game, 0) ?? 0.0,
-      _ => _nextLoomSaving(h.game),
-    };
-    // Send the Dream Post, and hire keepers as they open (likewise).
-    h.c.tapPost();
-    for (final id in keeperStations) {
-      final cost = StationRules.keeperCost(h.game, id);
-      if (cost != null && h.game.dreamlight - cost >= saveFor) {
-        h.c.hireKeeper(id);
-      }
-    }
-    // Keep the well and the Post ahead of the looms.
-    for (var guard = 0; guard < 20; guard++) {
-      final slow = Engine.stationRates(h.game, h.clock.now()).bottleneck;
-      if (slow == StationId.looms) break;
-      final cost = StationRules.levelCost(h.game, slow);
-      if (cost == null || h.game.dreamlight - cost < saveFor) break;
-      final before = h.game;
-      h.c.upgradeStation(slow);
-      if (identical(before, h.game)) break;
-    }
-    // A nightmare? Chase it.
-    if (h.game.nightmareVisible && await tapIfShown('nightmare')) {
-      log.nightmaresTapped++;
-    }
-    // Hire when the Helpers tab has something affordable.
-    for (var i = 0; i < Balance.looms.length; i++) {
-      if (Engine.canHire(h.game, i)) {
-        await h.openTab(tester, 'Helpers');
-        await h.tap(tester, 'hire-$i');
-        await h.openTab(tester, 'Town');
-      }
-    }
-    // Buy loom upgrades when affordable.
-    for (var i = 0; i < Balance.looms.length; i++) {
-      if (Engine.canBuyLoomUpgrade(h.game, i)) {
-        await h.openTab(tester, 'Upgrades');
-        await h.tap(tester, 'up-$i-buy');
-        await h.openTab(tester, 'Town');
-      }
-    }
-    // Buy the cheapest affordable loom level or unlock on screen, but
-    // save up for a helper once the first one is within reach.
-    final reserve = h.game.looms.any((l) => l.hasHelper)
-        ? 0.0
-        : Balance.looms[0].helperCost * 0.5;
-    for (var guard = 0; guard < 20; guard++) {
-      var best = -1;
-      var bestCost = double.infinity;
-      // Levels only help where the looms are the slowest station (the
-      // screen marks it); a new loom always does.
-      final loomsSlow =
-          Engine.stationRates(h.game, h.clock.now()).bottleneck ==
-          StationId.looms;
       for (var i = 0; i < Balance.looms.length; i++) {
-        if (i > 0 && !h.game.looms[i - 1].owned) break;
-        if (h.game.looms[i].owned && !loomsSlow) continue;
-        final cost = Engine.costFor(h.game, i, BuyMode.x1);
-        if (cost < bestCost) {
-          best = i;
-          bestCost = cost;
+        final l = h.game.looms[i];
+        if (l.owned && !l.hasHelper && !l.running && h.game.well.stock > 0) {
+          await h.tapMap(tester, 'loom_$i');
         }
       }
-      // A new loom may use the savings, except the tutorial's.
-      final isNew =
-          best >= 0 &&
-          !h.game.looms[best].owned &&
-          h.game.tutorialStep >= GameState.tutorialDone;
-      final spendable = isNew
-          ? h.game.dreamlight
-          : h.game.tutorialStep < GameState.tutorialDone
-          ? h.game.dreamlight - saveFor
-          : h.game.dreamlight - math.max(reserve, saveFor);
-      if (best < 0 || bestCost > spendable) break;
-      if (!await tapIfShown('buy-$best')) break;
+      if (Pipeline.postOpen(h.game) &&
+          !h.game.post.keeper &&
+          !h.game.post.running &&
+          h.game.porch > 0) {
+        await h.tapMap(tester, 'post');
+      }
+      // A nightmare? Chase it.
+      if (h.game.nightmareVisible &&
+          await h.tapMap(tester, 'moment_${MomentView.nightmareSeq}')) {
+        log.nightmaresTapped++;
+      }
+      await closeCard();
+    }
+
+    // Shopping, whenever Luma is not pointing at something (in the
+    // guided steps 3 and 4 she waits while the player saves up).
+    if (!luma && (!guided || h.game.tutorialStep >= 3)) {
+      // Keepers and helpers, from the Keepers tab. The guided hire is
+      // worth saving for.
+      final saveFor = guided && h.game.tutorialStep == 4
+          ? Economy.helperCostFor(h.game, 0)
+          : guided
+          ? 0.0
+          : _nextLoomSaving(h.game);
+      var keepers = false;
+      for (final id in keeperStations) {
+        final cost = StationRules.keeperCost(h.game, id);
+        if (cost != null &&
+            StationRules.canHireKeeper(h.game, id) &&
+            h.game.dreamlight - cost >= saveFor) {
+          if (!keepers) await h.openTab(tester, 'Keepers');
+          keepers = true;
+          await tapIfShown('keeper-hire-${id.name}');
+        }
+      }
+      for (var i = 0; i < Balance.looms.length; i++) {
+        if (Engine.canHire(h.game, i)) {
+          if (!keepers) await h.openTab(tester, 'Keepers');
+          keepers = true;
+          await tapIfShown('hire-$i');
+        }
+      }
+      // Levels for the slowest station and loom upgrades, from the
+      // Upgrades tab.
+      var upgrades = false;
+      Future<void> upgradesTab() async {
+        if (!upgrades) await h.openTab(tester, 'Upgrades');
+        upgrades = true;
+      }
+
+      for (var guard = 0; guard < 12; guard++) {
+        final slow = Engine.stationRates(h.game, h.clock.now()).bottleneck;
+        final String key;
+        final double cost;
+        if (slow == StationId.looms) {
+          var best = -1;
+          var bestCost = double.infinity;
+          for (var i = 0; i < Balance.looms.length; i++) {
+            if (!h.game.looms[i].owned) continue;
+            final c = Engine.costFor(h.game, i, BuyMode.x1);
+            if (c < bestCost) {
+              best = i;
+              bestCost = c;
+            }
+          }
+          if (best < 0) break;
+          key = 'station-up-loom_$best';
+          cost = bestCost;
+        } else {
+          final c = StationRules.levelCost(h.game, slow);
+          if (c == null) break;
+          key = 'station-up-${slow.name}';
+          cost = c;
+        }
+        if (h.game.dreamlight - cost < saveFor) break;
+        await upgradesTab();
+        final was = spentMarker();
+        if (!await tapIfShown(key) || spentMarker() == was) break;
+      }
+      for (var i = 0; i < Balance.looms.length; i++) {
+        if (Engine.canBuyLoomUpgrade(h.game, i)) {
+          await upgradesTab();
+          await tapIfShown('up-$i-buy');
+        }
+      }
+      // A new loom: tap its empty plot on the map and build it.
+      final next = h.game.looms.indexWhere((l) => !l.owned);
+      if (next >= 0 && Engine.canBuy(h.game, next, BuyMode.x1)) {
+        await h.openTab(tester, 'Town');
+        if (await h.tapMap(tester, 'loom_$next')) {
+          await h.settle(tester, frames: 6);
+          await tapIfShown('card-build');
+          await closeCard();
+        }
+      }
     }
 
     if (spentMarker() > before) log.purchases.add(elapsed());
     final owned = h.game.looms.where((l) => l.owned).length;
     if (owned >= 3) log.thirdLoomAt ??= elapsed();
-    if (h.game.looms.any((l) => l.hasHelper)) log.firstHelperAt ??= elapsed();
+    if (h.game.looms.any((l) => l.hasHelper) ||
+        keeperStations.any((id) => h.game.station(id).keeper)) {
+      log.firstHelperAt ??= elapsed();
+    }
     if (h.game.tutorialStep >= GameState.tutorialDone) {
       log.tutorialDoneAt ??= elapsed();
     }

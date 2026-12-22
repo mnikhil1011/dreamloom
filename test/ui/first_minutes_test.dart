@@ -2,6 +2,7 @@ import 'package:dreamloom/services/analytics_service.dart';
 import 'package:dreamloom/services/audio_service.dart';
 import 'package:dreamloom/ui/screens/dialogs.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:flutter/widgets.dart';
 
 import '../helpers/app_harness.dart';
 import '../helpers/first_minutes.dart';
@@ -61,7 +62,7 @@ void main() {
       expect(h.saveService.saves, greaterThanOrEqualTo(15));
 
       // Nothing is left covering the screen, and nothing threw.
-      expect(find.byType(WelcomeBackDialog), findsNothing);
+      expect(find.byKey(const Key('welcome-back')), findsNothing);
       expect(find.byType(ChestDialog), findsNothing);
       expect(tester.takeException(), isNull);
     }, timeout: const Timeout(Duration(minutes: 5)));

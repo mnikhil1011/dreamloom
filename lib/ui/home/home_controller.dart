@@ -33,12 +33,18 @@ class HomeController extends ChangeNotifier {
   bool animate = true;
 
   StationRef? _selected;
+  int _generation = 0;
+
+  /// Bumped at every card change: tells the open card from one still
+  /// sliding away.
+  int get cardGeneration => _generation;
   StationRef? get selected => _selected;
 
   /// Opens [r]'s card (or closes the panel with null).
   void select(StationRef? r) {
     if (r == _selected) return;
     _selected = r;
+    _generation++;
     notifyListeners();
   }
 

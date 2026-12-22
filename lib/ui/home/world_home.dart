@@ -16,6 +16,8 @@ import '../world/sprite_bank.dart';
 import '../world/world_camera.dart';
 import '../world/world_scene.dart';
 import '../world/world_view.dart';
+import '../../config/minigames.dart';
+import '../companions/active_companion_overlay.dart';
 import 'ask_luma.dart';
 import 'home_controller.dart';
 import 'minigame_entry.dart';
@@ -299,13 +301,13 @@ class WorldHomeState extends ConsumerState<WorldHome>
         unawaited(AskLumaSheet.open(context));
         return;
       case 'watchtower':
-        unawaited(openMinigame(context, 'nightmare_run'));
+        unawaited(openTownMinigame(context, ref, 'nightmare_run'));
         return;
       case 'lab':
-        unawaited(openMinigame(context, 'bottle'));
+        unawaited(openTownMinigame(context, ref, 'bottle'));
         return;
       case 'nook':
-        unawaited(openCompanionNook(context));
+        unawaited(openTownNook(context, ref));
         return;
     }
     final r = StationRef.fromSprite(id);
@@ -525,6 +527,22 @@ class WorldHomeState extends ConsumerState<WorldHome>
                 ),
               ),
             ),
+          // The active companion floats in the lower left, clear of the
+          // HUD chips above and the station panel (which slides over it).
+          Positioned.fill(
+            child: ActiveCompanionOverlay(
+              animate: widget.animate,
+              padding: const EdgeInsets.fromLTRB(12, 160, 12, 20),
+            ),
+          ),
+          if (_minigamesOpen(ref.watch(gameProvider.select((m) => m.game!))))
+            Positioned(
+              right: 12,
+              bottom: 20,
+              child: _MinigamesButton(
+                onTap: () => unawaited(openTownMinigame(context, ref)),
+              ),
+            ),
           Positioned(
             left: 0,
             right: 0,
@@ -556,6 +574,43 @@ class WorldHomeState extends ConsumerState<WorldHome>
     }
     return best;
   }
+}
+
+/// Whether any minigame can be played or built yet.
+bool _minigamesOpen(GameState g) =>
+    Minigames.shipped.any((d) => MinigameRules.available(g, d));
+
+/// The round "Games" button on the map: every minigame in one sheet.
+class _MinigamesButton extends StatelessWidget {
+  const _MinigamesButton({required this.onTap});
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) => Semantics(
+    button: true,
+    label: 'Minigames',
+    excludeSemantics: true,
+    child: GestureDetector(
+      key: const Key('open-minigames'),
+      onTap: onTap,
+      child: Container(
+        padding: const EdgeInsets.fromLTRB(12, 8, 14, 8),
+        decoration: BoxDecoration(
+          color: const Color(0xE61B1842),
+          borderRadius: BorderRadius.circular(24),
+          border: Border.all(color: Palette.aurora[1].withValues(alpha: 0.7)),
+        ),
+        child: Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Icon(Icons.sports_esports_rounded, color: Palette.aurora[1]),
+            const SizedBox(width: 6),
+            Text('Games', style: baloo(14, weight: 800)),
+          ],
+        ),
+      ),
+    ),
+  );
 }
 
 /// Shown until the sprites arrive: the night sky and a soft line.
@@ -660,6 +715,7 @@ class StationPanel extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final selected = home.selected;
+    final generation = home.cardGeneration;
     final reduce = MediaQuery.maybeDisableAnimationsOf(context) ?? false;
     final maxH = MediaQuery.sizeOf(context).height * 0.5;
     return AnimatedSwitcher(
@@ -712,6 +768,8 @@ class StationPanel extends ConsumerWidget {
                         child: GuideScope(
                           upgradeKey: home.upgradeKey,
                           hireKey: home.hireKey,
+                          changes: home,
+                          current: () => home.cardGeneration == generation,
                           child: StationCard(
                             selected: selected,
                             onClose: () => home.select(null),
