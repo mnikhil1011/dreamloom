@@ -192,19 +192,16 @@ class _MissionCard extends ConsumerWidget {
                     color: ready ? Palette.moonGold : Palette.aurora[0],
                   ),
                   const SizedBox(height: 4),
-                  Row(
+                  Wrap(
+                    spacing: 8,
+                    runSpacing: 4,
+                    crossAxisAlignment: WrapCrossAlignment.center,
                     children: [
                       Text(
                         '${n(m.progress.clamp(0, m.target))} / ${n(m.target)}',
                         style: baloo(11, color: Palette.textDim),
                       ),
-                      const SizedBox(width: 8),
-                      Expanded(
-                        child: RewardChips(
-                          MissionRules.reward(g, m),
-                          dim: m.claimed,
-                        ),
-                      ),
+                      RewardChips(MissionRules.reward(g, m), dim: m.claimed),
                     ],
                   ),
                 ],

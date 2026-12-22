@@ -62,12 +62,17 @@ class TopBar extends ConsumerWidget {
           ),
           const GameIcon('cur_star', size: 20),
           const SizedBox(width: 3),
-          Text(
-            formatNumber(g.stars.toDouble()),
-            key: const Key('stars'),
-            style: baloo(16, weight: 700),
+          Flexible(
+            child: Text(
+              formatNumber(g.stars.toDouble()),
+              key: const Key('stars'),
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: baloo(16, weight: 700),
+            ),
           ),
           IconButton(
+            visualDensity: VisualDensity.compact,
             key: const Key('journal'),
             tooltip: 'Journal',
             onPressed: () => JournalSheet.open(context),
@@ -81,6 +86,7 @@ class TopBar extends ConsumerWidget {
             ),
           ),
           IconButton(
+            visualDensity: VisualDensity.compact,
             tooltip: 'Friends',
             onPressed: () {
               ref.read(gameProvider.notifier).logInviteScreen();
@@ -89,6 +95,7 @@ class TopBar extends ConsumerWidget {
             icon: const Icon(Icons.group_rounded, color: Palette.text),
           ),
           IconButton(
+            visualDensity: VisualDensity.compact,
             tooltip: 'Settings',
             onPressed: () =>
                 showGameSheet(context, (_) => const SettingsSheet()),
