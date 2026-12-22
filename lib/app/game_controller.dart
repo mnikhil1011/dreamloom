@@ -129,6 +129,9 @@ class GameController extends Notifier<AppModel> {
   /// player never sits through an ad that can't pay out.
   bool _adInFlight = false;
 
+  /// The share sheet is open.
+  bool _sharing = false;
+
   /// Counts Welcome back pop-ups. An absence added to an open pop-up keeps
   /// the number, so Collect can tell "grown while the ad played" from
   /// "already collected".
@@ -903,8 +906,18 @@ class GameController extends Notifier<AppModel> {
         return;
       }
     }
-    final ok = await _s.share.share(inviteMessage());
-    if (ok) unawaited(_s.analytics.logEvent(Events.inviteShared));
+    // One share sheet at a time: on Android a second call while the sheet
+    // is open throws ("prior share-sheet did not call back").
+    if (_sharing) return;
+    _sharing = true;
+    try {
+      final ok = await _s.share.share(inviteMessage());
+      if (ok) unawaited(_s.analytics.logEvent(Events.inviteShared));
+    } catch (e, st) {
+      unawaited(_s.analytics.recordError(e, st, reason: 'share'));
+    } finally {
+      _sharing = false;
+    }
   }
 
   void logInviteScreen() =>

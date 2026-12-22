@@ -14,6 +14,7 @@ import 'package:dreamloom/services/device_services.dart';
 import 'package:dreamloom/services/invite_service.dart';
 import 'package:dreamloom/services/save_service.dart';
 import 'package:dreamloom/services/services.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -932,6 +933,51 @@ void main() {
       h.dispose();
     });
 
+    test('a double tap on Share opens one share sheet, no error', () async {
+      final share = _OneAtATimeShare();
+      final analytics = FakeAnalytics();
+      final container = ProviderContainer(
+        overrides: [
+          servicesProvider.overrideWithValue(
+            Services.fake(share: share, analytics: analytics),
+          ),
+        ],
+      );
+      final c = container.read(gameProvider.notifier);
+      await c.start();
+      for (var i = 0; i < 5; i++) {
+        await Future<void>.delayed(Duration.zero);
+      }
+      final first = c.shareInvite();
+      final second = c.shareInvite();
+      await Future<void>.delayed(Duration.zero);
+      share.close();
+      await expectLater(Future.wait([first, second]), completes);
+      expect(share.opened, 1);
+      expect(analytics.errors, isEmpty);
+      container.dispose();
+    });
+
+    test('a share sheet that fails is reported, not thrown', () async {
+      final share = _OneAtATimeShare()..fail = true;
+      final analytics = FakeAnalytics();
+      final container = ProviderContainer(
+        overrides: [
+          servicesProvider.overrideWithValue(
+            Services.fake(share: share, analytics: analytics),
+          ),
+        ],
+      );
+      final c = container.read(gameProvider.notifier);
+      await c.start();
+      for (var i = 0; i < 5; i++) {
+        await Future<void>.delayed(Duration.zero);
+      }
+      await expectLater(c.shareInvite(), completes);
+      expect(analytics.errors, hasLength(1));
+      container.dispose();
+    });
+
     test('everything works offline', () async {
       final inv = FakeInviteService(online: false);
       final h = Harness(invites: inv);
@@ -1046,5 +1092,32 @@ class _GatedSave extends MemorySaveService {
     deleting = true;
     await _gate.future;
     await super.deleteAll();
+  }
+}
+
+/// Behaves like share_plus on Android: while a share sheet is open, a
+/// second share call fails with a PlatformException.
+class _OneAtATimeShare implements ShareService {
+  int opened = 0;
+  bool fail = false;
+  Completer<bool>? _open;
+
+  void close() => _open?.complete(true);
+
+  @override
+  Future<bool> share(String text) {
+    if (fail) {
+      return Future.error(PlatformException(code: 'no-activity'));
+    }
+    if (_open != null && !_open!.isCompleted) {
+      return Future.error(
+        PlatformException(
+          code: 'Share callback error',
+          message: 'prior share-sheet did not call back',
+        ),
+      );
+    }
+    opened++;
+    return (_open = Completer<bool>()).future;
   }
 }
