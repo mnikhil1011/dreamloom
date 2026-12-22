@@ -1,5 +1,6 @@
 import 'dart:math' as math;
 
+import '../../config/balance.dart';
 import '../../config/content.dart';
 import '../../config/moon_tree.dart';
 import '../../core/clock.dart';
@@ -64,11 +65,36 @@ abstract final class MissionRules {
     return clampValue(p * (m >= 5 ? 5 : (m >= 2 ? 2 : 1)));
   }
 
+  /// The next 1, 2 or 5 x 10^n strictly above [v].
+  static double _nextRound(double v) {
+    var p = math.pow(10.0, (math.log(v) / math.ln10 + 1e-9).floor()).toDouble();
+    for (;;) {
+      for (final m in const [1, 2, 5]) {
+        if (p * m > v) return clampValue(p * m);
+      }
+      p *= 10;
+    }
+  }
+
+  /// A target for a value mission the player has already reached
+  /// ([now] >= the usual target): the next step up, or null when there is
+  /// none (every loom is already owned).
+  static double? _raised(MissionMetric m, double now) => switch (m) {
+    MissionMetric.anyLoomLevel => (Balance.milestoneLevels.firstWhere(
+      (l) => l > now,
+      orElse: () => (now ~/ 100 + 1) * 100,
+    )).toDouble(),
+    MissionMetric.loomsOwned => now < Balance.looms.length ? now + 1 : null,
+    MissionMetric.nightEarned =>
+      now >= Balance.valueCap ? null : _nextRound(now),
+    _ => null,
+  };
+
   /// Draws [count] missions from [pool] in a seeded order. A value
   /// mission the player has already reached (a loom past level 50 at
   /// midnight, a night already over the target) would be done the moment
-  /// it is set, so it is skipped for the next template in the order.
-  /// Players who haven't reached it all get the same set.
+  /// it is set, so its target is raised to the next step; if there is no
+  /// next step, the next template in the order is used instead.
   static List<Mission> _generate(
     GameState s,
     List<MissionTemplate> pool,
@@ -80,9 +106,13 @@ abstract final class MissionRules {
       if (out.length >= count) break;
       final t = pool[i];
       final counter = isCounter(t.metric);
-      final target = targetFor(s, t);
+      var target = targetFor(s, t);
       final now = metric(s, t.metric);
-      if (!counter && now >= target) continue;
+      if (!counter && now >= target) {
+        final raised = _raised(t.metric, now);
+        if (raised == null) continue;
+        target = raised;
+      }
       out.add(
         Mission(
           templateId: t.id,

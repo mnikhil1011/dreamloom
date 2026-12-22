@@ -60,6 +60,30 @@ void main() {
       }
     });
 
+    test('a value mission already reached asks for the next step', () {
+      final strong = gameWithLooms(level: 120).copyWith(runEarned: 3e9);
+      // Everyone gets the same templates on a day; only targets differ.
+      for (var d = 0; d < 60; d++) {
+        final day = DateTime(2027, 3, 1 + d, 0, 0, 1);
+        final a = Engine.refreshMissions(strong, day).missions;
+        final b = Engine.refreshMissions(base, day).missions;
+        String ids(List<Mission> l) => l.map((m) => m.templateId).join();
+        expect(ids(a.daily), ids(b.daily));
+        expect(ids(a.weekly), ids(b.weekly));
+        for (final m in [...a.daily, ...a.weekly]) {
+          switch (m.templateId) {
+            case 'd_level50' || 'w_level200':
+              expect(m.target, 200, reason: m.templateId); // next milestone
+            case 'd_night':
+              expect(m.target, 5e9);
+          }
+        }
+      }
+      // Every loom owned: "own 5 looms" can't go higher, so it is swapped.
+      final t = MissionRules.template('d_owned')!;
+      expect(t.target, lessThan(8));
+    });
+
     test('a new day replaces the dailies but keeps the week', () {
       final a = Engine.refreshMissions(base, t0);
       final tomorrow = DateTime(2027, 3, 11, 0, 0, 1);

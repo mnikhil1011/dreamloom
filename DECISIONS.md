@@ -172,9 +172,15 @@ return the same state object, as before.
   - Counter missions count from when the mission was set. Value missions
     remember the highest value reached, so a Dawn never undoes them.
   - A clock moved backwards keeps the current missions.
-  - A value mission the player has already reached when it is set
-    (a loom past level 50 at midnight) is skipped for the next template
-    in the seeded order, so no mission is done the moment it appears.
+  - A value mission the player has already reached when it is set (a
+    loom past level 50 at midnight) asks for the next step instead: the
+    next milestone level, one more loom, or the next 1-2-5 amount. Only
+    when there is no next step (all 8 looms owned) is the next template
+    in the seeded order used. No mission is done the moment it appears,
+    and everyone else still gets the same set. (Skipping every such
+    template instead took day-to-day rewards from active players and
+    left some of their week-2 sessions with nothing new in the 30-day
+    simulation.)
   - The "earn in one night" target is half the best night so far, rounded
     down to 1, 2 or 5 × 10ⁿ.
 - **Achievements.** There are 234: the 30 classic ones plus 204 in tiered
