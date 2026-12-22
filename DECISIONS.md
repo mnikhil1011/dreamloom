@@ -294,12 +294,41 @@ Notes:
   after any change to these numbers. The simulator itself is
   deterministic: seed 7, install on 1 January 2027.
 
+## Content depth (screens)
+- **Navigation.** The five bottom tabs stay. The top bar's trophy became a
+  **Journal** button (badge: missions plus achievements ready, a dot when
+  a Moon Tree node can be bought). The Journal opens Missions,
+  Achievements, Rare dreams, the Card album and the Moon Tree. Town is
+  badged for a finished commission, Helpers for a card level-up.
+- **Home.** A one-line Morning Murmur sits under the top bar (hidden during
+  the tutorial, crossfades, static with reduced motion). Over the town, in
+  its own layer in `home_screen.dart` (never inside the town widget): the
+  lucid bubble, the lucid chip, Harbour's tide gauge with Collect, and
+  reveal pop-ups. Reveals (helper cards, rare dreams, festival goals) are
+  non-blocking toasts that fade after about 3 s, so they never interrupt
+  play or steal taps; at most 6 wait in line.
+- **Town tab.** The event banner and the commission panel sit above the
+  looms. **Dawn tab:** shards for this Dawn, a town picker with each
+  town's twist and what still locks it, and the Moon Tree. **Helpers
+  tab:** rarity, level, copies and Level up / Promote per helper, plus the
+  Card album. **Shop:** the dream jar after the star packs.
+- **Moon Tree** is a full screen: tier 1 at the bottom by the trunk, the
+  moon above tier 7, vines lit for owned prerequisites; a node's sheet
+  shows its effect, cost and why it can't be grown yet.
+- **Achievements** are grouped into 5 categories, each ladder shown as its
+  current rung, with Ready and Done filters, Claim all, and a lazy list.
+- **Events.** Debug builds have a "Preview festival" switch in the
+  Journal. It runs the next event on a clock shifted into its dates, on a
+  throwaway copy of the event progress: the real progress is kept aside,
+  is what gets saved, and comes back when the preview ends. Rewards earned
+  in a preview stay (debug only).
+- Analytics names for the new actions live in `ContentEvents`
+  (game_controller.dart), because the service's own list is in
+  lib/services.
+
 ## Not done here
 - No Android SDK was available in the build container, so the first real
   `flutter build appbundle` runs in GitHub Actions (CI). All Dart, widget,
   and server tests ran here.
-- The content-depth systems have engine, save and tests only. Screens for
-  the Moon Tree, helper cards, missions, commissions, collections, the
-  dream jar, events, town choice at Dawn and the Morning Murmur still need
-  building. The new towns' and the event's looms also need icons
-  (`harbour_*`, `isles_*`, `event_lantern_*`).
+- The dream jar's price and the event's real-date run are only tested with
+  fakes; real prices come from Play.

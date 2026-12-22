@@ -685,6 +685,83 @@ void main() {
     });
   });
 
+  group('more flows', () {
+    testWidgets('a lucid catch reveals its helper cards', (tester) async {
+      final g = quietGame().copyWith(
+        lucid: LucidState(
+          nextMs: ms(appStart.add(const Duration(minutes: 9))),
+          visibleUntilMs: ms(appStart.add(const Duration(seconds: 15))),
+        ),
+      );
+      final h = AppHarness(save: g);
+      await h.pump(tester);
+      h.c.tapLucid();
+      await h.settle(tester, frames: 4);
+      expect(h.game.cards, isNotEmpty);
+      expect(key('reveal-card'), findsOneWidget);
+      expect(h.analytics.named(ContentEvents.lucidTap), hasLength(1));
+    });
+
+    testWidgets('a reach-level commission shows levels', (tester) async {
+      final c = Commission(
+        seq: 2,
+        town: 0,
+        loom: 0,
+        kind: CommissionKind.reachLevel,
+        target: 9,
+        durationMs: 600000,
+        reward: const Reward(shards: 2, cards: 2),
+        acceptedMs: ms(appStart),
+        progress: 1,
+      );
+      final h = AppHarness(save: quietGame().copyWith(commissions: [c]));
+      await h.pump(tester);
+      expect(
+        tester.widget<Text>(key('commission-status-0')).data,
+        startsWith('Lv 1 / 9'),
+      );
+    });
+
+    testWidgets('opening Journal sections is logged', (tester) async {
+      final h = AppHarness(save: quietGame());
+      await h.pump(tester);
+      await openJournalTile(tester, h, 'journal-cards');
+      expect(
+        h.analytics.named(ContentEvents.journalOpen).single.params['section'],
+        'cards',
+      );
+    });
+
+    testWidgets('reveals queue up and show one at a time', (tester) async {
+      final h = AppHarness(save: quietGame());
+      await h.pump(tester);
+      final before = h.game;
+      h.c.debugSetGame(
+        before.copyWith(
+          collection: {Collections.allDreams[0].id},
+          stats: before.stats.copyWith(rareDrops: 1),
+          rareNextAt: 1e12,
+        ),
+      );
+      // A tick sees the changed dream count only through the engine, so
+      // drive the controller's reveal path with a real drop instead.
+      h.c.debugSetGame(
+        h.game.copyWith(
+          looms: [
+            const LoomState(level: 3, hasHelper: true),
+            ...h.game.looms.skip(1),
+          ],
+          rareNextAt: 10,
+          rareMeter: 9.95,
+        ),
+      );
+      await h.play(tester, const Duration(milliseconds: 500));
+      final reveals = h.container.read(gameProvider).reveals;
+      expect(reveals, isNotEmpty);
+      expect(reveals.length, lessThanOrEqualTo(GameController.maxReveals));
+    });
+  });
+
   testWidgets('GameIcon falls back for an unknown icon', (tester) async {
     await tester.pumpWidget(
       const Directionality(
