@@ -1496,11 +1496,18 @@ class GameController extends Notifier<AppModel> {
     state = AppModel(game: fresh, products: state.products);
     // The fresh game's settings: sound on, even if the old game had it off.
     _s.audio.enabled = fresh.settings.sound;
-    await _s.save.deleteAll();
+    try {
+      await _s.save.deleteAll();
+    } catch (e, st) {
+      // The fresh game is written over the old one below all the same.
+      unawaited(_s.analytics.recordError(e, st, reason: 'save_delete'));
+    }
     await _save();
     try {
       await _s.billing.restore();
-    } catch (_) {}
+    } catch (e, st) {
+      unawaited(_s.analytics.recordError(e, st, reason: 'restore'));
+    }
   }
 }
 

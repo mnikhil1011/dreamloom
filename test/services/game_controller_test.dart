@@ -1276,6 +1276,29 @@ void main() {
       expect(h.audio.enabled, isTrue);
       h.dispose();
     });
+
+    test('a failing Delete save is reported, not thrown', () async {
+      final save = _FailingSave(encodeSave(readyGame(start)))
+        ..failDelete = true;
+      final analytics = FakeAnalytics();
+      final container = ProviderContainer(
+        overrides: [
+          servicesProvider.overrideWithValue(
+            Services.fake(
+              clock: FakeClock(start),
+              save: save,
+              analytics: analytics,
+            ),
+          ),
+        ],
+      );
+      final c = container.read(gameProvider.notifier);
+      await c.start();
+      await c.deleteSave();
+      expect(analytics.errors, isNotEmpty);
+      expect(container.read(gameProvider).game!.tutorialStep, 0);
+      container.dispose();
+    });
   });
 }
 
