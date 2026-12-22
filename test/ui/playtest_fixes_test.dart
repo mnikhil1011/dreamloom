@@ -1,3 +1,4 @@
+import 'package:dreamloom/app/theme.dart';
 import 'package:dreamloom/game/engine/engine.dart';
 import 'package:dreamloom/game/model/game_state.dart';
 import 'package:dreamloom/services/billing_service.dart';
@@ -175,6 +176,26 @@ void main() {
       await h.pump(tester, reduceMotion: true);
       expect(ring('journal-pulse'), findsOneWidget);
       await expectStill(tester, 'journal pulse');
+    });
+  });
+
+  group('bold text', () {
+    testWidgets('makes the game font heavier', (tester) async {
+      final h = AppHarness(save: quietGame());
+      await h.pump(tester, boldText: true);
+      expect(BoldText.on, isTrue);
+      final style = tester.widget<Text>(find.byKey(const Key('income'))).style!;
+      // 500 + 300: Flutter's own bold (FontWeight.bold) is overridden by
+      // the variable font's explicit weight axis.
+      expect(style.fontVariations, [const FontVariation.weight(800)]);
+    });
+
+    testWidgets('normal weight without it', (tester) async {
+      final h = AppHarness(save: quietGame());
+      await h.pump(tester);
+      expect(BoldText.on, isFalse);
+      final style = tester.widget<Text>(find.byKey(const Key('income'))).style!;
+      expect(style.fontVariations, [const FontVariation.weight(500)]);
     });
   });
 

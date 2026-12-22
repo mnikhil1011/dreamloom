@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:material_ui/material_ui.dart';
 
 /// Colours from SPEC.md "Style guide".
@@ -21,20 +23,43 @@ abstract final class Palette {
 
 const String fontFamily = 'Baloo2';
 
+/// The system's "bold text" setting. Flutter makes text bold by setting
+/// [FontWeight.bold], which a variable font's explicit 'wght' axis
+/// overrides, so [baloo] adds the weight itself. The home screen keeps
+/// this in step with MediaQuery.
+abstract final class BoldText {
+  static bool _on = false;
+
+  static bool get on => _on;
+
+  /// Sets the setting; returns whether it changed.
+  static bool sync(bool on) {
+    final changed = on != _on;
+    _on = on;
+    return changed;
+  }
+}
+
 /// Baloo 2 ships as a variable font, so weight goes through the 'wght' axis.
+/// With "bold text" on, every weight is 300 heavier (up to the font's 800).
 TextStyle baloo(
   double size, {
   double weight = 500,
   Color color = Palette.text,
   double? height,
-}) => TextStyle(
-  fontFamily: fontFamily,
-  fontSize: size,
-  color: color,
-  height: height,
-  fontWeight: FontWeight.values[((weight / 100).round() - 1).clamp(0, 8)],
-  fontVariations: [FontVariation.weight(weight)],
-);
+}) {
+  final w = BoldText.on && weight < 800
+      ? math.min(weight + 300, 800.0)
+      : weight;
+  return TextStyle(
+    fontFamily: fontFamily,
+    fontSize: size,
+    color: color,
+    height: height,
+    fontWeight: FontWeight.values[((w / 100).round() - 1).clamp(0, 8)],
+    fontVariations: [FontVariation.weight(w)],
+  );
+}
 
 ThemeData buildTheme() {
   final scheme = ColorScheme.fromSeed(

@@ -6,6 +6,7 @@ import 'package:dreamloom/game/model/game_state.dart';
 import 'package:dreamloom/services/ads_service.dart';
 import 'package:dreamloom/services/analytics_service.dart';
 import 'package:dreamloom/services/audio_service.dart';
+import 'package:dreamloom/app/theme.dart';
 import 'package:dreamloom/services/billing_service.dart';
 import 'package:dreamloom/services/cloud_save.dart';
 import 'package:dreamloom/services/consent_service.dart';
@@ -90,6 +91,8 @@ class AppHarness {
       addTearDown(
         tester.platformDispatcher.clearAccessibilityFeaturesTestValue,
       );
+      // baloo() reads the bold setting the home screen last saw.
+      addTearDown(() => BoldText.sync(false));
     }
     container = ProviderContainer(
       overrides: [

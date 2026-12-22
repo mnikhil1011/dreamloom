@@ -115,6 +115,10 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
     });
     final tab = ref.watch(gameProvider.select((m) => m.tab));
     final c = ref.read(gameProvider.notifier);
+    // "Bold text" changes every baloo() style, so a change rebuilds the
+    // whole screen (the key) rather than only the widgets that ask.
+    final bold = MediaQuery.boldTextOf(context);
+    BoldText.sync(bold);
     final dawnReady = ref.watch(
       gameProvider.select((m) => Economy.canDawn(m.game!)),
     );
@@ -136,6 +140,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
       },
       // Tablets zoom the whole screen, the town included.
       child: UiZoom(
+        key: ValueKey(bold),
         child: Scaffold(
           body: SafeArea(
             child: Column(
