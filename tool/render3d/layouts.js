@@ -107,7 +107,7 @@ function harbour() {
     { s: 'lamp_post', p: [1.4, 0, -0.2] }, { s: 'lamp_post', p: [-0.4, 0, 3.4] },
     { s: 'tree_pine', p: [-4.8, 0, -1.4] }, { s: 'tree_pine_small', p: [-3.0, 0, 3.8] },
     { s: 'crates', p: [1.9, 0, 1.4] },
-    { s: 'helper_walk_2', p: [0.6, 0, 2.3] }, { s: 'helper_walk_6', p: [-1.6, 0, 0.6] }, { s: 'helper_idle_1', p: [2.2, 0, 0.3] },
+    { s: 'villager_blue_walk_2', p: [0.6, 0, 2.3] }, { s: 'postmaster_l1_walk_4', p: [-1.6, 0, 0.6] }, { s: 'villager_mint_idle', p: [2.2, 0, 0.3] },
   ];
   const pg = groundPalette('harbour');
   const shops = items.filter(i => /workshop|cottage/.test(i.s)).map(i => i.p);
@@ -128,7 +128,7 @@ function loomworks() {
     { s: 'conveyor_z', p: [0.5, 0, -1.9] }, { s: 'machine_bottler', p: [0.5, 0, -0.3], },
     { s: 'machine_ribboner', p: [2.9, 0, 1.0] }, { s: 'conveyor_z', p: [2.9, 0, 2.7] },
     { s: 'crates', p: [-3.5, 0, 1.9] }, { s: 'lamp_post', p: [-1.3, 0, 2.3] }, { s: 'lamp_post', p: [1.7, 0, -1.4] },
-    { s: 'helper_idle_0', p: [-0.4, 0, 1.9] }, { s: 'helper_walk_2', p: [-1.1, 0, 0.0] }, { s: 'helper_walk_5', p: [1.9, 0, 1.9] },
+    { s: 'foreman_l1_idle', p: [-0.4, 0, 1.9] }, { s: 'foreman_l5_walk_2', p: [-1.1, 0, 0.0] }, { s: 'villager_pink_walk_5', p: [1.9, 0, 1.9] },
     { s: 'tree_pine', p: [-5.1, 0, 1.3] }, { s: 'tree_pine_small', p: [-4.5, 0, 3.7] },
     // Locked neighbour (Sleepwalk Boulevard) under mist, lower right.
     { s: 'village_workshop_t3', p: [6.5, 0, 2.5], silhouette: true }, { s: 'village_cottage_b', p: [7.4, 0, 4.0], silhouette: true },

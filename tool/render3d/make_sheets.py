@@ -50,8 +50,6 @@ props = ['village_cottage_a', 'village_cottage_b', 'harbour_cottage_a', 'isles_c
          'harbour_lighthouse', 'harbour_dock', 'harbour_boat', 'harbour_boat_small', 'isles_rock_base', 'isles_cloud', 'isles_kite',
          'loomworks_hall', 'machine_polisher', 'machine_bottler', 'machine_ribboner', 'conveyor_x', 'conveyor_z', 'conveyor_x_empty']
 sheet(props, D + '/sheet_props.png', 6, (520, 560), 'Cottages, nature, lamps, Harbour, Isles and Loomworks (50%)')
-sheet([f'helper_walk_{i}' for i in range(8)] + ['helper_idle_0', 'helper_idle_1'], D + '/sheet_helpers.png', 5, (300, 300),
-      'Helper: 8-frame walk + 2 idle (rigged KayKit Mage, 100%)', 1.0)
 
 n = 'village_workshop_t3'
 base = Image.open(f'{S}/village/{n}.png').convert('RGBA'); glow = Image.open(f'{S}/village/{n}_glow.png').convert('RGBA'); roof = Image.open(f'{S}/village/{n}_roof.png').convert('RGBA')

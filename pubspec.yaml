@@ -38,6 +38,33 @@ flutter:
   assets:
     - assets/svg/
     - assets/audio/
+    # 1.3 music, night ambience and the new effects (docs/audio/README.md).
+    - assets/audio/music/
+    - assets/audio/ambience/
+    - assets/audio/sfx/
+    # 1.3 world sprites (docs/art3d/README.md). Flutter asset folders do not
+    # recurse, so every folder is listed. The PNG masters and the 3D sources
+    # stay out of the APK.
+    - assets/3d/sprites/manifest.json
+    - assets/3d/webp/boulevard/
+    - assets/3d/webp/companions/
+    - assets/3d/webp/edge/
+    - assets/3d/webp/folk/
+    - assets/3d/webp/fx/
+    - assets/3d/webp/ground/
+    - assets/3d/webp/harbour/
+    - assets/3d/webp/hill/
+    - assets/3d/webp/isles/
+    - assets/3d/webp/keepers/
+    - assets/3d/webp/loomworks/
+    - assets/3d/webp/luma/
+    - assets/3d/webp/market/
+    - assets/3d/webp/moments/
+    - assets/3d/webp/portraits/
+    - assets/3d/webp/props/
+    - assets/3d/webp/showpieces/
+    - assets/3d/webp/story/
+    - assets/3d/webp/village/
     - CREDITS.md
   fonts:
     - family: Baloo2

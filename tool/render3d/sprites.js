@@ -10,7 +10,6 @@
 const PPU = 240;
 const M = 'kaykit_medieval/';
 const H = 'kaykit_halloween/';
-const A = 'kaykit_adventurers/';
 
 // Town styles: cell recolours per town. Roof (24) is rendered light neutral
 // and exported as a separate roof mask, so the game tints it per loom.
@@ -122,17 +121,7 @@ const props = [
 ];
 for (const [name, parts, palette] of props) add({ name, dir: 'props', group: 'prop', parts, palette, target: [0, 0.5, 0], canvas: [700, 800], ...(name === 'well' ? { glowColor: [150, 200, 255] } : {}) });
 
-// Townsperson: rigged KayKit character, sampled walk + idle frames.
-// The game should tint the cloak with the loom colour if wanted (not baked).
-const WALK = 8;
-for (let i = 0; i < WALK; i++) {
-  add({ name: `helper_walk_${i}`, dir: 'helpers', group: 'helper', parts: [{ m: A + 'Mage.glb', clip: 'Walking_A', t: i / WALK, s: 0.22, hide: ['Staff', 'Spellbook', 'Wand', 'Book'] }],
-    palette: V, target: [0, 0.3, 0], canvas: [320, 360], glow: false, autoLights: false, ao: false });
-}
-for (let i = 0; i < 2; i++) {
-  add({ name: `helper_idle_${i}`, dir: 'helpers', group: 'helper', parts: [{ m: A + 'Mage.glb', clip: 'Idle', t: i * 0.5, s: 0.22, hide: ['Staff', 'Spellbook', 'Wand', 'Book'] }],
-    palette: V, target: [0, 0.3, 0], canvas: [320, 360], glow: false, autoLights: false, ao: false });
-}
+// Townsfolk are the 1.3 procedural villagers and keepers (creatures.js).
 
 // Harbour extras.
 add({ name: 'harbour_boat', dir: 'harbour', group: 'prop', parts: [{ proc: 'boat', r: 35, color: 0xd2504f }], palette: V, target: [0, 0.6, 0], shadowCatcher: false, canvas: [700, 800] });

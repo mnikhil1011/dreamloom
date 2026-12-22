@@ -17,15 +17,13 @@ keepers, Luma, the nine companions, mist creatures, map moments, district
 grounds, the intro story frames, and the mist overlay (`make_mist.py`). The
 procedural geometry and textures are original work for Dreamloom, written in
 this repository, so they have no third-party licence. No new third-party files
-were added for 1.3. (The 1.3 townsfolk replace the KayKit Mage look; the Mage
-file stays only because the 1.2 `helper_*` sprites still use it, and can be
-deleted together with them.)
+were added for 1.3. (The 1.3 townsfolk replaced the KayKit Mage helper; the
+Mage model and its `helper_*` sprites were deleted in 1.3.)
 
 | Pack (folder) | Author | Licence | Source (creator-published GitHub mirror) | Licence text | Files used |
 |---|---|---|---|---|---|
 | KayKit Medieval Hexagon Pack 1.0 (`src/kaykit_medieval/`) | Kay Lousberg (kaylousberg.com) | CC0 1.0 | https://github.com/KayKit-Game-Assets/KayKit-Medieval-Hexagon-Pack-1.0 (commit 84fa4e91af6a88989be7c99e0891cede11f2ca38) | [LICENSE.txt in repo](https://github.com/KayKit-Game-Assets/KayKit-Medieval-Hexagon-Pack-1.0/blob/main/LICENSE.txt), https://creativecommons.org/publicdomain/zero/1.0/ | barrel, building_blacksmith_blue, building_home_A_blue, building_home_B_blue, building_lumbermill_blue, building_watermill_blue, building_well_blue, building_windmill_blue, cloud_big, crate_A_big, crate_B_small, fence_wood_straight, fence_wood_straight_gate, flag_blue, hex_grass, rock_single_A/C/D, sack, tree_single_A/B, trees_B_medium, wheelbarrow (.gltf + .bin) and the shared texture hexagons_medieval.png |
 | KayKit Halloween Bits 1.0 (`src/kaykit_halloween/`) | Kay Lousberg | CC0 1.0 | https://github.com/KayKit-Game-Assets/KayKit-Halloween-Bits-1.0 (commit 6dc69bf6b2fa766a985754f35ec6a0324090e6c6) | [LICENSE.txt in repo](https://github.com/KayKit-Game-Assets/KayKit-Halloween-Bits-1.0/blob/main/LICENSE.txt), https://creativecommons.org/publicdomain/zero/1.0/ | lantern_standing, post_lantern, path_A, path_C (.gltf + .bin), halloweenbits_texture.png |
-| KayKit Character Pack: Adventurers 1.0 (`src/kaykit_adventurers/`) | Kay Lousberg | CC0 1.0 | https://github.com/KayKit-Game-Assets/KayKit-Character-Pack-Adventures-1.0 (commit 672074b73ba276876a19e8816ecdc5241817ab47) | [LICENSE.txt in repo](https://github.com/KayKit-Game-Assets/KayKit-Character-Pack-Adventures-1.0/blob/main/LICENSE.txt), https://creativecommons.org/publicdomain/zero/1.0/ | Mage.glb (rigged, with Walking_A and Idle clips) |
 
 What the licence files say (quoted from each repo's `LICENSE.txt`):
 

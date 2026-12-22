@@ -17,7 +17,7 @@ compositor builds the mock-ups the way Flutter would draw them.
 | `mock_map.jpg` | The whole map (2880×1920, zoomed out): Lantern Square unlocked, six districts under mist with "?" signs |
 | `compare_village.jpg`, `compare_harbour.jpg`, `compare_town_crop.jpg` | Current build next to the prototype |
 | `sheet_workshops.jpg` | 4 tiers × 3 towns |
-| `sheet_props.jpg`, `sheet_helpers.jpg` | Cottages, nature, lamps, Harbour, Isles and Loomworks sprites; helper walk and idle frames |
+| `sheet_props.jpg` | Cottages, nature, lamps, Harbour, Isles and Loomworks sprites |
 | `layers_demo.jpg` | One workshop: colour, glow layer, roof mask, and runtime tints |
 
 ## 1. Survey: what is reachable and what fits
@@ -30,7 +30,7 @@ creator-published GitHub mirrors could be used.
 |---|---|---|
 | **KayKit Medieval Hexagon Pack** (Kay Lousberg) | CC0 | **Excellent.** Timber cottages, a watermill (a turning wheel, so a natural "loom"), a windmill, well, market, church, blacksmith, lumbermill, trees, rocks, clouds, fences and flags. Soft gradient atlas; four team-colour variants show that the roof is one palette cell, so the game can retint it. |
 | **KayKit Halloween Bits** | CC0 | Good, used sparingly: lanterns, lamp posts, path stones. Avoid the skulls and graves. |
-| **KayKit Character Pack: Adventurers** | CC0, **rigged** with 70+ clips | Good. The Mage's floppy hat reads as a nightcap, so it makes a sleepy helper. It has Walking_A, Idle, Cheer, Sit and Lie animations. |
+| **KayKit Character Pack: Adventurers** | CC0, **rigged** with 70+ clips | Used in 1.2 for the Mage helper (a floppy hat as a nightcap). Removed in 1.3: the procedural townsfolk replaced it. |
 | KayKit City Builder Bits, Restaurant, Furniture, Dungeon, Prototype, Space Base, Skeletons | CC0 | Same style family but wrong theme (modern city, dungeon). Useful later for interiors or the Market. |
 | Kenney Starter Kits (City Builder, Racing, Platformer…) | Models CC0, repo MIT | A cleaner, more toy-like style that clashes with KayKit. Not used. |
 | Quaternius | (no creator GitHub mirror found) | — |
@@ -117,7 +117,6 @@ In the mock the phone draws them at 150 ppu (×0.625).
 | Cottages | `{town}_cottage_a/b` | 425×312, 444×397 |
 | Nature, props | `tree_pine`, `tree_pine_small`, `tree_blossom`, `tree_grove`, `rock`, `crates`, `path_stones_a/b`, `fence_wood`, `fence_wood_gate` | 140–580 wide |
 | Lights | `lamp_post`, `lamp_standing`, `well` (the Moon Well, with a blue glow) | 106–320 |
-| Helper (rigged) | `helper_walk_0..7` (Walking_A, 8 frames), `helper_idle_0..1` | 192×170 |
 | Harbour | `harbour_boat`, `harbour_boat_small`, `harbour_lighthouse`, `harbour_dock` | up to 725×934 |
 | Isles | `isles_rock_base`, `isles_cloud`, `isles_kite` | up to 957×742 |
 | Loomworks | `loomworks_hall`, `machine_polisher`, `machine_bottler`, `machine_ribboner`, `conveyor_x`, `conveyor_z`, `conveyor_x_empty` | 490–950 wide |
@@ -175,7 +174,7 @@ the 240 ppu render to 180 ppu and the size falls by about 40% again.
    Animate its opacity per building with a little noise for candle flicker.
    For "sleepers in windows", turn single windows off and on, which needs
    per-window masks (a renderer option to add later).
-6. **Motion.** Helpers cycle `helper_walk_0..7` at 10–12 fps along paths and
+6. **Motion.** Townsfolk cycle their 6 walk frames at 10–12 fps along paths and
    mirror the sprite horizontally for the other direction. Wheels, boats
    and kites need a few extra frames; the renderer can already set node
    rotations (`spin`) and animation time (`t`). Fireflies, dream trails,
@@ -307,7 +306,8 @@ between renders. Without that, long runs ran out of memory.
 | Grounds (`ground/`) | `ground_{meadow,loomworks,boulevard,market,hill,edge}`: a meadow disc per district with flower patches, paths and plazas, at **160 ppu** (scale ×1.5 to match) | 298 KB |
 | FX (`fx/`) | `mist_tile` (512² tileable, for locked districts; scroll it slowly), `mist_puff` | 74 KB |
 
-**Totals.** 462 sprites in the manifest, 915 WebP files, **5.72 MB** (1.2
+**Totals.** 452 sprites in the manifest (462 before the 1.2 Mage helper was
+deleted), 905 WebP files, **5.66 MB** (1.2
 and 1.3 together; the PNG masters are 34 MB and stay out of the APK). That
 leaves about 2.3 MB of the ~8 MB budget. The keepers are the largest group
 (4 levels × 7 roles × 7 frames). If size gets tight, render keeper walks
@@ -369,7 +369,7 @@ only at Lv 1 and Lv 25, which saves about 0.5 MB.
   village now leans procedural. The 1.2 KayKit workshops are still rendered
   for the Harbour and the Isles.
 - **Still from 1.2:**
-  - `helper_*` (the Mage) is superseded by the townsfolk. Delete it, and
-    `src/kaykit_adventurers/Mage.glb`, once `lib/` stops using it.
+  - `helper_*` (the Mage) was superseded by the townsfolk and deleted in 1.3,
+    with `src/kaykit_adventurers/`.
   - The old `lamp_post`, `loomworks_hall` and `machine_*` are superseded by
     the 1.3 versions.
