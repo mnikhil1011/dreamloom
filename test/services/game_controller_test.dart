@@ -601,6 +601,9 @@ void main() {
 
     test('nightmare tap, every 5th offers an ad', () async {
       final g = readyGame(start).copyWith(
+        installMs: start
+            .subtract(const Duration(hours: 1))
+            .millisecondsSinceEpoch,
         nightmareLeft: 10,
         nightmareCount: 5,
         looms: [

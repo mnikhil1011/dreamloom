@@ -105,7 +105,7 @@ String _flowName(GameState g, StationId id) => switch (id) {
 
 /// The card for [selected]: level, rate, the bottleneck, its keeper and
 /// skill, and upgrades. [onGo] moves the panel to another station (the
-/// bottleneck's "Go there").
+/// bottleneck's "Fix it").
 class StationCard extends ConsumerWidget {
   const StationCard({
     super.key,
@@ -219,7 +219,7 @@ class StationCard extends ConsumerWidget {
       color: Palette.textDim,
       icon: Icons.speed_rounded,
       text: '${_flowName(g, slow)} is the slowest step.',
-      action: onGo == null ? null : ('Go there', () => onGo!(target)),
+      action: onGo == null ? null : ('Fix it', () => onGo!(target)),
     );
   }
 

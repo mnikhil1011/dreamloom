@@ -3,6 +3,7 @@ import 'dart:typed_data';
 import 'dart:ui' as ui;
 
 import 'package:flutter/rendering.dart';
+import 'package:material_ui/material_ui.dart' show Icons;
 
 import 'frame_budget.dart';
 import 'sprite_atlas.dart';
@@ -773,7 +774,7 @@ class WorldPainter extends CustomPainter {
         ..color = gold ? const Color(0xFFFFF4D6) : const Color(0x88E4DCFF),
     );
     final icon = _icon(
-      0xe5d8, // arrow_upward
+      Icons.arrow_upward_rounded.codePoint,
       18,
       gold ? const Color(0xFF3A2A12) : const Color(0xCCE4DCFF),
     );

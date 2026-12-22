@@ -103,9 +103,14 @@ class HomeController extends ChangeNotifier {
   void showAbovePanel(WorldPoint p) {
     final vp = camera.viewport;
     final screen = camera.toScreen(p);
-    if (screen.dy < vp.height * 0.42 && screen.dy > 80) return;
-    // Move the camera so p lands at 32% of the height.
-    final want = Offset(vp.width / 2, vp.height * 0.32);
+    // A peek strip leaves most of the map: move only when it would cover
+    // the station (or the HUD does).
+    final peek = _open == PanelSize.peek;
+    final low = peek ? 0.72 : 0.42;
+    final top = peek ? 200.0 : 80.0;
+    if (screen.dy < vp.height * low && screen.dy > top) return;
+    // Move the camera so p lands at 32% of the height (50% under a peek).
+    final want = Offset(vp.width / 2, vp.height * (peek ? 0.5 : 0.32));
     final delta = screen - want;
     final centre = camera.toWorld(Offset(vp.width / 2, vp.height / 2) + delta);
     flyTo(centre, duration: const Duration(milliseconds: 450));

@@ -16,7 +16,7 @@ import 'package:material_ui/material_ui.dart';
 import '../world/world_test_utils.dart';
 
 /// The 1.3 world UI at phone size (1080x2400 at 3x). Writes
-/// docs/screens13/*.png with CAPTURE_SCREENSHOTS=1; without it every shot
+/// docs/screens14/*.png (1.4) with CAPTURE_SCREENSHOTS=1; without it every shot
 /// still renders and is checked for size.
 void main() {
   setUpAll(loadFonts);

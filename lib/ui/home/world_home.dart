@@ -767,7 +767,7 @@ class WorldHomeState extends ConsumerState<WorldHome>
       _ => 'Yay!',
     };
     pop(
-      gain > 0 ? '$word +${Economy.format(gain, after)}' : word,
+      gain > 0 ? '$word +${Economy.format(gain, after)} dreamlight' : word,
       WorldPoint(at.x, at.z, at.y + 1.0),
       big: true,
     );
@@ -874,11 +874,16 @@ class WorldHomeState extends ConsumerState<WorldHome>
               ),
             ),
           ),
+          if (bank != null)
+            Positioned.fill(
+              child: EdgeArrows(home: home, town: town),
+            ),
+          // Below the HUD chips (1.4: they had covered the tier-up line).
           if (_banner != null && _now - _banner!.$3 < 3.2)
             Positioned(
               left: 24,
               right: 24,
-              top: size.height * 0.22,
+              top: size.height * 0.36,
               child: IgnorePointer(
                 child: Center(
                   child: _BannerToast(key: Key(_banner!.$1), text: _banner!.$2),
@@ -1167,8 +1172,11 @@ class StationPanel extends ConsumerWidget {
                           StationCard(
                             selected: selected,
                             onClose: () => home.select(null),
+                            // "Fix it" (1.4): the slowest station's card,
+                            // whole, with its Upgrade buttons in view.
                             onGo: (r) {
                               home.select(r);
+                              home.setPanelSize(PanelSize.full);
                               final p = r.station == StationId.looms
                                   ? TownMap.loomPlots[r.loom]
                                   : TownMap.stationPoint(r.station);
@@ -1198,6 +1206,113 @@ class StationPanel extends ConsumerWidget {
         ),
       ),
       child: child,
+    );
+  }
+}
+
+/// Arrows at the screen edge for stations that are ready (or stuck) but
+/// off screen (1.4); a tap on one glides the camera there.
+class EdgeArrows extends ConsumerWidget {
+  const EdgeArrows({super.key, required this.home, required this.town});
+
+  final HomeController home;
+  final TownScene town;
+
+  /// The arrows now: (where on screen, the station's world point, ready).
+  static List<(Offset, WorldPoint, bool)> arrows(
+    TownScene town,
+    HomeController home,
+    Size size,
+    EdgeInsets clear,
+  ) {
+    final out = <(Offset, WorldPoint, bool)>[];
+    final box = Rect.fromLTRB(
+      clear.left,
+      clear.top,
+      size.width - clear.right,
+      size.height - clear.bottom,
+    );
+    if (box.width <= 0 || box.height <= 0) return out;
+    for (final s in town.scene.sprites) {
+      final fx = s.fx;
+      if (fx == null || fx.ready == ReadyKind.none || s.silhouette) continue;
+      final p = home.camera.toScreen(WorldPoint(s.pos.x, s.pos.z, 0.5));
+      if (box.contains(p)) continue;
+      out.add((
+        Offset(
+          p.dx.clamp(box.left, box.right),
+          p.dy.clamp(box.top, box.bottom),
+        ),
+        s.pos,
+        fx.ready == ReadyKind.ready,
+      ));
+    }
+    return out;
+  }
+
+  /// Keeps arrows clear of the HUD at the top and the panel below.
+  static const clear = EdgeInsets.fromLTRB(22, 190, 22, 120);
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    ref.watch(gameProvider.select((m) => m.game));
+    return LayoutBuilder(
+      builder: (context, box) => ListenableBuilder(
+        listenable: home.camera,
+        builder: (context, _) {
+          final list = arrows(town, home, box.biggest, clear);
+          return Stack(
+            children: [
+              for (final (i, (at, world, ready)) in list.indexed)
+                Positioned(
+                  left: at.dx - 24,
+                  top: at.dy - 24,
+                  width: 48,
+                  height: 48,
+                  child: Semantics(
+                    button: true,
+                    label: ready ? 'A station is ready' : 'A station is stuck',
+                    excludeSemantics: true,
+                    child: GestureDetector(
+                      key: Key('edge-arrow-$i'),
+                      behavior: HitTestBehavior.opaque,
+                      onTap: () => home.flyTo(
+                        world,
+                        duration: const Duration(milliseconds: 500),
+                      ),
+                      child: Center(
+                        child: Transform.rotate(
+                          angle: math.atan2(
+                            home.camera.toScreen(world).dy - at.dy,
+                            home.camera.toScreen(world).dx - at.dx,
+                          ),
+                          child: Container(
+                            width: 30,
+                            height: 30,
+                            decoration: BoxDecoration(
+                              color: ready
+                                  ? const Color(0xEEFFF6E0)
+                                  : const Color(0xE6524E73),
+                              shape: BoxShape.circle,
+                              border: Border.all(color: Palette.moonGold),
+                            ),
+                            child: Icon(
+                              Icons.arrow_forward_rounded,
+                              size: 18,
+                              color: ready
+                                  ? const Color(0xFF3A2A12)
+                                  : const Color(0xFFE4DCFF),
+                            ),
+                          ),
+                        ),
+                      ),
+                    ),
+                  ),
+                ),
+            ],
+          );
+        },
+      ),
     );
   }
 }

@@ -233,6 +233,10 @@ void main() {
     final g = huge().copyWith(
       nightmareLeft: 10,
       nightmareCount: Balance.nightmareAdEvery,
+      // Past the first ten minutes (no ad offers before, 1.4).
+      installMs: appStart
+          .subtract(const Duration(hours: 1))
+          .millisecondsSinceEpoch,
     );
     final h = AppHarness(save: g);
     await h.pump(tester, width: 320, height: 568, textScale: 2);

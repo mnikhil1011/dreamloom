@@ -52,6 +52,10 @@ Future<void> preloadTown(
   SpriteBank bank,
   GameState g,
 ) async {
-  final town = TownScene()..sync(g, appStart);
+  // With the manifest, so the tier art (1.4) is what gets loaded.
+  final town = TownScene()
+    ..manifest = bank.manifest
+    ..sync(g, appStart);
   await preloadScene(tester, bank, town.scene);
+  await tester.runAsync(() => bank.ensure(['prop_scaffold']));
 }

@@ -869,6 +869,9 @@ abstract final class Engine {
 
   // ------------------------------------------------------------ nightmares
 
+  /// No ad is offered this soon after install.
+  static const int noAdsFirstMs = 10 * 60 * 1000;
+
   static NightmareResult tapNightmare(GameState s, DateTime now) {
     if (!s.nightmareVisible) return NightmareResult(s, 0, offerAd: false);
     final reward =
@@ -881,7 +884,12 @@ abstract final class Engine {
     );
     next = DreamJarRules.addPoints(next, DreamJar.pointsPerNightmare);
     next = rollAdDay(next, now);
+    // No ad offers in the tutorial or the first ten minutes (1.4).
+    final settled =
+        s.tutorialStep >= GameState.tutorialDone &&
+        now.millisecondsSinceEpoch - s.installMs >= noAdsFirstMs;
     final offer =
+        settled &&
         s.nightmareCount % Balance.nightmareAdEvery == 0 &&
         next.nightmareAdsToday < Balance.nightmareAdsPerDay;
     return NightmareResult(next, reward, offerAd: offer);
