@@ -61,12 +61,16 @@ void main() {
     // Give enough dreamlight to finish the remaining steps quickly.
     await _grant(h, tester, 20000);
     await h.tap(tester, 'buy-1');
-    expect(step(), contains('Hire Pip'));
+    // A step on another tab points there (PLAYTEST #5).
+    expect(step(), 'Next step is on the Helpers tab. Tap to go there.');
     await h.openTab(tester, 'Helpers');
+    expect(step(), contains('Hire Pip'));
     await h.tap(tester, 'hire-0');
     expect(h.game.looms[0].hasHelper, isTrue);
-    expect(step(), contains('Upgrades'));
-    await h.openTab(tester, 'Upgrades');
+    expect(step(), contains('Upgrades tab'));
+    await h.tap(tester, 'tutorial');
+    expect(h.c.state.tab, 1);
+    expect(step(), contains('Open Upgrades and buy one'));
     await h.tap(tester, 'up-0-buy');
     expect(h.game.tutorialStep, GameState.tutorialDone);
     expect(find.byKey(const Key('tutorial')), findsNothing);

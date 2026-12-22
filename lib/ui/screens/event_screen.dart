@@ -10,6 +10,7 @@ import '../../game/engine/engine.dart';
 import '../../game/model/game_state.dart';
 import '../widgets/common.dart';
 import '../widgets/content_widgets.dart';
+import '../widgets/ui_zoom.dart';
 
 const _lantern = Color(0xFFFFC27A);
 
@@ -109,9 +110,9 @@ class EventBanner extends ConsumerWidget {
 class EventScreen extends ConsumerStatefulWidget {
   const EventScreen({super.key});
 
-  static Future<void> open(BuildContext context) =>
-      Navigator.of(context)
-          .push(MaterialPageRoute<void>(builder: (_) => const EventScreen()));
+  static Future<void> open(BuildContext context) => Navigator.of(context).push(
+    MaterialPageRoute<void>(builder: (_) => const UiZoom(child: EventScreen())),
+  );
 
   @override
   ConsumerState<EventScreen> createState() => _EventScreenState();
@@ -140,18 +141,25 @@ class _EventScreenState extends ConsumerState<EventScreen> {
         foregroundColor: Palette.text,
         title: Text(e?.name ?? 'Festival', style: baloo(20, weight: 800)),
       ),
-      body: e == null
-          ? Center(
-              child: Padding(
-                padding: const EdgeInsets.all(24),
-                child: Text(
-                  'The festival is over. Thank you for every lantern!',
-                  textAlign: TextAlign.center,
-                  style: baloo(16),
-                ),
-              ),
-            )
-          : _body(g, e, now),
+      // Side insets: a landscape navigation bar or a camera cutout.
+      body: SafeArea(
+        top: false,
+        bottom: false,
+        child: ReadableWidth(
+          child: e == null
+              ? Center(
+                  child: Padding(
+                    padding: const EdgeInsets.all(24),
+                    child: Text(
+                      'The festival is over. Thank you for every lantern!',
+                      textAlign: TextAlign.center,
+                      style: baloo(16),
+                    ),
+                  ),
+                )
+              : _body(g, e, now),
+        ),
+      ),
     );
   }
 
@@ -162,7 +170,10 @@ class _EventScreenState extends ConsumerState<EventScreen> {
     final rate = EventRules.automatedRate(e, p);
     return ListView(
       key: const Key('event-list'),
-      padding: const EdgeInsets.all(12),
+      // Edge to edge: the last goal scrolls clear of the navigation bar.
+      padding:
+          const EdgeInsets.all(12) +
+          EdgeInsets.only(bottom: MediaQuery.paddingOf(context).bottom),
       children: [
         Text(e.blurb, style: baloo(13, color: Palette.textDim)),
         const SizedBox(height: 10),
@@ -263,19 +274,25 @@ class _EventLoomCard extends ConsumerWidget {
         children: [
           Row(
             children: [
-              GestureDetector(
-                key: Key('event-tap-$index'),
-                onTap: canTap ? () => c.eventTapLoom(index) : null,
-                child: Container(
-                  width: 50,
-                  height: 50,
-                  padding: const EdgeInsets.all(7),
-                  decoration: BoxDecoration(
-                    shape: BoxShape.circle,
-                    color: color.withValues(alpha: l.owned ? 0.35 : 0.12),
-                    border: Border.all(color: color, width: 2),
+              Semantics(
+                button: canTap,
+                label: canTap
+                    ? 'Launch ${def.name}'
+                    : '${def.name}${l.hasHelper ? ', run by ${def.helperName}' : ''}',
+                child: GestureDetector(
+                  key: Key('event-tap-$index'),
+                  onTap: canTap ? () => c.eventTapLoom(index) : null,
+                  child: Container(
+                    width: 50,
+                    height: 50,
+                    padding: const EdgeInsets.all(7),
+                    decoration: BoxDecoration(
+                      shape: BoxShape.circle,
+                      color: color.withValues(alpha: l.owned ? 0.35 : 0.12),
+                      border: Border.all(color: color, width: 2),
+                    ),
+                    child: GameIcon(def.icon, size: 34),
                   ),
-                  child: GameIcon(def.icon, size: 34),
                 ),
               ),
               const SizedBox(width: 10),

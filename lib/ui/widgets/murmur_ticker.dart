@@ -26,42 +26,52 @@ class MurmurTicker extends ConsumerWidget {
     );
     if (!ready) return const SizedBox.shrink();
     final still = MediaQuery.maybeDisableAnimationsOf(context) ?? false;
-    return Container(
-      key: const Key('murmur'),
-      margin: const EdgeInsets.fromLTRB(10, 0, 10, 4),
-      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 3),
-      decoration: BoxDecoration(
-        color: Palette.card.withValues(alpha: 0.7),
-        borderRadius: BorderRadius.circular(10),
-        border: Border.all(color: const Color(0x22F6C75A)),
-      ),
-      child: Row(
-        children: [
-          const Icon(Icons.campaign_rounded, size: 14, color: Palette.moonGold),
-          const SizedBox(width: 6),
-          Expanded(
-            child: Semantics(
-              label: 'Morning Murmur: $text',
-              excludeSemantics: true,
-              child: AnimatedSwitcher(
-                duration: still
-                    ? Duration.zero
-                    : const Duration(milliseconds: 700),
-                layoutBuilder: (current, previous) => Stack(
-                  alignment: Alignment.centerLeft,
-                  children: [...previous, ?current],
-                ),
-                child: Text(
-                  text,
-                  key: ValueKey(text),
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: baloo(12, color: Palette.textDim),
+    // Flavour text on one line: at big font sizes it stops growing at
+    // 1.3x (screen readers get the whole line) so the town and looms keep
+    // the room.
+    return MediaQuery.withClampedTextScaling(
+      maxScaleFactor: 1.3,
+      child: Container(
+        key: const Key('murmur'),
+        margin: const EdgeInsets.fromLTRB(10, 0, 10, 4),
+        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 3),
+        decoration: BoxDecoration(
+          color: Palette.card.withValues(alpha: 0.7),
+          borderRadius: BorderRadius.circular(10),
+          border: Border.all(color: const Color(0x22F6C75A)),
+        ),
+        child: Row(
+          children: [
+            const Icon(
+              Icons.campaign_rounded,
+              size: 14,
+              color: Palette.moonGold,
+            ),
+            const SizedBox(width: 6),
+            Expanded(
+              child: Semantics(
+                label: 'Morning Murmur: $text',
+                excludeSemantics: true,
+                child: AnimatedSwitcher(
+                  duration: still
+                      ? Duration.zero
+                      : const Duration(milliseconds: 700),
+                  layoutBuilder: (current, previous) => Stack(
+                    alignment: Alignment.centerLeft,
+                    children: [...previous, ?current],
+                  ),
+                  child: Text(
+                    text,
+                    key: ValueKey(text),
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: baloo(12, color: Palette.textDim),
+                  ),
                 ),
               ),
             ),
-          ),
-        ],
+          ],
+        ),
       ),
     );
   }

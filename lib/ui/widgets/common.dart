@@ -2,6 +2,7 @@ import 'package:flutter_svg/flutter_svg.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../app/theme.dart';
+import 'ui_zoom.dart';
 
 /// An SVG from assets/svg/. An unknown name (a loom added to the config
 /// before its art) shows a generic sparkle instead of failing.
@@ -35,6 +36,16 @@ class GameIcon extends StatelessWidget {
           ),
   );
 }
+
+/// A game icon inside a line of text, e.g. a price of "50 [star]". Use
+/// it for stars and shards: the font has no star or sparkle glyph.
+WidgetSpan iconSpan(String name, {double size = 15}) => WidgetSpan(
+  alignment: PlaceholderAlignment.middle,
+  child: Padding(
+    padding: const EdgeInsets.symmetric(horizontal: 1),
+    child: GameIcon(name, size: size),
+  ),
+);
 
 /// The sleepy helper portrait, its nightcap tinted per loom.
 class HelperPortrait extends StatelessWidget {
@@ -154,7 +165,9 @@ class _PopButtonState extends State<PopButton>
   }
 
   void _tap() {
-    _c.reverse().then((_) => _c.forward());
+    if (!(MediaQuery.maybeDisableAnimationsOf(context) ?? false)) {
+      _c.reverse().then((_) => _c.forward());
+    }
     widget.onPressed?.call();
   }
 
@@ -170,9 +183,16 @@ class _PopButtonState extends State<PopButton>
         child: GestureDetector(
           onTap: enabled ? _tap : null,
           child: AnimatedContainer(
-            duration: const Duration(milliseconds: 200),
+            duration: (MediaQuery.maybeDisableAnimationsOf(context) ?? false)
+                ? Duration.zero
+                : const Duration(milliseconds: 200),
+            // The width is capped so a long price or a big font shrinks
+            // the label instead of squeezing the rest of the row.
             constraints: BoxConstraints(
               minWidth: widget.minWidth,
+              maxWidth: widget.maxWidth < widget.minWidth
+                  ? widget.minWidth
+                  : widget.maxWidth,
               minHeight: 44,
             ),
             padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
@@ -205,6 +225,51 @@ class _PopButtonState extends State<PopButton>
       ),
     );
   }
+}
+
+/// Lays [child] out at full width and, if it is taller than
+/// [maxFraction] of the screen (big fonts on a small or landscape
+/// window), shrinks it to fit rather than pushing the rest off screen.
+class ShrinkToFit extends StatelessWidget {
+  const ShrinkToFit({super.key, required this.child, this.maxFraction = 0.3});
+
+  final Widget child;
+  final double maxFraction;
+
+  @override
+  Widget build(BuildContext context) => LayoutBuilder(
+    builder: (context, box) => ConstrainedBox(
+      constraints: BoxConstraints(
+        maxHeight: MediaQuery.sizeOf(context).height * maxFraction,
+      ),
+      child: FittedBox(
+        fit: BoxFit.scaleDown,
+        alignment: Alignment.topCenter,
+        child: SizedBox(width: box.maxWidth, child: child),
+      ),
+    ),
+  );
+}
+
+/// Keeps [child] at a readable width on tablets and landscape windows
+/// (large screens ignore the portrait lock), centred at the top.
+class ReadableWidth extends StatelessWidget {
+  const ReadableWidth({super.key, required this.child});
+
+  /// Wide enough for every card on a phone, narrow enough that bars and
+  /// rows don't stretch across a tablet.
+  static const double max = 720;
+
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) => Align(
+    alignment: Alignment.topCenter,
+    child: ConstrainedBox(
+      constraints: const BoxConstraints(maxWidth: max),
+      child: child,
+    ),
+  );
 }
 
 /// A thin rounded progress bar.
@@ -247,23 +312,45 @@ class CountUpText extends StatelessWidget {
     required this.value,
     required this.format,
     this.style,
+    this.fit = false,
   });
 
   final double value;
   final String Function(double) format;
   final TextStyle? style;
 
-  @override
-  Widget build(BuildContext context) => TweenAnimationBuilder<double>(
-    tween: Tween(end: value),
-    duration: const Duration(milliseconds: 300),
-    builder: (context, v, _) => Text(
+  /// Shrink to fit the width instead of ending in "...".
+  final bool fit;
+
+  Widget _text(double v) {
+    final text = Text(
       format(v),
       style: style,
       maxLines: 1,
-      overflow: TextOverflow.ellipsis,
-    ),
-  );
+      overflow: fit ? null : TextOverflow.ellipsis,
+    );
+    return fit
+        ? FittedBox(
+            fit: BoxFit.scaleDown,
+            alignment: Alignment.centerLeft,
+            child: text,
+          )
+        : text;
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    // With "remove animations" the number simply changes: no tween, and no
+    // ticker running on every game tick.
+    if (MediaQuery.maybeDisableAnimationsOf(context) ?? false) {
+      return _text(value);
+    }
+    return TweenAnimationBuilder<double>(
+      tween: Tween(end: value),
+      duration: const Duration(milliseconds: 300),
+      builder: (context, v, _) => _text(v),
+    );
+  }
 }
 
 /// Title row used at the top of sheets and dialogs.
@@ -277,7 +364,12 @@ class SheetTitle extends StatelessWidget {
   Widget build(BuildContext context) => Row(
     children: [
       Expanded(
-        child: Text(title, style: Theme.of(context).textTheme.titleLarge),
+        child: Text(
+          title,
+          maxLines: 2,
+          overflow: TextOverflow.ellipsis,
+          style: Theme.of(context).textTheme.titleLarge,
+        ),
       ),
       IconButton(
         tooltip: 'Close',
@@ -297,14 +389,19 @@ Future<T?> showGameSheet<T>(BuildContext context, WidgetBuilder builder) =>
       shape: const RoundedRectangleBorder(
         borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
       ),
-      builder: (context) => SafeArea(
-        child: ConstrainedBox(
-          constraints: BoxConstraints(
-            maxHeight: MediaQuery.sizeOf(context).height * 0.85,
-          ),
-          child: Padding(
-            padding: const EdgeInsets.fromLTRB(16, 8, 8, 16),
-            child: builder(context),
+      // Tablets zoom the sheet like the screen behind it.
+      builder: (_) => UiZoom(
+        child: Builder(
+          builder: (context) => SafeArea(
+            child: ConstrainedBox(
+              constraints: BoxConstraints(
+                maxHeight: MediaQuery.sizeOf(context).height * 0.85,
+              ),
+              child: Padding(
+                padding: const EdgeInsets.fromLTRB(16, 8, 8, 16),
+                child: builder(context),
+              ),
+            ),
           ),
         ),
       ),

@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:math' as math;
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -5,10 +6,13 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../app/game_controller.dart';
 import '../../app/theme.dart';
+import '../../config/balance.dart';
 import '../../config/towns.dart';
 import '../../core/number_format.dart';
 import '../../game/engine/engine.dart';
+import '../../game/model/game_state.dart';
 import '../screens/collections_sheet.dart';
+import '../screens/journal_sheet.dart';
 import 'common.dart';
 import 'content_widgets.dart';
 
@@ -47,6 +51,12 @@ class HomeOverlay extends ConsumerWidget {
           right: 12,
           top: 34,
           child: Center(child: RevealToast()),
+        ),
+        Positioned(
+          left: 12,
+          right: 12,
+          bottom: tides ? 52 : 8,
+          child: const Center(child: AchievementToast()),
         ),
       ],
     );
@@ -240,11 +250,16 @@ class TideGauge extends ConsumerWidget {
   }
 }
 
-/// Shows the oldest reveal for a few seconds, then the next.
+/// Shows the oldest reveal for a few seconds, then the next. A rare
+/// dream then folds into a small chip (it used to sit over the town all
+/// night in the playtest); tap the chip to see it again.
 class RevealToast extends ConsumerStatefulWidget {
   const RevealToast({super.key});
 
   static const Duration showFor = Duration(milliseconds: 3200);
+
+  /// How long the rare-dream chip stays after its pop-up.
+  static const Duration chipFor = Duration(seconds: 90);
 
   @override
   ConsumerState<RevealToast> createState() => _RevealToastState();
@@ -257,16 +272,54 @@ class _RevealToastState extends ConsumerState<RevealToast>
     duration: RevealToast.showFor,
   )..addStatusListener(_onStatus);
   int? _showing;
+  Reveal? _current;
+
+  /// The last rare dream, folded into a chip, and whether it is opened.
+  Reveal? _chip;
+  bool _expanded = false;
+  Timer? _chipTimer;
+  Timer? _expandTimer;
+
+  /// Times the toast when animations are off: an AnimationController
+  /// would run 20x faster then (the toast flashed for 0.16 s) and would
+  /// still tick every frame.
+  Timer? _timer;
 
   void _onStatus(AnimationStatus s) {
-    if (s == AnimationStatus.completed && mounted) {
-      _showing = null;
-      ref.read(gameProvider.notifier).dismissReveal();
+    if (s == AnimationStatus.completed) _done();
+  }
+
+  void _done() {
+    if (!mounted) return;
+    final r = _current;
+    _showing = null;
+    _current = null;
+    if (r != null && r.kind == RevealKind.dream) {
+      _chip = r;
+      _expanded = false;
+      _chipTimer?.cancel();
+      _chipTimer = Timer(RevealToast.chipFor, () {
+        if (mounted) setState(() => _chip = null);
+      });
     }
+    ref.read(gameProvider.notifier).dismissReveal();
+  }
+
+  void _expand(bool open) {
+    _expandTimer?.cancel();
+    if (open) {
+      _expandTimer = Timer(RevealToast.showFor, () {
+        if (mounted) setState(() => _expanded = false);
+      });
+    }
+    setState(() => _expanded = open);
   }
 
   @override
   void dispose() {
+    _chipTimer?.cancel();
+    _expandTimer?.cancel();
+    _timer?.cancel();
     _life.dispose();
     super.dispose();
   }
@@ -274,17 +327,61 @@ class _RevealToastState extends ConsumerState<RevealToast>
   @override
   Widget build(BuildContext context) {
     final reveals = ref.watch(gameProvider.select((m) => m.reveals));
-    if (reveals.isEmpty) return const SizedBox.shrink();
+    if (reveals.isEmpty) {
+      final chip = _chip;
+      if (chip == null) return const SizedBox.shrink();
+      return _expanded
+          ? Semantics(
+              button: true,
+              label: '${chip.title}. ${chip.detail}. Tap to fold',
+              excludeSemantics: true,
+              child: GestureDetector(
+                key: const Key('reveal-chip-open'),
+                onTap: () => _expand(false),
+                child: _card(chip),
+              ),
+            )
+          : _DreamChip(reveal: chip, onTap: () => _expand(true));
+    }
     final r = reveals.first;
+    final motion = !(MediaQuery.maybeDisableAnimationsOf(context) ?? false);
     if (_showing != r.serial) {
       _showing = r.serial;
-      // Started after this frame: starting it during build would rebuild
-      // the animated child mid-build.
-      WidgetsBinding.instance.addPostFrameCallback((_) {
-        if (mounted && _showing == r.serial) _life.forward(from: 0);
-      });
+      _current = r;
+      _timer?.cancel();
+      if (motion) {
+        // Started after this frame: starting it during build would
+        // rebuild the animated child mid-build.
+        WidgetsBinding.instance.addPostFrameCallback((_) {
+          if (mounted && _showing == r.serial) _life.forward(from: 0);
+        });
+      } else {
+        _life.value = 0;
+        _timer = Timer(RevealToast.showFor, _done);
+      }
     }
-    final motion = !(MediaQuery.maybeDisableAnimationsOf(context) ?? false);
+    return IgnorePointer(
+      child: AnimatedBuilder(
+        animation: _life,
+        builder: (context, child) {
+          final t = _life.value;
+          final o = motion
+              ? (t < 0.1 ? t / 0.1 : (t > 0.85 ? (1 - t) / 0.15 : 1.0))
+              : 1.0;
+          final s = motion
+              ? 0.9 + 0.1 * Curves.easeOutBack.transform(math.min(1, t * 6))
+              : 1.0;
+          return Opacity(
+            opacity: o.clamp(0.0, 1.0),
+            child: Transform.scale(scale: s, child: child),
+          );
+        },
+        child: _card(r),
+      ),
+    );
+  }
+
+  Widget _card(Reveal r) {
     final color = r.rarity != null
         ? rarityColor(r.rarity!)
         : switch (r.kind) {
@@ -312,60 +409,230 @@ class _RevealToastState extends ConsumerState<RevealToast>
       ),
       RevealKind.goal => Icon(Icons.flag_rounded, color: color, size: 32),
     };
-    return IgnorePointer(
-      child: AnimatedBuilder(
-        animation: _life,
-        builder: (context, child) {
-          final t = _life.value;
-          final o = motion
-              ? (t < 0.1 ? t / 0.1 : (t > 0.85 ? (1 - t) / 0.15 : 1.0))
-              : 1.0;
-          final s = motion
-              ? 0.9 + 0.1 * Curves.easeOutBack.transform(math.min(1, t * 6))
-              : 1.0;
-          return Opacity(
-            opacity: o.clamp(0.0, 1.0),
-            child: Transform.scale(scale: s, child: child),
-          );
-        },
-        child: Container(
-          key: Key('reveal-${r.kind.name}'),
-          constraints: const BoxConstraints(maxWidth: 340),
-          padding: const EdgeInsets.fromLTRB(10, 8, 14, 8),
-          decoration: BoxDecoration(
-            color: Palette.card.withValues(alpha: 0.95),
-            borderRadius: BorderRadius.circular(16),
-            border: Border.all(color: color, width: 2),
-            boxShadow: [
-              BoxShadow(color: color.withValues(alpha: 0.55), blurRadius: 18),
-            ],
-          ),
-          child: Row(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              icon,
-              const SizedBox(width: 10),
-              Flexible(
-                child: Column(
-                  mainAxisSize: MainAxisSize.min,
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      r.title,
-                      maxLines: 2,
-                      overflow: TextOverflow.ellipsis,
-                      style: baloo(14, weight: 800, color: color),
-                    ),
-                    Text(
-                      r.detail,
-                      maxLines: 2,
-                      overflow: TextOverflow.ellipsis,
-                      style: baloo(12),
-                    ),
-                  ],
+    return Container(
+      key: Key('reveal-${r.kind.name}'),
+      constraints: const BoxConstraints(maxWidth: 340),
+      padding: const EdgeInsets.fromLTRB(10, 8, 14, 8),
+      decoration: BoxDecoration(
+        color: Palette.card.withValues(alpha: 0.95),
+        borderRadius: BorderRadius.circular(16),
+        border: Border.all(color: color, width: 2),
+        boxShadow: [
+          BoxShadow(color: color.withValues(alpha: 0.55), blurRadius: 18),
+        ],
+      ),
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          icon,
+          const SizedBox(width: 10),
+          Flexible(
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  r.title,
+                  maxLines: 2,
+                  overflow: TextOverflow.ellipsis,
+                  style: baloo(14, weight: 800, color: color),
                 ),
+                Text(
+                  r.detail,
+                  maxLines: 2,
+                  overflow: TextOverflow.ellipsis,
+                  style: baloo(12),
+                ),
+              ],
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+/// "Achievement! ..." for a few seconds when one becomes claimable, so
+/// rewards don't pile up unseen (22 did in the playtest). Tap it to open
+/// the Journal. The Journal button keeps pulsing until they are claimed.
+class AchievementToast extends ConsumerStatefulWidget {
+  const AchievementToast({super.key});
+
+  static const Duration showFor = Duration(milliseconds: 3500);
+
+  @override
+  ConsumerState<AchievementToast> createState() => _AchievementToastState();
+}
+
+class _AchievementToastState extends ConsumerState<AchievementToast> {
+  /// Claimable achievements already announced (or there at launch).
+  late Set<String> _known;
+  List<AchievementDef> _fresh = const [];
+  Timer? _timer;
+
+  @override
+  void initState() {
+    super.initState();
+    _known = _claimable(ref.read(gameProvider).game!);
+  }
+
+  static Set<String> _claimable(GameState g) => {
+    for (final a in Engine.claimableAchievements(g)) a.id,
+  };
+
+  void _onCount(int? before, int after) {
+    if (before == null || after <= before) {
+      if (after < (before ?? 0)) {
+        _known = _claimable(ref.read(gameProvider).game!);
+      }
+      return;
+    }
+    final g = ref.read(gameProvider).game!;
+    final now = Engine.claimableAchievements(g);
+    final fresh = [
+      for (final a in now)
+        if (!_known.contains(a.id)) a,
+    ];
+    _known = {for (final a in now) a.id};
+    if (fresh.isEmpty) return;
+    _timer?.cancel();
+    _timer = Timer(AchievementToast.showFor, () {
+      if (mounted) setState(() => _fresh = const []);
+    });
+    setState(() => _fresh = fresh);
+  }
+
+  @override
+  void dispose() {
+    _timer?.cancel();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    ref.listen<int>(
+      gameProvider.select((m) => Engine.claimableAchievements(m.game!).length),
+      _onCount,
+    );
+    final fresh = _fresh;
+    final motion = !(MediaQuery.maybeDisableAnimationsOf(context) ?? false);
+    final Widget child;
+    if (fresh.isEmpty) {
+      child = const SizedBox.shrink(key: ValueKey('none'));
+    } else {
+      final stars = fresh.fold<int>(0, (s, a) => s + a.stars);
+      final title = fresh.length == 1
+          ? 'Achievement! ${fresh.single.title}'
+          : '${fresh.length} achievements!';
+      child = Semantics(
+        key: const Key('achievement-toast'),
+        button: true,
+        liveRegion: true,
+        label: '$title. $stars stars to claim in the Journal',
+        excludeSemantics: true,
+        child: GestureDetector(
+          onTap: () {
+            _timer?.cancel();
+            setState(() => _fresh = const []);
+            JournalSheet.open(context);
+          },
+          child: Container(
+            constraints: const BoxConstraints(maxWidth: 340, minHeight: 44),
+            padding: const EdgeInsets.fromLTRB(10, 6, 14, 6),
+            decoration: BoxDecoration(
+              color: Palette.card.withValues(alpha: 0.95),
+              borderRadius: BorderRadius.circular(22),
+              border: Border.all(color: Palette.moonGold, width: 2),
+              boxShadow: [
+                BoxShadow(
+                  color: Palette.moonGold.withValues(alpha: 0.45),
+                  blurRadius: 14,
+                ),
+              ],
+            ),
+            child: Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                const Icon(
+                  Icons.emoji_events_rounded,
+                  color: Palette.moonGold,
+                  size: 22,
+                ),
+                const SizedBox(width: 8),
+                Flexible(
+                  child: Text.rich(
+                    TextSpan(
+                      children: [
+                        TextSpan(text: '$title  +$stars '),
+                        iconSpan('cur_star', size: 14),
+                      ],
+                    ),
+                    maxLines: 2,
+                    overflow: TextOverflow.ellipsis,
+                    style: baloo(13, weight: 800),
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ),
+      );
+    }
+    return AnimatedSwitcher(
+      duration: motion ? const Duration(milliseconds: 220) : Duration.zero,
+      child: child,
+    );
+  }
+}
+
+/// A rare dream folded away: a small orb and "Rare dream". Tap to open.
+class _DreamChip extends StatelessWidget {
+  const _DreamChip({required this.reveal, required this.onTap});
+
+  final Reveal reveal;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final color = Palette.aurora[2];
+    return Semantics(
+      button: true,
+      label: '${reveal.title}. Tap to show',
+      excludeSemantics: true,
+      child: GestureDetector(
+        key: const Key('reveal-chip'),
+        behavior: HitTestBehavior.opaque,
+        onTap: onTap,
+        // 44 dp tall to tap, drawn smaller.
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(minHeight: 44),
+          child: Center(
+            widthFactor: 1,
+            child: Container(
+              padding: const EdgeInsets.fromLTRB(4, 3, 10, 3),
+              decoration: BoxDecoration(
+                color: Palette.card.withValues(alpha: 0.9),
+                borderRadius: BorderRadius.circular(14),
+                border: Border.all(color: color, width: 1.5),
               ),
-            ],
+              child: Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  DreamOrb(
+                    color: color,
+                    found: true,
+                    size: 20,
+                    seed: reveal.serial,
+                  ),
+                  const SizedBox(width: 5),
+                  Text(
+                    'Rare dream',
+                    maxLines: 1,
+                    style: baloo(12, weight: 800, color: color),
+                  ),
+                ],
+              ),
+            ),
           ),
         ),
       ),

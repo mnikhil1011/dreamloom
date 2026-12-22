@@ -9,6 +9,7 @@ import '../widgets/cloud_save_tile.dart';
 import '../widgets/common.dart';
 import 'credits_screen.dart';
 import 'dialogs.dart';
+import '../widgets/ui_zoom.dart';
 
 /// Whether the game ships a music track yet. Until it does, Settings
 /// shows no Music toggle, so no switch does nothing.
@@ -106,7 +107,7 @@ class _SettingsSheetState extends ConsumerState<SettingsSheet> {
                 trailing: const Icon(Icons.chevron_right_rounded),
                 onTap: () => Navigator.of(context).push(
                   MaterialPageRoute<void>(
-                    builder: (_) => const CreditsScreen(),
+                    builder: (_) => const UiZoom(child: CreditsScreen()),
                   ),
                 ),
               ),

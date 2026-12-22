@@ -1,0 +1,253 @@
+import 'package:dreamloom/config/balance.dart';
+import 'package:dreamloom/config/collections.dart';
+import 'package:dreamloom/config/content.dart';
+import 'package:dreamloom/config/towns.dart';
+import 'package:dreamloom/game/engine/engine.dart';
+import 'package:dreamloom/game/model/game_state.dart';
+import 'package:dreamloom/services/cloud_save.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
+
+import '../helpers/app_harness.dart';
+
+/// Every screen on small, tall, tablet and landscape-sized windows, at
+/// font scales up to 2x and with bold text, in a late-game state with
+/// numbers near 1e300. A RenderFlex overflow throws and fails the test.
+void main() {
+  int ms(DateTime t) => t.millisecondsSinceEpoch;
+
+  /// The Isles, everything huge, every list full.
+  GameState huge({bool scientific = false}) {
+    var g = quietGame(dreamlight: 9.87e299).copyWith(
+      town: Towns.isles,
+      stars: 987654321,
+      shards: 2147483647,
+      moonstones: 1234567890,
+      totalEarned: 1.0e300,
+      dawnCount: 9999,
+      installMs: ms(appStart.subtract(const Duration(days: 400))),
+      jarStars: 60,
+      jarPoints: 24,
+      collection: {
+        for (final s in Collections.sets) ...s.dreams.take(4).map((d) => d.id),
+      },
+      cards: {
+        for (final l in Towns.allLooms)
+          l.id: CardState(rarity: l.id.length % 4, level: 4, copies: 9999),
+      },
+      lucid: LucidState(
+        nextMs: ms(appStart.add(const Duration(seconds: 1))),
+        endMs: ms(appStart.add(const Duration(seconds: 50))),
+      ),
+      commissions: [
+        Commission(
+          seq: 3,
+          town: Towns.isles,
+          loom: 7,
+          kind: CommissionKind.produce,
+          target: 7.7e298,
+          durationMs: 360000,
+          reward: const Reward(
+            stars: 3,
+            shards: 6,
+            cards: 3,
+            cardRarity: Rarity.legendary,
+          ),
+          acceptedMs: ms(appStart),
+          progress: 1.2e298,
+        ),
+      ],
+      looms: [
+        for (var i = 0; i < 8; i++)
+          LoomState(level: 99999, hasHelper: i.isEven, upgrades: i % 4),
+      ],
+      invite: quietGame().invite.copyWith(
+        myCode: 'DREAM-ABCDEFGHJK',
+        appliedCode: 'DREAM-7K2QWXYZ',
+        friendsQualified: 999,
+        friendsRewarded: 999,
+      ),
+    );
+    g = g.copyWith(settings: g.settings.copyWith(scientific: scientific));
+    return Engine.addBoost(g, appStart, 5);
+  }
+
+  Future<void> scrollAll(WidgetTester tester, AppHarness h) async {
+    final list = find.byType(Scrollable);
+    if (list.evaluate().isNotEmpty) {
+      await tester.drag(list.last, const Offset(0, -4000));
+      await h.settle(tester, frames: 2);
+    }
+  }
+
+  Future<void> close(WidgetTester tester, AppHarness h) async {
+    await tester.tap(find.byTooltip('Close').last);
+    await h.settle(tester);
+  }
+
+  const sizes = <(String, Size)>[
+    ('small phone', Size(320, 568)),
+    ('tall phone', Size(412, 915)),
+    ('tablet', Size(800, 1280)),
+    ('landscape tablet', Size(1280, 800)),
+    ('landscape phone window', Size(915, 412)),
+    ('unfolded foldable', Size(884, 1104)),
+  ];
+  const scales = [1.0, 1.3, 1.5, 2.0];
+
+  for (final (name, size) in sizes) {
+    for (final s in scales) {
+      final label =
+          '$name ${size.width.toInt()}x${size.height.toInt()} '
+          'at ${s}x font';
+
+      testWidgets('tabs and the town, $label', (tester) async {
+        final h = AppHarness(save: huge(scientific: s == 1.3));
+        await h.pump(
+          tester,
+          width: size.width,
+          height: size.height,
+          textScale: s,
+        );
+        expect(tester.takeException(), isNull, reason: 'home');
+        await scrollAll(tester, h);
+        for (final tab in ['Upgrades', 'Helpers', 'Dawn', 'Shop', 'Town']) {
+          await h.openTab(tester, tab);
+          await scrollAll(tester, h);
+          expect(tester.takeException(), isNull, reason: tab);
+        }
+      });
+
+      testWidgets('sheets, screens and pop-ups, $label', (tester) async {
+        final h = AppHarness(
+          save: huge(scientific: s == 1.5),
+          cloud: FakeCloudSave(),
+        );
+        await h.pump(
+          tester,
+          width: size.width,
+          height: size.height,
+          textScale: s,
+        );
+        for (final tooltip in ['Settings', 'Friends']) {
+          await tester.tap(find.byTooltip(tooltip));
+          await h.settle(tester);
+          await scrollAll(tester, h);
+          expect(tester.takeException(), isNull, reason: tooltip);
+          await close(tester, h);
+        }
+        await tester.tap(find.byTooltip('Journal'));
+        await h.settle(tester);
+        expect(tester.takeException(), isNull, reason: 'journal');
+        for (final tile in [
+          'journal-missions',
+          'journal-achievements',
+          'journal-collections',
+          'journal-cards',
+        ]) {
+          await h.tap(tester, tile);
+          await scrollAll(tester, h);
+          expect(tester.takeException(), isNull, reason: tile);
+          await close(tester, h);
+        }
+        await h.tap(tester, 'journal-tree');
+        await h.tap(tester, 'node-inc_starlit');
+        await h.settle(tester);
+        expect(tester.takeException(), isNull, reason: 'skill sheet');
+        expect(find.byKey(const Key('skill-buy')).hitTestable(), findsOne);
+        await close(tester, h);
+        await tester.pageBack();
+        await h.settle(tester);
+        await close(tester, h);
+        // Welcome back, then the chest, then the nightmare bonus.
+        h.clock.advance(const Duration(hours: 5));
+        h.c.onResume();
+        await h.settle(tester);
+        expect(find.byKey(const Key('welcome-back')), findsOneWidget);
+        expect(tester.takeException(), isNull, reason: 'welcome back');
+        expect(find.byKey(const Key('collect-x2')).hitTestable(), findsOne);
+        await tester.tap(find.byKey(const Key('collect')));
+        await h.settle(tester);
+        h.clock.advance(const Duration(days: 1));
+        h.c.onResume();
+        await h.settle(tester);
+        if (find.byKey(const Key('collect')).evaluate().isNotEmpty) {
+          await tester.tap(find.byKey(const Key('collect')));
+          await h.settle(tester);
+        }
+        expect(find.byKey(const Key('chest')), findsOneWidget);
+        expect(tester.takeException(), isNull, reason: 'chest');
+        expect(find.byKey(const Key('claim-chest')).hitTestable(), findsOne);
+      });
+
+      testWidgets('event screen and Dawn dialog, $label', (tester) async {
+        final h = AppHarness(save: huge());
+        await h.pump(
+          tester,
+          width: size.width,
+          height: size.height,
+          textScale: s,
+        );
+        h.c.setEventPreview(true);
+        await h.settle(tester);
+        await h.tap(tester, 'event-banner');
+        expect(find.byKey(const Key('event-screen')), findsOneWidget);
+        await scrollAll(tester, h);
+        expect(tester.takeException(), isNull, reason: 'event');
+        await tester.pageBack();
+        await h.settle(tester);
+        await h.openTab(tester, 'Dawn');
+        await h.tap(tester, 'dawn-button');
+        expect(tester.takeException(), isNull, reason: 'dawn dialog');
+        expect(find.byKey(const Key('dawn-confirm')).hitTestable(), findsOne);
+      });
+    }
+  }
+
+  for (final s in [1.5, 2.0]) {
+    testWidgets('bold text at ${s}x on a small phone', (tester) async {
+      final h = AppHarness(save: huge(), cloud: FakeCloudSave());
+      await h.pump(
+        tester,
+        width: 320,
+        height: 568,
+        textScale: s,
+        boldText: true,
+      );
+      for (final tab in ['Upgrades', 'Helpers', 'Dawn', 'Shop']) {
+        await h.openTab(tester, tab);
+        await scrollAll(tester, h);
+        expect(tester.takeException(), isNull, reason: tab);
+      }
+      for (final tooltip in ['Settings', 'Friends', 'Journal']) {
+        await tester.tap(find.byTooltip(tooltip));
+        await h.settle(tester);
+        await scrollAll(tester, h);
+        expect(tester.takeException(), isNull, reason: tooltip);
+        await close(tester, h);
+      }
+    });
+  }
+
+  testWidgets('nightmare bonus pop-up at 2x on a small phone', (tester) async {
+    final g = huge().copyWith(
+      nightmareLeft: 10,
+      nightmareCount: Balance.nightmareAdEvery,
+    );
+    final h = AppHarness(save: g);
+    await h.pump(tester, width: 320, height: 568, textScale: 2);
+    await tester.tap(find.byKey(const Key('nightmare')));
+    await h.settle(tester);
+    expect(find.byKey(const Key('nightmare-ad')), findsOneWidget);
+    expect(tester.takeException(), isNull);
+    expect(find.byKey(const Key('nightmare-ad-watch')).hitTestable(), findsOne);
+  });
+
+  testWidgets('a new player at 2x on a small phone', (tester) async {
+    final h = AppHarness();
+    await h.pump(tester, width: 320, height: 568, textScale: 2);
+    expect(find.byKey(const Key('tutorial')), findsOneWidget);
+    expect(tester.takeException(), isNull);
+    expect(find.byKey(const Key('tutorial-close')).hitTestable(), findsOne);
+  });
+}

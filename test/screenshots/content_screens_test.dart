@@ -29,7 +29,11 @@ void main() {
     await TownArt.bake(6);
   });
 
-  Future<void> shoot(WidgetTester tester, String name) async {
+  Future<void> shoot(
+    WidgetTester tester,
+    String name, {
+    double pixelRatio = 3,
+  }) async {
     await tester.runAsync(
       () => Future<void>.delayed(const Duration(milliseconds: 300)),
     );
@@ -40,7 +44,7 @@ void main() {
       find.byKey(const Key('screen')),
     );
     final bytes = await tester.runAsync(() async {
-      final image = await boundary.toImage(pixelRatio: 3);
+      final image = await boundary.toImage(pixelRatio: pixelRatio);
       final data = await image.toByteData(format: ui.ImageByteFormat.png);
       image.dispose();
       return data!.buffer.asUint8List();
@@ -82,9 +86,15 @@ void main() {
   const w = 360.0;
   const hgt = 640.0;
 
-  Future<AppHarness> open(WidgetTester tester, GameState g) async {
+  Future<AppHarness> open(
+    WidgetTester tester,
+    GameState g, {
+    double width = w,
+    double height = hgt,
+    double textScale = 1,
+  }) async {
     final h = AppHarness(save: g);
-    await h.pump(tester, width: w, height: hgt);
+    await h.pump(tester, width: width, height: height, textScale: textScale);
     return h;
   }
 
@@ -148,5 +158,28 @@ void main() {
     await h.settle(tester);
     await h.tap(tester, 'event-banner');
     await shoot(tester, 'c9_event');
+  });
+
+  // Large screens ignore the portrait lock (Android 16+, 600 dp and up),
+  // and split screen can make any window short and wide.
+  testWidgets('landscape tablet', (tester) async {
+    await open(tester, veteran(), width: 1280, height: 800);
+    await shoot(tester, 'c10_landscape_tablet', pixelRatio: 1.5);
+  });
+
+  testWidgets('unfolded foldable', (tester) async {
+    final h = await open(tester, veteran(), width: 884, height: 1104);
+    await h.openTab(tester, 'Helpers');
+    await shoot(tester, 'c11_foldable_helpers', pixelRatio: 1.5);
+  });
+
+  testWidgets('landscape phone window', (tester) async {
+    await open(tester, veteran(), width: 915, height: 412);
+    await shoot(tester, 'c12_landscape_phone', pixelRatio: 2);
+  });
+
+  testWidgets('small phone at 2x text', (tester) async {
+    await open(tester, veteran(), width: 320, height: 568, textScale: 2);
+    await shoot(tester, 'c13_small_phone_2x');
   });
 }
