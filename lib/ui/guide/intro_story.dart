@@ -86,9 +86,15 @@ class IntroStoryState extends State<IntroStory>
     }
   }
 
+  bool _started = false;
+
   @override
   void didChangeDependencies() {
     super.didChangeDependencies();
+    // Runs again on every MediaQuery change (bars, keyboard, text size):
+    // start the first frame's drift only once, or the picture jumps back.
+    if (_started) return;
+    _started = true;
     _startKenBurns();
     _precache(_frame + 1);
   }

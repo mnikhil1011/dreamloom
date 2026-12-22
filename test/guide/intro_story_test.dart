@@ -22,6 +22,46 @@ void main() {
     expect([for (final f in storyFrames) m[f]!.caption], fallbackStoryCaptions);
   });
 
+  testWidgets('a system bar or keyboard inset change does not restart the '
+      'picture drift', (tester) async {
+    // QA: didChangeDependencies restarted the Ken Burns drift on any
+    // MediaQuery change (edge to edge: bars showing or hiding).
+    var pad = EdgeInsets.zero;
+    late StateSetter set;
+    await tester.pumpWidget(
+      MaterialApp(
+        home: StatefulBuilder(
+          builder: (context, setState) {
+            set = setState;
+            return MediaQuery(
+              data: MediaQueryData(size: const Size(360, 800), padding: pad),
+              child: IntroStory(onDone: () {}),
+            );
+          },
+        ),
+      ),
+    );
+    double scale() => tester
+        .widget<Transform>(
+          find
+              .ancestor(
+                of: find.byKey(const Key('story-frame-0')),
+                matching: find.byType(Transform),
+              )
+              .first,
+        )
+        .transform
+        .getMaxScaleOnAxis();
+    final start = scale();
+    await tester.pump(const Duration(milliseconds: 4500));
+    final mid = scale();
+    expect((mid - start).abs(), greaterThan(0.03));
+    set(() => pad = const EdgeInsets.only(top: 24, bottom: 48));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 16));
+    expect(scale(), closeTo(mid, 0.01), reason: 'the drift jumped back');
+  });
+
   testWidgets('tapping through the four frames ends with one onDone', (
     tester,
   ) async {
