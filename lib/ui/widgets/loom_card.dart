@@ -336,7 +336,7 @@ class _LoomCardState extends ConsumerState<LoomCard>
                     ),
                     key: Key('level-$index'),
                     style: baloo(15, weight: 700),
-                    maxLines: 1,
+                    maxLines: 2,
                     overflow: TextOverflow.ellipsis,
                   ),
                   const SizedBox(height: 2),
@@ -407,18 +407,31 @@ class BuyModeToggle extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final mode = ref.watch(gameProvider.select((m) => m.buyMode));
-    return SegmentedButton<BuyMode>(
-      key: const Key('buy-mode'),
-      showSelectedIcon: false,
-      segments: const [
-        ButtonSegment(value: BuyMode.x1, label: Text('x1')),
-        ButtonSegment(value: BuyMode.x10, label: Text('x10')),
-        ButtonSegment(value: BuyMode.x100, label: Text('x100')),
-        ButtonSegment(value: BuyMode.max, label: Text('Max')),
-      ],
-      selected: {mode},
-      onSelectionChanged: (s) =>
-          ref.read(gameProvider.notifier).setBuyMode(s.first),
+    // "x100" must stay on one line at any text size.
+    return MediaQuery.withClampedTextScaling(
+      maxScaleFactor: 1.5,
+      child: SegmentedButton<BuyMode>(
+        key: const Key('buy-mode'),
+        showSelectedIcon: false,
+        segments: const [
+          ButtonSegment(value: BuyMode.x1, label: Text('x1', softWrap: false)),
+          ButtonSegment(
+            value: BuyMode.x10,
+            label: Text('x10', softWrap: false),
+          ),
+          ButtonSegment(
+            value: BuyMode.x100,
+            label: Text('x100', softWrap: false),
+          ),
+          ButtonSegment(
+            value: BuyMode.max,
+            label: Text('Max', softWrap: false),
+          ),
+        ],
+        selected: {mode},
+        onSelectionChanged: (s) =>
+            ref.read(gameProvider.notifier).setBuyMode(s.first),
+      ),
     );
   }
 }

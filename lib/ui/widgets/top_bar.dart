@@ -26,79 +26,92 @@ class TopBar extends ConsumerWidget {
     final income = Economy.automatedIncome(g, boosted: boosted);
     final claim = Claimables.of(g);
     String fmt(double v) => Economy.format(v, g);
-    return Padding(
-      padding: const EdgeInsets.fromLTRB(12, 6, 4, 2),
-      child: Row(
-        children: [
-          const GameIcon('cur_dreamlight', size: 30),
-          const SizedBox(width: 6),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                Semantics(
-                  label: 'Dreamlight ${fmt(g.dreamlight)}',
-                  excludeSemantics: true,
-                  child: CountUpText(
-                    key: const Key('dreamlight'),
-                    value: g.dreamlight,
-                    format: fmt,
-                    style: baloo(22, weight: 800, height: 1.1),
+    // The bar is a dense row of numbers and buttons: past 1.5x its text
+    // stops growing, and numbers shrink to fit instead of turning into
+    // "4...".
+    return MediaQuery.withClampedTextScaling(
+      maxScaleFactor: 1.5,
+      child: Padding(
+        padding: const EdgeInsets.fromLTRB(12, 6, 4, 2),
+        child: Row(
+          children: [
+            const GameIcon('cur_dreamlight', size: 30),
+            const SizedBox(width: 6),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Semantics(
+                    label: 'Dreamlight ${fmt(g.dreamlight)}',
+                    excludeSemantics: true,
+                    child: CountUpText(
+                      key: const Key('dreamlight'),
+                      value: g.dreamlight,
+                      format: fmt,
+                      fit: true,
+                      style: baloo(22, weight: 800, height: 1.1),
+                    ),
                   ),
-                ),
-                Text(
-                  '${fmt(income)}/s${boosted ? '  •  2x ${formatDuration(Engine.boostRemaining(g, now))}' : ''}',
-                  key: const Key('income'),
-                  style: baloo(
-                    12,
-                    color: boosted ? Palette.moonGold : Palette.textDim,
+                  FittedBox(
+                    fit: BoxFit.scaleDown,
+                    alignment: Alignment.centerLeft,
+                    child: Text(
+                      '${fmt(income)}/s${boosted ? '  •  2x ${formatDuration(Engine.boostRemaining(g, now))}' : ''}',
+                      key: const Key('income'),
+                      style: baloo(
+                        12,
+                        color: boosted ? Palette.moonGold : Palette.textDim,
+                      ),
+                      maxLines: 1,
+                    ),
                   ),
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                ),
-              ],
-            ),
-          ),
-          const GameIcon('cur_star', size: 20),
-          const SizedBox(width: 3),
-          Flexible(
-            child: Text(
-              formatNumber(g.stars.toDouble()),
-              key: const Key('stars'),
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
-              style: baloo(16, weight: 700),
-            ),
-          ),
-          IconButton(
-            key: const Key('journal'),
-            tooltip: 'Journal',
-            onPressed: () => JournalSheet.open(context),
-            icon: CountBadge(
-              count: claim.journal > 0 ? claim.journal : null,
-              show: claim.journal > 0 || claim.skillReady,
-              child: const Icon(
-                Icons.auto_stories_rounded,
-                color: Palette.moonGold,
+                ],
               ),
             ),
-          ),
-          IconButton(
-            tooltip: 'Friends',
-            onPressed: () {
-              ref.read(gameProvider.notifier).logInviteScreen();
-              showGameSheet(context, (_) => const FriendsSheet());
-            },
-            icon: const Icon(Icons.group_rounded, color: Palette.text),
-          ),
-          IconButton(
-            tooltip: 'Settings',
-            onPressed: () =>
-                showGameSheet(context, (_) => const SettingsSheet()),
-            icon: const Icon(Icons.settings_rounded, color: Palette.text),
-          ),
-        ],
+            const GameIcon('cur_star', size: 20),
+            const SizedBox(width: 3),
+            Flexible(
+              child: FittedBox(
+                fit: BoxFit.scaleDown,
+                alignment: Alignment.centerLeft,
+                child: Text(
+                  formatNumber(g.stars.toDouble()),
+                  key: const Key('stars'),
+                  maxLines: 1,
+                  style: baloo(16, weight: 700),
+                ),
+              ),
+            ),
+            IconButton(
+              key: const Key('journal'),
+              tooltip: 'Journal',
+              onPressed: () => JournalSheet.open(context),
+              icon: CountBadge(
+                count: claim.journal > 0 ? claim.journal : null,
+                show: claim.journal > 0 || claim.skillReady,
+                child: const Icon(
+                  Icons.auto_stories_rounded,
+                  color: Palette.moonGold,
+                ),
+              ),
+            ),
+            IconButton(
+              tooltip: 'Friends',
+              onPressed: () {
+                ref.read(gameProvider.notifier).logInviteScreen();
+                showGameSheet(context, (_) => const FriendsSheet());
+              },
+              icon: const Icon(Icons.group_rounded, color: Palette.text),
+            ),
+            IconButton(
+              tooltip: 'Settings',
+              onPressed: () =>
+                  showGameSheet(context, (_) => const SettingsSheet()),
+              icon: const Icon(Icons.settings_rounded, color: Palette.text),
+            ),
+          ],
+        ),
       ),
     );
   }
