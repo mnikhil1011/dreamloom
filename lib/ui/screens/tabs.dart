@@ -7,9 +7,17 @@ import '../../config/balance.dart';
 import '../../core/number_format.dart';
 import '../../game/engine/economy.dart';
 import '../../game/engine/engine.dart';
+import '../../config/content.dart';
+import '../../config/moon_tree.dart';
+import '../../config/towns.dart';
+import '../widgets/commission_card.dart';
 import '../widgets/common.dart';
+import '../widgets/content_widgets.dart';
 import '../widgets/loom_card.dart';
+import 'cards_sheet.dart';
 import 'dialogs.dart';
+import 'event_screen.dart';
+import 'moon_tree_screen.dart';
 
 // ------------------------------------------------------------------ Town
 
@@ -21,6 +29,8 @@ class TownTab extends ConsumerWidget {
     key: const Key('town-list'),
     padding: const EdgeInsets.fromLTRB(12, 8, 12, 24),
     children: [
+      const EventBanner(),
+      const CommissionPanel(),
       const Center(child: BuyModeToggle()),
       const SizedBox(height: 8),
       for (var i = 0; i < Balance.looms.length; i++) ...[
@@ -66,8 +76,8 @@ class UpgradesTab extends ConsumerWidget {
     final c = ref.read(gameProvider.notifier);
     String fmt(double v) => Economy.format(v, g);
     final items = <_UpgradeItem>[];
-    for (var i = 0; i < Balance.looms.length; i++) {
-      final def = Balance.looms[i];
+    for (var i = 0; i < g.looms.length; i++) {
+      final def = Engine.loomDef(g, i);
       final cost = Engine.loomUpgradeCost(g, i);
       if (cost == null) continue;
       final loom = g.looms[i];
@@ -187,22 +197,50 @@ class HelpersTab extends ConsumerWidget {
     return ListView.separated(
       key: const Key('helpers-list'),
       padding: const EdgeInsets.all(12),
-      itemCount: Balance.looms.length,
+      itemCount: g.looms.length + 1,
       separatorBuilder: (_, _) => const SizedBox(height: 8),
-      itemBuilder: (context, i) {
-        final def = Balance.looms[i];
+      itemBuilder: (context, row) {
+        if (row == 0) {
+          return Align(
+            alignment: Alignment.centerRight,
+            child: TextButton.icon(
+              key: const Key('open-album'),
+              onPressed: () {
+                c.logJournal('cards');
+                showGameSheet(context, (_) => const CardsSheet());
+              },
+              icon: const Icon(Icons.style_rounded, color: Palette.moonGold),
+              label: Text('Card album', style: baloo(14, weight: 700)),
+            ),
+          );
+        }
+        final i = row - 1;
+        final def = Engine.loomDef(g, i);
         final loom = g.looms[i];
+        final info = CardInfo(g, def.id);
+        final rc = rarityColor(info.rarity);
         return GlowCard(
           key: Key('helper-$i'),
-          glow: loom.hasHelper ? Color(def.color) : null,
+          glow: info.canLevel
+              ? Palette.moonGold
+              : (loom.hasHelper ? Color(def.color) : null),
           child: Row(
             children: [
               Opacity(
                 opacity: loom.owned ? 1 : 0.4,
-                child: HelperPortrait(
-                  color: Color(def.color),
-                  size: 52,
-                  golden: golden,
+                child: Container(
+                  padding: const EdgeInsets.all(2),
+                  decoration: info.found
+                      ? BoxDecoration(
+                          shape: BoxShape.circle,
+                          border: Border.all(color: rc, width: 2),
+                        )
+                      : null,
+                  child: HelperPortrait(
+                    color: Color(def.color),
+                    size: 52,
+                    golden: golden,
+                  ),
                 ),
               ),
               const SizedBox(width: 10),
@@ -210,7 +248,21 @@ class HelpersTab extends ConsumerWidget {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Text(def.helperName, style: baloo(16, weight: 700)),
+                    Wrap(
+                      spacing: 6,
+                      crossAxisAlignment: WrapCrossAlignment.center,
+                      children: [
+                        Text(def.helperName, style: baloo(16, weight: 700)),
+                        if (info.found) ...[
+                          RarityBadge(info.rarity, compact: true),
+                          Text(
+                            'Lv ${info.card.level}',
+                            key: Key('card-level-$i'),
+                            style: baloo(12, weight: 800, color: rc),
+                          ),
+                        ],
+                      ],
+                    ),
                     Text(
                       loom.hasHelper
                           ? 'Spinning ${def.name.toLowerCase()} for you'
@@ -219,20 +271,53 @@ class HelpersTab extends ConsumerWidget {
                           : 'Unlock ${def.name} first',
                       style: baloo(12, color: Palette.textDim),
                     ),
+                    if (info.found) ...[
+                      const SizedBox(height: 4),
+                      SoftBar(value: info.copiesValue, color: rc, height: 4),
+                      const SizedBox(height: 2),
+                      Text(
+                        '${info.copiesText} · ${info.bonusText(g)}',
+                        key: Key('card-copies-$i'),
+                        style: baloo(11, color: Palette.textDim),
+                      ),
+                    ],
                   ],
                 ),
               ),
-              if (loom.hasHelper)
-                const Icon(Icons.check_circle_rounded, color: Palette.moonGold)
-              else
-                PopButton(
-                  key: Key('hire-$i'),
-                  semanticLabel: 'Hire ${def.helperName}',
-                  onPressed: Engine.canHire(g, i)
-                      ? () => c.hireHelper(i)
-                      : null,
-                  child: Text('Hire\n${Economy.format(def.helperCost, g)}'),
-                ),
+              const SizedBox(width: 8),
+              Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  if (loom.hasHelper)
+                    const Icon(
+                      Icons.check_circle_rounded,
+                      color: Palette.moonGold,
+                    )
+                  else
+                    PopButton(
+                      key: Key('hire-$i'),
+                      semanticLabel: 'Hire ${def.helperName}',
+                      onPressed: Engine.canHire(g, i)
+                          ? () => c.hireHelper(i)
+                          : null,
+                      child: Text(
+                        'Hire\n${Economy.format(Economy.helperCostFor(g, i), g)}',
+                      ),
+                    ),
+                  if (info.canLevel) ...[
+                    const SizedBox(height: 6),
+                    PopButton(
+                      key: Key('card-up-$i'),
+                      color: rc,
+                      semanticLabel: info.promote
+                          ? 'Promote ${def.helperName}'
+                          : 'Level up ${def.helperName}',
+                      onPressed: () => c.levelUpCard(def.id),
+                      child: Text(info.promote ? 'Promote' : 'Level up'),
+                    ),
+                  ],
+                ],
+              ),
             ],
           ),
         );
@@ -243,25 +328,47 @@ class HelpersTab extends ConsumerWidget {
 
 // ------------------------------------------------------------------ Dawn
 
-class DawnTab extends ConsumerWidget {
+/// One line on how each town plays.
+String townTwistText(TownDef t) => switch (t.twist) {
+  TownTwist.hearth =>
+    'Moon Tree roots: Dawns here give x${Towns.villageShardBonus} shards.',
+  TownTwist.tides =>
+    'Tides swing income x${Towns.tideMin} to x${Towns.tideMax}; catch high tide for a bonus.',
+  TownTwist.winds => 'Winds: each helper lifts the looms next to it.',
+};
+
+class DawnTab extends ConsumerStatefulWidget {
   const DawnTab({super.key});
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  ConsumerState<DawnTab> createState() => _DawnTabState();
+}
+
+class _DawnTabState extends ConsumerState<DawnTab> {
+  int? _picked;
+
+  @override
+  Widget build(BuildContext context) {
     final g = ref.watch(gameProvider.select((m) => m.game!));
+    final now = ref.read(gameProvider.notifier).now;
     final gain = Economy.dawnGain(g);
     final can = Economy.canDawn(g);
-    final bonusNow = (Balance.moonstoneBonus * g.moonstones * 100).round();
-    final bonusAfter = (Balance.moonstoneBonus * (g.moonstones + gain) * 100)
-        .round();
+    final bonus = Economy.moonstoneBonus(g);
+    final bonusNow = (bonus * g.moonstones * 100).round();
+    final bonusAfter = (bonus * (g.moonstones + gain) * 100).round();
     final nextNeeded = g.moonstones + Balance.dawnMinGain;
     final earnedNeeded =
         nextNeeded * nextNeeded * Balance.moonstoneDivisor - g.totalEarned;
+    final open = Engine.dawnTowns(g);
+    var town = _picked ?? g.town;
+    if (!open.contains(town)) town = open.isEmpty ? 0 : open.first;
+    final shards = Engine.shardsForDawn(g, now);
+    final village = g.townDef.twist == TownTwist.hearth;
     return ListView(
       key: const Key('dawn-tab'),
       padding: const EdgeInsets.all(16),
       children: [
-        Center(child: GameIcon('cur_moonstone', size: 72)),
+        const Center(child: GameIcon('cur_moonstone', size: 72)),
         const SizedBox(height: 8),
         Text(
           'Moonstones: ${formatNumber(g.moonstones.toDouble())}',
@@ -270,7 +377,7 @@ class DawnTab extends ConsumerWidget {
           style: baloo(22, weight: 800),
         ),
         Text(
-          'Each adds ${(Balance.moonstoneBonus * 100).round()}% to all earnings, forever. Now +$bonusNow%.',
+          'Each adds ${(bonus * 100).round()}% to all earnings, forever. Now +$bonusNow%.',
           textAlign: TextAlign.center,
           style: baloo(13, color: Palette.textDim),
         ),
@@ -286,17 +393,63 @@ class DawnTab extends ConsumerWidget {
                 style: baloo(26, weight: 800, color: Palette.moonGold),
               ),
               Text('New bonus: +$bonusAfter%', style: baloo(14)),
+              const SizedBox(height: 6),
+              Row(
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: [
+                  ShardAmount(
+                    shards,
+                    size: 18,
+                    textKey: const Key('dawn-shards'),
+                  ),
+                  const SizedBox(width: 6),
+                  Flexible(
+                    child: Text(
+                      village
+                          ? 'shards (Village x${Towns.villageShardBonus} included)'
+                          : 'shards for the Moon Tree',
+                      style: baloo(12, color: Palette.textDim),
+                    ),
+                  ),
+                ],
+              ),
+              Text(
+                '1 shard per ${Shards.dawnMinutesPerShard.round()} minutes of night, up to ${Shards.dawnMinutesCap.round()} minutes.',
+                textAlign: TextAlign.center,
+                style: baloo(11, color: Palette.textDim),
+              ),
               const SizedBox(height: 12),
+              Align(
+                alignment: Alignment.centerLeft,
+                child: Text(
+                  'Spend the next night in',
+                  style: baloo(14, weight: 700),
+                ),
+              ),
+              const SizedBox(height: 6),
+              for (var t = 0; t < Towns.all.length; t++) ...[
+                _TownChoice(
+                  town: t,
+                  selected: t == town,
+                  unlocked: open.contains(t),
+                  onTap: () => setState(() => _picked = t),
+                ),
+                const SizedBox(height: 6),
+              ],
+              const SizedBox(height: 6),
               PopButton(
                 key: const Key('dawn-button'),
                 semanticLabel: 'End the night',
-                onPressed: can ? () => confirmDawn(context, ref) : null,
+                maxWidth: 220,
+                onPressed: can
+                    ? () => confirmDawn(context, ref, town: town)
+                    : null,
                 child: const Text('End the night'),
               ),
               const SizedBox(height: 8),
               Text(
                 can
-                    ? 'Looms, helpers and upgrades reset. Moonstones, stars and purchases stay.'
+                    ? 'Looms, helpers and upgrades reset. Moonstones, shards, cards, stars and purchases stay.'
                     : 'Earn ${Economy.format(earnedNeeded, g)} more dreamlight to light the dawn (needs ${Balance.dawnMinGain} or more).',
                 textAlign: TextAlign.center,
                 style: baloo(12, color: Palette.textDim),
@@ -305,12 +458,156 @@ class DawnTab extends ConsumerWidget {
           ),
         ),
         const SizedBox(height: 12),
+        if (SkillRules.treeOpen(g))
+          GlowCard(
+            glow: Claimables.of(g).skillReady ? Palette.aurora[1] : null,
+            child: Row(
+              children: [
+                Icon(Icons.park_rounded, color: Palette.aurora[1], size: 36),
+                const SizedBox(width: 10),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text('Moon Tree', style: baloo(16, weight: 800)),
+                      Text(
+                        '${g.skills.length} of ${MoonTree.nodes.length} grown · ${g.shards} shards',
+                        style: baloo(12, color: Palette.textDim),
+                      ),
+                    ],
+                  ),
+                ),
+                PopButton(
+                  key: const Key('open-tree'),
+                  minWidth: 72,
+                  color: Palette.aurora[1],
+                  semanticLabel: 'Open the Moon Tree',
+                  onPressed: () => MoonTreeScreen.open(context),
+                  child: const Text('Open'),
+                ),
+              ],
+            ),
+          )
+        else
+          Text(
+            'After your first Dawn the Moon Tree opens: spend dream shards on perks that last forever.',
+            textAlign: TextAlign.center,
+            style: baloo(12, color: Palette.textDim),
+          ),
+        const SizedBox(height: 12),
         Text(
           'Dawns so far: ${g.dawnCount}',
           textAlign: TextAlign.center,
           style: baloo(13, color: Palette.textDim),
         ),
       ],
+    );
+  }
+}
+
+class _TownChoice extends ConsumerWidget {
+  const _TownChoice({
+    required this.town,
+    required this.selected,
+    required this.unlocked,
+    required this.onTap,
+  });
+
+  final int town;
+  final bool selected;
+  final bool unlocked;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final g = ref.watch(gameProvider.select((m) => m.game!));
+    final def = Towns.all[town];
+    final color = Color(def.looms.first.color);
+    String lockText() {
+      final need = TownRules.unlockDawns(g, town);
+      final days = (g.lastSeenMs - g.installMs) / Duration.millisecondsPerDay;
+      final parts = <String>[
+        'Needs $need Dawns (this one makes ${g.dawnCount + 1})',
+        if (days < def.unlockDays) 'from day ${def.unlockDays + 1} of play',
+      ];
+      final charter = MoonTree.nodes.where(
+        (n) =>
+            n.perk.effect == PerkEffect.townUnlockSooner &&
+            n.perk.param == town,
+      );
+      for (final n in charter) {
+        parts.add(
+          g.skills.contains(n.id)
+              ? '${n.name}: ${n.perk.value.round()} sooner'
+              : 'Moon Tree ${n.name}: ${n.perk.value.round()} Dawns sooner',
+        );
+      }
+      return parts.join(' · ');
+    }
+
+    return Material(
+      color: Colors.transparent,
+      child: InkWell(
+        key: Key('town-pick-$town'),
+        borderRadius: BorderRadius.circular(14),
+        onTap: unlocked ? onTap : null,
+        child: Container(
+          padding: const EdgeInsets.all(10),
+          decoration: BoxDecoration(
+            color: unlocked ? Palette.cardHigh : Palette.locked,
+            borderRadius: BorderRadius.circular(14),
+            border: Border.all(
+              color: selected ? Palette.moonGold : Colors.transparent,
+              width: 2,
+            ),
+          ),
+          child: Row(
+            children: [
+              Opacity(
+                opacity: unlocked ? 1 : 0.4,
+                child: GameIcon(def.looms.first.icon, size: 34),
+              ),
+              const SizedBox(width: 10),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      def.name + (town == g.town ? ' (now)' : ''),
+                      style: baloo(
+                        14,
+                        weight: 800,
+                        color: unlocked ? Palette.text : Palette.textDim,
+                      ),
+                    ),
+                    Text(
+                      townTwistText(def),
+                      style: baloo(
+                        11,
+                        color: unlocked ? color : Palette.textDim,
+                      ),
+                    ),
+                    if (!unlocked)
+                      Text(
+                        lockText(),
+                        key: Key('town-lock-$town'),
+                        style: baloo(11, color: Palette.textDim),
+                      ),
+                  ],
+                ),
+              ),
+              Icon(
+                unlocked
+                    ? (selected
+                          ? Icons.radio_button_checked_rounded
+                          : Icons.radio_button_off_rounded)
+                    : Icons.lock_rounded,
+                color: selected ? Palette.moonGold : Palette.textDim,
+              ),
+            ],
+          ),
+        ),
+      ),
     );
   }
 }
@@ -469,6 +766,12 @@ class ShopTab extends ConsumerWidget {
             best: e.key == 'stars_300',
           ),
         ],
+        const SizedBox(height: 8),
+        _DreamJarCard(
+          price: price(DreamJar.productId),
+          loaded: model.products.containsKey(DreamJar.productId),
+          pending: pending.contains(DreamJar.productId),
+        ),
         const SizedBox(height: 16),
         Text('Spend stars', style: baloo(18, weight: 700)),
         const SizedBox(height: 6),
@@ -535,6 +838,103 @@ class ShopTab extends ConsumerWidget {
           style: baloo(11, color: Palette.textDim),
         ),
       ],
+    );
+  }
+}
+
+/// The dream jar: fills with stars as you play; from 20 stars it can be
+/// opened with a small purchase (stars plus a rare helper card).
+class _DreamJarCard extends ConsumerWidget {
+  const _DreamJarCard({
+    required this.price,
+    required this.loaded,
+    required this.pending,
+  });
+
+  final String price;
+  final bool loaded;
+  final bool pending;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final g = ref.watch(gameProvider.select((m) => m.game!));
+    final cap = Engine.dreamJarCapacity(g);
+    final canOpen = Engine.canOpenDreamJar(g);
+    final fill = cap <= 0 ? 0.0 : (g.jarStars / cap).clamp(0.0, 1.0);
+    final full = g.jarStars >= cap;
+    return GlowCard(
+      key: const Key('dream-jar'),
+      glow: canOpen ? Palette.moonGold : null,
+      child: Row(
+        children: [
+          SizedBox(
+            width: 52,
+            height: 60,
+            child: Stack(
+              alignment: Alignment.bottomCenter,
+              children: [
+                // The stars inside rise with the fill.
+                Positioned(
+                  left: 10,
+                  right: 10,
+                  bottom: 6,
+                  child: Container(
+                    height: 44 * fill,
+                    decoration: BoxDecoration(
+                      color: Palette.moonGold.withValues(alpha: 0.55),
+                      borderRadius: BorderRadius.circular(10),
+                    ),
+                  ),
+                ),
+                const Positioned.fill(child: GameIcon('dream_jar', size: 60)),
+              ],
+            ),
+          ),
+          const SizedBox(width: 10),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text('Dream jar', style: baloo(15, weight: 700)),
+                Text(
+                  '${g.jarStars} / $cap stars inside${full ? ' (full)' : ''}',
+                  key: const Key('jar-stars'),
+                  style: baloo(13, weight: 700, color: Palette.moonGold),
+                ),
+                const SizedBox(height: 3),
+                SoftBar(value: fill),
+                const SizedBox(height: 3),
+                SoftBar(
+                  key: const Key('jar-points'),
+                  value: g.jarPoints / DreamJar.pointsPerStar,
+                  color: Palette.windowGlow,
+                  height: 3,
+                ),
+                const SizedBox(height: 3),
+                Text(
+                  canOpen
+                      ? 'Open it for every star inside plus a rare helper card.'
+                      : 'Fills as you spin, chase nightmares and catch lucid moments. Opens from ${DreamJar.openMinimum} stars.',
+                  key: const Key('jar-state'),
+                  style: baloo(12, color: Palette.textDim),
+                ),
+              ],
+            ),
+          ),
+          const SizedBox(width: 8),
+          if (pending)
+            Text('Waiting…', style: baloo(13, color: Palette.textDim))
+          else
+            PopButton(
+              key: const Key('buy-dream_jar'),
+              semanticLabel: 'Open the dream jar for $price',
+              onPressed: canOpen && loaded
+                  ? ref.read(gameProvider.notifier).buyDreamJar
+                  : null,
+              child: Text(canOpen ? price : 'From\n${DreamJar.openMinimum}★'),
+            ),
+        ],
+      ),
     );
   }
 }

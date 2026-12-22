@@ -5,6 +5,11 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../config/balance.dart';
+import '../config/collections.dart';
+import '../config/content.dart';
+import '../config/events.dart';
+import '../config/moon_tree.dart';
+import '../config/towns.dart';
 import '../game/engine/economy.dart';
 import '../game/engine/engine.dart';
 import '../game/model/game_state.dart';
@@ -41,6 +46,48 @@ abstract final class Messages {
       'Invite codes can only be entered in your first 7 days.';
 }
 
+/// Analytics events of the content systems (the service's own list lives
+/// in lib/services and is left alone).
+abstract final class ContentEvents {
+  static const skillBuy = 'skill_buy';
+  static const cardLevelUp = 'card_level_up';
+  static const missionClaim = 'mission_claim';
+  static const commissionAccept = 'commission_accept';
+  static const commissionDecline = 'commission_decline';
+  static const commissionClaim = 'commission_claim';
+  static const lucidTap = 'lucid_tap';
+  static const highTide = 'high_tide_collect';
+  static const achievementClaim = 'achievement_claim';
+  static const eventGoal = 'event_goal';
+  static const journalOpen = 'journal_open';
+}
+
+enum RevealKind { card, dream, duplicate, goal }
+
+/// A small pop-up that celebrates something the player just got: a helper
+/// card, a rare dream, a festival goal.
+class Reveal {
+  const Reveal(
+    this.kind,
+    this.title,
+    this.detail, {
+    required this.serial,
+    this.rarity,
+    this.color,
+    this.icon,
+  });
+
+  final RevealKind kind;
+  final String title;
+  final String detail;
+
+  /// Unique per reveal, so the same text can show twice.
+  final int serial;
+  final Rarity? rarity;
+  final int? color;
+  final String? icon;
+}
+
 /// Everything the UI shows: the saved game plus this session's UI state.
 class AppModel {
   const AppModel({
@@ -55,6 +102,8 @@ class AppModel {
     this.nightmareAdOffer = false,
     this.tab = 0,
     this.lastNightmareReward = 0,
+    this.reveals = const [],
+    this.eventPreview = false,
   });
 
   /// Null while the save is loading.
@@ -76,6 +125,13 @@ class AppModel {
   final int tab;
   final double lastNightmareReward;
 
+  /// Pop-ups waiting to show, oldest first.
+  final List<Reveal> reveals;
+
+  /// Debug builds only: the event screen runs inside the next event's
+  /// dates so it can be tried before the event starts.
+  final bool eventPreview;
+
   bool get loaded => game != null;
 
   AppModel copyWith({
@@ -91,6 +147,8 @@ class AppModel {
     bool? nightmareAdOffer,
     int? tab,
     double? lastNightmareReward,
+    List<Reveal>? reveals,
+    bool? eventPreview,
   }) => AppModel(
     game: game ?? this.game,
     welcomeBack: clearWelcomeBack ? null : welcomeBack ?? this.welcomeBack,
@@ -103,6 +161,8 @@ class AppModel {
     nightmareAdOffer: nightmareAdOffer ?? this.nightmareAdOffer,
     tab: tab ?? this.tab,
     lastNightmareReward: lastNightmareReward ?? this.lastNightmareReward,
+    reveals: reveals ?? this.reveals,
+    eventPreview: eventPreview ?? this.eventPreview,
   );
 }
 
@@ -177,6 +237,7 @@ class GameController extends Notifier<AppModel> {
     state = state.copyWith(game: g);
     _s.audio.enabled = g.settings.sound;
     _returnFromAway(now);
+    _refreshMissionsQuietly(now);
     _lastTick = now;
     _lastSave = now;
     state = state.copyWith(showChest: _chestReady());
@@ -242,9 +303,24 @@ class GameController extends Notifier<AppModel> {
       _returnFromAway(now);
     } else {
       final before = game;
-      final after = Engine.tick(before, dt, now, _s.random);
+      GameState after;
+      if (state.eventPreview) {
+        // The preview's event runs on its own clock only; the real clock
+        // would settle it as long over (or not yet begun).
+        final ev = before.event;
+        after = Engine.tick(
+          before.copyWith(clearEvent: true),
+          dt,
+          now,
+          _s.random,
+        ).copyWith(event: ev, clearEvent: ev == null);
+        after = EventRules.tick(after, dt, eventNow);
+      } else {
+        after = Engine.tick(before, dt, now, _s.random);
+      }
       _set(after);
       if (after.tutorialStep != before.tutorialStep) _logTutorial(after);
+      _revealTick(before, after);
       if (_manualSpinFinished(before, after)) {
         // The payoff of a tap: a soft chime, no buzz.
         unawaited(_s.audio.play(Sfx.collect));
@@ -280,6 +356,7 @@ class GameController extends Notifier<AppModel> {
     if (!state.loaded) return;
     final now = _now;
     _returnFromAway(now);
+    _refreshMissionsQuietly(now);
     _lastTick = now;
     _startTicker();
     if (_chestReady()) state = state.copyWith(showChest: true);
@@ -310,7 +387,14 @@ class GameController extends Notifier<AppModel> {
     final report = state.welcomeBack;
     // Same as tapping Collect: dreamlight, commission progress and the
     // rare-dream meter.
-    return report == null ? game : Engine.collectOffline(game, report);
+    var g = report == null ? game : Engine.collectOffline(game, report);
+    // A debug event preview never reaches the save: the real event's
+    // progress is kept aside and written instead.
+    if (state.eventPreview) {
+      final real = _stashedEvent;
+      g = g.copyWith(event: real, clearEvent: real == null);
+    }
+    return g;
   }
 
   Future<void> _save() async {
@@ -388,7 +472,7 @@ class GameController extends Notifier<AppModel> {
     _feedback(hitMilestone ? Sfx.milestone : Sfx.buy, strong: hitMilestone);
     unawaited(
       _s.analytics.logEvent(Events.loomBuy, {
-        'loom_id': Balance.looms[i].id,
+        'loom_id': Engine.loomDef(game, i).id,
         'new_level': after,
         'amount': after - before,
       }),
@@ -400,7 +484,7 @@ class GameController extends Notifier<AppModel> {
     _feedback(Sfx.helper, strong: true);
     unawaited(
       _s.analytics.logEvent(Events.helperHire, {
-        'loom_id': Balance.looms[i].id,
+        'loom_id': Engine.loomDef(game, i).id,
       }),
     );
   }
@@ -411,7 +495,7 @@ class GameController extends Notifier<AppModel> {
     _feedback(Sfx.buy);
     unawaited(
       _s.analytics.logEvent(Events.upgradeBuy, {
-        'upgrade_id': '${Balance.looms[i].id}_$n',
+        'upgrade_id': '${Engine.loomDef(game, i).id}_$n',
       }),
     );
   }
@@ -449,11 +533,14 @@ class GameController extends Notifier<AppModel> {
 
   // ----------------------------------------------------------------- dawn
 
-  Future<void> dawn() async {
+  /// Ends the night; the next one is spent in [town] (default: the same
+  /// town).
+  Future<void> dawn({int? town}) async {
     final before = game;
     final gain = Economy.dawnGain(before);
     final now = _now;
-    if (!_apply((g) => Engine.dawn(g, now))) return;
+    final shards = Engine.shardsForDawn(before, now);
+    if (!_apply((g) => Engine.dawn(g, now, town: town))) return;
     _feedback(Sfx.dawn, strong: true);
     final minutes = (now.millisecondsSinceEpoch - before.lastDawnMs) / 60000;
     unawaited(
@@ -461,6 +548,8 @@ class GameController extends Notifier<AppModel> {
         'moonstones_gained': gain,
         'dawn_count': game.dawnCount,
         'minutes_since_last': minutes.round(),
+        'town': game.townDef.id,
+        'shards': shards,
       }),
     );
     unawaited(_s.analytics.setUserProperty('dawn_count', '${game.dawnCount}'));
@@ -544,7 +633,14 @@ class GameController extends Notifier<AppModel> {
   Future<void> boostWithAd() async {
     if (!Engine.canAddBoost(game, _now)) return;
     if (await _rewardedAd(AdPlacement.boost)) {
-      _set(Engine.addBoost(game, _now, Balance.boostHours));
+      // Sweet slumber (Moon Tree) makes every boost last longer.
+      _set(
+        Engine.addBoost(
+          game,
+          _now,
+          Engine.boostHoursFor(game, Balance.boostHours),
+        ),
+      );
       _feedback(Sfx.purchase);
     }
   }
@@ -600,8 +696,11 @@ class GameController extends Notifier<AppModel> {
   // ------------------------------------------------------- chest and goals
 
   void claimChest() {
-    final day = Engine.chestStatus(game, _now).day;
+    final status = Engine.chestStatus(game, _now);
+    final day = status.day;
+    final before = game;
     if (_apply((g) => Engine.claimChest(g, _now))) {
+      _revealCards(before, game, Engine.chestCards(status).cardRarity);
       _feedback(Sfx.purchase);
       unawaited(
         _s.analytics.logEvent(Events.dailyChestClaim, {'streak_day': day}),
@@ -616,8 +715,367 @@ class GameController extends Notifier<AppModel> {
   void claimAchievement(String id) {
     if (_apply((g) => Engine.claimAchievement(g, id))) {
       _feedback(Sfx.purchase);
+      unawaited(
+        _s.analytics.logEvent(ContentEvents.achievementClaim, {
+          'achievement_id': id,
+        }),
+      );
+      unawaited(_save());
     }
   }
+
+  /// Claims every finished achievement at once. Returns how many.
+  int claimAllAchievements() {
+    final ids = [for (final a in Engine.claimableAchievements(game)) a.id];
+    var claimed = 0;
+    for (final id in ids) {
+      if (_apply((g) => Engine.claimAchievement(g, id))) claimed++;
+    }
+    if (claimed > 0) {
+      _feedback(Sfx.purchase, strong: true);
+      unawaited(
+        _s.analytics.logEvent(ContentEvents.achievementClaim, {
+          'achievement_id': 'all',
+          'count': claimed,
+        }),
+      );
+      unawaited(_save());
+    }
+    return claimed;
+  }
+
+  // ------------------------------------------------------- reveal pop-ups
+
+  int _revealSerial = 0;
+
+  /// At most this many pop-ups wait in line; older ones are dropped.
+  static const int maxReveals = 6;
+
+  void _reveal(List<Reveal> add) {
+    if (add.isEmpty) return;
+    final all = [...state.reveals, ...add];
+    state = state.copyWith(
+      reveals: List.unmodifiable(
+        all.length > maxReveals ? all.sublist(all.length - maxReveals) : all,
+      ),
+    );
+  }
+
+  /// The oldest pop-up has been shown.
+  void dismissReveal() {
+    if (state.reveals.isEmpty) return;
+    state = state.copyWith(reveals: List.unmodifiable(state.reveals.skip(1)));
+  }
+
+  /// Queues a pop-up for every helper whose cards grew between [before]
+  /// and [after]. [rarity] is the rarity of the cards that were granted.
+  void _revealCards(GameState before, GameState after, Rarity rarity) {
+    if (identical(before.cards, after.cards)) return;
+    final out = <Reveal>[];
+    for (final e in after.cards.entries) {
+      final was = before.cards[e.key] ?? const CardState();
+      final card = e.value;
+      if (card == was) continue;
+      final gained =
+          card.copies - was.copies + (was.level == 0 && card.level > 0 ? 1 : 0);
+      if (gained <= 0) continue;
+      final n = math.max(
+        1,
+        (gained / Cards.copiesPerCard[rarity.index]).round(),
+      );
+      final def = Towns.loomById[e.key];
+      if (def == null) continue;
+      out.add(
+        Reveal(
+          RevealKind.card,
+          '${rarityName(rarity)} card${n > 1 ? ' x$n' : ''}',
+          was.level == 0
+              ? '${def.helperName} joins your card album!'
+              : '${def.helperName}, ${def.name.toLowerCase()}',
+          serial: ++_revealSerial,
+          rarity: rarity,
+          color: def.color,
+          icon: def.icon,
+        ),
+      );
+    }
+    _reveal(out);
+  }
+
+  /// Rare dreams and festival goals reached during a tick.
+  void _revealTick(GameState before, GameState after) {
+    if (after.stats.rareDrops != before.stats.rareDrops) {
+      final found = after.collection.difference(before.collection);
+      if (found.isEmpty) {
+        _reveal([
+          Reveal(
+            RevealKind.duplicate,
+            'A familiar dream',
+            'Dreamt again: +${Collections.duplicateShards} dream shard',
+            serial: ++_revealSerial,
+          ),
+        ]);
+      }
+      for (final id in found) {
+        final set = Collections.sets.firstWhere(
+          (s) => s.dreams.any((d) => d.id == id),
+        );
+        final dream = set.dreams.firstWhere((d) => d.id == id);
+        _reveal([
+          Reveal(
+            RevealKind.dream,
+            'Rare dream: ${dream.name}',
+            '${set.name}, ${set.dreams.where((d) => after.collection.contains(d.id)).length} of ${set.dreams.length}',
+            serial: ++_revealSerial,
+          ),
+        ]);
+      }
+    }
+    final was = before.event;
+    final now = after.event;
+    if (now != null &&
+        was != null &&
+        was.id == now.id &&
+        now.goalsReached > was.goalsReached) {
+      final e = GameEvents.byId(now.id);
+      if (e == null) return;
+      for (var k = was.goalsReached; k < now.goalsReached; k++) {
+        final goal = e.goals[k];
+        _reveal([
+          Reveal(
+            RevealKind.goal,
+            '${e.name}: goal ${k + 1} reached!',
+            rewardText(goal.reward),
+            serial: ++_revealSerial,
+            rarity: goal.reward.cards > 0 ? goal.reward.cardRarity : null,
+          ),
+        ]);
+        unawaited(
+          _s.analytics.logEvent(ContentEvents.eventGoal, {
+            'event_id': e.id,
+            'goal': k + 1,
+          }),
+        );
+      }
+      _revealCards(
+        before,
+        after,
+        e.goals[now.goalsReached - 1].reward.cardRarity,
+      );
+      unawaited(_save());
+    }
+  }
+
+  // ----------------------------------------------------------- Moon Tree
+
+  /// Buys a Moon Tree node. Returns true when it was bought.
+  bool buySkill(String id) {
+    final node = MoonTree.byId[id];
+    if (node == null || !_apply((g) => Engine.buySkill(g, id))) return false;
+    _feedback(Sfx.milestone, strong: true);
+    unawaited(
+      _s.analytics.logEvent(ContentEvents.skillBuy, {
+        'skill_id': id,
+        'tier': node.tier,
+        'owned': game.skills.length,
+      }),
+    );
+    unawaited(_save());
+    return true;
+  }
+
+  // -------------------------------------------------------- helper cards
+
+  /// Spends card copies on a level (or a promotion at the max level).
+  bool levelUpCard(String loomId) {
+    final promote = HelperCards.nextIsPromotion(game, loomId);
+    if (!_apply((g) => Engine.levelUpCard(g, loomId))) return false;
+    _feedback(promote ? Sfx.milestone : Sfx.helper, strong: true);
+    final card = HelperCards.of(game, loomId);
+    unawaited(
+      _s.analytics.logEvent(ContentEvents.cardLevelUp, {
+        'loom_id': loomId,
+        'level': card.level,
+        'rarity': card.rarity,
+        'promoted': promote ? 1 : 0,
+      }),
+    );
+    unawaited(_save());
+    return true;
+  }
+
+  // ------------------------------------------------------------ missions
+
+  void _refreshMissionsQuietly(DateTime now) {
+    if (game.tutorialStep < GameState.tutorialDone) return;
+    _apply((g) => Engine.refreshMissions(g, now));
+  }
+
+  /// Sets today's missions if the day changed (the sheet calls this when
+  /// it opens).
+  void refreshMissions() {
+    if (state.loaded) _refreshMissionsQuietly(_now);
+  }
+
+  void claimMission({required bool weekly, required int index}) {
+    final list = weekly ? game.missions.weekly : game.missions.daily;
+    if (index < 0 || index >= list.length) return;
+    final m = list[index];
+    final reward = MissionRules.reward(game, m);
+    final before = game;
+    if (!_apply((g) => Engine.claimMission(g, weekly: weekly, index: index))) {
+      return;
+    }
+    _revealCards(before, game, reward.cardRarity);
+    _feedback(Sfx.purchase, strong: true);
+    unawaited(
+      _s.analytics.logEvent(ContentEvents.missionClaim, {
+        'mission_id': m.templateId,
+        'weekly': weekly ? 1 : 0,
+      }),
+    );
+    unawaited(_save());
+  }
+
+  // --------------------------------------------------------- commissions
+
+  void acceptCommission(int slot) {
+    if (!_apply((g) => Engine.acceptCommission(g, slot, _now))) return;
+    _feedback(Sfx.buy);
+    final c = game.commissions[slot];
+    unawaited(
+      _s.analytics.logEvent(ContentEvents.commissionAccept, {
+        'kind': c.kind.name,
+        'loom_id': Towns.all[c.town].looms[c.loom].id,
+      }),
+    );
+    unawaited(_save());
+  }
+
+  void declineCommission(int slot) {
+    final accepted =
+        slot >= 0 &&
+        slot < game.commissions.length &&
+        game.commissions[slot].accepted;
+    if (!_apply((g) => Engine.declineCommission(g, slot, _now))) return;
+    _feedback(Sfx.tap);
+    unawaited(
+      _s.analytics.logEvent(ContentEvents.commissionDecline, {
+        'accepted': accepted ? 1 : 0,
+      }),
+    );
+    unawaited(_save());
+  }
+
+  void claimCommission(int slot) {
+    if (slot < 0 || slot >= game.commissions.length) return;
+    final c = game.commissions[slot];
+    final before = game;
+    if (!_apply((g) => Engine.claimCommission(g, slot, _now))) return;
+    _revealCards(before, game, c.reward.cardRarity);
+    _feedback(Sfx.purchase, strong: true);
+    unawaited(
+      _s.analytics.logEvent(ContentEvents.commissionClaim, {
+        'kind': c.kind.name,
+        'shards': c.reward.shards,
+      }),
+    );
+    unawaited(_save());
+  }
+
+  // ------------------------------------------------ lucid and high tide
+
+  void tapLucid() {
+    final before = game;
+    if (!_apply((g) => Engine.tapLucid(g, _now))) return;
+    _revealCards(before, game, Lucid.reward.cardRarity);
+    _feedback(Sfx.milestone, strong: true);
+    unawaited(
+      _s.analytics.logEvent(ContentEvents.lucidTap, {
+        'caught': game.stats.lucidCaught,
+      }),
+    );
+  }
+
+  void collectHighTide() {
+    if (!_apply((g) => Engine.collectHighTide(g, _now))) return;
+    _feedback(Sfx.collect, strong: true);
+    unawaited(
+      _s.analytics.logEvent(ContentEvents.highTide, {
+        'count': game.stats.highTides,
+      }),
+    );
+  }
+
+  // ----------------------------------------------------------- dream jar
+
+  /// Buys the `dream_jar` consumable; granted by the purchase flow.
+  Future<void> buyDreamJar() async {
+    if (!Engine.canOpenDreamJar(game)) return;
+    await buyProduct(DreamJar.productId);
+  }
+
+  // -------------------------------------------------------------- events
+
+  /// The real event's progress while a debug preview runs.
+  EventProgress? _stashedEvent;
+  Duration _eventOffset = Duration.zero;
+
+  /// The time the event screen runs on: now, or during a debug preview a
+  /// moment inside the next event's window.
+  DateTime get eventNow => _now.add(_eventOffset);
+
+  /// Debug builds only: runs the next event now, on a throwaway copy of
+  /// its progress (the real one is restored and saved as it was).
+  void setEventPreview(bool on) {
+    if (!kDebugMode || !state.loaded || on == state.eventPreview) return;
+    if (on) {
+      final now = _now;
+      final e =
+          Engine.activeEvent(now) ??
+          EventRules.upcoming(now) ??
+          GameEvents.all.last;
+      _stashedEvent = game.event;
+      // An hour into the event, so its clock reads like a real day one.
+      _eventOffset = Duration(
+        milliseconds: e.startMs + 3600000 - now.millisecondsSinceEpoch,
+      );
+      state = state.copyWith(eventPreview: true);
+      _set(EventRules.tick(game.copyWith(clearEvent: true), 0, eventNow));
+    } else {
+      final real = _stashedEvent;
+      _stashedEvent = null;
+      _eventOffset = Duration.zero;
+      _set(game.copyWith(event: real, clearEvent: real == null));
+      state = state.copyWith(eventPreview: false);
+    }
+  }
+
+  /// Joins the running event if the ticker hasn't yet.
+  void joinEvent() => _apply((g) => EventRules.tick(g, 0, eventNow));
+
+  void eventTapLoom(int i) {
+    if (_apply((g) => Engine.eventTapLoom(g, i, eventNow))) {
+      _feedback(Sfx.tap);
+    }
+  }
+
+  void eventBuyLevels(int i, int count) {
+    if (_apply((g) => Engine.eventBuyLevels(g, i, count, eventNow))) {
+      _feedback(Sfx.buy);
+    }
+  }
+
+  void eventHireHelper(int i) {
+    if (_apply((g) => Engine.eventHireHelper(g, i, eventNow))) {
+      _feedback(Sfx.helper, strong: true);
+      unawaited(_save());
+    }
+  }
+
+  void logJournal(String section) => unawaited(
+    _s.analytics.logEvent(ContentEvents.journalOpen, {'section': section}),
+  );
 
   // ------------------------------------------------------------ purchases
 
@@ -668,6 +1126,7 @@ class GameController extends Notifier<AppModel> {
       case PurchaseStatus.purchased:
         final before = game;
         _set(Engine.grantPurchase(before, e.productId, e.token, _now));
+        _revealCards(before, game, DreamJar.bonusCard);
         state = state.copyWith(pendingProducts: pending);
         if (!identical(before, game)) {
           await _save();
@@ -692,6 +1151,7 @@ class GameController extends Notifier<AppModel> {
         // granted, so grant it in full once by token, then complete it.
         final before = game;
         _set(Engine.grantPurchase(before, e.productId, e.token, _now));
+        _revealCards(before, game, DreamJar.bonusCard);
         if (!identical(before, game)) {
           await _save();
           _say(Messages.purchaseDone);
@@ -944,6 +1404,8 @@ class GameController extends Notifier<AppModel> {
     // Switch to the new game first: an autosave that runs while the files
     // are being deleted must not write the old town back.
     final fresh = GameState.initial(_now.millisecondsSinceEpoch);
+    _stashedEvent = null;
+    _eventOffset = Duration.zero;
     state = AppModel(game: fresh, products: state.products);
     await _s.save.deleteAll();
     await _save();
@@ -961,4 +1423,23 @@ class PurchaseFailure implements Exception {
 
   @override
   String toString() => 'Purchase of $productId failed: ${message ?? 'error'}';
+}
+
+/// Player-facing rarity name.
+String rarityName(Rarity r) => switch (r) {
+  Rarity.common => 'Common',
+  Rarity.rare => 'Rare',
+  Rarity.epic => 'Epic',
+  Rarity.legendary => 'Legendary',
+};
+
+/// "10 stars, 5 shards, 1 rare card".
+String rewardText(Reward r) {
+  final parts = [
+    if (r.stars > 0) '${r.stars} stars',
+    if (r.shards > 0) '${r.shards} shards',
+    if (r.cards > 0)
+      '${r.cards} ${rarityName(r.cardRarity).toLowerCase()} card${r.cards > 1 ? 's' : ''}',
+  ];
+  return parts.isEmpty ? 'Nothing' : parts.join(', ');
 }

@@ -305,8 +305,9 @@ void main() {
   testWidgets('achievements: claim from the sheet', (tester) async {
     final h = AppHarness(save: quietGame());
     await h.pump(tester);
-    await tester.tap(find.byTooltip('Achievements'));
+    await tester.tap(find.byTooltip('Journal'));
     await h.settle(tester);
+    await h.tap(tester, 'journal-achievements');
     await h.tap(tester, 'claim-own_flying');
     expect(h.game.stars, 5);
   });

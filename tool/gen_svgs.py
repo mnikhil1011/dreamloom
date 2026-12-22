@@ -106,6 +106,146 @@ stroke-linejoin="round"/>
 <circle cx="34" cy="68" r="4" fill="#FFB3B3" opacity="0.7"/><circle cx="64" cy="68" r="4" fill="#FFB3B3" opacity="0.7"/>
 <path d="M46 72 C48 74 50 74 52 72" fill="none" stroke="{INK}" stroke-width="3" stroke-linecap="round"/>
 <text x="70" y="22" font-size="12" fill="{LIGHT}" font-family="sans-serif">z</text>''',
+
+    # ------------------------------------------------ Harbour City looms
+    # Gull-flight dreams: a gull gliding over a wave.
+    'loom_harbour_gull': f'''
+<path d="M10 40 C22 30 34 30 46 42 C58 28 74 26 86 34 C74 36 64 42 56 52 L46 48 L38 54 C30 44 20 40 10 40 Z" fill="{LIGHT}" {S}/>
+<path d="M46 42 L50 50" fill="none" {S}/>
+<path d="M12 76 C22 68 32 68 42 76 C52 84 62 84 72 76 C78 72 82 72 86 74" fill="none" {S}/>''',
+    # Warm-chowder dreams: a steaming bowl.
+    'loom_harbour_chowder': f'''
+<path d="M36 34 C30 26 42 22 36 12 M50 34 C44 26 56 22 50 12 M64 34 C58 26 70 22 64 12" fill="none" {S}/>
+<path d="M12 46 L84 46 C84 68 68 82 48 82 C28 82 12 68 12 46 Z" fill="#FFD1A8" {S}/>
+<path d="M22 56 C34 62 62 62 74 56" fill="none" stroke="{INK}" stroke-width="3" stroke-linecap="round"/>''',
+    # Lighthouse dreams: a striped tower with a beam.
+    'loom_harbour_lighthouse': f'''
+<path d="M8 20 L38 30 L38 38 L8 46 Z M88 20 L58 30 L58 38 L88 46 Z" fill="{GLOW}" opacity="0.8"/>
+<path d="M36 26 L60 26 L60 40 L36 40 Z" fill="{GLOW}" {S}/>
+<path d="M32 26 L48 12 L64 26 Z" fill="#FF8A80" {S}/>
+<path d="M38 40 L58 40 L64 86 L32 86 Z" fill="{LIGHT}" {S}/>
+<path d="M36 56 L60 56 L61 68 L35 68 Z" fill="#FF8A80"/>''',
+    # Mermaid dreams: a curling tail fin.
+    'loom_harbour_mermaid': f'''
+<path d="M44 12 C62 20 66 40 58 56 C54 64 52 70 54 76 C44 70 40 60 42 50 C44 38 40 24 44 12 Z" fill="#8FF0D0" {S}/>
+<path d="M54 76 C42 74 28 78 20 88 C34 86 46 86 54 80 C60 86 72 88 84 86 C76 78 64 74 54 76 Z" fill="#8FF0D0" {S}/>
+<path d="M48 26 C52 28 54 32 54 36 M46 40 C50 42 52 46 52 50" fill="none" stroke="{INK}" stroke-width="2"/>''',
+    # Treasure-map dreams: a folded map with an X.
+    'loom_harbour_treasure': f'''
+<path d="M12 22 L36 14 L60 22 L84 14 L84 76 L60 84 L36 76 L12 84 Z" fill="#F3D9A4" {S}/>
+<path d="M36 14 L36 76 M60 22 L60 84" fill="none" stroke="{INK}" stroke-width="2"/>
+<path d="M20 64 C28 52 40 60 48 48" fill="none" stroke="{INK}" stroke-width="3" stroke-dasharray="4 5"/>
+<path d="M58 34 L72 48 M72 34 L58 48" fill="none" stroke="#FF6F6F" stroke-width="5" stroke-linecap="round"/>''',
+    # Night-ferry dreams: a little ferry under a crescent.
+    'loom_harbour_ferry': f'''
+<path d="M72 12 C62 14 58 26 64 34 C56 34 50 26 52 18 C56 12 64 10 72 12 Z" fill="{GOLD}"/>
+<path d="M34 38 L62 38 L62 54 L34 54 Z" fill="{LIGHT}" {S}/>
+<path d="M40 44 L44 44 M52 44 L56 44" stroke="{INK}" stroke-width="4" stroke-linecap="round"/>
+<path d="M12 54 L84 54 L74 72 L22 72 Z" fill="#B0B8FF" {S}/>
+<path d="M10 82 C20 76 30 76 40 82 C50 88 60 88 70 82 C76 78 82 78 86 80" fill="none" {S}/>''',
+    # Teacup-storm dreams: a teacup under a tiny raincloud.
+    'loom_harbour_storm': f'''
+<path d="M26 30 C22 20 34 14 40 18 C44 8 62 8 64 18 C74 16 80 26 74 32 Z" fill="#C6A8FF" {S}/>
+<path d="M50 32 L44 42 L52 42 L46 52" fill="none" stroke="{GOLD}" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M18 56 L70 56 C70 74 60 84 44 84 C28 84 18 74 18 56 Z" fill="{LIGHT}" {S}/>
+<path d="M70 62 C82 60 84 74 70 74" fill="none" {S}/>''',
+    # Faraway-port dreams: an anchor.
+    'loom_harbour_port': f'''
+<circle cx="48" cy="18" r="8" fill="{LIGHT}" {S}/>
+<path d="M48 26 L48 84 M34 38 L62 38" fill="none" {S}/>
+<path d="M16 58 C18 74 32 84 48 84 C64 84 78 74 80 58" fill="none" stroke="{INK}" stroke-width="6" stroke-linecap="round"/>
+<path d="M10 62 L16 52 L24 60 M86 62 L80 52 L72 60" fill="none" {S}/>''',
+    # ----------------------------------------------- Floating Isles looms
+    # Cloud-hopping dreams: a puffy cloud with a hop arc.
+    'loom_isles_cloud': f'''
+<path d="M18 70 C6 70 6 52 20 52 C20 38 38 34 44 44 C50 30 74 32 74 50 C88 50 90 70 76 70 Z" fill="{LIGHT}" {S}/>
+<path d="M22 30 C30 14 46 14 54 26" fill="none" stroke="{GOLD}" stroke-width="3" stroke-dasharray="3 5" stroke-linecap="round"/>
+<circle cx="58" cy="28" r="4" fill="{GOLD}"/>''',
+    # Kite dreams: a diamond kite with a ribbon tail.
+    'loom_isles_kite': f'''
+<path d="M54 8 L80 34 L54 64 L28 34 Z" fill="#FFB3A8" {S}/>
+<path d="M54 8 L54 64 M28 34 L80 34" fill="none" stroke="{INK}" stroke-width="2"/>
+<path d="M54 64 C46 70 52 76 42 80 C34 84 38 90 26 90" fill="none" {S}/>
+<path d="M44 78 L38 72 M34 86 L30 80" fill="none" stroke="{GOLD}" stroke-width="4" stroke-linecap="round"/>''',
+    # Sky-whale dreams: a whale swimming through the air.
+    'loom_isles_whale': f'''
+<path d="M12 54 C12 34 34 26 54 32 C68 36 76 46 80 52 C84 46 88 40 92 40 C90 50 90 60 92 68 C86 66 82 62 80 58 C74 70 56 78 38 76 C22 74 12 66 12 54 Z" fill="#8EC5FF" {S}/>
+<path d="M18 60 C30 66 48 66 62 60" fill="none" stroke="{LIGHT}" stroke-width="4" stroke-linecap="round"/>
+<circle cx="28" cy="48" r="3" fill="{INK}"/>
+<path d="M36 26 C34 18 40 14 38 8 M44 26 C46 20 50 18 50 12" fill="none" stroke="{LIGHT}" stroke-width="3" stroke-linecap="round"/>''',
+    # Upside-down garden dreams: flowers hanging from a floating rock.
+    'loom_isles_garden': f'''
+<path d="M10 18 L86 18 L72 36 L24 36 Z" fill="#C9B79C" {S}/>
+<path d="M34 36 L34 58 M62 36 L62 66" fill="none" {S}/>
+<circle cx="34" cy="64" r="8" fill="#FFB3D9" {S}/><circle cx="34" cy="64" r="3" fill="{GOLD}"/>
+<circle cx="62" cy="72" r="9" fill="#B8F0A0" {S}/><circle cx="62" cy="72" r="3" fill="{GOLD}"/>
+<path d="M24 10 C28 4 34 4 38 10" fill="none" stroke="#B8F0A0" stroke-width="4" stroke-linecap="round"/>''',
+    # Comet-riding dreams: a comet with a long tail.
+    'loom_isles_comet': f'''
+<path d="M8 86 C30 70 46 54 56 42 L66 52 C52 62 34 74 8 86 Z" fill="{GLOW}" opacity="0.9"/>
+<path d="M14 66 C30 56 42 48 52 40" fill="none" stroke="{GOLD}" stroke-width="3" stroke-linecap="round"/>
+<circle cx="66" cy="34" r="18" fill="{GOLD}" {S}/>
+<path d="M60 28 C62 24 66 22 70 22" fill="none" stroke="#FFFFFF" stroke-width="4" stroke-linecap="round"/>''',
+    # Aurora dreams: three ribbons of light.
+    'loom_isles_aurora': f'''
+<path d="M8 40 C24 20 40 52 56 32 C66 20 78 24 88 30" fill="none" stroke="#39D3A6" stroke-width="9" stroke-linecap="round"/>
+<path d="M8 58 C24 38 40 70 56 50 C66 38 78 42 88 48" fill="none" stroke="#6A7CFF" stroke-width="9" stroke-linecap="round"/>
+<path d="M8 76 C24 56 40 88 56 68 C66 56 78 60 88 66" fill="none" stroke="#C86BFA" stroke-width="9" stroke-linecap="round"/>''',
+    # Gentle-giant dreams: a big friendly face peeking over a hill.
+    'loom_isles_giant': f'''
+<path d="M14 66 C14 34 30 16 48 16 C66 16 82 34 82 66 Z" fill="#D9B8FF" {S}/>
+<path d="M34 44 C36 48 40 48 42 44 M54 44 C56 48 60 48 62 44" fill="none" {S}/>
+<path d="M40 56 C44 60 52 60 56 56" fill="none" {S}/>
+<path d="M6 82 C20 64 40 64 52 74 C64 64 80 66 90 82 Z" fill="#B8F0A0" {S}/>''',
+    # Moon-picnic dreams: a basket on a crescent moon.
+    'loom_isles_picnic': f'''
+<path d="M70 14 C44 14 26 36 30 60 C34 80 56 90 74 84 C52 82 40 64 44 44 C48 28 58 18 70 14 Z" fill="#FFF4C8" {S}/>
+<path d="M46 50 L80 50 L76 74 L50 74 Z" fill="#E8B07A" {S}/>
+<path d="M50 50 C50 36 76 36 76 50" fill="none" {S}/>
+<path d="M48 62 L78 62" stroke="{INK}" stroke-width="2"/>''',
+    # --------------------------------------------- Lantern Festival looms
+    # Paper lanterns: a round paper lantern.
+    'event_lantern_paper': f'''
+<path d="M48 6 L48 16" fill="none" {S}/>
+<path d="M36 16 L60 16 L60 22 L36 22 Z" fill="{INK}"/>
+<ellipse cx="48" cy="50" rx="30" ry="28" fill="#FFC27A" {S}/>
+<path d="M48 22 C36 34 36 66 48 78 C60 66 60 34 48 22 M26 40 L70 40 M24 60 L72 60" fill="none" stroke="{INK}" stroke-width="2"/>
+<path d="M36 78 L60 78 L60 84 L36 84 Z" fill="{INK}"/>
+<path d="M44 84 L44 92 M52 84 L52 92" stroke="#FF6F6F" stroke-width="3" stroke-linecap="round"/>''',
+    # River lanterns: a lantern floating on water.
+    'event_lantern_river': f'''
+<path d="M34 30 L62 30 L66 64 L30 64 Z" fill="#8FD8FF" {S}/>
+<path d="M40 40 C44 46 52 46 56 40" fill="none" stroke="{GLOW}" stroke-width="5" stroke-linecap="round"/>
+<path d="M26 64 L70 64 L64 72 L32 72 Z" fill="#E8B07A" {S}/>
+<path d="M8 80 C18 74 28 74 38 80 C48 86 58 86 68 80 C76 76 82 76 88 78" fill="none" {S}/>
+<circle cx="48" cy="20" r="5" fill="{GLOW}"/>''',
+    # Sky lanterns: a tall lantern rising with a flame.
+    'event_lantern_sky': f'''
+<path d="M30 14 L66 14 L60 70 L36 70 Z" fill="#FF9FB0" {S}/>
+<path d="M38 30 L58 30 M40 48 L56 48" fill="none" stroke="{INK}" stroke-width="2"/>
+<path d="M48 64 C42 72 44 80 48 84 C52 80 54 72 48 64 Z" fill="{GOLD}" {S}/>
+<circle cx="18" cy="30" r="3" fill="{GLOW}"/><circle cx="80" cy="44" r="3" fill="{GLOW}"/>''',
+    # Moon lanterns: a glowing moon-shaped lantern.
+    'event_lantern_moon': f'''
+<path d="M48 4 L48 14" fill="none" {S}/>
+<circle cx="48" cy="50" r="36" fill="{GLOW}" opacity="0.35"/>
+<circle cx="48" cy="50" r="28" fill="#FFF1A8" {S}/>
+<path d="M58 30 C46 32 38 44 42 56 C46 66 56 70 64 68 C54 76 38 72 32 60 C26 46 38 30 58 30 Z" fill="{GOLD}"/>
+<path d="M40 82 L56 82" stroke="{INK}" stroke-width="4" stroke-linecap="round"/>''',
+    # ------------------------------------------------------------ extras
+    # Dream shard: a glowing crystal shard (Moon Tree currency).
+    'cur_shard': f'''
+<path d="M48 6 L70 34 L58 90 L38 90 L26 34 Z" fill="#B8E8FF" {S}/>
+<path d="M26 34 L48 46 L70 34 M48 46 L48 90" fill="none" stroke="{INK}" stroke-width="2"/>
+<path d="M40 22 L46 14" fill="none" stroke="#FFFFFF" stroke-width="4" stroke-linecap="round"/>
+<circle cx="80" cy="16" r="3" fill="{GLOW}"/><circle cx="14" cy="60" r="2.5" fill="{GLOW}"/>''',
+    # Dream jar: a glass jar holding stars.
+    'dream_jar': f'''
+<path d="M30 10 L66 10 L66 20 L30 20 Z" fill="#E8B07A" {S}/>
+<path d="M32 20 C18 28 16 40 16 56 C16 76 28 88 48 88 C68 88 80 76 80 56 C80 40 78 28 64 20 Z" fill="{LIGHT}" fill-opacity="0.35" {S}/>
+<path d="M40 50 L43 57 L50 57 L45 62 L47 69 L40 65 L33 69 L35 62 L30 57 L37 57 Z" fill="{GOLD}"/>
+<path d="M60 62 L62 67 L67 67 L63 70 L65 75 L60 72 L55 75 L57 70 L53 67 L58 67 Z" fill="{GOLD}"/>
+<circle cx="58" cy="42" r="3" fill="{GLOW}"/><circle cx="30" cy="74" r="2.5" fill="{GLOW}"/>''',
 }
 
 # Launcher icon foreground (108 dp safe zone: keep art in the middle 66).

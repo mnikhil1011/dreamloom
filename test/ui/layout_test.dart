@@ -73,7 +73,7 @@ void main() {
       testWidgets('sheets and dialogs, $label', (tester) async {
         final h = AppHarness(save: busy());
         await h.pump(tester, width: w, textScale: s);
-        for (final tooltip in ['Settings', 'Achievements', 'Friends']) {
+        for (final tooltip in ['Settings', 'Journal', 'Friends']) {
           await tester.tap(find.byTooltip(tooltip));
           await h.settle(tester);
           expect(tester.takeException(), isNull, reason: tooltip);

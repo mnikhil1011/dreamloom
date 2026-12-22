@@ -4,22 +4,30 @@ import 'package:material_ui/material_ui.dart';
 import '../../app/game_controller.dart';
 import '../../app/theme.dart';
 import '../../config/balance.dart';
+import '../../config/towns.dart';
 import '../../core/number_format.dart';
 import '../../game/engine/economy.dart';
 import '../../game/engine/engine.dart';
 import '../widgets/common.dart';
 
 /// Asks before ending the night.
-Future<void> confirmDawn(BuildContext context, WidgetRef ref) async {
+Future<void> confirmDawn(
+  BuildContext context,
+  WidgetRef ref, {
+  int? town,
+}) async {
   final g = ref.read(gameProvider).game!;
   final gain = Economy.dawnGain(g);
+  final shards = Engine.shardsForDawn(g, ref.read(gameProvider.notifier).now);
+  final next = Towns.all[town ?? g.town];
   final ok = await showDialog<bool>(
     context: context,
     builder: (context) => AlertDialog(
       title: Text('End the night?', style: baloo(20, weight: 700)),
       content: Text(
-        'You’ll gain $gain moonstones. Your looms, helpers and upgrades will '
-        'reset; moonstones, stars and purchases stay.',
+        'You’ll gain $gain moonstones and $shards dream shards, and the next '
+        'night is in ${next.name}. Your looms, helpers and upgrades will '
+        'reset; moonstones, shards, cards, stars and purchases stay.',
         style: baloo(14),
       ),
       actions: [
@@ -35,7 +43,7 @@ Future<void> confirmDawn(BuildContext context, WidgetRef ref) async {
       ],
     ),
   );
-  if (ok == true) await ref.read(gameProvider.notifier).dawn();
+  if (ok == true) await ref.read(gameProvider.notifier).dawn(town: town);
 }
 
 /// Shown on return after more than a minute away.

@@ -4,6 +4,9 @@ import 'package:material_ui/material_ui.dart';
 import '../../app/game_controller.dart';
 import '../../app/theme.dart';
 import '../../game/engine/economy.dart';
+import '../widgets/content_widgets.dart';
+import '../widgets/home_overlay.dart';
+import '../widgets/murmur_ticker.dart';
 import '../widgets/top_bar.dart';
 import '../widgets/town_scene.dart';
 import '../widgets/tutorial_banner.dart';
@@ -92,6 +95,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
     final dawnReady = ref.watch(
       gameProvider.select((m) => Economy.canDawn(m.game!)),
     );
+    final claim = ref.watch(gameProvider.select((m) => Claimables.of(m.game!)));
     WidgetsBinding.instance.addPostFrameCallback((_) => _maybeShowDialog());
     final tabs = [
       const TownTab(),
@@ -105,6 +109,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
         child: Column(
           children: [
             const TopBar(),
+            const MurmurTicker(),
             // The town is the heart of the game: big on the Town tab,
             // smaller (but still alive) while shopping in other tabs.
             AnimatedContainer(
@@ -112,7 +117,16 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
               curve: Curves.easeOutCubic,
               height:
                   MediaQuery.sizeOf(context).height * (tab == 0 ? 0.46 : 0.22),
-              child: TownScene(animate: widget.animateScene),
+              // Lucid moments, the tide gauge and reveals float above the
+              // town in their own layer.
+              child: Stack(
+                children: [
+                  Positioned.fill(
+                    child: TownScene(animate: widget.animateScene),
+                  ),
+                  const Positioned.fill(child: HomeOverlay()),
+                ],
+              ),
             ),
             Expanded(
               child: DecoratedBox(
@@ -138,16 +152,22 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
         height: 64,
         onDestinationSelected: c.setTab,
         destinations: [
-          const NavigationDestination(
-            icon: Icon(Icons.nights_stay_rounded),
+          NavigationDestination(
+            icon: CountBadge(
+              count: claim.commissions,
+              child: const Icon(Icons.nights_stay_rounded),
+            ),
             label: 'Town',
           ),
           const NavigationDestination(
             icon: Icon(Icons.auto_awesome_rounded),
             label: 'Upgrades',
           ),
-          const NavigationDestination(
-            icon: Icon(Icons.bedtime_rounded),
+          NavigationDestination(
+            icon: CountBadge(
+              count: claim.cardsReady,
+              child: const Icon(Icons.bedtime_rounded),
+            ),
             label: 'Helpers',
           ),
           NavigationDestination(
