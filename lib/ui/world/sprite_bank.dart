@@ -233,6 +233,12 @@ class SpriteBank extends ChangeNotifier {
       _packs[id] = pack;
       _evictOverBudget();
       notifyListeners();
+    } catch (e) {
+      // A missing or corrupt asset, or a decode that failed for lack of
+      // memory: leave the pack unloaded (drawn as nothing) instead of
+      // throwing out of ensure(), which callers don't await. Not sent to
+      // Crashlytics, where uncaught errors count as fatal crashes.
+      debugPrint('Sprite pack "$id" failed to load: $e');
     } finally {
       _loading.remove(id);
     }
@@ -255,16 +261,27 @@ class SpriteBank extends ChangeNotifier {
     final colors = <ui.Image>[];
     final glows = <ui.Image?>[];
     final masks = <HitMask>[];
-    for (final s in members) {
-      final c = await _decode(s.colorAsset, ds, s);
-      colors.add(c);
-      glows.add(s.glow ? await _decode(s.glowAsset, ds, s) : null);
-      final data = await c.toByteData();
-      masks.add(
-        data == null
-            ? HitMask.solid()
-            : HitMask.fromRgba(data.buffer.asUint8List(), c.width, c.height),
-      );
+    try {
+      for (final s in members) {
+        final c = await _decode(s.colorAsset, ds, s);
+        colors.add(c);
+        glows.add(s.glow ? await _decode(s.glowAsset, ds, s) : null);
+        final data = await c.toByteData();
+        masks.add(
+          data == null
+              ? HitMask.solid()
+              : HitMask.fromRgba(data.buffer.asUint8List(), c.width, c.height),
+        );
+      }
+    } catch (_) {
+      // Free what was decoded before the failure.
+      for (final c in colors) {
+        c.dispose();
+      }
+      for (final g in glows) {
+        g?.dispose();
+      }
+      rethrow;
     }
     // Layout: colour, mirrored colour, sharp glow, soft glow.
     final pad = softGlowSigma * 2.5;
