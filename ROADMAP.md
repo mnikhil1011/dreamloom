@@ -114,3 +114,10 @@ Not scheduled; each needs a reason from analytics or player feedback first.
   before each minor release.
 - Regenerate store screenshots after any visible UI change
   (`CAPTURE_SCREENSHOTS=1 flutter test test/screenshots`).
+
+## After 1.3 (from the fun-gap research)
+- Night Flight: a 30-second mini-game (fly through the sky catching dreams).
+- Timers of different lengths: some actions take minutes, others hours or days.
+- Cosy decorations placed by the player that raise house pay.
+- Resident stories: 5 steps each, ending in a postcard collection.
+- Later: weather and seasons.
