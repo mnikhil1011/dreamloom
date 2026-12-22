@@ -114,6 +114,26 @@ enum PerkEffect {
 
   /// Lantern refill time x value.
   lanternRechargeMult,
+
+  // Minigames and companions (minigames.dart, companions.dart).
+
+  /// Added to every carrier's load (dreams per delivery).
+  carrierLoadAdd,
+
+  /// Bottle the Nightmare rewards x value.
+  bottleYieldMult,
+
+  /// Nightmare Run rewards x value.
+  runRewardMult,
+
+  /// Edge mist waits x value before it dims a station.
+  wardSecondsMult,
+
+  /// Nightmare essence from every source x value.
+  essenceMult,
+
+  /// Extra active companion slots.
+  companionSlots,
 }
 
 /// One effect with its value; [param] is a town or loom count when the
@@ -423,6 +443,15 @@ abstract final class MoonTree {
       tier: 7,
       perk: Perk(PerkEffect.cardMaxLevelAdd, 5),
       description: 'Helper cards can go 5 levels higher',
+      requires: ['help_desk2'],
+    ),
+    SkillNode(
+      id: 'help_kin',
+      name: 'Kindred spirits',
+      branch: SkillBranch.helpers,
+      tier: 7,
+      perk: Perk(PerkEffect.companionSlots, 1),
+      description: 'A second companion can walk with you',
       requires: ['help_desk2'],
     ),
     // ------------------------------------------------- Dawn and towns

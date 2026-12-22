@@ -6,6 +6,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../config/balance.dart';
 import '../config/collections.dart';
+import '../config/minigames.dart';
 import '../config/content.dart';
 import '../config/events.dart';
 import '../config/moon_tree.dart';
@@ -79,6 +80,12 @@ abstract final class StationEvents {
   static const momentTap = 'moment_tap';
   static const lessonSeen = 'lesson_seen';
   static const unlock = 'town_unlock';
+  static const minigameBuild = 'minigame_build';
+  static const minigameStart = 'minigame_start';
+  static const minigameFinish = 'minigame_finish';
+  static const companionHatch = 'companion_hatch';
+  static const companionActive = 'companion_active';
+  static const companionFeed = 'companion_feed';
 }
 
 enum RevealKind { card, dream, duplicate, goal }
@@ -722,6 +729,77 @@ class GameController extends Notifier<AppModel> {
   /// Waves a moment away (the merchant's offer, a townsperson).
   void dismissMoment(int seq) =>
       _apply((g) => Engine.dismissMoment(g, seq, _now));
+
+  // ------------------------------------------------------------ minigames
+
+  /// Builds minigame [id]'s building, or upgrades it.
+  void buildMinigame(String id) {
+    if (!_apply((g) => Engine.buildMinigame(g, id, _now))) return;
+    _feedback(Sfx.buy, strong: true);
+    _logStation(StationEvents.minigameBuild, {
+      'minigame_id': id,
+      'level': game.minigame(id).level,
+    });
+    unawaited(_save());
+  }
+
+  /// Uses a play of minigame [id]. False when refused (no plays left, a
+  /// cooldown, or a play already in progress: finish that one).
+  bool startMinigame(String id) {
+    if (!_apply((g) => Engine.startMinigame(g, id, _now))) return false;
+    _logStation(StationEvents.minigameStart, {'minigame_id': id});
+    // Saved at once, so a play can't be had twice by killing the app.
+    unawaited(_save());
+    return true;
+  }
+
+  /// Ends the play of minigame [id] with [score] and pays its tier, once.
+  MinigameResult? finishMinigame(String id, double score) {
+    final before = game;
+    final r = Engine.finishMinigame(before, id, score, _now);
+    if (identical(r.state, before)) return null;
+    _set(r.state);
+    if (r.tier == null) return r;
+    _revealCards(before, game, Rarity.rare);
+    _feedback(Sfx.collect, strong: r.tier == MinigameTier.gold);
+    _logStation(StationEvents.minigameFinish, {
+      'minigame_id': id,
+      'tier': r.tier!.name,
+    });
+    unawaited(_save());
+    return r;
+  }
+
+  // ----------------------------------------------------------- companions
+
+  /// Wakes the tamed nightmares whose night is over in the Companion Nook.
+  HatchResult? hatch() {
+    final r = Engine.hatch(game, _now);
+    if (r.woke.isEmpty) return null;
+    _set(r.state);
+    _feedback(Sfx.milestone, strong: true);
+    for (final id in r.woke) {
+      _logStation(StationEvents.companionHatch, {'companion_id': id});
+    }
+    unawaited(_save());
+    return r;
+  }
+
+  void setActiveCompanion(String id, {int slot = 0}) {
+    if (!_apply((g) => Engine.setActiveCompanion(g, id, slot: slot))) return;
+    _feedback(Sfx.tap);
+    _logStation(StationEvents.companionActive, {'companion_id': id});
+    unawaited(_save());
+  }
+
+  void feedCompanion(String id) {
+    if (!_apply((g) => Engine.feedCompanion(g, id))) return;
+    _feedback(Sfx.buy);
+    _logStation(StationEvents.companionFeed, {
+      'companion_id': id,
+      'level': game.companions.levelOf(id),
+    });
+  }
 
   // -------------------------------------------------------------- lessons
 

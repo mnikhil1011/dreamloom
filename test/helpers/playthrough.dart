@@ -1,5 +1,6 @@
 import 'package:dreamloom/app/game_controller.dart';
 import 'package:dreamloom/config/balance.dart';
+import 'package:dreamloom/config/stations.dart';
 import 'package:dreamloom/game/engine/economy.dart';
 import 'package:dreamloom/game/engine/engine.dart';
 import 'package:dreamloom/game/model/game_state.dart';
@@ -25,7 +26,7 @@ Future<Duration> runPlaythrough(
     if (Engine.canBuy(h.game, 0, BuyMode.x1)) {
       await h.tap(tester, 'buy-0');
     } else {
-      h.c.tapLoom(0);
+      _tapAll(h);
       await h.play(tester, const Duration(milliseconds: 1100));
     }
   }
@@ -103,11 +104,15 @@ Future<Duration> runPlaythrough(
   return h.clock.now().difference(started);
 }
 
+/// One hand cycle wherever there is no keeper: the well, the looms and
+/// the Post.
 void _tapAll(AppHarness h) {
+  h.c.tapWell();
   for (var i = 0; i < h.game.looms.length; i++) {
     final l = h.game.looms[i];
     if (l.owned && !l.hasHelper && !l.running) h.c.tapLoom(i);
   }
+  h.c.tapPost();
 }
 
 /// Buys the cheapest next level among looms up to [maxIndex] while it
@@ -134,6 +139,27 @@ void _greedyLevels(AppHarness h, {int maxIndex = 7, double reserve = 0}) {
 /// Helpers and upgrades first when affordable, then unlock the next loom,
 /// then spread levels.
 void _greedy(AppHarness h) {
+  final now = h.clock.now();
+  for (final id in keeperStations) {
+    h.c.hireKeeper(id);
+  }
+  for (final id in flowStations) {
+    h.c.useKeeperSkill(id);
+  }
+  // Keep the well and the Post ahead of the looms.
+  for (var guard = 0; guard < 200; guard++) {
+    final slow = Engine.stationRates(h.game, now).bottleneck;
+    if (slow == StationId.looms) break;
+    final before = h.game;
+    if (slow == StationId.post &&
+        (StationRules.carrierCost(h.game) ?? double.infinity) <
+            (StationRules.levelCost(h.game, slow) ?? double.infinity)) {
+      h.c.buyCarrier();
+    } else {
+      h.c.upgradeStation(slow);
+    }
+    if (identical(before, h.game)) break;
+  }
   for (var i = 0; i < h.game.looms.length; i++) {
     if (Engine.canHire(h.game, i)) h.c.hireHelper(i);
     if (Engine.canBuyLoomUpgrade(h.game, i)) h.c.buyLoomUpgrade(i);

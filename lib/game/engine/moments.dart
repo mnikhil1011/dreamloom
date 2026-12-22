@@ -8,6 +8,7 @@ import 'commissions.dart';
 import 'dream_jar.dart';
 import 'economy.dart';
 import 'lucid_moments.dart';
+import 'minigames.dart';
 import 'pipeline.dart';
 import 'rewards.dart';
 import 'seeded.dart';
@@ -392,6 +393,7 @@ abstract final class MomentRules {
           ),
           Seeded.hash(m.seq, 6),
         );
+        next = MinigameRules.addEssence(next, Stations.mistEssence * share);
       case MomentKind.nightmare || MomentKind.lucid:
         return s;
     }

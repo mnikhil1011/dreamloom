@@ -159,9 +159,9 @@ abstract final class Stations {
   /// level multiplies the station's rate by [keeperLevelBonus]. Keepers and
   /// their levels are kept through Dawn and across towns.
   static const double keeperTrainBaseCost = 15;
-  static const double keeperTrainGrowth = 12;
+  static const double keeperTrainGrowth = 6;
   static const double keeperLevelBonus = 1.2;
-  static const int maxKeeperLevel = 10;
+  static const int maxKeeperLevel = 25;
 
   // --------------------------------------------------------- keeper skills
   /// Well surge, Loom rush and Post express: x[skillMultiplier] for
@@ -266,6 +266,9 @@ abstract final class Stations {
   static const double mistDim = 0.75;
   static const int mistShards = 1;
   static const int mistStarsEvery = 3;
+
+  /// Nightmare essence a chased mist creature leaves.
+  static const double mistEssence = 1;
   static const double wardenShare = 0.5;
 
   /// Moon Gate: Dawn shards +10% per level above 1.

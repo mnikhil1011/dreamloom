@@ -1,12 +1,13 @@
 import 'dart:math' as math;
 
 import '../../config/collections.dart';
+import '../../config/companions.dart';
 import '../../config/moon_tree.dart';
 import '../../config/stations.dart';
 import '../model/game_state.dart';
 
-/// Combines the perks of owned Moon Tree nodes and completed rare-dream
-/// sets. Multiplier effects multiply (1 when none); the rest add (0).
+/// Combines the perks of owned Moon Tree nodes, completed rare-dream
+/// sets, finished research and active companions. Multiplier effects multiply (1 when none); the rest add (0).
 abstract final class Perks {
   static const Set<PerkEffect> _multipliers = {
     PerkEffect.incomeMult,
@@ -30,6 +31,10 @@ abstract final class Perks {
     PerkEffect.skillDurationMult,
     PerkEffect.stockCapMult,
     PerkEffect.lanternRechargeMult,
+    PerkEffect.bottleYieldMult,
+    PerkEffect.runRewardMult,
+    PerkEffect.wardSecondsMult,
+    PerkEffect.essenceMult,
   };
 
   static bool isMultiplier(PerkEffect e) => _multipliers.contains(e);
@@ -87,7 +92,8 @@ abstract final class Perks {
     final hit = _bySkills[s.skills];
     if (hit != null &&
         identical(hit.collection, s.collection) &&
-        identical(hit.research, s.research.done)) {
+        identical(hit.research, s.research.done) &&
+        identical(hit.companions, s.companions)) {
       return hit;
     }
     final perks = <Perk>[
@@ -96,6 +102,8 @@ abstract final class Perks {
       for (final set in completedSets(s)) set.bonus,
       for (final id in s.research.done)
         if (Research.byId[id] case final r?) r.perk,
+      for (final id in s.companions.active)
+        ...Companions.perksAt(id, s.companions.levelOf(id)),
     ];
     final totals = <PerkEffect, double>{};
     for (final p in perks) {
@@ -103,17 +111,30 @@ abstract final class Perks {
       final prev = totals[p.effect] ?? (mult ? 1.0 : 0.0);
       totals[p.effect] = mult ? prev * p.value : prev + p.value;
     }
-    final cache = _PerkCache(s.collection, s.research.done, perks, totals);
+    final cache = _PerkCache(
+      s.collection,
+      s.research.done,
+      s.companions,
+      perks,
+      totals,
+    );
     _bySkills[s.skills] = cache;
     return cache;
   }
 }
 
 class _PerkCache {
-  _PerkCache(this.collection, this.research, this.perks, this.totals);
+  _PerkCache(
+    this.collection,
+    this.research,
+    this.companions,
+    this.perks,
+    this.totals,
+  );
 
   final Set<String> collection;
   final Set<String> research;
+  final CompanionsState companions;
   final List<Perk> perks;
   final Map<PerkEffect, double> totals;
 }

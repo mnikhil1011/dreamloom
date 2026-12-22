@@ -59,6 +59,52 @@ GameState _rich() => gameWithLooms(level: 40, helpers: true).copyWith(
     goalsReached: 1,
   ),
   invite: const InviteState(myCode: 'DREAM-ABCD', friendsRewarded: 2),
+  porch: 25,
+  unlocked: const {'well', 'loom', 'post', 'works', 'market', 'edge'},
+  seenLessons: const {'well', 'loom'},
+  research: const ResearchState(
+    done: {'res_buckets'},
+    activeId: 'res_satchels',
+    startMs: 1,
+    endMs: 2,
+  ),
+  moments: const MomentBoard(
+    active: [
+      MapMoment(seq: 2, kind: MomentKind.jammedLoom, untilMs: 9, target: 101),
+      MapMoment(seq: 3, kind: MomentKind.merchant, untilMs: 9, price: 5),
+    ],
+    nextMs: 4,
+    seq: 3,
+  ),
+  minigames: const {
+    'nightmare_run': MinigameState(level: 2, plays: 1, rechargeMs: 5),
+    'bottle': MinigameState(level: 1, startedMs: 3, best: 4),
+  },
+  companions: const CompanionsState(
+    levels: {'puddlemoth': 2, 'boo_hum': 1},
+    active: ['puddlemoth'],
+    nook: [7],
+    hatched: 3,
+    essence: 12,
+  ),
+  stations: {
+    for (final id in StationId.values)
+      id: StationState(
+        level: 3,
+        keeper: true,
+        keeperLevel: 2,
+        stock: 4,
+        carriers: 2,
+        speed: 1,
+        skillEndMs: 1,
+        skillReadyMs: 2,
+        boostEndMs: 3,
+        tracks: const [2, 1, 1],
+        runEndMs: 4,
+        choice: 1,
+        meter: 0.5,
+      ),
+  },
 );
 
 /// Every number anywhere in [v] (a JSON-like tree).
@@ -108,6 +154,42 @@ void _play(GameState s, DateTime now) {
   }
   Engine.claimableAchievements(g);
   Engine.murmur(g, now);
+  Engine.stationRates(g, now);
+  Engine.nextUnlock(g);
+  Engine.districts(g);
+  Engine.lessonDue(g, now);
+  Engine.workers(g);
+  g = Engine.tapWell(g, now);
+  g = Engine.tapPost(g, now);
+  g = Engine.runLine(g, now);
+  for (final id in StationId.values) {
+    g = Engine.buyStationLevel(g, id, now);
+    g = Engine.hireKeeper(g, id, now);
+    g = Engine.trainKeeper(g, id, now);
+    g = Engine.useKeeperSkill(g, id, now);
+    g = Engine.lightLantern(g, id, now);
+  }
+  g = Engine.buyCarrier(g, now);
+  g = Engine.buySpeed(g, now);
+  for (final m in Machine.values) {
+    g = Engine.buyMachine(g, m, now);
+  }
+  g = Engine.setFeatured(g, 1);
+  g = Engine.startResearch(g, 'res_buckets', now);
+  g = Engine.rushResearch(g, now);
+  for (final m in Engine.moments(g, now)) {
+    g = Engine.tapMoment(g, m.seq, now);
+  }
+  for (final id in ['nightmare_run', 'bottle']) {
+    g = Engine.buildMinigame(g, id, now);
+    g = Engine.startMinigame(g, id, now);
+    g = Engine.finishMinigame(g, id, 500, now).state;
+  }
+  g = Engine.hatch(g, now).state;
+  for (final id in g.companions.levels.keys) {
+    g = Engine.feedCompanion(g, id);
+    g = Engine.setActiveCompanion(g, id);
+  }
   g = Engine.dawn(g, now);
   Engine.tick(g, 1, now, rng);
   encodeSave(g);
@@ -366,8 +448,19 @@ void main() {
         case 5:
           return (r.nextDouble() - 0.5) * math.pow(10, r.nextInt(40));
         case 6:
-          return const ['', 'x', 'lantern_2027', 'flying', 'inc_warm'][r
-              .nextInt(5)];
+          return const [
+            '',
+            'x',
+            'lantern_2027',
+            'flying',
+            'inc_warm',
+            'well',
+            'post',
+            'nightmare_run',
+            'puddlemoth',
+            'res_buckets',
+            'merchant',
+          ][r.nextInt(11)];
         case 7:
           return '${r.nextInt(1000)}';
         case 8:

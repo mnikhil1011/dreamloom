@@ -12,6 +12,35 @@ import 'rewards.dart';
 import 'seeded.dart';
 import 'unlocks.dart';
 
+/// A worker on the map, for its badge and look: a station keeper, a
+/// carrier, a loom helper.
+class WorkerView {
+  const WorkerView({
+    required this.station,
+    required this.name,
+    required this.level,
+    required this.rarity,
+    required this.outfit,
+    this.loom = -1,
+  });
+
+  final StationId station;
+
+  /// For loom helpers: which loom (else -1).
+  final int loom;
+  final String name;
+
+  /// Keeper level (helpers: their card's level, 0 without a card).
+  final int level;
+
+  /// The scarf colour: the best helper card rarity in town (or the loom's
+  /// own card), null without one.
+  final Rarity? rarity;
+
+  /// New looks at levels 5, 10 and 25: 0 to 3.
+  final int outfit;
+}
+
 /// Station actions: hand cycles, levels, carriers, machines, keepers,
 /// keeper skills, lanterns, the Market's featured dream and Library
 /// research. Refused actions return the same state object.
@@ -492,6 +521,57 @@ abstract final class StationRules {
       research: r.copyWith(done: {...r.done, id}, clearActive: true),
       stats: s.stats.copyWith(researchDone: s.stats.researchDone + 1),
     );
+  }
+
+  // -------------------------------------------------------------- workers
+
+  /// Every worker on the map with its level and card rarity.
+  static List<WorkerView> workers(GameState s) {
+    final cards = Pipeline.townCards(s);
+    final town = cards.levels > 0 ? Rarity.values[cards.rarity] : null;
+    int outfit(int l) => l >= 25
+        ? 3
+        : l >= 10
+        ? 2
+        : l >= 5
+        ? 1
+        : 0;
+    return [
+      for (final id in keeperStations)
+        if (s.station(id).keeper)
+          WorkerView(
+            station: id,
+            name: Stations.keeperName[id]!,
+            level: s.station(id).keeperLevel,
+            rarity: town,
+            outfit: outfit(s.station(id).keeperLevel),
+          ),
+      for (var i = 0; i < Pipeline.carriers(s); i++)
+        WorkerView(
+          station: StationId.post,
+          name: 'Carrier',
+          level: math.max(1, s.post.speed + 1),
+          rarity: town,
+          outfit: outfit(s.post.speed + 1),
+          loom: -1,
+        ),
+      for (var i = 0; i < s.looms.length; i++)
+        if (s.looms[i].hasHelper)
+          () {
+            final card = s.cards[Economy.loomDef(s, i).id];
+            final level = card?.level ?? 0;
+            return WorkerView(
+              station: StationId.looms,
+              loom: i,
+              name: 'Helper',
+              level: level,
+              rarity: card == null || card.level <= 0
+                  ? null
+                  : Rarity.values[card.rarity],
+              outfit: outfit(level),
+            );
+          }(),
+    ];
   }
 
   // ----------------------------------------------------------------- tick

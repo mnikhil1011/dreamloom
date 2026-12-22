@@ -148,8 +148,12 @@ abstract final class Pipeline {
   );
 
   /// Dreams one carrier takes per round.
-  static double carrierLoad(GameState s) =>
-      postOpen(s) ? _loadAtLevel(s, postLevel(s)) : 0;
+  static double carrierLoad(GameState s) => postOpen(s)
+      ? clampValue(
+          _loadAtLevel(s, postLevel(s)) +
+              Perks.value(s, PerkEffect.carrierLoadAdd),
+        )
+      : 0;
 
   /// Seconds per delivery round.
   static double tripSeconds(GameState s) =>
@@ -343,7 +347,10 @@ abstract final class Pipeline {
       if (!hit) continue;
       if (m.kind == MomentKind.jammedLoom) f *= Moments.jamFactor;
       if (m.kind == MomentKind.mist &&
-          ms - m.sinceMs >= Stations.mistGraceSeconds * 1000) {
+          ms - m.sinceMs >=
+              Stations.mistGraceSeconds *
+                  1000 *
+                  Perks.value(s, PerkEffect.wardSecondsMult)) {
         f *= Stations.mistDim;
       }
     }

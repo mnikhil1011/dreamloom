@@ -12,12 +12,14 @@ import '../../core/number_format.dart';
 import '../model/game_state.dart';
 import 'achievements.dart';
 import 'commissions.dart';
+import 'companions.dart';
 import 'dream_jar.dart';
 import 'economy.dart';
 import 'events.dart';
 import 'helper_cards.dart';
 import 'lessons.dart';
 import 'lucid_moments.dart';
+import 'minigames.dart';
 import 'missions.dart';
 import 'moments.dart';
 import 'moon_tree.dart';
@@ -33,11 +35,13 @@ import 'unlocks.dart';
 
 export 'achievements.dart' show AchievementRules;
 export 'commissions.dart' show CommissionRules;
+export 'companions.dart' show CompanionRules, HatchResult;
 export 'dream_jar.dart' show DreamJarRules;
 export 'events.dart' show EventRules;
 export 'helper_cards.dart' show HelperCards;
 export 'lessons.dart' show LessonRules;
 export 'lucid_moments.dart' show LucidMoments;
+export 'minigames.dart' show MinigameRules, MinigameResult;
 export 'missions.dart' show MissionRules;
 export 'moments.dart' show MomentRules, MomentView;
 export 'moon_tree.dart' show SkillRules;
@@ -46,7 +50,7 @@ export 'perks.dart' show Perks;
 export 'pipeline.dart' show Pipeline, StationRates, FlowRun;
 export 'rare_dreams.dart' show RareDreams;
 export 'rewards.dart' show Rewards;
-export 'stations.dart' show StationRules;
+export 'stations.dart' show StationRules, WorkerView;
 export 'town_rules.dart' show TownRules;
 export 'unlocks.dart' show UnlockRules, UnlockProgress, DistrictView;
 
@@ -191,6 +195,7 @@ abstract final class Engine {
     next = addEarnings(next, earned);
     next = UnlockRules.update(next);
     next = StationRules.tick(next, dt, now);
+    next = MinigameRules.tick(next, now);
     next = _tickNightmares(next, dt, rng);
     next = _tickContent(
       next,
@@ -223,7 +228,13 @@ abstract final class Engine {
     next = RareDreams.tick(RareDreams.addMeter(next, loomSeconds), rng);
     // Lucid bubbles float from the Lantern Workshop; commissions are
     // pinned to the Request Board.
-    if (UnlockRules.isOpen(next, 'lantern')) {
+    // A due bubble waits while a map moment is out (they never stack).
+    final ms = now.millisecondsSinceEpoch;
+    final mapBusy = next.moments.active.any(
+      (m) => m.kind != MomentKind.parade && m.untilMs > ms,
+    );
+    if (UnlockRules.isOpen(next, 'lantern') &&
+        !(mapBusy && ms >= next.lucid.nextMs)) {
       next = LucidMoments.tick(next, now, rng);
     }
     next = CommissionRules.addProduced(next, perLoom);
@@ -279,6 +290,10 @@ abstract final class Engine {
     }
     final timer = s.nightmareTimer - dt;
     if (timer > 0) return s.copyWith(nightmareTimer: timer);
+    // A due nightmare waits while a map moment is out (no stacking).
+    if (s.moments.active.any((m) => m.kind != MomentKind.parade)) {
+      return s.copyWith(nightmareTimer: 0);
+    }
     return s.copyWith(
       nightmareLeft: Balance.nightmareLifetimeSeconds,
       nightmareCount: s.nightmareCount + 1,
@@ -503,6 +518,7 @@ abstract final class Engine {
       ),
     );
     next = StationRules.nightStart(next);
+    next = CompanionRules.wakeAtDawn(next, now);
     final boost = Perks.value(next, PerkEffect.startBoostMinutes);
     if (boost > 0) next = addBoost(next, now, boost / 60);
     return next;
@@ -738,6 +754,36 @@ abstract final class Engine {
 
   static GameState markLessonSeen(GameState s, String id) =>
       LessonRules.markSeen(s, id);
+
+  // ------------------------------------------------------------ workers
+
+  static List<WorkerView> workers(GameState s) => StationRules.workers(s);
+
+  // ---------------------------------------------------------- minigames
+
+  static GameState buildMinigame(GameState s, String id, DateTime now) =>
+      MinigameRules.build(s, id, now);
+
+  static GameState startMinigame(GameState s, String id, DateTime now) =>
+      MinigameRules.start(s, id, now);
+
+  static MinigameResult finishMinigame(
+    GameState s,
+    String id,
+    double score,
+    DateTime now,
+  ) => MinigameRules.finish(s, id, score, now);
+
+  // --------------------------------------------------------- companions
+
+  static HatchResult hatch(GameState s, DateTime now) =>
+      CompanionRules.hatch(s, now);
+
+  static GameState setActiveCompanion(GameState s, String id, {int slot = 0}) =>
+      CompanionRules.setActive(s, id, slot: slot);
+
+  static GameState feedCompanion(GameState s, String id) =>
+      CompanionRules.feed(s, id);
 
   // --------------------------------------------------------- map moments
 

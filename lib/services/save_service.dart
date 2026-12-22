@@ -96,10 +96,11 @@ Map<String, Object?> migrateV2ToV3(Map<String, Object?> json) {
     );
   }
   s = UnlockRules.update(s);
-  if (helpers)
+  if (helpers) {
     s = s.copyWith(
       unlocked: {...s.unlocked, 'well_keeper', 'loom_helper', 'postmaster'},
     );
+  }
   final known = <String>{
     'well',
     'loom',

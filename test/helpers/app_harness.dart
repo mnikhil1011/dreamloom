@@ -18,6 +18,8 @@ import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 
+import 'fixtures.dart' show withTown;
+
 final DateTime appStart = DateTime(2027, 3, 10, 12);
 
 /// A game past the tutorial with the daily chest already claimed today, so
@@ -46,7 +48,11 @@ class AppHarness {
     this.cloud = const NoCloudSave(),
   }) : clock = FakeClock(appStart),
        billing = billing ?? FakeBilling(),
-       saveService = MemorySaveService(save == null ? null : encodeSave(save)),
+       // Saves written by tests get the stations their looms need (see
+       // withTown), so helper looms earn as they did before stations.
+       saveService = MemorySaveService(
+         save == null ? null : encodeSave(withTown(save)),
+       ),
        invites = invites ?? FakeInviteService(),
        consent = consent ?? FakeConsent();
 

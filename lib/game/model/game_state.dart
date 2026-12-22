@@ -4,9 +4,11 @@ import '../../config/moon_tree.dart';
 import '../../config/stations.dart';
 import '../../config/towns.dart';
 import 'content_state.dart';
+import 'extras_state.dart';
 import 'station_state.dart';
 
 export 'content_state.dart';
+export 'extras_state.dart';
 export 'station_state.dart';
 
 /// The save format version written by this build. Bump it and add a
@@ -621,7 +623,10 @@ class GameState {
     Set<String>? seenLessons,
     this.research = const ResearchState(),
     this.moments = const MomentBoard(),
-  }) : stations = stations ?? _emptyStations,
+    Map<String, MinigameState>? minigames,
+    this.companions = const CompanionsState(),
+  }) : minigames = minigames ?? const {},
+       stations = stations ?? _emptyStations,
        unlocked = unlocked ?? const {},
        seenLessons = seenLessons ?? const {},
        grantedTokens = grantedTokens ?? const {},
@@ -777,6 +782,14 @@ class GameState {
   final ResearchState research;
   final MomentBoard moments;
 
+  /// Minigame buildings and plays, by minigame id.
+  final Map<String, MinigameState> minigames;
+
+  /// Companions and nightmare essence.
+  final CompanionsState companions;
+
+  MinigameState minigame(String id) => minigames[id] ?? const MinigameState();
+
   StationState station(StationId id) => stations[id] ?? const StationState();
   StationState get well => station(StationId.well);
   StationState get post => station(StationId.post);
@@ -845,6 +858,8 @@ class GameState {
     Set<String>? seenLessons,
     ResearchState? research,
     MomentBoard? moments,
+    Map<String, MinigameState>? minigames,
+    CompanionsState? companions,
   }) => GameState(
     schemaVersion: schemaVersion ?? this.schemaVersion,
     looms: looms ?? this.looms,
@@ -902,6 +917,8 @@ class GameState {
     seenLessons: seenLessons ?? this.seenLessons,
     research: research ?? this.research,
     moments: moments ?? this.moments,
+    minigames: minigames ?? this.minigames,
+    companions: companions ?? this.companions,
   );
 
   /// Returns a copy with station [id] replaced.
@@ -976,6 +993,8 @@ class GameState {
     'seenLessons': seenLessons.toList()..sort(),
     'research': research.toJson(),
     'moments': moments.toJson(),
+    'minigames': {for (final e in minigames.entries) e.key: e.value.toJson()},
+    'companions': companions.toJson(),
   };
 
   /// Reads a save already migrated to [currentSchemaVersion]. Missing or
@@ -1077,6 +1096,8 @@ class GameState {
       seenLessons: _known(json['seenLessons'], Lessons.byId.containsKey),
       research: ResearchState.fromJson(sub('research')),
       moments: MomentBoard.fromJson(sub('moments')),
+      minigames: readMinigames(json['minigames']),
+      companions: CompanionsState.fromJson(sub('companions')),
     );
   }
 }
