@@ -140,19 +140,24 @@ class _EventScreenState extends ConsumerState<EventScreen> {
         foregroundColor: Palette.text,
         title: Text(e?.name ?? 'Festival', style: baloo(20, weight: 800)),
       ),
-      body: ReadableWidth(
-        child: e == null
-            ? Center(
-                child: Padding(
-                  padding: const EdgeInsets.all(24),
-                  child: Text(
-                    'The festival is over. Thank you for every lantern!',
-                    textAlign: TextAlign.center,
-                    style: baloo(16),
+      // Side insets: a landscape navigation bar or a camera cutout.
+      body: SafeArea(
+        top: false,
+        bottom: false,
+        child: ReadableWidth(
+          child: e == null
+              ? Center(
+                  child: Padding(
+                    padding: const EdgeInsets.all(24),
+                    child: Text(
+                      'The festival is over. Thank you for every lantern!',
+                      textAlign: TextAlign.center,
+                      style: baloo(16),
+                    ),
                   ),
-                ),
-              )
-            : _body(g, e, now),
+                )
+              : _body(g, e, now),
+        ),
       ),
     );
   }
@@ -164,7 +169,10 @@ class _EventScreenState extends ConsumerState<EventScreen> {
     final rate = EventRules.automatedRate(e, p);
     return ListView(
       key: const Key('event-list'),
-      padding: const EdgeInsets.all(12),
+      // Edge to edge: the last goal scrolls clear of the navigation bar.
+      padding:
+          const EdgeInsets.all(12) +
+          EdgeInsets.only(bottom: MediaQuery.paddingOf(context).bottom),
       children: [
         Text(e.blurb, style: baloo(13, color: Palette.textDim)),
         const SizedBox(height: 10),

@@ -171,93 +171,101 @@ class _MoonTreeScreenState extends ConsumerState<MoonTreeScreen>
           ),
         ],
       ),
-      body: ReadableWidth(
-        child: Column(
-          children: [
-            ShrinkToFit(
-              maxFraction: 0.25,
-              child: Padding(
-                padding: const EdgeInsets.fromLTRB(16, 4, 16, 8),
-                child: Column(
-                  children: [
-                    Text(
-                      open
-                          ? '$owned of ${MoonTree.nodes.length} grown · ${SkillRules.shardsToComplete(g)} shards to bloom fully'
-                          : 'The Moon Tree opens after your first Dawn.',
-                      key: const Key('tree-summary'),
-                      textAlign: TextAlign.center,
-                      style: baloo(13, color: Palette.textDim),
-                    ),
-                    const SizedBox(height: 6),
-                    SoftBar(value: owned / MoonTree.nodes.length),
-                    const SizedBox(height: 8),
-                    Wrap(
-                      alignment: WrapAlignment.center,
-                      spacing: 10,
-                      runSpacing: 4,
-                      children: [
-                        for (final b in SkillBranch.values)
-                          Row(
-                            mainAxisSize: MainAxisSize.min,
-                            children: [
-                              Icon(b.icon, size: 14, color: b.color),
-                              const SizedBox(width: 3),
-                              Text(
-                                b.label,
-                                style: baloo(12, weight: 700, color: b.color),
-                              ),
-                            ],
-                          ),
-                      ],
-                    ),
-                  ],
+      body: SafeArea(
+        top: false,
+        bottom: false,
+        child: ReadableWidth(
+          child: Column(
+            children: [
+              ShrinkToFit(
+                maxFraction: 0.25,
+                child: Padding(
+                  padding: const EdgeInsets.fromLTRB(16, 4, 16, 8),
+                  child: Column(
+                    children: [
+                      Text(
+                        open
+                            ? '$owned of ${MoonTree.nodes.length} grown · ${SkillRules.shardsToComplete(g)} shards to bloom fully'
+                            : 'The Moon Tree opens after your first Dawn.',
+                        key: const Key('tree-summary'),
+                        textAlign: TextAlign.center,
+                        style: baloo(13, color: Palette.textDim),
+                      ),
+                      const SizedBox(height: 6),
+                      SoftBar(value: owned / MoonTree.nodes.length),
+                      const SizedBox(height: 8),
+                      Wrap(
+                        alignment: WrapAlignment.center,
+                        spacing: 10,
+                        runSpacing: 4,
+                        children: [
+                          for (final b in SkillBranch.values)
+                            Row(
+                              mainAxisSize: MainAxisSize.min,
+                              children: [
+                                Icon(b.icon, size: 14, color: b.color),
+                                const SizedBox(width: 3),
+                                Text(
+                                  b.label,
+                                  style: baloo(12, weight: 700, color: b.color),
+                                ),
+                              ],
+                            ),
+                        ],
+                      ),
+                    ],
+                  ),
                 ),
               ),
-            ),
-            Expanded(
-              child: LayoutBuilder(
-                builder: (context, box) {
-                  final layout = TreeLayout(box.maxWidth);
-                  return SingleChildScrollView(
-                    key: const Key('tree-scroll'),
-                    reverse: true,
-                    child: SizedBox(
-                      width: box.maxWidth,
-                      height: layout.height,
-                      child: Stack(
-                        children: [
-                          Positioned.fill(
-                            child: RepaintBoundary(
-                              child: CustomPaint(
-                                painter: _TreePainter(layout, g.skills),
+              Expanded(
+                child: LayoutBuilder(
+                  builder: (context, box) {
+                    final layout = TreeLayout(box.maxWidth);
+                    return SingleChildScrollView(
+                      key: const Key('tree-scroll'),
+                      reverse: true,
+                      // Edge to edge: the trunk sits above the nav bar.
+                      padding: EdgeInsets.only(
+                        bottom: MediaQuery.paddingOf(context).bottom,
+                      ),
+                      child: SizedBox(
+                        width: box.maxWidth,
+                        height: layout.height,
+                        child: Stack(
+                          children: [
+                            Positioned.fill(
+                              child: RepaintBoundary(
+                                child: CustomPaint(
+                                  painter: _TreePainter(layout, g.skills),
+                                ),
                               ),
                             ),
-                          ),
-                          for (final n in MoonTree.nodes)
-                            _positioned(layout, n, g),
-                          if (_burstAt != null)
-                            Positioned.fill(
-                              child: IgnorePointer(
-                                child: AnimatedBuilder(
-                                  animation: _burst,
-                                  builder: (context, _) => CustomPaint(
-                                    painter: _BurstPainter(
-                                      layout.at(_burstAt!),
-                                      _burst.value,
-                                      MoonTree.byId[_burstAt!]!.branch.color,
+                            for (final n in MoonTree.nodes)
+                              _positioned(layout, n, g),
+                            if (_burstAt != null)
+                              Positioned.fill(
+                                child: IgnorePointer(
+                                  child: AnimatedBuilder(
+                                    animation: _burst,
+                                    builder: (context, _) => CustomPaint(
+                                      painter: _BurstPainter(
+                                        layout.at(_burstAt!),
+                                        _burst.value,
+                                        MoonTree.byId[_burstAt!]!.branch.color,
+                                      ),
                                     ),
                                   ),
                                 ),
                               ),
-                            ),
-                        ],
+                          ],
+                        ),
                       ),
-                    ),
-                  );
-                },
+                    );
+                  },
+                ),
               ),
-            ),
-          ],
+            ],
+          ),
         ),
       ),
     );

@@ -16,7 +16,7 @@ class CreditsScreen extends StatelessWidget {
     body: FutureBuilder<String>(
       future: DefaultAssetBundle.of(context).loadString('CREDITS.md'),
       builder: (context, snap) => SingleChildScrollView(
-        padding: const EdgeInsets.all(16),
+        padding: const EdgeInsets.all(16) + MediaQuery.paddingOf(context),
         child: ReadableWidth(
           child: Text(
             (snap.data ?? '').replaceAll('#', '').trim(),
