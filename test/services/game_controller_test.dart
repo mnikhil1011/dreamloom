@@ -1207,6 +1207,29 @@ void main() {
       }
       expect(c.tickerRunning, isFalse, reason: 'a timer leaked');
     });
+
+    test('sent to the background while loading: the ticker stays off and '
+        'the game is saved', () async {
+      final save = _SlowLoad(encodeSave(readyGame(start)));
+      final container = ProviderContainer(
+        overrides: [
+          servicesProvider.overrideWithValue(
+            Services.fake(clock: FakeClock(start), save: save, autoTick: true),
+          ),
+        ],
+      );
+      final c = container.read(gameProvider.notifier);
+      final starting = c.start();
+      await c.onPause();
+      save.finish();
+      await starting;
+      expect(c.tickerRunning, isFalse, reason: 'ticking in the background');
+      final saves = save.saves;
+      c.onResume();
+      expect(c.tickerRunning, isTrue);
+      expect(saves, greaterThan(0), reason: 'the pause save was skipped');
+      container.dispose();
+    });
   });
 }
 

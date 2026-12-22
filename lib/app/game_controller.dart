@@ -188,6 +188,11 @@ class GameController extends Notifier<AppModel> {
   /// the state (Riverpod throws) or start timers.
   bool _disposed = false;
 
+  /// The app is in the background (a pause came, no resume since). Also
+  /// tracked before the save has loaded, so a pause during start-up isn't
+  /// lost.
+  bool _inBackground = false;
+
   /// A rewarded ad is loading or on screen. Further ad requests (a double
   /// tap, or a second button while the first ad loads) are ignored, so the
   /// player never sits through an ad that can't pay out.
@@ -246,12 +251,14 @@ class GameController extends Notifier<AppModel> {
     _lastTick = now;
     _lastSave = now;
     state = state.copyWith(showChest: _chestReady());
-    if (result.state == null) await _save();
+    // Sent to the background while loading: that pause found nothing to
+    // save, so save now, and leave the ticker off until the app returns.
+    if (result.state == null || _inBackground) await _save();
     if (_disposed) return;
 
     _purchases = _s.billing.events.listen(_onPurchase);
     unawaited(_startServices());
-    _startTicker();
+    if (!_inBackground) _startTicker();
   }
 
   void _startTicker() {
@@ -368,6 +375,7 @@ class GameController extends Notifier<AppModel> {
 
   /// App went to the background: save right away.
   Future<void> onPause() async {
+    _inBackground = true;
     if (_disposed || !state.loaded) return;
     _stopTicker();
     _set(Engine.touch(game, _now));
@@ -379,6 +387,7 @@ class GameController extends Notifier<AppModel> {
 
   /// App came back: credit the time away.
   void onResume() {
+    _inBackground = false;
     if (_disposed || !state.loaded) return;
     final now = _now;
     _returnFromAway(now);
