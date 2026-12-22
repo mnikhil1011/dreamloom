@@ -61,11 +61,11 @@ abstract final class EventRules {
     var p = s.event;
     final e = p == null ? null : GameEvents.byId(p.id);
     // Settle an event that ended while the player was away.
-    if (p != null && e != null && ms >= e.endMs) {
-      if (p.lastMs >= e.endMs) return s;
+    if (p != null && e != null && ms >= e.endMs && p.lastMs < e.endMs) {
       return _reachGoals(s.copyWith(event: _offline(e, p, e.endMs)), e);
     }
     final running = active(now);
+    // Once settled, an ended event stays until the next one starts.
     if (running == null) return s;
     if (p == null || p.id != running.id) {
       return s.copyWith(event: _fresh(running, ms));

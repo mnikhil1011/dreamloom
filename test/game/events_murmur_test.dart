@@ -189,6 +189,33 @@ void main() {
       );
     });
 
+    test('after an event is settled, the next event is joined', () {
+      // QA review: once the first event had been settled, tick returned
+      // early and never joined a later event.
+      final next = EventDef(
+        id: 'qa_next_event',
+        name: 'Next',
+        currency: 'tokens',
+        startMs: _e.endMs + 86400000,
+        endMs: _e.endMs + 4 * 86400000,
+        looms: _e.looms,
+        goals: _e.goals,
+        blurb: '',
+      );
+      GameEvents.all.add(next);
+      addTearDown(() => GameEvents.all.remove(next));
+      final settled = EventRules.tick(
+        _joined(),
+        0.1,
+        DateTime.fromMillisecondsSinceEpoch(_e.endMs + 1000),
+      );
+      expect(settled.event!.id, _e.id);
+      final during = DateTime.fromMillisecondsSinceEpoch(next.startMs + 1000);
+      final joined = EventRules.tick(settled, 0.1, during);
+      expect(joined.event?.id, next.id);
+      expect(EventRules.progressIn(joined, next), isNotNull);
+    });
+
     test('a save naming an unknown event is left alone', () {
       final s = freshGame().copyWith(
         event: const EventProgress(id: 'old_event', lastMs: 1),
