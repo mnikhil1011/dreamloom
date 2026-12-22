@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -614,17 +616,54 @@ class _TownChoice extends ConsumerWidget {
 
 // ------------------------------------------------------------------ Shop
 
-class ShopTab extends ConsumerWidget {
+class ShopTab extends ConsumerStatefulWidget {
   const ShopTab({super.key});
 
+  /// How long prices may take before the shop says the store is
+  /// unavailable (offline, or no Play Store).
+  static const Duration storeTimeout = Duration(seconds: 8);
+
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  ConsumerState<ShopTab> createState() => _ShopTabState();
+}
+
+class _ShopTabState extends ConsumerState<ShopTab> {
+  Timer? _wait;
+  bool _timedOut = false;
+
+  @override
+  void initState() {
+    super.initState();
+    _arm();
+  }
+
+  /// Gives the store another [ShopTab.storeTimeout] to send prices.
+  void _arm() {
+    _wait?.cancel();
+    _timedOut = false;
+    _wait = Timer(ShopTab.storeTimeout, () {
+      if (mounted) setState(() => _timedOut = true);
+    });
+  }
+
+  @override
+  void dispose() {
+    _wait?.cancel();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
     final model = ref.watch(gameProvider);
     // The game clock, read on every rebuild (every tick), never cached.
     final now = ref.read(gameProvider.notifier).now;
     final g = model.game!;
     final c = ref.read(gameProvider.notifier);
-    String price(String id) => model.products[id]?.price ?? '…';
+    // Prices come from Play. Without them (offline, no Play Store) the
+    // buttons used to say "…" for ever: after a while the shop says so.
+    final storeDown = _timedOut && model.products.isEmpty;
+    String price(String id) =>
+        model.products[id]?.price ?? (_timedOut ? '—' : '…');
     final pending = model.pendingProducts;
 
     Widget product(
@@ -736,6 +775,38 @@ class ShopTab extends ConsumerWidget {
       children: [
         Text('Treasures', style: baloo(18, weight: 700)),
         const SizedBox(height: 6),
+        if (storeDown) ...[
+          GlowCard(
+            key: const Key('store-unavailable'),
+            child: Row(
+              children: [
+                const Icon(Icons.cloud_off_rounded, color: Palette.textDim),
+                const SizedBox(width: 10),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text('Store unavailable', style: baloo(15, weight: 700)),
+                      Text(
+                        'Prices could not be loaded. Check your connection '
+                        'and try again.',
+                        style: baloo(12, color: Palette.textDim),
+                      ),
+                    ],
+                  ),
+                ),
+                const SizedBox(width: 8),
+                PopButton(
+                  key: const Key('store-retry'),
+                  semanticLabel: 'Try loading the store again',
+                  onPressed: () => setState(_arm),
+                  child: const Text('Retry'),
+                ),
+              ],
+            ),
+          ),
+          const SizedBox(height: 8),
+        ],
         if (Engine.starterPackOffered(g, now)) ...[
           product(
             'starter_pack',
