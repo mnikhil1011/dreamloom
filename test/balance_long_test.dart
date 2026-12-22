@@ -55,9 +55,35 @@ void main() {
     );
   });
 
-  test('the first Dawn happens on day one for both players', () {
+  // 1.3: the first night is 60-120 minutes of play, so a casual player
+  // (three 7-minute sessions a day, 2 h offline cap) gets there on day 3.
+  test('the first Dawn: day one (active), by day three (casual)', () {
     expect(active.firstDay['first dawn'], 1);
-    expect(casual.firstDay['first dawn'], 1);
+    expect(casual.firstDay['first dawn'], inInclusiveRange(2, 3));
+  });
+
+  test('every district opens in the first days', () {
+    expect(active.firstDay['all districts'], 1);
+    expect(casual.firstDay['all districts'], lessThanOrEqualTo(4));
+  });
+
+  test('the active player hatches a companion and researches', () {
+    expect(active.firstDay['first companion'], lessThanOrEqualTo(3));
+    expect(active.firstDay['5 research'], lessThanOrEqualTo(3));
+    expect(casual.firstDay['5 research'], lessThanOrEqualTo(7));
+  });
+
+  test('nothing runs away: moonstones stay far below the cap', () {
+    for (final r in [active, casual]) {
+      expect(
+        r.s.moonstones,
+        lessThan(Balance.maxMoonstones / 100),
+        reason: r.profile.name,
+      );
+      // Dawns keep coming in the last week, but slowly.
+      final week = r.s.dawnCount - r.days[22].s.dawnCount;
+      expect(week, inInclusiveRange(1, 60), reason: r.profile.name);
+    }
   });
 
   test('a casual player finishes the Lantern Festival without paying', () {

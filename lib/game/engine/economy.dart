@@ -210,7 +210,13 @@ abstract final class Economy {
   /// S_total = floor(sqrt(E / divisor)).
   static int totalMoonstonesFor(double totalEarned) {
     if (totalEarned <= 0) return 0;
-    return math.sqrt(totalEarned / Balance.moonstoneDivisor).floor();
+    // Capped so a runaway save can never overflow an int (and stall Dawn).
+    return math
+        .min(
+          math.sqrt(totalEarned / Balance.moonstoneDivisor),
+          Balance.maxMoonstones,
+        )
+        .floor();
   }
 
   /// Moonstones a Dawn would add now. The Dawn chorus perk counts

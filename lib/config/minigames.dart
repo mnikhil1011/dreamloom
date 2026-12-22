@@ -113,10 +113,10 @@ abstract final class Minigames {
       maxPlays: 5,
       thresholds: [100, 400, 900],
       rewards: [
-        MinigameReward(shards: 2, essence: 2),
-        MinigameReward(shards: 5, stars: 3, essence: 4),
+        MinigameReward(shards: 1, essence: 2),
+        MinigameReward(shards: 3, stars: 3, essence: 4),
         MinigameReward(
-          shards: 10,
+          shards: 6,
           stars: 6,
           essence: 8,
           cards: 1,

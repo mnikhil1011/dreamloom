@@ -266,6 +266,10 @@ abstract final class Balance {
   /// 36 minutes. See DECISIONS.md.
   static const double moonstoneDivisor = 7e7;
   static const double moonstoneBonus = 0.1;
+
+  /// Moonstones never go past this (far beyond any real save; keeps the
+  /// count well inside an int).
+  static const double maxMoonstones = 1e18;
   static const int dawnMinGain = 10;
 
   // ---------------------------------------------------- boosts and stars

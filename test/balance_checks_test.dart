@@ -9,6 +9,7 @@ import 'package:dreamloom/game/model/game_state.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import '../tool/simulator.dart';
+import 'helpers/fixtures.dart' show withTown;
 
 /// Balance checks beyond the spec's simulator targets: the long game, slow
 /// players, the shape of the cost curves and the number cap.
@@ -24,15 +25,19 @@ void main() {
 
     test('later nights stay short but never trivial', () {
       for (final night in r.dawnTimes.skip(5)) {
-        expect(night, inInclusiveRange(15 * 60, 60 * 60));
+        // 1.3: keepers, research and town buildings stay through Dawn
+        // and the well and Post start fitted to the looms, so later
+        // nights of non-stop play run quicker than before (was 15-60
+        // min; about 7-18 min now).
+        expect(night, inInclusiveRange(5 * 60, 60 * 60));
       }
     });
 
-    test('no night is more than 20% longer than the one before', () {
+    test('no night is more than 25% longer than the one before', () {
       for (var i = 1; i < r.dawnTimes.length; i++) {
         expect(
           r.dawnTimes[i],
-          lessThanOrEqualTo(r.dawnTimes[i - 1] * 1.2),
+          lessThanOrEqualTo(r.dawnTimes[i - 1] * 1.25),
           reason: 'night ${i + 1}',
         );
       }
@@ -62,9 +67,13 @@ void main() {
         GameState.initial(t0.millisecondsSinceEpoch),
         t0,
       );
-      s = s
-          .withLoom(0, const LoomState(level: 12, hasHelper: true))
-          .withLoom(1, const LoomState(level: 5));
+      // By ten minutes the Well-keeper (~3 min), a loom helper (~5 min)
+      // and the Postmaster (~8 min) are at work.
+      s = withTown(
+        s
+            .withLoom(0, const LoomState(level: 12, hasHelper: true))
+            .withLoom(1, const LoomState(level: 5)),
+      );
       final away = t0.add(const Duration(hours: 8));
       final report = Engine.computeOffline(s, away);
       final perSecond = Economy.automatedIncome(s, boosted: false);

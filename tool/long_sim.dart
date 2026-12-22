@@ -9,11 +9,15 @@ import 'dart:math' as math;
 import 'package:dreamloom/config/balance.dart';
 import 'package:dreamloom/config/collections.dart';
 import 'package:dreamloom/config/events.dart';
+import 'package:dreamloom/config/minigames.dart';
 import 'package:dreamloom/config/moon_tree.dart';
+import 'package:dreamloom/config/stations.dart';
 import 'package:dreamloom/core/clock.dart';
 import 'package:dreamloom/game/engine/economy.dart';
 import 'package:dreamloom/game/engine/engine.dart';
 import 'package:dreamloom/game/model/game_state.dart';
+
+import 'simulator.dart';
 
 /// How a simulated player plays.
 class PlayerProfile {
@@ -23,6 +27,8 @@ class PlayerProfile {
     required this.sessionMinutes,
     required this.tapIntervalSeconds,
     this.shortDayEvery = 0,
+    this.moments = false,
+    this.minigames = false,
   });
 
   /// Two kinds of player the pacing targets are written for.
@@ -31,6 +37,8 @@ class PlayerProfile {
     sessionHours: [7.5, 11, 14.5, 18, 21.5],
     sessionMinutes: 30,
     tapIntervalSeconds: 2,
+    moments: true,
+    minigames: true,
   );
 
   static const casual = PlayerProfile(
@@ -50,6 +58,13 @@ class PlayerProfile {
 
   /// Every Nth day, the middle session is skipped (0 = never).
   final int shortDayEvery;
+
+  /// Taps map moments, uses keeper skills and lights lanterns.
+  final bool moments;
+
+  /// Plays the limited minigames every day (silver average) and keeps
+  /// companions.
+  final bool minigames;
 
   List<double> hoursOn(int day) {
     if (shortDayEvery > 0 && day % shortDayEvery == shortDayEvery - 1) {
@@ -123,79 +138,67 @@ class LongSimulator {
 
   // ------------------------------------------------------------- buying
 
-  double _manualEfficiency(GameState s, int i) {
-    final cycle = Economy.milestoneEffect(
-      Engine.loomDef(s, i),
-      math.max(1, s.looms[i].level),
-    ).cycle;
-    return cycle / (cycle + profile.tapIntervalSeconds / 2);
-  }
-
-  double _income(GameState s) {
-    var total = 0.0;
-    for (var i = 0; i < s.looms.length; i++) {
-      final rate = Economy.loomRate(s, i, boosted: false);
-      total += s.looms[i].hasHelper ? rate : rate * _manualEfficiency(s, i);
-    }
-    return total;
-  }
+  /// The town player (tool/simulator.dart): stations, keepers, machines,
+  /// research and looms by payback; hand cycles, skills, lanterns and map
+  /// moments for the active player.
+  late final Simulator _player = Simulator(
+    tapIntervalSeconds: profile.tapIntervalSeconds,
+    moments: profile.moments,
+  );
 
   /// Buys the best-payback option repeatedly while affordable.
   GameState _buy(GameState s, DateTime now) {
-    for (var guard = 0; guard < 300; guard++) {
-      final base = _income(s);
-      GameState? best;
-      var bestPayback = double.infinity;
-      var bestCost = double.infinity;
-      void consider(double? cost, GameState Function() apply) {
-        if (cost == null || !cost.isFinite) return;
-        final after = apply();
-        final gain = _income(after) - base;
-        if (gain <= 0) return;
-        final payback = cost / gain;
-        if (payback < bestPayback) {
-          bestPayback = payback;
-          bestCost = cost;
-          best = after;
-        }
-      }
-
-      final rich = s.copyWith(dreamlight: Balance.valueCap);
-      for (var i = 0; i < s.looms.length; i++) {
-        final loom = s.looms[i];
-        if (!loom.owned && i > 0 && !s.looms[i - 1].owned) continue;
-        consider(
-          Economy.levelCost(Engine.loomDef(s, i), loom.level),
-          () => Engine.buyLevels(rich, i, BuyMode.x1, now),
-        );
-        if (loom.owned && !loom.hasHelper) {
-          consider(
-            Economy.helperCostFor(s, i),
-            () => Engine.hireHelper(rich, i, now),
-          );
-        }
-        if (loom.owned) {
-          consider(
-            Engine.loomUpgradeCost(s, i),
-            () => Engine.buyLoomUpgrade(rich, i, now),
-          );
-        }
-      }
-      if (Engine.globalUpgradeUnlocked(s)) {
-        consider(
-          Engine.globalUpgradeCost(s),
-          () => Engine.buyGlobalUpgrade(rich),
-        );
-      }
-      final pick = best;
-      if (pick == null || bestCost > s.dreamlight) break;
-      // Replay the chosen purchase on the real state (same action).
-      final spent = s.dreamlight - bestCost;
-      s = pick.copyWith(dreamlight: math.max(0.0, spent));
-    }
+    s = _player.buyBest(s, now);
     final cap = Engine.offlineCapUpgradeCost(s);
     if (cap != null && cap < s.dreamlight * 0.2) {
       s = Engine.buyOfflineCapUpgrade(s);
+    }
+    return s;
+  }
+
+  bool _playedFreeGame = false;
+
+  /// Before putting the phone down: hire the well and Post keepers and
+  /// loom helpers that are affordable, so the town runs while away.
+  static GameState _automate(GameState s, DateTime now) {
+    for (final id in [StationId.well, StationId.post]) {
+      if (StationRules.canHireKeeper(s, id)) {
+        s = Engine.hireKeeper(s, id, now);
+      }
+    }
+    for (var i = 0; i < s.looms.length; i++) {
+      if (Engine.canHire(s, i)) s = Engine.hireHelper(s, i, now);
+    }
+    return s;
+  }
+
+  /// The active player plays the limited minigames every day at a silver
+  /// average, and Bottle the Nightmare now and then; builds the buildings
+  /// once Nightmare Edge opens; hatches and feeds companions.
+  GameState _nightmareWork(GameState s, DateTime now) {
+    if (!profile.minigames) return s;
+    for (final def in Minigames.shipped) {
+      if (!s.minigame(def.id).built) {
+        final cost = MinigameRules.buildCost(s, def);
+        if (cost != null && cost < s.dreamlight * 0.3) {
+          s = Engine.buildMinigame(s, def.id, now);
+        }
+      }
+      if (def.limited) {
+        while (MinigameRules.canStart(s, def.id, now)) {
+          final next = MinigameRules.simulatePlay(s, def.id, now);
+          if (identical(next, s)) break;
+          s = next;
+        }
+      } else if (!_playedFreeGame && MinigameRules.canStart(s, def.id, now)) {
+        // Unlimited games (Bottle the Nightmare): once a session.
+        s = MinigameRules.simulatePlay(s, def.id, now);
+        _playedFreeGame = true;
+      }
+    }
+    s = Engine.hatch(s, now).state;
+    for (final id in s.companions.levels.keys.toList()) {
+      s = Engine.feedCompanion(s, id);
     }
     return s;
   }
@@ -236,6 +239,7 @@ class LongSimulator {
     if (Engine.lucidVisible(s, now)) s = Engine.tapLucid(s, now);
     if (s.nightmareVisible) s = Engine.tapNightmare(s, now).state;
     if (Engine.highTideAvailable(s, now)) s = Engine.collectHighTide(s, now);
+    s = _nightmareWork(s, now);
     return _playEvent(s, now);
   }
 
@@ -295,15 +299,19 @@ class LongSimulator {
       );
     }
     s = Engine.applyOffline(s, report, now);
+    _playedFreeGame = false;
     s = Engine.refreshMissions(s, now);
     var dawns = 0;
-    const dt = 1.0;
+    // Two-second steps: the engine is exact over any step up to its
+    // limit, and the 30-day runs stay quick.
+    const dt = 2;
     final seconds = (minutes * 60).round();
     var sinceTap = profile.tapIntervalSeconds;
-    for (var t = 0; t < seconds; t++) {
-      if (t % 5 == 0) {
+    for (var t = 0; t < seconds; t += dt) {
+      if (t % 6 == 0) {
         s = _chores(s, now);
-        s = _buy(s, now);
+        // The payback search is the slow part: every 18 s is enough.
+        if (t % 18 == 0) s = _buy(s, now);
         final gain = Economy.dawnGain(s);
         if (Economy.canDawn(s) && gain >= dawnFraction * s.moonstones) {
           if (trace) {
@@ -312,7 +320,9 @@ class LongSimulator {
               'dawn ${s.dawnCount + 1} at ${now.toIso8601String()} t=$t '
               'M=${s.moonstones} +$gain run=${s.runEarned.toStringAsExponential(2)} '
               'E=${s.totalEarned.toStringAsExponential(2)} '
-              'cards=${HelperCards.totalLevels(s)} lv=${s.looms.map((l) => l.level).join(',')}',
+              'cards=${HelperCards.totalLevels(s)} lv=${s.looms.map((l) => l.level).join(',')} '
+              'value=${Pipeline.valueFactor(s, now.millisecondsSinceEpoch).toStringAsFixed(2)} '
+              'well=${s.well.level} post=${s.post.level}',
             );
           }
           s = Engine.dawn(s, now, town: _bestTown(s));
@@ -323,17 +333,16 @@ class LongSimulator {
       sinceTap += dt;
       if (sinceTap >= profile.tapIntervalSeconds) {
         sinceTap = 0;
-        for (var i = 0; i < s.looms.length; i++) {
-          s = Engine.tapLoom(s, i, now);
-        }
+        s = _player.tap(s, now);
         for (var i = 0; i < (s.event?.looms.length ?? 0); i++) {
           s = Engine.eventTapLoom(s, i, now);
         }
       }
-      now = now.add(const Duration(seconds: 1));
-      s = Engine.tick(s, dt, now, rng);
+      now = now.add(const Duration(seconds: dt));
+      s = Engine.tick(s, dt.toDouble(), now, rng);
     }
     s = _chores(s, now);
+    s = _automate(s, now);
     return (s: Engine.touch(s, now), dawns: dawns);
   }
 
@@ -344,6 +353,13 @@ class LongSimulator {
       s.stats.townBestOwned.fold(0, (a, b) => a + b);
 
   List<String> _unlocks(GameState a, GameState b) => [
+    for (final id in b.unlocked.difference(a.unlocked)) 'unlock $id',
+    if (keeperStations
+        .where((id) => b.station(id).keeperLevel > a.station(id).keeperLevel)
+        .isNotEmpty)
+      'keeper',
+    if (b.research.done.length > a.research.done.length) 'research',
+    if (b.companions.levels.length > a.companions.levels.length) 'companion',
     if (_everOwned(b) > _everOwned(a)) 'loom',
     if (Engine.unlockedTowns(b).length > Engine.unlockedTowns(a).length) 'town',
     if (b.skills.length > a.skills.length) 'skill',
@@ -390,6 +406,9 @@ class LongSimulator {
         todays.add(log);
         sessions.add(log);
         mark('harbour', Engine.unlockedTowns(s).contains(1), d + 1);
+        mark('all districts', Engine.districts(s).every((x) => x.open), d + 1);
+        mark('first companion', s.companions.levels.isNotEmpty, d + 1);
+        mark('5 research', s.research.done.length >= 5, d + 1);
         mark('isles', Engine.unlockedTowns(s).contains(2), d + 1);
         mark('first dawn', s.dawnCount >= 1, d + 1);
         mark('first set', Perks.completedSets(s).isNotEmpty, d + 1);

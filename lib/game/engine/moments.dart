@@ -339,10 +339,17 @@ abstract final class MomentRules {
           StationId.well,
           well.copyWith(stock: math.min(cap, well.stock + burst)),
         );
-        if (burst > room) {
+        // What the full bucket cannot hold is spun at once, but never
+        // faster than the looms could have spun it: a well far above its
+        // looms gains nothing from a star.
+        final spill = math.min(
+          burst - room,
+          Pipeline.loomsCapacity(next) * Moments.starSeconds,
+        );
+        if (spill > 0) {
           next = _earn(
             next,
-            (burst - room) *
+            spill *
                 Economy.globalMultiplier(next, boosted: ms < next.boostEndMs),
           );
         }
@@ -388,7 +395,8 @@ abstract final class MomentRules {
         next = Rewards.grant(
           next,
           Reward(
-            shards: ((Stations.mistShards + bonus) * share).ceil(),
+            // A shard on every other mist; Edge levels add stars.
+            shards: ((m.seq.isEven ? Stations.mistShards : 0) * share).ceil(),
             stars: (stars * share).floor(),
           ),
           Seeded.hash(m.seq, 6),

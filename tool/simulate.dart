@@ -24,12 +24,16 @@ void main(List<String> args) {
   }
   String m(double? s) =>
       s == null ? 'never' : '${(s / 60).toStringAsFixed(1)} min';
+  stdout.writeln('Unlock timeline (first two hours):');
+  for (final line in result.timeline()) {
+    stdout.writeln(line);
+  }
   stdout
     ..writeln('3 looms:      ${m(result.threeLoomsAt)}')
     ..writeln('first helper: ${m(result.firstHelperAt)}')
     ..writeln('nights:       ${result.dawnTimes.map(m).join(', ')}')
     ..writeln('longest wait: ${m(result.maxGapSeconds)}');
-  final failures = result.failures();
+  final failures = [...result.failures(), ...result.pacingFailures()];
   if (failures.isEmpty) {
     stdout.writeln('All balance targets met.');
   } else {

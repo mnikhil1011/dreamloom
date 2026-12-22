@@ -4,6 +4,7 @@ import 'package:dreamloom/config/companions.dart';
 import 'package:dreamloom/config/minigames.dart';
 import 'package:dreamloom/config/stations.dart';
 import 'package:dreamloom/core/clock.dart';
+import 'package:dreamloom/game/engine/economy.dart';
 import 'package:dreamloom/game/engine/engine.dart';
 import 'package:dreamloom/game/model/game_state.dart';
 import 'package:dreamloom/services/save_service.dart';
@@ -164,6 +165,39 @@ void main() {
         expect(t.stats.momentsCaught, 1, reason: kind.name);
         expect(identical(Engine.tapMoment(t, 3, now), t), isTrue);
       }
+    });
+
+    test('a falling star on an oversized well pays no more than the looms '
+        'could spin', () {
+      final now = _at(0);
+      final big = open();
+      final s = big
+          .withStation(
+            StationId.well,
+            big.well.copyWith(level: 300, stock: 1e300),
+          )
+          .copyWith(
+            moments: MomentBoard(
+              active: [
+                MapMoment(
+                  seq: 4,
+                  kind: MomentKind.fallingStar,
+                  untilMs: ms(now) + 10000,
+                  target: -1,
+                  price: 0,
+                  sinceMs: ms(now),
+                ),
+              ],
+              nextMs: ms(now) + 60000,
+              seq: 4,
+            ),
+          );
+      final t = Engine.tapMoment(s, 4, now);
+      final most =
+          Pipeline.loomsCapacity(s) *
+          Moments.starSeconds *
+          Economy.globalMultiplier(s, boosted: false);
+      expect(t.totalEarned - s.totalEarned, lessThanOrEqualTo(most * 1.0001));
     });
 
     test('a jam slows its loom until tapped; nothing runs while away', () {

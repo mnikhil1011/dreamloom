@@ -94,7 +94,7 @@ abstract final class Stations {
   /// Cost of the second level; each later level costs [wellCostGrowth]
   /// times the one before.
   static const double wellBaseCost = 8;
-  static const double wellCostGrowth = 1.27;
+  static const double wellCostGrowth = 1.32;
 
   /// A hand draw takes this long and brings up this many seconds of
   /// gathering.
@@ -108,7 +108,7 @@ abstract final class Stations {
   static const double postBaseLoad = 6;
   static const double postLevelLoad = 1.22;
   static const double postBaseCost = 10;
-  static const double postCostGrowth = 1.27;
+  static const double postCostGrowth = 1.32;
 
   /// Seconds for one delivery round at speed level 0.
   static const double postTripSeconds = 4;
@@ -135,7 +135,7 @@ abstract final class Stations {
   /// their own cost (LoomDef.helperCost).
   static const Map<StationId, double> keeperCost = {
     StationId.well: 120,
-    StationId.post: 2500,
+    StationId.post: 800,
     StationId.works: 2e4,
     StationId.boulevard: 1e5,
     StationId.market: 1e6,
@@ -187,10 +187,10 @@ abstract final class Stations {
   /// [lanternBaseMax] + (level - 1). Lighting one boosts a flow station
   /// x[lanternMultiplier] for [lanternSeconds] (stacking up to
   /// [lanternMaxSeconds]).
-  static const double lanternRechargeSeconds = 90;
+  static const double lanternRechargeSeconds = 180;
   static const int lanternBaseMax = 2;
   static const double lanternMultiplier = 2;
-  static const double lanternSeconds = 60;
+  static const double lanternSeconds = 30;
   static const double lanternMaxSeconds = 300;
 
   // ------------------------------------------------- town station levels
@@ -215,18 +215,18 @@ abstract final class Stations {
   /// Boulevard: tips and parade prizes +25% per level above 1.
   static const double boulevardLevelTips = 0.25;
 
-  /// Nightmare Edge: shard and star rewards +1 per two levels.
+  /// Nightmare Edge: mist star rewards +1 per two levels.
   static const int edgeLevelsPerBonus = 2;
 
   // -------------------------------------------------------------- Loomworks
   /// Machine levels cost base x town scale x growth^level dreamlight and
   /// are reset at Dawn, like the Well and Post.
   static const List<double> machineBaseCost = [600, 900, 1500];
-  static const double machineCostGrowth = 1.6;
+  static const double machineCostGrowth = 2.2;
   static const int maxMachineLevel = 60;
 
   /// Polisher: dreams are worth +[polishPerLevel] per level.
-  static const double polishPerLevel = 0.08;
+  static const double polishPerLevel = 0.05;
 
   /// Bottler: the Post's rounds carry +[bottlePerLevel] per level.
   static const double bottlePerLevel = 0.06;
@@ -245,7 +245,7 @@ abstract final class Stations {
   /// the featured price.
   static const double priceMinutes = 8;
   static const double priceMin = 0.8;
-  static const double priceMax = 1.8;
+  static const double priceMax = 1.4;
   static const double marketLevelBonus = 0.05;
 
   // ------------------------------------------------------------ Boulevard
@@ -272,7 +272,7 @@ abstract final class Stations {
   static const double wardenShare = 0.5;
 
   /// Moon Gate: Dawn shards +10% per level above 1.
-  static const double gateLevelShards = 0.1;
+  static const double gateLevelShards = 0.03;
 
   /// Commission shards and stars +10% per Market level above 1.
   static const double marketLevelReward = 0.1;
@@ -356,7 +356,7 @@ abstract final class Unlocks {
       title: 'The Dream Post',
       blurb: 'Carriers take dreams to the sleeping houses. Deliveries pay.',
       need: UnlockNeed.woven,
-      amount: 15,
+      amount: 40,
       station: StationId.post,
     ),
     UnlockDef(
@@ -364,30 +364,30 @@ abstract final class Unlocks {
       title: 'A Well-keeper',
       blurb: 'Hire a keeper to draw moonlight for you, even while away.',
       need: UnlockNeed.earned,
-      amount: 40,
-    ),
-    UnlockDef(
-      id: 'loom_helper',
-      title: 'Loom helpers',
-      blurb: 'Helpers spin a loom on their own.',
-      need: UnlockNeed.earned,
-      amount: 300,
-    ),
-    UnlockDef(
-      id: 'works',
-      title: 'Loomworks',
-      blurb: 'Conveyor machines polish, bottle and ribbon your dreams.',
-      need: UnlockNeed.earned,
-      amount: 1500,
-      station: StationId.works,
-      district: DistrictId.works,
+      amount: 400,
     ),
     UnlockDef(
       id: 'postmaster',
       title: 'The Postmaster',
       blurb: 'The Postmaster sends deliveries without a tap.',
       need: UnlockNeed.earned,
-      amount: 4000,
+      amount: 900,
+    ),
+    UnlockDef(
+      id: 'loom_helper',
+      title: 'Loom helpers',
+      blurb: 'Helpers spin a loom on their own.',
+      need: UnlockNeed.earned,
+      amount: 1500,
+    ),
+    UnlockDef(
+      id: 'works',
+      title: 'Loomworks',
+      blurb: 'Conveyor machines polish, bottle and ribbon your dreams.',
+      need: UnlockNeed.earned,
+      amount: 3000,
+      station: StationId.works,
+      district: DistrictId.works,
     ),
     UnlockDef(
       id: 'lantern',
@@ -420,14 +420,14 @@ abstract final class Unlocks {
       title: 'The Request Board',
       blurb: 'Townsfolk ask for dreams and pay in shards, stars and cards.',
       need: UnlockNeed.earned,
-      amount: 1.2e6,
+      amount: 3e6,
     ),
     UnlockDef(
       id: 'library',
       title: 'Stargazing Hill',
       blurb: 'The Observatory researches upgrades over real time.',
       need: UnlockNeed.earned,
-      amount: 6e6,
+      amount: 2.5e7,
       station: StationId.library,
       district: DistrictId.hill,
     ),
@@ -436,7 +436,7 @@ abstract final class Unlocks {
       title: 'Nightmare Edge',
       blurb: 'Chase off mist creatures with ward-lanterns for shards.',
       need: UnlockNeed.earned,
-      amount: 2e8,
+      amount: 8e8,
       station: StationId.edge,
       district: DistrictId.edge,
     ),
@@ -947,7 +947,7 @@ abstract final class Moments {
   static const double starSeconds = 30;
 
   /// A sleepwalker's tip, and each parade float: seconds of income.
-  static const double tipSeconds = 20;
+  static const double tipSeconds = 10;
 
   /// A jammed station runs at this share of its speed.
   static const double jamFactor = 0.5;
