@@ -36,6 +36,16 @@ class GameIcon extends StatelessWidget {
   );
 }
 
+/// A game icon inside a line of text, e.g. a price of "50 [star]". Use
+/// it for stars and shards: the font has no star or sparkle glyph.
+WidgetSpan iconSpan(String name, {double size = 15}) => WidgetSpan(
+  alignment: PlaceholderAlignment.middle,
+  child: Padding(
+    padding: const EdgeInsets.symmetric(horizontal: 1),
+    child: GameIcon(name, size: size),
+  ),
+);
+
 /// The sleepy helper portrait, its nightcap tinted per loom.
 class HelperPortrait extends StatelessWidget {
   const HelperPortrait({

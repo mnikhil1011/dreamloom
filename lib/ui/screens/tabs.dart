@@ -695,7 +695,7 @@ class ShopTab extends ConsumerWidget {
       String key,
       String title,
       String detail,
-      String button,
+      Widget button,
       VoidCallback? onPressed,
     ) => GlowCard(
       key: Key(key),
@@ -715,7 +715,7 @@ class ShopTab extends ConsumerWidget {
             key: Key('$key-go'),
             semanticLabel: title,
             onPressed: onPressed,
-            child: Text(button),
+            child: button,
           ),
         ],
       ),
@@ -781,7 +781,7 @@ class ShopTab extends ConsumerWidget {
           canBoost
               ? 'Doubles all earnings, even while away. Stacks to ${Balance.boostMaxHours.toInt()} h.'
               : 'Boost is full (${Balance.boostMaxHours.toInt()} h).',
-          '${Balance.boostStarCost} ★',
+          starPrice(Balance.boostStarCost),
           canBoost && g.stars >= Balance.boostStarCost
               ? c.boostWithStars
               : null,
@@ -791,7 +791,7 @@ class ShopTab extends ConsumerWidget {
           'warp-short',
           'Time warp, 1 hour',
           'Earn ${fmt(warpShort)} now.',
-          '${Balance.timeWarpShortStars} ★',
+          starPrice(Balance.timeWarpShortStars),
           g.stars >= Balance.timeWarpShortStars
               ? () => c.timeWarp(long: false)
               : null,
@@ -801,7 +801,7 @@ class ShopTab extends ConsumerWidget {
           'warp-long',
           'Time warp, 4 hours',
           'Earn ${fmt(warpLong)} now.',
-          '${Balance.timeWarpLongStars} ★',
+          starPrice(Balance.timeWarpLongStars),
           g.stars >= Balance.timeWarpLongStars
               ? () => c.timeWarp(long: true)
               : null,
@@ -813,7 +813,7 @@ class ShopTab extends ConsumerWidget {
           'boost-ad',
           '2x boost, ${Balance.boostHours.toInt()} hours',
           'Watch a short ad.',
-          adLabel,
+          Text(adLabel),
           canBoost ? c.boostWithAd : null,
         ),
         const SizedBox(height: 8),
@@ -821,7 +821,7 @@ class ShopTab extends ConsumerWidget {
           'stars-ad',
           '${Balance.freeStarsPerAd} free stars',
           '$adsLeft left today.',
-          adLabel,
+          Text(adLabel),
           adsLeft > 0 ? c.freeStarsWithAd : null,
         ),
         const SizedBox(height: 16),
@@ -841,6 +841,16 @@ class ShopTab extends ConsumerWidget {
     );
   }
 }
+
+/// A price in stars: the amount and the star icon.
+Widget starPrice(int stars) => Text.rich(
+  TextSpan(
+    children: [
+      TextSpan(text: '$stars '),
+      iconSpan('cur_star', size: 15),
+    ],
+  ),
+);
 
 /// The dream jar: fills with stars as you play; from 20 stars it can be
 /// opened with a small purchase (stars plus a rare helper card).
@@ -931,7 +941,16 @@ class _DreamJarCard extends ConsumerWidget {
               onPressed: canOpen && loaded
                   ? ref.read(gameProvider.notifier).buyDreamJar
                   : null,
-              child: Text(canOpen ? price : 'From\n${DreamJar.openMinimum}★'),
+              child: canOpen
+                  ? Text(price)
+                  : Text.rich(
+                      TextSpan(
+                        children: [
+                          TextSpan(text: 'From\n${DreamJar.openMinimum}'),
+                          iconSpan('cur_star', size: 14),
+                        ],
+                      ),
+                    ),
             ),
         ],
       ),

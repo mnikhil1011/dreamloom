@@ -349,10 +349,21 @@ class _AchievementTile extends StatelessWidget {
             PopButton(
               key: Key('claim-${a.id}'),
               minWidth: 64,
-              semanticLabel: 'Claim ${a.stars} stars',
+              semanticLabel: a.shards > 0
+                  ? 'Claim ${a.stars} stars and ${a.shards} shards'
+                  : 'Claim ${a.stars} stars',
               onPressed: done ? onClaim : null,
-              child: Text(
-                a.shards > 0 ? '${a.stars}★\n${a.shards} ✦' : '${a.stars}★',
+              child: Text.rich(
+                TextSpan(
+                  children: [
+                    TextSpan(text: '${a.stars}'),
+                    iconSpan('cur_star', size: 14),
+                    if (a.shards > 0) ...[
+                      TextSpan(text: '\n${a.shards}'),
+                      iconSpan('cur_shard', size: 14),
+                    ],
+                  ],
+                ),
               ),
             ),
         ],

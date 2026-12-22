@@ -359,8 +359,17 @@ class _NodeView extends StatelessWidget {
                             : Palette.text,
                       ),
                     ),
-                    Text(
-                      state == NodeState.owned ? 'Grown' : '${node.cost} ✦',
+                    Text.rich(
+                      TextSpan(
+                        children: [
+                          if (state == NodeState.owned)
+                            const TextSpan(text: 'Grown')
+                          else ...[
+                            TextSpan(text: '${node.cost} '),
+                            iconSpan('cur_shard', size: 11),
+                          ],
+                        ],
+                      ),
                       maxLines: 1,
                       style: baloo(
                         10,

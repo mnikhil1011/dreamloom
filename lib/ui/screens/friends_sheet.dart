@@ -125,8 +125,15 @@ class FriendsSheet extends ConsumerWidget {
               if (Engine.isAmbassador(g))
                 Padding(
                   padding: const EdgeInsets.only(top: 8),
-                  child: Text(
-                    '✦ Dream Ambassador ✦',
+                  child: Text.rich(
+                    TextSpan(
+                      children: [
+                        iconSpan('cur_star', size: 18),
+                        const TextSpan(text: ' Dream Ambassador '),
+                        iconSpan('cur_star', size: 18),
+                      ],
+                    ),
+                    key: const Key('ambassador'),
                     textAlign: TextAlign.center,
                     style: baloo(16, weight: 800, color: Palette.moonGold),
                   ),

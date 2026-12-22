@@ -151,8 +151,13 @@ class ChestDialog extends ConsumerWidget {
                   child: Column(
                     children: [
                       Text('Day $d', style: baloo(11, color: Palette.textDim)),
-                      Text(
-                        '${Balance.dailyChestStars[d - 1]}★',
+                      Text.rich(
+                        TextSpan(
+                          children: [
+                            TextSpan(text: '${Balance.dailyChestStars[d - 1]}'),
+                            iconSpan('cur_star', size: 14),
+                          ],
+                        ),
                         style: baloo(15, weight: 700),
                       ),
                     ],
