@@ -123,3 +123,16 @@ Actions tab > "Test APK" > Run workflow, with a build number. It runs the
 tests, builds a release-mode APK signed with the debug key (test ads,
 Firebase off, no secrets) and attaches it to a pre-release named
 "Test build N". Open that release page on the phone to download and install.
+
+## Cloud save (Google Play Games)
+Cloud save is off until the build has a Play Games project id:
+1. In Play Console, open Play Games Services > Setup and management >
+   Configuration. Create the project (use the existing app), and turn on
+   **Saved games**.
+2. Add OAuth credentials for the Android app with the release signing
+   key's SHA-1 (and the upload key's) as Play Console explains.
+3. Copy the project id (a long number) and either pass
+   `-PPLAY_GAMES_APP_ID=<id>` to Gradle or put `playGamesAppId=<id>` in
+   `android/key.properties`. It is not a secret.
+Without the id the app runs exactly as before: saves stay on the phone and
+Settings shows no Cloud save row. The APK smoke check covers both.

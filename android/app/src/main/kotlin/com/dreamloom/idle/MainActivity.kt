@@ -13,6 +13,7 @@ import io.flutter.plugin.common.MethodChannel
  * Two small bridges so the game needs no extra Flutter packages:
  *  - links: opens a web page (privacy policy, store page) in the browser.
  *  - referrer: reads the Play Install Referrer once, for invite codes.
+ * Cloud save (Play Games saved games) lives in [CloudSaveBridge].
  */
 class MainActivity : FlutterActivity() {
     override fun configureFlutterEngine(flutterEngine: FlutterEngine) {
@@ -36,6 +37,8 @@ class MainActivity : FlutterActivity() {
                 result.error("no-browser", e.message, null)
             }
         }
+
+        CloudSaveBridge(this, messenger)
 
         MethodChannel(messenger, "com.dreamloom.idle/referrer").setMethodCallHandler { call, result ->
             if (call.method != "getReferrer") {

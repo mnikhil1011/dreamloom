@@ -23,10 +23,21 @@ val admobAppId: String = (project.findProperty("ADMOB_APP_ID") as String?)
     ?: keyProperties.getProperty("admobAppId")
     ?: testAdmobAppId
 
+// The Play Games project id (a number from Play Console > Play Games
+// Services) turns on cloud save. Not a secret; pass -PPLAY_GAMES_APP_ID=...
+// or set playGamesAppId in key.properties. Without it, cloud save is off.
+val playGamesAppId: String = (project.findProperty("PLAY_GAMES_APP_ID") as String?)
+    ?: keyProperties.getProperty("playGamesAppId")
+    ?: ""
+
 android {
     namespace = "com.dreamloom.idle"
     compileSdk = 36
     ndkVersion = flutter.ndkVersion
+
+    buildFeatures {
+        resValues = true
+    }
 
     compileOptions {
         sourceCompatibility = JavaVersion.VERSION_17
@@ -40,6 +51,7 @@ android {
         versionCode = flutter.versionCode
         versionName = flutter.versionName
         manifestPlaceholders["admobAppId"] = testAdmobAppId
+        resValue("string", "game_services_project_id", playGamesAppId)
     }
 
     signingConfigs {
@@ -79,6 +91,7 @@ kotlin {
 
 dependencies {
     implementation("com.android.installreferrer:installreferrer:2.2")
+    implementation("com.google.android.gms:play-services-games-v2:20.1.2")
 }
 
 flutter {
