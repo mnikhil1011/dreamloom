@@ -167,7 +167,16 @@ class CloudBackedSaveService implements SaveService {
 
   DateTime? _lastUpload;
   GameState? _latest;
+
+  /// The last save that reached the cloud.
+  GameState? _uploaded;
   Future<void>? _uploading;
+  GameState? _uploadingState;
+
+  /// Bumped by [deleteAll]. A save or upload of the old game that is still
+  /// running when the player deletes their save must never land in the
+  /// cloud as current, or clear the reset flag.
+  int _generation = 0;
 
   /// When the cloud copy last succeeded, for the settings screen.
   DateTime? get lastUpload => _lastUpload;
@@ -209,29 +218,41 @@ class CloudBackedSaveService implements SaveService {
 
   @override
   Future<void> save(GameState state) async {
+    final generation = _generation;
     await local.save(state);
+    // Written before a Delete save that ran meanwhile: the old game.
+    if (generation != _generation) return;
     _latest = state;
+    if (_uploadDue) unawaited(_upload());
+  }
+
+  /// A clock moved backwards counts as due, or uploads would stop until
+  /// the clock caught up again.
+  bool get _uploadDue {
     final last = _lastUpload;
-    final now = clock.now();
-    if (last == null || now.difference(last) >= uploadEvery) {
-      unawaited(_upload());
-    }
+    if (last == null) return true;
+    final since = clock.now().difference(last);
+    return since.isNegative || since >= uploadEvery;
   }
 
   /// Uploads the latest save now (e.g. when the app goes to the
   /// background, or from Settings). True when the cloud has it.
   Future<bool> flush() async {
     await _upload();
-    return _latest == null || _uploadedLatest;
+    return _latest == null || identical(_uploaded, _latest);
   }
-
-  bool _uploadedLatest = false;
 
   Future<void> _upload() {
     final running = _uploading;
-    if (running != null) return running;
+    if (running != null) {
+      if (identical(_uploadingState, _latest)) return running;
+      // An older save is on its way up: send the latest once it is done.
+      return running.then((_) => _upload());
+    }
     final state = _latest;
-    if (state == null) return Future.value();
+    if (state == null || identical(state, _uploaded)) return Future.value();
+    final generation = _generation;
+    _uploadingState = state;
     final job = () async {
       try {
         if (!await cloud.signIn().timeout(timeout)) return;
@@ -243,25 +264,31 @@ class CloudBackedSaveService implements SaveService {
               progress: state.dawnCount,
             )
             .timeout(timeout);
-        if (ok) {
+        // The old game, sent before a Delete save: the cloud is still out
+        // of date on purpose, so the reset flag stays.
+        if (ok && generation == _generation) {
           _lastUpload = clock.now();
-          _uploadedLatest = identical(state, _latest);
+          _uploaded = state;
           await resetFlag.clear();
         }
       } catch (e) {
         debugPrint('cloud upload skipped: $e');
+      } finally {
+        _uploading = null;
+        _uploadingState = null;
       }
     }();
-    _uploading = job;
-    return job.whenComplete(() => _uploading = null);
+    return _uploading = job;
   }
 
   @override
   Future<void> deleteAll() async {
     // From now on the cloud copy is out of date on purpose.
-    await resetFlag.set();
+    _generation++;
     _lastUpload = null;
     _latest = null;
+    _uploaded = null;
+    await resetFlag.set();
     await local.deleteAll();
   }
 }
