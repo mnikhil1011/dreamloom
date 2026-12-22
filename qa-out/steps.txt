@@ -1,0 +1,94 @@
+=== [18:33:46] install
+Performing Streamed Install
+Success
+=== [18:33:52] 0. let the emulator settle
+=== [18:34:39]   dismissing a system dialog
+=== [18:34:45] 1. first launch (cold)
+Starting: Intent { cmp=com.dreamloom.idle/.MainActivity }
+Status: ok
+LaunchState: COLD
+Activity: com.dreamloom.idle/.MainActivity
+TotalTime: 1082
+WaitTime: 1110
+Complete
+=== [18:35:07]   process alive
+=== [18:35:07] 2. new player: Luma's story, then her finger tutorial (up to 8 minutes)
+=== [18:35:14]   first screen after 6 s
+=== [18:35:55]   Luma: This is the Moon Well. Moonlight pools here every night. / Tap to continue
+=== [18:36:07]   Luma: Tap it to draw a bucket. Moonlight is what dreams are made of. Also my snacks. / Tap the well!
+=== [18:36:19]   circle at 538 1106
+=== [18:36:24]   Luma: A loom spins moonlight into dreams. This one does flying dreams. / Tap to continue
+=== [18:36:36]   Luma: Tap it to spin. Finished dreams stack up on the porch, all fluffy. / Give the loom a spin!
+=== [18:36:50]   circle at 404 856
+=== [18:36:54]   tutorial finished (no guide overlay)
+=== [18:37:03]   tapped 'Tab 3 of 5' at 540 2253
+=== [18:37:07]   tapped 'Hire' at 540 653
+=== [18:37:13]   tapped 'Tab 2 of 5' at 324 2253
+=== [18:37:20]   tapped 'Tab 1 of 5' at 108 2253
+=== [18:37:26]   Dreamlight 0
+=== [18:37:26] 3. rapid taps on one spot (40 taps, no delay)
+=== [18:37:37]   process alive
+=== [18:37:37] 3b. kill with Welcome back open, before Collect
+=== [18:39:10]   Dreamlight 0
+=== [18:39:30]   after reopen: Dreamlight 0
+=== [18:39:33]   (no 'Collect' on screen)
+=== [18:39:38]   Dreamlight 0
+=== [18:39:38] 4. every tab
+=== [18:39:45]   tapped 'Tab 1 of 5' at 108 2253
+=== [18:39:59]   tapped 'Tab 2 of 5' at 324 2253
+=== [18:40:08]   tapped 'Tab 3 of 5' at 540 2253
+=== [18:40:17]   tapped 'Tab 4 of 5' at 756 2253
+=== [18:40:26]   tapped 'Tab 5 of 5' at 972 2253
+=== [18:40:32]   tapped 'Tab 1 of 5' at 108 2253
+=== [18:40:35]   (no 'Journal' on screen)
+=== [18:40:46]   (no 'Friends' on screen)
+=== [18:40:54]   (no 'Settings' on screen)
+=== [18:40:59] 5. kill and reopen
+=== [18:41:12]   process alive
+=== [18:41:12] 6. home, background 75 s, return (welcome back needs helpers)
+=== [18:42:41]   process alive
+=== [18:42:41] 7. clock forward 3 hours while backgrounded
+Tue Dec 22 21:42:43 UTC 2026
+=== [18:42:57]   process alive
+=== [18:42:57] 8. clock back 6 hours while running
+Tue Dec 22 15:42:57 UTC 2026
+=== [18:43:11]   process alive
+=== [18:43:26]   process alive
+=== [18:43:26] 9. airplane mode
+=== [18:43:43]   process alive
+=== [18:43:46]   tapped 'Shop' at 972 2253
+=== [18:43:51]   (no 'Watch ad' on screen)
+=== [18:44:01]   process alive
+=== [18:44:04]   (no 'Restore purchases' on screen)
+=== [18:44:10]   process alive
+=== [18:44:12]   tapped 'Friends' at 880 207
+=== [18:44:19]   tapped 'Share' at 550 1607
+=== [18:44:25]   process alive
+=== [18:44:34] 10. rotation (app is portrait-locked)
+=== [18:44:46]   process alive
+=== [18:44:48] 11. font scale 1.6 and 2.0
+=== [18:44:58]   process alive
+=== [18:45:02]   tapped 'Shop' at 972 2253
+=== [18:45:13]   process alive
+=== [18:45:15]   tapped 'Tab 1 of 5' at 108 2253
+=== [18:45:26] 12. small screen 480x854 @ 240dpi (320 dp wide)
+=== [18:46:05]   !!! PROCESS NOT RUNNING
+=== [18:46:05]   tapped 'Upgrades' at 324 2253
+=== [18:46:06]   tapped 'Shop' at 972 2253
+=== [18:46:08]   tapped 'Dawn' at 540 1654
+=== [18:46:09] 13. tablet 1600x2560 @ 320dpi
+=== [18:46:14]   !!! PROCESS NOT RUNNING
+=== [18:46:14]   tapped 'Tab 1 of 5' at 108 2253
+=== [18:46:18] 14. low memory: trim-memory signals
+=== [18:46:21]   !!! PROCESS NOT RUNNING
+=== [18:46:24] 15. process death in background, return from recents
+=== [18:46:26]   killed
+=== [18:46:34]   !!! PROCESS NOT RUNNING
+=== [18:46:34] 16. monkey: 4000 random events, 30 ms apart
+adb: device 'emulator-5554' not found
+=== [18:46:40]   !!! PROCESS NOT RUNNING
+=== [18:46:40] 17. second monkey with seed 7, faster
+adb: device 'emulator-5554' not found
+=== [18:46:46]   !!! PROCESS NOT RUNNING
+=== [18:46:46] 18. save file
+adb: device 'emulator-5554' not found

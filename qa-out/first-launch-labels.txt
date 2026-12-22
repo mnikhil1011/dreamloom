@@ -1,0 +1,15 @@
+"Story, part 1 of 4\nThe looms of Dreamloom had gone quiet...\nShh… the town's asleep. But its dreams have gone dim. Even the snoring sounds sad.\nTap to continue" [0,0][1080,2400] true
+'Skip story' [880,154][1049,280] true
+'Town map, Drag to look around, pinch to zoom' [0,0][1080,2169] false
+'1' [691,144][817,270] true
+'Friends' [817,144][943,270] true
+'Dreamlight 0' [126,153][162,216] false
+'0' [666,177][692,237] false
+'0/s' [126,216][170,261] false
+'Dream Post: spin 40 more' [287,280][793,409] true
+'Settings' [943,144][1070,270] true
+'Town\nTab 1 of 5' [0,2169][216,2337] true
+'Upgrades\nTab 2 of 5' [216,2169][432,2337] true
+'Keepers\nTab 3 of 5' [432,2169][648,2337] true
+'Dawn\nTab 4 of 5' [648,2169][864,2337] true
+'Shop\nTab 5 of 5' [864,2169][1080,2337] true
