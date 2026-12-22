@@ -64,24 +64,36 @@ abstract final class MissionRules {
     return clampValue(p * (m >= 5 ? 5 : (m >= 2 ? 2 : 1)));
   }
 
+  /// Draws [count] missions from [pool] in a seeded order. A value
+  /// mission the player has already reached (a loom past level 50 at
+  /// midnight, a night already over the target) would be done the moment
+  /// it is set, so it is skipped for the next template in the order.
+  /// Players who haven't reached it all get the same set.
   static List<Mission> _generate(
     GameState s,
     List<MissionTemplate> pool,
     int count,
     int seed,
-  ) => List.unmodifiable([
-    for (final i in Seeded.pick(pool.length, count, seed))
-      () {
-        final t = pool[i];
-        final counter = isCounter(t.metric);
-        return Mission(
+  ) {
+    final out = <Mission>[];
+    for (final i in Seeded.pick(pool.length, pool.length, seed)) {
+      if (out.length >= count) break;
+      final t = pool[i];
+      final counter = isCounter(t.metric);
+      final target = targetFor(s, t);
+      final now = metric(s, t.metric);
+      if (!counter && now >= target) continue;
+      out.add(
+        Mission(
           templateId: t.id,
-          target: targetFor(s, t),
-          baseline: counter ? metric(s, t.metric) : 0,
+          target: target,
+          baseline: counter ? now : 0,
           seed: Seeded.hash(seed, i),
-        );
-      }(),
-  ]);
+        ),
+      );
+    }
+    return List.unmodifiable(out);
+  }
 
   /// Sets new daily and weekly missions when the day or week has changed.
   /// A clock moved backwards keeps the current missions.

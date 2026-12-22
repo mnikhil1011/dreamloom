@@ -42,6 +42,24 @@ void main() {
       expect(identical(MissionRules.refresh(a, later), a), isTrue);
     });
 
+    test('a new mission is never already done (or free) when it is set', () {
+      // Mid-night at midnight: big looms, every loom owned, a big night.
+      final strong = gameWithLooms(level: 300).copyWith(
+        runEarned: 1e15,
+        stats: base.stats.copyWith(bestRunEarned: 1e15),
+      );
+      for (var d = 0; d < 120; d++) {
+        final day = DateTime(2027, 3, 1 + d, 0, 0, 1);
+        final s = Engine.refreshMissions(strong, day);
+        expect(s.missions.daily.length, MissionPool.dailyCount);
+        expect(s.missions.weekly.length, MissionPool.weeklyCount);
+        for (final m in [...s.missions.daily, ...s.missions.weekly]) {
+          expect(m.target, greaterThanOrEqualTo(1), reason: m.templateId);
+          expect(m.done, isFalse, reason: '${m.templateId} on $day');
+        }
+      }
+    });
+
     test('a new day replaces the dailies but keeps the week', () {
       final a = Engine.refreshMissions(base, t0);
       final tomorrow = DateTime(2027, 3, 11, 0, 0, 1);
