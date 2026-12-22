@@ -58,3 +58,5 @@ config/release.env
 functions/node_modules/
 functions/lib/
 .claude/
+qa-playtest/
+qa-playtest-log.txt
