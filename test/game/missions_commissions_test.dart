@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:dreamloom/config/content.dart';
 import 'package:dreamloom/config/towns.dart';
 import 'package:dreamloom/core/clock.dart';
@@ -190,6 +192,22 @@ void main() {
         MissionRules.describe(const Mission(templateId: 'gone', target: 1)),
         '',
       );
+    });
+
+    test('night-earned targets stay right above 1e19 (no int overflow)', () {
+      final t = MissionRules.template('d_night')!;
+      for (var e = 7; e <= 300; e++) {
+        for (final m in [1.0, 3.0, 7.0]) {
+          final best = m * math.pow(10.0, e);
+          final s = base.copyWith(
+            stats: base.stats.copyWith(bestRunEarned: best),
+          );
+          final want = best * MissionPool.nightEarnedShare;
+          final got = MissionRules.targetFor(s, t);
+          expect(got, greaterThan(want / 5.01), reason: '$best');
+          expect(got, lessThanOrEqualTo(want * 1.0001), reason: '$best');
+        }
+      }
     });
 
     test('every metric reads the game', () {
