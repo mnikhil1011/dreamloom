@@ -53,13 +53,17 @@ jobs:
           path: build/app/outputs/flutter-apk/app-release.apk
           retention-days: 7
 
-  # Does the real APK open? Installs the release APK built above on
-  # Android 7, 11, 14, 15, 16 and 17 emulators, launches it cold and requires the town.
+  # Does the real APK open? Installs the release APK built above on the
+  # oldest and newest Android (7 and 17) on every push, launches it cold
+  # and requires the town. Test and release APKs are checked on all six
+  # versions (7, 11, 14, 15, 16, 17) before anything is published; run
+  # this workflow by hand for the full set here.
   apk-smoke:
     needs: app
     uses: ./.github/workflows/apk-smoke.yml
     with:
       artifact: ci-release-apk
+      apis: ${{ github.event_name == 'workflow_dispatch' && '[24, 30, 34, 35, 36, 37]' || '[24, 37]' }}
 
   functions:
     runs-on: ubuntu-latest
@@ -88,7 +92,9 @@ jobs:
   # full play-through to Dawn, and the real app starting up. Runs on pushes
   # to main and by hand (it takes a while).
   device:
-    if: github.event_name == 'workflow_dispatch' || (github.event_name == 'push' && github.ref == 'refs/heads/main')
+    # The longest job (an emulator for up to an hour): run by hand, and
+    # before test and release APKs through their smoke check.
+    if: github.event_name == 'workflow_dispatch'
     needs: app
     runs-on: ubuntu-latest
     timeout-minutes: 60

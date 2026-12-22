@@ -13,11 +13,18 @@ on:
         description: Name of the uploaded artifact holding app-release.apk
         type: string
         required: true
+      apis:
+        description: JSON list of Android API levels to check
+        type: string
+        default: '[24, 30, 34, 35, 36, 37]'
   workflow_dispatch:
     inputs:
       tag:
         description: Release tag whose APK to check, e.g. test-build-1
         required: true
+      apis:
+        description: JSON list of Android API levels to check
+        default: '[24, 30, 34, 35, 36, 37]'
 
 permissions:
   contents: read
@@ -29,7 +36,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        api: [24, 30, 34, 35, 36, 37]
+        api: ${{ fromJSON(inputs.apis || '[24, 30, 34, 35, 36, 37]') }}
     steps:
       - uses: actions/checkout@v5
       - name: Get the APK from this run
