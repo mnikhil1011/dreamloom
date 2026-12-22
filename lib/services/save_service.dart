@@ -26,7 +26,7 @@ Map<String, Object?> migrateV1ToV2(Map<String, Object?> json) {
     for (final l in json['looms'] is List ? json['looms'] as List : const [])
       if (l is Map) l,
   ];
-  int n(Object? v) => v is num ? v.toInt() : 0;
+  int n(Object? v) => readCount(v);
   final levels = looms.fold<int>(0, (sum, l) => sum + n(l['level']));
   final owned = looms.where((l) => n(l['level']) > 0).length;
   final best = looms.fold<int>(

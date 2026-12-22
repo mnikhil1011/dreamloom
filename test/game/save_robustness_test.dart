@@ -159,6 +159,18 @@ void main() {
       expect(() => encodeSave(s), returnsNormally);
     });
 
+    test('an old save with infinite numbers still migrates', () {
+      for (final v in [0, 1]) {
+        final s = decodeSave(
+          '{"schemaVersion":$v,"dawnCount":1e400,'
+          '"looms":[{"level":1e400},{"level":-1e400,"hasHelper":true}],'
+          '"stats":{"bestChestStreak":1e400}}',
+        );
+        expect(s.stats.townNights.every((n) => n >= 0), isTrue);
+        expect(s.stats.levelsBought, greaterThanOrEqualTo(0));
+      }
+    });
+
     test('a non-string invite code is ignored', () {
       final s = GameState.fromJson({
         'invite': {'myCode': 5, 'appliedCode': true},
