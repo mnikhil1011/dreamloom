@@ -308,6 +308,33 @@ void main() {
       );
     });
 
+    test('accepting keeps the offered loom when more looms were bought', () {
+      // Offered while only the first two looms were owned.
+      final early = base.copyWith(
+        looms: [
+          for (var i = 0; i < 8; i++)
+            LoomState(level: i < 2 ? 10 : 0, hasHelper: i < 2),
+        ],
+      );
+      for (var seq = 1; seq <= 20; seq++) {
+        final offer = CommissionRules.generate(early, seq)!;
+        final s = early.copyWith(
+          commissions: [offer],
+          looms: base.looms, // then every loom was bought
+        );
+        final c = Engine.acceptCommission(s, 0, now).commissions.single;
+        expect(c.loom, offer.loom, reason: 'seq $seq');
+        expect(c.kind, offer.kind, reason: 'seq $seq');
+        expect(c.accepted, isTrue);
+      }
+      // An offer whose loom is no longer owned (a Dawn reset the town)
+      // is re-aimed at an owned one.
+      final offer = CommissionRules.generate(base, 2)!;
+      final reset = freshGame().copyWith(commissions: [offer]);
+      final c = Engine.acceptCommission(reset, 0, now).commissions.single;
+      expect(reset.looms[c.loom].owned, isTrue);
+    });
+
     test('generation is deterministic and needs a loom', () {
       expect(
         CommissionRules.generate(base, 4),

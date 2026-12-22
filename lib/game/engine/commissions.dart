@@ -21,7 +21,9 @@ abstract final class CommissionRules {
 
   /// Builds commission number [seq] for the current night, or null when
   /// no loom is owned yet. Targets are sized from the loom as it is now.
-  static Commission? generate(GameState s, int seq) {
+  /// [keepLoom] keeps an offer's loom (when it is still owned) so
+  /// accepting never swaps the loom the player was shown.
+  static Commission? generate(GameState s, int seq, {int? keepLoom}) {
     final owned = [
       for (var i = 0; i < s.looms.length; i++)
         if (s.looms[i].owned) i,
@@ -30,7 +32,9 @@ abstract final class CommissionRules {
     final seed = Seeded.hash(seq, s.installMs ~/ 1000);
     // Favour the newer looms: pick from the top half of owned looms.
     final top = owned.sublist(owned.length ~/ 2);
-    final loom = top[Seeded.below(top.length, seed, 1)];
+    final loom = keepLoom != null && owned.contains(keepLoom)
+        ? keepLoom
+        : top[Seeded.below(top.length, seed, 1)];
     final kind = Seeded.unit(seed, 2) < 0.5
         ? CommissionKind.produce
         : CommissionKind.reachLevel;
@@ -169,10 +173,16 @@ abstract final class CommissionRules {
       slot >= 0 && slot < s.commissions.length;
 
   /// Accepts an offer. The target is re-sized to the loom as it is now
-  /// (an offer may have waited a while). Refused when there is no loom.
+  /// (an offer may have waited a while); the loom stays the one offered
+  /// while it is owned. Refused when there is no loom.
   static GameState accept(GameState s, int slot, DateTime now) {
     if (!_valid(s, slot) || s.commissions[slot].accepted) return s;
-    final fresh = generate(s, s.commissions[slot].seq);
+    final offer = s.commissions[slot];
+    final fresh = generate(
+      s,
+      offer.seq,
+      keepLoom: offer.town == s.town ? offer.loom : null,
+    );
     if (fresh == null) return s;
     var c = fresh.copyWith(acceptedMs: now.millisecondsSinceEpoch);
     if (c.kind == CommissionKind.reachLevel) {
