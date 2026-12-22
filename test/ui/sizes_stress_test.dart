@@ -111,7 +111,7 @@ void main() {
         );
         expect(tester.takeException(), isNull, reason: 'home');
         await scrollAll(tester, h);
-        for (final tab in ['Upgrades', 'Helpers', 'Dawn', 'Shop', 'Town']) {
+        for (final tab in ['Upgrades', 'Keepers', 'Dawn', 'Shop', 'Town']) {
           await h.openTab(tester, tab);
           await scrollAll(tester, h);
           expect(tester.takeException(), isNull, reason: tab);
@@ -190,7 +190,7 @@ void main() {
         );
         h.c.setEventPreview(true);
         await h.settle(tester);
-        await h.tap(tester, 'event-banner');
+        await h.tap(tester, 'event-chip');
         expect(find.byKey(const Key('event-screen')), findsOneWidget);
         await scrollAll(tester, h);
         expect(tester.takeException(), isNull, reason: 'event');
@@ -214,7 +214,7 @@ void main() {
         textScale: s,
         boldText: true,
       );
-      for (final tab in ['Upgrades', 'Helpers', 'Dawn', 'Shop']) {
+      for (final tab in ['Upgrades', 'Keepers', 'Dawn', 'Shop']) {
         await h.openTab(tester, tab);
         await scrollAll(tester, h);
         expect(tester.takeException(), isNull, reason: tab);
@@ -236,7 +236,7 @@ void main() {
     );
     final h = AppHarness(save: g);
     await h.pump(tester, width: 320, height: 568, textScale: 2);
-    await tester.tap(find.byKey(const Key('nightmare')));
+    await h.tapMap(tester, 'moment_${MomentView.nightmareSeq}');
     await h.settle(tester);
     expect(find.byKey(const Key('nightmare-ad')), findsOneWidget);
     expect(tester.takeException(), isNull);
@@ -246,8 +246,12 @@ void main() {
   testWidgets('a new player at 2x on a small phone', (tester) async {
     final h = AppHarness();
     await h.pump(tester, width: 320, height: 568, textScale: 2);
-    expect(find.byKey(const Key('tutorial')), findsOneWidget);
+    expect(find.byKey(const Key('intro-story')), findsOneWidget);
     expect(tester.takeException(), isNull);
-    expect(find.byKey(const Key('tutorial-close')).hitTestable(), findsOne);
+    expect(find.byKey(const Key('intro-skip')).hitTestable(), findsOne);
+    await h.skipIntro(tester);
+    expect(find.byKey(const Key('guide-finger')), findsOneWidget);
+    expect(tester.takeException(), isNull);
+    expect(find.byKey(const Key('guide-skip')).hitTestable(), findsOne);
   });
 }

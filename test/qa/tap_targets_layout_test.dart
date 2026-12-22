@@ -53,7 +53,7 @@ void main() {
 
   const screen = Rect.fromLTWH(0, 0, 411, 860);
 
-  for (final tab in ['Town', 'Upgrades', 'Helpers', 'Dawn', 'Shop']) {
+  for (final tab in ['Town', 'Upgrades', 'Keepers', 'Dawn', 'Shop']) {
     testWidgets('tap targets on $tab: at least 48 dp, none overlapping', (
       tester,
     ) async {
@@ -83,9 +83,22 @@ void main() {
             ),
       ];
       expect(nodes, isNotEmpty);
+      // Lists clip what is half scrolled out at their edges.
+      final edges = [
+        for (final e in find.byType(Scrollable).evaluate())
+          if (e.renderObject case final RenderBox b when b.hasSize)
+            MatrixUtils.transformRect(
+              b.getTransformTo(null),
+              Offset.zero & b.size,
+            ),
+      ];
+      bool clipped(Rect r) => edges.any(
+        (v) => (r.bottom - v.bottom).abs() < 1 || (r.top - v.top).abs() < 1,
+      );
       final problems = <String>[];
       for (final (label, r) in nodes) {
         if (r.intersect(screen) != r) continue; // partly scrolled away
+        if (clipped(r)) continue;
         // Full-width rows clipped by the list's edge are big enough.
         if (r.width >= 300) continue;
         if (r.width < 47.5 || r.height < 47.5) {
@@ -125,7 +138,7 @@ void main() {
       final h = AppHarness(save: midGame());
       await h.pump(tester, width: w, height: hgt);
       expect(tester.takeException(), isNull, reason: 'Town');
-      for (final tab in ['Upgrades', 'Helpers', 'Dawn', 'Shop', 'Town']) {
+      for (final tab in ['Upgrades', 'Keepers', 'Dawn', 'Shop', 'Town']) {
         await h.openTab(tester, tab);
         final list = find.byType(Scrollable);
         if (list.evaluate().isNotEmpty) {

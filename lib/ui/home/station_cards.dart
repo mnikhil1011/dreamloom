@@ -656,7 +656,7 @@ class StationCard extends ConsumerWidget {
                 label: Text(
                   '${Engine.loomDef(g, i).name} '
                   'x${Pipeline.priceOf(g, i, period).toStringAsFixed(2)}'
-                  '${i == best ? ' ★' : ''}',
+                  '${i == best ? ' (best)' : ''}',
                   style: baloo(12, weight: 700),
                 ),
               ),

@@ -17,18 +17,21 @@ import 'common.dart';
 import 'content_widgets.dart';
 
 /// Layers drawn over the town (never inside it): the lucid bubble, the
-/// lucid chip, Harbour's tide gauge and the reveal pop-ups.
+/// lucid chip, Harbour's tide gauge and the reveal pop-ups. On the other
+/// tabs ([town] false) only the pop-ups show.
 class HomeOverlay extends ConsumerWidget {
-  const HomeOverlay({super.key});
+  const HomeOverlay({super.key, this.town = true});
+
+  final bool town;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final g = ref.watch(gameProvider.select((m) => m.game!));
     final c = ref.read(gameProvider.notifier);
     final now = c.now;
-    final lucidVisible = Engine.lucidVisible(g, now);
-    final lucidActive = Engine.lucidActive(g, now);
-    final tides = g.townDef.twist == TownTwist.tides;
+    final lucidVisible = town && Engine.lucidVisible(g, now);
+    final lucidActive = town && Engine.lucidActive(g, now);
+    final tides = town && g.townDef.twist == TownTwist.tides;
     return Stack(
       children: [
         if (lucidVisible) const Positioned.fill(child: LucidBubble()),

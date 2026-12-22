@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -149,12 +151,19 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
     ];
     final onTown = tab == 0;
     // Back closes an open station card first (the world handles it), then
-    // returns to the Town from another tab; from the Town it leaves the
-    // app as usual (the game saves on pause).
+    // collects Welcome back, then returns to the Town from another tab;
+    // from the Town it leaves the app as usual (the game saves on pause).
+    final welcome = ref.watch(gameProvider.select((m) => m.welcomeBack));
     return PopScope(
-      canPop: tab == 0,
+      canPop: tab == 0 && welcome == null,
       onPopInvokedWithResult: (didPop, _) {
-        if (!didPop) c.setTab(0);
+        if (didPop) return;
+        // Back on Welcome back collects it (x1), like the old pop-up.
+        if (ref.read(gameProvider).welcomeBack != null) {
+          unawaited(c.collectWelcomeBack(doubled: false));
+        } else {
+          c.setTab(0);
+        }
       },
       // Tablets zoom the whole screen, the town included.
       child: UiZoom(
@@ -207,20 +216,37 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                     child: Column(
                       mainAxisSize: MainAxisSize.min,
                       children: [
-                        const ReadableWidth(
-                          child: Column(children: [TopBar(), MurmurTicker()]),
+                        // Over the map, the numbers sit on a night-sky
+                        // scrim so they stay readable on bright roofs.
+                        DecoratedBox(
+                          decoration: BoxDecoration(
+                            gradient: onTown
+                                ? LinearGradient(
+                                    begin: Alignment.topCenter,
+                                    end: Alignment.bottomCenter,
+                                    colors: [
+                                      Palette.skyTop.withValues(alpha: 0.94),
+                                      Palette.skyTop.withValues(alpha: 0.82),
+                                      Palette.skyTop.withValues(alpha: 0),
+                                    ],
+                                    stops: const [0, 0.75, 1],
+                                  )
+                                : null,
+                          ),
+                          child: const ReadableWidth(
+                            child: Column(children: [TopBar(), MurmurTicker()]),
+                          ),
                         ),
                         if (onTown) HudChips(home: home),
                       ],
                     ),
                   ),
                 ),
-                if (onTown)
-                  const Positioned.fill(
-                    top: 140,
-                    bottom: 0,
-                    child: HomeOverlay(),
-                  ),
+                Positioned.fill(
+                  top: 140,
+                  bottom: 0,
+                  child: HomeOverlay(town: onTown),
+                ),
                 if (_dawnWash > 0)
                   Positioned.fill(
                     child: DawnWash(key: ValueKey('dawn-wash-$_dawnWash')),
@@ -247,15 +273,16 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                 destinations: [
                   NavigationDestination(
                     key: home.navKeys[0],
-                    icon: CountBadge(
-                      count: claim.commissions,
-                      child: const Icon(Icons.nights_stay_rounded),
-                    ),
+                    icon: const Icon(Icons.nights_stay_rounded),
                     label: 'Town',
                   ),
                   NavigationDestination(
                     key: home.navKeys[1],
-                    icon: const Icon(Icons.auto_awesome_rounded),
+                    // Town orders live at the top of Upgrades.
+                    icon: CountBadge(
+                      count: claim.commissions,
+                      child: const Icon(Icons.auto_awesome_rounded),
+                    ),
                     label: 'Upgrades',
                   ),
                   NavigationDestination(

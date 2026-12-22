@@ -172,9 +172,26 @@ class WorldViewState extends State<WorldView>
       widget.bank.addListener(_bump);
     }
     if (old.scene != widget.scene) unawaited(_load());
+    _bump();
   }
 
-  void _bump() => _repaint.value++;
+  /// Reduced motion: no sparks, and the view idles when nothing moves.
+  bool get _reduce => MediaQuery.maybeDisableAnimationsOf(context) ?? false;
+
+  void _bump() {
+    _repaint.value++;
+    _wake();
+  }
+
+  /// With reduced motion the ticker idles once nothing moves (no camera
+  /// flight or fling, no sparks, no finger down): the town holds still
+  /// and draws a fresh frame only when something changes.
+  void _wake() {
+    final t = _ticker;
+    if (t == null || t.isActive) return;
+    _last = Duration.zero;
+    t.start();
+  }
 
   void _timings(List<ui.FrameTiming> timings) {
     for (final t in timings) {
@@ -199,7 +216,13 @@ class WorldViewState extends State<WorldView>
     camera.advance(dt);
     widget.scene.update(reduce ? dt * 0.5 : dt);
     particles.update(dt);
-    _bump();
+    _repaint.value++;
+    if (reduce &&
+        !camera.isAnimating &&
+        particles.particles.isEmpty &&
+        _pointers == 0) {
+      _ticker?.stop();
+    }
   }
 
   @override
@@ -226,11 +249,39 @@ class WorldViewState extends State<WorldView>
     final s = widget.scene.byId(id);
     if (s == null) return;
     s.squashAt = time;
-    particles.burst(s.pos, count: count, color: color, cap: budget.particleCap);
+    if (!_reduce) {
+      particles.burst(
+        s.pos,
+        count: count,
+        color: color,
+        cap: budget.particleCap,
+      );
+    }
+    _wake();
+  }
+
+  /// Sparks at [at] (see [ParticleSystem.burst]); wakes an idle view.
+  void sparks(
+    WorldPoint at, {
+    int count = 14,
+    ui.Color color = const ui.Color(0xFFFFE7A3),
+    int? cap,
+    double speed = 220,
+  }) {
+    if (_reduce) return;
+    particles.burst(
+      at,
+      count: count,
+      color: color,
+      cap: cap ?? budget.particleCap,
+      speed: speed,
+    );
+    _wake();
   }
 
   /// Taps at [local] as if the player did (squash, sparks, callback).
   void tapAt(Offset local) {
+    _wake();
     final hit = hitTestWorld(
       scene: widget.scene,
       bank: widget.bank,
@@ -242,7 +293,7 @@ class WorldViewState extends State<WorldView>
     final now = _clock.elapsed;
     if (hit is SpriteHit) {
       hit.sprite.squashAt = time;
-      if (widget.tapSparks) {
+      if (widget.tapSparks && !_reduce) {
         particles.burst(hit.sprite.pos, count: 10, cap: budget.particleCap);
       }
       _lastGroundTap = null;
@@ -263,48 +314,54 @@ class WorldViewState extends State<WorldView>
   @override
   Widget build(BuildContext context) {
     final reduce = MediaQuery.maybeDisableAnimationsOf(context) ?? false;
+    // A picture for screen readers, not one big button: every station
+    // is also reachable from the Upgrades and Keepers tabs.
     return Semantics(
       label: widget.semanticLabel,
       hint: 'Drag to look around, pinch to zoom',
-      child: Listener(
-        onPointerDown: (_) {
-          _pointers++;
-          camera.stop();
-        },
-        onPointerUp: (_) => _pointers = (_pointers - 1).clamp(0, 10),
-        onPointerCancel: (_) => _pointers = (_pointers - 1).clamp(0, 10),
-        child: GestureDetector(
-          behavior: HitTestBehavior.opaque,
-          onTapUp: (d) => tapAt(d.localPosition),
-          onScaleStart: (d) {
-            _startZoom = camera.zoom;
-            _lastFocal = d.localFocalPoint;
+      image: true,
+      child: ExcludeSemantics(
+        child: Listener(
+          onPointerDown: (_) {
+            _pointers++;
+            _wake();
+            camera.stop();
           },
-          onScaleUpdate: (d) {
-            camera.panBy(d.localFocalPoint - _lastFocal);
-            _lastFocal = d.localFocalPoint;
-            if (d.pointerCount > 1) {
-              camera.zoomTo(_startZoom * d.scale, focal: d.localFocalPoint);
-            }
-          },
-          onScaleEnd: (d) {
-            if (_pointers <= 1) camera.fling(d.velocity.pixelsPerSecond);
-          },
-          child: RepaintBoundary(
-            child: CustomPaint(
-              size: Size.infinite,
-              painter: WorldPainter(
-                scene: widget.scene,
-                bank: widget.bank,
-                camera: camera,
-                clock: () => time,
-                budget: budget,
-                fireflies: fireflies,
-                particles: particles,
-                mistTile: _mistTile,
-                stats: widget.stats,
-                reducedMotion: reduce,
-                repaint: _repaint,
+          onPointerUp: (_) => _pointers = (_pointers - 1).clamp(0, 10),
+          onPointerCancel: (_) => _pointers = (_pointers - 1).clamp(0, 10),
+          child: GestureDetector(
+            behavior: HitTestBehavior.opaque,
+            onTapUp: (d) => tapAt(d.localPosition),
+            onScaleStart: (d) {
+              _startZoom = camera.zoom;
+              _lastFocal = d.localFocalPoint;
+            },
+            onScaleUpdate: (d) {
+              camera.panBy(d.localFocalPoint - _lastFocal);
+              _lastFocal = d.localFocalPoint;
+              if (d.pointerCount > 1) {
+                camera.zoomTo(_startZoom * d.scale, focal: d.localFocalPoint);
+              }
+            },
+            onScaleEnd: (d) {
+              if (_pointers <= 1) camera.fling(d.velocity.pixelsPerSecond);
+            },
+            child: RepaintBoundary(
+              child: CustomPaint(
+                size: Size.infinite,
+                painter: WorldPainter(
+                  scene: widget.scene,
+                  bank: widget.bank,
+                  camera: camera,
+                  clock: () => time,
+                  budget: budget,
+                  fireflies: fireflies,
+                  particles: particles,
+                  mistTile: _mistTile,
+                  stats: widget.stats,
+                  reducedMotion: reduce,
+                  repaint: _repaint,
+                ),
               ),
             ),
           ),

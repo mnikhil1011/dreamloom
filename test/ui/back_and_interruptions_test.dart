@@ -1,3 +1,4 @@
+import 'package:dreamloom/game/engine/engine.dart';
 import 'package:dreamloom/app/game_controller.dart';
 import 'package:dreamloom/config/balance.dart';
 import 'package:dreamloom/game/model/game_state.dart';
@@ -52,7 +53,7 @@ void main() {
       expect(find.byKey(const Key('journal-list')), findsOneWidget);
       expect(await back(tester, h), isFalse);
       expect(find.byKey(const Key('journal-list')), findsNothing);
-      expect(find.byKey(const Key('town-list')), findsOneWidget);
+      expect(find.byKey(const Key('world-home')), findsOneWidget);
     });
 
     testWidgets('closes the skill sheet, then the Moon Tree', (tester) async {
@@ -75,10 +76,10 @@ void main() {
       await h.pump(tester);
       h.c.setEventPreview(true);
       await h.settle(tester);
-      await h.tap(tester, 'event-banner');
+      await h.tap(tester, 'event-chip');
       expect(await back(tester, h), isFalse);
       expect(find.byKey(const Key('event-screen')), findsNothing);
-      expect(find.byKey(const Key('town-list')), findsOneWidget);
+      expect(find.byKey(const Key('world-home')), findsOneWidget);
     });
 
     testWidgets('closes a dialog before the sheet under it', (tester) async {
@@ -100,7 +101,7 @@ void main() {
       await h.openTab(tester, 'Shop');
       expect(await back(tester, h), isFalse);
       expect(h.container.read(gameProvider).tab, 0);
-      expect(find.byKey(const Key('town-list')), findsOneWidget);
+      expect(find.byKey(const Key('world-home')), findsOneWidget);
       // From the Town, back leaves the app as usual (it saves on pause).
       expect(await back(tester, h), isTrue);
     });
@@ -144,7 +145,7 @@ void main() {
       );
       final h = AppHarness(save: g);
       await h.pump(tester);
-      await tester.tap(find.byKey(const Key('nightmare')));
+      await h.tapMap(tester, 'moment_${MomentView.nightmareSeq}');
       await h.settle(tester);
       expect(find.byKey(const Key('nightmare-ad')), findsOneWidget);
       expect(await back(tester, h), isFalse);
@@ -202,7 +203,7 @@ void main() {
       await h.pump(tester);
       h.c.setEventPreview(true);
       await h.settle(tester);
-      await doubleTap(tester, find.byKey(const Key('event-banner')));
+      await doubleTap(tester, find.byKey(const Key('event-chip')));
       expect(find.byKey(const Key('event-screen')), findsOneWidget);
       await back(tester, h);
       expect(find.byKey(const Key('event-screen')), findsNothing);
@@ -224,19 +225,21 @@ void main() {
       await h.settle(tester);
     }
 
-    testWidgets('a sheet stays open under Welcome back', (tester) async {
+    // Welcome back is the town's own show, on the map: whatever was open
+    // stays open and keeps working, and the show waits underneath.
+    testWidgets('a sheet stays open over Welcome back', (tester) async {
       final h = AppHarness(save: veteran());
       await h.pump(tester);
       await tester.tap(find.byTooltip('Settings'));
       await h.settle(tester);
       await away(tester, h);
+      expect(find.byType(SettingsSheet), findsOneWidget);
       expect(find.byKey(const Key('welcome-back')), findsOneWidget);
+      await back(tester, h);
+      expect(find.byType(SettingsSheet), findsNothing);
       await tester.tap(find.byKey(const Key('collect')));
       await h.settle(tester);
       expect(find.byKey(const Key('welcome-back')), findsNothing);
-      expect(find.byType(SettingsSheet), findsOneWidget);
-      await back(tester, h);
-      expect(find.byType(SettingsSheet), findsNothing);
     });
 
     testWidgets('the event screen keeps running', (tester) async {
@@ -244,31 +247,31 @@ void main() {
       await h.pump(tester);
       h.c.setEventPreview(true);
       await h.settle(tester);
-      await h.tap(tester, 'event-banner');
+      await h.tap(tester, 'event-chip');
       await away(tester, h);
-      await tester.tap(find.byKey(const Key('collect')));
-      await h.settle(tester);
       expect(find.byKey(const Key('event-screen')), findsOneWidget);
       expect(tester.takeException(), isNull);
       await back(tester, h);
       expect(find.byKey(const Key('event-screen')), findsNothing);
+      await tester.tap(find.byKey(const Key('collect')));
+      await h.settle(tester);
+      expect(find.byKey(const Key('welcome-back')), findsNothing);
     });
 
-    testWidgets('a dialog under Welcome back still works', (tester) async {
+    testWidgets('a dialog over Welcome back still works', (tester) async {
       final h = AppHarness(save: veteran());
       await h.pump(tester);
       await tester.tap(find.byTooltip('Settings'));
       await h.settle(tester);
       await h.tap(tester, 'delete-save');
       await away(tester, h);
-      expect(find.byKey(const Key('welcome-back')), findsOneWidget);
-      await tester.tap(find.byKey(const Key('collect')));
-      await h.settle(tester);
       expect(find.byKey(const Key('delete-field')), findsOneWidget);
       await tester.tap(find.text('Keep my town'));
       await h.settle(tester);
       expect(find.byKey(const Key('delete-field')), findsNothing);
       expect(find.byType(SettingsSheet), findsOneWidget);
+      await back(tester, h);
+      expect(find.byKey(const Key('welcome-back')), findsOneWidget);
     });
   });
 }

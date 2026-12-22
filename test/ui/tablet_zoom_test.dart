@@ -20,7 +20,8 @@ void main() {
   Future<double> buyHeight(WidgetTester tester, Size size) async {
     final h = AppHarness(save: quietGame(dreamlight: 100));
     await h.pump(tester, width: size.width, height: size.height);
-    return tester.getRect(find.byKey(const Key('buy-0'))).height;
+    await h.openTab(tester, 'Upgrades');
+    return tester.getRect(find.byKey(const Key('station-up-loom_0'))).height;
   }
 
   double? phone;
@@ -40,7 +41,8 @@ void main() {
   ) async {
     final h = AppHarness(save: quietGame(dreamlight: 100));
     await h.pump(tester, width: 800, height: 1280);
-    await h.tap(tester, 'buy-0');
+    await h.openTab(tester, 'Upgrades');
+    await h.tap(tester, 'station-up-loom_0');
     expect(h.game.looms[0].level, 2);
     await tester.tap(find.byTooltip('Settings'));
     await h.settle(tester);

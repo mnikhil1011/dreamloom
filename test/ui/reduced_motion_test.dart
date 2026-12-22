@@ -26,11 +26,16 @@ void main() {
   ) async {
     final h = AppHarness();
     await h.pump(tester, reduceMotion: true, animateScene: true);
-    expect(find.byKey(const Key('tutorial')), findsOneWidget);
-    await expectStill(tester, 'home with the tutorial');
+    expect(find.byKey(const Key('intro-story')), findsOneWidget);
+    await expectStill(tester, 'the opening story');
+    await h.skipIntro(tester);
+    expect(find.byKey(const Key('guide-finger')), findsOneWidget);
+    await expectStill(tester, 'the town with Luma pointing');
     // A spin and a delivery pay out and the dreamlight count changes: no
     // count-up tween.
-    await h.tap(tester, 'tap-0');
+    h.c.tapWell();
+    await h.play(tester, const Duration(seconds: 2));
+    h.c.tapLoom(0);
     await h.play(tester, const Duration(seconds: 2));
     h.c.debugSetGame(h.game.copyWith(unlocked: {...h.game.unlocked, 'post'}));
     h.c.tapPost();
@@ -54,7 +59,7 @@ void main() {
     await h.pump(tester, reduceMotion: true, animateScene: true);
     expect(find.byKey(const Key('lucid-bubble')), findsOneWidget);
     await expectStill(tester, 'lucid bubble and nightmare');
-    await tester.tap(find.byKey(const Key('nightmare')));
+    await h.tapMap(tester, 'moment_${MomentView.nightmareSeq}');
     await h.settle(tester);
     expect(h.game.stats.nightmaresChased, 1);
     await tester.tap(find.byKey(const Key('lucid-bubble')));
@@ -95,7 +100,9 @@ void main() {
     );
     final h = AppHarness(save: g);
     await h.pump(tester, reduceMotion: true);
-    await h.tap(tester, 'buy-0');
+    await h.tapMap(tester, 'loom_0');
+    await h.settle(tester);
+    await h.tap(tester, 'card-up-x1');
     expect(h.game.looms[0].level, 31);
     await expectStill(tester, 'after a purchase');
     await h.openTab(tester, 'Dawn');

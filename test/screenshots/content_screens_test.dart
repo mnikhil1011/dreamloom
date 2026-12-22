@@ -145,7 +145,7 @@ void main() {
 
   testWidgets('helpers with cards', (tester) async {
     final h = await open(tester, veteran());
-    await h.openTab(tester, 'Helpers');
+    await h.openTab(tester, 'Keepers');
     await shoot(tester, 'c8_helpers_cards');
   });
 
@@ -154,7 +154,7 @@ void main() {
     await journal(tester, h, 'event-preview');
     await tester.tap(find.byTooltip('Close').last);
     await h.settle(tester);
-    await h.tap(tester, 'event-banner');
+    await h.tap(tester, 'event-chip');
     await shoot(tester, 'c9_event');
   });
 
@@ -167,7 +167,7 @@ void main() {
 
   testWidgets('unfolded foldable', (tester) async {
     final h = await open(tester, veteran(), width: 884, height: 1104);
-    await h.openTab(tester, 'Helpers');
+    await h.openTab(tester, 'Keepers');
     await shoot(tester, 'c11_foldable_helpers', pixelRatio: 1.5);
   });
 

@@ -12,6 +12,7 @@ import '../../game/engine/engine.dart';
 import '../../config/content.dart';
 import '../../config/moon_tree.dart';
 import '../../config/towns.dart';
+import '../widgets/commission_card.dart';
 import '../widgets/common.dart';
 import '../widgets/content_widgets.dart';
 import '../../config/stations.dart';
@@ -168,6 +169,8 @@ class UpgradesTab extends ConsumerWidget {
       key: const Key('upgrades-list'),
       padding: const EdgeInsets.all(12),
       children: [
+        // Town orders sit at the top: they ask for the levels below.
+        const CommissionPanel(),
         const _Section('Stations'),
         for (final id in stations) ...[
           StationRow(station: StationRef(id)),
@@ -232,42 +235,53 @@ class StationRow extends ConsumerWidget {
         Pipeline.postOpen(g) &&
         Engine.stationRates(g, c.now).bottleneck == id &&
         flowStations.contains(id);
-    return GestureDetector(
-      key: Key('station-row-${r.spriteId}'),
-      behavior: HitTestBehavior.opaque,
-      onTap: () => showGameSheet<void>(
-        context,
-        (ctx) =>
-            StationCard(selected: r, onClose: () => Navigator.of(ctx).pop()),
-      ),
-      child: GlowCard(
-        glow: bottleneck ? const Color(0xFFFFB454) : null,
-        child: Row(
-          children: [
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    '${stationName(g, r)} · Lv $level',
-                    style: baloo(15, weight: 700),
-                  ),
-                  Text(
-                    bottleneck
-                        ? 'Slowing the flow: upgrade it!'
-                        : 'Tap for its card',
-                    style: baloo(
-                      12,
-                      color: bottleneck
-                          ? const Color(0xFFFFB454)
-                          : Palette.textDim,
+    // The name opens the full card; the button beside it buys a level
+    // (two separate targets, side by side).
+    return GlowCard(
+      glow: bottleneck ? const Color(0xFFFFB454) : null,
+      child: Row(
+        children: [
+          Expanded(
+            child: GestureDetector(
+              key: Key('station-row-${r.spriteId}'),
+              behavior: HitTestBehavior.opaque,
+              onTap: () => showGameSheet<void>(
+                context,
+                (ctx) => StationCard(
+                  selected: r,
+                  onClose: () => Navigator.of(ctx).pop(),
+                ),
+              ),
+              child: Container(
+                constraints: const BoxConstraints(minHeight: 48),
+                alignment: Alignment.centerLeft,
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      '${stationName(g, r)} · Lv $level',
+                      style: baloo(15, weight: 700),
                     ),
-                  ),
-                ],
+                    Text(
+                      bottleneck
+                          ? 'Slowing the flow: upgrade it!'
+                          : 'Tap for its card',
+                      style: baloo(
+                        12,
+                        color: bottleneck
+                            ? const Color(0xFFFFB454)
+                            : Palette.textDim,
+                      ),
+                    ),
+                  ],
+                ),
               ),
             ),
-            const SizedBox(width: 8),
-            PopButton(
+          ),
+          const SizedBox(width: 8),
+          SizedBox(
+            height: 48,
+            child: PopButton(
               key: Key('station-up-${r.spriteId}'),
               semanticLabel: 'Upgrade ${stationName(g, r)}',
               onPressed: can
@@ -277,8 +291,8 @@ class StationRow extends ConsumerWidget {
                   : null,
               child: Text(cost == null ? 'Max' : Economy.format(cost, g)),
             ),
-          ],
-        ),
+          ),
+        ],
       ),
     );
   }

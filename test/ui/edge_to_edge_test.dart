@@ -1,5 +1,6 @@
 import 'package:dreamloom/game/model/game_state.dart';
 import 'package:dreamloom/services/cloud_save.dart';
+import 'package:dreamloom/ui/home/station_cards.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -63,7 +64,7 @@ void main() {
     testWidgets('home: top bar, tabs and nav bar clear the bars, $name', (
       tester,
     ) async {
-      await pump(tester);
+      final h = await pump(tester);
       for (final tip in ['Journal', 'Friends', 'Settings']) {
         inside(tester, find.byTooltip(tip), tip);
       }
@@ -85,12 +86,15 @@ void main() {
           'nav $icon',
         );
       }
+      // A station card ends above the nav bar, scrolled to its end.
+      h.world.widget.home.select(StationRef.fromSprite('loom_0'));
+      await h.settle(tester);
       await tester.drag(
-        find.byKey(const Key('town-list')),
+        find.byKey(const Key('station-panel-scroll')).last,
         const Offset(0, -5000),
       );
-      await tester.pump();
-      inside(tester, find.byKey(const Key('buy-7')), 'last loom button');
+      await h.settle(tester);
+      inside(tester, find.byKey(const Key('station-panel')), 'station card');
     });
 
     testWidgets('sheets end above the nav bar, $name', (tester) async {
@@ -133,7 +137,7 @@ void main() {
       final h = await pump(tester);
       h.c.setEventPreview(true);
       await h.settle(tester);
-      await h.tap(tester, 'event-banner');
+      await h.tap(tester, 'event-chip');
       final last = find.byKey(const Key('event-goal-6'));
       await h.scrollTo(tester, last);
       await tester.drag(

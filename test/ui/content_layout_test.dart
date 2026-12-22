@@ -90,10 +90,12 @@ void main() {
         expect(find.byKey(const Key('murmur')), findsOneWidget);
         expect(find.byKey(const Key('lucid-chip')), findsOneWidget);
         expect(find.byKey(const Key('tide-gauge')), findsOneWidget);
-        expect(find.byKey(const Key('commission-0')), findsOneWidget);
         await scrollAll(tester, h);
-        for (final tab in ['Helpers', 'Dawn', 'Shop']) {
+        for (final tab in ['Upgrades', 'Keepers', 'Dawn', 'Shop']) {
           await h.openTab(tester, tab);
+          if (tab == 'Upgrades') {
+            expect(find.byKey(const Key('commission-0')), findsOneWidget);
+          }
           await scrollAll(tester, h);
           expect(tester.takeException(), isNull, reason: tab);
         }
@@ -133,7 +135,7 @@ void main() {
         await h.pump(tester, width: w, textScale: s);
         h.c.setEventPreview(true);
         await h.settle(tester);
-        await h.tap(tester, 'event-banner');
+        await h.tap(tester, 'event-chip');
         expect(find.byKey(const Key('event-screen')), findsOneWidget);
         await scrollAll(tester, h);
         expect(tester.takeException(), isNull);

@@ -19,48 +19,25 @@ Future<Duration> runPlaythrough(
   AppHarness h, {
   Checkpoint? checkpoint,
 }) async {
-  // ---- Tutorial, through the UI.
-  await h.tap(tester, 'tap-0');
-  await h.play(tester, const Duration(seconds: 2));
-  while (h.game.tutorialStep < 2) {
-    if (Engine.canBuy(h.game, 0, BuyMode.x1)) {
-      await h.tap(tester, 'buy-0');
-    } else {
+  // ---- Tutorial, through the UI: skip the story, then follow Luma's
+  // finger. While she waits (the Post being built, saving up), the
+  // player works the stations by hand.
+  await h.skipIntro(tester);
+  var shotTutorial = false;
+  for (var round = 0; round < 3000; round++) {
+    if (h.game.tutorialStep >= GameState.tutorialDone) break;
+    if (!shotTutorial && h.game.tutorialStep >= 2) {
+      shotTutorial = true;
+      await checkpoint?.call('tutorial');
+    }
+    if (!await h.followLuma(tester)) {
       _tapAll(h);
-      await h.play(tester, const Duration(milliseconds: 1100));
+      // Saving for the first keeper: grow the town meanwhile.
+      if (h.game.tutorialStep == 4) _greedy(h);
     }
-  }
-  while (!h.game.looms[1].owned) {
-    _tapAll(h);
     await h.play(tester, const Duration(seconds: 1));
-    if (h.game.dreamlight >= Balance.looms[1].baseCost) {
-      await h.tap(tester, 'buy-1');
-    } else if (Engine.canBuy(h.game, 0, BuyMode.x1) &&
-        h.game.looms[0].level < 8) {
-      h.c.buyLoom(0, mode: BuyMode.x1);
-    }
   }
-  await checkpoint?.call('tutorial');
-  while (!h.game.looms[0].hasHelper) {
-    _greedyLevels(h, maxIndex: 2, reserve: Balance.looms[0].helperCost);
-    _tapAll(h);
-    await h.play(tester, const Duration(seconds: 5));
-    if (Engine.canHire(h.game, 0)) {
-      await h.openTab(tester, 'Helpers');
-      await h.tap(tester, 'hire-0');
-      await h.openTab(tester, 'Town');
-    }
-  }
-  while (h.game.tutorialStep < GameState.tutorialDone) {
-    _tapAll(h);
-    _greedyLevels(h, reserve: Engine.loomUpgradeCost(h.game, 0)!);
-    await h.play(tester, const Duration(seconds: 10));
-    if (Engine.canBuyLoomUpgrade(h.game, 0)) {
-      await h.openTab(tester, 'Upgrades');
-      await h.tap(tester, 'up-0-buy');
-      await h.openTab(tester, 'Town');
-    }
-  }
+  if (!shotTutorial) await checkpoint?.call('tutorial');
   expect(h.game.tutorialStep, GameState.tutorialDone);
 
   // ---- The night, played greedily one minute at a time.

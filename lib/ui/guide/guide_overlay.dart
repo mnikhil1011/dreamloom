@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:math' as math;
 
 import 'package:flutter/rendering.dart';
@@ -180,15 +181,45 @@ class GuideOverlayState extends State<GuideOverlay>
       _ticker.stop();
       return;
     }
-    final box = _overlayKey.currentContext?.findRenderObject();
-    Rect? r;
-    if (box is RenderBox && box.hasSize) r = step.targetResolver(box);
     final reduce = MediaQuery.maybeDisableAnimationsOf(context) ?? false;
-    if (r != _target || !reduce) setState(() => _target = r);
+    if (reduce) {
+      // Nothing moves: stop asking for frames and just check now and then
+      // whether the target moved (a camera flight, a card opening).
+      _ticker.stop();
+      _poll ??= Timer.periodic(
+        const Duration(milliseconds: 250),
+        (_) => _follow(),
+      );
+      _follow();
+      return;
+    }
+    _poll?.cancel();
+    _poll = null;
+    setState(() => _target = _resolve(step));
+  }
+
+  Timer? _poll;
+
+  Rect? _resolve(GuideStep step) {
+    final box = _overlayKey.currentContext?.findRenderObject();
+    if (box is RenderBox && box.hasSize) return step.targetResolver(box);
+    return null;
+  }
+
+  void _follow() {
+    final step = widget.step;
+    if (!mounted || step == null) {
+      _poll?.cancel();
+      _poll = null;
+      return;
+    }
+    final r = _resolve(step);
+    if (r != _target) setState(() => _target = r);
   }
 
   @override
   void dispose() {
+    _poll?.cancel();
     _ticker.dispose();
     super.dispose();
   }
@@ -399,15 +430,31 @@ class GuideOverlayState extends State<GuideOverlay>
         ),
       ],
     );
+    // Never over the target: big text or a small screen shrinks the
+    // bubble to the room between the target and the screen edge.
+    final topEdge = pad.top + 64;
+    final bottomEdge = size.height - pad.bottom - 28;
+    final room = hole == null
+        ? size.height * 0.6
+        : top
+        ? hole.top - 12 - topEdge
+        : bottomEdge - hole.bottom - 12;
     return Positioned(
       left: 14,
       right: 14,
-      top: top ? pad.top + 64 : null,
+      top: top ? topEdge : null,
       bottom: top ? null : pad.bottom + 28,
       child: GestureDetector(
         behavior: HitTestBehavior.opaque,
         onTap: advance,
-        child: bubble,
+        child: ConstrainedBox(
+          constraints: BoxConstraints(maxHeight: math.max(90, room)),
+          child: FittedBox(
+            fit: BoxFit.scaleDown,
+            alignment: top ? Alignment.topLeft : Alignment.bottomLeft,
+            child: SizedBox(width: size.width - 28, child: bubble),
+          ),
+        ),
       ),
     );
   }

@@ -23,8 +23,8 @@ void main() {
     // Unlock Sweet dreams (2 s scaffold animation) and push Flying dreams
     // over its level-25 milestone (bigger building), then background the
     // app 300 ms in, while both animations run.
-    await h.tap(tester, 'buy-1');
-    await h.tap(tester, 'buy-0');
+    await h.buildLoom(tester, 1);
+    await h.levelLoom(tester, 0);
     await tester.pump(const Duration(milliseconds: 300));
     final before = h.game;
     expect(before.looms[1].owned, isTrue);
@@ -43,7 +43,7 @@ void main() {
     await tester.pump(const Duration(seconds: 3));
     expect(again.game.looms[1].owned, isTrue);
     expect(again.game.looms[0].level, 25);
-    expect(find.byKey(const Key('loom-1')), findsOneWidget);
+    expect(again.world.town.scene.byId('loom_1'), isNotNull);
     expect(tester.takeException(), isNull);
   });
 
@@ -52,9 +52,11 @@ void main() {
   ) async {
     final h = AppHarness(save: quietGame(dreamlight: 1e9));
     await h.pump(tester, animateScene: true);
-    await h.tap(tester, 'buy-1');
+    await h.buildLoom(tester, 1);
+    await h.tapMap(tester, 'loom_0');
+    await h.settle(tester);
     for (var i = 0; i < 10; i++) {
-      await tester.tap(find.byKey(const Key('buy-0')));
+      await tester.tap(find.byKey(const Key('card-up-x1')));
       await tester.pump(const Duration(milliseconds: 30));
     }
     final level = h.game.looms[0].level;

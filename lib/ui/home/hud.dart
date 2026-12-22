@@ -9,13 +9,14 @@ import '../../config/stations.dart';
 import '../../core/number_format.dart';
 import '../../game/engine/engine.dart';
 import '../../game/model/game_state.dart';
+import '../screens/event_screen.dart';
 import '../screens/missions_sheet.dart';
 import '../widgets/common.dart';
 import 'home_controller.dart';
 import 'town_map.dart';
 
 /// The small chips under the top bar on the map: what opens next (and
-/// roughly when), and Tonight's wish.
+/// roughly when), a running boost or event, and Tonight's wish.
 class HudChips extends ConsumerWidget {
   const HudChips({super.key, required this.home});
 
@@ -27,13 +28,16 @@ class HudChips extends ConsumerWidget {
     final now = ref.read(gameProvider.notifier).now;
     final next = Engine.nextUnlock(g);
     final wish = tonightsWish(g);
+    final event = g.tutorialStep >= GameState.tutorialDone
+        ? Engine.activeEvent(ref.read(gameProvider.notifier).eventNow)
+        : null;
     return MediaQuery.withClampedTextScaling(
       maxScaleFactor: 1.3,
       child: Padding(
         padding: const EdgeInsets.fromLTRB(10, 2, 10, 0),
         child: Wrap(
           spacing: 8,
-          runSpacing: 6,
+          runSpacing: 0,
           children: [
             if (next != null)
               _Chip(
@@ -51,6 +55,21 @@ class HudChips extends ConsumerWidget {
                     home.flyTo(TownMap.stationPoint(st));
                   }
                 },
+              ),
+            if (Engine.boostRemaining(g, now) > Duration.zero)
+              _Chip(
+                key: const Key('boost-chip'),
+                icon: Icons.bolt_rounded,
+                color: Palette.moonGold,
+                text: '2x BOOST',
+              ),
+            if (event != null)
+              _Chip(
+                key: const Key('event-chip'),
+                icon: Icons.celebration_rounded,
+                color: const Color(0xFFFFC27A),
+                text: event.name,
+                onTap: () => EventScreen.open(context),
               ),
             if (wish != null)
               _Chip(
@@ -122,41 +141,50 @@ class _Chip extends StatelessWidget {
     button: onTap != null,
     child: GestureDetector(
       onTap: onTap,
-      child: Container(
-        constraints: const BoxConstraints(maxWidth: 230, minHeight: 34),
-        padding: const EdgeInsets.fromLTRB(8, 5, 12, 5),
-        decoration: BoxDecoration(
-          color: const Color(0xCC17143E),
-          borderRadius: BorderRadius.circular(17),
-          border: Border.all(color: color.withValues(alpha: 0.55)),
-        ),
-        child: Row(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Icon(icon, size: 16, color: color),
-            const SizedBox(width: 5),
-            Flexible(
-              child: Column(
-                mainAxisSize: MainAxisSize.min,
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    text,
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: baloo(12.5, weight: 700),
-                  ),
-                  if (progress != null) ...[
-                    const SizedBox(height: 2),
-                    SizedBox(
-                      width: 120,
-                      child: SoftBar(value: progress!, color: color, height: 3),
+      behavior: HitTestBehavior.opaque,
+      // A 34 dp chip in a 48 dp tap target.
+      child: Padding(
+        padding: const EdgeInsets.symmetric(vertical: 7),
+        child: Container(
+          constraints: const BoxConstraints(maxWidth: 230, minHeight: 34),
+          padding: const EdgeInsets.fromLTRB(8, 5, 12, 5),
+          decoration: BoxDecoration(
+            color: const Color(0xCC17143E),
+            borderRadius: BorderRadius.circular(17),
+            border: Border.all(color: color.withValues(alpha: 0.55)),
+          ),
+          child: Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Icon(icon, size: 16, color: color),
+              const SizedBox(width: 5),
+              Flexible(
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      text,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: baloo(12.5, weight: 700),
                     ),
+                    if (progress != null) ...[
+                      const SizedBox(height: 2),
+                      SizedBox(
+                        width: 120,
+                        child: SoftBar(
+                          value: progress!,
+                          color: color,
+                          height: 3,
+                        ),
+                      ),
+                    ],
                   ],
-                ],
+                ),
               ),
-            ),
-          ],
+            ],
+          ),
         ),
       ),
     ),

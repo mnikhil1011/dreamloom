@@ -24,47 +24,22 @@ void main() {
   Finder ring(String around) =>
       find.descendant(of: key(around), matching: key('pulse-ring'));
 
-  group('tutorial step 1', () {
-    testWidgets('a ring pulses round the loom to tap, then goes', (
-      tester,
-    ) async {
-      final h = AppHarness();
-      await h.pump(tester);
-      expect(ring('tap-ring-0'), findsOneWidget);
-      // It animates: frames keep coming.
-      await tester.pump(const Duration(milliseconds: 100));
-      expect(tester.binding.hasScheduledFrame, isTrue);
-      await h.tap(tester, 'tap-0');
-      await h.play(tester, const Duration(seconds: 2));
-      expect(h.game.tutorialStep, 1);
-      expect(ring('tap-ring-0'), findsNothing);
-    });
-
-    testWidgets('with reduced motion the ring is drawn but holds still', (
-      tester,
-    ) async {
-      final h = AppHarness();
-      await h.pump(tester, reduceMotion: true, animateScene: true);
-      expect(ring('tap-ring-0'), findsOneWidget);
-      await expectStill(tester, 'tutorial ring');
-    });
-
-    testWidgets('steps show on their tab and point there from others', (
-      tester,
-    ) async {
-      final h = AppHarness();
-      await h.pump(tester);
-      String text() => tester.widget<Text>(key('tutorial-text')).data!;
-      expect(text(), contains('Tap Flying dreams'));
-      expect(key('tutorial-hand'), findsOneWidget);
-      await h.openTab(tester, 'Shop');
-      expect(text(), 'Next step is on the Town tab. Tap to go there.');
-      expect(key('tutorial-pointer'), findsOneWidget);
-      expect(key('tutorial-progress'), findsNothing);
-      await h.tap(tester, 'tutorial');
-      expect(h.c.state.tab, 0);
-      expect(text(), contains('Tap Flying dreams'));
-    });
+  testWidgets('Luma guides on the Town tab only', (tester) async {
+    final g = GameState.initial(appStart.millisecondsSinceEpoch);
+    final h = AppHarness(
+      save: Engine.claimChest(g, appStart).copyWith(hintsSeen: {'intro'}),
+      asIs: true,
+    );
+    await h.pump(tester);
+    expect(key('guide-finger'), findsOneWidget);
+    // (The step holds the rest of the screen, nav bar included, so jump
+    // tabs the way a lesson's "go there" would.)
+    h.c.setTab(4);
+    await h.settle(tester);
+    expect(key('guide-finger'), findsNothing);
+    h.c.setTab(0);
+    await h.settle(tester);
+    expect(key('guide-finger'), findsOneWidget);
   });
 
   group('rare dream', () {
@@ -130,7 +105,7 @@ void main() {
       expect(Engine.claimableAchievements(h.game), isEmpty);
       expect(ring('journal-pulse'), findsNothing);
       expect(key('achievement-toast'), findsNothing);
-      await h.tap(tester, 'buy-1');
+      await h.buildLoom(tester, 1);
       expect(Engine.claimableAchievements(h.game), isNotEmpty);
       expect(key('achievement-toast'), findsOneWidget);
       expect(find.textContaining('Sugar rush'), findsOneWidget);
@@ -157,7 +132,7 @@ void main() {
         ),
       );
       await h.pump(tester);
-      await h.tap(tester, 'buy-1');
+      await h.buildLoom(tester, 1);
       await tester.tap(key('achievement-toast'));
       await h.settle(tester);
       expect(key('journal-achievements'), findsOneWidget);
@@ -203,7 +178,10 @@ void main() {
     testWidgets('without the store it says so and offers a retry', (
       tester,
     ) async {
-      final h = AppHarness(billing: FakeBilling(isAvailable: false));
+      final h = AppHarness(
+        save: quietGame(),
+        billing: FakeBilling(isAvailable: false),
+      );
       await h.pump(tester);
       await h.openTab(tester, 'Shop');
       expect(find.text('…'), findsWidgets);

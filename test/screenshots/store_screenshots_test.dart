@@ -131,7 +131,7 @@ void main() {
   testWidgets('3 helpers', (tester) async {
     final h = AppHarness(save: midGame());
     await h.pump(tester, width: size.width, height: size.height);
-    await h.openTab(tester, 'Helpers');
+    await h.openTab(tester, 'Keepers');
     await shoot(tester, '3_helpers');
   });
 

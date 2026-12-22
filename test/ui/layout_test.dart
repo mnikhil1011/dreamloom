@@ -45,21 +45,29 @@ void main() {
       testWidgets('Town tab, new player, $label', (tester) async {
         final h = AppHarness();
         await h.pump(tester, width: w, textScale: s);
-        expect(find.byKey(const Key('loom-0')), findsOneWidget);
-        expect(find.byKey(const Key('tutorial')), findsOneWidget);
+        expect(find.byKey(const Key('intro-story')), findsOneWidget);
+        expect(tester.takeException(), isNull);
+        await h.skipIntro(tester);
+        expect(find.byKey(const Key('world-home')), findsOneWidget);
+        expect(find.byKey(const Key('guide-finger')), findsOneWidget);
         expect(tester.takeException(), isNull);
       });
 
       testWidgets('every tab, busy game, $label', (tester) async {
         final h = AppHarness(save: busy());
         await h.pump(tester, width: w, textScale: s);
-        // Scroll through the loom list so every card lays out.
-        await tester.drag(
-          find.byKey(const Key('town-list')),
-          const Offset(0, -2000),
-        );
-        await h.settle(tester, frames: 2);
-        for (final tab in ['Upgrades', 'Helpers', 'Dawn', 'Shop']) {
+        // Every kind of station card lays out.
+        for (final id in ['well', 'loom_0', 'post', 'loom_7']) {
+          await h.tapMap(tester, id);
+          await h.settle(tester, frames: 2);
+          final panel = find.byKey(const Key('station-panel-scroll'));
+          if (panel.evaluate().isNotEmpty) {
+            await tester.drag(panel.last, const Offset(0, -2000));
+            await h.settle(tester, frames: 2);
+          }
+          expect(tester.takeException(), isNull, reason: id);
+        }
+        for (final tab in ['Upgrades', 'Keepers', 'Dawn', 'Shop']) {
           await h.openTab(tester, tab);
           final list = find.byType(Scrollable);
           if (list.evaluate().isNotEmpty) {
@@ -109,7 +117,7 @@ void main() {
     );
     final h = AppHarness(save: g);
     await h.pump(tester, width: 360, textScale: 1.5);
-    await tester.tap(find.byKey(const Key('nightmare')));
+    await h.tapMap(tester, 'moment_${MomentView.nightmareSeq}');
     await h.settle(tester);
     expect(find.byKey(const Key('nightmare-ad')), findsOneWidget);
     expect(tester.takeException(), isNull);

@@ -53,7 +53,7 @@ void main() {
     final h = AppHarness(save: veteran());
     await h.pump(tester);
     await check(tester, 'Town');
-    for (final tab in ['Upgrades', 'Helpers', 'Dawn', 'Shop']) {
+    for (final tab in ['Upgrades', 'Keepers', 'Dawn', 'Shop']) {
       await h.openTab(tester, tab);
       await check(tester, tab);
     }
@@ -106,7 +106,7 @@ void main() {
     await h.pump(tester);
     h.c.setEventPreview(true);
     await h.settle(tester);
-    await h.tap(tester, 'event-banner');
+    await h.tap(tester, 'event-chip');
     await check(tester, 'event');
     // A lit festival loom is tapped to launch: it says so.
     h.c.eventBuyLevels(0, 1);

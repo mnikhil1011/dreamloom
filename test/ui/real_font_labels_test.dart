@@ -43,12 +43,18 @@ void main() {
         return p.size.height / p.getFullHeightForCaret(TextPosition(offset: 0));
       }
 
-      for (final label in ['Town', 'Upgrades', 'Helpers', 'Dawn', 'Shop']) {
+      for (final label in ['Town', 'Upgrades', 'Keepers', 'Dawn', 'Shop']) {
         expect(lines(label), lessThan(1.5), reason: label);
       }
-      for (final label in ['x1', 'x10', 'x100', 'Max']) {
+      // The x1 / x10 / Max buttons on a station card.
+      await h.tapMap(tester, 'loom_0');
+      await h.settle(tester);
+      for (final label in ['x1', 'x10']) {
         expect(lines(label), lessThan(1.5), reason: label);
       }
+      final max = find.textContaining(RegExp(r'^Max')).last;
+      final p = tester.renderObject<RenderParagraph>(max);
+      expect(p.didExceedMaxLines, isFalse);
     });
   }
 }

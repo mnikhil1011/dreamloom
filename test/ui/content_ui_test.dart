@@ -240,7 +240,7 @@ void main() {
     ) async {
       final h = AppHarness(save: carded(copies: 1));
       await h.pump(tester);
-      await h.openTab(tester, 'Helpers');
+      await h.openTab(tester, 'Keepers');
       expect(find.text('COMMON'), findsOneWidget);
       expect(tester.widget<Text>(key('card-level-0')).data, 'Lv 1');
       expect(
@@ -257,7 +257,7 @@ void main() {
         find.descendant(of: key('nav'), matching: find.text('1')),
         findsOneWidget,
       );
-      await h.openTab(tester, 'Helpers');
+      await h.openTab(tester, 'Keepers');
       await h.tap(tester, 'card-up-0');
       final card = h.game.cards['flying']!;
       expect(card.level, 2);
@@ -271,7 +271,7 @@ void main() {
         save: carded(level: Cards.maxLevel[0], copies: Cards.promoteCopies[0]),
       );
       await h.pump(tester);
-      await h.openTab(tester, 'Helpers');
+      await h.openTab(tester, 'Keepers');
       expect(find.text('Promote'), findsOneWidget);
       await h.tap(tester, 'card-up-0');
       expect(h.game.cards['flying']!.rarity, Rarity.rare.index);
@@ -281,7 +281,7 @@ void main() {
     testWidgets('the card album lists every town', (tester) async {
       final h = AppHarness(save: carded(copies: 5));
       await h.pump(tester);
-      await h.openTab(tester, 'Helpers');
+      await h.openTab(tester, 'Keepers');
       await h.tap(tester, 'open-album');
       expect(
         find.textContaining('1 of ${Towns.allLooms.length} helpers carded'),
@@ -353,11 +353,14 @@ void main() {
       expect(h.game.dawnCount, Towns.harbourUnlockDawns);
       expect(h.analytics.named('dawn').last.params['town'], 'harbour');
       await h.openTab(tester, 'Town');
+      await h.tapMap(tester, 'loom_0');
+      await h.settle(tester);
       expect(
         find.textContaining(Towns.all[1].looms[0].name, findRichText: true),
         findsWidgets,
       );
-      await h.openTab(tester, 'Helpers');
+      await h.openTab(tester, 'Keepers');
+      await h.scrollTo(tester, find.text(Towns.all[1].looms[0].helperName));
       expect(find.text(Towns.all[1].looms[0].helperName), findsOneWidget);
     });
 
@@ -471,6 +474,7 @@ void main() {
     testWidgets('accept, then decline', (tester) async {
       final h = AppHarness(save: quietGame().copyWith(commissions: [offer()]));
       await h.pump(tester);
+      await h.openTab(tester, 'Upgrades');
       expect(key('commission-0'), findsOneWidget);
       expect(find.text('A dream request'), findsOneWidget);
       await h.tap(tester, 'commission-accept-0');
@@ -482,7 +486,9 @@ void main() {
       expect(key('commission-next'), findsOneWidget);
     });
 
-    testWidgets('a finished one badges Town and pays on claim', (tester) async {
+    testWidgets('a finished one badges Upgrades and pays on claim', (
+      tester,
+    ) async {
       final h = AppHarness(
         save: quietGame().copyWith(
           commissions: [offer(accepted: true, progress: 50)],
@@ -493,6 +499,7 @@ void main() {
         find.descendant(of: key('nav'), matching: find.text('1')),
         findsOneWidget,
       );
+      await h.openTab(tester, 'Upgrades');
       await h.tap(tester, 'commission-claim-0');
       expect(h.game.commissions, isEmpty);
       expect(h.game.shards, 3);
@@ -591,7 +598,7 @@ void main() {
     testWidgets('no banner outside the event dates', (tester) async {
       final h = AppHarness(save: quietGame());
       await h.pump(tester);
-      expect(key('event-banner'), findsNothing);
+      expect(key('event-chip'), findsNothing);
     });
 
     testWidgets('debug preview: banner, screen, looms and a goal', (
@@ -604,7 +611,7 @@ void main() {
       expect(h.game.event?.id, GameEvents.lanternFestival.id);
       await tester.tap(find.byTooltip('Close').last);
       await h.settle(tester);
-      await h.tap(tester, 'event-banner');
+      await h.tap(tester, 'event-chip');
       expect(key('event-screen'), findsOneWidget);
       expect(find.textContaining('lanterns'), findsWidgets);
       expect(key('event-time-left'), findsOneWidget);
@@ -716,6 +723,7 @@ void main() {
       );
       final h = AppHarness(save: quietGame().copyWith(commissions: [c]));
       await h.pump(tester);
+      await h.openTab(tester, 'Upgrades');
       expect(
         tester.widget<Text>(key('commission-status-0')).data,
         startsWith('Lv 1 / 9'),

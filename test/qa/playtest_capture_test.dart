@@ -69,7 +69,7 @@ void main() {
       checkpoint: (name) async {
         await shot(name);
         if (name == 'looms') {
-          for (final tab in ['Upgrades', 'Helpers', 'Shop', 'Dawn']) {
+          for (final tab in ['Upgrades', 'Keepers', 'Shop', 'Dawn']) {
             await h.openTab(tester, tab);
             await shot('tab-$tab');
           }

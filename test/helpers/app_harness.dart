@@ -1,7 +1,10 @@
 import 'dart:async';
+import 'dart:math' as math;
+import 'dart:io' show FileSystemException;
 
 import 'package:dreamloom/app/app.dart';
 import 'package:dreamloom/app/game_controller.dart';
+import 'package:dreamloom/config/stations.dart';
 import 'package:dreamloom/core/clock.dart';
 import 'package:dreamloom/game/engine/engine.dart';
 import 'package:dreamloom/game/model/game_state.dart';
@@ -24,8 +27,10 @@ import 'package:flutter_test/flutter_test.dart';
 
 import 'package:dreamloom/ui/guide/guide_overlay.dart';
 import 'package:dreamloom/ui/home/sprite_source.dart';
+import 'package:dreamloom/ui/home/hud.dart';
 import 'package:dreamloom/ui/home/world_home.dart';
 import 'package:dreamloom/ui/world/sprite_bank.dart';
+import 'package:dreamloom/ui/world/sprite_manifest.dart';
 
 import '../world/world_test_utils.dart' show loadManifest;
 import 'fixtures.dart' show withTown;
@@ -43,7 +48,9 @@ GameState quietGame({double dreamlight = 0, DateTime? now}) {
     dreamlight: dreamlight,
     stars: 0,
     cards: const {},
-    hintsSeen: {'upgrade', 'dawn', 'shop'},
+    hintsSeen: {'upgrade', 'dawn', 'shop', 'intro'},
+    // Luma's lessons are heard: none covers the town unless a test asks.
+    seenLessons: {for (final l in Lessons.all) l.id},
   );
 }
 
@@ -51,10 +58,20 @@ GameState quietGame({double dreamlight = 0, DateTime? now}) {
 /// layout alone, as on a phone with slow storage (and no real image
 /// decoding inside fake async).
 SpriteBank slowSpriteBank() => SpriteBank(
-  manifest: loadManifest(),
+  manifest: _manifest(),
   loader: (_) => Completer<Uint8List>().future,
   budgetBytes: 64 << 20,
 );
+
+/// The repo's sprite manifest; on a device (integration tests) the files
+/// are not there and the world runs with no sprites at all.
+SpriteManifest _manifest() {
+  try {
+    return loadManifest();
+  } on FileSystemException {
+    return SpriteManifest(const {});
+  }
+}
 
 /// Runs the whole app with fake services inside a widget test.
 class AppHarness {
@@ -249,15 +266,32 @@ class AppHarness {
     final at = w.screenOf(id);
     final view = tester.getSize(find.byType(WorldHome));
     final topLeft = tester.getTopLeft(find.byType(WorldHome));
+    // The clear band of map: below the top bar and HUD chips, above an
+    // open station card.
+    var top = view.height * 0.3;
+    final hud = find.byType(HudChips);
+    if (hud.evaluate().isNotEmpty) {
+      top = math.max(top, tester.getRect(hud).bottom - topLeft.dy + 36);
+    }
+    var bottom = view.height * 0.55;
+    final panel = find.byKey(const Key('station-panel'));
+    if (panel.evaluate().isNotEmpty) {
+      bottom = math.min(
+        bottom,
+        tester.getRect(panel.last).top - topLeft.dy - 36,
+      );
+    }
+    if (bottom < top + 24) bottom = top + 24;
     final safe =
         at != null &&
         at.dx > 40 &&
         at.dx < view.width - 40 &&
-        at.dy > 190 &&
-        at.dy < view.height * 0.48;
+        at.dy > top &&
+        at.dy < bottom;
     if (!safe) {
-      // A drag that brings it to the upper middle (clamped at the edges).
-      final want = Offset(view.width / 2, view.height * 0.36);
+      // A drag that brings it to the middle of that band (clamped at the
+      // edges of the town).
+      final want = Offset(view.width / 2, (top + bottom) / 2);
       home.camera.panBy(want - (at ?? want));
       await tester.pump();
     }
@@ -289,6 +323,21 @@ class AppHarness {
       await settle(tester, frames: 3);
     }
     return any;
+  }
+
+  /// Builds loom [i] on its plot in the town (its card's Build button).
+  Future<void> buildLoom(WidgetTester tester, int i) async {
+    await tapMap(tester, 'loom_$i');
+    await settle(tester);
+    await scrollTo(tester, find.byKey(const Key('card-build')));
+    await tap(tester, 'card-build');
+  }
+
+  /// One level for loom [i] from its card on the map.
+  Future<void> levelLoom(WidgetTester tester, int i) async {
+    await tapMap(tester, 'loom_$i');
+    await settle(tester);
+    await tap(tester, 'card-up-x1');
   }
 
   /// Skips the opening story when it shows.

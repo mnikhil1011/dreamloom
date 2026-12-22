@@ -39,8 +39,10 @@ abstract final class TownMap {
   /// How far a district's buildings reach from its centre (world units).
   static double radiusOf(DistrictId d) => d == DistrictId.square ? 6.2 : 4.3;
 
-  /// Camera bounds (projected units): the whole map plus a margin.
-  static const Rect bounds = Rect.fromLTRB(-27, -38, 27, 38);
+  /// Camera bounds (projected units): the whole map plus a margin, more
+  /// at the top and bottom so the northern edge scrolls clear of the top
+  /// bar and the southern edge clear of a station card.
+  static const Rect bounds = Rect.fromLTRB(-27, -46, 27, 44);
 
   /// The night meadow under everything.
   static const double groundRadius = 28;

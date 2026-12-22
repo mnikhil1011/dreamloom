@@ -57,22 +57,54 @@ class WorldHomeState extends ConsumerState<WorldHome>
   final town = TownScene();
   final budget = FrameBudget();
   final _pops = <_Pop>[];
-  final _clock = Stopwatch()..start();
-  late final Ticker _fx = createTicker((_) {
+  // Effect time: the ticker's elapsed time, kept across its stops.
+  double _fxBase = 0;
+  double _fxTime = 0;
+  // Repaints the pops each effect frame without rebuilding the map.
+  final _fxFrame = ValueNotifier<int>(0);
+  late final Ticker _fx = createTicker((elapsed) {
+    _fxTime = _fxBase + elapsed.inMicroseconds / 1e6;
+    final hadBanner = _banner != null;
+    _expire();
+    _fxFrame.value++;
+    if (hadBanner != (_banner != null)) setState(() {});
     if (_pops.isEmpty && _banner == null) {
       _fx.stop();
+      _fxBase = _fxTime;
+    }
+  });
+  Timer? _fxTimer;
+
+  void _expire() {
+    _pops.removeWhere((p) => _now - p.born > (p.big ? 2.2 : 1.4));
+    final b = _banner;
+    if (b != null && _now - b.$3 >= 3.2) _banner = null;
+  }
+
+  /// Runs the effects: animated, or with reduced motion held still and
+  /// cleared by a timer (no frames in between).
+  void _runFx() {
+    final reduce = MediaQuery.maybeDisableAnimationsOf(context) ?? false;
+    if (!reduce) {
+      if (!_fx.isActive) _fx.start();
       return;
     }
-    setState(
-      () => _pops.removeWhere((p) => _now - p.born > (p.big ? 2.2 : 1.4)),
-    );
-  });
+    _fxTimer?.cancel();
+    _fxTimer = Timer(const Duration(milliseconds: 3200), () {
+      if (!mounted) return;
+      setState(() {
+        _pops.clear();
+        _banner = null;
+      });
+    });
+  }
+
   Map<String, int> _levels = {};
   (String, String, double)? _banner;
   bool _loadFailed = false;
 
   HomeController get home => widget.home;
-  double get _now => _clock.elapsedMicroseconds / 1e6;
+  double get _now => _fxTime;
   WorldViewState? get _view => home.worldKey.currentState;
 
   @override
@@ -107,7 +139,9 @@ class WorldHomeState extends ConsumerState<WorldHome>
   @override
   void dispose() {
     home.removeListener(_onHome);
+    _fxTimer?.cancel();
     _fx.dispose();
+    _fxFrame.dispose();
     _bank?.dispose();
     super.dispose();
   }
@@ -172,7 +206,7 @@ class WorldHomeState extends ConsumerState<WorldHome>
         : 'Level up!';
     _view?.poke(sprite, count: grew ? 28 : 14);
     if (grew) {
-      _view?.particles.burst(
+      _view?.sparks(
         s.pos,
         count: 18,
         color: const Color(0xFFB8F0FF),
@@ -189,14 +223,14 @@ class WorldHomeState extends ConsumerState<WorldHome>
     home.select(null);
     home.flyTo(c, zoom: 1.0, duration: const Duration(milliseconds: 1400));
     final name = Districts.byId(d).name;
-    _view?.particles.burst(
+    _view?.sparks(
       WorldPoint(c.x, c.z, 1.2),
       count: 40,
       color: Palette.moonGold,
       cap: budget.particleCap,
       speed: 380,
     );
-    _banner = ('district-revealed', '$name is open!', _now);
+    setState(() => _banner = ('district-revealed', '$name is open!', _now));
     pop('$name!', WorldPoint(c.x, c.z, 2.4), big: true);
   }
 
@@ -209,7 +243,7 @@ class WorldHomeState extends ConsumerState<WorldHome>
   }) {
     _pops.add(_Pop(text, at, color, _now, big: big));
     if (_pops.length > 12) _pops.removeAt(0);
-    if (!_fx.isActive) _fx.start();
+    _runFx();
   }
 
   // ---------------------------------------------------------------- taps
@@ -266,7 +300,7 @@ class WorldHomeState extends ConsumerState<WorldHome>
       '${zone.title}: ${p?.text ?? 'opening soon'}',
       _now,
     );
-    if (!_fx.isActive) _fx.start();
+    _runFx();
     setState(() {});
   }
 
@@ -286,7 +320,7 @@ class WorldHomeState extends ConsumerState<WorldHome>
       if (StationRules.canUseSkill(g, station, c.now)) {
         c.useKeeperSkill(station);
         pop('${skillName(station)}!', WorldPoint(at.x, at.z, 1.4), big: true);
-        _view?.particles.burst(at, count: 20, color: Palette.aurora[0]);
+        _view?.sparks(at, count: 20, color: Palette.aurora[0]);
       }
       return _open(StationRef(station));
     }
@@ -331,7 +365,7 @@ class WorldHomeState extends ConsumerState<WorldHome>
         final before = c.game;
         c.tapWell();
         if (!identical(before, c.game)) {
-          _view?.particles.burst(
+          _view?.sparks(
             WorldPoint(at.x, at.z, 0.4),
             count: 18,
             color: const Color(0xFF8FD8FF),
@@ -347,7 +381,7 @@ class WorldHomeState extends ConsumerState<WorldHome>
         final before = c.game;
         c.tapLoom(r.loom);
         if (!identical(before, c.game)) {
-          _view?.particles.burst(
+          _view?.sparks(
             at,
             count: 14,
             color: Color(Engine.loomDef(g, r.loom).color),
@@ -362,7 +396,7 @@ class WorldHomeState extends ConsumerState<WorldHome>
         final before = c.game;
         c.tapPost();
         if (!identical(before, c.game)) {
-          _view?.particles.burst(
+          _view?.sparks(
             at,
             count: 16,
             color: Palette.moonGold,
@@ -405,7 +439,7 @@ class WorldHomeState extends ConsumerState<WorldHome>
     c.tapMoment(seq);
     final after = ref.read(gameProvider).game!;
     final gain = after.dreamlight - before;
-    _view?.particles.burst(
+    _view?.sparks(
       at,
       count: 22,
       color: Palette.moonGold,
@@ -511,7 +545,8 @@ class WorldHomeState extends ConsumerState<WorldHome>
                 painter: _PopPainter(
                   pops: _pops,
                   camera: home.camera,
-                  now: _now,
+                  clock: () => _now,
+                  repaint: Listenable.merge([_fxFrame, home.camera]),
                 ),
               ),
             ),
@@ -535,7 +570,7 @@ class WorldHomeState extends ConsumerState<WorldHome>
               padding: const EdgeInsets.fromLTRB(12, 160, 12, 20),
             ),
           ),
-          if (_minigamesOpen(ref.watch(gameProvider.select((m) => m.game!))))
+          if (ref.watch(gameProvider.select((m) => _minigamesOpen(m.game!))))
             Positioned(
               right: 12,
               bottom: 20,
@@ -543,11 +578,19 @@ class WorldHomeState extends ConsumerState<WorldHome>
                 onTap: () => unawaited(openTownMinigame(context, ref)),
               ),
             ),
+          // Clear of side system bars (landscape), and not too wide on
+          // tablets.
           Positioned(
-            left: 0,
-            right: 0,
+            left: MediaQuery.paddingOf(context).left,
+            right: MediaQuery.paddingOf(context).right,
             bottom: 0,
-            child: StationPanel(home: home),
+            child: Align(
+              alignment: Alignment.bottomCenter,
+              child: ConstrainedBox(
+                constraints: const BoxConstraints(maxWidth: 640),
+                child: StationPanel(home: home),
+              ),
+            ),
           ),
           Positioned.fill(
             child: WelcomeShowHost(home: home, pop: pop),
@@ -665,14 +708,20 @@ class _BannerToast extends StatelessWidget {
 }
 
 class _PopPainter extends CustomPainter {
-  _PopPainter({required this.pops, required this.camera, required this.now});
+  _PopPainter({
+    required this.pops,
+    required this.camera,
+    required this.clock,
+    required Listenable repaint,
+  }) : super(repaint: repaint);
 
   final List<_Pop> pops;
   final WorldCamera camera;
-  final double now;
+  final double Function() clock;
 
   @override
   void paint(Canvas canvas, Size size) {
+    final now = clock();
     for (final p in pops) {
       final life = p.big ? 2.2 : 1.4;
       final k = ((now - p.born) / life).clamp(0.0, 1.0);

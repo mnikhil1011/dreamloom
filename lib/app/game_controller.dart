@@ -405,7 +405,9 @@ class GameController extends Notifier<AppModel> {
         after = Engine.tick(before, dt, now, _s.random);
       }
       _set(after);
-      if (after.tutorialStep != before.tutorialStep) _logTutorial(after);
+      if (after.tutorialStep != before.tutorialStep) {
+        _logTutorial(after, before.tutorialStep);
+      }
       _revealTick(before, after);
       if (!identical(after.unlocked, before.unlocked)) {
         // Something new opened in town: log it and keep it.
@@ -545,13 +547,21 @@ class GameController extends Notifier<AppModel> {
     }
   }
 
-  void _logTutorial(GameState g) {
-    unawaited(
-      _s.analytics.logEvent(Events.tutorialStep, {
-        'step': g.tutorialStep,
-        'skipped': 0,
-      }),
-    );
+  /// Logs every tutorial step passed from [from] to [g] (one action can
+  /// finish two: a keeper hire is also the first purchase).
+  void _logTutorial(GameState g, [int? from]) {
+    for (
+      var step = (from ?? g.tutorialStep - 1) + 1;
+      step <= g.tutorialStep;
+      step++
+    ) {
+      unawaited(
+        _s.analytics.logEvent(Events.tutorialStep, {
+          'step': step,
+          'skipped': 0,
+        }),
+      );
+    }
     if (g.tutorialStep >= GameState.tutorialDone) unawaited(_save());
   }
 
@@ -561,7 +571,9 @@ class GameController extends Notifier<AppModel> {
     final after = action(before);
     if (identical(after, before)) return false;
     _set(after);
-    if (after.tutorialStep != before.tutorialStep) _logTutorial(after);
+    if (after.tutorialStep != before.tutorialStep) {
+      _logTutorial(after, before.tutorialStep);
+    }
     return true;
   }
 

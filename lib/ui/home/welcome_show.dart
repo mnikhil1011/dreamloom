@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:math' as math;
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
@@ -108,11 +109,24 @@ class _WelcomeShowHostState extends ConsumerState<WelcomeShowHost> {
       if (next == null) _shown = null;
     });
     if (report == null) return const SizedBox.shrink();
-    return Align(
-      alignment: Alignment.bottomCenter,
-      child: Padding(
-        padding: const EdgeInsets.fromLTRB(14, 0, 14, 14),
-        child: WelcomeBackCard(report: report),
+    // Over the map's lower part, clear of the system bars; big text or
+    // a short landscape screen scrolls the card rather than overflowing.
+    return SafeArea(
+      top: false,
+      child: LayoutBuilder(
+        builder: (context, box) => Align(
+          alignment: Alignment.bottomCenter,
+          child: Padding(
+            padding: const EdgeInsets.fromLTRB(14, 0, 14, 14),
+            child: ConstrainedBox(
+              constraints: BoxConstraints(
+                maxWidth: 520,
+                maxHeight: math.max(120, box.maxHeight * 0.7 - 14),
+              ),
+              child: WelcomeBackCard(report: report),
+            ),
+          ),
+        ),
       ),
     );
   }
@@ -143,33 +157,47 @@ class WelcomeBackCard extends ConsumerWidget {
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            Text('Welcome back!', style: baloo(24, weight: 800)),
-            Text(
-              'The town kept dreaming for ${formatDuration(away)}.',
-              textAlign: TextAlign.center,
-              style: baloo(14, color: Palette.textDim),
-            ),
-            const SizedBox(height: 8),
-            Row(
-              mainAxisAlignment: MainAxisAlignment.center,
-              children: [
-                const GameIcon('cur_dreamlight', size: 34),
-                const SizedBox(width: 6),
-                Flexible(
-                  child: Text(
-                    Economy.format(report.earned, g),
-                    key: const Key('welcome-amount'),
-                    style: baloo(30, weight: 800, color: Palette.moonGold),
-                  ),
+            // The words scroll when space is short; the buttons stay.
+            Flexible(
+              child: SingleChildScrollView(
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Text('Welcome back!', style: baloo(24, weight: 800)),
+                    Text(
+                      'The town kept dreaming for ${formatDuration(away)}.',
+                      textAlign: TextAlign.center,
+                      style: baloo(14, color: Palette.textDim),
+                    ),
+                    const SizedBox(height: 8),
+                    Row(
+                      mainAxisAlignment: MainAxisAlignment.center,
+                      children: [
+                        const GameIcon('cur_dreamlight', size: 34),
+                        const SizedBox(width: 6),
+                        Flexible(
+                          child: Text(
+                            Economy.format(report.earned, g),
+                            key: const Key('welcome-amount'),
+                            style: baloo(
+                              30,
+                              weight: 800,
+                              color: Palette.moonGold,
+                            ),
+                          ),
+                        ),
+                      ],
+                    ),
+                    if (capped)
+                      Text(
+                        'Your keepers rest after ${formatDuration(Duration(seconds: report.creditedSeconds.round()))}. Upgrade “Deeper sleep” to dream longer.',
+                        textAlign: TextAlign.center,
+                        style: baloo(12, color: Palette.textDim),
+                      ),
+                  ],
                 ),
-              ],
-            ),
-            if (capped)
-              Text(
-                'Your keepers rest after ${formatDuration(Duration(seconds: report.creditedSeconds.round()))}. Upgrade “Deeper sleep” to dream longer.',
-                textAlign: TextAlign.center,
-                style: baloo(12, color: Palette.textDim),
               ),
+            ),
             const SizedBox(height: 10),
             Row(
               children: [

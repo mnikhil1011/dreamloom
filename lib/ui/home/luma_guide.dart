@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -196,6 +198,7 @@ class LumaGuideState extends ConsumerState<LumaGuide> {
   /// pipeline: no moonlight yet points back at the well, an open card
   /// points at its button.
   GuideTargetResolver _tutorialTarget(int step) => (overlay) {
+    if (!mounted) return null;
     final g = ref.read(gameProvider).game;
     if (g == null) return null;
     String sprite;
@@ -212,7 +215,7 @@ class LumaGuideState extends ConsumerState<LumaGuide> {
             : 'well';
       case 3:
         if (home.selected != null) {
-          final r = GuideTargets.widget(home.upgradeKey)(overlay);
+          final r = _inPanel(home.upgradeKey, overlay);
           if (r != null) return r;
         }
         // The slowest step when it is affordable, else whatever is.
@@ -226,7 +229,7 @@ class LumaGuideState extends ConsumerState<LumaGuide> {
         sprite = pick == StationId.looms ? 'loom_0' : pick.name;
       default:
         if (home.selected != null) {
-          final r = GuideTargets.widget(home.hireKey)(overlay);
+          final r = _inPanel(home.hireKey, overlay);
           if (r != null) return r;
         }
         sprite = Engine.canHire(g, 0)
@@ -237,6 +240,27 @@ class LumaGuideState extends ConsumerState<LumaGuide> {
     }
     return _spriteRect(sprite, overlay);
   };
+
+  /// The button under [key] on the open station card, scrolled into view
+  /// first when the card is taller than its panel (big text, small phone).
+  Rect? _inPanel(GlobalKey key, RenderBox overlay) {
+    final r = GuideTargets.widget(key)(overlay);
+    final ctx = key.currentContext;
+    if (r == null || ctx == null) return r;
+    final scroll = Scrollable.maybeOf(ctx);
+    final box = scroll?.context.findRenderObject();
+    if (scroll == null || box is! RenderBox || !box.hasSize) return r;
+    final view = MatrixUtils.transformRect(
+      box.getTransformTo(overlay),
+      Offset.zero & box.size,
+    );
+    if (view.inflate(1).contains(r.topLeft) &&
+        view.inflate(1).contains(r.bottomRight)) {
+      return r;
+    }
+    unawaited(Scrollable.ensureVisible(ctx, alignment: 0.5));
+    return null;
+  }
 
   Rect? _spriteRect(String id, RenderBox overlay, {double radius = 50}) {
     final state = home.worldHomeKey.currentState;
@@ -420,15 +444,20 @@ class LumaGuideState extends ConsumerState<LumaGuide> {
     ref.listen(lumaReplayProvider, (_, next) {
       if (next != null) _update();
     });
-    final g = ref.watch(gameProvider.select((m) => m.game!));
-    final introDue =
-        !g.hintsSeen.contains(GameController.introHint) &&
-        g.tutorialStep < GameState.tutorialDone;
+    // Only what changes the layout here: not every tick of the game.
+    final introDue = ref.watch(
+      gameProvider.select(
+        (m) =>
+            !m.game!.hintsSeen.contains(GameController.introHint) &&
+            m.game!.tutorialStep < GameState.tutorialDone,
+      ),
+    );
+    final step = ref.watch(gameProvider.select((m) => m.game!.tutorialStep));
     final tab = ref.watch(gameProvider.select((m) => m.tab));
     final waiting =
         _tag.endsWith('-wait') &&
         tab == HomeTabs.town &&
-        g.tutorialStep < GameState.tutorialDone;
+        step < GameState.tutorialDone;
     return Stack(
       fit: StackFit.expand,
       children: [
@@ -444,7 +473,7 @@ class LumaGuideState extends ConsumerState<LumaGuide> {
             left: 12,
             right: 12,
             bottom: MediaQuery.paddingOf(context).bottom + 96,
-            child: _WaitChip(g: g, step: g.tutorialStep),
+            child: _WaitChip(step: step),
           ),
         if (introDue)
           Positioned.fill(
@@ -463,14 +492,14 @@ class LumaGuideState extends ConsumerState<LumaGuide> {
 
 /// While a tutorial step waits on the town (the Post is still being
 /// built), Luma says what is coming, without blocking the map.
-class _WaitChip extends StatelessWidget {
-  const _WaitChip({required this.g, required this.step});
+class _WaitChip extends ConsumerWidget {
+  const _WaitChip({required this.step});
 
-  final GameState g;
   final int step;
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
+    final g = ref.watch(gameProvider.select((m) => m.game!));
     final next = Engine.nextUnlock(g);
     final text = switch (step) {
       2 =>

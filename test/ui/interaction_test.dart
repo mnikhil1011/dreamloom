@@ -17,68 +17,41 @@ void main() {
   testWidgets('loading screen, then the town', (tester) async {
     final h = AppHarness();
     await h.pump(tester);
-    expect(
-      find.textContaining('Flying dreams', findRichText: true),
-      findsWidgets,
-    );
+    // A new install opens on Luma's story over the town.
+    expect(find.byKey(const Key('intro-story')), findsOneWidget);
+    expect(find.byKey(const Key('world-home')), findsOneWidget);
     expect(find.byKey(const Key('dreamlight')), findsOneWidget);
-  });
-
-  testWidgets('tapping the loom name or text spins it, not just the icon', (
-    tester,
-  ) async {
-    // QA device run: the tutorial says "Tap Flying dreams"; a player who
-    // taps the name or "tap to spin" text got nothing for minutes.
-    final h = AppHarness();
-    await h.pump(tester);
-    // A spin puts a dream on the porch (the Dream Post pays it).
-    await h.tap(tester, 'level-0');
-    await h.play(tester, const Duration(seconds: 2));
-    expect(h.game.porch, 1);
-    await tester.tap(find.textContaining('tap to spin').first);
-    await h.settle(tester, frames: 8);
-    await h.play(tester, const Duration(seconds: 2));
-    expect(h.game.porch, 2);
   });
 
   testWidgets('the tutorial guides through all five steps', (tester) async {
     final h = AppHarness();
     await h.pump(tester);
-    String step() =>
-        tester.widget<Text>(find.byKey(const Key('tutorial-text'))).data!;
-    expect(step(), contains('Tap Flying dreams'));
-    await h.tap(tester, 'tap-0');
-    await h.play(tester, const Duration(seconds: 2));
-    expect(h.game.porch, 1);
-    expect(step(), contains('second level'));
-    // Earn by spinning and sending the Post (once it opens) until a
-    // level is affordable.
-    while (!Engine.canBuy(h.game, 0, BuyMode.x1)) {
-      h.c.tapWell();
-      await h.tap(tester, 'tap-0');
-      h.c.tapPost();
-      await h.play(tester, const Duration(milliseconds: 1100));
+    await h.skipIntro(tester);
+    // Follow Luma's finger; while she waits (the Post is being built,
+    // saving for the upgrade and the hire), work the stations on the map.
+    for (var round = 0; round < 400; round++) {
+      if (h.game.tutorialStep >= GameState.tutorialDone) break;
+      // Saving for the first keeper takes minutes: skip ahead.
+      if (h.game.tutorialStep == 4 && h.game.dreamlight < 5000) {
+        h.c.debugSetGame(Engine.addEarnings(h.game, 5000));
+      }
+      if (!await h.followLuma(tester)) {
+        if (!h.game.well.running) await h.tapMap(tester, 'well');
+        if (!h.game.looms[0].running && h.game.well.stock > 0) {
+          await h.tapMap(tester, 'loom_0');
+        }
+        if (h.game.porch > 0 && !h.game.post.running) {
+          await h.tapMap(tester, 'post');
+        }
+      }
+      await h.play(tester, const Duration(seconds: 1));
     }
-    await h.tap(tester, 'buy-0');
-    expect(h.game.looms[0].level, 2);
-    expect(step(), contains('Sweet dreams'));
-    // Give enough dreamlight to finish the remaining steps quickly.
-    await _grant(h, tester, 20000);
-    await h.tap(tester, 'buy-1');
-    // A step on another tab points there (PLAYTEST #5).
-    expect(step(), 'Next step is on the Helpers tab. Tap to go there.');
-    await h.openTab(tester, 'Helpers');
-    expect(step(), contains('Hire Pip'));
-    await h.tap(tester, 'hire-0');
-    expect(h.game.looms[0].hasHelper, isTrue);
-    expect(step(), contains('Upgrades tab'));
-    await h.tap(tester, 'tutorial');
-    expect(h.c.state.tab, 1);
-    expect(step(), contains('Open Upgrades and buy one'));
-    await h.tap(tester, 'up-0-buy');
     expect(h.game.tutorialStep, GameState.tutorialDone);
-    expect(find.byKey(const Key('tutorial')), findsNothing);
+    await h.settle(tester);
     expect(h.analytics.named(Events.tutorialStep).length, 5);
+    // Luma's first lessons count as seen; nothing is left dimmed.
+    expect(h.game.seenLessons, containsAll(['well', 'loom', 'post']));
+    expect(find.byKey(const Key('guide-skip')), findsNothing);
   });
 
   testWidgets('skip ends the tutorial and starts the starter pack offer', (
@@ -86,28 +59,21 @@ void main() {
   ) async {
     final h = AppHarness();
     await h.pump(tester);
-    await h.tap(tester, 'tutorial-close');
+    await h.skipIntro(tester);
+    await h.tap(tester, 'guide-skip');
     expect(h.game.tutorialStep, GameState.tutorialDone);
     await h.openTab(tester, 'Shop');
     expect(find.byKey(const Key('product-starter_pack')), findsOneWidget);
   });
 
-  testWidgets('buy-mode toggle buys ten at once', (tester) async {
+  testWidgets('x10 and Max on a card buy many levels at once', (tester) async {
     final h = AppHarness(save: quietGame(dreamlight: 1e6));
     await h.pump(tester);
-    await tester.tap(find.text('x10'));
+    await h.tapMap(tester, 'loom_0');
     await h.settle(tester);
-    await h.tap(tester, 'buy-0');
+    await h.tap(tester, 'card-up-x10');
     expect(h.game.looms[0].level, 11);
-    await tester.drag(
-      find.byKey(const Key('town-list')),
-      const Offset(0, 3000),
-    );
-    await h.settle(tester);
-    await h.settle(tester, frames: 2);
-    await tester.tap(find.text('Max'));
-    await h.settle(tester);
-    await h.tap(tester, 'buy-0');
+    await h.tap(tester, 'card-up-max');
     expect(Engine.canBuy(h.game, 0, BuyMode.x1), isFalse);
   });
 
@@ -168,7 +134,7 @@ void main() {
         .copyWith(nightmareLeft: 15, nightmareCount: 1);
     final h = AppHarness(save: g);
     await h.pump(tester);
-    await tester.tap(find.byKey(const Key('nightmare')));
+    expect(await h.tapMap(tester, 'moment_${MomentView.nightmareSeq}'), isTrue);
     await h.settle(tester);
     expect(h.game.nightmareVisible, isFalse);
     expect(h.game.dreamlight, closeTo(300, 0.01));
@@ -351,16 +317,6 @@ void main() {
     expect(h.analytics.named(Events.inviteScreenOpen).length, 1);
   });
 
-  testWidgets('hints appear when something new unlocks', (tester) async {
-    final g = quietGame(dreamlight: 1e6).copyWith(hintsSeen: {});
-    final h = AppHarness(save: g);
-    await h.pump(tester);
-    expect(find.textContaining('An upgrade is ready'), findsOneWidget);
-    await h.tap(tester, 'tutorial-close');
-    expect(h.game.hintsSeen, contains('upgrade'));
-    expect(find.byKey(const Key('tutorial')), findsNothing);
-  });
-
   testWidgets('the app saves when it goes to the background', (tester) async {
     final h = AppHarness(save: quietGame(dreamlight: 42));
     await h.pump(tester);
@@ -376,12 +332,4 @@ void main() {
     tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.resumed);
     await h.settle(tester);
   });
-}
-
-/// Test-only shortcut: earn dreamlight through the engine's own path.
-Future<void> _grant(AppHarness h, WidgetTester tester, double amount) async {
-  h.container
-      .read(gameProvider.notifier)
-      .debugSetGame(Engine.addEarnings(h.game, amount));
-  await h.settle(tester, frames: 2);
 }

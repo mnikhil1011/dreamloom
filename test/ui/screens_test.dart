@@ -70,26 +70,36 @@ void main() {
     testWidgets('owned, next and later looms', (tester) async {
       final h = AppHarness(save: midGame(dreamlight: 1e7));
       await h.pump(tester);
-      // Owned looms show their level.
-      expect(text('Lv 30'), findsOneWidget);
+      // Owned looms show their level on their card.
+      await h.tapMap(tester, 'loom_1');
+      await h.settle(tester);
       expect(text('Lv 12'), findsOneWidget);
-      // The next loom can be unlocked by name; later ones stay mysterious.
-      await h.scrollTo(tester, find.byKey(const Key('loom-3')));
+      // The next loom is an empty plot to build on; later ones are not on
+      // the map yet.
+      await h.tapMap(tester, 'loom_3');
+      await h.settle(tester);
       expect(text(Balance.looms[3].name), findsWidgets);
-      expect(button(tester, 'buy-3').onPressed, isNotNull);
-      await h.scrollTo(tester, find.byKey(const Key('loom-5')));
-      expect(find.text('Locked dream'), findsWidgets);
-      expect(button(tester, 'buy-5').onPressed, isNull);
+      await h.scrollTo(tester, find.byKey(const Key('card-build')));
+      expect(button(tester, 'card-build').onPressed, isNotNull);
+      expect(await h.tapMap(tester, 'loom_5'), isFalse);
     });
 
-    testWidgets('Buy is enabled exactly when affordable', (tester) async {
+    testWidgets('Upgrade is enabled exactly when affordable', (tester) async {
       final g = midGame(dreamlight: 0);
       final h = AppHarness(save: g);
       await h.pump(tester);
-      expect(button(tester, 'buy-1').onPressed, isNull);
+      await h.tapMap(tester, 'loom_1');
+      await h.settle(tester);
+      expect(button(tester, 'card-up-x1').onPressed, isNull);
       h.c.debugSetGame(h.game.copyWith(dreamlight: 1e9));
       await h.settle(tester);
-      expect(button(tester, 'buy-1').onPressed, isNotNull);
+      // (So much dreamlight opens new districts, whose reveal closes the
+      // card: open it again.)
+      if (find.byKey(const Key('card-up-x1')).evaluate().isEmpty) {
+        await h.tapMap(tester, 'loom_1');
+        await h.settle(tester);
+      }
+      expect(button(tester, 'card-up-x1').onPressed, isNotNull);
     });
 
     testWidgets('tapping a manual loom starts its cycle; helped looms '
@@ -100,9 +110,9 @@ void main() {
       await h.play(tester, const Duration(seconds: 1));
       expect(h.game.looms[0].running, isTrue);
       final before = h.game;
-      await h.tap(tester, 'tap-0');
+      await h.tapMap(tester, 'loom_0');
       expect(h.game.stats.taps, before.stats.taps);
-      await h.tap(tester, 'tap-1');
+      await h.tapMap(tester, 'loom_1');
       expect(h.game.looms[1].running, isTrue);
     });
   });
@@ -112,6 +122,7 @@ void main() {
       final h = AppHarness(save: midGame(dreamlight: 1e6));
       await h.pump(tester);
       await h.openTab(tester, 'Upgrades');
+      await h.scrollTo(tester, find.byKey(const Key('up-0-buy')));
       expect(button(tester, 'up-0-buy').onPressed, isNotNull);
       // The flat global upgrades became Dream Library research (schema
       // 3), so none is offered here any more.
@@ -124,6 +135,7 @@ void main() {
       await h.pump(tester);
       await h.openTab(tester, 'Upgrades');
       final name = Balance.looms[0].name;
+      await h.scrollTo(tester, find.byKey(const Key('up-0-buy')));
       expect(find.text('$name I'), findsOneWidget);
       await h.tap(tester, 'up-0-buy');
       expect(h.game.looms[0].upgrades, 1);
@@ -137,7 +149,8 @@ void main() {
         save: midGame(dreamlight: Balance.looms[1].helperCost),
       );
       await h.pump(tester);
-      await h.openTab(tester, 'Helpers');
+      await h.openTab(tester, 'Keepers');
+      await h.scrollTo(tester, find.byKey(const Key('helper-1')));
       expect(find.text(Balance.looms[0].helperName), findsOneWidget);
       expect(find.byKey(const Key('hire-0')), findsNothing, reason: 'hired');
       expect(button(tester, 'hire-1').onPressed, isNotNull);

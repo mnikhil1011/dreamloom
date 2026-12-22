@@ -1,6 +1,6 @@
 import 'package:dreamloom/game/model/game_state.dart';
 import 'package:dreamloom/ui/screens/home_screen.dart';
-import 'package:dreamloom/ui/screens/tabs.dart';
+import 'package:dreamloom/ui/home/world_home.dart';
 import 'package:dreamloom/ui/widgets/murmur_ticker.dart';
 import 'package:dreamloom/ui/widgets/top_bar.dart';
 import 'package:flutter/widgets.dart';
@@ -37,7 +37,7 @@ void main() {
     expect(counts[TopBar] ?? 0, greaterThan(50), reason: '$counts');
     // 100 ticks, a frame each: the screen itself rebuilds rarely.
     expect(counts[HomeScreen] ?? 0, lessThan(5), reason: '$counts');
-    expect(counts[TownTab] ?? 0, lessThan(5), reason: '$counts');
+    expect(counts[WorldHome] ?? 0, lessThan(5), reason: '$counts');
     expect(counts[MurmurTicker] ?? 0, lessThan(5), reason: '$counts');
   });
 }
