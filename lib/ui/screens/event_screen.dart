@@ -5,7 +5,6 @@ import '../../app/game_controller.dart';
 import '../../app/theme.dart';
 import '../../config/balance.dart';
 import '../../config/events.dart';
-import '../../core/number_format.dart';
 import '../../game/engine/economy.dart';
 import '../../game/engine/engine.dart';
 import '../../game/model/game_state.dart';
@@ -110,9 +109,9 @@ class EventBanner extends ConsumerWidget {
 class EventScreen extends ConsumerStatefulWidget {
   const EventScreen({super.key});
 
-  static Future<void> open(BuildContext context) => Navigator.of(context).push(
-    MaterialPageRoute<void>(builder: (_) => const EventScreen()),
-  );
+  static Future<void> open(BuildContext context) =>
+      Navigator.of(context)
+          .push(MaterialPageRoute<void>(builder: (_) => const EventScreen()));
 
   @override
   ConsumerState<EventScreen> createState() => _EventScreenState();

@@ -4,6 +4,7 @@ import 'package:material_ui/material_ui.dart';
 import '../../app/game_controller.dart';
 import '../../app/theme.dart';
 import '../../game/engine/engine.dart';
+import '../../game/model/game_state.dart';
 
 /// The Morning Murmur: one slim line of town news under the top bar. A
 /// new headline fades in when it changes (instantly with reduced motion).
@@ -16,6 +17,14 @@ class MurmurTicker extends ConsumerWidget {
     final text = ref.watch(
       gameProvider.select((m) => Engine.murmur(m.game!, c.now)),
     );
+    // New players learn the looms first; the news starts after the
+    // tutorial.
+    final ready = ref.watch(
+      gameProvider.select(
+        (m) => m.game!.tutorialStep >= GameState.tutorialDone,
+      ),
+    );
+    if (!ready) return const SizedBox.shrink();
     final still = MediaQuery.maybeDisableAnimationsOf(context) ?? false;
     return Container(
       key: const Key('murmur'),

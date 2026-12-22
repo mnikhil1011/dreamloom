@@ -85,9 +85,7 @@ class CommissionCard extends ConsumerWidget {
         ? '${def.helperName} asks for ${fmt(c.target)} ${def.name.toLowerCase()}'
         : '${def.helperName} wants ${def.name} at level ${c.target.round()}';
     final minutes = (c.durationMs / 60000).round();
-    final value = c.target <= 0
-        ? 1.0
-        : (c.progress / c.target).clamp(0.0, 1.0);
+    final value = c.target <= 0 ? 1.0 : (c.progress / c.target).clamp(0.0, 1.0);
     final left = CommissionRules.timeLeft(c, now);
 
     final Widget actions;
@@ -185,4 +183,3 @@ class CommissionCard extends ConsumerWidget {
     );
   }
 }
-
