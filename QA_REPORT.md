@@ -56,7 +56,15 @@ Baseline (main @ 2c6173c): format, analyze and all 353 tests green.
 | 42 | Low | 1.5 icons | Dreamlight is a glowing orb in the counter but sparkles in the strip right below it. | Reported to builder |
 | 43 | Medium | 1.5 settings / accessibility | With Settings open the sheet was rebuilt on every tick and its volume sliders sent 10 screen-reader updates a second. Android's own accessibility reader timed out. | Fixed, PR #37 |
 | 44 | Medium | Settings (all versions) | A switch that is on had no visible knob (gold on gold). | Fixed, PR #36 |
-| 45 | Low | 1.5 map | On a short screen (320 x 570 dp), and after a full card closes, the "off this way" arrows also point at buildings that are already in view. | Reported to builder |
+| 45 | Low | 1.5 map | On a short screen (320 x 570 dp), and after a full card closes, the "off this way" arrows also point at buildings that are already in view. | Fixed by the builder (01e5d46) |
+| 46 | Medium | 1.5 weekly chest | "Level up helpers 2 times with cards" is still set once every card is maxed (77 of 200 simulated weeks). It can't be done, so the chest's last step can't be reached. | Fixed, PR #38 |
+| 47 | Low | 1.5 rare dreams | Long dream names are cut at 2x text on a 320 dp phone. | Fixed, PR #39 |
+| 48 | Medium | 1.5 notifications | The alarms are inexact and wait for the phone to wake, so one planned for 21:30 can show at 01:00 despite "never at night". | Fixed on `qa/fix-nudge-late-at-night` |
+| 49 | Medium | Harbour City | The tide gauge (and its own "Collect" button at high tide) covers part of "Collect" on Welcome back and the corner of an open station card. | Fixed on `qa/fix-tide-over-collect` |
+| 50 | Medium | 1.5 events | A closed event chip is remembered by the event's name. Events repeat now, so closing one Lantern Festival's chip hides it for all later ones. | Fixed on `qa/fix-event-chip-stays-closed` |
+| 51 | Balance | 1.5 weekly chest | Late players rarely finish it: 3 whole chests in 13 weeks (active simulation), 4 (casual). Missed most: 3 Dawns (5 of 7 weeks set, both players), the next loom level step (4 of 6, 5 of 6), 1,500 hand spins (2 of 3, 3 of 3; the simulated player barely spins by hand late), 15 helpers hired (3 of 4, 1 of 4). | Reported to builder |
+| 52 | Balance | 1.5 Moon Tree | The tree is full on day 66 for the active simulation (plan: about day 50) and not by day 90 for the casual one, so the first Moonlit rank comes on day 67, or never. The simulator buys the cheapest skill first; filling one branch first opens its ranks sooner. | Reported to builder |
+| 53 | To watch | Android 8 emulator | Two crashes with a late town, in the emulator's own graphics driver (`libEGL_emulation`, deleting textures), soon after launch. Not seen on Android 14, and not looked into further (the builder has the launch freeze). | Reported to builder |
 | 9 | Info | Cheats | Moving the clock forward (or back, then forward) credits up to the offline cap, and boosts end by wall-clock time. Usual for offline idle games; chest is protected against going backwards. | Accepted |
 
 ### Checked and fine
@@ -137,6 +145,13 @@ Reviewed `MinigameRules` (build and upgrade, plays and recharge, clock moved bac
 - **Fourth run, Android 8 and 14** (main @ 9833783 with PRs #34, #36 and #37): 0 problems, 0 crash lines. All 16 close checks pass on both; holding the Moon Well and pressing "Open card" opens its card, which now reads "Draws 1.5 moonlight/s" and "+0.3 moonlight/s"; a closed goal chip stays closed after a kill.
 - **Merged:** PRs #30 to #37, and #21 from an earlier round. **Open:** finding 45 (no fix yet).
 - **To check in the 1.5 playtest:** findings 36 to 45, sound and frame rate, and 30 minutes on a real Android 14 phone (finding 35).
+
+### Round 11 (23 Dec, 1.5 fun and content, main @ 7531d25)
+- **Rules, played in tests:** both events for three days (three 5-minute visits a day reach all ten goals), time away in an event, an event ending while away, the weekly chest over Mondays, 40 days of the daily chest with missed days, all 54 rare dreams, achievement limits, Moonlit and Dawn ranks at extremes. No problem beyond findings 46 and 51.
+- **Screens at 320 x 570 dp, 1x and 2x text:** event, Moon Tree, ranks, missions, weekly and daily chest, notification question, albums, achievements. Nothing overflows or is cut, apart from finding 47.
+- **Notifications on Android 14** (with the fix for 48): the question comes after Welcome back, then Android's own prompt; all three switches turn on. Alarms made late on purpose showed nothing at 01:00 and both notifications by 14:00; a tap opens the game and clears them.
+- **Simulation (90 days):** all rare dreams by day 29 (active) and 51 (casual); findings 51 and 52.
+- **Small, not fixed:** if an unfinished event is only paid when the next one has begun (11 days or more away), its last goals pay out without a message.
 
 ### Test coverage added
 - #6: randomized engine invariants (5 seeds × 3,000 random actions incl.
