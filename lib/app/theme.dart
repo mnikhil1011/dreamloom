@@ -119,7 +119,8 @@ ThemeData buildTheme() {
     ),
     switchTheme: SwitchThemeData(
       thumbColor: WidgetStateProperty.resolveWith(
-        (s) => s.contains(WidgetState.selected) ? Palette.moonGold : null,
+        // Dark on the gold track: gold on gold hid the knob.
+        (s) => s.contains(WidgetState.selected) ? Palette.skyTop : null,
       ),
     ),
   );
