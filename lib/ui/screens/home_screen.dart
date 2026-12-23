@@ -214,11 +214,12 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
       canPop: false,
       onPopInvokedWithResult: (didPop, _) async {
         if (didPop) return;
-        // Back on Welcome back collects it (x1), like the old pop-up.
-        if (ref.read(gameProvider).welcomeBack != null) {
-          unawaited(c.collectWelcomeBack(doubled: false));
-        } else if (place != null) {
+        // An island first: Welcome back waits behind it, in the town.
+        if (place != null) {
           unawaited(travelTo(context, ref, null));
+        } else if (ref.read(gameProvider).welcomeBack != null) {
+          // Back on Welcome back collects it (x1), like the old pop-up.
+          unawaited(c.collectWelcomeBack(doubled: false));
         } else if (onTown && home.selected != null) {
           home.select(null);
         } else if (!onTown) {
