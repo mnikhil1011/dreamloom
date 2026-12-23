@@ -1,0 +1,14 @@
+Success
+=== [20:04:44] start 1: relaunches 0, pid '2944' -> '2944', crash lines 0
+=== [20:05:19] start 2: relaunches 0, pid '4059' -> '4059', crash lines 0
+=== [20:05:58] start 3: relaunches 0, pid '4976' -> '4976', crash lines 0
+=== [20:06:30] start 4: relaunches 0, pid '5755' -> '5755', crash lines 0
+=== [20:07:03] start 5: relaunches 0, pid '6328' -> '6328', crash lines 0
+=== [20:07:37] start 6: relaunches 0, pid '6850' -> '6850', crash lines 0
+=== [20:08:12] start 7: relaunches 0, pid '7653' -> '7653', crash lines 0
+=== [20:08:43] start 8: relaunches 0, pid '8286' -> '8286', crash lines 0
+=== [20:09:15] start 9: relaunches 0, pid '8733' -> '8733', crash lines 0
+=== [20:09:48] start 10: relaunches 0, pid '9263' -> '9263', crash lines 0
+=== [20:10:22] start 11: relaunches 0, pid '9712' -> '9712', crash lines 0
+=== [20:10:53] start 12: relaunches 0, pid '10135' -> '10135', crash lines 0
+events 194
