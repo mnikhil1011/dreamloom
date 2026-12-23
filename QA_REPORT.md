@@ -79,6 +79,7 @@ Baseline (main @ 2c6173c): format, analyze and all 353 tests green.
 | 65 | Medium | 1.6 Dunes clock | After the phone's clock ran ahead once and was put right, Grain's weekly request, storm finds and dream crates stayed stuck until that far date. Without the requests the Sandman can't be woken. | Fixed, PR #54, taken into main in 545f52b |
 | 66 | Low for players, High for testing | 1.6 world map | Going from the Sleepsea to the world map crashes the Android 11, 14 and 16 emulators nearly every time (never from the town, never on Android 8). A debugger on two of them stopped at the same instruction, in code made by the emulator's software graphics card (SwiftShader), reading a picture at a nonsense address. Phones don't run that code, but this wasn't tried on a real phone. | Fixed by the builder in 6ae6683 (new page change). Checked on Android 11, 14 and 16: 5 runs, 20 trips to the map, no crash; a sixth run was stuck behind an emulator pop-up and does not count. Which part of the water sets it off was not proven: the "no clip" run (5021965 refers to it) never reached the map |
 | 67 | Medium | 1.6 Sleepsea | On screens 411, 412, 430 and 800 wide the water stops short of the right edge and leaves a dark wedge. Rounding skipped the last point of the surface line. | Fixed, PR #55, taken into main in 9ce1b68 |
+| 68 | High | 1.6, any screen | A theme or wallpaper colour change closed and reopened the game's screen. Forced on Android 14 and 16: 23 of 24 starts without the fix, 0 of 24 with it. One earlier Android 14 run crashed in WebView right after such a restart; none of the 23 forced restarts crashed, so the crash itself was not reproduced. | Restart fixed by the builder in 7c19ace and checked. Crash seen once; watch for it |
 | 9 | Info | Cheats | Moving the clock forward (or back, then forward) credits up to the offline cap, and boosts end by wall-clock time. Usual for offline idle games; chest is protected against going backwards. | Accepted |
 
 ### Checked and fine
@@ -207,7 +208,7 @@ Reviewed `MinigameRules` (build and upgrade, plays and recharge, clock moved bac
 
 Android 11, 14 and 16, no game crash or freeze: world map and back, town and back five times, a dive to the Sleeping Heart, phone clock a month back with divers out (trips went on and paid out), sideways, double-size text, small screen, airplane mode, a low-memory signal, 5000 random touches, close and reopen. Memory stayed level. A second run (main at ebe0123, Android 11 and 16) picked and dived in all six layers and opened the reef sheet: no problems. How smooth it runs can't be judged on these emulators. Cosmetic: at double-size text the red counts cover part of the Bell, Reef and Station icons.
 
-The Test APK check at 5021965 failed on Android 14: the app died two seconds after opening, in Android's WebView. The builder's change ebe0123 aims at it; the cause is a likely one, not proven.
+The Test APK check at 5021965 failed on Android 14: the app died two seconds after opening, in Android's WebView, just after Android closed and reopened the game's screen (row 68).
 
 ### Notes for the build session (1.6)
 
