@@ -748,7 +748,7 @@ It is numbered 1.4.1 (versionCode 10401) because Android only installs an update
 - A new long-term achievement may only ask for something the game can reach; two ladders were trimmed for that.
 
 ### Pacing
-- The Postmaster unlocks at 350 earned and costs 100; the Dream Library's area opens at 6e7. In the scripted first run the Postmaster now comes at 4:41 (1.4.1: 7:41 in the same script), the longest gap in the first 30 minutes is 4:25, and the first Dawn is at 74:56 (was 75:57). The Postmaster moves by more than the plan's 10% on purpose.
+- The Postmaster unlocks at 350 earned and costs 100; Stargazing Hill opens at 6e7 (was 1e8). In the scripted first run the Postmaster now comes at 4:41 (1.4.1: 7:41 in the same script), the longest gap in the first 30 minutes is 4:25, and the first Dawn is at 74:56 (was 75:57). The Postmaster moves by more than the plan's 10% on purpose.
 - test/balance_long_test.dart plays 90 days: never more than 2 days in a row without something new up to day 30, and a finished goal every week up to day 90.
 
 ### Saves and checks
