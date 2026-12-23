@@ -1022,6 +1022,8 @@ class WorldPainter extends CustomPainter {
     final w = math.max(title.width, hint.width) + 28;
     final h = title.height + hint.height + 12;
     final box = Rect.fromCenter(center: c, width: w, height: h);
+    // Not behind the counters at the top.
+    if (box.top < 110) return;
     final a = m.opacity.clamp(0.0, 1.0);
     canvas.drawRRect(
       RRect.fromRectAndRadius(box, const Radius.circular(14)),

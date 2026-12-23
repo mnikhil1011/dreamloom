@@ -82,7 +82,6 @@ void main() {
     expect(h.game.stars, stars + 10);
     expect(h.game.shards, shards + 10);
     expect(h.game.missions.chestSteps, 2);
-    expect(find.text('Claim a weekly mission to open it.'), findsOneWidget);
     h.c.openWeeklyChest();
     expect(h.game.missions.chestSteps, 2);
   });

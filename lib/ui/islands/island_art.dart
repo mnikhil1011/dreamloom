@@ -21,7 +21,11 @@ class IslandPic extends StatelessWidget {
   /// A misty shape only: an island nobody has reached yet.
   final bool silhouette;
 
-  static String asset(String name) => '${spriteWebpRoot}islands/$name.webp';
+  /// A name with a folder ("village/village_cottage_a") is a picture of
+  /// that group; a bare one is of the islands' set.
+  static String asset(String name) => name.contains('/')
+      ? '$spriteWebpRoot$name.webp'
+      : '${spriteWebpRoot}islands/$name.webp';
 
   /// The decoded sizes of each picture shown so far.
   static final Map<String, Set<int>> _sizes = {};

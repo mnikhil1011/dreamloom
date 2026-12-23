@@ -40,9 +40,12 @@ class HomeOverlay extends ConsumerWidget {
         town &&
         g.townDef.twist == TownTwist.tides &&
         ref.watch(gameProvider.select((m) => m.welcomeBack == null));
+    // The dock floats over the lower edge.
+    final dock = MediaQuery.paddingOf(context).bottom;
     return Stack(
       children: [
-        if (lucidVisible) const Positioned.fill(child: LucidBubble()),
+        if (lucidVisible)
+          Positioned.fill(bottom: dock, child: const LucidBubble()),
         if (lucidActive)
           Positioned(
             right: 10,
@@ -61,7 +64,7 @@ class HomeOverlay extends ConsumerWidget {
         if (tides)
           Positioned(
             left: 8,
-            bottom: 8,
+            bottom: 8 + dock,
             // Nor over an open station card.
             child: ListenableBuilder(
               listenable: home,

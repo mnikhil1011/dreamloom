@@ -42,6 +42,13 @@ void main() {
     testWidgets('the Dunes, $name', (tester) async {
       final h = await open(tester, s, sky: sky);
       await shot(tester, 'dunes_$name');
+      // The keeper says a line, then lets the player be.
+      await tester.pump(const Duration(milliseconds: 1500));
+      await shot(tester, 'dunes_${name}_line');
+      expect(find.byKey(const Key('keeper-line')), findsOneWidget);
+      await tester.pump(const Duration(seconds: 9));
+      await tester.pump();
+      expect(find.byKey(const Key('keeper-line')), findsNothing);
       if (s != null) {
         for (var i = 1; i < 5; i++) {
           await tester.drag(

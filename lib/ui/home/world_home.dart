@@ -5,6 +5,7 @@ import 'package:flutter/scheduler.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../ui/guide/luma_lessons.dart';
 import '../../app/game_controller.dart';
 import '../../app/theme.dart';
 import '../../config/stations.dart';
@@ -24,6 +25,7 @@ import '../widgets/common.dart';
 import '../world/world_view.dart';
 import '../../config/minigames.dart';
 import '../companions/active_companion_overlay.dart';
+import '../guide/luma_bubble.dart';
 import 'ask_luma.dart';
 import 'home_controller.dart';
 import 'hud.dart';
@@ -33,6 +35,7 @@ import 'sprite_source.dart';
 import 'station_cards.dart';
 import 'town_map.dart';
 import 'welcome_show.dart';
+import '../widgets/town_dock.dart';
 import '../../ui/widgets/txt.dart';
 
 /// The Town tab: the big night map with every station on it, the HUD
@@ -1149,7 +1152,12 @@ class WorldHomeState extends ConsumerState<WorldHome>
         Positioned.fill(
           child: ActiveCompanionOverlay(
             animate: widget.animate,
-            padding: const EdgeInsets.fromLTRB(12, 110, 12, 64),
+            padding: EdgeInsets.fromLTRB(
+              12,
+              110,
+              12,
+              64 + MediaQuery.paddingOf(context).bottom,
+            ),
           ),
         ),
         // Clear of side system bars (landscape), and not too wide on
@@ -1157,7 +1165,8 @@ class WorldHomeState extends ConsumerState<WorldHome>
         Positioned(
           left: MediaQuery.paddingOf(context).left,
           right: MediaQuery.paddingOf(context).right,
-          bottom: 0,
+          // The dock floats over the map's lower edge.
+          bottom: MediaQuery.paddingOf(context).bottom,
           child: Align(
             alignment: Alignment.bottomCenter,
             child: ConstrainedBox(
@@ -1178,7 +1187,10 @@ class WorldHomeState extends ConsumerState<WorldHome>
                     ))
                       Padding(
                         padding: const EdgeInsets.only(right: 10, top: 4),
-                        child: _MinigamesButton(
+                        child: FloatPicture(
+                          key: const Key('open-minigames'),
+                          label: 'Games',
+                          picture: 'menu_games',
                           onTap: () =>
                               unawaited(openTownMinigame(context, ref)),
                         ),
@@ -1227,40 +1239,6 @@ class WorldHomeState extends ConsumerState<WorldHome>
 /// Whether any minigame can be played or built yet.
 bool _minigamesOpen(GameState g) =>
     Minigames.shipped.any((d) => MinigameRules.available(g, d));
-
-/// The round "Games" button on the map: every minigame in one sheet.
-class _MinigamesButton extends StatelessWidget {
-  const _MinigamesButton({required this.onTap});
-  final VoidCallback onTap;
-
-  @override
-  Widget build(BuildContext context) => Semantics(
-    button: true,
-    label: tr('Minigames'),
-    excludeSemantics: true,
-    child: GestureDetector(
-      key: const Key('open-minigames'),
-      onTap: onTap,
-      child: Container(
-        constraints: const BoxConstraints(minHeight: 48),
-        padding: const EdgeInsets.fromLTRB(12, 8, 14, 8),
-        decoration: BoxDecoration(
-          color: const Color(0xE61B1842),
-          borderRadius: BorderRadius.circular(24),
-          border: Border.all(color: Palette.aurora[1].withValues(alpha: 0.7)),
-        ),
-        child: Row(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Icon(Icons.sports_esports_rounded, color: Palette.aurora[1]),
-            const SizedBox(width: 6),
-            Txt('Games', style: baloo(14, weight: 800)),
-          ],
-        ),
-      ),
-    ),
-  );
-}
 
 /// Brings the camera back over the Moon Well (1.5). Shows only once the
 /// map has been moved well away from it, or zoomed.
@@ -1354,6 +1332,8 @@ class _TownLoadingState extends State<TownLoading> {
             child: Column(
               mainAxisSize: MainAxisSize.min,
               children: [
+                const LumaPortrait(size: 84, mood: LumaMood.happy),
+                const SizedBox(height: 8),
                 Txt(
                   'Luma is lighting the lamps…',
                   textAlign: TextAlign.center,
@@ -1527,11 +1507,9 @@ class StationPanel extends ConsumerWidget {
             constraints: BoxConstraints(maxHeight: maxH),
             decoration: BoxDecoration(
               color: Palette.card.withValues(alpha: 0.97),
-              borderRadius: const BorderRadius.vertical(
-                top: Radius.circular(22),
-              ),
-              border: Border(
-                top: BorderSide(color: Palette.moonGold.withValues(alpha: 0.5)),
+              borderRadius: BorderRadius.circular(22),
+              border: Border.all(
+                color: Palette.moonGold.withValues(alpha: 0.5),
               ),
               boxShadow: const [
                 BoxShadow(color: Color(0x88000010), blurRadius: 20),

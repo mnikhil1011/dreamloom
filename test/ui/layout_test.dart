@@ -80,10 +80,18 @@ void main() {
       testWidgets('sheets and dialogs, $label', (tester) async {
         final h = AppHarness(save: busy());
         await h.pump(tester, width: w, textScale: s);
-        for (final tooltip in ['Settings', 'Journal', 'Friends']) {
+        for (final tooltip in ['Settings', 'Journal']) {
           await tester.tap(find.byTooltip(tooltip));
           await h.settle(tester);
           expect(tester.takeException(), isNull, reason: tooltip);
+          await tester.tap(find.byTooltip('Close').last);
+          await h.settle(tester);
+        }
+        await tester.tap(find.byTooltip('Journal'));
+        await h.settle(tester);
+        await h.tap(tester, 'journal-friends');
+        expect(tester.takeException(), isNull, reason: 'friends');
+        for (var i = 0; i < 2; i++) {
           await tester.tap(find.byTooltip('Close').last);
           await h.settle(tester);
         }

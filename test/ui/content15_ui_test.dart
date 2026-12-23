@@ -26,7 +26,7 @@ void main() {
     expect(find.text('Moonlit ranks: one ready'), findsOneWidget);
     await h.tap(tester, 'open-ranks');
     expect(find.text('Income · rank 0'), findsOneWidget);
-    expect(find.textContaining('to open its ranks'), findsWidgets);
+    expect(find.textContaining(RegExp(r'^Grow \d+ more')), findsWidgets);
     await h.tap(tester, 'rank-buy-income');
     if (key('spend-yes').evaluate().isNotEmpty) {
       await h.tap(tester, 'spend-yes');

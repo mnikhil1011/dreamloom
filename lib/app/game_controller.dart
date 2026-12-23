@@ -361,16 +361,17 @@ class GameController extends Notifier<AppModel> {
     hill: UnlockRules.isOpen(g, 'library'),
   );
 
-  /// Water under the lullaby: in Harbour City and in the Sleepsea.
-  static bool _harbour(GameState g) => switch (g.islands.place) {
-    IslandId.sleepsea => true,
-    null => g.townDef.twist == TownTwist.tides,
-    _ => false,
-  };
+  /// Water under the lullaby in Harbour City. The islands bring their own.
+  static bool _harbour(GameState g) =>
+      g.islands.place == null && g.townDef.twist == TownTwist.tides;
 
   Future<void> _startMusic() async {
     try {
-      await _s.music.start(layers: musicLayers(game), harbour: _harbour(game));
+      await _s.music.start(
+        layers: musicLayers(game),
+        harbour: _harbour(game),
+        place: game.islands.place?.name,
+      );
     } catch (e, st) {
       unawaited(_s.analytics.recordError(e, st, reason: 'music_start'));
     }
@@ -1177,7 +1178,9 @@ class GameController extends Notifier<AppModel> {
     )) {
       return false;
     }
-    _s.music.setHarbour(_harbour(game));
+    _s.music
+      ..setHarbour(_harbour(game))
+      ..setPlace(id?.name);
     unawaited(_save());
     return true;
   }

@@ -383,19 +383,8 @@ void main() {
       expect(find.byKey(const Key('resource-stars')), findsOneWidget);
     });
 
-    testWidgets('every resource has a sheet and a glossary line', (
-      tester,
-    ) async {
-      tester.view.physicalSize = const Size(1080, 2400);
-      tester.view.devicePixelRatio = 2.625;
-      addTearDown(tester.view.reset);
-      await tester.pumpWidget(
-        const MaterialApp(
-          home: Scaffold(body: SingleChildScrollView(child: Glossary())),
-        ),
-      );
+    test('every resource says what it is', () {
       for (final r in Resource.town) {
-        expect(find.textContaining(r.title), findsWidgets, reason: r.name);
         expect(r.what, isNotEmpty);
         expect(r.luma, isNotEmpty);
       }

@@ -18,6 +18,7 @@ import '../widgets/pulse.dart';
 import '../widgets/tiles.dart';
 import '../widgets/txt.dart';
 import 'island_art.dart';
+import 'keeper_lines.dart';
 import 'world_map.dart';
 
 /// Pieces every island's page is put together from (1.6), so that each one
@@ -334,12 +335,16 @@ class DockButton extends StatefulWidget {
     required this.count,
     required this.picture,
     required this.onTap,
+    this.selected,
   });
 
   final String label;
   final int count;
   final Widget picture;
   final VoidCallback onTap;
+
+  /// Whether the player is there now; null where the bar has no such place.
+  final bool? selected;
 
   @override
   State<DockButton> createState() => _DockButtonState();
@@ -355,6 +360,7 @@ class _DockButtonState extends State<DockButton> {
   @override
   Widget build(BuildContext context) => Semantics(
     button: true,
+    selected: widget.selected,
     label: widget.count == 0
         ? tr(widget.label)
         : tr('{0}, {1} ready', [tr(widget.label), widget.count]),
@@ -367,14 +373,28 @@ class _DockButtonState extends State<DockButton> {
         _press(false);
         widget.onTap();
       },
-      child: ConstrainedBox(
+      child: Container(
         constraints: const BoxConstraints(minHeight: 62, minWidth: 48),
+        decoration: widget.selected ?? false
+            ? BoxDecoration(
+                borderRadius: BorderRadius.circular(18),
+                gradient: const RadialGradient(
+                  center: Alignment(0, -0.3),
+                  radius: 0.9,
+                  colors: [Color(0x80FFD977), Color(0x14FFD977)],
+                ),
+              )
+            : null,
         child: Column(
           mainAxisSize: MainAxisSize.min,
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
             AnimatedScale(
-              scale: _down ? 0.86 : 1,
+              scale: _down
+                  ? 0.86
+                  : widget.selected ?? false
+                  ? 1.1
+                  : 1,
               duration: const Duration(milliseconds: 90),
               child: CountBadge(count: widget.count, child: widget.picture),
             ),
@@ -466,7 +486,15 @@ class IslandFrame extends StatelessWidget {
                 ),
               ),
             ),
-            const Spacer(),
+            // The keeper's story line floats over the scene.
+            Expanded(
+              child: ReadableWidth(
+                child: Align(
+                  alignment: Alignment.topLeft,
+                  child: KeeperLine(id),
+                ),
+              ),
+            ),
             ReadableWidth(
               // On its side with huge text the controls shrink to fit.
               child: ShrinkToFit(

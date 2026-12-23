@@ -50,8 +50,11 @@ pattern only repeats after a long time.
 | `night_wind.ogg` | 36.0 s | gentle pink-noise wind with slow gusts and faint whistles | 290 KB | -25.1 |
 | `wind_chimes.ogg` | 40.0 s | six occasional clusters of 2-6 tube chimes in F major pentatonic (in key with the lullaby), silent in between | 194 KB | -26.1 |
 | `harbour_water.ogg` | 30.0 s | optional, for Harbour City: low water wash, five slow swells with small laps and clops against the quay | 244 KB | -24.1 |
+| `deep_sea.ogg` | 32.0 s | the Sleepsea: low rumble, slow currents, strings of bubbles, a far whale | 223 KB | -25.0 |
+| `star_meadow.ogg` | 36.0 s | the Stargarden: thin high air, glassy tones, stars that twinkle in F major pentatonic | 343 KB | -26.0 |
+| `desert_wind.ogg` | 34.0 s | the Hourglass Dunes: warm wind, running sand, camel bells far away | 311 KB | -25.0 |
 
-Music + ambience total: about 2.9 MB (budget 4 MB).
+Music + ambience total: about 3.7 MB (budget 4 MB).
 
 ### Sound effects (`assets/audio/sfx/`, optional)
 

@@ -64,7 +64,7 @@ void main() {
     final handle = tester.ensureSemantics();
     final h = AppHarness(save: veteran());
     await h.pump(tester);
-    for (final tip in ['Settings', 'Friends']) {
+    for (final tip in ['Settings']) {
       await tester.tap(find.byTooltip(tip));
       await h.settle(tester);
       await check(tester, tip);
@@ -79,6 +79,7 @@ void main() {
       'journal-achievements',
       'journal-collections',
       'journal-cards',
+      'journal-friends',
     ]) {
       await h.tap(tester, tile);
       await check(tester, tile);

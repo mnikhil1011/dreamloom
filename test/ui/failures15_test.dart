@@ -19,7 +19,9 @@ void main() {
     final invites = FakeInviteService(online: false);
     final h = AppHarness(save: quietGame(), invites: invites);
     await h.pump(tester);
-    await tester.tap(find.byTooltip('Friends'));
+    await tester.tap(find.byTooltip('Journal'));
+    await h.settle(tester);
+    await h.tap(tester, 'journal-friends');
     await h.settle(tester);
     expect(find.textContaining('online once'), findsOneWidget);
     await h.tap(tester, 'code-retry');
@@ -40,9 +42,9 @@ void main() {
     await h.pump(tester);
     await h.openTab(tester, 'Shop');
     await h.scrollTo(tester, key('stars-ad'));
-    expect(find.textContaining('Doubles all earnings for'), findsOneWidget);
+    expect(find.text('All earnings'), findsOneWidget);
     expect(
-      find.text('${Balance.freeStarAdsPerDay} left today.'),
+      find.text('${Balance.freeStarAdsPerDay} left today'),
       findsOneWidget,
     );
     for (var i = 0; i < Balance.freeStarAdsPerDay; i++) {

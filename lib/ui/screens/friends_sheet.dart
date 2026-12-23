@@ -6,7 +6,9 @@ import '../../app/game_controller.dart';
 import '../../app/theme.dart';
 import '../../config/balance.dart';
 import '../../game/engine/engine.dart';
+import '../islands/island_art.dart';
 import '../widgets/common.dart';
+import '../widgets/tiles.dart';
 import '../../ui/widgets/txt.dart';
 
 /// Asks the invite server for a code again.
@@ -49,20 +51,40 @@ class FriendsSheet extends ConsumerWidget {
     return Column(
       mainAxisSize: MainAxisSize.min,
       children: [
-        const SheetTitle('Invite friends'),
+        const SheetTitle(
+          'Invite friends',
+          picture: IslandPic('menu_friends', height: 64),
+        ),
         Flexible(
           child: ListView(
             shrinkWrap: true,
             children: [
+              // What each of you gets once the friend reaches a Dawn.
+              TileGrid(
+                tile: 120,
+                children: [
+                  PicTile(
+                    picture: const IslandPic('menu_stars_0', height: 60),
+                    height: 60,
+                    name: 'Both of you',
+                    line: tr('{0} stars', [Balance.inviterStarsPerFriend]),
+                    lineColor: Palette.moonGold,
+                  ),
+                  PicTile(
+                    picture: const IslandPic('menu_boost', height: 60),
+                    height: 60,
+                    name: 'Your friend',
+                    line: tr('2x for {0} h', [
+                      Balance.inviteeBoostHours.toInt(),
+                    ]),
+                    lineColor: Palette.moonGold,
+                  ),
+                ],
+              ),
               Txt(
-                tr(
-                  'When a friend you invite reaches their first Dawn, you both get {0} stars, and they get a {1}-hour boost.',
-                  [
-                    Balance.inviterStarsPerFriend,
-                    Balance.inviteeBoostHours.toInt(),
-                  ],
-                ),
-                style: baloo(14),
+                'When they reach their first Dawn.',
+                textAlign: TextAlign.center,
+                style: baloo(14, color: Palette.textDim),
               ),
               const SizedBox(height: 12),
               GlowCard(

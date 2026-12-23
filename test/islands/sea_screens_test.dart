@@ -38,6 +38,13 @@ void main() {
     testWidgets('the Sleepsea, $name', (tester) async {
       await open(tester, sea);
       await shot(tester, 'sea_$name');
+      // The keeper says a line, then lets the player be.
+      await tester.pump(const Duration(milliseconds: 1500));
+      await shot(tester, 'sea_${name}_line');
+      expect(find.byKey(const Key('keeper-line')), findsOneWidget);
+      await tester.pump(const Duration(seconds: 9));
+      await tester.pump();
+      expect(find.byKey(const Key('keeper-line')), findsNothing);
       expect(tester.takeException(), isNull);
     });
   }

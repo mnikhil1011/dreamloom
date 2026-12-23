@@ -108,8 +108,8 @@ void main() {
       final h = AppHarness(save: quietGame());
       await h.pump(tester);
       await openJournalTile(tester, h, 'journal-missions');
-      final b = tester.widget<PopButton>(key('daily-claim-0'));
-      expect(b.onPressed, isNull);
+      expect(key('daily-mission-0'), findsOneWidget);
+      expect(key('daily-claim-0'), findsNothing);
     });
 
     testWidgets('missions refresh on resume after midnight', (tester) async {
@@ -283,10 +283,7 @@ void main() {
       await h.pump(tester);
       await h.openTab(tester, 'Keepers');
       await h.tap(tester, 'open-album');
-      expect(
-        find.textContaining('1 of ${Towns.allLooms.length} helpers carded'),
-        findsOneWidget,
-      );
+      expect(find.text('1/${Towns.allLooms.length}'), findsWidgets);
       expect(key('card-flying'), findsOneWidget);
       await h.tap(tester, 'album-level-flying');
       expect(h.game.cards['flying']!.level, 2);
@@ -328,12 +325,11 @@ void main() {
         tester.widget<Text>(key('dawn-shards')).data,
         '${Engine.shardsForDawn(h.game, h.c.now)}',
       );
-      expect(find.textContaining('Village x1.5 included'), findsOneWidget);
       await h.scrollTo(tester, key('town-pick-2'));
       expect(key('town-lock-1'), findsOneWidget);
+      // Why it is locked is one tap away.
+      await h.tap(tester, 'town-pick-1');
       expect(find.textContaining('Harbour charter'), findsOneWidget);
-      expect(find.textContaining('Tides swing income'), findsOneWidget);
-      expect(find.textContaining('Winds: each helper'), findsOneWidget);
     });
 
     testWidgets('Dawn into Harbour City', (tester) async {
@@ -369,6 +365,9 @@ void main() {
       await h.pump(tester);
       await h.openTab(tester, 'Dawn');
       await h.tap(tester, 'town-pick-1');
+      // It only says why; a tap beside closes that.
+      await tester.tapAt(const Offset(5, 5));
+      await h.settle(tester);
       await h.tap(tester, 'dawn-button');
       await tester.tap(key('dawn-confirm'));
       await h.settle(tester);

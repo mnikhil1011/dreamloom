@@ -10,7 +10,10 @@ import '../../config/islands.dart';
 import '../../game/engine/economy.dart';
 import '../../game/engine/engine.dart';
 import '../../game/model/game_state.dart';
+import '../islands/island_parts.dart' show HudPill;
+import '../islands/scene/backdrop.dart';
 import '../widgets/common.dart';
+import '../widgets/tiles.dart';
 import '../widgets/content_widgets.dart';
 import '../widgets/ui_zoom.dart';
 import '../../ui/widgets/txt.dart';
@@ -231,79 +234,115 @@ class _EventScreenState extends ConsumerState<EventScreen> {
           const EdgeInsets.all(12) +
           EdgeInsets.only(bottom: MediaQuery.paddingOf(context).bottom),
       children: [
-        Txt(e.blurb, style: baloo(14, color: Palette.textDim)),
-        if (EventRules.hostGift(g, e) > 0) ...[
-          const SizedBox(height: 4),
-          Txt(
-            switch (e.host!) {
-              IslandId.sleepsea => tr(
-                'Held in the Sleepsea: every goal also pays {0} deepglow.',
-                [fmt(EventRules.hostGift(g, e))],
-              ),
-              IslandId.stargarden => tr(
-                'Held in the Stargarden: every goal also pays {0} stardust.',
-                [fmt(EventRules.hostGift(g, e))],
-              ),
-              IslandId.dunes => tr(
-                'Held in the Dunes: every goal also pays {0} glimmer sand.',
-                [fmt(EventRules.hostGift(g, e))],
-              ),
-            },
-            key: const Key('event-host'),
-            style: baloo(14, weight: 700, color: _tone(e)),
-          ),
-        ],
-        const SizedBox(height: 10),
-        GlowCard(
-          glow: _tone(e),
-          child: Row(
+        // The place it is held in, with what has been made and the time.
+        ClipRRect(
+          borderRadius: BorderRadius.circular(24),
+          child: Stack(
             children: [
-              GameIcon(e.icon, size: 40),
-              const SizedBox(width: 10),
-              Expanded(
+              Positioned.fill(
+                child: DecoratedBox(
+                  decoration: const BoxDecoration(
+                    gradient: LinearGradient(
+                      begin: Alignment.topCenter,
+                      end: Alignment.bottomCenter,
+                      colors: [Color(0xFF3A2456), Color(0xFF8A4A7A)],
+                    ),
+                  ),
+                  child: switch (e.host) {
+                    IslandId.sleepsea => const PlaceBackdrop(
+                      name: 'sleepsea',
+                      come: 1,
+                    ),
+                    IslandId.stargarden => const PlaceBackdrop(
+                      name: 'stargarden',
+                      come: 1,
+                    ),
+                    IslandId.dunes => const Plate('dunes_home'),
+                    null => null,
+                  },
+                ),
+              ),
+              Positioned.fill(
+                child: DecoratedBox(
+                  decoration: BoxDecoration(
+                    gradient: LinearGradient(
+                      begin: Alignment.topCenter,
+                      end: Alignment.bottomCenter,
+                      colors: [
+                        const Color(0x33151238),
+                        const Color(0xFF151238).withValues(alpha: 0.88),
+                      ],
+                    ),
+                  ),
+                ),
+              ),
+              Padding(
+                padding: const EdgeInsets.all(14),
                 child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
+                    Align(
+                      alignment: Alignment.centerRight,
+                      child: HudPill(
+                        edge: _tone(e),
+                        child: Row(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            Icon(
+                              Icons.schedule_rounded,
+                              size: 18,
+                              color: _tone(e),
+                            ),
+                            const SizedBox(width: 5),
+                            Txt(
+                              formatLongDuration(EventRules.timeLeft(now)),
+                              key: const Key('event-time-left'),
+                              style: baloo(15, weight: 800),
+                            ),
+                          ],
+                        ),
+                      ),
+                    ),
+                    GameIcon(e.icon, size: 96),
+                    const SizedBox(height: 4),
                     Txt(
                       '${fmt(p.currency)} ${e.currency}',
                       key: const Key('event-currency'),
-                      style: baloo(20, weight: 800, color: _tone(e)),
+                      textAlign: TextAlign.center,
+                      style: baloo(24, weight: 800, color: _tone(e)),
                     ),
                     Txt(
-                      tr('{0}/s · {1} in all', [fmt(rate), fmt(p.earned)]),
-                      style: baloo(14, color: Palette.textDim),
+                      tr('{0}/s', [fmt(rate)]),
+                      style: baloo(15, weight: 700),
                     ),
+                    if (EventRules.hostGift(g, e) > 0)
+                      Txt(
+                        tr('Every goal: +{0} {1}', [
+                          fmt(EventRules.hostGift(g, e)),
+                          switch (e.host!) {
+                            IslandId.sleepsea => tr('deepglow'),
+                            IslandId.stargarden => tr('stardust'),
+                            IslandId.dunes => tr('glimmer sand'),
+                          },
+                        ]),
+                        key: const Key('event-host'),
+                        textAlign: TextAlign.center,
+                        style: baloo(14, weight: 700),
+                      ),
                   ],
                 ),
-              ),
-              Column(
-                crossAxisAlignment: CrossAxisAlignment.end,
-                children: [
-                  Txt('Ends in', style: baloo(14, color: Palette.textDim)),
-                  Txt(
-                    formatLongDuration(EventRules.timeLeft(now)),
-                    key: const Key('event-time-left'),
-                    style: baloo(14, weight: 800),
-                  ),
-                ],
               ),
             ],
           ),
         ),
         const SizedBox(height: 12),
-        Txt('Event looms', style: baloo(17, weight: 800)),
+        const TileHeading('Event looms'),
         const SizedBox(height: 6),
         for (var i = 0; i < e.looms.length && i < p.looms.length; i++) ...[
           _EventLoomCard(event: e, progress: p, index: i),
           const SizedBox(height: 8),
         ],
         const SizedBox(height: 8),
-        Txt('Goals', style: baloo(17, weight: 800)),
-        Txt(
-          'Goals pay out the moment you reach them. All of them can be '
-          'reached by playing.',
-          style: baloo(14, color: Palette.textDim),
-        ),
+        const TileHeading('Goals'),
         const SizedBox(height: 6),
         for (var k = 0; k < e.goals.length; k++) ...[
           _GoalRow(event: e, progress: p, index: k, fmt: fmt),
@@ -387,15 +426,15 @@ class _EventLoomCard extends ConsumerWidget {
                   key: Key('event-tap-$index'),
                   onTap: canTap ? () => c.eventTapLoom(index) : null,
                   child: Container(
-                    width: 50,
-                    height: 50,
+                    width: 62,
+                    height: 62,
                     padding: const EdgeInsets.all(7),
                     decoration: BoxDecoration(
                       shape: BoxShape.circle,
                       color: color.withValues(alpha: l.owned ? 0.35 : 0.12),
                       border: Border.all(color: color, width: 2),
                     ),
-                    child: GameIcon(def.icon, size: 34),
+                    child: GameIcon(def.icon, size: 46),
                   ),
                 ),
               ),
@@ -428,7 +467,6 @@ class _EventLoomCard extends ConsumerWidget {
                               fmt(EventRules.payoutPerCycle(event, l, index)),
                               canTap ? ' · tap it' : '',
                             ]),
-                      maxLines: 2,
                       style: baloo(14, color: Palette.textDim),
                     ),
                     const SizedBox(height: 3),

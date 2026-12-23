@@ -15,6 +15,7 @@ import '../../game/engine/islands.dart';
 import '../guide/game_guide.dart';
 import '../widgets/common.dart';
 import '../widgets/content_widgets.dart';
+import '../widgets/town_dock.dart';
 import '../widgets/txt.dart';
 import 'island_ride.dart';
 import 'island_art.dart';
@@ -629,36 +630,12 @@ class IslandsButton extends ConsumerWidget {
       }),
     );
     if (!shows) return const SizedBox.shrink();
-    return Semantics(
-      button: true,
-      label: ready == 0 ? tr('Islands') : tr('Islands, {0} waiting', [ready]),
-      excludeSemantics: true,
-      child: CountBadge(
-        count: ready,
-        child: GestureDetector(
-          key: const Key('islands-button'),
-          onTap: () => unawaited(WorldMapPage.open(context)),
-          child: Container(
-            constraints: const BoxConstraints(minHeight: 48),
-            padding: const EdgeInsets.fromLTRB(12, 8, 14, 8),
-            decoration: BoxDecoration(
-              color: const Color(0xE61B1842),
-              borderRadius: BorderRadius.circular(24),
-              border: Border.all(
-                color: const Color(0xFF3FA9C9).withValues(alpha: 0.8),
-              ),
-            ),
-            child: Row(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                const Icon(Icons.sailing_rounded, color: Color(0xFF6FD3EE)),
-                const SizedBox(width: 6),
-                Txt('Islands', style: baloo(14, weight: 800)),
-              ],
-            ),
-          ),
-        ),
-      ),
+    return FloatPicture(
+      key: const Key('islands-button'),
+      label: 'Islands',
+      picture: 'dream_boat',
+      count: ready,
+      onTap: () => unawaited(WorldMapPage.open(context)),
     );
   }
 }

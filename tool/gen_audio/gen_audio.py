@@ -52,6 +52,9 @@ AMB_TARGETS = {
     'night_wind': -25.0,
     'wind_chimes': -26.0,
     'harbour_water': -24.0,
+    'deep_sea': -25.0,
+    'star_meadow': -26.0,
+    'desert_wind': -25.0,
 }
 
 METER = pyln.Meter(SR)
@@ -322,10 +325,86 @@ def render_harbour():
     return out / np.max(np.abs(out))
 
 
+def render_deep_sea():
+    """The Sleepsea: a low rumble, slow currents, bubbles, a far whale."""
+    rng = np.random.default_rng(51)
+    L = amb_len(32.0)
+    low = periodic_noise(L, rng, chain(pink, lp(180, 2), hp(35, 2)), channels=2)
+    out = low * (0.5 + 0.5 * periodic_lfo(L, 3, rng, count=3, smooth=1.5))[:, None] * 0.8
+    mid = periodic_noise(L, rng, bp(260, 620, 2), channels=2)
+    out += mid * (periodic_lfo(L, 4, rng, count=4) ** 2)[:, None] * 0.3
+    for _ in range(11):                       # strings of bubbles
+        t, pan = rng.uniform(0, 31), rng.uniform(-0.7, 0.7)
+        f = rng.uniform(320, 700)
+        for _ in range(rng.integers(3, 10)):
+            n = int(rng.uniform(0.05, 0.11) * SR)
+            tt = np.arange(n) / SR
+            f1 = f * rng.uniform(0.85, 1.3)
+            blip = np.sin(2 * np.pi * (f1 * tt + f1 * 3.2 * tt * tt)) * np.sin(np.linspace(0, np.pi, n)) ** 1.5
+            place(out, to_stereo(blip * rng.uniform(0.05, 0.16), pan), t * SR)
+            t += rng.uniform(0.05, 0.22)
+    for t, f0, f1, dur in ((6.0, 174.6, 130.8, 3.2), (21.0, 146.8, 196.0, 2.8)):   # F3-C3, D3-G3
+        n = int(dur * SR)
+        tt = np.linspace(0, 1, n)
+        f = f0 * (f1 / f0) ** (tt ** 1.4) * (1 + 0.006 * np.sin(2 * np.pi * 4.5 * tt * dur))
+        ph = 2 * np.pi * np.cumsum(f) / SR
+        song = (np.sin(ph) + 0.3 * np.sin(2 * ph)) * np.sin(np.pi * tt) ** 1.5
+        place(out, to_stereo(song * 0.16, rng.uniform(-0.4, 0.4)), t * SR)
+    ir = make_ir(np.random.default_rng(52), rt60=3.0, length=3.5, damp=1800.0)
+    out = reverb_circular(out, ir, wet=0.45)
+    out = fft_filter(out, chain(lp(2600, 2), hp(32, 2)))
+    return out / np.max(np.abs(out))
+
+
+def render_star_meadow():
+    """The Stargarden: thin high air, a glassy shimmer, stars that twinkle."""
+    rng = np.random.default_rng(61)
+    L = amb_len(36.0)
+    air = periodic_noise(L, rng, chain(pink, bp(500, 3200, 1)), channels=2)
+    out = air * (0.4 + 0.6 * periodic_lfo(L, 3, rng, count=4, smooth=1.4))[:, None] * 0.16
+    t = np.arange(L) / SR
+    for name, pan in (('F5', -0.5), ('C6', 0.4), ('G5', 0.1), ('A5', -0.2)):
+        # A whole number of cycles in the loop, so the seam is silent.
+        f = round(mtof(C.n(name)) * L / SR) * SR / L
+        out += to_stereo(np.sin(2 * np.pi * f * t) * periodic_lfo(L, 2, rng, count=3) ** 2 * 0.035, pan)
+    notes = ['F6', 'A6', 'C7', 'D7', 'G7', 'A7']
+    for _ in range(26):
+        f = mtof(C.n(notes[rng.integers(0, len(notes))]))
+        place(out, to_stereo(celesta(f, rng.uniform(0.1, 0.35), rng) * 0.4, rng.uniform(-0.8, 0.8)),
+              rng.uniform(0, 36) * SR)
+    ir = make_ir(np.random.default_rng(62), rt60=3.4, length=3.8, damp=6500.0)
+    out = reverb_circular(out, ir, wet=0.5)
+    out = fft_filter(out, chain(lp(9000, 2), hp(220, 2)))
+    return out / np.max(np.abs(out))
+
+
+def render_desert_wind():
+    """The Hourglass Dunes: warm wind over sand, camel bells far away."""
+    rng = np.random.default_rng(71)
+    L = amb_len(34.0)
+    base = periodic_noise(L, rng, chain(pink, lp(600, 2), hp(80, 2)), channels=2)
+    gust = periodic_lfo(L, 3, rng, count=4, smooth=1.4)
+    out = base * (0.3 + 0.7 * gust ** 1.6)[:, None]
+    hiss = periodic_noise(L, rng, bp(2600, 6500, 2), channels=2)
+    out += hiss * (gust ** 3)[:, None] * 0.13       # grains running down a slope
+    for t0, pan in ((4.0, -0.6), (15.5, 0.5), (26.0, -0.2)):
+        t = t0
+        for k in range(rng.integers(4, 8)):
+            f = mtof(C.n(('C6', 'F6')[k % 2])) * (1 + rng.normal(0, 0.003))
+            place(out, to_stereo(tube_chime(f, 0.3, rng, tau=0.5) * 0.11, pan), t * SR)
+            t += 0.62 + rng.normal(0, 0.03)
+    ir = make_ir(np.random.default_rng(72), rt60=1.6, length=2.0, damp=4000.0)
+    out = reverb_circular(out, ir, wet=0.25)
+    out = fft_filter(out, chain(lp(7000, 2), hp(60, 2)))
+    return out / np.max(np.abs(out))
+
+
 def render_ambience():
     print('Ambience')
     for name, fn in (('night_crickets', render_crickets), ('night_wind', render_wind),
-                     ('wind_chimes', render_chimes), ('harbour_water', render_harbour)):
+                     ('wind_chimes', render_chimes), ('harbour_water', render_harbour),
+                     ('deep_sea', render_deep_sea), ('star_meadow', render_star_meadow),
+                     ('desert_wind', render_desert_wind)):
         x = fn()
         x = x * 10 ** ((AMB_TARGETS[name] - lufs(x)) / 20)
         write_ogg(os.path.join(AMB_DIR, name + '.ogg'), x, quality=1)

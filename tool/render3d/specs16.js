@@ -2,6 +2,7 @@
 // `render.js sprites` can render it alone: node render.js sprites @16
 const s = (name, proc, o = {}, spec = {}) => ({ name, dir: 'islands', group: 'islands', parts: [{ proc, ...o }], target: [0, 0.8, 0], canvas: [900, 1000], shadowCatcher: false, ...spec });
 const small = { canvas: [600, 600], target: [0, 0.4, 0], ppu: 200 };
+const small16 = { canvas: [600, 600], target: [0, 0.8, 0], ppu: 200 };
 const SPRITES = [
   s('cove_wreck', 'cove', {}, { ppu: 200, canvas: [1000, 900] }), s('cove_pier', 'cove', { pier: true }, { ppu: 200, target: [0, 1.0, 0], canvas: [1000, 1100] }),
   s('dream_boat', 'dreamBoat', { r: 20 }, { target: [0, 1.2, 0], canvas: [900, 1200] }),
@@ -42,5 +43,8 @@ const SPRITES = [
   s('sand_train', 'sandTrain', {}, { ppu: 170, canvas: [1200, 1100] }),
   s('humpkin', 'humpkin'), s('fennip', 'fennip'), s('tumblet', 'tumblet'),
   s('sandstorm', 'sandstorm', {}, { ppu: 150, canvas: [900, 900] }), s('dune_find', 'duneFind', {}, small), s('dream_crate', 'dreamCrate', {}, small),
+  // The menus (menu.js).
+  ...['upgrade', 'dawn', 'shop', 'chest', 'missions', 'trophy', 'rare', 'cards', 'tree', 'friends', 'settings', 'games', 'boost', 'warp', 'film', 'noads', 'gift', 'loom', 'rank', 'news', 'book', 'face', 'cap', 'brim'].map((k) => s(`menu_${k}`, 'menu', { k }, small16)),
+  ...[0, 1, 2, 3].map((n) => s(`menu_stars_${n}`, 'menu', { k: 'pouch', n }, small16)),
 ];
 module.exports = { SPRITES };

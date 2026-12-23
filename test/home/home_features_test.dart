@@ -19,9 +19,9 @@ class RecordingMusic extends MusicService {
   final calls = <String>[];
 
   @override
-  Future<void> start({int layers = 1, bool harbour = false}) {
+  Future<void> start({int layers = 1, bool harbour = false, String? place}) {
     calls.add('start $layers${harbour ? ' harbour' : ''}');
-    return super.start(layers: layers, harbour: harbour);
+    return super.start(layers: layers, harbour: harbour, place: place);
   }
 
   @override

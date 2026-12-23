@@ -9,7 +9,6 @@ import '../../app/theme.dart';
 import '../../game/engine/economy.dart';
 import '../widgets/town_backdrop.dart';
 import '../widgets/common.dart';
-import '../widgets/content_widgets.dart';
 import '../widgets/home_overlay.dart';
 import '../widgets/murmur_ticker.dart';
 import '../widgets/top_bar.dart';
@@ -25,6 +24,7 @@ import '../home/station_cards.dart';
 import '../home/world_home.dart';
 import 'dialogs.dart';
 import 'tabs.dart';
+import '../widgets/town_dock.dart';
 import '../../ui/widgets/txt.dart';
 
 /// The one main screen: top bar, the town map (the Town tab) or the
@@ -193,10 +193,6 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
     // whole screen (the key) rather than only the widgets that ask.
     final bold = MediaQuery.boldTextOf(context);
     BoldText.sync(bold);
-    final dawnReady = ref.watch(
-      gameProvider.select((m) => Economy.canDawn(m.game!)),
-    );
-    final claim = ref.watch(gameProvider.select((m) => Claimables.of(m.game!)));
     WidgetsBinding.instance.addPostFrameCallback((_) => _maybeShowDialog());
     final tabs = <Widget>[
       const SizedBox.shrink(),
@@ -235,6 +231,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
         child: LumaGuide(
           home: home,
           child: Scaffold(
+            extendBody: true,
             body: Stack(
               children: [
                 // The town keeps its state on other tabs but stops
@@ -276,6 +273,30 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                       ),
                     ),
                   ),
+                // The list fades out below the dock.
+                if (!onTown && place == null)
+                  Positioned(
+                    left: 0,
+                    right: 0,
+                    bottom: 0,
+                    height: MediaQuery.paddingOf(context).bottom + 110,
+                    child: const IgnorePointer(
+                      child: DecoratedBox(
+                        decoration: BoxDecoration(
+                          gradient: LinearGradient(
+                            begin: Alignment.topCenter,
+                            end: Alignment.bottomCenter,
+                            stops: [0, 0.4, 1],
+                            colors: [
+                              Color(0x00151238),
+                              Color(0xF2151238),
+                              Color(0xFF151238),
+                            ],
+                          ),
+                        ),
+                      ),
+                    ),
+                  ),
                 if (place == null)
                   Positioned(
                     left: 0,
@@ -312,7 +333,12 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                                     const Row(
                                       crossAxisAlignment:
                                           CrossAxisAlignment.start,
-                                      children: [FlowStrip(), GuideButton()],
+                                      children: [
+                                        FlowStrip(),
+                                        Spacer(),
+                                        GuideButton(),
+                                        SizedBox(width: 6),
+                                      ],
                                     ),
                                 ],
                               ),
@@ -334,7 +360,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                     child: IslandPage(key: ValueKey(place), id: place),
                   ),
                 Positioned.fill(
-                  top: 96 + MediaQuery.paddingOf(context).top,
+                  top: 112 + MediaQuery.paddingOf(context).top,
                   bottom: 0,
                   child: HomeOverlay(home: home, town: onTown),
                 ),
@@ -344,65 +370,10 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                   ),
               ],
             ),
-            // Labels of five tabs share the width: bigger text would wrap
-            // ("Upgrade/s") and overflow the bar, so it grows only where
-            // there is room.
+            // It floats: the map runs on below it.
             bottomNavigationBar: place != null
                 ? null
-                : MediaQuery.withClampedTextScaling(
-                    maxScaleFactor: MediaQuery.sizeOf(context).width < 400
-                        ? 1.0
-                        : 1.3,
-                    child: NavigationBar(
-                      key: const Key('nav'),
-                      selectedIndex: tab,
-                      backgroundColor: Palette.card,
-                      indicatorColor: Palette.moonGold.withValues(alpha: 0.35),
-                      height: 64,
-                      onDestinationSelected: (i) {
-                        home.select(null);
-                        c.setTab(i);
-                      },
-                      destinations: [
-                        NavigationDestination(
-                          key: home.navKeys[0],
-                          icon: const Icon(Icons.nights_stay_rounded),
-                          label: tr('Town'),
-                        ),
-                        NavigationDestination(
-                          key: home.navKeys[1],
-                          // Town orders live at the top of Upgrades.
-                          icon: CountBadge(
-                            count: claim.commissions,
-                            child: const Icon(Icons.auto_awesome_rounded),
-                          ),
-                          label: tr('Upgrades'),
-                        ),
-                        NavigationDestination(
-                          key: home.navKeys[2],
-                          icon: CountBadge(
-                            count: claim.cardsReady,
-                            child: const Icon(Icons.bedtime_rounded),
-                          ),
-                          label: tr('Keepers'),
-                        ),
-                        NavigationDestination(
-                          key: home.navKeys[3],
-                          icon: Badge(
-                            isLabelVisible: dawnReady,
-                            smallSize: 8,
-                            child: const Icon(Icons.wb_twilight_rounded),
-                          ),
-                          label: tr('Dawn'),
-                        ),
-                        NavigationDestination(
-                          key: home.navKeys[4],
-                          icon: const Icon(Icons.storefront_rounded),
-                          label: tr('Shop'),
-                        ),
-                      ],
-                    ),
-                  ),
+                : TownDock(home: home, tab: tab),
           ),
         ),
       ),

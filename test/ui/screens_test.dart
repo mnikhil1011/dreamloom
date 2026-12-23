@@ -172,7 +172,7 @@ void main() {
       await h.openTab(tester, 'Dawn');
       expect(find.text('Moonstones: 0'), findsOneWidget);
       expect(button(tester, 'dawn-button').onPressed, isNull);
-      expect(text('more dreamlight to light the dawn'), findsOneWidget);
+      expect(text('more dreamlight first'), findsOneWidget);
     });
 
     testWidgets('ready: shows the gain and the new bonus', (tester) async {
@@ -185,7 +185,7 @@ void main() {
       await h.openTab(tester, 'Dawn');
       expect(find.text('Moonstones: 4'), findsOneWidget);
       expect(find.text('+10 moonstones'), findsOneWidget);
-      expect(text('Now +40%'), findsOneWidget);
+      expect(text('+40% on everything'), findsOneWidget);
       expect(text('New bonus: +140%'), findsOneWidget);
       expect(button(tester, 'dawn-button').onPressed, isNotNull);
     });
@@ -200,7 +200,9 @@ void main() {
       await h.pump(tester);
       await h.openTab(tester, 'Shop');
       expect(find.byKey(const Key('buy-remove_ads')), findsNothing);
+      await h.scrollTo(tester, find.byKey(const Key('product-remove_ads')));
       expect(find.text('Owned'), findsOneWidget);
+      await h.scrollTo(tester, find.byKey(const Key('boost-ad')));
       final offered = Engine.starterPackOffered(h.game, appStart);
       expect(
         find.byKey(const Key('product-starter_pack')),

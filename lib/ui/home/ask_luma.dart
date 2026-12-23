@@ -7,9 +7,10 @@ import '../../config/stations.dart';
 import '../../game/engine/engine.dart';
 import '../guide/luma_bubble.dart';
 import '../guide/luma_lessons.dart';
+import '../islands/island_art.dart';
 import '../widgets/common.dart';
+import '../widgets/tiles.dart';
 import 'home_controller.dart';
-import 'resources.dart';
 import '../../ui/widgets/txt.dart';
 
 /// The engine's lesson ids (Lessons.all) and Luma's lines for them
@@ -73,6 +74,37 @@ Lesson lessonForEngine(String id) {
   );
 }
 
+/// The picture of an engine lesson.
+String lessonPicture(String id) => switch (id) {
+  'well' => 'showpieces/moon_well_t2',
+  'loom' || 'loom_helper' => 'showpieces/loom_workshop_t2',
+  'post' => 'showpieces/dream_post_t2',
+  'postmaster' => 'portraits/portrait_postmaster_l1',
+  'upgrades' => 'menu_upgrade',
+  'well_keeper' => 'portraits/portrait_wellkeeper_l1',
+  'keeper_skill' => 'menu_boost',
+  'works' => 'loomworks/loomworks_hall_2',
+  'carriers' => 'folk/villager_mint_idle',
+  'moments' => 'moments/moment_falling_star',
+  'lantern' => 'village/village_workshop_t3',
+  'boulevard' => 'boulevard/parade_float_moon',
+  'market' => 'market/market_stall_2',
+  'board' || 'commissions' => 'market/request_board',
+  'missions' => 'menu_missions',
+  'library' => 'hill/observatory_open',
+  'research' => 'hill/telescope',
+  'edge' => 'edge/watchtower_2',
+  'gate' => 'showpieces/moon_gate_2',
+  'dawn' => 'menu_dawn',
+  'moon_tree' => 'menu_tree',
+  'cards' => 'menu_cards',
+  'rare_dreams' => 'menu_rare',
+  'events' => 'menu_gift',
+  'towns' => 'harbour/harbour_lighthouse',
+  'shop' => 'menu_shop',
+  _ => 'luma/luma_happy',
+};
+
 /// "Ask Luma": every lesson seen so far, to hear again.
 class AskLumaSheet extends ConsumerWidget {
   const AskLumaSheet({super.key});
@@ -112,24 +144,24 @@ class AskLumaSheet extends ConsumerWidget {
             'Lessons you have heard show up here, to hear again.',
             style: baloo(14, color: Palette.textDim),
           ),
-        for (final l in seen)
-          ListTile(
-            key: Key('ask-${l.id}'),
-            contentPadding: EdgeInsets.zero,
-            leading: const Icon(
-              Icons.auto_awesome_rounded,
-              color: Palette.moonGold,
-            ),
-            title: Txt(lessonForEngine(l.id).title, style: baloo(15)),
-            trailing: const Icon(Icons.replay_rounded, color: Palette.textDim),
-            onTap: () {
-              Navigator.of(context).popUntil((r) => r.isFirst);
-              ref.read(gameProvider.notifier).setTab(0);
-              ref.read(lumaReplayProvider.notifier).ask(l.id);
-            },
-          ),
-        const Divider(),
-        const Glossary(),
+        TileGrid(
+          tile: 100,
+          children: [
+            for (final l in seen)
+              PicTile(
+                tapKey: Key('ask-${l.id}'),
+                onTap: () {
+                  Navigator.of(context).popUntil((r) => r.isFirst);
+                  ref.read(gameProvider.notifier).setTab(0);
+                  ref.read(lumaReplayProvider.notifier).ask(l.id);
+                },
+                picture: IslandPic(lessonPicture(l.id), height: 58),
+                height: 60,
+                accent: const Color(0xFFB98CFF),
+                name: lessonForEngine(l.id).title,
+              ),
+          ],
+        ),
       ],
     );
   }

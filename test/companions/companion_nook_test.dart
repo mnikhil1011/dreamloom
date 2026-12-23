@@ -86,8 +86,9 @@ void main() {
       expect(find.text('Companion Nook'), findsOneWidget);
       expect(find.textContaining('17  nightmare essence'), findsOneWidget);
       expect(find.text('1 of 9 met'), findsOneWidget);
-      expect(find.text('Boo-Hum'), findsOneWidget);
-      expect(find.text('???'), findsNWidgets(5), reason: 'visible so far');
+      await reach(tester, 'companion-boo_hum');
+      expect(find.text('Boo-Hum'), findsWidgets);
+      expect(find.text('???'), findsWidgets);
       for (final c in Companions.all) {
         await tester.scrollUntilVisible(
           find.byKey(Key('companion-${c.id}')),
@@ -239,8 +240,8 @@ void main() {
         nook(levels: {'boo_hum': 1, 'sheetling': 1}, active: ['boo_hum']),
         'sheetling',
       );
-      expect(find.text('Slot 1'), findsOneWidget);
       await reach(tester, 'companion-slot-1');
+      expect(find.text('Slot 1'), findsOneWidget);
       await tester.tap(find.byKey(const Key('companion-slot-1')));
       await frames(tester, n: 2);
       expect(h.game.companions.active, ['sheetling']);
@@ -281,6 +282,7 @@ void main() {
         nook(levels: {'boo_hum': 1, 'sheetling': 1}, active: ['boo_hum']),
         'sheetling',
       );
+      await reach(tester, 'companion-slot-2');
       final b = tester.widget<OutlinedButton>(
         find.byKey(const Key('companion-slot-2')),
       );

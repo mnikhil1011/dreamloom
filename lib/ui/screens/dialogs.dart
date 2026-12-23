@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -8,7 +10,9 @@ import '../../config/balance.dart';
 import '../../config/towns.dart';
 import '../../game/engine/economy.dart';
 import '../../game/engine/engine.dart';
+import '../islands/island_art.dart';
 import '../widgets/common.dart';
+import '../widgets/fly.dart';
 import '../widgets/content_widgets.dart';
 import '../../ui/widgets/txt.dart';
 
@@ -239,9 +243,10 @@ class ChestDialog extends ConsumerWidget {
       content: Column(
         mainAxisSize: MainAxisSize.min,
         children: [
+          _WaitingChest(ready: status.available),
           Txt(
             tr('Day {0} of {1}', [status.day, days]),
-            style: baloo(14, weight: 700),
+            style: baloo(16, weight: 800),
           ),
           const SizedBox(height: 6),
           Wrap(
@@ -254,23 +259,98 @@ class ChestDialog extends ConsumerWidget {
           Txt(
             status.graced
                 ? 'You missed a day, and your streak is safe. That works once a week.'
-                : 'Come back each day to keep your streak. Missing one day a week is fine.',
+                : 'One missed day a week is fine.',
             textAlign: TextAlign.center,
             style: baloo(14, color: Palette.textDim),
           ),
         ],
       ),
       actions: [
-        FilledButton(
-          key: const Key('claim-chest'),
-          onPressed: status.available ? c.claimChest : close,
-          child: Txt(
-            status.available ? tr('Claim {0} stars', [status.stars]) : 'Close',
+        Builder(
+          builder: (context) => FilledButton(
+            key: const Key('claim-chest'),
+            onPressed: status.available
+                ? () {
+                    flyReward(context, stars: status.stars);
+                    c.claimChest();
+                  }
+                : close,
+            child: Txt(
+              status.available
+                  ? tr('Claim {0} stars', [status.stars])
+                  : 'Close',
+            ),
           ),
         ),
       ],
     );
   }
+}
+
+/// The chest itself: while something is inside it cannot keep still.
+class _WaitingChest extends StatefulWidget {
+  const _WaitingChest({required this.ready});
+
+  final bool ready;
+
+  @override
+  State<_WaitingChest> createState() => _WaitingChestState();
+}
+
+class _WaitingChestState extends State<_WaitingChest>
+    with SingleTickerProviderStateMixin {
+  late final AnimationController _a = AnimationController(
+    vsync: this,
+    duration: const Duration(milliseconds: 1500),
+  );
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    _run();
+  }
+
+  @override
+  void didUpdateWidget(_WaitingChest oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    _run();
+  }
+
+  void _run() {
+    final still = MediaQuery.maybeDisableAnimationsOf(context) ?? false;
+    if (widget.ready && !still) {
+      if (!_a.isAnimating) _a.repeat();
+    } else {
+      _a
+        ..stop()
+        ..value = 0;
+    }
+  }
+
+  @override
+  void dispose() {
+    _a.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) => AnimatedBuilder(
+    animation: _a,
+    builder: (_, child) {
+      // A wait, then a rattle with a little hop.
+      final t = ((_a.value - 0.55) / 0.45).clamp(0.0, 1.0);
+      final shake = math.sin(t * math.pi * 6) * (1 - t) * 0.09;
+      return Transform.translate(
+        offset: Offset(0, -8 * math.sin(t * math.pi)),
+        child: Transform.rotate(
+          angle: t == 0 ? 0 : shake,
+          alignment: Alignment.bottomCenter,
+          child: child,
+        ),
+      );
+    },
+    child: IslandPic('menu_chest', height: widget.ready ? 104 : 72),
+  );
 }
 
 /// Once, after the first Welcome back: offers notifications. Android's own

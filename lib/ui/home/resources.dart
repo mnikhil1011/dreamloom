@@ -14,7 +14,10 @@ import '../../game/engine/engine.dart' show StationRules, UnlockRules;
 import '../../game/model/game_state.dart';
 import '../guide/luma_bubble.dart';
 import '../guide/luma_lessons.dart';
+import '../islands/island_art.dart';
 import '../widgets/common.dart';
+import '../widgets/tiles.dart';
+import 'station_pictures.dart';
 import 'station_cards.dart' show StationRef, mapRequestProvider, stationName;
 import '../../ui/widgets/txt.dart';
 
@@ -354,7 +357,7 @@ class ResourceSheet extends ConsumerWidget {
       mainAxisSize: MainAxisSize.min,
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        SheetTitle(r.title),
+        SheetTitle(r.title, picture: r.iconWidget(size: 56)),
         // Large text on a small phone: it scrolls.
         Flexible(
           child: SingleChildScrollView(
@@ -362,15 +365,7 @@ class ResourceSheet extends ConsumerWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-                Row(
-                  children: [
-                    r.iconWidget(size: 40),
-                    const SizedBox(width: 12),
-                    Expanded(
-                      child: Txt(named(r.what), style: baloo(15, weight: 600)),
-                    ),
-                  ],
-                ),
+                Txt(named(r.what), style: baloo(15, weight: 600)),
                 const SizedBox(height: 6),
                 Txt(
                   tr('You have {0}', [formatNumber(amount)]),
@@ -384,20 +379,29 @@ class ResourceSheet extends ConsumerWidget {
                 const SizedBox(height: 10),
                 row('How do I get it?', r.how),
                 row('What is it for?', r.use),
-                row(
-                  'Does Dawn take it?',
-                  r.resetsAtDawn
-                      ? 'Yes. It starts again with each new night.'
-                      : 'No. You keep it.',
+                Wrap(
+                  spacing: 8,
+                  runSpacing: 6,
+                  children: [
+                    _Fact(
+                      good: !r.resetsAtDawn,
+                      icon: Icons.wb_twilight_rounded,
+                      text: r.resetsAtDawn
+                          ? 'Starts again at Dawn'
+                          : 'Yours after Dawn',
+                    ),
+                    _Fact(
+                      good: r.shared,
+                      icon: Icons.sailing_rounded,
+                      text: r.shared
+                          ? 'Every place shares it'
+                          : r.place == null
+                          ? 'Only in the dream town'
+                          : tr('Only in {0}', [Islands.of(r.place!).name]),
+                    ),
+                  ],
                 ),
-                row(
-                  'Does it travel?',
-                  r.shared
-                      ? 'Yes. Every place shares it.'
-                      : r.place == null
-                      ? 'No. It stays in the dream town.'
-                      : tr('No. It stays in {0}.', [Islands.of(r.place!).name]),
-                ),
+                const SizedBox(height: 12),
                 if (source != null)
                   Align(
                     alignment: Alignment.centerLeft,
@@ -413,6 +417,36 @@ class ResourceSheet extends ConsumerWidget {
           ),
         ),
       ],
+    );
+  }
+}
+
+/// One short fact on a currency: an icon, a few words.
+class _Fact extends StatelessWidget {
+  const _Fact({required this.good, required this.icon, required this.text});
+
+  final bool good;
+  final IconData icon;
+  final String text;
+
+  @override
+  Widget build(BuildContext context) {
+    final c = good ? Palette.aurora[0] : const Color(0xFFFFB454);
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
+      decoration: BoxDecoration(
+        color: c.withValues(alpha: 0.16),
+        borderRadius: BorderRadius.circular(14),
+        border: Border.all(color: c.withValues(alpha: 0.7)),
+      ),
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Icon(icon, size: 18, color: c),
+          const SizedBox(width: 6),
+          Flexible(child: Txt(text, style: baloo(14, weight: 700))),
+        ],
+      ),
     );
   }
 }
@@ -505,111 +539,90 @@ class FlowExplainer extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final g = ref.watch(gameProvider.select((m) => m.game!));
-    Widget step(Resource r, String station, String text) => ListTile(
-      contentPadding: EdgeInsets.zero,
-      leading: r.iconWidget(size: 30),
-      title: Txt(station, style: baloo(15, weight: 800)),
-      subtitle: Txt(text, style: baloo(14, color: Palette.textDim)),
-      onTap: () => ResourceSheet.open(context, r),
-    );
     final perSpin = Economy.basePerCycle(g, 0);
+    // The three stations as they look now, in the order dreams go.
+    Widget step(StationRef at, Resource r, String name, String text) =>
+        Expanded(
+          child: PicTile(
+            onTap: () => ResourceSheet.open(context, r),
+            picture: IslandPic(stationPicture(g, at), height: 76),
+            height: 76,
+            accent: r.color,
+            name: name,
+            line: text,
+            extra: [
+              const SizedBox(height: 4),
+              Center(child: r.iconWidget(size: 26)),
+            ],
+          ),
+        );
+    const arrow = Padding(
+      padding: EdgeInsets.symmetric(horizontal: 1),
+      child: Icon(
+        Icons.arrow_forward_rounded,
+        size: 18,
+        color: Palette.moonGold,
+      ),
+    );
     return ListView(
       key: const Key('flow-explainer'),
       shrinkWrap: true,
+      padding: const EdgeInsets.only(right: 8),
       children: [
         const SheetTitle('How the town works'),
+        const SizedBox(height: 4),
+        // Large words shrink with their pictures: three stay side by side.
+        MediaQuery.withClampedTextScaling(
+          maxScaleFactor: 1,
+          child: IntrinsicHeight(
+            child: Row(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                step(
+                  const StationRef(StationId.well),
+                  Resource.moonlight,
+                  '1. The Moon Well',
+                  'Tap: moonlight',
+                ),
+                arrow,
+                step(
+                  const StationRef.loom(0),
+                  Resource.dreams,
+                  '2. The Dream Looms',
+                  'Tap: spin dreams',
+                ),
+                arrow,
+                step(
+                  const StationRef(StationId.post),
+                  Resource.dreamlight,
+                  tr('3. The {0}', [
+                    stationName(g, const StationRef(StationId.post)),
+                  ]),
+                  'Tap: send, get paid',
+                ),
+              ],
+            ),
+          ),
+        ),
+        const SizedBox(height: 12),
         Row(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            const LumaPortrait(size: 48, mood: LumaMood.happy),
+            const LumaPortrait(size: 56, mood: LumaMood.happy),
             const SizedBox(width: 10),
             Expanded(
               child: Txt(
-                'Three steps, again and again: draw, spin, send!',
-                style: baloo(15, weight: 700),
+                tr(
+                  'One spin makes {0} {1}. Spend dreamlight on upgrades and keepers: keepers tap for you, even while you are away!',
+                  [formatNumber(perSpin), perSpin == 1 ? 'dream' : 'dreams'],
+                ),
+                key: const Key('spin-a-house'),
+                style: baloo(15, weight: 600),
               ),
             ),
           ],
         ),
-        const SizedBox(height: 8),
-        step(
-          Resource.moonlight,
-          '1. The Moon Well',
-          'Tap it to draw moonlight into its bucket.',
-        ),
-        step(
-          Resource.dreams,
-          '2. The Dream Looms',
-          tr(
-            'Tap one to spin: it takes moonlight and makes {0} {1} a spin, left on the porch.',
-            [formatNumber(perSpin), perSpin == 1 ? 'dream' : 'dreams'],
-          ),
-        ),
-        step(
-          Resource.dreamlight,
-          tr('3. The {0}', [stationName(g, const StationRef(StationId.post))]),
-          'Tap it to send the porch dreams to sleepers. They pay '
-          'dreamlight: the town\'s money.',
-        ),
-        const SizedBox(height: 6),
-        // The owner's question, answered in his words.
-        Txt(
-          'What happens if I spin a loom?',
-          key: const Key('spin-a-house'),
-          style: baloo(15, weight: 800),
-        ),
-        Txt(
-          tr(
-            'Every house round the well is a loom. A spin takes a little moonlight from the well and makes {0} {1}. They wait on its porch until the Post sends them, and every dream sent pays dreamlight.',
-            [formatNumber(perSpin), perSpin == 1 ? 'dream' : 'dreams'],
-          ),
-          style: baloo(14),
-        ),
-        const SizedBox(height: 6),
-        Txt(
-          'Spend dreamlight on upgrades (a gold arrow shows over a '
-          'building when you can pay; press and hold a building to keep it going or to open its card) and keepers, who do the tapping for you, even while '
-          'you are away. The slowest step holds the others back: upgrade '
-          'that one first.',
-          style: baloo(14),
-        ),
-        const SizedBox(height: 10),
-        Txt('Everything you collect', style: baloo(15, weight: 800)),
-        for (final r in Resource.town)
-          ListTile(
-            key: Key('glossary-${r.name}'),
-            dense: true,
-            contentPadding: EdgeInsets.zero,
-            leading: r.iconWidget(size: 22),
-            title: Txt(r.title, style: baloo(14, weight: 700)),
-            subtitle: Txt(r.use, style: baloo(14, color: Palette.textDim)),
-            onTap: () => ResourceSheet.open(context, r),
-          ),
       ],
     );
   }
-}
-
-/// The glossary in Ask Luma: every resource, a tap for its sheet.
-class Glossary extends StatelessWidget {
-  const Glossary({super.key});
-
-  @override
-  Widget build(BuildContext context) => Column(
-    key: const Key('glossary'),
-    crossAxisAlignment: CrossAxisAlignment.stretch,
-    children: [
-      Txt('Glossary', style: baloo(16, weight: 800)),
-      for (final r in Resource.town)
-        ListTile(
-          key: Key('ask-glossary-${r.name}'),
-          dense: true,
-          contentPadding: EdgeInsets.zero,
-          leading: r.iconWidget(size: 22),
-          title: Txt(r.title, style: baloo(14, weight: 700)),
-          subtitle: Txt(r.what, style: baloo(14, color: Palette.textDim)),
-          onTap: () => ResourceSheet.open(context, r),
-        ),
-    ],
-  );
 }

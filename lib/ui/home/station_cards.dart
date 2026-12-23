@@ -1,3 +1,6 @@
+import '../islands/island_art.dart';
+import 'station_pictures.dart';
+
 import 'dart:math' as math;
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -181,6 +184,9 @@ class StationCard extends ConsumerWidget {
       children: [
         Row(
           children: [
+            // The building itself, as it stands on the map.
+            IslandPic(stationPicture(g, r), height: 64),
+            const SizedBox(width: 8),
             Expanded(
               child: Text.rich(
                 TextSpan(
@@ -283,7 +289,6 @@ class StationCard extends ConsumerWidget {
     final cap = Pipeline.wellCap(g);
     return [
       TakesMakes(
-        takes: 'nothing',
         makes: tr('{0} moonlight a draw', [
           formatNumber(Pipeline.wellRate(g) * Stations.wellCycleSeconds),
         ]),
@@ -544,6 +549,7 @@ class StationCard extends ConsumerWidget {
       _keeperRow(g, c, StationId.post),
       _skillRow(g, c, StationId.post),
       _Row(
+        picture: 'folk/villager_mint_idle',
         title: 'Hire a carrier',
         subtitle: 'Another walker on the lanes',
         trailing: BuyButton(
@@ -558,6 +564,7 @@ class StationCard extends ConsumerWidget {
         ),
       ),
       _Row(
+        picture: 'menu_boost',
         title: 'Comfier slippers',
         subtitle: 'Carriers walk faster',
         trailing: BuyButton(
@@ -582,6 +589,7 @@ class StationCard extends ConsumerWidget {
     if (st.keeper) {
       final train = StationRules.trainCost(g, id);
       return _Row(
+        picture: keeperPicture(id, st.keeperLevel),
         title: tr('{0} · Lv {1}', [name, st.keeperLevel]),
         subtitle: 'Runs it for you, even while away',
         trailing: BuyButton(
@@ -598,6 +606,7 @@ class StationCard extends ConsumerWidget {
     final available = StationRules.keeperAvailable(g, id);
     final cost = StationRules.keeperCost(g, id);
     return _Row(
+      picture: keeperPicture(id, 1),
       title: name,
       subtitle: available
           ? 'Hire them to run it without taps'
@@ -1314,7 +1323,14 @@ class _ActButton extends StatelessWidget {
 }
 
 class _Row extends StatelessWidget {
-  const _Row({required this.title, required this.subtitle, this.trailing});
+  const _Row({
+    required this.title,
+    required this.subtitle,
+    this.trailing,
+    this.picture,
+  });
+
+  final String? picture;
 
   final String title;
   final String subtitle;
@@ -1325,6 +1341,13 @@ class _Row extends StatelessWidget {
     padding: const EdgeInsets.symmetric(vertical: 4),
     child: Row(
       children: [
+        if (picture != null) ...[
+          SizedBox(
+            width: 46,
+            child: Center(child: IslandPic(picture!, height: 46)),
+          ),
+          const SizedBox(width: 8),
+        ],
         Expanded(
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
@@ -1544,12 +1567,12 @@ class PeekCard extends ConsumerWidget {
   }
 }
 
-/// "Takes moonlight, makes 1 dream a spin" (1.4): what a station turns
+/// "moonlight → 1 dream a spin" (1.4): what a station turns
 /// into what, in one line on its card.
 class TakesMakes extends StatelessWidget {
-  const TakesMakes({super.key, required this.takes, required this.makes});
+  const TakesMakes({super.key, this.takes, required this.makes});
 
-  final String takes;
+  final String? takes;
   final String makes;
 
   @override
@@ -1558,15 +1581,20 @@ class TakesMakes extends StatelessWidget {
     child: Text.rich(
       TextSpan(
         children: [
-          TextSpan(
-            text: tr('Takes '),
-            style: baloo(14, color: Palette.textDim),
-          ),
-          TextSpan(text: tr(takes), style: baloo(14, weight: 700)),
-          TextSpan(
-            text: tr(', makes '),
-            style: baloo(14, color: Palette.textDim),
-          ),
+          if (takes != null) ...[
+            TextSpan(text: tr(takes!), style: baloo(14, weight: 700)),
+            const WidgetSpan(
+              alignment: PlaceholderAlignment.middle,
+              child: Padding(
+                padding: EdgeInsets.symmetric(horizontal: 6),
+                child: Icon(
+                  Icons.arrow_forward_rounded,
+                  size: 16,
+                  color: Palette.textDim,
+                ),
+              ),
+            ),
+          ],
           TextSpan(
             text: tr(makes),
             style: baloo(14, weight: 700, color: Palette.moonGold),
@@ -1580,7 +1608,7 @@ class TakesMakes extends StatelessWidget {
 
 /// "Next look at Lv 25 (4 to go), x2 dreams" with a small silhouette of
 /// it (1.4 building tiers).
-class NextLook extends StatelessWidget {
+class NextLook extends ConsumerWidget {
   const NextLook({super.key, required this.id, required this.level});
 
   final StationId id;
@@ -1601,29 +1629,51 @@ class NextLook extends StatelessWidget {
   }
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     final next = Tiers.nextLevel(level);
+    final g = ref.watch(gameProvider.select((m) => m.game!));
+    final from = Tiers.levels[Tiers.of(level) - 1];
     return Padding(
       padding: const EdgeInsets.only(bottom: 4),
       child: Row(
         children: [
           // The next look, as a dark shape: what the building grows into.
-          Opacity(
-            opacity: next == null ? 0.9 : 0.55,
-            child: Icon(
-              next == null ? Icons.star_rounded : Icons.house_siding_rounded,
-              key: const Key('card-next-look-silhouette'),
-              size: 22,
-              color: next == null ? Palette.moonGold : const Color(0xFF0B0A24),
-              shadows: const [Shadow(color: Color(0x88FFE7A3), blurRadius: 6)],
-            ),
+          SizedBox(
+            key: const Key('card-next-look-silhouette'),
+            width: 46,
+            height: 40,
+            child: next == null
+                ? const Icon(
+                    Icons.star_rounded,
+                    size: 30,
+                    color: Palette.moonGold,
+                  )
+                : ColorFiltered(
+                    colorFilter: const ColorFilter.mode(
+                      Color(0xFF7F77C8),
+                      BlendMode.srcIn,
+                    ),
+                    child: IslandPic(lookPicture(g, id, next), height: 40),
+                  ),
           ),
           const SizedBox(width: 6),
           Expanded(
-            child: Txt(
-              text(id, level),
-              key: const Key('card-next-look'),
-              style: baloo(14, weight: 700, color: Palette.text),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                Txt(
+                  text(id, level),
+                  key: const Key('card-next-look'),
+                  style: baloo(14, weight: 700, color: Palette.text),
+                ),
+                if (next != null) ...[
+                  const SizedBox(height: 4),
+                  SoftBar(
+                    value: ((level - from) / (next - from)).clamp(0.0, 1.0),
+                    height: 6,
+                  ),
+                ],
+              ],
             ),
           ),
           AlbumButton(id: id, level: level),

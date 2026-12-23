@@ -37,6 +37,13 @@ void main() {
     testWidgets('the Stargarden, $name', (tester) async {
       await open(tester, s);
       await shot(tester, 'garden_$name');
+      // The keeper says a line, then lets the player be.
+      await tester.pump(const Duration(milliseconds: 1500));
+      await shot(tester, 'garden_${name}_line');
+      expect(find.byKey(const Key('keeper-line')), findsOneWidget);
+      await tester.pump(const Duration(seconds: 9));
+      await tester.pump();
+      expect(find.byKey(const Key('keeper-line')), findsNothing);
       expect(tester.takeException(), isNull);
     });
   }

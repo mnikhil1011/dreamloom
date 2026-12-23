@@ -4,6 +4,7 @@ import 'dart:math' as math;
 import 'package:material_ui/material_ui.dart';
 
 import 'common.dart';
+import 'txt.dart';
 
 /// The counters that rewards fly to, by the name of their icon. A counter
 /// on the page puts itself here while it shows.
@@ -169,4 +170,45 @@ class _FlightState extends State<_Flight> with SingleTickerProviderStateMixin {
           )!;
     return Positioned(left: p.dx - 13, top: p.dy - 13, child: icon);
   }
+}
+
+/// The stars and shards of a reward leave the pressed button for their
+/// counters. [context] is the button's own.
+void flyReward(BuildContext context, {int stars = 0, int shards = 0}) {
+  final box = context.findRenderObject();
+  if (box is! RenderBox || !box.attached) return;
+  final from = box.localToGlobal(box.size.center(Offset.zero));
+  if (stars > 0) flyToCounter(context, icon: 'cur_star', from: from);
+  if (shards > 0) flyToCounter(context, icon: 'cur_shard', from: from);
+}
+
+/// A "Claim" button whose reward flies up.
+class ClaimButton extends StatelessWidget {
+  const ClaimButton({
+    super.key,
+    required this.onPressed,
+    this.semanticLabel,
+    this.stars = 0,
+    this.shards = 0,
+    this.child,
+  });
+
+  final VoidCallback? onPressed;
+  final String? semanticLabel;
+  final int stars;
+  final int shards;
+  final Widget? child;
+
+  @override
+  Widget build(BuildContext context) => PopButton(
+    minWidth: 72,
+    semanticLabel: semanticLabel,
+    onPressed: onPressed == null
+        ? null
+        : () {
+            flyReward(context, stars: stars, shards: shards);
+            onPressed!();
+          },
+    child: child ?? const Txt('Claim'),
+  );
 }

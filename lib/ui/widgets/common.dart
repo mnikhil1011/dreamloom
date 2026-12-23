@@ -5,6 +5,8 @@ import '../../app/theme.dart';
 import '../guide/how_things_work.dart' show HowToButton;
 import '../../game/model/game_state.dart';
 import '../home/resources.dart';
+import '../islands/island_art.dart';
+import '../islands/scene/scene_data.g.dart';
 import 'ui_zoom.dart';
 import '../../ui/widgets/txt.dart';
 
@@ -66,13 +68,15 @@ WidgetSpan iconSpan(String name, {double size = 15}) => WidgetSpan(
   ),
 );
 
-/// The sleepy helper portrait, its nightcap tinted per loom.
+/// The sleepy helper portrait (1.6.2: a 3D one), its nightcap tinted per
+/// loom.
 class HelperPortrait extends StatelessWidget {
   const HelperPortrait({
     super.key,
     required this.color,
     this.size = 48,
     this.golden = false,
+    this.silhouette = false,
   });
 
   final Color color;
@@ -81,35 +85,45 @@ class HelperPortrait extends StatelessWidget {
   /// Golden nightcaps from the invite ladder.
   final bool golden;
 
-  static String? _template;
-
-  static String _hex(Color c) =>
-      '#${(c.toARGB32() & 0xFFFFFF).toRadixString(16).padLeft(6, '0')}';
+  /// Nobody met yet: only the shape.
+  final bool silhouette;
 
   @override
   Widget build(BuildContext context) {
-    final cap = golden ? Palette.moonGold : color;
-    final cached = _template;
-    if (cached != null) {
-      return SvgPicture.string(
-        cached.replaceAll('#CAPCOL', _hex(cap)),
-        width: size,
-        height: size,
+    // Three pictures laid over each other by their foot points.
+    final unit = size / 1.36;
+    Widget layer(String name, [Color? tint]) {
+      final (w, h, x, y) = islandPics[name]!;
+      final dpr = MediaQuery.devicePixelRatioOf(context);
+      return Positioned(
+        left: size / 2 - x * unit,
+        top: size * 0.985 - y * unit,
+        width: w * unit,
+        height: h * unit,
+        child: Image.asset(
+          IslandPic.asset(name),
+          fit: BoxFit.fill,
+          cacheHeight: (h * unit * dpr).ceil().clamp(1, 400),
+          filterQuality: FilterQuality.medium,
+          gaplessPlayback: true,
+          excludeFromSemantics: true,
+          color: silhouette ? const Color(0xFF4A4488) : tint,
+          colorBlendMode: silhouette ? BlendMode.srcIn : BlendMode.modulate,
+          errorBuilder: (_, _, _) => const SizedBox.shrink(),
+        ),
       );
     }
-    return FutureBuilder<String>(
-      future: DefaultAssetBundle.of(context)
-          .loadString('assets/svg/helper.svg'),
-      builder: (context, snap) {
-        final text = snap.data;
-        if (text == null) return SizedBox.square(dimension: size);
-        _template = text;
-        return SvgPicture.string(
-          text.replaceAll('#CAPCOL', _hex(cap)),
-          width: size,
-          height: size,
-        );
-      },
+
+    return SizedBox.square(
+      dimension: size,
+      child: Stack(
+        clipBehavior: Clip.none,
+        children: [
+          layer('menu_face'),
+          layer('menu_brim'),
+          layer('menu_cap', golden ? Palette.moonGold : color),
+        ],
+      ),
     );
   }
 }
@@ -386,7 +400,7 @@ class BuyButton extends StatelessWidget {
     final ready = st == BuyState.ready && onBuy != null;
     final ink = ready ? Palette.skyTop : Palette.text;
     final mark = switch (st) {
-      BuyState.ready => GameIcon(icon, size: 15),
+      BuyState.ready => GameIcon(icon, size: label.isEmpty ? 22 : 18),
       BuyState.short => GameIcon(icon, size: 13),
       BuyState.locked => Icon(Icons.lock_rounded, size: 13, color: ink),
       BuyState.done => const Icon(
@@ -417,7 +431,15 @@ class BuyButton extends StatelessWidget {
             children: [
               mark,
               const SizedBox(width: 3),
-              Txt(line, style: baloo(14, weight: 700, color: ink)),
+              Txt(
+                line,
+                style: baloo(
+                  // A price alone is the whole button: bigger.
+                  ready && label.isEmpty ? 17 : 14,
+                  weight: ready ? 800 : 700,
+                  color: ink,
+                ),
+              ),
             ],
           ),
         ],

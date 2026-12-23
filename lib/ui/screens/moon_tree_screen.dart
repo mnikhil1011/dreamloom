@@ -13,7 +13,9 @@ import '../../core/number_format.dart';
 import '../../game/engine/engine.dart';
 import '../../game/model/game_state.dart';
 import '../guide/how_things_work.dart';
+import '../islands/island_art.dart';
 import '../widgets/common.dart';
+import '../widgets/tiles.dart';
 import '../widgets/content_widgets.dart';
 import '../widgets/ui_zoom.dart';
 import '../../ui/widgets/txt.dart';
@@ -348,19 +350,16 @@ class RankSheet extends ConsumerWidget {
       mainAxisSize: MainAxisSize.min,
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        const SheetTitle('Moonlit ranks'),
+        const SheetTitle(
+          'Moonlit ranks',
+          picture: IslandPic('menu_rank', height: 64),
+        ),
         Flexible(
           child: ListView(
             shrinkWrap: true,
             padding: const EdgeInsets.only(right: 8),
             children: [
-              Txt(
-                tr(
-                  'A fully grown branch keeps going: small steps that last forever. You have {0} shards.',
-                  [formatNumber(g.shards.toDouble())],
-                ),
-                style: baloo(14, color: Palette.textDim),
-              ),
+              ShardAmount(g.shards, size: 20),
               for (final b in SkillBranch.values) ...[
                 const SizedBox(height: 8),
                 _RankRow(g: g, branch: b),
@@ -396,9 +395,14 @@ class _RankRow extends ConsumerWidget {
       padding: const EdgeInsets.all(10),
       child: Row(
         children: [
-          Icon(
-            full ? branch.icon : Icons.lock_outline_rounded,
+          Medal(
             color: full ? branch.color : Palette.textDim,
+            size: 52,
+            child: Icon(
+              full ? branch.icon : Icons.lock_outline_rounded,
+              color: Palette.text,
+              size: 28,
+            ),
           ),
           const SizedBox(width: 10),
           Expanded(
@@ -413,12 +417,12 @@ class _RankRow extends ConsumerWidget {
                 ),
                 Txt(
                   full
-                      ? tr('Now +{0}% {1}. Next: +{2}%.', [
+                      ? tr('+{0}% → +{1}% {2}', [
                           step * rank,
+                          step * (rank + 1),
                           what,
-                          step,
                         ])
-                      : tr('Grow {0} more {1} here to open its ranks.', [
+                      : tr('Grow {0} more {1}', [
                           left,
                           left == 1 ? 'skill' : 'skills',
                         ]),

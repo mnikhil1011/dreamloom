@@ -179,6 +179,7 @@ void main() {
     final h = AppHarness(save: quietGame());
     await h.pump(tester);
     await h.openTab(tester, 'Shop');
+    await h.scrollTo(tester, find.byKey(const Key('buy-stars_300')));
     expect(find.text('₹249'), findsOneWidget);
     expect(find.text('Best value'), findsOneWidget);
     await h.tap(tester, 'buy-stars_300');
@@ -321,7 +322,9 @@ void main() {
   testWidgets('friends: share the invite', (tester) async {
     final h = AppHarness(save: quietGame());
     await h.pump(tester);
-    await tester.tap(find.byTooltip('Friends'));
+    await tester.tap(find.byTooltip('Journal'));
+    await h.settle(tester);
+    await h.tap(tester, 'journal-friends');
     await h.settle(tester);
     expect(find.text('DREAM-ME42'), findsOneWidget);
     await h.tap(tester, 'share-invite');

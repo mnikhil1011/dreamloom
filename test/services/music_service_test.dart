@@ -110,6 +110,37 @@ void main() {
     expect(music.volumeOf('wind'), 0.4);
   });
 
+  test('an island brings its own bed and changes the lullaby', () async {
+    await music.start(layers: 4);
+    music.setPlace('dunes');
+    music.advance(2);
+    await music.flush();
+    expect(music.volumeOf('dunes'), MusicService.places['dunes']!.$2);
+    expect(music.isPlaying('dunes'), isTrue);
+    expect(music.volumeOf('crickets'), 0);
+    expect(music.isPlaying('crickets'), isFalse, reason: 'silent: paused');
+    expect(music.volumeOf('stem1'), lessThan(MusicService.stemVolume));
+
+    music.setPlace('sleepsea');
+    music.advance(2);
+    await music.flush();
+    expect(music.isPlaying('dunes'), isFalse);
+    expect(music.isPlaying('sleepsea'), isTrue);
+
+    music.setPlace(null);
+    music.advance(2);
+    await music.flush();
+    expect(music.isPlaying('sleepsea'), isFalse);
+    expect(music.volumeOf('crickets'), 0.5);
+    expect(music.volumeOf('stem1'), MusicService.stemVolume);
+  });
+
+  test('every island bed is a real file', () {
+    for (final p in MusicService.places.values) {
+      expect(File('assets/${p.$1}').existsSync(), isTrue, reason: p.$1);
+    }
+  });
+
   test('harbour water fades in over Harbour City and out again', () async {
     await music.start();
     music.setHarbour(true);

@@ -6,22 +6,27 @@ import '../../app/theme.dart';
 import '../../config/balance.dart';
 import '../../game/engine/engine.dart';
 import '../../game/model/game_state.dart';
+import '../islands/island_art.dart';
 import '../widgets/common.dart';
+import '../widgets/fly.dart';
+import '../widgets/tiles.dart';
 import '../../ui/widgets/txt.dart';
 
 /// Where an achievement is listed.
 enum AchievementCategory {
-  looms('Looms and levels', Icons.auto_awesome_rounded),
-  helpers('Helpers and cards', Icons.style_rounded),
-  dawn('Dawns and towns', Icons.wb_twilight_rounded),
-  life('Night life', Icons.nights_stay_rounded),
-  wonders('Wonders', Icons.diamond_rounded),
-  islands('Islands', Icons.sailing_rounded);
+  looms('Looms and levels', 'menu_loom'),
+  helpers('Helpers and cards', 'menu_friends'),
+  dawn('Dawns and towns', 'menu_dawn'),
+  life('Night life', 'moments/moment_falling_star'),
+  wonders('Wonders', 'menu_rare'),
+  islands('Islands', 'dream_boat');
 
-  const AchievementCategory(this.label, this.icon);
+  const AchievementCategory(this.label, this.picture);
 
   final String label;
-  final IconData icon;
+
+  /// The islands picture of it.
+  final String picture;
 
   static AchievementCategory of(AchievementKind k) => switch (k) {
     AchievementKind.ownLoom ||
@@ -243,7 +248,15 @@ class _AchievementsSheetState extends ConsumerState<AchievementsSheet> {
                   semanticLabel: tr('Claim all {0} achievements', [
                     ready.length,
                   ]),
-                  onPressed: c.claimAllAchievements,
+                  onPressed: () {
+                    flyToCounter(
+                      context,
+                      icon: 'cur_star',
+                      from: MediaQuery.sizeOf(context).center(Offset.zero),
+                      count: 12,
+                    );
+                    c.claimAllAchievements();
+                  },
                   child: Txt(tr('Claim all {0}', [ready.length])),
                 ),
               ],
@@ -275,7 +288,10 @@ class _AchievementsSheetState extends ConsumerState<AchievementsSheet> {
     return Column(
       mainAxisSize: MainAxisSize.min,
       children: [
-        const SheetTitle('Achievements'),
+        const SheetTitle(
+          'Achievements',
+          picture: IslandPic('menu_trophy', height: 64),
+        ),
         Flexible(
           child: ListView.builder(
             key: const Key('achievements-list'),
@@ -318,7 +334,7 @@ class _HeaderTile extends StatelessWidget {
     padding: const EdgeInsets.fromLTRB(2, 10, 8, 6),
     child: Row(
       children: [
-        Icon(h.category.icon, size: 18, color: Palette.moonGold),
+        IslandPic(h.category.picture, height: 28),
         const SizedBox(width: 6),
         Expanded(
           child: Txt(
@@ -354,56 +370,39 @@ class _AchievementTile extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final value = (progress / a.target).clamp(0.0, 1.0);
-    return GlowCard(
+    return QuestCard(
       key: Key('ach-${a.id}'),
-      glow: done && !claimed ? Palette.moonGold : null,
-      padding: const EdgeInsets.all(10),
-      child: Row(
-        children: [
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Txt(a.title, style: baloo(15, weight: 700)),
-                Txt(
-                  Engine.achievementText(a),
-                  style: baloo(14, color: Palette.textDim),
-                ),
-                const SizedBox(height: 4),
-                SoftBar(value: value),
-                if (rung != null && rungs != null) ...[
-                  const SizedBox(height: 4),
-                  _RungDots(rung: rung!, rungs: rungs!, claimed: claimed),
-                ],
-              ],
-            ),
-          ),
-          const SizedBox(width: 8),
-          if (claimed)
-            const Icon(Icons.check_circle_rounded, color: Palette.moonGold)
-          else
-            PopButton(
+      picture: IslandPic(AchievementCategory.of(a.kind).picture, height: 60),
+      title: a.title,
+      line: Engine.achievementText(a),
+      value: value,
+      lit: done && !claimed,
+      reward: rung != null && rungs != null
+          ? _RungDots(rung: rung!, rungs: rungs!, claimed: claimed)
+          : null,
+      trailing: claimed
+          ? const DoneTick()
+          : ClaimButton(
               key: Key('claim-${a.id}'),
-              minWidth: 64,
               semanticLabel: a.shards > 0
                   ? tr('Claim {0} stars and {1} shards', [a.stars, a.shards])
                   : tr('Claim {0} stars', [a.stars]),
+              stars: a.stars,
+              shards: a.shards,
               onPressed: done ? onClaim : null,
               child: Text.rich(
                 TextSpan(
                   children: [
-                    TextSpan(text: '${a.stars}'),
-                    iconSpan('cur_star', size: 14),
+                    TextSpan(text: '${a.stars} '),
+                    iconSpan('cur_star', size: 18),
                     if (a.shards > 0) ...[
-                      TextSpan(text: '\n${a.shards}'),
-                      iconSpan('cur_shard', size: 14),
+                      TextSpan(text: '\n${a.shards} '),
+                      iconSpan('cur_shard', size: 18),
                     ],
                   ],
                 ),
               ),
             ),
-        ],
-      ),
     );
   }
 }

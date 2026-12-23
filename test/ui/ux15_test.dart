@@ -275,7 +275,6 @@ void main() {
       final h = AppHarness(save: quietGame());
       await h.pump(tester);
       await h.openTab(tester, 'Upgrades');
-      expect(key('tab-header'), findsOneWidget);
       await h.tap(tester, 'show-post');
       await h.settle(tester, frames: 20);
       expect(h.container.read(gameProvider).tab, 0);

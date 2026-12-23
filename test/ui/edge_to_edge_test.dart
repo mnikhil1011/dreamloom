@@ -67,25 +67,18 @@ void main() {
       tester,
     ) async {
       final h = await pump(tester);
-      for (final tip in ['Journal', 'Friends', 'Settings']) {
+      for (final tip in ['Journal', 'Settings']) {
         inside(tester, find.byTooltip(tip), tip);
       }
       inside(tester, find.byKey(const Key('dreamlight')), 'dreamlight');
-      // The icons (labels wrap in the square test font, not in Baloo 2).
-      for (final icon in [
-        Icons.nights_stay_rounded,
-        Icons.auto_awesome_rounded,
-        Icons.bedtime_rounded,
-        Icons.wb_twilight_rounded,
-        Icons.storefront_rounded,
-      ]) {
+      for (final name in ['Town', 'Upgrades', 'Keepers', 'Dawn', 'Shop']) {
         inside(
           tester,
           find.descendant(
             of: find.byKey(const Key('nav')),
-            matching: find.byIcon(icon),
+            matching: find.text(name),
           ),
-          'nav $icon',
+          'nav $name',
         );
       }
       // A station card ends above the nav bar, scrolled to its end.
@@ -153,7 +146,7 @@ void main() {
         const Offset(0, 8000),
       );
       await h.settle(tester, frames: 2);
-      inside(tester, find.byKey(const Key('event-loom-0')), 'first loom');
+      inside(tester, find.byKey(const Key('event-time-left')), 'time left');
     });
 
     testWidgets('pop-ups clear the bars, $name', (tester) async {

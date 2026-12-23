@@ -6,19 +6,21 @@ import '../../app/theme.dart';
 import '../../core/number_format.dart';
 import '../../game/engine/economy.dart';
 import '../../game/engine/engine.dart';
-import '../screens/friends_sheet.dart';
+import '../islands/island_art.dart';
+import '../islands/island_parts.dart' show HudPill;
 import '../screens/journal_sheet.dart';
 import '../home/breakdown.dart';
 import '../home/resources.dart';
 import '../screens/settings_sheet.dart';
 import 'common.dart';
+import 'fly.dart';
 import 'star_flights.dart';
 import 'content_widgets.dart';
 import 'pulse.dart';
 import '../../ui/widgets/txt.dart';
 
 /// Dreamlight, income per second, stars, boost timer and the
-/// Journal, friends and settings buttons.
+/// Journal and settings buttons (friends live in the Journal).
 class TopBar extends ConsumerWidget {
   const TopBar({super.key});
 
@@ -53,93 +55,111 @@ class TopBar extends ConsumerWidget {
                   resource: Resource.dreamlight,
                 ),
                 child: ConstrainedBox(
-                  constraints: const BoxConstraints(minHeight: 48),
-                  child: Row(
-                    children: [
-                      const GameIcon('cur_dreamlight', size: 30),
-                      const SizedBox(width: 6),
-                      Expanded(
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          mainAxisSize: MainAxisSize.min,
-                          children: [
-                            Semantics(
-                              label: tr('Dreamlight {0}', [fmt(g.dreamlight)]),
-                              excludeSemantics: true,
-                              child: CountUpText(
-                                key: const Key('dreamlight'),
-                                value: g.dreamlight,
-                                format: fmt,
-                                fit: true,
-                                style: baloo(
-                                  22,
-                                  weight: 800,
-                                  height: 1.05,
-                                ).tabular,
-                              ),
-                            ),
-                            FittedBox(
-                              fit: BoxFit.scaleDown,
-                              alignment: Alignment.centerLeft,
-                              child: Txt(
-                                // Before the keepers nothing earns by itself:
-                                // a "+1/s" then was a promise the counter
-                                // didn't keep (QA, 1.5 playtest).
-                                '${income > 0 ? '+${fmt(income)}/s' : tr('Tap to earn')}'
-                                '${boosted ? '  •  2x ${formatDuration(Engine.boostRemaining(g, now))}' : ''}',
-                                key: const Key('income'),
-                                style: baloo(
-                                  14,
-                                  weight: 600,
-                                  color: boosted
-                                      ? Palette.moonGold
-                                      : Palette.text,
-                                ),
-                                maxLines: 1,
-                              ),
-                            ),
-                          ],
+                  constraints: const BoxConstraints(minHeight: 50),
+                  child: HudPill(
+                    radius: 20,
+                    edge: boosted ? Palette.moonGold : const Color(0x4DF4F1FF),
+                    padding: const EdgeInsets.fromLTRB(5, 3, 12, 3),
+                    child: Row(
+                      children: [
+                        const Counter(
+                          icon: 'cur_dreamlight',
+                          child: GameIcon('cur_dreamlight', size: 36),
                         ),
-                      ),
-                    ],
+                        const SizedBox(width: 6),
+                        Expanded(
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              Semantics(
+                                label: tr('Dreamlight {0}', [
+                                  fmt(g.dreamlight),
+                                ]),
+                                excludeSemantics: true,
+                                child: CountUpText(
+                                  key: const Key('dreamlight'),
+                                  value: g.dreamlight,
+                                  format: fmt,
+                                  fit: true,
+                                  style: baloo(
+                                    22,
+                                    weight: 800,
+                                    height: 1.05,
+                                  ).tabular,
+                                ),
+                              ),
+                              FittedBox(
+                                fit: BoxFit.scaleDown,
+                                alignment: Alignment.centerLeft,
+                                child: Txt(
+                                  // Before the keepers nothing earns by itself:
+                                  // a "+1/s" then was a promise the counter
+                                  // didn't keep (QA, 1.5 playtest).
+                                  '${income > 0 ? '+${fmt(income)}/s' : tr('Tap to earn')}'
+                                  '${boosted ? '  •  2x ${formatDuration(Engine.boostRemaining(g, now))}' : ''}',
+                                  key: const Key('income'),
+                                  style: baloo(
+                                    14,
+                                    weight: 600,
+                                    color: boosted
+                                        ? Palette.moonGold
+                                        : Palette.text,
+                                  ),
+                                  maxLines: 1,
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
+                      ],
+                    ),
                   ),
                 ),
               ),
             ),
+            const SizedBox(width: 6),
             InkWell(
               key: const Key('info-stars'),
               borderRadius: BorderRadius.circular(12),
               onTap: () => ResourceSheet.open(context, Resource.stars),
               child: ConstrainedBox(
                 constraints: const BoxConstraints(minHeight: 48, minWidth: 48),
-                child: Row(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    const SizedBox(width: 4),
-                    GameIcon(
-                      key: ref.watch(starCounterKeyProvider),
-                      'cur_star',
-                      size: 20,
-                    ),
-                    const SizedBox(width: 3),
-                    // Capped rather than Flexible: a Flexible took half the
-                    // spare width on wide screens and left it empty after
-                    // Settings.
-                    ConstrainedBox(
-                      constraints: const BoxConstraints(maxWidth: 72),
-                      child: FittedBox(
-                        fit: BoxFit.scaleDown,
-                        alignment: Alignment.centerLeft,
-                        child: Txt(
-                          formatNumber(g.stars.toDouble()),
-                          key: const Key('stars'),
-                          maxLines: 1,
-                          style: baloo(16, weight: 700),
+                child: Center(
+                  widthFactor: 1,
+                  child: HudPill(
+                    padding: const EdgeInsets.fromLTRB(5, 4, 8, 4),
+                    child: Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        Counter(
+                          icon: 'cur_star',
+                          child: GameIcon(
+                            key: ref.watch(starCounterKeyProvider),
+                            'cur_star',
+                            size: 26,
+                          ),
                         ),
-                      ),
+                        const SizedBox(width: 3),
+                        // Capped rather than Flexible: a Flexible took half the
+                        // spare width on wide screens and left it empty after
+                        // Settings.
+                        ConstrainedBox(
+                          constraints: const BoxConstraints(maxWidth: 72),
+                          child: FittedBox(
+                            fit: BoxFit.scaleDown,
+                            alignment: Alignment.centerLeft,
+                            child: Txt(
+                              formatNumber(g.stars.toDouble()),
+                              key: const Key('stars'),
+                              maxLines: 1,
+                              style: baloo(16, weight: 800),
+                            ),
+                          ),
+                        ),
+                      ],
                     ),
-                    const SizedBox(width: 4),
-                  ],
+                  ),
                 ),
               ),
             ),
@@ -156,26 +176,15 @@ class TopBar extends ConsumerWidget {
                 child: CountBadge(
                   count: claim.journal > 0 ? claim.journal : null,
                   show: claim.journal > 0 || claim.skillReady,
-                  child: const Icon(
-                    Icons.auto_stories_rounded,
-                    color: Palette.moonGold,
-                  ),
+                  child: const IslandPic('menu_book', height: 34),
                 ),
               ),
-            ),
-            IconButton(
-              tooltip: tr('Friends'),
-              onPressed: () {
-                ref.read(gameProvider.notifier).logInviteScreen();
-                showGameSheet(context, (_) => const FriendsSheet());
-              },
-              icon: const Icon(Icons.group_rounded, color: Palette.text),
             ),
             IconButton(
               tooltip: tr('Settings'),
               onPressed: () =>
                   showGameSheet(context, (_) => const SettingsSheet()),
-              icon: const Icon(Icons.settings_rounded, color: Palette.text),
+              icon: const IslandPic('menu_settings', height: 30),
             ),
           ],
         ),

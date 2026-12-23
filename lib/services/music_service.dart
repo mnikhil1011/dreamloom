@@ -61,6 +61,30 @@ class MusicService {
   static const harbourAsset = 'audio/ambience/harbour_water.ogg';
   static const harbourVolume = 0.5;
 
+  /// Each island's own bed, loaded on the first visit, and how loud the
+  /// town's beds and the four stems are there: the same lullaby, played
+  /// by other hands.
+  static const places = {
+    'sleepsea': (
+      'audio/ambience/deep_sea.ogg',
+      0.55,
+      {'crickets': 0.0, 'wind': 0.0, 'chimes': 0.0},
+      [1.0, 0.45, 0.8, 0.3],
+    ),
+    'stargarden': (
+      'audio/ambience/star_meadow.ogg',
+      0.5,
+      {'crickets': 0.0, 'wind': 0.3, 'chimes': 1.0},
+      [0.7, 1.0, 0.5, 1.4],
+    ),
+    'dunes': (
+      'audio/ambience/desert_wind.ogg',
+      0.55,
+      {'crickets': 0.0, 'wind': 0.0, 'chimes': 0.0},
+      [0.85, 0.25, 1.4, 0.3],
+    ),
+  };
+
   /// Every stem plays at this volume once its layer is earned.
   static const stemVolume = 0.55;
 
@@ -83,6 +107,7 @@ class MusicService {
   bool _soundOn = true;
   int _layers = 1;
   bool _harbour = false;
+  String? _place;
   double _duck = 1;
   double _duckLeft = 0;
   double _sinceResync = 0;
@@ -111,6 +136,9 @@ class MusicService {
   bool get inForeground => _foreground;
   bool get harbour => _harbour;
 
+  /// The island the player is on, null in the town.
+  String? get place => _place;
+
   /// Current volume of a channel: `stem0`..`stem3`, `crickets`, `wind`,
   /// `chimes`, `harbour` (tests and the debug readout).
   double volumeOf(String id) => _channels[id]?.volume ?? 0;
@@ -124,7 +152,11 @@ class MusicService {
   /// Loads every loop, then starts them all at once (locked stems at
   /// volume 0), with the layers already earned at full volume: no fade on
   /// load. Safe to call twice.
-  Future<void> start({int layers = 1, bool harbour = false}) async {
+  Future<void> start({
+    int layers = 1,
+    bool harbour = false,
+    String? place,
+  }) async {
     if (_started) return;
     _started = true;
     _layers = layers.clamp(0, stemAssets.length);
@@ -134,6 +166,10 @@ class MusicService {
     }
     for (final e in ambience.entries) {
       _channels[e.key] = _Channel(_factory(e.key), e.value.$1);
+    }
+    _place = places.containsKey(place) ? place : null;
+    if (_place case final id?) {
+      _channels[id] = _Channel(_factory(id), places[id]!.$1);
     }
     _channels['harbour'] = _Channel(_factory('harbour'), harbourAsset);
     // Set every source first, then start everything in the same turn.
@@ -168,7 +204,7 @@ class MusicService {
     if (on == _soundOn) return;
     _soundOn = on;
     if (on && _started && _foreground) {
-      for (final id in [...ambience.keys, 'harbour']) {
+      for (final id in [...ambience.keys, 'harbour', ...places.keys]) {
         final c = _channels[id];
         if (c != null && _shouldRun(id) && !c.playing) {
           _op(() => _play(c));
@@ -198,6 +234,27 @@ class MusicService {
     _retarget(ambienceFade, only: (id) => id == 'harbour');
   }
 
+  /// The player went to an island (or home, for null): its own bed fades
+  /// in and the lullaby changes hands.
+  void setPlace(String? place) {
+    final to = places.containsKey(place) ? place : null;
+    if (to == _place) return;
+    _place = to;
+    if (!_started) return;
+    if (to != null && !_channels.containsKey(to)) {
+      final c = _channels[to] = _Channel(_factory(to), places[to]!.$1);
+      _op(() async {
+        await _safe(() => c.player.load(c.asset));
+        await _safe(() => c.player.setVolume(0));
+      });
+    }
+    for (final id in [...ambience.keys, ...places.keys]) {
+      final c = _channels[id];
+      if (c != null && _shouldRun(id) && !c.playing) _op(() => _play(c));
+    }
+    _retarget(ambienceFade);
+  }
+
   /// Dips the music to 60% for [seconds] (under the dawn jingle).
   void duck({double seconds = 2}) {
     _duck = 0.6;
@@ -219,7 +276,7 @@ class MusicService {
     } else {
       // Stems first, together, then the ambience.
       _resumeStems();
-      for (final id in [...ambience.keys, 'harbour']) {
+      for (final id in [...ambience.keys, 'harbour', ...places.keys]) {
         final c = _channels[id];
         if (c != null && _shouldRun(id) && !c.playing) _op(() => _play(c));
       }
@@ -239,8 +296,12 @@ class MusicService {
     if (!_foreground) return false;
     if (id.startsWith('stem')) return _musicOn;
     if (id == 'harbour') return _soundOn && _harbour;
-    return _soundOn;
+    if (places.containsKey(id)) return _soundOn && _place == id;
+    return _soundOn && _share(id) > 0;
   }
+
+  /// How much of a town bed is heard where the player is.
+  double _share(String id) => places[_place]?.$3[id] ?? 1;
 
   double _targetFor(_Channel c) {
     final id = _channels.entries.firstWhere((e) => e.value == c).key;
@@ -250,12 +311,18 @@ class MusicService {
   double _target(String id) {
     if (id.startsWith('stem')) {
       final i = int.parse(id.substring(4));
-      return _musicOn && i < _layers ? stemVolume * _duck * _musicVolume : 0;
+      final hand = places[_place]?.$4[i] ?? 1;
+      return _musicOn && i < _layers
+          ? stemVolume * hand * _duck * _musicVolume
+          : 0;
     }
     if (id == 'harbour') {
       return _soundOn && _harbour ? harbourVolume * _soundVolume : 0;
     }
-    return _soundOn ? ambience[id]!.$2 * _soundVolume : 0;
+    if (places[id] case final p?) {
+      return _soundOn && _place == id ? p.$2 * _soundVolume : 0;
+    }
+    return _soundOn ? ambience[id]!.$2 * _share(id) * _soundVolume : 0;
   }
 
   void _retarget(Duration fade, {bool Function(String id)? only}) {

@@ -9195,5 +9195,369 @@
   "glow": true,
   "roof": false,
   "group": "islands"
+ },
+ "menu_upgrade": {
+  "file": "islands/menu_upgrade.png",
+  "w": 268,
+  "h": 232,
+  "anchor": [
+   132,
+   258
+  ],
+  "ppu": 200,
+  "glow": true,
+  "roof": false,
+  "group": "islands"
+ },
+ "menu_dawn": {
+  "file": "islands/menu_dawn.png",
+  "w": 339,
+  "h": 302,
+  "anchor": [
+   168,
+   285
+  ],
+  "ppu": 200,
+  "glow": true,
+  "roof": false,
+  "group": "islands"
+ },
+ "menu_shop": {
+  "file": "islands/menu_shop.png",
+  "w": 238,
+  "h": 248,
+  "anchor": [
+   119,
+   271
+  ],
+  "ppu": 200,
+  "glow": true,
+  "roof": false,
+  "group": "islands"
+ },
+ "menu_chest": {
+  "file": "islands/menu_chest.png",
+  "w": 226,
+  "h": 215,
+  "anchor": [
+   107,
+   230
+  ],
+  "ppu": 200,
+  "glow": true,
+  "roof": false,
+  "group": "islands"
+ },
+ "menu_missions": {
+  "file": "islands/menu_missions.png",
+  "w": 226,
+  "h": 212,
+  "anchor": [
+   113,
+   243
+  ],
+  "ppu": 200,
+  "glow": true,
+  "roof": false,
+  "group": "islands"
+ },
+ "menu_trophy": {
+  "file": "islands/menu_trophy.png",
+  "w": 252,
+  "h": 244,
+  "anchor": [
+   126,
+   266
+  ],
+  "ppu": 200,
+  "glow": true,
+  "roof": false,
+  "group": "islands"
+ },
+ "menu_rare": {
+  "file": "islands/menu_rare.png",
+  "w": 232,
+  "h": 217,
+  "anchor": [
+   116,
+   255
+  ],
+  "ppu": 200,
+  "glow": true,
+  "roof": false,
+  "group": "islands"
+ },
+ "menu_cards": {
+  "file": "islands/menu_cards.png",
+  "w": 254,
+  "h": 191,
+  "anchor": [
+   126,
+   236
+  ],
+  "ppu": 200,
+  "glow": true,
+  "roof": false,
+  "group": "islands"
+ },
+ "menu_tree": {
+  "file": "islands/menu_tree.png",
+  "w": 228,
+  "h": 262,
+  "anchor": [
+   112,
+   264
+  ],
+  "ppu": 200,
+  "glow": true,
+  "roof": false,
+  "group": "islands"
+ },
+ "menu_friends": {
+  "file": "islands/menu_friends.png",
+  "w": 212,
+  "h": 276,
+  "anchor": [
+   102,
+   280
+  ],
+  "ppu": 200,
+  "glow": true,
+  "roof": false,
+  "group": "islands"
+ },
+ "menu_settings": {
+  "file": "islands/menu_settings.png",
+  "w": 236,
+  "h": 224,
+  "anchor": [
+   118,
+   251
+  ],
+  "ppu": 200,
+  "glow": true,
+  "roof": false,
+  "group": "islands"
+ },
+ "menu_games": {
+  "file": "islands/menu_games.png",
+  "w": 276,
+  "h": 144,
+  "anchor": [
+   138,
+   189
+  ],
+  "ppu": 200,
+  "glow": true,
+  "roof": false,
+  "group": "islands"
+ },
+ "menu_boost": {
+  "file": "islands/menu_boost.png",
+  "w": 210,
+  "h": 259,
+  "anchor": [
+   103,
+   270
+  ],
+  "ppu": 200,
+  "glow": true,
+  "roof": false,
+  "group": "islands"
+ },
+ "menu_warp": {
+  "file": "islands/menu_warp.png",
+  "w": 227,
+  "h": 271,
+  "anchor": [
+   98,
+   269
+  ],
+  "ppu": 200,
+  "glow": true,
+  "roof": false,
+  "group": "islands"
+ },
+ "menu_film": {
+  "file": "islands/menu_film.png",
+  "w": 199,
+  "h": 190,
+  "anchor": [
+   101,
+   241
+  ],
+  "ppu": 200,
+  "glow": true,
+  "roof": false,
+  "group": "islands"
+ },
+ "menu_noads": {
+  "file": "islands/menu_noads.png",
+  "w": 196,
+  "h": 199,
+  "anchor": [
+   98,
+   248
+  ],
+  "ppu": 200,
+  "glow": true,
+  "roof": false,
+  "group": "islands"
+ },
+ "menu_gift": {
+  "file": "islands/menu_gift.png",
+  "w": 190,
+  "h": 221,
+  "anchor": [
+   95,
+   225
+  ],
+  "ppu": 200,
+  "glow": true,
+  "roof": false,
+  "group": "islands"
+ },
+ "menu_loom": {
+  "file": "islands/menu_loom.png",
+  "w": 216,
+  "h": 244,
+  "anchor": [
+   108,
+   260
+  ],
+  "ppu": 200,
+  "glow": true,
+  "roof": false,
+  "group": "islands"
+ },
+ "menu_rank": {
+  "file": "islands/menu_rank.png",
+  "w": 162,
+  "h": 224,
+  "anchor": [
+   81,
+   255
+  ],
+  "ppu": 200,
+  "glow": true,
+  "roof": false,
+  "group": "islands"
+ },
+ "menu_news": {
+  "file": "islands/menu_news.png",
+  "w": 219,
+  "h": 181,
+  "anchor": [
+   117,
+   230
+  ],
+  "ppu": 200,
+  "glow": true,
+  "roof": false,
+  "group": "islands"
+ },
+ "menu_stars_0": {
+  "file": "islands/menu_stars_0.png",
+  "w": 236,
+  "h": 212,
+  "anchor": [
+   121,
+   250
+  ],
+  "ppu": 200,
+  "glow": true,
+  "roof": false,
+  "group": "islands"
+ },
+ "menu_stars_1": {
+  "file": "islands/menu_stars_1.png",
+  "w": 198,
+  "h": 249,
+  "anchor": [
+   99,
+   271
+  ],
+  "ppu": 200,
+  "glow": true,
+  "roof": false,
+  "group": "islands"
+ },
+ "menu_stars_2": {
+  "file": "islands/menu_stars_2.png",
+  "w": 216,
+  "h": 223,
+  "anchor": [
+   108,
+   230
+  ],
+  "ppu": 200,
+  "glow": true,
+  "roof": false,
+  "group": "islands"
+ },
+ "menu_stars_3": {
+  "file": "islands/menu_stars_3.png",
+  "w": 262,
+  "h": 257,
+  "anchor": [
+   127,
+   264
+  ],
+  "ppu": 200,
+  "glow": true,
+  "roof": false,
+  "group": "islands"
+ },
+ "menu_book": {
+  "file": "islands/menu_book.png",
+  "w": 198,
+  "h": 253,
+  "anchor": [
+   102,
+   253
+  ],
+  "ppu": 200,
+  "glow": true,
+  "roof": false,
+  "group": "islands"
+ },
+ "menu_face": {
+  "file": "islands/menu_face.png",
+  "w": 212,
+  "h": 230,
+  "anchor": [
+   106,
+   215
+  ],
+  "ppu": 200,
+  "glow": true,
+  "roof": false,
+  "group": "islands"
+ },
+ "menu_cap": {
+  "file": "islands/menu_cap.png",
+  "w": 192,
+  "h": 153,
+  "anchor": [
+   81,
+   265
+  ],
+  "ppu": 200,
+  "glow": true,
+  "roof": false,
+  "group": "islands"
+ },
+ "menu_brim": {
+  "file": "islands/menu_brim.png",
+  "w": 235,
+  "h": 123,
+  "anchor": [
+   101,
+   211
+  ],
+  "ppu": 200,
+  "glow": true,
+  "roof": false,
+  "group": "islands"
  }
 }

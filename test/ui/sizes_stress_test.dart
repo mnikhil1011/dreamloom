@@ -129,7 +129,7 @@ void main() {
           height: size.height,
           textScale: s,
         );
-        for (final tooltip in ['Settings', 'Friends']) {
+        for (final tooltip in ['Settings']) {
           await tester.tap(find.byTooltip(tooltip));
           await h.settle(tester);
           await scrollAll(tester, h);
@@ -144,6 +144,7 @@ void main() {
           'journal-achievements',
           'journal-collections',
           'journal-cards',
+          'journal-friends',
         ]) {
           await h.tap(tester, tile);
           await scrollAll(tester, h);
@@ -219,7 +220,7 @@ void main() {
         await scrollAll(tester, h);
         expect(tester.takeException(), isNull, reason: tab);
       }
-      for (final tooltip in ['Settings', 'Friends', 'Journal']) {
+      for (final tooltip in ['Settings', 'Journal']) {
         await tester.tap(find.byTooltip(tooltip));
         await h.settle(tester);
         await scrollAll(tester, h);

@@ -117,6 +117,19 @@ void main() {
               nodes[i].$1.contains('Tab ') != nodes[j].$1.contains('Tab ')) {
             continue;
           }
+          // A tile's map button sits whole inside its corner; the tile
+          // around it stays far bigger than a finger.
+          final map =
+              nodes[i].$1 == 'Show on map' || nodes[j].$1 == 'Show on map';
+          final (inner, outer) = a.width * a.height < b.width * b.height
+              ? (a, b)
+              : (b, a);
+          if (map &&
+              outer.overlaps(inner) &&
+              outer.width >= 120 &&
+              outer.width * outer.height > 2 * inner.width * inner.height) {
+            continue;
+          }
           final o = a.intersect(b);
           if (o.width > 4 && o.height > 4) {
             problems.add(

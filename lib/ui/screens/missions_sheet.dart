@@ -8,7 +8,10 @@ import '../../core/number_format.dart';
 import '../../game/engine/engine.dart';
 import '../../game/model/game_state.dart';
 import '../widgets/common.dart';
+import '../islands/island_art.dart';
 import '../widgets/content_widgets.dart';
+import '../widgets/fly.dart';
+import '../widgets/tiles.dart';
 import '../../ui/widgets/txt.dart';
 
 /// Daily and weekly missions: progress, rewards, claim, and when they
@@ -40,7 +43,11 @@ class _MissionsSheetState extends ConsumerState<MissionsSheet> {
       child: Column(
         mainAxisSize: MainAxisSize.min,
         children: [
-          const SheetTitle('Missions', help: 'missions'),
+          const SheetTitle(
+            'Missions',
+            help: 'missions',
+            picture: IslandPic('menu_missions', height: 64),
+          ),
           TabBar(
             key: const Key('mission-tabs'),
             indicatorColor: Palette.moonGold,
@@ -174,51 +181,25 @@ class _DailyBonus extends ConsumerWidget {
     final done = daily.where((m) => m.claimed).length;
     final paid = g.missions.dailyBonus;
     final ready = MissionRules.dailyBonusReady(g);
-    return GlowCard(
+    return QuestCard(
       key: const Key('daily-bonus'),
-      glow: ready ? Palette.moonGold : null,
-      padding: const EdgeInsets.all(10),
-      child: Row(
-        children: [
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Txt(
-                  tr('Finish all {0} for a bonus', [daily.length]),
-                  style: baloo(14, weight: 700),
-                ),
-                const SizedBox(height: 4),
-                Wrap(
-                  spacing: 8,
-                  runSpacing: 4,
-                  crossAxisAlignment: WrapCrossAlignment.center,
-                  children: [
-                    Txt(
-                      '$done / ${daily.length}',
-                      style: baloo(14, color: Palette.textDim),
-                    ),
-                    RewardChips(MissionPool.dailyBonus, dim: paid),
-                  ],
-                ),
-              ],
-            ),
-          ),
-          const SizedBox(width: 8),
-          if (paid)
-            const Icon(Icons.check_circle_rounded, color: Palette.moonGold)
-          else
-            PopButton(
+      picture: const IslandPic('menu_chest', height: 60),
+      title: tr('Finish all {0}', [daily.length]),
+      value: daily.isEmpty ? 0 : done / daily.length,
+      lit: ready,
+      dim: paid,
+      reward: RewardChips(MissionPool.dailyBonus, dim: paid),
+      trailing: paid
+          ? const DoneTick()
+          : ClaimButton(
               key: const Key('daily-bonus-claim'),
-              minWidth: 72,
               semanticLabel: 'Claim the bonus for finishing every mission',
+              stars: MissionPool.dailyBonus.stars,
+              shards: MissionPool.dailyBonus.shards,
               onPressed: ready
                   ? ref.read(gameProvider.notifier).claimDailyBonus
                   : null,
-              child: const Txt('Claim'),
             ),
-        ],
-      ),
     );
   }
 }
@@ -236,38 +217,49 @@ class _WeeklyChest extends ConsumerWidget {
     final ready = MissionRules.chestStepsReady(g) > 0;
     final all = opened >= steps.length;
     final next = steps[opened.clamp(0, steps.length - 1)];
-    return GlowCard(
+    return TileCard(
       key: const Key('weekly-chest'),
-      glow: ready ? Palette.moonGold : null,
-      padding: const EdgeInsets.all(10),
+      lit: ready,
       child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
+        crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          Txt(
-            all
+          // Five chests in a row; the opened ones are ticked.
+          Semantics(
+            label: all
                 ? tr('Weekly chest: all {0} steps open', [steps.length])
                 : tr('Weekly chest: step {0} of {1}', [
                     opened + 1,
                     steps.length,
                   ]),
-            style: baloo(14, weight: 700),
-          ),
-          const SizedBox(height: 6),
-          Row(
-            children: [
-              for (var i = 0; i < steps.length; i++) ...[
-                if (i > 0) const SizedBox(width: 4),
-                Expanded(
-                  child: SoftBar(
-                    value: i < earned ? 1 : 0,
-                    height: 8,
-                    color: i < opened ? Palette.aurora[0] : Palette.moonGold,
+            child: Row(
+              children: [
+                for (var i = 0; i < steps.length; i++)
+                  Expanded(
+                    child: Column(
+                      children: [
+                        IslandPic(
+                          'menu_chest',
+                          height: i == opened && !all ? 46 : 34,
+                          silhouette: i >= earned,
+                        ),
+                        const SizedBox(height: 4),
+                        Padding(
+                          padding: const EdgeInsets.symmetric(horizontal: 2),
+                          child: SoftBar(
+                            value: i < earned ? 1 : 0,
+                            height: 7,
+                            color: i < opened
+                                ? Palette.aurora[0]
+                                : Palette.moonGold,
+                          ),
+                        ),
+                      ],
+                    ),
                   ),
-                ),
               ],
-            ],
+            ),
           ),
-          const SizedBox(height: 6),
+          const SizedBox(height: 8),
           Row(
             children: [
               Expanded(
@@ -294,10 +286,11 @@ class _WeeklyChest extends ConsumerWidget {
               ),
               if (!all) ...[
                 const SizedBox(width: 8),
-                PopButton(
+                ClaimButton(
                   key: const Key('weekly-chest-open'),
-                  minWidth: 72,
                   semanticLabel: 'Open the next step of the weekly chest',
+                  stars: next.reward.stars,
+                  shards: next.reward.shards,
                   onPressed: ready
                       ? ref.read(gameProvider.notifier).openWeeklyChest
                       : null,
@@ -306,16 +299,40 @@ class _WeeklyChest extends ConsumerWidget {
               ],
             ],
           ),
-          if (!all && !ready)
-            Txt(
-              'Claim a weekly mission to open it.',
-              style: baloo(14, color: Palette.textDim),
-            ),
         ],
       ),
     );
   }
 }
+
+/// What a mission is about, as a picture.
+String missionPicture(MissionMetric? m) => switch (m) {
+  MissionMetric.taps => 'showpieces/moon_well_t1',
+  MissionMetric.levelsBought => 'menu_upgrade',
+  MissionMetric.nightmares => 'moments/moment_nightmare_0',
+  MissionMetric.helpersHired => 'menu_friends',
+  MissionMetric.lucidCaught => 'moments/moment_falling_star',
+  MissionMetric.commissionsDone => 'market/request_board',
+  MissionMetric.chestsClaimed => 'menu_chest',
+  MissionMetric.upgradesBought => 'menu_boost',
+  MissionMetric.dawns => 'menu_dawn',
+  MissionMetric.rareDrops => 'menu_rare',
+  MissionMetric.cardLevelUps => 'menu_cards',
+  MissionMetric.skillNodes => 'menu_tree',
+  MissionMetric.highTides => 'harbour/harbour_lighthouse',
+  MissionMetric.seaDives => 'nautilus_bell_1',
+  MissionMetric.seaTrips => 'diver_0',
+  MissionMetric.starHarvests => 'star_0',
+  MissionMetric.starsMisted => 'rain_cloud',
+  MissionMetric.gardenVisitors => 'star_moth',
+  MissionMetric.caravansSent => 'dune_caravan',
+  MissionMetric.loadsSold => 'dune_market',
+  MissionMetric.stormFinds => 'dune_find',
+  MissionMetric.anyLoomLevel => 'showpieces/loom_workshop_t2',
+  MissionMetric.loomsOwned => 'showpieces/loom_workshop_t1',
+  MissionMetric.nightEarned => 'menu_loom',
+  MissionMetric.missionsDone || null => 'menu_missions',
+};
 
 class _MissionCard extends ConsumerWidget {
   const _MissionCard({
@@ -336,53 +353,30 @@ class _MissionCard extends ConsumerWidget {
     final ready = m.done && !m.claimed;
     final value = m.target <= 0 ? 1.0 : (m.progress / m.target).clamp(0.0, 1.0);
     String n(double v) => v >= 1e6 ? formatNumber(v) : v.floor().toString();
-    return Opacity(
-      opacity: m.claimed ? 0.6 : 1,
-      child: GlowCard(
-        glow: ready ? Palette.moonGold : null,
-        padding: const EdgeInsets.all(10),
-        child: Row(
-          children: [
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Txt(MissionRules.describe(m), style: baloo(14, weight: 700)),
-                  const SizedBox(height: 4),
-                  SoftBar(
-                    value: value,
-                    color: ready ? Palette.moonGold : Palette.aurora[0],
-                  ),
-                  const SizedBox(height: 4),
-                  Wrap(
-                    spacing: 8,
-                    runSpacing: 4,
-                    crossAxisAlignment: WrapCrossAlignment.center,
-                    children: [
-                      Txt(
-                        '${n(m.progress.clamp(0, m.target))} / ${n(m.target)}',
-                        style: baloo(14, color: Palette.textDim),
-                      ),
-                      RewardChips(MissionRules.reward(g, m), dim: m.claimed),
-                    ],
-                  ),
-                ],
-              ),
-            ),
-            const SizedBox(width: 8),
-            if (m.claimed)
-              const Icon(Icons.check_circle_rounded, color: Palette.moonGold)
-            else
-              PopButton(
-                key: Key(claimKey),
-                minWidth: 72,
-                semanticLabel: 'Claim mission reward',
-                onPressed: ready ? onClaim : null,
-                child: const Txt('Claim'),
-              ),
-          ],
-        ),
+    final reward = MissionRules.reward(g, m);
+    return QuestCard(
+      picture: IslandPic(
+        missionPicture(MissionRules.template(m.templateId)?.metric),
+        height: 60,
       ),
+      title: MissionRules.describe(m),
+      line: '${n(m.progress.clamp(0, m.target))} / ${n(m.target)}',
+      value: value,
+      accent: ready ? Palette.moonGold : Palette.aurora[0],
+      lit: ready,
+      dim: m.claimed,
+      reward: RewardChips(reward, dim: m.claimed),
+      trailing: m.claimed
+          ? const DoneTick()
+          : ready
+          ? ClaimButton(
+              key: Key(claimKey),
+              semanticLabel: 'Claim mission reward',
+              stars: reward.stars,
+              shards: reward.shards,
+              onPressed: onClaim,
+            )
+          : null,
     );
   }
 }

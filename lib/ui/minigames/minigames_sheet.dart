@@ -12,7 +12,9 @@ import '../../game/engine/engine.dart';
 import '../../game/model/game_state.dart';
 import '../guide/luma_bubble.dart';
 import '../guide/luma_lessons.dart' show LumaMood;
+import '../islands/island_art.dart';
 import '../widgets/common.dart';
+import '../widgets/tiles.dart';
 import 'bottle_screen.dart';
 import 'minigame_play.dart';
 import 'minigame_session.dart';
@@ -116,26 +118,38 @@ class _MinigamesSheetState extends ConsumerState<MinigamesSheet> {
     return Column(
       mainAxisSize: MainAxisSize.min,
       children: [
-        const SheetTitle('Minigames', help: 'minigames'),
+        const SheetTitle(
+          'Minigames',
+          help: 'minigames',
+          picture: IslandPic('menu_games', height: 64),
+        ),
         Flexible(
           child: ListView(
             key: const Key('minigames-list'),
             shrinkWrap: true,
             padding: const EdgeInsets.only(right: 8, bottom: 8),
             children: [
-              Padding(
-                padding: const EdgeInsets.only(bottom: 10),
-                child: Txt(
-                  'Each game lives in a building you build. Some have a few '
-                  'plays a day, others only need a short rest.',
-                  style: baloo(14, color: Palette.textDim),
-                ),
-              ),
-              for (final k in kinds)
+              for (final k in kinds.where((k) => k.def.shipped))
                 Padding(
                   padding: const EdgeInsets.only(bottom: 10),
                   child: _GameCard(kind: k, game: g, expanded: k == focus),
                 ),
+              if (kinds.any((k) => !k.def.shipped)) ...[
+                const TileHeading('Coming in a later update'),
+                TileGrid(
+                  tile: 120,
+                  children: [
+                    for (final k in kinds.where((k) => !k.def.shipped))
+                      PicTile(
+                        key: Key('minigame-${k.def.id}'),
+                        picture: _BuildingArt(kind: k, level: 0, locked: true),
+                        height: 70,
+                        name: k.def.name,
+                        accent: Palette.textDim,
+                      ),
+                  ],
+                ),
+              ],
             ],
           ),
         ),
@@ -170,31 +184,23 @@ class _GameCardState extends ConsumerState<_GameCard> {
     final def = k.def;
     final now = c.now;
     final st = g.minigame(def.id);
-    final district = Districts.byId(def.district).name;
     final available = MinigameRules.available(g, def);
     final open = available && MinigameSession.hasOpenPlay(c, k);
     final cost = MinigameRules.buildCost(g, def);
     final id = def.id;
 
+    // Only what is out has a card of its own.
     final Widget status;
     final List<Widget> actions = [];
-    if (!def.shipped) {
-      status = const _Line(
-        icon: Icons.hourglass_empty_rounded,
-        text: 'Coming in a later update',
-      );
-    } else if (!available) {
+    if (!available) {
       final unlock = Unlocks.byId[def.unlock];
       status = _Line(
         icon: Icons.lock_rounded,
-        text: tr('Opens with {0}', [unlock?.title ?? district]),
+        text: tr('Opens with {0}', [unlock?.title ?? def.building]),
       );
     } else if (!st.built) {
       final can = cost != null && g.dreamlight >= cost;
-      status = _Line(
-        icon: Icons.construction_rounded,
-        text: tr('Build the {0} to play', [def.building]),
-      );
+      status = _Line(icon: Icons.construction_rounded, text: tr(def.building));
       actions.add(
         FilledButton(
           key: Key('mg-build-$id'),
@@ -274,7 +280,16 @@ class _GameCardState extends ConsumerState<_GameCard> {
           children: [
             Row(
               children: [
-                _BuildingArt(kind: k, level: st.level, locked: locked),
+                Column(
+                  children: [
+                    _BuildingArt(kind: k, level: st.level, locked: locked),
+                    if (st.built)
+                      Txt(
+                        tr('Lv {0}', [st.level]),
+                        style: baloo(14, weight: 800, color: Palette.moonGold),
+                      ),
+                  ],
+                ),
                 const SizedBox(width: 10),
                 Expanded(
                   child: Column(
@@ -299,16 +314,6 @@ class _GameCardState extends ConsumerState<_GameCard> {
                             ),
                           ),
                         ],
-                      ),
-                      Txt(
-                        st.built
-                            ? tr('{0} · level {1} · {2}', [
-                                def.building,
-                                st.level,
-                                district,
-                              ])
-                            : tr('{0} · {1}', [def.building, district]),
-                        style: baloo(14, color: Palette.textDim),
                       ),
                       const SizedBox(height: 4),
                       status,
@@ -410,7 +415,7 @@ class _PlaysLine extends StatelessWidget {
       final left = MinigameRules.playsLeft(game, def.id, now) ?? 0;
       final max = MinigameRules.maxPlays(game, def) ?? 0;
       final text = left > 0
-          ? tr('{0} of {1} plays left today', [left, max])
+          ? tr('{0} of {1} plays', [left, max])
           : tr('No plays left{0}', [
               wait == null ? '' : tr(' · next in {0}', [wait]),
             ]);
@@ -538,11 +543,13 @@ class _BuildingArt extends StatelessWidget {
       img = Opacity(opacity: 0.55, child: img);
     }
     return Container(
-      width: 64,
-      height: 64,
+      width: 96,
+      height: 96,
       padding: const EdgeInsets.all(4),
       decoration: BoxDecoration(
-        color: const Color(0x22000000),
+        gradient: const RadialGradient(
+          colors: [Color(0x66FFD977), Color(0x00FFD977)],
+        ),
         borderRadius: BorderRadius.circular(14),
       ),
       child: img,

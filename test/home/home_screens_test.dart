@@ -75,6 +75,8 @@ void main() {
     w.openCard('post');
     await h.settle(tester, frames: 20);
     expect(find.byKey(const Key('station-panel')), findsOneWidget);
+    await settleReal(tester, ms: 400);
+    await tester.pump(const Duration(milliseconds: 50));
     await capture(tester, _screen, 'station_card');
   });
 

@@ -44,7 +44,7 @@ void main() {
     await openSheet(tester, () => edgeGame());
     expect(find.text('Minigames'), findsOneWidget);
     expect(find.byKey(const Key('minigame-nightmare_run')), findsOneWidget);
-    expect(find.text('3 of 3 plays left today'), findsOneWidget);
+    expect(find.text('3 of 3 plays'), findsOneWidget);
     expect(find.text('Ready to play · unlimited'), findsOneWidget);
     expect(find.byKey(const Key('mg-play-nightmare_run')), findsOneWidget);
     await scrollTo(tester, 'minigame-haggle');
@@ -53,12 +53,12 @@ void main() {
 
   testWidgets('a game not built yet shows its cost and builds', (tester) async {
     final h = await openSheet(tester, () => edgeGame(built: false));
-    expect(find.text('Build the Lantern Watchtower to play'), findsOneWidget);
+    expect(find.text('Lantern Watchtower'), findsOneWidget);
     expect(find.textContaining('500M'), findsOneWidget);
     await tester.tap(find.byKey(const Key('mg-build-nightmare_run')));
     await frames(tester, n: 2);
     expect(h.game.minigame('nightmare_run').level, 1);
-    expect(find.text('3 of 3 plays left today'), findsOneWidget);
+    expect(find.text('3 of 3 plays'), findsOneWidget);
   });
 
   testWidgets('building needs the dreamlight', (tester) async {
@@ -86,7 +86,7 @@ void main() {
       g = Engine.startMinigame(g, 'bottle', t0);
       return Engine.finishMinigame(g, 'bottle', 4, t0).state;
     });
-    expect(find.text('2 of 3 plays left today'), findsOneWidget);
+    expect(find.text('2 of 3 plays'), findsOneWidget);
     expect(find.text('Resting · ready in 4m 00s'), findsOneWidget);
     final play = tester.widget<FilledButton>(
       find.byKey(const Key('mg-play-bottle')),
@@ -121,7 +121,7 @@ void main() {
       return Engine.checkpointMinigame(g, 'nightmare_run', 120, t0);
     });
     expect(find.text('A play is waiting to be finished'), findsOneWidget);
-    expect(find.text('2 of 3 plays left today'), findsOneWidget);
+    expect(find.text('2 of 3 plays'), findsOneWidget);
     expect(find.text('Finish'), findsOneWidget);
     await tester.tap(find.byKey(const Key('mg-continue-nightmare_run')));
     await frames(tester, n: 6);
@@ -185,10 +185,7 @@ void main() {
         t0,
       ).state;
     });
-    expect(
-      find.bySemanticsLabel(RegExp('3 of 3 plays left today')),
-      findsOneWidget,
-    );
+    expect(find.bySemanticsLabel(RegExp('3 of 3 plays')), findsOneWidget);
     expect(
       find.bySemanticsLabel(RegExp(r'Upgrade to level 2 for')),
       findsWidgets,

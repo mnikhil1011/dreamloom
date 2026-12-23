@@ -8,6 +8,7 @@ import '../../config/content.dart';
 import '../../config/towns.dart';
 import '../../game/engine/engine.dart';
 import '../../game/model/game_state.dart';
+import '../islands/island_art.dart';
 import '../widgets/common.dart';
 import '../widgets/content_widgets.dart';
 import '../../ui/widgets/txt.dart';
@@ -67,7 +68,11 @@ class CardsSheet extends ConsumerWidget {
     return Column(
       mainAxisSize: MainAxisSize.min,
       children: [
-        const SheetTitle('Card album', help: 'cards'),
+        const SheetTitle(
+          'Card album',
+          help: 'cards',
+          picture: IslandPic('menu_cards', height: 64),
+        ),
         Flexible(
           child: ListView.builder(
             key: const Key('cards-list'),
@@ -77,13 +82,22 @@ class CardsSheet extends ConsumerWidget {
               if (i == 0) {
                 return Padding(
                   padding: const EdgeInsets.only(right: 8, bottom: 8),
-                  child: Txt(
-                    tr(
-                      '{0} of {1} helpers carded · {2} card levels. Cards come from chests, missions, commissions and lucid moments.',
-                      [found, total, HelperCards.totalLevels(g)],
-                    ),
-                    key: const Key('cards-summary'),
-                    style: baloo(14, color: Palette.textDim),
+                  child: Row(
+                    children: [
+                      Expanded(
+                        child: SoftBar(
+                          value: found / total,
+                          color: const Color(0xFFFF9FC8),
+                          height: 9,
+                        ),
+                      ),
+                      const SizedBox(width: 8),
+                      Txt(
+                        '$found/$total',
+                        key: const Key('cards-summary'),
+                        style: baloo(15, weight: 800),
+                      ),
+                    ],
                   ),
                 );
               }
@@ -151,12 +165,10 @@ class HelperCardTile extends ConsumerWidget {
       ),
       child: Column(
         children: [
-          Opacity(
-            opacity: info.found ? 1 : 0.25,
-            child: HelperPortrait(
-              color: info.found ? Color(def.color) : const Color(0xFF555077),
-              size: 44,
-            ),
+          HelperPortrait(
+            color: Color(def.color),
+            size: 64,
+            silhouette: !info.found,
           ),
           const SizedBox(height: 2),
           FittedBox(

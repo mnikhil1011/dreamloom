@@ -11,6 +11,7 @@ import '../../game/engine/engine.dart';
 import '../../game/model/game_state.dart';
 import 'common.dart';
 import 'content_widgets.dart';
+import 'tiles.dart';
 import '../../ui/widgets/txt.dart';
 
 /// Dream commissions on the Town tab: offers to accept or decline, the
@@ -134,69 +135,62 @@ class CommissionCard extends ConsumerWidget {
       );
     }
 
-    return GlowCard(
-      key: Key('commission-$slot'),
-      glow: c.done ? Palette.moonGold : (c.accepted ? color : null),
-      padding: const EdgeInsets.all(10),
-      child: Row(
-        children: [
-          Container(
-            width: 42,
-            height: 42,
-            padding: const EdgeInsets.all(6),
-            decoration: BoxDecoration(
-              shape: BoxShape.circle,
-              color: color.withValues(alpha: 0.3),
-              border: Border.all(color: color, width: 2),
-            ),
-            child: GameIcon(def.icon, size: 28),
-          ),
-          const SizedBox(width: 10),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Txt(
-                  c.done
-                      ? 'Commission done!'
-                      : c.accepted
-                      ? 'Commission'
-                      : 'A dream request',
-                  style: baloo(14, weight: 700, color: color),
-                ),
-                Txt(ask, style: baloo(14, weight: 700)),
-                const SizedBox(height: 4),
-                if (c.accepted) ...[
-                  SoftBar(value: value, color: color),
-                  const SizedBox(height: 2),
+    return ShortWords(
+      max: 1.3,
+      child: GlowCard(
+        key: Key('commission-$slot'),
+        glow: c.done ? Palette.moonGold : (c.accepted ? color : null),
+        padding: const EdgeInsets.all(10),
+        child: Row(
+          children: [
+            HelperPortrait(color: color, size: 62),
+            const SizedBox(width: 10),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
                   Txt(
                     c.done
-                        ? 'Ready to hand over'
-                        : tr('{0} · {1} left', [
-                            produce
-                                ? '${fmt(c.progress)} / ${fmt(c.target)}'
-                                : tr('Lv {0} / {1}', [
-                                    c.progress.round(),
-                                    c.target.round(),
-                                  ]),
-                            formatDuration(left),
-                          ]),
-                    key: Key('commission-status-$slot'),
-                    style: baloo(14, color: Palette.textDim),
+                        ? 'Commission done!'
+                        : c.accepted
+                        ? 'Commission'
+                        : 'A dream request',
+                    style: baloo(14, weight: 700, color: color),
                   ),
-                ] else
-                  Txt(
-                    tr('You’ll have {0} minutes once you accept', [minutes]),
-                    style: baloo(14, color: Palette.textDim),
-                  ),
-                const SizedBox(height: 4),
-                RewardChips(c.reward),
-              ],
+                  Txt(ask, style: baloo(14, weight: 700)),
+                  const SizedBox(height: 4),
+                  if (c.accepted) ...[
+                    SoftBar(value: value, color: color),
+                    const SizedBox(height: 2),
+                    Txt(
+                      c.done
+                          ? 'Ready to hand over'
+                          : tr('{0} · {1} left', [
+                              produce
+                                  ? '${fmt(c.progress)} / ${fmt(c.target)}'
+                                  : tr('Lv {0} / {1}', [
+                                      c.progress.round(),
+                                      c.target.round(),
+                                    ]),
+                              formatDuration(left),
+                            ]),
+                      key: Key('commission-status-$slot'),
+                      style: baloo(14, color: Palette.textDim),
+                    ),
+                  ] else
+                    Txt(
+                      tr('{0} minutes', [minutes]),
+                      style: baloo(14, color: Palette.textDim),
+                    ),
+                  const SizedBox(height: 4),
+                  RewardChips(c.reward),
+                ],
+              ),
             ),
-          ),
-          const SizedBox(width: 8),
-          actions,
-        ],
+            const SizedBox(width: 8),
+            actions,
+          ],
+        ),
       ),
     );
   }
