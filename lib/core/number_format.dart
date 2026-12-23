@@ -57,6 +57,11 @@ String formatNumber(double value, {NumberStyle style = NumberStyle.letters}) {
   return '$sign$digits${suffixForTier(tier)}';
 }
 
+/// A whole number inside a sentence: exact while it is short ("+1240%"),
+/// shortened like every other number from 100,000 up.
+String formatCount(int value) =>
+    value.abs() < 100000 ? '$value' : formatNumber(value.toDouble());
+
 /// A rate ("1.5 a second"): under 100 it keeps up to two decimals, so a
 /// small gain is not shown as 0.
 String formatRate(double value) => value >= 100 || !value.isFinite
