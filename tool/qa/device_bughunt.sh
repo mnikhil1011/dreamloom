@@ -135,12 +135,17 @@ open_sheet() { dump; has 'Scrim' || has 'Dismiss'; }
 tap_label "Tab 1 of 5" || true; sleep 1
 for d in Journal Friends Settings Goals; do
   for how in x outside swipe back; do
-    tap_label "$d" >/dev/null || { log "  (no $d button)"; break; }
+    # Android 9+ keeps a badged button's name out of the dump: the Journal
+    # sits left of Friends.
+    if [ $d = Journal ] && dump && ! has Journal && xy=$(python3 tool/qa/ui.py "$OUT/cur.xml" Friends); then
+      adb shell input tap $((${xy% *} - W * 117 / 1000)) ${xy#* }
+    else tap_label "$d" >/dev/null || { log "  (no $d button)"; break; }; fi
     sleep 1.5; open_sheet || { log "  !!! $d did not open"; shot "ux-$d-not-open"; continue; }
     [ $how = x ] && shot "ux-$d"
     case $how in
       x) tap_label "Close" >/dev/null || log "  !!! $d has no Close";;
-      outside) adb shell input tap $((W / 2)) $((H / 20));;
+      # Below the status bar (Android 14's reaches y=128 here).
+      outside) adb shell input tap $((W / 2)) $((H * 8 / 100));;
       swipe) y=$(python3 tool/qa/ui.py "$OUT/cur.xml" Close | cut -d' ' -f2); # from the sheet's own title
         adb shell input swipe $((W / 3)) $y $((W / 3)) $((H * 97 / 100)) 150;;
       back) adb shell input keyevent KEYCODE_BACK;;
