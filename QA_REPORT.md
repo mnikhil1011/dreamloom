@@ -51,9 +51,12 @@ Baseline (main @ 2c6173c): format, analyze and all 353 tests green.
 | 37 | Medium | 1.5 close rule | Scrolling a sheet's list back up past its top closed the sheet; the full station card shrank the same way. | PR #31 (`qa/fix-scroll-up-closes-sheet`) |
 | 38 | Medium | 1.5 tutorial | Luma's hint bar covers the goal chip, its X and the goals button in their new place. Seen on Android 8 too. | PR #32 (`qa/fix-luma-bar-over-goals`) |
 | 39 | Low | 1.5 buttons | "Need 0 more" when less than 1 dreamlight short. | PR #33 (`qa/fix-need-0-more`) |
-| 40 | Low | 1.5 breakdown | Small amounts lose their decimals (1.5 reads 1), so the lines don't multiply up to the total. | PR #34 (`qa/fix-breakdown-decimals`) |
+| 40 | Medium | 1.5 cards and breakdown | Small rates lose their decimals: a new well "Draws 1 moonlight/s" (it is 1.5), its first upgrade offers "+0 moonlight/s", and the breakdown's lines don't multiply up to the total. | PR #34 (`qa/fix-breakdown-decimals`) |
 | 41 | Low | 1.5 names | Tide Dock and Wind Lift are still "Dream Post" in the explainer, the info sheets and the map's screen-reader label. | PR #35 (`qa/fix-post-name-per-town`) |
 | 42 | Low | 1.5 icons | Dreamlight is a glowing orb in the counter but sparkles in the strip right below it. | Reported to builder |
+| 43 | Medium | 1.5 settings / accessibility | With Settings open the sheet was rebuilt on every tick and its volume sliders sent 10 screen-reader updates a second. Android's own accessibility reader timed out. | Fixed on `qa/fix-settings-rebuilds` |
+| 44 | Medium | Settings (all versions) | A switch that is on had no visible knob (gold on gold). | Fixed on `qa/fix-switch-knob` |
+| 45 | Low | 1.5 map | On a short screen (320 x 570 dp), and after a full card closes, the "off this way" arrows also point at buildings that are already in view. | Reported to builder |
 | 9 | Info | Cheats | Moving the clock forward (or back, then forward) credits up to the offline cap, and boosts end by wall-clock time. Usual for offline idle games; chest is protected against going backwards. | Accepted |
 
 ### Checked and fine
@@ -129,7 +132,8 @@ Reviewed `MinigameRules` (build and upgrade, plays and recharge, clock moved bac
 
 ### Round 10 (23 Dec, 1.5 UX work, main @ 4d4f019)
 - **Android 8 emulator:** no crash or ANR. Journal, Friends and Settings close by X, tap outside, swipe down and Back. Goals closes by X, tap outside and Back; the swipe there missed the short sheet (script mistake). Back on another tab returns to the Town, and Back on the Town asks "Leave Dreamloom?".
-- **To check in the 1.5 playtest:** findings 36 to 42, sound and frame rate, and 30 minutes on a real Android 14 phone (finding 35).
+- **Android 8, second run** (main @ 021c93b with PRs #30 to #35): Goals also closes by swipe; Leave quits the game; a long press on the Moon Well opens its card; a closed goal chip stays closed after the app is killed. The X, outside, swipe and Back checks on Settings could not be read in this run (finding 43); they passed in the first.
+- **To check in the 1.5 playtest:** findings 36 to 45, sound and frame rate, and 30 minutes on a real Android 14 phone (finding 35).
 
 ### Test coverage added
 - #6: randomized engine invariants (5 seeds × 3,000 random actions incl.
