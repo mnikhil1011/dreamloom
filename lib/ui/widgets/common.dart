@@ -406,3 +406,25 @@ Future<T?> showGameSheet<T>(BuildContext context, WidgetBuilder builder) =>
         ),
       ),
     );
+
+/// A chip's close button: a small X centred in a 48 dp tap target.
+class CloseX extends StatelessWidget {
+  const CloseX({super.key, required this.onTap});
+
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) => Semantics(
+    button: true,
+    label: 'Close',
+    excludeSemantics: true,
+    child: GestureDetector(
+      behavior: HitTestBehavior.opaque,
+      onTap: onTap,
+      child: const SizedBox.expand(
+        key: Key('chip-close'),
+        child: Icon(Icons.close_rounded, size: 15, color: Palette.textDim),
+      ),
+    ),
+  );
+}

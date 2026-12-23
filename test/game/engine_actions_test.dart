@@ -79,8 +79,12 @@ void main() {
   });
 
   group('helpers', () {
-    test('cost 200x the base cost and make the loom run', () {
-      final s = gameWithOneLoom(0, level: 1, dreamlight: 1000);
+    test('cost their loom helper cost and make the loom run', () {
+      final s = gameWithOneLoom(
+        0,
+        level: 1,
+        dreamlight: Balance.looms[0].helperCost,
+      );
       expect(Engine.canHire(s, 0), isTrue);
       final after = Engine.hireHelper(s, 0, t0);
       expect(after.looms[0].hasHelper, isTrue);
@@ -92,7 +96,11 @@ void main() {
       expect(identical(Engine.hireHelper(hired, 0, t0), hired), isTrue);
       final locked = gameWithOneLoom(0, level: 1, dreamlight: 1e9);
       expect(identical(Engine.hireHelper(locked, 1, t0), locked), isTrue);
-      final poor = gameWithOneLoom(0, level: 1, dreamlight: 999);
+      final poor = gameWithOneLoom(
+        0,
+        level: 1,
+        dreamlight: Balance.looms[0].helperCost - 1,
+      );
       expect(identical(Engine.hireHelper(poor, 0, t0), poor), isTrue);
     });
   });

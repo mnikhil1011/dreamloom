@@ -202,7 +202,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                       child: SafeArea(
                         bottom: false,
                         child: Padding(
-                          padding: const EdgeInsets.only(top: 92),
+                          padding: const EdgeInsets.only(top: 64),
                           child: ReadableWidth(child: tabs[tab]),
                         ),
                       ),
@@ -234,8 +234,18 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                                   )
                                 : null,
                           ),
-                          child: const ReadableWidth(
-                            child: Column(children: [TopBar(), MurmurTicker()]),
+                          child: ReadableWidth(
+                            child: Column(
+                              children: [
+                                const TopBar(),
+                                // Town news belongs to the town, and gives
+                                // its row back to the map on small phones.
+                                if (onTown &&
+                                    MediaQuery.sizeOf(context).height >=
+                                        MurmurTicker.minScreenHeight)
+                                  const MurmurTicker(),
+                              ],
+                            ),
                           ),
                         ),
                         if (onTown) const FlowStrip(),

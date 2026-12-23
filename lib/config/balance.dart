@@ -16,6 +16,7 @@ class LoomDef {
     required this.color,
     required this.icon,
     required this.helperName,
+    this.helperFactor = Balance.helperCostFactor,
   });
 
   final String id;
@@ -41,8 +42,11 @@ class LoomDef {
 
   final String helperName;
 
-  /// Helper cost is [Balance.helperCostFactor] times the base cost.
-  double get helperCost => baseCost * Balance.helperCostFactor;
+  /// Helper cost as a multiple of the base cost: normally
+  /// [Balance.helperCostFactor].
+  final double helperFactor;
+
+  double get helperCost => baseCost * helperFactor;
 }
 
 /// What a daily-limited ad reward gives.
@@ -148,6 +152,7 @@ abstract final class Balance {
       color: 0xFF8FC9FF,
       icon: 'loom_flying',
       helperName: 'Pip',
+      helperFactor: firstHelperCostFactor,
     ),
     LoomDef(
       id: 'sweet',
@@ -230,6 +235,10 @@ abstract final class Balance {
 
   /// Helper cost = factor x the loom's base cost.
   static const double helperCostFactor = 200;
+
+  /// The first loom's helper is the guided first hire, so it is cheap
+  /// enough for about 2:30 into a new game (1.4 pacing).
+  static const double firstHelperCostFactor = 18;
 
   /// The first loom starts at this level so the tutorial's first tap works.
   static const int startingFirstLoomLevel = 1;

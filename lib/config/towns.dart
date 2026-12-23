@@ -71,6 +71,7 @@ List<LoomDef> _scaled(String town, List<_LoomSkin> skins, double scale) => [
       color: skins[i].color,
       icon: 'loom_${town}_${skins[i].id}',
       helperName: skins[i].helper,
+      helperFactor: Balance.looms[i].helperFactor,
     ),
 ];
 

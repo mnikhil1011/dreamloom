@@ -134,7 +134,7 @@ abstract final class Stations {
   /// Hire costs (Village; later towns scale them). Loom helpers keep
   /// their own cost (LoomDef.helperCost).
   static const Map<StationId, double> keeperCost = {
-    StationId.well: 100,
+    StationId.well: 40,
     StationId.post: 800,
     StationId.works: 2e4,
     StationId.boulevard: 1e5,
@@ -446,14 +446,14 @@ abstract final class Unlocks {
       title: 'Loom helpers',
       blurb: 'Helpers spin a loom on their own.',
       need: UnlockNeed.earned,
-      amount: 300,
+      amount: 130,
     ),
     UnlockDef(
       id: 'well_keeper',
       title: 'A Well-keeper',
       blurb: 'Hire a keeper to draw moonlight for you, even while away.',
       need: UnlockNeed.earned,
-      amount: 150,
+      amount: 180,
     ),
     UnlockDef(
       id: 'postmaster',
@@ -493,7 +493,7 @@ abstract final class Unlocks {
       title: 'Market Square',
       blurb: 'Dream prices drift: feature the kind in demand.',
       need: UnlockNeed.earned,
-      amount: 1e7,
+      amount: 3e6,
       station: StationId.market,
       district: DistrictId.market,
     ),
@@ -509,7 +509,7 @@ abstract final class Unlocks {
       title: 'Stargazing Hill',
       blurb: 'The Observatory researches upgrades over real time.',
       need: UnlockNeed.earned,
-      amount: 1.5e8,
+      amount: 1e8,
       station: StationId.library,
       district: DistrictId.hill,
     ),

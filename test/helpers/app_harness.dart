@@ -214,6 +214,12 @@ class AppHarness {
     await settle(tester, frames: 8);
   }
 
+  /// Scrolling lists and sheets, without the ones inside text fields.
+  static Finder get pageList => find.byWidgetPredicate(
+    (w) => w is Scrollable && w.axis == Axis.vertical,
+    description: 'vertical list',
+  );
+
   /// Scrolls the visible list until [finder] is built (lazy lists only
   /// build what is on screen). Tries downwards, then upwards.
   Future<void> scrollTo(WidgetTester tester, Finder finder) async {
@@ -221,7 +227,7 @@ class AppHarness {
       await _centre(tester, finder.first);
       return;
     }
-    final list = find.byType(Scrollable).last;
+    final list = pageList.last;
     for (final delta in [300.0, -300.0]) {
       try {
         await tester.scrollUntilVisible(
@@ -230,6 +236,7 @@ class AppHarness {
           scrollable: list,
           maxScrolls: 40,
         );
+        await _centre(tester, finder.first);
         return;
       } on StateError {
         // Not found in this direction; try the other one.

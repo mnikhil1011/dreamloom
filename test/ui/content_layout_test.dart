@@ -73,7 +73,7 @@ void main() {
   }
 
   Future<void> scrollAll(WidgetTester tester, AppHarness h) async {
-    final list = find.byType(Scrollable);
+    final list = AppHarness.pageList;
     if (list.evaluate().isNotEmpty) {
       await tester.drag(list.last, const Offset(0, -3000));
       await h.settle(tester, frames: 2);

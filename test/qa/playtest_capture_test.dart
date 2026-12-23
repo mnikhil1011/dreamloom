@@ -19,8 +19,8 @@ import '../helpers/playthrough.dart';
 ///
 /// It also logs the 1.4 plan's pacing checks (game time and taps of the
 /// first unlocks, upgrade, keeper, 6 looms and Dawn, and the longest gap
-/// with nothing new in the first 30 minutes). Targets live in the plan;
-/// this only measures.
+/// with nothing new in the first 30 minutes), and holds the ones QA found
+/// missed in Test build 1.4.
 void main() {
   final write = Platform.environment['CAPTURE_PLAYTEST'] == '1';
 
@@ -141,6 +141,17 @@ void main() {
     }
     log.add('longest gap with nothing new in the first 30 min: ${t(gap)}');
     expect(seen.containsKey('first Dawn'), isTrue);
+    // Finding 32: the first loom helper came at 11:14 and the longest
+    // quiet stretch was 6:30 (targets about 2:30, and 5:00 or less).
+    expect(
+      seen['first loom helper hired']!.$1,
+      lessThanOrEqualTo(const Duration(minutes: 3)),
+    );
+    expect(
+      seen['keeper hired: well']!.$1,
+      lessThanOrEqualTo(const Duration(minutes: 4)),
+    );
+    expect(gap, lessThanOrEqualTo(const Duration(minutes: 5)));
     File('qa-playtest-log.txt').writeAsStringSync('${log.join('\n')}\n');
     // ignore: avoid_print
     print(log.join('\n'));

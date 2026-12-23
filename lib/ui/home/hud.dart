@@ -445,32 +445,10 @@ class _Chip extends StatelessWidget {
             top: 0,
             bottom: 0,
             width: 48,
-            child: _CloseX(onTap: onClose!),
+            child: CloseX(onTap: onClose!),
           ),
         ],
       ),
     );
   }
-}
-
-/// A chip's close button: a small X centred in a 48 dp tap target.
-class _CloseX extends StatelessWidget {
-  const _CloseX({required this.onTap});
-
-  final VoidCallback onTap;
-
-  @override
-  Widget build(BuildContext context) => Semantics(
-    button: true,
-    label: 'Close',
-    excludeSemantics: true,
-    child: GestureDetector(
-      behavior: HitTestBehavior.opaque,
-      onTap: onTap,
-      child: const SizedBox.expand(
-        key: Key('chip-close'),
-        child: Icon(Icons.close_rounded, size: 15, color: Palette.textDim),
-      ),
-    ),
-  );
 }

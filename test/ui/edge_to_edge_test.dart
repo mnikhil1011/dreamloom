@@ -101,7 +101,7 @@ void main() {
       final h = await pump(tester, cloud: FakeCloudSave());
       await tester.tap(find.byTooltip('Settings'));
       await h.settle(tester);
-      await tester.drag(find.byType(Scrollable).last, const Offset(0, -3000));
+      await tester.drag(AppHarness.pageList.last, const Offset(0, -3000));
       await h.settle(tester, frames: 2);
       inside(tester, find.textContaining('Dreamloom '), 'version line');
       inside(tester, find.byTooltip('Close').last, 'close');

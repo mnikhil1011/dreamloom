@@ -308,6 +308,13 @@ class _RevealToastState extends ConsumerState<RevealToast>
     ref.read(gameProvider.notifier).dismissReveal();
   }
 
+  /// The chip's X (or a swipe): gone until the next rare dream.
+  void _closeChip() {
+    _chipTimer?.cancel();
+    _expandTimer?.cancel();
+    setState(() => _chip = null);
+  }
+
   void _expand(bool open) {
     _expandTimer?.cancel();
     if (open) {
@@ -344,7 +351,11 @@ class _RevealToastState extends ConsumerState<RevealToast>
                 child: _card(chip),
               ),
             )
-          : _DreamChip(reveal: chip, onTap: () => _expand(true));
+          : _DreamChip(
+              reveal: chip,
+              onTap: () => _expand(true),
+              onClose: _closeChip,
+            );
     }
     final r = reveals.first;
     final motion = !(MediaQuery.maybeDisableAnimationsOf(context) ?? false);
@@ -590,15 +601,20 @@ class _AchievementToastState extends ConsumerState<AchievementToast> {
 
 /// A rare dream folded away: a small orb and "Rare dream". Tap to open.
 class _DreamChip extends StatelessWidget {
-  const _DreamChip({required this.reveal, required this.onTap});
+  const _DreamChip({
+    required this.reveal,
+    required this.onTap,
+    required this.onClose,
+  });
 
   final Reveal reveal;
   final VoidCallback onTap;
+  final VoidCallback onClose;
 
   @override
   Widget build(BuildContext context) {
     final color = Palette.aurora[2];
-    return Semantics(
+    final chip = Semantics(
       button: true,
       label: '${reveal.title}. Tap to show',
       excludeSemantics: true,
@@ -606,13 +622,13 @@ class _DreamChip extends StatelessWidget {
         key: const Key('reveal-chip'),
         behavior: HitTestBehavior.opaque,
         onTap: onTap,
-        // 44 dp tall to tap, drawn smaller.
+        // 48 dp tall to tap, drawn smaller.
         child: ConstrainedBox(
-          constraints: const BoxConstraints(minHeight: 44),
+          constraints: const BoxConstraints(minHeight: 48),
           child: Center(
             widthFactor: 1,
             child: Container(
-              padding: const EdgeInsets.fromLTRB(4, 3, 10, 3),
+              padding: const EdgeInsets.fromLTRB(4, 3, 34, 3),
               decoration: BoxDecoration(
                 color: Palette.card.withValues(alpha: 0.9),
                 borderRadius: BorderRadius.circular(14),
@@ -638,6 +654,23 @@ class _DreamChip extends StatelessWidget {
             ),
           ),
         ),
+      ),
+    );
+    return Dismissible(
+      key: ValueKey('dismiss-dream-${reveal.serial}'),
+      direction: DismissDirection.horizontal,
+      onDismissed: (_) => onClose(),
+      child: Stack(
+        children: [
+          chip,
+          Positioned(
+            right: 0,
+            top: 0,
+            bottom: 0,
+            width: 48,
+            child: CloseX(onTap: onClose),
+          ),
+        ],
       ),
     );
   }

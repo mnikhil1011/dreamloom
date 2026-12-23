@@ -1,4 +1,5 @@
 import '../home/ask_luma.dart';
+import '../home/chip_dismissals.dart';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
@@ -87,6 +88,12 @@ class _SettingsSheetState extends ConsumerState<SettingsSheet> {
                 'Show goal chips on the map',
                 st.goalChips,
                 (v) => c.updateSettings((s) => s.copyWith(goalChips: v)),
+              ),
+              toggle(
+                'set-town-news',
+                'Town news',
+                !st.closedChips.containsKey(ChipDismissals.news),
+                (v) => ref.read(chipDismissalsProvider.notifier).showNews(v),
               ),
               const CloudSaveTile(),
               const Divider(),

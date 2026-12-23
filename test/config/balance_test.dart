@@ -27,8 +27,8 @@ void main() {
     }
   });
 
-  test('helper cost is 200x base and matches the spec table', () {
-    const helperCosts = [1000, 15000, 180000, 2.2e6, 26e6, 320e6, 3.8e9, 46e9];
+  test('helper cost is 200x base (18x for the guided first hire, 1.4)', () {
+    const helperCosts = [90, 15000, 180000, 2.2e6, 26e6, 320e6, 3.8e9, 46e9];
     for (var i = 0; i < 8; i++) {
       expect(Balance.looms[i].helperCost, helperCosts[i]);
     }

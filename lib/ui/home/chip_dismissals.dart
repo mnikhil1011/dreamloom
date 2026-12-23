@@ -19,8 +19,17 @@ class ChipDismissals extends Notifier<Map<String, String>> {
   /// Closes chip [id] while it shows [content].
   void dismiss(String id, String content) => _save({...state, id: content});
 
-  /// Brings every closed chip back (the goals sheet's "Show all").
-  void restoreAll() => _save(const {});
+  /// Brings every closed chip back (the goals sheet's "Show all"). The
+  /// town news is not a goal: Settings, "Town news", brings it back.
+  void restoreAll() => _save({news: ?state[news]});
+
+  /// The town-news line. Its headline changes every few hours, so unlike
+  /// a goal chip it stays closed until the player turns it on again.
+  static const String news = 'murmur';
+
+  bool get newsOff => state.containsKey(news);
+
+  void showNews(bool on) => on ? restore(news) : dismiss(news, 'off');
 
   /// Brings chip [id] back.
   void restore(String id) => _save({...state}..remove(id));

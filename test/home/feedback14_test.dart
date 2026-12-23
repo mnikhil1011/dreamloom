@@ -33,11 +33,13 @@ final _panel = find.byKey(const Key('station-panel'));
 /// Six minutes in: the Post is open and there is something to upgrade.
 GameState _early({double dreamlight = 0}) {
   final g = playedFor(const Duration(minutes: 6));
-  // The daily chest is claimed: no pop-up over the town.
-  return Engine.claimChest(
-    g,
-    appStart,
-  ).copyWith(dreamlight: dreamlight, stars: g.stars);
+  // The daily chest is claimed: no pop-up over the town. Everything is
+  // still worked by hand (the harness hires keepers for helper looms).
+  return Engine.claimChest(g, appStart).copyWith(
+    dreamlight: dreamlight,
+    stars: g.stars,
+    looms: [for (final l in g.looms) l.copyWith(hasHelper: false)],
+  );
 }
 
 void main() {
