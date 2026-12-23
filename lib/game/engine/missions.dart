@@ -3,9 +3,11 @@ import 'dart:math' as math;
 import '../../config/balance.dart';
 import '../../config/content.dart';
 import '../../config/moon_tree.dart';
+import '../../config/towns.dart';
 import '../../core/clock.dart';
 import '../../core/number_format.dart';
 import '../model/game_state.dart';
+import 'helper_cards.dart';
 import 'minigames.dart';
 import 'perks.dart';
 import 'rewards.dart';
@@ -92,6 +94,17 @@ abstract final class MissionRules {
     _ => null,
   };
 
+  /// Whether the helpers' cards have [times] more levels in them; with
+  /// every card at its last level that mission could never be finished.
+  static bool _cardsCanLevel(GameState s, double times) {
+    var left = 0;
+    for (final def in Towns.allLooms) {
+      left += HelperCards.stepsLeft(s, def.id);
+      if (left >= times) return true;
+    }
+    return false;
+  }
+
   /// Draws [count] missions from [pool] in a seeded order. A value
   /// mission the player has already reached (a loom past level 50 at
   /// midnight, a night already over the target) would be done the moment
@@ -109,6 +122,10 @@ abstract final class MissionRules {
       final t = pool[i];
       final counter = isCounter(t.metric);
       var target = targetFor(s, t);
+      if (t.metric == MissionMetric.cardLevelUps &&
+          !_cardsCanLevel(s, target)) {
+        continue;
+      }
       final now = metric(s, t.metric);
       if (!counter && now >= target) {
         final raised = _raised(t.metric, now);

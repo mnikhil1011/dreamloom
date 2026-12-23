@@ -56,6 +56,14 @@ abstract final class HelperCards {
   static bool isMaxed(GameState s, String loomId) =>
       of(s, loomId).level > 0 && copiesForNext(s, loomId) == null;
 
+  /// Levels and promotions [loomId]'s helper still has before it is maxed.
+  static int stepsLeft(GameState s, String loomId) {
+    final card = of(s, loomId);
+    final last = Rarity.legendary.index;
+    final top = maxLevel(s, card.copyWith(rarity: last));
+    return math.max(0, top - card.level) + math.max(0, last - card.rarity);
+  }
+
   static bool canLevelUp(GameState s, String loomId) {
     final need = copiesForNext(s, loomId);
     return need != null && of(s, loomId).copies >= need;
