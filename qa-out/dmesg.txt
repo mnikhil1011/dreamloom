@@ -1,0 +1,60 @@
+[    3.483369] Console: switching to colour frame buffer device 128x48
+[    3.633706] hyperv_drm 5620e0c7-8062-4dce-aeb7-520c7ef76171: [drm] fb0: hyperv_drmdrmfb frame buffer device
+[    3.639349] hv_vmbus: registering driver hid_hyperv
+[    3.640398] input: Microsoft Vmbus HID-compliant Mouse as /devices/0006:045E:0621.0001/input/input1
+[    3.640532] hid-hyperv 0006:045E:0621.0001: input: VIRTUAL HID v0.01 Mouse [Microsoft Vmbus HID-compliant Mouse] on 
+[    3.932346] mlx5_core 76b9:00:02.0: enabling device (0000 -> 0002)
+[    3.935947] mlx5_core 76b9:00:02.0: firmware version: 16.30.5034
+[    3.965529] kvm_intel: Using Hyper-V Enlightened VMCS
+[    4.069805] mlx5_core 76b9:00:02.0: Flow counters bulk query buffer size increased, bulk_query_len(8)
+[    4.141466] hv_netvsc 7c1e523e-10a6-7c1e-523e-10a67c1e523e eth0: VF registering: eth1
+[    4.141596] mlx5_core 76b9:00:02.0 eth1: joined to eth0
+[    4.147060] mlx5_core 76b9:00:02.0: MLX5E: StrdRq(1) RqSz(8) StrdSz(256) RxCqeCmprss(0 basic)
+[    4.158755] mlx5_core 76b9:00:02.0 enP30393s1: renamed from eth1
+[    4.190453] MACsec IEEE 802.1AE
+[    4.610906] workqueue: drm_fb_helper_damage_work hogged CPU for >10000us 4 times, consider switching to WQ_UNBOUND
+[    4.926905] workqueue: drm_fb_helper_damage_work hogged CPU for >10000us 5 times, consider switching to WQ_UNBOUND
+[    5.561911] workqueue: drm_fb_helper_damage_work hogged CPU for >10000us 7 times, consider switching to WQ_UNBOUND
+[    5.589283] hv_utils: KVP IC version 4.0
+[    5.610796] EXT4-fs (sda13): mounted filesystem 6d3e3f86-10e7-45c6-88ba-6793d08183b0 r/w with ordered data mode. Quota mode: none.
+[    5.709915] audit: type=1400 audit(1798046009.220:2): apparmor="STATUS" operation="profile_load" profile="unconfined" name="QtWebEngineProcess" pid=485 comm="apparmor_parser"
+[    5.709936] audit: type=1400 audit(1798046009.220:3): apparmor="STATUS" operation="profile_load" profile="unconfined" name="Discord" pid=483 comm="apparmor_parser"
+[    5.710535] audit: type=1400 audit(1798046009.221:4): apparmor="STATUS" operation="profile_load" profile="unconfined" name="1password" pid=482 comm="apparmor_parser"
+[    5.710907] audit: type=1400 audit(1798046009.221:5): apparmor="STATUS" operation="profile_load" profile="unconfined" name=4D6F6E676F444220436F6D70617373 pid=484 comm="apparmor_parser"
+[    5.714624] audit: type=1400 audit(1798046009.225:6): apparmor="STATUS" operation="profile_load" profile="unconfined" name="balena-etcher" pid=491 comm="apparmor_parser"
+[    5.718301] audit: type=1400 audit(1798046009.229:7): apparmor="STATUS" operation="profile_load" profile="unconfined" name="babeld" pid=490 comm="apparmor_parser"
+[    5.719033] audit: type=1400 audit(1798046009.230:8): apparmor="STATUS" operation="profile_load" profile="unconfined" name="bfdd" pid=492 comm="apparmor_parser"
+[    5.719606] audit: type=1400 audit(1798046009.230:9): apparmor="STATUS" operation="profile_load" profile="unconfined" name="alsamixer" pid=489 comm="apparmor_parser"
+[    5.725534] audit: type=1400 audit(1798046009.236:10): apparmor="STATUS" operation="profile_load" profile="unconfined" name="brave" pid=494 comm="apparmor_parser"
+[    5.727524] audit: type=1400 audit(1798046009.238:11): apparmor="STATUS" operation="profile_load" profile="unconfined" name="buildah" pid=495 comm="apparmor_parser"
+[    5.924469] /dev/sr0: Can't lookup blockdev
+[    6.018962] mlx5_core 76b9:00:02.0 enP30393s1: Link up
+[    6.054796] hv_netvsc 7c1e523e-10a6-7c1e-523e-10a67c1e523e eth0: Data path switched to VF: enP30393s1
+[    6.055788] mlx5_core 76b9:00:02.0 mlx5_0: Port: 1 Link ACTIVE
+[    6.072960] 8021q: 802.1Q VLAN Support v1.8
+[    6.125905] cfg80211: Loading compiled-in X.509 certificates for regulatory database
+[    6.127185] Loaded X.509 cert 'sforshee: 00b28ddf47aef9cea7'
+[    6.127370] Loaded X.509 cert 'wens: 61c038651aabdcf94bd0ac7ff06c7248db18c600'
+[    6.127437] faux_driver regulatory: Direct firmware load for regulatory.db failed with error -2
+[    6.127442] cfg80211: failed to load regulatory.db
+[    7.075031] hv_netvsc 7c1e523e-10a6-7c1e-523e-10a67c1e523e eth0: Data path switched from VF: enP30393s1
+[    7.097922] mlx5_core 76b9:00:02.0 mlx5_0: Port: 1 Link DOWN
+[    7.692916] mlx5_core 76b9:00:02.0 enP30393s1: Link up
+[    7.712482] hv_netvsc 7c1e523e-10a6-7c1e-523e-10a67c1e523e eth0: Data path switched to VF: enP30393s1
+[    7.713052] mlx5_core 76b9:00:02.0 mlx5_0: Port: 1 Link ACTIVE
+[    8.208130] EXT4-fs (sda1): resizing filesystem from 19370235 to 39031035 blocks
+[    9.163271] EXT4-fs (sda1): resized filesystem to 39031035
+[    9.177605] ephemeral0: Can't lookup blockdev
+[    9.236162] systemd-fstab-generator[1070]: 'ephemeral0' is not a device path, ignoring x-systemd.device-timeout= option.
+[    9.939385] ephemeral0: Can't lookup blockdev
+[   10.436139] loop0: detected capacity change from 0 to 8
+[   10.438915] NET: Registered PF_QIPCRTR protocol family
+[   10.980027] kauditd_printk_skb: 179 callbacks suppressed
+[   10.980034] audit: type=1400 audit(1798046014.491:191): apparmor="STATUS" operation="profile_load" profile="unconfined" name="docker-default" pid=1662 comm="apparmor_parser"
+[   11.241146] Initializing XFRM netlink socket
+[   11.257964] bridge: filtering via arp/ip/ip6tables is no longer available by default. Update your scripts to load br_netfilter if you need this.
+[   11.528477] systemd-fstab-generator[1972]: 'ephemeral0' is not a device path, ignoring x-systemd.device-timeout= option.
+[   11.748618] Adding 3145724k swap on /swapfile.  Priority:-1 extents:4 across:67854332k 
+[   27.398334] systemd-fstab-generator[2300]: 'ephemeral0' is not a device path, ignoring x-systemd.device-timeout= option.
+[   49.021586] hv_balloon: Max. dynamic memory size: 16384 MB
+[   90.321246] kvm: kvm [2804]: vcpu0, guest rIP: 0xffffffffa8a09cbd Unhandled WRMSR(0xc2) = 0xffff
