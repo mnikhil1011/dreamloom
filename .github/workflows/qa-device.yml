@@ -19,7 +19,7 @@ jobs:
       fail-fast: false
       matrix:
         api-level: [36]
-        play: [noplant, notrips, notide, nodivers, noplots, onekind, reach0, firstplant]
+        play: [nodivers2, smallbell, firstdivers, newtown_latesea, oldtown_newsea, fromtown, nogoal]
     steps:
       - uses: actions/checkout@v5
       - uses: actions/download-artifact@v5
@@ -59,10 +59,10 @@ jobs:
           API: ${{ matrix.api-level }}-${{ matrix.play }}
         run: |
           set -e
-          dest="qa/device-results-${GITHUB_51385037111_ID}-api${API}"
+          dest="qa/device-results-${GITHUB_RUN_ID}-api${API}"
           mkdir -p /tmp/res && cp -r qa-out /tmp/res/ || true
           cd /tmp/res
           git init -q -b "$dest"
           git config user.name "qa-bot"; git config user.email "qa-bot@users.noreply.github.com"
-          git add -A && git commit -qm "Device bug hunt results, run ${GITHUB_51385037111_ID}, API ${API}"
+          git add -A && git commit -qm "Device bug hunt results, run ${GITHUB_RUN_ID}, API ${API}"
           git push -q "https://x-access-token:${{ github.token }}@github.com/${GITHUB_REPOSITORY}.git" "HEAD:refs/heads/$dest"

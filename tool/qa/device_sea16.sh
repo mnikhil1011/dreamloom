@@ -76,7 +76,7 @@ save=tool/qa/sea16_late.json; [ -f tool/qa/v_$PART.json ] && save=tool/qa/v_$PAR
 adb shell settings put global auto_time 0; adb shell setprop persist.sys.timezone UTC
 adb install -r "$APK"; sleep 20; clock 011412002027.00; launch 15
 put $save; clock 011412152027.00; [ "$PART" = still ] && adb shell settings put global animator_duration_scale 0
-launch 15; answer; shot start; mem start; alive
+launch 15; answer; sleep 3; answer; shot start; mem start; alive
 case $PART in
 stay) for i in $(seq 1 12); do sleep 15; pic "stay-$i"; alive; mem "stay-$i"; done ;;
 sheet) for i in 1 2 3; do tap Station; sleep 3; pic "sheet-$i"; alive; back; sleep 3; done
