@@ -686,7 +686,7 @@ const lessons = <String, Lesson>{
     target: 'tab:shop',
     lines: [
       LumaLine(
-        'The shop has stars and handy bundles. Totally optional, never needed.',
+        'Stars! 30 of them buy a 2x boost in the shop: double dreamlight for 4 hours.',
       ),
       LumaLine(
         'Everything in town can be earned by playing. Pinky promise. I have six legs.',

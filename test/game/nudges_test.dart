@@ -1,0 +1,121 @@
+import 'package:dreamloom/config/events.dart';
+import 'package:dreamloom/config/minigames.dart';
+import 'package:dreamloom/config/stations.dart';
+import 'package:dreamloom/game/engine/economy.dart';
+import 'package:dreamloom/game/engine/nudges.dart';
+import 'package:dreamloom/game/model/game_state.dart';
+import 'package:flutter_test/flutter_test.dart';
+
+import '../helpers/fixtures.dart';
+
+void main() {
+  GameState town({bool storage = true, bool tries = true, bool events = true}) {
+    final g = gameWithLooms(level: 10, helpers: true);
+    return g
+        .copyWith(
+          settings: g.settings.copyWith(
+            notifyStorage: storage,
+            notifyTries: tries,
+            notifyEvents: events,
+          ),
+        )
+        .withStation(StationId.well, g.well.copyWith(level: 5, keeper: true))
+        .withStation(StationId.post, g.post.copyWith(level: 5, keeper: true));
+  }
+
+  GameState noTries(GameState g, DateTime now) => g.copyWith(
+    minigames: {
+      for (final d in Minigames.shipped.where((d) => d.limited))
+        d.id: g
+            .minigame(d.id)
+            .copyWith(
+              plays: 0,
+              rechargeMs: now
+                  .add(const Duration(minutes: 90))
+                  .millisecondsSinceEpoch,
+            ),
+    },
+  );
+
+  test('nothing is planned unless the player said yes', () {
+    final now = DateTime(2027, 3, 10, 9);
+    final g = noTries(town(storage: false, tries: false, events: false), now);
+    expect(Nudges.plan(g, now), isEmpty);
+    expect(Nudges.plan(gameWithLooms(level: 10, helpers: true), now), isEmpty);
+  });
+
+  test('storage: when the keepers stop, and only with keepers', () {
+    final now = DateTime(2027, 3, 10, 9);
+    final g = town(tries: false, events: false);
+    final plan = Nudges.plan(g, now);
+    expect(plan.single.kind, NudgeKind.storage);
+    expect(
+      plan.single.at,
+      now.add(Duration(seconds: Economy.offlineCapSeconds(g).round())),
+    );
+    final alone = gameWithLooms(level: 10);
+    expect(
+      Nudges.plan(
+        alone.copyWith(settings: alone.settings.copyWith(notifyStorage: true)),
+        now,
+      ),
+      isEmpty,
+    );
+  });
+
+  test('never at night and never more than two a day, from any hour', () {
+    for (var h = 0; h < 24 * 8; h++) {
+      // Through the start of the Lantern Festival too.
+      final now = DateTime(2027, 1, 10, h, 17);
+      var g = noTries(town(), now);
+      // Two were already shown today.
+      for (final shown in [0, 1, 2]) {
+        g = g.copyWith(
+          nudgeTimes: [
+            for (var i = 0; i < shown; i++)
+              DateTime(
+                now.year,
+                now.month,
+                now.day,
+              ).add(Duration(minutes: i)).millisecondsSinceEpoch,
+          ],
+        );
+        final plan = Nudges.plan(g, now);
+        final perDay = <int, int>{
+          if (shown > 0) now.day: now.hour == 0 && now.minute == 0 ? 0 : shown,
+        };
+        for (final n in plan) {
+          expect(n.at.isAfter(now), isTrue);
+          expect(n.at.hour, inInclusiveRange(8, 21), reason: '$now ${n.at}');
+          perDay[n.at.day] = (perDay[n.at.day] ?? 0) + 1;
+        }
+        expect(perDay.values.every((n) => n <= 2), isTrue, reason: '$now');
+      }
+    }
+  });
+
+  test('an event start inside a week is announced', () {
+    final start = DateTime.fromMillisecondsSinceEpoch(
+      GameEvents.lanternFestival.startMs,
+    );
+    final g = town(storage: false, tries: false);
+    List<Nudge> events(DateTime at) => Nudges.plan(g, at);
+    expect(
+      events(start.subtract(const Duration(days: 2))).single.title,
+      contains('Lantern Festival'),
+    );
+  });
+
+  test('shown times are kept two days, planned ones replaced', () {
+    final now = DateTime(2027, 3, 10, 12);
+    int at(Duration d) => now.add(d).millisecondsSinceEpoch;
+    final g = town().copyWith(
+      nudgeTimes: [
+        at(const Duration(days: -3)),
+        at(const Duration(hours: -2)),
+        at(const Duration(hours: 2)),
+      ],
+    );
+    expect(Nudges.remember(g, now), [at(const Duration(hours: -2))]);
+  });
+}

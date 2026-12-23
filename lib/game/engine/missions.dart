@@ -6,6 +6,7 @@ import '../../config/moon_tree.dart';
 import '../../core/clock.dart';
 import '../../core/number_format.dart';
 import '../model/game_state.dart';
+import 'minigames.dart';
 import 'perks.dart';
 import 'rewards.dart';
 import 'seeded.dart';
@@ -137,6 +138,8 @@ abstract final class MissionRules {
     return s.copyWith(
       missions: b.copyWith(
         day: newDay ? day : null,
+        dailyBonus: newDay ? false : null,
+        chestSteps: newWeek ? 0 : null,
         week: newWeek ? week : null,
         daily: newDay
             ? _generate(
@@ -219,6 +222,43 @@ abstract final class MissionRules {
     );
     next = Rewards.grant(next, reward(s, m), m.seed);
     return update(next);
+  }
+
+  static bool dailyBonusReady(GameState s) =>
+      !s.missions.dailyBonus &&
+      s.missions.daily.isNotEmpty &&
+      s.missions.daily.every((m) => m.claimed);
+
+  /// Pays the bonus for a finished day.
+  static GameState claimDailyBonus(GameState s) {
+    if (!dailyBonusReady(s)) return s;
+    return Rewards.grant(
+      s.copyWith(missions: s.missions.copyWith(dailyBonus: true)),
+      MissionPool.dailyBonus,
+      Seeded.hash(s.missions.day, 303),
+    );
+  }
+
+  /// Steps of the weekly chest earned (opened or not).
+  static int chestStepsEarned(GameState s) => math.min(
+    MissionPool.weeklyChest.length,
+    s.missions.weekly.where((m) => m.claimed).length,
+  );
+
+  static int chestStepsReady(GameState s) =>
+      math.max(0, chestStepsEarned(s) - s.missions.chestSteps);
+
+  /// Opens the next earned step of the weekly chest.
+  static GameState openChestStep(GameState s) {
+    if (chestStepsReady(s) == 0) return s;
+    final k = s.missions.chestSteps;
+    final step = MissionPool.weeklyChest[k];
+    final next = Rewards.grant(
+      s.copyWith(missions: s.missions.copyWith(chestSteps: k + 1)),
+      step.reward,
+      Seeded.hash(s.missions.week, 404, k),
+    );
+    return MinigameRules.addEssence(next, step.essence);
   }
 
   /// Player-facing text, e.g. "Buy 75 loom levels".

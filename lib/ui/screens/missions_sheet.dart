@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../app/game_controller.dart';
 import '../../app/theme.dart';
+import '../../config/content.dart';
 import '../../core/number_format.dart';
 import '../../game/engine/engine.dart';
 import '../../game/model/game_state.dart';
@@ -31,9 +32,8 @@ class _MissionsSheetState extends ConsumerState<MissionsSheet> {
   Widget build(BuildContext context) {
     final g = ref.watch(gameProvider.select((m) => m.game!));
     final now = ref.read(gameProvider.notifier).now;
-    int ready(List<Mission> l) => l.where((m) => m.done && !m.claimed).length;
-    final dailyReady = ready(g.missions.daily);
-    final weeklyReady = ready(g.missions.weekly);
+    final dailyReady = Claimables.dailyClaimable(g);
+    final weeklyReady = Claimables.weeklyClaimable(g);
     return DefaultTabController(
       length: 2,
       child: Column(
@@ -141,6 +141,10 @@ class _MissionList extends ConsumerWidget {
               style: baloo(14, color: Palette.textDim),
             ),
           ),
+        if (missions.isNotEmpty) ...[
+          weekly ? const _WeeklyChest() : const _DailyBonus(),
+          const SizedBox(height: 8),
+        ],
         for (var i = 0; i < missions.length; i++) ...[
           _MissionCard(
             key: Key('$prefix-mission-$i'),
@@ -151,6 +155,155 @@ class _MissionList extends ConsumerWidget {
           const SizedBox(height: 8),
         ],
       ],
+    );
+  }
+}
+
+/// The extra for finishing all of today's missions.
+class _DailyBonus extends ConsumerWidget {
+  const _DailyBonus();
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final g = ref.watch(gameProvider.select((m) => m.game!));
+    final daily = g.missions.daily;
+    final done = daily.where((m) => m.claimed).length;
+    final paid = g.missions.dailyBonus;
+    final ready = MissionRules.dailyBonusReady(g);
+    return GlowCard(
+      key: const Key('daily-bonus'),
+      glow: ready ? Palette.moonGold : null,
+      padding: const EdgeInsets.all(10),
+      child: Row(
+        children: [
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  'Finish all ${daily.length} for a bonus',
+                  style: baloo(14, weight: 700),
+                ),
+                const SizedBox(height: 4),
+                Wrap(
+                  spacing: 8,
+                  runSpacing: 4,
+                  crossAxisAlignment: WrapCrossAlignment.center,
+                  children: [
+                    Text(
+                      '$done / ${daily.length}',
+                      style: baloo(14, color: Palette.textDim),
+                    ),
+                    RewardChips(MissionPool.dailyBonus, dim: paid),
+                  ],
+                ),
+              ],
+            ),
+          ),
+          const SizedBox(width: 8),
+          if (paid)
+            const Icon(Icons.check_circle_rounded, color: Palette.moonGold)
+          else
+            PopButton(
+              key: const Key('daily-bonus-claim'),
+              minWidth: 72,
+              semanticLabel: 'Claim the bonus for finishing every mission',
+              onPressed: ready
+                  ? ref.read(gameProvider.notifier).claimDailyBonus
+                  : null,
+              child: const Text('Claim'),
+            ),
+        ],
+      ),
+    );
+  }
+}
+
+/// The weekly chest: five steps, one for each weekly mission claimed.
+class _WeeklyChest extends ConsumerWidget {
+  const _WeeklyChest();
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final g = ref.watch(gameProvider.select((m) => m.game!));
+    final steps = MissionPool.weeklyChest;
+    final opened = g.missions.chestSteps;
+    final earned = MissionRules.chestStepsEarned(g);
+    final ready = MissionRules.chestStepsReady(g) > 0;
+    final all = opened >= steps.length;
+    final next = steps[opened.clamp(0, steps.length - 1)];
+    return GlowCard(
+      key: const Key('weekly-chest'),
+      glow: ready ? Palette.moonGold : null,
+      padding: const EdgeInsets.all(10),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(
+            all
+                ? 'Weekly chest: all ${steps.length} steps open'
+                : 'Weekly chest: step ${opened + 1} of ${steps.length}',
+            style: baloo(14, weight: 700),
+          ),
+          const SizedBox(height: 6),
+          Row(
+            children: [
+              for (var i = 0; i < steps.length; i++) ...[
+                if (i > 0) const SizedBox(width: 4),
+                Expanded(
+                  child: SoftBar(
+                    value: i < earned ? 1 : 0,
+                    height: 8,
+                    color: i < opened ? Palette.aurora[0] : Palette.moonGold,
+                  ),
+                ),
+              ],
+            ],
+          ),
+          const SizedBox(height: 6),
+          Row(
+            children: [
+              Expanded(
+                child: all
+                    ? Text(
+                        'A new chest comes on Monday.',
+                        style: baloo(14, color: Palette.textDim),
+                      )
+                    : Wrap(
+                        spacing: 6,
+                        runSpacing: 4,
+                        crossAxisAlignment: WrapCrossAlignment.center,
+                        children: [
+                          RewardChips(next.reward),
+                          if (next.essence > 0)
+                            Text(
+                              '+ companion treat (${next.essence.toInt()} essence)',
+                              style: baloo(14, weight: 700),
+                            ),
+                        ],
+                      ),
+              ),
+              if (!all) ...[
+                const SizedBox(width: 8),
+                PopButton(
+                  key: const Key('weekly-chest-open'),
+                  minWidth: 72,
+                  semanticLabel: 'Open the next step of the weekly chest',
+                  onPressed: ready
+                      ? ref.read(gameProvider.notifier).openWeeklyChest
+                      : null,
+                  child: const Text('Open'),
+                ),
+              ],
+            ],
+          ),
+          if (!all && !ready)
+            Text(
+              'Claim a weekly mission to open it.',
+              style: baloo(14, color: Palette.textDim),
+            ),
+        ],
+      ),
     );
   }
 }

@@ -75,6 +75,8 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
       dialog = ChestDialog(now: now);
     } else if (m.nightmareAdOffer) {
       dialog = NightmareAdDialog(now: now);
+    } else if (m.askNudges) {
+      dialog = const NudgeDialog();
     }
     if (dialog == null) return;
     _dialogOpen = true;
@@ -93,6 +95,8 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
             switch (shown) {
               case ChestDialog():
                 c.dismissChest();
+              case NudgeDialog():
+                unawaited(c.answerNudges(yes: false));
               default:
                 c.dismissNightmareAd();
             }
@@ -100,6 +104,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
           child: _AutoClose(
             stillWanted: (m) => switch (shown) {
               ChestDialog() => m.showChest,
+              NudgeDialog() => m.askNudges,
               _ => m.nightmareAdOffer,
             },
             child: shown,

@@ -102,10 +102,10 @@ void main() {
       lucid: const LucidState(nextMs: 1 << 50),
     );
 
-    test('one shows up every 35 to 80 s of play, never more than one', () {
+    test('they come 1 to 10 minutes apart, never more than one at once', () {
       var s = open();
       final seen = <int>[];
-      for (var t = 0; t < 1800; t++) {
+      for (var t = 0; t < 7200; t++) {
         s = Engine.tick(s, 1, _at(t), _rng);
         final v = Engine.moments(s, _at(t));
         final own = v.where((m) => m.kind != MomentKind.parade).toList();
@@ -118,8 +118,8 @@ void main() {
           seen.add(own.first.seq);
         }
       }
-      // 30 minutes: roughly one a minute.
-      expect(seen.length, inInclusiveRange(15, 50));
+      // Two hours: about one every 2 to 5 minutes.
+      expect(seen.length, inInclusiveRange(20, 60));
     });
 
     test('moments are seeded: the same install sees the same ones', () {

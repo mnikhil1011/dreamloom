@@ -14,6 +14,7 @@ import '../config/stations.dart';
 import '../config/towns.dart';
 import '../game/engine/economy.dart';
 import '../game/engine/engine.dart';
+import '../game/engine/nudges.dart';
 import '../game/model/game_state.dart';
 import '../services/ads_service.dart';
 import '../services/analytics_service.dart';
@@ -27,6 +28,8 @@ import '../services/services.dart';
 
 /// Short, player-facing messages.
 abstract final class Messages {
+  static const nudgesBlocked =
+      'Android is blocking them. Turn on notifications for Dreamloom in your phone’s settings, then try again';
   static const noAd = 'No ad right now, try later';
   static const purchaseDone = 'Thank you! Your purchase is ready.';
   static const purchasePending =
@@ -121,6 +124,7 @@ class AppModel {
     this.game,
     this.welcomeBack,
     this.showChest = false,
+    this.askNudges = false,
     this.buyMode = BuyMode.x1,
     this.message,
     this.messageId = 0,
@@ -139,6 +143,9 @@ class AppModel {
   /// Set when the Welcome back pop-up should show.
   final OfflineReport? welcomeBack;
   final bool showChest;
+
+  /// The card that offers notifications is due.
+  final bool askNudges;
   final BuyMode buyMode;
   final String? message;
 
@@ -166,6 +173,7 @@ class AppModel {
     OfflineReport? welcomeBack,
     bool clearWelcomeBack = false,
     bool? showChest,
+    bool? askNudges,
     BuyMode? buyMode,
     String? message,
     int? messageId,
@@ -180,6 +188,7 @@ class AppModel {
     game: game ?? this.game,
     welcomeBack: clearWelcomeBack ? null : welcomeBack ?? this.welcomeBack,
     showChest: showChest ?? this.showChest,
+    askNudges: askNudges ?? this.askNudges,
     buyMode: buyMode ?? this.buyMode,
     message: message ?? this.message,
     messageId: messageId ?? this.messageId,
@@ -290,6 +299,7 @@ class GameController extends Notifier<AppModel> {
     if (result.state == null || _inBackground) await _save();
     if (_disposed) return;
 
+    _clearNudges();
     _purchases = _s.billing.events.listen(_onPurchase);
     unawaited(_startMusic());
     unawaited(_startServices());
@@ -446,6 +456,9 @@ class GameController extends Notifier<AppModel> {
     if (_disposed || !state.loaded) return;
     _stopTicker();
     _set(Engine.touch(game, _now));
+    final plan = Nudges.plan(_gameToSave, _now);
+    _set(game.copyWith(nudgeTimes: Nudges.remember(game, _now, plan)));
+    unawaited(_s.nudges.schedule(plan));
     await _save();
     // Keep the cloud copy fresh when the player leaves.
     final save = _s.save;
@@ -457,12 +470,55 @@ class GameController extends Notifier<AppModel> {
     _inBackground = false;
     if (_disposed || !state.loaded) return;
     final now = _now;
+    _clearNudges();
     _returnFromAway(now);
     _refreshMissionsQuietly(now);
     _lastTick = now;
     _startTicker();
     if (_chestReady()) state = state.copyWith(showChest: true);
     unawaited(syncInvites());
+  }
+
+  /// Back in the game: drop what was planned, keep what was shown.
+  void _clearNudges() {
+    _set(game.copyWith(nudgeTimes: Nudges.remember(game, _now)));
+    unawaited(_s.nudges.schedule(const []));
+  }
+
+  /// Whether this phone can show notifications (Settings shows the
+  /// switches only then).
+  bool get nudgesSupported => _s.nudges.supported;
+
+  /// The answer to "Want a nudge when your keepers' storage is full?".
+  /// Android's own prompt shows only after a yes.
+  Future<void> answerNudges({required bool yes}) async {
+    state = state.copyWith(askNudges: false);
+    updateSettings((s) => s.copyWith(notifyAsked: true));
+    if (!yes) return;
+    await setNudges(
+      (s) => s.copyWith(
+        notifyStorage: true,
+        notifyTries: true,
+        notifyEvents: true,
+      ),
+    );
+  }
+
+  /// Changes the notification switches. Turning one on asks Android first;
+  /// if it says no, nothing is switched on and a message says why.
+  Future<void> setNudges(Settings Function(Settings) change) async {
+    final next = change(game.settings);
+    final had = game.settings;
+    final turnsOn =
+        (next.notifyStorage && !had.notifyStorage) ||
+        (next.notifyTries && !had.notifyTries) ||
+        (next.notifyEvents && !had.notifyEvents);
+    if (turnsOn && !await _s.nudges.requestPermission()) {
+      if (!_disposed) _say(Messages.nudgesBlocked);
+      return;
+    }
+    if (_disposed) return;
+    updateSettings((s) => change(s).copyWith(notifyAsked: true));
   }
 
   void _returnFromAway(DateTime now) {
@@ -538,8 +594,26 @@ class GameController extends Notifier<AppModel> {
       game.tutorialStep >= GameState.tutorialDone &&
       Engine.chestStatus(game, _now).available;
 
+  /// The sounds of a station's own tap.
+  static const _tapSounds = {Sfx.tap, Sfx.wellSplash, Sfx.postSend};
+  int _tapRun = 0;
+  int _lastTapMs = 0;
+
+  /// Quick taps climb in pitch over five, then stay there.
+  double _tapPitch(Sfx sfx) {
+    if (!_tapSounds.contains(sfx)) return 1;
+    final ms = _now.millisecondsSinceEpoch;
+    final quick = ms - _lastTapMs >= 0 && ms - _lastTapMs < 700;
+    _tapRun = quick ? math.min(_tapRun + 1, 4) : 0;
+    _lastTapMs = ms;
+    return 1 + 0.07 * _tapRun;
+  }
+
+  /// A lucky spin paid out.
+  void luckyFeedback() => _feedback(Sfx.milestone, strong: true);
+
   void _feedback(Sfx sfx, {bool strong = false}) {
-    unawaited(_s.audio.play(sfx));
+    unawaited(_s.audio.play(sfx, pitch: _tapPitch(sfx)));
     if (game.settings.haptics) {
       unawaited(strong ? _s.haptics.medium() : _s.haptics.light());
     }
@@ -1085,7 +1159,10 @@ class GameController extends Notifier<AppModel> {
     }
     _welcomeBackParts.clear();
     _set(g);
-    state = state.copyWith(clearWelcomeBack: true);
+    state = state.copyWith(
+      clearWelcomeBack: true,
+      askNudges: _s.nudges.supported && !game.settings.notifyAsked,
+    );
     _feedback(Sfx.buy);
     unawaited(
       _s.analytics.logEvent(Events.offlineCollect, {
@@ -1400,6 +1477,21 @@ class GameController extends Notifier<AppModel> {
         'weekly': weekly ? 1 : 0,
       }),
     );
+    unawaited(_save());
+  }
+
+  void claimDailyBonus() {
+    if (!_apply(Engine.claimDailyBonus)) return;
+    _feedback(Sfx.purchase, strong: true);
+    unawaited(_save());
+  }
+
+  void openWeeklyChest() {
+    final k = game.missions.chestSteps;
+    final before = game;
+    if (!_apply(Engine.openWeeklyChest)) return;
+    _revealCards(before, game, MissionPool.weeklyChest[k].reward.cardRarity);
+    _feedback(Sfx.purchase, strong: true);
     unawaited(_save());
   }
 

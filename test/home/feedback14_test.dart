@@ -69,17 +69,56 @@ void main() {
       expect(h.game.well.running, isFalse);
     });
 
-    testWidgets('a long press opens the card', (tester) async {
+    testWidgets('a hold offers the card; with a keeper it opens at once', (
+      tester,
+    ) async {
       final h = AppHarness(save: quietGame());
       await h.pump(tester);
       final w = _w(tester);
       final top = tester.getTopLeft(find.byType(WorldHome));
       _home(tester).camera.panBy(Offset(205, 430) - w.screenOf('well')!);
       await tester.pump();
+      final spot = top + w.screenOf('well')!;
+      await tester.longPressAt(spot);
+      await h.settle(tester, frames: 4);
+      expect(h.game.well.running, isTrue);
+      expect(find.byKey(const Key('hold-open-card')), findsOneWidget);
+      await tester.tap(find.byKey(const Key('hold-open-card')));
+      await h.settle(tester);
+      expect(_panel, findsOneWidget);
+      _home(tester).select(null);
+      h.c.debugSetGame(
+        h.game.withStation(StationId.well, h.game.well.copyWith(keeper: true)),
+      );
+      await h.settle(tester);
       await tester.longPressAt(top + w.screenOf('well')!);
       await h.settle(tester);
       expect(_panel, findsOneWidget);
-      expect(h.game.well.running, isFalse);
+    });
+
+    testWidgets('holding the well fills the queue, then stops on lift', (
+      tester,
+    ) async {
+      final h = AppHarness(save: quietGame());
+      await h.pump(tester);
+      final w = _w(tester);
+      final top = tester.getTopLeft(find.byType(WorldHome));
+      _home(tester).camera.panBy(Offset(205, 430) - w.screenOf('well')!);
+      await tester.pump();
+      final finger = await tester.startGesture(top + w.screenOf('well')!);
+      await tester.pump(const Duration(milliseconds: 600));
+      for (var i = 0; i < 8; i++) {
+        await tester.pump(const Duration(milliseconds: 250));
+      }
+      expect(h.game.well.queued, 3);
+      final taps = h.game.stats.taps;
+      await finger.up();
+      await tester.pump(const Duration(seconds: 1));
+      expect(h.game.stats.taps, taps);
+      // The offer goes away by itself.
+      await tester.pump(const Duration(seconds: 3));
+      await h.settle(tester);
+      expect(find.byKey(const Key('hold-open-card')), findsNothing);
     });
 
     testWidgets('full, peek and closed; the size is remembered', (

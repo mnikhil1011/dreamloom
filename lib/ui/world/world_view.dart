@@ -119,6 +119,7 @@ class WorldView extends StatefulWidget {
     this.camera,
     this.onTap,
     this.onLongPress,
+    this.onLongPressEnd,
     this.budget,
     this.frozenTime,
     this.stats,
@@ -135,6 +136,9 @@ class WorldView extends StatefulWidget {
 
   /// A long press (on a station: open its card).
   final ValueChanged<WorldHit>? onLongPress;
+
+  /// The finger of a long press lifted (or it was cancelled).
+  final VoidCallback? onLongPressEnd;
   final FrameBudget? budget;
 
   /// Draws at about 30 frames a second (Settings, battery saver).
@@ -396,6 +400,8 @@ class WorldViewState extends State<WorldView>
             onLongPressStart: widget.onLongPress == null
                 ? null
                 : (d) => longPressAt(d.localPosition),
+            onLongPressEnd: (_) => widget.onLongPressEnd?.call(),
+            onLongPressCancel: () => widget.onLongPressEnd?.call(),
             onScaleStart: (d) {
               _startZoom = camera.zoom;
               _lastFocal = d.localFocalPoint;
