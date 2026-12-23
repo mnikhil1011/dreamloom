@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:material_ui/material_ui.dart';
 
 import '../../config/islands.dart';
@@ -21,6 +23,16 @@ class IslandPic extends StatelessWidget {
 
   static String asset(String name) => '${spriteWebpRoot}islands/$name.webp';
 
+  /// The decoded sizes of each picture shown so far.
+  static final Map<String, Set<int>> _sizes = {};
+
+  /// Drops [name] from the picture cache, in every size it was shown.
+  static void evict(String name) {
+    for (final h in _sizes.remove(name) ?? const <int>{}) {
+      unawaited(ResizeImage(AssetImage(asset(name)), height: h).evict());
+    }
+  }
+
   /// The world-map model of [id], or the dream town for null.
   static String mapName(IslandId? id) => switch (id) {
     null => 'map_town',
@@ -32,10 +44,12 @@ class IslandPic extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final dpr = MediaQuery.devicePixelRatioOf(context);
+    final decoded = (height * dpr).ceil().clamp(1, 1100);
+    (_sizes[name] ??= {}).add(decoded);
     return Image.asset(
       asset(name),
       height: height,
-      cacheHeight: (height * dpr).ceil().clamp(1, 1100),
+      cacheHeight: decoded,
       fit: BoxFit.contain,
       filterQuality: FilterQuality.medium,
       gaplessPlayback: true,

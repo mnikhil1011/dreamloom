@@ -82,9 +82,11 @@ class BoatJourneyState extends ConsumerState<BoatJourney>
   void dispose() {
     _ticker.dispose();
     // Big pictures, seen once: the memory goes back to the map.
-    for (final n in const ['drift_station', 'dream_boat', 'flying_fish']) {
-      unawaited(AssetImage(IslandPic.asset(n)).evict());
-    }
+    const [
+      'drift_station',
+      'dream_boat',
+      'flying_fish',
+    ].forEach(IslandPic.evict);
     super.dispose();
   }
 
