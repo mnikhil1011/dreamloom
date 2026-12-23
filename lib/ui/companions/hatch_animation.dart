@@ -9,6 +9,7 @@ import '../../game/engine/engine.dart';
 import '../minigames/particles.dart';
 import 'companion_float.dart';
 import 'companion_info.dart';
+import '../../ui/widgets/txt.dart';
 
 /// Shows the companions that just woke, one egg at a time: the egg
 /// shakes, cracks, bursts in sparkles and reveals who was inside. With
@@ -21,7 +22,7 @@ Future<void> showHatchReveal(
   context: context,
   barrierDismissible: false,
   barrierColor: const Color(0xF20B0920),
-  barrierLabel: 'New companion',
+  barrierLabel: tr('New companion'),
   pageBuilder: (_, _, _) =>
       HatchReveal(result: result, ownedBefore: ownedBefore),
 );
@@ -80,28 +81,31 @@ class _HatchRevealState extends State<HatchReveal> {
                         child: Column(
                           mainAxisSize: MainAxisSize.min,
                           children: [
-                            Text(
+                            Txt(
                               repeat
-                                  ? 'Another ${def.name}!'
-                                  : 'Welcome, ${def.name}!',
+                                  ? tr('Another {0}!', [def.name])
+                                  : tr('Welcome, {0}!', [def.name]),
                               key: const Key('hatch-name'),
                               textAlign: TextAlign.center,
                               style: baloo(28, weight: 800),
                             ),
-                            Text(
+                            Txt(
                               repeat
                                   ? (maxed
-                                        ? 'Yours is fully grown, so this one became '
-                                              '${Companions.duplicateEssence} essence.'
+                                        ? tr(
+                                            'Yours is fully grown, so this one became {0} essence.',
+                                            [Companions.duplicateEssence],
+                                          )
                                         : 'It cuddles up with the one you have: '
                                               'a level up!')
-                                  : 'A ${familyName(def.family).toLowerCase()} '
-                                        'woke in the Nook.',
+                                  : tr('A {0} woke in the Nook.', [
+                                      familyName(def.family).toLowerCase(),
+                                    ]),
                               textAlign: TextAlign.center,
                               style: baloo(15, color: familyColor(def.family)),
                             ),
                             const SizedBox(height: 4),
-                            Text(
+                            Txt(
                               companionFlavour[id] ?? '',
                               textAlign: TextAlign.center,
                               style: baloo(14, color: Palette.textDim),
@@ -118,7 +122,7 @@ class _HatchRevealState extends State<HatchReveal> {
                                       }
                                     }
                                   : null,
-                              child: Text(last ? 'Lovely!' : 'Next egg'),
+                              child: Txt(last ? 'Lovely!' : 'Next egg'),
                             ),
                           ],
                         ),
@@ -133,7 +137,7 @@ class _HatchRevealState extends State<HatchReveal> {
                 top: 4,
                 child: IconButton(
                   key: const Key('hatch-close'),
-                  tooltip: 'Close',
+                  tooltip: tr('Close'),
                   onPressed: () => Navigator.of(context).maybePop(),
                   icon: const Icon(Icons.close_rounded, color: Palette.text),
                 ),
@@ -205,7 +209,9 @@ class HatchEggState extends State<HatchEgg>
     return Semantics(
       key: const Key('hatch-overlay'),
       liveRegion: true,
-      label: revealed ? '${def.name} hatched' : 'An egg is hatching',
+      label: trn(
+        trn(revealed ? tr('{0} hatched', [def.name]) : 'An egg is hatching'),
+      ),
       child: Column(
         mainAxisSize: MainAxisSize.min,
         children: [
@@ -341,8 +347,8 @@ class _HatchPainter extends CustomPainter {
       canvas.drawPath(
         egg,
         Paint()
-          ..shader = RadialGradient(
-            center: const Alignment(-0.35, -0.45),
+          ..shader = const RadialGradient(
+            center: Alignment(-0.35, -0.45),
             radius: 0.9,
             colors: _shell,
           ).createShader(rect),

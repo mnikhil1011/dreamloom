@@ -10,6 +10,7 @@ import '../world/world_camera.dart';
 import 'luma_bubble.dart';
 import 'luma_lessons.dart';
 import 'pointing_finger.dart';
+import '../../ui/widgets/txt.dart';
 
 /// Finds the rectangle to point at, in the overlay's own coordinates, or
 /// null when there is nothing to point at (yet). Called every frame, so a
@@ -295,8 +296,8 @@ class GuideOverlayState extends State<GuideOverlay>
             hole: step.allowTapThrough ? hole : null,
             child: Semantics(
               button: true,
-              label: 'Tutorial',
-              hint: 'Double tap to continue',
+              label: tr('Tutorial'),
+              hint: tr('Double tap to continue'),
               onTap: advance,
               child: GestureDetector(
                 behavior: HitTestBehavior.opaque,
@@ -413,7 +414,7 @@ class GuideOverlayState extends State<GuideOverlay>
                     mainAxisSize: MainAxisSize.min,
                     children: [
                       Flexible(
-                        child: Text(
+                        child: Txt(
                           hint,
                           key: const Key('guide-hint'),
                           style: baloo(
@@ -451,7 +452,7 @@ class GuideOverlayState extends State<GuideOverlay>
           top: -14,
           child: Semantics(
             button: true,
-            label: 'Hide Luma',
+            label: tr('Hide Luma'),
             excludeSemantics: true,
             child: GestureDetector(
               key: const Key('guide-bubble-close'),
@@ -524,7 +525,7 @@ class GuideOverlayState extends State<GuideOverlay>
       bottom: top ? null : pad.bottom + 28,
       child: Semantics(
         button: true,
-        label: 'Show Luma again',
+        label: tr('Show Luma again'),
         excludeSemantics: true,
         child: GestureDetector(
           key: const Key('guide-bubble-open'),
@@ -562,7 +563,7 @@ class GuideOverlayState extends State<GuideOverlay>
             if (settings != null) ...[
               IconButton(
                 key: const Key('guide-settings'),
-                tooltip: 'Settings',
+                tooltip: tr('Settings'),
                 onPressed: settings,
                 style: IconButton.styleFrom(
                   backgroundColor: Colors.transparent,
@@ -582,7 +583,7 @@ class GuideOverlayState extends State<GuideOverlay>
   Widget _skip() {
     return Semantics(
       button: true,
-      label: 'Skip tutorial',
+      label: tr('Skip tutorial'),
       excludeSemantics: true,
       onTap: widget.onSkip,
       child: TextButton(
@@ -594,7 +595,7 @@ class GuideOverlayState extends State<GuideOverlay>
           minimumSize: const Size(72, 48),
           shape: const StadiumBorder(),
         ),
-        child: Text(widget.skipLabel, style: baloo(14, weight: 700)),
+        child: Txt(widget.skipLabel, style: baloo(14, weight: 700)),
       ),
     );
   }

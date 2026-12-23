@@ -14,6 +14,7 @@ import '../../game/model/game_state.dart';
 import '../widgets/common.dart';
 import '../widgets/content_widgets.dart';
 import '../widgets/ui_zoom.dart';
+import '../../ui/widgets/txt.dart';
 
 /// How a node looks.
 enum NodeState { owned, available, tooExpensive, locked }
@@ -164,7 +165,7 @@ class _MoonTreeScreenState extends ConsumerState<MoonTreeScreen>
       appBar: AppBar(
         backgroundColor: Palette.skyTop,
         foregroundColor: Palette.text,
-        title: Text('Moon Tree', style: baloo(20, weight: 800)),
+        title: Txt('Moon Tree', style: baloo(20, weight: 800)),
         actions: [
           Padding(
             padding: const EdgeInsets.only(right: 14),
@@ -190,11 +191,20 @@ class _MoonTreeScreenState extends ConsumerState<MoonTreeScreen>
                   padding: const EdgeInsets.fromLTRB(16, 4, 16, 8),
                   child: Column(
                     children: [
-                      Text(
+                      Txt(
                         full
-                            ? 'In full bloom · ${SkillRules.totalRanks(g)} Moonlit ranks'
+                            ? tr('In full bloom · {0} Moonlit ranks', [
+                                SkillRules.totalRanks(g),
+                              ])
                             : open
-                            ? '$owned of ${MoonTree.nodes.length} grown · ${SkillRules.shardsToComplete(g)} shards to bloom fully'
+                            ? tr(
+                                '{0} of {1} grown · {2} shards to bloom fully',
+                                [
+                                  owned,
+                                  MoonTree.nodes.length,
+                                  SkillRules.shardsToComplete(g),
+                                ],
+                              )
                             : 'The Moon Tree opens after your first Dawn.',
                         key: const Key('tree-summary'),
                         textAlign: TextAlign.center,
@@ -214,7 +224,7 @@ class _MoonTreeScreenState extends ConsumerState<MoonTreeScreen>
                               children: [
                                 Icon(b.icon, size: 14, color: b.color),
                                 const SizedBox(width: 3),
-                                Text(
+                                Txt(
                                   b.label,
                                   style: baloo(14, weight: 700, color: b.color),
                                 ),
@@ -315,7 +325,7 @@ class _RankButton extends StatelessWidget {
         semanticLabel: 'Open Moonlit ranks',
         color: ready ? Palette.moonGold : Palette.aurora[1],
         onPressed: () => showGameSheet<void>(context, (_) => const RankSheet()),
-        child: Text(ready ? 'Moonlit ranks: one ready' : 'Moonlit ranks'),
+        child: Txt(ready ? 'Moonlit ranks: one ready' : 'Moonlit ranks'),
       ),
     );
   }
@@ -339,9 +349,11 @@ class RankSheet extends ConsumerWidget {
             shrinkWrap: true,
             padding: const EdgeInsets.only(right: 8),
             children: [
-              Text(
-                'A fully grown branch keeps going: small steps that last '
-                'forever. You have ${formatNumber(g.shards.toDouble())} shards.',
+              Txt(
+                tr(
+                  'A fully grown branch keeps going: small steps that last forever. You have {0} shards.',
+                  [formatNumber(g.shards.toDouble())],
+                ),
                 style: baloo(14, color: Palette.textDim),
               ),
               for (final b in SkillBranch.values) ...[
@@ -388,20 +400,28 @@ class _RankRow extends ConsumerWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text(
-                  full ? '${branch.label} · rank $rank' : branch.label,
+                Txt(
+                  full
+                      ? tr('{0} · rank {1}', [branch.label, rank])
+                      : branch.label,
                   style: baloo(16, weight: 800),
                 ),
-                Text(
+                Txt(
                   full
-                      ? 'Now +${step * rank}% $what. Next: +$step%.'
-                      : 'Grow $left more ${left == 1 ? 'skill' : 'skills'} '
-                            'here to open its ranks.',
+                      ? tr('Now +{0}% {1}. Next: +{2}%.', [
+                          step * rank,
+                          what,
+                          step,
+                        ])
+                      : tr('Grow {0} more {1} here to open its ranks.', [
+                          left,
+                          left == 1 ? 'skill' : 'skills',
+                        ]),
                   style: baloo(14, color: Palette.textDim),
                 ),
                 if (full && short > 0)
-                  Text(
-                    'Need $short more shards',
+                  Txt(
+                    tr('Need {0} more shards', [short]),
                     style: baloo(14, weight: 700, color: Palette.textDim),
                   ),
               ],
@@ -413,14 +433,23 @@ class _RankRow extends ConsumerWidget {
               key: Key('rank-buy-${branch.name}'),
               minWidth: 72,
               color: branch.color,
-              semanticLabel: '${branch.label} rank ${rank + 1}, $cost shards',
+              semanticLabel: tr('{0} rank {1}, {2} shards', [
+                branch.label,
+                rank + 1,
+                cost,
+              ]),
               onPressed: SkillRules.canRankUp(g, branch)
                   ? () async {
                       final ok = await confirmSpend(
                         context,
                         ref,
-                        what: '${branch.label} rank ${rank + 1}: +$step% $what',
-                        price: '$cost moon shards',
+                        what: tr('{0} rank {1}: +{2}% {3}', [
+                          branch.label,
+                          rank + 1,
+                          step,
+                          what,
+                        ]),
+                        price: tr('{0} moon shards', [cost]),
                         big: cost >= Balance.confirmShards,
                       );
                       if (ok) {
@@ -471,13 +500,13 @@ class _NodeView extends StatelessWidget {
     // name and the label twice.
     final status = switch (state) {
       NodeState.owned => 'grown',
-      NodeState.available => 'ready to grow, ${node.cost} shards',
-      NodeState.tooExpensive => 'needs ${node.cost} shards',
-      NodeState.locked => 'locked, ${node.cost} shards',
+      NodeState.available => tr('ready to grow, {0} shards', [node.cost]),
+      NodeState.tooExpensive => tr('needs {0} shards', [node.cost]),
+      NodeState.locked => tr('locked, {0} shards', [node.cost]),
     };
     return Semantics(
       button: true,
-      label: '${node.name}, $status',
+      label: tr('{0}, {1}', [node.name, status]),
       excludeSemantics: true,
       child: GestureDetector(
         key: Key('node-${node.id}'),
@@ -519,7 +548,7 @@ class _NodeView extends StatelessWidget {
                 child: Column(
                   mainAxisSize: MainAxisSize.min,
                   children: [
-                    Text(
+                    Txt(
                       node.name,
                       textAlign: TextAlign.center,
                       maxLines: 1,
@@ -535,7 +564,7 @@ class _NodeView extends StatelessWidget {
                       TextSpan(
                         children: [
                           if (state == NodeState.owned)
-                            const TextSpan(text: 'Grown')
+                            TextSpan(text: tr('Grown'))
                           else ...[
                             TextSpan(text: '${node.cost} '),
                             iconSpan('cur_shard', size: 11),
@@ -701,12 +730,14 @@ class SkillDetailSheet extends ConsumerWidget {
     final String status = switch (state) {
       NodeState.owned => 'Grown. This perk is yours for good.',
       NodeState.available => 'Ready to grow.',
-      NodeState.tooExpensive =>
-        'You need ${node.cost - g.shards} more shards. Dawns, missions and commissions give shards.',
+      NodeState.tooExpensive => tr(
+        'You need {0} more shards. Dawns, missions and commissions give shards.',
+        [node.cost - g.shards],
+      ),
       NodeState.locked =>
         !SkillRules.treeOpen(g)
             ? 'The Moon Tree opens after your first Dawn.'
-            : 'Grow ${missing.join(' and ')} first.',
+            : tr('Grow {0} first.', [missing.join(' and ')]),
     };
     return Column(
       key: const Key('skill-detail'),
@@ -725,24 +756,29 @@ class SkillDetailSheet extends ConsumerWidget {
                     Icon(node.branch.icon, color: color, size: 18),
                     const SizedBox(width: 6),
                     Flexible(
-                      child: Text(
-                        '${node.branch.label} branch · tier ${node.tier}',
+                      child: Txt(
+                        tr('{0} branch · tier {1}', [
+                          node.branch.label,
+                          node.tier,
+                        ]),
                         style: baloo(14, weight: 700, color: color),
                       ),
                     ),
                   ],
                 ),
                 const SizedBox(height: 10),
-                Text(
+                Txt(
                   node.description,
                   key: const Key('skill-effect'),
                   style: baloo(17, weight: 700),
                 ),
                 const SizedBox(height: 10),
-                Text(status, style: baloo(14, color: Palette.textDim)),
+                Txt(status, style: baloo(14, color: Palette.textDim)),
                 const SizedBox(height: 4),
-                Text(
-                  'You have ${formatNumber(g.shards.toDouble())} shards.',
+                Txt(
+                  tr('You have {0} shards.', [
+                    formatNumber(g.shards.toDouble()),
+                  ]),
                   style: baloo(14, color: Palette.textDim),
                 ),
               ],
@@ -759,15 +795,15 @@ class SkillDetailSheet extends ConsumerWidget {
               if (state != NodeState.owned)
                 PopButton(
                   key: const Key('skill-buy'),
-                  semanticLabel: 'Grow ${node.name}',
+                  semanticLabel: tr('Grow {0}', [node.name]),
                   color: color,
                   onPressed: state == NodeState.available
                       ? () async {
                           final ok = await confirmSpend(
                             context,
                             ref,
-                            what: '${node.name}: ${node.description}',
-                            price: '${node.cost} moon shards',
+                            what: tr('{0}: {1}', [node.name, node.description]),
+                            price: tr('{0} moon shards', [node.cost]),
                             big: node.cost >= Balance.confirmShards,
                           );
                           if (!ok || !context.mounted) return;
@@ -778,7 +814,7 @@ class SkillDetailSheet extends ConsumerWidget {
                           }
                         }
                       : null,
-                  child: const Text('Grow'),
+                  child: const Txt('Grow'),
                 )
               else
                 const Icon(Icons.check_circle_rounded, color: Palette.moonGold),

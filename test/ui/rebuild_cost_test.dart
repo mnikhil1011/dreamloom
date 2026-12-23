@@ -18,7 +18,7 @@ void main() {
     final g = quietGame(dreamlight: 1e6).copyWith(
       totalEarned: 1e10,
       looms: [
-        for (var i = 0; i < 8; i++) LoomState(level: 40, hasHelper: true),
+        for (var i = 0; i < 8; i++) const LoomState(level: 40, hasHelper: true),
       ],
     );
     final h = AppHarness(save: g);

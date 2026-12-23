@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../../app/theme.dart';
+import '../../ui/widgets/txt.dart';
 
 /// What shows while the game or the town's pictures load: the night sky,
 /// a progress bar, and Retry if it failed (1.5).
@@ -32,12 +33,12 @@ class TownBackdrop extends StatelessWidget {
           mainAxisSize: MainAxisSize.min,
           children: [
             if (title)
-              Text(
+              Txt(
                 'Dreamloom',
                 style: baloo(36, weight: 800, color: Palette.moonGold),
               ),
             const SizedBox(height: 12),
-            Text(
+            Txt(
               message,
               textAlign: TextAlign.center,
               style: baloo(15, color: Palette.text),
@@ -47,7 +48,7 @@ class TownBackdrop extends StatelessWidget {
               FilledButton(
                 key: const Key('town-retry'),
                 onPressed: onRetry,
-                child: const Text('Retry'),
+                child: const Txt('Retry'),
               )
             else
               SizedBox(

@@ -13,6 +13,7 @@ import '../../game/engine/engine.dart';
 import '../../game/model/game_state.dart';
 import '../widgets/common.dart';
 import 'minigame_session.dart';
+import '../../ui/widgets/txt.dart';
 
 /// Where a play is.
 enum PlayPhase {
@@ -363,11 +364,13 @@ abstract class MinigameHostState<W extends ConsumerStatefulWidget>
     final ready = MinigameRules.readyAt(g, kind.id, controller.now);
     final wait = ready == null
         ? ''
-        : ' Next play in ${formatDuration(ready.difference(controller.now))}.';
+        : tr(' Next play in {0}.', [
+            formatDuration(ready.difference(controller.now)),
+          ]);
     return _Panel(
       key: const Key('mg-refused'),
       title: 'Not just yet',
-      body: '${kind.def.name} needs a rest.$wait',
+      body: tr('{0} needs a rest.{1}', [kind.def.name, wait]),
       primary: ('Close', () => Navigator.of(context).maybePop()),
     );
   }
@@ -398,7 +401,7 @@ class _ReadyBanner extends StatelessWidget {
   @override
   Widget build(BuildContext context) => IgnorePointer(
     child: Center(
-      child: Text(
+      child: Txt(
         text,
         style: baloo(46, weight: 800, color: Palette.windowGlow).copyWith(
           shadows: const [Shadow(color: Color(0xCC14123A), blurRadius: 16)],
@@ -435,13 +438,13 @@ class _Panel extends StatelessWidget {
           child: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
-              Text(
+              Txt(
                 title,
                 textAlign: TextAlign.center,
                 style: baloo(24, weight: 800),
               ),
               const SizedBox(height: 8),
-              Text(
+              Txt(
                 body,
                 textAlign: TextAlign.center,
                 style: baloo(15, color: Palette.textDim),
@@ -464,12 +467,12 @@ class _Panel extends StatelessWidget {
                           borderRadius: BorderRadius.circular(14),
                         ),
                       ),
-                      child: Text(secondary!.$1),
+                      child: Txt(secondary!.$1),
                     ),
                   FilledButton(
                     key: Key('mg-${primary.$1.toLowerCase()}'),
                     onPressed: primary.$2,
-                    child: Text(primary.$1),
+                    child: Txt(primary.$1),
                   ),
                 ],
               ),
@@ -502,7 +505,7 @@ class TierMedal extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Semantics(
-    label: '${tierName(tier)} medal',
+    label: tr('{0} medal', [tierName(tier)]),
     child: CustomPaint(
       size: Size.square(size),
       painter: _MedalPainter(tierColor(tier)),
@@ -577,20 +580,23 @@ class ResultPanel extends StatelessWidget {
     final s = summary;
     final t = kind.def.thresholds;
     final next = switch (s.tier) {
-      MinigameTier.bronze when s.partial =>
-        'Bronze at ${t[0].round()}: half of bronze paid this time.',
-      MinigameTier.bronze => 'Silver at ${t[1].round()}.',
-      MinigameTier.silver => 'Gold at ${t[2].round()}.',
+      MinigameTier.bronze when s.partial => tr(
+        'Bronze at {0}: half of bronze paid this time.',
+        [t[0].round()],
+      ),
+      MinigameTier.bronze => tr('Silver at {0}.', [t[1].round()]),
+      MinigameTier.silver => tr('Gold at {0}.', [t[2].round()]),
       MinigameTier.gold => 'The best a dreamer can do!',
     };
     final rewards = <(String, String)>[
       if (s.dreamlight > 0) ('dreamlight', formatNumber(s.dreamlight)),
       if (s.shards > 0) ('shard', '${s.shards}'),
       if (s.stars > 0) ('star', '${s.stars}'),
-      if (s.essence > 0) ('essence', '${s.essence.round()} essence'),
-      if (s.tamed > 0) ('tamed', '${s.tamed} tamed nightmare'),
-      if (s.cards > 0) ('card', '${s.cards} rare card'),
-      if (s.boostMinutes > 0) ('boost', '${s.boostMinutes.round()} min boost'),
+      if (s.essence > 0) ('essence', tr('{0} essence', [s.essence.round()])),
+      if (s.tamed > 0) ('tamed', tr('{0} tamed nightmare', [s.tamed])),
+      if (s.cards > 0) ('card', tr('{0} rare card', [s.cards])),
+      if (s.boostMinutes > 0)
+        ('boost', tr('{0} min boost', [s.boostMinutes.round()])),
     ];
     return ColoredBox(
       color: const Color(0xAA14123A),
@@ -605,25 +611,27 @@ class ResultPanel extends StatelessWidget {
               children: [
                 TierMedal(tier: s.tier, size: 84),
                 const SizedBox(height: 6),
-                Text(
-                  s.partial ? 'Nearly bronze' : '${tierName(s.tier)}!',
+                Txt(
+                  s.partial ? 'Nearly bronze' : tr('{0}!', [tierName(s.tier)]),
                   key: const Key('mg-tier'),
                   style: baloo(28, weight: 800, color: tierColor(s.tier)),
                 ),
                 Semantics(
                   liveRegion: true,
-                  child: Text(
-                    'Score ${s.score.round()}'
-                    '${s.newBest ? '  ·  new best!' : ''}',
+                  child: Txt(
+                    tr('Score {0}{1}', [
+                      s.score.round(),
+                      s.newBest ? '  ·  new best!' : '',
+                    ]),
                     key: const Key('mg-score'),
                     style: baloo(18, weight: 700),
                   ),
                 ),
-                Text(next, style: baloo(14, color: Palette.textDim)),
+                Txt(next, style: baloo(14, color: Palette.textDim)),
                 if (s.nookFull)
                   Padding(
                     padding: const EdgeInsets.only(top: 6),
-                    child: Text(
+                    child: Txt(
                       'The Companion Nook is full, so this tamed nightmare '
                       'became nightmare essence. Wake the ones that are ready '
                       'to make room.',
@@ -643,7 +651,7 @@ class ResultPanel extends StatelessWidget {
                 FilledButton(
                   key: const Key('mg-collect'),
                   onPressed: onDone,
-                  child: const Text('Lovely!'),
+                  child: const Txt('Lovely!'),
                 ),
               ],
             ),
@@ -685,7 +693,7 @@ class _RewardChip extends StatelessWidget {
         children: [
           icon,
           const SizedBox(width: 5),
-          Text(text, style: baloo(14, weight: 700)),
+          Txt(text, style: baloo(14, weight: 700)),
         ],
       ),
     );
@@ -700,7 +708,7 @@ class HeartsRow extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Semantics(
-    label: '$hearts of $max hearts',
+    label: tr('{0} of {1} hearts', [hearts, max]),
     excludeSemantics: true,
     child: Row(
       mainAxisSize: MainAxisSize.min,
@@ -739,7 +747,7 @@ class HudButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => IconButton(
-    tooltip: label,
+    tooltip: trn(label),
     onPressed: onPressed,
     style: IconButton.styleFrom(
       backgroundColor: const Color(0x66221E52),

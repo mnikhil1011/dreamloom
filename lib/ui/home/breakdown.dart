@@ -13,6 +13,7 @@ import '../../game/model/game_state.dart';
 import '../widgets/common.dart';
 import 'resources.dart';
 import 'station_cards.dart';
+import '../../ui/widgets/txt.dart';
 
 /// One line of "where does this number come from" (1.5): a start value,
 /// then things that multiply it.
@@ -77,7 +78,7 @@ class Breakdown {
             Perks.value(g, PerkEffect.wellRateMult);
         return Breakdown('Moon Well', 'moonlight/s', rates.well, [
           Factor('A new well', base, start: true),
-          Factor('Level $level', atLevel),
+          Factor(tr('Level {0}', [level]), atLevel),
           Factor('Building look', Pipeline.tierMultiplier(level)),
           Factor('Keeper training', Pipeline.keeperMultiplier(g.well)),
           Factor('Moon Tree', Perks.value(g, PerkEffect.wellRateMult)),
@@ -93,7 +94,7 @@ class Breakdown {
         final wind = TownRules.windMultiplier(g, r.loom);
         return Breakdown(def.title, 'dreams/s', rates.looms[r.loom], [
           Factor('Level 1', def.output / def.cycleSeconds, start: true),
-          Factor('Level ${l.level}', l.level.toDouble()),
+          Factor(tr('Level {0}', [l.level]), l.level.toDouble()),
           Factor(
             'Milestones: faster spins',
             def.cycleSeconds / m.cycle * m.multiplier,
@@ -102,7 +103,7 @@ class Breakdown {
             'Boosts from Upgrades',
             _pow(Balance.loomUpgradeMultiplier, l.upgrades),
           ),
-          Factor('${def.helperName}’s card', card),
+          Factor(tr('{0}’s card', [def.helperName]), card),
           Factor('Wind from the neighbours', wind),
           Factor(
             'Spun by hand (Moon Tree)',
@@ -128,11 +129,11 @@ class Breakdown {
             speed;
         return Breakdown(stationName(g, r), 'dreams/s delivered', rates.post, [
           Factor('One new carrier', one, start: true),
-          Factor('Level $level and the Moon Tree', per / one / rest),
+          Factor(tr('Level {0} and the Moon Tree', [level]), per / one / rest),
           Factor('Building look', Pipeline.tierMultiplier(level)),
           Factor('Keeper training', Pipeline.keeperMultiplier(g.post)),
           Factor(
-            '${Pipeline.carriers(g)} carriers',
+            tr('{0} carriers', [Pipeline.carriers(g)]),
             Pipeline.carriers(g).toDouble(),
           ),
           Factor('Comfier slippers', speed),
@@ -163,7 +164,7 @@ class Breakdown {
       [
         Factor('Dreams delivered a second', rates.flow, start: true),
         Factor(
-          '${formatNumber(g.moonstones.toDouble())} moonstones',
+          tr('{0} moonstones', [formatNumber(g.moonstones.toDouble())]),
           1 + Economy.moonstoneBonus(g) * g.moonstones,
         ),
         Factor(
@@ -225,7 +226,7 @@ class BreakdownSheet extends ConsumerWidget {
       shrinkWrap: true,
       children: [
         SheetTitle(b.title),
-        Text(
+        Txt(
           'Where this number comes from:',
           style: baloo(14, color: Palette.textDim),
         ),
@@ -235,8 +236,8 @@ class BreakdownSheet extends ConsumerWidget {
             padding: const EdgeInsets.fromLTRB(0, 4, 8, 4),
             child: Row(
               children: [
-                Expanded(child: Text(f.label, style: baloo(15))),
-                Text(f.text, style: baloo(15, weight: 700).tabular),
+                Expanded(child: Txt(f.label, style: baloo(15))),
+                Txt(f.text, style: baloo(15, weight: 700).tabular),
               ],
             ),
           ),
@@ -245,9 +246,9 @@ class BreakdownSheet extends ConsumerWidget {
           padding: const EdgeInsets.only(right: 8),
           child: Row(
             children: [
-              Expanded(child: Text('Together', style: baloo(16, weight: 800))),
-              Text(
-                '${b.totalText} ${b.unit}',
+              Expanded(child: Txt('Together', style: baloo(16, weight: 800))),
+              Txt(
+                tr('{0} {1}', [b.totalText, b.unit]),
                 key: const Key('breakdown-total'),
                 style: baloo(16, weight: 800, color: Palette.moonGold).tabular,
               ),
@@ -261,7 +262,7 @@ class BreakdownSheet extends ConsumerWidget {
               key: const Key('breakdown-resource'),
               onPressed: () => ResourceSheet.open(context, resource!),
               icon: resource!.iconWidget(),
-              label: Text('What is ${resource!.title.toLowerCase()}?'),
+              label: Txt(tr('What is {0}?', [resource!.title.toLowerCase()])),
             ),
           ),
       ],

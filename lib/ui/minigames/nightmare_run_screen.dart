@@ -14,6 +14,7 @@ import 'minigame_play.dart';
 import 'minigame_session.dart';
 import 'nightmare_run_logic.dart';
 import 'particles.dart';
+import '../../ui/widgets/txt.dart';
 
 /// Nightmare Run, full screen. Opens with [showNightmareRun] (the Minigames
 /// sheet does this); the play is used when it opens.
@@ -65,8 +66,10 @@ class NightmareRunState extends MinigameHostState<NightmareRunScreen> {
   MinigameKind get kind => MinigameKind.nightmareRun;
 
   @override
-  String get leaveText =>
-      'Your score so far (${run.score}) still counts, but this run ends.';
+  String get leaveText => tr(
+    'Your score so far ({0}) still counts, but this run ends.',
+    [run.score],
+  );
 
   @override
   void createGame({required bool reducedMotion}) {
@@ -130,7 +133,7 @@ class NightmareRunState extends MinigameHostState<NightmareRunScreen> {
             color: const Color(0xFF8FF0D0),
           );
           labels.add(
-            'Combo x${e.value}!',
+            tr('Combo x{0}!', [e.value]),
             p.dx,
             p.dy - 70,
             color: const Color(0xFF8FF0D0),
@@ -171,10 +174,11 @@ class NightmareRunState extends MinigameHostState<NightmareRunScreen> {
       if (_size.width > 0) run.aspect = _size.height / _size.width;
       return Semantics(
         key: const Key('run-lane'),
-        label:
-            'Nightmare Run lane. Drag left and right to dodge the storm '
-            'puffs and catch dream motes.',
-        value: _where(run.targetX),
+        label: tr(
+          'Nightmare Run lane. Drag left and right to dodge the storm '
+          'puffs and catch dream motes.',
+        ),
+        value: trn(_where(run.targetX)),
         increasedValue: _where(run.targetX + 0.15),
         decreasedValue: _where(run.targetX - 0.15),
         onIncrease: () => run.nudge(0.15),
@@ -255,12 +259,12 @@ class _ScoreBlock extends StatelessWidget {
   @override
   Widget build(BuildContext context) => Semantics(
     liveRegion: false,
-    label: 'Score ${hud.score}, combo ${hud.combo}',
+    label: tr('Score {0}, combo {1}', [hud.score, hud.combo]),
     excludeSemantics: true,
     child: Column(
       crossAxisAlignment: CrossAxisAlignment.end,
       children: [
-        Text(
+        Txt(
           '${hud.score}',
           key: const Key('run-score'),
           style: baloo(30, weight: 800, height: 1).copyWith(
@@ -282,8 +286,8 @@ class _ScoreBlock extends StatelessWidget {
                     color: const Color(0xFF1E5C52),
                     borderRadius: BorderRadius.circular(12),
                   ),
-                  child: Text(
-                    '${hud.combo} in a row  x${hud.multiplier}',
+                  child: Txt(
+                    tr('{0} in a row  x{1}', [hud.combo, hud.multiplier]),
                     style: baloo(
                       13,
                       weight: 800,
@@ -399,15 +403,11 @@ class RunBackdrop {
       colors: [Color(0xFF0E0C2C), Color(0xFF241D5C), Color(0xFF3C2A6E)],
       stops: [0, 0.6, 1],
     ).createShader(Offset.zero & size);
-    mist = LinearGradient(
+    mist = const LinearGradient(
       begin: Alignment.topCenter,
       end: Alignment.bottomCenter,
-      colors: [
-        const Color(0x00473A8C),
-        const Color(0x99473A8C),
-        const Color(0xDD2A2160),
-      ],
-      stops: const [0.72, 0.9, 1],
+      colors: [Color(0x00473A8C), Color(0x99473A8C), Color(0xDD2A2160)],
+      stops: [0.72, 0.9, 1],
     ).createShader(Offset.zero & size);
   }
 }

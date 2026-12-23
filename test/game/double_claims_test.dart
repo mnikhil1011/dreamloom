@@ -13,11 +13,11 @@ void main() {
   test('a mission, daily or weekly', () {
     for (final weekly in [false, true]) {
       final s = freshGame().copyWith(
-        missions: MissionBoard(
+        missions: const MissionBoard(
           day: 1,
           week: 1,
-          daily: const [Mission(templateId: 'd_taps', target: 1, progress: 1)],
-          weekly: const [Mission(templateId: 'w_taps', target: 1, progress: 1)],
+          daily: [Mission(templateId: 'd_taps', target: 1, progress: 1)],
+          weekly: [Mission(templateId: 'w_taps', target: 1, progress: 1)],
         ),
       );
       final once = Engine.claimMission(s, weekly: weekly, index: 0);

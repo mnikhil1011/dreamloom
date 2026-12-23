@@ -12,6 +12,7 @@ import '../../core/number_format.dart';
 import '../../game/engine/engine.dart';
 import '../../game/model/game_state.dart';
 import 'common.dart';
+import '../../ui/widgets/txt.dart';
 
 /// Rarity colours: soft silver, sky blue, violet and gold.
 Color rarityColor(Rarity r) => switch (r) {
@@ -38,8 +39,8 @@ class RarityBadge extends StatelessWidget {
         borderRadius: BorderRadius.circular(8),
         border: Border.all(color: c, width: 1.2),
       ),
-      child: Text(
-        rarityName(rarity).toUpperCase(),
+      child: Txt(
+        tr(rarityName(rarity)).toUpperCase(),
         maxLines: 1,
         style: baloo(compact ? 9 : 10, weight: 800, color: c),
       ),
@@ -68,7 +69,7 @@ class ShardAmount extends StatelessWidget {
     children: [
       GameIcon('cur_shard', size: size + 2),
       const SizedBox(width: 3),
-      Text(
+      Txt(
         formatNumber(amount.toDouble()),
         key: textKey,
         maxLines: 1,
@@ -101,7 +102,7 @@ class RewardChips extends StatelessWidget {
           icon,
           const SizedBox(width: 3),
           Flexible(
-            child: Text(
+            child: Txt(
               text,
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
@@ -128,7 +129,7 @@ class RewardChips extends StatelessWidget {
                 size: 12,
                 color: rarityColor(r.cardRarity),
               ),
-              '${r.cards} ${rarityName(r.cardRarity).toLowerCase()}',
+              tr('{0} {1}', [r.cards, rarityName(r.cardRarity).toLowerCase()]),
               border: rarityColor(r.cardRarity),
             ),
         ],
@@ -152,7 +153,7 @@ class CountBadge extends StatelessWidget {
       isLabelVisible: visible,
       backgroundColor: Palette.danger,
       smallSize: 9,
-      label: count == null || count == 0 ? null : Text('$count'),
+      label: count == null || count == 0 ? null : Txt('$count'),
       child: child,
     );
   }

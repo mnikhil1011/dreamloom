@@ -8,6 +8,7 @@ import '../world/sprite_catalog.dart';
 import '../world/sprite_manifest.dart';
 import 'luma_bubble.dart';
 import 'luma_lessons.dart';
+import '../../ui/widgets/txt.dart';
 
 /// The story frames' captions as written in the renderer's manifest
 /// (used until the manifest is read, and if it cannot be).
@@ -170,7 +171,7 @@ class IntroStoryState extends State<IntroStory>
     final line = widget.lines[_frame.clamp(0, widget.lines.length - 1)];
     final imageH = size.height * 0.68;
     return Semantics(
-      label: 'Story, part ${_frame + 1} of ${storyFrames.length}',
+      label: tr('Story, part {0} of {1}', [_frame + 1, storyFrames.length]),
       child: GestureDetector(
         behavior: HitTestBehavior.opaque,
         onTap: advance,
@@ -237,7 +238,7 @@ class IntroStoryState extends State<IntroStory>
                 top: imageH - 74,
                 child: AnimatedSwitcher(
                   duration: const Duration(milliseconds: 500),
-                  child: Text(
+                  child: Txt(
                     _captions[_frame],
                     key: ValueKey('caption-$_frame'),
                     textAlign: TextAlign.center,
@@ -299,7 +300,7 @@ class IntroStoryState extends State<IntroStory>
                         style: FilledButton.styleFrom(
                           minimumSize: const Size(220, 52),
                         ),
-                        child: Text(
+                        child: Txt(
                           "Let's weave!",
                           style: baloo(18, weight: 800, color: Palette.skyTop),
                         ),
@@ -308,7 +309,7 @@ class IntroStoryState extends State<IntroStory>
                       AnimatedOpacity(
                         opacity: _typed ? 1 : 0,
                         duration: const Duration(milliseconds: 300),
-                        child: Text(
+                        child: Txt(
                           'Tap to continue',
                           style: baloo(14, weight: 600, color: Palette.textDim),
                         ),
@@ -323,7 +324,7 @@ class IntroStoryState extends State<IntroStory>
                 right: 12,
                 child: Semantics(
                   button: true,
-                  label: 'Skip story',
+                  label: tr('Skip story'),
                   excludeSemantics: true,
                   onTap: _finish,
                   child: TextButton(
@@ -335,7 +336,7 @@ class IntroStoryState extends State<IntroStory>
                       minimumSize: const Size(64, 44),
                       shape: const StadiumBorder(),
                     ),
-                    child: Text('Skip', style: baloo(14, weight: 700)),
+                    child: Txt('Skip', style: baloo(14, weight: 700)),
                   ),
                 ),
               ),

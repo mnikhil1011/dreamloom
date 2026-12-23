@@ -15,6 +15,7 @@ import 'common.dart';
 import 'star_flights.dart';
 import 'content_widgets.dart';
 import 'pulse.dart';
+import '../../ui/widgets/txt.dart';
 
 /// Dreamlight, income per second, stars, boost timer and the
 /// Journal, friends and settings buttons.
@@ -64,7 +65,7 @@ class TopBar extends ConsumerWidget {
                           mainAxisSize: MainAxisSize.min,
                           children: [
                             Semantics(
-                              label: 'Dreamlight ${fmt(g.dreamlight)}',
+                              label: tr('Dreamlight {0}', [fmt(g.dreamlight)]),
                               excludeSemantics: true,
                               child: CountUpText(
                                 key: const Key('dreamlight'),
@@ -81,7 +82,7 @@ class TopBar extends ConsumerWidget {
                             FittedBox(
                               fit: BoxFit.scaleDown,
                               alignment: Alignment.centerLeft,
-                              child: Text(
+                              child: Txt(
                                 // Before any keeper the town earns only by
                                 // hand: what steady tapping is worth.
                                 '+${fmt(income > 0 ? income : byHand)}/s'
@@ -129,7 +130,7 @@ class TopBar extends ConsumerWidget {
                       child: FittedBox(
                         fit: BoxFit.scaleDown,
                         alignment: Alignment.centerLeft,
-                        child: Text(
+                        child: Txt(
                           formatNumber(g.stars.toDouble()),
                           key: const Key('stars'),
                           maxLines: 1,
@@ -144,7 +145,7 @@ class TopBar extends ConsumerWidget {
             ),
             IconButton(
               key: const Key('journal'),
-              tooltip: 'Journal',
+              tooltip: tr('Journal'),
               onPressed: () => JournalSheet.open(context),
               // Pulses while an achievement waits to be claimed: in the
               // playtest 22 piled up unseen and stars stayed at 0.
@@ -163,7 +164,7 @@ class TopBar extends ConsumerWidget {
               ),
             ),
             IconButton(
-              tooltip: 'Friends',
+              tooltip: tr('Friends'),
               onPressed: () {
                 ref.read(gameProvider.notifier).logInviteScreen();
                 showGameSheet(context, (_) => const FriendsSheet());
@@ -171,7 +172,7 @@ class TopBar extends ConsumerWidget {
               icon: const Icon(Icons.group_rounded, color: Palette.text),
             ),
             IconButton(
-              tooltip: 'Settings',
+              tooltip: tr('Settings'),
               onPressed: () =>
                   showGameSheet(context, (_) => const SettingsSheet()),
               icon: const Icon(Icons.settings_rounded, color: Palette.text),

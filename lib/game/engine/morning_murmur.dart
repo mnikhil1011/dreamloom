@@ -1,6 +1,7 @@
 import '../../config/murmurs.dart';
 import '../model/game_state.dart';
 import 'seeded.dart';
+import '../../core/i18n.dart';
 
 /// The Morning Murmur: picks the current dream headline from the time and
 /// the player's game, and fills in its placeholders.
@@ -42,10 +43,10 @@ abstract final class MorningMurmur {
         break;
       }
     }
-    return text
-        .replaceAll('{helper}', helper)
-        .replaceAll('{loom}', loom)
-        .replaceAll('{town}', s.townDef.name)
+    return tr(text)
+        .replaceAll('{helper}', tr(helper))
+        .replaceAll('{loom}', tr(loom))
+        .replaceAll('{town}', tr(s.townDef.name))
         .replaceAll('{dawns}', '${s.dawnCount}')
         .replaceAll('{moonstones}', '${s.moonstones}')
         .replaceAll('{dreams}', '${s.collection.length}');

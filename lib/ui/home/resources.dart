@@ -11,6 +11,7 @@ import '../guide/luma_bubble.dart';
 import '../guide/luma_lessons.dart';
 import '../widgets/common.dart';
 import 'station_cards.dart' show StationRef, stationName;
+import '../../ui/widgets/txt.dart';
 
 /// Everything the town counts, explained (1.4: "the currency and what
 /// does what is not explained properly").
@@ -177,8 +178,8 @@ class ResourceSheet extends ConsumerWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text(q, style: baloo(14, weight: 800, color: r.color)),
-          Text(named(a), style: baloo(15)),
+          Txt(q, style: baloo(14, weight: 800, color: r.color)),
+          Txt(named(a), style: baloo(15)),
         ],
       ),
     );
@@ -192,7 +193,7 @@ class ResourceSheet extends ConsumerWidget {
           children: [
             r.iconWidget(size: 40),
             const SizedBox(width: 12),
-            Expanded(child: Text(named(r.what), style: baloo(15, weight: 600))),
+            Expanded(child: Txt(named(r.what), style: baloo(15, weight: 600))),
           ],
         ),
         const SizedBox(height: 14),
@@ -219,7 +220,7 @@ class FlowStrip extends ConsumerWidget {
         r.iconWidget(size: 17),
         if (amount != null) ...[
           const SizedBox(width: 3),
-          Text(
+          Txt(
             formatNumber(amount),
             style: baloo(14, weight: 700, height: 1.1).tabular,
           ),
@@ -238,10 +239,10 @@ class FlowStrip extends ConsumerWidget {
       maxScaleFactor: 1.3,
       child: Semantics(
         button: true,
-        label:
-            '${formatNumber(g.well.stock)} moonlight becomes dreams, '
-            '${formatNumber(g.porch)} dreams become dreamlight. '
-            'Tap to learn more',
+        label: tr(
+          '{0} moonlight becomes dreams, {1} dreams become dreamlight. Tap to learn more',
+          [formatNumber(g.well.stock), formatNumber(g.porch)],
+        ),
         excludeSemantics: true,
         child: GestureDetector(
           key: const Key('flow-strip'),
@@ -300,8 +301,8 @@ class FlowExplainer extends ConsumerWidget {
     Widget step(Resource r, String station, String text) => ListTile(
       contentPadding: EdgeInsets.zero,
       leading: r.iconWidget(size: 30),
-      title: Text(station, style: baloo(15, weight: 800)),
-      subtitle: Text(text, style: baloo(14, color: Palette.textDim)),
+      title: Txt(station, style: baloo(15, weight: 800)),
+      subtitle: Txt(text, style: baloo(14, color: Palette.textDim)),
       onTap: () => ResourceSheet.open(context, r),
     );
     final perSpin = Economy.basePerCycle(g, 0);
@@ -316,7 +317,7 @@ class FlowExplainer extends ConsumerWidget {
             const LumaPortrait(size: 48, mood: LumaMood.happy),
             const SizedBox(width: 10),
             Expanded(
-              child: Text(
+              child: Txt(
                 'Three steps, again and again: draw, spin, send!',
                 style: baloo(15, weight: 700),
               ),
@@ -332,33 +333,33 @@ class FlowExplainer extends ConsumerWidget {
         step(
           Resource.dreams,
           '2. The Dream Looms',
-          'Tap one to spin: it takes moonlight and makes '
-              '${formatNumber(perSpin)} ${perSpin == 1 ? 'dream' : 'dreams'} '
-              'a spin, left on the porch.',
+          tr(
+            'Tap one to spin: it takes moonlight and makes {0} {1} a spin, left on the porch.',
+            [formatNumber(perSpin), perSpin == 1 ? 'dream' : 'dreams'],
+          ),
         ),
         step(
           Resource.dreamlight,
-          '3. The ${stationName(g, const StationRef(StationId.post))}',
+          tr('3. The {0}', [stationName(g, const StationRef(StationId.post))]),
           'Tap it to send the porch dreams to sleepers. They pay '
-              'dreamlight: the town\'s money.',
+          'dreamlight: the town\'s money.',
         ),
         const SizedBox(height: 6),
         // The owner's question, answered in his words.
-        Text(
+        Txt(
           'What happens if I spin a loom?',
           key: const Key('spin-a-house'),
           style: baloo(15, weight: 800),
         ),
-        Text(
-          'Every house round the well is a loom. A spin takes a little moonlight from the '
-          'well and makes ${formatNumber(perSpin)} '
-          '${perSpin == 1 ? 'dream' : 'dreams'}. They wait on its porch '
-          'until the Post sends them, and every dream sent pays '
-          'dreamlight.',
+        Txt(
+          tr(
+            'Every house round the well is a loom. A spin takes a little moonlight from the well and makes {0} {1}. They wait on its porch until the Post sends them, and every dream sent pays dreamlight.',
+            [formatNumber(perSpin), perSpin == 1 ? 'dream' : 'dreams'],
+          ),
           style: baloo(14),
         ),
         const SizedBox(height: 6),
-        Text(
+        Txt(
           'Spend dreamlight on upgrades (a gold arrow shows over a '
           'building when you can pay; press and hold a building to keep it going or to open its card) and keepers, who do the tapping for you, even while '
           'you are away. The slowest step holds the others back: upgrade '
@@ -366,15 +367,15 @@ class FlowExplainer extends ConsumerWidget {
           style: baloo(14),
         ),
         const SizedBox(height: 10),
-        Text('Everything you collect', style: baloo(15, weight: 800)),
+        Txt('Everything you collect', style: baloo(15, weight: 800)),
         for (final r in Resource.values)
           ListTile(
             key: Key('glossary-${r.name}'),
             dense: true,
             contentPadding: EdgeInsets.zero,
             leading: r.iconWidget(size: 22),
-            title: Text(r.title, style: baloo(14, weight: 700)),
-            subtitle: Text(r.use, style: baloo(14, color: Palette.textDim)),
+            title: Txt(r.title, style: baloo(14, weight: 700)),
+            subtitle: Txt(r.use, style: baloo(14, color: Palette.textDim)),
             onTap: () => ResourceSheet.open(context, r),
           ),
       ],
@@ -391,15 +392,15 @@ class Glossary extends StatelessWidget {
     key: const Key('glossary'),
     crossAxisAlignment: CrossAxisAlignment.stretch,
     children: [
-      Text('Glossary', style: baloo(16, weight: 800)),
+      Txt('Glossary', style: baloo(16, weight: 800)),
       for (final r in Resource.values)
         ListTile(
           key: Key('ask-glossary-${r.name}'),
           dense: true,
           contentPadding: EdgeInsets.zero,
           leading: r.iconWidget(size: 22),
-          title: Text(r.title, style: baloo(14, weight: 700)),
-          subtitle: Text(r.what, style: baloo(14, color: Palette.textDim)),
+          title: Txt(r.title, style: baloo(14, weight: 700)),
+          subtitle: Txt(r.what, style: baloo(14, color: Palette.textDim)),
           onTap: () => ResourceSheet.open(context, r),
         ),
     ],

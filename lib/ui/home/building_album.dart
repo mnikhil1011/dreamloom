@@ -8,6 +8,7 @@ import '../../config/towns.dart';
 import '../../game/model/game_state.dart';
 import '../widgets/common.dart';
 import 'town_map.dart';
+import '../../ui/widgets/txt.dart';
 
 /// One look of a building, for the album.
 typedef BuildingLook = ({String asset, String name, int level});
@@ -22,7 +23,7 @@ class AlbumButton extends StatelessWidget {
   @override
   Widget build(BuildContext context) => IconButton(
     key: const Key('card-album'),
-    tooltip: 'Building album',
+    tooltip: tr('Building album'),
     onPressed: () => showGameSheet<void>(
       context,
       (_) => BuildingAlbum(id: id, level: level),
@@ -108,18 +109,21 @@ class BuildingAlbum extends ConsumerWidget {
           child: SingleChildScrollView(
             child: Column(
               children: [
-                Text(
-                  '$earned of ${all.length} looks earned',
+                Txt(
+                  tr('{0} of {1} looks earned', [earned, all.length]),
                   key: const Key('album-count'),
                   style: baloo(15, weight: 700),
                 ),
                 if (flow)
                   Padding(
                     padding: const EdgeInsets.only(top: 2),
-                    child: Text(
+                    child: Txt(
                       prop == null
                           ? 'Every decoration is up.'
-                          : 'Next decoration at Lv ${prop.level}: a ${prop.name}',
+                          : tr('Next decoration at Lv {0}: a {1}', [
+                              prop.level,
+                              prop.name,
+                            ]),
                       key: const Key('album-prop'),
                       textAlign: TextAlign.center,
                       style: baloo(14, color: Palette.textDim),
@@ -175,17 +179,17 @@ class BuildingAlbum extends ConsumerWidget {
           ),
         ),
         const SizedBox(height: 4),
-        Text(
+        Txt(
           got ? l.name : '???',
           textAlign: TextAlign.center,
           style: baloo(14, weight: 700),
         ),
-        Text(
+        Txt(
           now
               ? 'Now'
               : got
               ? 'Earned'
-              : 'At Lv ${l.level}',
+              : tr('At Lv {0}', [l.level]),
           style: baloo(14, color: now ? Palette.moonGold : Palette.textDim),
         ),
       ],

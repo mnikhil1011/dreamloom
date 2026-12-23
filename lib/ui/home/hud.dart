@@ -19,6 +19,7 @@ import '../widgets/murmur_ticker.dart';
 import 'chip_dismissals.dart';
 import 'home_controller.dart';
 import 'town_map.dart';
+import '../../ui/widgets/txt.dart';
 
 /// One goal chip on the map: its id, what it is about (it comes back
 /// after a close only when this changes), and how it looks.
@@ -203,14 +204,18 @@ class GoalsButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Tooltip(
-    message: 'Goals',
+    message: tr('Goals'),
     child: Semantics(
       button: true,
-      label: [
-        'Goals',
-        if (count > 0) '$count waiting',
-        if (claims > 0) '$claims to claim',
-      ].join(', '),
+      label: trn(
+        trn(
+          [
+            'Goals',
+            if (count > 0) tr('{0} waiting', [count]),
+            if (claims > 0) tr('{0} to claim', [claims]),
+          ].join(', '),
+        ),
+      ),
       excludeSemantics: true,
       child: InkResponse(
         key: const Key('goals-button'),
@@ -242,7 +247,7 @@ class GoalsButton extends StatelessWidget {
                       color: Palette.moonGold,
                     ),
                     if (count > 0)
-                      Text(
+                      Txt(
                         '$count',
                         key: const Key('goals-count'),
                         style: baloo(14, weight: 800),
@@ -275,7 +280,7 @@ class GoalsSheet extends ConsumerWidget {
       children: [
         const SheetTitle('Goals'),
         if (all.isEmpty)
-          Text(
+          Txt(
             'Nothing waiting right now.',
             style: baloo(14, color: Palette.textDim),
           ),
@@ -284,7 +289,7 @@ class GoalsSheet extends ConsumerWidget {
             key: Key('goal-${chip.id}'),
             contentPadding: EdgeInsets.zero,
             leading: Icon(chip.icon, color: chip.color),
-            title: Text(chip.text, style: baloo(15, weight: 700)),
+            title: Txt(chip.text, style: baloo(15, weight: 700)),
             subtitle: chip.progress == null
                 ? null
                 : Padding(
@@ -309,8 +314,8 @@ class GoalsSheet extends ConsumerWidget {
               Icons.campaign_rounded,
               color: Palette.moonGold,
             ),
-            title: Text('Town news', style: baloo(15, weight: 700)),
-            subtitle: Text(
+            title: Txt('Town news', style: baloo(15, weight: 700)),
+            subtitle: Txt(
               Engine.murmur(g, ref.read(gameProvider.notifier).now),
               style: baloo(14, color: Palette.textDim),
             ),
@@ -328,7 +333,7 @@ class GoalsSheet extends ConsumerWidget {
               }
               Navigator.of(context).pop();
             },
-            child: Text('Show on the map', style: baloo(15, weight: 700)),
+            child: Txt('Show on the map', style: baloo(15, weight: 700)),
           ),
         ),
       ],
@@ -345,17 +350,24 @@ String nextUnlockText(GameState g, UnlockProgress next, DateTime now) {
     final rate = Engine.stationRates(g, now).income;
     if (rate > 0 && left / rate < 3600) {
       final secs = (left / rate).ceil();
-      return '$title in ${secs < 60 ? '${secs}s' : formatDuration(Duration(seconds: secs))}';
+      return tr('{0} in {1}', [
+        title,
+        secs < 60 ? '${secs}s' : formatDuration(Duration(seconds: secs)),
+      ]);
     }
-    return '$title: need ${formatNumber(left)}';
+    return tr('{0}: need {1}', [title, formatNumber(left)]);
   }
   if (next.def.need == UnlockNeed.woven) {
     // Counted in spins of the first loom (1.4): "Dream Post: 3 more spins".
     final per = Economy.basePerCycle(g, 0);
     final spins = per > 0 ? (left / per).ceil() : left.ceil();
-    return '$title: $spins more ${spins == 1 ? 'spin' : 'spins'}';
+    return tr('{0}: {1} more {2}', [
+      title,
+      spins,
+      spins == 1 ? 'spin' : 'spins',
+    ]);
   }
-  return '$title: ${next.text.toLowerCase()}';
+  return tr('{0}: {1}', [title, next.text.toLowerCase()]);
 }
 
 /// Luma's one next goal for tonight: the first daily mission not yet
@@ -375,7 +387,7 @@ String? tonightsWish(GameState g) {
     };
     if (!m.done && place != null && !UnlockRules.isOpen(g, place)) continue;
     final text = MissionRules.describe(m);
-    return m.done ? 'Wish granted! Claim it' : 'Wish: $text';
+    return m.done ? 'Wish granted! Claim it' : tr('Wish: {0}', [text]);
   }
   return null;
 }
@@ -438,7 +450,7 @@ class _Chip extends StatelessWidget {
                       mainAxisSize: MainAxisSize.min,
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        Text(
+                        Txt(
                           text,
                           maxLines: 2,
                           overflow: TextOverflow.ellipsis,

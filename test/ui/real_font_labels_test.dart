@@ -40,7 +40,8 @@ void main() {
       double lines(String text) {
         final f = find.text(text).last;
         final p = tester.renderObject<RenderParagraph>(f);
-        return p.size.height / p.getFullHeightForCaret(TextPosition(offset: 0));
+        return p.size.height /
+            p.getFullHeightForCaret(const TextPosition(offset: 0));
       }
 
       for (final label in ['Town', 'Upgrades', 'Keepers', 'Dawn', 'Shop']) {

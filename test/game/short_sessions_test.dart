@@ -180,19 +180,19 @@ void main() {
     });
 
     test('reports add up; the earlier start wins', () {
-      final a = OfflineReport(
+      final a = const OfflineReport(
         awaySeconds: 5,
         creditedSeconds: 5,
         earned: 10,
         startMs: 2000,
-        loomEarned: const [4, 6],
+        loomEarned: [4, 6],
       );
-      final b = OfflineReport(
+      final b = const OfflineReport(
         awaySeconds: 7,
         creditedSeconds: 6,
         earned: 1,
         startMs: 1000,
-        loomEarned: const [1],
+        loomEarned: [1],
       );
       final c = a.plus(b);
       expect(c.awaySeconds, 12);

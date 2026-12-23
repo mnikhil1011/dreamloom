@@ -7,6 +7,7 @@ import '../../config/balance.dart';
 import '../../game/engine/engine.dart';
 import '../../game/model/game_state.dart';
 import '../widgets/common.dart';
+import '../../ui/widgets/txt.dart';
 
 /// Where an achievement is listed.
 enum AchievementCategory {
@@ -188,7 +189,7 @@ class _AchievementsSheetState extends ConsumerState<AchievementsSheet> {
     final items = _items(g, ready);
     Widget chip(_Filter f, String label) => ChoiceChip(
       key: Key('ach-filter-${f.name}'),
-      label: Text(label),
+      label: Txt(label),
       selected: _filter == f,
       onSelected: (_) => setState(() => _filter = f),
       selectedColor: Palette.moonGold.withValues(alpha: 0.35),
@@ -208,8 +209,8 @@ class _AchievementsSheetState extends ConsumerState<AchievementsSheet> {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Text(
-                      '$done of $total done',
+                    Txt(
+                      tr('{0} of {1} done', [done, total]),
                       key: const Key('ach-summary'),
                       style: baloo(14, color: Palette.textDim),
                     ),
@@ -223,9 +224,11 @@ class _AchievementsSheetState extends ConsumerState<AchievementsSheet> {
                 PopButton(
                   key: const Key('ach-claim-all'),
                   minWidth: 72,
-                  semanticLabel: 'Claim all ${ready.length} achievements',
+                  semanticLabel: tr('Claim all {0} achievements', [
+                    ready.length,
+                  ]),
                   onPressed: c.claimAllAchievements,
-                  child: Text('Claim all ${ready.length}'),
+                  child: Txt(tr('Claim all {0}', [ready.length])),
                 ),
               ],
             ],
@@ -236,14 +239,14 @@ class _AchievementsSheetState extends ConsumerState<AchievementsSheet> {
             runSpacing: 4,
             children: [
               chip(_Filter.all, 'All'),
-              chip(_Filter.ready, 'Ready (${ready.length})'),
-              chip(_Filter.done, 'Done ($done)'),
+              chip(_Filter.ready, tr('Ready ({0})', [ready.length])),
+              chip(_Filter.done, tr('Done ({0})', [done])),
             ],
           ),
           if (items.isEmpty)
             Padding(
               padding: const EdgeInsets.all(24),
-              child: Text(
+              child: Txt(
                 _filter == _Filter.ready
                     ? 'Nothing to claim yet. Keep dreaming!'
                     : 'None yet.',
@@ -302,12 +305,12 @@ class _HeaderTile extends StatelessWidget {
         Icon(h.category.icon, size: 18, color: Palette.moonGold),
         const SizedBox(width: 6),
         Expanded(
-          child: Text(
+          child: Txt(
             h.category.label,
             style: baloo(15, weight: 800, color: Palette.moonGold),
           ),
         ),
-        Text('${h.done}/${h.total}', style: baloo(14, color: Palette.textDim)),
+        Txt('${h.done}/${h.total}', style: baloo(14, color: Palette.textDim)),
       ],
     ),
   );
@@ -345,8 +348,8 @@ class _AchievementTile extends StatelessWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text(a.title, style: baloo(15, weight: 700)),
-                Text(
+                Txt(a.title, style: baloo(15, weight: 700)),
+                Txt(
                   Engine.achievementText(a),
                   style: baloo(14, color: Palette.textDim),
                 ),
@@ -367,8 +370,8 @@ class _AchievementTile extends StatelessWidget {
               key: Key('claim-${a.id}'),
               minWidth: 64,
               semanticLabel: a.shards > 0
-                  ? 'Claim ${a.stars} stars and ${a.shards} shards'
-                  : 'Claim ${a.stars} stars',
+                  ? tr('Claim {0} stars and {1} shards', [a.stars, a.shards])
+                  : tr('Claim {0} stars', [a.stars]),
               onPressed: done ? onClaim : null,
               child: Text.rich(
                 TextSpan(
@@ -408,7 +411,10 @@ class _RungDots extends StatelessWidget {
     runSpacing: 3,
     crossAxisAlignment: WrapCrossAlignment.center,
     children: [
-      Text('Tier $rung of $rungs', style: baloo(14, color: Palette.textDim)),
+      Txt(
+        tr('Tier {0} of {1}', [rung, rungs]),
+        style: baloo(14, color: Palette.textDim),
+      ),
       Wrap(
         spacing: 3,
         runSpacing: 3,

@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../app/theme.dart';
 import 'luma_lessons.dart';
+import '../../ui/widgets/txt.dart';
 
 /// Luma's portraits (1100 ppu renders, front view).
 const lumaPortraitAsset = 'assets/3d/webp/luma/luma_portrait.webp';
@@ -115,16 +116,16 @@ class _TypewriterState extends State<Typewriter>
     final n = (widget.text.length * _c.value).round();
     // The hidden rest keeps the bubble's size steady while typing.
     return Semantics(
-      label: widget.text,
+      label: trn(widget.text),
       liveRegion: true,
       excludeSemantics: true,
       child: Text.rich(
         TextSpan(
           style: widget.style,
           children: [
-            TextSpan(text: widget.text.substring(0, n)),
+            TextSpan(text: tr(widget.text.substring(0, n))),
             TextSpan(
-              text: widget.text.substring(n),
+              text: tr(widget.text.substring(n)),
               style: const TextStyle(color: Color(0x00000000)),
             ),
           ],

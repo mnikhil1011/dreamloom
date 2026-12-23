@@ -7,6 +7,7 @@ import '../../app/theme.dart';
 import '../../config/balance.dart';
 import '../../game/engine/engine.dart';
 import '../widgets/common.dart';
+import '../../ui/widgets/txt.dart';
 
 /// Asks the invite server for a code again.
 class _RetryCode extends ConsumerStatefulWidget {
@@ -31,7 +32,7 @@ class _RetryCodeState extends ConsumerState<_RetryCode> {
             await ref.read(gameProvider.notifier).retryInviteCode();
             if (mounted) setState(() => _busy = false);
           },
-    child: Text(_busy ? 'Trying…' : 'Retry'),
+    child: Txt(_busy ? 'Trying…' : 'Retry'),
   );
 }
 
@@ -53,10 +54,14 @@ class FriendsSheet extends ConsumerWidget {
           child: ListView(
             shrinkWrap: true,
             children: [
-              Text(
-                'When a friend you invite reaches their first Dawn, you both '
-                'get ${Balance.inviterStarsPerFriend} stars, and they get a '
-                '${Balance.inviteeBoostHours.toInt()}-hour boost.',
+              Txt(
+                tr(
+                  'When a friend you invite reaches their first Dawn, you both get {0} stars, and they get a {1}-hour boost.',
+                  [
+                    Balance.inviterStarsPerFriend,
+                    Balance.inviteeBoostHours.toInt(),
+                  ],
+                ),
                 style: baloo(14),
               ),
               const SizedBox(height: 12),
@@ -68,7 +73,7 @@ class FriendsSheet extends ConsumerWidget {
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          Text(
+                          Txt(
                             'Your code',
                             style: baloo(14, color: Palette.textDim),
                           ),
@@ -83,7 +88,7 @@ class FriendsSheet extends ConsumerWidget {
                               ),
                             )
                           else
-                            Text(
+                            Txt(
                               'You need to be online once to get a code.',
                               key: const Key('my-code'),
                               style: baloo(15, weight: 700),
@@ -93,7 +98,7 @@ class FriendsSheet extends ConsumerWidget {
                     ),
                     if (code != null)
                       IconButton(
-                        tooltip: 'Copy code',
+                        tooltip: tr('Copy code'),
                         onPressed: () =>
                             Clipboard.setData(ClipboardData(text: code)),
                         icon: const Icon(Icons.copy_rounded),
@@ -108,24 +113,29 @@ class FriendsSheet extends ConsumerWidget {
                 child: PopButton(
                   key: const Key('share-invite'),
                   onPressed: c.shareInvite,
-                  child: const Text('Share invite'),
+                  child: const Txt('Share invite'),
                 ),
               ),
               const SizedBox(height: 14),
-              Text(
-                'Friends who reached Dawn: ${inv.friendsQualified}',
+              Txt(
+                tr('Friends who reached Dawn: {0}', [inv.friendsQualified]),
                 key: const Key('friends-count'),
                 style: baloo(15, weight: 700),
               ),
               if (inv.appliedCode != null)
-                Text(
+                Txt(
                   g.invite.inviteeGiftClaimed
-                      ? 'You joined with ${inv.appliedCode}. Gift received!'
-                      : 'You joined with ${inv.appliedCode}. Reach your first Dawn to unlock your gift.',
+                      ? tr('You joined with {0}. Gift received!', [
+                          inv.appliedCode,
+                        ])
+                      : tr(
+                          'You joined with {0}. Reach your first Dawn to unlock your gift.',
+                          [inv.appliedCode],
+                        ),
                   style: baloo(14, color: Palette.textDim),
                 ),
               const SizedBox(height: 10),
-              Text('Reward ladder', style: baloo(15, weight: 700)),
+              Txt('Reward ladder', style: baloo(15, weight: 700)),
               const SizedBox(height: 4),
               for (final t in Balance.inviteLadder)
                 Padding(
@@ -142,20 +152,28 @@ class FriendsSheet extends ConsumerWidget {
                       const SizedBox(width: 8),
                       SizedBox(
                         width: 72,
-                        child: Text(
-                          '${t.friends} friend${t.friends == 1 ? '' : 's'}',
+                        child: Txt(
+                          tr('{0} friend{1}', [
+                            t.friends,
+                            t.friends == 1 ? '' : 's',
+                          ]),
                           style: baloo(14, weight: 700),
                         ),
                       ),
-                      Expanded(child: Text(t.label, style: baloo(14))),
+                      Expanded(child: Txt(t.label, style: baloo(14))),
                     ],
                   ),
                 ),
               const SizedBox(height: 6),
-              Text(
-                'After ${Balance.inviteLadder.last.friends} friends, each new one gives '
-                '${Balance.inviteExtraStarsAfterLadder} stars, up to '
-                '${Balance.inviteMaxFriends}. Rewards are in-game only.',
+              Txt(
+                tr(
+                  'After {0} friends, each new one gives {1} stars, up to {2}. Rewards are in-game only.',
+                  [
+                    Balance.inviteLadder.last.friends,
+                    Balance.inviteExtraStarsAfterLadder,
+                    Balance.inviteMaxFriends,
+                  ],
+                ),
                 style: baloo(14, color: Palette.textDim),
               ),
               if (Engine.isAmbassador(g))
@@ -165,7 +183,7 @@ class FriendsSheet extends ConsumerWidget {
                     TextSpan(
                       children: [
                         iconSpan('cur_star', size: 18),
-                        const TextSpan(text: ' Dream Ambassador '),
+                        TextSpan(text: tr(' Dream Ambassador ')),
                         iconSpan('cur_star', size: 18),
                       ],
                     ),

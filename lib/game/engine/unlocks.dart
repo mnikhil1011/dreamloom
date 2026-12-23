@@ -7,6 +7,7 @@ import '../../core/number_format.dart';
 import '../model/game_state.dart';
 import 'economy.dart';
 import 'perks.dart';
+import '../../core/i18n.dart';
 
 /// What the next unlock needs, for the UI's teaser.
 class UnlockProgress {
@@ -25,11 +26,12 @@ class UnlockProgress {
     final left = math.max(0.0, need - have);
     return switch (def.need) {
       UnlockNeed.none => 'Open now',
-      UnlockNeed.woven => 'Spin ${formatNumber(left)} more dreams',
-      UnlockNeed.earned => 'Earn ${formatNumber(left)} more dreamlight',
-      UnlockNeed.dawns => 'Greet ${left.ceil()} more Dawns',
-      UnlockNeed.firstDawn =>
-        'Earn enough for ${Balance.dawnMinGain} moonstones at Dawn',
+      UnlockNeed.woven => tr('Spin {0} more dreams', [formatNumber(left)]),
+      UnlockNeed.earned => tr('Earn {0} more dreamlight', [formatNumber(left)]),
+      UnlockNeed.dawns => tr('Greet {0} more Dawns', [left.ceil()]),
+      UnlockNeed.firstDawn => tr('Earn enough for {0} moonstones at Dawn', [
+        Balance.dawnMinGain,
+      ]),
     };
   }
 }

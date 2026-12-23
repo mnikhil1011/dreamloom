@@ -17,6 +17,7 @@ import 'breakdown.dart';
 import 'building_album.dart';
 import 'minigame_entry.dart';
 import 'resources.dart';
+import '../../ui/widgets/txt.dart';
 
 /// What the station panel shows: a station, one loom, or the Request
 /// Board.
@@ -103,17 +104,17 @@ String skillName(StationId id) => switch (id) {
 String _flowName(GameState g, StationId id) => switch (id) {
   StationId.well => 'The Moon Well',
   StationId.looms => 'The looms',
-  _ => 'The ${stationName(g, StationRef(id))}',
+  _ => tr('The {0}', [stationName(g, StationRef(id))]),
 };
 
 /// The tip on the slowest step's own card.
 String slowingYouText(String name, {bool plural = false}) => plural
-    ? '$name are slowing you: upgrade them!'
-    : '$name is slowing you: upgrade it!';
+    ? tr('{0} are slowing you: upgrade them!', [name])
+    : tr('{0} is slowing you: upgrade it!', [name]);
 
 /// The tip on the other cards.
 String slowestStepText(String name, {bool plural = false}) =>
-    '$name ${plural ? 'are' : 'is'} the slowest step.';
+    tr('{0} {1} the slowest step.', [name, plural ? 'are' : 'is']);
 
 /// The card for [selected]: level, rate, the bottleneck, its keeper and
 /// skill, and upgrades. [onGo] moves the panel to another station (the
@@ -143,31 +144,31 @@ class StationCard extends ConsumerWidget {
       case _ when r.board:
         body.add(const CommissionPanel());
       case StationId.well:
-        level = 'Lv ${StationRules.level(g, StationId.well)}';
+        level = tr('Lv {0}', [StationRules.level(g, StationId.well)]);
         body.addAll(_well(context, g, c, rates));
       case StationId.looms:
         final l = g.looms[r.loom];
-        level = l.owned ? 'Lv ${l.level}' : null;
+        level = l.owned ? tr('Lv {0}', [l.level]) : null;
         body.addAll(_loom(context, g, c, rates, r.loom));
       case StationId.post:
-        level = 'Lv ${StationRules.level(g, StationId.post)}';
+        level = tr('Lv {0}', [StationRules.level(g, StationId.post)]);
         body.addAll(_post(context, g, c, rates));
       case StationId.lantern:
-        level = 'Lv ${StationRules.level(g, StationId.lantern)}';
+        level = tr('Lv {0}', [StationRules.level(g, StationId.lantern)]);
         body.addAll(_lantern(g, c));
       case StationId.works:
         body.addAll(_works(g, c, now));
       case StationId.boulevard:
-        level = 'Lv ${StationRules.level(g, StationId.boulevard)}';
+        level = tr('Lv {0}', [StationRules.level(g, StationId.boulevard)]);
         body.addAll(_townStation(g, c, StationId.boulevard));
       case StationId.market:
-        level = 'Lv ${StationRules.level(g, StationId.market)}';
+        level = tr('Lv {0}', [StationRules.level(g, StationId.market)]);
         body.addAll(_market(g, c, now));
       case StationId.library:
-        level = 'Lv ${StationRules.level(g, StationId.library)}';
+        level = tr('Lv {0}', [StationRules.level(g, StationId.library)]);
         body.addAll(_library(g, c, now));
       case StationId.edge:
-        level = 'Lv ${StationRules.level(g, StationId.edge)}';
+        level = tr('Lv {0}', [StationRules.level(g, StationId.edge)]);
         body.addAll(_edge(context, ref, g));
       case StationId.gate:
         body.addAll(_gate(g, c));
@@ -184,7 +185,7 @@ class StationCard extends ConsumerWidget {
                 TextSpan(
                   children: [
                     TextSpan(
-                      text: stationName(g, r),
+                      text: tr(stationName(g, r)),
                       style: baloo(19, weight: 800),
                     ),
                     if (level != null)
@@ -199,7 +200,7 @@ class StationCard extends ConsumerWidget {
             ),
             IconButton(
               key: const Key('card-close'),
-              tooltip: 'Close',
+              tooltip: tr('Close'),
               onPressed: onClose,
               icon: const Icon(Icons.close_rounded, color: Palette.textDim),
             ),
@@ -217,7 +218,7 @@ class StationCard extends ConsumerWidget {
                 c.setTab(HomeTabs.upgrades);
               },
               icon: const Icon(Icons.auto_awesome_rounded, size: 18),
-              label: Text('See its boosts', style: baloo(14, weight: 700)),
+              label: Txt('See its boosts', style: baloo(14, weight: 700)),
             ),
           ),
       ],
@@ -281,16 +282,17 @@ class StationCard extends ConsumerWidget {
     return [
       TakesMakes(
         takes: 'nothing',
-        makes:
-            '${formatNumber(Pipeline.wellRate(g) * Stations.wellCycleSeconds)} moonlight a draw',
+        makes: tr('{0} moonlight a draw', [
+          formatNumber(Pipeline.wellRate(g) * Stations.wellCycleSeconds),
+        ]),
       ),
       NextLook(
         id: StationId.well,
         level: StationRules.level(g, StationId.well),
       ),
       _Stat(
-        'Draws ${formatRate(rates.well)} moonlight/s',
-        'Bucket ${formatNumber(w.stock)} / ${formatNumber(cap)}',
+        tr('Draws {0} moonlight/s', [formatRate(rates.well)]),
+        tr('Bucket {0} / {1}', [formatNumber(w.stock), formatNumber(cap)]),
         of: selected,
         resource: Resource.moonlight,
       ),
@@ -318,10 +320,12 @@ class StationCard extends ConsumerWidget {
     );
     final a = Engine.stationRates(g, now), b = Engine.stationRates(up, now);
     return switch (id) {
-      StationId.well =>
-        '+${formatRate(math.max(0, b.well - a.well))} moonlight/s',
-      StationId.post =>
-        '+${formatRate(math.max(0, b.post - a.post))} dreams/s delivered',
+      StationId.well => tr('+{0} moonlight/s', [
+        formatRate(math.max(0, b.well - a.well)),
+      ]),
+      StationId.post => tr('+{0} dreams/s delivered', [
+        formatRate(math.max(0, b.post - a.post)),
+      ]),
       _ => '',
     };
   }
@@ -339,9 +343,11 @@ class StationCard extends ConsumerWidget {
       final cost = Engine.costFor(g, i, BuyMode.x1);
       final prev = i == 0 || g.looms[i - 1].owned;
       return [
-        Text(
+        Txt(
           prev
-              ? 'An empty plot. Build a loom here to spin ${def.name.toLowerCase()}.'
+              ? tr('An empty plot. Build a loom here to spin {0}.', [
+                  def.name.toLowerCase(),
+                ])
               : 'Build the loom before this one first.',
           style: baloo(14, color: Palette.textDim),
         ),
@@ -351,7 +357,7 @@ class StationCard extends ConsumerWidget {
             key: const Key('card-build'),
             maxWidth: 220,
             label: 'Build',
-            semanticLabel: 'Build the ${def.title}',
+            semanticLabel: tr('Build the {0}', [def.title]),
             cost: cost,
             have: g.dreamlight,
             format: (v) => Economy.format(v, g),
@@ -367,14 +373,16 @@ class StationCard extends ConsumerWidget {
     return [
       TakesMakes(
         takes: 'moonlight',
-        makes:
-            '${formatNumber(perSpin)} ${perSpin == 1 ? 'dream' : 'dreams'} a spin',
+        makes: tr('{0} {1} a spin', [
+          formatNumber(perSpin),
+          perSpin == 1 ? 'dream' : 'dreams',
+        ]),
       ),
       NextLook(id: StationId.looms, level: l.level),
       _Stat(
-        'Spins ${formatRate(rate)} dreams/s',
+        tr('Spins {0} dreams/s', [formatRate(rate)]),
         l.hasHelper
-            ? '${def.helperName} spins it for you'
+            ? tr('{0} spins it for you', [def.helperName])
             : (l.running ? 'Spinning…' : 'Tap the loom to spin'),
         of: selected,
         resource: Resource.dreams,
@@ -422,7 +430,7 @@ class StationCard extends ConsumerWidget {
                 child: BuyButton(
                   key: const Key('card-hire'),
                   label: 'Hire',
-                  semanticLabel: 'Hire ${def.helperName}',
+                  semanticLabel: tr('Hire {0}', [def.helperName]),
                   cost: Economy.helperCostFor(g, i),
                   have: g.dreamlight,
                   format: (v) => Economy.format(v, g),
@@ -436,12 +444,12 @@ class StationCard extends ConsumerWidget {
       _skillRow(g, c, StationId.looms),
       if (upCost != null)
         _Row(
-          title: '${def.title} boost ${'I' * (l.upgrades + 1)}',
-          subtitle: 'Once a night: x2 ${def.name.toLowerCase()}',
+          title: tr('{0} boost {1}', [def.title, 'I' * (l.upgrades + 1)]),
+          subtitle: tr('Once a night: x2 {0}', [def.name.toLowerCase()]),
           trailing: BuyButton(
             key: const Key('card-loom-upgrade'),
             label: 'Boost',
-            semanticLabel: 'Boost the ${def.title}',
+            semanticLabel: tr('Boost the {0}', [def.title]),
             cost: upCost,
             have: g.dreamlight,
             format: (v) => Economy.format(v, g),
@@ -462,8 +470,8 @@ class StationCard extends ConsumerWidget {
         ? 50
         : null;
     return [
-      if (storey != null) 'New storey at Lv $storey',
-      if (next != null) 'faster at Lv $next',
+      if (storey != null) tr('New storey at Lv {0}', [storey]),
+      if (next != null) tr('faster at Lv {0}', [next]),
     ].join(' · ');
   }
 
@@ -476,7 +484,7 @@ class StationCard extends ConsumerWidget {
       key: const Key('card-level-up'),
       color: Palette.aurora[1],
       onPressed: () => c.levelUpCard(loomId),
-      child: Text(info.promote ? 'Promote' : 'Level up'),
+      child: Txt(info.promote ? 'Promote' : 'Level up'),
     );
   }
 
@@ -490,8 +498,10 @@ class StationCard extends ConsumerWidget {
     if (!Pipeline.postOpen(g)) {
       final next = Engine.nextUnlock(g);
       return [
-        Text(
-          'The Dream Post opens soon. ${next?.def.id == 'post' ? next!.text : ''}',
+        Txt(
+          tr('The Dream Post opens soon. {0}', [
+            next?.def.id == 'post' ? next!.text : '',
+          ]),
           style: baloo(14, color: Palette.textDim),
         ),
       ];
@@ -500,7 +510,7 @@ class StationCard extends ConsumerWidget {
     final speedCost = StationRules.speedCost(g);
     return [
       TakesMakes(
-        takes: '${formatNumber(Pipeline.roundLoad(g))} dreams a round',
+        takes: tr('{0} dreams a round', [formatNumber(Pipeline.roundLoad(g))]),
         makes: 'dreamlight',
       ),
       NextLook(
@@ -508,8 +518,11 @@ class StationCard extends ConsumerWidget {
         level: StationRules.level(g, StationId.post),
       ),
       _Stat(
-        'Delivers ${formatRate(rates.post)} dreams/s',
-        'Porches ${formatNumber(g.porch)} waiting · ${Pipeline.carriers(g)} carriers',
+        tr('Delivers {0} dreams/s', [formatRate(rates.post)]),
+        tr('Porches {0} waiting · {1} carriers', [
+          formatNumber(g.porch),
+          Pipeline.carriers(g),
+        ]),
         of: selected,
         resource: Resource.dreamlight,
       ),
@@ -567,12 +580,12 @@ class StationCard extends ConsumerWidget {
     if (st.keeper) {
       final train = StationRules.trainCost(g, id);
       return _Row(
-        title: '$name · Lv ${st.keeperLevel}',
+        title: tr('{0} · Lv {1}', [name, st.keeperLevel]),
         subtitle: 'Runs it for you, even while away',
         trailing: BuyButton(
           key: const Key('card-train'),
           label: 'Train',
-          semanticLabel: 'Train the $name',
+          semanticLabel: tr('Train the {0}', [name]),
           cost: train,
           have: g.dreamlight,
           format: (v) => Economy.format(v, g),
@@ -586,13 +599,13 @@ class StationCard extends ConsumerWidget {
       title: name,
       subtitle: available
           ? 'Hire them to run it without taps'
-          : 'Not hiring yet: ${Engine.nextUnlock(g)?.text ?? 'soon'}',
+          : tr('Not hiring yet: {0}', [Engine.nextUnlock(g)?.text ?? 'soon']),
       trailing: GuideTarget(
         kind: 'hire',
         child: BuyButton(
           key: const Key('card-hire'),
           label: 'Hire',
-          semanticLabel: 'Hire the $name',
+          semanticLabel: tr('Hire the {0}', [name]),
           cost: cost ?? 0,
           have: g.dreamlight,
           format: (v) => Economy.format(v, g),
@@ -622,8 +635,10 @@ class StationCard extends ConsumerWidget {
         ),
       ),
       _Stat(
-        '$n of $max lanterns lit and ready',
-        'A lantern doubles a station for ${Stations.lanternSeconds.round()} s',
+        tr('{0} of {1} lanterns lit and ready', [n, max]),
+        tr('A lantern doubles a station for {0} s', [
+          Stations.lanternSeconds.round(),
+        ]),
       ),
       const SizedBox(height: 6),
       Wrap(
@@ -635,9 +650,9 @@ class StationCard extends ConsumerWidget {
             PopButton(
               key: Key('card-lantern-${id.name}'),
               color: const Color(0xFFFFC46B),
-              semanticLabel: 'Light a lantern at ${_flowName(g, id)}',
+              semanticLabel: tr('Light a lantern at {0}', [_flowName(g, id)]),
               onPressed: n > 0 ? () => c.lightLantern(id) : null,
-              child: Text(switch (id) {
+              child: Txt(switch (id) {
                 StationId.well => 'Well',
                 StationId.looms => 'Looms',
                 _ => 'Post',
@@ -664,9 +679,12 @@ class StationCard extends ConsumerWidget {
       Machine.ribboner => 'Ribboner',
     };
     String what(Machine m) => switch (m) {
-      Machine.polisher =>
-        'x${Pipeline.polish(g).toStringAsFixed(2)} dream value',
-      Machine.bottler => 'x${Pipeline.bottle(g).toStringAsFixed(2)} per round',
+      Machine.polisher => tr('x{0} dream value', [
+        Pipeline.polish(g).toStringAsFixed(2),
+      ]),
+      Machine.bottler => tr('x{0} per round', [
+        Pipeline.bottle(g).toStringAsFixed(2),
+      ]),
       Machine.ribboner => 'Ties helper cards as dreams pass',
     };
     return [
@@ -681,7 +699,9 @@ class StationCard extends ConsumerWidget {
         w.keeper
             ? 'The Foreman keeps the line running'
             : running
-            ? 'The line is running (${((w.runEndMs - ms) / 1000).ceil()} s)'
+            ? tr('The line is running ({0} s)', [
+                ((w.runEndMs - ms) / 1000).ceil(),
+              ])
             : 'The line is idle: run it!',
         'Dreams ride the belt through every machine',
       ),
@@ -693,14 +713,14 @@ class StationCard extends ConsumerWidget {
         ),
       for (final m in Machine.values)
         _Row(
-          title: '${name(m)} · Lv ${w.track(m)}',
+          title: tr('{0} · Lv {1}', [name(m), w.track(m)]),
           subtitle: what(m),
           trailing: () {
             final cost = StationRules.machineCost(g, m);
             return BuyButton(
               key: Key('card-machine-${m.name}'),
               label: 'Upgrade',
-              semanticLabel: 'Upgrade the ${name(m)}',
+              semanticLabel: tr('Upgrade the {0}', [name(m)]),
               cost: cost,
               have: g.dreamlight,
               format: (v) => Economy.format(v, g),
@@ -719,7 +739,7 @@ class StationCard extends ConsumerWidget {
       _ => '',
     };
     return [
-      Text(text, style: baloo(14, color: Palette.textDim)),
+      Txt(text, style: baloo(14, color: Palette.textDim)),
       const SizedBox(height: 6),
       _keeperRow(g, c, id),
       _StationUpgrade(id: id, effect: 'Bigger tips', modes: const [BuyMode.x1]),
@@ -732,7 +752,7 @@ class StationCard extends ConsumerWidget {
     final period = Pipeline.pricePeriod(ms);
     final best = Pipeline.bestKind(g, ms);
     return [
-      Text(
+      Txt(
         'Prices drift. Feature the dream in demand.',
         style: baloo(14, color: Palette.textDim),
       ),
@@ -747,10 +767,12 @@ class StationCard extends ConsumerWidget {
                 key: Key('card-feature-$i'),
                 selected: featured == i,
                 onSelected: (_) => c.setFeatured(i),
-                label: Text(
-                  '${Engine.loomDef(g, i).name} '
-                  'x${Pipeline.priceOf(g, i, period).toStringAsFixed(2)}'
-                  '${i == best ? ' (best)' : ''}',
+                label: Txt(
+                  tr('{0} x{1}{2}', [
+                    Engine.loomDef(g, i).name,
+                    Pipeline.priceOf(g, i, period).toStringAsFixed(2),
+                    i == best ? ' (best)' : '',
+                  ]),
                   style: baloo(14, weight: 700),
                 ),
               ),
@@ -773,8 +795,17 @@ class StationCard extends ConsumerWidget {
     return [
       if (res.running) ...[
         _Stat(
-          'Researching ${Research.byId[res.activeId]?.name ?? ''}',
-          '${formatDuration(Duration(milliseconds: math.max(0, res.endMs - now.millisecondsSinceEpoch)))} left',
+          tr('Researching {0}', [Research.byId[res.activeId]?.name ?? '']),
+          tr('{0} left', [
+            formatDuration(
+              Duration(
+                milliseconds: math.max(
+                  0,
+                  res.endMs - now.millisecondsSinceEpoch,
+                ),
+              ),
+            ),
+          ]),
         ),
         SoftBar(value: StationRules.researchProgress(g, now)),
         if (rush != null)
@@ -783,23 +814,27 @@ class StationCard extends ConsumerWidget {
             child: TextButton(
               key: const Key('card-rush'),
               onPressed: g.stars >= rush ? c.rushResearch : null,
-              child: Text('Finish now: $rush stars'),
+              child: Txt(tr('Finish now: {0} stars', [rush])),
             ),
           ),
       ] else
-        Text(
+        Txt(
           'Choose what to study next. Research runs in real time.',
           style: baloo(14, color: Palette.textDim),
         ),
       for (final r in list.take(6))
         _Row(
           title: r.name,
-          subtitle:
-              '${r.description} · ${formatDuration(Duration(minutes: StationRules.researchMinutes(g, r).round()))}',
+          subtitle: tr('{0} · {1}', [
+            r.description,
+            formatDuration(
+              Duration(minutes: StationRules.researchMinutes(g, r).round()),
+            ),
+          ]),
           trailing: BuyButton(
             key: Key('card-research-${r.id}'),
             label: 'Study',
-            semanticLabel: 'Study ${r.name}',
+            semanticLabel: tr('Study {0}', [r.name]),
             cost: r.cost,
             have: g.dreamlight,
             format: (v) => Economy.format(v, g),
@@ -819,7 +854,7 @@ class StationCard extends ConsumerWidget {
   List<Widget> _edge(BuildContext context, WidgetRef ref, GameState g) {
     final c = ref.read(gameProvider.notifier);
     return [
-      Text(
+      Txt(
         'Mist creatures creep in from here. Chase them off for shards.',
         style: baloo(14, color: Palette.textDim),
       ),
@@ -834,21 +869,21 @@ class StationCard extends ConsumerWidget {
             color: Palette.aurora[1],
             maxWidth: 150,
             onPressed: () => openTownMinigame(context, ref, 'nightmare_run'),
-            child: const Text('Watchtower'),
+            child: const Txt('Watchtower'),
           ),
           PopButton(
             key: const Key('card-lab'),
             color: Palette.aurora[2],
             maxWidth: 150,
             onPressed: () => openTownMinigame(context, ref, 'bottle'),
-            child: const Text('Nightmare Lab'),
+            child: const Txt('Nightmare Lab'),
           ),
           PopButton(
             key: const Key('card-nook'),
             color: Palette.aurora[0],
             maxWidth: 150,
             onPressed: () => openTownNook(context, ref),
-            child: const Text('Companion Nook'),
+            child: const Txt('Companion Nook'),
           ),
         ],
       ),
@@ -865,9 +900,11 @@ class StationCard extends ConsumerWidget {
   List<Widget> _gate(GameState g, GameController c) {
     final can = Economy.canDawn(g);
     return [
-      Text(
+      Txt(
         can
-            ? 'The runes glow. Greet the Dawn for ${Economy.dawnGain(g)} moonstones!'
+            ? tr('The runes glow. Greet the Dawn for {0} moonstones!', [
+                Economy.dawnGain(g),
+              ])
             : 'The gate waits for the dawn. Keep weaving.',
         style: baloo(14),
       ),
@@ -877,7 +914,7 @@ class StationCard extends ConsumerWidget {
           key: const Key('card-dawn'),
           maxWidth: 220,
           onPressed: () => c.setTab(HomeTabs.dawn),
-          child: const Text('Open Dawn'),
+          child: const Txt('Open Dawn'),
         ),
       ),
     ];
@@ -918,7 +955,7 @@ class ShowOnMap extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) => IconButton(
     key: Key('show-${station.spriteId}'),
-    tooltip: 'Show on map',
+    tooltip: tr('Show on map'),
     onPressed: () => ref.read(mapRequestProvider.notifier).show(station),
     icon: const Icon(Icons.map_rounded, color: Palette.moonGold),
   );
@@ -955,10 +992,16 @@ class SkillButton extends ConsumerWidget {
     return _Row(
       title: skillName(station),
       subtitle: active
-          ? 'x${mult.toStringAsFixed(1)} for ${((st.skillEndMs - ms) / 1000).ceil()} s more!'
+          ? tr('x{0} for {1} s more!', [
+              mult.toStringAsFixed(1),
+              ((st.skillEndMs - ms) / 1000).ceil(),
+            ])
           : ready
-          ? 'x${mult.toStringAsFixed(1)} for ${Pipeline.skillSeconds(g).round()} s'
-          : 'Recharging: ${formatDuration(left)}',
+          ? tr('x{0} for {1} s', [
+              mult.toStringAsFixed(1),
+              Pipeline.skillSeconds(g).round(),
+            ])
+          : tr('Recharging: {0}', [formatDuration(left)]),
       trailing: SizedBox(
         width: 88,
         height: 48,
@@ -981,9 +1024,9 @@ class SkillButton extends ConsumerWidget {
                 key: const Key('card-skill'),
                 minWidth: 84,
                 color: Palette.aurora[0],
-                semanticLabel: 'Use ${skillName(station)}',
+                semanticLabel: tr('Use {0}', [skillName(station)]),
                 onPressed: () => c.useKeeperSkill(station),
-                child: const Text('Use!'),
+                child: const Txt('Use!'),
               )
             else
               Icon(
@@ -1017,7 +1060,7 @@ class _StationUpgrade extends ConsumerWidget {
     if (StationRules.levelCost(g, id) == null) {
       return Padding(
         padding: const EdgeInsets.only(top: 8),
-        child: Text(
+        child: Txt(
           'Fully upgraded!',
           textAlign: TextAlign.center,
           style: baloo(14, weight: 700, color: Palette.moonGold),
@@ -1079,10 +1122,10 @@ class _BuyRow extends StatelessWidget {
                 size: 20,
               ),
               const SizedBox(width: 4),
-              Text('Upgrade', style: baloo(15, weight: 800)),
+              Txt('Upgrade', style: baloo(15, weight: 800)),
               const SizedBox(width: 8),
               Expanded(
-                child: Text(
+                child: Txt(
                   effect,
                   key: const Key('card-effect'),
                   style: baloo(14, color: Palette.textDim),
@@ -1105,14 +1148,14 @@ class _BuyRow extends StatelessWidget {
                       // Max names the level it reaches before you press.
                       label: m == BuyMode.max
                           ? (n > 0 && onTap != null
-                                ? 'Max → Lv ${level + n}'
+                                ? tr('Max → Lv {0}', [level + n])
                                 : 'Max')
                           : m.name,
                       semanticLabel: m == BuyMode.max
                           ? (n > 0
-                                ? 'Upgrade to level ${level + n}'
+                                ? tr('Upgrade to level {0}', [level + n])
                                 : 'Upgrade as much as you can')
-                          : 'Upgrade ${m.name}',
+                          : tr('Upgrade {0}', [m.name]),
                       // With nothing affordable Max costs what x1 costs.
                       cost: n > 0 ? cost : options.first.$3,
                       have: have,
@@ -1152,7 +1195,7 @@ class _Stat extends StatelessWidget {
     return Semantics(
       container: true,
       button: true,
-      hint: 'Shows where this number comes from',
+      hint: tr('Shows where this number comes from'),
       child: InkWell(
         key: const Key('card-stat'),
         borderRadius: BorderRadius.circular(10),
@@ -1174,7 +1217,7 @@ class _Stat extends StatelessWidget {
         Row(
           children: [
             Flexible(
-              child: Text(
+              child: Txt(
                 main,
                 key: const Key('card-rate'),
                 style: baloo(15, weight: 700).tabular,
@@ -1190,7 +1233,7 @@ class _Stat extends StatelessWidget {
             ],
           ],
         ),
-        Text(sub, style: baloo(14, color: Palette.textDim)),
+        Txt(sub, style: baloo(14, color: Palette.textDim)),
       ],
     ),
   );
@@ -1224,13 +1267,13 @@ class _Banner extends StatelessWidget {
         Icon(icon, color: color, size: 20),
         const SizedBox(width: 8),
         Expanded(
-          child: Text(text, style: baloo(14, weight: 700, color: color)),
+          child: Txt(text, style: baloo(14, weight: 700, color: color)),
         ),
         if (action != null)
           TextButton(
             key: const Key('card-go'),
             onPressed: action!.$2,
-            child: Text(action!.$1, style: baloo(14, weight: 800)),
+            child: Txt(action!.$1, style: baloo(14, weight: 800)),
           ),
       ],
     ),
@@ -1255,7 +1298,7 @@ class _ActButton extends StatelessWidget {
       key: const Key('card-act'),
       onPressed: onPressed,
       icon: Icon(icon),
-      label: Text(
+      label: Txt(
         label,
         style: baloo(
           15,
@@ -1284,8 +1327,8 @@ class _Row extends StatelessWidget {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Text(title, style: baloo(14, weight: 700)),
-              Text(subtitle, style: baloo(14, color: Palette.textDim)),
+              Txt(title, style: baloo(14, weight: 700)),
+              Txt(subtitle, style: baloo(14, color: Palette.textDim)),
             ],
           ),
         ),
@@ -1417,9 +1460,9 @@ class PeekCard extends ConsumerWidget {
     if (r.board) return null;
     return switch (r.station) {
       StationId.looms =>
-        g.looms[r.loom].owned ? 'Lv ${g.looms[r.loom].level}' : null,
+        g.looms[r.loom].owned ? tr('Lv {0}', [g.looms[r.loom].level]) : null,
       StationId.works || StationId.gate => null,
-      _ => 'Lv ${StationRules.level(g, r.station)}',
+      _ => tr('Lv {0}', [StationRules.level(g, r.station)]),
     };
   }
 
@@ -1442,7 +1485,7 @@ class PeekCard extends ConsumerWidget {
             const SizedBox(width: 4),
             IconButton(
               key: const Key('panel-full'),
-              tooltip: 'Show the whole card',
+              tooltip: tr('Show the whole card'),
               onPressed: onGrow,
               icon: const Icon(
                 Icons.keyboard_arrow_up_rounded,
@@ -1454,7 +1497,7 @@ class PeekCard extends ConsumerWidget {
                 mainAxisAlignment: MainAxisAlignment.center,
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Text(
+                  Txt(
                     stationName(g, r),
                     key: const Key('card-title'),
                     maxLines: 1,
@@ -1462,7 +1505,7 @@ class PeekCard extends ConsumerWidget {
                     style: baloo(16, weight: 800),
                   ),
                   if (level != null)
-                    Text(
+                    Txt(
                       level,
                       maxLines: 1,
                       style: baloo(14, weight: 700, color: Palette.moonGold),
@@ -1487,7 +1530,7 @@ class PeekCard extends ConsumerWidget {
               ),
             IconButton(
               key: const Key('card-close'),
-              tooltip: 'Close',
+              tooltip: tr('Close'),
               onPressed: onClose,
               icon: const Icon(Icons.close_rounded, color: Palette.textDim),
             ),
@@ -1514,16 +1557,16 @@ class TakesMakes extends StatelessWidget {
       TextSpan(
         children: [
           TextSpan(
-            text: 'Takes ',
+            text: tr('Takes '),
             style: baloo(14, color: Palette.textDim),
           ),
-          TextSpan(text: takes, style: baloo(14, weight: 700)),
+          TextSpan(text: tr(takes), style: baloo(14, weight: 700)),
           TextSpan(
-            text: ', makes ',
+            text: tr(', makes '),
             style: baloo(14, color: Palette.textDim),
           ),
           TextSpan(
-            text: makes,
+            text: tr(makes),
             style: baloo(14, weight: 700, color: Palette.moonGold),
           ),
         ],
@@ -1545,10 +1588,14 @@ class NextLook extends StatelessWidget {
   static String text(StationId id, int level) {
     final next = Tiers.nextLevel(level);
     if (next == null) {
-      return 'Final look: ${Tiers.name(id, Tiers.of(level))}';
+      return tr('Final look: {0}', [Tiers.name(id, Tiers.of(level))]);
     }
     final left = next - level;
-    return 'Next look at Lv $next ($left to go), x2 ${Tiers.doubles[id]}';
+    return tr('Next look at Lv {0} ({1} to go), x2 {2}', [
+      next,
+      left,
+      Tiers.doubles[id],
+    ]);
   }
 
   @override
@@ -1571,7 +1618,7 @@ class NextLook extends StatelessWidget {
           ),
           const SizedBox(width: 6),
           Expanded(
-            child: Text(
+            child: Txt(
               text(id, level),
               key: const Key('card-next-look'),
               style: baloo(14, weight: 700, color: Palette.text),

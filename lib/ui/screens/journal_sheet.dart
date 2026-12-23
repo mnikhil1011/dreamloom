@@ -17,6 +17,7 @@ import 'cards_sheet.dart';
 import 'collections_sheet.dart';
 import 'missions_sheet.dart';
 import 'moon_tree_screen.dart';
+import '../../ui/widgets/txt.dart';
 
 /// The Journal: one place for missions, achievements, rare dreams, the
 /// card album and the Moon Tree, each with a badge when a reward waits.
@@ -60,8 +61,8 @@ class JournalSheet extends ConsumerWidget {
                 color: Palette.moonGold,
                 title: 'Daily chest',
                 subtitle: chest.available
-                    ? '${chest.stars} stars waiting'
-                    : 'Day ${chest.day} claimed. More tomorrow',
+                    ? tr('{0} stars waiting', [chest.stars])
+                    : tr('Day {0} claimed. More tomorrow', [chest.day]),
                 badge: chest.available ? 1 : 0,
                 onTap: () {
                   c.logJournal('chest');
@@ -73,8 +74,10 @@ class JournalSheet extends ConsumerWidget {
                 icon: Icons.flag_rounded,
                 color: Palette.aurora[0],
                 title: 'Missions',
-                subtitle:
-                    '${daily.where((m) => m.claimed).length} of ${daily.length} daily done',
+                subtitle: tr('{0} of {1} daily done', [
+                  daily.where((m) => m.claimed).length,
+                  daily.length,
+                ]),
                 badge: claim.missions,
                 onTap: () => sheet('missions', () => const MissionsSheet()),
               ),
@@ -83,8 +86,10 @@ class JournalSheet extends ConsumerWidget {
                 icon: Icons.emoji_events_rounded,
                 color: Palette.moonGold,
                 title: 'Achievements',
-                subtitle:
-                    '${g.claimedAchievements.length} of ${Balance.achievements.length} done',
+                subtitle: tr('{0} of {1} done', [
+                  g.claimedAchievements.length,
+                  Balance.achievements.length,
+                ]),
                 badge: claim.achievements,
                 onTap: () =>
                     sheet('achievements', () => const AchievementsSheet()),
@@ -94,8 +99,10 @@ class JournalSheet extends ConsumerWidget {
                 icon: Icons.bubble_chart_rounded,
                 color: Palette.aurora[2],
                 title: 'Rare dreams',
-                subtitle:
-                    '${RareDreams.found(g)} of ${Collections.allDreams.length} found',
+                subtitle: tr('{0} of {1} found', [
+                  RareDreams.found(g),
+                  Collections.allDreams.length,
+                ]),
                 onTap: () =>
                     sheet('collections', () => const CollectionsSheet()),
               ),
@@ -104,7 +111,10 @@ class JournalSheet extends ConsumerWidget {
                 icon: Icons.style_rounded,
                 color: const Color(0xFFFF9FC8),
                 title: 'Card album',
-                subtitle: '$carded of ${Towns.allLooms.length} helpers carded',
+                subtitle: tr('{0} of {1} helpers carded', [
+                  carded,
+                  Towns.allLooms.length,
+                ]),
                 badge: claim.cardsReady,
                 onTap: () => sheet('cards', () => const CardsSheet()),
               ),
@@ -114,7 +124,11 @@ class JournalSheet extends ConsumerWidget {
                 color: Palette.aurora[1],
                 title: 'Moon Tree',
                 subtitle: treeOpen
-                    ? '${g.skills.length} of ${MoonTree.nodes.length} grown · ${g.shards} shards'
+                    ? tr('{0} of {1} grown · {2} shards', [
+                        g.skills.length,
+                        MoonTree.nodes.length,
+                        g.shards,
+                      ])
                     : 'Opens after your first Dawn',
                 dot: claim.skillReady,
                 onTap: () {
@@ -127,11 +141,11 @@ class JournalSheet extends ConsumerWidget {
                 SwitchListTile(
                   key: const Key('event-preview'),
                   contentPadding: EdgeInsets.zero,
-                  title: Text(
+                  title: Txt(
                     'Preview festival (debug)',
                     style: baloo(14, weight: 700),
                   ),
-                  subtitle: Text(
+                  subtitle: Txt(
                     'Runs the next event now on a throwaway copy.',
                     style: baloo(14, color: Palette.textDim),
                   ),
@@ -194,8 +208,8 @@ class _JournalTile extends StatelessWidget {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Text(title, style: baloo(16, weight: 800)),
-                    Text(subtitle, style: baloo(14, color: Palette.textDim)),
+                    Txt(title, style: baloo(16, weight: 800)),
+                    Txt(subtitle, style: baloo(14, color: Palette.textDim)),
                   ],
                 ),
               ),

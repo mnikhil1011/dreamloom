@@ -31,6 +31,7 @@ import 'sprite_source.dart';
 import 'station_cards.dart';
 import 'town_map.dart';
 import 'welcome_show.dart';
+import '../../ui/widgets/txt.dart';
 
 /// The Town tab: the big night map with every station on it, the HUD
 /// chips, the station card panel, floating numbers, the district reveal
@@ -247,7 +248,7 @@ class WorldHomeState extends ConsumerState<WorldHome>
       if (got > 0) {
         final at = TownMap.well;
         pop(
-          '+${formatNumber(got)} moonlight',
+          tr('+{0} moonlight', [formatNumber(got)]),
           WorldPoint(at.x, at.z, 1.5),
           color: const Color(0xFFB8E8FF),
         );
@@ -289,7 +290,10 @@ class WorldHomeState extends ConsumerState<WorldHome>
       final at = TownMap.loomPlots[i];
       pop(
         made >= 1
-            ? '+${formatNumber(made)} ${made == 1 ? 'dream' : 'dreams'}'
+            ? tr('+{0} {1}', [
+                formatNumber(made),
+                made == 1 ? 'dream' : 'dreams',
+              ])
             : '+dreams',
         WorldPoint(at.x, at.z, 1.5),
         color: Color(Engine.loomDef(b, i).color),
@@ -306,7 +310,7 @@ class WorldHomeState extends ConsumerState<WorldHome>
       if (got > 0) {
         final at = TownMap.post;
         pop(
-          '+${Economy.format(got, b)} dreamlight',
+          tr('+{0} dreamlight', [Economy.format(got, b)]),
           WorldPoint(at.x, at.z, 1.6),
           color: Palette.moonGold,
           big: true,
@@ -346,7 +350,7 @@ class WorldHomeState extends ConsumerState<WorldHome>
     final g = ref.read(gameProvider).game!;
     final name = stationName(g, StationRef.fromSprite(sprite)!);
     final what = Tiers.doubles[id]!;
-    final text = '$name: ${Tiers.name(id, tier)}, x2 $what';
+    final text = tr('{0}: {1}, x2 {2}', [name, Tiers.name(id, tier), what]);
     setState(() => _banner = ('tier-up', text, _now));
     _runFx();
     pop('New look!', WorldPoint(at.x, at.z, 1.9), big: true);
@@ -405,8 +409,10 @@ class WorldHomeState extends ConsumerState<WorldHome>
           setState(
             () => _banner = (
               'tier-luma',
-              'Luma: Every new look doubles what that building makes. '
-                  'The next one comes at level ${_nextTierLevel(tier)}!',
+              tr(
+                'Luma: Every new look doubles what that building makes. The next one comes at level {0}!',
+                [_nextTierLevel(tier)],
+              ),
               _now,
             ),
           );
@@ -422,7 +428,7 @@ class WorldHomeState extends ConsumerState<WorldHome>
     if (g.tutorialStep < 3 || _banner != null) return;
     final r = resourceToExplain(g);
     if (r == null) return;
-    _banner = ('luma-${r.name}', 'Luma: ${r.luma}', _now);
+    _banner = ('luma-${r.name}', tr('Luma: {0}', [r.luma]), _now);
     _runFx();
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (!mounted) return;
@@ -483,8 +489,10 @@ class WorldHomeState extends ConsumerState<WorldHome>
       cap: budget.particleCap,
       speed: 380,
     );
-    setState(() => _banner = ('district-revealed', '$name is open!', _now));
-    pop('$name!', WorldPoint(c.x, c.z, 2.4), big: true);
+    setState(
+      () => _banner = ('district-revealed', tr('{0} is open!', [name]), _now),
+    );
+    pop(tr('{0}!', [name]), WorldPoint(c.x, c.z, 2.4), big: true);
   }
 
   /// Floats [text] up from [at].
@@ -692,7 +700,7 @@ class WorldHomeState extends ConsumerState<WorldHome>
                 setState(() => _pill = null);
                 _open(r);
               },
-              child: const Text('Open card'),
+              child: const Txt('Open card'),
             ),
           ),
         ],
@@ -772,7 +780,7 @@ class WorldHomeState extends ConsumerState<WorldHome>
     final p = view.progress;
     _banner = (
       'mist-info',
-      '${zone.title}: ${p?.text ?? 'opening soon'}',
+      tr('{0}: {1}', [zone.title, p?.text ?? 'opening soon']),
       _now,
     );
     _runFx();
@@ -794,7 +802,11 @@ class WorldHomeState extends ConsumerState<WorldHome>
       );
       if (StationRules.canUseSkill(g, station, c.now)) {
         c.useKeeperSkill(station);
-        pop('${skillName(station)}!', WorldPoint(at.x, at.z, 1.4), big: true);
+        pop(
+          tr('{0}!', [skillName(station)]),
+          WorldPoint(at.x, at.z, 1.4),
+          big: true,
+        );
         _view?.sparks(at, count: 20, color: Palette.aurora[0]);
         return;
       }
@@ -859,7 +871,7 @@ class WorldHomeState extends ConsumerState<WorldHome>
             pop('Bucket full of moonlight', lift, color: Palette.textDim);
           }
         } else if (after.well.queued > g.well.queued) {
-          pop('Queued moonlight ${after.well.queued}/3', lift);
+          pop(tr('Queued moonlight {0}/3', [after.well.queued]), lift);
         } else {
           _view?.sparks(
             WorldPoint(at.x, at.z, 0.4),
@@ -874,7 +886,10 @@ class WorldHomeState extends ConsumerState<WorldHome>
         // An empty plot has no job yet: its card (Build) opens.
         if (!l.owned) return false;
         if (l.hasHelper) {
-          pop('${Engine.loomDef(g, r.loom).helperName} spins dreams', lift);
+          pop(
+            tr('{0} spins dreams', [Engine.loomDef(g, r.loom).helperName]),
+            lift,
+          );
           return true;
         }
         final color = Color(Engine.loomDef(g, r.loom).color);
@@ -888,7 +903,7 @@ class WorldHomeState extends ConsumerState<WorldHome>
             pop('Needs moonlight', lift, color: Palette.textDim);
           }
         } else if (after.looms[r.loom].queued > l.queued) {
-          pop('Queued dream ${after.looms[r.loom].queued}/3', lift);
+          pop(tr('Queued dream {0}/3', [after.looms[r.loom].queued]), lift);
         } else {
           _view?.sparks(at, count: 14, color: color, cap: budget.particleCap);
           pop('Spinning a dream', lift, color: color);
@@ -905,7 +920,7 @@ class WorldHomeState extends ConsumerState<WorldHome>
             pop('No dreams to deliver', lift, color: Palette.textDim);
           }
         } else if (after.post.queued > g.post.queued) {
-          pop('Queued delivery ${after.post.queued}/3', lift);
+          pop(tr('Queued delivery {0}/3', [after.post.queued]), lift);
         } else {
           _view?.sparks(
             at,
@@ -915,7 +930,7 @@ class WorldHomeState extends ConsumerState<WorldHome>
             speed: 300,
           );
           pop(
-            '${formatNumber(Pipeline.roundLoad(g))} dreams sent',
+            tr('{0} dreams sent', [formatNumber(Pipeline.roundLoad(g))]),
             lift,
             color: Palette.moonGold,
           );
@@ -966,7 +981,9 @@ class WorldHomeState extends ConsumerState<WorldHome>
       _ => 'Yay!',
     };
     pop(
-      gain > 0 ? '$word +${Economy.format(gain, after)} dreamlight' : word,
+      gain > 0
+          ? tr('{0} +{1} dreamlight', [word, Economy.format(gain, after)])
+          : word,
       WorldPoint(at.x, at.z, at.y + 1.0),
       big: true,
     );
@@ -980,22 +997,24 @@ class WorldHomeState extends ConsumerState<WorldHome>
       (context) => GameDialog(
         key: const Key('merchant-offer'),
         title: 'The dream merchant',
-        content: Text(
-          'A ${rarityName(m.rarity).toLowerCase()} helper card for '
-          '${Economy.format(m.price, g)} dreamlight?',
+        content: Txt(
+          tr('A {0} helper card for {1} dreamlight?', [
+            rarityName(m.rarity).toLowerCase(),
+            Economy.format(m.price, g),
+          ]),
           style: baloo(15),
         ),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(context, false),
-            child: const Text('No, thanks'),
+            child: const Txt('No, thanks'),
           ),
           FilledButton(
             key: const Key('merchant-buy'),
             onPressed: g.dreamlight >= m.price
                 ? () => Navigator.pop(context, true)
                 : null,
-            child: const Text('Buy'),
+            child: const Txt('Buy'),
           ),
         ],
       ),
@@ -1187,7 +1206,7 @@ class _MinigamesButton extends StatelessWidget {
   @override
   Widget build(BuildContext context) => Semantics(
     button: true,
-    label: 'Minigames',
+    label: tr('Minigames'),
     excludeSemantics: true,
     child: GestureDetector(
       key: const Key('open-minigames'),
@@ -1205,7 +1224,7 @@ class _MinigamesButton extends StatelessWidget {
           children: [
             Icon(Icons.sports_esports_rounded, color: Palette.aurora[1]),
             const SizedBox(width: 6),
-            Text('Games', style: baloo(14, weight: 800)),
+            Txt('Games', style: baloo(14, weight: 800)),
           ],
         ),
       ),
@@ -1235,10 +1254,10 @@ class CenterButton extends StatelessWidget {
     builder: (context, _) => !lost(home)
         ? const SizedBox.shrink()
         : Tooltip(
-            message: 'Center',
+            message: tr('Center'),
             child: Semantics(
               button: true,
-              label: 'Center on the Moon Well',
+              label: tr('Center on the Moon Well'),
               excludeSemantics: true,
               child: InkResponse(
                 key: const Key('center-map'),
@@ -1285,7 +1304,7 @@ class _BannerToast extends StatelessWidget {
         ),
       ],
     ),
-    child: Text(
+    child: Txt(
       text,
       textAlign: TextAlign.center,
       style: baloo(17, weight: 800, color: Palette.text),
@@ -1322,7 +1341,7 @@ class _PopPainter extends CustomPainter {
       final scale = k < 0.12 ? 0.6 + k / 0.12 * 0.4 : 1.0;
       final tp = TextPainter(
         text: TextSpan(
-          text: p.text,
+          text: tr(p.text),
           style: baloo(p.big ? 22 : 17, weight: 800, color: p.color).copyWith(
             color: p.color.withValues(alpha: alpha),
             // An outline, readable over bright roofs.
@@ -1446,7 +1465,7 @@ class StationPanel extends ConsumerWidget {
                     children: [
                       Semantics(
                         button: true,
-                        label: 'Make the card smaller',
+                        label: tr('Make the card smaller'),
                         excludeSemantics: true,
                         child: InkResponse(
                           key: const Key('panel-peek'),
@@ -1580,7 +1599,9 @@ class EdgeArrows extends ConsumerWidget {
                   height: 48,
                   child: Semantics(
                     button: true,
-                    label: ready ? 'A station is ready' : 'A station is stuck',
+                    label: trn(
+                      trn(ready ? 'A station is ready' : 'A station is stuck'),
+                    ),
                     excludeSemantics: true,
                     child: GestureDetector(
                       key: Key('edge-arrow-$i'),

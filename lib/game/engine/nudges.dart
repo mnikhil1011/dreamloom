@@ -5,6 +5,7 @@ import '../../config/minigames.dart';
 import '../model/game_state.dart';
 import 'economy.dart';
 import 'engine.dart';
+import '../../core/i18n.dart';
 
 enum NudgeKind { storage, tries, event }
 
@@ -62,8 +63,8 @@ abstract final class Nudges {
         want(
           NudgeKind.event,
           DateTime.fromMillisecondsSinceEpoch(e.startMs),
-          '${e.name} is starting',
-          'Three days of ${e.currency} and rewards. Come and see!',
+          tr('{0} is starting', [e.name]),
+          tr('Three days of {0} and rewards. Come and see!', [e.currency]),
         );
       }
     }

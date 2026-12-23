@@ -24,6 +24,7 @@ import 'home_controller.dart';
 import 'station_cards.dart';
 import 'town_map.dart';
 import 'world_home.dart';
+import '../../ui/widgets/txt.dart';
 
 /// Luma over the whole home: the opening story (once), the five guided
 /// first steps (a finger and a circle on the thing to tap, the rest
@@ -590,13 +591,18 @@ class _WaitChip extends ConsumerWidget {
     final g = ref.watch(gameProvider.select((m) => m.game!));
     final next = Engine.nextUnlock(g);
     final text = switch (step) {
-      2 =>
-        'Keep spinning! The Dream Post opens soon${next?.def.id == 'post' ? ': ${next!.text.toLowerCase()}' : ''}.',
+      2 => tr('Keep spinning! The Dream Post opens soon{0}.', [
+        next?.def.id == 'post' ? tr(': {0}', [next!.text.toLowerCase()]) : '',
+      ]),
       3 => 'Draw, spin, send! Save a little dreamlight for your first upgrade.',
       _ =>
         UnlockRules.isOpen(g, 'loom_helper')
-            ? 'Nice! Keep delivering: a helper costs ${Economy.format(Economy.helperCostFor(g, 0), g)}.'
-            : 'Helpers are coming! Keep the dreams flowing${next != null ? ': ${next.text.toLowerCase()}' : ''}.',
+            ? tr('Nice! Keep delivering: a helper costs {0}.', [
+                Economy.format(Economy.helperCostFor(g, 0), g),
+              ])
+            : tr('Helpers are coming! Keep the dreams flowing{0}.', [
+                next != null ? tr(': {0}', [next.text.toLowerCase()]) : '',
+              ]),
     };
     final dismissals = ref.watch(chipDismissalsProvider);
     final content = 'wait-$step-${next?.def.id}';
@@ -619,10 +625,10 @@ class _WaitChip extends ConsumerWidget {
           children: [
             const LumaPortrait(size: 44, mood: LumaMood.happy),
             const SizedBox(width: 8),
-            Expanded(child: Text(text, style: baloo(14, weight: 700))),
+            Expanded(child: Txt(text, style: baloo(14, weight: 700))),
             Semantics(
               button: true,
-              label: 'Close',
+              label: tr('Close'),
               excludeSemantics: true,
               child: GestureDetector(
                 key: const Key('luma-wait-close'),

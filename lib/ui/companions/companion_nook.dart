@@ -14,6 +14,7 @@ import '../widgets/common.dart';
 import 'companion_float.dart';
 import 'companion_info.dart';
 import 'hatch_animation.dart';
+import '../../ui/widgets/txt.dart';
 
 /// Opens the Companion Nook.
 Future<void> showCompanionNook(BuildContext context, WidgetRef ref) =>
@@ -95,10 +96,10 @@ class _CompanionNookSheetState extends ConsumerState<CompanionNookSheet> {
               const SizedBox(height: 14),
               Row(
                 children: [
-                  Text('Companions', style: baloo(17, weight: 800)),
+                  Txt('Companions', style: baloo(17, weight: 800)),
                   const Spacer(),
-                  Text(
-                    '$owned of ${Companions.all.length} met',
+                  Txt(
+                    tr('{0} of {1} met', [owned, Companions.all.length]),
                     key: const Key('nook-count'),
                     style: baloo(14, color: Palette.textDim),
                   ),
@@ -123,7 +124,7 @@ class _CompanionNookSheetState extends ConsumerState<CompanionNookSheet> {
                 ),
                 const SizedBox(height: 12),
               ],
-              Text(
+              Txt(
                 'Companions are optional friends. Your town works just as '
                 'well without them.',
                 style: baloo(14, color: Palette.textDim),
@@ -165,29 +166,33 @@ class _NookHeader extends StatelessWidget {
                 size: 22,
               ),
               const SizedBox(width: 6),
-              Semantics(
-                label: '${formatEssence(comp.essence)} nightmare essence',
-                excludeSemantics: true,
-                child: Text.rich(
-                  key: const Key('nook-essence'),
-                  TextSpan(
-                    children: [
-                      TextSpan(
-                        text: formatEssence(comp.essence),
-                        style: baloo(20, weight: 800),
-                      ),
-                      TextSpan(
-                        text: '  nightmare essence',
-                        style: baloo(14, color: Palette.textDim),
-                      ),
-                    ],
+              Flexible(
+                child: Semantics(
+                  label: tr('{0} nightmare essence', [
+                    formatEssence(comp.essence),
+                  ]),
+                  excludeSemantics: true,
+                  child: Text.rich(
+                    key: const Key('nook-essence'),
+                    TextSpan(
+                      children: [
+                        TextSpan(
+                          text: tr(formatEssence(comp.essence)),
+                          style: baloo(20, weight: 800),
+                        ),
+                        TextSpan(
+                          text: tr('  nightmare essence'),
+                          style: baloo(14, color: Palette.textDim),
+                        ),
+                      ],
+                    ),
                   ),
                 ),
               ),
             ],
           ),
           const SizedBox(height: 10),
-          Text(
+          Txt(
             'Sleeping in the Nook',
             style: baloo(14, weight: 700, color: Palette.textDim),
           ),
@@ -202,18 +207,22 @@ class _NookHeader extends StatelessWidget {
                     nowMs: ms,
                   ),
                 ),
-              const Spacer(),
-              FilledButton(
-                key: const Key('nook-hatch'),
-                onPressed: ready > 0 ? onHatch : null,
-                child: Text(ready > 1 ? 'Wake $ready' : 'Wake'),
+              Expanded(
+                child: Align(
+                  alignment: Alignment.centerRight,
+                  child: FilledButton(
+                    key: const Key('nook-hatch'),
+                    onPressed: ready > 0 ? onHatch : null,
+                    child: Txt(ready > 1 ? tr('Wake {0}', [ready]) : 'Wake'),
+                  ),
+                ),
               ),
             ],
           ),
           if (comp.nook.isEmpty)
             Padding(
               padding: const EdgeInsets.only(top: 8),
-              child: Text(
+              child: Txt(
                 'Bottle the Nightmare at silver or gold to tame a nightmare. '
                 'It sleeps a night here and wakes as a companion.',
                 style: baloo(14, color: Palette.textDim),
@@ -240,7 +249,9 @@ class _EggSlot extends StatelessWidget {
         ? 'Ready!'
         : formatDuration(Duration(milliseconds: w - nowMs));
     return Semantics(
-      label: w == null ? 'Empty bed' : 'Tamed nightmare, $label',
+      label: trn(
+        trn(w == null ? 'Empty bed' : tr('Tamed nightmare, {0}', [label])),
+      ),
       excludeSemantics: true,
       child: Column(
         children: [
@@ -260,7 +271,7 @@ class _EggSlot extends StatelessWidget {
                   : EggIcon(size: 42, ready: ready),
             ),
           ),
-          Text(
+          Txt(
             label,
             style: baloo(
               11.5,
@@ -287,14 +298,17 @@ class _ActiveSlots extends StatelessWidget {
       final id = i < active.length ? active[i] : null;
       final def = id == null ? null : Companions.byId[id];
       final label = locked
-          ? 'Slot ${i + 1} locked. $secondSlotNodeName on the Moon Tree opens it'
+          ? tr('Slot {0} locked. {1} on the Moon Tree opens it', [
+              i + 1,
+              secondSlotNodeName,
+            ])
           : def == null
-          ? 'Slot ${i + 1}, empty'
-          : 'Slot ${i + 1}, ${def.name}';
+          ? tr('Slot {0}, empty', [i + 1])
+          : tr('Slot {0}, {1}', [i + 1, def.name]);
       return Expanded(
         child: Semantics(
           container: true,
-          label: label,
+          label: trn(label),
           button: def != null,
           excludeSemantics: true,
           child: InkWell(
@@ -325,11 +339,11 @@ class _ActiveSlots extends StatelessWidget {
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        Text(
-                          'Slot ${i + 1}',
+                        Txt(
+                          tr('Slot {0}', [i + 1]),
                           style: baloo(14, color: Palette.textDim),
                         ),
-                        Text(
+                        Txt(
                           locked
                               ? 'Moon Tree'
                               : def == null
@@ -369,13 +383,14 @@ class _FamilyHeader extends StatelessWidget {
       children: [
         Icon(familyIcon(family), size: 16, color: familyColor(family)),
         const SizedBox(width: 5),
-        Text(
-          '${familyName(family)}s',
-          style: baloo(14, weight: 800, color: familyColor(family)),
-        ),
+        Txt(switch (family) {
+          CompanionFamily.pet => 'Dream pets',
+          CompanionFamily.ghost => 'Friendly ghosts',
+          CompanionFamily.guardian => 'Guardians',
+        }, style: baloo(14, weight: 800, color: familyColor(family))),
         const SizedBox(width: 6),
         Expanded(
-          child: Text(
+          child: Txt(
             blurb,
             overflow: TextOverflow.ellipsis,
             style: baloo(14, color: Palette.textDim),
@@ -399,10 +414,20 @@ class _CompanionTile extends StatelessWidget {
     final color = familyColor(def.family);
     return Semantics(
       button: true,
-      label: owned
-          ? '${def.name}, ${familyName(def.family)}, level $level'
-                '${slot >= 0 ? ', active in slot ${slot + 1}' : ''}'
-          : 'Unknown ${familyName(def.family).toLowerCase()}, not met yet',
+      label: trn(
+        trn(
+          owned
+              ? tr('{0}, {1}, level {2}{3}', [
+                  def.name,
+                  familyName(def.family),
+                  level,
+                  slot >= 0 ? tr(', active in slot {0}', [slot + 1]) : '',
+                ])
+              : tr('Unknown {0}, not met yet', [
+                  familyName(def.family).toLowerCase(),
+                ]),
+        ),
+      ),
       excludeSemantics: true,
       child: InkWell(
         key: Key('companion-${def.id}'),
@@ -448,7 +473,7 @@ class _CompanionTile extends StatelessWidget {
                   if (!owned)
                     Positioned.fill(
                       child: Center(
-                        child: Text(
+                        child: Txt(
                           '?',
                           style: baloo(
                             28,
@@ -471,7 +496,7 @@ class _CompanionTile extends StatelessWidget {
                           color: color,
                           borderRadius: BorderRadius.circular(10),
                         ),
-                        child: Text(
+                        child: Txt(
                           '${slot + 1}',
                           style: baloo(14, weight: 800, color: Palette.skyTop),
                         ),
@@ -480,7 +505,7 @@ class _CompanionTile extends StatelessWidget {
                 ],
               ),
               const SizedBox(height: 4),
-              Text(
+              Txt(
                 owned ? def.name : '???',
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
@@ -553,12 +578,18 @@ class CompanionDetailSheet extends ConsumerWidget {
     Widget slotButton(int i) {
       final locked = i >= slots;
       final here = slot == i;
-      final label = here ? 'In slot ${i + 1}' : 'Slot ${i + 1}';
+      final label = here ? tr('In slot {0}', [i + 1]) : tr('Slot {0}', [i + 1]);
       return Expanded(
         child: Tooltip(
-          message: locked
-              ? '$secondSlotNodeName on the Moon Tree opens a second slot'
-              : 'Walk with you in slot ${i + 1}',
+          message: trn(
+            trn(
+              locked
+                  ? tr('{0} on the Moon Tree opens a second slot', [
+                      secondSlotNodeName,
+                    ])
+                  : tr('Walk with you in slot {0}', [i + 1]),
+            ),
+          ),
           child: OutlinedButton.icon(
             key: Key('companion-slot-${i + 1}'),
             onPressed: !owned || locked || here
@@ -579,7 +610,7 @@ class CompanionDetailSheet extends ConsumerWidget {
                   : Icons.favorite_border_rounded,
               size: 18,
             ),
-            label: Text(locked ? 'Slot 2 locked' : label),
+            label: Txt(locked ? 'Slot 2 locked' : label),
             style: OutlinedButton.styleFrom(
               foregroundColor: here ? color : Palette.text,
               disabledForegroundColor: here ? color : Palette.textDim,
@@ -642,7 +673,7 @@ class CompanionDetailSheet extends ConsumerWidget {
                     children: [
                       Icon(familyIcon(def.family), size: 15, color: color),
                       const SizedBox(width: 4),
-                      Text(
+                      Txt(
                         familyName(def.family),
                         key: const Key('companion-family'),
                         style: baloo(14, weight: 800, color: color),
@@ -652,11 +683,12 @@ class CompanionDetailSheet extends ConsumerWidget {
                 ),
               ),
               const SizedBox(height: 8),
-              Text(
+              Txt(
                 owned
                     ? companionFlavour[id] ?? ''
-                    : 'A tamed nightmare might wake as this '
-                          '${familyName(def.family).toLowerCase()}.',
+                    : tr('A tamed nightmare might wake as this {0}.', [
+                        familyName(def.family).toLowerCase(),
+                      ]),
                 textAlign: TextAlign.center,
                 style: baloo(
                   15,
@@ -671,9 +703,12 @@ class CompanionDetailSheet extends ConsumerWidget {
                   children: [
                     Row(
                       children: [
-                        Text(
+                        Txt(
                           owned
-                              ? 'Level $level of ${Companions.maxLevel}'
+                              ? tr('Level {0} of {1}', [
+                                  level,
+                                  Companions.maxLevel,
+                                ])
                               : 'At level 1',
                           key: const Key('companion-level'),
                           style: baloo(15, weight: 800),
@@ -687,15 +722,15 @@ class CompanionDetailSheet extends ConsumerWidget {
                       _Effect(text: e, color: color, key: Key('effect-$e')),
                     if (next.isNotEmpty) ...[
                       const SizedBox(height: 4),
-                      Text(
-                        'At level ${level + 1}: ${next.join(', ')}',
+                      Txt(
+                        tr('At level {0}: {1}', [level + 1, next.join(', ')]),
                         style: baloo(14, color: Palette.textDim),
                       ),
                     ],
                     if (owned && slot < 0)
                       Padding(
                         padding: const EdgeInsets.only(top: 4),
-                        child: Text(
+                        child: Txt(
                           'Only active companions help.',
                           style: baloo(14, color: Palette.textDim),
                         ),
@@ -712,10 +747,10 @@ class CompanionDetailSheet extends ConsumerWidget {
                         key: const Key('companion-feed'),
                         onPressed: canFeed ? () => c.feedCompanion(id) : null,
                         icon: const Icon(Icons.cookie_rounded, size: 18),
-                        label: Text(
+                        label: Txt(
                           cost == null
                               ? 'Fully grown'
-                              : 'Feed  ${_costText(cost)}',
+                              : tr('Feed  {0}', [_costText(cost)]),
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
                         ),
@@ -726,7 +761,7 @@ class CompanionDetailSheet extends ConsumerWidget {
                 if (cost != null && !canFeed)
                   Padding(
                     padding: const EdgeInsets.only(top: 4),
-                    child: Text(
+                    child: Txt(
                       def.family == CompanionFamily.pet
                           ? 'Pets eat dreamlight.'
                           : def.family == CompanionFamily.ghost
@@ -737,7 +772,7 @@ class CompanionDetailSheet extends ConsumerWidget {
                     ),
                   ),
                 const SizedBox(height: 10),
-                Text(
+                Txt(
                   'Walk with you',
                   style: baloo(14, weight: 700, color: Palette.textDim),
                 ),
@@ -752,8 +787,10 @@ class CompanionDetailSheet extends ConsumerWidget {
                 if (slots < 2)
                   Padding(
                     padding: const EdgeInsets.only(top: 4),
-                    child: Text(
-                      '$secondSlotNodeName on the Moon Tree opens slot 2.',
+                    child: Txt(
+                      tr('{0} on the Moon Tree opens slot 2.', [
+                        secondSlotNodeName,
+                      ]),
                       key: const Key('companion-slot2-hint'),
                       style: baloo(14, color: Palette.textDim),
                     ),
@@ -761,7 +798,7 @@ class CompanionDetailSheet extends ConsumerWidget {
                 const _SwapUndoBar(),
               ] else ...[
                 const SizedBox(height: 12),
-                Text(
+                Txt(
                   'Tamed nightmares from Bottle the Nightmare sleep a night '
                   'in the Nook and wake as dream pets, friendly ghosts or, '
                   'rarely, guardians.',
@@ -776,8 +813,8 @@ class CompanionDetailSheet extends ConsumerWidget {
   }
 
   static String _costText(({double dreamlight, double essence}) cost) => [
-    if (cost.dreamlight > 0) '${formatNumber(cost.dreamlight)} light',
-    if (cost.essence > 0) '${formatEssence(cost.essence)} essence',
+    if (cost.dreamlight > 0) tr('{0} light', [formatNumber(cost.dreamlight)]),
+    if (cost.essence > 0) tr('{0} essence', [formatEssence(cost.essence)]),
   ].join(' + ');
 }
 
@@ -793,7 +830,7 @@ class _Effect extends StatelessWidget {
       children: [
         Icon(Icons.trending_up_rounded, size: 18, color: color),
         const SizedBox(width: 6),
-        Expanded(child: Text(text, style: baloo(15, weight: 700))),
+        Expanded(child: Txt(text, style: baloo(15, weight: 700))),
       ],
     ),
   );
@@ -837,11 +874,11 @@ class _SwapUndoBar extends ConsumerWidget {
     if (before == null) return const SizedBox.shrink();
     return Row(
       children: [
-        Expanded(child: Text('Swapped.', style: baloo(14))),
+        Expanded(child: Txt('Swapped.', style: baloo(14))),
         TextButton(
           key: const Key('companion-undo'),
           onPressed: ref.read(_swapUndoProvider.notifier).undo,
-          child: const Text('Undo'),
+          child: const Txt('Undo'),
         ),
       ],
     );

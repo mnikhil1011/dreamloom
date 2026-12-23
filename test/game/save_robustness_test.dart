@@ -93,7 +93,7 @@ GameState _rich() => gameWithLooms(level: 40, helpers: true).copyWith(
   ),
   stations: {
     for (final id in StationId.values)
-      id: StationState(
+      id: const StationState(
         level: 3,
         keeper: true,
         keeperLevel: 2,
@@ -103,7 +103,7 @@ GameState _rich() => gameWithLooms(level: 40, helpers: true).copyWith(
         skillEndMs: 1,
         skillReadyMs: 2,
         boostEndMs: 3,
-        tracks: const [2, 1, 1],
+        tracks: [2, 1, 1],
         runEndMs: 4,
         choice: 1,
         meter: 0.5,

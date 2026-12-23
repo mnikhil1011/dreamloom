@@ -10,6 +10,7 @@ import 'world_camera.dart';
 import 'world_effects.dart';
 import 'world_painter.dart';
 import 'world_scene.dart';
+import '../../ui/widgets/txt.dart';
 
 /// What a tap on the world hit.
 sealed class WorldHit {
@@ -382,8 +383,8 @@ class WorldViewState extends State<WorldView>
     // A picture for screen readers, not one big button: every station
     // is also reachable from the Upgrades and Keepers tabs.
     return Semantics(
-      label: widget.semanticLabel,
-      hint: 'Drag to look around, pinch to zoom',
+      label: trn(widget.semanticLabel),
+      hint: tr('Drag to look around, pinch to zoom'),
       image: true,
       child: ExcludeSemantics(
         child: Listener(

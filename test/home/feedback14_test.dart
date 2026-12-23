@@ -76,7 +76,7 @@ void main() {
       await h.pump(tester);
       final w = _w(tester);
       final top = tester.getTopLeft(find.byType(WorldHome));
-      _home(tester).camera.panBy(Offset(205, 430) - w.screenOf('well')!);
+      _home(tester).camera.panBy(const Offset(205, 430) - w.screenOf('well')!);
       await tester.pump();
       final spot = top + w.screenOf('well')!;
       await tester.longPressAt(spot);
@@ -103,7 +103,7 @@ void main() {
       await h.pump(tester);
       final w = _w(tester);
       final top = tester.getTopLeft(find.byType(WorldHome));
-      _home(tester).camera.panBy(Offset(205, 430) - w.screenOf('well')!);
+      _home(tester).camera.panBy(const Offset(205, 430) - w.screenOf('well')!);
       await tester.pump();
       final finger = await tester.startGesture(top + w.screenOf('well')!);
       await tester.pump(const Duration(milliseconds: 600));

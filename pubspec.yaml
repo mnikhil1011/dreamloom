@@ -32,11 +32,14 @@ dev_dependencies:
   mocktail: ^1.0.5
   integration_test:
     sdk: flutter
+  analyzer: ^14.8.0
 
 flutter:
   uses-material-design: true
   assets:
     - assets/svg/
+    # Every text of the game, one file per language (tool/i18n.dart).
+    - assets/i18n/
     - assets/audio/
     # 1.3 music, night ambience and the new effects (docs/audio/README.md).
     - assets/audio/music/

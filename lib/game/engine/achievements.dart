@@ -6,6 +6,7 @@ import 'helper_cards.dart';
 import 'moon_tree.dart';
 import 'perks.dart';
 import 'town_rules.dart';
+import '../../core/i18n.dart';
 
 /// Measures achievement progress and describes each one.
 abstract final class AchievementRules {
@@ -142,56 +143,81 @@ abstract final class AchievementRules {
     final n = _n(a.target);
     final town = _towns[a.param.clamp(0, 2)];
     return switch (a.kind) {
-      AchievementKind.ownLoom => 'Unlock ${Balance.looms[a.loomIndex].name}',
-      AchievementKind.anyLoomLevel => 'Get any loom to level $n',
-      AchievementKind.allLoomsLevel => 'Get every loom to level $n',
+      AchievementKind.ownLoom => tr('Unlock {0}', [
+        Balance.looms[a.loomIndex].name,
+      ]),
+      AchievementKind.anyLoomLevel => tr('Get any loom to level {0}', [n]),
+      AchievementKind.allLoomsLevel => tr('Get every loom to level {0}', [n]),
       AchievementKind.helpers =>
-        a.target == 1 ? 'Hire a helper' : 'Have $n helpers at once',
-      AchievementKind.upgradesBought => 'Buy $n loom upgrades',
+        a.target == 1 ? 'Hire a helper' : tr('Have {0} helpers at once', [n]),
+      AchievementKind.upgradesBought => tr('Buy {0} loom upgrades', [n]),
       AchievementKind.dawns =>
-        a.target == 1 ? 'Reach your first Dawn' : 'Reach $n Dawns',
-      AchievementKind.totalEarned => 'Earn $n dreamlight in total',
-      AchievementKind.taps => 'Spin looms by hand $n times',
-      AchievementKind.nightmares => 'Chase off $n nightmares',
-      AchievementKind.chestStreak => 'Claim the daily chest $n days in a row',
-      AchievementKind.totalLevels => 'Buy $n loom levels in total',
-      AchievementKind.helpersHired => 'Hire $n helpers in total',
-      AchievementKind.townsUnlocked => 'Open $n towns',
-      AchievementKind.townLoomsOwned => 'Own $n looms in $town',
-      AchievementKind.townBestLevel => 'Get a loom in $town to level $n',
-      AchievementKind.townNights => 'Greet $n Dawns in $town',
-      AchievementKind.moonstones => 'Own $n moonstones',
-      AchievementKind.shardsEarned => 'Earn $n dream shards',
-      AchievementKind.skillNodes => 'Grow $n Moon Tree branches',
-      AchievementKind.missionsDone => 'Complete $n daily missions',
-      AchievementKind.commissionsDone => 'Finish $n dream commissions',
-      AchievementKind.cardLevels => 'Reach $n helper card levels in total',
-      AchievementKind.helpersOfRarity =>
-        'Have $n ${_rarities[a.param.clamp(0, 3)]} helpers',
-      AchievementKind.rareDreams => 'Find $n rare dreams',
-      AchievementKind.setsComplete => 'Complete $n rare dream sets',
-      AchievementKind.lucidCaught => 'Catch $n lucid moments',
-      AchievementKind.jarsOpened => 'Open the dream jar $n times',
-      AchievementKind.highTides => 'Catch $n high tides',
-      AchievementKind.eventGoals => 'Reach $n event goals',
-      AchievementKind.chestsClaimed => 'Open the daily chest on $n days',
-      AchievementKind.woven => 'Spin $n dreams in total',
-      AchievementKind.chestRun =>
-        'Keep the daily chest going for $n days in a row',
+        a.target == 1 ? 'Reach your first Dawn' : tr('Reach {0} Dawns', [n]),
+      AchievementKind.totalEarned => tr('Earn {0} dreamlight in total', [n]),
+      AchievementKind.taps => tr('Spin looms by hand {0} times', [n]),
+      AchievementKind.nightmares => tr('Chase off {0} nightmares', [n]),
+      AchievementKind.chestStreak => tr(
+        'Claim the daily chest {0} days in a row',
+        [n],
+      ),
+      AchievementKind.totalLevels => tr('Buy {0} loom levels in total', [n]),
+      AchievementKind.helpersHired => tr('Hire {0} helpers in total', [n]),
+      AchievementKind.townsUnlocked => tr('Open {0} towns', [n]),
+      AchievementKind.townLoomsOwned => tr('Own {0} looms in {1}', [n, town]),
+      AchievementKind.townBestLevel => tr('Get a loom in {0} to level {1}', [
+        town,
+        n,
+      ]),
+      AchievementKind.townNights => tr('Greet {0} Dawns in {1}', [n, town]),
+      AchievementKind.moonstones => tr('Own {0} moonstones', [n]),
+      AchievementKind.shardsEarned => tr('Earn {0} dream shards', [n]),
+      AchievementKind.skillNodes => tr('Grow {0} Moon Tree branches', [n]),
+      AchievementKind.missionsDone => tr('Complete {0} daily missions', [n]),
+      AchievementKind.commissionsDone => tr('Finish {0} dream commissions', [
+        n,
+      ]),
+      AchievementKind.cardLevels => tr(
+        'Reach {0} helper card levels in total',
+        [n],
+      ),
+      AchievementKind.helpersOfRarity => tr('Have {0} {1} helpers', [
+        n,
+        _rarities[a.param.clamp(0, 3)],
+      ]),
+      AchievementKind.rareDreams => tr('Find {0} rare dreams', [n]),
+      AchievementKind.setsComplete => tr('Complete {0} rare dream sets', [n]),
+      AchievementKind.lucidCaught => tr('Catch {0} lucid moments', [n]),
+      AchievementKind.jarsOpened => tr('Open the dream jar {0} times', [n]),
+      AchievementKind.highTides => tr('Catch {0} high tides', [n]),
+      AchievementKind.eventGoals => tr('Reach {0} event goals', [n]),
+      AchievementKind.chestsClaimed => tr('Open the daily chest on {0} days', [
+        n,
+      ]),
+      AchievementKind.woven => tr('Spin {0} dreams in total', [n]),
+      AchievementKind.chestRun => tr(
+        'Keep the daily chest going for {0} days in a row',
+        [n],
+      ),
       AchievementKind.weeklyChests =>
         a.target == 1
             ? 'Open a whole weekly chest'
-            : 'Open $n whole weekly chests',
+            : tr('Open {0} whole weekly chests', [n]),
       AchievementKind.moonRanks =>
-        a.target == 1 ? 'Buy a Moonlit rank' : 'Buy $n Moonlit ranks',
-      AchievementKind.perfectSpins => 'Tap $n perfect spins',
-      AchievementKind.luckySpins => 'Get $n lucky spins',
-      AchievementKind.researchDone => 'Finish $n Library research projects',
-      AchievementKind.momentsCaught => 'Catch $n things on the map',
-      AchievementKind.skillsUsed => 'Use keeper skills $n times',
-      AchievementKind.lanternsLit => 'Light $n lanterns',
-      AchievementKind.stationLevels => 'Buy $n Well and Post levels',
-      AchievementKind.companionLevels => 'Reach $n companion levels in total',
+        a.target == 1 ? 'Buy a Moonlit rank' : tr('Buy {0} Moonlit ranks', [n]),
+      AchievementKind.perfectSpins => tr('Tap {0} perfect spins', [n]),
+      AchievementKind.luckySpins => tr('Get {0} lucky spins', [n]),
+      AchievementKind.researchDone => tr(
+        'Finish {0} Library research projects',
+        [n],
+      ),
+      AchievementKind.momentsCaught => tr('Catch {0} things on the map', [n]),
+      AchievementKind.skillsUsed => tr('Use keeper skills {0} times', [n]),
+      AchievementKind.lanternsLit => tr('Light {0} lanterns', [n]),
+      AchievementKind.stationLevels => tr('Buy {0} Well and Post levels', [n]),
+      AchievementKind.companionLevels => tr(
+        'Reach {0} companion levels in total',
+        [n],
+      ),
     };
   }
 }

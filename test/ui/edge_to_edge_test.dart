@@ -15,7 +15,9 @@ void main() {
     stars: 300,
     shards: 500,
     dawnCount: 5,
-    looms: [for (var i = 0; i < 8; i++) LoomState(level: 60, hasHelper: true)],
+    looms: [
+      for (var i = 0; i < 8; i++) const LoomState(level: 60, hasHelper: true),
+    ],
   );
 
   /// Insets in logical pixels: (left, top, right, bottom).

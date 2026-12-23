@@ -14,6 +14,7 @@ import '../widgets/common.dart';
 import '../world/world_camera.dart';
 import 'home_controller.dart';
 import 'town_map.dart';
+import '../../ui/widgets/txt.dart';
 
 /// Welcome back as a show: the camera sweeps over the Moon Well, the
 /// looms and the Dream Post while their totals float up, then returns
@@ -62,11 +63,15 @@ class _WelcomeShowHostState extends ConsumerState<WelcomeShowHost> {
       (
         TownMap.loomPlots.first,
         r.woven >= 1
-            ? '+${formatNumber(r.woven)} dreams spun'
+            ? tr('+{0} dreams spun', [formatNumber(r.woven)])
             : 'The looms kept spinning',
         false,
       ),
-      (TownMap.post, '+${Economy.format(r.earned, g)} dreamlight', true),
+      (
+        TownMap.post,
+        tr('+{0} dreamlight', [Economy.format(r.earned, g)]),
+        true,
+      ),
     ];
     final reduce = MediaQuery.maybeDisableAnimationsOf(context) ?? false;
     if (!home.animate || reduce) {
@@ -144,16 +149,18 @@ class WelcomeBackCard extends ConsumerWidget {
     final total = report.loomEarned.fold(0.0, (a, b) => a + b);
     return [
       if (g.well.keeper && report.drawn >= 1)
-        ('Well-keeper', '${formatNumber(report.drawn)} moonlight'),
+        ('Well-keeper', tr('{0} moonlight', [formatNumber(report.drawn)])),
       if (total > 0)
         for (var i = 0; i < g.townDef.looms.length; i++)
           if (i < report.loomEarned.length && report.loomEarned[i] > 0)
             (
               g.townDef.looms[i].helperName,
-              '${formatNumber(report.woven * report.loomEarned[i] / total)} dreams',
+              tr('{0} dreams', [
+                formatNumber(report.woven * report.loomEarned[i] / total),
+              ]),
             ),
       if (g.post.keeper && report.delivered >= 1)
-        ('Postmaster', '${formatNumber(report.delivered)} delivered'),
+        ('Postmaster', tr('{0} delivered', [formatNumber(report.delivered)])),
     ];
   }
 
@@ -184,9 +191,11 @@ class WelcomeBackCard extends ConsumerWidget {
                     child: Column(
                       mainAxisSize: MainAxisSize.min,
                       children: [
-                        Text('Welcome back!', style: baloo(24, weight: 800)),
-                        Text(
-                          'The town kept dreaming for ${formatDuration(away)}.',
+                        Txt('Welcome back!', style: baloo(24, weight: 800)),
+                        Txt(
+                          tr('The town kept dreaming for {0}.', [
+                            formatDuration(away),
+                          ]),
                           textAlign: TextAlign.center,
                           style: baloo(14, color: Palette.textDim),
                         ),
@@ -197,7 +206,7 @@ class WelcomeBackCard extends ConsumerWidget {
                             const GameIcon('cur_dreamlight', size: 34),
                             const SizedBox(width: 6),
                             Flexible(
-                              child: Text(
+                              child: Txt(
                                 Economy.format(report.earned, g),
                                 key: const Key('welcome-amount'),
                                 style: baloo(
@@ -218,9 +227,19 @@ class WelcomeBackCard extends ConsumerWidget {
                           height: 10,
                         ),
                         const SizedBox(height: 4),
-                        Text(
+                        Txt(
                           capped
-                              ? 'Your keepers worked ${formatDuration(Duration(seconds: report.creditedSeconds.round()))} of your ${formatDuration(away)} away. “Deeper sleep” upgrades let them work longer.'
+                              ? tr(
+                                  'Your keepers worked {0} of your {1} away. “Deeper sleep” upgrades let them work longer.',
+                                  [
+                                    formatDuration(
+                                      Duration(
+                                        seconds: report.creditedSeconds.round(),
+                                      ),
+                                    ),
+                                    formatDuration(away),
+                                  ],
+                                )
                               : 'Your keepers worked the whole time.',
                           key: const Key('welcome-cap-text'),
                           textAlign: TextAlign.center,
@@ -234,14 +253,14 @@ class WelcomeBackCard extends ConsumerWidget {
                             child: Row(
                               children: [
                                 Expanded(
-                                  child: Text(
+                                  child: Txt(
                                     who,
                                     style: baloo(14, color: Palette.textDim),
                                   ),
                                 ),
                                 const SizedBox(width: 8),
                                 Flexible(
-                                  child: Text(
+                                  child: Txt(
                                     what,
                                     textAlign: TextAlign.end,
                                     style: baloo(14, weight: 700),
@@ -264,7 +283,7 @@ class WelcomeBackCard extends ConsumerWidget {
                         style: OutlinedButton.styleFrom(
                           minimumSize: const Size.fromHeight(48),
                         ),
-                        child: Text('Collect', style: baloo(16, weight: 800)),
+                        child: Txt('Collect', style: baloo(16, weight: 800)),
                       ),
                     ),
                     const SizedBox(width: 10),
@@ -288,7 +307,7 @@ class WelcomeBackCard extends ConsumerWidget {
                                 ),
                                 const SizedBox(width: 6),
                               ],
-                              Text(
+                              Txt(
                                 'Collect x2',
                                 style: baloo(
                                   16,
@@ -312,7 +331,7 @@ class WelcomeBackCard extends ConsumerWidget {
             top: 0,
             child: IconButton(
               key: const Key('welcome-close'),
-              tooltip: 'Close',
+              tooltip: tr('Close'),
               onPressed: () => c.collectWelcomeBack(doubled: false),
               icon: const Icon(Icons.close_rounded, color: Palette.text),
             ),

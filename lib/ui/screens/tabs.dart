@@ -22,6 +22,7 @@ import 'cards_sheet.dart';
 import 'dialogs.dart';
 import 'event_screen.dart';
 import 'moon_tree_screen.dart';
+import '../../ui/widgets/txt.dart';
 
 // -------------------------------------------------------------- Upgrades
 
@@ -66,7 +67,7 @@ class UpgradesTab extends ConsumerWidget {
       items.add(
         _UpgradeItem(
           key: 'up-$i',
-          title: '${def.title} boost ${'I' * (loom.upgrades + 1)}',
+          title: tr('{0} boost {1}', [def.title, 'I' * (loom.upgrades + 1)]),
           effect:
               'x${Balance.loomUpgradeMultiplier.toInt()} ${def.name.toLowerCase()}',
           cost: cost,
@@ -74,7 +75,7 @@ class UpgradesTab extends ConsumerWidget {
           onBuy: () => c.buyLoomUpgrade(i),
           icon: def.icon,
           locked: !loom.owned,
-          lockedReason: 'Build the ${def.title} first',
+          lockedReason: tr('Build the {0} first', [def.title]),
         ),
       );
     }
@@ -84,15 +85,17 @@ class UpgradesTab extends ConsumerWidget {
       items.add(
         _UpgradeItem(
           key: 'up-global',
-          title: 'Moonlit looms ${'I' * (g.globalUpgrades + 1)}',
-          effect: 'x${Balance.globalUpgradeMultiplier.toInt()} every loom',
+          title: tr('Moonlit looms {0}', ['I' * (g.globalUpgrades + 1)]),
+          effect: tr('x{0} every loom', [
+            Balance.globalUpgradeMultiplier.toInt(),
+          ]),
           cost: globalCost,
           affordable:
               Engine.globalUpgradeUnlocked(g) && g.dreamlight >= globalCost,
           onBuy: c.buyGlobalUpgrade,
           icon: 'cur_moonstone',
           locked: !Engine.globalUpgradeUnlocked(g),
-          lockedReason: 'All looms to level $need',
+          lockedReason: tr('All looms to level {0}', [need]),
         ),
       );
     }
@@ -103,8 +106,10 @@ class UpgradesTab extends ConsumerWidget {
         _UpgradeItem(
           key: 'up-offline',
           title: 'Deeper sleep',
-          effect:
-              'Town dreams for ${(hours + Balance.offlineCapStepHours).toInt()} h while you’re away (now ${hours.toInt()} h)',
+          effect: tr('Town dreams for {0} h while you’re away (now {1} h)', [
+            (hours + Balance.offlineCapStepHours).toInt(),
+            hours.toInt(),
+          ]),
           cost: capCost,
           affordable: g.dreamlight >= capCost,
           onBuy: c.buyOfflineCapUpgrade,
@@ -135,8 +140,8 @@ class UpgradesTab extends ConsumerWidget {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Text(u.title, style: baloo(15, weight: 700)),
-                  Text(
+                  Txt(u.title, style: baloo(15, weight: 700)),
+                  Txt(
                     u.locked ? u.lockedReason ?? '' : u.effect,
                     style: baloo(14, color: Palette.textDim),
                   ),
@@ -147,7 +152,7 @@ class UpgradesTab extends ConsumerWidget {
             BuyButton(
               key: Key('${u.key}-buy'),
               label: 'Boost',
-              semanticLabel: 'Buy ${u.title}',
+              semanticLabel: tr('Buy {0}', [u.title]),
               cost: u.cost,
               have: g.dreamlight,
               format: fmt,
@@ -184,7 +189,7 @@ class UpgradesTab extends ConsumerWidget {
             child: TextButton(
               key: const Key('boost-focus-clear'),
               onPressed: () => ref.read(boostFocusProvider.notifier).clear(),
-              child: Text('Show everything in order', style: baloo(14)),
+              child: Txt('Show everything in order', style: baloo(14)),
             ),
           ),
         ],
@@ -204,7 +209,7 @@ class UpgradesTab extends ConsumerWidget {
         if (items.isEmpty)
           Padding(
             padding: const EdgeInsets.all(12),
-            child: Text(
+            child: Txt(
               'Every boost is yours. Time for Dawn!',
               style: baloo(14, color: Palette.textDim),
             ),
@@ -224,7 +229,7 @@ class TabHeader extends StatelessWidget {
   Widget build(BuildContext context) => Padding(
     key: const Key('tab-header'),
     padding: const EdgeInsets.fromLTRB(4, 0, 4, 8),
-    child: Text(text, style: baloo(15, weight: 600)),
+    child: Txt(text, style: baloo(15, weight: 600)),
   );
 }
 
@@ -235,7 +240,7 @@ class _Section extends StatelessWidget {
   @override
   Widget build(BuildContext context) => Padding(
     padding: const EdgeInsets.fromLTRB(4, 6, 4, 6),
-    child: Text(title, style: baloo(17, weight: 800, color: Palette.moonGold)),
+    child: Txt(title, style: baloo(17, weight: 800, color: Palette.moonGold)),
   );
 }
 
@@ -292,16 +297,18 @@ class StationRow extends ConsumerWidget {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Text(
-                        '${stationName(g, r)} · Lv $level',
+                      Txt(
+                        tr('{0} · Lv {1}', [stationName(g, r), level]),
                         style: baloo(15, weight: 700),
                       ),
                       if (NewTag.show(g, r.spriteId, level)) const NewTag(),
-                      Text(
+                      Txt(
                         bottleneck
                             ? 'Slowing the flow: upgrade it!'
                             : isLoom
-                            ? 'Spins ${Engine.loomDef(g, r.loom).name.toLowerCase()}'
+                            ? tr('Spins {0}', [
+                                Engine.loomDef(g, r.loom).name.toLowerCase(),
+                              ])
                             : 'Tap for its card',
                         style: baloo(
                           12,
@@ -320,7 +327,7 @@ class StationRow extends ConsumerWidget {
           BuyButton(
             key: Key('station-up-${r.spriteId}'),
             label: 'Upgrade',
-            semanticLabel: 'Upgrade the ${stationName(g, r)}',
+            semanticLabel: tr('Upgrade the {0}', [stationName(g, r)]),
             cost: cost,
             have: g.dreamlight,
             format: (v) => Economy.format(v, g),
@@ -373,7 +380,7 @@ class HelpersTab extends ConsumerWidget {
                   showGameSheet(context, (_) => const CardsSheet());
                 },
                 icon: const Icon(Icons.style_rounded, color: Palette.moonGold),
-                label: Text('Card album', style: baloo(14, weight: 700)),
+                label: Txt('Card album', style: baloo(14, weight: 700)),
               ),
             ],
           );
@@ -416,30 +423,30 @@ class HelpersTab extends ConsumerWidget {
                       spacing: 6,
                       crossAxisAlignment: WrapCrossAlignment.center,
                       children: [
-                        Text(def.helperName, style: baloo(16, weight: 700)),
+                        Txt(def.helperName, style: baloo(16, weight: 700)),
                         if (info.found) ...[
                           RarityBadge(info.rarity, compact: true),
-                          Text(
-                            'Lv ${info.card.level}',
+                          Txt(
+                            tr('Lv {0}', [info.card.level]),
                             key: Key('card-level-$i'),
                             style: baloo(14, weight: 800, color: rc),
                           ),
                         ],
                       ],
                     ),
-                    Text(
+                    Txt(
                       loom.hasHelper
-                          ? 'Runs the ${def.title}'
+                          ? tr('Runs the {0}', [def.title])
                           : loom.owned
-                          ? 'Runs the ${def.title} for you'
-                          : 'Build the ${def.title} first',
+                          ? tr('Runs the {0} for you', [def.title])
+                          : tr('Build the {0} first', [def.title]),
                       style: baloo(14, color: Palette.textDim),
                     ),
                     if (info.found) ...[
                       const SizedBox(height: 4),
                       SoftBar(value: info.copiesValue, color: rc, height: 4),
                       const SizedBox(height: 2),
-                      Text(
+                      Txt(
                         '${info.copiesText} · ${info.bonusText(g)}',
                         key: Key('card-copies-$i'),
                         style: baloo(14, color: Palette.textDim),
@@ -461,7 +468,7 @@ class HelpersTab extends ConsumerWidget {
                     BuyButton(
                       key: Key('hire-$i'),
                       label: 'Hire',
-                      semanticLabel: 'Hire ${def.helperName}',
+                      semanticLabel: tr('Hire {0}', [def.helperName]),
                       cost: Economy.helperCostFor(g, i),
                       have: g.dreamlight,
                       format: (v) => Economy.format(v, g),
@@ -477,10 +484,10 @@ class HelpersTab extends ConsumerWidget {
                       key: Key('card-up-$i'),
                       color: rc,
                       semanticLabel: info.promote
-                          ? 'Promote ${def.helperName}'
-                          : 'Level up ${def.helperName}',
+                          ? tr('Promote {0}', [def.helperName])
+                          : tr('Level up {0}', [def.helperName]),
                       onPressed: () => c.levelUpCard(def.id),
-                      child: Text(info.promote ? 'Promote' : 'Level up'),
+                      child: Txt(info.promote ? 'Promote' : 'Level up'),
                     ),
                   ],
                 ],
@@ -526,15 +533,15 @@ class KeeperRow extends ConsumerWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text(
-                  st.keeper ? '$name · Lv ${st.keeperLevel}' : name,
+                Txt(
+                  st.keeper ? tr('{0} · Lv {1}', [name, st.keeperLevel]) : name,
                   style: baloo(15, weight: 700),
                 ),
-                Text(
+                Txt(
                   st.keeper
-                      ? 'Runs the $where for you'
+                      ? tr('Runs the {0} for you', [where])
                       : available
-                      ? 'Hire to run the $where without taps'
+                      ? tr('Hire to run the {0} without taps', [where])
                       : 'Not hiring yet',
                   style: baloo(14, color: Palette.textDim),
                 ),
@@ -545,7 +552,10 @@ class KeeperRow extends ConsumerWidget {
           BuyButton(
             key: Key('keeper-${st.keeper ? 'train' : 'hire'}-${id.name}'),
             label: st.keeper ? 'Train' : 'Hire',
-            semanticLabel: '${st.keeper ? 'Train' : 'Hire'} the $name',
+            semanticLabel: tr('{0} the {1}', [
+              st.keeper ? 'Train' : 'Hire',
+              name,
+            ]),
             cost: st.keeper ? cost : cost ?? 0,
             have: g.dreamlight,
             format: (v) => Economy.format(v, g),
@@ -564,10 +574,13 @@ class KeeperRow extends ConsumerWidget {
 
 /// One line on how each town plays.
 String townTwistText(TownDef t) => switch (t.twist) {
-  TownTwist.hearth =>
-    'Moon Tree roots: Dawns here give x${Towns.villageShardBonus} shards.',
-  TownTwist.tides =>
-    'Tides swing income x${Towns.tideMin} to x${Towns.tideMax}; catch high tide for a bonus.',
+  TownTwist.hearth => tr('Moon Tree roots: Dawns here give x{0} shards.', [
+    Towns.villageShardBonus,
+  ]),
+  TownTwist.tides => tr(
+    'Tides swing income x{0} to x{1}; catch high tide for a bonus.',
+    [Towns.tideMin, Towns.tideMax],
+  ),
   TownTwist.winds => 'Winds: each helper lifts the looms next to it.',
 };
 
@@ -608,14 +621,17 @@ class _DawnTabState extends ConsumerState<DawnTab> {
         const EventBanner(),
         const Center(child: GameIcon('cur_moonstone', size: 72)),
         const SizedBox(height: 8),
-        Text(
-          'Moonstones: ${formatNumber(g.moonstones.toDouble())}',
+        Txt(
+          tr('Moonstones: {0}', [formatNumber(g.moonstones.toDouble())]),
           key: const Key('moonstones'),
           textAlign: TextAlign.center,
           style: baloo(22, weight: 800),
         ),
-        Text(
-          'Each adds ${(bonus * 100).round()}% to all earnings, forever. Now +$bonusNow%.',
+        Txt(
+          tr('Each adds {0}% to all earnings, forever. Now +{1}%.', [
+            (bonus * 100).round(),
+            bonusNow,
+          ]),
           textAlign: TextAlign.center,
           style: baloo(14, color: Palette.textDim),
         ),
@@ -624,13 +640,13 @@ class _DawnTabState extends ConsumerState<DawnTab> {
           glow: can ? Palette.moonGold : null,
           child: Column(
             children: [
-              Text('A Dawn now adds', style: baloo(14, color: Palette.textDim)),
-              Text(
-                '+$gain moonstones',
+              Txt('A Dawn now adds', style: baloo(14, color: Palette.textDim)),
+              Txt(
+                tr('+{0} moonstones', [gain]),
                 key: const Key('dawn-gain'),
                 style: baloo(26, weight: 800, color: Palette.moonGold),
               ),
-              Text('New bonus: +$bonusAfter%', style: baloo(14)),
+              Txt(tr('New bonus: +{0}%', [bonusAfter]), style: baloo(14)),
               const SizedBox(height: 6),
               Row(
                 mainAxisAlignment: MainAxisAlignment.center,
@@ -642,24 +658,29 @@ class _DawnTabState extends ConsumerState<DawnTab> {
                   ),
                   const SizedBox(width: 6),
                   Flexible(
-                    child: Text(
+                    child: Txt(
                       village
-                          ? 'shards (Village x${Towns.villageShardBonus} included)'
+                          ? tr('shards (Village x{0} included)', [
+                              Towns.villageShardBonus,
+                            ])
                           : 'shards for the Moon Tree',
                       style: baloo(14, color: Palette.textDim),
                     ),
                   ),
                 ],
               ),
-              Text(
-                '1 shard per ${Shards.dawnMinutesPerShard.round()} minutes of night, up to ${Shards.dawnMinutesCap.round()} minutes.',
+              Txt(
+                tr('1 shard per {0} minutes of night, up to {1} minutes.', [
+                  Shards.dawnMinutesPerShard.round(),
+                  Shards.dawnMinutesCap.round(),
+                ]),
                 textAlign: TextAlign.center,
                 style: baloo(14, color: Palette.textDim),
               ),
               const SizedBox(height: 12),
               Align(
                 alignment: Alignment.centerLeft,
-                child: Text(
+                child: Txt(
                   'Spend the next night in',
                   style: baloo(14, weight: 700),
                 ),
@@ -682,13 +703,16 @@ class _DawnTabState extends ConsumerState<DawnTab> {
                 onPressed: can
                     ? () => confirmDawn(context, ref, town: town)
                     : null,
-                child: const Text('End the night'),
+                child: const Txt('End the night'),
               ),
               const SizedBox(height: 8),
-              Text(
+              Txt(
                 can
                     ? 'Looms, helpers and upgrades reset. Moonstones, shards, cards, stars and purchases stay.'
-                    : 'Earn ${Economy.format(earnedNeeded, g)} more dreamlight to light the dawn (needs ${Balance.dawnMinGain} or more).',
+                    : tr(
+                        'Earn {0} more dreamlight to light the dawn (needs {1} or more).',
+                        [Economy.format(earnedNeeded, g), Balance.dawnMinGain],
+                      ),
                 textAlign: TextAlign.center,
                 style: baloo(14, color: Palette.textDim),
               ),
@@ -707,9 +731,13 @@ class _DawnTabState extends ConsumerState<DawnTab> {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Text('Moon Tree', style: baloo(16, weight: 800)),
-                      Text(
-                        '${g.skills.length} of ${MoonTree.nodes.length} grown · ${g.shards} shards',
+                      Txt('Moon Tree', style: baloo(16, weight: 800)),
+                      Txt(
+                        tr('{0} of {1} grown · {2} shards', [
+                          g.skills.length,
+                          MoonTree.nodes.length,
+                          g.shards,
+                        ]),
                         style: baloo(14, color: Palette.textDim),
                       ),
                     ],
@@ -721,13 +749,13 @@ class _DawnTabState extends ConsumerState<DawnTab> {
                   color: Palette.aurora[1],
                   semanticLabel: 'Open the Moon Tree',
                   onPressed: () => MoonTreeScreen.open(context),
-                  child: const Text('Open'),
+                  child: const Txt('Open'),
                 ),
               ],
             ),
           )
         else
-          Text(
+          Txt(
             'After your first Dawn the Moon Tree opens: spend dream shards on perks that last forever.',
             textAlign: TextAlign.center,
             style: baloo(14, color: Palette.textDim),
@@ -765,15 +793,17 @@ class _DawnRankCard extends StatelessWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text(
-                  'Dawn rank: ${DawnRanks.name(rank)}',
+                Txt(
+                  tr('Dawn rank: {0}', [DawnRanks.name(rank)]),
                   key: const Key('dawn-rank-name'),
                   style: baloo(16, weight: 800),
                 ),
                 if (rank > 0)
-                  Text(
-                    'You have +$income% income'
-                    '${hours > 0 ? ' and +$hours h away' : ''}, for good.',
+                  Txt(
+                    tr('You have +{0}% income{1}, for good.', [
+                      income,
+                      hours > 0 ? tr(' and +{0} h away', [hours]) : '',
+                    ]),
                     style: baloo(14, color: Palette.textDim),
                   ),
                 const SizedBox(height: 6),
@@ -782,9 +812,13 @@ class _DawnRankCard extends StatelessWidget {
                   color: Palette.moonGold,
                 ),
                 const SizedBox(height: 4),
-                Text(
-                  'Dawns: $dawns of $next. Next: ${DawnRanks.name(rank + 1)}, '
-                  '${DawnRanks.gift(rank + 1)}.',
+                Txt(
+                  tr('Dawns: {0} of {1}. Next: {2}, {3}.', [
+                    dawns,
+                    next,
+                    DawnRanks.name(rank + 1),
+                    DawnRanks.gift(rank + 1),
+                  ]),
                   style: baloo(14, color: Palette.textDim),
                 ),
               ],
@@ -818,8 +852,9 @@ class _TownChoice extends ConsumerWidget {
       final need = TownRules.unlockDawns(g, town);
       final days = (g.lastSeenMs - g.installMs) / Duration.millisecondsPerDay;
       final parts = <String>[
-        'Needs $need Dawns (this one makes ${g.dawnCount + 1})',
-        if (days < def.unlockDays) 'from day ${def.unlockDays + 1} of play',
+        tr('Needs {0} Dawns (this one makes {1})', [need, g.dawnCount + 1]),
+        if (days < def.unlockDays)
+          tr('from day {0} of play', [def.unlockDays + 1]),
       ];
       final charter = MoonTree.nodes.where(
         (n) =>
@@ -829,8 +864,11 @@ class _TownChoice extends ConsumerWidget {
       for (final n in charter) {
         parts.add(
           g.skills.contains(n.id)
-              ? '${n.name}: ${n.perk.value.round()} sooner'
-              : 'Moon Tree ${n.name}: ${n.perk.value.round()} Dawns sooner',
+              ? tr('{0}: {1} sooner', [n.name, n.perk.value.round()])
+              : tr('Moon Tree {0}: {1} Dawns sooner', [
+                  n.name,
+                  n.perk.value.round(),
+                ]),
         );
       }
       return parts.join(' · ');
@@ -863,7 +901,7 @@ class _TownChoice extends ConsumerWidget {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Text(
+                    Txt(
                       def.name + (town == g.town ? ' (now)' : ''),
                       style: baloo(
                         14,
@@ -871,7 +909,7 @@ class _TownChoice extends ConsumerWidget {
                         color: unlocked ? Palette.text : Palette.textDim,
                       ),
                     ),
-                    Text(
+                    Txt(
                       townTwistText(def),
                       style: baloo(
                         11,
@@ -879,7 +917,7 @@ class _TownChoice extends ConsumerWidget {
                       ),
                     ),
                     if (!unlocked)
-                      Text(
+                      Txt(
                         lockText(),
                         key: Key('town-lock-$town'),
                         style: baloo(14, color: Palette.textDim),
@@ -974,7 +1012,7 @@ class _ShopTabState extends ConsumerState<ShopTab> {
                   spacing: 6,
                   crossAxisAlignment: WrapCrossAlignment.center,
                   children: [
-                    Text(title, style: baloo(15, weight: 700)),
+                    Txt(title, style: baloo(15, weight: 700)),
                     if (best)
                       Container(
                         padding: const EdgeInsets.symmetric(
@@ -985,35 +1023,32 @@ class _ShopTabState extends ConsumerState<ShopTab> {
                           color: Palette.moonGold,
                           borderRadius: BorderRadius.circular(8),
                         ),
-                        child: Text(
+                        child: Txt(
                           'Best value',
                           style: baloo(14, weight: 700, color: Palette.skyTop),
                         ),
                       ),
                   ],
                 ),
-                Text(detail, style: baloo(14, color: Palette.textDim)),
+                Txt(detail, style: baloo(14, color: Palette.textDim)),
               ],
             ),
           ),
           const SizedBox(width: 8),
           if (owned)
-            Text(
-              'Owned',
-              style: baloo(14, weight: 700, color: Palette.moonGold),
-            )
+            Txt('Owned', style: baloo(14, weight: 700, color: Palette.moonGold))
           else if (pending.contains(id))
-            Text('Waiting…', style: baloo(14, color: Palette.textDim))
+            Txt('Waiting…', style: baloo(14, color: Palette.textDim))
           else
             PopButton(
               key: Key('buy-$id'),
-              semanticLabel: 'Buy $title for ${price(id)}',
+              semanticLabel: tr('Buy {0} for {1}', [title, price(id)]),
               // No price from Play yet: the button waits, so the price
               // always shows before a purchase.
               onPressed: model.products.containsKey(id)
                   ? () => c.buyProduct(id)
                   : null,
-              child: Text(price(id)),
+              child: Txt(price(id)),
             ),
         ],
       ),
@@ -1035,8 +1070,8 @@ class _ShopTabState extends ConsumerState<ShopTab> {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text(title, style: baloo(15, weight: 700)),
-                Text(detail, style: baloo(14, color: Palette.textDim)),
+                Txt(title, style: baloo(15, weight: 700)),
+                Txt(detail, style: baloo(14, color: Palette.textDim)),
               ],
             ),
           ),
@@ -1080,7 +1115,7 @@ class _ShopTabState extends ConsumerState<ShopTab> {
         const TabHeader(
           'Boosts for stars, and treasures that support the game.',
         ),
-        Text('Treasures', style: baloo(18, weight: 700)),
+        Txt('Treasures', style: baloo(18, weight: 700)),
         const SizedBox(height: 6),
         if (storeDown) ...[
           GlowCard(
@@ -1093,8 +1128,8 @@ class _ShopTabState extends ConsumerState<ShopTab> {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Text('Store unavailable', style: baloo(15, weight: 700)),
-                      Text(
+                      Txt('Store unavailable', style: baloo(15, weight: 700)),
+                      Txt(
                         'Prices could not be loaded. Check your connection '
                         'and try again.',
                         style: baloo(14, color: Palette.textDim),
@@ -1110,7 +1145,7 @@ class _ShopTabState extends ConsumerState<ShopTab> {
                     setState(_arm);
                     ref.read(gameProvider.notifier).reloadProducts();
                   },
-                  child: const Text('Retry'),
+                  child: const Txt('Retry'),
                 ),
               ],
             ),
@@ -1121,7 +1156,16 @@ class _ShopTabState extends ConsumerState<ShopTab> {
           product(
             'starter_pack',
             'Starter pack',
-            '${Balance.starterPackStars} stars and a ${Balance.starterPackBoostHours.toInt()}-hour boost. Ends in ${formatDuration(Duration(milliseconds: g.starterPackDeadlineMs! - now.millisecondsSinceEpoch))}',
+            tr('{0} stars and a {1}-hour boost. Ends in {2}', [
+              Balance.starterPackStars,
+              Balance.starterPackBoostHours.toInt(),
+              formatDuration(
+                Duration(
+                  milliseconds:
+                      g.starterPackDeadlineMs! - now.millisecondsSinceEpoch,
+                ),
+              ),
+            ]),
           ),
           const SizedBox(height: 8),
         ],
@@ -1142,7 +1186,7 @@ class _ShopTabState extends ConsumerState<ShopTab> {
           const SizedBox(height: 8),
           product(
             e.key,
-            '${formatNumber(e.value.toDouble())} stars',
+            tr('{0} stars', [formatNumber(e.value.toDouble())]),
             'A pouch of stars.',
             best: e.key == 'stars_300',
           ),
@@ -1154,21 +1198,23 @@ class _ShopTabState extends ConsumerState<ShopTab> {
           pending: pending.contains(DreamJar.productId),
         ),
         const SizedBox(height: 16),
-        Text('Spend stars', style: baloo(18, weight: 700)),
+        Txt('Spend stars', style: baloo(18, weight: 700)),
         const SizedBox(height: 6),
         spend(
           'boost-stars',
-          '2x boost, ${Balance.boostHours.toInt()} hours',
+          tr('2x boost, {0} hours', [Balance.boostHours.toInt()]),
           canBoost
-              ? 'Doubles all earnings, even while away. Stacks to ${Balance.boostMaxHours.toInt()} h.'
-              : 'Boost is full (${Balance.boostMaxHours.toInt()} h).',
+              ? tr('Doubles all earnings, even while away. Stacks to {0} h.', [
+                  Balance.boostMaxHours.toInt(),
+                ])
+              : tr('Boost is full ({0} h).', [Balance.boostMaxHours.toInt()]),
           const SizedBox.shrink(),
           () async {
             if (await confirmSpend(
               context,
               ref,
-              what: '2x boost for ${Balance.boostHours.toInt()} hours',
-              price: '${Balance.boostStarCost} stars',
+              what: tr('2x boost for {0} hours', [Balance.boostHours.toInt()]),
+              price: tr('{0} stars', [Balance.boostStarCost]),
               big: Balance.boostStarCost >= Balance.confirmStars,
             )) {
               c.boostWithStars();
@@ -1181,14 +1227,14 @@ class _ShopTabState extends ConsumerState<ShopTab> {
         spend(
           'warp-short',
           'Time warp, 1 hour',
-          'Earn ${fmt(warpShort)} now.',
+          tr('Earn {0} now.', [fmt(warpShort)]),
           const SizedBox.shrink(),
           () async {
             if (await confirmSpend(
               context,
               ref,
-              what: 'Time warp, 1 hour: earn ${fmt(warpShort)} now.',
-              price: '${Balance.timeWarpShortStars} stars',
+              what: tr('Time warp, 1 hour: earn {0} now.', [fmt(warpShort)]),
+              price: tr('{0} stars', [Balance.timeWarpShortStars]),
               big: Balance.timeWarpShortStars >= Balance.confirmStars,
             )) {
               c.timeWarp(long: false);
@@ -1200,14 +1246,14 @@ class _ShopTabState extends ConsumerState<ShopTab> {
         spend(
           'warp-long',
           'Time warp, 4 hours',
-          'Earn ${fmt(warpLong)} now.',
+          tr('Earn {0} now.', [fmt(warpLong)]),
           const SizedBox.shrink(),
           () async {
             if (await confirmSpend(
               context,
               ref,
-              what: 'Time warp, 4 hours: earn ${fmt(warpLong)} now.',
-              price: '${Balance.timeWarpLongStars} stars',
+              what: tr('Time warp, 4 hours: earn {0} now.', [fmt(warpLong)]),
+              price: tr('{0} stars', [Balance.timeWarpLongStars]),
               big: Balance.timeWarpLongStars >= Balance.confirmStars,
             )) {
               c.timeWarp(long: true);
@@ -1216,23 +1262,27 @@ class _ShopTabState extends ConsumerState<ShopTab> {
           stars: Balance.timeWarpLongStars,
         ),
         const SizedBox(height: 16),
-        Text('Free', style: baloo(18, weight: 700)),
+        Txt('Free', style: baloo(18, weight: 700)),
         const SizedBox(height: 6),
         spend(
           'boost-ad',
-          '2x boost, ${Balance.boostHours.toInt()} hours',
+          tr('2x boost, {0} hours', [Balance.boostHours.toInt()]),
           canBoost
-              ? 'Doubles all earnings for ${Balance.boostHours.toInt()} hours.'
-              : 'Boost is full (${Balance.boostMaxHours.toInt()} h).',
-          Text(adLabel),
+              ? tr('Doubles all earnings for {0} hours.', [
+                  Balance.boostHours.toInt(),
+                ])
+              : tr('Boost is full ({0} h).', [Balance.boostMaxHours.toInt()]),
+          Txt(adLabel),
           canBoost ? c.boostWithAd : null,
         ),
         const SizedBox(height: 8),
         spend(
           'stars-ad',
-          '${Balance.freeStarsPerAd} free stars',
-          adsLeft > 0 ? '$adsLeft left today.' : 'All taken. More tomorrow.',
-          Text(adLabel),
+          tr('{0} free stars', [Balance.freeStarsPerAd]),
+          adsLeft > 0
+              ? tr('{0} left today.', [adsLeft])
+              : 'All taken. More tomorrow.',
+          Txt(adLabel),
           adsLeft > 0 ? c.freeStarsWithAd : null,
         ),
         const SizedBox(height: 16),
@@ -1240,10 +1290,10 @@ class _ShopTabState extends ConsumerState<ShopTab> {
           child: TextButton(
             key: const Key('restore'),
             onPressed: c.restorePurchases,
-            child: Text('Restore purchases', style: baloo(14)),
+            child: Txt('Restore purchases', style: baloo(14)),
           ),
         ),
-        Text(
+        Txt(
           'Prices are shown before you buy. No random or loot-box rewards.',
           textAlign: TextAlign.center,
           style: baloo(14, color: Palette.textDim),
@@ -1316,9 +1366,13 @@ class _DreamJarCard extends ConsumerWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text('Dream jar', style: baloo(15, weight: 700)),
-                Text(
-                  '${g.jarStars} / $cap stars inside${full ? ' (full)' : ''}',
+                Txt('Dream jar', style: baloo(15, weight: 700)),
+                Txt(
+                  tr('{0} / {1} stars inside{2}', [
+                    g.jarStars,
+                    cap,
+                    full ? ' (full)' : '',
+                  ]),
                   key: const Key('jar-stars'),
                   style: baloo(14, weight: 700, color: Palette.moonGold),
                 ),
@@ -1332,10 +1386,13 @@ class _DreamJarCard extends ConsumerWidget {
                   height: 3,
                 ),
                 const SizedBox(height: 3),
-                Text(
+                Txt(
                   canOpen
                       ? 'Open it for every star inside plus a rare helper card.'
-                      : 'Fills as you spin, chase nightmares and catch lucid moments. Opens from ${DreamJar.openMinimum} stars.',
+                      : tr(
+                          'Fills as you spin, chase nightmares and catch lucid moments. Opens from {0} stars.',
+                          [DreamJar.openMinimum],
+                        ),
                   key: const Key('jar-state'),
                   style: baloo(14, color: Palette.textDim),
                 ),
@@ -1344,20 +1401,22 @@ class _DreamJarCard extends ConsumerWidget {
           ),
           const SizedBox(width: 8),
           if (pending)
-            Text('Waiting…', style: baloo(14, color: Palette.textDim))
+            Txt('Waiting…', style: baloo(14, color: Palette.textDim))
           else
             PopButton(
               key: const Key('buy-dream_jar'),
-              semanticLabel: 'Open the dream jar for $price',
+              semanticLabel: tr('Open the dream jar for {0}', [price]),
               onPressed: canOpen && loaded
                   ? ref.read(gameProvider.notifier).buyDreamJar
                   : null,
               child: canOpen
-                  ? Text(price)
+                  ? Txt(price)
                   : Text.rich(
                       TextSpan(
                         children: [
-                          TextSpan(text: 'From\n${DreamJar.openMinimum}'),
+                          TextSpan(
+                            text: tr('From\n{0}', [DreamJar.openMinimum]),
+                          ),
                           iconSpan('cur_star', size: 14),
                         ],
                       ),

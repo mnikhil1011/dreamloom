@@ -11,6 +11,7 @@ import '../../game/model/game_state.dart';
 import '../widgets/common.dart';
 import '../widgets/content_widgets.dart';
 import '../widgets/ui_zoom.dart';
+import '../../ui/widgets/txt.dart';
 
 /// The running event's colour.
 Color _tone(EventDef? e) => Color(e?.color ?? 0xFFFFC27A);
@@ -44,8 +45,11 @@ class EventBanner extends ConsumerWidget {
               Icon(Icons.celebration_rounded, color: _tone(next)),
               const SizedBox(width: 8),
               Expanded(
-                child: Text(
-                  '${next.name} begins in ${formatLongDuration(wait)}',
+                child: Txt(
+                  tr('{0} begins in {1}', [
+                    next.name,
+                    formatLongDuration(wait),
+                  ]),
                   style: baloo(14, weight: 700),
                 ),
               ),
@@ -87,9 +91,13 @@ class EventBanner extends ConsumerWidget {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Text(e.name, style: baloo(16, weight: 800)),
-                      Text(
-                        'Goals $reached/${e.goals.length} · ends in ${formatLongDuration(EventRules.timeLeft(now))}',
+                      Txt(e.name, style: baloo(16, weight: 800)),
+                      Txt(
+                        tr('Goals {0}/{1} · ends in {2}', [
+                          reached,
+                          e.goals.length,
+                          formatLongDuration(EventRules.timeLeft(now)),
+                        ]),
                         style: baloo(14, color: Palette.textDim),
                       ),
                     ],
@@ -144,7 +152,7 @@ class _EventScreenState extends ConsumerState<EventScreen> {
       appBar: AppBar(
         backgroundColor: const Color(0xFF3A2456),
         foregroundColor: Palette.text,
-        title: Text(e?.name ?? 'Festival', style: baloo(20, weight: 800)),
+        title: Txt(e?.name ?? 'Festival', style: baloo(20, weight: 800)),
       ),
       // Side insets: a landscape navigation bar or a camera cutout.
       body: SafeArea(
@@ -155,7 +163,7 @@ class _EventScreenState extends ConsumerState<EventScreen> {
               ? Center(
                   child: Padding(
                     padding: const EdgeInsets.all(24),
-                    child: Text(
+                    child: Txt(
                       _last?.thanks ??
                           'No event just now. The next one is on its way.',
                       textAlign: TextAlign.center,
@@ -181,7 +189,7 @@ class _EventScreenState extends ConsumerState<EventScreen> {
           const EdgeInsets.all(12) +
           EdgeInsets.only(bottom: MediaQuery.paddingOf(context).bottom),
       children: [
-        Text(e.blurb, style: baloo(14, color: Palette.textDim)),
+        Txt(e.blurb, style: baloo(14, color: Palette.textDim)),
         const SizedBox(height: 10),
         GlowCard(
           glow: _tone(e),
@@ -193,13 +201,13 @@ class _EventScreenState extends ConsumerState<EventScreen> {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Text(
+                    Txt(
                       '${fmt(p.currency)} ${e.currency}',
                       key: const Key('event-currency'),
                       style: baloo(20, weight: 800, color: _tone(e)),
                     ),
-                    Text(
-                      '${fmt(rate)}/s · ${fmt(p.earned)} in all',
+                    Txt(
+                      tr('{0}/s · {1} in all', [fmt(rate), fmt(p.earned)]),
                       style: baloo(14, color: Palette.textDim),
                     ),
                   ],
@@ -208,8 +216,8 @@ class _EventScreenState extends ConsumerState<EventScreen> {
               Column(
                 crossAxisAlignment: CrossAxisAlignment.end,
                 children: [
-                  Text('Ends in', style: baloo(14, color: Palette.textDim)),
-                  Text(
+                  Txt('Ends in', style: baloo(14, color: Palette.textDim)),
+                  Txt(
                     formatLongDuration(EventRules.timeLeft(now)),
                     key: const Key('event-time-left'),
                     style: baloo(14, weight: 800),
@@ -220,15 +228,15 @@ class _EventScreenState extends ConsumerState<EventScreen> {
           ),
         ),
         const SizedBox(height: 12),
-        Text('Event looms', style: baloo(17, weight: 800)),
+        Txt('Event looms', style: baloo(17, weight: 800)),
         const SizedBox(height: 6),
         for (var i = 0; i < e.looms.length && i < p.looms.length; i++) ...[
           _EventLoomCard(event: e, progress: p, index: i),
           const SizedBox(height: 8),
         ],
         const SizedBox(height: 8),
-        Text('Goals', style: baloo(17, weight: 800)),
-        Text(
+        Txt('Goals', style: baloo(17, weight: 800)),
+        Txt(
           'Goals pay out the moment you reach them. All of them can be '
           'reached by playing.',
           style: baloo(14, color: Palette.textDim),
@@ -298,9 +306,18 @@ class _EventLoomCard extends ConsumerWidget {
             children: [
               Semantics(
                 button: canTap,
-                label: canTap
-                    ? '${event.verb} ${def.name}'
-                    : '${def.name}${l.hasHelper ? ', run by ${def.helperName}' : ''}',
+                label: trn(
+                  trn(
+                    canTap
+                        ? tr('{0} {1}', [event.verb, def.name])
+                        : tr('{0}{1}', [
+                            def.name,
+                            l.hasHelper
+                                ? tr(', run by {0}', [def.helperName])
+                                : '',
+                          ]),
+                  ),
+                ),
                 child: GestureDetector(
                   key: Key('event-tap-$index'),
                   onTap: canTap ? () => c.eventTapLoom(index) : null,
@@ -322,19 +339,32 @@ class _EventLoomCard extends ConsumerWidget {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Text(
-                      l.owned ? '${def.name}  Lv ${l.level}' : def.name,
+                    Txt(
+                      l.owned
+                          ? tr('{0}  Lv {1}', [def.name, l.level])
+                          : def.name,
                       key: Key('event-level-$index'),
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
                       style: baloo(15, weight: 700),
                     ),
-                    Text(
+                    Txt(
                       !l.owned
-                          ? '${event.first} it for ${fmt(cost1)} ${event.currency}'
+                          ? tr('{0} it for {1} {2}', [
+                              event.first,
+                              fmt(cost1),
+                              event.currency,
+                            ])
                           : l.hasHelper
-                          ? '${def.helperName} ${event.verbs} ${fmt(EventRules.rate(event, l, index))}/s'
-                          : '${fmt(EventRules.payoutPerCycle(event, l, index))} a tap${canTap ? ' · tap it' : ''}',
+                          ? tr('{0} {1} {2}/s', [
+                              def.helperName,
+                              event.verbs,
+                              fmt(EventRules.rate(event, l, index)),
+                            ])
+                          : tr('{0} a tap{1}', [
+                              fmt(EventRules.payoutPerCycle(event, l, index)),
+                              canTap ? ' · tap it' : '',
+                            ]),
                       maxLines: 2,
                       style: baloo(14, color: Palette.textDim),
                     ),
@@ -354,7 +384,7 @@ class _EventLoomCard extends ConsumerWidget {
               buy(
                 'event-buy-$index',
                 l.owned ? '+1' : event.first,
-                'Buy a level of ${def.name}',
+                tr('Buy a level of {0}', [def.name]),
                 cost1,
                 () => c.eventBuyLevels(index, 1),
               ),
@@ -362,15 +392,15 @@ class _EventLoomCard extends ConsumerWidget {
                 buy(
                   'event-buy10-$index',
                   '+10',
-                  'Buy ten levels of ${def.name}',
+                  tr('Buy ten levels of {0}', [def.name]),
                   cost10,
                   () => c.eventBuyLevels(index, 10),
                 ),
               if (l.owned && !l.hasHelper)
                 buy(
                   'event-hire-$index',
-                  'Hire ${def.helperName}',
-                  'Hire ${def.helperName}',
+                  tr('Hire {0}', [def.helperName]),
+                  tr('Hire {0}', [def.helperName]),
                   hireCost,
                   () => c.eventHireHelper(index),
                 ),
@@ -423,15 +453,19 @@ class _GoalRow extends StatelessWidget {
                       size: 18,
                       color: Palette.skyTop,
                     )
-                  : Text('${index + 1}', style: baloo(14, weight: 800)),
+                  : Txt('${index + 1}', style: baloo(14, weight: 800)),
             ),
             const SizedBox(width: 10),
             Expanded(
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Text(
-                    '${event.verb} ${fmt(goal.target)} ${event.currency}',
+                  Txt(
+                    tr('{0} {1} {2}', [
+                      event.verb,
+                      fmt(goal.target),
+                      event.currency,
+                    ]),
                     style: baloo(14, weight: 700),
                   ),
                   if (current) ...[
@@ -446,7 +480,7 @@ class _GoalRow extends StatelessWidget {
             if (reached)
               Padding(
                 padding: const EdgeInsets.only(left: 6),
-                child: Text(
+                child: Txt(
                   'Claimed',
                   key: Key('event-goal-done-$index'),
                   style: baloo(14, weight: 700, color: _tone(event)),

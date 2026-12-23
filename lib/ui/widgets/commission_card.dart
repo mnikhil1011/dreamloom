@@ -11,6 +11,7 @@ import '../../game/engine/engine.dart';
 import '../../game/model/game_state.dart';
 import 'common.dart';
 import 'content_widgets.dart';
+import '../../ui/widgets/txt.dart';
 
 /// Dream commissions on the Town tab: offers to accept or decline, the
 /// running one's progress and countdown, and Claim when it is done.
@@ -52,8 +53,10 @@ class CommissionPanel extends ConsumerWidget {
                 ),
                 const SizedBox(width: 6),
                 Expanded(
-                  child: Text(
-                    'A townsperson will knock with a dream request in ${formatDuration(wait)}',
+                  child: Txt(
+                    tr('A townsperson will knock with a dream request in {0}', [
+                      formatDuration(wait),
+                    ]),
                     style: baloo(14, color: Palette.textDim),
                   ),
                 ),
@@ -82,8 +85,16 @@ class CommissionCard extends ConsumerWidget {
     String fmt(double v) => Economy.format(v, g);
     final produce = c.kind == CommissionKind.produce;
     final ask = produce
-        ? '${def.helperName} asks for ${fmt(c.target)} ${def.name.toLowerCase()}'
-        : '${def.helperName} wants ${def.name} at level ${c.target.round()}';
+        ? tr('{0} asks for {1} {2}', [
+            def.helperName,
+            fmt(c.target),
+            def.name.toLowerCase(),
+          ])
+        : tr('{0} wants {1} at level {2}', [
+            def.helperName,
+            def.name,
+            c.target.round(),
+          ]);
     final minutes = (c.durationMs / 60000).round();
     final value = c.target <= 0 ? 1.0 : (c.progress / c.target).clamp(0.0, 1.0);
     final left = CommissionRules.timeLeft(c, now);
@@ -95,13 +106,13 @@ class CommissionCard extends ConsumerWidget {
         minWidth: 72,
         semanticLabel: 'Claim commission reward',
         onPressed: () => ctl.claimCommission(slot),
-        child: const Text('Claim'),
+        child: const Txt('Claim'),
       );
     } else if (c.accepted) {
       actions = TextButton(
         key: Key('commission-decline-$slot'),
         onPressed: () => ctl.declineCommission(slot),
-        child: Text('Give up', style: baloo(14, color: Palette.textDim)),
+        child: Txt('Give up', style: baloo(14, color: Palette.textDim)),
       );
     } else {
       actions = Column(
@@ -112,12 +123,12 @@ class CommissionCard extends ConsumerWidget {
             minWidth: 72,
             semanticLabel: 'Accept commission',
             onPressed: () => ctl.acceptCommission(slot),
-            child: const Text('Accept'),
+            child: const Txt('Accept'),
           ),
           TextButton(
             key: Key('commission-decline-$slot'),
             onPressed: () => ctl.declineCommission(slot),
-            child: Text('Decline', style: baloo(14, color: Palette.textDim)),
+            child: Txt('Decline', style: baloo(14, color: Palette.textDim)),
           ),
         ],
       );
@@ -145,7 +156,7 @@ class CommissionCard extends ConsumerWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text(
+                Txt(
                   c.done
                       ? 'Commission done!'
                       : c.accepted
@@ -153,22 +164,29 @@ class CommissionCard extends ConsumerWidget {
                       : 'A dream request',
                   style: baloo(14, weight: 700, color: color),
                 ),
-                Text(ask, style: baloo(14, weight: 700)),
+                Txt(ask, style: baloo(14, weight: 700)),
                 const SizedBox(height: 4),
                 if (c.accepted) ...[
                   SoftBar(value: value, color: color),
                   const SizedBox(height: 2),
-                  Text(
+                  Txt(
                     c.done
                         ? 'Ready to hand over'
-                        : '${produce ? '${fmt(c.progress)} / ${fmt(c.target)}' : 'Lv ${c.progress.round()} / ${c.target.round()}'}'
-                              ' · ${formatDuration(left)} left',
+                        : tr('{0} · {1} left', [
+                            produce
+                                ? '${fmt(c.progress)} / ${fmt(c.target)}'
+                                : tr('Lv {0} / {1}', [
+                                    c.progress.round(),
+                                    c.target.round(),
+                                  ]),
+                            formatDuration(left),
+                          ]),
                     key: Key('commission-status-$slot'),
                     style: baloo(14, color: Palette.textDim),
                   ),
                 ] else
-                  Text(
-                    'You’ll have $minutes minutes once you accept',
+                  Txt(
+                    tr('You’ll have {0} minutes once you accept', [minutes]),
                     style: baloo(14, color: Palette.textDim),
                   ),
                 const SizedBox(height: 4),

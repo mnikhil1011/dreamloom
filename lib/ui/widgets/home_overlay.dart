@@ -16,6 +16,7 @@ import '../screens/journal_sheet.dart';
 import 'common.dart';
 import 'star_flights.dart';
 import 'content_widgets.dart';
+import '../../ui/widgets/txt.dart';
 
 /// Layers drawn over the town (never inside it): the lucid bubble, the
 /// lucid chip, Harbour's tide gauge and the reveal pop-ups. On the other
@@ -44,8 +45,10 @@ class HomeOverlay extends ConsumerWidget {
               child: _Chip(
                 key: const Key('lucid-chip'),
                 color: Palette.aurora[2],
-                text:
-                    'x${LucidMoments.multiplierValue(g).round()} LUCID ${formatDuration(LucidMoments.remaining(g, now))}',
+                text: tr('x{0} LUCID {1}', [
+                  LucidMoments.multiplierValue(g).round(),
+                  formatDuration(LucidMoments.remaining(g, now)),
+                ]),
               ),
             ),
           ),
@@ -80,7 +83,7 @@ class _Chip extends StatelessWidget {
         BoxShadow(color: color.withValues(alpha: 0.5), blurRadius: 8),
       ],
     ),
-    child: Text(
+    child: Txt(
       text,
       maxLines: 1,
       style: baloo(14, weight: 800, color: Palette.skyTop),
@@ -146,7 +149,7 @@ class _LucidBubbleState extends ConsumerState<LucidBubble>
         },
         child: Semantics(
           button: true,
-          label: 'Lucid moment. Tap for seven times the income',
+          label: tr('Lucid moment. Tap for seven times the income'),
           child: GestureDetector(
             key: const Key('lucid-bubble'),
             behavior: HitTestBehavior.opaque,
@@ -173,7 +176,7 @@ class _LucidBubbleState extends ConsumerState<LucidBubble>
                 ],
               ),
               child: Center(
-                child: Text(
+                child: Txt(
                   'x${LucidMoments.multiplierValue(ref.read(gameProvider).game!).round()}',
                   style: baloo(18, weight: 800, color: Palette.skyTop),
                 ),
@@ -219,8 +222,8 @@ class TideGauge extends ConsumerWidget {
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Text(
-                'Tide x${tide.toStringAsFixed(2)}',
+              Txt(
+                tr('Tide x{0}', [tide.toStringAsFixed(2)]),
                 key: const Key('tide-value'),
                 style: baloo(14, weight: 800),
               ),
@@ -241,7 +244,7 @@ class TideGauge extends ConsumerWidget {
               minWidth: 64,
               semanticLabel: 'Collect the high tide bonus',
               onPressed: c.collectHighTide,
-              child: const Text('Collect'),
+              child: const Txt('Collect'),
             ),
           ] else
             const SizedBox(width: 4),
@@ -341,7 +344,7 @@ class _RevealToastState extends ConsumerState<RevealToast>
       return _expanded
           ? Semantics(
               button: true,
-              label: '${chip.title}. ${chip.detail}. Tap to fold',
+              label: tr('{0}. {1}. Tap to fold', [chip.title, chip.detail]),
               excludeSemantics: true,
               child: GestureDetector(
                 key: const Key('reveal-chip-open'),
@@ -443,13 +446,13 @@ class _RevealToastState extends ConsumerState<RevealToast>
               mainAxisSize: MainAxisSize.min,
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text(
+                Txt(
                   r.title,
                   maxLines: 2,
                   overflow: TextOverflow.ellipsis,
                   style: baloo(14, weight: 800, color: color),
                 ),
-                Text(
+                Txt(
                   r.detail,
                   maxLines: 2,
                   overflow: TextOverflow.ellipsis,
@@ -534,13 +537,13 @@ class _AchievementToastState extends ConsumerState<AchievementToast> {
     } else {
       final stars = fresh.fold<int>(0, (s, a) => s + a.stars);
       final title = fresh.length == 1
-          ? 'Achievement! ${fresh.single.title}'
-          : '${fresh.length} achievements!';
+          ? tr('Achievement! {0}', [fresh.single.title])
+          : tr('{0} achievements!', [fresh.length]);
       child = Semantics(
         key: const Key('achievement-toast'),
         button: true,
         liveRegion: true,
-        label: '$title. $stars stars to claim in the Journal',
+        label: tr('{0}. {1} stars to claim in the Journal', [title, stars]),
         excludeSemantics: true,
         child: GestureDetector(
           onTap: () {
@@ -575,7 +578,7 @@ class _AchievementToastState extends ConsumerState<AchievementToast> {
                   child: Text.rich(
                     TextSpan(
                       children: [
-                        TextSpan(text: '$title  +$stars '),
+                        TextSpan(text: tr('{0}  +{1} ', [title, stars])),
                         iconSpan('cur_star', size: 14),
                       ],
                     ),
@@ -614,7 +617,7 @@ class _DreamChip extends StatelessWidget {
     final color = Palette.aurora[2];
     final chip = Semantics(
       button: true,
-      label: '${reveal.title}. Tap to show',
+      label: tr('{0}. Tap to show', [reveal.title]),
       excludeSemantics: true,
       child: GestureDetector(
         key: const Key('reveal-chip'),
@@ -642,7 +645,7 @@ class _DreamChip extends StatelessWidget {
                     seed: reveal.serial,
                   ),
                   const SizedBox(width: 5),
-                  Text(
+                  Txt(
                     'Rare dream',
                     maxLines: 1,
                     style: baloo(14, weight: 800, color: color),

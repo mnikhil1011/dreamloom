@@ -18,7 +18,9 @@ void main() {
     shards: 500,
     dawnCount: 5,
     totalEarned: 1e20,
-    looms: [for (var i = 0; i < 8; i++) LoomState(level: 60, hasHelper: true)],
+    looms: [
+      for (var i = 0; i < 8; i++) const LoomState(level: 60, hasHelper: true),
+    ],
   );
 
   /// Presses back. Returns whether the app would have closed.

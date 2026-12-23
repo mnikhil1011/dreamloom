@@ -9,6 +9,7 @@ import '../../game/engine/economy.dart';
 import '../../game/engine/engine.dart';
 import '../widgets/common.dart';
 import '../widgets/content_widgets.dart';
+import '../../ui/widgets/txt.dart';
 
 /// Asks before ending the night.
 Future<void> confirmDawn(
@@ -28,9 +29,11 @@ Future<void> confirmDawn(
         mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text(
-            'You’ll gain $gain moonstones and $shards dream shards. The next '
-            'night is in ${next.name}.',
+          Txt(
+            tr(
+              'You’ll gain {0} moonstones and {1} dream shards. The next night is in {2}.',
+              [gain, shards, next.name],
+            ),
             style: baloo(15),
           ),
           const SizedBox(height: 10),
@@ -64,12 +67,12 @@ Future<void> confirmDawn(
       actions: [
         TextButton(
           onPressed: () => Navigator.pop(context, false),
-          child: const Text('Not yet'),
+          child: const Txt('Not yet'),
         ),
         FilledButton(
           key: const Key('dawn-confirm'),
           onPressed: () => Navigator.pop(context, true),
-          child: const Text('Welcome the dawn'),
+          child: const Txt('Welcome the dawn'),
         ),
       ],
     ),
@@ -103,7 +106,7 @@ class _KeepReset extends StatelessWidget {
           Icon(mark, size: 18, color: color),
           const SizedBox(width: 6),
           Expanded(
-            child: Text(title, style: baloo(15, weight: 800, color: color)),
+            child: Txt(title, style: baloo(15, weight: 800, color: color)),
           ),
         ],
       ),
@@ -116,7 +119,7 @@ class _KeepReset extends StatelessWidget {
                   ? GameIcon(svg, size: 18)
                   : Icon(icon, size: 18, color: Palette.text),
               const SizedBox(width: 8),
-              Expanded(child: Text(text, style: baloo(14))),
+              Expanded(child: Txt(text, style: baloo(14))),
             ],
           ),
         ),
@@ -131,7 +134,7 @@ Future<bool> confirmLeave(BuildContext context) async =>
       (context) => GameDialog(
         key: const Key('leave-dialog'),
         title: 'Leave Dreamloom?',
-        content: Text(
+        content: Txt(
           'Your town is saved. Keepers and helpers go on working while '
           'you are away.',
           style: baloo(15),
@@ -140,12 +143,12 @@ Future<bool> confirmLeave(BuildContext context) async =>
           TextButton(
             key: const Key('leave-stay'),
             onPressed: () => Navigator.pop(context, false),
-            child: const Text('Stay'),
+            child: const Txt('Stay'),
           ),
           FilledButton(
             key: const Key('leave-go'),
             onPressed: () => Navigator.pop(context, true),
-            child: const Text('Leave'),
+            child: const Txt('Leave'),
           ),
         ],
       ),
@@ -198,7 +201,7 @@ class ChestDialog extends ConsumerWidget {
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            Text(
+            Txt(
               today ? 'Today' : _weekdays[date.weekday - 1],
               style: baloo(14, color: Palette.textDim),
             ),
@@ -214,7 +217,7 @@ class ChestDialog extends ConsumerWidget {
                 ),
                 style: baloo(big ? 20 : 15, weight: 700),
               ),
-            Text(
+            Txt(
               big ? '+ rare card' : '+ card',
               textAlign: TextAlign.center,
               style: baloo(14, color: rarityColor(cards.cardRarity)),
@@ -232,7 +235,10 @@ class ChestDialog extends ConsumerWidget {
       content: Column(
         mainAxisSize: MainAxisSize.min,
         children: [
-          Text('Day ${status.day} of $days', style: baloo(14, weight: 700)),
+          Txt(
+            tr('Day {0} of {1}', [status.day, days]),
+            style: baloo(14, weight: 700),
+          ),
           const SizedBox(height: 6),
           Wrap(
             alignment: WrapAlignment.center,
@@ -241,7 +247,7 @@ class ChestDialog extends ConsumerWidget {
             children: [for (var i = 0; i < days; i++) tile(i)],
           ),
           const SizedBox(height: 8),
-          Text(
+          Txt(
             status.graced
                 ? 'You missed a day, and your streak is safe. That works once a week.'
                 : 'Come back each day to keep your streak. Missing one day a week is fine.',
@@ -254,8 +260,8 @@ class ChestDialog extends ConsumerWidget {
         FilledButton(
           key: const Key('claim-chest'),
           onPressed: status.available ? c.claimChest : close,
-          child: Text(
-            status.available ? 'Claim ${status.stars} stars' : 'Close',
+          child: Txt(
+            status.available ? tr('Claim {0} stars', [status.stars]) : 'Close',
           ),
         ),
       ],
@@ -276,7 +282,7 @@ class NudgeDialog extends ConsumerWidget {
       title: 'Want a nudge?',
       onClose: () => c.answerNudges(yes: false),
       centreActions: true,
-      content: Text(
+      content: Txt(
         'Dreamloom can tell you when your keepers’ storage is full, a game try is ready or an event starts. '
         'At most 2 a day and never at night. You can change it in Settings.',
         textAlign: TextAlign.center,
@@ -286,12 +292,12 @@ class NudgeDialog extends ConsumerWidget {
         TextButton(
           key: const Key('nudge-no'),
           onPressed: () => c.answerNudges(yes: false),
-          child: const Text('No thanks'),
+          child: const Txt('No thanks'),
         ),
         FilledButton(
           key: const Key('nudge-yes'),
           onPressed: () => c.answerNudges(yes: true),
-          child: const Text('Yes please'),
+          child: const Txt('Yes please'),
         ),
       ],
     );
@@ -318,9 +324,11 @@ class NightmareAdDialog extends ConsumerWidget {
         children: [
           const GameIcon('nightmare', size: 64),
           const SizedBox(height: 8),
-          Text(
-            'Chase it all the way off for ${(Balance.nightmareAdRewardSeconds / 60).round()} minutes of income: '
-            '${Economy.format(Engine.nightmareAdReward(g, now), g)}',
+          Txt(
+            tr('Chase it all the way off for {0} minutes of income: {1}', [
+              (Balance.nightmareAdRewardSeconds / 60).round(),
+              Economy.format(Engine.nightmareAdReward(g, now), g),
+            ]),
             textAlign: TextAlign.center,
             style: baloo(14),
           ),
@@ -329,12 +337,12 @@ class NightmareAdDialog extends ConsumerWidget {
       actions: [
         TextButton(
           onPressed: c.dismissNightmareAd,
-          child: const Text('No thanks'),
+          child: const Txt('No thanks'),
         ),
         FilledButton(
           key: const Key('nightmare-ad-watch'),
           onPressed: c.watchNightmareAd,
-          child: Text(g.removeAds ? 'Claim' : 'Watch ad'),
+          child: Txt(g.removeAds ? 'Claim' : 'Watch ad'),
         ),
       ],
     );
@@ -372,7 +380,7 @@ class _DeleteDialogState extends State<_DeleteDialog> {
     content: Column(
       mainAxisSize: MainAxisSize.min,
       children: [
-        Text(
+        Txt(
           'All progress will be lost. Purchases come back through Restore. '
           'Type DELETE to confirm.',
           style: baloo(14),
@@ -388,7 +396,7 @@ class _DeleteDialogState extends State<_DeleteDialog> {
     actions: [
       TextButton(
         onPressed: () => Navigator.pop(context, false),
-        child: const Text('Keep my town'),
+        child: const Txt('Keep my town'),
       ),
       FilledButton(
         key: const Key('delete-confirm'),
@@ -396,7 +404,7 @@ class _DeleteDialogState extends State<_DeleteDialog> {
         onPressed: _text.text.trim() == 'DELETE'
             ? () => Navigator.pop(context, true)
             : null,
-        child: const Text('Delete'),
+        child: const Txt('Delete'),
       ),
     ],
   );
@@ -442,16 +450,16 @@ class _SpendDialogState extends State<_SpendDialog> {
   @override
   Widget build(BuildContext context) => GameDialog(
     key: const Key('spend-dialog'),
-    title: 'Spend ${widget.price}?',
+    title: tr('Spend {0}?', [widget.price]),
     content: Column(
       mainAxisSize: MainAxisSize.min,
       children: [
-        Text(widget.what, style: baloo(15)),
+        Txt(widget.what, style: baloo(15)),
         CheckboxListTile(
           key: const Key('spend-never'),
           contentPadding: EdgeInsets.zero,
           controlAffinity: ListTileControlAffinity.leading,
-          title: Text("Don't ask again", style: baloo(14)),
+          title: Txt("Don't ask again", style: baloo(14)),
           value: _never,
           onChanged: (v) => setState(() => _never = v ?? false),
         ),
@@ -461,12 +469,12 @@ class _SpendDialogState extends State<_SpendDialog> {
       TextButton(
         key: const Key('spend-no'),
         onPressed: () => Navigator.pop(context),
-        child: const Text('Not now'),
+        child: const Txt('Not now'),
       ),
       FilledButton(
         key: const Key('spend-yes'),
         onPressed: () => Navigator.pop(context, !_never),
-        child: const Text('Spend'),
+        child: const Txt('Spend'),
       ),
     ],
   );

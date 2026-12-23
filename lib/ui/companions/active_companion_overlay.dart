@@ -9,6 +9,7 @@ import '../minigames/mini_art.dart';
 import 'companion_float.dart';
 import 'companion_info.dart';
 import 'companion_nook.dart';
+import '../../ui/widgets/txt.dart';
 
 /// The active companion floating and bobbing in a corner of the world,
 /// tappable to open the Companion Nook. Nothing shows without one.
@@ -88,16 +89,19 @@ class _ActiveCompanionOverlayState extends ConsumerState<ActiveCompanionOverlay>
     final s = widget.size;
     final first = Companions.byId[active.first]!;
     final second = active.length > 1 ? Companions.byId[active[1]] : null;
-    final names = [first.name, ?second?.name].join(' and ');
+    final names = second == null
+        ? tr(first.name)
+        : tr('{0} and {1}', [first.name, second.name]);
     return Padding(
       padding: widget.padding,
       child: Align(
         alignment: widget.alignment,
         child: Semantics(
           button: true,
-          label:
-              '$names ${second == null ? 'is' : 'are'} with you. '
-              'Open the Companion Nook',
+          label: tr('{0} {1} with you. Open the Companion Nook', [
+            names,
+            second == null ? 'is' : 'are',
+          ]),
           excludeSemantics: true,
           child: GestureDetector(
             key: const Key('active-companion'),

@@ -13,6 +13,7 @@ import '../world/sprite_manifest.dart';
 import '../world/world_camera.dart';
 import '../world/world_scene.dart';
 import 'station_cards.dart' show StationRef, stationName;
+import '../../ui/widgets/txt.dart';
 
 /// Where everything stands on the big night map, and how the scene is
 /// kept in step with the game.
@@ -459,9 +460,10 @@ class TownScene {
         glow: 0.55,
         pulse: 0.2,
         tappable: true,
-        label:
-            'Moon Well, level $wellLevel, '
-            '${Tiers.name(StationId.well, Tiers.of(wellLevel))}',
+        label: tr('Moon Well, level {0}, {1}', [
+          wellLevel,
+          Tiers.name(StationId.well, Tiers.of(wellLevel)),
+        ]),
         fx: _wellFx(g, now)..turning = wellLook.turning,
       ),
     );
@@ -497,7 +499,7 @@ class TownScene {
                   village: village,
                 ).scale,
             tappable: true,
-            label: 'Empty plot: build the ${def.title}',
+            label: tr('Empty plot: build the {0}', [def.title]),
           ),
         );
         continue;
@@ -518,9 +520,11 @@ class TownScene {
           tint: Color(def.color),
           glow: l.running || l.hasHelper ? 1 : 0.7,
           tappable: true,
-          label:
-              '${def.title}, level ${l.level}, '
-              '${Tiers.name(StationId.looms, Tiers.of(l.level))}',
+          label: tr('{0}, level {1}, {2}', [
+            def.title,
+            l.level,
+            Tiers.name(StationId.looms, Tiers.of(l.level)),
+          ]),
           fx: _loomFx(g, i)..turning = look.turning,
         ),
       );
@@ -535,7 +539,7 @@ class TownScene {
             ),
             scale: 0.9,
             glow: 0.6,
-            label: '${def.helperName}, spinning',
+            label: tr('{0}, spinning', [def.helperName]),
           ),
         );
       }
@@ -557,10 +561,11 @@ class TownScene {
           sprite: look.sprite,
           scale: look.scale,
           tappable: true,
-          label:
-              '${stationName(g, const StationRef(StationId.post))}, '
-              'level $level, '
-              '${Tiers.name(StationId.post, Tiers.of(level))}',
+          label: tr('{0}, level {1}, {2}', [
+            stationName(g, const StationRef(StationId.post)),
+            level,
+            Tiers.name(StationId.post, Tiers.of(level)),
+          ]),
           fx: _postFx(g),
         ),
       );
@@ -600,8 +605,9 @@ class TownScene {
           ),
           tint: const Color(0xFFFFC46B),
           tappable: true,
-          label:
-              'Lantern Workshop, level ${StationRules.level(g, StationId.lantern)}',
+          label: tr('Lantern Workshop, level {0}', [
+            StationRules.level(g, StationId.lantern),
+          ]),
         ),
       );
     }
@@ -647,7 +653,10 @@ class TownScene {
             WorldPoint(c.x + 1.3, c.z + 0.6),
             WorldPoint(c.x + 0.2, c.z + 1.0),
           ],
-          label: '${Stations.keeperName[id]}, level ${st.keeperLevel}',
+          label: tr('{0}, level {1}', [
+            Stations.keeperName[id],
+            st.keeperLevel,
+          ]),
         ),
       );
     }
@@ -863,7 +872,7 @@ class TownScene {
               sprite: 'machine_${m.name}_${TownMap.tier3(level)}',
               opacity: level > 0 ? 1 : 0.5,
               tappable: true,
-              label: '${m.name} machine, level $level',
+              label: tr('{0} machine, level {1}', [m.name, level]),
             ),
           );
         }
@@ -894,7 +903,7 @@ class TownScene {
               at(1.4, -1.8),
               sprite: TownMap.cottage(g, 'b'),
               tappable: true,
-              label: 'Night Usher lodge, level $level',
+              label: tr('Night Usher lodge, level {0}', [level]),
             ),
           )
           ..add(
@@ -974,7 +983,7 @@ class TownScene {
               sprite: 'ward_wall',
               scale: 0.9 + 0.04 * level,
               tappable: true,
-              label: 'Ward wall, level $level',
+              label: tr('Ward wall, level {0}', [level]),
             ),
           )
           ..add(
@@ -1031,7 +1040,10 @@ class TownScene {
             role: role,
             level: st.keeperLevel,
             path: [at(-1.2, 0.8), at(0.4, 0.4), at(1.0, 1.4), at(-0.6, 1.8)],
-            label: '${Stations.keeperName[station]}, level ${st.keeperLevel}',
+            label: tr('{0}, level {1}', [
+              Stations.keeperName[station],
+              st.keeperLevel,
+            ]),
           ),
         );
       }
@@ -1095,7 +1107,7 @@ class TownScene {
         overMist: true,
         pulse: 0.3,
         tappable: true,
-        label: 'Locked: ${v.def.name}',
+        label: tr('Locked: {0}', [v.def.name]),
       ),
     );
   }
@@ -1137,7 +1149,10 @@ class TownScene {
           scale: look == 0 ? 1 : 0.95 + 0.1 * look,
           label: look == 0
               ? null
-              : '${Stations.keeperName[owners[i]]}’s house, look $look of 3',
+              : tr('{0}’s house, look {1} of 3', [
+                  Stations.keeperName[owners[i]],
+                  look,
+                ]),
         ),
       );
       final dress = [

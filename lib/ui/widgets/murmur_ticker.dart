@@ -9,6 +9,7 @@ import '../../game/engine/engine.dart';
 import '../../game/model/game_state.dart';
 import '../home/chip_dismissals.dart';
 import 'common.dart';
+import '../../ui/widgets/txt.dart';
 
 /// The Morning Murmur: one slim line of town news under the top bar. Each
 /// new headline shows for [showFor], then folds into the goals button
@@ -100,7 +101,7 @@ class _MurmurTickerState extends ConsumerState<MurmurTicker> {
                   const SizedBox(width: 6),
                   Expanded(
                     child: Semantics(
-                      label: 'Morning Murmur: $text',
+                      label: tr('Morning Murmur: {0}', [text]),
                       excludeSemantics: true,
                       child: AnimatedSwitcher(
                         duration: still
@@ -110,7 +111,7 @@ class _MurmurTickerState extends ConsumerState<MurmurTicker> {
                           alignment: Alignment.centerLeft,
                           children: [...previous, ?current],
                         ),
-                        child: Text(
+                        child: Txt(
                           text,
                           key: ValueKey(text),
                           // The whole line, never cut off (1.5).

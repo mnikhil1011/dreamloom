@@ -5,6 +5,7 @@ import '../../app/theme.dart';
 import '../../game/model/game_state.dart';
 import '../home/resources.dart';
 import 'ui_zoom.dart';
+import '../../ui/widgets/txt.dart';
 
 /// An SVG from assets/svg/. An unknown name (a loom added to the config
 /// before its art) shows a generic sparkle instead of failing.
@@ -194,7 +195,7 @@ class _PopButtonState extends State<PopButton>
       container: true,
       button: true,
       enabled: enabled,
-      label: widget.semanticLabel,
+      label: trn(widget.semanticLabel),
       // The label says it all once; without one the child's text reads.
       excludeSemantics: widget.semanticLabel != null,
       onTap: widget.semanticLabel != null && enabled ? _tap : null,
@@ -329,7 +330,9 @@ class BuyButton extends StatelessWidget {
   String get line => switch (state) {
     BuyState.ready => format(cost!),
     // Rounded up: a fraction short is "Need 1 more", never "Need 0".
-    BuyState.short => 'Need ${format((cost! - have).ceilToDouble())} more',
+    BuyState.short => tr('Need {0} more', [
+      format((cost! - have).ceilToDouble()),
+    ]),
     BuyState.locked => lockedText!,
     BuyState.done => doneText,
   };
@@ -365,13 +368,13 @@ class BuyButton extends StatelessWidget {
         mainAxisSize: MainAxisSize.min,
         children: [
           if (label.isNotEmpty)
-            Text(label, style: baloo(14, weight: 800, color: ink)),
+            Txt(label, style: baloo(14, weight: 800, color: ink)),
           Row(
             mainAxisSize: MainAxisSize.min,
             children: [
               mark,
               const SizedBox(width: 3),
-              Text(line, style: baloo(14, weight: 700, color: ink)),
+              Txt(line, style: baloo(14, weight: 700, color: ink)),
             ],
           ),
         ],
@@ -476,7 +479,7 @@ class CountUpText extends StatelessWidget {
   final bool fit;
 
   Widget _text(double v) {
-    final text = Text(
+    final text = Txt(
       format(v),
       style: style,
       maxLines: 1,
@@ -517,7 +520,7 @@ class SheetTitle extends StatelessWidget {
   Widget build(BuildContext context) => Row(
     children: [
       Expanded(
-        child: Text(
+        child: Txt(
           title,
           maxLines: 2,
           overflow: TextOverflow.ellipsis,
@@ -525,7 +528,7 @@ class SheetTitle extends StatelessWidget {
         ),
       ),
       IconButton(
-        tooltip: 'Close',
+        tooltip: tr('Close'),
         onPressed: onClose ?? () => Navigator.of(context).maybePop(),
         icon: const Icon(Icons.close_rounded, color: Palette.text),
       ),
@@ -658,10 +661,10 @@ class GameDialog extends StatelessWidget {
         contentPadding: const EdgeInsets.fromLTRB(20, 6, 20, 14),
         title: Row(
           children: [
-            Expanded(child: Text(title, style: baloo(20, weight: 800))),
+            Expanded(child: Txt(title, style: baloo(20, weight: 800))),
             IconButton(
               key: const Key('dialog-close'),
-              tooltip: 'Close',
+              tooltip: tr('Close'),
               constraints: const BoxConstraints(minWidth: 48, minHeight: 48),
               onPressed: close,
               icon: const Icon(Icons.close_rounded, color: Palette.text),
@@ -685,7 +688,7 @@ class CloseX extends StatelessWidget {
   @override
   Widget build(BuildContext context) => Semantics(
     button: true,
-    label: 'Close',
+    label: tr('Close'),
     excludeSemantics: true,
     child: GestureDetector(
       behavior: HitTestBehavior.opaque,
@@ -717,7 +720,7 @@ class NewTag extends StatelessWidget {
       color: Palette.moonGold,
       borderRadius: BorderRadius.circular(8),
     ),
-    child: Text(
+    child: Txt(
       'New',
       style: baloo(14, weight: 800, color: Palette.skyTop, height: 1.3),
     ),

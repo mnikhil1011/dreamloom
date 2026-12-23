@@ -14,10 +14,58 @@ import '../widgets/common.dart';
 import 'credits_screen.dart';
 import 'dialogs.dart';
 import '../widgets/ui_zoom.dart';
+import '../../ui/widgets/txt.dart';
+import '../../core/i18n.dart';
 
 /// Whether the game ships music: the 1.3 lullaby (MusicService). Music
 /// and Sound are separate switches; ambience follows Sound.
 const bool hasMusic = true;
+
+/// Picks the game's language: the phone's, or one of the game's own.
+class LanguageSheet extends ConsumerWidget {
+  const LanguageSheet({super.key});
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final now = ref.watch(
+      gameProvider.select((m) => m.game!.settings.language),
+    );
+    final c = ref.read(gameProvider.notifier);
+    return Column(
+      key: const Key('language-sheet'),
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        const SheetTitle('Language'),
+        for (final (code, name) in [
+          ('', 'Same as the phone'),
+          for (final l in I18n.languages.entries) (l.key, l.value),
+        ])
+          ListTile(
+            key: Key('language-$code'),
+            contentPadding: EdgeInsets.zero,
+            selected: now == code,
+            leading: Icon(
+              now == code
+                  ? Icons.radio_button_checked_rounded
+                  : Icons.radio_button_off_rounded,
+            ),
+            title: Txt(name, style: baloo(15)),
+            onTap: () {
+              c.updateSettings((s) => s.copyWith(language: code));
+              Navigator.of(context).pop();
+            },
+          ),
+        Padding(
+          padding: const EdgeInsets.only(top: 6, right: 8),
+          child: Txt(
+            'More languages are on the way.',
+            style: baloo(14, color: Palette.textDim),
+          ),
+        ),
+      ],
+    );
+  }
+}
 
 class SettingsSheet extends ConsumerStatefulWidget {
   const SettingsSheet({super.key});
@@ -48,7 +96,7 @@ class _SettingsSheetState extends ConsumerState<SettingsSheet> {
         SwitchListTile(
           key: Key(key),
           contentPadding: EdgeInsets.zero,
-          title: Text(label, style: baloo(15)),
+          title: Txt(label, style: baloo(15)),
           value: value,
           onChanged: f,
         );
@@ -60,7 +108,7 @@ class _SettingsSheetState extends ConsumerState<SettingsSheet> {
       Settings Function(Settings, double) set,
     ) => Row(
       children: [
-        SizedBox(width: 110, child: Text(label, style: baloo(14))),
+        SizedBox(width: 110, child: Txt(label, style: baloo(14))),
         Expanded(
           child: Slider(
             key: Key(key),
@@ -79,7 +127,7 @@ class _SettingsSheetState extends ConsumerState<SettingsSheet> {
     );
     Widget head(String text) => Padding(
       padding: const EdgeInsets.only(top: 10),
-      child: Text(text, style: baloo(16, weight: 800, color: Palette.moonGold)),
+      child: Txt(text, style: baloo(16, weight: 800, color: Palette.moonGold)),
     );
     return Column(
       mainAxisSize: MainAxisSize.min,
@@ -145,7 +193,7 @@ class _SettingsSheetState extends ConsumerState<SettingsSheet> {
                   st.notifyEvents,
                   (v) => c.setNudges((s) => s.copyWith(notifyEvents: v)),
                 ),
-                Text(
+                Txt(
                   'At most 2 a day, never between 22:00 and 08:00.',
                   style: baloo(14, color: Palette.textDim),
                 ),
@@ -194,12 +242,29 @@ class _SettingsSheetState extends ConsumerState<SettingsSheet> {
                 !st.closedChips.containsKey(ChipDismissals.news),
                 (v) => ref.read(chipDismissalsProvider.notifier).showNews(v),
               ),
+              ListTile(
+                key: const Key('set-language'),
+                contentPadding: EdgeInsets.zero,
+                leading: const Icon(Icons.translate_rounded),
+                title: Txt('Language', style: baloo(15)),
+                subtitle: Txt(
+                  st.language.isEmpty
+                      ? tr('Same as the phone ({0})', [
+                          I18n.languages[I18n.language],
+                        ])
+                      : I18n.languages[st.language] ?? 'English',
+                  style: baloo(14, color: Palette.textDim),
+                ),
+                trailing: const Icon(Icons.chevron_right_rounded),
+                onTap: () =>
+                    showGameSheet<void>(context, (_) => const LanguageSheet()),
+              ),
               const CloudSaveTile(),
               ListTile(
                 key: const Key('set-restore'),
                 contentPadding: EdgeInsets.zero,
                 leading: const Icon(Icons.restore_rounded),
-                title: Text('Restore purchases', style: baloo(15)),
+                title: Txt('Restore purchases', style: baloo(15)),
                 onTap: c.restorePurchases,
               ),
               const Divider(),
@@ -210,8 +275,8 @@ class _SettingsSheetState extends ConsumerState<SettingsSheet> {
                   Icons.auto_awesome_rounded,
                   color: Palette.moonGold,
                 ),
-                title: Text('Ask Luma', style: baloo(15)),
-                subtitle: Text(
+                title: Txt('Ask Luma', style: baloo(15)),
+                subtitle: Txt(
                   'Hear her lessons again',
                   style: baloo(14, color: Palette.textDim),
                 ),
@@ -222,14 +287,14 @@ class _SettingsSheetState extends ConsumerState<SettingsSheet> {
                 ListTile(
                   key: const Key('privacy-choices'),
                   contentPadding: EdgeInsets.zero,
-                  title: Text('Privacy choices', style: baloo(15)),
+                  title: Txt('Privacy choices', style: baloo(15)),
                   trailing: const Icon(Icons.chevron_right_rounded),
                   onTap: c.showPrivacyOptions,
                 ),
               ListTile(
                 contentPadding: EdgeInsets.zero,
-                title: Text('Privacy policy', style: baloo(15)),
-                subtitle: Text(
+                title: Txt('Privacy policy', style: baloo(15)),
+                subtitle: Txt(
                   Links.privacyPolicy,
                   style: baloo(14, color: Palette.textDim),
                 ),
@@ -239,8 +304,8 @@ class _SettingsSheetState extends ConsumerState<SettingsSheet> {
               ListTile(
                 key: const Key('support'),
                 contentPadding: EdgeInsets.zero,
-                title: Text('Help and feedback', style: baloo(15)),
-                subtitle: Text(
+                title: Txt('Help and feedback', style: baloo(15)),
+                subtitle: Txt(
                   'Report a bug or send an idea',
                   style: baloo(14, color: Palette.textDim),
                 ),
@@ -250,7 +315,7 @@ class _SettingsSheetState extends ConsumerState<SettingsSheet> {
               ListTile(
                 key: const Key('credits'),
                 contentPadding: EdgeInsets.zero,
-                title: Text('Credits', style: baloo(15)),
+                title: Txt('Credits', style: baloo(15)),
                 trailing: const Icon(Icons.chevron_right_rounded),
                 onTap: () => Navigator.of(context).push(
                   MaterialPageRoute<void>(
@@ -260,7 +325,7 @@ class _SettingsSheetState extends ConsumerState<SettingsSheet> {
               ),
               if (canEnterCode) ...[
                 const Divider(),
-                Text('Got an invite code?', style: baloo(15, weight: 700)),
+                Txt('Got an invite code?', style: baloo(15, weight: 700)),
                 Row(
                   children: [
                     Expanded(
@@ -268,9 +333,7 @@ class _SettingsSheetState extends ConsumerState<SettingsSheet> {
                         key: const Key('invite-field'),
                         controller: _code,
                         textCapitalization: TextCapitalization.characters,
-                        decoration: const InputDecoration(
-                          hintText: 'DREAM-XXXX',
-                        ),
+                        decoration: InputDecoration(hintText: tr('DREAM-XXXX')),
                       ),
                     ),
                     const SizedBox(width: 8),
@@ -281,7 +344,7 @@ class _SettingsSheetState extends ConsumerState<SettingsSheet> {
                         c.enterInviteCode(_code.text);
                         FocusScope.of(context).unfocus();
                       },
-                      child: const Text('Apply'),
+                      child: const Txt('Apply'),
                     ),
                   ],
                 ),
@@ -290,15 +353,15 @@ class _SettingsSheetState extends ConsumerState<SettingsSheet> {
               ListTile(
                 key: const Key('delete-save'),
                 contentPadding: EdgeInsets.zero,
-                title: Text(
+                title: Txt(
                   'Delete save',
                   style: baloo(15, color: Palette.danger),
                 ),
                 onTap: () => confirmDeleteSave(context, ref),
               ),
               const SizedBox(height: 8),
-              Text(
-                'Dreamloom ${Links.version}',
+              Txt(
+                tr('Dreamloom {0}', [Links.version]),
                 textAlign: TextAlign.center,
                 style: baloo(14, color: Palette.textDim),
               ),

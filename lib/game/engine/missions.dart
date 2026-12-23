@@ -10,6 +10,7 @@ import 'minigames.dart';
 import 'perks.dart';
 import 'rewards.dart';
 import 'seeded.dart';
+import '../../core/i18n.dart';
 
 /// Daily (3) and weekly (5) missions, drawn from [MissionPool] by the day
 /// and week number, so everyone gets the same set on the same day. Days
@@ -278,6 +279,6 @@ abstract final class MissionRules {
     final n = m.target >= 1e6
         ? formatNumber(m.target)
         : m.target.round().toString();
-    return t.text.replaceAll('{n}', n);
+    return tr(t.text).replaceAll('{n}', n);
   }
 }

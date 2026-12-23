@@ -10,6 +10,7 @@ import '../guide/luma_lessons.dart';
 import '../widgets/common.dart';
 import 'home_controller.dart';
 import 'resources.dart';
+import '../../ui/widgets/txt.dart';
 
 /// The engine's lesson ids (Lessons.all) and Luma's lines for them
 /// (luma_lessons.dart). Most share the word; a few engine lessons point
@@ -95,10 +96,10 @@ class AskLumaSheet extends ConsumerWidget {
             const LumaPortrait(size: 56, mood: LumaMood.happy),
             const SizedBox(width: 10),
             Expanded(
-              child: Text(
+              child: Txt(
                 next == null
                     ? 'Everything in town is open. You are a dream legend!'
-                    : 'Next up: ${next.def.title}. ${next.text}.',
+                    : tr('Next up: {0}. {1}.', [next.def.title, next.text]),
                 key: const Key('ask-luma-next'),
                 style: baloo(14, weight: 600),
               ),
@@ -107,7 +108,7 @@ class AskLumaSheet extends ConsumerWidget {
         ),
         const SizedBox(height: 10),
         if (seen.isEmpty)
-          Text(
+          Txt(
             'Lessons you have heard show up here, to hear again.',
             style: baloo(14, color: Palette.textDim),
           ),
@@ -119,7 +120,7 @@ class AskLumaSheet extends ConsumerWidget {
               Icons.auto_awesome_rounded,
               color: Palette.moonGold,
             ),
-            title: Text(lessonForEngine(l.id).title, style: baloo(15)),
+            title: Txt(lessonForEngine(l.id).title, style: baloo(15)),
             trailing: const Icon(Icons.replay_rounded, color: Palette.textDim),
             onTap: () {
               Navigator.of(context).popUntil((r) => r.isFirst);

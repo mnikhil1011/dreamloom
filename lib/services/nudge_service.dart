@@ -2,6 +2,7 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 
 import '../game/engine/nudges.dart';
+import '../core/i18n.dart';
 
 /// Phone notifications, behind an interface so tests can see the plan.
 abstract interface class NudgeService {
@@ -77,8 +78,8 @@ class AndroidNudges implements NudgeService {
           {
             'id': n.kind.index,
             'at': n.at.millisecondsSinceEpoch,
-            'title': n.title,
-            'body': n.body,
+            'title': tr(n.title),
+            'body': tr(n.body),
           },
       ]);
     } catch (e) {

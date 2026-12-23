@@ -9,6 +9,7 @@ import '../../game/engine/engine.dart';
 import '../../game/model/game_state.dart';
 import '../widgets/common.dart';
 import '../widgets/content_widgets.dart';
+import '../../ui/widgets/txt.dart';
 
 /// Daily and weekly missions: progress, rewards, claim, and when they
 /// reset. Refreshes the missions when it opens (a new day may have begun).
@@ -52,7 +53,7 @@ class _MissionsSheetState extends ConsumerState<MissionsSheet> {
                   count: dailyReady,
                   child: const Padding(
                     padding: EdgeInsets.symmetric(horizontal: 8),
-                    child: Text('Daily'),
+                    child: Txt('Daily'),
                   ),
                 ),
               ),
@@ -61,7 +62,7 @@ class _MissionsSheetState extends ConsumerState<MissionsSheet> {
                   count: weeklyReady,
                   child: const Padding(
                     padding: EdgeInsets.symmetric(horizontal: 8),
-                    child: Text('Weekly'),
+                    child: Txt('Weekly'),
                   ),
                 ),
               ),
@@ -121,8 +122,11 @@ class _MissionList extends ConsumerWidget {
             ),
             const SizedBox(width: 4),
             Expanded(
-              child: Text(
-                'New ${weekly ? 'weekly' : 'daily'} missions in ${formatLongDuration(resetIn)}',
+              child: Txt(
+                tr('New {0} missions in {1}', [
+                  weekly ? 'weekly' : 'daily',
+                  formatLongDuration(resetIn),
+                ]),
                 key: Key('$prefix-reset'),
                 style: baloo(14, color: Palette.textDim),
               ),
@@ -133,7 +137,7 @@ class _MissionList extends ConsumerWidget {
         if (missions.isEmpty)
           Padding(
             padding: const EdgeInsets.all(24),
-            child: Text(
+            child: Txt(
               g.tutorialStep < GameState.tutorialDone
                   ? 'Missions start once the town is up and running.'
                   : 'The town crier is writing today’s missions…',
@@ -180,8 +184,8 @@ class _DailyBonus extends ConsumerWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text(
-                  'Finish all ${daily.length} for a bonus',
+                Txt(
+                  tr('Finish all {0} for a bonus', [daily.length]),
                   style: baloo(14, weight: 700),
                 ),
                 const SizedBox(height: 4),
@@ -190,7 +194,7 @@ class _DailyBonus extends ConsumerWidget {
                   runSpacing: 4,
                   crossAxisAlignment: WrapCrossAlignment.center,
                   children: [
-                    Text(
+                    Txt(
                       '$done / ${daily.length}',
                       style: baloo(14, color: Palette.textDim),
                     ),
@@ -211,7 +215,7 @@ class _DailyBonus extends ConsumerWidget {
               onPressed: ready
                   ? ref.read(gameProvider.notifier).claimDailyBonus
                   : null,
-              child: const Text('Claim'),
+              child: const Txt('Claim'),
             ),
         ],
       ),
@@ -239,10 +243,13 @@ class _WeeklyChest extends ConsumerWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text(
+          Txt(
             all
-                ? 'Weekly chest: all ${steps.length} steps open'
-                : 'Weekly chest: step ${opened + 1} of ${steps.length}',
+                ? tr('Weekly chest: all {0} steps open', [steps.length])
+                : tr('Weekly chest: step {0} of {1}', [
+                    opened + 1,
+                    steps.length,
+                  ]),
             style: baloo(14, weight: 700),
           ),
           const SizedBox(height: 6),
@@ -265,7 +272,7 @@ class _WeeklyChest extends ConsumerWidget {
             children: [
               Expanded(
                 child: all
-                    ? Text(
+                    ? Txt(
                         'A new chest comes on Monday.',
                         style: baloo(14, color: Palette.textDim),
                       )
@@ -276,8 +283,10 @@ class _WeeklyChest extends ConsumerWidget {
                         children: [
                           RewardChips(next.reward),
                           if (next.essence > 0)
-                            Text(
-                              '+ companion treat (${next.essence.toInt()} essence)',
+                            Txt(
+                              tr('+ companion treat ({0} essence)', [
+                                next.essence.toInt(),
+                              ]),
                               style: baloo(14, weight: 700),
                             ),
                         ],
@@ -292,13 +301,13 @@ class _WeeklyChest extends ConsumerWidget {
                   onPressed: ready
                       ? ref.read(gameProvider.notifier).openWeeklyChest
                       : null,
-                  child: const Text('Open'),
+                  child: const Txt('Open'),
                 ),
               ],
             ],
           ),
           if (!all && !ready)
-            Text(
+            Txt(
               'Claim a weekly mission to open it.',
               style: baloo(14, color: Palette.textDim),
             ),
@@ -338,7 +347,7 @@ class _MissionCard extends ConsumerWidget {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Text(MissionRules.describe(m), style: baloo(14, weight: 700)),
+                  Txt(MissionRules.describe(m), style: baloo(14, weight: 700)),
                   const SizedBox(height: 4),
                   SoftBar(
                     value: value,
@@ -350,7 +359,7 @@ class _MissionCard extends ConsumerWidget {
                     runSpacing: 4,
                     crossAxisAlignment: WrapCrossAlignment.center,
                     children: [
-                      Text(
+                      Txt(
                         '${n(m.progress.clamp(0, m.target))} / ${n(m.target)}',
                         style: baloo(14, color: Palette.textDim),
                       ),
@@ -369,7 +378,7 @@ class _MissionCard extends ConsumerWidget {
                 minWidth: 72,
                 semanticLabel: 'Claim mission reward',
                 onPressed: ready ? onClaim : null,
-                child: const Text('Claim'),
+                child: const Txt('Claim'),
               ),
           ],
         ),

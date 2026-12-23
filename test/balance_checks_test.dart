@@ -181,7 +181,7 @@ void main() {
           const LoomState(level: 5000, hasHelper: true, upgrades: 3),
         );
       }
-      final rng = FixedRandomSource(0.5);
+      final rng = const FixedRandomSource(0.5);
       var now = t0;
       for (var k = 0; k < 50; k++) {
         now = now.add(const Duration(seconds: 10));

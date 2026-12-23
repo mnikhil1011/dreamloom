@@ -151,7 +151,7 @@ void main() {
     await tester.pumpWidget(
       app(
         GuideOverlay(
-          step: GuideStep.say(['One.', 'Two.', 'Three.']),
+          step: GuideStep.say(const ['One.', 'Two.', 'Three.']),
           onStepDone: () => done++,
           onSkip: () => skipped++,
           child: screen(),
@@ -198,7 +198,7 @@ void main() {
       app(
         GuideOverlay(
           key: key,
-          step: GuideStep.say([
+          step: GuideStep.say(const [
             'A rather long line that takes a while to type out, letter by letter.',
           ]),
           onStepDone: () => done++,
@@ -264,7 +264,7 @@ void main() {
           key: player,
           steps: [
             ...lessonSteps(lessons['well']!, GuideTargets.widget(targetKey)),
-            GuideStep.say(['Lovely. Now the loom.']),
+            GuideStep.say(const ['Lovely. Now the loom.']),
           ],
           onFinished: results.add,
           onStep: started.add,

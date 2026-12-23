@@ -6,6 +6,7 @@ import 'package:material_ui/material_ui.dart';
 import '../../app/game_controller.dart';
 import '../../app/theme.dart';
 import 'common.dart';
+import '../../ui/widgets/txt.dart';
 
 /// Where the star counter sits, so stars can fly to it.
 final starCounterKeyProvider = Provider<GlobalKey>((ref) => GlobalKey());
@@ -88,8 +89,8 @@ class _StarFlightsState extends ConsumerState<StarFlights>
                         borderRadius: BorderRadius.circular(20),
                         border: Border.all(color: Palette.moonGold, width: 2),
                       ),
-                      child: Text(
-                        _gain == 1 ? '+1 star' : '+$_gain stars',
+                      child: Txt(
+                        _gain == 1 ? '+1 star' : tr('+{0} stars', [_gain]),
                         style: baloo(18, weight: 800, color: Palette.moonGold),
                       ),
                     ),

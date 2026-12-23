@@ -8,6 +8,7 @@ import '../../app/theme.dart';
 import '../../config/collections.dart';
 import '../../game/engine/engine.dart';
 import '../widgets/common.dart';
+import '../../ui/widgets/txt.dart';
 
 /// A colour per dream set, for the orbs.
 Color setColor(int i) => const [
@@ -52,8 +53,8 @@ class CollectionsSheet extends ConsumerWidget {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Text(
-                        '$found of $total rare dreams found',
+                      Txt(
+                        tr('{0} of {1} rare dreams found', [found, total]),
                         key: const Key('collections-summary'),
                         style: baloo(14, weight: 700),
                       ),
@@ -69,7 +70,7 @@ class CollectionsSheet extends ConsumerWidget {
                           ),
                           const SizedBox(width: 4),
                           Expanded(
-                            child: Text(
+                            child: Txt(
                               'Dream luck: the next find comes as your looms spin.',
                               style: baloo(14, color: Palette.textDim),
                             ),
@@ -119,8 +120,8 @@ class _SetCard extends ConsumerWidget {
         children: [
           Row(
             children: [
-              Expanded(child: Text(set.name, style: baloo(16, weight: 800))),
-              Text(
+              Expanded(child: Txt(set.name, style: baloo(16, weight: 800))),
+              Txt(
                 '$n/${set.dreams.length}',
                 style: baloo(14, weight: 700, color: color),
               ),
@@ -160,12 +161,12 @@ class _SetCard extends ConsumerWidget {
               ),
               const SizedBox(width: 4),
               Expanded(
-                child: Text(
+                child: Txt(
                   set.late && !RareDreams.lateOpen(g)
                       ? 'Its dreams come once the first six sets are complete.'
                       : complete
-                      ? 'Set bonus: ${set.bonusText}'
-                      : 'Complete the set: ${set.bonusText}',
+                      ? tr('Set bonus: {0}', [set.bonusText])
+                      : tr('Complete the set: {0}', [set.bonusText]),
                   key: Key('set-bonus-${set.id}'),
                   style: baloo(
                     14,
@@ -195,13 +196,13 @@ class _DreamTile extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Semantics(
-    label: found ? dream.name : 'Undiscovered dream',
+    label: trn(found ? dream.name : 'Undiscovered dream'),
     child: Column(
       key: Key('dream-${dream.id}${found ? '' : '-unfound'}'),
       children: [
         DreamOrb(color: color, found: found, seed: dream.id.hashCode),
         const SizedBox(height: 3),
-        Text(
+        Txt(
           found ? dream.name : '? ? ?',
           textAlign: TextAlign.center,
           maxLines: 2,

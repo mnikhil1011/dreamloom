@@ -22,6 +22,7 @@ import '../home/station_cards.dart';
 import '../home/world_home.dart';
 import 'dialogs.dart';
 import 'tabs.dart';
+import '../../ui/widgets/txt.dart';
 
 /// The one main screen: top bar, the town map (the Town tab) or the
 /// current tab, and the bottom navigation, with Luma's guide over it all.
@@ -145,15 +146,17 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
       if (next.message != null &&
           next.message!.isNotEmpty &&
           next.messageId != prev?.messageId) {
-        _toast(Text(next.message!));
+        _toast(Txt(next.message!));
       }
       if (prev?.lastNightmareReward != next.lastNightmareReward &&
           next.lastNightmareReward > 0 &&
           next.game!.stats.nightmaresChased !=
               prev?.game?.stats.nightmaresChased) {
         _toast(
-          Text(
-            'Nightmare chased away! +${Economy.format(next.lastNightmareReward, next.game!)} dreamlight',
+          Txt(
+            tr('Nightmare chased away! +{0} dreamlight', [
+              Economy.format(next.lastNightmareReward, next.game!),
+            ]),
           ),
         );
       }
@@ -341,7 +344,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                   NavigationDestination(
                     key: home.navKeys[0],
                     icon: const Icon(Icons.nights_stay_rounded),
-                    label: 'Town',
+                    label: tr('Town'),
                   ),
                   NavigationDestination(
                     key: home.navKeys[1],
@@ -350,7 +353,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                       count: claim.commissions,
                       child: const Icon(Icons.auto_awesome_rounded),
                     ),
-                    label: 'Upgrades',
+                    label: tr('Upgrades'),
                   ),
                   NavigationDestination(
                     key: home.navKeys[2],
@@ -358,7 +361,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                       count: claim.cardsReady,
                       child: const Icon(Icons.bedtime_rounded),
                     ),
-                    label: 'Keepers',
+                    label: tr('Keepers'),
                   ),
                   NavigationDestination(
                     key: home.navKeys[3],
@@ -367,12 +370,12 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                       smallSize: 8,
                       child: const Icon(Icons.wb_twilight_rounded),
                     ),
-                    label: 'Dawn',
+                    label: tr('Dawn'),
                   ),
                   NavigationDestination(
                     key: home.navKeys[4],
                     icon: const Icon(Icons.storefront_rounded),
-                    label: 'Shop',
+                    label: tr('Shop'),
                   ),
                 ],
               ),
@@ -448,7 +451,7 @@ class _DawnWashState extends State<DawnWash>
               alignment: const Alignment(0, -0.2),
               child: Opacity(
                 opacity: rise,
-                child: Text(
+                child: Txt(
                   'Good morning, town!',
                   style: baloo(28, weight: 800, color: Palette.text),
                 ),

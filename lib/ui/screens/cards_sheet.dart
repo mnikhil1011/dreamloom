@@ -10,6 +10,7 @@ import '../../game/engine/engine.dart';
 import '../../game/model/game_state.dart';
 import '../widgets/common.dart';
 import '../widgets/content_widgets.dart';
+import '../../ui/widgets/txt.dart';
 
 /// Card progress text and button state for one helper.
 class CardInfo {
@@ -38,8 +39,8 @@ class CardInfo {
     if (maxed) return 'Fully grown';
     final n = need ?? 0;
     return promote
-        ? '${card.copies}/$n copies to promote'
-        : '${card.copies}/$n copies';
+        ? tr('{0}/{1} copies to promote', [card.copies, n])
+        : tr('{0}/{1} copies', [card.copies, n]);
   }
 
   double get copiesValue =>
@@ -48,7 +49,7 @@ class CardInfo {
   /// Output bonus of the current level, e.g. "+52%".
   String bonusText(GameState g) {
     final m = HelperCards.multiplier(g, loomId);
-    return '+${((m - 1) * 100).round()}% output';
+    return tr('+{0}% output', [((m - 1) * 100).round()]);
   }
 }
 
@@ -76,9 +77,11 @@ class CardsSheet extends ConsumerWidget {
               if (i == 0) {
                 return Padding(
                   padding: const EdgeInsets.only(right: 8, bottom: 8),
-                  child: Text(
-                    '$found of $total helpers carded · ${HelperCards.totalLevels(g)} card levels. '
-                    'Cards come from chests, missions, commissions and lucid moments.',
+                  child: Txt(
+                    tr(
+                      '{0} of {1} helpers carded · {2} card levels. Cards come from chests, missions, commissions and lucid moments.',
+                      [found, total, HelperCards.totalLevels(g)],
+                    ),
                     key: const Key('cards-summary'),
                     style: baloo(14, color: Palette.textDim),
                   ),
@@ -90,7 +93,7 @@ class CardsSheet extends ConsumerWidget {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Text(town.name, style: baloo(15, weight: 800)),
+                    Txt(town.name, style: baloo(15, weight: 800)),
                     const SizedBox(height: 6),
                     LayoutBuilder(
                       builder: (context, box) {
@@ -156,7 +159,7 @@ class HelperCardTile extends ConsumerWidget {
             ),
           ),
           const SizedBox(height: 2),
-          Text(
+          Txt(
             info.found ? def.helperName : '?',
             maxLines: 1,
             overflow: TextOverflow.ellipsis,
@@ -171,8 +174,8 @@ class HelperCardTile extends ConsumerWidget {
                 children: [
                   RarityBadge(info.rarity, compact: true),
                   const SizedBox(width: 4),
-                  Text(
-                    'Lv ${info.card.level}',
+                  Txt(
+                    tr('Lv {0}', [info.card.level]),
                     style: baloo(14, weight: 800, color: rc),
                   ),
                 ],
@@ -181,7 +184,7 @@ class HelperCardTile extends ConsumerWidget {
             const SizedBox(height: 4),
             SoftBar(value: info.copiesValue, color: rc, height: 4),
             const SizedBox(height: 2),
-            Text(
+            Txt(
               info.copiesText,
               maxLines: 2,
               textAlign: TextAlign.center,
@@ -193,15 +196,15 @@ class HelperCardTile extends ConsumerWidget {
                 key: Key('album-level-${def.id}'),
                 minWidth: 60,
                 semanticLabel: info.promote
-                    ? 'Promote ${def.helperName}'
-                    : 'Level up ${def.helperName}',
+                    ? tr('Promote {0}', [def.helperName])
+                    : tr('Level up {0}', [def.helperName]),
                 onPressed: () =>
                     ref.read(gameProvider.notifier).levelUpCard(def.id),
-                child: Text(info.promote ? 'Promote' : 'Level up'),
+                child: Txt(info.promote ? 'Promote' : 'Level up'),
               ),
             ],
           ] else
-            Text(
+            Txt(
               def.name,
               maxLines: 2,
               textAlign: TextAlign.center,

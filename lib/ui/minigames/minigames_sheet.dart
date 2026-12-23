@@ -17,6 +17,7 @@ import 'bottle_screen.dart';
 import 'minigame_play.dart';
 import 'minigame_session.dart';
 import 'nightmare_run_screen.dart';
+import '../../ui/widgets/txt.dart';
 
 /// Opens the Minigames sheet. With [focus], that game is listed first
 /// with its "how to play" open (e.g. when its building is tapped).
@@ -124,7 +125,7 @@ class _MinigamesSheetState extends ConsumerState<MinigamesSheet> {
             children: [
               Padding(
                 padding: const EdgeInsets.only(bottom: 10),
-                child: Text(
+                child: Txt(
                   'Each game lives in a building you build. Some have a few '
                   'plays a day, others only need a short rest.',
                   style: baloo(14, color: Palette.textDim),
@@ -178,7 +179,7 @@ class _GameCardState extends ConsumerState<_GameCard> {
     final Widget status;
     final List<Widget> actions = [];
     if (!def.shipped) {
-      status = _Line(
+      status = const _Line(
         icon: Icons.hourglass_empty_rounded,
         text: 'Coming in a later update',
       );
@@ -186,13 +187,13 @@ class _GameCardState extends ConsumerState<_GameCard> {
       final unlock = Unlocks.byId[def.unlock];
       status = _Line(
         icon: Icons.lock_rounded,
-        text: 'Opens with ${unlock?.title ?? district}',
+        text: tr('Opens with {0}', [unlock?.title ?? district]),
       );
     } else if (!st.built) {
       final can = cost != null && g.dreamlight >= cost;
       status = _Line(
         icon: Icons.construction_rounded,
-        text: 'Build the ${def.building} to play',
+        text: tr('Build the {0} to play', [def.building]),
       );
       actions.add(
         FilledButton(
@@ -201,7 +202,7 @@ class _GameCardState extends ConsumerState<_GameCard> {
           child: Text.rich(
             TextSpan(
               children: [
-                const TextSpan(text: 'Build  '),
+                TextSpan(text: tr('Build  ')),
                 iconSpan('cur_dreamlight'),
                 TextSpan(text: ' ${formatNumber(cost ?? 0)}'),
               ],
@@ -228,14 +229,15 @@ class _GameCardState extends ConsumerState<_GameCard> {
               ),
             ),
             child: Semantics(
-              label:
-                  'Upgrade to level ${st.level + 1} for '
-                  '${formatNumber(cost)} dreamlight',
+              label: tr('Upgrade to level {0} for {1} dreamlight', [
+                st.level + 1,
+                formatNumber(cost),
+              ]),
               excludeSemantics: true,
               child: Text.rich(
                 TextSpan(
                   children: [
-                    const TextSpan(text: 'Upgrade  '),
+                    TextSpan(text: tr('Upgrade  ')),
                     iconSpan('cur_dreamlight', size: 14),
                     TextSpan(text: ' ${formatNumber(cost)}'),
                   ],
@@ -254,7 +256,7 @@ class _GameCardState extends ConsumerState<_GameCard> {
           onPressed: canPlay && k.playable
               ? () => openMinigame(context, k)
               : null,
-          child: Text(open ? 'Finish' : 'Play'),
+          child: Txt(open ? 'Finish' : 'Play'),
         ),
       );
     }
@@ -262,7 +264,7 @@ class _GameCardState extends ConsumerState<_GameCard> {
     final locked = !def.shipped || !available;
     return Semantics(
       container: true,
-      label: def.name,
+      label: trn(def.name),
       child: GlowCard(
         key: Key('minigame-$id'),
         color: locked ? Palette.locked : Palette.card,
@@ -281,14 +283,13 @@ class _GameCardState extends ConsumerState<_GameCard> {
                       Row(
                         children: [
                           Expanded(
-                            child: Text(
-                              def.name,
-                              style: baloo(17, weight: 800),
-                            ),
+                            child: Txt(def.name, style: baloo(17, weight: 800)),
                           ),
                           IconButton(
                             key: Key('mg-how-$id'),
-                            tooltip: _how ? 'Hide how to play' : 'How to play',
+                            tooltip: trn(
+                              trn(_how ? 'Hide how to play' : 'How to play'),
+                            ),
                             onPressed: () => setState(() => _how = !_how),
                             icon: Icon(
                               _how
@@ -299,10 +300,14 @@ class _GameCardState extends ConsumerState<_GameCard> {
                           ),
                         ],
                       ),
-                      Text(
+                      Txt(
                         st.built
-                            ? '${def.building} · level ${st.level} · $district'
-                            : '${def.building} · $district',
+                            ? tr('{0} · level {1} · {2}', [
+                                def.building,
+                                st.level,
+                                district,
+                              ])
+                            : tr('{0} · {1}', [def.building, district]),
                         style: baloo(14, color: Palette.textDim),
                       ),
                       const SizedBox(height: 4),
@@ -313,8 +318,8 @@ class _GameCardState extends ConsumerState<_GameCard> {
               ],
             ),
             if (open)
-              Padding(
-                padding: const EdgeInsets.only(top: 6),
+              const Padding(
+                padding: EdgeInsets.only(top: 6),
                 child: _Line(
                   icon: Icons.play_circle_rounded,
                   text: 'A play is waiting to be finished',
@@ -338,7 +343,7 @@ class _GameCardState extends ConsumerState<_GameCard> {
                           const SizedBox(width: 8),
                           Expanded(
                             child: SpeechBubble(
-                              child: Text(
+                              child: Txt(
                                 minigameHowTo[k]!,
                                 style: baloo(14, color: bubbleInk),
                               ),
@@ -380,7 +385,7 @@ class _Line extends StatelessWidget {
       Icon(icon, size: 16, color: color ?? Palette.textDim),
       const SizedBox(width: 5),
       Expanded(
-        child: Text(
+        child: Txt(
           text,
           style: baloo(14, weight: 600, color: color ?? Palette.textDim),
         ),
@@ -405,10 +410,12 @@ class _PlaysLine extends StatelessWidget {
       final left = MinigameRules.playsLeft(game, def.id, now) ?? 0;
       final max = MinigameRules.maxPlays(game, def) ?? 0;
       final text = left > 0
-          ? '$left of $max plays left today'
-          : 'No plays left${wait == null ? '' : ' · next in $wait'}';
+          ? tr('{0} of {1} plays left today', [left, max])
+          : tr('No plays left{0}', [
+              wait == null ? '' : tr(' · next in {0}', [wait]),
+            ]);
       return Semantics(
-        label: text,
+        label: trn(text),
         excludeSemantics: true,
         child: Row(
           key: Key('mg-plays-${def.id}'),
@@ -425,7 +432,7 @@ class _PlaysLine extends StatelessWidget {
               ),
             const SizedBox(width: 4),
             Expanded(
-              child: Text(
+              child: Txt(
                 text,
                 style: baloo(14, weight: 600, color: Palette.text),
               ),
@@ -436,7 +443,7 @@ class _PlaysLine extends StatelessWidget {
     }
     final text = wait == null
         ? 'Ready to play · unlimited'
-        : 'Resting · ready in $wait';
+        : tr('Resting · ready in {0}', [wait]);
     return Row(
       key: Key('mg-plays-${def.id}'),
       children: [
@@ -447,7 +454,7 @@ class _PlaysLine extends StatelessWidget {
         ),
         const SizedBox(width: 5),
         Expanded(
-          child: Text(
+          child: Txt(
             text,
             style: baloo(
               13,
@@ -480,15 +487,15 @@ class _Medals extends StatelessWidget {
             children: [
               TierMedal(tier: tier, size: 16),
               const SizedBox(width: 3),
-              Text(
+              Txt(
                 '${t[tier.index].round()}',
                 style: baloo(14, weight: 700, color: Palette.textDim),
               ),
             ],
           ),
         if (best > 0)
-          Text(
-            'Best ${best.round()}',
+          Txt(
+            tr('Best {0}', [best.round()]),
             style: baloo(14, weight: 700, color: Palette.windowGlow),
           ),
       ],

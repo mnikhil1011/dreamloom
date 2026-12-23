@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 import '../../app/theme.dart';
 import '../../config/companions.dart';
 import '../../config/moon_tree.dart';
+import '../../ui/widgets/txt.dart';
 
 /// Each family's colour: mint pets, lavender ghosts, golden guardians.
 Color familyColor(CompanionFamily f) => switch (f) {
@@ -40,17 +41,21 @@ const Map<String, String> companionFlavour = {
 String perkText(PerkEffect effect, double value) {
   final pct = ((value - 1) * 100).round();
   return switch (effect) {
-    PerkEffect.wellRateMult => '+$pct% moonlight at the Moon Well',
-    PerkEffect.carrierLoadAdd =>
-      '+${value.round()} dream${value.round() == 1 ? '' : 's'} per delivery',
-    PerkEffect.rareDropMult => '+$pct% rare-dream luck',
-    PerkEffect.bottleYieldMult => '+$pct% from Bottle the Nightmare',
-    PerkEffect.runRewardMult => '+$pct% from Nightmare Run',
-    PerkEffect.wardSecondsMult => '+$pct% ward time on the Edge',
-    PerkEffect.incomeMult => '+$pct% dreams',
-    PerkEffect.essenceMult => '+$pct% nightmare essence',
-    PerkEffect.skillCooldownMult => 'Keeper skills recharge ${-pct}% faster',
-    PerkEffect.shardDawnMult => '+$pct% shards at Dawn',
+    PerkEffect.wellRateMult => tr('+{0}% moonlight at the Moon Well', [pct]),
+    PerkEffect.carrierLoadAdd => tr('+{0} dream{1} per delivery', [
+      value.round(),
+      value.round() == 1 ? '' : 's',
+    ]),
+    PerkEffect.rareDropMult => tr('+{0}% rare-dream luck', [pct]),
+    PerkEffect.bottleYieldMult => tr('+{0}% from Bottle the Nightmare', [pct]),
+    PerkEffect.runRewardMult => tr('+{0}% from Nightmare Run', [pct]),
+    PerkEffect.wardSecondsMult => tr('+{0}% ward time on the Edge', [pct]),
+    PerkEffect.incomeMult => tr('+{0}% dreams', [pct]),
+    PerkEffect.essenceMult => tr('+{0}% nightmare essence', [pct]),
+    PerkEffect.skillCooldownMult => tr('Keeper skills recharge {0}% faster', [
+      -pct,
+    ]),
+    PerkEffect.shardDawnMult => tr('+{0}% shards at Dawn', [pct]),
     _ => '',
   };
 }

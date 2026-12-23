@@ -175,6 +175,7 @@ class Settings {
     this.batterySaver = false,
     this.largerText = false,
     this.confirmSpend = true,
+    this.language = '',
     this.notifyAsked = false,
     this.notifyStorage = false,
     this.notifyTries = false,
@@ -210,6 +211,9 @@ class Settings {
   /// Ask before a big spend of stars or moon shards.
   final bool confirmSpend;
 
+  /// The language's code, or empty to follow the phone (1.5).
+  final String language;
+
   /// Notifications: whether the game has asked, and what the player chose.
   final bool notifyAsked;
   final bool notifyStorage;
@@ -231,6 +235,7 @@ class Settings {
     bool? batterySaver,
     bool? largerText,
     bool? confirmSpend,
+    String? language,
     bool? notifyAsked,
     bool? notifyStorage,
     bool? notifyTries,
@@ -248,6 +253,7 @@ class Settings {
     batterySaver: batterySaver ?? this.batterySaver,
     largerText: largerText ?? this.largerText,
     confirmSpend: confirmSpend ?? this.confirmSpend,
+    language: language ?? this.language,
     notifyAsked: notifyAsked ?? this.notifyAsked,
     notifyStorage: notifyStorage ?? this.notifyStorage,
     notifyTries: notifyTries ?? this.notifyTries,
@@ -267,6 +273,7 @@ class Settings {
     'batterySaver': batterySaver,
     'largerText': largerText,
     'confirmSpend': confirmSpend,
+    'language': language,
     'notifyAsked': notifyAsked,
     'notifyStorage': notifyStorage,
     'notifyTries': notifyTries,
@@ -295,6 +302,10 @@ class Settings {
     batterySaver: _b(json['batterySaver']),
     largerText: _b(json['largerText']),
     confirmSpend: _b(json['confirmSpend'], true),
+    language: switch (json['language']) {
+      final String l when l.length <= 10 => l,
+      _ => '',
+    },
     notifyAsked: _b(json['notifyAsked']),
     notifyStorage: _b(json['notifyStorage']),
     notifyTries: _b(json['notifyTries']),
@@ -314,6 +325,7 @@ class Settings {
     batterySaver,
     largerText,
     confirmSpend,
+    language,
     notifyAsked,
     notifyStorage,
     notifyTries,

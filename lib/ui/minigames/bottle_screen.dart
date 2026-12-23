@@ -14,6 +14,7 @@ import 'mini_art.dart';
 import 'minigame_play.dart';
 import 'minigame_session.dart';
 import 'particles.dart';
+import '../../ui/widgets/txt.dart';
 
 /// The colour of each kind of nightmare in the jar.
 Color mistColor(MistKind k) => switch (k) {
@@ -81,8 +82,10 @@ class BottleState extends MinigameHostState<BottleScreen> {
   MinigameKind get kind => MinigameKind.bottle;
 
   @override
-  String get leaveText =>
-      'The ${game.score} you have bottled still count, but this round ends.';
+  String get leaveText => tr(
+    'The {0} you have bottled still count, but this round ends.',
+    [game.score],
+  );
 
   @override
   void createGame({required bool reducedMotion}) {
@@ -232,10 +235,11 @@ class BottleState extends MinigameHostState<BottleScreen> {
       if (_size.width > 0) game.aspect = _size.height / _size.width;
       return Semantics(
         key: const Key('bottle-field'),
-        label:
-            'Bottle the Nightmare. Tap a nightmare when its ring of light '
-            'hugs it.',
-        value: '${game.score} bottled',
+        label: tr(
+          'Bottle the Nightmare. Tap a nightmare when its ring of light '
+          'hugs it.',
+        ),
+        value: tr('{0} bottled', [game.score]),
         button: true,
         onTap: catchNearest,
         child: GestureDetector(
@@ -329,7 +333,7 @@ class _Tip extends StatelessWidget {
       borderRadius: BorderRadius.circular(16),
       border: Border.all(color: const Color(0x55F6C75A)),
     ),
-    child: Text(
+    child: Txt(
       'Tap a nightmare just as its ring of light hugs it!',
       textAlign: TextAlign.center,
       style: baloo(15, weight: 700),
@@ -357,25 +361,26 @@ class _JarCounts extends StatelessWidget {
             ),
           ),
           const SizedBox(width: 3),
-          Text('${n % 3}/3', style: baloo(14, weight: 700)),
+          Txt('${n % 3}/3', style: baloo(14, weight: 700)),
         ],
       ),
     );
     return Semantics(
-      label:
-          '${hud.caught} bottled, ${hud.trios} tamed. '
-          'Three of a kind brews a tamed nightmare.',
+      label: tr(
+        '{0} bottled, {1} tamed. Three of a kind brews a tamed nightmare.',
+        [hud.caught, hud.trios],
+      ),
       excludeSemantics: true,
       child: Row(
         mainAxisAlignment: MainAxisAlignment.center,
         children: [
-          Text(
+          Txt(
             '${hud.caught}',
             key: const Key('bottle-score'),
             style: baloo(30, weight: 800, height: 1),
           ),
           const SizedBox(width: 4),
-          Text('bottled', style: baloo(14, color: Palette.textDim)),
+          Txt('bottled', style: baloo(14, color: Palette.textDim)),
           const SizedBox(width: 10),
           Flexible(
             child: FittedBox(
@@ -392,7 +397,7 @@ class _JarCounts extends StatelessWidget {
                       size: 16,
                       color: Palette.moonGold,
                     ),
-                    Text(
+                    Txt(
                       '${hud.trios}',
                       key: const Key('bottle-trios'),
                       style: baloo(14, weight: 800, color: Palette.moonGold),

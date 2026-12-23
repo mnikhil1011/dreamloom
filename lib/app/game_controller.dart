@@ -25,6 +25,7 @@ import '../services/music_service.dart';
 import '../services/cloud_save.dart';
 import '../services/save_service.dart';
 import '../services/services.dart';
+import '../core/i18n.dart';
 
 /// Short, player-facing messages.
 abstract final class Messages {
@@ -327,7 +328,7 @@ class GameController extends Notifier<AppModel> {
   void _startTicker() {
     if (_disposed || !_s.autoTick || _ticker != null) return;
     _ticker = Timer.periodic(
-      Duration(milliseconds: 1000 ~/ Balance.ticksPerSecond),
+      const Duration(milliseconds: 1000 ~/ Balance.ticksPerSecond),
       (_) => advance(),
     );
   }
@@ -1331,10 +1332,10 @@ class GameController extends Notifier<AppModel> {
       out.add(
         Reveal(
           RevealKind.card,
-          '${rarityName(rarity)} card${n > 1 ? ' x$n' : ''}',
+          tr('{0} card{1}', [rarityName(rarity), n > 1 ? ' x$n' : '']),
           was.level == 0
-              ? '${def.helperName} joins your card album!'
-              : '${def.helperName}, ${def.name.toLowerCase()}',
+              ? tr('{0} joins your card album!', [def.helperName])
+              : tr('{0}, {1}', [def.helperName, def.name.toLowerCase()]),
           serial: ++_revealSerial,
           rarity: rarity,
           color: def.color,
@@ -1354,7 +1355,7 @@ class GameController extends Notifier<AppModel> {
           Reveal(
             RevealKind.duplicate,
             'A familiar dream',
-            'Dreamt again: +${Collections.duplicateShards} dream shard',
+            tr('Dreamt again: +{0} dream shard', [Collections.duplicateShards]),
             serial: ++_revealSerial,
           ),
         ]);
@@ -1367,8 +1368,12 @@ class GameController extends Notifier<AppModel> {
         _reveal([
           Reveal(
             RevealKind.dream,
-            'Rare dream: ${dream.name}',
-            '${set.name}, ${set.dreams.where((d) => after.collection.contains(d.id)).length} of ${set.dreams.length}',
+            tr('Rare dream: {0}', [dream.name]),
+            tr('{0}, {1} of {2}', [
+              set.name,
+              set.dreams.where((d) => after.collection.contains(d.id)).length,
+              set.dreams.length,
+            ]),
             serial: ++_revealSerial,
           ),
         ]);
@@ -1387,7 +1392,7 @@ class GameController extends Notifier<AppModel> {
         _reveal([
           Reveal(
             RevealKind.goal,
-            '${e.name}: goal ${k + 1} reached!',
+            tr('{0}: goal {1} reached!', [e.name, k + 1]),
             rewardText(goal.reward),
             serial: ++_revealSerial,
             rarity: goal.reward.cards > 0 ? goal.reward.cardRarity : null,
@@ -1994,9 +1999,10 @@ class GameController extends Notifier<AppModel> {
   String inviteMessage() {
     final code = game.invite.myCode ?? '';
     final url = '${_s.storeUrl}&referrer=$code';
-    return 'I’m spinning dreams for a sleeping town in Dreamloom. Join with '
-        'my code $code and we both get a gift when you reach your first '
-        'Dawn: $url';
+    return tr(
+      'I’m spinning dreams for a sleeping town in Dreamloom. Join with my code {0} and we both get a gift when you reach your first Dawn: {1}',
+      [code, url],
+    );
   }
 
   Future<void> shareInvite() async {
@@ -2106,10 +2112,14 @@ String rarityName(Rarity r) => switch (r) {
 /// "10 stars, 5 shards, 1 rare card".
 String rewardText(Reward r) {
   final parts = [
-    if (r.stars > 0) '${r.stars} stars',
-    if (r.shards > 0) '${r.shards} shards',
+    if (r.stars > 0) tr('{0} stars', [r.stars]),
+    if (r.shards > 0) tr('{0} shards', [r.shards]),
     if (r.cards > 0)
-      '${r.cards} ${rarityName(r.cardRarity).toLowerCase()} card${r.cards > 1 ? 's' : ''}',
+      tr('{0} {1} card{2}', [
+        r.cards,
+        rarityName(r.cardRarity).toLowerCase(),
+        r.cards > 1 ? 's' : '',
+      ]),
   ];
   return parts.isEmpty ? 'Nothing' : parts.join(', ');
 }

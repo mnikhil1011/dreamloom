@@ -11,6 +11,7 @@ import 'sprite_bank.dart';
 import 'world_camera.dart';
 import 'world_effects.dart';
 import 'world_scene.dart';
+import '../../core/i18n.dart';
 
 /// Where a station's bubble and upgrade badge sit, from its sprite's
 /// screen rect [r] and ground point [at]. Shared by the painter and the
@@ -707,7 +708,7 @@ class WorldPainter extends CustomPainter {
       final label = _text(
         'need-${fx.need}',
         () => TextSpan(
-          text: fx.need ?? '',
+          text: tr(fx.need ?? ''),
           style: const TextStyle(
             fontFamily: 'Baloo2',
             fontSize: 12.5,
@@ -990,7 +991,7 @@ class WorldPainter extends CustomPainter {
       () => (
         TextPainter(
           text: TextSpan(
-            text: m.title,
+            text: tr(m.title),
             style: const TextStyle(
               fontFamily: 'Baloo2',
               fontSize: 17,
@@ -1004,7 +1005,7 @@ class WorldPainter extends CustomPainter {
         )..layout(),
         TextPainter(
           text: TextSpan(
-            text: m.hint,
+            text: tr(m.hint),
             style: const TextStyle(
               fontFamily: 'Baloo2',
               fontSize: 13,

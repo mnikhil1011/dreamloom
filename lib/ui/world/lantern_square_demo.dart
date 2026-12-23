@@ -10,6 +10,7 @@ import 'world_camera.dart';
 import 'world_painter.dart';
 import 'world_scene.dart';
 import 'world_view.dart';
+import '../../ui/widgets/txt.dart';
 
 /// The loom colours of the mock-ups (tool/render3d/layouts.js `LOOM`).
 abstract final class LoomTints {
@@ -397,11 +398,18 @@ class _StatsReadoutState extends State<_StatsReadout> {
   @override
   Widget build(BuildContext context) {
     final s = widget.stats;
-    return Text(
-      'paint ${s.paintMs.toStringAsFixed(1)} ms · frame '
-      '${widget.budget.averageMs.toStringAsFixed(1)} ms · q${widget.budget.level}'
-      ' · ${s.sprites} sprites · ${s.drawCalls} calls · '
-      '${(widget.bank.bytesInUse / 1048576).toStringAsFixed(1)} MB',
+    return Txt(
+      tr(
+        'paint {0} ms · frame {1} ms · q{2} · {3} sprites · {4} calls · {5} MB',
+        [
+          s.paintMs.toStringAsFixed(1),
+          widget.budget.averageMs.toStringAsFixed(1),
+          widget.budget.level,
+          s.sprites,
+          s.drawCalls,
+          (widget.bank.bytesInUse / 1048576).toStringAsFixed(1),
+        ],
+      ),
       style: const TextStyle(fontSize: 10, color: Color(0xAAFFFFFF)),
     );
   }

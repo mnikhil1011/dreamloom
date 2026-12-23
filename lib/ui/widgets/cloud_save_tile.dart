@@ -4,6 +4,7 @@ import 'package:material_ui/material_ui.dart';
 import '../../app/game_controller.dart';
 import '../../app/theme.dart';
 import '../../services/cloud_save.dart';
+import '../../ui/widgets/txt.dart';
 
 /// Settings row for Google Play Games cloud save: sign in, or save now.
 /// Hidden in builds without Play Games.
@@ -95,8 +96,8 @@ class _CloudSaveTileState extends ConsumerState<CloudSaveTile> {
       key: const Key('cloud-save'),
       contentPadding: EdgeInsets.zero,
       leading: const Icon(Icons.cloud_rounded),
-      title: Text('Cloud save', style: baloo(15)),
-      subtitle: Text(
+      title: Txt('Cloud save', style: baloo(15)),
+      subtitle: Txt(
         _note ??
             (_signedIn
                 ? 'Backed up to Google Play Games.'
@@ -111,7 +112,7 @@ class _CloudSaveTileState extends ConsumerState<CloudSaveTile> {
           : TextButton(
               key: const Key('cloud-save-action'),
               onPressed: _act,
-              child: Text(
+              child: Txt(
                 _failed ? 'Retry' : (_signedIn ? 'Save now' : 'Sign in'),
               ),
             ),

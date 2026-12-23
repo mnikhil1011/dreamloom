@@ -608,7 +608,7 @@ class Simulator {
     var now = start;
     var s = GameState.initial(start.millisecondsSinceEpoch);
     s = Engine.skipTutorial(s, now);
-    final rng = FixedRandomSource(0.5);
+    final rng = const FixedRandomSource(0.5);
     const dt = 1.0;
     double? threeLooms;
     double? firstHelper;

@@ -144,7 +144,7 @@ abstract final class GameEvents {
 
   /// The Star Shower's theme (its editions take their dates from the
   /// rotation).
-  static final EventDef starShower = EventDef(
+  static final EventDef starShower = const EventDef(
     id: 'star_theme',
     name: 'Star Shower',
     currency: 'stardust',
@@ -159,7 +159,7 @@ abstract final class GameEvents {
     blurb:
         'For three nights the sky drops more stars than anyone can count. '
         'Catch them, polish them and hang them back up for prizes.',
-    looms: const [
+    looms: [
       LoomDef(
         id: 'star_spark',
         name: 'Sparks',
@@ -205,7 +205,7 @@ abstract final class GameEvents {
         helperName: 'Luma',
       ),
     ],
-    goals: const [
+    goals: [
       EventGoal(1.5e3, Reward(shards: 4)),
       EventGoal(3e4, Reward(stars: 10, cards: 1)),
       EventGoal(3e5, Reward(shards: 8)),
