@@ -11,6 +11,7 @@ import '../../config/islands.dart';
 import '../../services/audio_service.dart';
 import '../widgets/txt.dart';
 import 'island_art.dart';
+import 'scene/backdrop.dart';
 
 /// The parts of a first ride, in order.
 enum JourneyScene { sail, station, dive, dark, lamp }
@@ -198,13 +199,31 @@ class BoatJourneyState extends ConsumerState<BoatJourney>
           onTap: tap,
           child: Stack(
             children: [
-              Positioned.fill(
-                child: CustomPaint(
-                  painter: under
-                      ? DeepPainter(t: t, depth: depth, lamp: lamp)
-                      : SeaPainter(t: t, sailed: sailed),
+              if (under) ...[
+                // The reef itself comes up out of the dark.
+                Positioned.fill(
+                  child: PlaceBackdrop(
+                    name: 'sleepsea',
+                    look: -1 + depth,
+                    come: depth,
+                  ),
                 ),
-              ),
+                Positioned.fill(
+                  child: CustomPaint(
+                    painter: DeepPainter(t: t, depth: depth, lamp: lamp),
+                  ),
+                ),
+              ] else
+                Positioned.fill(
+                  child: WorldBackdrop(
+                    station: scene == JourneyScene.sail,
+                    at: Offset.lerp(
+                      WorldBackdrop.spot('town') + const Offset(0.06, 0.05),
+                      WorldBackdrop.spot('station') + const Offset(-0.10, 0.01),
+                      Curves.easeInOut.transform(sailed),
+                    )!,
+                  ),
+                ),
               if (scene == JourneyScene.sail) ..._boat(size, t),
               if (scene == JourneyScene.station) ..._station(size, t),
               if (under)
@@ -236,16 +255,28 @@ class BoatJourneyState extends ConsumerState<BoatJourney>
                       if (scene == JourneyScene.station)
                         Says(BoatJourney.mossback[_line]),
                       const SizedBox(height: 10),
-                      Txt(
-                        _hint,
-                        key: const Key('journey-hint'),
-                        textAlign: TextAlign.center,
-                        style: baloo(
-                          scene == JourneyScene.lamp ? 26 : 18,
-                          weight: 800,
-                          color: Palette.windowGlow,
+                      if (scene == JourneyScene.lamp)
+                        ArrivalCard(
+                          widget.to,
+                          nameKey: const Key('journey-hint'),
+                        )
+                      else
+                        Txt(
+                          _hint,
+                          key: const Key('journey-hint'),
+                          textAlign: TextAlign.center,
+                          style:
+                              baloo(
+                                18,
+                                weight: 800,
+                                color: Palette.windowGlow,
+                              ).copyWith(
+                                shadows: const [
+                                  Shadow(color: Palette.skyTop, blurRadius: 4),
+                                  Shadow(color: Palette.skyTop, blurRadius: 10),
+                                ],
+                              ),
                         ),
-                      ),
                     ],
                   ),
                 ),
@@ -271,7 +302,7 @@ class BoatJourneyState extends ConsumerState<BoatJourney>
   }
 
   List<Widget> _boat(Size size, double t) {
-    final sea = size.height * SeaPainter.horizon;
+    final sea = size.height * 0.56;
     final boatH = math.min(240.0, size.height * 0.34);
     return [
       for (final (i, at) in _fish.indexed)
@@ -333,12 +364,12 @@ class BoatJourneyState extends ConsumerState<BoatJourney>
       Positioned(
         left: 0,
         right: 0,
-        top: size.height * 0.12,
+        top: size.height * 0.16,
         child: Center(child: IslandPic('drift_station', height: h)),
       ),
       Positioned(
         left: size.width * 0.08,
-        top: size.height * 0.12 + h * 0.72,
+        top: size.height * 0.16 + h * 0.72,
         child: IslandPic(
           math.sin(t * 1.2) > 0.4 ? 'mossback_nod' : 'mossback',
           height: h * 0.42,
@@ -348,7 +379,7 @@ class BoatJourneyState extends ConsumerState<BoatJourney>
       if (_line == BoatJourney.mossback.length - 1)
         Positioned(
           right: size.width * 0.1,
-          top: size.height * 0.12 + h * 0.7 + math.sin(t * 2) * 4,
+          top: size.height * 0.16 + h * 0.7 + math.sin(t * 2) * 4,
           child: IslandPic('nautilus_bell_1', height: h * 0.42),
         ),
     ];
@@ -373,84 +404,6 @@ class Says extends StatelessWidget {
   );
 }
 
-/// The starry sea: the sky's stars drift by as the boat goes on.
-class SeaPainter extends CustomPainter {
-  const SeaPainter({required this.t, required this.sailed});
-
-  final double t;
-  final double sailed;
-  static const double horizon = 0.56;
-
-  @override
-  void paint(Canvas canvas, Size size) {
-    final all = Offset.zero & size;
-    final sea = size.height * horizon;
-    canvas.drawRect(
-      all,
-      Paint()
-        ..shader = const LinearGradient(
-          begin: Alignment.topCenter,
-          end: Alignment.bottomCenter,
-          colors: [Color(0xFF14123A), Color(0xFF4A3F8F), Color(0xFF7A62B8)],
-          stops: [0, 0.4, horizon],
-        ).createShader(all),
-    );
-    final r = math.Random(4);
-    final star = Paint();
-    for (var i = 0; i < 70; i++) {
-      final x = (r.nextDouble() - sailed * 0.35) % 1 * size.width;
-      final y = r.nextDouble() * sea * 0.92;
-      final tw = 0.45 + 0.4 * math.sin(t * 2 + i);
-      star.color = Colors.white.withValues(alpha: tw.clamp(0.1, 0.9));
-      canvas.drawCircle(Offset(x, y), 0.8 + r.nextDouble() * 1.5, star);
-    }
-    // The moon.
-    final moon = Offset(size.width * 0.78, size.height * 0.2);
-    canvas
-      ..drawCircle(moon, 46, Paint()..color = const Color(0x22FFE7A3))
-      ..drawCircle(moon, 28, Paint()..color = const Color(0xFFFFE7A3));
-    // Four bands of waves, nearer ones faster.
-    const waves = [
-      Color(0xFF3D4C9E),
-      Color(0xFF2F3E8C),
-      Color(0xFF243078),
-      Color(0xFF1A2362),
-    ];
-    for (var b = 0; b < waves.length; b++) {
-      final y = sea + b * (size.height - sea) * 0.2;
-      final path = Path()..moveTo(0, size.height);
-      final shift = t * (0.6 + b * 0.35) + sailed * 30 * (b + 1);
-      for (var x = 0.0; x <= size.width + 10; x += 10) {
-        path.lineTo(x, y + math.sin(x / (38 + b * 16) + shift) * (4 + b * 2.5));
-      }
-      path
-        ..lineTo(size.width + 10, size.height)
-        ..close();
-      canvas.drawPath(path, Paint()..color = waves[b]);
-    }
-    // Moonlight on the water.
-    final glint = Paint()..color = const Color(0x55FFE7A3);
-    for (var i = 0; i < 12; i++) {
-      final y = sea + 10 + i * 13.0;
-      final w = 10 + 16 * (0.5 + 0.5 * math.sin(t * 1.5 + i * 2));
-      canvas.drawRRect(
-        RRect.fromRectAndRadius(
-          Rect.fromCenter(
-            center: Offset(moon.dx + math.sin(i * 2.4 + t) * (3 + i), y),
-            width: w,
-            height: 2.4,
-          ),
-          const Radius.circular(2),
-        ),
-        glint,
-      );
-    }
-  }
-
-  @override
-  bool shouldRepaint(SeaPainter old) => old.t != t || old.sailed != sailed;
-}
-
 /// Going down: blue fades to black, bubbles rise, and in the end the
 /// Bell's lamp opens a warm circle in the dark.
 class DeepPainter extends CustomPainter {
@@ -464,6 +417,8 @@ class DeepPainter extends CustomPainter {
   void paint(Canvas canvas, Size size) {
     final all = Offset.zero & size;
     Color down(Color a, Color b) => Color.lerp(a, b, depth)!;
+    // Clear water, then a dark that the lamp drives off.
+    final veil = (depth * 0.94 * (1 - 0.8 * lamp)).clamp(0.0, 1.0);
     canvas.drawRect(
       all,
       Paint()
@@ -471,8 +426,14 @@ class DeepPainter extends CustomPainter {
           begin: Alignment.topCenter,
           end: Alignment.bottomCenter,
           colors: [
-            down(const Color(0xFF55C2E0), const Color(0xFF03060F)),
-            down(const Color(0xFF1C5A94), const Color(0xFF010208)),
+            down(
+              const Color(0xFF55C2E0),
+              const Color(0xFF03060F),
+            ).withValues(alpha: math.max(0.35 * (1 - depth), veil)),
+            down(
+              const Color(0xFF1C5A94),
+              const Color(0xFF010208),
+            ).withValues(alpha: math.max(0.55 * (1 - depth), veil)),
           ],
         ).createShader(all),
     );

@@ -202,7 +202,8 @@ void main() {
     await h.settle(tester, frames: 20);
     expect(h.game.islands.place, isNull);
     // The first ride again, from the station, changes nothing.
-    await h.scrollTo(tester, key('replay-ride'));
+    await h.tap(tester, 'map-station');
+    await h.settle(tester, frames: 10);
     await h.tap(tester, 'replay-ride');
     await h.settle(tester, frames: 20);
     await h.tap(tester, 'journey-skip');

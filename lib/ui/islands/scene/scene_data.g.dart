@@ -73,6 +73,14 @@ const Map<String, Map<String, List<Spot>>> scenerySpots = {
     ],
     'tree': [(0.187, 0.2882, 0.0602)],
   },
+  'world': {
+    'town': [(0.31, 0.53, 0.0615)],
+    'station': [(0.745, 0.585, 0.0705)],
+    'sleepsea': [(0.5, 0.7648, 0.0998)],
+    'dunes': [(0.665, 0.425, 0.0444)],
+    'boat': [(0.52, 0.6, 0.0729)],
+    'stargarden': [(0.3, 0.235, 0.094)],
+  },
 };
 
 /// Width, height and foot (x, y) of a picture, in metres.
@@ -112,7 +120,7 @@ const Map<String, PicSize> islandPics = {
   'dream_boat': (2.192, 2.371, 1.096, 2.279),
   'dream_boat_wreck': (2.242, 1.771, 0.992, 1.350),
   'dream_crate': (0.760, 0.785, 0.380, 0.710),
-  'drift_station': (3.583, 4.379, 1.817, 3.408),
+  'drift_station': (2.733, 4.267, 1.429, 3.408),
   'dune_caravan': (2.494, 1.518, 1.106, 1.312),
   'dune_find': (1.250, 1.205, 0.625, 0.785),
   'dune_market': (2.553, 2.206, 1.276, 1.488),
@@ -147,10 +155,10 @@ const Map<String, PicSize> islandPics = {
   'greenhouse_3': (1.976, 1.941, 0.988, 1.500),
   'humpkin': (1.254, 1.242, 0.550, 1.113),
   'lampjelly': (0.833, 1.233, 0.417, 1.137),
-  'map_dunes': (3.360, 2.870, 1.700, 1.930),
-  'map_sleepsea': (3.360, 2.300, 1.700, 1.360),
+  'map_dunes': (2.680, 2.440, 1.260, 1.930),
+  'map_sleepsea': (2.540, 1.900, 1.270, 1.360),
   'map_stargarden': (2.940, 2.140, 1.440, 1.320),
-  'map_town': (3.360, 2.780, 1.700, 1.840),
+  'map_town': (2.620, 2.520, 1.310, 1.840),
   'mossback': (1.296, 1.471, 0.625, 1.271),
   'mossback_nod': (1.296, 1.479, 0.625, 1.279),
   'mothling': (1.025, 0.608, 0.525, 0.692),

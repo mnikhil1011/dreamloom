@@ -7,6 +7,8 @@ import 'package:material_ui/material_ui.dart';
 import '../../app/game_controller.dart';
 import '../../app/theme.dart';
 import '../../config/islands.dart';
+import '../widgets/txt.dart';
+import 'island_art.dart';
 import 'island_ride.dart';
 
 /// Takes the player to [to] (the town for null): the interactive ride the
@@ -30,7 +32,7 @@ Future<void> travelTo(BuildContext context, WidgetRef ref, IslandId? to) async {
     return;
   }
   // The look of the way there; going home shows the way back up.
-  await TravelWipe.play(context, to ?? from!, onCovered: arrive);
+  await TravelWipe.play(context, to ?? from!, to: to, onCovered: arrive);
 }
 
 /// The two-second trip: bubbles, clouds or sand close over the screen, the
@@ -39,11 +41,15 @@ class TravelWipe extends StatefulWidget {
   const TravelWipe({
     super.key,
     required this.look,
+    this.to,
     required this.onCovered,
     required this.onDone,
   });
 
   final IslandId look;
+
+  /// Where to: the town for null.
+  final IslandId? to;
   final VoidCallback onCovered;
   final VoidCallback onDone;
 
@@ -52,6 +58,7 @@ class TravelWipe extends StatefulWidget {
   static Future<void> play(
     BuildContext context,
     IslandId look, {
+    IslandId? to,
     required VoidCallback onCovered,
   }) {
     final done = Completer<void>();
@@ -59,6 +66,7 @@ class TravelWipe extends StatefulWidget {
     entry = OverlayEntry(
       builder: (_) => TravelWipe(
         look: look,
+        to: to,
         onCovered: onCovered,
         onDone: () {
           entry.remove();
@@ -112,10 +120,40 @@ class _TravelWipeState extends State<TravelWipe>
     key: const Key('travel-wipe'),
     child: AnimatedBuilder(
       animation: _a,
-      builder: (_, _) => CustomPaint(
-        size: Size.infinite,
-        painter: WipePainter(widget.look, _a.value, still: _still),
-      ),
+      builder: (_, _) {
+        final shut = ((0.5 - (_a.value - 0.5).abs()) / 0.5 - 0.62) / 0.25;
+        return Stack(
+          fit: StackFit.expand,
+          children: [
+            CustomPaint(
+              size: Size.infinite,
+              painter: WipePainter(widget.look, _a.value, still: _still),
+            ),
+            if (shut > 0)
+              Center(
+                child: Opacity(
+                  opacity: shut.clamp(0.0, 1.0),
+                  child: Transform.scale(
+                    scale: _still ? 1 : 0.86 + 0.2 * _a.value,
+                    child: Column(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        IslandPic(IslandPic.mapName(widget.to), height: 130),
+                        const SizedBox(height: 6),
+                        Txt(
+                          widget.to == null
+                              ? 'Dream town'
+                              : Islands.of(widget.to!).name,
+                          style: baloo(24, weight: 800),
+                        ),
+                      ],
+                    ),
+                  ),
+                ),
+              ),
+          ],
+        );
+      },
     ),
   );
 }

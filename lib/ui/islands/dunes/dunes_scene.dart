@@ -178,9 +178,9 @@ class DunesSceneState extends ConsumerState<DunesScene>
   static const double _planFoot = 250;
 
   @override
-  void didUpdateWidget(DunesScene old) {
-    super.didUpdateWidget(old);
-    final was = old.draft != null;
+  void didUpdateWidget(DunesScene oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    final was = oldWidget.draft != null;
     final now = widget.draft != null;
     // The room below changes, the dunes in sight stay where they are.
     if (was != now && _scroll.hasClients) {

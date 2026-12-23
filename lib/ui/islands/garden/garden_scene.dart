@@ -654,7 +654,11 @@ class _BobIf extends StatelessWidget {
 /// Stars that twinkle, more with every constellation finished, and now and
 /// then one that falls.
 class StarryPainter extends CustomPainter {
-  StarryPainter(this.time, {required this.done}) : super(repaint: time);
+  StarryPainter(this.time, {required this.done, this.share = 0.38})
+    : super(repaint: time);
+
+  /// How much of the picture is sky.
+  final double share;
 
   final ValueNotifier<double> time;
 
@@ -671,7 +675,7 @@ class StarryPainter extends CustomPainter {
       final a = (0.5 + 0.5 * math.sin(t * 1.1 + i * 1.7)) * 0.95;
       final c = Offset(
         Seeded.unit(21, i, 1) * w,
-        Seeded.unit(21, i, 2) * h * 0.38,
+        Seeded.unit(21, i, 2) * h * share,
       );
       final r = 1.0 + 1.5 * Seeded.unit(21, i, 3);
       p.color = Palette.windowGlow.withValues(alpha: 0.18 * a);

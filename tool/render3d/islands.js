@@ -94,7 +94,7 @@ export function cove(opt) {
 // A lighthouse on stilts over the sea, with a jetty and a clock.
 export function driftStation(opt) {
   const g = new T.Group();
-  if (opt.sea !== false) sea(g, 1.75, 0x2f5fa8, 0x9fd0f0, 6);
+  
   const wood = M(P.woodLight), dark = M(P.woodDark);
   for (const [x, z] of [[-0.75, -0.6], [0.75, -0.6], [-0.75, 0.6], [0.75, 0.6], [0, 0.75], [0, -0.75]]) { add(g, cyl(0.055, 0.075, 0.85, 8), dark, [x, 0.4, z]); add(g, tor(0.09, 0.015, 4, 14), M(0x9fd0f0), [x, 0.11, z], { rot: [Math.PI / 2, 0, 0] }); }
   for (const s of [-1, 1]) add(g, box(1.75, 0.04, 0.05, 0.01), dark, [0, 0.45, s * 0.6], { rot: [0, 0, 0.32 * s] });
@@ -204,7 +204,7 @@ export function flyingFish(opt) {
 
 // ---------------------------------------------------- world map islands
 export function islandTown() {
-  const g = new T.Group(); sea(g, 1.6, 0x2c5a94, 0x8fc4ea, 3);
+  const g = new T.Group(); 
   add(g, cyl(1.12, 1.25, 0.26, 28), M(0xd9c6a2), [0, 0.14, 0]); add(g, cyl(1.02, 1.12, 0.2, 28), M(0x3f7a62), [0, 0.32, 0]); add(g, cyl(0.42, 0.42, 0.03, 24), M(P.stoneLight), [0, 0.43, 0]);
   house(g, { pos: [-0.5, 0.42, -0.45], w: 0.6, d: 0.5, h: 0.5, rh: 0.34, roof: 0x8fc9ff, r: 0.3 }); house(g, { pos: [0.45, 0.42, -0.55], w: 0.55, d: 0.5, h: 0.72, rh: 0.36, roof: 0xffa8d2, r: -0.2 });
   house(g, { pos: [-0.62, 0.42, 0.42], w: 0.5, d: 0.45, h: 0.36, rh: 0.28, roof: 0xa8e6a1, r: 0.9, chimney: false }); house(g, { pos: [0.66, 0.42, 0.32], w: 0.45, d: 0.45, h: 0.4, rh: 0.28, roof: 0xffd27a, r: -0.6, chimney: false });
@@ -215,8 +215,8 @@ export function islandTown() {
 }
 export function islandSleepsea() {
   // A bowl of deep sea: kelp, coral, a glowing reef and a sleeping whale.
-  const g = new T.Group(); sea(g, 1.6, 0x1c6f9c, 0x9fe8f0, 8);
-  add(g, cyl(1.18, 0.7, 0.62, 30), M(0x174a78), [0, 0.0, 0]); add(g, cyl(1.12, 1.12, 0.03, 30), G(0x2f9fc4, 0.6), [0, 0.16, 0], { glow: 0.18 });
+  const g = new T.Group(); 
+  add(g, cyl(1.12, 1.12, 0.03, 30), G(0x35b6cc, 0.7), [0, 0.16, 0], { glow: 0.18 });
   add(g, tor(1.15, 0.06, 8, 40), M(0xe2cf9a), [0, 0.18, 0], { rot: [Math.PI / 2, 0, 0] });
   // the whale's back and tail
   add(g, sph(0.52, 24, 16), M(0x5a78c8), [-0.2, 0.2, -0.3], { scale: [1.3, 0.72, 0.85] }); add(g, sph(0.4, 20, 12), M(0xdfe8ff), [-0.05, 0.16, -0.12], { scale: [1.2, 0.5, 0.75] });
@@ -244,8 +244,8 @@ export function islandStargarden() {
 }
 export function islandDunes() {
   // Rolling gold dunes, a giant hourglass, an oasis and a sleepy camel.
-  const g = new T.Group(); sea(g, 1.6, 0x4b3f8c, 0xb7a2e8, 12);
-  add(g, cyl(1.16, 1.3, 0.24, 30), M(0xd9a557), [0, 0.13, 0]); add(g, cyl(1.1, 1.16, 0.1, 30), M(0xedc272), [0, 0.28, 0]);
+  const g = new T.Group(); 
+  add(g, sph(1.2, 34, 12), M(0xe9b87a), [0, 0.2, 0], { scale: [1, 0.13, 1] });
   for (const [x, z, k, c] of [[-0.62, -0.5, 0.52, 0xf2cb7e], [0.55, -0.72, 0.42, 0xe6b663], [0.86, 0.02, 0.32, 0xf2cb7e], [-0.85, 0.2, 0.32, 0xe6b663], [0.0, -0.9, 0.35, 0xf2cb7e]]) add(g, sph(k, 22, 12), M(c), [x, 0.26, z], { scale: [1.25, 0.6, 0.9] });
   const h = grp(g, [-0.06, 0.34, -0.2], [0, deg(45), 0]); const wood = M(0x7a4c8a), gold = M(P.gold);
   for (const y of [0.04, 1.44]) { add(h, cyl(0.4, 0.4, 0.09, 24), wood, [0, y, 0]); add(h, tor(0.4, 0.028, 6, 28), gold, [0, y, 0], { rot: [Math.PI / 2, 0, 0] }); }

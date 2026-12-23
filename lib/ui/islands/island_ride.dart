@@ -13,6 +13,7 @@ import '../../services/audio_service.dart';
 import '../widgets/txt.dart';
 import 'boat_journey.dart';
 import 'island_art.dart';
+import 'scene/backdrop.dart';
 
 /// Who takes the player to an island beyond the Sleepsea, and what is said.
 class RideScript {
@@ -21,8 +22,6 @@ class RideScript {
     required this.guide,
     required this.lines,
     required this.push,
-    required this.from,
-    required this.to,
     required this.puffs,
     required this.sound,
     this.rising = false,
@@ -36,9 +35,6 @@ class RideScript {
   /// "Tap to…" while under way.
   final String push;
 
-  /// The sky's colour when setting off and on arrival.
-  final Color from;
-  final Color to;
   final Color puffs;
   final Sfx sound;
 
@@ -55,8 +51,6 @@ class RideScript {
         'Hop into the gondola. Hold your hat: we go up!',
       ],
       push: 'Tap to rise through the clouds!',
-      from: Color(0xFF2B2A6B),
-      to: Color(0xFF8A64AE),
       puffs: Color(0xFFD9C8F5),
       sound: Sfx.whaleSong,
       rising: true,
@@ -70,8 +64,6 @@ class RideScript {
         'The Sandglass Railway goes through the glass and out the other side!',
       ],
       push: 'Tap to ring the bell!',
-      from: Color(0xFF3A2A6B),
-      to: Color(0xFFB06A9A),
       puffs: Color(0xFFF2CB7E),
       sound: Sfx.caravanBells,
     ),
@@ -216,33 +208,25 @@ class IslandRideState extends ConsumerState<IslandRide>
           child: Stack(
             children: [
               Positioned.fill(
+                child: _script.rising
+                    ? PlaceBackdrop(
+                        name: 'stargarden',
+                        look: 1 - way,
+                        come: sight,
+                      )
+                    : DunesBackdrop(way: way + t * 0.004),
+              ),
+              Positioned.fill(
                 child: CustomPaint(
                   painter: RidePainter(t: t, way: way, script: _script),
                 ),
               ),
-              if (sight > 0)
-                Positioned(
-                  left: 0,
-                  right: 0,
-                  top: size.height * 0.10,
-                  child: Opacity(
-                    opacity: sight,
-                    child: Transform.scale(
-                      scale: 0.6 + 0.4 * sight,
-                      child: Center(
-                        child: IslandPic(
-                          IslandPic.mapName(widget.to),
-                          height: math.min(320, size.height * 0.4),
-                        ),
-                      ),
-                    ),
-                  ),
-                ),
               Positioned(
                 left: 0,
                 right: 0,
                 top:
-                    size.height * (0.22 + 0.26 * sight) +
+                    size.height *
+                        ((_script.rising ? 0.22 : 0.30) - 0.06 * sight) +
                     math.sin(t * 1.4) * 8 -
                     push * (_script.rising ? 18 : 0),
                 child: Center(
@@ -291,23 +275,29 @@ class IslandRideState extends ConsumerState<IslandRide>
                     children: [
                       if (scene == RideScene.talk) Says(_script.lines[_line]),
                       const SizedBox(height: 10),
-                      Txt(
-                        hint,
-                        key: const Key('journey-hint'),
-                        textAlign: TextAlign.center,
-                        style:
-                            baloo(
-                              scene == RideScene.arrive ? 26 : 18,
-                              weight: 800,
-                              color: Palette.windowGlow,
-                            ).copyWith(
-                              // Readable over pale sand too.
-                              shadows: const [
-                                Shadow(color: Palette.skyTop, blurRadius: 4),
-                                Shadow(color: Palette.skyTop, blurRadius: 10),
-                              ],
-                            ),
-                      ),
+                      if (scene == RideScene.arrive)
+                        ArrivalCard(
+                          widget.to,
+                          nameKey: const Key('journey-hint'),
+                        )
+                      else
+                        Txt(
+                          hint,
+                          key: const Key('journey-hint'),
+                          textAlign: TextAlign.center,
+                          style:
+                              baloo(
+                                18,
+                                weight: 800,
+                                color: Palette.windowGlow,
+                              ).copyWith(
+                                // Readable over pale sand too.
+                                shadows: const [
+                                  Shadow(color: Palette.skyTop, blurRadius: 4),
+                                  Shadow(color: Palette.skyTop, blurRadius: 10),
+                                ],
+                              ),
+                        ),
                     ],
                   ),
                 ),
@@ -345,27 +335,7 @@ class RidePainter extends CustomPainter {
   void paint(Canvas canvas, Size size) {
     final w = size.width;
     final h = size.height;
-    final c = Color.lerp(script.from, script.to, way)!;
-    canvas.drawRect(
-      Offset.zero & size,
-      Paint()
-        ..shader = LinearGradient(
-          begin: Alignment.topCenter,
-          end: Alignment.bottomCenter,
-          colors: [Palette.skyTop, c],
-        ).createShader(Offset.zero & size),
-    );
     final p = Paint();
-    for (var i = 0; i < 40; i++) {
-      p.color = Palette.windowGlow.withValues(
-        alpha: 0.35 + 0.35 * math.sin(t * 1.5 + i * 2.1),
-      );
-      canvas.drawCircle(
-        Offset(Seeded.unit(33, i, 1) * w, Seeded.unit(33, i, 2) * h * 0.8),
-        1 + Seeded.unit(33, i, 3),
-        p,
-      );
-    }
     if (script.rising) {
       // Clouds sink past, nearer ones faster.
       for (var i = 0; i < 12; i++) {
@@ -375,39 +345,31 @@ class RidePainter extends CustomPainter {
                 0.15) *
             h;
         final x = Seeded.unit(34, i, 3) * w;
-        p.color = script.puffs.withValues(alpha: 0.16 + 0.24 * near);
-        final r = w * 0.09 * (0.7 + near);
-        // One shape, so its puffs don't show through each other.
-        final cloud = Path();
-        for (var k = -1; k <= 1; k++) {
-          cloud.addOval(
-            Rect.fromCircle(
-              center: Offset(x + k * r * 1.1, y + (k == 0 ? -r * 0.4 : 0)),
-              radius: k == 0 ? r * 1.1 : r * 0.85,
+        final r = w * 0.16 * (0.6 + near);
+        for (var k = -2; k <= 2; k++) {
+          final puff = Rect.fromCenter(
+            center: Offset(
+              x + k * r * 0.62,
+              y - (2 - k.abs()) * r * 0.22 + 4 * math.sin(i * 3.0 + k),
             ),
+            width: r * (2.0 - 0.25 * k.abs()),
+            height: r * (1.35 - 0.2 * k.abs()),
+          );
+          canvas.drawOval(
+            puff,
+            p
+              ..shader = RadialGradient(
+                colors: [
+                  script.puffs.withValues(alpha: 0.30 + 0.25 * near),
+                  script.puffs.withValues(alpha: 0.14 + 0.12 * near),
+                  script.puffs.withValues(alpha: 0),
+                ],
+                stops: const [0, 0.55, 1],
+              ).createShader(puff),
           );
         }
-        canvas.drawPath(cloud, p);
       }
     } else {
-      for (final (k, y) in const [(0.35, 0.62), (0.65, 0.72), (1.0, 0.84)]) {
-        final hill = Path()..moveTo(0, h);
-        for (var x = 0.0; x <= w + 8; x += 8) {
-          hill.lineTo(
-            x,
-            h * y +
-                math.sin(x / w * 5 + way * 26 * k + y * 40) * h * 0.035 +
-                math.sin(x / w * 2 + way * 11 * k) * h * 0.02,
-          );
-        }
-        hill
-          ..lineTo(w + 8, h)
-          ..close();
-        canvas.drawPath(
-          hill,
-          p..color = Color.lerp(c, script.puffs, 0.25 + 0.6 * k)!,
-        );
-      }
       _throughTheGlass(canvas, size);
     }
   }

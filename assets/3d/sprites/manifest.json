@@ -6364,10 +6364,10 @@
  },
  "drift_station": {
   "file": "islands/drift_station.png",
-  "w": 860,
-  "h": 1051,
+  "w": 656,
+  "h": 1024,
   "anchor": [
-   436,
+   343,
    818
   ],
   "ppu": 240,
@@ -6468,10 +6468,10 @@
  },
  "map_town": {
   "file": "islands/map_town.png",
-  "w": 336,
-  "h": 278,
+  "w": 262,
+  "h": 252,
   "anchor": [
-   170,
+   131,
    184
   ],
   "ppu": 100,
@@ -6481,10 +6481,10 @@
  },
  "map_sleepsea": {
   "file": "islands/map_sleepsea.png",
-  "w": 336,
-  "h": 230,
+  "w": 254,
+  "h": 190,
   "anchor": [
-   170,
+   127,
    136
   ],
   "ppu": 100,
@@ -6507,10 +6507,10 @@
  },
  "map_dunes": {
   "file": "islands/map_dunes.png",
-  "w": 336,
-  "h": 287,
+  "w": 268,
+  "h": 244,
   "anchor": [
-   170,
+   126,
    193
   ],
   "ppu": 100,
