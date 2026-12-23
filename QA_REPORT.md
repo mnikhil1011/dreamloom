@@ -75,9 +75,9 @@ Baseline (main @ 2c6173c): format, analyze and all 353 tests green.
 | 61 | Low | 1.6 divers | A diver's card that can level up put a badge on the town's Keepers tab, where nothing could clear it. | Fixed, PR #48, merged |
 | 62 | Low | 1.6 stories | A finished bedtime story paid 15 stars without a word. | Fixed, PR #50, merged |
 | 63 | Low | 1.6 memory | The first ride's big pictures were never dropped from memory. | Fixed, PR #49, merged |
-| 64 | Medium | 1.6 Dunes contracts | Claiming one contract threw away any other with less than 3 hours left, with the loads already brought for it. | Fix in PR #53 |
-| 65 | Medium | 1.6 Dunes clock | After the phone's clock ran ahead once and was put right, Grain's weekly request, storm finds and dream crates stayed stuck until that far date. Without the requests the Sandman can't be woken. | Fix in PR #54 |
-| 66 | Being checked | 1.6 world map | Going from a full Sleepsea to the world map kills the Android 11 and 16 emulators (4 of 4 runs). Android 8 is fine, and so is a new Sleepsea or the map from the town. No Dreamloom crash is logged first. | Under investigation |
+| 64 | Medium | 1.6 Dunes contracts | Claiming one contract threw away any other with less than 3 hours left, with the loads already brought for it. | Fixed, PR #53, taken into main in 545f52b |
+| 65 | Medium | 1.6 Dunes clock | After the phone's clock ran ahead once and was put right, Grain's weekly request, storm finds and dream crates stayed stuck until that far date. Without the requests the Sandman can't be woken. | Fixed, PR #54, taken into main in 545f52b |
+| 66 | Low for players, High for testing | 1.6 world map | Going from the Sleepsea to the world map crashes the Android 11, 14 and 16 emulators nearly every time (never from the town, never on Android 8). A debugger on two of them stopped at the same instruction, in code made by the emulator's software graphics card (SwiftShader), reading a picture at a nonsense address. Phones don't run that code, but this wasn't tried on a real phone. | Trigger in our drawing being narrowed down |
 | 9 | Info | Cheats | Moving the clock forward (or back, then forward) credits up to the offline cap, and boosts end by wall-clock time. Usual for offline idle games; chest is protected against going backwards. | Accepted |
 
 ### Checked and fine
