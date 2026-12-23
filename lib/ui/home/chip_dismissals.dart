@@ -1,21 +1,29 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-/// Map chips and banners the player closed this session (1.4), each with
-/// the content it showed then. A closed chip stays folded into the goals
-/// button until its content changes (a new unlock, a new wish), then it
-/// comes back on its own.
+import '../../app/game_controller.dart';
+
+/// Map chips and banners the player closed (1.4), each with the content it
+/// showed then. A closed chip stays folded into the goals button until its
+/// content changes (a new unlock, a new wish), then it comes back on its
+/// own. Saved with the settings, so a restart doesn't bring them back.
 class ChipDismissals extends Notifier<Map<String, String>> {
   @override
-  Map<String, String> build() => const {};
+  Map<String, String> build() => ref.watch(
+    gameProvider.select((m) => m.game?.settings.closedChips ?? const {}),
+  );
+
+  void _save(Map<String, String> closed) => ref
+      .read(gameProvider.notifier)
+      .updateSettings((s) => s.copyWith(closedChips: Map.unmodifiable(closed)));
 
   /// Closes chip [id] while it shows [content].
-  void dismiss(String id, String content) => state = {...state, id: content};
+  void dismiss(String id, String content) => _save({...state, id: content});
 
   /// Brings every closed chip back (the goals sheet's "Show all").
-  void restoreAll() => state = const {};
+  void restoreAll() => _save(const {});
 
   /// Brings chip [id] back.
-  void restore(String id) => state = {...state}..remove(id);
+  void restore(String id) => _save({...state}..remove(id));
 
   /// Whether chip [id] showing [content] stays folded away.
   bool hidden(String id, String content) => state[id] == content;
