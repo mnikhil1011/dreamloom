@@ -1,0 +1,85 @@
+=== [15:42:50] API 30
+=== [15:42:50] 8. the clock back a month with a diver out (late town)
+Performing Streamed Install
+Success
+=== [15:43:40]   clock now Thu Jan 14 12:00:00 UTC 2027
+=== [15:44:00]   clock now Thu Jan 14 12:00:00 UTC 2027
+=== [15:44:37]   tapped 'Collect' at 307 2135
+=== [15:44:51]   tapped 'Claim ' at 540 1661
+=== [15:45:03]   (no 'Not now')
+=== [15:45:09]   tapped 'No' at 376 1372
+=== [15:45:24]   memory late:  TOTAL 196294 111524 71336 0 196294 89985 70893 15440
+=== [15:45:24] 8a. the world map, at once and again
+=== [15:45:30]   tapped 'Islands' at 894 1870
+=== [15:46:16]   !!! PROCESS NOT RUNNING
+=== [15:46:19]   tapped 'Islands' at 894 1870
+=== [15:46:23]   !!! PROCESS NOT RUNNING
+=== [15:46:26]   tapped 'Islands' at 894 1870
+=== [15:46:30]   !!! PROCESS NOT RUNNING
+=== [15:46:33]   tapped 'Islands' at 894 1870
+=== [15:46:37]   !!! PROCESS NOT RUNNING
+=== [15:46:40]   tapped 'Islands' at 894 1870
+=== [15:46:43]   (no 'Dream town')
+=== [15:46:43]   (no 'town')
+=== [15:46:48]   !!! PROCESS NOT RUNNING
+=== [15:46:48]   tapped 'Islands' at 894 1870
+=== [15:46:50]   tapped 'Sleepsea' at 402 142
+  frames late-page 0 median ms None p95 None
+=== [15:47:01]   tapped 'Bell' at 892 994
+=== [15:47:05]   tapped 'Reef' at 540 1145
+=== [15:47:09]   tapped 'Station' at 190 705
+=== [15:47:13]   tapped 'Finds' at 925 2185
+=== [15:47:17]   tapped 'Station' at 190 705
+=== [15:47:27]   !!! never found '10 min'
+=== [15:47:29]   clock now 
+=== [15:47:35]   tapped 'Station' at 190 705
+=== [15:47:38]   clock now 
+=== [15:47:42] 9. dives in deep water
+=== [15:47:42]   tapped 'Choose a layer' at 985 2027
+=== [15:47:43]   (no 'Midnight')
+=== [15:47:45]   tapped 'Dive: ' at 461 2027
+  frames dive-deep 0 median ms None p95 None
+=== [15:49:02]   memory dive-deep: 
+=== [15:49:07]   tapped 'Choose a layer' at 985 2027
+=== [15:49:09]   tapped 'Sleeping Heart' at 461 2027
+=== [15:50:11]   tapped 'Dive: ' at 461 2027
+  !!! save not readable [Errno 2] No such file or directory: 'qa-out/cur-save.json'
+=== [15:50:49] 10. on its side, small, big text, offline, little memory
+=== [15:50:53]   tapped 'Dive: ' at 461 2027
+=== [15:51:34]   (no 'Station')
+=== [15:52:10]   (no 'Dive: ')
+=== [15:52:24]   !!! PROCESS NOT RUNNING
+=== [15:52:26]   !!! PROCESS NOT RUNNING
+=== [15:52:26] 11. home and back, ten times
+=== [15:52:50]   (no 'Islands')
+=== [15:52:50]   (no 'Dream town')
+=== [15:52:50]   (no 'town')
+=== [15:52:54]   (no 'Islands')
+=== [15:52:54]   (no 'Sleepsea')
+=== [15:52:58]   (no 'Islands')
+=== [15:52:59]   (no 'Dream town')
+=== [15:52:59]   (no 'town')
+=== [15:53:03]   (no 'Islands')
+=== [15:53:03]   (no 'Sleepsea')
+=== [15:53:07]   (no 'Islands')
+=== [15:53:07]   (no 'Dream town')
+=== [15:53:07]   (no 'town')
+=== [15:53:11]   (no 'Islands')
+=== [15:53:11]   (no 'Sleepsea')
+=== [15:53:16]   (no 'Islands')
+=== [15:53:16]   (no 'Dream town')
+=== [15:53:16]   (no 'town')
+=== [15:53:20]   (no 'Islands')
+=== [15:53:20]   (no 'Sleepsea')
+=== [15:53:24]   (no 'Islands')
+=== [15:53:24]   (no 'Dream town')
+=== [15:53:24]   (no 'town')
+=== [15:53:28]   (no 'Islands')
+=== [15:53:28]   (no 'Sleepsea')
+=== [15:53:32]   !!! PROCESS NOT RUNNING
+=== [15:53:33]   memory trips: 
+=== [15:53:33] 12. 5000 random touches in the sea
+adb: device 'emulator-5554' not found
+=== [15:53:38]   !!! PROCESS NOT RUNNING
+=== [15:53:50]   !!! PROCESS NOT RUNNING
+  !!! save not readable [Errno 2] No such file or directory: 'qa-out/cur-save.json'
