@@ -9,8 +9,8 @@ import 'perks.dart';
 import 'rewards.dart';
 
 /// Rare dreams: every second a loom spends spinning adds to a hidden luck
-/// meter; when the meter passes a seeded threshold one of the 36 rare
-/// dreams drops (duplicates turn into shards).
+/// meter; when the meter passes a seeded threshold a rare dream
+/// drops (duplicates turn into shards).
 abstract final class RareDreams {
   /// Average meter needed for the next drop.
   static double meanThreshold(GameState s) {
@@ -38,7 +38,7 @@ abstract final class RareDreams {
         s.stats.rareDrops == 0 &&
         s.stats.playSeconds >= Moments.firstDreamSeconds;
     if (s.rareMeter < s.rareNextAt && !first) return s;
-    final all = Collections.allDreams;
+    final all = lateOpen(s) ? Collections.allDreams : Collections.earlyDreams;
     final unfound = [
       for (final d in all)
         if (!s.collection.contains(d.id)) d,
@@ -71,6 +71,10 @@ abstract final class RareDreams {
 
   static double _draw(GameState s, RandomSource rng) =>
       meanThreshold(s) * (0.5 + rng.nextDouble().clamp(0.0, 1.0));
+
+  /// Whether the towns' own sets have started to drop.
+  static bool lateOpen(GameState s) =>
+      Collections.earlyDreams.every((d) => s.collection.contains(d.id));
 
   static int found(GameState s) => s.collection.length;
 

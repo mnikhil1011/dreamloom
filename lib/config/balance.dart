@@ -91,6 +91,19 @@ enum AchievementKind {
   highTides,
   eventGoals,
   chestsClaimed,
+  // 1.5: goals for days 20 to 90.
+  woven,
+  chestRun,
+  weeklyChests,
+  moonRanks,
+  perfectSpins,
+  luckySpins,
+  researchDone,
+  momentsCaught,
+  skillsUsed,
+  lanternsLit,
+  stationLevels,
+  companionLevels,
 }
 
 class AchievementDef {

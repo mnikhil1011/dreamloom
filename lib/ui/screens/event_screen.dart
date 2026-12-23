@@ -12,7 +12,8 @@ import '../widgets/common.dart';
 import '../widgets/content_widgets.dart';
 import '../widgets/ui_zoom.dart';
 
-const _lantern = Color(0xFFFFC27A);
+/// The running event's colour.
+Color _tone(EventDef? e) => Color(e?.color ?? 0xFFFFC27A);
 
 /// On the Town tab while an event runs: its name, time left and goals,
 /// opening the Event screen. A few days before, a "coming soon" note.
@@ -40,7 +41,7 @@ class EventBanner extends ConsumerWidget {
           padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
           child: Row(
             children: [
-              const Icon(Icons.celebration_rounded, color: _lantern),
+              Icon(Icons.celebration_rounded, color: _tone(next)),
               const SizedBox(width: 8),
               Expanded(
                 child: Text(
@@ -70,17 +71,17 @@ class EventBanner extends ConsumerWidget {
               gradient: const LinearGradient(
                 colors: [Color(0xFF5A2E6E), Color(0xFF2B2560)],
               ),
-              border: Border.all(color: _lantern, width: 1.5),
+              border: Border.all(color: _tone(e), width: 1.5),
               boxShadow: [
                 BoxShadow(
-                  color: _lantern.withValues(alpha: 0.4),
+                  color: _tone(e).withValues(alpha: 0.4),
                   blurRadius: 14,
                 ),
               ],
             ),
             child: Row(
               children: [
-                const GameIcon('event_lantern_paper', size: 40),
+                GameIcon(e.icon, size: 40),
                 const SizedBox(width: 10),
                 Expanded(
                   child: Column(
@@ -94,7 +95,7 @@ class EventBanner extends ConsumerWidget {
                     ],
                   ),
                 ),
-                const Icon(Icons.chevron_right_rounded, color: _lantern),
+                Icon(Icons.chevron_right_rounded, color: _tone(e)),
               ],
             ),
           ),
@@ -119,6 +120,9 @@ class EventScreen extends ConsumerStatefulWidget {
 }
 
 class _EventScreenState extends ConsumerState<EventScreen> {
+  /// The event this screen was showing, for its goodbye line.
+  EventDef? _last;
+
   @override
   void initState() {
     super.initState();
@@ -133,6 +137,7 @@ class _EventScreenState extends ConsumerState<EventScreen> {
     final c = ref.read(gameProvider.notifier);
     final now = c.eventNow;
     final e = Engine.activeEvent(now);
+    if (e != null) _last = e;
     return Scaffold(
       key: const Key('event-screen'),
       backgroundColor: Palette.skyTop,
@@ -151,7 +156,8 @@ class _EventScreenState extends ConsumerState<EventScreen> {
                   child: Padding(
                     padding: const EdgeInsets.all(24),
                     child: Text(
-                      'The festival is over. Thank you for every lantern!',
+                      _last?.thanks ??
+                          'No event just now. The next one is on its way.',
                       textAlign: TextAlign.center,
                       style: baloo(16),
                     ),
@@ -178,10 +184,10 @@ class _EventScreenState extends ConsumerState<EventScreen> {
         Text(e.blurb, style: baloo(14, color: Palette.textDim)),
         const SizedBox(height: 10),
         GlowCard(
-          glow: _lantern,
+          glow: _tone(e),
           child: Row(
             children: [
-              const GameIcon('event_lantern_moon', size: 40),
+              GameIcon(e.icon, size: 40),
               const SizedBox(width: 10),
               Expanded(
                 child: Column(
@@ -190,10 +196,10 @@ class _EventScreenState extends ConsumerState<EventScreen> {
                     Text(
                       '${fmt(p.currency)} ${e.currency}',
                       key: const Key('event-currency'),
-                      style: baloo(20, weight: 800, color: _lantern),
+                      style: baloo(20, weight: 800, color: _tone(e)),
                     ),
                     Text(
-                      '${fmt(rate)}/s · ${fmt(p.earned)} launched in all',
+                      '${fmt(rate)}/s · ${fmt(p.earned)} in all',
                       style: baloo(14, color: Palette.textDim),
                     ),
                   ],
@@ -214,7 +220,7 @@ class _EventScreenState extends ConsumerState<EventScreen> {
           ),
         ),
         const SizedBox(height: 12),
-        Text('Festival looms', style: baloo(17, weight: 800)),
+        Text('Event looms', style: baloo(17, weight: 800)),
         const SizedBox(height: 6),
         for (var i = 0; i < e.looms.length && i < p.looms.length; i++) ...[
           _EventLoomCard(event: e, progress: p, index: i),
@@ -390,7 +396,7 @@ class _GoalRow extends StatelessWidget {
       opacity: reached || current ? 1 : 0.6,
       child: GlowCard(
         key: Key('event-goal-$index'),
-        glow: current ? _lantern : null,
+        glow: current ? _tone(event) : null,
         padding: const EdgeInsets.all(10),
         child: Row(
           children: [
@@ -400,7 +406,7 @@ class _GoalRow extends StatelessWidget {
               alignment: Alignment.center,
               decoration: BoxDecoration(
                 shape: BoxShape.circle,
-                color: reached ? _lantern : Palette.cardHigh,
+                color: reached ? _tone(event) : Palette.cardHigh,
               ),
               child: reached
                   ? const Icon(
@@ -416,12 +422,12 @@ class _GoalRow extends StatelessWidget {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Text(
-                    'Launch ${fmt(goal.target)} ${event.currency}',
+                    '${event.verb} ${fmt(goal.target)} ${event.currency}',
                     style: baloo(14, weight: 700),
                   ),
                   if (current) ...[
                     const SizedBox(height: 3),
-                    SoftBar(value: value, color: _lantern),
+                    SoftBar(value: value, color: _tone(event)),
                   ],
                   const SizedBox(height: 4),
                   RewardChips(goal.reward, dim: reached),
@@ -434,7 +440,7 @@ class _GoalRow extends StatelessWidget {
                 child: Text(
                   'Claimed',
                   key: Key('event-goal-done-$index'),
-                  style: baloo(14, weight: 700, color: _lantern),
+                  style: baloo(14, weight: 700, color: _tone(event)),
                 ),
               ),
           ],

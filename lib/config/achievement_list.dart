@@ -8,12 +8,13 @@ import 'moon_tree.dart';
 
 const List<String> _roman = [
   'I', 'II', 'III', 'IV', 'V', 'VI', 'VII', 'VIII', 'IX', 'X', //
-  'XI', 'XII', 'XIII', 'XIV', 'XV',
+  'XI', 'XII', 'XIII', 'XIV', 'XV', 'XVI', 'XVII', 'XVIII',
 ];
 
 /// Stars for the n-th tier (0-based) of a ladder.
-int _stars(int tier) =>
-    const [5, 5, 10, 10, 15, 15, 20, 20, 25, 25, 30, 30, 40, 40, 50][tier];
+int _stars(int tier) => tier >= 15
+    ? 50
+    : const [5, 5, 10, 10, 15, 15, 20, 20, 25, 25, 30, 30, 40, 40, 50][tier];
 
 /// Shards from the third tier on.
 int _shards(int tier) => tier < 2 ? 0 : tier * 2;
@@ -37,11 +38,11 @@ List<AchievementDef> _ladder(
     ),
 ];
 
-/// About 230 achievements on top of the 30 classic ones.
+/// About 290 achievements on top of the 30 classic ones.
 List<AchievementDef> tieredAchievements() => [
   ..._ladder('levels', 'Busy hands', AchievementKind.totalLevels, [
     100, 500, 1000, 2500, 5000, 10000, 20000, 35000, 50000, 75000, //
-    100000, 150000, 250000,
+    100000, 150000, 250000, 350000, 500000,
   ]),
   ..._ladder('hired', 'Good company', AchievementKind.helpersHired, [
     10,
@@ -134,6 +135,9 @@ List<AchievementDef> tieredAchievements() => [
     3000,
     4000,
     5000,
+    6500,
+    8000,
+    10000,
   ]),
   ..._ladder('skills', 'Moon gardener', AchievementKind.skillNodes, [
     1,
@@ -162,6 +166,8 @@ List<AchievementDef> tieredAchievements() => [
     200,
     300,
     400,
+    500,
+    600,
   ]),
   ..._ladder('commissions', 'Dream tailor', AchievementKind.commissionsDone, [
     1,
@@ -177,6 +183,8 @@ List<AchievementDef> tieredAchievements() => [
     250,
     300,
     400,
+    500,
+    650,
   ]),
   ..._ladder('cards', 'Card sharp', AchievementKind.cardLevels, [
     5,
@@ -193,6 +201,7 @@ List<AchievementDef> tieredAchievements() => [
     300,
     400,
     500,
+    600,
   ]),
   ..._ladder('epic_helpers', 'Epic crew', AchievementKind.helpersOfRarity, [
     1,
@@ -219,8 +228,11 @@ List<AchievementDef> tieredAchievements() => [
     30,
     33,
     36,
+    42,
+    48,
+    54,
   ]),
-  ..._ladder('sets', 'Set keeper', AchievementKind.setsComplete, [1, 3, 6]),
+  ..._ladder('sets', 'Set keeper', AchievementKind.setsComplete, [1, 3, 6, 9]),
   ..._ladder('lucid', 'Wide awake', AchievementKind.lucidCaught, [
     1,
     10,
@@ -233,9 +245,29 @@ List<AchievementDef> tieredAchievements() => [
     300,
     500,
   ]),
-  ..._ladder('jars', 'Jar opener', AchievementKind.jarsOpened, [1, 5, 20]),
-  ..._ladder('tides', 'Tide catcher', AchievementKind.highTides, [1, 25, 100]),
-  ..._ladder('event', 'Festival friend', AchievementKind.eventGoals, [1, 7]),
+  ..._ladder('jars', 'Jar opener', AchievementKind.jarsOpened, [
+    1,
+    5,
+    20,
+    40,
+    80,
+  ]),
+  ..._ladder('tides', 'Tide catcher', AchievementKind.highTides, [
+    1,
+    25,
+    100,
+    200,
+    400,
+  ]),
+  ..._ladder('event', 'Festival friend', AchievementKind.eventGoals, [
+    1,
+    7,
+    15,
+    25,
+    40,
+    55,
+    70,
+  ]),
   ..._ladder('taps_big', 'Spinning legend', AchievementKind.taps, [
     2500,
     5000,
@@ -270,5 +302,83 @@ List<AchievementDef> tieredAchievements() => [
   ..._ladder('level_big', 'Grand weaver', AchievementKind.anyLoomLevel, [
     600,
     1000,
+  ]),
+  // --------------------------------------------- 1.5: days 20 to 90
+  ..._ladder('woven', 'Dream river', AchievementKind.woven, [
+    1e9,
+    1e12,
+    1e15,
+    1e18,
+    1e21,
+    1e24,
+  ]),
+  ..._ladder('chest_run', 'Never missed', AchievementKind.chestRun, [
+    14,
+    30,
+    60,
+    90,
+  ]),
+  ..._ladder('weekly', 'Whole week', AchievementKind.weeklyChests, [
+    1,
+    2,
+    4,
+    8,
+    12,
+  ]),
+  ..._ladder('moon_ranks', 'Moonlit', AchievementKind.moonRanks, [
+    1,
+    5,
+    10,
+    20,
+    35,
+    50,
+  ]),
+  ..._ladder('perfect', 'Right on time', AchievementKind.perfectSpins, [
+    10,
+    100,
+    500,
+  ]),
+  ..._ladder('lucky', 'Lucky thread', AchievementKind.luckySpins, [
+    3,
+    25,
+    100,
+    250,
+  ]),
+  ..._ladder('research_big', 'Bookworm', AchievementKind.researchDone, [
+    5,
+    9,
+    13,
+  ]),
+  ..._ladder('moments', 'Quick hands', AchievementKind.momentsCaught, [
+    25,
+    100,
+    250,
+    500,
+    1000,
+  ]),
+  ..._ladder('skills_used', 'Good timing', AchievementKind.skillsUsed, [
+    50,
+    250,
+    750,
+    1500,
+  ]),
+  ..._ladder('lanterns', 'Lamplighter', AchievementKind.lanternsLit, [
+    25,
+    100,
+    300,
+    800,
+  ]),
+  ..._ladder('station_levels', 'Town planner', AchievementKind.stationLevels, [
+    250,
+    1000,
+    2500,
+    5000,
+  ]),
+  ..._ladder('companions', 'Dear friends', AchievementKind.companionLevels, [
+    5,
+    15,
+    25,
+    35,
+    45,
   ]),
 ];

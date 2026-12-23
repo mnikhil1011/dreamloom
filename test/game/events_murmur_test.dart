@@ -32,7 +32,7 @@ void main() {
       expect(_e.length, const Duration(days: 3));
       expect(_start.toUtc(), DateTime.utc(2027, 1, 15));
       expect(_e.looms.length, 4);
-      expect(_e.goals.length, 7);
+      expect(_e.goals.length, 10);
       for (var i = 1; i < _e.goals.length; i++) {
         expect(_e.goals[i].target, greaterThan(_e.goals[i - 1].target));
       }
@@ -52,8 +52,12 @@ void main() {
       expect(Engine.activeEvent(t0), isNull);
       expect(EventRules.timeLeft(_start), const Duration(days: 3));
       expect(EventRules.timeLeft(t0), Duration.zero);
-      expect(EventRules.upcoming(DateTime(2026, 12, 1)), same(_e));
-      expect(EventRules.upcoming(_end), isNull);
+      expect(
+        EventRules.upcoming(DateTime(2026, 12, 1)),
+        same(GameEvents.edition(-1)),
+      );
+      expect(EventRules.upcoming(DateTime(2027, 1, 8)), same(_e));
+      expect(EventRules.upcoming(_end), same(GameEvents.edition(1)));
     });
   });
 
@@ -186,7 +190,7 @@ void main() {
         0.1,
         _start.add(const Duration(milliseconds: 200)),
       );
-      expect(s.event!.goalsReached, 7);
+      expect(s.event!.goalsReached, 10);
       expect(s.cards.values.any((c) => c.rarity == 3), isTrue);
     });
 

@@ -173,7 +173,8 @@ class Claimables {
     achievements: Engine.claimableAchievements(g).length,
     skillReady:
         SkillRules.treeOpen(g) &&
-        MoonTree.nodes.any((n) => Engine.canBuySkill(g, n.id)),
+        (MoonTree.nodes.any((n) => Engine.canBuySkill(g, n.id)) ||
+            SkillBranch.values.any((b) => SkillRules.canRankUp(g, b))),
     cardsReady: g.cards.keys.where((id) => Engine.canLevelUpCard(g, id)).length,
     commissions: g.commissions.where((c) => c.done).length,
   );

@@ -1,7 +1,9 @@
 import 'package:dreamloom/config/balance.dart';
 import 'package:dreamloom/config/collections.dart';
+import 'package:dreamloom/config/companions.dart';
 import 'package:dreamloom/config/content.dart';
 import 'package:dreamloom/config/moon_tree.dart';
+import 'package:dreamloom/config/stations.dart';
 import 'package:dreamloom/config/towns.dart';
 import 'package:dreamloom/game/engine/engine.dart';
 import 'package:dreamloom/game/model/game_state.dart';
@@ -24,6 +26,10 @@ GameState _veteran() {
         l.id: const CardState(rarity: 3, level: 25),
     },
     collection: {for (final d in Collections.allDreams) d.id},
+    moonRanks: const {'income': 1000},
+    companions: CompanionsState(
+      levels: {for (final c in Companions.all) c.id: Companions.maxLevel},
+    ),
     stats: base.stats.copyWith(
       taps: 1 << 30,
       nightmaresChased: 1 << 30,
@@ -39,6 +45,16 @@ GameState _veteran() {
       highTides: 1 << 30,
       shardsEarned: 1 << 30,
       eventGoals: 1 << 30,
+      woven: 1e300,
+      bestChestRun: 1 << 30,
+      weeklyChests: 1 << 30,
+      perfectSpins: 1 << 30,
+      luckySpins: 1 << 30,
+      researchDone: Research.all.length,
+      momentsCaught: 1 << 30,
+      skillsUsed: 1 << 30,
+      lanternsLit: 1 << 30,
+      stationLevels: 1 << 30,
       townNights: const [1 << 30, 1 << 30, 1 << 30],
       townBestOwned: const [8, 8, 8],
       townBestLevel: const [1 << 30, 1 << 30, 1 << 30],

@@ -538,6 +538,8 @@ abstract final class Pipeline {
     final produced = List<double>.filled(s.looms.length, 0);
     var delivered = 0.0;
     var manualPayouts = 0;
+    var perfectSpins = 0;
+    var luckySpins = 0;
     var loomSeconds = 0.0;
     final wellNow =
         wellRate(s) *
@@ -609,6 +611,8 @@ abstract final class Pipeline {
           porch += made;
           produced[i] += made;
           manualPayouts++;
+          if (loom.perfect && take > 0) perfectSpins++;
+          if (lucky) luckySpins++;
           looms[i] = loom.copyWith(
             progress: 0,
             running: false,
@@ -694,6 +698,8 @@ abstract final class Pipeline {
                   woven: clampValue(s.stats.woven + totalProduced),
                   wellDraws: s.stats.wellDraws + extraDraws,
                   deliveries: s.stats.deliveries + extraRounds,
+                  perfectSpins: s.stats.perfectSpins + perfectSpins,
+                  luckySpins: s.stats.luckySpins + luckySpins,
                 )
               : null,
         )

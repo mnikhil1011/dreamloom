@@ -395,10 +395,11 @@ void main() {
       expect(RareDreams.setComplete(all, set), isTrue);
     });
 
-    test('collection data: 36 dreams in 6 sets of 6, unique ids', () {
-      expect(Collections.sets.length, 6);
-      expect(Collections.allDreams.length, 36);
-      expect(Collections.allDreams.map((d) => d.id).toSet().length, 36);
+    test('collection data: 54 dreams in 9 sets of 6, unique ids', () {
+      expect(Collections.sets.length, 9);
+      expect(Collections.earlyDreams.length, 36);
+      expect(Collections.allDreams.length, 54);
+      expect(Collections.allDreams.map((d) => d.id).toSet().length, 54);
       for (final set in Collections.sets) {
         expect(set.dreams.length, 6);
         expect(set.bonusText, isNotEmpty);

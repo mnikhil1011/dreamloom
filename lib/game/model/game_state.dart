@@ -466,6 +466,11 @@ class Stats {
     this.keepersHired = 0,
     this.bestWellLevel = 0,
     this.playSeconds = 0,
+    this.luckySpins = 0,
+    this.perfectSpins = 0,
+    this.weeklyChests = 0,
+    this.bestChestRun = 0,
+    this.chestRun = 0,
     this.woven = 0,
     this.townNights = const [0, 0, 0],
     this.townBestOwned = const [0, 0, 0],
@@ -531,6 +536,17 @@ class Stats {
 
   /// Seconds of play with the game open.
   final double playSeconds;
+  final int luckySpins;
+
+  /// Hand spins tapped within a second of ready.
+  final int perfectSpins;
+
+  /// Weekly chests opened to the last step.
+  final int weeklyChests;
+  final int bestChestRun;
+
+  /// Days in a row with the daily chest claimed (it does not wrap at 7).
+  final int chestRun;
 
   /// Nights finished (Dawns) in each town.
   final List<int> townNights;
@@ -571,6 +587,11 @@ class Stats {
     int? bestWellLevel,
     double? woven,
     double? playSeconds,
+    int? luckySpins,
+    int? perfectSpins,
+    int? weeklyChests,
+    int? bestChestRun,
+    int? chestRun,
     List<int>? townNights,
     List<int>? townBestOwned,
     List<int>? townBestLevel,
@@ -604,6 +625,11 @@ class Stats {
     bestWellLevel: bestWellLevel ?? this.bestWellLevel,
     woven: woven ?? this.woven,
     playSeconds: playSeconds ?? this.playSeconds,
+    luckySpins: luckySpins ?? this.luckySpins,
+    perfectSpins: perfectSpins ?? this.perfectSpins,
+    weeklyChests: weeklyChests ?? this.weeklyChests,
+    bestChestRun: bestChestRun ?? this.bestChestRun,
+    chestRun: chestRun ?? this.chestRun,
     townNights: townNights ?? this.townNights,
     townBestOwned: townBestOwned ?? this.townBestOwned,
     townBestLevel: townBestLevel ?? this.townBestLevel,
@@ -647,6 +673,11 @@ class Stats {
     'bestWellLevel': bestWellLevel,
     'woven': woven,
     'playSeconds': playSeconds,
+    'luckySpins': luckySpins,
+    'perfectSpins': perfectSpins,
+    'weeklyChests': weeklyChests,
+    'bestChestRun': bestChestRun,
+    'chestRun': chestRun,
     'townNights': townNights,
     'townBestOwned': townBestOwned,
     'townBestLevel': townBestLevel,
@@ -682,6 +713,11 @@ class Stats {
     bestWellLevel: _n(json['bestWellLevel']),
     woven: _d(json['woven']),
     playSeconds: _d(json['playSeconds']),
+    chestRun: _n(json['chestRun']),
+    bestChestRun: _n(json['bestChestRun']),
+    weeklyChests: _n(json['weeklyChests']),
+    perfectSpins: _n(json['perfectSpins']),
+    luckySpins: _n(json['luckySpins']),
     townNights: readInts(json['townNights'], 3),
     townBestOwned: readInts(json['townBestOwned'], 3),
     townBestLevel: readInts(json['townBestLevel'], 3),
@@ -722,6 +758,11 @@ class Stats {
     bestWellLevel,
     woven,
     playSeconds,
+    chestRun,
+    bestChestRun,
+    weeklyChests,
+    perfectSpins,
+    luckySpins,
     ...townNights,
     ...townBestOwned,
     ...townBestLevel,
@@ -766,6 +807,7 @@ class GameState {
     this.chestStreak = 0,
     this.chestGraceWeek = -1,
     this.nudgeTimes = const [],
+    this.moonRanks = const {},
     this.starterPackDeadlineMs,
     this.removeAds = false,
     this.goldenLoom = false,
@@ -877,6 +919,9 @@ class GameState {
 
   /// When notifications were shown or are planned, in ms (1.5).
   final List<int> nudgeTimes;
+
+  /// Moonlit ranks bought per finished Moon Tree branch (1.5).
+  final Map<String, int> moonRanks;
 
   /// When the starter pack offer ends; null until the tutorial finishes.
   final int? starterPackDeadlineMs;
@@ -1008,6 +1053,7 @@ class GameState {
     int? chestStreak,
     int? chestGraceWeek,
     List<int>? nudgeTimes,
+    Map<String, int>? moonRanks,
     int? starterPackDeadlineMs,
     bool? removeAds,
     bool? goldenLoom,
@@ -1070,6 +1116,7 @@ class GameState {
     chestStreak: chestStreak ?? this.chestStreak,
     chestGraceWeek: chestGraceWeek ?? this.chestGraceWeek,
     nudgeTimes: nudgeTimes ?? this.nudgeTimes,
+    moonRanks: moonRanks ?? this.moonRanks,
     starterPackDeadlineMs: starterPackDeadlineMs ?? this.starterPackDeadlineMs,
     removeAds: removeAds ?? this.removeAds,
     goldenLoom: goldenLoom ?? this.goldenLoom,
@@ -1144,6 +1191,7 @@ class GameState {
     'chestStreak': chestStreak,
     'chestGraceWeek': chestGraceWeek,
     'nudgeTimes': nudgeTimes,
+    'moonRanks': moonRanks,
     'starterPackDeadlineMs': starterPackDeadlineMs,
     'removeAds': removeAds,
     'goldenLoom': goldenLoom,
@@ -1236,6 +1284,13 @@ class GameState {
       lastDawnMs: _i(json['lastDawnMs']),
       chestLastDay: _i(json['chestLastDay'], -1),
       chestGraceWeek: readInt(json['chestGraceWeek'], -1),
+      moonRanks: Map.unmodifiable({
+        if (json['moonRanks'] case final Map<dynamic, dynamic> m)
+          for (final b in SkillBranch.values)
+            if (readIntIn(m[b.name], 0, MoonTree.maxRank) case final r
+                when r > 0)
+              b.name: r,
+      }),
       nudgeTimes: List.unmodifiable([
         if (json['nudgeTimes'] case final List<dynamic> l)
           for (final t in l.take(12))

@@ -17,9 +17,12 @@ Color setColor(int i) => const [
   Color(0xFF6A7CFF),
   Color(0xFFFFB3D9),
   Color(0xFFF6C75A),
-][i % 6];
+  Color(0xFFFFD98A),
+  Color(0xFF7FE3F0),
+  Color(0xFFD9B8FF),
+][i % 9];
 
-/// The 6 sets of 6 rare dreams: found ones glow, the rest are silhouettes.
+/// The 9 sets of 6 rare dreams: found ones glow, the rest are silhouettes.
 /// Shows each set's bonus and how close the next find is.
 class CollectionsSheet extends ConsumerWidget {
   const CollectionsSheet({super.key});
@@ -158,12 +161,14 @@ class _SetCard extends ConsumerWidget {
               const SizedBox(width: 4),
               Expanded(
                 child: Text(
-                  complete
+                  set.late && !RareDreams.lateOpen(g)
+                      ? 'Its dreams come once the first six sets are complete.'
+                      : complete
                       ? 'Set bonus: ${set.bonusText}'
                       : 'Complete the set: ${set.bonusText}',
                   key: Key('set-bonus-${set.id}'),
                   style: baloo(
-                    12,
+                    14,
                     weight: complete ? 700 : 500,
                     color: complete ? color : Palette.textDim,
                   ),

@@ -224,14 +224,6 @@ abstract final class EventRules {
   }
 
   /// The next event to start after [now], if any (for a "coming soon").
-  static EventDef? upcoming(DateTime now) {
-    final ms = now.millisecondsSinceEpoch;
-    EventDef? best;
-    for (final e in GameEvents.all) {
-      if (e.startMs > ms && (best == null || e.startMs < best.startMs)) {
-        best = e;
-      }
-    }
-    return best;
-  }
+  static EventDef? upcoming(DateTime now) =>
+      GameEvents.nextAfter(now.millisecondsSinceEpoch);
 }

@@ -1005,7 +1005,7 @@ abstract final class Engine {
     return ChestStatus(
       available: true,
       day: continues ? s.chestStreak + 1 : 1,
-      graced: graced && continues,
+      graced: graced,
     );
   }
 
@@ -1016,6 +1016,10 @@ abstract final class Engine {
     final status = chestStatus(s, now);
     if (!status.available) return s;
     final today = localDayIndex(now);
+    // The long streak doesn't wrap at day 7; a forgiven day keeps it.
+    final kept = today == s.chestLastDay + 1 || status.graced;
+    // Saves from before 1.5 start it at their 7-day streak.
+    final run = kept ? math.max(s.stats.chestRun, s.chestStreak) + 1 : 1;
     final next = s.copyWith(
       stars: s.stars + status.stars,
       chestLastDay: today,
@@ -1024,6 +1028,8 @@ abstract final class Engine {
       stats: s.stats.copyWith(
         bestChestStreak: math.max(s.stats.bestChestStreak, status.day),
         chestsClaimed: s.stats.chestsClaimed + 1,
+        chestRun: run,
+        bestChestRun: math.max(s.stats.bestChestRun, run),
       ),
     );
     return Rewards.grant(next, chestCards(status), Seeded.hash(today, 55));
@@ -1259,6 +1265,9 @@ abstract final class Engine {
   // -------------------------------------------------------------- Moon Tree
 
   static bool canBuySkill(GameState s, String id) => SkillRules.canBuy(s, id);
+
+  static GameState rankUpBranch(GameState s, SkillBranch b) =>
+      SkillRules.rankUp(s, b);
 
   static GameState buySkill(GameState s, String id) => SkillRules.buy(s, id);
 

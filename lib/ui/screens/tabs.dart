@@ -10,6 +10,7 @@ import '../../core/number_format.dart';
 import '../../game/engine/economy.dart';
 import '../../game/engine/engine.dart';
 import '../../config/content.dart';
+import '../../config/dawn_ranks.dart';
 import '../../config/moon_tree.dart';
 import '../../config/towns.dart';
 import '../widgets/commission_card.dart';
@@ -732,12 +733,65 @@ class _DawnTabState extends ConsumerState<DawnTab> {
             style: baloo(14, color: Palette.textDim),
           ),
         const SizedBox(height: 12),
-        Text(
-          'Dawns so far: ${g.dawnCount}',
-          textAlign: TextAlign.center,
-          style: baloo(14, color: Palette.textDim),
-        ),
+        _DawnRankCard(dawns: g.dawnCount),
       ],
+    );
+  }
+}
+
+/// The player's Dawn rank: ten Dawns each, for good.
+class _DawnRankCard extends StatelessWidget {
+  const _DawnRankCard({required this.dawns});
+
+  final int dawns;
+
+  @override
+  Widget build(BuildContext context) {
+    final rank = DawnRanks.rank(dawns);
+    final next = DawnRanks.nextAt(dawns);
+    final income = (DawnRanks.incomePerRank * 100 * rank).round();
+    final hours = rank ~/ DawnRanks.hoursEvery;
+    return GlowCard(
+      key: const Key('dawn-rank'),
+      child: Row(
+        children: [
+          Icon(
+            Icons.military_tech_rounded,
+            color: rank > 0 ? Palette.moonGold : Palette.textDim,
+            size: 36,
+          ),
+          const SizedBox(width: 10),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  'Dawn rank: ${DawnRanks.name(rank)}',
+                  key: const Key('dawn-rank-name'),
+                  style: baloo(16, weight: 800),
+                ),
+                if (rank > 0)
+                  Text(
+                    'You have +$income% income'
+                    '${hours > 0 ? ' and +$hours h away' : ''}, for good.',
+                    style: baloo(14, color: Palette.textDim),
+                  ),
+                const SizedBox(height: 6),
+                SoftBar(
+                  value: (dawns % DawnRanks.every) / DawnRanks.every,
+                  color: Palette.moonGold,
+                ),
+                const SizedBox(height: 4),
+                Text(
+                  'Dawns: $dawns of $next. Next: ${DawnRanks.name(rank + 1)}, '
+                  '${DawnRanks.gift(rank + 1)}.',
+                  style: baloo(14, color: Palette.textDim),
+                ),
+              ],
+            ),
+          ),
+        ],
+      ),
     );
   }
 }

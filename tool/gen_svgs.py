@@ -232,6 +232,31 @@ stroke-linejoin="round"/>
 <circle cx="48" cy="50" r="28" fill="#FFF1A8" {S}/>
 <path d="M58 30 C46 32 38 44 42 56 C46 66 56 70 64 68 C54 76 38 72 32 60 C26 46 38 30 58 30 Z" fill="{GOLD}"/>
 <path d="M40 82 L56 82" stroke="{INK}" stroke-width="4" stroke-linecap="round"/>''',
+    # ------------------------------------------------- Star Shower looms
+    # Sparks: one plump falling star with a trail.
+    'event_star_spark': f'''
+<path d="M12 14 L36 38 M26 8 L44 30 M8 30 L30 46" fill="none" stroke="{GLOW}" stroke-width="4" stroke-linecap="round"/>
+<path d="M58 30 L66 48 L86 50 L71 63 L76 83 L58 72 L40 83 L45 63 L30 50 L50 48 Z" fill="#FFE7A3" {S}/>''',
+    # Star jars: a corked jar of small stars.
+    'event_star_jar': f'''
+<path d="M36 10 L60 10 L60 22 L36 22 Z" fill="#E8B07A" {S}/>
+<path d="M30 22 L66 22 C78 34 80 46 80 58 C80 78 70 88 48 88 C26 88 16 78 16 58 C16 46 18 34 30 22 Z" fill="#9FD8FF" {S}/>
+<path d="M38 44 L41 51 L48 52 L43 57 L44 64 L38 60 L32 64 L33 57 L28 52 L35 51 Z" fill="{GLOW}"/>
+<path d="M60 56 L63 63 L70 64 L65 69 L66 76 L60 72 L54 76 L55 69 L50 64 L57 63 Z" fill="{GOLD}"/>''',
+    # Tame comets: a round comet with a swept tail.
+    'event_star_comet': f'''
+<path d="M10 16 C30 18 48 30 58 42 L42 60 C34 46 22 30 10 16 Z" fill="#C9A6FF" {S}/>
+<path d="M30 10 C46 16 58 26 66 38" fill="none" stroke="{GLOW}" stroke-width="4" stroke-linecap="round"/>
+<circle cx="60" cy="60" r="24" fill="#FFF1A8" {S}/>
+<circle cx="53" cy="58" r="3" fill="{INK}"/><circle cx="68" cy="58" r="3" fill="{INK}"/>
+<path d="M55 67 C58 71 63 71 66 67" fill="none" {S}/>''',
+    # Constellations: stars joined into a crown.
+    'event_star_crown': f'''
+<path d="M14 70 L24 32 L40 56 L50 20 L60 56 L76 32 L84 70" fill="none" stroke="#FFB4D2" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"/>
+<circle cx="14" cy="70" r="7" fill="{GLOW}" {S}/><circle cx="24" cy="32" r="7" fill="{GOLD}" {S}/>
+<circle cx="50" cy="20" r="9" fill="{GLOW}" {S}/><circle cx="76" cy="32" r="7" fill="{GOLD}" {S}/>
+<circle cx="84" cy="70" r="7" fill="{GLOW}" {S}/>
+<path d="M22 84 L78 84" stroke="{INK}" stroke-width="4" stroke-linecap="round"/>''',
     # ------------------------------------------------------------ extras
     # Dream shard: a glowing crystal shard (Moon Tree currency).
     'cur_shard': f'''

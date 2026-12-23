@@ -157,6 +157,7 @@ class _MoonTreeScreenState extends ConsumerState<MoonTreeScreen>
     final g = ref.watch(gameProvider.select((m) => m.game!));
     final owned = g.skills.length;
     final open = SkillRules.treeOpen(g);
+    final full = owned >= MoonTree.nodes.length;
     return Scaffold(
       key: const Key('moon-tree'),
       backgroundColor: Palette.skyTop,
@@ -190,7 +191,9 @@ class _MoonTreeScreenState extends ConsumerState<MoonTreeScreen>
                   child: Column(
                     children: [
                       Text(
-                        open
+                        full
+                            ? 'In full bloom · ${SkillRules.totalRanks(g)} Moonlit ranks'
+                            : open
                             ? '$owned of ${MoonTree.nodes.length} grown · ${SkillRules.shardsToComplete(g)} shards to bloom fully'
                             : 'The Moon Tree opens after your first Dawn.',
                         key: const Key('tree-summary'),
@@ -223,6 +226,8 @@ class _MoonTreeScreenState extends ConsumerState<MoonTreeScreen>
                   ),
                 ),
               ),
+              if (SkillBranch.values.any((b) => SkillRules.branchFull(g, b)))
+                _RankButton(g: g),
               Expanded(
                 child: LayoutBuilder(
                   builder: (context, box) {
@@ -289,6 +294,144 @@ class _MoonTreeScreenState extends ConsumerState<MoonTreeScreen>
         state: nodeState(g, n),
         disc: layout.disc,
         onTap: () => _openNode(n),
+      ),
+    );
+  }
+}
+
+/// Opens the Moonlit ranks, once a branch is fully grown.
+class _RankButton extends StatelessWidget {
+  const _RankButton({required this.g});
+
+  final GameState g;
+
+  @override
+  Widget build(BuildContext context) {
+    final ready = SkillBranch.values.any((b) => SkillRules.canRankUp(g, b));
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(16, 0, 16, 8),
+      child: PopButton(
+        key: const Key('open-ranks'),
+        semanticLabel: 'Open Moonlit ranks',
+        color: ready ? Palette.moonGold : Palette.aurora[1],
+        onPressed: () => showGameSheet<void>(context, (_) => const RankSheet()),
+        child: Text(ready ? 'Moonlit ranks: one ready' : 'Moonlit ranks'),
+      ),
+    );
+  }
+}
+
+/// Moonlit ranks: finished branches keep growing in small steps, for good.
+class RankSheet extends ConsumerWidget {
+  const RankSheet({super.key});
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final g = ref.watch(gameProvider.select((m) => m.game!));
+    return Column(
+      key: const Key('rank-sheet'),
+      mainAxisSize: MainAxisSize.min,
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        const SheetTitle('Moonlit ranks'),
+        Flexible(
+          child: ListView(
+            shrinkWrap: true,
+            padding: const EdgeInsets.only(right: 8),
+            children: [
+              Text(
+                'A fully grown branch keeps going: small steps that last '
+                'forever. You have ${formatNumber(g.shards.toDouble())} shards.',
+                style: baloo(14, color: Palette.textDim),
+              ),
+              for (final b in SkillBranch.values) ...[
+                const SizedBox(height: 8),
+                _RankRow(g: g, branch: b),
+              ],
+            ],
+          ),
+        ),
+      ],
+    );
+  }
+}
+
+class _RankRow extends ConsumerWidget {
+  const _RankRow({required this.g, required this.branch});
+
+  final GameState g;
+  final SkillBranch branch;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final full = SkillRules.branchFull(g, branch);
+    final rank = SkillRules.rankOf(g, branch);
+    final cost = SkillRules.rankCost(g, branch);
+    final step = (MoonTree.rankBonus * 100).round();
+    final what = MoonTree.rankPerks[branch]!.$2;
+    final left = MoonTree.nodes
+        .where((n) => n.branch == branch && !g.skills.contains(n.id))
+        .length;
+    final short = cost - g.shards;
+    return GlowCard(
+      key: Key('rank-${branch.name}'),
+      glow: SkillRules.canRankUp(g, branch) ? branch.color : null,
+      padding: const EdgeInsets.all(10),
+      child: Row(
+        children: [
+          Icon(
+            full ? branch.icon : Icons.lock_outline_rounded,
+            color: full ? branch.color : Palette.textDim,
+          ),
+          const SizedBox(width: 10),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  full ? '${branch.label} · rank $rank' : branch.label,
+                  style: baloo(16, weight: 800),
+                ),
+                Text(
+                  full
+                      ? 'Now +${step * rank}% $what. Next: +$step%.'
+                      : 'Grow $left more ${left == 1 ? 'skill' : 'skills'} '
+                            'here to open its ranks.',
+                  style: baloo(14, color: Palette.textDim),
+                ),
+                if (full && short > 0)
+                  Text(
+                    'Need $short more shards',
+                    style: baloo(14, weight: 700, color: Palette.textDim),
+                  ),
+              ],
+            ),
+          ),
+          if (full) ...[
+            const SizedBox(width: 8),
+            PopButton(
+              key: Key('rank-buy-${branch.name}'),
+              minWidth: 72,
+              color: branch.color,
+              semanticLabel: '${branch.label} rank ${rank + 1}, $cost shards',
+              onPressed: SkillRules.canRankUp(g, branch)
+                  ? () async {
+                      final ok = await confirmSpend(
+                        context,
+                        ref,
+                        what: '${branch.label} rank ${rank + 1}: +$step% $what',
+                        price: '$cost moon shards',
+                        big: cost >= Balance.confirmShards,
+                      );
+                      if (ok) {
+                        ref.read(gameProvider.notifier).buyRank(branch);
+                      }
+                    }
+                  : null,
+              child: ShardAmount(cost, size: 16),
+            ),
+          ],
+        ],
       ),
     );
   }

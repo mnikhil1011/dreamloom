@@ -2,9 +2,11 @@ import 'dart:math' as math;
 
 import '../../config/collections.dart';
 import '../../config/companions.dart';
+import '../../config/dawn_ranks.dart';
 import '../../config/moon_tree.dart';
 import '../../config/stations.dart';
 import '../model/game_state.dart';
+import 'moon_tree.dart';
 
 /// Combines the perks of owned Moon Tree nodes, completed rare-dream
 /// sets, finished research and active companions. Multiplier effects multiply (1 when none); the rest add (0).
@@ -93,7 +95,9 @@ abstract final class Perks {
     if (hit != null &&
         identical(hit.collection, s.collection) &&
         identical(hit.research, s.research.done) &&
-        identical(hit.companions, s.companions)) {
+        identical(hit.companions, s.companions) &&
+        identical(hit.moonRanks, s.moonRanks) &&
+        hit.dawnRank == DawnRanks.rank(s.dawnCount)) {
       return hit;
     }
     final perks = <Perk>[
@@ -104,6 +108,8 @@ abstract final class Perks {
         if (Research.byId[id] case final r?) r.perk,
       for (final id in s.companions.active)
         ...Companions.perksAt(id, s.companions.levelOf(id)),
+      ...SkillRules.rankPerks(s),
+      ...DawnRanks.perks(DawnRanks.rank(s.dawnCount)),
     ];
     final totals = <PerkEffect, double>{};
     for (final p in perks) {
@@ -115,6 +121,8 @@ abstract final class Perks {
       s.collection,
       s.research.done,
       s.companions,
+      s.moonRanks,
+      DawnRanks.rank(s.dawnCount),
       perks,
       totals,
     );
@@ -128,6 +136,8 @@ class _PerkCache {
     this.collection,
     this.research,
     this.companions,
+    this.moonRanks,
+    this.dawnRank,
     this.perks,
     this.totals,
   );
@@ -135,6 +145,8 @@ class _PerkCache {
   final Set<String> collection;
   final Set<String> research;
   final CompanionsState companions;
+  final Map<String, int> moonRanks;
+  final int dawnRank;
   final List<Perk> perks;
   final Map<PerkEffect, double> totals;
 }

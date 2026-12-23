@@ -258,7 +258,17 @@ abstract final class MissionRules {
       step.reward,
       Seeded.hash(s.missions.week, 404, k),
     );
-    return MinigameRules.addEssence(next, step.essence);
+    final last = k + 1 == MissionPool.weeklyChest.length;
+    return MinigameRules.addEssence(
+      last
+          ? next.copyWith(
+              stats: next.stats.copyWith(
+                weeklyChests: next.stats.weeklyChests + 1,
+              ),
+            )
+          : next,
+      step.essence,
+    );
   }
 
   /// Player-facing text, e.g. "Buy 75 loom levels".

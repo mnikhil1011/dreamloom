@@ -8,6 +8,7 @@ import 'dart:math' as math;
 
 import 'package:dreamloom/config/balance.dart';
 import 'package:dreamloom/config/collections.dart';
+import 'package:dreamloom/config/dawn_ranks.dart';
 import 'package:dreamloom/config/events.dart';
 import 'package:dreamloom/config/minigames.dart';
 import 'package:dreamloom/config/moon_tree.dart';
@@ -216,6 +217,10 @@ class LongSimulator {
     for (var i = 0; i < s.missions.weekly.length; i++) {
       s = Engine.claimMission(s, weekly: true, index: i);
     }
+    s = Engine.claimDailyBonus(s);
+    for (var i = 0; i < 5; i++) {
+      s = Engine.openWeeklyChest(s);
+    }
     for (var i = s.commissions.length - 1; i >= 0; i--) {
       final c = s.commissions[i];
       if (c.done) {
@@ -230,6 +235,22 @@ class LongSimulator {
           .toList();
       if (options.isEmpty) break;
       s = Engine.buySkill(s, options.first.id);
+    }
+    // Ranks once the tree is grown, or when the next node leaves enough.
+    for (var guard = 0; guard < (buySkills ? 20 : 0); guard++) {
+      final open =
+          SkillBranch.values.where((b) => SkillRules.canRankUp(s, b)).toList()
+            ..sort(
+              (a, b) => SkillRules.rankCost(
+                s,
+                a,
+              ).compareTo(SkillRules.rankCost(s, b)),
+            );
+      if (open.isEmpty) break;
+      final node = SkillRules.available(s).firstOrNull;
+      final spare = s.shards - (node?.cost ?? 0);
+      if (spare < SkillRules.rankCost(s, open.first)) break;
+      s = Engine.rankUpBranch(s, open.first);
     }
     for (final id in s.cards.keys.toList()) {
       while (Engine.canLevelUpCard(s, id)) {
@@ -363,6 +384,9 @@ class LongSimulator {
     if (_everOwned(b) > _everOwned(a)) 'loom',
     if (Engine.unlockedTowns(b).length > Engine.unlockedTowns(a).length) 'town',
     if (b.skills.length > a.skills.length) 'skill',
+    if (SkillRules.totalRanks(b) > SkillRules.totalRanks(a)) 'moonlit rank',
+    if (DawnRanks.rank(b.dawnCount) > DawnRanks.rank(a.dawnCount)) 'dawn rank',
+    if (b.missions.chestSteps > a.missions.chestSteps) 'weekly chest',
     if (_cardLevels(b) > _cardLevels(a)) 'card level',
     if (b.cards.length > a.cards.length) 'new helper card',
     if (_rarities(b) > _rarities(a)) 'helper promoted',

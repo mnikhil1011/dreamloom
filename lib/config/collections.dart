@@ -1,4 +1,4 @@
-/// Rare dreams: 36 collectables in 6 themed sets. Loom cycles fill a hidden
+/// Rare dreams: 54 collectables in 9 themed sets. Loom cycles fill a hidden
 /// "dream luck" meter; when it passes a seeded threshold a rare dream drops.
 /// A completed set gives a permanent [Perk].
 library;
@@ -19,6 +19,7 @@ class DreamSet {
     required this.dreams,
     required this.bonus,
     required this.bonusText,
+    this.late = false,
   });
 
   final String id;
@@ -26,6 +27,9 @@ class DreamSet {
   final List<RareDream> dreams;
   final Perk bonus;
   final String bonusText;
+
+  /// Its dreams come only after every other set is complete.
+  final bool late;
 }
 
 abstract final class Collections {
@@ -39,7 +43,7 @@ abstract final class Collections {
   static const double meterGrowth = 0.04;
 
   /// Chance that a drop is picked from the dreams not found yet (else any
-  /// of the 36, so duplicates happen).
+  /// of them, so duplicates happen).
   static const double unfoundBias = 0.6;
 
   /// Offline time fills the meter at this fraction of the online rate.
@@ -133,6 +137,59 @@ abstract final class Collections {
       bonus: Perk(PerkEffect.moonstoneBonusAdd, 0.01),
       bonusText: 'Each moonstone gives +1% more',
     ),
+    // One per town (1.5). Their dreams come once the six sets above are
+    // all complete.
+    DreamSet(
+      id: 'town_village',
+      name: 'Village Lullabies',
+      late: true,
+      dreams: [
+        RareDream('vill_gate', 'The gate that says goodnight'),
+        RareDream('vill_well', 'A wish the well kept'),
+        RareDream('vill_goose', 'The goose who runs the council'),
+        RareDream('vill_quilt', 'A quilt the size of a field'),
+        RareDream('vill_bell', 'The bell that only whispers'),
+        RareDream('vill_jam', 'Jam sandwiches by moonlight'),
+      ],
+      bonus: Perk(PerkEffect.townIncomeMult, 1.5, param: 0),
+      bonusText: '+50% income in the Village',
+    ),
+    DreamSet(
+      id: 'town_harbour',
+      name: 'Harbour Tales',
+      late: true,
+      dreams: [
+        RareDream('harb_knot', 'The knot that ties itself'),
+        RareDream('harb_gull', 'A gull who gives your chips back'),
+        RareDream('harb_fog', 'Fog you can fold'),
+        RareDream('harb_ferry', 'The last ferry waits for you'),
+        RareDream('harb_crab', 'Crab with a tiny umbrella'),
+        RareDream('harb_map', 'A map that draws the sea'),
+      ],
+      bonus: Perk(PerkEffect.townIncomeMult, 1.5, param: 1),
+      bonusText: '+50% income in Harbour City',
+    ),
+    DreamSet(
+      id: 'town_isles',
+      name: 'Isle Whispers',
+      late: true,
+      dreams: [
+        RareDream('isle_bridge', 'A bridge made of humming'),
+        RareDream('isle_goat', 'The goat above the clouds'),
+        RareDream('isle_echo', 'An echo with good advice'),
+        RareDream('isle_rain', 'Rain that falls up'),
+        RareDream('isle_garden', 'The garden that drifts to breakfast'),
+        RareDream('isle_star', 'A star on a string'),
+      ],
+      bonus: Perk(PerkEffect.townIncomeMult, 1.5, param: 2),
+      bonusText: '+50% income in the Sky Isles',
+    ),
+  ];
+
+  /// Dreams of the first six sets, and of the late ones.
+  static final List<RareDream> earlyDreams = [
+    for (final set in sets)
+      if (!set.late) ...set.dreams,
   ];
 
   static final List<RareDream> allDreams = [

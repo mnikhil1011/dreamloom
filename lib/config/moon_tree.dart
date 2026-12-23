@@ -176,7 +176,34 @@ class SkillNode {
 
 abstract final class MoonTree {
   /// Shard cost per tier.
-  static const List<int> tierCosts = [8, 20, 40, 75, 125, 250, 600];
+  static const List<int> tierCosts = [8, 20, 40, 75, 125, 375, 900];
+
+  /// Moonlit ranks (1.5): once a whole branch is grown it keeps going in
+  /// small steps, for good. Rank r of a branch costs
+  /// [rankCost] + (r - 1) x [rankCostStep] shards and adds [rankBonus].
+  static const double rankBonus = 0.02;
+  static const int rankCost = 150;
+  static const int rankCostStep = 25;
+  static const int maxRank = 9999;
+
+  /// What each branch's ranks raise, and how it reads.
+  static const Map<SkillBranch, (List<PerkEffect>, String)> rankPerks = {
+    SkillBranch.income: ([PerkEffect.incomeMult], 'income everywhere'),
+    SkillBranch.automation: (
+      [
+        PerkEffect.wellRateMult,
+        PerkEffect.loomSpinMult,
+        PerkEffect.carrierLoadMult,
+      ],
+      'speed at the well, the looms and the Post',
+    ),
+    SkillBranch.lucid: (
+      [PerkEffect.nightmareRewardMult, PerkEffect.highTideMult],
+      'from nightmares and high tides',
+    ),
+    SkillBranch.helpers: ([PerkEffect.offlineMult], 'earnings while away'),
+    SkillBranch.dawn: ([PerkEffect.moonstoneYieldMult], 'moonstones at Dawn'),
+  };
 
   /// The tree opens after this many Dawns.
   static const int unlockDawns = 1;

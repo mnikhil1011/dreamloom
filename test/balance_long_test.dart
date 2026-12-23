@@ -2,12 +2,20 @@ import 'package:dreamloom/config/balance.dart';
 import 'package:dreamloom/config/collections.dart';
 import 'package:dreamloom/config/moon_tree.dart';
 import 'package:dreamloom/game/engine/engine.dart';
+import 'package:dreamloom/game/model/game_state.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import '../tool/long_sim.dart';
 
-/// Runs tool/long_sim.dart's 30-day active and casual players once and
+/// Runs tool/long_sim.dart's 90-day active and casual players once and
 /// checks the long-run pacing targets from DECISIONS.md ("Content depth").
+GameState day30(LongSimResult r) => r.days[29].s;
+
+/// Card level-ups come every day; they alone don't make a day new.
+bool newThings(DayRow d) => d.sessions.any(
+  (x) => x.unlocks.any((u) => u != 'card level' && u != 'keeper'),
+);
+
 void main() {
   late LongSimResult active;
   late LongSimResult casual;
@@ -15,15 +23,15 @@ void main() {
 
   setUpAll(() {
     final sw = Stopwatch()..start();
-    active = LongSimulator(PlayerProfile.active).run(days: 30);
-    casual = LongSimulator(PlayerProfile.casual).run(days: 30);
+    active = LongSimulator(PlayerProfile.active).run(days: 90);
+    casual = LongSimulator(PlayerProfile.casual).run(days: 90);
     took = sw.elapsed;
   });
 
   // A guard against a pathological slowdown, not a benchmark: shared CI
   // machines and a parallel test run make wall-clock time noisy.
-  test('both 30-day runs finish in under three minutes', () {
-    expect(took, lessThan(const Duration(minutes: 3)));
+  test('both 90-day runs finish in under nine minutes', () {
+    expect(took, lessThan(const Duration(minutes: 9)));
   });
 
   // At most one session in two weeks with nothing new. Exactly zero is
@@ -76,12 +84,12 @@ void main() {
   test('nothing runs away: moonstones stay far below the cap', () {
     for (final r in [active, casual]) {
       expect(
-        r.s.moonstones,
+        day30(r).moonstones,
         lessThan(Balance.maxMoonstones / 100),
         reason: r.profile.name,
       );
       // Dawns keep coming in the last week, but slowly.
-      final week = r.s.dawnCount - r.days[22].s.dawnCount;
+      final week = day30(r).dawnCount - r.days[22].s.dawnCount;
       expect(week, inInclusiveRange(1, 60), reason: r.profile.name);
     }
   });
@@ -89,13 +97,11 @@ void main() {
   test('a casual player finishes the Lantern Festival without paying', () {
     expect(casual.firstDay['event done'], isNotNull);
     expect(active.firstDay['event done'], isNotNull);
-    // The festival runs on days 15-17 of the run (installed 1 Jan 2027).
-    expect(casual.firstDay['event done'], inInclusiveRange(15, 18));
   });
 
   test('there is still plenty to do after 30 days', () {
     for (final r in [active, casual]) {
-      final s = r.s;
+      final s = day30(r);
       final why = r.profile.name;
       expect(s.skills.length, lessThan(MoonTree.nodes.length), reason: why);
       expect(
@@ -113,8 +119,8 @@ void main() {
   });
 
   test('the casual player is behind the active one, but not far', () {
-    final a = active.s;
-    final c = casual.s;
+    final a = day30(active);
+    final c = day30(casual);
     expect(c.dawnCount, lessThan(a.dawnCount));
     expect(c.dawnCount, greaterThan(a.dawnCount * 0.4));
     expect(c.skills.length, lessThanOrEqualTo(a.skills.length));
@@ -145,6 +151,81 @@ void main() {
         r.days[13].s.skills.length,
         lessThan(nodes),
         reason: r.profile.name,
+      );
+    }
+  });
+
+  // ------------------------------------------- 1.5: 30 days of new things
+
+  test('through day 30, never more than two days with nothing new', () {
+    for (final r in [active, casual]) {
+      var quiet = 0;
+      for (final d in r.days.take(30)) {
+        quiet = newThings(d) ? 0 : quiet + 1;
+        expect(
+          quiet,
+          lessThanOrEqualTo(2),
+          reason: '${r.profile.name} day ${d.day}',
+        );
+      }
+    }
+  });
+
+  test('through day 90, every week reaches a new goal', () {
+    // Goals: skills, ranks, dream sets, achievements, event goals.
+    const goals = {
+      'skill',
+      'moonlit rank',
+      'dawn rank',
+      'set',
+      'achievement',
+      'event goal',
+      'town',
+    };
+    for (final r in [active, casual]) {
+      for (var from = 0; from + 7 <= r.days.length; from++) {
+        expect(
+          r.days
+              .skip(from)
+              .take(7)
+              .any((d) => d.sessions.any((x) => x.unlocks.any(goals.contains))),
+          isTrue,
+          reason: '${r.profile.name} days ${from + 1}-${from + 7}',
+        );
+      }
+    }
+  });
+
+  test('shards never sit above 1,000 for more than a week', () {
+    for (final r in [active, casual]) {
+      var rich = 0;
+      for (final d in r.days) {
+        rich = d.s.shards > 1000 ? rich + 1 : 0;
+        expect(
+          rich,
+          lessThanOrEqualTo(7),
+          reason: '${r.profile.name} day ${d.day}: ${d.s.shards}',
+        );
+      }
+    }
+  });
+
+  test('an event lasts past its first day, and can be finished', () {
+    final start = DateTime.utc(2027, 1, 15);
+    final first = start.difference(DateTime.utc(2027)).inDays;
+    for (final r in [active, casual]) {
+      final dayOne = r.days[first].s.event!;
+      final after = r.days[first + 3].s.event!;
+      expect(dayOne.goalsReached, lessThan(10), reason: r.profile.name);
+      expect(after.goalsReached, 10, reason: r.profile.name);
+    }
+  });
+
+  test('there is still something to do after 90 days', () {
+    for (final r in [active, casual]) {
+      expect(
+        r.s.claimedAchievements.length,
+        lessThan(Balance.achievements.length * 0.95),
       );
     }
   });

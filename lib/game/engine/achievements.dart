@@ -3,6 +3,7 @@ import 'dart:math' as math;
 import '../../config/balance.dart';
 import '../model/game_state.dart';
 import 'helper_cards.dart';
+import 'moon_tree.dart';
 import 'perks.dart';
 import 'town_rules.dart';
 
@@ -79,6 +80,32 @@ abstract final class AchievementRules {
         return s.stats.eventGoals.toDouble();
       case AchievementKind.chestsClaimed:
         return s.stats.chestsClaimed.toDouble();
+      case AchievementKind.woven:
+        return s.stats.woven;
+      case AchievementKind.chestRun:
+        return s.stats.bestChestRun.toDouble();
+      case AchievementKind.weeklyChests:
+        return s.stats.weeklyChests.toDouble();
+      case AchievementKind.moonRanks:
+        return SkillRules.totalRanks(s).toDouble();
+      case AchievementKind.perfectSpins:
+        return s.stats.perfectSpins.toDouble();
+      case AchievementKind.luckySpins:
+        return s.stats.luckySpins.toDouble();
+      case AchievementKind.researchDone:
+        return s.stats.researchDone.toDouble();
+      case AchievementKind.momentsCaught:
+        return s.stats.momentsCaught.toDouble();
+      case AchievementKind.skillsUsed:
+        return s.stats.skillsUsed.toDouble();
+      case AchievementKind.lanternsLit:
+        return s.stats.lanternsLit.toDouble();
+      case AchievementKind.stationLevels:
+        return s.stats.stationLevels.toDouble();
+      case AchievementKind.companionLevels:
+        return s.companions.levels.values
+            .fold<int>(0, (a, b) => a + b)
+            .toDouble();
     }
   }
 
@@ -148,6 +175,23 @@ abstract final class AchievementRules {
       AchievementKind.highTides => 'Catch $n high tides',
       AchievementKind.eventGoals => 'Reach $n event goals',
       AchievementKind.chestsClaimed => 'Open the daily chest on $n days',
+      AchievementKind.woven => 'Spin $n dreams in total',
+      AchievementKind.chestRun =>
+        'Keep the daily chest going for $n days in a row',
+      AchievementKind.weeklyChests =>
+        a.target == 1
+            ? 'Open a whole weekly chest'
+            : 'Open $n whole weekly chests',
+      AchievementKind.moonRanks =>
+        a.target == 1 ? 'Buy a Moonlit rank' : 'Buy $n Moonlit ranks',
+      AchievementKind.perfectSpins => 'Tap $n perfect spins',
+      AchievementKind.luckySpins => 'Get $n lucky spins',
+      AchievementKind.researchDone => 'Finish $n Library research projects',
+      AchievementKind.momentsCaught => 'Catch $n things on the map',
+      AchievementKind.skillsUsed => 'Use keeper skills $n times',
+      AchievementKind.lanternsLit => 'Light $n lanterns',
+      AchievementKind.stationLevels => 'Buy $n Well and Post levels',
+      AchievementKind.companionLevels => 'Reach $n companion levels in total',
     };
   }
 }

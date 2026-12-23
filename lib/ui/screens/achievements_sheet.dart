@@ -28,30 +28,42 @@ enum AchievementCategory {
     AchievementKind.totalLevels ||
     AchievementKind.townLoomsOwned ||
     AchievementKind.townBestLevel ||
-    AchievementKind.upgradesBought => looms,
+    AchievementKind.upgradesBought ||
+    AchievementKind.stationLevels ||
+    AchievementKind.woven => looms,
     AchievementKind.helpers ||
     AchievementKind.helpersHired ||
     AchievementKind.cardLevels ||
-    AchievementKind.helpersOfRarity => helpers,
+    AchievementKind.helpersOfRarity ||
+    AchievementKind.skillsUsed ||
+    AchievementKind.companionLevels => helpers,
     AchievementKind.dawns ||
     AchievementKind.moonstones ||
     AchievementKind.townsUnlocked ||
     AchievementKind.townNights ||
     AchievementKind.shardsEarned ||
-    AchievementKind.skillNodes => dawn,
+    AchievementKind.skillNodes ||
+    AchievementKind.moonRanks ||
+    AchievementKind.researchDone => dawn,
     AchievementKind.taps ||
     AchievementKind.nightmares ||
     AchievementKind.chestStreak ||
     AchievementKind.chestsClaimed ||
     AchievementKind.missionsDone ||
     AchievementKind.commissionsDone ||
-    AchievementKind.totalEarned => life,
+    AchievementKind.totalEarned ||
+    AchievementKind.chestRun ||
+    AchievementKind.weeklyChests ||
+    AchievementKind.perfectSpins => life,
     AchievementKind.rareDreams ||
     AchievementKind.setsComplete ||
     AchievementKind.lucidCaught ||
     AchievementKind.jarsOpened ||
     AchievementKind.highTides ||
-    AchievementKind.eventGoals => wonders,
+    AchievementKind.eventGoals ||
+    AchievementKind.luckySpins ||
+    AchievementKind.momentsCaught ||
+    AchievementKind.lanternsLit => wonders,
   };
 }
 
@@ -80,7 +92,7 @@ class AchievementGroup {
 
 enum _Filter { all, ready, done }
 
-/// 234 achievements, grouped by category with each ladder shown as its
+/// The achievements, grouped by category with each ladder shown as its
 /// current rung; filters for ready-to-claim and done. Lazy list.
 class AchievementsSheet extends ConsumerStatefulWidget {
   const AchievementsSheet({super.key});

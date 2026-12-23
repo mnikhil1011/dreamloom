@@ -137,7 +137,7 @@ abstract final class Stations {
   /// their own cost (LoomDef.helperCost).
   static const Map<StationId, double> keeperCost = {
     StationId.well: 40,
-    StationId.post: 800,
+    StationId.post: 100,
     StationId.works: 2e4,
     StationId.boulevard: 1e5,
     StationId.market: 1e6,
@@ -502,7 +502,7 @@ abstract final class Unlocks {
       title: 'The Postmaster',
       blurb: 'The Postmaster sends deliveries without a tap.',
       need: UnlockNeed.earned,
-      amount: 1500,
+      amount: 350,
     ),
     UnlockDef(
       id: 'works',
@@ -551,7 +551,7 @@ abstract final class Unlocks {
       title: 'Stargazing Hill',
       blurb: 'The Observatory researches upgrades over real time.',
       need: UnlockNeed.earned,
-      amount: 1e8,
+      amount: 6e7,
       station: StationId.library,
       district: DistrictId.hill,
     ),

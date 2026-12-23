@@ -1412,6 +1412,21 @@ class GameController extends Notifier<AppModel> {
   // ----------------------------------------------------------- Moon Tree
 
   /// Buys a Moon Tree node. Returns true when it was bought.
+  /// Buys the next Moonlit rank of a finished branch.
+  bool buyRank(SkillBranch branch) {
+    if (!_apply((g) => Engine.rankUpBranch(g, branch))) return false;
+    _feedback(Sfx.milestone, strong: true);
+    unawaited(
+      _s.analytics.logEvent(ContentEvents.skillBuy, {
+        'skill_id': 'rank_${branch.name}',
+        'tier': SkillRules.rankOf(game, branch),
+        'owned': game.skills.length,
+      }),
+    );
+    unawaited(_save());
+    return true;
+  }
+
   bool buySkill(String id) {
     final node = MoonTree.byId[id];
     if (node == null || !_apply((g) => Engine.buySkill(g, id))) return false;

@@ -525,7 +525,7 @@ void main() {
       await h.settle(tester, frames: 4);
       expect(key('reveal-dream'), findsOneWidget);
       await openJournalTile(tester, h, 'journal-collections');
-      expect(find.text('1 of 36 rare dreams found'), findsOneWidget);
+      expect(find.text('1 of 54 rare dreams found'), findsOneWidget);
       final found = key('dream-${h.game.collection.single}');
       await h.scrollTo(tester, found);
       expect(found, findsOneWidget);
@@ -607,7 +607,8 @@ void main() {
       await h.pump(tester);
       await openJournalTile(tester, h, 'event-preview');
       expect(h.container.read(gameProvider).eventPreview, isTrue);
-      expect(h.game.event?.id, GameEvents.lanternFestival.id);
+      // The next one in the rotation: a Lantern Festival.
+      expect(h.game.event?.id, GameEvents.edition(4).id);
       await tester.tap(find.byTooltip('Close').last);
       await h.settle(tester);
       await h.tap(tester, 'event-chip');
@@ -790,6 +791,7 @@ void main() {
     for (final def in [
       ...Towns.allLooms,
       for (final e in GameEvents.all) ...e.looms,
+      ...GameEvents.starShower.looms,
     ]) {
       await tester.pumpWidget(
         Directionality(
