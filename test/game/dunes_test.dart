@@ -349,6 +349,26 @@ void main() {
       );
     });
 
+    test('claiming one order leaves the others alone', () {
+      final late = at(Dunes.contractHours * 60 - 60);
+      final had = of(mid()).contracts;
+      final one = had[1]!.withHave(1);
+      // An hour before the other two run out.
+      final g = DunesRules.claimContract(
+        edit(
+          mid(),
+          (s) => s.copyWith(contracts: [had[0]!.withHave(99), one, had[2]]),
+        ),
+        0,
+        late,
+      );
+      final now = of(g).contracts;
+      expect(now[0]!.seq, isNot(had[0]!.seq));
+      expect(DunesRules.contractHere(now[0]!, late), isFalse);
+      expect(now[1]!.toJson(), one.toJson());
+      expect(now[2]!.toJson(), had[2]!.toJson());
+    });
+
     test('an order left too long makes way for another', () {
       final g = mid();
       final later = DunesRules.advance(g, at(60 * 21));

@@ -676,7 +676,9 @@ abstract final class DunesRules {
 
   // ----------------------------------------------------------- contracts
 
-  static DunesState _fillContracts(DunesState s, int ms) {
+  /// New orders for the empty places, on the board [wait] from now, and for
+  /// those left too long.
+  static DunesState _fillContracts(DunesState s, int ms, {int wait = 0}) {
     var next = s;
     for (var i = 0; i < Dunes.contractSlots; i++) {
       final c = i < next.contracts.length ? next.contracts[i] : null;
@@ -704,7 +706,7 @@ abstract final class DunesRules {
               seq: seq,
               good: goods[Seeded.below(goods.length, 41, seq)],
               need: Dunes.contractNeed(Seeded.below(97, 43, seq)),
-              startMs: ms,
+              startMs: old ? ms : ms + wait,
             );
       next = next.copyWith(
         contractSeq: fresh.seq == seq ? seq + 1 : null,
@@ -744,7 +746,8 @@ abstract final class DunesRules {
     // The next order comes in a few hours.
     next = _fillContracts(
       next,
-      now.millisecondsSinceEpoch + Dunes.contractGapHours * 3600000,
+      now.millisecondsSinceEpoch,
+      wait: Dunes.contractGapHours * 3600000,
     );
     return _with(g.copyWith(stars: g.stars + Dunes.contractStars), next);
   }
