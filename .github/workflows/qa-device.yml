@@ -19,7 +19,7 @@ jobs:
       fail-fast: false
       matrix:
         api-level: [36]
-        play: [asis, norays, nowater, noclip, nosand, stargarden, dunes]
+        play: [noclip1, noclip2, nowater1, nowater2, nostars1, nostars2, nobubbles1, nobubbles2]
     steps:
       - uses: actions/checkout@v5
       - name: Free disk space for the emulator
