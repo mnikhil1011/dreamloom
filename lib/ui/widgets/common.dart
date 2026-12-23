@@ -327,7 +327,8 @@ class BuyButton extends StatelessWidget {
   /// The line under the label.
   String get line => switch (state) {
     BuyState.ready => format(cost!),
-    BuyState.short => 'Need ${format(cost! - have)} more',
+    // Rounded up: a fraction short is "Need 1 more", never "Need 0".
+    BuyState.short => 'Need ${format((cost! - have).ceilToDouble())} more',
     BuyState.locked => lockedText!,
     BuyState.done => doneText,
   };
