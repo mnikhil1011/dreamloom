@@ -7,9 +7,12 @@ import '../../app/game_controller.dart';
 import '../../app/theme.dart';
 import '../../config/companions.dart';
 import '../../config/moon_tree.dart';
+import '../../config/sleepsea.dart';
 import '../../core/number_format.dart';
 import '../../game/engine/engine.dart';
+import '../../game/engine/sleepsea.dart';
 import '../../game/model/game_state.dart';
+import '../islands/sea/sea_finds.dart';
 import '../widgets/common.dart';
 import 'companion_float.dart';
 import 'companion_info.dart';
@@ -122,6 +125,17 @@ class _CompanionNookSheetState extends ConsumerState<CompanionNookSheet> {
                     ],
                   ],
                 ),
+                const SizedBox(height: 12),
+              ],
+              // The Sleepsea's friends live there, and are listed here too.
+              if (SeaRules.of(g).companions.isNotEmpty) ...[
+                Txt('From the Sleepsea', style: baloo(17, weight: 800)),
+                for (final c in Sleepsea.companions)
+                  if (SeaRules.of(g).companions.containsKey(c.id))
+                    SeaFriendTile(
+                      def: c,
+                      level: SeaRules.of(g).companions[c.id]!,
+                    ),
                 const SizedBox(height: 12),
               ],
               Txt(

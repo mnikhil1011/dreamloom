@@ -9,6 +9,7 @@ import '../../config/stations.dart';
 import '../../core/number_format.dart';
 import '../../game/engine/economy.dart';
 import '../../game/engine/engine.dart';
+import '../../game/engine/sleepsea.dart';
 import '../../game/model/game_state.dart';
 import '../widgets/common.dart';
 import 'resources.dart';
@@ -178,6 +179,7 @@ class Breakdown {
           perk(PerkEffect.incomeMult) *
               perk(PerkEffect.townIncomeMult, param: g.town),
         ),
+        Factor('The Sleepsea', SeaRules.townBonus(g)),
         Factor('2x boost', ms < g.boostEndMs ? Balance.boostMultiplier : 1),
         Factor('This moment', Economy.timeMultiplier(g, now)),
         Factor(

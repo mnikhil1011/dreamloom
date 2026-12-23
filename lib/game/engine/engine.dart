@@ -29,6 +29,7 @@ import 'pipeline.dart';
 import 'rare_dreams.dart';
 import 'rewards.dart';
 import 'seeded.dart';
+import 'sleepsea.dart';
 import 'stations.dart';
 import 'town_rules.dart';
 import 'unlocks.dart';
@@ -227,6 +228,7 @@ abstract final class Engine {
       loomSeconds: flow.loomSeconds,
     );
     next = EventRules.tick(next, dt, now);
+    next = SeaRules.tick(next, now);
     return _checkTutorial(next, now);
   }
 
@@ -584,7 +586,8 @@ abstract final class Engine {
     next = CompanionRules.wakeAtDawn(next, now);
     final boost = Perks.value(next, PerkEffect.startBoostMinutes);
     if (boost > 0) next = addBoost(next, now, boost / 60);
-    return next;
+    final nightStart = s.lastDawnMs > 0 ? s.lastDawnMs : s.installMs;
+    return SeaRules.dawnTide(next, (nowMs - nightStart) / 1000, now);
   }
 
   static List<int> _bumped(List<int> list, int i) => List.unmodifiable([
@@ -674,7 +677,10 @@ abstract final class Engine {
     if (w != null) {
       next = next.withStation(StationId.well, next.well.copyWith(stock: w));
     }
-    return StationRules.finishResearch(UnlockRules.update(next), now);
+    return SeaRules.advance(
+      StationRules.finishResearch(UnlockRules.update(next), now),
+      now,
+    );
   }
 
   /// The integral of the time-varying multipliers (boost, lucid bonus,

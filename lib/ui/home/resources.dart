@@ -3,9 +3,11 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../app/game_controller.dart';
 import '../../app/theme.dart';
+import '../../config/islands.dart';
 import '../../config/stations.dart';
 import '../../core/number_format.dart';
 import '../../game/engine/economy.dart';
+import '../../game/engine/sleepsea.dart';
 import '../../game/engine/engine.dart' show StationRules, UnlockRules;
 import '../../game/model/game_state.dart';
 import '../guide/luma_bubble.dart';
@@ -91,6 +93,28 @@ enum Resource {
     how: 'The Nightmare Edge and its minigames, and the weekly chest.',
     use: 'Feeds the companions in the Nook.',
     luma: 'Nightmare essence! The companions in the Nook love it.',
+  ),
+  deepglow(
+    'Deepglow',
+    Icons.water_drop_rounded,
+    Color(0xFF3FD8CC),
+    icon: 'cur_deepglow',
+    place: IslandId.sleepsea,
+    what: 'The Sleepsea\'s money: light gathered from the reef.',
+    how: 'Pearls planted on the reef glow all day, even while you are away.',
+    use: 'The Bell, the reef, divers and the workshop. Never the town.',
+    luma: 'Deepglow! The reef makes it, and the Bell needs it to go deeper.',
+  ),
+  pearls(
+    'Pearls',
+    Icons.blur_circular_rounded,
+    Color(0xFFFFC8DC),
+    icon: 'cur_pearl',
+    place: IslandId.sleepsea,
+    what: 'Forgotten dreams, grown round and bright on the sea floor.',
+    how: 'Bring them up on dives, or let your divers find them.',
+    use: 'Plant them for deepglow, or send them home to lift every loom.',
+    luma: 'A pearl! Plant it on the reef, or send it home to the looms.',
   );
 
   const Resource(
@@ -98,6 +122,7 @@ enum Resource {
     this.iconData,
     this.color, {
     this.icon,
+    this.place,
     required this.what,
     required this.how,
     required this.use,
@@ -107,6 +132,20 @@ enum Resource {
   final String title;
   final IconData iconData;
   final Color color;
+
+  /// The island it belongs to; null for the town's and the shared ones.
+  final IslandId? place;
+
+  /// The town's page: its own, and what every place shares.
+  static final List<Resource> town = [
+    for (final r in values)
+      if (r.place == null) r,
+  ];
+
+  static List<Resource> of(IslandId id) => [
+    for (final r in values)
+      if (r.place == id) r,
+  ];
 
   /// The game's own icon for it, if it has one.
   final String? icon;
@@ -143,7 +182,10 @@ enum Resource {
       shards || moonstones => const StationRef(StationId.gate),
       essence => const StationRef(StationId.edge),
       stars => const StationRef(StationId.market),
+      // Not in the town: the island itself shows it.
+      deepglow || pearls => null,
     };
+    if (r == null) return null;
     if (this == stars && !UnlockRules.isOpen(g, 'board')) return null;
     return StationRules.isOpen(g, r.station) ? r : null;
   }
@@ -157,6 +199,8 @@ enum Resource {
     shards => g.shards.toDouble(),
     moonstones => g.moonstones.toDouble(),
     essence => g.companions.essence,
+    deepglow => SeaRules.of(g).deepglow,
+    pearls => SeaRules.of(g).bagCount.toDouble(),
   };
 
   /// Whether it has ever been earned (for Luma's first line).
@@ -168,6 +212,8 @@ enum Resource {
     shards => g.shards > 0 || g.stats.shardsEarned > 0,
     moonstones => g.moonstones > 0,
     essence => g.companions.essence > 0,
+    deepglow => SeaRules.of(g).lifetimeGlow > 0,
+    pearls => SeaRules.of(g).dives > 0,
   };
 
   Widget iconWidget({double size = 22}) => icon != null
@@ -177,7 +223,7 @@ enum Resource {
 
 /// The first resource earned that Luma has not explained yet.
 Resource? resourceToExplain(GameState g) {
-  for (final r in Resource.values) {
+  for (final r in Resource.town) {
     if (r.earned(g) && !g.hintsSeen.contains(r.hint)) return r;
   }
   return null;
@@ -246,7 +292,9 @@ class ResourceSheet extends ConsumerWidget {
           'Does it travel?',
           r.shared
               ? 'Yes. Every place shares it.'
-              : 'No. It stays in the dream town.',
+              : r.place == null
+              ? 'No. It stays in the dream town.'
+              : tr('No. It stays in {0}.', [Islands.of(r.place!).name]),
         ),
         if (source != null)
           Align(
@@ -421,7 +469,7 @@ class FlowExplainer extends ConsumerWidget {
         ),
         const SizedBox(height: 10),
         Txt('Everything you collect', style: baloo(15, weight: 800)),
-        for (final r in Resource.values)
+        for (final r in Resource.town)
           ListTile(
             key: Key('glossary-${r.name}'),
             dense: true,
@@ -446,7 +494,7 @@ class Glossary extends StatelessWidget {
     crossAxisAlignment: CrossAxisAlignment.stretch,
     children: [
       Txt('Glossary', style: baloo(16, weight: 800)),
-      for (final r in Resource.values)
+      for (final r in Resource.town)
         ListTile(
           key: Key('ask-glossary-${r.name}'),
           dense: true,

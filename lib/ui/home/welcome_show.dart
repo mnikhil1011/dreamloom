@@ -9,6 +9,7 @@ import '../../app/theme.dart';
 import '../../core/number_format.dart';
 import '../../game/engine/economy.dart';
 import '../../game/engine/engine.dart';
+import '../../game/engine/sleepsea.dart';
 import '../../game/model/game_state.dart';
 import '../widgets/common.dart';
 import '../world/world_camera.dart';
@@ -114,7 +115,11 @@ class _WelcomeShowHostState extends ConsumerState<WelcomeShowHost> {
       if (next != null && prev == null) _start(next);
       if (next == null) _shown = null;
     });
-    if (report == null) return const SizedBox.shrink();
+    // On an island its page shows the card instead.
+    final away = ref.watch(
+      gameProvider.select((m) => m.game!.islands.place != null),
+    );
+    if (report == null || away) return const SizedBox.shrink();
     // Over the map's lower part, clear of the system bars; big text or
     // a short landscape screen scrolls the card rather than overflowing.
     return SafeArea(
@@ -145,7 +150,7 @@ class WelcomeBackCard extends ConsumerWidget {
   final OfflineReport report;
 
   /// What each keeper made while the player was away.
-  List<(String, String)> _made(GameState g) {
+  List<(String, String)> _made(GameState g, DateTime now) {
     final total = report.loomEarned.fold(0.0, (a, b) => a + b);
     return [
       if (g.well.keeper && report.drawn >= 1)
@@ -161,6 +166,14 @@ class WelcomeBackCard extends ConsumerWidget {
             ),
       if (g.post.keeper && report.delivered >= 1)
         ('Postmaster', tr('{0} delivered', [formatNumber(report.delivered)])),
+      // One Collect for every place: the Sleepsea's share is in it.
+      if (SeaRules.of(g).tank >= 1)
+        ('The reef', tr('{0} deepglow', [formatNumber(SeaRules.of(g).tank)])),
+      if (SeaRules.tripsBack(SeaRules.of(g), now) case final n when n > 0)
+        (
+          'Divers',
+          n == 1 ? '1 back with pearls' : tr('{0} back with pearls', [n]),
+        ),
     ];
   }
 
@@ -246,7 +259,7 @@ class WelcomeBackCard extends ConsumerWidget {
                           style: baloo(14, color: Palette.textDim),
                         ),
                         const SizedBox(height: 8),
-                        for (final (i, (who, what)) in _made(g).indexed)
+                        for (final (i, (who, what)) in _made(g, c.now).indexed)
                           Padding(
                             key: Key('welcome-keeper-$i'),
                             padding: const EdgeInsets.symmetric(vertical: 1),

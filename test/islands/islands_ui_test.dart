@@ -36,15 +36,26 @@ void main() {
     visited: {IslandId.sleepsea},
   );
 
-  testWidgets('nothing of the islands shows while none is built', (
-    tester,
-  ) async {
+  testWidgets('an island that is not built never shows', (tester) async {
     Islands.previewUnbuilt = false;
-    final h = AppHarness(save: game(60, dawns: 9, light: 1e9));
+    final h = AppHarness(
+      save: quietGame().copyWith(
+        dawnCount: 9,
+        islands: const IslandsState(
+          boatRepaired: true,
+          bottleRead: true,
+          visited: {IslandId.sleepsea},
+        ),
+      ),
+    );
     await h.pump(tester);
-    expect(h.world.town.scene.byId('cove'), isNull);
-    expect(h.world.town.scene.byId('bottle'), isNull);
-    expect(key('islands-button'), findsNothing);
+    await h.tap(tester, 'islands-button');
+    await h.settle(tester, frames: 20);
+    expect(find.text('The Sleepsea'), findsOneWidget);
+    for (final d in Islands.all.where((d) => !d.built)) {
+      expect(find.text(d.name), findsNothing);
+      expect(find.text(d.teaser), findsNothing);
+    }
   });
 
   testWidgets('day 1: a wreck that says what it needs', (tester) async {

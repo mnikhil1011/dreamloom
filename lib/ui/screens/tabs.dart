@@ -630,7 +630,7 @@ class _DawnTabState extends ConsumerState<DawnTab> {
         Txt(
           tr('Each adds {0}% to all earnings, forever. Now +{1}%.', [
             (bonus * 100).round(),
-            bonusNow,
+            formatCount(bonusNow),
           ]),
           textAlign: TextAlign.center,
           style: baloo(14, color: Palette.textDim),
@@ -642,11 +642,14 @@ class _DawnTabState extends ConsumerState<DawnTab> {
             children: [
               Txt('A Dawn now adds', style: baloo(14, color: Palette.textDim)),
               Txt(
-                tr('+{0} moonstones', [gain]),
+                tr('+{0} moonstones', [formatCount(gain)]),
                 key: const Key('dawn-gain'),
                 style: baloo(26, weight: 800, color: Palette.moonGold),
               ),
-              Txt(tr('New bonus: +{0}%', [bonusAfter]), style: baloo(14)),
+              Txt(
+                tr('New bonus: +{0}%', [formatCount(bonusAfter)]),
+                style: baloo(14),
+              ),
               const SizedBox(height: 6),
               Row(
                 mainAxisAlignment: MainAxisAlignment.center,
@@ -736,7 +739,7 @@ class _DawnTabState extends ConsumerState<DawnTab> {
                         tr('{0} of {1} grown · {2} shards', [
                           g.skills.length,
                           MoonTree.nodes.length,
-                          g.shards,
+                          formatCount(g.shards),
                         ]),
                         style: baloo(14, color: Palette.textDim),
                       ),

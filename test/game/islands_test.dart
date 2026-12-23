@@ -105,7 +105,9 @@ void main() {
     );
     final after = Engine.dawn(g, onDay(6));
     expect(after.dawnCount, 6);
-    expect(after.islands, g.islands);
+    // The Sleepsea gets a tide (see sleepsea_test); nothing is reset.
+    expect(after.islands.copyWith(sea: g.islands.sea), g.islands);
+    expect(after.islands.sea.tides, 1);
   });
 
   test('saves round-trip, and damaged ones load safely', () {

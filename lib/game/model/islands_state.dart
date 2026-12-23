@@ -3,6 +3,7 @@ library;
 
 import '../../config/islands.dart';
 import 'content_state.dart';
+import 'sea_state.dart';
 
 class IslandsState {
   const IslandsState({
@@ -10,6 +11,7 @@ class IslandsState {
     this.bottleRead = false,
     this.visited = const {},
     this.place,
+    this.sea = const SeaState(),
   });
 
   /// The wrecked Dream Boat on the town's shore is seaworthy again.
@@ -24,17 +26,22 @@ class IslandsState {
   /// Where the player is: an island, or null for the town.
   final IslandId? place;
 
+  /// The Sleepsea.
+  final SeaState sea;
+
   IslandsState copyWith({
     bool? boatRepaired,
     bool? bottleRead,
     Set<IslandId>? visited,
     IslandId? place,
     bool toTown = false,
+    SeaState? sea,
   }) => IslandsState(
     boatRepaired: boatRepaired ?? this.boatRepaired,
     bottleRead: bottleRead ?? this.bottleRead,
     visited: visited ?? this.visited,
     place: toTown ? null : place ?? this.place,
+    sea: sea ?? this.sea,
   );
 
   Map<String, Object?> toJson() => {
@@ -45,6 +52,7 @@ class IslandsState {
         if (visited.contains(id)) id.name,
     ],
     'place': place?.name,
+    'sea': sea.toJson(),
   };
 
   factory IslandsState.fromJson(Map<String, Object?> json) {
@@ -62,6 +70,7 @@ class IslandsState {
       visited: visited,
       // Never start on an island the player hasn't travelled to.
       place: visited.contains(place) ? place : null,
+      sea: SeaState.fromJson(readMap(json['sea'])),
     );
   }
 
@@ -71,6 +80,7 @@ class IslandsState {
       other.boatRepaired == boatRepaired &&
       other.bottleRead == bottleRead &&
       other.place == place &&
+      other.sea == sea &&
       other.visited.length == visited.length &&
       other.visited.containsAll(visited);
 
@@ -79,6 +89,7 @@ class IslandsState {
     boatRepaired,
     bottleRead,
     place,
+    sea,
     Object.hashAllUnordered(visited),
   );
 }

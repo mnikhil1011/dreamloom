@@ -4,6 +4,7 @@ import 'package:material_ui/material_ui.dart';
 import '../../app/game_controller.dart';
 import '../../app/theme.dart';
 import '../../game/engine/islands.dart';
+import '../../game/engine/sleepsea.dart';
 import '../widgets/common.dart';
 
 /// Skips ahead in days and Dawns, for testers (TestTools). Plain [Text]
@@ -44,6 +45,8 @@ class TesterSheet extends ConsumerWidget {
                 c.skipDays(d);
               }),
             go('skip-dawns', '+3 Dawns', () => c.skipDawns(3)),
+            if (SeaRules.open(g))
+              go('boost-sea', 'Sleepsea: pay for the next hull', c.boostSea),
           ],
         ),
       ],

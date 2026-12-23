@@ -172,7 +172,7 @@ class _GameGuideState extends ConsumerState<GameGuide> {
       style: baloo(14, color: Palette.textDim),
     ),
     const SizedBox(height: 6),
-    for (final r in Resource.values)
+    for (final r in Resource.town)
       if (r.earned(g) || r.index <= Resource.dreamlight.index)
         CurrencyRow(resource: r)
       else
@@ -180,9 +180,25 @@ class _GameGuideState extends ConsumerState<GameGuide> {
   ];
 
   List<Widget> _island(GameState g, IslandDef d, DateTime now) => [
-    if (g.islands.visited.contains(d.id))
-      Txt(d.what, style: baloo(15))
-    else
+    if (g.islands.visited.contains(d.id)) ...[
+      Txt(d.what, style: baloo(15)),
+      const SizedBox(height: 8),
+      if (d.id == IslandId.sleepsea) ...[
+        FlowDrawing(howTo('dives').draw),
+        const SizedBox(height: 6),
+        Txt(
+          'Plant pearls for deepglow, or send them home for the looms. Dawn '
+          'takes nothing here.',
+          style: baloo(14, color: Palette.textDim),
+        ),
+        const SizedBox(height: 6),
+      ],
+      for (final r in Resource.of(d.id))
+        if (r.earned(g))
+          CurrencyRow(resource: r)
+        else
+          const _Mystery('Something you have not found yet'),
+    ] else
       _Mystery(d.teaser),
   ];
 

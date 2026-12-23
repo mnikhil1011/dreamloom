@@ -1,6 +1,7 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../core/number_format.dart';
 import '../../app/game_controller.dart';
 import '../../app/theme.dart';
 import '../../config/balance.dart';
@@ -32,7 +33,7 @@ Future<void> confirmDawn(
           Txt(
             tr(
               'You’ll gain {0} moonstones and {1} dream shards. The next night is in {2}.',
-              [gain, shards, next.name],
+              [formatCount(gain), formatCount(shards), next.name],
             ),
             style: baloo(15),
           ),
