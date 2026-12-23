@@ -1,0 +1,80 @@
+=== [08:43:16] install
+Performing Streamed Install
+Success
+=== [08:43:24] 0. let the emulator settle
+=== [08:44:11] 1. first launch (cold)
+Starting: Intent { cmp=com.dreamloom.idle/.MainActivity }
+Status: ok
+LaunchState: COLD
+Activity: com.dreamloom.idle/.MainActivity
+TotalTime: 1806
+WaitTime: 1839
+Complete
+=== [08:44:30]   process alive
+=== [08:44:30] 2. new player: Luma's story, then her finger tutorial (up to 12 minutes)
+=== [08:44:37]   first screen after 7 s
+=== [08:45:17]   Luma: This is the Moon Well. Moonlight pools here every night. / Tap to continue / Hide Luma
+=== [08:45:29]   Luma: Tap it to draw a bucket. Moonlight is what dreams are made of. Also my snacks. / Tap the well! / Hid
+=== [08:45:40]   circle at 538 1106
+=== [08:45:46]   Luma: A loom spins moonlight into dreams. This one does flying dreams. / Tap to continue / Hide Luma
+=== [08:45:58]   Luma: Tap it to spin. Finished dreams stack up on the porch, all fluffy. / Give the loom a spin! / Hide Lu
+=== [08:46:10]   circle at 366 822
+=== [08:46:14]   Luma: Keep spinning! The Dream Post opens soon: spin 3 more dreams. / Close
+=== [08:46:37]   Luma: The Dream Post delivers dreams to sleeping houses. Every one pays dreamlight. / Tap to continue / Hi
+=== [08:46:50]   Luma: Tap it to send a round. No stamps needed. Moths can't lick stamps anyway. / Send a delivery! / Hide 
+=== [08:47:02]   circle at 702 694
+=== [08:47:06]   Luma: Draw, spin, send! Save a little dreamlight for your first upgrade. / Close
+=== [08:47:25]   Luma: Tap the arrow badge on a building to open its card and upgrade it. / Tap to continue / Hide Luma
+=== [08:47:34]   Luma: Watch it grow: bigger wheels, extra floors. It's like a haircut, but for houses. / Tap the arrow bad
+=== [08:47:43]   circle at 534 782
+=== [08:47:47]   Luma: Boost the Flying Dreams Loom: Need 1.49K more
+=== [08:47:56]   circle at 156 1746
+=== [08:48:00]   Luma: New storey at Lv 10 · faster at Lv 10
+=== [08:48:23]   Luma: Helpers are coming! Keep the dreams flowing: earn 117 more dreamlight. / Close
+=== [08:48:57]   tapped 'Tab 3 of 5' at 540 2253
+=== [08:49:01]   tapped 'Hire' at 891 713
+=== [08:49:07]   tapped 'Tab 2 of 5' at 324 2253
+=== [08:49:14]   tapped 'Tab 1 of 5' at 108 2253
+=== [08:49:19]   Dreamlight 13\n+1/s
+=== [08:49:19] 4c. 1.5 UX: every sheet closes by X, tap outside, swipe down and Back
+=== [08:49:23]   tapped 'Tab 1 of 5' at 108 2253
+=== [08:49:27]   (no 'Journal' on screen)
+=== [08:49:27]   (no Journal button)
+=== [08:49:30]   tapped 'Friends' at 880 207
+=== [08:49:44]   tapped 'Close' at 996 1048
+=== [08:49:50]   Friends closes by x
+=== [08:49:52]   tapped 'Friends' at 880 207
+=== [08:50:02]   !!! Friends stays open after: outside
+=== [08:50:13]   tapped 'Friends' at 880 207
+=== [08:50:23]   Friends closes by swipe
+=== [08:50:27]   tapped 'Friends' at 880 207
+=== [08:50:37]   Friends closes by back
+=== [08:50:40]   tapped 'Settings' at 1006 207
+=== [08:50:54]   !!! Settings did not open
+=== [08:51:20]   tapped 'Settings' at 1006 207
+=== [08:51:25]   !!! Settings did not open
+=== [08:51:36]   tapped 'Settings' at 1006 207
+=== [08:51:49]   !!! Settings did not open
+=== [08:52:15]   tapped 'Settings' at 1006 207
+=== [08:52:19]   !!! Settings did not open
+=== [08:52:29]   tapped 'Goals' at 1001 2096
+=== [08:52:44]   tapped 'Close' at 996 1896
+=== [08:52:49]   Goals closes by x
+=== [08:52:52]   tapped 'Goals' at 1001 2096
+=== [08:53:02]   !!! Goals stays open after: outside
+=== [08:53:15]   tapped 'Goals' at 1001 2096
+=== [08:53:24]   Goals closes by swipe
+=== [08:53:28]   tapped 'Goals' at 1001 2096
+=== [08:53:38]   Goals closes by back
+=== [08:53:38] 4d. 1.5 UX: Back order
+=== [08:53:42]   tapped 'Tab 5 of 5' at 972 2253
+=== [08:54:01]   Back on the Town asks before leaving
+=== [08:54:06]   process alive
+=== [08:54:11]   tapped exactly 'Leave' at 799 1353
+=== [08:54:17]   left the game
+=== [08:54:32]   process alive
+=== [08:54:32] 4e. 1.5 UX: station card, then a closed chip stays closed after a kill
+=== [08:54:43]   a long press opens the well's card
+=== [08:54:50]   tapped exactly 'Close' at 875 2096
+=== [08:55:21] summary
+0
