@@ -47,6 +47,13 @@ Baseline (main @ 2c6173c): format, analyze and all 353 tests green.
 | 33 | Low | 1.4 banners | No X on the town-news line or the "Rare dream" chip (stays 90 s). | Reported to builder |
 | 34 | Low | CI | `tool/apk_smoke.sh` fails on any app's crash: Google's Digital Wellbeing crashed on API 37 and failed PR #21. | Reported to builder |
 | 35 | Unknown | Android 14 emulator | The emulator itself dies after about half an hour with the town on screen (5 of 5 such runs, 1.3 and 1.4), at tablet or phone size. No Dreamloom crash logged first. | Needs a real Android 14 phone |
+| 36 | **High** (first minutes) | 1.5 tutorial | Luma's hire step says "Tap the arrow badge", but arrows looked at upgrade prices only. With the well at Lv 8 its keeper costs 40 and a level 62, so there may be no arrow and the step stalls. | PR #30 (`qa/fix-hire-arrow`) |
+| 37 | Medium | 1.5 close rule | Scrolling a sheet's list back up past its top closed the sheet; the full station card shrank the same way. | PR #31 (`qa/fix-scroll-up-closes-sheet`) |
+| 38 | Medium | 1.5 tutorial | Luma's hint bar covers the goal chip, its X and the goals button in their new place. Seen on Android 8 too. | PR #32 (`qa/fix-luma-bar-over-goals`) |
+| 39 | Low | 1.5 buttons | "Need 0 more" when less than 1 dreamlight short. | PR #33 (`qa/fix-need-0-more`) |
+| 40 | Low | 1.5 breakdown | Small amounts lose their decimals (1.5 reads 1), so the lines don't multiply up to the total. | PR #34 (`qa/fix-breakdown-decimals`) |
+| 41 | Low | 1.5 names | Tide Dock and Wind Lift are still "Dream Post" in the explainer, the info sheets and the map's screen-reader label. | PR #35 (`qa/fix-post-name-per-town`) |
+| 42 | Low | 1.5 icons | Dreamlight is a glowing orb in the counter but sparkles in the strip right below it. | Reported to builder |
 | 9 | Info | Cheats | Moving the clock forward (or back, then forward) credits up to the offline cap, and boosts end by wall-clock time. Usual for offline idle games; chest is protected against going backwards. | Accepted |
 
 ### Checked and fine
@@ -119,6 +126,10 @@ Reviewed `MinigameRules` (build and upgrade, plays and recharge, clock moved bac
 - **Scripted new player (PR #24):** Post 0:08 (12 taps), first dreamlight 0:13, first upgrade 0:18, Well-keeper 2:43, first loom helper 11:14, 6 looms 21:14, first Dawn 75:08, longest gap 6:30.
 - **Emulators:** Android 8 completed every step twice with no crash or ANR, 7,000 random taps included. Android 14 completed low memory, process death and both random-tap runs, then the emulator died (finding 35). On both, the script reached the first upgrade and the Post opened after about 4 spins. It did not get further on a device; the scripted run covers the rest.
 - **Not measured:** frame rate, sound, and how the animations feel. Only stills were checked.
+
+### Round 10 (23 Dec, 1.5 UX work, main @ 4d4f019)
+- **Android 8 emulator:** no crash or ANR. Journal, Friends and Settings close by X, tap outside, swipe down and Back. Goals closes by X, tap outside and Back; the swipe there missed the short sheet (script mistake). Back on another tab returns to the Town, and Back on the Town asks "Leave Dreamloom?".
+- **To check in the 1.5 playtest:** findings 36 to 42, sound and frame rate, and 30 minutes on a real Android 14 phone (finding 35).
 
 ### Test coverage added
 - #6: randomized engine invariants (5 seeds × 3,000 random actions incl.
