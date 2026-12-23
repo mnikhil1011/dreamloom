@@ -1,0 +1,1859 @@
+[New LWP 3501]
+[New LWP 3500]
+[New LWP 3486]
+[New LWP 3476]
+[New LWP 3475]
+[New LWP 3474]
+[New LWP 3463]
+[New LWP 3442]
+[New LWP 3262]
+[New LWP 3261]
+[New LWP 3243]
+[New LWP 3242]
+[New LWP 3241]
+[New LWP 3240]
+[New LWP 3239]
+[New LWP 3230]
+[New LWP 3123]
+[New LWP 3122]
+[New LWP 3121]
+[New LWP 3120]
+[New LWP 3119]
+[New LWP 3113]
+[New LWP 3112]
+[New LWP 3111]
+[New LWP 3110]
+[New LWP 3109]
+[New LWP 3108]
+[New LWP 3105]
+[New LWP 3084]
+[New LWP 3079]
+[New LWP 3078]
+[New LWP 3077]
+[New LWP 3076]
+[New LWP 3075]
+[New LWP 3074]
+[New LWP 3073]
+[New LWP 3072]
+[New LWP 3071]
+[New LWP 3070]
+[New LWP 3068]
+[New LWP 3047]
+[New LWP 3046]
+[New LWP 3045]
+[New LWP 3044]
+[New LWP 3043]
+[New LWP 3042]
+[New LWP 3041]
+[New LWP 3040]
+[New LWP 3039]
+[New LWP 3038]
+[New LWP 3037]
+[New LWP 3036]
+[New LWP 3035]
+[New LWP 3034]
+[New LWP 3033]
+[New LWP 3032]
+[New LWP 3031]
+[New LWP 3030]
+[New LWP 3029]
+[New LWP 3028]
+[New LWP 3027]
+[New LWP 3026]
+[New LWP 3025]
+[New LWP 3024]
+[New LWP 3023]
+[New LWP 3022]
+[New LWP 3021]
+[New LWP 3020]
+[New LWP 3019]
+[New LWP 3018]
+[New LWP 3017]
+[New LWP 3016]
+[New LWP 3015]
+[New LWP 3014]
+[New LWP 3013]
+[New LWP 3012]
+[New LWP 3011]
+[New LWP 3010]
+[New LWP 3009]
+[New LWP 3008]
+[New LWP 3007]
+[New LWP 3006]
+[New LWP 3005]
+[New LWP 3004]
+[New LWP 3003]
+[New LWP 3002]
+[New LWP 3001]
+[New LWP 3000]
+[New LWP 2999]
+[New LWP 2998]
+[New LWP 2997]
+[New LWP 2996]
+[New LWP 2995]
+[New LWP 2994]
+[New LWP 2993]
+[New LWP 2992]
+[New LWP 2991]
+[New LWP 2990]
+[New LWP 2989]
+[New LWP 2988]
+[New LWP 2987]
+[New LWP 2986]
+[New LWP 2985]
+[New LWP 2984]
+[New LWP 2983]
+[New LWP 2977]
+[New LWP 2976]
+[New LWP 2975]
+[New LWP 2974]
+[New LWP 2973]
+[New LWP 2972]
+[New LWP 2971]
+[New LWP 2969]
+[New LWP 2951]
+[New LWP 2950]
+[New LWP 2949]
+[New LWP 2948]
+[New LWP 2947]
+[New LWP 2942]
+[New LWP 2941]
+[New LWP 2939]
+[New LWP 2938]
+[New LWP 2937]
+[New LWP 2936]
+[New LWP 2935]
+[New LWP 2934]
+[New LWP 2933]
+[New LWP 2932]
+[New LWP 2931]
+[New LWP 2930]
+[New LWP 2929]
+[New LWP 2928]
+[New LWP 2927]
+[New LWP 2914]
+[New LWP 2913]
+[New LWP 2912]
+[New LWP 2911]
+[New LWP 2910]
+[New LWP 2909]
+[New LWP 2898]
+[New LWP 2892]
+[New LWP 2886]
+[Thread debugging using libthread_db enabled]
+Using host libthread_db library "/usr/lib/x86_64-linux-gnu/libthread_db.so.1".
+__syscall_cancel_arch () at ../sysdeps/unix/sysv/linux/x86_64/syscall_cancel.S:56
+
+warning: 56	../sysdeps/unix/sysv/linux/x86_64/syscall_cancel.S: No such file or directory
+[New Thread 0x7f4804d026c0 (LWP 3798)]
+[Thread 0x7f480d7ed6c0 (LWP 3442) exited]
+[Thread 0x7f480cfe96c0 (LWP 3476) exited]
+[New Thread 0x7f48072a06c0 (LWP 3799)]
+[New Thread 0x7f480cbe76c0 (LWP 3800)]
+[New Thread 0x7f4804b016c0 (LWP 3801)]
+[New Thread 0x7f4803b006c0 (LWP 3802)]
+[Thread 0x7f4804b016c0 (LWP 3801) exited]
+[Thread 0x7f480cbe76c0 (LWP 3800) exited]
+[Thread 0x7f48072a06c0 (LWP 3799) exited]
+[Thread 0x7f4803b006c0 (LWP 3802) exited]
+[New Thread 0x7f480d7ed6c0 (LWP 3868)]
+[New Thread 0x7f4803b006c0 (LWP 3869)]
+[New Thread 0x7f4804b016c0 (LWP 3870)]
+[New Thread 0x7f480cbe76c0 (LWP 3871)]
+[New Thread 0x7f48072a06c0 (LWP 3872)]
+[Thread 0x7f4804b016c0 (LWP 3870) exited]
+[Thread 0x7f4803b006c0 (LWP 3869) exited]
+[Thread 0x7f48072a06c0 (LWP 3872) exited]
+[Thread 0x7f480cbe76c0 (LWP 3871) exited]
+[New Thread 0x7f480cfe96c0 (LWP 3919)]
+[New Thread 0x7f48072a06c0 (LWP 3920)]
+[New Thread 0x7f480cbe76c0 (LWP 3921)]
+[New Thread 0x7f4804b016c0 (LWP 3922)]
+[New Thread 0x7f4803b006c0 (LWP 3923)]
+[Thread 0x7f4803b006c0 (LWP 3923) exited]
+[Thread 0x7f4804b016c0 (LWP 3922) exited]
+[Thread 0x7f480cbe76c0 (LWP 3921) exited]
+[Thread 0x7f48072a06c0 (LWP 3920) exited]
+[New Thread 0x7f4803b006c0 (LWP 3951)]
+[New Thread 0x7f4804b016c0 (LWP 3952)]
+[New Thread 0x7f480cbe76c0 (LWP 3953)]
+[New Thread 0x7f48072a06c0 (LWP 3954)]
+[Thread 0x7f4804b016c0 (LWP 3952) exited]
+[Thread 0x7f4803b006c0 (LWP 3951) exited]
+[Thread 0x7f48072a06c0 (LWP 3954) exited]
+[Thread 0x7f480cbe76c0 (LWP 3953) exited]
+[New Thread 0x7f4804b016c0 (LWP 3955)]
+[New Thread 0x7f48072a06c0 (LWP 3965)]
+[New Thread 0x7f480cbe76c0 (LWP 3966)]
+[New Thread 0x7f48049006c0 (LWP 3967)]
+[New Thread 0x7f48038ff6c0 (LWP 3968)]
+[Thread 0x7f48072a06c0 (LWP 3965) exited]
+[Thread 0x7f48049006c0 (LWP 3967) exited]
+[Thread 0x7f48038ff6c0 (LWP 3968) exited]
+[Thread 0x7f480cbe76c0 (LWP 3966) exited]
+[New Thread 0x7f48038ff6c0 (LWP 3997)]
+[New Thread 0x7f48049006c0 (LWP 3998)]
+[New Thread 0x7f480cbe76c0 (LWP 3999)]
+[New Thread 0x7f48072a06c0 (LWP 4000)]
+[Thread 0x7f480cbe76c0 (LWP 3999) exited]
+[Thread 0x7f48049006c0 (LWP 3998) exited]
+[Thread 0x7f48072a06c0 (LWP 4000) exited]
+[Thread 0x7f48038ff6c0 (LWP 3997) exited]
+[New Thread 0x7f48049006c0 (LWP 4179)]
+[Thread 0x7f4804b016c0 (LWP 3955) exited]
+[Thread 0x7f480d5ec6c0 (LWP 3463) exited]
+[Thread 0x7f480cfe96c0 (LWP 3919) exited]
+[New Thread 0x7f480cfe96c0 (LWP 4181)]
+[New Thread 0x7f4804b016c0 (LWP 4191)]
+[New Thread 0x7f48072a06c0 (LWP 4192)]
+[New Thread 0x7f480cbe76c0 (LWP 4193)]
+[New Thread 0x7f48046ff6c0 (LWP 4194)]
+[New Thread 0x7f48036fe6c0 (LWP 4195)]
+[Thread 0x7f480cbe76c0 (LWP 4193) exited]
+[Thread 0x7f48072a06c0 (LWP 4192) exited]
+[Thread 0x7f48046ff6c0 (LWP 4194) exited]
+[Thread 0x7f48036fe6c0 (LWP 4195) exited]
+[New Thread 0x7f480d5ec6c0 (LWP 4291)]
+[New Thread 0x7f4812bb96c0 (LWP 4292)]
+[New Thread 0x7f48129b86c0 (LWP 4293)]
+[New Thread 0x7f48127b76c0 (LWP 4294)]
+[New Thread 0x7f48036fe6c0 (LWP 4295)]
+[New Thread 0x7f48046ff6c0 (LWP 4296)]
+[New Thread 0x7f48013356c0 (LWP 4297)]
+[New Thread 0x7f47fe71a6c0 (LWP 4298)]
+[New Thread 0x7f47fc3516c0 (LWP 4308)]
+[New Thread 0x7f47fb3506c0 (LWP 4309)]
+[New Thread 0x7f47f65116c0 (LWP 4310)]
+[New Thread 0x7f47f55106c0 (LWP 4311)]
+[New Thread 0x7f48125b66c0 (LWP 4332)]
+[New Thread 0x7f481359d6c0 (LWP 4333)]
+[New Thread 0x7f480cbe76c0 (LWP 4388)]
+[New Thread 0x7f48072a06c0 (LWP 4389)]
+[New Thread 0x7f47f450f6c0 (LWP 4390)]
+[New Thread 0x7f47f350e6c0 (LWP 4391)]
+[Thread 0x7f48072a06c0 (LWP 4389) exited]
+[Thread 0x7f47f450f6c0 (LWP 4390) exited]
+[Thread 0x7f47f350e6c0 (LWP 4391) exited]
+[Thread 0x7f480cbe76c0 (LWP 4388) exited]
+[New Thread 0x7f481339c6c0 (LWP 4401)]
+[New Thread 0x7f47f350e6c0 (LWP 4411)]
+[New Thread 0x7f47f450f6c0 (LWP 4412)]
+[New Thread 0x7f480cbe76c0 (LWP 4413)]
+[New Thread 0x7f48072a06c0 (LWP 4414)]
+[Thread 0x7f47f450f6c0 (LWP 4412) exited]
+[Thread 0x7f47f350e6c0 (LWP 4411) exited]
+[Thread 0x7f480cbe76c0 (LWP 4413) exited]
+[Thread 0x7f48072a06c0 (LWP 4414) exited]
+[Thread 0x7f48036fe6c0 (LWP 4295) exited]
+[Thread 0x7f48046ff6c0 (LWP 4296) exited]
+[Thread 0x7f48013356c0 (LWP 4297) exited]
+[Thread 0x7f47fe71a6c0 (LWP 4298) exited]
+[Thread 0x7f47fc3516c0 (LWP 4308) exited]
+[Thread 0x7f47fb3506c0 (LWP 4309) exited]
+[Thread 0x7f47f55106c0 (LWP 4311) exited]
+[Thread 0x7f47f65116c0 (LWP 4310) exited]
+[New Thread 0x7f481319b6c0 (LWP 4475)]
+[Thread 0x7f480d5ec6c0 (LWP 4291) exited]
+[Thread 0x7f481359d6c0 (LWP 4333) exited]
+[Thread 0x7f48125b66c0 (LWP 4332) exited]
+[Thread 0x7f48127b76c0 (LWP 4294) exited]
+[Thread 0x7f48129b86c0 (LWP 4293) exited]
+[Thread 0x7f4812bb96c0 (LWP 4292) exited]
+[New Thread 0x7f47f55106c0 (LWP 4476)]
+[New Thread 0x7f48046ff6c0 (LWP 4477)]
+[New Thread 0x7f48036fe6c0 (LWP 4478)]
+[New Thread 0x7f48026fd6c0 (LWP 4479)]
+[New Thread 0x7f48016fc6c0 (LWP 4480)]
+[New Thread 0x7f47ff0fe6c0 (LWP 4481)]
+[New Thread 0x7f47fe0fd6c0 (LWP 4482)]
+[New Thread 0x7f47fd0fc6c0 (LWP 4483)]
+[Thread 0x7f48016fc6c0 (LWP 4480) exited]
+[Thread 0x7f47ff0fe6c0 (LWP 4481) exited]
+[Thread 0x7f47fe0fd6c0 (LWP 4482) exited]
+[Thread 0x7f47fd0fc6c0 (LWP 4483) exited]
+[New Thread 0x7f481359d6c0 (LWP 4517)]
+[New Thread 0x7f48125b66c0 (LWP 4527)]
+[New Thread 0x7f480d5ec6c0 (LWP 4528)]
+[New Thread 0x7f480cbe76c0 (LWP 4529)]
+[New Thread 0x7f47fd0fc6c0 (LWP 4530)]
+[New Thread 0x7f47fe0fd6c0 (LWP 4531)]
+[New Thread 0x7f47ff0fe6c0 (LWP 4532)]
+[New Thread 0x7f47fad336c0 (LWP 4533)]
+[New Thread 0x7f47f3b2b6c0 (LWP 4543)]
+[New Thread 0x7f47f2b2a6c0 (LWP 4544)]
+[New Thread 0x7f47f1b296c0 (LWP 4545)]
+[New Thread 0x7f47f0b286c0 (LWP 4546)]
+[Thread 0x7f47f2b2a6c0 (LWP 4544) exited]
+[Thread 0x7f47f3b2b6c0 (LWP 4543) exited]
+[Thread 0x7f47f0b286c0 (LWP 4546) exited]
+[Thread 0x7f47f1b296c0 (LWP 4545) exited]
+[New Thread 0x7f47f0b286c0 (LWP 4547)]
+[New Thread 0x7f47f1b296c0 (LWP 4548)]
+[New Thread 0x7f47f3b2b6c0 (LWP 4549)]
+[New Thread 0x7f47f2b2a6c0 (LWP 4550)]
+[New Thread 0x7f480c9e66c0 (LWP 4561)]
+[New Thread 0x7f480c7e56c0 (LWP 4572)]
+[New Thread 0x7f48072a06c0 (LWP 4610)]
+[New Thread 0x7f48016fc6c0 (LWP 4611)]
+[New Thread 0x7f47ef1436c0 (LWP 4612)]
+[New Thread 0x7f47ee1426c0 (LWP 4613)]
+[Thread 0x7f48072a06c0 (LWP 4610) exited]
+[Thread 0x7f48016fc6c0 (LWP 4611) exited]
+[Thread 0x7f47ef1436c0 (LWP 4612) exited]
+[Thread 0x7f47ee1426c0 (LWP 4613) exited]
+[New Thread 0x7f47ee1426c0 (LWP 4653)]
+[New Thread 0x7f47ef1436c0 (LWP 4654)]
+[New Thread 0x7f48072a06c0 (LWP 4655)]
+[New Thread 0x7f48016fc6c0 (LWP 4656)]
+[Thread 0x7f47ee1426c0 (LWP 4653) exited]
+[Thread 0x7f48072a06c0 (LWP 4655) exited]
+[Thread 0x7f47ef1436c0 (LWP 4654) exited]
+[Thread 0x7f48016fc6c0 (LWP 4656) exited]
+[New Thread 0x7f48016fc6c0 (LWP 4723)]
+[New Thread 0x7f48072a06c0 (LWP 4724)]
+[New Thread 0x7f47ef1436c0 (LWP 4725)]
+[New Thread 0x7f47ee1426c0 (LWP 4726)]
+[Thread 0x7f47ee1426c0 (LWP 4726) exited]
+[Thread 0x7f47ef1436c0 (LWP 4725) exited]
+[Thread 0x7f48072a06c0 (LWP 4724) exited]
+[Thread 0x7f48016fc6c0 (LWP 4723) exited]
+[New Thread 0x7f48123446c0 (LWP 4765)]
+[New Thread 0x7f47ee1426c0 (LWP 4775)]
+[New Thread 0x7f47ef1436c0 (LWP 4776)]
+[New Thread 0x7f48072a06c0 (LWP 4777)]
+[New Thread 0x7f48016fc6c0 (LWP 4778)]
+[New Thread 0x7f47ed1416c0 (LWP 4779)]
+[New Thread 0x7f47ec1406c0 (LWP 4780)]
+[New Thread 0x7f47eb13f6c0 (LWP 4781)]
+[New Thread 0x7f47ea13e6c0 (LWP 4796)]
+[New Thread 0x7f47e913d6c0 (LWP 4797)]
+[New Thread 0x7f47e813c6c0 (LWP 4798)]
+[New Thread 0x7f47e713b6c0 (LWP 4800)]
+[New Thread 0x7f47e613a6c0 (LWP 4801)]
+[New Thread 0x7f47e51396c0 (LWP 4802)]
+[Thread 0x7f47ef1436c0 (LWP 4776) exited]
+[Thread 0x7f47ee1426c0 (LWP 4775) exited]
+[Thread 0x7f48072a06c0 (LWP 4777) exited]
+[New Thread 0x7f48072a06c0 (LWP 4812)]
+[New Thread 0x7f47ef1436c0 (LWP 4813)]
+[New Thread 0x7f47ee1426c0 (LWP 4814)]
+[Thread 0x7f47ea13e6c0 (LWP 4796) exited]
+[Thread 0x7f47e813c6c0 (LWP 4798) exited]
+[Thread 0x7f47e913d6c0 (LWP 4797) exited]
+[Thread 0x7f47e713b6c0 (LWP 4800) exited]
+[Thread 0x7f47e613a6c0 (LWP 4801) exited]
+[Thread 0x7f47e51396c0 (LWP 4802) exited]
+[Thread 0x7f48072a06c0 (LWP 4812) exited]
+[Thread 0x7f47ef1436c0 (LWP 4813) exited]
+[Thread 0x7f47ee1426c0 (LWP 4814) exited]
+[New Thread 0x7f4811df16c0 (LWP 5028)]
+[Thread 0x7f480d3eb6c0 (LWP 3474) exited]
+[New Thread 0x7f47ee1426c0 (LWP 5044)]
+[New Thread 0x7f47ef1436c0 (LWP 5045)]
+[New Thread 0x7f48072a06c0 (LWP 5046)]
+[New Thread 0x7f47ea13e6c0 (LWP 5047)]
+[Thread 0x7f47ef1436c0 (LWP 5045) exited]
+[Thread 0x7f47ee1426c0 (LWP 5044) exited]
+[Thread 0x7f48072a06c0 (LWP 5046) exited]
+[Thread 0x7f47ea13e6c0 (LWP 5047) exited]
+[Thread 0x7f48372ab6c0 (LWP 3029) exited]
+[Thread 0x7f484e2c26c0 (LWP 3006) exited]
+[Thread 0x7f485c2d06c0 (LWP 2992) exited]
+[Thread 0x7f48562ca6c0 (LWP 2998) exited]
+[Thread 0x7f48572cb6c0 (LWP 2997) exited]
+[Thread 0x7f48452b96c0 (LWP 3015) exited]
+[Thread 0x7f483f2b36c0 (LWP 3021) exited]
+[Thread 0x7f48542c86c0 (LWP 3000) exited]
+[Thread 0x7f482629a6c0 (LWP 3046) exited]
+[Thread 0x7f484f2c36c0 (LWP 3005) exited]
+[Thread 0x7f482829c6c0 (LWP 3044) exited]
+[Thread 0x7f48362aa6c0 (LWP 3030) exited]
+[Thread 0x7f48302a46c0 (LWP 3036) exited]
+[Thread 0x7f49371f76c0 (LWP 2985) exited]
+[Thread 0x7f485b2cf6c0 (LWP 2993) exited]
+[Thread 0x7f484b2bf6c0 (LWP 3009) exited]
+[Thread 0x7f48422b66c0 (LWP 3018) exited]
+[Thread 0x7f483a2ae6c0 (LWP 3026) exited]
+[Thread 0x7f485d2d16c0 (LWP 2991) exited]
+[Thread 0x7f48522c66c0 (LWP 3002) exited]
+[Thread 0x7f49361f66c0 (LWP 2984) exited]
+[Thread 0x7f48462ba6c0 (LWP 3014) exited]
+[Thread 0x7f48322a66c0 (LWP 3034) exited]
+[Thread 0x7f482a29e6c0 (LWP 3042) exited]
+[Thread 0x7f482c2a06c0 (LWP 3040) exited]
+[Thread 0x7f48402b46c0 (LWP 3020) exited]
+[Thread 0x7f48532c76c0 (LWP 3001) exited]
+[New Thread 0x7f49368136c0 (LWP 5366)]
+
+Thread 216 "RenderThread" received signal SIGSEGV, Segmentation fault.
+[Switching to Thread 0x7f47fe0fd6c0 (LWP 4531)]
+0x00005583b58b0d4d in ?? ()
+Signal        Stop	Print	Pass to program	Description
+SIGSEGV       Yes	Yes	Yes		Segmentation fault
+#0  0x00005583b58b0d4d in ?? ()
+#1  0x024b024c024c024d in ?? ()
+#2  0x024c024c024d024d in ?? ()
+#3  0xfffefffffffeffff in ?? ()
+#4  0x0000000000000000 in ?? ()
+rax            0x5583b726f110      94024201859344
+rbx            0x1                 1
+rcx            0x5583a7f2c010      94023946780688
+rdx            0x42d042e0          1120944864
+rsi            0x2                 2
+rdi            0x5583b6d9a010      94024196792336
+rbp            0x30                0x30
+rsp            0x7f47fe0fb690      0x7f47fe0fb690
+r8             0xf                 15
+r9             0x2                 2
+r10            0xf                 15
+r11            0x20                32
+r12            0x2                 2
+r13            0x0                 0
+r14            0x3                 3
+r15            0xf                 15
+rip            0x5583b58b0d4d      0x5583b58b0d4d
+eflags         0x10212             [ AF IF RF ]
+cs             0x33                51
+ss             0x2b                43
+ds             0x0                 0
+es             0x0                 0
+fs             0x0                 0
+gs             0x0                 0
+pl3_ssp        <unavailable>
+fs_base        0x7f47fe0fd6c0      139947181856448
+gs_base        0x0                 0
+=> 0x5583b58b0d4d:	movdqu (%rax,%rdx,1),%xmm0
+   0x5583b58b0d52:	pshufd $0x55,%xmm0,%xmm1
+   0x5583b58b0d57:	pand   %xmm7,%xmm1
+   0x5583b58b0d5b:	pshufd $0x0,%xmm0,%xmm2
+   0x5583b58b0d60:	pand   %xmm7,%xmm2
+   0x5583b58b0d64:	movdqa %xmm7,%xmm4
+
+Thread 263 (Thread 0x7f49368136c0 (LWP 5366) "RenderThread"):
+#0  __syscall_cancel_arch () at ../sysdeps/unix/sysv/linux/x86_64/syscall_cancel.S:56
+#1  0x00007f49520a83bc in __internal_syscall_cancel (a1=a1@entry=94023879255752, a2=<optimized out>, a3=a3@entry=2278781760, a4=a4@entry=0, a5=a5@entry=0, a6=a6@entry=4294967295, nr=202) at ./nptl/cancellation.c:49
+#2  0x00007f49520a8797 in __futex_abstimed_wait_common64 (private=0, futex_word=0x5583a3ec66c8, expected=2278781760, op=393, abstime=0x0, cancel=true) at ./nptl/futex-internal.c:57
+#3  __futex_abstimed_wait_common (futex_word=0x5583a3ec66c8, expected=2278781760, clockid=0, abstime=0x0, private=0, cancel=true) at ./nptl/futex-internal.c:87
+#4  __GI___futex_abstimed_wait_cancelable64 (futex_word=futex_word@entry=0x5583a3ec66c8, expected=expected@entry=0, clockid=clockid@entry=0, abstime=abstime@entry=0x0, private=private@entry=0) at ./nptl/futex-internal.c:139
+#5  0x00007f49520ab207 in __pthread_cond_wait_common (cond=<optimized out>, mutex=0x5583a3ec6620, clockid=0, abstime=0x0) at ./nptl/pthread_cond_wait.c:421
+#6  ___pthread_cond_wait (cond=<optimized out>, mutex=0x5583a3ec6620) at ./nptl/pthread_cond_wait.c:453
+#7  0x00007f494732a42b in gfxstream::host::RenderThread::main() () from /usr/local/lib/android/sdk/emulator/lib64/libgfxstream_backend.so
+
+Thread 258 (Thread 0x7f4811df16c0 (LWP 5028) "RenderThread"):
+#0  __syscall_cancel_arch () at ../sysdeps/unix/sysv/linux/x86_64/syscall_cancel.S:56
+#1  0x00007f49520a83bc in __internal_syscall_cancel (a1=a1@entry=94024128901340, a2=<optimized out>, a3=a3@entry=1432544580, a4=a4@entry=0, a5=a5@entry=0, a6=a6@entry=4294967295, nr=202) at ./nptl/cancellation.c:49
+#2  0x00007f49520a8797 in __futex_abstimed_wait_common64 (private=0, futex_word=0x5583b2cdb0dc, expected=1432544580, op=393, abstime=0x0, cancel=true) at ./nptl/futex-internal.c:57
+#3  __futex_abstimed_wait_common (futex_word=0x5583b2cdb0dc, expected=1432544580, clockid=0, abstime=0x0, private=0, cancel=true) at ./nptl/futex-internal.c:87
+#4  __GI___futex_abstimed_wait_cancelable64 (futex_word=futex_word@entry=0x5583b2cdb0dc, expected=expected@entry=61, clockid=clockid@entry=0, abstime=abstime@entry=0x0, private=private@entry=0) at ./nptl/futex-internal.c:139
+#5  0x00007f49520ab207 in __pthread_cond_wait_common (cond=<optimized out>, mutex=0x5583b2cdb028, clockid=0, abstime=0x0) at ./nptl/pthread_cond_wait.c:421
+#6  ___pthread_cond_wait (cond=<optimized out>, mutex=0x5583b2cdb028) at ./nptl/pthread_cond_wait.c:453
+#7  0x00007f494732571d in gfxstream::host::RenderChannelImpl::readFromGuest(gfxstream::SmallFixedVector<char, 512ul>*, bool) () from /usr/local/lib/android/sdk/emulator/lib64/libgfxstream_backend.so
+
+Thread 248 (Thread 0x7f47eb13f6c0 (LWP 4781) "qemu-system-x86"):
+#0  __syscall_cancel_arch () at ../sysdeps/unix/sysv/linux/x86_64/syscall_cancel.S:56
+#1  0x00007f49520a83bc in __internal_syscall_cancel (a1=a1@entry=94023967053088, a2=<optimized out>, a3=a3@entry=2, a4=a4@entry=0, a5=a5@entry=0, a6=a6@entry=4294967295, nr=202) at ./nptl/cancellation.c:49
+#2  0x00007f49520a8797 in __futex_abstimed_wait_common64 (private=0, futex_word=0x5583a9281520, expected=2, op=393, abstime=0x0, cancel=true) at ./nptl/futex-internal.c:57
+#3  __futex_abstimed_wait_common (futex_word=0x5583a9281520, expected=2, clockid=0, abstime=0x0, private=0, cancel=true) at ./nptl/futex-internal.c:87
+#4  __GI___futex_abstimed_wait_cancelable64 (futex_word=futex_word@entry=0x5583a9281520, expected=expected@entry=34, clockid=clockid@entry=0, abstime=abstime@entry=0x0, private=private@entry=0) at ./nptl/futex-internal.c:139
+#5  0x00007f49520ab207 in __pthread_cond_wait_common (cond=<optimized out>, mutex=0x5583a9281530, clockid=0, abstime=0x0) at ./nptl/pthread_cond_wait.c:421
+#6  ___pthread_cond_wait (cond=<optimized out>, mutex=0x5583a9281530) at ./nptl/pthread_cond_wait.c:453
+#7  0x00007f493ecd4a9e in ?? () from /usr/local/lib/android/sdk/emulator/lib64/gles_swiftshader/libGLESv2.so
+
+Thread 247 (Thread 0x7f47ec1406c0 (LWP 4780) "qemu-system-x86"):
+#0  __syscall_cancel_arch () at ../sysdeps/unix/sysv/linux/x86_64/syscall_cancel.S:56
+#1  0x00007f49520a83bc in __internal_syscall_cancel (a1=a1@entry=94023967051748, a2=<optimized out>, a3=a3@entry=2, a4=a4@entry=0, a5=a5@entry=0, a6=a6@entry=4294967295, nr=202) at ./nptl/cancellation.c:49
+#2  0x00007f49520a8797 in __futex_abstimed_wait_common64 (private=0, futex_word=0x5583a9280fe4, expected=2, op=393, abstime=0x0, cancel=true) at ./nptl/futex-internal.c:57
+#3  __futex_abstimed_wait_common (futex_word=0x5583a9280fe4, expected=2, clockid=0, abstime=0x0, private=0, cancel=true) at ./nptl/futex-internal.c:87
+#4  __GI___futex_abstimed_wait_cancelable64 (futex_word=futex_word@entry=0x5583a9280fe4, expected=expected@entry=33, clockid=clockid@entry=0, abstime=abstime@entry=0x0, private=private@entry=0) at ./nptl/futex-internal.c:139
+#5  0x00007f49520ab207 in __pthread_cond_wait_common (cond=<optimized out>, mutex=0x5583a9280ff0, clockid=0, abstime=0x0) at ./nptl/pthread_cond_wait.c:421
+#6  ___pthread_cond_wait (cond=<optimized out>, mutex=0x5583a9280ff0) at ./nptl/pthread_cond_wait.c:453
+#7  0x00007f493ecd4a9e in ?? () from /usr/local/lib/android/sdk/emulator/lib64/gles_swiftshader/libGLESv2.so
+
+Thread 246 (Thread 0x7f47ed1416c0 (LWP 4779) "qemu-system-x86"):
+#0  __syscall_cancel_arch () at ../sysdeps/unix/sysv/linux/x86_64/syscall_cancel.S:56
+#1  0x00007f49520a83bc in __internal_syscall_cancel (a1=a1@entry=94023967050400, a2=<optimized out>, a3=a3@entry=2, a4=a4@entry=0, a5=a5@entry=0, a6=a6@entry=4294967295, nr=202) at ./nptl/cancellation.c:49
+#2  0x00007f49520a8797 in __futex_abstimed_wait_common64 (private=0, futex_word=0x5583a9280aa0, expected=2, op=393, abstime=0x0, cancel=true) at ./nptl/futex-internal.c:57
+#3  __futex_abstimed_wait_common (futex_word=0x5583a9280aa0, expected=2, clockid=0, abstime=0x0, private=0, cancel=true) at ./nptl/futex-internal.c:87
+#4  __GI___futex_abstimed_wait_cancelable64 (futex_word=futex_word@entry=0x5583a9280aa0, expected=expected@entry=34, clockid=clockid@entry=0, abstime=abstime@entry=0x0, private=private@entry=0) at ./nptl/futex-internal.c:139
+#5  0x00007f49520ab207 in __pthread_cond_wait_common (cond=<optimized out>, mutex=0x5583a9280ab0, clockid=0, abstime=0x0) at ./nptl/pthread_cond_wait.c:421
+#6  ___pthread_cond_wait (cond=<optimized out>, mutex=0x5583a9280ab0) at ./nptl/pthread_cond_wait.c:453
+#7  0x00007f493ecd4a9e in ?? () from /usr/local/lib/android/sdk/emulator/lib64/gles_swiftshader/libGLESv2.so
+
+Thread 245 (Thread 0x7f48016fc6c0 (LWP 4778) "qemu-system-x86"):
+#0  __syscall_cancel_arch () at ../sysdeps/unix/sysv/linux/x86_64/syscall_cancel.S:56
+#1  0x00007f49520a83bc in __internal_syscall_cancel (a1=a1@entry=94023967048672, a2=<optimized out>, a3=a3@entry=2, a4=a4@entry=0, a5=a5@entry=0, a6=a6@entry=4294967295, nr=202) at ./nptl/cancellation.c:49
+#2  0x00007f49520a8797 in __futex_abstimed_wait_common64 (private=0, futex_word=0x5583a92803e0, expected=2, op=393, abstime=0x0, cancel=true) at ./nptl/futex-internal.c:57
+#3  __futex_abstimed_wait_common (futex_word=0x5583a92803e0, expected=2, clockid=0, abstime=0x0, private=0, cancel=true) at ./nptl/futex-internal.c:87
+#4  __GI___futex_abstimed_wait_cancelable64 (futex_word=futex_word@entry=0x5583a92803e0, expected=expected@entry=32, clockid=clockid@entry=0, abstime=abstime@entry=0x0, private=private@entry=0) at ./nptl/futex-internal.c:139
+#5  0x00007f49520ab207 in __pthread_cond_wait_common (cond=<optimized out>, mutex=0x5583a92803f0, clockid=0, abstime=0x0) at ./nptl/pthread_cond_wait.c:421
+#6  ___pthread_cond_wait (cond=<optimized out>, mutex=0x5583a92803f0) at ./nptl/pthread_cond_wait.c:453
+#7  0x00007f493ecd4a9e in ?? () from /usr/local/lib/android/sdk/emulator/lib64/gles_swiftshader/libGLESv2.so
+
+Thread 241 (Thread 0x7f48123446c0 (LWP 4765) "RenderThread"):
+#0  __syscall_cancel_arch () at ../sysdeps/unix/sysv/linux/x86_64/syscall_cancel.S:56
+#1  0x00007f49520a83bc in __internal_syscall_cancel (a1=a1@entry=94024129460636, a2=<optimized out>, a3=a3@entry=1432544580, a4=a4@entry=0, a5=a5@entry=0, a6=a6@entry=4294967295, nr=202) at ./nptl/cancellation.c:49
+#2  0x00007f49520a8797 in __futex_abstimed_wait_common64 (private=0, futex_word=0x5583b2d6399c, expected=1432544580, op=393, abstime=0x0, cancel=true) at ./nptl/futex-internal.c:57
+#3  __futex_abstimed_wait_common (futex_word=0x5583b2d6399c, expected=1432544580, clockid=0, abstime=0x0, private=0, cancel=true) at ./nptl/futex-internal.c:87
+#4  __GI___futex_abstimed_wait_cancelable64 (futex_word=futex_word@entry=0x5583b2d6399c, expected=expected@entry=0, clockid=clockid@entry=0, abstime=abstime@entry=0x0, private=private@entry=0) at ./nptl/futex-internal.c:139
+#5  0x00007f49520ab207 in __pthread_cond_wait_common (cond=<optimized out>, mutex=0x5583b2d638e8, clockid=0, abstime=0x0) at ./nptl/pthread_cond_wait.c:421
+#6  ___pthread_cond_wait (cond=<optimized out>, mutex=0x5583b2d638e8) at ./nptl/pthread_cond_wait.c:453
+#7  0x00007f494732571d in gfxstream::host::RenderChannelImpl::readFromGuest(gfxstream::SmallFixedVector<char, 512ul>*, bool) () from /usr/local/lib/android/sdk/emulator/lib64/libgfxstream_backend.so
+
+Thread 228 (Thread 0x7f480c7e56c0 (LWP 4572) "RenderThread"):
+#0  __syscall_cancel_arch () at ../sysdeps/unix/sysv/linux/x86_64/syscall_cancel.S:56
+#1  0x00007f49520a83bc in __internal_syscall_cancel (a1=a1@entry=94024128904028, a2=<optimized out>, a3=a3@entry=1432590236, a4=a4@entry=0, a5=a5@entry=0, a6=a6@entry=4294967295, nr=202) at ./nptl/cancellation.c:49
+#2  0x00007f49520a8797 in __futex_abstimed_wait_common64 (private=0, futex_word=0x5583b2cdbb5c, expected=1432590236, op=393, abstime=0x0, cancel=true) at ./nptl/futex-internal.c:57
+#3  __futex_abstimed_wait_common (futex_word=0x5583b2cdbb5c, expected=1432590236, clockid=0, abstime=0x0, private=0, cancel=true) at ./nptl/futex-internal.c:87
+#4  __GI___futex_abstimed_wait_cancelable64 (futex_word=futex_word@entry=0x5583b2cdbb5c, expected=expected@entry=159, clockid=clockid@entry=0, abstime=abstime@entry=0x0, private=private@entry=0) at ./nptl/futex-internal.c:139
+#5  0x00007f49520ab207 in __pthread_cond_wait_common (cond=<optimized out>, mutex=0x5583b2cdbaa8, clockid=0, abstime=0x0) at ./nptl/pthread_cond_wait.c:421
+#6  ___pthread_cond_wait (cond=<optimized out>, mutex=0x5583b2cdbaa8) at ./nptl/pthread_cond_wait.c:453
+#7  0x00007f494732571d in gfxstream::host::RenderChannelImpl::readFromGuest(gfxstream::SmallFixedVector<char, 512ul>*, bool) () from /usr/local/lib/android/sdk/emulator/lib64/libgfxstream_backend.so
+
+Thread 227 (Thread 0x7f480c9e66c0 (LWP 4561) "RenderThread"):
+#0  __syscall_cancel_arch () at ../sysdeps/unix/sysv/linux/x86_64/syscall_cancel.S:56
+#1  0x00007f49520a83bc in __internal_syscall_cancel (a1=a1@entry=94023882927900, a2=<optimized out>, a3=a3@entry=1432590236, a4=a4@entry=0, a5=a5@entry=0, a6=a6@entry=4294967295, nr=202) at ./nptl/cancellation.c:49
+#2  0x00007f49520a8797 in __futex_abstimed_wait_common64 (private=0, futex_word=0x5583a4246f1c, expected=1432590236, op=393, abstime=0x0, cancel=true) at ./nptl/futex-internal.c:57
+#3  __futex_abstimed_wait_common (futex_word=0x5583a4246f1c, expected=1432590236, clockid=0, abstime=0x0, private=0, cancel=true) at ./nptl/futex-internal.c:87
+#4  __GI___futex_abstimed_wait_cancelable64 (futex_word=futex_word@entry=0x5583a4246f1c, expected=expected@entry=27, clockid=clockid@entry=0, abstime=abstime@entry=0x0, private=private@entry=0) at ./nptl/futex-internal.c:139
+#5  0x00007f49520ab207 in __pthread_cond_wait_common (cond=<optimized out>, mutex=0x5583a4246e68, clockid=0, abstime=0x0) at ./nptl/pthread_cond_wait.c:421
+#6  ___pthread_cond_wait (cond=<optimized out>, mutex=0x5583a4246e68) at ./nptl/pthread_cond_wait.c:453
+#7  0x00007f494732571d in gfxstream::host::RenderChannelImpl::readFromGuest(gfxstream::SmallFixedVector<char, 512ul>*, bool) () from /usr/local/lib/android/sdk/emulator/lib64/libgfxstream_backend.so
+
+Thread 226 (Thread 0x7f47f2b2a6c0 (LWP 4550) "RenderThread"):
+#0  __syscall_cancel_arch () at ../sysdeps/unix/sysv/linux/x86_64/syscall_cancel.S:56
+#1  0x00007f49520a83bc in __internal_syscall_cancel (a1=a1@entry=94024011628164, a2=<optimized out>, a3=a3@entry=2, a4=a4@entry=0, a5=a5@entry=0, a6=a6@entry=4294967295, nr=202) at ./nptl/cancellation.c:49
+#2  0x00007f49520a8797 in __futex_abstimed_wait_common64 (private=0, futex_word=0x5583abd03e84, expected=2, op=393, abstime=0x0, cancel=true) at ./nptl/futex-internal.c:57
+#3  __futex_abstimed_wait_common (futex_word=0x5583abd03e84, expected=2, clockid=0, abstime=0x0, private=0, cancel=true) at ./nptl/futex-internal.c:87
+#4  __GI___futex_abstimed_wait_cancelable64 (futex_word=futex_word@entry=0x5583abd03e84, expected=expected@entry=59, clockid=clockid@entry=0, abstime=abstime@entry=0x0, private=private@entry=0) at ./nptl/futex-internal.c:139
+#5  0x00007f49520ab207 in __pthread_cond_wait_common (cond=<optimized out>, mutex=0x5583abd03e90, clockid=0, abstime=0x0) at ./nptl/pthread_cond_wait.c:421
+#6  ___pthread_cond_wait (cond=<optimized out>, mutex=0x5583abd03e90) at ./nptl/pthread_cond_wait.c:453
+#7  0x00007f493ecd4a9e in ?? () from /usr/local/lib/android/sdk/emulator/lib64/gles_swiftshader/libGLESv2.so
+
+Thread 225 (Thread 0x7f47f3b2b6c0 (LWP 4549) "RenderThread"):
+#0  __syscall_cancel_arch () at ../sysdeps/unix/sysv/linux/x86_64/syscall_cancel.S:56
+#1  0x00007f49520a83bc in __internal_syscall_cancel (a1=a1@entry=94024012598116, a2=<optimized out>, a3=a3@entry=2, a4=a4@entry=0, a5=a5@entry=0, a6=a6@entry=4294967295, nr=202) at ./nptl/cancellation.c:49
+#2  0x00007f49520a8797 in __futex_abstimed_wait_common64 (private=0, futex_word=0x5583abdf0b64, expected=2, op=393, abstime=0x0, cancel=true) at ./nptl/futex-internal.c:57
+#3  __futex_abstimed_wait_common (futex_word=0x5583abdf0b64, expected=2, clockid=0, abstime=0x0, private=0, cancel=true) at ./nptl/futex-internal.c:87
+#4  __GI___futex_abstimed_wait_cancelable64 (futex_word=futex_word@entry=0x5583abdf0b64, expected=expected@entry=59, clockid=clockid@entry=0, abstime=abstime@entry=0x0, private=private@entry=0) at ./nptl/futex-internal.c:139
+#5  0x00007f49520ab207 in __pthread_cond_wait_common (cond=<optimized out>, mutex=0x5583abdf0b70, clockid=0, abstime=0x0) at ./nptl/pthread_cond_wait.c:421
+#6  ___pthread_cond_wait (cond=<optimized out>, mutex=0x5583abdf0b70) at ./nptl/pthread_cond_wait.c:453
+#7  0x00007f493ecd4a9e in ?? () from /usr/local/lib/android/sdk/emulator/lib64/gles_swiftshader/libGLESv2.so
+
+Thread 224 (Thread 0x7f47f1b296c0 (LWP 4548) "RenderThread"):
+#0  __syscall_cancel_arch () at ../sysdeps/unix/sysv/linux/x86_64/syscall_cancel.S:56
+#1  0x00007f49520a83bc in __internal_syscall_cancel (a1=a1@entry=94024010543460, a2=<optimized out>, a3=a3@entry=2, a4=a4@entry=0, a5=a5@entry=0, a6=a6@entry=4294967295, nr=202) at ./nptl/cancellation.c:49
+#2  0x00007f49520a8797 in __futex_abstimed_wait_common64 (private=0, futex_word=0x5583abbfb164, expected=2, op=393, abstime=0x0, cancel=true) at ./nptl/futex-internal.c:57
+#3  __futex_abstimed_wait_common (futex_word=0x5583abbfb164, expected=2, clockid=0, abstime=0x0, private=0, cancel=true) at ./nptl/futex-internal.c:87
+#4  __GI___futex_abstimed_wait_cancelable64 (futex_word=futex_word@entry=0x5583abbfb164, expected=expected@entry=57, clockid=clockid@entry=0, abstime=abstime@entry=0x0, private=private@entry=0) at ./nptl/futex-internal.c:139
+#5  0x00007f49520ab207 in __pthread_cond_wait_common (cond=<optimized out>, mutex=0x5583abbfb170, clockid=0, abstime=0x0) at ./nptl/pthread_cond_wait.c:421
+#6  ___pthread_cond_wait (cond=<optimized out>, mutex=0x5583abbfb170) at ./nptl/pthread_cond_wait.c:453
+#7  0x00007f493ecd4a9e in ?? () from /usr/local/lib/android/sdk/emulator/lib64/gles_swiftshader/libGLESv2.so
+
+Thread 223 (Thread 0x7f47f0b286c0 (LWP 4547) "RenderThread"):
+#0  __syscall_cancel_arch () at ../sysdeps/unix/sysv/linux/x86_64/syscall_cancel.S:56
+#1  0x00007f49520a83bc in __internal_syscall_cancel (a1=a1@entry=94024010544804, a2=<optimized out>, a3=a3@entry=2, a4=a4@entry=0, a5=a5@entry=0, a6=a6@entry=4294967295, nr=202) at ./nptl/cancellation.c:49
+#2  0x00007f49520a8797 in __futex_abstimed_wait_common64 (private=0, futex_word=0x5583abbfb6a4, expected=2, op=393, abstime=0x0, cancel=true) at ./nptl/futex-internal.c:57
+#3  __futex_abstimed_wait_common (futex_word=0x5583abbfb6a4, expected=2, clockid=0, abstime=0x0, private=0, cancel=true) at ./nptl/futex-internal.c:87
+#4  __GI___futex_abstimed_wait_cancelable64 (futex_word=futex_word@entry=0x5583abbfb6a4, expected=expected@entry=53, clockid=clockid@entry=0, abstime=abstime@entry=0x0, private=private@entry=0) at ./nptl/futex-internal.c:139
+#5  0x00007f49520ab207 in __pthread_cond_wait_common (cond=<optimized out>, mutex=0x5583abbfb6b0, clockid=0, abstime=0x0) at ./nptl/pthread_cond_wait.c:421
+#6  ___pthread_cond_wait (cond=<optimized out>, mutex=0x5583abbfb6b0) at ./nptl/pthread_cond_wait.c:453
+#7  0x00007f493ecd4a9e in ?? () from /usr/local/lib/android/sdk/emulator/lib64/gles_swiftshader/libGLESv2.so
+
+Thread 218 (Thread 0x7f47fad336c0 (LWP 4533) "RenderThread"):
+#0  0x00005583b58b1b94 in ?? ()
+#1  0x0437043804370438 in ?? ()
+#2  0x0438043804380438 in ?? ()
+#3  0x0260026102610262 in ?? ()
+#4  0x0262026202630263 in ?? ()
+#5  0x0260026102620263 in ?? ()
+#6  0x0262026202640264 in ?? ()
+#7  0x0261026202620263 in ?? ()
+
+Thread 217 (Thread 0x7f47ff0fe6c0 (LWP 4532) "RenderThread"):
+#0  0x00005583b58b1c25 in ?? ()
+#1  0x0437043804370438 in ?? ()
+#2  0x0438043804380438 in ?? ()
+#3  0x01a201a301a301a4 in ?? ()
+#4  0x01a401a401a501a5 in ?? ()
+#5  0x01a201a301a301a4 in ?? ()
+#6  0x01a401a401a501a5 in ?? ()
+#7  0x01a301a401a401a5 in ?? ()
+
+Thread 216 (Thread 0x7f47fe0fd6c0 (LWP 4531) "RenderThread"):
+#0  0x00005583b58b0d4d in ?? ()
+#1  0x024b024c024c024d in ?? ()
+#2  0x024c024c024d024d in ?? ()
+#3  0xfffefffffffeffff in ?? ()
+#4  0x0000000000000000 in ?? ()
+
+Thread 215 (Thread 0x7f47fd0fc6c0 (LWP 4530) "RenderThread"):
+#0  0x00005583b58b1c87 in ?? ()
+#1  0x0437043804370438 in ?? ()
+#2  0x0438043804380438 in ?? ()
+#3  0x0195019601960197 in ?? ()
+#4  0x0197019701980198 in ?? ()
+#5  0x0195019601960197 in ?? ()
+#6  0x0197019701980198 in ?? ()
+#7  0x0195019601970198 in ?? ()
+
+Thread 214 (Thread 0x7f480cbe76c0 (LWP 4529) "RenderThread"):
+#0  __syscall_cancel_arch () at ../sysdeps/unix/sysv/linux/x86_64/syscall_cancel.S:56
+#1  0x00007f49520a83bc in __internal_syscall_cancel (a1=a1@entry=94023882926108, a2=<optimized out>, a3=a3@entry=1432544580, a4=a4@entry=0, a5=a5@entry=0, a6=a6@entry=4294967295, nr=202) at ./nptl/cancellation.c:49
+#2  0x00007f49520a8797 in __futex_abstimed_wait_common64 (private=0, futex_word=0x5583a424681c, expected=1432544580, op=393, abstime=0x0, cancel=true) at ./nptl/futex-internal.c:57
+#3  __futex_abstimed_wait_common (futex_word=0x5583a424681c, expected=1432544580, clockid=0, abstime=0x0, private=0, cancel=true) at ./nptl/futex-internal.c:87
+#4  __GI___futex_abstimed_wait_cancelable64 (futex_word=futex_word@entry=0x5583a424681c, expected=expected@entry=0, clockid=clockid@entry=0, abstime=abstime@entry=0x0, private=private@entry=0) at ./nptl/futex-internal.c:139
+#5  0x00007f49520ab207 in __pthread_cond_wait_common (cond=<optimized out>, mutex=0x5583a4246768, clockid=0, abstime=0x0) at ./nptl/pthread_cond_wait.c:421
+#6  ___pthread_cond_wait (cond=<optimized out>, mutex=0x5583a4246768) at ./nptl/pthread_cond_wait.c:453
+#7  0x00007f494732571d in gfxstream::host::RenderChannelImpl::readFromGuest(gfxstream::SmallFixedVector<char, 512ul>*, bool) () from /usr/local/lib/android/sdk/emulator/lib64/libgfxstream_backend.so
+
+Thread 213 (Thread 0x7f480d5ec6c0 (LWP 4528) "RenderThread"):
+#0  __syscall_cancel_arch () at ../sysdeps/unix/sysv/linux/x86_64/syscall_cancel.S:56
+#1  0x00007f49520a83bc in __internal_syscall_cancel (a1=a1@entry=94024128899996, a2=<optimized out>, a3=a3@entry=1432590236, a4=a4@entry=0, a5=a5@entry=0, a6=a6@entry=4294967295, nr=202) at ./nptl/cancellation.c:49
+#2  0x00007f49520a8797 in __futex_abstimed_wait_common64 (private=0, futex_word=0x5583b2cdab9c, expected=1432590236, op=393, abstime=0x0, cancel=true) at ./nptl/futex-internal.c:57
+#3  __futex_abstimed_wait_common (futex_word=0x5583b2cdab9c, expected=1432590236, clockid=0, abstime=0x0, private=0, cancel=true) at ./nptl/futex-internal.c:87
+#4  __GI___futex_abstimed_wait_cancelable64 (futex_word=futex_word@entry=0x5583b2cdab9c, expected=expected@entry=6895, clockid=clockid@entry=0, abstime=abstime@entry=0x0, private=private@entry=0) at ./nptl/futex-internal.c:139
+#5  0x00007f49520ab207 in __pthread_cond_wait_common (cond=<optimized out>, mutex=0x5583b2cdaae8, clockid=0, abstime=0x0) at ./nptl/pthread_cond_wait.c:421
+#6  ___pthread_cond_wait (cond=<optimized out>, mutex=0x5583b2cdaae8) at ./nptl/pthread_cond_wait.c:453
+#7  0x00007f494732571d in gfxstream::host::RenderChannelImpl::readFromGuest(gfxstream::SmallFixedVector<char, 512ul>*, bool) () from /usr/local/lib/android/sdk/emulator/lib64/libgfxstream_backend.so
+
+Thread 212 (Thread 0x7f48125b66c0 (LWP 4527) "RenderThread"):
+#0  0x00007f493ee12917 in ?? () from /usr/local/lib/android/sdk/emulator/lib64/gles_swiftshader/libGLESv2.so
+#1  0x00007f493ee04b94 in ?? () from /usr/local/lib/android/sdk/emulator/lib64/gles_swiftshader/libGLESv2.so
+#2  0x00007f493ee049f4 in ?? () from /usr/local/lib/android/sdk/emulator/lib64/gles_swiftshader/libGLESv2.so
+#3  0x00007f493ee55c77 in ?? () from /usr/local/lib/android/sdk/emulator/lib64/gles_swiftshader/libGLESv2.so
+#4  0x00007f493ee55eb8 in ?? () from /usr/local/lib/android/sdk/emulator/lib64/gles_swiftshader/libGLESv2.so
+#5  0x00007f493ee5602f in ?? () from /usr/local/lib/android/sdk/emulator/lib64/gles_swiftshader/libGLESv2.so
+#6  0x00007f493ee5638c in ?? () from /usr/local/lib/android/sdk/emulator/lib64/gles_swiftshader/libGLESv2.so
+#7  0x00007f493ed79adc in ?? () from /usr/local/lib/android/sdk/emulator/lib64/gles_swiftshader/libGLESv2.so
+
+Thread 211 (Thread 0x7f481359d6c0 (LWP 4517) "RenderThread"):
+#0  __syscall_cancel_arch () at ../sysdeps/unix/sysv/linux/x86_64/syscall_cancel.S:56
+#1  0x00007f49520a83bc in __internal_syscall_cancel (a1=a1@entry=94023882924312, a2=<optimized out>, a3=a3@entry=1432544580, a4=a4@entry=0, a5=a5@entry=0, a6=a6@entry=4294967295, nr=202) at ./nptl/cancellation.c:49
+#2  0x00007f49520a8797 in __futex_abstimed_wait_common64 (private=0, futex_word=0x5583a4246118, expected=1432544580, op=393, abstime=0x0, cancel=true) at ./nptl/futex-internal.c:57
+#3  __futex_abstimed_wait_common (futex_word=0x5583a4246118, expected=1432544580, clockid=0, abstime=0x0, private=0, cancel=true) at ./nptl/futex-internal.c:87
+#4  __GI___futex_abstimed_wait_cancelable64 (futex_word=futex_word@entry=0x5583a4246118, expected=expected@entry=228, clockid=clockid@entry=0, abstime=abstime@entry=0x0, private=private@entry=0) at ./nptl/futex-internal.c:139
+#5  0x00007f49520ab207 in __pthread_cond_wait_common (cond=<optimized out>, mutex=0x5583a4246068, clockid=0, abstime=0x0) at ./nptl/pthread_cond_wait.c:421
+#6  ___pthread_cond_wait (cond=<optimized out>, mutex=0x5583a4246068) at ./nptl/pthread_cond_wait.c:453
+#7  0x00007f494732571d in gfxstream::host::RenderChannelImpl::readFromGuest(gfxstream::SmallFixedVector<char, 512ul>*, bool) () from /usr/local/lib/android/sdk/emulator/lib64/libgfxstream_backend.so
+
+Thread 206 (Thread 0x7f48026fd6c0 (LWP 4479) "RenderThread"):
+#0  __syscall_cancel_arch () at ../sysdeps/unix/sysv/linux/x86_64/syscall_cancel.S:56
+#1  0x00007f49520a83bc in __internal_syscall_cancel (a1=a1@entry=94023945308068, a2=<optimized out>, a3=a3@entry=2, a4=a4@entry=0, a5=a5@entry=0, a6=a6@entry=4294967295, nr=202) at ./nptl/cancellation.c:49
+#2  0x00007f49520a8797 in __futex_abstimed_wait_common64 (private=0, futex_word=0x5583a7dc47a4, expected=2, op=393, abstime=0x0, cancel=true) at ./nptl/futex-internal.c:57
+#3  __futex_abstimed_wait_common (futex_word=0x5583a7dc47a4, expected=2, clockid=0, abstime=0x0, private=0, cancel=true) at ./nptl/futex-internal.c:87
+#4  __GI___futex_abstimed_wait_cancelable64 (futex_word=futex_word@entry=0x5583a7dc47a4, expected=expected@entry=0, clockid=clockid@entry=0, abstime=abstime@entry=0x0, private=private@entry=0) at ./nptl/futex-internal.c:139
+#5  0x00007f49520ab207 in __pthread_cond_wait_common (cond=<optimized out>, mutex=0x5583a7dc47b0, clockid=0, abstime=0x0) at ./nptl/pthread_cond_wait.c:421
+#6  ___pthread_cond_wait (cond=<optimized out>, mutex=0x5583a7dc47b0) at ./nptl/pthread_cond_wait.c:453
+#7  0x00007f493ecd4a9e in ?? () from /usr/local/lib/android/sdk/emulator/lib64/gles_swiftshader/libGLESv2.so
+
+Thread 205 (Thread 0x7f48036fe6c0 (LWP 4478) "RenderThread"):
+#0  __syscall_cancel_arch () at ../sysdeps/unix/sysv/linux/x86_64/syscall_cancel.S:56
+#1  0x00007f49520a83bc in __internal_syscall_cancel (a1=a1@entry=94023945307876, a2=<optimized out>, a3=a3@entry=2, a4=a4@entry=0, a5=a5@entry=0, a6=a6@entry=4294967295, nr=202) at ./nptl/cancellation.c:49
+#2  0x00007f49520a8797 in __futex_abstimed_wait_common64 (private=0, futex_word=0x5583a7dc46e4, expected=2, op=393, abstime=0x0, cancel=true) at ./nptl/futex-internal.c:57
+#3  __futex_abstimed_wait_common (futex_word=0x5583a7dc46e4, expected=2, clockid=0, abstime=0x0, private=0, cancel=true) at ./nptl/futex-internal.c:87
+#4  __GI___futex_abstimed_wait_cancelable64 (futex_word=futex_word@entry=0x5583a7dc46e4, expected=expected@entry=0, clockid=clockid@entry=0, abstime=abstime@entry=0x0, private=private@entry=0) at ./nptl/futex-internal.c:139
+#5  0x00007f49520ab207 in __pthread_cond_wait_common (cond=<optimized out>, mutex=0x5583a7dc46f0, clockid=0, abstime=0x0) at ./nptl/pthread_cond_wait.c:421
+#6  ___pthread_cond_wait (cond=<optimized out>, mutex=0x5583a7dc46f0) at ./nptl/pthread_cond_wait.c:453
+#7  0x00007f493ecd4a9e in ?? () from /usr/local/lib/android/sdk/emulator/lib64/gles_swiftshader/libGLESv2.so
+
+Thread 204 (Thread 0x7f48046ff6c0 (LWP 4477) "RenderThread"):
+#0  __syscall_cancel_arch () at ../sysdeps/unix/sysv/linux/x86_64/syscall_cancel.S:56
+#1  0x00007f49520a83bc in __internal_syscall_cancel (a1=a1@entry=94023945307204, a2=<optimized out>, a3=a3@entry=2, a4=a4@entry=0, a5=a5@entry=0, a6=a6@entry=4294967295, nr=202) at ./nptl/cancellation.c:49
+#2  0x00007f49520a8797 in __futex_abstimed_wait_common64 (private=0, futex_word=0x5583a7dc4444, expected=2, op=393, abstime=0x0, cancel=true) at ./nptl/futex-internal.c:57
+#3  __futex_abstimed_wait_common (futex_word=0x5583a7dc4444, expected=2, clockid=0, abstime=0x0, private=0, cancel=true) at ./nptl/futex-internal.c:87
+#4  __GI___futex_abstimed_wait_cancelable64 (futex_word=futex_word@entry=0x5583a7dc4444, expected=expected@entry=0, clockid=clockid@entry=0, abstime=abstime@entry=0x0, private=private@entry=0) at ./nptl/futex-internal.c:139
+#5  0x00007f49520ab207 in __pthread_cond_wait_common (cond=<optimized out>, mutex=0x5583a7dc4450, clockid=0, abstime=0x0) at ./nptl/pthread_cond_wait.c:421
+#6  ___pthread_cond_wait (cond=<optimized out>, mutex=0x5583a7dc4450) at ./nptl/pthread_cond_wait.c:453
+#7  0x00007f493ecd4a9e in ?? () from /usr/local/lib/android/sdk/emulator/lib64/gles_swiftshader/libGLESv2.so
+
+Thread 203 (Thread 0x7f47f55106c0 (LWP 4476) "RenderThread"):
+#0  __syscall_cancel_arch () at ../sysdeps/unix/sysv/linux/x86_64/syscall_cancel.S:56
+#1  0x00007f49520a83bc in __internal_syscall_cancel (a1=a1@entry=94023945288772, a2=<optimized out>, a3=a3@entry=2, a4=a4@entry=0, a5=a5@entry=0, a6=a6@entry=4294967295, nr=202) at ./nptl/cancellation.c:49
+#2  0x00007f49520a8797 in __futex_abstimed_wait_common64 (private=0, futex_word=0x5583a7dbfc44, expected=2, op=393, abstime=0x0, cancel=true) at ./nptl/futex-internal.c:57
+#3  __futex_abstimed_wait_common (futex_word=0x5583a7dbfc44, expected=2, clockid=0, abstime=0x0, private=0, cancel=true) at ./nptl/futex-internal.c:87
+#4  __GI___futex_abstimed_wait_cancelable64 (futex_word=futex_word@entry=0x5583a7dbfc44, expected=expected@entry=0, clockid=clockid@entry=0, abstime=abstime@entry=0x0, private=private@entry=0) at ./nptl/futex-internal.c:139
+#5  0x00007f49520ab207 in __pthread_cond_wait_common (cond=<optimized out>, mutex=0x5583a7dbfc50, clockid=0, abstime=0x0) at ./nptl/pthread_cond_wait.c:421
+#6  ___pthread_cond_wait (cond=<optimized out>, mutex=0x5583a7dbfc50) at ./nptl/pthread_cond_wait.c:453
+#7  0x00007f493ecd4a9e in ?? () from /usr/local/lib/android/sdk/emulator/lib64/gles_swiftshader/libGLESv2.so
+
+Thread 202 (Thread 0x7f481319b6c0 (LWP 4475) "RenderThread"):
+#0  __syscall_cancel_arch () at ../sysdeps/unix/sysv/linux/x86_64/syscall_cancel.S:56
+#1  0x00007f49520a83bc in __internal_syscall_cancel (a1=a1@entry=94023733006104, a2=<optimized out>, a3=a3@entry=1432590222, a4=a4@entry=0, a5=a5@entry=0, a6=a6@entry=4294967295, nr=202) at ./nptl/cancellation.c:49
+#2  0x00007f49520a8797 in __futex_abstimed_wait_common64 (private=0, futex_word=0x55839b34cf18, expected=1432590222, op=393, abstime=0x0, cancel=true) at ./nptl/futex-internal.c:57
+#3  __futex_abstimed_wait_common (futex_word=0x55839b34cf18, expected=1432590222, clockid=0, abstime=0x0, private=0, cancel=true) at ./nptl/futex-internal.c:87
+#4  __GI___futex_abstimed_wait_cancelable64 (futex_word=futex_word@entry=0x55839b34cf18, expected=expected@entry=92, clockid=clockid@entry=0, abstime=abstime@entry=0x0, private=private@entry=0) at ./nptl/futex-internal.c:139
+#5  0x00007f49520ab207 in __pthread_cond_wait_common (cond=<optimized out>, mutex=0x55839b34ce68, clockid=0, abstime=0x0) at ./nptl/pthread_cond_wait.c:421
+#6  ___pthread_cond_wait (cond=<optimized out>, mutex=0x55839b34ce68) at ./nptl/pthread_cond_wait.c:453
+#7  0x00007f494732571d in gfxstream::host::RenderChannelImpl::readFromGuest(gfxstream::SmallFixedVector<char, 512ul>*, bool) () from /usr/local/lib/android/sdk/emulator/lib64/libgfxstream_backend.so
+
+Thread 197 (Thread 0x7f481339c6c0 (LWP 4401) "RenderThread"):
+#0  __syscall_cancel_arch () at ../sysdeps/unix/sysv/linux/x86_64/syscall_cancel.S:56
+#1  0x00007f49520a83bc in __internal_syscall_cancel (a1=a1@entry=94024128904476, a2=<optimized out>, a3=a3@entry=1432544580, a4=a4@entry=0, a5=a5@entry=0, a6=a6@entry=4294967295, nr=202) at ./nptl/cancellation.c:49
+#2  0x00007f49520a8797 in __futex_abstimed_wait_common64 (private=0, futex_word=0x5583b2cdbd1c, expected=1432544580, op=393, abstime=0x0, cancel=true) at ./nptl/futex-internal.c:57
+#3  __futex_abstimed_wait_common (futex_word=0x5583b2cdbd1c, expected=1432544580, clockid=0, abstime=0x0, private=0, cancel=true) at ./nptl/futex-internal.c:87
+#4  __GI___futex_abstimed_wait_cancelable64 (futex_word=futex_word@entry=0x5583b2cdbd1c, expected=expected@entry=123, clockid=clockid@entry=0, abstime=abstime@entry=0x0, private=private@entry=0) at ./nptl/futex-internal.c:139
+#5  0x00007f49520ab207 in __pthread_cond_wait_common (cond=<optimized out>, mutex=0x5583b2cdbc68, clockid=0, abstime=0x0) at ./nptl/pthread_cond_wait.c:421
+#6  ___pthread_cond_wait (cond=<optimized out>, mutex=0x5583b2cdbc68) at ./nptl/pthread_cond_wait.c:453
+#7  0x00007f494732571d in gfxstream::host::RenderChannelImpl::readFromGuest(gfxstream::SmallFixedVector<char, 512ul>*, bool) () from /usr/local/lib/android/sdk/emulator/lib64/libgfxstream_backend.so
+
+Thread 174 (Thread 0x7f4804b016c0 (LWP 4191) "RenderThread"):
+#0  __syscall_cancel_arch () at ../sysdeps/unix/sysv/linux/x86_64/syscall_cancel.S:56
+#1  0x00007f49520a83bc in __internal_syscall_cancel (a1=a1@entry=94024129458840, a2=<optimized out>, a3=a3@entry=1432544580, a4=a4@entry=0, a5=a5@entry=0, a6=a6@entry=4294967295, nr=202) at ./nptl/cancellation.c:49
+#2  0x00007f49520a8797 in __futex_abstimed_wait_common64 (private=0, futex_word=0x5583b2d63298, expected=1432544580, op=393, abstime=0x0, cancel=true) at ./nptl/futex-internal.c:57
+#3  __futex_abstimed_wait_common (futex_word=0x5583b2d63298, expected=1432544580, clockid=0, abstime=0x0, private=0, cancel=true) at ./nptl/futex-internal.c:87
+#4  __GI___futex_abstimed_wait_cancelable64 (futex_word=futex_word@entry=0x5583b2d63298, expected=expected@entry=306, clockid=clockid@entry=0, abstime=abstime@entry=0x0, private=private@entry=0) at ./nptl/futex-internal.c:139
+#5  0x00007f49520ab207 in __pthread_cond_wait_common (cond=<optimized out>, mutex=0x5583b2d631e8, clockid=0, abstime=0x0) at ./nptl/pthread_cond_wait.c:421
+#6  ___pthread_cond_wait (cond=<optimized out>, mutex=0x5583b2d631e8) at ./nptl/pthread_cond_wait.c:453
+#7  0x00007f494732571d in gfxstream::host::RenderChannelImpl::readFromGuest(gfxstream::SmallFixedVector<char, 512ul>*, bool) () from /usr/local/lib/android/sdk/emulator/lib64/libgfxstream_backend.so
+
+Thread 173 (Thread 0x7f480cfe96c0 (LWP 4181) "RenderThread"):
+#0  __syscall_cancel_arch () at ../sysdeps/unix/sysv/linux/x86_64/syscall_cancel.S:56
+#1  0x00007f49520a83bc in __internal_syscall_cancel (a1=a1@entry=94024129454808, a2=<optimized out>, a3=a3@entry=1432544580, a4=a4@entry=0, a5=a5@entry=0, a6=a6@entry=4294967295, nr=202) at ./nptl/cancellation.c:49
+#2  0x00007f49520a8797 in __futex_abstimed_wait_common64 (private=0, futex_word=0x5583b2d622d8, expected=1432544580, op=393, abstime=0x0, cancel=true) at ./nptl/futex-internal.c:57
+#3  __futex_abstimed_wait_common (futex_word=0x5583b2d622d8, expected=1432544580, clockid=0, abstime=0x0, private=0, cancel=true) at ./nptl/futex-internal.c:87
+#4  __GI___futex_abstimed_wait_cancelable64 (futex_word=futex_word@entry=0x5583b2d622d8, expected=expected@entry=90, clockid=clockid@entry=0, abstime=abstime@entry=0x0, private=private@entry=0) at ./nptl/futex-internal.c:139
+#5  0x00007f49520ab207 in __pthread_cond_wait_common (cond=<optimized out>, mutex=0x5583b2d62228, clockid=0, abstime=0x0) at ./nptl/pthread_cond_wait.c:421
+#6  ___pthread_cond_wait (cond=<optimized out>, mutex=0x5583b2d62228) at ./nptl/pthread_cond_wait.c:453
+#7  0x00007f494732571d in gfxstream::host::RenderChannelImpl::readFromGuest(gfxstream::SmallFixedVector<char, 512ul>*, bool) () from /usr/local/lib/android/sdk/emulator/lib64/libgfxstream_backend.so
+
+Thread 172 (Thread 0x7f48049006c0 (LWP 4179) "RenderThread"):
+#0  __syscall_cancel_arch () at ../sysdeps/unix/sysv/linux/x86_64/syscall_cancel.S:56
+#1  0x00007f49520a83bc in __internal_syscall_cancel (a1=a1@entry=94024129457048, a2=<optimized out>, a3=a3@entry=1432590222, a4=a4@entry=0, a5=a5@entry=0, a6=a6@entry=4294967295, nr=202) at ./nptl/cancellation.c:49
+#2  0x00007f49520a8797 in __futex_abstimed_wait_common64 (private=0, futex_word=0x5583b2d62b98, expected=1432590222, op=393, abstime=0x0, cancel=true) at ./nptl/futex-internal.c:57
+#3  __futex_abstimed_wait_common (futex_word=0x5583b2d62b98, expected=1432590222, clockid=0, abstime=0x0, private=0, cancel=true) at ./nptl/futex-internal.c:87
+#4  __GI___futex_abstimed_wait_cancelable64 (futex_word=futex_word@entry=0x5583b2d62b98, expected=expected@entry=28, clockid=clockid@entry=0, abstime=abstime@entry=0x0, private=private@entry=0) at ./nptl/futex-internal.c:139
+#5  0x00007f49520ab207 in __pthread_cond_wait_common (cond=<optimized out>, mutex=0x5583b2d62ae8, clockid=0, abstime=0x0) at ./nptl/pthread_cond_wait.c:421
+#6  ___pthread_cond_wait (cond=<optimized out>, mutex=0x5583b2d62ae8) at ./nptl/pthread_cond_wait.c:453
+#7  0x00007f494732571d in gfxstream::host::RenderChannelImpl::readFromGuest(gfxstream::SmallFixedVector<char, 512ul>*, bool) () from /usr/local/lib/android/sdk/emulator/lib64/libgfxstream_backend.so
+
+Thread 149 (Thread 0x7f480d7ed6c0 (LWP 3868) "RenderThread"):
+#0  __syscall_cancel_arch () at ../sysdeps/unix/sysv/linux/x86_64/syscall_cancel.S:56
+#1  0x00007f49520a83bc in __internal_syscall_cancel (a1=a1@entry=94024128901784, a2=<optimized out>, a3=a3@entry=1432544580, a4=a4@entry=0, a5=a5@entry=0, a6=a6@entry=4294967295, nr=202) at ./nptl/cancellation.c:49
+#2  0x00007f49520a8797 in __futex_abstimed_wait_common64 (private=0, futex_word=0x5583b2cdb298, expected=1432544580, op=393, abstime=0x0, cancel=true) at ./nptl/futex-internal.c:57
+#3  __futex_abstimed_wait_common (futex_word=0x5583b2cdb298, expected=1432544580, clockid=0, abstime=0x0, private=0, cancel=true) at ./nptl/futex-internal.c:87
+#4  __GI___futex_abstimed_wait_cancelable64 (futex_word=futex_word@entry=0x5583b2cdb298, expected=expected@entry=184, clockid=clockid@entry=0, abstime=abstime@entry=0x0, private=private@entry=0) at ./nptl/futex-internal.c:139
+#5  0x00007f49520ab207 in __pthread_cond_wait_common (cond=<optimized out>, mutex=0x5583b2cdb1e8, clockid=0, abstime=0x0) at ./nptl/pthread_cond_wait.c:421
+#6  ___pthread_cond_wait (cond=<optimized out>, mutex=0x5583b2cdb1e8) at ./nptl/pthread_cond_wait.c:453
+#7  0x00007f494732571d in gfxstream::host::RenderChannelImpl::readFromGuest(gfxstream::SmallFixedVector<char, 512ul>*, bool) () from /usr/local/lib/android/sdk/emulator/lib64/libgfxstream_backend.so
+
+Thread 144 (Thread 0x7f4804d026c0 (LWP 3798) "RenderThread"):
+#0  __syscall_cancel_arch () at ../sysdeps/unix/sysv/linux/x86_64/syscall_cancel.S:56
+#1  0x00007f49520a83bc in __internal_syscall_cancel (a1=a1@entry=94024129461528, a2=<optimized out>, a3=a3@entry=1432544580, a4=a4@entry=0, a5=a5@entry=0, a6=a6@entry=4294967295, nr=202) at ./nptl/cancellation.c:49
+#2  0x00007f49520a8797 in __futex_abstimed_wait_common64 (private=0, futex_word=0x5583b2d63d18, expected=1432544580, op=393, abstime=0x0, cancel=true) at ./nptl/futex-internal.c:57
+#3  __futex_abstimed_wait_common (futex_word=0x5583b2d63d18, expected=1432544580, clockid=0, abstime=0x0, private=0, cancel=true) at ./nptl/futex-internal.c:87
+#4  __GI___futex_abstimed_wait_cancelable64 (futex_word=futex_word@entry=0x5583b2d63d18, expected=expected@entry=184, clockid=clockid@entry=0, abstime=abstime@entry=0x0, private=private@entry=0) at ./nptl/futex-internal.c:139
+#5  0x00007f49520ab207 in __pthread_cond_wait_common (cond=<optimized out>, mutex=0x5583b2d63c68, clockid=0, abstime=0x0) at ./nptl/pthread_cond_wait.c:421
+#6  ___pthread_cond_wait (cond=<optimized out>, mutex=0x5583b2d63c68) at ./nptl/pthread_cond_wait.c:453
+#7  0x00007f494732571d in gfxstream::host::RenderChannelImpl::readFromGuest(gfxstream::SmallFixedVector<char, 512ul>*, bool) () from /usr/local/lib/android/sdk/emulator/lib64/libgfxstream_backend.so
+
+Thread 143 (Thread 0x7f4951eaa6c0 (LWP 2886) "qemu-system-x86"):
+#0  syscall () at ../sysdeps/unix/sysv/linux/x86_64/syscall.S:38
+#1  0x0000558363b4c603 in ?? ()
+#2  0x0000558363b50508 in ?? ()
+#3  0x0000558363b4c900 in ?? ()
+#4  0x00007f49520abf2b in start_thread (arg=<optimized out>) at ./nptl/pthread_create.c:454
+#5  0x00007f495213f65c in __GI___clone3 () at ../sysdeps/unix/sysv/linux/x86_64/clone3.S:78
+
+Thread 142 (Thread 0x7f4950ea96c0 (LWP 2892) "qemu-system-x86"):
+#0  __syscall_cancel_arch () at ../sysdeps/unix/sysv/linux/x86_64/syscall_cancel.S:56
+#1  0x00007f49520a83bc in __internal_syscall_cancel (a1=a1@entry=94023413391996, a2=<optimized out>, a3=a3@entry=32, a4=a4@entry=94023727096544, a5=a5@entry=0, a6=a6@entry=4294967295, nr=202) at ./nptl/cancellation.c:49
+#2  0x00007f49520a8797 in __futex_abstimed_wait_common64 (private=3, futex_word=0x55838827e27c, expected=32, op=394, abstime=0x55839adaa2e0, cancel=true) at ./nptl/futex-internal.c:57
+#3  __futex_abstimed_wait_common (futex_word=0x55838827e27c, expected=32, clockid=0, abstime=0x55839adaa2e0, private=3, cancel=true) at ./nptl/futex-internal.c:87
+#4  __GI___futex_abstimed_wait_cancelable64 (futex_word=futex_word@entry=0x55838827e27c, expected=expected@entry=0, clockid=clockid@entry=0, abstime=abstime@entry=0x7f4950ea8438, private=private@entry=0) at ./nptl/futex-internal.c:139
+#5  0x00007f49520ab4c2 in __pthread_cond_wait_common (cond=0x55838827e258, mutex=0x55838827e230, clockid=<optimized out>, abstime=0x7f4950ea8438) at ./nptl/pthread_cond_wait.c:421
+#6  ___pthread_cond_timedwait64 (cond=0x55838827e258, mutex=0x55838827e230, abstime=0x7f4950ea8438) at ./nptl/pthread_cond_wait.c:478
+#7  0x00007f4955b3888a in std::__1::condition_variable::__do_timed_wait(std::__1::unique_lock<std::__1::mutex>&, std::__1::chrono::time_point<std::__1::chrono::system_clock, std::__1::chrono::duration<long long, std::__1::ratio<1l, 1000000000l> > >) () from /usr/local/lib/android/sdk/emulator/lib64/libc++.so
+
+Thread 141 (Thread 0x7f494dea66c0 (LWP 2898) "qemu-system-x86"):
+#0  __syscall_cancel_arch () at ../sysdeps/unix/sysv/linux/x86_64/syscall_cancel.S:56
+#1  0x00007f49520a844c in __internal_syscall_cancel (a1=<optimized out>, a2=<optimized out>, a3=<optimized out>, a4=<optimized out>, a5=139952816542256, a6=0, nr=270) at ./nptl/cancellation.c:49
+#2  __syscall_cancel (a1=<optimized out>, a2=<optimized out>, a3=<optimized out>, a4=<optimized out>, a5=a5@entry=139952816542352, a6=a6@entry=0, nr=270) at ./nptl/cancellation.c:75
+#3  0x00007f495213c5a1 in __GI___select (nfds=<optimized out>, readfds=<optimized out>, writefds=<optimized out>, exceptfds=<optimized out>, timeout=0x7f494dea5308) at ../sysdeps/unix/sysv/linux/select.c:69
+#4  0x00005583640cb66a in ?? ()
+#5  0x0000558364052c1c in ?? ()
+#6  0x00005583640526b6 in ?? ()
+#7  0x000055836404b909 in ?? ()
+
+Thread 140 (Thread 0x7f494eea76c0 (LWP 2909) "qemu-system-x86"):
+#0  __syscall_cancel_arch () at ../sysdeps/unix/sysv/linux/x86_64/syscall_cancel.S:56
+#1  0x00007f49520a83bc in __internal_syscall_cancel (a1=a1@entry=94023415125400, a2=<optimized out>, a3=a3@entry=2284760352, a4=a4@entry=11477450752, a5=a5@entry=0, a6=a6@entry=4294967295, nr=202) at ./nptl/cancellation.c:49
+#2  0x00007f49520a8797 in __futex_abstimed_wait_common64 (private=21891, futex_word=0x558388425598, expected=2284760352, op=8330506, abstime=0x2ac1c0000, cancel=true) at ./nptl/futex-internal.c:57
+#3  __futex_abstimed_wait_common (futex_word=0x558388425598, expected=2284760352, clockid=32585, abstime=0x2ac1c0000, private=21891, cancel=true) at ./nptl/futex-internal.c:87
+#4  __GI___futex_abstimed_wait_cancelable64 (futex_word=futex_word@entry=0x558388425598, expected=expected@entry=0, clockid=clockid@entry=0, abstime=abstime@entry=0x7f494eea64a8, private=private@entry=0) at ./nptl/futex-internal.c:139
+#5  0x00007f49520ab4c2 in __pthread_cond_wait_common (cond=0x558388425578, mutex=0x558388425550, clockid=<optimized out>, abstime=0x7f494eea64a8) at ./nptl/pthread_cond_wait.c:421
+#6  ___pthread_cond_timedwait64 (cond=0x558388425578, mutex=0x558388425550, abstime=0x7f494eea64a8) at ./nptl/pthread_cond_wait.c:478
+#7  0x00007f4955b3888a in std::__1::condition_variable::__do_timed_wait(std::__1::unique_lock<std::__1::mutex>&, std::__1::chrono::time_point<std::__1::chrono::system_clock, std::__1::chrono::duration<long long, std::__1::ratio<1l, 1000000000l> > >) () from /usr/local/lib/android/sdk/emulator/lib64/libc++.so
+
+Thread 139 (Thread 0x7f494cea56c0 (LWP 2910) "qemu-system-x86"):
+#0  __syscall_cancel_arch () at ../sysdeps/unix/sysv/linux/x86_64/syscall_cancel.S:56
+#1  0x00007f49520a844c in __internal_syscall_cancel (a1=<optimized out>, a2=<optimized out>, a3=<optimized out>, a4=0, a5=0, a6=0, nr=7) at ./nptl/cancellation.c:49
+#2  __syscall_cancel (a1=<optimized out>, a2=<optimized out>, a3=<optimized out>, a4=a4@entry=0, a5=a5@entry=0, a6=a6@entry=0, nr=7) at ./nptl/cancellation.c:75
+#3  0x00007f495213027e in __GI___poll (fds=<optimized out>, nfds=<optimized out>, timeout=<optimized out>) at ../sysdeps/unix/sysv/linux/poll.c:29
+#4  0x0000558363fe2efd in ?? ()
+#5  0x0000558363fe1cbe in ?? ()
+#6  0x0000558363fe21aa in ?? ()
+#7  0x00007f49520abf2b in start_thread (arg=<optimized out>) at ./nptl/pthread_create.c:454
+
+Thread 138 (Thread 0x7f494bea46c0 (LWP 2911) "qemu-system-x86"):
+#0  __syscall_cancel_arch () at ../sysdeps/unix/sysv/linux/x86_64/syscall_cancel.S:56
+#1  0x00007f49520a83bc in __internal_syscall_cancel (a1=a1@entry=94022817949248, a2=<optimized out>, a3=a3@entry=0, a4=a4@entry=0, a5=a5@entry=0, a6=a6@entry=4294967295, nr=202) at ./nptl/cancellation.c:49
+#2  0x00007f49520a8797 in __futex_abstimed_wait_common64 (private=0, futex_word=0x558364aa2640, expected=0, op=393, abstime=0x0, cancel=true) at ./nptl/futex-internal.c:57
+#3  __futex_abstimed_wait_common (futex_word=0x558364aa2640, expected=0, clockid=0, abstime=0x0, private=0, cancel=true) at ./nptl/futex-internal.c:87
+#4  __GI___futex_abstimed_wait_cancelable64 (futex_word=futex_word@entry=0x558364aa2640, expected=expected@entry=0, clockid=clockid@entry=0, abstime=abstime@entry=0x0, private=private@entry=0) at ./nptl/futex-internal.c:139
+#5  0x00007f49520ab207 in __pthread_cond_wait_common (cond=<optimized out>, mutex=0x558364aa25f8, clockid=0, abstime=0x0) at ./nptl/pthread_cond_wait.c:421
+#6  ___pthread_cond_wait (cond=<optimized out>, mutex=0x558364aa25f8) at ./nptl/pthread_cond_wait.c:453
+#7  0x00007f495317792b in android::base::MessageChannelBase::beforeRead() () from /usr/local/lib/android/sdk/emulator/lib64/libandroid-emu-metrics.so
+
+Thread 137 (Thread 0x7f494aea36c0 (LWP 2912) "qemu-system-x86"):
+#0  __syscall_cancel_arch () at ../sysdeps/unix/sysv/linux/x86_64/syscall_cancel.S:56
+#1  0x00007f49520a844c in __internal_syscall_cancel (a1=<optimized out>, a2=<optimized out>, a3=<optimized out>, a4=0, a5=0, a6=0, nr=7) at ./nptl/cancellation.c:49
+#2  __syscall_cancel (a1=<optimized out>, a2=<optimized out>, a3=<optimized out>, a4=a4@entry=0, a5=a5@entry=0, a6=a6@entry=0, nr=7) at ./nptl/cancellation.c:75
+#3  0x00007f495213027e in __GI___poll (fds=<optimized out>, nfds=<optimized out>, timeout=<optimized out>) at ../sysdeps/unix/sysv/linux/poll.c:29
+#4  0x0000558363fe2efd in ?? ()
+#5  0x0000558363fd8a2c in ?? ()
+#6  0x0000558363fda4a4 in ?? ()
+#7  0x00007f49520abf2b in start_thread (arg=<optimized out>) at ./nptl/pthread_create.c:454
+
+Thread 136 (Thread 0x7f4949ea26c0 (LWP 2913) "qemu-system-x86"):
+#0  __syscall_cancel_arch () at ../sysdeps/unix/sysv/linux/x86_64/syscall_cancel.S:56
+#1  0x00007f49520a83bc in __internal_syscall_cancel (a1=a1@entry=94023415125184, a2=<optimized out>, a3=a3@entry=1417952540, a4=a4@entry=139952749417456, a5=a5@entry=0, a6=a6@entry=4294967295, nr=202) at ./nptl/cancellation.c:49
+#2  0x00007f49520a8797 in __futex_abstimed_wait_common64 (private=0, futex_word=0x5583884254c0, expected=1417952540, op=5603977, abstime=0x7f4949ea13f0, cancel=true) at ./nptl/futex-internal.c:57
+#3  __futex_abstimed_wait_common (futex_word=0x5583884254c0, expected=1417952540, clockid=21891, abstime=0x7f4949ea13f0, private=0, cancel=true) at ./nptl/futex-internal.c:87
+#4  __GI___futex_abstimed_wait_cancelable64 (futex_word=futex_word@entry=0x5583884254c0, expected=expected@entry=0, clockid=clockid@entry=0, abstime=abstime@entry=0x7f4949ea1518, private=private@entry=0) at ./nptl/futex-internal.c:139
+#5  0x00007f49520ab4c2 in __pthread_cond_wait_common (cond=0x5583884254a0, mutex=0x5583884254d0, clockid=<optimized out>, abstime=0x7f4949ea1518) at ./nptl/pthread_cond_wait.c:421
+#6  ___pthread_cond_timedwait64 (cond=0x5583884254a0, mutex=0x5583884254d0, abstime=0x7f4949ea1518) at ./nptl/pthread_cond_wait.c:478
+#7  0x00007f4955b3888a in std::__1::condition_variable::__do_timed_wait(std::__1::unique_lock<std::__1::mutex>&, std::__1::chrono::time_point<std::__1::chrono::system_clock, std::__1::chrono::duration<long long, std::__1::ratio<1l, 1000000000l> > >) () from /usr/local/lib/android/sdk/emulator/lib64/libc++.so
+
+Thread 135 (Thread 0x7f4948ea16c0 (LWP 2914) "qemu-system-x86"):
+#0  __syscall_cancel_arch () at ../sysdeps/unix/sysv/linux/x86_64/syscall_cancel.S:56
+#1  0x00007f49520a83bc in __internal_syscall_cancel (a1=a1@entry=0, a2=a2@entry=0, a3=a3@entry=139952732636352, a4=a4@entry=0, a5=a5@entry=0, a6=a6@entry=0, nr=230) at ./nptl/cancellation.c:49
+#2  0x00007f49520f7d42 in __GI___clock_nanosleep (clock_id=<optimized out>, clock_id@entry=0, flags=flags@entry=0, req=req@entry=0x7f4948ea04c0, rem=rem@entry=0x0) at ../sysdeps/unix/sysv/linux/clock_nanosleep.c:48
+#3  0x00007f4952107a07 in __GI___nanosleep (req=req@entry=0x7f4948ea04c0, rem=rem@entry=0x0) at ../sysdeps/unix/sysv/linux/nanosleep.c:25
+#4  0x00007f495213f1ba in usleep (useconds=<optimized out>) at ../sysdeps/posix/usleep.c:31
+#5  0x00007f4953185162 in ?? () from /usr/local/lib/android/sdk/emulator/lib64/libandroid-emu-metrics.so
+#6  0x00007f49531938cd in android::base::Thread::thread_main(void*) () from /usr/local/lib/android/sdk/emulator/lib64/libandroid-emu-metrics.so
+#7  0x00007f49520abf2b in start_thread (arg=<optimized out>) at ./nptl/pthread_create.c:454
+
+Thread 134 (Thread 0x7f4946dff6c0 (LWP 2927) "qemu-system-x86"):
+#0  __syscall_cancel_arch () at ../sysdeps/unix/sysv/linux/x86_64/syscall_cancel.S:56
+#1  0x00007f49520a83bc in __internal_syscall_cancel (a1=a1@entry=94023413433172, a2=<optimized out>, a3=a3@entry=1432472904, a4=a4@entry=0, a5=a5@entry=0, a6=a6@entry=4294967295, nr=202) at ./nptl/cancellation.c:49
+#2  0x00007f49520a8797 in __futex_abstimed_wait_common64 (private=0, futex_word=0x558388288354, expected=1432472904, op=393, abstime=0x0, cancel=true) at ./nptl/futex-internal.c:57
+#3  __futex_abstimed_wait_common (futex_word=0x558388288354, expected=1432472904, clockid=0, abstime=0x0, private=0, cancel=true) at ./nptl/futex-internal.c:87
+#4  __GI___futex_abstimed_wait_cancelable64 (futex_word=futex_word@entry=0x558388288354, expected=expected@entry=0, clockid=clockid@entry=0, abstime=abstime@entry=0x0, private=private@entry=0) at ./nptl/futex-internal.c:139
+#5  0x00007f49520ab207 in __pthread_cond_wait_common (cond=<optimized out>, mutex=0x558388288308, clockid=0, abstime=0x0) at ./nptl/pthread_cond_wait.c:421
+#6  ___pthread_cond_wait (cond=<optimized out>, mutex=0x558388288308) at ./nptl/pthread_cond_wait.c:453
+#7  0x00007f4947ce539b in gfxstream::base::MessageChannelBase::beforeRead() () from /usr/local/lib/android/sdk/emulator/lib64/libgfxstream_backend.so
+
+Thread 133 (Thread 0x7f4945dfe6c0 (LWP 2928) "qemu-system-x86"):
+#0  __syscall_cancel_arch () at ../sysdeps/unix/sysv/linux/x86_64/syscall_cancel.S:56
+#1  0x00007f49520a83bc in __internal_syscall_cancel (a1=a1@entry=94023415406992, a2=<optimized out>, a3=a3@entry=2286329272, a4=a4@entry=0, a5=a5@entry=0, a6=a6@entry=4294967295, nr=202) at ./nptl/cancellation.c:49
+#2  0x00007f49520a8797 in __futex_abstimed_wait_common64 (private=0, futex_word=0x55838846a190, expected=2286329272, op=393, abstime=0x0, cancel=true) at ./nptl/futex-internal.c:57
+#3  __futex_abstimed_wait_common (futex_word=0x55838846a190, expected=2286329272, clockid=0, abstime=0x0, private=0, cancel=true) at ./nptl/futex-internal.c:87
+#4  __GI___futex_abstimed_wait_cancelable64 (futex_word=futex_word@entry=0x55838846a190, expected=expected@entry=0, clockid=clockid@entry=0, abstime=abstime@entry=0x0, private=private@entry=0) at ./nptl/futex-internal.c:139
+#5  0x00007f49520ab207 in __pthread_cond_wait_common (cond=<optimized out>, mutex=0x55838846a148, clockid=0, abstime=0x0) at ./nptl/pthread_cond_wait.c:421
+#6  ___pthread_cond_wait (cond=<optimized out>, mutex=0x55838846a148) at ./nptl/pthread_cond_wait.c:453
+#7  0x00007f4955b387ff in std::__1::condition_variable::wait(std::__1::unique_lock<std::__1::mutex>&) () from /usr/local/lib/android/sdk/emulator/lib64/libc++.so
+
+Thread 132 (Thread 0x7f49443ff6c0 (LWP 2929) "Thread<00>"):
+#0  __syscall_cancel_arch () at ../sysdeps/unix/sysv/linux/x86_64/syscall_cancel.S:56
+#1  0x00007f49520a83bc in __internal_syscall_cancel (a1=a1@entry=94023414179144, a2=<optimized out>, a3=a3@entry=64, a4=a4@entry=0, a5=a5@entry=0, a6=a6@entry=4294967295, nr=202) at ./nptl/cancellation.c:49
+#2  0x00007f49520a8797 in __futex_abstimed_wait_common64 (private=0, futex_word=0x55838833e548, expected=64, op=393, abstime=0x0, cancel=true) at ./nptl/futex-internal.c:57
+#3  __futex_abstimed_wait_common (futex_word=0x55838833e548, expected=64, clockid=0, abstime=0x0, private=0, cancel=true) at ./nptl/futex-internal.c:87
+#4  __GI___futex_abstimed_wait_cancelable64 (futex_word=futex_word@entry=0x55838833e548, expected=expected@entry=0, clockid=clockid@entry=0, abstime=abstime@entry=0x0, private=private@entry=0) at ./nptl/futex-internal.c:139
+#5  0x00007f49520ab207 in __pthread_cond_wait_common (cond=<optimized out>, mutex=0x55838833e558, clockid=0, abstime=0x0) at ./nptl/pthread_cond_wait.c:421
+#6  ___pthread_cond_wait (cond=<optimized out>, mutex=0x55838833e558) at ./nptl/pthread_cond_wait.c:453
+#7  0x00007f49446a42e2 in ?? () from /usr/local/lib/android/sdk/emulator/lib64/vulkan/./libvk_swiftshader.so
+
+Thread 131 (Thread 0x7f49433fe6c0 (LWP 2930) "Thread<01>"):
+#0  __syscall_cancel_arch () at ../sysdeps/unix/sysv/linux/x86_64/syscall_cancel.S:56
+#1  0x00007f49520a83bc in __internal_syscall_cancel (a1=a1@entry=94023414180168, a2=<optimized out>, a3=a3@entry=64, a4=a4@entry=0, a5=a5@entry=0, a6=a6@entry=4294967295, nr=202) at ./nptl/cancellation.c:49
+#2  0x00007f49520a8797 in __futex_abstimed_wait_common64 (private=0, futex_word=0x55838833e948, expected=64, op=393, abstime=0x0, cancel=true) at ./nptl/futex-internal.c:57
+#3  __futex_abstimed_wait_common (futex_word=0x55838833e948, expected=64, clockid=0, abstime=0x0, private=0, cancel=true) at ./nptl/futex-internal.c:87
+#4  __GI___futex_abstimed_wait_cancelable64 (futex_word=futex_word@entry=0x55838833e948, expected=expected@entry=0, clockid=clockid@entry=0, abstime=abstime@entry=0x0, private=private@entry=0) at ./nptl/futex-internal.c:139
+#5  0x00007f49520ab207 in __pthread_cond_wait_common (cond=<optimized out>, mutex=0x55838833e958, clockid=0, abstime=0x0) at ./nptl/pthread_cond_wait.c:421
+#6  ___pthread_cond_wait (cond=<optimized out>, mutex=0x55838833e958) at ./nptl/pthread_cond_wait.c:453
+#7  0x00007f49446a42e2 in ?? () from /usr/local/lib/android/sdk/emulator/lib64/vulkan/./libvk_swiftshader.so
+
+Thread 130 (Thread 0x7f49423fd6c0 (LWP 2931) "Thread<02>"):
+#0  __syscall_cancel_arch () at ../sysdeps/unix/sysv/linux/x86_64/syscall_cancel.S:56
+#1  0x00007f49520a83bc in __internal_syscall_cancel (a1=a1@entry=94023414181192, a2=<optimized out>, a3=a3@entry=64, a4=a4@entry=0, a5=a5@entry=0, a6=a6@entry=4294967295, nr=202) at ./nptl/cancellation.c:49
+#2  0x00007f49520a8797 in __futex_abstimed_wait_common64 (private=0, futex_word=0x55838833ed48, expected=64, op=393, abstime=0x0, cancel=true) at ./nptl/futex-internal.c:57
+#3  __futex_abstimed_wait_common (futex_word=0x55838833ed48, expected=64, clockid=0, abstime=0x0, private=0, cancel=true) at ./nptl/futex-internal.c:87
+#4  __GI___futex_abstimed_wait_cancelable64 (futex_word=futex_word@entry=0x55838833ed48, expected=expected@entry=0, clockid=clockid@entry=0, abstime=abstime@entry=0x0, private=private@entry=0) at ./nptl/futex-internal.c:139
+#5  0x00007f49520ab207 in __pthread_cond_wait_common (cond=<optimized out>, mutex=0x55838833ed58, clockid=0, abstime=0x0) at ./nptl/pthread_cond_wait.c:421
+#6  ___pthread_cond_wait (cond=<optimized out>, mutex=0x55838833ed58) at ./nptl/pthread_cond_wait.c:453
+#7  0x00007f49446a42e2 in ?? () from /usr/local/lib/android/sdk/emulator/lib64/vulkan/./libvk_swiftshader.so
+
+Thread 129 (Thread 0x7f49413fc6c0 (LWP 2932) "Thread<03>"):
+#0  __syscall_cancel_arch () at ../sysdeps/unix/sysv/linux/x86_64/syscall_cancel.S:56
+#1  0x00007f49520a83bc in __internal_syscall_cancel (a1=a1@entry=94023414183240, a2=<optimized out>, a3=a3@entry=64, a4=a4@entry=0, a5=a5@entry=0, a6=a6@entry=4294967295, nr=202) at ./nptl/cancellation.c:49
+#2  0x00007f49520a8797 in __futex_abstimed_wait_common64 (private=0, futex_word=0x55838833f548, expected=64, op=393, abstime=0x0, cancel=true) at ./nptl/futex-internal.c:57
+#3  __futex_abstimed_wait_common (futex_word=0x55838833f548, expected=64, clockid=0, abstime=0x0, private=0, cancel=true) at ./nptl/futex-internal.c:87
+#4  __GI___futex_abstimed_wait_cancelable64 (futex_word=futex_word@entry=0x55838833f548, expected=expected@entry=0, clockid=clockid@entry=0, abstime=abstime@entry=0x0, private=private@entry=0) at ./nptl/futex-internal.c:139
+#5  0x00007f49520ab207 in __pthread_cond_wait_common (cond=<optimized out>, mutex=0x55838833f558, clockid=0, abstime=0x0) at ./nptl/pthread_cond_wait.c:421
+#6  ___pthread_cond_wait (cond=<optimized out>, mutex=0x55838833f558) at ./nptl/pthread_cond_wait.c:453
+#7  0x00007f49446a42e2 in ?? () from /usr/local/lib/android/sdk/emulator/lib64/vulkan/./libvk_swiftshader.so
+
+Thread 128 (Thread 0x7f49403fb6c0 (LWP 2933) "qemu-system-x86"):
+#0  __syscall_cancel_arch () at ../sysdeps/unix/sysv/linux/x86_64/syscall_cancel.S:56
+#1  0x00007f49520a83bc in __internal_syscall_cancel (a1=a1@entry=94023414689956, a2=<optimized out>, a3=a3@entry=2887594242, a4=a4@entry=0, a5=a5@entry=0, a6=a6@entry=4294967295, nr=202) at ./nptl/cancellation.c:49
+#2  0x00007f49520a8797 in __futex_abstimed_wait_common64 (private=0, futex_word=0x5583883bb0a4, expected=2887594242, op=393, abstime=0x0, cancel=true) at ./nptl/futex-internal.c:57
+#3  __futex_abstimed_wait_common (futex_word=0x5583883bb0a4, expected=2887594242, clockid=0, abstime=0x0, private=0, cancel=true) at ./nptl/futex-internal.c:87
+#4  __GI___futex_abstimed_wait_cancelable64 (futex_word=futex_word@entry=0x5583883bb0a4, expected=expected@entry=211, clockid=clockid@entry=0, abstime=abstime@entry=0x0, private=private@entry=0) at ./nptl/futex-internal.c:139
+#5  0x00007f49520ab207 in __pthread_cond_wait_common (cond=<optimized out>, mutex=0x5583883bb028, clockid=0, abstime=0x0) at ./nptl/pthread_cond_wait.c:421
+#6  ___pthread_cond_wait (cond=<optimized out>, mutex=0x5583883bb028) at ./nptl/pthread_cond_wait.c:453
+#7  0x00007f49446a42e2 in ?? () from /usr/local/lib/android/sdk/emulator/lib64/vulkan/./libvk_swiftshader.so
+
+Thread 127 (Thread 0x7f49522bd6c0 (LWP 2934) "qemu-system-x86"):
+#0  __syscall_cancel_arch () at ../sysdeps/unix/sysv/linux/x86_64/syscall_cancel.S:56
+#1  0x00007f49520a83bc in __internal_syscall_cancel (a1=a1@entry=94023413394112, a2=<optimized out>, a3=a3@entry=0, a4=a4@entry=0, a5=a5@entry=0, a6=a6@entry=4294967295, nr=202) at ./nptl/cancellation.c:49
+#2  0x00007f49520a8797 in __futex_abstimed_wait_common64 (private=0, futex_word=0x55838827eac0, expected=0, op=393, abstime=0x0, cancel=true) at ./nptl/futex-internal.c:57
+#3  __futex_abstimed_wait_common (futex_word=0x55838827eac0, expected=0, clockid=0, abstime=0x0, private=0, cancel=true) at ./nptl/futex-internal.c:87
+#4  __GI___futex_abstimed_wait_cancelable64 (futex_word=futex_word@entry=0x55838827eac0, expected=expected@entry=0, clockid=clockid@entry=0, abstime=abstime@entry=0x0, private=private@entry=0) at ./nptl/futex-internal.c:139
+#5  0x00007f49520ab207 in __pthread_cond_wait_common (cond=<optimized out>, mutex=0x55838827ea78, clockid=0, abstime=0x0) at ./nptl/pthread_cond_wait.c:421
+#6  ___pthread_cond_wait (cond=<optimized out>, mutex=0x55838827ea78) at ./nptl/pthread_cond_wait.c:453
+#7  0x00007f494733270b in gfxstream::host::SyncThread::main() () from /usr/local/lib/android/sdk/emulator/lib64/libgfxstream_backend.so
+
+Thread 126 (Thread 0x7f493e3ff6c0 (LWP 2935) "qemu-system-x86"):
+#0  __syscall_cancel_arch () at ../sysdeps/unix/sysv/linux/x86_64/syscall_cancel.S:56
+#1  0x00007f49520a83bc in __internal_syscall_cancel (a1=a1@entry=94023413886564, a2=<optimized out>, a3=a3@entry=1194536396, a4=a4@entry=0, a5=a5@entry=0, a6=a6@entry=4294967295, nr=202) at ./nptl/cancellation.c:49
+#2  0x00007f49520a8797 in __futex_abstimed_wait_common64 (private=0, futex_word=0x5583882f6e64, expected=1194536396, op=393, abstime=0x0, cancel=true) at ./nptl/futex-internal.c:57
+#3  __futex_abstimed_wait_common (futex_word=0x5583882f6e64, expected=1194536396, clockid=0, abstime=0x0, private=0, cancel=true) at ./nptl/futex-internal.c:87
+#4  __GI___futex_abstimed_wait_cancelable64 (futex_word=futex_word@entry=0x5583882f6e64, expected=expected@entry=911, clockid=clockid@entry=0, abstime=abstime@entry=0x0, private=private@entry=0) at ./nptl/futex-internal.c:139
+#5  0x00007f49520ab207 in __pthread_cond_wait_common (cond=<optimized out>, mutex=0x5583882f6e18, clockid=0, abstime=0x0) at ./nptl/pthread_cond_wait.c:421
+#6  ___pthread_cond_wait (cond=<optimized out>, mutex=0x5583882f6e18) at ./nptl/pthread_cond_wait.c:453
+#7  0x00007f4955b387ff in std::__1::condition_variable::wait(std::__1::unique_lock<std::__1::mutex>&) () from /usr/local/lib/android/sdk/emulator/lib64/libc++.so
+
+Thread 125 (Thread 0x7f493d3fe6c0 (LWP 2936) "qemu-system-x86"):
+#0  __syscall_cancel_arch () at ../sysdeps/unix/sysv/linux/x86_64/syscall_cancel.S:56
+#1  0x00007f49520a83bc in __internal_syscall_cancel (a1=a1@entry=94023414031716, a2=<optimized out>, a3=a3@entry=2591236656, a4=a4@entry=0, a5=a5@entry=0, a6=a6@entry=4294967295, nr=202) at ./nptl/cancellation.c:49
+#2  0x00007f49520a8797 in __futex_abstimed_wait_common64 (private=0, futex_word=0x55838831a564, expected=2591236656, op=393, abstime=0x0, cancel=true) at ./nptl/futex-internal.c:57
+#3  __futex_abstimed_wait_common (futex_word=0x55838831a564, expected=2591236656, clockid=0, abstime=0x0, private=0, cancel=true) at ./nptl/futex-internal.c:87
+#4  __GI___futex_abstimed_wait_cancelable64 (futex_word=futex_word@entry=0x55838831a564, expected=expected@entry=911, clockid=clockid@entry=0, abstime=abstime@entry=0x0, private=private@entry=0) at ./nptl/futex-internal.c:139
+#5  0x00007f49520ab207 in __pthread_cond_wait_common (cond=<optimized out>, mutex=0x55838831a518, clockid=0, abstime=0x0) at ./nptl/pthread_cond_wait.c:421
+#6  ___pthread_cond_wait (cond=<optimized out>, mutex=0x55838831a518) at ./nptl/pthread_cond_wait.c:453
+#7  0x00007f4955b387ff in std::__1::condition_variable::wait(std::__1::unique_lock<std::__1::mutex>&) () from /usr/local/lib/android/sdk/emulator/lib64/libc++.so
+
+Thread 124 (Thread 0x7f493c3fd6c0 (LWP 2937) "qemu-system-x86"):
+#0  __syscall_cancel_arch () at ../sysdeps/unix/sysv/linux/x86_64/syscall_cancel.S:56
+#1  0x00007f49520a83bc in __internal_syscall_cancel (a1=a1@entry=94023413923360, a2=<optimized out>, a3=a3@entry=1194536396, a4=a4@entry=0, a5=a5@entry=0, a6=a6@entry=4294967295, nr=202) at ./nptl/cancellation.c:49
+#2  0x00007f49520a8797 in __futex_abstimed_wait_common64 (private=0, futex_word=0x5583882ffe20, expected=1194536396, op=393, abstime=0x0, cancel=true) at ./nptl/futex-internal.c:57
+#3  __futex_abstimed_wait_common (futex_word=0x5583882ffe20, expected=1194536396, clockid=0, abstime=0x0, private=0, cancel=true) at ./nptl/futex-internal.c:87
+#4  __GI___futex_abstimed_wait_cancelable64 (futex_word=futex_word@entry=0x5583882ffe20, expected=expected@entry=912, clockid=clockid@entry=0, abstime=abstime@entry=0x0, private=private@entry=0) at ./nptl/futex-internal.c:139
+#5  0x00007f49520ab207 in __pthread_cond_wait_common (cond=<optimized out>, mutex=0x5583882ffdd8, clockid=0, abstime=0x0) at ./nptl/pthread_cond_wait.c:421
+#6  ___pthread_cond_wait (cond=<optimized out>, mutex=0x5583882ffdd8) at ./nptl/pthread_cond_wait.c:453
+#7  0x00007f4955b387ff in std::__1::condition_variable::wait(std::__1::unique_lock<std::__1::mutex>&) () from /usr/local/lib/android/sdk/emulator/lib64/libc++.so
+
+Thread 123 (Thread 0x7f493b3fc6c0 (LWP 2938) "qemu-system-x86"):
+#0  __syscall_cancel_arch () at ../sysdeps/unix/sysv/linux/x86_64/syscall_cancel.S:56
+#1  0x00007f49520a83bc in __internal_syscall_cancel (a1=a1@entry=94023413923648, a2=<optimized out>, a3=a3@entry=1194536396, a4=a4@entry=0, a5=a5@entry=0, a6=a6@entry=4294967295, nr=202) at ./nptl/cancellation.c:49
+#2  0x00007f49520a8797 in __futex_abstimed_wait_common64 (private=0, futex_word=0x5583882fff40, expected=1194536396, op=393, abstime=0x0, cancel=true) at ./nptl/futex-internal.c:57
+#3  __futex_abstimed_wait_common (futex_word=0x5583882fff40, expected=1194536396, clockid=0, abstime=0x0, private=0, cancel=true) at ./nptl/futex-internal.c:87
+#4  __GI___futex_abstimed_wait_cancelable64 (futex_word=futex_word@entry=0x5583882fff40, expected=expected@entry=912, clockid=clockid@entry=0, abstime=abstime@entry=0x0, private=private@entry=0) at ./nptl/futex-internal.c:139
+#5  0x00007f49520ab207 in __pthread_cond_wait_common (cond=<optimized out>, mutex=0x5583882ffef8, clockid=0, abstime=0x0) at ./nptl/pthread_cond_wait.c:421
+#6  ___pthread_cond_wait (cond=<optimized out>, mutex=0x5583882ffef8) at ./nptl/pthread_cond_wait.c:453
+#7  0x00007f4955b387ff in std::__1::condition_variable::wait(std::__1::unique_lock<std::__1::mutex>&) () from /usr/local/lib/android/sdk/emulator/lib64/libc++.so
+
+Thread 122 (Thread 0x7f493a3fb6c0 (LWP 2939) "qemu-system-x86"):
+#0  __syscall_cancel_arch () at ../sysdeps/unix/sysv/linux/x86_64/syscall_cancel.S:56
+#1  0x00007f49520a83bc in __internal_syscall_cancel (a1=<optimized out>, a2=<optimized out>, a3=<optimized out>, a4=<optimized out>, a5=a5@entry=0, a6=a6@entry=0, nr=230) at ./nptl/cancellation.c:49
+#2  0x00007f49520f7d42 in __GI___clock_nanosleep (clock_id=<optimized out>, flags=<optimized out>, req=<optimized out>, rem=<optimized out>) at ../sysdeps/unix/sysv/linux/clock_nanosleep.c:48
+#3  0x00007f4947ce71c4 in gfxstream::base::sleepToUs(unsigned long) () from /usr/local/lib/android/sdk/emulator/lib64/libgfxstream_backend.so
+#4  0x00007f49473487b8 in gfxstream::VsyncThread::threadFunc() () from /usr/local/lib/android/sdk/emulator/lib64/libgfxstream_backend.so
+#5  0x00007f4947348936 in ?? () from /usr/local/lib/android/sdk/emulator/lib64/libgfxstream_backend.so
+#6  0x00007f49520abf2b in start_thread (arg=<optimized out>) at ./nptl/pthread_create.c:454
+#7  0x00007f495213f65c in __GI___clone3 () at ../sysdeps/unix/sysv/linux/x86_64/clone3.S:78
+
+Thread 121 (Thread 0x7f49391f96c0 (LWP 2941) "qemu-system-x86"):
+#0  __syscall_cancel_arch () at ../sysdeps/unix/sysv/linux/x86_64/syscall_cancel.S:56
+#1  0x00007f49520a844c in __internal_syscall_cancel (a1=<optimized out>, a2=<optimized out>, a3=<optimized out>, a4=<optimized out>, a5=8, a6=0, nr=271) at ./nptl/cancellation.c:49
+#2  __syscall_cancel (a1=<optimized out>, a2=<optimized out>, a3=<optimized out>, a4=<optimized out>, a5=a5@entry=8, a6=a6@entry=0, nr=271) at ./nptl/cancellation.c:75
+#3  0x00007f49521307a7 in __GI_ppoll (fds=<optimized out>, nfds=<optimized out>, timeout=<optimized out>, sigmask=<optimized out>) at ../sysdeps/unix/sysv/linux/ppoll.c:42
+#4  0x0000558363b4d1c1 in ?? ()
+#5  0x0000558363b41098 in ?? ()
+#6  0x00005583638d3357 in ?? ()
+#7  0x00005583638cf7df in ?? ()
+
+Thread 120 (Thread 0x7f49381f86c0 (LWP 2942) "qemu-system-x86"):
+#0  __syscall_cancel_arch () at ../sysdeps/unix/sysv/linux/x86_64/syscall_cancel.S:56
+#1  0x00007f49520a844c in __internal_syscall_cancel (a1=<optimized out>, a2=<optimized out>, a3=<optimized out>, a4=<optimized out>, a5=8, a6=0, nr=271) at ./nptl/cancellation.c:49
+#2  __syscall_cancel (a1=<optimized out>, a2=<optimized out>, a3=<optimized out>, a4=<optimized out>, a5=a5@entry=8, a6=a6@entry=0, nr=271) at ./nptl/cancellation.c:75
+#3  0x00007f49521307a7 in __GI_ppoll (fds=<optimized out>, nfds=<optimized out>, timeout=<optimized out>, sigmask=<optimized out>) at ../sysdeps/unix/sysv/linux/ppoll.c:42
+#4  0x0000558363b37688 in ?? ()
+#5  0x0000558363a447c7 in ?? ()
+#6  0x0000558363b4c900 in ?? ()
+#7  0x00007f49520abf2b in start_thread (arg=<optimized out>) at ./nptl/pthread_create.c:454
+
+Thread 119 (Thread 0x7f49330e36c0 (LWP 2947) "qemu-system-x86"):
+#0  __syscall_cancel_arch () at ../sysdeps/unix/sysv/linux/x86_64/syscall_cancel.S:56
+#1  0x00007f49520a844c in __internal_syscall_cancel (a1=<optimized out>, a2=<optimized out>, a3=<optimized out>, a4=<optimized out>, a5=8, a6=0, nr=271) at ./nptl/cancellation.c:49
+#2  __syscall_cancel (a1=<optimized out>, a2=<optimized out>, a3=<optimized out>, a4=<optimized out>, a5=a5@entry=8, a6=a6@entry=0, nr=271) at ./nptl/cancellation.c:75
+#3  0x00007f49521307a7 in __GI_ppoll (fds=<optimized out>, nfds=<optimized out>, timeout=<optimized out>, sigmask=<optimized out>) at ../sysdeps/unix/sysv/linux/ppoll.c:42
+#4  0x0000558363b37688 in ?? ()
+#5  0x0000558363a447c7 in ?? ()
+#6  0x0000558363b4c900 in ?? ()
+#7  0x00007f49520abf2b in start_thread (arg=<optimized out>) at ./nptl/pthread_create.c:454
+
+Thread 118 (Thread 0x7f49320e26c0 (LWP 2948) "qemu-system-x86"):
+#0  __syscall_cancel_arch () at ../sysdeps/unix/sysv/linux/x86_64/syscall_cancel.S:56
+#1  0x00007f49520a83bc in __internal_syscall_cancel (a1=a1@entry=0, a2=a2@entry=0, a3=<optimized out>, a4=<optimized out>, a5=a5@entry=0, a6=a6@entry=0, nr=230) at ./nptl/cancellation.c:49
+#2  0x00007f49520f7d42 in __GI___clock_nanosleep (clock_id=<optimized out>, clock_id@entry=0, flags=flags@entry=0, req=<optimized out>, rem=<optimized out>) at ../sysdeps/unix/sysv/linux/clock_nanosleep.c:48
+#3  0x00007f4952107a07 in __GI___nanosleep (req=<optimized out>, rem=<optimized out>) at ../sysdeps/unix/sysv/linux/nanosleep.c:25
+#4  0x00007f4955b3a10b in std::__1::this_thread::sleep_for(std::__1::chrono::duration<long long, std::__1::ratio<1l, 1000000000l> > const&) () from /usr/local/lib/android/sdk/emulator/lib64/libc++.so
+#5  0x0000558363b5c7ca in android::emulation::AdbVsockPipe::Service::pollGuestAdbdThreadLoop() ()
+#6  0x0000558363b5ef47 in ?? ()
+#7  0x00007f49520abf2b in start_thread (arg=<optimized out>) at ./nptl/pthread_create.c:454
+
+Thread 117 (Thread 0x7f49310e16c0 (LWP 2949) "qemu-system-x86"):
+#0  __syscall_cancel_arch () at ../sysdeps/unix/sysv/linux/x86_64/syscall_cancel.S:56
+#1  0x00007f49520a83bc in __internal_syscall_cancel (a1=a1@entry=94023667922452, a2=<optimized out>, a3=a3@entry=2632719360, a4=a4@entry=0, a5=a5@entry=0, a6=a6@entry=4294967295, nr=202) at ./nptl/cancellation.c:49
+#2  0x00007f49520a8797 in __futex_abstimed_wait_common64 (private=0, futex_word=0x55839753b614, expected=2632719360, op=393, abstime=0x0, cancel=true) at ./nptl/futex-internal.c:57
+#3  __futex_abstimed_wait_common (futex_word=0x55839753b614, expected=2632719360, clockid=0, abstime=0x0, private=0, cancel=true) at ./nptl/futex-internal.c:87
+#4  __GI___futex_abstimed_wait_cancelable64 (futex_word=futex_word@entry=0x55839753b614, expected=expected@entry=0, clockid=clockid@entry=0, abstime=abstime@entry=0x0, private=private@entry=0) at ./nptl/futex-internal.c:139
+#5  0x00007f49520ab207 in __pthread_cond_wait_common (cond=<optimized out>, mutex=0x55839753b658, clockid=0, abstime=0x0) at ./nptl/pthread_cond_wait.c:421
+#6  ___pthread_cond_wait (cond=<optimized out>, mutex=0x55839753b658) at ./nptl/pthread_cond_wait.c:453
+#7  0x00007f4955b387ff in std::__1::condition_variable::wait(std::__1::unique_lock<std::__1::mutex>&) () from /usr/local/lib/android/sdk/emulator/lib64/libc++.so
+
+Thread 116 (Thread 0x7f49300e06c0 (LWP 2950) "qemu-system-x86"):
+#0  futex_wait (futex_word=0x558364689fb8, expected=2, private=0) at ../sysdeps/nptl/futex-internal.h:126
+#1  __GI___lll_lock_wait (futex=futex@entry=0x558364689fb8, private=0) at ./nptl/lowlevellock.c:49
+#2  0x00007f49520af7b4 in lll_mutex_lock_optimized (mutex=0x558364689fb8) at ./nptl/pthread_mutex_lock.c:48
+#3  ___pthread_mutex_lock (mutex=0x558364689fb8) at ./nptl/pthread_mutex_lock.c:87
+#4  0x0000558363b4c0d6 in ?? ()
+#5  0x00005583637343d4 in ?? ()
+#6  0x00005583637402ab in ?? ()
+#7  0x000055836374058f in ?? ()
+
+Thread 115 (Thread 0x7f492f0df6c0 (LWP 2951) "qemu-system-x86"):
+#0  __GI___ioctl (fd=50, request=44672) at ../sysdeps/unix/sysv/linux/ioctl.c:36
+#1  0x000055836371b9cc in ?? ()
+#2  0x000055836371b556 in ?? ()
+#3  0x00005583637360f3 in ?? ()
+#4  0x0000558363b4c900 in ?? ()
+#5  0x00007f49520abf2b in start_thread (arg=<optimized out>) at ./nptl/pthread_create.c:454
+#6  0x00007f495213f65c in __GI___clone3 () at ../sysdeps/unix/sysv/linux/x86_64/clone3.S:78
+
+Thread 114 (Thread 0x7f486b9fd6c0 (LWP 2969) "qemu-system-x86"):
+#0  __syscall_cancel_arch () at ../sysdeps/unix/sysv/linux/x86_64/syscall_cancel.S:56
+#1  0x00007f49520a83bc in __internal_syscall_cancel (a1=a1@entry=94023675601104, a2=<optimized out>, a3=a3@entry=2546688000, a4=a4@entry=139949020005456, a5=a5@entry=0, a6=a6@entry=4294967295, nr=202) at ./nptl/cancellation.c:49
+#2  0x00007f49520a8797 in __futex_abstimed_wait_common64 (private=21891, futex_word=0x558397c8e0d0, expected=2546688000, op=491129354, abstime=0x7f486b9fc450, cancel=true) at ./nptl/futex-internal.c:57
+#3  __futex_abstimed_wait_common (futex_word=0x558397c8e0d0, expected=2546688000, clockid=85804638, abstime=0x7f486b9fc450, private=21891, cancel=true) at ./nptl/futex-internal.c:87
+#4  __GI___futex_abstimed_wait_cancelable64 (futex_word=futex_word@entry=0x558397c8e0d0, expected=expected@entry=0, clockid=clockid@entry=0, abstime=abstime@entry=0x7f486b9fc4a8, private=private@entry=0) at ./nptl/futex-internal.c:139
+#5  0x00007f49520ab4c2 in __pthread_cond_wait_common (cond=0x558397c8e0b0, mutex=0x558397c8e0e8, clockid=<optimized out>, abstime=0x7f486b9fc4a8) at ./nptl/pthread_cond_wait.c:421
+#6  ___pthread_cond_timedwait64 (cond=0x558397c8e0b0, mutex=0x558397c8e0e8, abstime=0x7f486b9fc4a8) at ./nptl/pthread_cond_wait.c:478
+#7  0x00007f4954829188 in android::base::CpuUsage::Impl::workerThread() () from /usr/local/lib/android/sdk/emulator/lib64/libandroid-webrtc.so
+
+Thread 113 (Thread 0x7f486c9fe6c0 (LWP 2971) "grpc_global_tim"):
+#0  syscall () at ../sysdeps/unix/sysv/linux/x86_64/syscall.S:38
+#1  0x00007f4952709fca in absl::lts_20240116::synchronization_internal::FutexWaiter::WaitUntil(std::__1::atomic<int>*, int, absl::lts_20240116::synchronization_internal::KernelTimeout) () from /usr/local/lib/android/sdk/emulator/lib64/libabseil_dll.so
+#2  0x00007f495270a02b in absl::lts_20240116::synchronization_internal::FutexWaiter::Wait(absl::lts_20240116::synchronization_internal::KernelTimeout) () from /usr/local/lib/android/sdk/emulator/lib64/libabseil_dll.so
+#3  0x00007f495270d5d8 in AbslInternalPerThreadSemWait_lts_20240116 () from /usr/local/lib/android/sdk/emulator/lib64/libabseil_dll.so
+#4  0x00007f4952708b67 in absl::lts_20240116::CondVar::WaitCommon(absl::lts_20240116::Mutex*, absl::lts_20240116::synchronization_internal::KernelTimeout) () from /usr/local/lib/android/sdk/emulator/lib64/libabseil_dll.so
+#5  0x00007f4954d643c0 in gpr_cv_wait () from /usr/local/lib/android/sdk/emulator/lib64/libandroid-webrtc.so
+#6  0x00007f495498712b in ?? () from /usr/local/lib/android/sdk/emulator/lib64/libandroid-webrtc.so
+#7  0x00007f4954d62bcd in ?? () from /usr/local/lib/android/sdk/emulator/lib64/libandroid-webrtc.so
+
+Thread 112 (Thread 0x7f486d9ff6c0 (LWP 2972) "event_engine"):
+#0  syscall () at ../sysdeps/unix/sysv/linux/x86_64/syscall.S:38
+#1  0x00007f4952709fca in absl::lts_20240116::synchronization_internal::FutexWaiter::WaitUntil(std::__1::atomic<int>*, int, absl::lts_20240116::synchronization_internal::KernelTimeout) () from /usr/local/lib/android/sdk/emulator/lib64/libabseil_dll.so
+#2  0x00007f495270a02b in absl::lts_20240116::synchronization_internal::FutexWaiter::Wait(absl::lts_20240116::synchronization_internal::KernelTimeout) () from /usr/local/lib/android/sdk/emulator/lib64/libabseil_dll.so
+#3  0x00007f495270d5d8 in AbslInternalPerThreadSemWait_lts_20240116 () from /usr/local/lib/android/sdk/emulator/lib64/libabseil_dll.so
+#4  0x00007f4952708b67 in absl::lts_20240116::CondVar::WaitCommon(absl::lts_20240116::Mutex*, absl::lts_20240116::synchronization_internal::KernelTimeout) () from /usr/local/lib/android/sdk/emulator/lib64/libabseil_dll.so
+#5  0x00007f495495dfaf in grpc_event_engine::experimental::WorkStealingThreadPool::ThreadState::Step() () from /usr/local/lib/android/sdk/emulator/lib64/libandroid-webrtc.so
+#6  0x00007f495495dc18 in grpc_event_engine::experimental::WorkStealingThreadPool::ThreadState::ThreadBody() () from /usr/local/lib/android/sdk/emulator/lib64/libandroid-webrtc.so
+#7  0x00007f495495e28c in ?? () from /usr/local/lib/android/sdk/emulator/lib64/libandroid-webrtc.so
+
+Thread 111 (Thread 0x7f486a3ff6c0 (LWP 2973) "event_engine"):
+#0  syscall () at ../sysdeps/unix/sysv/linux/x86_64/syscall.S:38
+#1  0x00007f4952709fca in absl::lts_20240116::synchronization_internal::FutexWaiter::WaitUntil(std::__1::atomic<int>*, int, absl::lts_20240116::synchronization_internal::KernelTimeout) () from /usr/local/lib/android/sdk/emulator/lib64/libabseil_dll.so
+#2  0x00007f495270a02b in absl::lts_20240116::synchronization_internal::FutexWaiter::Wait(absl::lts_20240116::synchronization_internal::KernelTimeout) () from /usr/local/lib/android/sdk/emulator/lib64/libabseil_dll.so
+#3  0x00007f495270d5d8 in AbslInternalPerThreadSemWait_lts_20240116 () from /usr/local/lib/android/sdk/emulator/lib64/libabseil_dll.so
+#4  0x00007f4952708b67 in absl::lts_20240116::CondVar::WaitCommon(absl::lts_20240116::Mutex*, absl::lts_20240116::synchronization_internal::KernelTimeout) () from /usr/local/lib/android/sdk/emulator/lib64/libabseil_dll.so
+#5  0x00007f495495dfaf in grpc_event_engine::experimental::WorkStealingThreadPool::ThreadState::Step() () from /usr/local/lib/android/sdk/emulator/lib64/libandroid-webrtc.so
+#6  0x00007f495495dc18 in grpc_event_engine::experimental::WorkStealingThreadPool::ThreadState::ThreadBody() () from /usr/local/lib/android/sdk/emulator/lib64/libandroid-webrtc.so
+#7  0x00007f495495e28c in ?? () from /usr/local/lib/android/sdk/emulator/lib64/libandroid-webrtc.so
+
+Thread 110 (Thread 0x7f48693fe6c0 (LWP 2974) "event_engine"):
+#0  __syscall_cancel_arch () at ../sysdeps/unix/sysv/linux/x86_64/syscall_cancel.S:56
+#1  0x00007f49520a844c in __internal_syscall_cancel (a1=<optimized out>, a2=<optimized out>, a3=<optimized out>, a4=<optimized out>, a5=0, a6=0, nr=232) at ./nptl/cancellation.c:49
+#2  __syscall_cancel (a1=<optimized out>, a2=<optimized out>, a3=<optimized out>, a4=<optimized out>, a5=a5@entry=0, a6=a6@entry=0, nr=232) at ./nptl/cancellation.c:75
+#3  0x00007f495213f935 in epoll_wait (epfd=<optimized out>, events=<optimized out>, maxevents=<optimized out>, timeout=<optimized out>) at ../sysdeps/unix/sysv/linux/epoll_wait.c:30
+#4  0x00007f49549630aa in grpc_event_engine::experimental::Epoll1Poller::DoEpollWait(std::__1::chrono::duration<long, std::__1::ratio<1l, 1000000000l> >) () from /usr/local/lib/android/sdk/emulator/lib64/libandroid-webrtc.so
+#5  0x00007f4954963286 in grpc_event_engine::experimental::Epoll1Poller::Work(std::__1::chrono::duration<long, std::__1::ratio<1l, 1000000000l> >, absl::lts_20240116::FunctionRef<void ()>) () from /usr/local/lib/android/sdk/emulator/lib64/libandroid-webrtc.so
+#6  0x00007f495494a16a in grpc_event_engine::experimental::PosixEventEngine::PollingCycle::PollerWorkInternal() () from /usr/local/lib/android/sdk/emulator/lib64/libandroid-webrtc.so
+#7  0x00007f495495e6eb in grpc_event_engine::experimental::SelfDeletingClosure::Run() () from /usr/local/lib/android/sdk/emulator/lib64/libandroid-webrtc.so
+
+Thread 109 (Thread 0x7f48683fd6c0 (LWP 2975) "event_engine"):
+#0  syscall () at ../sysdeps/unix/sysv/linux/x86_64/syscall.S:38
+#1  0x00007f4952709fca in absl::lts_20240116::synchronization_internal::FutexWaiter::WaitUntil(std::__1::atomic<int>*, int, absl::lts_20240116::synchronization_internal::KernelTimeout) () from /usr/local/lib/android/sdk/emulator/lib64/libabseil_dll.so
+#2  0x00007f495270a02b in absl::lts_20240116::synchronization_internal::FutexWaiter::Wait(absl::lts_20240116::synchronization_internal::KernelTimeout) () from /usr/local/lib/android/sdk/emulator/lib64/libabseil_dll.so
+#3  0x00007f495270d5d8 in AbslInternalPerThreadSemWait_lts_20240116 () from /usr/local/lib/android/sdk/emulator/lib64/libabseil_dll.so
+#4  0x00007f4952708b67 in absl::lts_20240116::CondVar::WaitCommon(absl::lts_20240116::Mutex*, absl::lts_20240116::synchronization_internal::KernelTimeout) () from /usr/local/lib/android/sdk/emulator/lib64/libabseil_dll.so
+#5  0x00007f49549603cb in grpc_event_engine::experimental::TimerManager::WaitUntil(grpc_core::Timestamp) () from /usr/local/lib/android/sdk/emulator/lib64/libandroid-webrtc.so
+#6  0x00007f4954960d4c in ?? () from /usr/local/lib/android/sdk/emulator/lib64/libandroid-webrtc.so
+#7  0x00007f495495e6eb in grpc_event_engine::experimental::SelfDeletingClosure::Run() () from /usr/local/lib/android/sdk/emulator/lib64/libandroid-webrtc.so
+
+Thread 108 (Thread 0x7f48673fc6c0 (LWP 2976) "lifeguard"):
+#0  syscall () at ../sysdeps/unix/sysv/linux/x86_64/syscall.S:38
+#1  0x00007f4952709fca in absl::lts_20240116::synchronization_internal::FutexWaiter::WaitUntil(std::__1::atomic<int>*, int, absl::lts_20240116::synchronization_internal::KernelTimeout) () from /usr/local/lib/android/sdk/emulator/lib64/libabseil_dll.so
+#2  0x00007f495270a02b in absl::lts_20240116::synchronization_internal::FutexWaiter::Wait(absl::lts_20240116::synchronization_internal::KernelTimeout) () from /usr/local/lib/android/sdk/emulator/lib64/libabseil_dll.so
+#3  0x00007f495270d5d8 in AbslInternalPerThreadSemWait_lts_20240116 () from /usr/local/lib/android/sdk/emulator/lib64/libabseil_dll.so
+#4  0x00007f4952708b67 in absl::lts_20240116::CondVar::WaitCommon(absl::lts_20240116::Mutex*, absl::lts_20240116::synchronization_internal::KernelTimeout) () from /usr/local/lib/android/sdk/emulator/lib64/libabseil_dll.so
+#5  0x00007f495487e185 in grpc_core::Notification::WaitForNotificationWithTimeout(absl::lts_20240116::Duration) () from /usr/local/lib/android/sdk/emulator/lib64/libandroid-webrtc.so
+#6  0x00007f495495d49f in grpc_event_engine::experimental::WorkStealingThreadPool::WorkStealingThreadPoolImpl::Lifeguard::LifeguardMain() () from /usr/local/lib/android/sdk/emulator/lib64/libandroid-webrtc.so
+#7  0x00007f4954d62bcd in ?? () from /usr/local/lib/android/sdk/emulator/lib64/libandroid-webrtc.so
+
+Thread 107 (Thread 0x7f48663fb6c0 (LWP 2977) "qemu-system-x86"):
+#0  __syscall_cancel_arch () at ../sysdeps/unix/sysv/linux/x86_64/syscall_cancel.S:56
+#1  0x00007f49520a83bc in __internal_syscall_cancel (a1=a1@entry=94023735140080, a2=<optimized out>, a3=a3@entry=1432474552, a4=a4@entry=0, a5=a5@entry=0, a6=a6@entry=4294967295, nr=202) at ./nptl/cancellation.c:49
+#2  0x00007f49520a8797 in __futex_abstimed_wait_common64 (private=0, futex_word=0x55839b555ef0, expected=1432474552, op=393, abstime=0x0, cancel=true) at ./nptl/futex-internal.c:57
+#3  __futex_abstimed_wait_common (futex_word=0x55839b555ef0, expected=1432474552, clockid=0, abstime=0x0, private=0, cancel=true) at ./nptl/futex-internal.c:87
+#4  __GI___futex_abstimed_wait_cancelable64 (futex_word=futex_word@entry=0x55839b555ef0, expected=expected@entry=127400, clockid=clockid@entry=0, abstime=abstime@entry=0x0, private=private@entry=0) at ./nptl/futex-internal.c:139
+#5  0x00007f49520ab207 in __pthread_cond_wait_common (cond=<optimized out>, mutex=0x55839b555e98, clockid=0, abstime=0x0) at ./nptl/pthread_cond_wait.c:421
+#6  ___pthread_cond_wait (cond=<optimized out>, mutex=0x55839b555e98) at ./nptl/pthread_cond_wait.c:453
+#7  0x00007f4955b387ff in std::__1::condition_variable::wait(std::__1::unique_lock<std::__1::mutex>&) () from /usr/local/lib/android/sdk/emulator/lib64/libc++.so
+
+Thread 106 (Thread 0x7f49300e06c0 (LWP 2983) "kvm-nx-lpage-re"):
+#0  0x0000000000000000 in ?? ()
+Backtrace stopped: Cannot access memory at address 0x0
+
+Thread 103 (Thread 0x7f48628dc6c0 (LWP 2986) "qemu-system-x86"):
+#0  __syscall_cancel_arch () at ../sysdeps/unix/sysv/linux/x86_64/syscall_cancel.S:56
+#1  0x00007f49520a83bc in __internal_syscall_cancel (a1=a1@entry=94023667883800, a2=<optimized out>, a3=a3@entry=0, a4=a4@entry=0, a5=a5@entry=0, a6=a6@entry=4294967295, nr=202) at ./nptl/cancellation.c:49
+#2  0x00007f49520a8797 in __futex_abstimed_wait_common64 (private=<optimized out>, futex_word=0x558397531f18, expected=0, op=<optimized out>, abstime=0x0, cancel=true) at ./nptl/futex-internal.c:57
+#3  __futex_abstimed_wait_common (futex_word=0x558397531f18, expected=0, clockid=0, abstime=0x0, private=<optimized out>, cancel=true) at ./nptl/futex-internal.c:87
+#4  __GI___futex_abstimed_wait_cancelable64 (futex_word=futex_word@entry=0x558397531f18, expected=expected@entry=0, clockid=clockid@entry=0, abstime=abstime@entry=0x7f48628db4d8, private=<optimized out>) at ./nptl/futex-internal.c:139
+#5  0x00007f49520b44a0 in do_futex_wait (sem=sem@entry=0x558397531f18, abstime=abstime@entry=0x7f48628db4d8, clockid=0) at ./nptl/sem_waitcommon.c:111
+#6  0x00007f49520b453b in __new_sem_wait_slow64 (sem=0x558397531f18, abstime=0x7f48628db4d8, clockid=0) at ./nptl/sem_waitcommon.c:183
+#7  0x0000558363b4c44b in ?? ()
+
+Thread 102 (Thread 0x7f48612d56c0 (LWP 2987) "qemu-system-x86"):
+#0  __syscall_cancel_arch () at ../sysdeps/unix/sysv/linux/x86_64/syscall_cancel.S:56
+#1  0x00007f49520a83bc in __internal_syscall_cancel (a1=a1@entry=94023667883800, a2=<optimized out>, a3=a3@entry=0, a4=a4@entry=0, a5=a5@entry=0, a6=a6@entry=4294967295, nr=202) at ./nptl/cancellation.c:49
+#2  0x00007f49520a8797 in __futex_abstimed_wait_common64 (private=<optimized out>, futex_word=0x558397531f18, expected=0, op=<optimized out>, abstime=0x0, cancel=true) at ./nptl/futex-internal.c:57
+#3  __futex_abstimed_wait_common (futex_word=0x558397531f18, expected=0, clockid=0, abstime=0x0, private=<optimized out>, cancel=true) at ./nptl/futex-internal.c:87
+#4  __GI___futex_abstimed_wait_cancelable64 (futex_word=futex_word@entry=0x558397531f18, expected=expected@entry=0, clockid=clockid@entry=0, abstime=abstime@entry=0x7f48612d44d8, private=<optimized out>) at ./nptl/futex-internal.c:139
+#5  0x00007f49520b44a0 in do_futex_wait (sem=sem@entry=0x558397531f18, abstime=abstime@entry=0x7f48612d44d8, clockid=0) at ./nptl/sem_waitcommon.c:111
+#6  0x00007f49520b453b in __new_sem_wait_slow64 (sem=0x558397531f18, abstime=0x7f48612d44d8, clockid=0) at ./nptl/sem_waitcommon.c:183
+#7  0x0000558363b4c44b in ?? ()
+
+Thread 101 (Thread 0x7f48602d46c0 (LWP 2988) "qemu-system-x86"):
+#0  __syscall_cancel_arch () at ../sysdeps/unix/sysv/linux/x86_64/syscall_cancel.S:56
+#1  0x00007f49520a83bc in __internal_syscall_cancel (a1=a1@entry=94023667883800, a2=<optimized out>, a3=a3@entry=0, a4=a4@entry=0, a5=a5@entry=0, a6=a6@entry=4294967295, nr=202) at ./nptl/cancellation.c:49
+#2  0x00007f49520a8797 in __futex_abstimed_wait_common64 (private=<optimized out>, futex_word=0x558397531f18, expected=0, op=<optimized out>, abstime=0x0, cancel=true) at ./nptl/futex-internal.c:57
+#3  __futex_abstimed_wait_common (futex_word=0x558397531f18, expected=0, clockid=0, abstime=0x0, private=<optimized out>, cancel=true) at ./nptl/futex-internal.c:87
+#4  __GI___futex_abstimed_wait_cancelable64 (futex_word=futex_word@entry=0x558397531f18, expected=expected@entry=0, clockid=clockid@entry=0, abstime=abstime@entry=0x7f48602d34d8, private=<optimized out>) at ./nptl/futex-internal.c:139
+#5  0x00007f49520b44a0 in do_futex_wait (sem=sem@entry=0x558397531f18, abstime=abstime@entry=0x7f48602d34d8, clockid=0) at ./nptl/sem_waitcommon.c:111
+#6  0x00007f49520b453b in __new_sem_wait_slow64 (sem=0x558397531f18, abstime=0x7f48602d34d8, clockid=0) at ./nptl/sem_waitcommon.c:183
+#7  0x0000558363b4c44b in ?? ()
+
+Thread 100 (Thread 0x7f485f2d36c0 (LWP 2989) "qemu-system-x86"):
+#0  __syscall_cancel_arch () at ../sysdeps/unix/sysv/linux/x86_64/syscall_cancel.S:56
+#1  0x00007f49520a83bc in __internal_syscall_cancel (a1=a1@entry=94023667883800, a2=<optimized out>, a3=a3@entry=0, a4=a4@entry=0, a5=a5@entry=0, a6=a6@entry=4294967295, nr=202) at ./nptl/cancellation.c:49
+#2  0x00007f49520a8797 in __futex_abstimed_wait_common64 (private=<optimized out>, futex_word=0x558397531f18, expected=0, op=<optimized out>, abstime=0x0, cancel=true) at ./nptl/futex-internal.c:57
+#3  __futex_abstimed_wait_common (futex_word=0x558397531f18, expected=0, clockid=0, abstime=0x0, private=<optimized out>, cancel=true) at ./nptl/futex-internal.c:87
+#4  __GI___futex_abstimed_wait_cancelable64 (futex_word=futex_word@entry=0x558397531f18, expected=expected@entry=0, clockid=clockid@entry=0, abstime=abstime@entry=0x7f485f2d24d8, private=<optimized out>) at ./nptl/futex-internal.c:139
+#5  0x00007f49520b44a0 in do_futex_wait (sem=sem@entry=0x558397531f18, abstime=abstime@entry=0x7f485f2d24d8, clockid=0) at ./nptl/sem_waitcommon.c:111
+#6  0x00007f49520b453b in __new_sem_wait_slow64 (sem=0x558397531f18, abstime=0x7f485f2d24d8, clockid=0) at ./nptl/sem_waitcommon.c:183
+#7  0x0000558363b4c44b in ?? ()
+
+Thread 99 (Thread 0x7f485e2d26c0 (LWP 2990) "qemu-system-x86"):
+#0  __syscall_cancel_arch () at ../sysdeps/unix/sysv/linux/x86_64/syscall_cancel.S:56
+#1  0x00007f49520a83bc in __internal_syscall_cancel (a1=a1@entry=94023667883800, a2=<optimized out>, a3=a3@entry=0, a4=a4@entry=0, a5=a5@entry=0, a6=a6@entry=4294967295, nr=202) at ./nptl/cancellation.c:49
+#2  0x00007f49520a8797 in __futex_abstimed_wait_common64 (private=<optimized out>, futex_word=0x558397531f18, expected=0, op=<optimized out>, abstime=0x0, cancel=true) at ./nptl/futex-internal.c:57
+#3  __futex_abstimed_wait_common (futex_word=0x558397531f18, expected=0, clockid=0, abstime=0x0, private=<optimized out>, cancel=true) at ./nptl/futex-internal.c:87
+#4  __GI___futex_abstimed_wait_cancelable64 (futex_word=futex_word@entry=0x558397531f18, expected=expected@entry=0, clockid=clockid@entry=0, abstime=abstime@entry=0x7f485e2d14d8, private=<optimized out>) at ./nptl/futex-internal.c:139
+#5  0x00007f49520b44a0 in do_futex_wait (sem=sem@entry=0x558397531f18, abstime=abstime@entry=0x7f485e2d14d8, clockid=0) at ./nptl/sem_waitcommon.c:111
+#6  0x00007f49520b453b in __new_sem_wait_slow64 (sem=0x558397531f18, abstime=0x7f485e2d14d8, clockid=0) at ./nptl/sem_waitcommon.c:183
+#7  0x0000558363b4c44b in ?? ()
+
+Thread 95 (Thread 0x7f485a2ce6c0 (LWP 2994) "qemu-system-x86"):
+#0  __syscall_cancel_arch () at ../sysdeps/unix/sysv/linux/x86_64/syscall_cancel.S:56
+#1  0x00007f49520a83bc in __internal_syscall_cancel (a1=a1@entry=94023667883800, a2=<optimized out>, a3=a3@entry=0, a4=a4@entry=0, a5=a5@entry=0, a6=a6@entry=4294967295, nr=202) at ./nptl/cancellation.c:49
+#2  0x00007f49520a8797 in __futex_abstimed_wait_common64 (private=<optimized out>, futex_word=0x558397531f18, expected=0, op=<optimized out>, abstime=0x0, cancel=true) at ./nptl/futex-internal.c:57
+#3  __futex_abstimed_wait_common (futex_word=0x558397531f18, expected=0, clockid=0, abstime=0x0, private=<optimized out>, cancel=true) at ./nptl/futex-internal.c:87
+#4  __GI___futex_abstimed_wait_cancelable64 (futex_word=futex_word@entry=0x558397531f18, expected=expected@entry=0, clockid=clockid@entry=0, abstime=abstime@entry=0x7f485a2cd4d8, private=<optimized out>) at ./nptl/futex-internal.c:139
+#5  0x00007f49520b44a0 in do_futex_wait (sem=sem@entry=0x558397531f18, abstime=abstime@entry=0x7f485a2cd4d8, clockid=0) at ./nptl/sem_waitcommon.c:111
+#6  0x00007f49520b453b in __new_sem_wait_slow64 (sem=0x558397531f18, abstime=0x7f485a2cd4d8, clockid=0) at ./nptl/sem_waitcommon.c:183
+#7  0x0000558363b4c44b in ?? ()
+
+Thread 94 (Thread 0x7f48592cd6c0 (LWP 2995) "qemu-system-x86"):
+#0  __syscall_cancel_arch () at ../sysdeps/unix/sysv/linux/x86_64/syscall_cancel.S:56
+#1  0x00007f49520a83bc in __internal_syscall_cancel (a1=a1@entry=94023667883800, a2=<optimized out>, a3=a3@entry=0, a4=a4@entry=0, a5=a5@entry=0, a6=a6@entry=4294967295, nr=202) at ./nptl/cancellation.c:49
+#2  0x00007f49520a8797 in __futex_abstimed_wait_common64 (private=<optimized out>, futex_word=0x558397531f18, expected=0, op=<optimized out>, abstime=0x0, cancel=true) at ./nptl/futex-internal.c:57
+#3  __futex_abstimed_wait_common (futex_word=0x558397531f18, expected=0, clockid=0, abstime=0x0, private=<optimized out>, cancel=true) at ./nptl/futex-internal.c:87
+#4  __GI___futex_abstimed_wait_cancelable64 (futex_word=futex_word@entry=0x558397531f18, expected=expected@entry=0, clockid=clockid@entry=0, abstime=abstime@entry=0x7f48592cc4d8, private=<optimized out>) at ./nptl/futex-internal.c:139
+#5  0x00007f49520b44a0 in do_futex_wait (sem=sem@entry=0x558397531f18, abstime=abstime@entry=0x7f48592cc4d8, clockid=0) at ./nptl/sem_waitcommon.c:111
+#6  0x00007f49520b453b in __new_sem_wait_slow64 (sem=0x558397531f18, abstime=0x7f48592cc4d8, clockid=0) at ./nptl/sem_waitcommon.c:183
+#7  0x0000558363b4c44b in ?? ()
+
+Thread 93 (Thread 0x7f48582cc6c0 (LWP 2996) "qemu-system-x86"):
+#0  __syscall_cancel_arch () at ../sysdeps/unix/sysv/linux/x86_64/syscall_cancel.S:56
+#1  0x00007f49520a83bc in __internal_syscall_cancel (a1=a1@entry=94023667883800, a2=<optimized out>, a3=a3@entry=0, a4=a4@entry=0, a5=a5@entry=0, a6=a6@entry=4294967295, nr=202) at ./nptl/cancellation.c:49
+#2  0x00007f49520a8797 in __futex_abstimed_wait_common64 (private=<optimized out>, futex_word=0x558397531f18, expected=0, op=<optimized out>, abstime=0x0, cancel=true) at ./nptl/futex-internal.c:57
+#3  __futex_abstimed_wait_common (futex_word=0x558397531f18, expected=0, clockid=0, abstime=0x0, private=<optimized out>, cancel=true) at ./nptl/futex-internal.c:87
+#4  __GI___futex_abstimed_wait_cancelable64 (futex_word=futex_word@entry=0x558397531f18, expected=expected@entry=0, clockid=clockid@entry=0, abstime=abstime@entry=0x7f48582cb4d8, private=<optimized out>) at ./nptl/futex-internal.c:139
+#5  0x00007f49520b44a0 in do_futex_wait (sem=sem@entry=0x558397531f18, abstime=abstime@entry=0x7f48582cb4d8, clockid=0) at ./nptl/sem_waitcommon.c:111
+#6  0x00007f49520b453b in __new_sem_wait_slow64 (sem=0x558397531f18, abstime=0x7f48582cb4d8, clockid=0) at ./nptl/sem_waitcommon.c:183
+#7  0x0000558363b4c44b in ?? ()
+
+Thread 90 (Thread 0x7f48552c96c0 (LWP 2999) "qemu-system-x86"):
+#0  __syscall_cancel_arch () at ../sysdeps/unix/sysv/linux/x86_64/syscall_cancel.S:56
+#1  0x00007f49520a83bc in __internal_syscall_cancel (a1=a1@entry=94023667883800, a2=<optimized out>, a3=a3@entry=0, a4=a4@entry=0, a5=a5@entry=0, a6=a6@entry=4294967295, nr=202) at ./nptl/cancellation.c:49
+#2  0x00007f49520a8797 in __futex_abstimed_wait_common64 (private=<optimized out>, futex_word=0x558397531f18, expected=0, op=<optimized out>, abstime=0x0, cancel=true) at ./nptl/futex-internal.c:57
+#3  __futex_abstimed_wait_common (futex_word=0x558397531f18, expected=0, clockid=0, abstime=0x0, private=<optimized out>, cancel=true) at ./nptl/futex-internal.c:87
+#4  __GI___futex_abstimed_wait_cancelable64 (futex_word=futex_word@entry=0x558397531f18, expected=expected@entry=0, clockid=clockid@entry=0, abstime=abstime@entry=0x7f48552c84d8, private=<optimized out>) at ./nptl/futex-internal.c:139
+#5  0x00007f49520b44a0 in do_futex_wait (sem=sem@entry=0x558397531f18, abstime=abstime@entry=0x7f48552c84d8, clockid=0) at ./nptl/sem_waitcommon.c:111
+#6  0x00007f49520b453b in __new_sem_wait_slow64 (sem=0x558397531f18, abstime=0x7f48552c84d8, clockid=0) at ./nptl/sem_waitcommon.c:183
+#7  0x0000558363b4c44b in ?? ()
+
+Thread 86 (Thread 0x7f48512c56c0 (LWP 3003) "qemu-system-x86"):
+#0  __syscall_cancel_arch () at ../sysdeps/unix/sysv/linux/x86_64/syscall_cancel.S:56
+#1  0x00007f49520a83bc in __internal_syscall_cancel (a1=a1@entry=94023667883800, a2=<optimized out>, a3=a3@entry=0, a4=a4@entry=0, a5=a5@entry=0, a6=a6@entry=4294967295, nr=202) at ./nptl/cancellation.c:49
+#2  0x00007f49520a8797 in __futex_abstimed_wait_common64 (private=<optimized out>, futex_word=0x558397531f18, expected=0, op=<optimized out>, abstime=0x0, cancel=true) at ./nptl/futex-internal.c:57
+#3  __futex_abstimed_wait_common (futex_word=0x558397531f18, expected=0, clockid=0, abstime=0x0, private=<optimized out>, cancel=true) at ./nptl/futex-internal.c:87
+#4  __GI___futex_abstimed_wait_cancelable64 (futex_word=futex_word@entry=0x558397531f18, expected=expected@entry=0, clockid=clockid@entry=0, abstime=abstime@entry=0x7f48512c44d8, private=<optimized out>) at ./nptl/futex-internal.c:139
+#5  0x00007f49520b44a0 in do_futex_wait (sem=sem@entry=0x558397531f18, abstime=abstime@entry=0x7f48512c44d8, clockid=0) at ./nptl/sem_waitcommon.c:111
+#6  0x00007f49520b453b in __new_sem_wait_slow64 (sem=0x558397531f18, abstime=0x7f48512c44d8, clockid=0) at ./nptl/sem_waitcommon.c:183
+#7  0x0000558363b4c44b in ?? ()
+
+Thread 85 (Thread 0x7f48502c46c0 (LWP 3004) "qemu-system-x86"):
+#0  __syscall_cancel_arch () at ../sysdeps/unix/sysv/linux/x86_64/syscall_cancel.S:56
+#1  0x00007f49520a83bc in __internal_syscall_cancel (a1=a1@entry=94023667883800, a2=<optimized out>, a3=a3@entry=0, a4=a4@entry=0, a5=a5@entry=0, a6=a6@entry=4294967295, nr=202) at ./nptl/cancellation.c:49
+#2  0x00007f49520a8797 in __futex_abstimed_wait_common64 (private=<optimized out>, futex_word=0x558397531f18, expected=0, op=<optimized out>, abstime=0x0, cancel=true) at ./nptl/futex-internal.c:57
+#3  __futex_abstimed_wait_common (futex_word=0x558397531f18, expected=0, clockid=0, abstime=0x0, private=<optimized out>, cancel=true) at ./nptl/futex-internal.c:87
+#4  __GI___futex_abstimed_wait_cancelable64 (futex_word=futex_word@entry=0x558397531f18, expected=expected@entry=0, clockid=clockid@entry=0, abstime=abstime@entry=0x7f48502c34d8, private=<optimized out>) at ./nptl/futex-internal.c:139
+#5  0x00007f49520b44a0 in do_futex_wait (sem=sem@entry=0x558397531f18, abstime=abstime@entry=0x7f48502c34d8, clockid=0) at ./nptl/sem_waitcommon.c:111
+#6  0x00007f49520b453b in __new_sem_wait_slow64 (sem=0x558397531f18, abstime=0x7f48502c34d8, clockid=0) at ./nptl/sem_waitcommon.c:183
+#7  0x0000558363b4c44b in ?? ()
+
+Thread 82 (Thread 0x7f484d2c16c0 (LWP 3007) "qemu-system-x86"):
+#0  __syscall_cancel_arch () at ../sysdeps/unix/sysv/linux/x86_64/syscall_cancel.S:56
+#1  0x00007f49520a83bc in __internal_syscall_cancel (a1=a1@entry=94023667883800, a2=<optimized out>, a3=a3@entry=0, a4=a4@entry=0, a5=a5@entry=0, a6=a6@entry=4294967295, nr=202) at ./nptl/cancellation.c:49
+#2  0x00007f49520a8797 in __futex_abstimed_wait_common64 (private=<optimized out>, futex_word=0x558397531f18, expected=0, op=<optimized out>, abstime=0x0, cancel=true) at ./nptl/futex-internal.c:57
+#3  __futex_abstimed_wait_common (futex_word=0x558397531f18, expected=0, clockid=0, abstime=0x0, private=<optimized out>, cancel=true) at ./nptl/futex-internal.c:87
+#4  __GI___futex_abstimed_wait_cancelable64 (futex_word=futex_word@entry=0x558397531f18, expected=expected@entry=0, clockid=clockid@entry=0, abstime=abstime@entry=0x7f484d2c04d8, private=<optimized out>) at ./nptl/futex-internal.c:139
+#5  0x00007f49520b44a0 in do_futex_wait (sem=sem@entry=0x558397531f18, abstime=abstime@entry=0x7f484d2c04d8, clockid=0) at ./nptl/sem_waitcommon.c:111
+#6  0x00007f49520b453b in __new_sem_wait_slow64 (sem=0x558397531f18, abstime=0x7f484d2c04d8, clockid=0) at ./nptl/sem_waitcommon.c:183
+#7  0x0000558363b4c44b in ?? ()
+
+Thread 81 (Thread 0x7f484c2c06c0 (LWP 3008) "qemu-system-x86"):
+#0  __syscall_cancel_arch () at ../sysdeps/unix/sysv/linux/x86_64/syscall_cancel.S:56
+#1  0x00007f49520a83bc in __internal_syscall_cancel (a1=a1@entry=94023667883800, a2=<optimized out>, a3=a3@entry=0, a4=a4@entry=0, a5=a5@entry=0, a6=a6@entry=4294967295, nr=202) at ./nptl/cancellation.c:49
+#2  0x00007f49520a8797 in __futex_abstimed_wait_common64 (private=<optimized out>, futex_word=0x558397531f18, expected=0, op=<optimized out>, abstime=0x0, cancel=true) at ./nptl/futex-internal.c:57
+#3  __futex_abstimed_wait_common (futex_word=0x558397531f18, expected=0, clockid=0, abstime=0x0, private=<optimized out>, cancel=true) at ./nptl/futex-internal.c:87
+#4  __GI___futex_abstimed_wait_cancelable64 (futex_word=futex_word@entry=0x558397531f18, expected=expected@entry=0, clockid=clockid@entry=0, abstime=abstime@entry=0x7f484c2bf4d8, private=<optimized out>) at ./nptl/futex-internal.c:139
+#5  0x00007f49520b44a0 in do_futex_wait (sem=sem@entry=0x558397531f18, abstime=abstime@entry=0x7f484c2bf4d8, clockid=0) at ./nptl/sem_waitcommon.c:111
+#6  0x00007f49520b453b in __new_sem_wait_slow64 (sem=0x558397531f18, abstime=0x7f484c2bf4d8, clockid=0) at ./nptl/sem_waitcommon.c:183
+#7  0x0000558363b4c44b in ?? ()
+
+Thread 79 (Thread 0x7f484a2be6c0 (LWP 3010) "qemu-system-x86"):
+#0  __syscall_cancel_arch () at ../sysdeps/unix/sysv/linux/x86_64/syscall_cancel.S:56
+#1  0x00007f49520a83bc in __internal_syscall_cancel (a1=a1@entry=94023667883800, a2=<optimized out>, a3=a3@entry=0, a4=a4@entry=0, a5=a5@entry=0, a6=a6@entry=4294967295, nr=202) at ./nptl/cancellation.c:49
+#2  0x00007f49520a8797 in __futex_abstimed_wait_common64 (private=<optimized out>, futex_word=0x558397531f18, expected=0, op=<optimized out>, abstime=0x0, cancel=true) at ./nptl/futex-internal.c:57
+#3  __futex_abstimed_wait_common (futex_word=0x558397531f18, expected=0, clockid=0, abstime=0x0, private=<optimized out>, cancel=true) at ./nptl/futex-internal.c:87
+#4  __GI___futex_abstimed_wait_cancelable64 (futex_word=futex_word@entry=0x558397531f18, expected=expected@entry=0, clockid=clockid@entry=0, abstime=abstime@entry=0x7f484a2bd4d8, private=<optimized out>) at ./nptl/futex-internal.c:139
+#5  0x00007f49520b44a0 in do_futex_wait (sem=sem@entry=0x558397531f18, abstime=abstime@entry=0x7f484a2bd4d8, clockid=0) at ./nptl/sem_waitcommon.c:111
+#6  0x00007f49520b453b in __new_sem_wait_slow64 (sem=0x558397531f18, abstime=0x7f484a2bd4d8, clockid=0) at ./nptl/sem_waitcommon.c:183
+#7  0x0000558363b4c44b in ?? ()
+
+Thread 78 (Thread 0x7f48492bd6c0 (LWP 3011) "qemu-system-x86"):
+#0  __syscall_cancel_arch () at ../sysdeps/unix/sysv/linux/x86_64/syscall_cancel.S:56
+#1  0x00007f49520a83bc in __internal_syscall_cancel (a1=a1@entry=94023667883800, a2=<optimized out>, a3=a3@entry=0, a4=a4@entry=0, a5=a5@entry=0, a6=a6@entry=4294967295, nr=202) at ./nptl/cancellation.c:49
+#2  0x00007f49520a8797 in __futex_abstimed_wait_common64 (private=<optimized out>, futex_word=0x558397531f18, expected=0, op=<optimized out>, abstime=0x0, cancel=true) at ./nptl/futex-internal.c:57
+#3  __futex_abstimed_wait_common (futex_word=0x558397531f18, expected=0, clockid=0, abstime=0x0, private=<optimized out>, cancel=true) at ./nptl/futex-internal.c:87
+#4  __GI___futex_abstimed_wait_cancelable64 (futex_word=futex_word@entry=0x558397531f18, expected=expected@entry=0, clockid=clockid@entry=0, abstime=abstime@entry=0x7f48492bc4d8, private=<optimized out>) at ./nptl/futex-internal.c:139
+#5  0x00007f49520b44a0 in do_futex_wait (sem=sem@entry=0x558397531f18, abstime=abstime@entry=0x7f48492bc4d8, clockid=0) at ./nptl/sem_waitcommon.c:111
+#6  0x00007f49520b453b in __new_sem_wait_slow64 (sem=0x558397531f18, abstime=0x7f48492bc4d8, clockid=0) at ./nptl/sem_waitcommon.c:183
+#7  0x0000558363b4c44b in ?? ()
+
+Thread 77 (Thread 0x7f48482bc6c0 (LWP 3012) "qemu-system-x86"):
+#0  __syscall_cancel_arch () at ../sysdeps/unix/sysv/linux/x86_64/syscall_cancel.S:56
+#1  0x00007f49520a83bc in __internal_syscall_cancel (a1=a1@entry=94023667883800, a2=<optimized out>, a3=a3@entry=0, a4=a4@entry=0, a5=a5@entry=0, a6=a6@entry=4294967295, nr=202) at ./nptl/cancellation.c:49
+#2  0x00007f49520a8797 in __futex_abstimed_wait_common64 (private=<optimized out>, futex_word=0x558397531f18, expected=0, op=<optimized out>, abstime=0x0, cancel=true) at ./nptl/futex-internal.c:57
+#3  __futex_abstimed_wait_common (futex_word=0x558397531f18, expected=0, clockid=0, abstime=0x0, private=<optimized out>, cancel=true) at ./nptl/futex-internal.c:87
+#4  __GI___futex_abstimed_wait_cancelable64 (futex_word=futex_word@entry=0x558397531f18, expected=expected@entry=0, clockid=clockid@entry=0, abstime=abstime@entry=0x7f48482bb4d8, private=<optimized out>) at ./nptl/futex-internal.c:139
+#5  0x00007f49520b44a0 in do_futex_wait (sem=sem@entry=0x558397531f18, abstime=abstime@entry=0x7f48482bb4d8, clockid=0) at ./nptl/sem_waitcommon.c:111
+#6  0x00007f49520b453b in __new_sem_wait_slow64 (sem=0x558397531f18, abstime=0x7f48482bb4d8, clockid=0) at ./nptl/sem_waitcommon.c:183
+#7  0x0000558363b4c44b in ?? ()
+
+Thread 76 (Thread 0x7f48472bb6c0 (LWP 3013) "qemu-system-x86"):
+#0  __syscall_cancel_arch () at ../sysdeps/unix/sysv/linux/x86_64/syscall_cancel.S:56
+#1  0x00007f49520a83bc in __internal_syscall_cancel (a1=a1@entry=94023667883800, a2=<optimized out>, a3=a3@entry=0, a4=a4@entry=0, a5=a5@entry=0, a6=a6@entry=4294967295, nr=202) at ./nptl/cancellation.c:49
+#2  0x00007f49520a8797 in __futex_abstimed_wait_common64 (private=<optimized out>, futex_word=0x558397531f18, expected=0, op=<optimized out>, abstime=0x0, cancel=true) at ./nptl/futex-internal.c:57
+#3  __futex_abstimed_wait_common (futex_word=0x558397531f18, expected=0, clockid=0, abstime=0x0, private=<optimized out>, cancel=true) at ./nptl/futex-internal.c:87
+#4  __GI___futex_abstimed_wait_cancelable64 (futex_word=futex_word@entry=0x558397531f18, expected=expected@entry=0, clockid=clockid@entry=0, abstime=abstime@entry=0x7f48472ba4d8, private=<optimized out>) at ./nptl/futex-internal.c:139
+#5  0x00007f49520b44a0 in do_futex_wait (sem=sem@entry=0x558397531f18, abstime=abstime@entry=0x7f48472ba4d8, clockid=0) at ./nptl/sem_waitcommon.c:111
+#6  0x00007f49520b453b in __new_sem_wait_slow64 (sem=0x558397531f18, abstime=0x7f48472ba4d8, clockid=0) at ./nptl/sem_waitcommon.c:183
+#7  0x0000558363b4c44b in ?? ()
+
+Thread 73 (Thread 0x7f48442b86c0 (LWP 3016) "qemu-system-x86"):
+#0  __syscall_cancel_arch () at ../sysdeps/unix/sysv/linux/x86_64/syscall_cancel.S:56
+#1  0x00007f49520a83bc in __internal_syscall_cancel (a1=a1@entry=94023667883800, a2=<optimized out>, a3=a3@entry=0, a4=a4@entry=0, a5=a5@entry=0, a6=a6@entry=4294967295, nr=202) at ./nptl/cancellation.c:49
+#2  0x00007f49520a8797 in __futex_abstimed_wait_common64 (private=<optimized out>, futex_word=0x558397531f18, expected=0, op=<optimized out>, abstime=0x0, cancel=true) at ./nptl/futex-internal.c:57
+#3  __futex_abstimed_wait_common (futex_word=0x558397531f18, expected=0, clockid=0, abstime=0x0, private=<optimized out>, cancel=true) at ./nptl/futex-internal.c:87
+#4  __GI___futex_abstimed_wait_cancelable64 (futex_word=futex_word@entry=0x558397531f18, expected=expected@entry=0, clockid=clockid@entry=0, abstime=abstime@entry=0x7f48442b74d8, private=<optimized out>) at ./nptl/futex-internal.c:139
+#5  0x00007f49520b44a0 in do_futex_wait (sem=sem@entry=0x558397531f18, abstime=abstime@entry=0x7f48442b74d8, clockid=0) at ./nptl/sem_waitcommon.c:111
+#6  0x00007f49520b453b in __new_sem_wait_slow64 (sem=0x558397531f18, abstime=0x7f48442b74d8, clockid=0) at ./nptl/sem_waitcommon.c:183
+#7  0x0000558363b4c44b in ?? ()
+
+Thread 72 (Thread 0x7f48432b76c0 (LWP 3017) "qemu-system-x86"):
+#0  __syscall_cancel_arch () at ../sysdeps/unix/sysv/linux/x86_64/syscall_cancel.S:56
+#1  0x00007f49520a83bc in __internal_syscall_cancel (a1=a1@entry=94023667883800, a2=<optimized out>, a3=a3@entry=0, a4=a4@entry=0, a5=a5@entry=0, a6=a6@entry=4294967295, nr=202) at ./nptl/cancellation.c:49
+#2  0x00007f49520a8797 in __futex_abstimed_wait_common64 (private=<optimized out>, futex_word=0x558397531f18, expected=0, op=<optimized out>, abstime=0x0, cancel=true) at ./nptl/futex-internal.c:57
+#3  __futex_abstimed_wait_common (futex_word=0x558397531f18, expected=0, clockid=0, abstime=0x0, private=<optimized out>, cancel=true) at ./nptl/futex-internal.c:87
+#4  __GI___futex_abstimed_wait_cancelable64 (futex_word=futex_word@entry=0x558397531f18, expected=expected@entry=0, clockid=clockid@entry=0, abstime=abstime@entry=0x7f48432b64d8, private=<optimized out>) at ./nptl/futex-internal.c:139
+#5  0x00007f49520b44a0 in do_futex_wait (sem=sem@entry=0x558397531f18, abstime=abstime@entry=0x7f48432b64d8, clockid=0) at ./nptl/sem_waitcommon.c:111
+#6  0x00007f49520b453b in __new_sem_wait_slow64 (sem=0x558397531f18, abstime=0x7f48432b64d8, clockid=0) at ./nptl/sem_waitcommon.c:183
+#7  0x0000558363b4c44b in ?? ()
+
+Thread 70 (Thread 0x7f48412b56c0 (LWP 3019) "qemu-system-x86"):
+#0  __syscall_cancel_arch () at ../sysdeps/unix/sysv/linux/x86_64/syscall_cancel.S:56
+#1  0x00007f49520a83bc in __internal_syscall_cancel (a1=a1@entry=94023667883800, a2=<optimized out>, a3=a3@entry=0, a4=a4@entry=0, a5=a5@entry=0, a6=a6@entry=4294967295, nr=202) at ./nptl/cancellation.c:49
+#2  0x00007f49520a8797 in __futex_abstimed_wait_common64 (private=<optimized out>, futex_word=0x558397531f18, expected=0, op=<optimized out>, abstime=0x0, cancel=true) at ./nptl/futex-internal.c:57
+#3  __futex_abstimed_wait_common (futex_word=0x558397531f18, expected=0, clockid=0, abstime=0x0, private=<optimized out>, cancel=true) at ./nptl/futex-internal.c:87
+#4  __GI___futex_abstimed_wait_cancelable64 (futex_word=futex_word@entry=0x558397531f18, expected=expected@entry=0, clockid=clockid@entry=0, abstime=abstime@entry=0x7f48412b44d8, private=<optimized out>) at ./nptl/futex-internal.c:139
+#5  0x00007f49520b44a0 in do_futex_wait (sem=sem@entry=0x558397531f18, abstime=abstime@entry=0x7f48412b44d8, clockid=0) at ./nptl/sem_waitcommon.c:111
+#6  0x00007f49520b453b in __new_sem_wait_slow64 (sem=0x558397531f18, abstime=0x7f48412b44d8, clockid=0) at ./nptl/sem_waitcommon.c:183
+#7  0x0000558363b4c44b in ?? ()
+
+Thread 67 (Thread 0x7f483e2b26c0 (LWP 3022) "qemu-system-x86"):
+#0  __syscall_cancel_arch () at ../sysdeps/unix/sysv/linux/x86_64/syscall_cancel.S:56
+#1  0x00007f49520a83bc in __internal_syscall_cancel (a1=a1@entry=94023667883800, a2=<optimized out>, a3=a3@entry=0, a4=a4@entry=0, a5=a5@entry=0, a6=a6@entry=4294967295, nr=202) at ./nptl/cancellation.c:49
+#2  0x00007f49520a8797 in __futex_abstimed_wait_common64 (private=<optimized out>, futex_word=0x558397531f18, expected=0, op=<optimized out>, abstime=0x0, cancel=true) at ./nptl/futex-internal.c:57
+#3  __futex_abstimed_wait_common (futex_word=0x558397531f18, expected=0, clockid=0, abstime=0x0, private=<optimized out>, cancel=true) at ./nptl/futex-internal.c:87
+#4  __GI___futex_abstimed_wait_cancelable64 (futex_word=futex_word@entry=0x558397531f18, expected=expected@entry=0, clockid=clockid@entry=0, abstime=abstime@entry=0x7f483e2b14d8, private=<optimized out>) at ./nptl/futex-internal.c:139
+#5  0x00007f49520b44a0 in do_futex_wait (sem=sem@entry=0x558397531f18, abstime=abstime@entry=0x7f483e2b14d8, clockid=0) at ./nptl/sem_waitcommon.c:111
+#6  0x00007f49520b453b in __new_sem_wait_slow64 (sem=0x558397531f18, abstime=0x7f483e2b14d8, clockid=0) at ./nptl/sem_waitcommon.c:183
+#7  0x0000558363b4c44b in ?? ()
+
+Thread 66 (Thread 0x7f483d2b16c0 (LWP 3023) "qemu-system-x86"):
+#0  __syscall_cancel_arch () at ../sysdeps/unix/sysv/linux/x86_64/syscall_cancel.S:56
+#1  0x00007f49520a83bc in __internal_syscall_cancel (a1=a1@entry=94023667883800, a2=<optimized out>, a3=a3@entry=0, a4=a4@entry=0, a5=a5@entry=0, a6=a6@entry=4294967295, nr=202) at ./nptl/cancellation.c:49
+#2  0x00007f49520a8797 in __futex_abstimed_wait_common64 (private=<optimized out>, futex_word=0x558397531f18, expected=0, op=<optimized out>, abstime=0x0, cancel=true) at ./nptl/futex-internal.c:57
+#3  __futex_abstimed_wait_common (futex_word=0x558397531f18, expected=0, clockid=0, abstime=0x0, private=<optimized out>, cancel=true) at ./nptl/futex-internal.c:87
+#4  __GI___futex_abstimed_wait_cancelable64 (futex_word=futex_word@entry=0x558397531f18, expected=expected@entry=0, clockid=clockid@entry=0, abstime=abstime@entry=0x7f483d2b04d8, private=<optimized out>) at ./nptl/futex-internal.c:139
+#5  0x00007f49520b44a0 in do_futex_wait (sem=sem@entry=0x558397531f18, abstime=abstime@entry=0x7f483d2b04d8, clockid=0) at ./nptl/sem_waitcommon.c:111
+#6  0x00007f49520b453b in __new_sem_wait_slow64 (sem=0x558397531f18, abstime=0x7f483d2b04d8, clockid=0) at ./nptl/sem_waitcommon.c:183
+#7  0x0000558363b4c44b in ?? ()
+
+Thread 65 (Thread 0x7f483c2b06c0 (LWP 3024) "qemu-system-x86"):
+#0  __syscall_cancel_arch () at ../sysdeps/unix/sysv/linux/x86_64/syscall_cancel.S:56
+#1  0x00007f49520a83bc in __internal_syscall_cancel (a1=a1@entry=94023667883800, a2=<optimized out>, a3=a3@entry=0, a4=a4@entry=0, a5=a5@entry=0, a6=a6@entry=4294967295, nr=202) at ./nptl/cancellation.c:49
+#2  0x00007f49520a8797 in __futex_abstimed_wait_common64 (private=<optimized out>, futex_word=0x558397531f18, expected=0, op=<optimized out>, abstime=0x0, cancel=true) at ./nptl/futex-internal.c:57
+#3  __futex_abstimed_wait_common (futex_word=0x558397531f18, expected=0, clockid=0, abstime=0x0, private=<optimized out>, cancel=true) at ./nptl/futex-internal.c:87
+#4  __GI___futex_abstimed_wait_cancelable64 (futex_word=futex_word@entry=0x558397531f18, expected=expected@entry=0, clockid=clockid@entry=0, abstime=abstime@entry=0x7f483c2af4d8, private=<optimized out>) at ./nptl/futex-internal.c:139
+#5  0x00007f49520b44a0 in do_futex_wait (sem=sem@entry=0x558397531f18, abstime=abstime@entry=0x7f483c2af4d8, clockid=0) at ./nptl/sem_waitcommon.c:111
+#6  0x00007f49520b453b in __new_sem_wait_slow64 (sem=0x558397531f18, abstime=0x7f483c2af4d8, clockid=0) at ./nptl/sem_waitcommon.c:183
+#7  0x0000558363b4c44b in ?? ()
+
+Thread 64 (Thread 0x7f483b2af6c0 (LWP 3025) "qemu-system-x86"):
+#0  __syscall_cancel_arch () at ../sysdeps/unix/sysv/linux/x86_64/syscall_cancel.S:56
+#1  0x00007f49520a83bc in __internal_syscall_cancel (a1=a1@entry=94023667883800, a2=<optimized out>, a3=a3@entry=0, a4=a4@entry=0, a5=a5@entry=0, a6=a6@entry=4294967295, nr=202) at ./nptl/cancellation.c:49
+#2  0x00007f49520a8797 in __futex_abstimed_wait_common64 (private=<optimized out>, futex_word=0x558397531f18, expected=0, op=<optimized out>, abstime=0x0, cancel=true) at ./nptl/futex-internal.c:57
+#3  __futex_abstimed_wait_common (futex_word=0x558397531f18, expected=0, clockid=0, abstime=0x0, private=<optimized out>, cancel=true) at ./nptl/futex-internal.c:87
+#4  __GI___futex_abstimed_wait_cancelable64 (futex_word=futex_word@entry=0x558397531f18, expected=expected@entry=0, clockid=clockid@entry=0, abstime=abstime@entry=0x7f483b2ae4d8, private=<optimized out>) at ./nptl/futex-internal.c:139
+#5  0x00007f49520b44a0 in do_futex_wait (sem=sem@entry=0x558397531f18, abstime=abstime@entry=0x7f483b2ae4d8, clockid=0) at ./nptl/sem_waitcommon.c:111
+#6  0x00007f49520b453b in __new_sem_wait_slow64 (sem=0x558397531f18, abstime=0x7f483b2ae4d8, clockid=0) at ./nptl/sem_waitcommon.c:183
+#7  0x0000558363b4c44b in ?? ()
+
+Thread 62 (Thread 0x7f48392ad6c0 (LWP 3027) "qemu-system-x86"):
+#0  __syscall_cancel_arch () at ../sysdeps/unix/sysv/linux/x86_64/syscall_cancel.S:56
+#1  0x00007f49520a83bc in __internal_syscall_cancel (a1=a1@entry=94023667883800, a2=<optimized out>, a3=a3@entry=0, a4=a4@entry=0, a5=a5@entry=0, a6=a6@entry=4294967295, nr=202) at ./nptl/cancellation.c:49
+#2  0x00007f49520a8797 in __futex_abstimed_wait_common64 (private=<optimized out>, futex_word=0x558397531f18, expected=0, op=<optimized out>, abstime=0x0, cancel=true) at ./nptl/futex-internal.c:57
+#3  __futex_abstimed_wait_common (futex_word=0x558397531f18, expected=0, clockid=0, abstime=0x0, private=<optimized out>, cancel=true) at ./nptl/futex-internal.c:87
+#4  __GI___futex_abstimed_wait_cancelable64 (futex_word=futex_word@entry=0x558397531f18, expected=expected@entry=0, clockid=clockid@entry=0, abstime=abstime@entry=0x7f48392ac4d8, private=<optimized out>) at ./nptl/futex-internal.c:139
+#5  0x00007f49520b44a0 in do_futex_wait (sem=sem@entry=0x558397531f18, abstime=abstime@entry=0x7f48392ac4d8, clockid=0) at ./nptl/sem_waitcommon.c:111
+#6  0x00007f49520b453b in __new_sem_wait_slow64 (sem=0x558397531f18, abstime=0x7f48392ac4d8, clockid=0) at ./nptl/sem_waitcommon.c:183
+#7  0x0000558363b4c44b in ?? ()
+
+Thread 61 (Thread 0x7f48382ac6c0 (LWP 3028) "qemu-system-x86"):
+#0  __syscall_cancel_arch () at ../sysdeps/unix/sysv/linux/x86_64/syscall_cancel.S:56
+#1  0x00007f49520a83bc in __internal_syscall_cancel (a1=a1@entry=94023667883800, a2=<optimized out>, a3=a3@entry=0, a4=a4@entry=0, a5=a5@entry=0, a6=a6@entry=4294967295, nr=202) at ./nptl/cancellation.c:49
+#2  0x00007f49520a8797 in __futex_abstimed_wait_common64 (private=<optimized out>, futex_word=0x558397531f18, expected=0, op=<optimized out>, abstime=0x0, cancel=true) at ./nptl/futex-internal.c:57
+#3  __futex_abstimed_wait_common (futex_word=0x558397531f18, expected=0, clockid=0, abstime=0x0, private=<optimized out>, cancel=true) at ./nptl/futex-internal.c:87
+#4  __GI___futex_abstimed_wait_cancelable64 (futex_word=futex_word@entry=0x558397531f18, expected=expected@entry=0, clockid=clockid@entry=0, abstime=abstime@entry=0x7f48382ab4d8, private=<optimized out>) at ./nptl/futex-internal.c:139
+#5  0x00007f49520b44a0 in do_futex_wait (sem=sem@entry=0x558397531f18, abstime=abstime@entry=0x7f48382ab4d8, clockid=0) at ./nptl/sem_waitcommon.c:111
+#6  0x00007f49520b453b in __new_sem_wait_slow64 (sem=0x558397531f18, abstime=0x7f48382ab4d8, clockid=0) at ./nptl/sem_waitcommon.c:183
+#7  0x0000558363b4c44b in ?? ()
+
+Thread 58 (Thread 0x7f48352a96c0 (LWP 3031) "qemu-system-x86"):
+#0  __syscall_cancel_arch () at ../sysdeps/unix/sysv/linux/x86_64/syscall_cancel.S:56
+#1  0x00007f49520a83bc in __internal_syscall_cancel (a1=a1@entry=94023667883800, a2=<optimized out>, a3=a3@entry=0, a4=a4@entry=0, a5=a5@entry=0, a6=a6@entry=4294967295, nr=202) at ./nptl/cancellation.c:49
+#2  0x00007f49520a8797 in __futex_abstimed_wait_common64 (private=<optimized out>, futex_word=0x558397531f18, expected=0, op=<optimized out>, abstime=0x0, cancel=true) at ./nptl/futex-internal.c:57
+#3  __futex_abstimed_wait_common (futex_word=0x558397531f18, expected=0, clockid=0, abstime=0x0, private=<optimized out>, cancel=true) at ./nptl/futex-internal.c:87
+#4  __GI___futex_abstimed_wait_cancelable64 (futex_word=futex_word@entry=0x558397531f18, expected=expected@entry=0, clockid=clockid@entry=0, abstime=abstime@entry=0x7f48352a84d8, private=<optimized out>) at ./nptl/futex-internal.c:139
+#5  0x00007f49520b44a0 in do_futex_wait (sem=sem@entry=0x558397531f18, abstime=abstime@entry=0x7f48352a84d8, clockid=0) at ./nptl/sem_waitcommon.c:111
+#6  0x00007f49520b453b in __new_sem_wait_slow64 (sem=0x558397531f18, abstime=0x7f48352a84d8, clockid=0) at ./nptl/sem_waitcommon.c:183
+#7  0x0000558363b4c44b in ?? ()
+
+Thread 57 (Thread 0x7f48342a86c0 (LWP 3032) "qemu-system-x86"):
+#0  __syscall_cancel_arch () at ../sysdeps/unix/sysv/linux/x86_64/syscall_cancel.S:56
+#1  0x00007f49520a83bc in __internal_syscall_cancel (a1=a1@entry=94023667883800, a2=<optimized out>, a3=a3@entry=0, a4=a4@entry=0, a5=a5@entry=0, a6=a6@entry=4294967295, nr=202) at ./nptl/cancellation.c:49
+#2  0x00007f49520a8797 in __futex_abstimed_wait_common64 (private=<optimized out>, futex_word=0x558397531f18, expected=0, op=<optimized out>, abstime=0x0, cancel=true) at ./nptl/futex-internal.c:57
+#3  __futex_abstimed_wait_common (futex_word=0x558397531f18, expected=0, clockid=0, abstime=0x0, private=<optimized out>, cancel=true) at ./nptl/futex-internal.c:87
+#4  __GI___futex_abstimed_wait_cancelable64 (futex_word=futex_word@entry=0x558397531f18, expected=expected@entry=0, clockid=clockid@entry=0, abstime=abstime@entry=0x7f48342a74d8, private=<optimized out>) at ./nptl/futex-internal.c:139
+#5  0x00007f49520b44a0 in do_futex_wait (sem=sem@entry=0x558397531f18, abstime=abstime@entry=0x7f48342a74d8, clockid=0) at ./nptl/sem_waitcommon.c:111
+#6  0x00007f49520b453b in __new_sem_wait_slow64 (sem=0x558397531f18, abstime=0x7f48342a74d8, clockid=0) at ./nptl/sem_waitcommon.c:183
+#7  0x0000558363b4c44b in ?? ()
+
+Thread 56 (Thread 0x7f48332a76c0 (LWP 3033) "qemu-system-x86"):
+#0  __syscall_cancel_arch () at ../sysdeps/unix/sysv/linux/x86_64/syscall_cancel.S:56
+#1  0x00007f49520a83bc in __internal_syscall_cancel (a1=a1@entry=94023667883800, a2=<optimized out>, a3=a3@entry=0, a4=a4@entry=0, a5=a5@entry=0, a6=a6@entry=4294967295, nr=202) at ./nptl/cancellation.c:49
+#2  0x00007f49520a8797 in __futex_abstimed_wait_common64 (private=<optimized out>, futex_word=0x558397531f18, expected=0, op=<optimized out>, abstime=0x0, cancel=true) at ./nptl/futex-internal.c:57
+#3  __futex_abstimed_wait_common (futex_word=0x558397531f18, expected=0, clockid=0, abstime=0x0, private=<optimized out>, cancel=true) at ./nptl/futex-internal.c:87
+#4  __GI___futex_abstimed_wait_cancelable64 (futex_word=futex_word@entry=0x558397531f18, expected=expected@entry=0, clockid=clockid@entry=0, abstime=abstime@entry=0x7f48332a64d8, private=<optimized out>) at ./nptl/futex-internal.c:139
+#5  0x00007f49520b44a0 in do_futex_wait (sem=sem@entry=0x558397531f18, abstime=abstime@entry=0x7f48332a64d8, clockid=0) at ./nptl/sem_waitcommon.c:111
+#6  0x00007f49520b453b in __new_sem_wait_slow64 (sem=0x558397531f18, abstime=0x7f48332a64d8, clockid=0) at ./nptl/sem_waitcommon.c:183
+#7  0x0000558363b4c44b in ?? ()
+
+Thread 54 (Thread 0x7f48312a56c0 (LWP 3035) "qemu-system-x86"):
+#0  __syscall_cancel_arch () at ../sysdeps/unix/sysv/linux/x86_64/syscall_cancel.S:56
+#1  0x00007f49520a83bc in __internal_syscall_cancel (a1=a1@entry=94023667883800, a2=<optimized out>, a3=a3@entry=0, a4=a4@entry=0, a5=a5@entry=0, a6=a6@entry=4294967295, nr=202) at ./nptl/cancellation.c:49
+#2  0x00007f49520a8797 in __futex_abstimed_wait_common64 (private=<optimized out>, futex_word=0x558397531f18, expected=0, op=<optimized out>, abstime=0x0, cancel=true) at ./nptl/futex-internal.c:57
+#3  __futex_abstimed_wait_common (futex_word=0x558397531f18, expected=0, clockid=0, abstime=0x0, private=<optimized out>, cancel=true) at ./nptl/futex-internal.c:87
+#4  __GI___futex_abstimed_wait_cancelable64 (futex_word=futex_word@entry=0x558397531f18, expected=expected@entry=0, clockid=clockid@entry=0, abstime=abstime@entry=0x7f48312a44d8, private=<optimized out>) at ./nptl/futex-internal.c:139
+#5  0x00007f49520b44a0 in do_futex_wait (sem=sem@entry=0x558397531f18, abstime=abstime@entry=0x7f48312a44d8, clockid=0) at ./nptl/sem_waitcommon.c:111
+#6  0x00007f49520b453b in __new_sem_wait_slow64 (sem=0x558397531f18, abstime=0x7f48312a44d8, clockid=0) at ./nptl/sem_waitcommon.c:183
+#7  0x0000558363b4c44b in ?? ()
+
+Thread 52 (Thread 0x7f482f2a36c0 (LWP 3037) "qemu-system-x86"):
+#0  __syscall_cancel_arch () at ../sysdeps/unix/sysv/linux/x86_64/syscall_cancel.S:56
+#1  0x00007f49520a83bc in __internal_syscall_cancel (a1=a1@entry=94023667883800, a2=<optimized out>, a3=a3@entry=0, a4=a4@entry=0, a5=a5@entry=0, a6=a6@entry=4294967295, nr=202) at ./nptl/cancellation.c:49
+#2  0x00007f49520a8797 in __futex_abstimed_wait_common64 (private=<optimized out>, futex_word=0x558397531f18, expected=0, op=<optimized out>, abstime=0x0, cancel=true) at ./nptl/futex-internal.c:57
+#3  __futex_abstimed_wait_common (futex_word=0x558397531f18, expected=0, clockid=0, abstime=0x0, private=<optimized out>, cancel=true) at ./nptl/futex-internal.c:87
+#4  __GI___futex_abstimed_wait_cancelable64 (futex_word=futex_word@entry=0x558397531f18, expected=expected@entry=0, clockid=clockid@entry=0, abstime=abstime@entry=0x7f482f2a24d8, private=<optimized out>) at ./nptl/futex-internal.c:139
+#5  0x00007f49520b44a0 in do_futex_wait (sem=sem@entry=0x558397531f18, abstime=abstime@entry=0x7f482f2a24d8, clockid=0) at ./nptl/sem_waitcommon.c:111
+#6  0x00007f49520b453b in __new_sem_wait_slow64 (sem=0x558397531f18, abstime=0x7f482f2a24d8, clockid=0) at ./nptl/sem_waitcommon.c:183
+#7  0x0000558363b4c44b in ?? ()
+
+Thread 51 (Thread 0x7f482e2a26c0 (LWP 3038) "qemu-system-x86"):
+#0  __syscall_cancel_arch () at ../sysdeps/unix/sysv/linux/x86_64/syscall_cancel.S:56
+#1  0x00007f49520a83bc in __internal_syscall_cancel (a1=a1@entry=94023667883800, a2=<optimized out>, a3=a3@entry=0, a4=a4@entry=0, a5=a5@entry=0, a6=a6@entry=4294967295, nr=202) at ./nptl/cancellation.c:49
+#2  0x00007f49520a8797 in __futex_abstimed_wait_common64 (private=<optimized out>, futex_word=0x558397531f18, expected=0, op=<optimized out>, abstime=0x0, cancel=true) at ./nptl/futex-internal.c:57
+#3  __futex_abstimed_wait_common (futex_word=0x558397531f18, expected=0, clockid=0, abstime=0x0, private=<optimized out>, cancel=true) at ./nptl/futex-internal.c:87
+#4  __GI___futex_abstimed_wait_cancelable64 (futex_word=futex_word@entry=0x558397531f18, expected=expected@entry=0, clockid=clockid@entry=0, abstime=abstime@entry=0x7f482e2a14d8, private=<optimized out>) at ./nptl/futex-internal.c:139
+#5  0x00007f49520b44a0 in do_futex_wait (sem=sem@entry=0x558397531f18, abstime=abstime@entry=0x7f482e2a14d8, clockid=0) at ./nptl/sem_waitcommon.c:111
+#6  0x00007f49520b453b in __new_sem_wait_slow64 (sem=0x558397531f18, abstime=0x7f482e2a14d8, clockid=0) at ./nptl/sem_waitcommon.c:183
+#7  0x0000558363b4c44b in ?? ()
+
+Thread 50 (Thread 0x7f482d2a16c0 (LWP 3039) "qemu-system-x86"):
+#0  __syscall_cancel_arch () at ../sysdeps/unix/sysv/linux/x86_64/syscall_cancel.S:56
+#1  0x00007f49520a83bc in __internal_syscall_cancel (a1=a1@entry=94023667883800, a2=<optimized out>, a3=a3@entry=0, a4=a4@entry=0, a5=a5@entry=0, a6=a6@entry=4294967295, nr=202) at ./nptl/cancellation.c:49
+#2  0x00007f49520a8797 in __futex_abstimed_wait_common64 (private=<optimized out>, futex_word=0x558397531f18, expected=0, op=<optimized out>, abstime=0x0, cancel=true) at ./nptl/futex-internal.c:57
+#3  __futex_abstimed_wait_common (futex_word=0x558397531f18, expected=0, clockid=0, abstime=0x0, private=<optimized out>, cancel=true) at ./nptl/futex-internal.c:87
+#4  __GI___futex_abstimed_wait_cancelable64 (futex_word=futex_word@entry=0x558397531f18, expected=expected@entry=0, clockid=clockid@entry=0, abstime=abstime@entry=0x7f482d2a04d8, private=<optimized out>) at ./nptl/futex-internal.c:139
+#5  0x00007f49520b44a0 in do_futex_wait (sem=sem@entry=0x558397531f18, abstime=abstime@entry=0x7f482d2a04d8, clockid=0) at ./nptl/sem_waitcommon.c:111
+#6  0x00007f49520b453b in __new_sem_wait_slow64 (sem=0x558397531f18, abstime=0x7f482d2a04d8, clockid=0) at ./nptl/sem_waitcommon.c:183
+#7  0x0000558363b4c44b in ?? ()
+
+Thread 48 (Thread 0x7f482b29f6c0 (LWP 3041) "qemu-system-x86"):
+#0  __syscall_cancel_arch () at ../sysdeps/unix/sysv/linux/x86_64/syscall_cancel.S:56
+#1  0x00007f49520a83bc in __internal_syscall_cancel (a1=a1@entry=94023667883800, a2=<optimized out>, a3=a3@entry=0, a4=a4@entry=0, a5=a5@entry=0, a6=a6@entry=4294967295, nr=202) at ./nptl/cancellation.c:49
+#2  0x00007f49520a8797 in __futex_abstimed_wait_common64 (private=<optimized out>, futex_word=0x558397531f18, expected=0, op=<optimized out>, abstime=0x0, cancel=true) at ./nptl/futex-internal.c:57
+#3  __futex_abstimed_wait_common (futex_word=0x558397531f18, expected=0, clockid=0, abstime=0x0, private=<optimized out>, cancel=true) at ./nptl/futex-internal.c:87
+#4  __GI___futex_abstimed_wait_cancelable64 (futex_word=futex_word@entry=0x558397531f18, expected=expected@entry=0, clockid=clockid@entry=0, abstime=abstime@entry=0x7f482b29e4d8, private=<optimized out>) at ./nptl/futex-internal.c:139
+#5  0x00007f49520b44a0 in do_futex_wait (sem=sem@entry=0x558397531f18, abstime=abstime@entry=0x7f482b29e4d8, clockid=0) at ./nptl/sem_waitcommon.c:111
+#6  0x00007f49520b453b in __new_sem_wait_slow64 (sem=0x558397531f18, abstime=0x7f482b29e4d8, clockid=0) at ./nptl/sem_waitcommon.c:183
+#7  0x0000558363b4c44b in ?? ()
+
+Thread 46 (Thread 0x7f482929d6c0 (LWP 3043) "qemu-system-x86"):
+#0  __syscall_cancel_arch () at ../sysdeps/unix/sysv/linux/x86_64/syscall_cancel.S:56
+#1  0x00007f49520a83bc in __internal_syscall_cancel (a1=a1@entry=94023667883800, a2=<optimized out>, a3=a3@entry=0, a4=a4@entry=0, a5=a5@entry=0, a6=a6@entry=4294967295, nr=202) at ./nptl/cancellation.c:49
+#2  0x00007f49520a8797 in __futex_abstimed_wait_common64 (private=<optimized out>, futex_word=0x558397531f18, expected=0, op=<optimized out>, abstime=0x0, cancel=true) at ./nptl/futex-internal.c:57
+#3  __futex_abstimed_wait_common (futex_word=0x558397531f18, expected=0, clockid=0, abstime=0x0, private=<optimized out>, cancel=true) at ./nptl/futex-internal.c:87
+#4  __GI___futex_abstimed_wait_cancelable64 (futex_word=futex_word@entry=0x558397531f18, expected=expected@entry=0, clockid=clockid@entry=0, abstime=abstime@entry=0x7f482929c4d8, private=<optimized out>) at ./nptl/futex-internal.c:139
+#5  0x00007f49520b44a0 in do_futex_wait (sem=sem@entry=0x558397531f18, abstime=abstime@entry=0x7f482929c4d8, clockid=0) at ./nptl/sem_waitcommon.c:111
+#6  0x00007f49520b453b in __new_sem_wait_slow64 (sem=0x558397531f18, abstime=0x7f482929c4d8, clockid=0) at ./nptl/sem_waitcommon.c:183
+#7  0x0000558363b4c44b in ?? ()
+
+Thread 44 (Thread 0x7f482729b6c0 (LWP 3045) "qemu-system-x86"):
+#0  __syscall_cancel_arch () at ../sysdeps/unix/sysv/linux/x86_64/syscall_cancel.S:56
+#1  0x00007f49520a83bc in __internal_syscall_cancel (a1=a1@entry=94023667883800, a2=<optimized out>, a3=a3@entry=0, a4=a4@entry=0, a5=a5@entry=0, a6=a6@entry=4294967295, nr=202) at ./nptl/cancellation.c:49
+#2  0x00007f49520a8797 in __futex_abstimed_wait_common64 (private=<optimized out>, futex_word=0x558397531f18, expected=0, op=<optimized out>, abstime=0x0, cancel=true) at ./nptl/futex-internal.c:57
+#3  __futex_abstimed_wait_common (futex_word=0x558397531f18, expected=0, clockid=0, abstime=0x0, private=<optimized out>, cancel=true) at ./nptl/futex-internal.c:87
+#4  __GI___futex_abstimed_wait_cancelable64 (futex_word=futex_word@entry=0x558397531f18, expected=expected@entry=0, clockid=clockid@entry=0, abstime=abstime@entry=0x7f482729a4d8, private=<optimized out>) at ./nptl/futex-internal.c:139
+#5  0x00007f49520b44a0 in do_futex_wait (sem=sem@entry=0x558397531f18, abstime=abstime@entry=0x7f482729a4d8, clockid=0) at ./nptl/sem_waitcommon.c:111
+#6  0x00007f49520b453b in __new_sem_wait_slow64 (sem=0x558397531f18, abstime=0x7f482729a4d8, clockid=0) at ./nptl/sem_waitcommon.c:183
+#7  0x0000558363b4c44b in ?? ()
+
+Thread 42 (Thread 0x7f48252996c0 (LWP 3047) "qemu-system-x86"):
+#0  __syscall_cancel_arch () at ../sysdeps/unix/sysv/linux/x86_64/syscall_cancel.S:56
+#1  0x00007f49520a83bc in __internal_syscall_cancel (a1=a1@entry=94023667883800, a2=<optimized out>, a3=a3@entry=0, a4=a4@entry=0, a5=a5@entry=0, a6=a6@entry=4294967295, nr=202) at ./nptl/cancellation.c:49
+#2  0x00007f49520a8797 in __futex_abstimed_wait_common64 (private=<optimized out>, futex_word=0x558397531f18, expected=0, op=<optimized out>, abstime=0x0, cancel=true) at ./nptl/futex-internal.c:57
+#3  __futex_abstimed_wait_common (futex_word=0x558397531f18, expected=0, clockid=0, abstime=0x0, private=<optimized out>, cancel=true) at ./nptl/futex-internal.c:87
+#4  __GI___futex_abstimed_wait_cancelable64 (futex_word=futex_word@entry=0x558397531f18, expected=expected@entry=0, clockid=clockid@entry=0, abstime=abstime@entry=0x7f48252984d8, private=<optimized out>) at ./nptl/futex-internal.c:139
+#5  0x00007f49520b44a0 in do_futex_wait (sem=sem@entry=0x558397531f18, abstime=abstime@entry=0x7f48252984d8, clockid=0) at ./nptl/sem_waitcommon.c:111
+#6  0x00007f49520b453b in __new_sem_wait_slow64 (sem=0x558397531f18, abstime=0x7f48252984d8, clockid=0) at ./nptl/sem_waitcommon.c:183
+#7  0x0000558363b4c44b in ?? ()
+
+Thread 41 (Thread 0x7f48242986c0 (LWP 3068) "RenderThread"):
+#0  __syscall_cancel_arch () at ../sysdeps/unix/sysv/linux/x86_64/syscall_cancel.S:56
+#1  0x00007f49520a83bc in __internal_syscall_cancel (a1=a1@entry=94023763641496, a2=<optimized out>, a3=a3@entry=1432544580, a4=a4@entry=0, a5=a5@entry=0, a6=a6@entry=4294967295, nr=202) at ./nptl/cancellation.c:49
+#2  0x00007f49520a8797 in __futex_abstimed_wait_common64 (private=0, futex_word=0x55839d084498, expected=1432544580, op=393, abstime=0x0, cancel=true) at ./nptl/futex-internal.c:57
+#3  __futex_abstimed_wait_common (futex_word=0x55839d084498, expected=1432544580, clockid=0, abstime=0x0, private=0, cancel=true) at ./nptl/futex-internal.c:87
+#4  __GI___futex_abstimed_wait_cancelable64 (futex_word=futex_word@entry=0x55839d084498, expected=expected@entry=272, clockid=clockid@entry=0, abstime=abstime@entry=0x0, private=private@entry=0) at ./nptl/futex-internal.c:139
+#5  0x00007f49520ab207 in __pthread_cond_wait_common (cond=<optimized out>, mutex=0x55839d0843e8, clockid=0, abstime=0x0) at ./nptl/pthread_cond_wait.c:421
+#6  ___pthread_cond_wait (cond=<optimized out>, mutex=0x55839d0843e8) at ./nptl/pthread_cond_wait.c:453
+#7  0x00007f494732571d in gfxstream::host::RenderChannelImpl::readFromGuest(gfxstream::SmallFixedVector<char, 512ul>*, bool) () from /usr/local/lib/android/sdk/emulator/lib64/libgfxstream_backend.so
+
+Thread 40 (Thread 0x7f49393fa6c0 (LWP 3070) "RenderThread"):
+#0  __syscall_cancel_arch () at ../sysdeps/unix/sysv/linux/x86_64/syscall_cancel.S:56
+#1  0x00007f49520a83bc in __internal_syscall_cancel (a1=a1@entry=94023763641944, a2=<optimized out>, a3=a3@entry=1432590236, a4=a4@entry=0, a5=a5@entry=0, a6=a6@entry=4294967295, nr=202) at ./nptl/cancellation.c:49
+#2  0x00007f49520a8797 in __futex_abstimed_wait_common64 (private=0, futex_word=0x55839d084658, expected=1432590236, op=393, abstime=0x0, cancel=true) at ./nptl/futex-internal.c:57
+#3  __futex_abstimed_wait_common (futex_word=0x55839d084658, expected=1432590236, clockid=0, abstime=0x0, private=0, cancel=true) at ./nptl/futex-internal.c:87
+#4  __GI___futex_abstimed_wait_cancelable64 (futex_word=futex_word@entry=0x55839d084658, expected=expected@entry=11000, clockid=clockid@entry=0, abstime=abstime@entry=0x0, private=private@entry=0) at ./nptl/futex-internal.c:139
+#5  0x00007f49520ab207 in __pthread_cond_wait_common (cond=<optimized out>, mutex=0x55839d0845a8, clockid=0, abstime=0x0) at ./nptl/pthread_cond_wait.c:421
+#6  ___pthread_cond_wait (cond=<optimized out>, mutex=0x55839d0845a8) at ./nptl/pthread_cond_wait.c:453
+#7  0x00007f494732571d in gfxstream::host::RenderChannelImpl::readFromGuest(gfxstream::SmallFixedVector<char, 512ul>*, bool) () from /usr/local/lib/android/sdk/emulator/lib64/libgfxstream_backend.so
+
+Thread 39 (Thread 0x7f49351f56c0 (LWP 3071) "RenderThread"):
+#0  __syscall_cancel_arch () at ../sysdeps/unix/sysv/linux/x86_64/syscall_cancel.S:56
+#1  0x00007f49520a83bc in __internal_syscall_cancel (a1=a1@entry=139952715438136, a2=<optimized out>, a3=a3@entry=1432473179, a4=a4@entry=0, a5=a5@entry=0, a6=a6@entry=4294967295, nr=202) at ./nptl/cancellation.c:49
+#2  0x00007f49520a8797 in __futex_abstimed_wait_common64 (private=0, futex_word=0x7f4947e39838, expected=1432473179, op=393, abstime=0x0, cancel=true) at ./nptl/futex-internal.c:57
+#3  __futex_abstimed_wait_common (futex_word=0x7f4947e39838, expected=1432473179, clockid=0, abstime=0x0, private=0, cancel=true) at ./nptl/futex-internal.c:87
+#4  __GI___futex_abstimed_wait_cancelable64 (futex_word=futex_word@entry=0x7f4947e39838, expected=expected@entry=0, clockid=clockid@entry=0, abstime=abstime@entry=0x0, private=private@entry=0) at ./nptl/futex-internal.c:139
+#5  0x00007f49520ab207 in __pthread_cond_wait_common (cond=<optimized out>, mutex=0x7f4947e39848, clockid=0, abstime=0x0) at ./nptl/pthread_cond_wait.c:421
+#6  ___pthread_cond_wait (cond=<optimized out>, mutex=0x7f4947e39848) at ./nptl/pthread_cond_wait.c:453
+#7  0x00007f4955b387ff in std::__1::condition_variable::wait(std::__1::unique_lock<std::__1::mutex>&) () from /usr/local/lib/android/sdk/emulator/lib64/libc++.so
+
+Thread 38 (Thread 0x7f482368d6c0 (LWP 3072) "RenderThread"):
+#0  __syscall_cancel_arch () at ../sysdeps/unix/sysv/linux/x86_64/syscall_cancel.S:56
+#1  0x00007f49520a83bc in __internal_syscall_cancel (a1=a1@entry=139952715438312, a2=<optimized out>, a3=a3@entry=1432473179, a4=a4@entry=0, a5=a5@entry=0, a6=a6@entry=4294967295, nr=202) at ./nptl/cancellation.c:49
+#2  0x00007f49520a8797 in __futex_abstimed_wait_common64 (private=0, futex_word=0x7f4947e398e8, expected=1432473179, op=393, abstime=0x0, cancel=true) at ./nptl/futex-internal.c:57
+#3  __futex_abstimed_wait_common (futex_word=0x7f4947e398e8, expected=1432473179, clockid=0, abstime=0x0, private=0, cancel=true) at ./nptl/futex-internal.c:87
+#4  __GI___futex_abstimed_wait_cancelable64 (futex_word=futex_word@entry=0x7f4947e398e8, expected=expected@entry=0, clockid=clockid@entry=0, abstime=abstime@entry=0x0, private=private@entry=0) at ./nptl/futex-internal.c:139
+#5  0x00007f49520ab207 in __pthread_cond_wait_common (cond=<optimized out>, mutex=0x7f4947e398f8, clockid=0, abstime=0x0) at ./nptl/pthread_cond_wait.c:421
+#6  ___pthread_cond_wait (cond=<optimized out>, mutex=0x7f4947e398f8) at ./nptl/pthread_cond_wait.c:453
+#7  0x00007f4955b387ff in std::__1::condition_variable::wait(std::__1::unique_lock<std::__1::mutex>&) () from /usr/local/lib/android/sdk/emulator/lib64/libc++.so
+
+Thread 37 (Thread 0x7f482268c6c0 (LWP 3073) "RenderThread"):
+#0  __syscall_cancel_arch () at ../sysdeps/unix/sysv/linux/x86_64/syscall_cancel.S:56
+#1  0x00007f49520a83bc in __internal_syscall_cancel (a1=a1@entry=94023763642844, a2=<optimized out>, a3=a3@entry=1432544580, a4=a4@entry=0, a5=a5@entry=0, a6=a6@entry=4294967295, nr=202) at ./nptl/cancellation.c:49
+#2  0x00007f49520a8797 in __futex_abstimed_wait_common64 (private=0, futex_word=0x55839d0849dc, expected=1432544580, op=393, abstime=0x0, cancel=true) at ./nptl/futex-internal.c:57
+#3  __futex_abstimed_wait_common (futex_word=0x55839d0849dc, expected=1432544580, clockid=0, abstime=0x0, private=0, cancel=true) at ./nptl/futex-internal.c:87
+#4  __GI___futex_abstimed_wait_cancelable64 (futex_word=futex_word@entry=0x55839d0849dc, expected=expected@entry=0, clockid=clockid@entry=0, abstime=abstime@entry=0x0, private=private@entry=0) at ./nptl/futex-internal.c:139
+#5  0x00007f49520ab207 in __pthread_cond_wait_common (cond=<optimized out>, mutex=0x55839d084928, clockid=0, abstime=0x0) at ./nptl/pthread_cond_wait.c:421
+#6  ___pthread_cond_wait (cond=<optimized out>, mutex=0x55839d084928) at ./nptl/pthread_cond_wait.c:453
+#7  0x00007f494732571d in gfxstream::host::RenderChannelImpl::readFromGuest(gfxstream::SmallFixedVector<char, 512ul>*, bool) () from /usr/local/lib/android/sdk/emulator/lib64/libgfxstream_backend.so
+
+Thread 36 (Thread 0x7f482248b6c0 (LWP 3074) "RenderThread"):
+#0  __syscall_cancel_arch () at ../sysdeps/unix/sysv/linux/x86_64/syscall_cancel.S:56
+#1  0x00007f49520a83bc in __internal_syscall_cancel (a1=a1@entry=94023763643292, a2=<optimized out>, a3=a3@entry=1432544580, a4=a4@entry=0, a5=a5@entry=0, a6=a6@entry=4294967295, nr=202) at ./nptl/cancellation.c:49
+#2  0x00007f49520a8797 in __futex_abstimed_wait_common64 (private=0, futex_word=0x55839d084b9c, expected=1432544580, op=393, abstime=0x0, cancel=true) at ./nptl/futex-internal.c:57
+#3  __futex_abstimed_wait_common (futex_word=0x55839d084b9c, expected=1432544580, clockid=0, abstime=0x0, private=0, cancel=true) at ./nptl/futex-internal.c:87
+#4  __GI___futex_abstimed_wait_cancelable64 (futex_word=futex_word@entry=0x55839d084b9c, expected=expected@entry=3013, clockid=clockid@entry=0, abstime=abstime@entry=0x0, private=private@entry=0) at ./nptl/futex-internal.c:139
+#5  0x00007f49520ab207 in __pthread_cond_wait_common (cond=<optimized out>, mutex=0x55839d084ae8, clockid=0, abstime=0x0) at ./nptl/pthread_cond_wait.c:421
+#6  ___pthread_cond_wait (cond=<optimized out>, mutex=0x55839d084ae8) at ./nptl/pthread_cond_wait.c:453
+#7  0x00007f494732571d in gfxstream::host::RenderChannelImpl::readFromGuest(gfxstream::SmallFixedVector<char, 512ul>*, bool) () from /usr/local/lib/android/sdk/emulator/lib64/libgfxstream_backend.so
+
+Thread 35 (Thread 0x7f48204de6c0 (LWP 3075) "RenderThread"):
+#0  __syscall_cancel_arch () at ../sysdeps/unix/sysv/linux/x86_64/syscall_cancel.S:56
+#1  0x00007f49520a83bc in __internal_syscall_cancel (a1=a1@entry=94023763643736, a2=<optimized out>, a3=a3@entry=1432544580, a4=a4@entry=0, a5=a5@entry=0, a6=a6@entry=4294967295, nr=202) at ./nptl/cancellation.c:49
+#2  0x00007f49520a8797 in __futex_abstimed_wait_common64 (private=0, futex_word=0x55839d084d58, expected=1432544580, op=393, abstime=0x0, cancel=true) at ./nptl/futex-internal.c:57
+#3  __futex_abstimed_wait_common (futex_word=0x55839d084d58, expected=1432544580, clockid=0, abstime=0x0, private=0, cancel=true) at ./nptl/futex-internal.c:87
+#4  __GI___futex_abstimed_wait_cancelable64 (futex_word=futex_word@entry=0x55839d084d58, expected=expected@entry=1174, clockid=clockid@entry=0, abstime=abstime@entry=0x0, private=private@entry=0) at ./nptl/futex-internal.c:139
+#5  0x00007f49520ab207 in __pthread_cond_wait_common (cond=<optimized out>, mutex=0x55839d084ca8, clockid=0, abstime=0x0) at ./nptl/pthread_cond_wait.c:421
+#6  ___pthread_cond_wait (cond=<optimized out>, mutex=0x55839d084ca8) at ./nptl/pthread_cond_wait.c:453
+#7  0x00007f494732571d in gfxstream::host::RenderChannelImpl::readFromGuest(gfxstream::SmallFixedVector<char, 512ul>*, bool) () from /usr/local/lib/android/sdk/emulator/lib64/libgfxstream_backend.so
+
+Thread 34 (Thread 0x7f481ef156c0 (LWP 3076) "RenderThread"):
+#0  __syscall_cancel_arch () at ../sysdeps/unix/sysv/linux/x86_64/syscall_cancel.S:56
+#1  0x00007f49520a83bc in __internal_syscall_cancel (a1=a1@entry=94023750862660, a2=<optimized out>, a3=a3@entry=16777329, a4=a4@entry=0, a5=a5@entry=0, a6=a6@entry=4294967295, nr=202) at ./nptl/cancellation.c:49
+#2  0x00007f49520a8797 in __futex_abstimed_wait_common64 (private=0, futex_word=0x55839c454744, expected=16777329, op=393, abstime=0x0, cancel=true) at ./nptl/futex-internal.c:57
+#3  __futex_abstimed_wait_common (futex_word=0x55839c454744, expected=16777329, clockid=0, abstime=0x0, private=0, cancel=true) at ./nptl/futex-internal.c:87
+#4  __GI___futex_abstimed_wait_cancelable64 (futex_word=futex_word@entry=0x55839c454744, expected=expected@entry=1681, clockid=clockid@entry=0, abstime=abstime@entry=0x0, private=private@entry=0) at ./nptl/futex-internal.c:139
+#5  0x00007f49520ab207 in __pthread_cond_wait_common (cond=<optimized out>, mutex=0x55839c454750, clockid=0, abstime=0x0) at ./nptl/pthread_cond_wait.c:421
+#6  ___pthread_cond_wait (cond=<optimized out>, mutex=0x55839c454750) at ./nptl/pthread_cond_wait.c:453
+#7  0x00007f493ecd4a9e in ?? () from /usr/local/lib/android/sdk/emulator/lib64/gles_swiftshader/libGLESv2.so
+
+Thread 33 (Thread 0x7f481df146c0 (LWP 3077) "RenderThread"):
+#0  __syscall_cancel_arch () at ../sysdeps/unix/sysv/linux/x86_64/syscall_cancel.S:56
+#1  0x00007f49520a83bc in __internal_syscall_cancel (a1=a1@entry=94023750866688, a2=<optimized out>, a3=a3@entry=16777218, a4=a4@entry=0, a5=a5@entry=0, a6=a6@entry=4294967295, nr=202) at ./nptl/cancellation.c:49
+#2  0x00007f49520a8797 in __futex_abstimed_wait_common64 (private=0, futex_word=0x55839c455700, expected=16777218, op=393, abstime=0x0, cancel=true) at ./nptl/futex-internal.c:57
+#3  __futex_abstimed_wait_common (futex_word=0x55839c455700, expected=16777218, clockid=0, abstime=0x0, private=0, cancel=true) at ./nptl/futex-internal.c:87
+#4  __GI___futex_abstimed_wait_cancelable64 (futex_word=futex_word@entry=0x55839c455700, expected=expected@entry=1766, clockid=clockid@entry=0, abstime=abstime@entry=0x0, private=private@entry=0) at ./nptl/futex-internal.c:139
+#5  0x00007f49520ab207 in __pthread_cond_wait_common (cond=<optimized out>, mutex=0x55839c455710, clockid=0, abstime=0x0) at ./nptl/pthread_cond_wait.c:421
+#6  ___pthread_cond_wait (cond=<optimized out>, mutex=0x55839c455710) at ./nptl/pthread_cond_wait.c:453
+#7  0x00007f493ecd4a9e in ?? () from /usr/local/lib/android/sdk/emulator/lib64/gles_swiftshader/libGLESv2.so
+
+Thread 32 (Thread 0x7f481cf136c0 (LWP 3078) "RenderThread"):
+#0  __syscall_cancel_arch () at ../sysdeps/unix/sysv/linux/x86_64/syscall_cancel.S:56
+#1  0x00007f49520a83bc in __internal_syscall_cancel (a1=a1@entry=94023750862272, a2=<optimized out>, a3=a3@entry=4294967295, a4=a4@entry=0, a5=a5@entry=0, a6=a6@entry=4294967295, nr=202) at ./nptl/cancellation.c:49
+#2  0x00007f49520a8797 in __futex_abstimed_wait_common64 (private=0, futex_word=0x55839c4545c0, expected=4294967295, op=393, abstime=0x0, cancel=true) at ./nptl/futex-internal.c:57
+#3  __futex_abstimed_wait_common (futex_word=0x55839c4545c0, expected=4294967295, clockid=0, abstime=0x0, private=0, cancel=true) at ./nptl/futex-internal.c:87
+#4  __GI___futex_abstimed_wait_cancelable64 (futex_word=futex_word@entry=0x55839c4545c0, expected=expected@entry=1746, clockid=clockid@entry=0, abstime=abstime@entry=0x0, private=private@entry=0) at ./nptl/futex-internal.c:139
+#5  0x00007f49520ab207 in __pthread_cond_wait_common (cond=<optimized out>, mutex=0x55839c4545d0, clockid=0, abstime=0x0) at ./nptl/pthread_cond_wait.c:421
+#6  ___pthread_cond_wait (cond=<optimized out>, mutex=0x55839c4545d0) at ./nptl/pthread_cond_wait.c:453
+#7  0x00007f493ecd4a9e in ?? () from /usr/local/lib/android/sdk/emulator/lib64/gles_swiftshader/libGLESv2.so
+
+Thread 31 (Thread 0x7f481bf126c0 (LWP 3079) "RenderThread"):
+#0  __syscall_cancel_arch () at ../sysdeps/unix/sysv/linux/x86_64/syscall_cancel.S:56
+#1  0x00007f49520a83bc in __internal_syscall_cancel (a1=a1@entry=94023750864288, a2=<optimized out>, a3=a3@entry=16777329, a4=a4@entry=0, a5=a5@entry=0, a6=a6@entry=4294967295, nr=202) at ./nptl/cancellation.c:49
+#2  0x00007f49520a8797 in __futex_abstimed_wait_common64 (private=0, futex_word=0x55839c454da0, expected=16777329, op=393, abstime=0x0, cancel=true) at ./nptl/futex-internal.c:57
+#3  __futex_abstimed_wait_common (futex_word=0x55839c454da0, expected=16777329, clockid=0, abstime=0x0, private=0, cancel=true) at ./nptl/futex-internal.c:87
+#4  __GI___futex_abstimed_wait_cancelable64 (futex_word=futex_word@entry=0x55839c454da0, expected=expected@entry=1720, clockid=clockid@entry=0, abstime=abstime@entry=0x0, private=private@entry=0) at ./nptl/futex-internal.c:139
+#5  0x00007f49520ab207 in __pthread_cond_wait_common (cond=<optimized out>, mutex=0x55839c454db0, clockid=0, abstime=0x0) at ./nptl/pthread_cond_wait.c:421
+#6  ___pthread_cond_wait (cond=<optimized out>, mutex=0x55839c454db0) at ./nptl/pthread_cond_wait.c:453
+#7  0x00007f493ecd4a9e in ?? () from /usr/local/lib/android/sdk/emulator/lib64/gles_swiftshader/libGLESv2.so
+
+Thread 30 (Thread 0x7f481af116c0 (LWP 3084) "RenderThread"):
+#0  __syscall_cancel_arch () at ../sysdeps/unix/sysv/linux/x86_64/syscall_cancel.S:56
+#1  0x00007f49520a83bc in __internal_syscall_cancel (a1=a1@entry=94023739097372, a2=<optimized out>, a3=a3@entry=4104, a4=a4@entry=0, a5=a5@entry=0, a6=a6@entry=4294967295, nr=202) at ./nptl/cancellation.c:49
+#2  0x00007f49520a8797 in __futex_abstimed_wait_common64 (private=0, futex_word=0x55839b91c11c, expected=4104, op=393, abstime=0x0, cancel=true) at ./nptl/futex-internal.c:57
+#3  __futex_abstimed_wait_common (futex_word=0x55839b91c11c, expected=4104, clockid=0, abstime=0x0, private=0, cancel=true) at ./nptl/futex-internal.c:87
+#4  __GI___futex_abstimed_wait_cancelable64 (futex_word=futex_word@entry=0x55839b91c11c, expected=expected@entry=0, clockid=clockid@entry=0, abstime=abstime@entry=0x0, private=private@entry=0) at ./nptl/futex-internal.c:139
+#5  0x00007f49520ab207 in __pthread_cond_wait_common (cond=<optimized out>, mutex=0x55839b91c068, clockid=0, abstime=0x0) at ./nptl/pthread_cond_wait.c:421
+#6  ___pthread_cond_wait (cond=<optimized out>, mutex=0x55839b91c068) at ./nptl/pthread_cond_wait.c:453
+#7  0x00007f494732571d in gfxstream::host::RenderChannelImpl::readFromGuest(gfxstream::SmallFixedVector<char, 512ul>*, bool) () from /usr/local/lib/android/sdk/emulator/lib64/libgfxstream_backend.so
+
+Thread 29 (Thread 0x7f4813da16c0 (LWP 3105) "RenderThread"):
+#0  __syscall_cancel_arch () at ../sysdeps/unix/sysv/linux/x86_64/syscall_cancel.S:56
+#1  0x00007f49520a83bc in __internal_syscall_cancel (a1=a1@entry=94023739097820, a2=<optimized out>, a3=a3@entry=1432544580, a4=a4@entry=0, a5=a5@entry=0, a6=a6@entry=4294967295, nr=202) at ./nptl/cancellation.c:49
+#2  0x00007f49520a8797 in __futex_abstimed_wait_common64 (private=0, futex_word=0x55839b91c2dc, expected=1432544580, op=393, abstime=0x0, cancel=true) at ./nptl/futex-internal.c:57
+#3  __futex_abstimed_wait_common (futex_word=0x55839b91c2dc, expected=1432544580, clockid=0, abstime=0x0, private=0, cancel=true) at ./nptl/futex-internal.c:87
+#4  __GI___futex_abstimed_wait_cancelable64 (futex_word=futex_word@entry=0x55839b91c2dc, expected=expected@entry=0, clockid=clockid@entry=0, abstime=abstime@entry=0x0, private=private@entry=0) at ./nptl/futex-internal.c:139
+#5  0x00007f49520ab207 in __pthread_cond_wait_common (cond=<optimized out>, mutex=0x55839b91c228, clockid=0, abstime=0x0) at ./nptl/pthread_cond_wait.c:421
+#6  ___pthread_cond_wait (cond=<optimized out>, mutex=0x55839b91c228) at ./nptl/pthread_cond_wait.c:453
+#7  0x00007f494732571d in gfxstream::host::RenderChannelImpl::readFromGuest(gfxstream::SmallFixedVector<char, 512ul>*, bool) () from /usr/local/lib/android/sdk/emulator/lib64/libgfxstream_backend.so
+
+Thread 28 (Thread 0x7f481399f6c0 (LWP 3108) "RenderThread"):
+#0  __syscall_cancel_arch () at ../sysdeps/unix/sysv/linux/x86_64/syscall_cancel.S:56
+#1  0x00007f49520a83bc in __internal_syscall_cancel (a1=a1@entry=94023739098712, a2=<optimized out>, a3=a3@entry=1432590236, a4=a4@entry=0, a5=a5@entry=0, a6=a6@entry=4294967295, nr=202) at ./nptl/cancellation.c:49
+#2  0x00007f49520a8797 in __futex_abstimed_wait_common64 (private=0, futex_word=0x55839b91c658, expected=1432590236, op=393, abstime=0x0, cancel=true) at ./nptl/futex-internal.c:57
+#3  __futex_abstimed_wait_common (futex_word=0x55839b91c658, expected=1432590236, clockid=0, abstime=0x0, private=0, cancel=true) at ./nptl/futex-internal.c:87
+#4  __GI___futex_abstimed_wait_cancelable64 (futex_word=futex_word@entry=0x55839b91c658, expected=expected@entry=2854, clockid=clockid@entry=0, abstime=abstime@entry=0x0, private=private@entry=0) at ./nptl/futex-internal.c:139
+#5  0x00007f49520ab207 in __pthread_cond_wait_common (cond=<optimized out>, mutex=0x55839b91c5a8, clockid=0, abstime=0x0) at ./nptl/pthread_cond_wait.c:421
+#6  ___pthread_cond_wait (cond=<optimized out>, mutex=0x55839b91c5a8) at ./nptl/pthread_cond_wait.c:453
+#7  0x00007f494732571d in gfxstream::host::RenderChannelImpl::readFromGuest(gfxstream::SmallFixedVector<char, 512ul>*, bool) () from /usr/local/lib/android/sdk/emulator/lib64/libgfxstream_backend.so
+
+Thread 27 (Thread 0x7f481379e6c0 (LWP 3109) "RenderThread"):
+#0  __syscall_cancel_arch () at ../sysdeps/unix/sysv/linux/x86_64/syscall_cancel.S:56
+#1  0x00007f49520a83bc in __internal_syscall_cancel (a1=a1@entry=94023739101400, a2=<optimized out>, a3=a3@entry=1432544580, a4=a4@entry=0, a5=a5@entry=0, a6=a6@entry=4294967295, nr=202) at ./nptl/cancellation.c:49
+#2  0x00007f49520a8797 in __futex_abstimed_wait_common64 (private=0, futex_word=0x55839b91d0d8, expected=1432544580, op=393, abstime=0x0, cancel=true) at ./nptl/futex-internal.c:57
+#3  __futex_abstimed_wait_common (futex_word=0x55839b91d0d8, expected=1432544580, clockid=0, abstime=0x0, private=0, cancel=true) at ./nptl/futex-internal.c:87
+#4  __GI___futex_abstimed_wait_cancelable64 (futex_word=futex_word@entry=0x55839b91d0d8, expected=expected@entry=4, clockid=clockid@entry=0, abstime=abstime@entry=0x0, private=private@entry=0) at ./nptl/futex-internal.c:139
+#5  0x00007f49520ab207 in __pthread_cond_wait_common (cond=<optimized out>, mutex=0x55839b91d028, clockid=0, abstime=0x0) at ./nptl/pthread_cond_wait.c:421
+#6  ___pthread_cond_wait (cond=<optimized out>, mutex=0x55839b91d028) at ./nptl/pthread_cond_wait.c:453
+#7  0x00007f494732571d in gfxstream::host::RenderChannelImpl::readFromGuest(gfxstream::SmallFixedVector<char, 512ul>*, bool) () from /usr/local/lib/android/sdk/emulator/lib64/libgfxstream_backend.so
+
+Thread 26 (Thread 0x7f48117f16c0 (LWP 3110) "RenderThread"):
+#0  __syscall_cancel_arch () at ../sysdeps/unix/sysv/linux/x86_64/syscall_cancel.S:56
+#1  0x00007f49520a83bc in __internal_syscall_cancel (a1=a1@entry=94023991052000, a2=<optimized out>, a3=a3@entry=187, a4=a4@entry=0, a5=a5@entry=0, a6=a6@entry=4294967295, nr=202) at ./nptl/cancellation.c:49
+#2  0x00007f49520a8797 in __futex_abstimed_wait_common64 (private=0, futex_word=0x5583aa9646e0, expected=187, op=393, abstime=0x0, cancel=true) at ./nptl/futex-internal.c:57
+#3  __futex_abstimed_wait_common (futex_word=0x5583aa9646e0, expected=187, clockid=0, abstime=0x0, private=0, cancel=true) at ./nptl/futex-internal.c:87
+#4  __GI___futex_abstimed_wait_cancelable64 (futex_word=futex_word@entry=0x5583aa9646e0, expected=expected@entry=954, clockid=clockid@entry=0, abstime=abstime@entry=0x0, private=private@entry=0) at ./nptl/futex-internal.c:139
+#5  0x00007f49520ab207 in __pthread_cond_wait_common (cond=<optimized out>, mutex=0x5583aa9646f0, clockid=0, abstime=0x0) at ./nptl/pthread_cond_wait.c:421
+#6  ___pthread_cond_wait (cond=<optimized out>, mutex=0x5583aa9646f0) at ./nptl/pthread_cond_wait.c:453
+#7  0x00007f493ecd4a9e in ?? () from /usr/local/lib/android/sdk/emulator/lib64/gles_swiftshader/libGLESv2.so
+
+Thread 25 (Thread 0x7f48107f06c0 (LWP 3111) "RenderThread"):
+#0  __syscall_cancel_arch () at ../sysdeps/unix/sysv/linux/x86_64/syscall_cancel.S:56
+#1  0x00007f49520a83bc in __internal_syscall_cancel (a1=a1@entry=94023991051712, a2=<optimized out>, a3=a3@entry=221, a4=a4@entry=0, a5=a5@entry=0, a6=a6@entry=4294967295, nr=202) at ./nptl/cancellation.c:49
+#2  0x00007f49520a8797 in __futex_abstimed_wait_common64 (private=0, futex_word=0x5583aa9645c0, expected=221, op=393, abstime=0x0, cancel=true) at ./nptl/futex-internal.c:57
+#3  __futex_abstimed_wait_common (futex_word=0x5583aa9645c0, expected=221, clockid=0, abstime=0x0, private=0, cancel=true) at ./nptl/futex-internal.c:87
+#4  __GI___futex_abstimed_wait_cancelable64 (futex_word=futex_word@entry=0x5583aa9645c0, expected=expected@entry=960, clockid=clockid@entry=0, abstime=abstime@entry=0x0, private=private@entry=0) at ./nptl/futex-internal.c:139
+#5  0x00007f49520ab207 in __pthread_cond_wait_common (cond=<optimized out>, mutex=0x5583aa9645d0, clockid=0, abstime=0x0) at ./nptl/pthread_cond_wait.c:421
+#6  ___pthread_cond_wait (cond=<optimized out>, mutex=0x5583aa9645d0) at ./nptl/pthread_cond_wait.c:453
+#7  0x00007f493ecd4a9e in ?? () from /usr/local/lib/android/sdk/emulator/lib64/gles_swiftshader/libGLESv2.so
+
+Thread 24 (Thread 0x7f480f7ef6c0 (LWP 3112) "RenderThread"):
+#0  __syscall_cancel_arch () at ../sysdeps/unix/sysv/linux/x86_64/syscall_cancel.S:56
+#1  0x00007f49520a83bc in __internal_syscall_cancel (a1=a1@entry=94023991052196, a2=<optimized out>, a3=a3@entry=187, a4=a4@entry=0, a5=a5@entry=0, a6=a6@entry=4294967295, nr=202) at ./nptl/cancellation.c:49
+#2  0x00007f49520a8797 in __futex_abstimed_wait_common64 (private=0, futex_word=0x5583aa9647a4, expected=187, op=393, abstime=0x0, cancel=true) at ./nptl/futex-internal.c:57
+#3  __futex_abstimed_wait_common (futex_word=0x5583aa9647a4, expected=187, clockid=0, abstime=0x0, private=0, cancel=true) at ./nptl/futex-internal.c:87
+#4  __GI___futex_abstimed_wait_cancelable64 (futex_word=futex_word@entry=0x5583aa9647a4, expected=expected@entry=1009, clockid=clockid@entry=0, abstime=abstime@entry=0x0, private=private@entry=0) at ./nptl/futex-internal.c:139
+#5  0x00007f49520ab207 in __pthread_cond_wait_common (cond=<optimized out>, mutex=0x5583aa9647b0, clockid=0, abstime=0x0) at ./nptl/pthread_cond_wait.c:421
+#6  ___pthread_cond_wait (cond=<optimized out>, mutex=0x5583aa9647b0) at ./nptl/pthread_cond_wait.c:453
+#7  0x00007f493ecd4a9e in ?? () from /usr/local/lib/android/sdk/emulator/lib64/gles_swiftshader/libGLESv2.so
+
+Thread 23 (Thread 0x7f480e7ee6c0 (LWP 3113) "RenderThread"):
+#0  __syscall_cancel_arch () at ../sysdeps/unix/sysv/linux/x86_64/syscall_cancel.S:56
+#1  0x00007f49520a83bc in __internal_syscall_cancel (a1=a1@entry=94023991052388, a2=<optimized out>, a3=a3@entry=187, a4=a4@entry=0, a5=a5@entry=0, a6=a6@entry=4294967295, nr=202) at ./nptl/cancellation.c:49
+#2  0x00007f49520a8797 in __futex_abstimed_wait_common64 (private=0, futex_word=0x5583aa964864, expected=187, op=393, abstime=0x0, cancel=true) at ./nptl/futex-internal.c:57
+#3  __futex_abstimed_wait_common (futex_word=0x5583aa964864, expected=187, clockid=0, abstime=0x0, private=0, cancel=true) at ./nptl/futex-internal.c:87
+#4  __GI___futex_abstimed_wait_cancelable64 (futex_word=futex_word@entry=0x5583aa964864, expected=expected@entry=931, clockid=clockid@entry=0, abstime=abstime@entry=0x0, private=private@entry=0) at ./nptl/futex-internal.c:139
+#5  0x00007f49520ab207 in __pthread_cond_wait_common (cond=<optimized out>, mutex=0x5583aa964870, clockid=0, abstime=0x0) at ./nptl/pthread_cond_wait.c:421
+#6  ___pthread_cond_wait (cond=<optimized out>, mutex=0x5583aa964870) at ./nptl/pthread_cond_wait.c:453
+#7  0x00007f493ecd4a9e in ?? () from /usr/local/lib/android/sdk/emulator/lib64/gles_swiftshader/libGLESv2.so
+
+Thread 22 (Thread 0x7f480ba416c0 (LWP 3119) "RenderThread"):
+#0  __syscall_cancel_arch () at ../sysdeps/unix/sysv/linux/x86_64/syscall_cancel.S:56
+#1  0x00007f49520a83bc in __internal_syscall_cancel (a1=a1@entry=94023739100956, a2=<optimized out>, a3=a3@entry=1432590236, a4=a4@entry=0, a5=a5@entry=0, a6=a6@entry=4294967295, nr=202) at ./nptl/cancellation.c:49
+#2  0x00007f49520a8797 in __futex_abstimed_wait_common64 (private=0, futex_word=0x55839b91cf1c, expected=1432590236, op=393, abstime=0x0, cancel=true) at ./nptl/futex-internal.c:57
+#3  __futex_abstimed_wait_common (futex_word=0x55839b91cf1c, expected=1432590236, clockid=0, abstime=0x0, private=0, cancel=true) at ./nptl/futex-internal.c:87
+#4  __GI___futex_abstimed_wait_cancelable64 (futex_word=futex_word@entry=0x55839b91cf1c, expected=expected@entry=1271, clockid=clockid@entry=0, abstime=abstime@entry=0x0, private=private@entry=0) at ./nptl/futex-internal.c:139
+#5  0x00007f49520ab207 in __pthread_cond_wait_common (cond=<optimized out>, mutex=0x55839b91ce68, clockid=0, abstime=0x0) at ./nptl/pthread_cond_wait.c:421
+#6  ___pthread_cond_wait (cond=<optimized out>, mutex=0x55839b91ce68) at ./nptl/pthread_cond_wait.c:453
+#7  0x00007f494732571d in gfxstream::host::RenderChannelImpl::readFromGuest(gfxstream::SmallFixedVector<char, 512ul>*, bool) () from /usr/local/lib/android/sdk/emulator/lib64/libgfxstream_backend.so
+
+Thread 21 (Thread 0x7f480b4a56c0 (LWP 3120) "RenderThread"):
+#0  __syscall_cancel_arch () at ../sysdeps/unix/sysv/linux/x86_64/syscall_cancel.S:56
+#1  0x00007f49520a83bc in __internal_syscall_cancel (a1=a1@entry=94024049802496, a2=<optimized out>, a3=a3@entry=4294967295, a4=a4@entry=0, a5=a5@entry=0, a6=a6@entry=4294967295, nr=202) at ./nptl/cancellation.c:49
+#2  0x00007f49520a8797 in __futex_abstimed_wait_common64 (private=0, futex_word=0x5583ae16bd00, expected=4294967295, op=393, abstime=0x0, cancel=true) at ./nptl/futex-internal.c:57
+#3  __futex_abstimed_wait_common (futex_word=0x5583ae16bd00, expected=4294967295, clockid=0, abstime=0x0, private=0, cancel=true) at ./nptl/futex-internal.c:87
+#4  __GI___futex_abstimed_wait_cancelable64 (futex_word=futex_word@entry=0x5583ae16bd00, expected=expected@entry=350, clockid=clockid@entry=0, abstime=abstime@entry=0x0, private=private@entry=0) at ./nptl/futex-internal.c:139
+#5  0x00007f49520ab207 in __pthread_cond_wait_common (cond=<optimized out>, mutex=0x5583ae16bd10, clockid=0, abstime=0x0) at ./nptl/pthread_cond_wait.c:421
+#6  ___pthread_cond_wait (cond=<optimized out>, mutex=0x5583ae16bd10) at ./nptl/pthread_cond_wait.c:453
+#7  0x00007f493ecd4a9e in ?? () from /usr/local/lib/android/sdk/emulator/lib64/gles_swiftshader/libGLESv2.so
+
+Thread 20 (Thread 0x7f480a4a46c0 (LWP 3121) "RenderThread"):
+#0  __syscall_cancel_arch () at ../sysdeps/unix/sysv/linux/x86_64/syscall_cancel.S:56
+#1  0x00007f49520a83bc in __internal_syscall_cancel (a1=a1@entry=94024049802692, a2=<optimized out>, a3=a3@entry=2, a4=a4@entry=0, a5=a5@entry=0, a6=a6@entry=4294967295, nr=202) at ./nptl/cancellation.c:49
+#2  0x00007f49520a8797 in __futex_abstimed_wait_common64 (private=0, futex_word=0x5583ae16bdc4, expected=2, op=393, abstime=0x0, cancel=true) at ./nptl/futex-internal.c:57
+#3  __futex_abstimed_wait_common (futex_word=0x5583ae16bdc4, expected=2, clockid=0, abstime=0x0, private=0, cancel=true) at ./nptl/futex-internal.c:87
+#4  __GI___futex_abstimed_wait_cancelable64 (futex_word=futex_word@entry=0x5583ae16bdc4, expected=expected@entry=395, clockid=clockid@entry=0, abstime=abstime@entry=0x0, private=private@entry=0) at ./nptl/futex-internal.c:139
+#5  0x00007f49520ab207 in __pthread_cond_wait_common (cond=<optimized out>, mutex=0x5583ae16bdd0, clockid=0, abstime=0x0) at ./nptl/pthread_cond_wait.c:421
+#6  ___pthread_cond_wait (cond=<optimized out>, mutex=0x5583ae16bdd0) at ./nptl/pthread_cond_wait.c:453
+#7  0x00007f493ecd4a9e in ?? () from /usr/local/lib/android/sdk/emulator/lib64/gles_swiftshader/libGLESv2.so
+
+Thread 19 (Thread 0x7f48094a36c0 (LWP 3122) "RenderThread"):
+#0  __syscall_cancel_arch () at ../sysdeps/unix/sysv/linux/x86_64/syscall_cancel.S:56
+#1  0x00007f49520a83bc in __internal_syscall_cancel (a1=a1@entry=94024049802884, a2=<optimized out>, a3=a3@entry=2, a4=a4@entry=0, a5=a5@entry=0, a6=a6@entry=4294967295, nr=202) at ./nptl/cancellation.c:49
+#2  0x00007f49520a8797 in __futex_abstimed_wait_common64 (private=0, futex_word=0x5583ae16be84, expected=2, op=393, abstime=0x0, cancel=true) at ./nptl/futex-internal.c:57
+#3  __futex_abstimed_wait_common (futex_word=0x5583ae16be84, expected=2, clockid=0, abstime=0x0, private=0, cancel=true) at ./nptl/futex-internal.c:87
+#4  __GI___futex_abstimed_wait_cancelable64 (futex_word=futex_word@entry=0x5583ae16be84, expected=expected@entry=385, clockid=clockid@entry=0, abstime=abstime@entry=0x0, private=private@entry=0) at ./nptl/futex-internal.c:139
+#5  0x00007f49520ab207 in __pthread_cond_wait_common (cond=<optimized out>, mutex=0x5583ae16be90, clockid=0, abstime=0x0) at ./nptl/pthread_cond_wait.c:421
+#6  ___pthread_cond_wait (cond=<optimized out>, mutex=0x5583ae16be90) at ./nptl/pthread_cond_wait.c:453
+#7  0x00007f493ecd4a9e in ?? () from /usr/local/lib/android/sdk/emulator/lib64/gles_swiftshader/libGLESv2.so
+
+Thread 18 (Thread 0x7f48084a26c0 (LWP 3123) "RenderThread"):
+#0  __syscall_cancel_arch () at ../sysdeps/unix/sysv/linux/x86_64/syscall_cancel.S:56
+#1  0x00007f49520a83bc in __internal_syscall_cancel (a1=a1@entry=94024049803076, a2=<optimized out>, a3=a3@entry=4294967295, a4=a4@entry=0, a5=a5@entry=0, a6=a6@entry=4294967295, nr=202) at ./nptl/cancellation.c:49
+#2  0x00007f49520a8797 in __futex_abstimed_wait_common64 (private=0, futex_word=0x5583ae16bf44, expected=4294967295, op=393, abstime=0x0, cancel=true) at ./nptl/futex-internal.c:57
+#3  __futex_abstimed_wait_common (futex_word=0x5583ae16bf44, expected=4294967295, clockid=0, abstime=0x0, private=0, cancel=true) at ./nptl/futex-internal.c:87
+#4  __GI___futex_abstimed_wait_cancelable64 (futex_word=futex_word@entry=0x5583ae16bf44, expected=expected@entry=367, clockid=clockid@entry=0, abstime=abstime@entry=0x0, private=private@entry=0) at ./nptl/futex-internal.c:139
+#5  0x00007f49520ab207 in __pthread_cond_wait_common (cond=<optimized out>, mutex=0x5583ae16bf50, clockid=0, abstime=0x0) at ./nptl/pthread_cond_wait.c:421
+#6  ___pthread_cond_wait (cond=<optimized out>, mutex=0x5583ae16bf50) at ./nptl/pthread_cond_wait.c:453
+#7  0x00007f493ecd4a9e in ?? () from /usr/local/lib/android/sdk/emulator/lib64/gles_swiftshader/libGLESv2.so
+
+Thread 17 (Thread 0x7f4813ba06c0 (LWP 3230) "RenderThread"):
+#0  __syscall_cancel_arch () at ../sysdeps/unix/sysv/linux/x86_64/syscall_cancel.S:56
+#1  0x00007f49520a83bc in __internal_syscall_cancel (a1=a1@entry=94023763642396, a2=<optimized out>, a3=a3@entry=1432544580, a4=a4@entry=0, a5=a5@entry=0, a6=a6@entry=4294967295, nr=202) at ./nptl/cancellation.c:49
+#2  0x00007f49520a8797 in __futex_abstimed_wait_common64 (private=0, futex_word=0x55839d08481c, expected=1432544580, op=393, abstime=0x0, cancel=true) at ./nptl/futex-internal.c:57
+#3  __futex_abstimed_wait_common (futex_word=0x55839d08481c, expected=1432544580, clockid=0, abstime=0x0, private=0, cancel=true) at ./nptl/futex-internal.c:87
+#4  __GI___futex_abstimed_wait_cancelable64 (futex_word=futex_word@entry=0x55839d08481c, expected=expected@entry=0, clockid=clockid@entry=0, abstime=abstime@entry=0x0, private=private@entry=0) at ./nptl/futex-internal.c:139
+#5  0x00007f49520ab207 in __pthread_cond_wait_common (cond=<optimized out>, mutex=0x55839d084768, clockid=0, abstime=0x0) at ./nptl/pthread_cond_wait.c:421
+#6  ___pthread_cond_wait (cond=<optimized out>, mutex=0x55839d084768) at ./nptl/pthread_cond_wait.c:453
+#7  0x00007f494732571d in gfxstream::host::RenderChannelImpl::readFromGuest(gfxstream::SmallFixedVector<char, 512ul>*, bool) () from /usr/local/lib/android/sdk/emulator/lib64/libgfxstream_backend.so
+
+Thread 16 (Thread 0x7f48000ff6c0 (LWP 3239) "RenderThread"):
+#0  __syscall_cancel_arch () at ../sysdeps/unix/sysv/linux/x86_64/syscall_cancel.S:56
+#1  0x00007f49520a83bc in __internal_syscall_cancel (a1=a1@entry=94023415407296, a2=<optimized out>, a3=a3@entry=1432474552, a4=a4@entry=0, a5=a5@entry=0, a6=a6@entry=4294967295, nr=202) at ./nptl/cancellation.c:49
+#2  0x00007f49520a8797 in __futex_abstimed_wait_common64 (private=0, futex_word=0x55838846a2c0, expected=1432474552, op=393, abstime=0x0, cancel=true) at ./nptl/futex-internal.c:57
+#3  __futex_abstimed_wait_common (futex_word=0x55838846a2c0, expected=1432474552, clockid=0, abstime=0x0, private=0, cancel=true) at ./nptl/futex-internal.c:87
+#4  __GI___futex_abstimed_wait_cancelable64 (futex_word=futex_word@entry=0x55838846a2c0, expected=expected@entry=904, clockid=clockid@entry=0, abstime=abstime@entry=0x0, private=private@entry=0) at ./nptl/futex-internal.c:139
+#5  0x00007f49520ab207 in __pthread_cond_wait_common (cond=<optimized out>, mutex=0x55838846a278, clockid=0, abstime=0x0) at ./nptl/pthread_cond_wait.c:421
+#6  ___pthread_cond_wait (cond=<optimized out>, mutex=0x55838846a278) at ./nptl/pthread_cond_wait.c:453
+#7  0x00007f4955b387ff in std::__1::condition_variable::wait(std::__1::unique_lock<std::__1::mutex>&) () from /usr/local/lib/android/sdk/emulator/lib64/libc++.so
+
+Thread 15 (Thread 0x7f48061056c0 (LWP 3240) "RenderThread"):
+#0  __syscall_cancel_arch () at ../sysdeps/unix/sysv/linux/x86_64/syscall_cancel.S:56
+#1  0x00007f49520a83bc in __internal_syscall_cancel (a1=a1@entry=94024129165344, a2=<optimized out>, a3=a3@entry=2, a4=a4@entry=0, a5=a5@entry=0, a6=a6@entry=4294967295, nr=202) at ./nptl/cancellation.c:49
+#2  0x00007f49520a8797 in __futex_abstimed_wait_common64 (private=0, futex_word=0x5583b2d1b820, expected=2, op=393, abstime=0x0, cancel=true) at ./nptl/futex-internal.c:57
+#3  __futex_abstimed_wait_common (futex_word=0x5583b2d1b820, expected=2, clockid=0, abstime=0x0, private=0, cancel=true) at ./nptl/futex-internal.c:87
+#4  __GI___futex_abstimed_wait_cancelable64 (futex_word=futex_word@entry=0x5583b2d1b820, expected=expected@entry=1212, clockid=clockid@entry=0, abstime=abstime@entry=0x0, private=private@entry=0) at ./nptl/futex-internal.c:139
+#5  0x00007f49520ab207 in __pthread_cond_wait_common (cond=<optimized out>, mutex=0x5583b2d1b830, clockid=0, abstime=0x0) at ./nptl/pthread_cond_wait.c:421
+#6  ___pthread_cond_wait (cond=<optimized out>, mutex=0x5583b2d1b830) at ./nptl/pthread_cond_wait.c:453
+#7  0x00007f493ecd4a9e in ?? () from /usr/local/lib/android/sdk/emulator/lib64/gles_swiftshader/libGLESv2.so
+
+Thread 14 (Thread 0x7f47f97156c0 (LWP 3241) "RenderThread"):
+#0  __syscall_cancel_arch () at ../sysdeps/unix/sysv/linux/x86_64/syscall_cancel.S:56
+#1  0x00007f49520a83bc in __internal_syscall_cancel (a1=a1@entry=94024167534852, a2=<optimized out>, a3=a3@entry=2, a4=a4@entry=0, a5=a5@entry=0, a6=a6@entry=4294967295, nr=202) at ./nptl/cancellation.c:49
+#2  0x00007f49520a8797 in __futex_abstimed_wait_common64 (private=0, futex_word=0x5583b51b3104, expected=2, op=393, abstime=0x0, cancel=true) at ./nptl/futex-internal.c:57
+#3  __futex_abstimed_wait_common (futex_word=0x5583b51b3104, expected=2, clockid=0, abstime=0x0, private=0, cancel=true) at ./nptl/futex-internal.c:87
+#4  __GI___futex_abstimed_wait_cancelable64 (futex_word=futex_word@entry=0x5583b51b3104, expected=expected@entry=1199, clockid=clockid@entry=0, abstime=abstime@entry=0x0, private=private@entry=0) at ./nptl/futex-internal.c:139
+#5  0x00007f49520ab207 in __pthread_cond_wait_common (cond=<optimized out>, mutex=0x5583b51b3110, clockid=0, abstime=0x0) at ./nptl/pthread_cond_wait.c:421
+#6  ___pthread_cond_wait (cond=<optimized out>, mutex=0x5583b51b3110) at ./nptl/pthread_cond_wait.c:453
+#7  0x00007f493ecd4a9e in ?? () from /usr/local/lib/android/sdk/emulator/lib64/gles_swiftshader/libGLESv2.so
+
+Thread 13 (Thread 0x7f47f87146c0 (LWP 3242) "RenderThread"):
+#0  __syscall_cancel_arch () at ../sysdeps/unix/sysv/linux/x86_64/syscall_cancel.S:56
+#1  0x00007f49520a83bc in __internal_syscall_cancel (a1=a1@entry=94024145590784, a2=<optimized out>, a3=a3@entry=2, a4=a4@entry=0, a5=a5@entry=0, a6=a6@entry=4294967295, nr=202) at ./nptl/cancellation.c:49
+#2  0x00007f49520a8797 in __futex_abstimed_wait_common64 (private=0, futex_word=0x5583b3cc5a00, expected=2, op=393, abstime=0x0, cancel=true) at ./nptl/futex-internal.c:57
+#3  __futex_abstimed_wait_common (futex_word=0x5583b3cc5a00, expected=2, clockid=0, abstime=0x0, private=0, cancel=true) at ./nptl/futex-internal.c:87
+#4  __GI___futex_abstimed_wait_cancelable64 (futex_word=futex_word@entry=0x5583b3cc5a00, expected=expected@entry=1068, clockid=clockid@entry=0, abstime=abstime@entry=0x0, private=private@entry=0) at ./nptl/futex-internal.c:139
+#5  0x00007f49520ab207 in __pthread_cond_wait_common (cond=<optimized out>, mutex=0x5583b3cc5a10, clockid=0, abstime=0x0) at ./nptl/pthread_cond_wait.c:421
+#6  ___pthread_cond_wait (cond=<optimized out>, mutex=0x5583b3cc5a10) at ./nptl/pthread_cond_wait.c:453
+#7  0x00007f493ecd4a9e in ?? () from /usr/local/lib/android/sdk/emulator/lib64/gles_swiftshader/libGLESv2.so
+
+Thread 12 (Thread 0x7f47f77136c0 (LWP 3243) "RenderThread"):
+#0  __syscall_cancel_arch () at ../sysdeps/unix/sysv/linux/x86_64/syscall_cancel.S:56
+#1  0x00007f49520a83bc in __internal_syscall_cancel (a1=a1@entry=94024168293728, a2=<optimized out>, a3=a3@entry=2, a4=a4@entry=0, a5=a5@entry=0, a6=a6@entry=4294967295, nr=202) at ./nptl/cancellation.c:49
+#2  0x00007f49520a8797 in __futex_abstimed_wait_common64 (private=0, futex_word=0x5583b526c560, expected=2, op=393, abstime=0x0, cancel=true) at ./nptl/futex-internal.c:57
+#3  __futex_abstimed_wait_common (futex_word=0x5583b526c560, expected=2, clockid=0, abstime=0x0, private=0, cancel=true) at ./nptl/futex-internal.c:87
+#4  __GI___futex_abstimed_wait_cancelable64 (futex_word=futex_word@entry=0x5583b526c560, expected=expected@entry=864, clockid=clockid@entry=0, abstime=abstime@entry=0x0, private=private@entry=0) at ./nptl/futex-internal.c:139
+#5  0x00007f49520ab207 in __pthread_cond_wait_common (cond=<optimized out>, mutex=0x5583b526c570, clockid=0, abstime=0x0) at ./nptl/pthread_cond_wait.c:421
+#6  ___pthread_cond_wait (cond=<optimized out>, mutex=0x5583b526c570) at ./nptl/pthread_cond_wait.c:453
+#7  0x00007f493ecd4a9e in ?? () from /usr/local/lib/android/sdk/emulator/lib64/gles_swiftshader/libGLESv2.so
+
+Thread 11 (Thread 0x7f48074a16c0 (LWP 3261) "RenderThread"):
+#0  __syscall_cancel_arch () at ../sysdeps/unix/sysv/linux/x86_64/syscall_cancel.S:56
+#1  0x00007f49520a83bc in __internal_syscall_cancel (a1=a1@entry=94023739098268, a2=<optimized out>, a3=a3@entry=1432544580, a4=a4@entry=0, a5=a5@entry=0, a6=a6@entry=4294967295, nr=202) at ./nptl/cancellation.c:49
+#2  0x00007f49520a8797 in __futex_abstimed_wait_common64 (private=0, futex_word=0x55839b91c49c, expected=1432544580, op=393, abstime=0x0, cancel=true) at ./nptl/futex-internal.c:57
+#3  __futex_abstimed_wait_common (futex_word=0x55839b91c49c, expected=1432544580, clockid=0, abstime=0x0, private=0, cancel=true) at ./nptl/futex-internal.c:87
+#4  __GI___futex_abstimed_wait_cancelable64 (futex_word=futex_word@entry=0x55839b91c49c, expected=expected@entry=0, clockid=clockid@entry=0, abstime=abstime@entry=0x0, private=private@entry=0) at ./nptl/futex-internal.c:139
+#5  0x00007f49520ab207 in __pthread_cond_wait_common (cond=<optimized out>, mutex=0x55839b91c3e8, clockid=0, abstime=0x0) at ./nptl/pthread_cond_wait.c:421
+#6  ___pthread_cond_wait (cond=<optimized out>, mutex=0x55839b91c3e8) at ./nptl/pthread_cond_wait.c:453
+#7  0x00007f494732571d in gfxstream::host::RenderChannelImpl::readFromGuest(gfxstream::SmallFixedVector<char, 512ul>*, bool) () from /usr/local/lib/android/sdk/emulator/lib64/libgfxstream_backend.so
+
+Thread 10 (Thread 0x7f47f67126c0 (LWP 3262) "RenderThread"):
+#0  __syscall_cancel_arch () at ../sysdeps/unix/sysv/linux/x86_64/syscall_cancel.S:56
+#1  0x00007f49520a83bc in __internal_syscall_cancel (a1=a1@entry=94023739100504, a2=<optimized out>, a3=a3@entry=1432544580, a4=a4@entry=0, a5=a5@entry=0, a6=a6@entry=4294967295, nr=202) at ./nptl/cancellation.c:49
+#2  0x00007f49520a8797 in __futex_abstimed_wait_common64 (private=0, futex_word=0x55839b91cd58, expected=1432544580, op=393, abstime=0x0, cancel=true) at ./nptl/futex-internal.c:57
+#3  __futex_abstimed_wait_common (futex_word=0x55839b91cd58, expected=1432544580, clockid=0, abstime=0x0, private=0, cancel=true) at ./nptl/futex-internal.c:87
+#4  __GI___futex_abstimed_wait_cancelable64 (futex_word=futex_word@entry=0x55839b91cd58, expected=expected@entry=50, clockid=clockid@entry=0, abstime=abstime@entry=0x0, private=private@entry=0) at ./nptl/futex-internal.c:139
+#5  0x00007f49520ab207 in __pthread_cond_wait_common (cond=<optimized out>, mutex=0x55839b91cca8, clockid=0, abstime=0x0) at ./nptl/pthread_cond_wait.c:421
+#6  ___pthread_cond_wait (cond=<optimized out>, mutex=0x55839b91cca8) at ./nptl/pthread_cond_wait.c:453
+#7  0x00007f494732571d in gfxstream::host::RenderChannelImpl::readFromGuest(gfxstream::SmallFixedVector<char, 512ul>*, bool) () from /usr/local/lib/android/sdk/emulator/lib64/libgfxstream_backend.so
+
+Thread 6 (Thread 0x7f480d1ea6c0 (LWP 3475) "RenderThread"):
+#0  __syscall_cancel_arch () at ../sysdeps/unix/sysv/linux/x86_64/syscall_cancel.S:56
+#1  0x00007f49520a83bc in __internal_syscall_cancel (a1=a1@entry=94024128897756, a2=<optimized out>, a3=a3@entry=1432544580, a4=a4@entry=0, a5=a5@entry=0, a6=a6@entry=4294967295, nr=202) at ./nptl/cancellation.c:49
+#2  0x00007f49520a8797 in __futex_abstimed_wait_common64 (private=0, futex_word=0x5583b2cda2dc, expected=1432544580, op=393, abstime=0x0, cancel=true) at ./nptl/futex-internal.c:57
+#3  __futex_abstimed_wait_common (futex_word=0x5583b2cda2dc, expected=1432544580, clockid=0, abstime=0x0, private=0, cancel=true) at ./nptl/futex-internal.c:87
+#4  __GI___futex_abstimed_wait_cancelable64 (futex_word=futex_word@entry=0x5583b2cda2dc, expected=expected@entry=5, clockid=clockid@entry=0, abstime=abstime@entry=0x0, private=private@entry=0) at ./nptl/futex-internal.c:139
+#5  0x00007f49520ab207 in __pthread_cond_wait_common (cond=<optimized out>, mutex=0x5583b2cda228, clockid=0, abstime=0x0) at ./nptl/pthread_cond_wait.c:421
+#6  ___pthread_cond_wait (cond=<optimized out>, mutex=0x5583b2cda228) at ./nptl/pthread_cond_wait.c:453
+#7  0x00007f494732571d in gfxstream::host::RenderChannelImpl::readFromGuest(gfxstream::SmallFixedVector<char, 512ul>*, bool) () from /usr/local/lib/android/sdk/emulator/lib64/libgfxstream_backend.so
+
+Thread 4 (Thread 0x7f480cde86c0 (LWP 3486) "RenderThread"):
+#0  __syscall_cancel_arch () at ../sysdeps/unix/sysv/linux/x86_64/syscall_cancel.S:56
+#1  0x00007f49520a83bc in __internal_syscall_cancel (a1=a1@entry=94024129454360, a2=<optimized out>, a3=a3@entry=1432544580, a4=a4@entry=0, a5=a5@entry=0, a6=a6@entry=4294967295, nr=202) at ./nptl/cancellation.c:49
+#2  0x00007f49520a8797 in __futex_abstimed_wait_common64 (private=0, futex_word=0x5583b2d62118, expected=1432544580, op=393, abstime=0x0, cancel=true) at ./nptl/futex-internal.c:57
+#3  __futex_abstimed_wait_common (futex_word=0x5583b2d62118, expected=1432544580, clockid=0, abstime=0x0, private=0, cancel=true) at ./nptl/futex-internal.c:87
+#4  __GI___futex_abstimed_wait_cancelable64 (futex_word=futex_word@entry=0x5583b2d62118, expected=expected@entry=156, clockid=clockid@entry=0, abstime=abstime@entry=0x0, private=private@entry=0) at ./nptl/futex-internal.c:139
+#5  0x00007f49520ab207 in __pthread_cond_wait_common (cond=<optimized out>, mutex=0x5583b2d62068, clockid=0, abstime=0x0) at ./nptl/pthread_cond_wait.c:421
+#6  ___pthread_cond_wait (cond=<optimized out>, mutex=0x5583b2d62068) at ./nptl/pthread_cond_wait.c:453
+#7  0x00007f494732571d in gfxstream::host::RenderChannelImpl::readFromGuest(gfxstream::SmallFixedVector<char, 512ul>*, bool) () from /usr/local/lib/android/sdk/emulator/lib64/libgfxstream_backend.so
+
+Thread 3 (Thread 0x7f48051046c0 (LWP 3500) "RenderThread"):
+#0  __syscall_cancel_arch () at ../sysdeps/unix/sysv/linux/x86_64/syscall_cancel.S:56
+#1  0x00007f49520a83bc in __internal_syscall_cancel (a1=a1@entry=94024128898652, a2=<optimized out>, a3=a3@entry=1432590236, a4=a4@entry=0, a5=a5@entry=0, a6=a6@entry=4294967295, nr=202) at ./nptl/cancellation.c:49
+#2  0x00007f49520a8797 in __futex_abstimed_wait_common64 (private=0, futex_word=0x5583b2cda65c, expected=1432590236, op=393, abstime=0x0, cancel=true) at ./nptl/futex-internal.c:57
+#3  __futex_abstimed_wait_common (futex_word=0x5583b2cda65c, expected=1432590236, clockid=0, abstime=0x0, private=0, cancel=true) at ./nptl/futex-internal.c:87
+#4  __GI___futex_abstimed_wait_cancelable64 (futex_word=futex_word@entry=0x5583b2cda65c, expected=expected@entry=141, clockid=clockid@entry=0, abstime=abstime@entry=0x0, private=private@entry=0) at ./nptl/futex-internal.c:139
+#5  0x00007f49520ab207 in __pthread_cond_wait_common (cond=<optimized out>, mutex=0x5583b2cda5a8, clockid=0, abstime=0x0) at ./nptl/pthread_cond_wait.c:421
+#6  ___pthread_cond_wait (cond=<optimized out>, mutex=0x5583b2cda5a8) at ./nptl/pthread_cond_wait.c:453
+#7  0x00007f494732571d in gfxstream::host::RenderChannelImpl::readFromGuest(gfxstream::SmallFixedVector<char, 512ul>*, bool) () from /usr/local/lib/android/sdk/emulator/lib64/libgfxstream_backend.so
+
+Thread 2 (Thread 0x7f4804f036c0 (LWP 3501) "RenderThread"):
+#0  __syscall_cancel_arch () at ../sysdeps/unix/sysv/linux/x86_64/syscall_cancel.S:56
+#1  0x00007f49520a83bc in __internal_syscall_cancel (a1=a1@entry=94024128899100, a2=<optimized out>, a3=a3@entry=1432544580, a4=a4@entry=0, a5=a5@entry=0, a6=a6@entry=4294967295, nr=202) at ./nptl/cancellation.c:49
+#2  0x00007f49520a8797 in __futex_abstimed_wait_common64 (private=0, futex_word=0x5583b2cda81c, expected=1432544580, op=393, abstime=0x0, cancel=true) at ./nptl/futex-internal.c:57
+#3  __futex_abstimed_wait_common (futex_word=0x5583b2cda81c, expected=1432544580, clockid=0, abstime=0x0, private=0, cancel=true) at ./nptl/futex-internal.c:87
+#4  __GI___futex_abstimed_wait_cancelable64 (futex_word=futex_word@entry=0x5583b2cda81c, expected=expected@entry=47, clockid=clockid@entry=0, abstime=abstime@entry=0x0, private=private@entry=0) at ./nptl/futex-internal.c:139
+#5  0x00007f49520ab207 in __pthread_cond_wait_common (cond=<optimized out>, mutex=0x5583b2cda768, clockid=0, abstime=0x0) at ./nptl/pthread_cond_wait.c:421
+#6  ___pthread_cond_wait (cond=<optimized out>, mutex=0x5583b2cda768) at ./nptl/pthread_cond_wait.c:453
+#7  0x00007f494732571d in gfxstream::host::RenderChannelImpl::readFromGuest(gfxstream::SmallFixedVector<char, 512ul>*, bool) () from /usr/local/lib/android/sdk/emulator/lib64/libgfxstream_backend.so
+
+Thread 1 (Thread 0x7f49555c5040 (LWP 2885) "qemu-system-x86"):
+#0  __syscall_cancel_arch () at ../sysdeps/unix/sysv/linux/x86_64/syscall_cancel.S:56
+#1  0x00007f49520a844c in __internal_syscall_cancel (a1=<optimized out>, a2=8, a3=0, a4=0, a5=0, a6=0, nr=130) at ./nptl/cancellation.c:49
+#2  __syscall_cancel (a1=<optimized out>, a2=a2@entry=8, a3=a3@entry=0, a4=a4@entry=0, a5=a5@entry=0, a6=a6@entry=0, nr=130) at ./nptl/cancellation.c:75
+#3  0x00007f4952048025 in __GI___sigsuspend (set=<optimized out>) at ../sysdeps/unix/sysv/linux/sigsuspend.c:26
+#4  0x0000558363c71738 in ?? ()
+#5  0x00005583638b2f73 in ?? ()
+#6  0x00007f495202a8c1 in __libc_start_call_main (main=main@entry=0x5583638ab8c0, argc=argc@entry=11, argv=argv@entry=0x7ffe735c1d78) at ../sysdeps/nptl/libc_start_call_main.h:59
+#7  0x00007f495202a9d8 in __libc_start_main_impl (main=0x5583638ab8c0, argc=11, argv=0x7ffe735c1d78, init=<optimized out>, fini=<optimized out>, rtld_fini=<optimized out>, stack_end=0x7ffe735c1d68) at ../csu/libc-start.c:360
+[Inferior 1 (process 2885) detached]
