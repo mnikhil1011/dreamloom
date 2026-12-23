@@ -424,7 +424,9 @@ class ReefPainter extends CustomPainter {
       );
     }
     final water = Path()..moveTo(0, surface);
-    for (var x = 0.0; x <= w; x += w / 24) {
+    // Counted in steps: adding up w / 24 can stop one short of the edge.
+    for (var i = 0; i <= 24; i++) {
+      final x = w * i / 24;
       water.lineTo(x, surface + math.sin(x / w * 14 + t * 1.1) * 3);
     }
     water
