@@ -103,6 +103,15 @@ String _flowName(GameState g, StationId id) => switch (id) {
   _ => 'The ${stationName(g, StationRef(id))}',
 };
 
+/// The tip on the slowest step's own card.
+String slowingYouText(String name, {bool plural = false}) => plural
+    ? '$name are slowing you: upgrade them!'
+    : '$name is slowing you: upgrade it!';
+
+/// The tip on the other cards.
+String slowestStepText(String name, {bool plural = false}) =>
+    '$name ${plural ? 'are' : 'is'} the slowest step.';
+
 /// The card for [selected]: level, rate, the bottleneck, its keeper and
 /// skill, and upgrades. [onGo] moves the panel to another station (the
 /// bottleneck's "Fix it").
@@ -208,7 +217,10 @@ class StationCard extends ConsumerWidget {
         key: const Key('card-bottleneck'),
         color: const Color(0xFFFFB454),
         icon: Icons.warning_amber_rounded,
-        text: '${_flowName(g, here)} is slowing you: upgrade it!',
+        text: slowingYouText(
+          _flowName(g, here),
+          plural: here == StationId.looms,
+        ),
       );
     }
     final target = slow == StationId.looms
@@ -218,7 +230,10 @@ class StationCard extends ConsumerWidget {
       key: const Key('card-bottleneck-elsewhere'),
       color: Palette.textDim,
       icon: Icons.speed_rounded,
-      text: '${_flowName(g, slow)} is the slowest step.',
+      text: slowestStepText(
+        _flowName(g, slow),
+        plural: slow == StationId.looms,
+      ),
       action: onGo == null ? null : ('Fix it', () => onGo!(target)),
     );
   }
