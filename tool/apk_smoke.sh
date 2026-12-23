@@ -22,7 +22,8 @@ adb() { timeout 180 "$ADB" "$@"; }
 LOGPID=
 
 # Times Android closed and reopened the game's screen by itself, with what
-# changed (the last number: 1 and 2 are the SIM's country and network).
+# changed (the last number, see ActivityInfo.CONFIG_*: 80000000 is the
+# resource paths, 1 and 2 the SIM's country and network).
 restarts() {
   timeout 20 "$ADB" logcat -b events -d 2>/dev/null |
     grep -E "(wm|am)_relaunch.*$PKG" | sed 's/^/Restarted by Android: /' | head -5

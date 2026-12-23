@@ -448,7 +448,7 @@ class ReefPainter extends CustomPainter {
         ).createShader(Rect.fromLTRB(0, surface, w, h)),
     );
     // A rectangle, not the wavy line: a clip that changes shape on every
-    // frame is slow, and crashed emulators (QA finding 66).
+    // frame is slow.
     canvas
       ..save()
       ..clipRect(Rect.fromLTRB(0, surface, w, h));
