@@ -1,0 +1,732 @@
+  bash arg: -p
+  bash arg: com.dreamloom.idle
+  bash arg: --throttle
+  bash arg: 10
+  bash arg: --pct-syskeys
+  bash arg: 0
+  bash arg: -s
+  bash arg: 7
+  bash arg: -v
+  bash arg: 3000
+args: [-p, com.dreamloom.idle, --throttle, 10, --pct-syskeys, 0, -s, 7, -v, 3000]
+ arg: "-p"
+ arg: "com.dreamloom.idle"
+ arg: "--throttle"
+ arg: "10"
+ arg: "--pct-syskeys"
+ arg: "0"
+ arg: "-s"
+ arg: "7"
+ arg: "-v"
+ arg: "3000"
+data="com.dreamloom.idle"
+arg="--throttle" mCurArgData="null" mNextArg=3 argwas="--throttle" nextarg="10"
+data="10"
+arg="--pct-syskeys" mCurArgData="null" mNextArg=5 argwas="--pct-syskeys" nextarg="0"
+data="0"
+data="7"
+:Monkey: seed=7 count=3000
+:AllowPackage: com.dreamloom.idle
+:IncludeCategory: android.intent.category.LAUNCHER
+:IncludeCategory: android.intent.category.MONKEY
+// Event percentages:
+//   0: 15.306122%
+//   1: 10.204082%
+//   2: 2.0408163%
+//   3: 15.306122%
+//   4: -0.0%
+//   5: -0.0%
+//   6: 25.510204%
+//   7: 15.306122%
+//   8: -0.0%
+//   9: 2.0408163%
+//   10: 1.0204082%
+//   11: 13.265306%
+:Switch: #Intent;action=android.intent.action.MAIN;category=android.intent.category.LAUNCHER;launchFlags=0x10200000;component=com.dreamloom.idle/.MainActivity;end
+    // Allowing start of Intent { act=android.intent.action.MAIN cat=[android.intent.category.LAUNCHER] cmp=com.dreamloom.idle/.MainActivity } in package com.dreamloom.idle
+:Sending Touch (ACTION_DOWN): 0:(820.0,1588.0)
+:Sending Touch (ACTION_UP): 0:(834.06714,1594.9034)
+:Sending Trackball (ACTION_MOVE): 0:(-3.0,3.0)
+:Sending Touch (ACTION_DOWN): 0:(452.0,1966.0)
+:Sending Touch (ACTION_UP): 0:(482.23276,2018.5769)
+:Sending Trackball (ACTION_MOVE): 0:(-5.0,-1.0)
+:Sending Trackball (ACTION_UP): 0:(0.0,0.0)
+:Sending Touch (ACTION_DOWN): 0:(36.0,600.0)
+:Sending Touch (ACTION_UP): 0:(32.877907,607.66016)
+:Sending Trackball (ACTION_MOVE): 0:(2.0,1.0)
+:Switch: #Intent;action=android.intent.action.MAIN;category=android.intent.category.LAUNCHER;launchFlags=0x10200000;component=com.dreamloom.idle/.MainActivity;end
+    // Allowing start of Intent { act=android.intent.action.MAIN cat=[android.intent.category.LAUNCHER] cmp=com.dreamloom.idle/.MainActivity } in package com.dreamloom.idle
+:Sending Trackball (ACTION_MOVE): 0:(0.0,-5.0)
+:Sending Trackball (ACTION_MOVE): 0:(-4.0,-5.0)
+:Sending Trackball (ACTION_MOVE): 0:(-1.0,2.0)
+:Sending Touch (ACTION_DOWN): 0:(588.0,570.0)
+:Sending Touch (ACTION_UP): 0:(581.39276,579.14685)
+    // Injection Failed
+    //[calendar_time:2026-12-23 08:19:30.708  system_uptime:1617586]
+    // Sending event #100
+    //[calendar_time:2026-12-23 08:19:30.736  system_uptime:1617613]
+    // Sending event #100
+:Sending Touch (ACTION_DOWN): 0:(645.0,41.0)
+:Sending Touch (ACTION_UP): 0:(642.4154,31.78765)
+:Sending Trackball (ACTION_MOVE): 0:(-3.0,2.0)
+:Sending Touch (ACTION_DOWN): 0:(445.0,838.0)
+:Sending Touch (ACTION_UP): 0:(453.619,848.1393)
+:Sending Touch (ACTION_DOWN): 0:(1059.0,612.0)
+:Sending Touch (ACTION_UP): 0:(1055.209,607.82416)
+:Sending Trackball (ACTION_MOVE): 0:(3.0,-5.0)
+:Sending Touch (ACTION_DOWN): 0:(136.0,1070.0)
+:Sending Touch (ACTION_UP): 0:(129.90186,1072.9563)
+:Sending Trackball (ACTION_MOVE): 0:(-5.0,1.0)
+:Sending Touch (ACTION_DOWN): 0:(576.0,1977.0)
+:Sending Touch (ACTION_UP): 0:(565.9099,1977.895)
+:Sending Touch (ACTION_DOWN): 0:(653.0,406.0)
+:Sending Touch (ACTION_UP): 0:(656.5778,380.44028)
+:Sending Touch (ACTION_DOWN): 0:(994.0,547.0)
+:Sending Touch (ACTION_UP): 0:(994.45044,546.03894)
+:Sending Touch (ACTION_DOWN): 0:(675.0,395.0)
+:Sending Touch (ACTION_UP): 0:(682.20135,395.8895)
+:Sending Touch (ACTION_DOWN): 0:(1069.0,2171.0)
+:Sending Touch (ACTION_UP): 0:(1080.0,2160.0972)
+:Sending Touch (ACTION_DOWN): 0:(697.0,992.0)
+:Sending Touch (ACTION_UP): 0:(702.52454,991.87036)
+:Sending Trackball (ACTION_MOVE): 0:(2.0,-5.0)
+:Sending Trackball (ACTION_MOVE): 0:(-3.0,-2.0)
+    //[calendar_time:2026-12-23 08:19:32.202  system_uptime:1619079]
+    // Sending event #200
+:Sending Touch (ACTION_DOWN): 0:(1076.0,2261.0)
+:Sending Touch (ACTION_UP): 0:(1080.0,2264.1155)
+:Sending Touch (ACTION_DOWN): 0:(615.0,2049.0)
+:Sending Touch (ACTION_UP): 0:(578.18195,2063.594)
+:Sending Trackball (ACTION_MOVE): 0:(0.0,-5.0)
+:Sending Trackball (ACTION_MOVE): 0:(2.0,0.0)
+:Sending Trackball (ACTION_MOVE): 0:(-4.0,3.0)
+:Sending Trackball (ACTION_MOVE): 0:(2.0,4.0)
+:Sending Trackball (ACTION_MOVE): 0:(2.0,3.0)
+:Sending Trackball (ACTION_MOVE): 0:(4.0,2.0)
+    //[calendar_time:2026-12-23 08:19:33.119  system_uptime:1619997]
+    // Sending event #300
+:Sending Touch (ACTION_DOWN): 0:(400.0,92.0)
+:Sending Touch (ACTION_UP): 0:(397.5065,86.85082)
+:Sending Touch (ACTION_DOWN): 0:(309.0,1684.0)
+:Sending Touch (ACTION_UP): 0:(289.72504,1691.3873)
+:Sending Trackball (ACTION_MOVE): 0:(0.0,3.0)
+:Sending Trackball (ACTION_MOVE): 0:(-3.0,4.0)
+:Switch: #Intent;action=android.intent.action.MAIN;category=android.intent.category.LAUNCHER;launchFlags=0x10200000;component=com.dreamloom.idle/.MainActivity;end
+    // Allowing start of Intent { act=android.intent.action.MAIN cat=[android.intent.category.LAUNCHER] cmp=com.dreamloom.idle/.MainActivity } in package com.dreamloom.idle
+:Sending Touch (ACTION_DOWN): 0:(833.0,454.0)
+:Sending Touch (ACTION_UP): 0:(770.72314,458.18542)
+:Sending Trackball (ACTION_MOVE): 0:(-3.0,-5.0)
+:Sending Touch (ACTION_DOWN): 0:(916.0,2222.0)
+:Sending Touch (ACTION_UP): 0:(929.5603,2243.6555)
+:Sending Touch (ACTION_DOWN): 0:(672.0,2183.0)
+:Sending Touch (ACTION_UP): 0:(675.27594,2202.7168)
+:Sending Flip keyboardOpen=false
+Got IOException performing flipjava.io.IOException: write failed: EINVAL (Invalid argument)
+    // Injection Failed
+:Sending Touch (ACTION_DOWN): 0:(32.0,31.0)
+:Sending Touch (ACTION_UP): 0:(0.0,83.11919)
+:Sending Touch (ACTION_DOWN): 0:(414.0,419.0)
+:Sending Touch (ACTION_UP): 0:(413.75012,427.30008)
+:Sending Touch (ACTION_DOWN): 0:(988.0,925.0)
+:Sending Touch (ACTION_UP): 0:(930.8264,982.184)
+:Sending Trackball (ACTION_MOVE): 0:(-3.0,3.0)
+    //[calendar_time:2026-12-23 08:19:34.321  system_uptime:1621198]
+    // Sending event #400
+:Sending Touch (ACTION_DOWN): 0:(1.0,2202.0)
+:Sending Touch (ACTION_UP): 0:(0.0,2201.8608)
+:Sending Touch (ACTION_DOWN): 0:(123.0,1165.0)
+:Sending Touch (ACTION_UP): 0:(105.190094,1163.006)
+:Sending Touch (ACTION_DOWN): 0:(163.0,1876.0)
+:Sending Touch (ACTION_UP): 0:(168.26434,1890.0883)
+:Sending Touch (ACTION_DOWN): 0:(43.0,1526.0)
+:Sending Touch (ACTION_UP): 0:(25.55073,1537.4647)
+:Sending Touch (ACTION_DOWN): 0:(182.0,1215.0)
+:Sending Touch (ACTION_UP): 0:(175.6931,1239.8379)
+    // Rejecting start of Intent { act=android.settings.APPLICATION_DEVELOPMENT_SETTINGS cmp=com.android.settings/.Settings$DevelopmentSettingsActivity } in package com.android.settings
+:Sending Trackball (ACTION_MOVE): 0:(3.0,-3.0)
+:Sending Touch (ACTION_DOWN): 0:(988.0,608.0)
+:Sending Touch (ACTION_UP): 0:(987.88354,610.9006)
+:Sending Touch (ACTION_DOWN): 0:(448.0,149.0)
+:Sending Touch (ACTION_UP): 0:(458.93243,155.85828)
+:Sending Touch (ACTION_DOWN): 0:(724.0,1472.0)
+:Sending Touch (ACTION_UP): 0:(721.02606,1467.5182)
+:Sending Touch (ACTION_DOWN): 0:(726.0,1857.0)
+:Sending Touch (ACTION_UP): 0:(726.2898,1860.6924)
+:Sending Touch (ACTION_DOWN): 0:(423.0,1963.0)
+:Sending Touch (ACTION_UP): 0:(412.9621,1968.3699)
+:Sending Touch (ACTION_DOWN): 0:(1043.0,1313.0)
+:Sending Touch (ACTION_UP): 0:(1021.3155,1319.3115)
+:Sending Touch (ACTION_DOWN): 0:(612.0,2201.0)
+:Sending Touch (ACTION_UP): 0:(596.22943,2120.408)
+:Sending Touch (ACTION_DOWN): 0:(495.0,2065.0)
+:Sending Touch (ACTION_UP): 0:(487.19745,2051.27)
+:Sending Trackball (ACTION_MOVE): 0:(0.0,3.0)
+:Sending Trackball (ACTION_UP): 0:(0.0,0.0)
+:Sending Touch (ACTION_DOWN): 0:(1028.0,1780.0)
+    //[calendar_time:2026-12-23 08:19:36.543  system_uptime:1623420]
+    // Sending event #500
+:Sending Touch (ACTION_UP): 0:(1029.1411,1778.9772)
+:Sending Touch (ACTION_DOWN): 0:(455.0,661.0)
+:Sending Touch (ACTION_UP): 0:(451.61887,676.7442)
+:Switch: #Intent;action=android.intent.action.MAIN;category=android.intent.category.LAUNCHER;launchFlags=0x10200000;component=com.dreamloom.idle/.MainActivity;end
+    // Allowing start of Intent { act=android.intent.action.MAIN cat=[android.intent.category.LAUNCHER] cmp=com.dreamloom.idle/.MainActivity } in package com.dreamloom.idle
+:Sending Trackball (ACTION_MOVE): 0:(3.0,3.0)
+:Sending Trackball (ACTION_MOVE): 0:(4.0,-1.0)
+:Sending Touch (ACTION_DOWN): 0:(920.0,900.0)
+:Sending Touch (ACTION_UP): 0:(920.47107,896.38184)
+:Sending Touch (ACTION_DOWN): 0:(947.0,32.0)
+:Sending Touch (ACTION_UP): 0:(944.9038,35.24303)
+:Sending Touch (ACTION_DOWN): 0:(550.0,1401.0)
+:Sending Touch (ACTION_UP): 0:(553.50885,1394.6351)
+:Sending Trackball (ACTION_MOVE): 0:(-4.0,-1.0)
+:Sending Touch (ACTION_DOWN): 0:(20.0,1945.0)
+:Sending Touch (ACTION_UP): 0:(20.547754,1934.2794)
+:Sending Trackball (ACTION_MOVE): 0:(3.0,3.0)
+:Sending Trackball (ACTION_UP): 0:(0.0,0.0)
+:Sending Trackball (ACTION_MOVE): 0:(0.0,-2.0)
+:Sending Trackball (ACTION_MOVE): 0:(-5.0,-3.0)
+    //[calendar_time:2026-12-23 08:19:37.601  system_uptime:1624478]
+    // Sending event #600
+    //[calendar_time:2026-12-23 08:19:37.612  system_uptime:1624489]
+    // Sending event #600
+:Sending Trackball (ACTION_MOVE): 0:(-1.0,-5.0)
+:Sending Trackball (ACTION_MOVE): 0:(-5.0,2.0)
+:Sending Trackball (ACTION_UP): 0:(0.0,0.0)
+:Sending Touch (ACTION_DOWN): 0:(450.0,1514.0)
+:Sending Touch (ACTION_UP): 0:(444.62186,1496.3976)
+:Sending Trackball (ACTION_MOVE): 0:(3.0,-2.0)
+:Sending Touch (ACTION_DOWN): 0:(232.0,1774.0)
+:Sending Touch (ACTION_UP): 0:(225.75032,1777.0194)
+:Sending Touch (ACTION_DOWN): 0:(399.0,2269.0)
+:Sending Touch (ACTION_UP): 0:(396.79282,2274.0)
+:Sending Trackball (ACTION_MOVE): 0:(2.0,2.0)
+:Sending Touch (ACTION_DOWN): 0:(674.0,918.0)
+:Sending Touch (ACTION_UP): 0:(671.99915,912.05505)
+:Sending Touch (ACTION_DOWN): 0:(580.0,185.0)
+:Sending Touch (ACTION_UP): 0:(586.503,178.97052)
+    // Rejecting start of Intent { act=android.intent.action.MAIN cat=[android.intent.category.LAUNCHER] cmp=com.google.android.calendar/com.android.calendar.AllInOneActivity } in package com.google.android.calendar
+:Sending Trackball (ACTION_MOVE): 0:(2.0,4.0)
+:Sending Touch (ACTION_DOWN): 0:(829.0,1620.0)
+    //[calendar_time:2026-12-23 08:19:38.503  system_uptime:1625380]
+    // Sending event #700
+:Sending Touch (ACTION_UP): 0:(817.43225,1617.4037)
+:Sending Touch (ACTION_DOWN): 0:(884.0,462.0)
+:Sending Touch (ACTION_UP): 0:(893.0355,461.6014)
+:Sending Touch (ACTION_DOWN): 0:(192.0,1959.0)
+:Sending Touch (ACTION_UP): 0:(191.05559,1967.7722)
+:Sending Touch (ACTION_DOWN): 0:(186.0,449.0)
+:Sending Touch (ACTION_UP): 0:(163.43245,464.9802)
+:Sending Touch (ACTION_DOWN): 0:(629.0,682.0)
+:Sending Touch (ACTION_UP): 0:(640.38495,681.8191)
+:Sending Touch (ACTION_DOWN): 0:(13.0,1308.0)
+:Sending Touch (ACTION_UP): 0:(20.993078,1324.0177)
+:Sending Touch (ACTION_DOWN): 0:(415.0,630.0)
+:Sending Touch (ACTION_UP): 0:(511.84344,682.764)
+:Sending Touch (ACTION_DOWN): 0:(32.0,994.0)
+:Sending Touch (ACTION_UP): 0:(35.57119,998.25073)
+:Sending Touch (ACTION_DOWN): 0:(1004.0,223.0)
+:Sending Touch (ACTION_UP): 0:(1063.7482,249.20306)
+:Sending Touch (ACTION_DOWN): 0:(1069.0,459.0)
+:Sending Touch (ACTION_UP): 0:(1032.6675,548.11835)
+:Sending Touch (ACTION_DOWN): 0:(350.0,1800.0)
+:Sending Touch (ACTION_UP): 0:(426.99698,1825.399)
+:Sending Trackball (ACTION_MOVE): 0:(2.0,-4.0)
+:Sending Touch (ACTION_DOWN): 0:(721.0,304.0)
+:Sending Touch (ACTION_UP): 0:(715.0726,305.78845)
+:Sending Touch (ACTION_DOWN): 0:(541.0,1893.0)
+:Sending Touch (ACTION_UP): 0:(558.17914,1890.1018)
+    //[calendar_time:2026-12-23 08:19:39.347  system_uptime:1626224]
+    // Sending event #800
+:Sending Trackball (ACTION_MOVE): 0:(-3.0,-5.0)
+:Sending Touch (ACTION_DOWN): 0:(0.0,530.0)
+:Sending Touch (ACTION_UP): 0:(15.608921,527.9034)
+:Sending Touch (ACTION_DOWN): 0:(611.0,101.0)
+:Sending Touch (ACTION_UP): 0:(534.92346,149.83046)
+:Sending Trackball (ACTION_MOVE): 0:(2.0,2.0)
+:Sending Trackball (ACTION_UP): 0:(0.0,0.0)
+:Sending Trackball (ACTION_MOVE): 0:(-4.0,-1.0)
+:Switch: #Intent;action=android.intent.action.MAIN;category=android.intent.category.LAUNCHER;launchFlags=0x10200000;component=com.dreamloom.idle/.MainActivity;end
+    // Allowing start of Intent { act=android.intent.action.MAIN cat=[android.intent.category.LAUNCHER] cmp=com.dreamloom.idle/.MainActivity } in package com.dreamloom.idle
+:Sending Trackball (ACTION_MOVE): 0:(3.0,3.0)
+:Sending Touch (ACTION_DOWN): 0:(19.0,35.0)
+:Sending Touch (ACTION_UP): 0:(31.887781,13.416233)
+:Sending Touch (ACTION_DOWN): 0:(360.0,1855.0)
+:Sending Touch (ACTION_UP): 0:(360.49576,1856.4734)
+    //[calendar_time:2026-12-23 08:19:40.116  system_uptime:1626993]
+    // Sending event #900
+    //[calendar_time:2026-12-23 08:19:40.128  system_uptime:1627006]
+    // Sending event #900
+:Sending Touch (ACTION_DOWN): 0:(749.0,325.0)
+:Sending Touch (ACTION_UP): 0:(743.7024,304.99246)
+:Sending Trackball (ACTION_MOVE): 0:(-3.0,3.0)
+:Sending Touch (ACTION_DOWN): 0:(125.0,1152.0)
+:Sending Touch (ACTION_UP): 0:(141.21239,1106.54)
+:Sending Touch (ACTION_DOWN): 0:(129.0,2140.0)
+:Sending Touch (ACTION_UP): 0:(121.89118,2141.575)
+:Sending Touch (ACTION_DOWN): 0:(125.0,311.0)
+:Sending Touch (ACTION_UP): 0:(125.53421,308.52014)
+:Sending Touch (ACTION_DOWN): 0:(618.0,1313.0)
+:Sending Touch (ACTION_UP): 0:(609.46716,1305.4797)
+:Sending Trackball (ACTION_MOVE): 0:(4.0,0.0)
+:Sending Touch (ACTION_DOWN): 0:(795.0,2227.0)
+:Sending Touch (ACTION_UP): 0:(806.7937,2218.7222)
+:Sending Trackball (ACTION_MOVE): 0:(3.0,2.0)
+:Sending Trackball (ACTION_UP): 0:(0.0,0.0)
+:Sending Touch (ACTION_DOWN): 0:(181.0,94.0)
+:Sending Touch (ACTION_UP): 0:(265.24707,7.547991)
+:Sending Trackball (ACTION_MOVE): 0:(-4.0,2.0)
+:Sending Trackball (ACTION_MOVE): 0:(1.0,3.0)
+    //[calendar_time:2026-12-23 08:19:40.802  system_uptime:1627679]
+    // Sending event #1000
+:Sending Touch (ACTION_DOWN): 0:(879.0,1765.0)
+:Sending Touch (ACTION_UP): 0:(869.75446,1769.334)
+:Sending Touch (ACTION_DOWN): 0:(646.0,308.0)
+:Sending Touch (ACTION_UP): 0:(649.964,311.38385)
+:Sending Trackball (ACTION_MOVE): 0:(2.0,-3.0)
+:Sending Touch (ACTION_DOWN): 0:(883.0,1560.0)
+:Sending Touch (ACTION_UP): 0:(837.75415,1480.1924)
+:Sending Touch (ACTION_DOWN): 0:(972.0,1675.0)
+:Sending Touch (ACTION_UP): 0:(1006.5185,1657.2516)
+:Sending Trackball (ACTION_MOVE): 0:(-3.0,-4.0)
+:Sending Touch (ACTION_DOWN): 0:(298.0,379.0)
+:Sending Touch (ACTION_UP): 0:(308.16302,390.76538)
+:Sending Trackball (ACTION_MOVE): 0:(-5.0,1.0)
+:Sending Touch (ACTION_DOWN): 0:(819.0,1245.0)
+:Sending Touch (ACTION_UP): 0:(822.6645,1240.456)
+:Sending Touch (ACTION_DOWN): 0:(918.0,96.0)
+:Sending Touch (ACTION_UP): 0:(891.1054,193.72383)
+:Sending Touch (ACTION_DOWN): 0:(1064.0,619.0)
+:Sending Touch (ACTION_UP): 0:(1064.2562,615.3782)
+:Sending Touch (ACTION_DOWN): 0:(1008.0,724.0)
+:Sending Touch (ACTION_UP): 0:(951.7053,768.22736)
+:Sending Trackball (ACTION_MOVE): 0:(2.0,-5.0)
+    //[calendar_time:2026-12-23 08:19:41.412  system_uptime:1628289]
+    // Sending event #1100
+:Sending Trackball (ACTION_UP): 0:(0.0,0.0)
+:Sending Touch (ACTION_DOWN): 0:(1011.0,1084.0)
+:Sending Touch (ACTION_UP): 0:(1011.88556,1024.9652)
+:Sending Touch (ACTION_DOWN): 0:(796.0,1778.0)
+:Sending Touch (ACTION_UP): 0:(785.6825,1777.9407)
+:Sending Touch (ACTION_DOWN): 0:(746.0,1777.0)
+:Sending Touch (ACTION_UP): 0:(747.4393,1767.9312)
+:Sending Touch (ACTION_DOWN): 0:(942.0,667.0)
+:Sending Touch (ACTION_UP): 0:(943.6634,666.4593)
+    // Rejecting start of Intent { act=android.intent.action.VIEW dat=https://dreamloom-game.github.io/... cmp=android/com.android.internal.app.ResolverActivity } in package android
+:Sending Trackball (ACTION_MOVE): 0:(0.0,1.0)
+:Sending Trackball (ACTION_MOVE): 0:(-5.0,-3.0)
+:Sending Touch (ACTION_DOWN): 0:(520.0,939.0)
+:Sending Touch (ACTION_UP): 0:(501.65567,943.20294)
+:Sending Trackball (ACTION_MOVE): 0:(2.0,-3.0)
+:Sending Trackball (ACTION_MOVE): 0:(4.0,-3.0)
+:Sending Touch (ACTION_DOWN): 0:(389.0,98.0)
+:Sending Touch (ACTION_UP): 0:(393.4349,108.92717)
+:Sending Trackball (ACTION_MOVE): 0:(-5.0,-3.0)
+    //[calendar_time:2026-12-23 08:19:42.478  system_uptime:1629355]
+    // Sending event #1200
+:Sending Trackball (ACTION_MOVE): 0:(4.0,1.0)
+:Sending Touch (ACTION_DOWN): 0:(437.0,1542.0)
+:Sending Touch (ACTION_UP): 0:(511.98492,1590.3673)
+:Sending Touch (ACTION_DOWN): 0:(116.0,1570.0)
+:Sending Touch (ACTION_UP): 0:(115.75194,1571.1425)
+:Sending Touch (ACTION_DOWN): 0:(807.0,473.0)
+:Sending Touch (ACTION_UP): 0:(740.4651,403.9513)
+:Sending Touch (ACTION_DOWN): 0:(766.0,2020.0)
+:Sending Touch (ACTION_UP): 0:(746.0693,1992.5117)
+:Sending Touch (ACTION_DOWN): 0:(1049.0,994.0)
+:Sending Touch (ACTION_UP): 0:(1044.2012,994.0058)
+:Sending Touch (ACTION_DOWN): 0:(129.0,1471.0)
+:Sending Touch (ACTION_UP): 0:(46.60454,1478.301)
+:Sending Trackball (ACTION_MOVE): 0:(1.0,2.0)
+:Sending Trackball (ACTION_MOVE): 0:(1.0,1.0)
+:Sending Flip keyboardOpen=true
+Got IOException performing flipjava.io.IOException: write failed: EINVAL (Invalid argument)
+    // Injection Failed
+:Sending Trackball (ACTION_MOVE): 0:(-5.0,4.0)
+    //[calendar_time:2026-12-23 08:19:43.507  system_uptime:1630384]
+    // Sending event #1300
+:Sending Touch (ACTION_DOWN): 0:(951.0,436.0)
+:Sending Touch (ACTION_UP): 0:(970.87427,497.4455)
+:Sending Trackball (ACTION_MOVE): 0:(3.0,-1.0)
+:Sending Trackball (ACTION_MOVE): 0:(1.0,0.0)
+:Sending Touch (ACTION_DOWN): 0:(1078.0,1978.0)
+:Sending Touch (ACTION_UP): 0:(967.11237,1905.4244)
+:Switch: #Intent;action=android.intent.action.MAIN;category=android.intent.category.LAUNCHER;launchFlags=0x10200000;component=com.dreamloom.idle/.MainActivity;end
+    // Allowing start of Intent { act=android.intent.action.MAIN cat=[android.intent.category.LAUNCHER] cmp=com.dreamloom.idle/.MainActivity } in package com.dreamloom.idle
+:Sending Touch (ACTION_DOWN): 0:(560.0,1305.0)
+:Sending Touch (ACTION_UP): 0:(572.3112,1310.49)
+:Sending Touch (ACTION_DOWN): 0:(912.0,2089.0)
+:Sending Touch (ACTION_UP): 0:(891.85333,2094.7527)
+:Sending Touch (ACTION_DOWN): 0:(638.0,712.0)
+:Sending Touch (ACTION_UP): 0:(646.6115,723.942)
+:Sending Touch (ACTION_DOWN): 0:(875.0,1915.0)
+:Sending Touch (ACTION_UP): 0:(870.64044,1911.1393)
+    // Injection Failed
+:Sending Trackball (ACTION_MOVE): 0:(4.0,1.0)
+:Sending Touch (ACTION_DOWN): 0:(1041.0,1968.0)
+:Sending Touch (ACTION_UP): 0:(1030.95,1919.3927)
+:Sending Touch (ACTION_DOWN): 0:(398.0,472.0)
+:Sending Touch (ACTION_UP): 0:(407.33142,479.64746)
+    // Rejecting start of Intent { cmp=com.google.android.googlequicksearchbox/com.google.android.apps.gsa.staticplugins.opa.OpaActivity } in package com.google.android.googlequicksearchbox
+:Sending Trackball (ACTION_MOVE): 0:(-2.0,-1.0)
+    //[calendar_time:2026-12-23 08:19:44.267  system_uptime:1631144]
+    // Sending event #1400
+:Sending Touch (ACTION_DOWN): 0:(414.0,742.0)
+:Sending Touch (ACTION_UP): 0:(449.99405,676.44415)
+:Sending Touch (ACTION_DOWN): 0:(119.0,1910.0)
+:Sending Touch (ACTION_UP): 0:(129.29242,1912.74)
+:Sending Touch (ACTION_DOWN): 0:(34.0,74.0)
+:Sending Touch (ACTION_UP): 0:(103.92288,76.7524)
+:Sending Touch (ACTION_DOWN): 0:(1017.0,1920.0)
+:Sending Touch (ACTION_UP): 0:(1006.2888,1923.1338)
+:Sending Touch (ACTION_DOWN): 0:(1063.0,1263.0)
+:Sending Touch (ACTION_UP): 0:(1080.0,1260.3978)
+:Sending Touch (ACTION_DOWN): 0:(903.0,1867.0)
+:Sending Touch (ACTION_UP): 0:(896.46436,1850.2626)
+:Sending Trackball (ACTION_MOVE): 0:(-2.0,-3.0)
+:Sending Touch (ACTION_DOWN): 0:(635.0,387.0)
+:Sending Touch (ACTION_UP): 0:(597.45844,319.31586)
+:Sending Touch (ACTION_DOWN): 0:(87.0,1966.0)
+:Sending Touch (ACTION_UP): 0:(150.15985,1999.2458)
+:Sending Touch (ACTION_DOWN): 0:(453.0,7.0)
+:Sending Touch (ACTION_UP): 0:(454.91833,1.9698148)
+:Sending Touch (ACTION_DOWN): 0:(18.0,2093.0)
+:Sending Touch (ACTION_UP): 0:(0.0,2153.7737)
+:Sending Touch (ACTION_DOWN): 0:(9.0,618.0)
+:Sending Touch (ACTION_UP): 0:(11.04936,628.96875)
+:Sending Trackball (ACTION_MOVE): 0:(-3.0,2.0)
+    //[calendar_time:2026-12-23 08:19:47.141  system_uptime:1634018]
+    // Sending event #1500
+:Sending Touch (ACTION_DOWN): 0:(701.0,910.0)
+:Sending Touch (ACTION_UP): 0:(709.529,906.5655)
+:Sending Touch (ACTION_DOWN): 0:(988.0,1094.0)
+:Sending Touch (ACTION_UP): 0:(924.2336,1077.9027)
+:Sending Touch (ACTION_DOWN): 0:(436.0,1453.0)
+:Sending Touch (ACTION_UP): 0:(434.02676,1432.6293)
+:Sending Touch (ACTION_DOWN): 0:(258.0,2061.0)
+:Sending Touch (ACTION_UP): 0:(253.45102,2061.476)
+:Sending Trackball (ACTION_MOVE): 0:(-3.0,3.0)
+:Sending Trackball (ACTION_UP): 0:(0.0,0.0)
+:Sending Trackball (ACTION_MOVE): 0:(-3.0,-5.0)
+:Sending Touch (ACTION_DOWN): 0:(704.0,521.0)
+:Sending Touch (ACTION_UP): 0:(705.9241,532.51984)
+:Sending Touch (ACTION_DOWN): 0:(593.0,1118.0)
+:Sending Touch (ACTION_UP): 0:(666.291,1189.5641)
+:Sending Trackball (ACTION_MOVE): 0:(-3.0,1.0)
+:Sending Touch (ACTION_DOWN): 0:(177.0,1341.0)
+:Sending Touch (ACTION_UP): 0:(173.46152,1335.1571)
+    //[calendar_time:2026-12-23 08:19:49.196  system_uptime:1636073]
+    // Sending event #1600
+    //[calendar_time:2026-12-23 08:19:49.207  system_uptime:1636084]
+    // Sending event #1600
+:Sending Touch (ACTION_DOWN): 0:(472.0,1356.0)
+:Sending Touch (ACTION_UP): 0:(453.2095,1359.7704)
+:Sending Flip keyboardOpen=false
+Got IOException performing flipjava.io.IOException: write failed: EINVAL (Invalid argument)
+    // Injection Failed
+:Sending Trackball (ACTION_MOVE): 0:(3.0,-2.0)
+:Sending Touch (ACTION_DOWN): 0:(981.0,112.0)
+:Sending Touch (ACTION_UP): 0:(1015.2036,41.55729)
+:Sending Touch (ACTION_DOWN): 0:(455.0,1346.0)
+:Sending Touch (ACTION_UP): 0:(482.15134,1254.9324)
+:Sending Trackball (ACTION_MOVE): 0:(0.0,0.0)
+:Sending Touch (ACTION_DOWN): 0:(342.0,1930.0)
+:Sending Touch (ACTION_UP): 0:(263.668,1855.8063)
+:Sending Touch (ACTION_DOWN): 0:(391.0,197.0)
+:Sending Touch (ACTION_UP): 0:(476.18896,159.8747)
+:Sending Trackball (ACTION_MOVE): 0:(3.0,3.0)
+:Sending Touch (ACTION_DOWN): 0:(495.0,1914.0)
+:Sending Touch (ACTION_UP): 0:(494.55414,1901.9995)
+:Sending Trackball (ACTION_MOVE): 0:(-4.0,-2.0)
+:Sending Trackball (ACTION_MOVE): 0:(-5.0,-1.0)
+    //[calendar_time:2026-12-23 08:19:49.946  system_uptime:1636823]
+    // Sending event #1700
+:Switch: #Intent;action=android.intent.action.MAIN;category=android.intent.category.LAUNCHER;launchFlags=0x10200000;component=com.dreamloom.idle/.MainActivity;end
+    // Allowing start of Intent { act=android.intent.action.MAIN cat=[android.intent.category.LAUNCHER] cmp=com.dreamloom.idle/.MainActivity } in package com.dreamloom.idle
+:Sending Trackball (ACTION_MOVE): 0:(0.0,-5.0)
+:Sending Touch (ACTION_DOWN): 0:(764.0,237.0)
+:Sending Touch (ACTION_UP): 0:(762.0394,231.79799)
+:Sending Touch (ACTION_DOWN): 0:(843.0,2209.0)
+:Sending Touch (ACTION_UP): 0:(849.3786,2209.0898)
+:Sending Touch (ACTION_DOWN): 0:(1022.0,1776.0)
+:Sending Touch (ACTION_UP): 0:(1020.97845,1775.4255)
+:Sending Touch (ACTION_DOWN): 0:(400.0,1168.0)
+:Sending Touch (ACTION_UP): 0:(410.71298,1161.3458)
+:Sending Touch (ACTION_DOWN): 0:(260.0,224.0)
+:Sending Touch (ACTION_UP): 0:(248.88882,212.99535)
+:Sending Trackball (ACTION_MOVE): 0:(-5.0,-3.0)
+:Sending Touch (ACTION_DOWN): 0:(1042.0,1187.0)
+:Sending Touch (ACTION_UP): 0:(1029.0571,1205.1647)
+:Sending Touch (ACTION_DOWN): 0:(0.0,718.0)
+:Sending Touch (ACTION_UP): 0:(6.416358,715.6318)
+:Sending Touch (ACTION_DOWN): 0:(159.0,1229.0)
+:Sending Touch (ACTION_UP): 0:(146.65459,1231.4015)
+:Sending Trackball (ACTION_MOVE): 0:(-1.0,2.0)
+:Sending Trackball (ACTION_UP): 0:(0.0,0.0)
+:Sending Trackball (ACTION_MOVE): 0:(4.0,0.0)
+:Sending Touch (ACTION_DOWN): 0:(729.0,1021.0)
+:Sending Touch (ACTION_UP): 0:(735.33624,1015.4704)
+:Sending Touch (ACTION_DOWN): 0:(872.0,597.0)
+:Sending Touch (ACTION_UP): 0:(881.135,615.3287)
+:Sending Touch (ACTION_DOWN): 0:(921.0,1748.0)
+    //[calendar_time:2026-12-23 08:19:51.614  system_uptime:1638492]
+    // Sending event #1800
+:Sending Touch (ACTION_UP): 0:(912.74316,1745.7992)
+:Sending Touch (ACTION_DOWN): 0:(756.0,934.0)
+:Sending Touch (ACTION_UP): 0:(745.4864,942.38715)
+:Sending Touch (ACTION_DOWN): 0:(956.0,854.0)
+:Sending Touch (ACTION_UP): 0:(936.1112,859.26605)
+:Sending Trackball (ACTION_MOVE): 0:(-1.0,3.0)
+:Sending Trackball (ACTION_MOVE): 0:(-5.0,-4.0)
+:Sending Touch (ACTION_DOWN): 0:(70.0,1050.0)
+:Sending Touch (ACTION_UP): 0:(77.31015,1048.7085)
+:Sending Touch (ACTION_DOWN): 0:(1046.0,537.0)
+:Sending Touch (ACTION_UP): 0:(1046.6329,601.6503)
+:Sending Touch (ACTION_DOWN): 0:(412.0,1732.0)
+:Sending Touch (ACTION_UP): 0:(408.62662,1746.5421)
+:Sending Touch (ACTION_DOWN): 0:(869.0,1186.0)
+:Sending Touch (ACTION_UP): 0:(857.83167,1208.86)
+:Sending Trackball (ACTION_MOVE): 0:(-4.0,-1.0)
+:Sending Trackball (ACTION_UP): 0:(0.0,0.0)
+:Sending Touch (ACTION_DOWN): 0:(931.0,311.0)
+:Sending Touch (ACTION_UP): 0:(924.0015,315.4742)
+:Sending Touch (ACTION_DOWN): 0:(233.0,1452.0)
+:Sending Touch (ACTION_UP): 0:(237.25221,1442.0825)
+:Sending Touch (ACTION_DOWN): 0:(449.0,682.0)
+:Sending Touch (ACTION_UP): 0:(448.15814,679.93396)
+    //[calendar_time:2026-12-23 08:19:53.004  system_uptime:1639881]
+    // Sending event #1900
+    //[calendar_time:2026-12-23 08:19:53.015  system_uptime:1639892]
+    // Sending event #1900
+:Sending Trackball (ACTION_MOVE): 0:(0.0,-1.0)
+:Sending Trackball (ACTION_UP): 0:(0.0,0.0)
+:Sending Trackball (ACTION_MOVE): 0:(-3.0,-5.0)
+:Sending Trackball (ACTION_MOVE): 0:(4.0,1.0)
+:Sending Trackball (ACTION_MOVE): 0:(-1.0,2.0)
+:Sending Touch (ACTION_DOWN): 0:(380.0,161.0)
+:Sending Touch (ACTION_UP): 0:(380.5803,156.76823)
+:Switch: #Intent;action=android.intent.action.MAIN;category=android.intent.category.LAUNCHER;launchFlags=0x10200000;component=com.dreamloom.idle/.MainActivity;end
+    // Allowing start of Intent { act=android.intent.action.MAIN cat=[android.intent.category.LAUNCHER] cmp=com.dreamloom.idle/.MainActivity } in package com.dreamloom.idle
+:Sending Trackball (ACTION_MOVE): 0:(2.0,2.0)
+:Sending Touch (ACTION_DOWN): 0:(950.0,316.0)
+:Sending Touch (ACTION_UP): 0:(959.16376,316.53522)
+:Sending Touch (ACTION_DOWN): 0:(991.0,699.0)
+:Sending Touch (ACTION_UP): 0:(997.67645,689.12506)
+:Sending Touch (ACTION_DOWN): 0:(734.0,270.0)
+:Sending Touch (ACTION_UP): 0:(734.3344,269.30255)
+    //[calendar_time:2026-12-23 08:19:53.729  system_uptime:1640606]
+    // Sending event #2000
+:Sending Touch (ACTION_DOWN): 0:(405.0,1592.0)
+:Sending Touch (ACTION_UP): 0:(400.78854,1586.2407)
+:Sending Trackball (ACTION_MOVE): 0:(4.0,0.0)
+:Sending Touch (ACTION_DOWN): 0:(478.0,1015.0)
+:Sending Touch (ACTION_UP): 0:(391.8058,939.52515)
+:Sending Touch (ACTION_DOWN): 0:(956.0,1885.0)
+:Sending Touch (ACTION_UP): 0:(890.34106,1873.431)
+:Sending Trackball (ACTION_MOVE): 0:(-3.0,-2.0)
+:Sending Trackball (ACTION_MOVE): 0:(-4.0,-3.0)
+:Switch: #Intent;action=android.intent.action.MAIN;category=android.intent.category.LAUNCHER;launchFlags=0x10200000;component=com.dreamloom.idle/.MainActivity;end
+    // Allowing start of Intent { act=android.intent.action.MAIN cat=[android.intent.category.LAUNCHER] cmp=com.dreamloom.idle/.MainActivity } in package com.dreamloom.idle
+:Sending Touch (ACTION_DOWN): 0:(453.0,827.0)
+:Sending Touch (ACTION_UP): 0:(472.66318,825.2015)
+:Sending Touch (ACTION_DOWN): 0:(187.0,937.0)
+:Sending Touch (ACTION_UP): 0:(210.52869,956.5766)
+:Sending Trackball (ACTION_MOVE): 0:(0.0,-2.0)
+:Sending Touch (ACTION_DOWN): 0:(741.0,123.0)
+:Sending Touch (ACTION_UP): 0:(740.8198,122.57477)
+:Sending Touch (ACTION_DOWN): 0:(930.0,1250.0)
+    //[calendar_time:2026-12-23 08:19:54.496  system_uptime:1641373]
+    // Sending event #2100
+:Sending Touch (ACTION_UP): 0:(990.45886,1316.0782)
+:Sending Touch (ACTION_DOWN): 0:(426.0,19.0)
+:Sending Touch (ACTION_UP): 0:(505.05017,0.0)
+:Sending Touch (ACTION_DOWN): 0:(727.0,741.0)
+:Sending Touch (ACTION_UP): 0:(691.7829,769.7011)
+:Sending Touch (ACTION_DOWN): 0:(1063.0,2242.0)
+:Sending Touch (ACTION_UP): 0:(1080.0,2140.563)
+:Sending Trackball (ACTION_MOVE): 0:(1.0,1.0)
+:Sending Trackball (ACTION_UP): 0:(0.0,0.0)
+:Sending Trackball (ACTION_MOVE): 0:(-4.0,0.0)
+:Sending Trackball (ACTION_MOVE): 0:(1.0,4.0)
+:Sending Touch (ACTION_DOWN): 0:(1054.0,50.0)
+:Sending Touch (ACTION_UP): 0:(1052.469,53.9896)
+:Sending Flip keyboardOpen=true
+Got IOException performing flipjava.io.IOException: write failed: EINVAL (Invalid argument)
+    // Injection Failed
+:Sending Touch (ACTION_DOWN): 0:(410.0,1400.0)
+:Sending Touch (ACTION_UP): 0:(406.9092,1397.1562)
+    //[calendar_time:2026-12-23 08:19:55.294  system_uptime:1642171]
+    // Sending event #2200
+    //[calendar_time:2026-12-23 08:19:55.305  system_uptime:1642182]
+    // Sending event #2200
+:Sending Touch (ACTION_DOWN): 0:(151.0,2173.0)
+:Sending Touch (ACTION_UP): 0:(138.62437,2183.3364)
+:Sending Touch (ACTION_DOWN): 0:(218.0,527.0)
+:Sending Touch (ACTION_UP): 0:(116.2125,435.79385)
+:Sending Trackball (ACTION_MOVE): 0:(0.0,-3.0)
+:Sending Touch (ACTION_DOWN): 0:(642.0,339.0)
+:Sending Touch (ACTION_UP): 0:(643.52277,329.6154)
+    // Injection Failed
+:Switch: #Intent;action=android.intent.action.MAIN;category=android.intent.category.LAUNCHER;launchFlags=0x10200000;component=com.dreamloom.idle/.MainActivity;end
+    // Allowing start of Intent { act=android.intent.action.MAIN cat=[android.intent.category.LAUNCHER] cmp=com.dreamloom.idle/.MainActivity } in package com.dreamloom.idle
+:Sending Touch (ACTION_DOWN): 0:(307.0,336.0)
+:Sending Touch (ACTION_UP): 0:(301.05103,354.136)
+:Sending Trackball (ACTION_MOVE): 0:(-5.0,1.0)
+:Sending Touch (ACTION_DOWN): 0:(611.0,822.0)
+:Sending Touch (ACTION_UP): 0:(619.0895,864.57294)
+:Sending Trackball (ACTION_MOVE): 0:(0.0,3.0)
+:Sending Trackball (ACTION_MOVE): 0:(-2.0,-1.0)
+    //[calendar_time:2026-12-23 08:19:55.921  system_uptime:1642798]
+    // Sending event #2300
+    //[calendar_time:2026-12-23 08:19:55.937  system_uptime:1642815]
+    // Sending event #2300
+:Sending Touch (ACTION_DOWN): 0:(899.0,131.0)
+:Sending Touch (ACTION_UP): 0:(888.68427,132.31976)
+:Sending Touch (ACTION_DOWN): 0:(1015.0,266.0)
+:Sending Touch (ACTION_UP): 0:(994.4747,266.2867)
+:Sending Trackball (ACTION_MOVE): 0:(-3.0,-2.0)
+:Sending Touch (ACTION_DOWN): 0:(33.0,1607.0)
+:Sending Touch (ACTION_UP): 0:(54.59916,1616.1415)
+:Sending Trackball (ACTION_MOVE): 0:(4.0,1.0)
+:Sending Trackball (ACTION_MOVE): 0:(-1.0,2.0)
+:Sending Touch (ACTION_DOWN): 0:(407.0,1185.0)
+:Sending Touch (ACTION_UP): 0:(420.9057,1186.5697)
+:Sending Trackball (ACTION_MOVE): 0:(3.0,0.0)
+:Sending Trackball (ACTION_UP): 0:(0.0,0.0)
+:Sending Touch (ACTION_DOWN): 0:(65.0,1411.0)
+:Sending Touch (ACTION_UP): 0:(81.32083,1396.6193)
+:Sending Touch (ACTION_DOWN): 0:(677.0,2263.0)
+:Sending Touch (ACTION_UP): 0:(696.7868,2272.0886)
+:Sending Touch (ACTION_DOWN): 0:(540.0,1187.0)
+:Sending Touch (ACTION_UP): 0:(546.6568,1191.7567)
+:Sending Touch (ACTION_DOWN): 0:(447.0,1697.0)
+:Sending Touch (ACTION_UP): 0:(445.16678,1695.0674)
+:Sending Trackball (ACTION_MOVE): 0:(-3.0,-1.0)
+    //[calendar_time:2026-12-23 08:19:57.064  system_uptime:1643943]
+    // Sending event #2400
+:Sending Trackball (ACTION_MOVE): 0:(-3.0,3.0)
+:Sending Touch (ACTION_DOWN): 0:(362.0,334.0)
+:Sending Touch (ACTION_UP): 0:(374.65814,336.6085)
+:Sending Trackball (ACTION_MOVE): 0:(-3.0,-1.0)
+:Sending Trackball (ACTION_MOVE): 0:(-1.0,3.0)
+:Sending Trackball (ACTION_MOVE): 0:(-3.0,-1.0)
+:Sending Trackball (ACTION_UP): 0:(0.0,0.0)
+:Sending Touch (ACTION_DOWN): 0:(442.0,1571.0)
+    //[calendar_time:2026-12-23 08:19:57.748  system_uptime:1644625]
+    // Sending event #2500
+:Sending Touch (ACTION_UP): 0:(428.67993,1548.3473)
+:Sending Touch (ACTION_DOWN): 0:(28.0,1282.0)
+:Sending Touch (ACTION_UP): 0:(30.731112,1203.1655)
+:Sending Touch (ACTION_DOWN): 0:(379.0,909.0)
+:Sending Touch (ACTION_UP): 0:(429.375,819.4055)
+:Sending Touch (ACTION_DOWN): 0:(423.0,214.0)
+:Sending Touch (ACTION_UP): 0:(425.4612,212.80194)
+:Sending Flip keyboardOpen=false
+Got IOException performing flipjava.io.IOException: write failed: EINVAL (Invalid argument)
+    // Injection Failed
+:Sending Touch (ACTION_DOWN): 0:(191.0,123.0)
+:Sending Touch (ACTION_UP): 0:(198.25015,78.50633)
+:Sending Trackball (ACTION_MOVE): 0:(-3.0,0.0)
+:Sending Touch (ACTION_DOWN): 0:(888.0,1301.0)
+:Sending Touch (ACTION_UP): 0:(889.5545,1301.7838)
+:Sending Touch (ACTION_DOWN): 0:(899.0,315.0)
+:Sending Touch (ACTION_UP): 0:(906.72473,309.7795)
+:Sending Trackball (ACTION_MOVE): 0:(-2.0,-1.0)
+:Sending Touch (ACTION_DOWN): 0:(913.0,2061.0)
+:Sending Touch (ACTION_UP): 0:(1021.3024,2064.1428)
+:Switch: #Intent;action=android.intent.action.MAIN;category=android.intent.category.LAUNCHER;launchFlags=0x10200000;component=com.dreamloom.idle/.MainActivity;end
+    // Allowing start of Intent { act=android.intent.action.MAIN cat=[android.intent.category.LAUNCHER] cmp=com.dreamloom.idle/.MainActivity } in package com.dreamloom.idle
+:Sending Touch (ACTION_DOWN): 0:(819.0,840.0)
+:Sending Touch (ACTION_UP): 0:(807.6311,825.2927)
+:Sending Touch (ACTION_DOWN): 0:(480.0,1874.0)
+:Sending Touch (ACTION_UP): 0:(472.45178,1879.4498)
+:Sending Touch (ACTION_DOWN): 0:(809.0,1159.0)
+:Sending Touch (ACTION_UP): 0:(854.7669,1118.7136)
+:Sending Touch (ACTION_DOWN): 0:(891.0,1866.0)
+    //[calendar_time:2026-12-23 08:19:58.479  system_uptime:1645356]
+    // Sending event #2600
+:Sending Touch (ACTION_UP): 0:(933.01196,1891.5621)
+:Sending Trackball (ACTION_MOVE): 0:(-4.0,-4.0)
+:Sending Trackball (ACTION_MOVE): 0:(2.0,2.0)
+:Sending Touch (ACTION_DOWN): 0:(876.0,1532.0)
+:Sending Touch (ACTION_UP): 0:(859.60846,1537.9744)
+:Sending Trackball (ACTION_MOVE): 0:(-1.0,-2.0)
+:Sending Trackball (ACTION_MOVE): 0:(1.0,-5.0)
+:Sending Trackball (ACTION_MOVE): 0:(-3.0,-3.0)
+:Sending Trackball (ACTION_MOVE): 0:(4.0,1.0)
+:Sending Trackball (ACTION_UP): 0:(0.0,0.0)
+:Sending Touch (ACTION_DOWN): 0:(159.0,1957.0)
+:Sending Touch (ACTION_UP): 0:(167.32535,1978.4802)
+:Sending Touch (ACTION_DOWN): 0:(29.0,1966.0)
+:Sending Touch (ACTION_UP): 0:(32.68141,1965.2749)
+    //[calendar_time:2026-12-23 08:19:58.994  system_uptime:1645871]
+    // Sending event #2700
+    //[calendar_time:2026-12-23 08:19:59.007  system_uptime:1645884]
+    // Sending event #2700
+:Sending Touch (ACTION_DOWN): 0:(438.0,882.0)
+:Sending Touch (ACTION_UP): 0:(459.65118,883.90875)
+:Sending Trackball (ACTION_MOVE): 0:(-2.0,0.0)
+:Sending Touch (ACTION_DOWN): 0:(60.0,1704.0)
+:Sending Touch (ACTION_UP): 0:(15.514698,1632.7407)
+:Sending Trackball (ACTION_MOVE): 0:(3.0,0.0)
+:Sending Touch (ACTION_DOWN): 0:(317.0,2198.0)
+:Sending Touch (ACTION_UP): 0:(311.79883,2198.4827)
+:Sending Trackball (ACTION_MOVE): 0:(-4.0,1.0)
+:Sending Trackball (ACTION_MOVE): 0:(2.0,4.0)
+:Sending Touch (ACTION_DOWN): 0:(320.0,2169.0)
+:Sending Touch (ACTION_UP): 0:(324.0729,2099.0823)
+:Sending Touch (ACTION_DOWN): 0:(843.0,118.0)
+:Sending Touch (ACTION_UP): 0:(857.2834,122.11741)
+:Sending Trackball (ACTION_MOVE): 0:(0.0,3.0)
+    //[calendar_time:2026-12-23 08:19:59.672  system_uptime:1646549]
+    // Sending event #2800
+:Sending Touch (ACTION_DOWN): 0:(753.0,1450.0)
+:Sending Touch (ACTION_UP): 0:(753.1256,1450.7502)
+:Sending Touch (ACTION_DOWN): 0:(240.0,1716.0)
+:Sending Touch (ACTION_UP): 0:(225.81578,1709.9102)
+:Sending Trackball (ACTION_MOVE): 0:(0.0,-3.0)
+:Sending Trackball (ACTION_UP): 0:(0.0,0.0)
+:Sending Trackball (ACTION_MOVE): 0:(-5.0,3.0)
+:Sending Trackball (ACTION_MOVE): 0:(2.0,-5.0)
+:Sending Touch (ACTION_DOWN): 0:(757.0,71.0)
+:Sending Touch (ACTION_UP): 0:(753.6353,76.393906)
+:Sending Trackball (ACTION_MOVE): 0:(2.0,0.0)
+:Sending Touch (ACTION_DOWN): 0:(756.0,1748.0)
+:Sending Touch (ACTION_UP): 0:(741.6795,1824.7412)
+:Sending Touch (ACTION_DOWN): 0:(633.0,302.0)
+:Sending Touch (ACTION_UP): 0:(631.21387,277.05762)
+:Sending Touch (ACTION_DOWN): 0:(988.0,148.0)
+:Sending Touch (ACTION_UP): 0:(986.6895,161.22595)
+:Sending Touch (ACTION_DOWN): 0:(129.0,108.0)
+:Sending Touch (ACTION_UP): 0:(186.23341,0.0)
+:Sending Touch (ACTION_DOWN): 0:(38.0,1714.0)
+:Sending Touch (ACTION_UP): 0:(51.810394,1736.8334)
+:Sending Touch (ACTION_DOWN): 0:(14.0,582.0)
+:Sending Touch (ACTION_UP): 0:(13.858953,581.23944)
+:Sending Touch (ACTION_DOWN): 0:(775.0,1086.0)
+:Sending Touch (ACTION_UP): 0:(813.942,1121.7485)
+:Sending Touch (ACTION_DOWN): 0:(532.0,2088.0)
+    //[calendar_time:2026-12-23 08:20:00.181  system_uptime:1647058]
+    // Sending event #2900
+:Sending Touch (ACTION_UP): 0:(495.34207,2087.8977)
+:Sending Trackball (ACTION_MOVE): 0:(3.0,-2.0)
+:Sending Touch (ACTION_DOWN): 0:(163.0,539.0)
+:Sending Touch (ACTION_UP): 0:(183.40173,547.3155)
+:Sending Touch (ACTION_DOWN): 0:(227.0,268.0)
+:Sending Touch (ACTION_UP): 0:(176.81212,253.94138)
+:Switch: #Intent;action=android.intent.action.MAIN;category=android.intent.category.LAUNCHER;launchFlags=0x10200000;component=com.dreamloom.idle/.MainActivity;end
+    // Allowing start of Intent { act=android.intent.action.MAIN cat=[android.intent.category.LAUNCHER] cmp=com.dreamloom.idle/.MainActivity } in package com.dreamloom.idle
+:Sending Trackball (ACTION_MOVE): 0:(-5.0,-5.0)
+:Sending Touch (ACTION_DOWN): 0:(428.0,1311.0)
+:Sending Touch (ACTION_UP): 0:(406.00888,1284.8008)
+:Sending Touch (ACTION_DOWN): 0:(178.0,1958.0)
+:Sending Touch (ACTION_UP): 0:(66.522705,1870.5607)
+:Sending Touch (ACTION_DOWN): 0:(254.0,2198.0)
+:Sending Touch (ACTION_UP): 0:(246.89586,2216.8865)
+:Sending Touch (ACTION_DOWN): 0:(343.0,1836.0)
+:Sending Touch (ACTION_UP): 0:(245.62698,1806.8203)
+:Sending Trackball (ACTION_MOVE): 0:(3.0,4.0)
+Events injected: 3000
+:Sending rotation degree=0, persist=false
+:Dropped: keys=0 pointers=3 trackballs=0 flips=5 rotations=0
+## Network stats: elapsed time=30726ms (0ms mobile, 0ms wifi, 30726ms not connected)
+// Monkey finished
