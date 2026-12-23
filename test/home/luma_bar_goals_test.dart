@@ -38,6 +38,12 @@ void main() {
         final r = tester.getRect(find.byKey(Key(k)));
         expect(bar.overlaps(r), isFalse, reason: '$k $r under $bar');
       }
+      // Panned away, the Center button joins them just above the goals.
+      h.world.widget.home.camera.panBy(const Offset(-900, -700));
+      await h.settle(tester);
+      final moved = tester.getRect(find.byKey(const Key('luma-wait')));
+      final center = tester.getRect(find.byKey(const Key('center-map')));
+      expect(moved.overlaps(center), isFalse, reason: '$center under $moved');
     });
   }
 }
