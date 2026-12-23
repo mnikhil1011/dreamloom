@@ -1,0 +1,477 @@
+--------- beginning of crash
+01-14 12:16:01.764  5266  5266 E AndroidRuntime: FATAL EXCEPTION: main
+01-14 12:16:01.764  5266  5266 E AndroidRuntime: PID: 5266
+01-14 12:16:01.764  5266  5266 E AndroidRuntime: java.lang.RuntimeException: java.util.concurrent.TimeoutException: Timeout while connecting UiAutomation@18395b5[id=-1, displayId=0, flags=0]
+01-14 12:16:01.764  5266  5266 E AndroidRuntime: 	at android.app.UiAutomation.connect(UiAutomation.java:333)
+01-14 12:16:01.764  5266  5266 E AndroidRuntime: 	at com.android.uiautomator.core.UiAutomationShellWrapper.connect(UiAutomationShellWrapper.java:36)
+01-14 12:16:01.764  5266  5266 E AndroidRuntime: 	at com.android.commands.uiautomator.DumpCommand.run(DumpCommand.java:78)
+01-14 12:16:01.764  5266  5266 E AndroidRuntime: 	at com.android.commands.uiautomator.Launcher.main(Launcher.java:83)
+01-14 12:16:01.764  5266  5266 E AndroidRuntime: 	at com.android.internal.os.RuntimeInit.nativeFinishInit(Native Method)
+01-14 12:16:01.764  5266  5266 E AndroidRuntime: 	at com.android.internal.os.RuntimeInit.main(RuntimeInit.java:371)
+01-14 12:16:01.764  5266  5266 E AndroidRuntime: Caused by: java.util.concurrent.TimeoutException: Timeout while connecting UiAutomation@18395b5[id=-1, displayId=0, flags=0]
+01-14 12:16:01.764  5266  5266 E AndroidRuntime: 	at android.app.UiAutomation.connectWithTimeout(UiAutomation.java:410)
+01-14 12:16:01.764  5266  5266 E AndroidRuntime: 	at android.app.UiAutomation.connect(UiAutomation.java:331)
+01-14 12:16:01.764  5266  5266 E AndroidRuntime: 	... 5 more
+01-14 12:16:01.764  5266  5266 E AndroidRuntime: Couldn't report crash. Here's the crash:
+01-14 12:16:01.764  5266  5266 E AndroidRuntime: java.lang.RuntimeException: java.util.concurrent.TimeoutException: Timeout while connecting UiAutomation@18395b5[id=-1, displayId=0, flags=0]
+01-14 12:16:01.764  5266  5266 E AndroidRuntime: 	at android.app.UiAutomation.connect(UiAutomation.java:333)
+01-14 12:16:01.764  5266  5266 E AndroidRuntime: 	at com.android.uiautomator.core.UiAutomationShellWrapper.connect(UiAutomationShellWrapper.java:36)
+01-14 12:16:01.764  5266  5266 E AndroidRuntime: 	at com.android.commands.uiautomator.DumpCommand.run(DumpCommand.java:78)
+01-14 12:16:01.764  5266  5266 E AndroidRuntime: 	at com.android.commands.uiautomator.Launcher.main(Launcher.java:83)
+01-14 12:16:01.764  5266  5266 E AndroidRuntime: 	at com.android.internal.os.RuntimeInit.nativeFinishInit(Native Method)
+01-14 12:16:01.764  5266  5266 E AndroidRuntime: 	at com.android.internal.os.RuntimeInit.main(RuntimeInit.java:371)
+01-14 12:16:01.764  5266  5266 E AndroidRuntime: Caused by: java.util.concurrent.TimeoutException: Timeout while connecting UiAutomation@18395b5[id=-1, displayId=0, flags=0]
+01-14 12:16:01.764  5266  5266 E AndroidRuntime: 	at android.app.UiAutomation.connectWithTimeout(UiAutomation.java:410)
+01-14 12:16:01.764  5266  5266 E AndroidRuntime: 	at android.app.UiAutomation.connect(UiAutomation.java:331)
+01-14 12:16:01.764  5266  5266 E AndroidRuntime: 	... 5 more
+01-14 12:16:01.764  5266  5266 E AndroidRuntime: Error reporting crash. Here's the error:
+01-14 12:16:01.764  5266  5266 E AndroidRuntime: java.lang.RuntimeException: Bad file descriptor
+01-14 12:16:01.764  5266  5266 E AndroidRuntime: 	at android.os.BinderProxy.transactNative(Native Method)
+01-14 12:16:01.764  5266  5266 E AndroidRuntime: 	at android.os.BinderProxy.transact(BinderProxy.java:592)
+01-14 12:16:01.764  5266  5266 E AndroidRuntime: 	at android.app.IActivityManager$Stub$Proxy.handleApplicationCrash(IActivityManager.java:6016)
+01-14 12:16:01.764  5266  5266 E AndroidRuntime: 	at com.android.internal.os.RuntimeInit$KillApplicationHandler.uncaughtException(RuntimeInit.java:170)
+01-14 12:16:01.764  5266  5266 E AndroidRuntime: 	at java.lang.ThreadGroup.uncaughtException(ThreadGroup.java:1071)
+01-14 12:16:01.764  5266  5266 E AndroidRuntime: 	at java.lang.ThreadGroup.uncaughtException(ThreadGroup.java:1066)
+01-14 12:16:01.764  5266  5266 E AndroidRuntime: 	at java.lang.Thread.dispatchUncaughtException(Thread.java:2442)
+01-14 12:16:10.405  5376  5376 E AndroidRuntime: FATAL EXCEPTION: main
+01-14 12:16:10.405  5376  5376 E AndroidRuntime: PID: 5376
+01-14 12:16:10.405  5376  5376 E AndroidRuntime: java.lang.RuntimeException: java.util.concurrent.TimeoutException: Timeout while connecting UiAutomation@6fcb48a[id=-1, displayId=0, flags=0]
+01-14 12:16:10.405  5376  5376 E AndroidRuntime: 	at android.app.UiAutomation.connect(UiAutomation.java:333)
+01-14 12:16:10.405  5376  5376 E AndroidRuntime: 	at com.android.uiautomator.core.UiAutomationShellWrapper.connect(UiAutomationShellWrapper.java:36)
+01-14 12:16:10.405  5376  5376 E AndroidRuntime: 	at com.android.commands.uiautomator.DumpCommand.run(DumpCommand.java:78)
+01-14 12:16:10.405  5376  5376 E AndroidRuntime: 	at com.android.commands.uiautomator.Launcher.main(Launcher.java:83)
+01-14 12:16:10.405  5376  5376 E AndroidRuntime: 	at com.android.internal.os.RuntimeInit.nativeFinishInit(Native Method)
+01-14 12:16:10.405  5376  5376 E AndroidRuntime: 	at com.android.internal.os.RuntimeInit.main(RuntimeInit.java:371)
+01-14 12:16:10.405  5376  5376 E AndroidRuntime: Caused by: java.util.concurrent.TimeoutException: Timeout while connecting UiAutomation@6fcb48a[id=-1, displayId=0, flags=0]
+01-14 12:16:10.405  5376  5376 E AndroidRuntime: 	at android.app.UiAutomation.connectWithTimeout(UiAutomation.java:410)
+01-14 12:16:10.405  5376  5376 E AndroidRuntime: 	at android.app.UiAutomation.connect(UiAutomation.java:331)
+01-14 12:16:10.405  5376  5376 E AndroidRuntime: 	... 5 more
+01-14 12:16:10.406  5376  5376 E AndroidRuntime: Couldn't report crash. Here's the crash:
+01-14 12:16:10.406  5376  5376 E AndroidRuntime: java.lang.RuntimeException: java.util.concurrent.TimeoutException: Timeout while connecting UiAutomation@6fcb48a[id=-1, displayId=0, flags=0]
+01-14 12:16:10.406  5376  5376 E AndroidRuntime: 	at android.app.UiAutomation.connect(UiAutomation.java:333)
+01-14 12:16:10.406  5376  5376 E AndroidRuntime: 	at com.android.uiautomator.core.UiAutomationShellWrapper.connect(UiAutomationShellWrapper.java:36)
+01-14 12:16:10.406  5376  5376 E AndroidRuntime: 	at com.android.commands.uiautomator.DumpCommand.run(DumpCommand.java:78)
+01-14 12:16:10.406  5376  5376 E AndroidRuntime: 	at com.android.commands.uiautomator.Launcher.main(Launcher.java:83)
+01-14 12:16:10.406  5376  5376 E AndroidRuntime: 	at com.android.internal.os.RuntimeInit.nativeFinishInit(Native Method)
+01-14 12:16:10.406  5376  5376 E AndroidRuntime: 	at com.android.internal.os.RuntimeInit.main(RuntimeInit.java:371)
+01-14 12:16:10.406  5376  5376 E AndroidRuntime: Caused by: java.util.concurrent.TimeoutException: Timeout while connecting UiAutomation@6fcb48a[id=-1, displayId=0, flags=0]
+01-14 12:16:10.406  5376  5376 E AndroidRuntime: 	at android.app.UiAutomation.connectWithTimeout(UiAutomation.java:410)
+01-14 12:16:10.406  5376  5376 E AndroidRuntime: 	at android.app.UiAutomation.connect(UiAutomation.java:331)
+01-14 12:16:10.406  5376  5376 E AndroidRuntime: 	... 5 more
+01-14 12:16:10.406  5376  5376 E AndroidRuntime: Error reporting crash. Here's the error:
+01-14 12:16:10.406  5376  5376 E AndroidRuntime: java.lang.RuntimeException: Bad file descriptor
+01-14 12:16:10.406  5376  5376 E AndroidRuntime: 	at android.os.BinderProxy.transactNative(Native Method)
+01-14 12:16:10.406  5376  5376 E AndroidRuntime: 	at android.os.BinderProxy.transact(BinderProxy.java:592)
+01-14 12:16:10.406  5376  5376 E AndroidRuntime: 	at android.app.IActivityManager$Stub$Proxy.handleApplicationCrash(IActivityManager.java:6016)
+01-14 12:16:10.406  5376  5376 E AndroidRuntime: 	at com.android.internal.os.RuntimeInit$KillApplicationHandler.uncaughtException(RuntimeInit.java:170)
+01-14 12:16:10.406  5376  5376 E AndroidRuntime: 	at java.lang.ThreadGroup.uncaughtException(ThreadGroup.java:1071)
+01-14 12:16:10.406  5376  5376 E AndroidRuntime: 	at java.lang.ThreadGroup.uncaughtException(ThreadGroup.java:1066)
+01-14 12:16:10.406  5376  5376 E AndroidRuntime: 	at java.lang.Thread.dispatchUncaughtException(Thread.java:2442)
+01-14 12:16:16.881  5460  5460 E AndroidRuntime: FATAL EXCEPTION: main
+01-14 12:16:16.881  5460  5460 E AndroidRuntime: PID: 5460
+01-14 12:16:16.881  5460  5460 E AndroidRuntime: java.lang.RuntimeException: java.util.concurrent.TimeoutException: Timeout while connecting UiAutomation@93cc85[id=-1, displayId=0, flags=0]
+01-14 12:16:16.881  5460  5460 E AndroidRuntime: 	at android.app.UiAutomation.connect(UiAutomation.java:333)
+01-14 12:16:16.881  5460  5460 E AndroidRuntime: 	at com.android.uiautomator.core.UiAutomationShellWrapper.connect(UiAutomationShellWrapper.java:36)
+01-14 12:16:16.881  5460  5460 E AndroidRuntime: 	at com.android.commands.uiautomator.DumpCommand.run(DumpCommand.java:78)
+01-14 12:16:16.881  5460  5460 E AndroidRuntime: 	at com.android.commands.uiautomator.Launcher.main(Launcher.java:83)
+01-14 12:16:16.881  5460  5460 E AndroidRuntime: 	at com.android.internal.os.RuntimeInit.nativeFinishInit(Native Method)
+01-14 12:16:16.881  5460  5460 E AndroidRuntime: 	at com.android.internal.os.RuntimeInit.main(RuntimeInit.java:371)
+01-14 12:16:16.881  5460  5460 E AndroidRuntime: Caused by: java.util.concurrent.TimeoutException: Timeout while connecting UiAutomation@93cc85[id=-1, displayId=0, flags=0]
+01-14 12:16:16.881  5460  5460 E AndroidRuntime: 	at android.app.UiAutomation.connectWithTimeout(UiAutomation.java:410)
+01-14 12:16:16.881  5460  5460 E AndroidRuntime: 	at android.app.UiAutomation.connect(UiAutomation.java:331)
+01-14 12:16:16.881  5460  5460 E AndroidRuntime: 	... 5 more
+01-14 12:16:16.882  5460  5460 E AndroidRuntime: Couldn't report crash. Here's the crash:
+01-14 12:16:16.882  5460  5460 E AndroidRuntime: java.lang.RuntimeException: java.util.concurrent.TimeoutException: Timeout while connecting UiAutomation@93cc85[id=-1, displayId=0, flags=0]
+01-14 12:16:16.882  5460  5460 E AndroidRuntime: 	at android.app.UiAutomation.connect(UiAutomation.java:333)
+01-14 12:16:16.882  5460  5460 E AndroidRuntime: 	at com.android.uiautomator.core.UiAutomationShellWrapper.connect(UiAutomationShellWrapper.java:36)
+01-14 12:16:16.882  5460  5460 E AndroidRuntime: 	at com.android.commands.uiautomator.DumpCommand.run(DumpCommand.java:78)
+01-14 12:16:16.882  5460  5460 E AndroidRuntime: 	at com.android.commands.uiautomator.Launcher.main(Launcher.java:83)
+01-14 12:16:16.882  5460  5460 E AndroidRuntime: 	at com.android.internal.os.RuntimeInit.nativeFinishInit(Native Method)
+01-14 12:16:16.882  5460  5460 E AndroidRuntime: 	at com.android.internal.os.RuntimeInit.main(RuntimeInit.java:371)
+01-14 12:16:16.882  5460  5460 E AndroidRuntime: Caused by: java.util.concurrent.TimeoutException: Timeout while connecting UiAutomation@93cc85[id=-1, displayId=0, flags=0]
+01-14 12:16:16.882  5460  5460 E AndroidRuntime: 	at android.app.UiAutomation.connectWithTimeout(UiAutomation.java:410)
+01-14 12:16:16.882  5460  5460 E AndroidRuntime: 	at android.app.UiAutomation.connect(UiAutomation.java:331)
+01-14 12:16:16.882  5460  5460 E AndroidRuntime: 	... 5 more
+01-14 12:16:16.882  5460  5460 E AndroidRuntime: Error reporting crash. Here's the error:
+01-14 12:16:16.882  5460  5460 E AndroidRuntime: java.lang.RuntimeException: Bad file descriptor
+01-14 12:16:16.882  5460  5460 E AndroidRuntime: 	at android.os.BinderProxy.transactNative(Native Method)
+01-14 12:16:16.882  5460  5460 E AndroidRuntime: 	at android.os.BinderProxy.transact(BinderProxy.java:592)
+01-14 12:16:16.882  5460  5460 E AndroidRuntime: 	at android.app.IActivityManager$Stub$Proxy.handleApplicationCrash(IActivityManager.java:6016)
+01-14 12:16:16.882  5460  5460 E AndroidRuntime: 	at com.android.internal.os.RuntimeInit$KillApplicationHandler.uncaughtException(RuntimeInit.java:170)
+01-14 12:16:16.882  5460  5460 E AndroidRuntime: 	at java.lang.ThreadGroup.uncaughtException(ThreadGroup.java:1071)
+01-14 12:16:16.882  5460  5460 E AndroidRuntime: 	at java.lang.ThreadGroup.uncaughtException(ThreadGroup.java:1066)
+01-14 12:16:16.882  5460  5460 E AndroidRuntime: 	at java.lang.Thread.dispatchUncaughtException(Thread.java:2442)
+01-14 12:16:28.335  5535  5535 E AndroidRuntime: FATAL EXCEPTION: main
+01-14 12:16:28.335  5535  5535 E AndroidRuntime: PID: 5535
+01-14 12:16:28.335  5535  5535 E AndroidRuntime: java.lang.RuntimeException: java.util.concurrent.TimeoutException: Timeout while connecting UiAutomation@1eef234[id=-1, displayId=0, flags=0]
+01-14 12:16:28.335  5535  5535 E AndroidRuntime: 	at android.app.UiAutomation.connect(UiAutomation.java:333)
+01-14 12:16:28.335  5535  5535 E AndroidRuntime: 	at com.android.uiautomator.core.UiAutomationShellWrapper.connect(UiAutomationShellWrapper.java:36)
+01-14 12:16:28.335  5535  5535 E AndroidRuntime: 	at com.android.commands.uiautomator.DumpCommand.run(DumpCommand.java:78)
+01-14 12:16:28.335  5535  5535 E AndroidRuntime: 	at com.android.commands.uiautomator.Launcher.main(Launcher.java:83)
+01-14 12:16:28.335  5535  5535 E AndroidRuntime: 	at com.android.internal.os.RuntimeInit.nativeFinishInit(Native Method)
+01-14 12:16:28.335  5535  5535 E AndroidRuntime: 	at com.android.internal.os.RuntimeInit.main(RuntimeInit.java:371)
+01-14 12:16:28.335  5535  5535 E AndroidRuntime: Caused by: java.util.concurrent.TimeoutException: Timeout while connecting UiAutomation@1eef234[id=-1, displayId=0, flags=0]
+01-14 12:16:28.335  5535  5535 E AndroidRuntime: 	at android.app.UiAutomation.connectWithTimeout(UiAutomation.java:410)
+01-14 12:16:28.335  5535  5535 E AndroidRuntime: 	at android.app.UiAutomation.connect(UiAutomation.java:331)
+01-14 12:16:28.335  5535  5535 E AndroidRuntime: 	... 5 more
+01-14 12:16:28.336  5535  5535 E AndroidRuntime: Couldn't report crash. Here's the crash:
+01-14 12:16:28.336  5535  5535 E AndroidRuntime: java.lang.RuntimeException: java.util.concurrent.TimeoutException: Timeout while connecting UiAutomation@1eef234[id=-1, displayId=0, flags=0]
+01-14 12:16:28.336  5535  5535 E AndroidRuntime: 	at android.app.UiAutomation.connect(UiAutomation.java:333)
+01-14 12:16:28.336  5535  5535 E AndroidRuntime: 	at com.android.uiautomator.core.UiAutomationShellWrapper.connect(UiAutomationShellWrapper.java:36)
+01-14 12:16:28.336  5535  5535 E AndroidRuntime: 	at com.android.commands.uiautomator.DumpCommand.run(DumpCommand.java:78)
+01-14 12:16:28.336  5535  5535 E AndroidRuntime: 	at com.android.commands.uiautomator.Launcher.main(Launcher.java:83)
+01-14 12:16:28.336  5535  5535 E AndroidRuntime: 	at com.android.internal.os.RuntimeInit.nativeFinishInit(Native Method)
+01-14 12:16:28.336  5535  5535 E AndroidRuntime: 	at com.android.internal.os.RuntimeInit.main(RuntimeInit.java:371)
+01-14 12:16:28.336  5535  5535 E AndroidRuntime: Caused by: java.util.concurrent.TimeoutException: Timeout while connecting UiAutomation@1eef234[id=-1, displayId=0, flags=0]
+01-14 12:16:28.336  5535  5535 E AndroidRuntime: 	at android.app.UiAutomation.connectWithTimeout(UiAutomation.java:410)
+01-14 12:16:28.336  5535  5535 E AndroidRuntime: 	at android.app.UiAutomation.connect(UiAutomation.java:331)
+01-14 12:16:28.336  5535  5535 E AndroidRuntime: 	... 5 more
+01-14 12:16:28.336  5535  5535 E AndroidRuntime: Error reporting crash. Here's the error:
+01-14 12:16:28.336  5535  5535 E AndroidRuntime: java.lang.RuntimeException: Bad file descriptor
+01-14 12:16:28.336  5535  5535 E AndroidRuntime: 	at android.os.BinderProxy.transactNative(Native Method)
+01-14 12:16:28.336  5535  5535 E AndroidRuntime: 	at android.os.BinderProxy.transact(BinderProxy.java:592)
+01-14 12:16:28.336  5535  5535 E AndroidRuntime: 	at android.app.IActivityManager$Stub$Proxy.handleApplicationCrash(IActivityManager.java:6016)
+01-14 12:16:28.336  5535  5535 E AndroidRuntime: 	at com.android.internal.os.RuntimeInit$KillApplicationHandler.uncaughtException(RuntimeInit.java:170)
+01-14 12:16:28.336  5535  5535 E AndroidRuntime: 	at java.lang.ThreadGroup.uncaughtException(ThreadGroup.java:1071)
+01-14 12:16:28.336  5535  5535 E AndroidRuntime: 	at java.lang.ThreadGroup.uncaughtException(ThreadGroup.java:1066)
+01-14 12:16:28.336  5535  5535 E AndroidRuntime: 	at java.lang.Thread.dispatchUncaughtException(Thread.java:2442)
+01-14 12:16:34.283  5563  5563 E AndroidRuntime: FATAL EXCEPTION: main
+01-14 12:16:34.283  5563  5563 E AndroidRuntime: PID: 5563
+01-14 12:16:34.283  5563  5563 E AndroidRuntime: java.lang.RuntimeException: java.util.concurrent.TimeoutException: Timeout while connecting UiAutomation@59506c2[id=-1, displayId=0, flags=0]
+01-14 12:16:34.283  5563  5563 E AndroidRuntime: 	at android.app.UiAutomation.connect(UiAutomation.java:333)
+01-14 12:16:34.283  5563  5563 E AndroidRuntime: 	at com.android.uiautomator.core.UiAutomationShellWrapper.connect(UiAutomationShellWrapper.java:36)
+01-14 12:16:34.283  5563  5563 E AndroidRuntime: 	at com.android.commands.uiautomator.DumpCommand.run(DumpCommand.java:78)
+01-14 12:16:34.283  5563  5563 E AndroidRuntime: 	at com.android.commands.uiautomator.Launcher.main(Launcher.java:83)
+01-14 12:16:34.283  5563  5563 E AndroidRuntime: 	at com.android.internal.os.RuntimeInit.nativeFinishInit(Native Method)
+01-14 12:16:34.283  5563  5563 E AndroidRuntime: 	at com.android.internal.os.RuntimeInit.main(RuntimeInit.java:371)
+01-14 12:16:34.283  5563  5563 E AndroidRuntime: Caused by: java.util.concurrent.TimeoutException: Timeout while connecting UiAutomation@59506c2[id=-1, displayId=0, flags=0]
+01-14 12:16:34.283  5563  5563 E AndroidRuntime: 	at android.app.UiAutomation.connectWithTimeout(UiAutomation.java:410)
+01-14 12:16:34.283  5563  5563 E AndroidRuntime: 	at android.app.UiAutomation.connect(UiAutomation.java:331)
+01-14 12:16:34.283  5563  5563 E AndroidRuntime: 	... 5 more
+01-14 12:16:34.287  5563  5563 E AndroidRuntime: Couldn't report crash. Here's the crash:
+01-14 12:16:34.287  5563  5563 E AndroidRuntime: java.lang.RuntimeException: java.util.concurrent.TimeoutException: Timeout while connecting UiAutomation@59506c2[id=-1, displayId=0, flags=0]
+01-14 12:16:34.287  5563  5563 E AndroidRuntime: 	at android.app.UiAutomation.connect(UiAutomation.java:333)
+01-14 12:16:34.287  5563  5563 E AndroidRuntime: 	at com.android.uiautomator.core.UiAutomationShellWrapper.connect(UiAutomationShellWrapper.java:36)
+01-14 12:16:34.287  5563  5563 E AndroidRuntime: 	at com.android.commands.uiautomator.DumpCommand.run(DumpCommand.java:78)
+01-14 12:16:34.287  5563  5563 E AndroidRuntime: 	at com.android.commands.uiautomator.Launcher.main(Launcher.java:83)
+01-14 12:16:34.287  5563  5563 E AndroidRuntime: 	at com.android.internal.os.RuntimeInit.nativeFinishInit(Native Method)
+01-14 12:16:34.287  5563  5563 E AndroidRuntime: 	at com.android.internal.os.RuntimeInit.main(RuntimeInit.java:371)
+01-14 12:16:34.287  5563  5563 E AndroidRuntime: Caused by: java.util.concurrent.TimeoutException: Timeout while connecting UiAutomation@59506c2[id=-1, displayId=0, flags=0]
+01-14 12:16:34.287  5563  5563 E AndroidRuntime: 	at android.app.UiAutomation.connectWithTimeout(UiAutomation.java:410)
+01-14 12:16:34.287  5563  5563 E AndroidRuntime: 	at android.app.UiAutomation.connect(UiAutomation.java:331)
+01-14 12:16:34.287  5563  5563 E AndroidRuntime: 	... 5 more
+01-14 12:16:34.287  5563  5563 E AndroidRuntime: Error reporting crash. Here's the error:
+01-14 12:16:34.287  5563  5563 E AndroidRuntime: java.lang.RuntimeException: Bad file descriptor
+01-14 12:16:34.287  5563  5563 E AndroidRuntime: 	at android.os.BinderProxy.transactNative(Native Method)
+01-14 12:16:34.287  5563  5563 E AndroidRuntime: 	at android.os.BinderProxy.transact(BinderProxy.java:592)
+01-14 12:16:34.287  5563  5563 E AndroidRuntime: 	at android.app.IActivityManager$Stub$Proxy.handleApplicationCrash(IActivityManager.java:6016)
+01-14 12:16:34.287  5563  5563 E AndroidRuntime: 	at com.android.internal.os.RuntimeInit$KillApplicationHandler.uncaughtException(RuntimeInit.java:170)
+01-14 12:16:34.287  5563  5563 E AndroidRuntime: 	at java.lang.ThreadGroup.uncaughtException(ThreadGroup.java:1071)
+01-14 12:16:34.287  5563  5563 E AndroidRuntime: 	at java.lang.ThreadGroup.uncaughtException(ThreadGroup.java:1066)
+01-14 12:16:34.287  5563  5563 E AndroidRuntime: 	at java.lang.Thread.dispatchUncaughtException(Thread.java:2442)
+01-14 12:16:45.714  5613  5613 E AndroidRuntime: FATAL EXCEPTION: main
+01-14 12:16:45.714  5613  5613 E AndroidRuntime: PID: 5613
+01-14 12:16:45.714  5613  5613 E AndroidRuntime: java.lang.RuntimeException: java.util.concurrent.TimeoutException: Timeout while connecting UiAutomation@6f02c71[id=-1, displayId=0, flags=0]
+01-14 12:16:45.714  5613  5613 E AndroidRuntime: 	at android.app.UiAutomation.connect(UiAutomation.java:333)
+01-14 12:16:45.714  5613  5613 E AndroidRuntime: 	at com.android.uiautomator.core.UiAutomationShellWrapper.connect(UiAutomationShellWrapper.java:36)
+01-14 12:16:45.714  5613  5613 E AndroidRuntime: 	at com.android.commands.uiautomator.DumpCommand.run(DumpCommand.java:78)
+01-14 12:16:45.714  5613  5613 E AndroidRuntime: 	at com.android.commands.uiautomator.Launcher.main(Launcher.java:83)
+01-14 12:16:45.714  5613  5613 E AndroidRuntime: 	at com.android.internal.os.RuntimeInit.nativeFinishInit(Native Method)
+01-14 12:16:45.714  5613  5613 E AndroidRuntime: 	at com.android.internal.os.RuntimeInit.main(RuntimeInit.java:371)
+01-14 12:16:45.714  5613  5613 E AndroidRuntime: Caused by: java.util.concurrent.TimeoutException: Timeout while connecting UiAutomation@6f02c71[id=-1, displayId=0, flags=0]
+01-14 12:16:45.714  5613  5613 E AndroidRuntime: 	at android.app.UiAutomation.connectWithTimeout(UiAutomation.java:410)
+01-14 12:16:45.714  5613  5613 E AndroidRuntime: 	at android.app.UiAutomation.connect(UiAutomation.java:331)
+01-14 12:16:45.714  5613  5613 E AndroidRuntime: 	... 5 more
+01-14 12:16:45.715  5613  5613 E AndroidRuntime: Couldn't report crash. Here's the crash:
+01-14 12:16:45.715  5613  5613 E AndroidRuntime: java.lang.RuntimeException: java.util.concurrent.TimeoutException: Timeout while connecting UiAutomation@6f02c71[id=-1, displayId=0, flags=0]
+01-14 12:16:45.715  5613  5613 E AndroidRuntime: 	at android.app.UiAutomation.connect(UiAutomation.java:333)
+01-14 12:16:45.715  5613  5613 E AndroidRuntime: 	at com.android.uiautomator.core.UiAutomationShellWrapper.connect(UiAutomationShellWrapper.java:36)
+01-14 12:16:45.715  5613  5613 E AndroidRuntime: 	at com.android.commands.uiautomator.DumpCommand.run(DumpCommand.java:78)
+01-14 12:16:45.715  5613  5613 E AndroidRuntime: 	at com.android.commands.uiautomator.Launcher.main(Launcher.java:83)
+01-14 12:16:45.715  5613  5613 E AndroidRuntime: 	at com.android.internal.os.RuntimeInit.nativeFinishInit(Native Method)
+01-14 12:16:45.715  5613  5613 E AndroidRuntime: 	at com.android.internal.os.RuntimeInit.main(RuntimeInit.java:371)
+01-14 12:16:45.715  5613  5613 E AndroidRuntime: Caused by: java.util.concurrent.TimeoutException: Timeout while connecting UiAutomation@6f02c71[id=-1, displayId=0, flags=0]
+01-14 12:16:45.715  5613  5613 E AndroidRuntime: 	at android.app.UiAutomation.connectWithTimeout(UiAutomation.java:410)
+01-14 12:16:45.715  5613  5613 E AndroidRuntime: 	at android.app.UiAutomation.connect(UiAutomation.java:331)
+01-14 12:16:45.715  5613  5613 E AndroidRuntime: 	... 5 more
+01-14 12:16:45.715  5613  5613 E AndroidRuntime: Error reporting crash. Here's the error:
+01-14 12:16:45.715  5613  5613 E AndroidRuntime: java.lang.RuntimeException: Bad file descriptor
+01-14 12:16:45.715  5613  5613 E AndroidRuntime: 	at android.os.BinderProxy.transactNative(Native Method)
+01-14 12:16:45.715  5613  5613 E AndroidRuntime: 	at android.os.BinderProxy.transact(BinderProxy.java:592)
+01-14 12:16:45.715  5613  5613 E AndroidRuntime: 	at android.app.IActivityManager$Stub$Proxy.handleApplicationCrash(IActivityManager.java:6016)
+01-14 12:16:45.715  5613  5613 E AndroidRuntime: 	at com.android.internal.os.RuntimeInit$KillApplicationHandler.uncaughtException(RuntimeInit.java:170)
+01-14 12:16:45.715  5613  5613 E AndroidRuntime: 	at java.lang.ThreadGroup.uncaughtException(ThreadGroup.java:1071)
+01-14 12:16:45.715  5613  5613 E AndroidRuntime: 	at java.lang.ThreadGroup.uncaughtException(ThreadGroup.java:1066)
+01-14 12:16:45.715  5613  5613 E AndroidRuntime: 	at java.lang.Thread.dispatchUncaughtException(Thread.java:2442)
+01-14 12:16:51.787  5686  5686 E AndroidRuntime: FATAL EXCEPTION: main
+01-14 12:16:51.787  5686  5686 E AndroidRuntime: PID: 5686
+01-14 12:16:51.787  5686  5686 E AndroidRuntime: java.lang.RuntimeException: java.util.concurrent.TimeoutException: Timeout while connecting UiAutomation@87446c[id=-1, displayId=0, flags=0]
+01-14 12:16:51.787  5686  5686 E AndroidRuntime: 	at android.app.UiAutomation.connect(UiAutomation.java:333)
+01-14 12:16:51.787  5686  5686 E AndroidRuntime: 	at com.android.uiautomator.core.UiAutomationShellWrapper.connect(UiAutomationShellWrapper.java:36)
+01-14 12:16:51.787  5686  5686 E AndroidRuntime: 	at com.android.commands.uiautomator.DumpCommand.run(DumpCommand.java:78)
+01-14 12:16:51.787  5686  5686 E AndroidRuntime: 	at com.android.commands.uiautomator.Launcher.main(Launcher.java:83)
+01-14 12:16:51.787  5686  5686 E AndroidRuntime: 	at com.android.internal.os.RuntimeInit.nativeFinishInit(Native Method)
+01-14 12:16:51.787  5686  5686 E AndroidRuntime: 	at com.android.internal.os.RuntimeInit.main(RuntimeInit.java:371)
+01-14 12:16:51.787  5686  5686 E AndroidRuntime: Caused by: java.util.concurrent.TimeoutException: Timeout while connecting UiAutomation@87446c[id=-1, displayId=0, flags=0]
+01-14 12:16:51.787  5686  5686 E AndroidRuntime: 	at android.app.UiAutomation.connectWithTimeout(UiAutomation.java:410)
+01-14 12:16:51.787  5686  5686 E AndroidRuntime: 	at android.app.UiAutomation.connect(UiAutomation.java:331)
+01-14 12:16:51.787  5686  5686 E AndroidRuntime: 	... 5 more
+01-14 12:16:51.788  5686  5686 E AndroidRuntime: Couldn't report crash. Here's the crash:
+01-14 12:16:51.788  5686  5686 E AndroidRuntime: java.lang.RuntimeException: java.util.concurrent.TimeoutException: Timeout while connecting UiAutomation@87446c[id=-1, displayId=0, flags=0]
+01-14 12:16:51.788  5686  5686 E AndroidRuntime: 	at android.app.UiAutomation.connect(UiAutomation.java:333)
+01-14 12:16:51.788  5686  5686 E AndroidRuntime: 	at com.android.uiautomator.core.UiAutomationShellWrapper.connect(UiAutomationShellWrapper.java:36)
+01-14 12:16:51.788  5686  5686 E AndroidRuntime: 	at com.android.commands.uiautomator.DumpCommand.run(DumpCommand.java:78)
+01-14 12:16:51.788  5686  5686 E AndroidRuntime: 	at com.android.commands.uiautomator.Launcher.main(Launcher.java:83)
+01-14 12:16:51.788  5686  5686 E AndroidRuntime: 	at com.android.internal.os.RuntimeInit.nativeFinishInit(Native Method)
+01-14 12:16:51.788  5686  5686 E AndroidRuntime: 	at com.android.internal.os.RuntimeInit.main(RuntimeInit.java:371)
+01-14 12:16:51.788  5686  5686 E AndroidRuntime: Caused by: java.util.concurrent.TimeoutException: Timeout while connecting UiAutomation@87446c[id=-1, displayId=0, flags=0]
+01-14 12:16:51.788  5686  5686 E AndroidRuntime: 	at android.app.UiAutomation.connectWithTimeout(UiAutomation.java:410)
+01-14 12:16:51.788  5686  5686 E AndroidRuntime: 	at android.app.UiAutomation.connect(UiAutomation.java:331)
+01-14 12:16:51.788  5686  5686 E AndroidRuntime: 	... 5 more
+01-14 12:16:51.788  5686  5686 E AndroidRuntime: Error reporting crash. Here's the error:
+01-14 12:16:51.788  5686  5686 E AndroidRuntime: java.lang.RuntimeException: Bad file descriptor
+01-14 12:16:51.788  5686  5686 E AndroidRuntime: 	at android.os.BinderProxy.transactNative(Native Method)
+01-14 12:16:51.788  5686  5686 E AndroidRuntime: 	at android.os.BinderProxy.transact(BinderProxy.java:592)
+01-14 12:16:51.788  5686  5686 E AndroidRuntime: 	at android.app.IActivityManager$Stub$Proxy.handleApplicationCrash(IActivityManager.java:6016)
+01-14 12:16:51.788  5686  5686 E AndroidRuntime: 	at com.android.internal.os.RuntimeInit$KillApplicationHandler.uncaughtException(RuntimeInit.java:170)
+01-14 12:16:51.788  5686  5686 E AndroidRuntime: 	at java.lang.ThreadGroup.uncaughtException(ThreadGroup.java:1071)
+01-14 12:16:51.788  5686  5686 E AndroidRuntime: 	at java.lang.ThreadGroup.uncaughtException(ThreadGroup.java:1066)
+01-14 12:16:51.788  5686  5686 E AndroidRuntime: 	at java.lang.Thread.dispatchUncaughtException(Thread.java:2442)
+01-14 12:17:08.369  5767  5767 E AndroidRuntime: FATAL EXCEPTION: main
+01-14 12:17:08.369  5767  5767 E AndroidRuntime: PID: 5767
+01-14 12:17:08.369  5767  5767 E AndroidRuntime: java.lang.RuntimeException: java.util.concurrent.TimeoutException: Timeout while connecting UiAutomation@9a677cf[id=-1, displayId=0, flags=0]
+01-14 12:17:08.369  5767  5767 E AndroidRuntime: 	at android.app.UiAutomation.connect(UiAutomation.java:333)
+01-14 12:17:08.369  5767  5767 E AndroidRuntime: 	at com.android.uiautomator.core.UiAutomationShellWrapper.connect(UiAutomationShellWrapper.java:36)
+01-14 12:17:08.369  5767  5767 E AndroidRuntime: 	at com.android.commands.uiautomator.DumpCommand.run(DumpCommand.java:78)
+01-14 12:17:08.369  5767  5767 E AndroidRuntime: 	at com.android.commands.uiautomator.Launcher.main(Launcher.java:83)
+01-14 12:17:08.369  5767  5767 E AndroidRuntime: 	at com.android.internal.os.RuntimeInit.nativeFinishInit(Native Method)
+01-14 12:17:08.369  5767  5767 E AndroidRuntime: 	at com.android.internal.os.RuntimeInit.main(RuntimeInit.java:371)
+01-14 12:17:08.369  5767  5767 E AndroidRuntime: Caused by: java.util.concurrent.TimeoutException: Timeout while connecting UiAutomation@9a677cf[id=-1, displayId=0, flags=0]
+01-14 12:17:08.369  5767  5767 E AndroidRuntime: 	at android.app.UiAutomation.connectWithTimeout(UiAutomation.java:410)
+01-14 12:17:08.369  5767  5767 E AndroidRuntime: 	at android.app.UiAutomation.connect(UiAutomation.java:331)
+01-14 12:17:08.369  5767  5767 E AndroidRuntime: 	... 5 more
+01-14 12:17:08.369  5767  5767 E AndroidRuntime: Couldn't report crash. Here's the crash:
+01-14 12:17:08.369  5767  5767 E AndroidRuntime: java.lang.RuntimeException: java.util.concurrent.TimeoutException: Timeout while connecting UiAutomation@9a677cf[id=-1, displayId=0, flags=0]
+01-14 12:17:08.369  5767  5767 E AndroidRuntime: 	at android.app.UiAutomation.connect(UiAutomation.java:333)
+01-14 12:17:08.369  5767  5767 E AndroidRuntime: 	at com.android.uiautomator.core.UiAutomationShellWrapper.connect(UiAutomationShellWrapper.java:36)
+01-14 12:17:08.369  5767  5767 E AndroidRuntime: 	at com.android.commands.uiautomator.DumpCommand.run(DumpCommand.java:78)
+01-14 12:17:08.369  5767  5767 E AndroidRuntime: 	at com.android.commands.uiautomator.Launcher.main(Launcher.java:83)
+01-14 12:17:08.369  5767  5767 E AndroidRuntime: 	at com.android.internal.os.RuntimeInit.nativeFinishInit(Native Method)
+01-14 12:17:08.369  5767  5767 E AndroidRuntime: 	at com.android.internal.os.RuntimeInit.main(RuntimeInit.java:371)
+01-14 12:17:08.369  5767  5767 E AndroidRuntime: Caused by: java.util.concurrent.TimeoutException: Timeout while connecting UiAutomation@9a677cf[id=-1, displayId=0, flags=0]
+01-14 12:17:08.369  5767  5767 E AndroidRuntime: 	at android.app.UiAutomation.connectWithTimeout(UiAutomation.java:410)
+01-14 12:17:08.369  5767  5767 E AndroidRuntime: 	at android.app.UiAutomation.connect(UiAutomation.java:331)
+01-14 12:17:08.369  5767  5767 E AndroidRuntime: 	... 5 more
+01-14 12:17:08.369  5767  5767 E AndroidRuntime: Error reporting crash. Here's the error:
+01-14 12:17:08.369  5767  5767 E AndroidRuntime: java.lang.RuntimeException: Bad file descriptor
+01-14 12:17:08.369  5767  5767 E AndroidRuntime: 	at android.os.BinderProxy.transactNative(Native Method)
+01-14 12:17:08.369  5767  5767 E AndroidRuntime: 	at android.os.BinderProxy.transact(BinderProxy.java:592)
+01-14 12:17:08.369  5767  5767 E AndroidRuntime: 	at android.app.IActivityManager$Stub$Proxy.handleApplicationCrash(IActivityManager.java:6016)
+01-14 12:17:08.369  5767  5767 E AndroidRuntime: 	at com.android.internal.os.RuntimeInit$KillApplicationHandler.uncaughtException(RuntimeInit.java:170)
+01-14 12:17:08.369  5767  5767 E AndroidRuntime: 	at java.lang.ThreadGroup.uncaughtException(ThreadGroup.java:1071)
+01-14 12:17:08.369  5767  5767 E AndroidRuntime: 	at java.lang.ThreadGroup.uncaughtException(ThreadGroup.java:1066)
+01-14 12:17:08.369  5767  5767 E AndroidRuntime: 	at java.lang.Thread.dispatchUncaughtException(Thread.java:2442)
+01-14 12:17:15.379  5813  5813 E AndroidRuntime: FATAL EXCEPTION: main
+01-14 12:17:15.379  5813  5813 E AndroidRuntime: PID: 5813
+01-14 12:17:15.379  5813  5813 E AndroidRuntime: java.lang.RuntimeException: java.util.concurrent.TimeoutException: Timeout while connecting UiAutomation@33d8fca[id=-1, displayId=0, flags=0]
+01-14 12:17:15.379  5813  5813 E AndroidRuntime: 	at android.app.UiAutomation.connect(UiAutomation.java:333)
+01-14 12:17:15.379  5813  5813 E AndroidRuntime: 	at com.android.uiautomator.core.UiAutomationShellWrapper.connect(UiAutomationShellWrapper.java:36)
+01-14 12:17:15.379  5813  5813 E AndroidRuntime: 	at com.android.commands.uiautomator.DumpCommand.run(DumpCommand.java:78)
+01-14 12:17:15.379  5813  5813 E AndroidRuntime: 	at com.android.commands.uiautomator.Launcher.main(Launcher.java:83)
+01-14 12:17:15.379  5813  5813 E AndroidRuntime: 	at com.android.internal.os.RuntimeInit.nativeFinishInit(Native Method)
+01-14 12:17:15.379  5813  5813 E AndroidRuntime: 	at com.android.internal.os.RuntimeInit.main(RuntimeInit.java:371)
+01-14 12:17:15.379  5813  5813 E AndroidRuntime: Caused by: java.util.concurrent.TimeoutException: Timeout while connecting UiAutomation@33d8fca[id=-1, displayId=0, flags=0]
+01-14 12:17:15.379  5813  5813 E AndroidRuntime: 	at android.app.UiAutomation.connectWithTimeout(UiAutomation.java:410)
+01-14 12:17:15.379  5813  5813 E AndroidRuntime: 	at android.app.UiAutomation.connect(UiAutomation.java:331)
+01-14 12:17:15.379  5813  5813 E AndroidRuntime: 	... 5 more
+01-14 12:17:15.380  5813  5813 E AndroidRuntime: Couldn't report crash. Here's the crash:
+01-14 12:17:15.380  5813  5813 E AndroidRuntime: java.lang.RuntimeException: java.util.concurrent.TimeoutException: Timeout while connecting UiAutomation@33d8fca[id=-1, displayId=0, flags=0]
+01-14 12:17:15.380  5813  5813 E AndroidRuntime: 	at android.app.UiAutomation.connect(UiAutomation.java:333)
+01-14 12:17:15.380  5813  5813 E AndroidRuntime: 	at com.android.uiautomator.core.UiAutomationShellWrapper.connect(UiAutomationShellWrapper.java:36)
+01-14 12:17:15.380  5813  5813 E AndroidRuntime: 	at com.android.commands.uiautomator.DumpCommand.run(DumpCommand.java:78)
+01-14 12:17:15.380  5813  5813 E AndroidRuntime: 	at com.android.commands.uiautomator.Launcher.main(Launcher.java:83)
+01-14 12:17:15.380  5813  5813 E AndroidRuntime: 	at com.android.internal.os.RuntimeInit.nativeFinishInit(Native Method)
+01-14 12:17:15.380  5813  5813 E AndroidRuntime: 	at com.android.internal.os.RuntimeInit.main(RuntimeInit.java:371)
+01-14 12:17:15.380  5813  5813 E AndroidRuntime: Caused by: java.util.concurrent.TimeoutException: Timeout while connecting UiAutomation@33d8fca[id=-1, displayId=0, flags=0]
+01-14 12:17:15.380  5813  5813 E AndroidRuntime: 	at android.app.UiAutomation.connectWithTimeout(UiAutomation.java:410)
+01-14 12:17:15.380  5813  5813 E AndroidRuntime: 	at android.app.UiAutomation.connect(UiAutomation.java:331)
+01-14 12:17:15.380  5813  5813 E AndroidRuntime: 	... 5 more
+01-14 12:17:15.380  5813  5813 E AndroidRuntime: Error reporting crash. Here's the error:
+01-14 12:17:15.380  5813  5813 E AndroidRuntime: java.lang.RuntimeException: Bad file descriptor
+01-14 12:17:15.380  5813  5813 E AndroidRuntime: 	at android.os.BinderProxy.transactNative(Native Method)
+01-14 12:17:15.380  5813  5813 E AndroidRuntime: 	at android.os.BinderProxy.transact(BinderProxy.java:592)
+01-14 12:17:15.380  5813  5813 E AndroidRuntime: 	at android.app.IActivityManager$Stub$Proxy.handleApplicationCrash(IActivityManager.java:6016)
+01-14 12:17:15.380  5813  5813 E AndroidRuntime: 	at com.android.internal.os.RuntimeInit$KillApplicationHandler.uncaughtException(RuntimeInit.java:170)
+01-14 12:17:15.380  5813  5813 E AndroidRuntime: 	at java.lang.ThreadGroup.uncaughtException(ThreadGroup.java:1071)
+01-14 12:17:15.380  5813  5813 E AndroidRuntime: 	at java.lang.ThreadGroup.uncaughtException(ThreadGroup.java:1066)
+01-14 12:17:15.380  5813  5813 E AndroidRuntime: 	at java.lang.Thread.dispatchUncaughtException(Thread.java:2442)
+01-14 12:17:42.227  5999  5999 E AndroidRuntime: FATAL EXCEPTION: main
+01-14 12:17:42.227  5999  5999 E AndroidRuntime: PID: 5999
+01-14 12:17:42.227  5999  5999 E AndroidRuntime: java.lang.RuntimeException: java.util.concurrent.TimeoutException: Timeout while connecting UiAutomation@3a8ec49[id=-1, displayId=0, flags=0]
+01-14 12:17:42.227  5999  5999 E AndroidRuntime: 	at android.app.UiAutomation.connect(UiAutomation.java:333)
+01-14 12:17:42.227  5999  5999 E AndroidRuntime: 	at com.android.uiautomator.core.UiAutomationShellWrapper.connect(UiAutomationShellWrapper.java:36)
+01-14 12:17:42.227  5999  5999 E AndroidRuntime: 	at com.android.commands.uiautomator.DumpCommand.run(DumpCommand.java:78)
+01-14 12:17:42.227  5999  5999 E AndroidRuntime: 	at com.android.commands.uiautomator.Launcher.main(Launcher.java:83)
+01-14 12:17:42.227  5999  5999 E AndroidRuntime: 	at com.android.internal.os.RuntimeInit.nativeFinishInit(Native Method)
+01-14 12:17:42.227  5999  5999 E AndroidRuntime: 	at com.android.internal.os.RuntimeInit.main(RuntimeInit.java:371)
+01-14 12:17:42.227  5999  5999 E AndroidRuntime: Caused by: java.util.concurrent.TimeoutException: Timeout while connecting UiAutomation@3a8ec49[id=-1, displayId=0, flags=0]
+01-14 12:17:42.227  5999  5999 E AndroidRuntime: 	at android.app.UiAutomation.connectWithTimeout(UiAutomation.java:410)
+01-14 12:17:42.227  5999  5999 E AndroidRuntime: 	at android.app.UiAutomation.connect(UiAutomation.java:331)
+01-14 12:17:42.227  5999  5999 E AndroidRuntime: 	... 5 more
+01-14 12:17:42.228  5999  5999 E AndroidRuntime: Couldn't report crash. Here's the crash:
+01-14 12:17:42.228  5999  5999 E AndroidRuntime: java.lang.RuntimeException: java.util.concurrent.TimeoutException: Timeout while connecting UiAutomation@3a8ec49[id=-1, displayId=0, flags=0]
+01-14 12:17:42.228  5999  5999 E AndroidRuntime: 	at android.app.UiAutomation.connect(UiAutomation.java:333)
+01-14 12:17:42.228  5999  5999 E AndroidRuntime: 	at com.android.uiautomator.core.UiAutomationShellWrapper.connect(UiAutomationShellWrapper.java:36)
+01-14 12:17:42.228  5999  5999 E AndroidRuntime: 	at com.android.commands.uiautomator.DumpCommand.run(DumpCommand.java:78)
+01-14 12:17:42.228  5999  5999 E AndroidRuntime: 	at com.android.commands.uiautomator.Launcher.main(Launcher.java:83)
+01-14 12:17:42.228  5999  5999 E AndroidRuntime: 	at com.android.internal.os.RuntimeInit.nativeFinishInit(Native Method)
+01-14 12:17:42.228  5999  5999 E AndroidRuntime: 	at com.android.internal.os.RuntimeInit.main(RuntimeInit.java:371)
+01-14 12:17:42.228  5999  5999 E AndroidRuntime: Caused by: java.util.concurrent.TimeoutException: Timeout while connecting UiAutomation@3a8ec49[id=-1, displayId=0, flags=0]
+01-14 12:17:42.228  5999  5999 E AndroidRuntime: 	at android.app.UiAutomation.connectWithTimeout(UiAutomation.java:410)
+01-14 12:17:42.228  5999  5999 E AndroidRuntime: 	at android.app.UiAutomation.connect(UiAutomation.java:331)
+01-14 12:17:42.228  5999  5999 E AndroidRuntime: 	... 5 more
+01-14 12:17:42.228  5999  5999 E AndroidRuntime: Error reporting crash. Here's the error:
+01-14 12:17:42.228  5999  5999 E AndroidRuntime: java.lang.RuntimeException: Bad file descriptor
+01-14 12:17:42.228  5999  5999 E AndroidRuntime: 	at android.os.BinderProxy.transactNative(Native Method)
+01-14 12:17:42.228  5999  5999 E AndroidRuntime: 	at android.os.BinderProxy.transact(BinderProxy.java:592)
+01-14 12:17:42.228  5999  5999 E AndroidRuntime: 	at android.app.IActivityManager$Stub$Proxy.handleApplicationCrash(IActivityManager.java:6016)
+01-14 12:17:42.228  5999  5999 E AndroidRuntime: 	at com.android.internal.os.RuntimeInit$KillApplicationHandler.uncaughtException(RuntimeInit.java:170)
+01-14 12:17:42.228  5999  5999 E AndroidRuntime: 	at java.lang.ThreadGroup.uncaughtException(ThreadGroup.java:1071)
+01-14 12:17:42.228  5999  5999 E AndroidRuntime: 	at java.lang.ThreadGroup.uncaughtException(ThreadGroup.java:1066)
+01-14 12:17:42.228  5999  5999 E AndroidRuntime: 	at java.lang.Thread.dispatchUncaughtException(Thread.java:2442)
+01-14 12:17:49.554  6046  6046 E AndroidRuntime: FATAL EXCEPTION: main
+01-14 12:17:49.554  6046  6046 E AndroidRuntime: PID: 6046
+01-14 12:17:49.554  6046  6046 E AndroidRuntime: java.lang.RuntimeException: java.util.concurrent.TimeoutException: Timeout while connecting UiAutomation@33107b1[id=-1, displayId=0, flags=0]
+01-14 12:17:49.554  6046  6046 E AndroidRuntime: 	at android.app.UiAutomation.connect(UiAutomation.java:333)
+01-14 12:17:49.554  6046  6046 E AndroidRuntime: 	at com.android.uiautomator.core.UiAutomationShellWrapper.connect(UiAutomationShellWrapper.java:36)
+01-14 12:17:49.554  6046  6046 E AndroidRuntime: 	at com.android.commands.uiautomator.DumpCommand.run(DumpCommand.java:78)
+01-14 12:17:49.554  6046  6046 E AndroidRuntime: 	at com.android.commands.uiautomator.Launcher.main(Launcher.java:83)
+01-14 12:17:49.554  6046  6046 E AndroidRuntime: 	at com.android.internal.os.RuntimeInit.nativeFinishInit(Native Method)
+01-14 12:17:49.554  6046  6046 E AndroidRuntime: 	at com.android.internal.os.RuntimeInit.main(RuntimeInit.java:371)
+01-14 12:17:49.554  6046  6046 E AndroidRuntime: Caused by: java.util.concurrent.TimeoutException: Timeout while connecting UiAutomation@33107b1[id=-1, displayId=0, flags=0]
+01-14 12:17:49.554  6046  6046 E AndroidRuntime: 	at android.app.UiAutomation.connectWithTimeout(UiAutomation.java:410)
+01-14 12:17:49.554  6046  6046 E AndroidRuntime: 	at android.app.UiAutomation.connect(UiAutomation.java:331)
+01-14 12:17:49.554  6046  6046 E AndroidRuntime: 	... 5 more
+01-14 12:17:49.555  6046  6046 E AndroidRuntime: Couldn't report crash. Here's the crash:
+01-14 12:17:49.555  6046  6046 E AndroidRuntime: java.lang.RuntimeException: java.util.concurrent.TimeoutException: Timeout while connecting UiAutomation@33107b1[id=-1, displayId=0, flags=0]
+01-14 12:17:49.555  6046  6046 E AndroidRuntime: 	at android.app.UiAutomation.connect(UiAutomation.java:333)
+01-14 12:17:49.555  6046  6046 E AndroidRuntime: 	at com.android.uiautomator.core.UiAutomationShellWrapper.connect(UiAutomationShellWrapper.java:36)
+01-14 12:17:49.555  6046  6046 E AndroidRuntime: 	at com.android.commands.uiautomator.DumpCommand.run(DumpCommand.java:78)
+01-14 12:17:49.555  6046  6046 E AndroidRuntime: 	at com.android.commands.uiautomator.Launcher.main(Launcher.java:83)
+01-14 12:17:49.555  6046  6046 E AndroidRuntime: 	at com.android.internal.os.RuntimeInit.nativeFinishInit(Native Method)
+01-14 12:17:49.555  6046  6046 E AndroidRuntime: 	at com.android.internal.os.RuntimeInit.main(RuntimeInit.java:371)
+01-14 12:17:49.555  6046  6046 E AndroidRuntime: Caused by: java.util.concurrent.TimeoutException: Timeout while connecting UiAutomation@33107b1[id=-1, displayId=0, flags=0]
+01-14 12:17:49.555  6046  6046 E AndroidRuntime: 	at android.app.UiAutomation.connectWithTimeout(UiAutomation.java:410)
+01-14 12:17:49.555  6046  6046 E AndroidRuntime: 	at android.app.UiAutomation.connect(UiAutomation.java:331)
+01-14 12:17:49.555  6046  6046 E AndroidRuntime: 	... 5 more
+01-14 12:17:49.555  6046  6046 E AndroidRuntime: Error reporting crash. Here's the error:
+01-14 12:17:49.555  6046  6046 E AndroidRuntime: java.lang.RuntimeException: Bad file descriptor
+01-14 12:17:49.555  6046  6046 E AndroidRuntime: 	at android.os.BinderProxy.transactNative(Native Method)
+01-14 12:17:49.555  6046  6046 E AndroidRuntime: 	at android.os.BinderProxy.transact(BinderProxy.java:592)
+01-14 12:17:49.555  6046  6046 E AndroidRuntime: 	at android.app.IActivityManager$Stub$Proxy.handleApplicationCrash(IActivityManager.java:6016)
+01-14 12:17:49.555  6046  6046 E AndroidRuntime: 	at com.android.internal.os.RuntimeInit$KillApplicationHandler.uncaughtException(RuntimeInit.java:170)
+01-14 12:17:49.555  6046  6046 E AndroidRuntime: 	at java.lang.ThreadGroup.uncaughtException(ThreadGroup.java:1071)
+01-14 12:17:49.555  6046  6046 E AndroidRuntime: 	at java.lang.ThreadGroup.uncaughtException(ThreadGroup.java:1066)
+01-14 12:17:49.555  6046  6046 E AndroidRuntime: 	at java.lang.Thread.dispatchUncaughtException(Thread.java:2442)
+01-14 12:18:08.394  6161  6161 E AndroidRuntime: FATAL EXCEPTION: main
+01-14 12:18:08.394  6161  6161 E AndroidRuntime: PID: 6161
+01-14 12:18:08.394  6161  6161 E AndroidRuntime: java.lang.RuntimeException: java.util.concurrent.TimeoutException: Timeout while connecting UiAutomation@41448c8[id=-1, displayId=0, flags=0]
+01-14 12:18:08.394  6161  6161 E AndroidRuntime: 	at android.app.UiAutomation.connect(UiAutomation.java:333)
+01-14 12:18:08.394  6161  6161 E AndroidRuntime: 	at com.android.uiautomator.core.UiAutomationShellWrapper.connect(UiAutomationShellWrapper.java:36)
+01-14 12:18:08.394  6161  6161 E AndroidRuntime: 	at com.android.commands.uiautomator.DumpCommand.run(DumpCommand.java:78)
+01-14 12:18:08.394  6161  6161 E AndroidRuntime: 	at com.android.commands.uiautomator.Launcher.main(Launcher.java:83)
+01-14 12:18:08.394  6161  6161 E AndroidRuntime: 	at com.android.internal.os.RuntimeInit.nativeFinishInit(Native Method)
+01-14 12:18:08.394  6161  6161 E AndroidRuntime: 	at com.android.internal.os.RuntimeInit.main(RuntimeInit.java:371)
+01-14 12:18:08.394  6161  6161 E AndroidRuntime: Caused by: java.util.concurrent.TimeoutException: Timeout while connecting UiAutomation@41448c8[id=-1, displayId=0, flags=0]
+01-14 12:18:08.394  6161  6161 E AndroidRuntime: 	at android.app.UiAutomation.connectWithTimeout(UiAutomation.java:410)
+01-14 12:18:08.394  6161  6161 E AndroidRuntime: 	at android.app.UiAutomation.connect(UiAutomation.java:331)
+01-14 12:18:08.394  6161  6161 E AndroidRuntime: 	... 5 more
+01-14 12:18:08.394  6161  6161 E AndroidRuntime: Couldn't report crash. Here's the crash:
+01-14 12:18:08.394  6161  6161 E AndroidRuntime: java.lang.RuntimeException: java.util.concurrent.TimeoutException: Timeout while connecting UiAutomation@41448c8[id=-1, displayId=0, flags=0]
+01-14 12:18:08.394  6161  6161 E AndroidRuntime: 	at android.app.UiAutomation.connect(UiAutomation.java:333)
+01-14 12:18:08.394  6161  6161 E AndroidRuntime: 	at com.android.uiautomator.core.UiAutomationShellWrapper.connect(UiAutomationShellWrapper.java:36)
+01-14 12:18:08.394  6161  6161 E AndroidRuntime: 	at com.android.commands.uiautomator.DumpCommand.run(DumpCommand.java:78)
+01-14 12:18:08.394  6161  6161 E AndroidRuntime: 	at com.android.commands.uiautomator.Launcher.main(Launcher.java:83)
+01-14 12:18:08.394  6161  6161 E AndroidRuntime: 	at com.android.internal.os.RuntimeInit.nativeFinishInit(Native Method)
+01-14 12:18:08.394  6161  6161 E AndroidRuntime: 	at com.android.internal.os.RuntimeInit.main(RuntimeInit.java:371)
+01-14 12:18:08.394  6161  6161 E AndroidRuntime: Caused by: java.util.concurrent.TimeoutException: Timeout while connecting UiAutomation@41448c8[id=-1, displayId=0, flags=0]
+01-14 12:18:08.394  6161  6161 E AndroidRuntime: 	at android.app.UiAutomation.connectWithTimeout(UiAutomation.java:410)
+01-14 12:18:08.394  6161  6161 E AndroidRuntime: 	at android.app.UiAutomation.connect(UiAutomation.java:331)
+01-14 12:18:08.394  6161  6161 E AndroidRuntime: 	... 5 more
+01-14 12:18:08.394  6161  6161 E AndroidRuntime: Error reporting crash. Here's the error:
+01-14 12:18:08.394  6161  6161 E AndroidRuntime: java.lang.RuntimeException: Bad file descriptor
+01-14 12:18:08.394  6161  6161 E AndroidRuntime: 	at android.os.BinderProxy.transactNative(Native Method)
+01-14 12:18:08.394  6161  6161 E AndroidRuntime: 	at android.os.BinderProxy.transact(BinderProxy.java:592)
+01-14 12:18:08.394  6161  6161 E AndroidRuntime: 	at android.app.IActivityManager$Stub$Proxy.handleApplicationCrash(IActivityManager.java:6016)
+01-14 12:18:08.394  6161  6161 E AndroidRuntime: 	at com.android.internal.os.RuntimeInit$KillApplicationHandler.uncaughtException(RuntimeInit.java:170)
+01-14 12:18:08.394  6161  6161 E AndroidRuntime: 	at java.lang.ThreadGroup.uncaughtException(ThreadGroup.java:1071)
+01-14 12:18:08.394  6161  6161 E AndroidRuntime: 	at java.lang.ThreadGroup.uncaughtException(ThreadGroup.java:1066)
+01-14 12:18:08.394  6161  6161 E AndroidRuntime: 	at java.lang.Thread.dispatchUncaughtException(Thread.java:2442)
+01-14 12:18:15.542  6220  6220 E AndroidRuntime: FATAL EXCEPTION: main
+01-14 12:18:15.542  6220  6220 E AndroidRuntime: PID: 6220
+01-14 12:18:15.542  6220  6220 E AndroidRuntime: java.lang.RuntimeException: java.util.concurrent.TimeoutException: Timeout while connecting UiAutomation@dab60c3[id=-1, displayId=0, flags=0]
+01-14 12:18:15.542  6220  6220 E AndroidRuntime: 	at android.app.UiAutomation.connect(UiAutomation.java:333)
+01-14 12:18:15.542  6220  6220 E AndroidRuntime: 	at com.android.uiautomator.core.UiAutomationShellWrapper.connect(UiAutomationShellWrapper.java:36)
+01-14 12:18:15.542  6220  6220 E AndroidRuntime: 	at com.android.commands.uiautomator.DumpCommand.run(DumpCommand.java:78)
+01-14 12:18:15.542  6220  6220 E AndroidRuntime: 	at com.android.commands.uiautomator.Launcher.main(Launcher.java:83)
+01-14 12:18:15.542  6220  6220 E AndroidRuntime: 	at com.android.internal.os.RuntimeInit.nativeFinishInit(Native Method)
+01-14 12:18:15.542  6220  6220 E AndroidRuntime: 	at com.android.internal.os.RuntimeInit.main(RuntimeInit.java:371)
+01-14 12:18:15.542  6220  6220 E AndroidRuntime: Caused by: java.util.concurrent.TimeoutException: Timeout while connecting UiAutomation@dab60c3[id=-1, displayId=0, flags=0]
+01-14 12:18:15.542  6220  6220 E AndroidRuntime: 	at android.app.UiAutomation.connectWithTimeout(UiAutomation.java:410)
+01-14 12:18:15.542  6220  6220 E AndroidRuntime: 	at android.app.UiAutomation.connect(UiAutomation.java:331)
+01-14 12:18:15.542  6220  6220 E AndroidRuntime: 	... 5 more
+01-14 12:18:15.544  6220  6220 E AndroidRuntime: Couldn't report crash. Here's the crash:
+01-14 12:18:15.544  6220  6220 E AndroidRuntime: java.lang.RuntimeException: java.util.concurrent.TimeoutException: Timeout while connecting UiAutomation@dab60c3[id=-1, displayId=0, flags=0]
+01-14 12:18:15.544  6220  6220 E AndroidRuntime: 	at android.app.UiAutomation.connect(UiAutomation.java:333)
+01-14 12:18:15.544  6220  6220 E AndroidRuntime: 	at com.android.uiautomator.core.UiAutomationShellWrapper.connect(UiAutomationShellWrapper.java:36)
+01-14 12:18:15.544  6220  6220 E AndroidRuntime: 	at com.android.commands.uiautomator.DumpCommand.run(DumpCommand.java:78)
+01-14 12:18:15.544  6220  6220 E AndroidRuntime: 	at com.android.commands.uiautomator.Launcher.main(Launcher.java:83)
+01-14 12:18:15.544  6220  6220 E AndroidRuntime: 	at com.android.internal.os.RuntimeInit.nativeFinishInit(Native Method)
+01-14 12:18:15.544  6220  6220 E AndroidRuntime: 	at com.android.internal.os.RuntimeInit.main(RuntimeInit.java:371)
+01-14 12:18:15.544  6220  6220 E AndroidRuntime: Caused by: java.util.concurrent.TimeoutException: Timeout while connecting UiAutomation@dab60c3[id=-1, displayId=0, flags=0]
+01-14 12:18:15.544  6220  6220 E AndroidRuntime: 	at android.app.UiAutomation.connectWithTimeout(UiAutomation.java:410)
+01-14 12:18:15.544  6220  6220 E AndroidRuntime: 	at android.app.UiAutomation.connect(UiAutomation.java:331)
+01-14 12:18:15.544  6220  6220 E AndroidRuntime: 	... 5 more
+01-14 12:18:15.545  6220  6220 E AndroidRuntime: Error reporting crash. Here's the error:
+01-14 12:18:15.545  6220  6220 E AndroidRuntime: java.lang.RuntimeException: Bad file descriptor
+01-14 12:18:15.545  6220  6220 E AndroidRuntime: 	at android.os.BinderProxy.transactNative(Native Method)
+01-14 12:18:15.545  6220  6220 E AndroidRuntime: 	at android.os.BinderProxy.transact(BinderProxy.java:592)
+01-14 12:18:15.545  6220  6220 E AndroidRuntime: 	at android.app.IActivityManager$Stub$Proxy.handleApplicationCrash(IActivityManager.java:6016)
+01-14 12:18:15.545  6220  6220 E AndroidRuntime: 	at com.android.internal.os.RuntimeInit$KillApplicationHandler.uncaughtException(RuntimeInit.java:170)
+01-14 12:18:15.545  6220  6220 E AndroidRuntime: 	at java.lang.ThreadGroup.uncaughtException(ThreadGroup.java:1071)
+01-14 12:18:15.545  6220  6220 E AndroidRuntime: 	at java.lang.ThreadGroup.uncaughtException(ThreadGroup.java:1066)
+01-14 12:18:15.545  6220  6220 E AndroidRuntime: 	at java.lang.Thread.dispatchUncaughtException(Thread.java:2442)
+01-14 12:18:27.443  6295  6295 E AndroidRuntime: FATAL EXCEPTION: main
+01-14 12:18:27.443  6295  6295 E AndroidRuntime: PID: 6295
+01-14 12:18:27.443  6295  6295 E AndroidRuntime: java.lang.RuntimeException: java.util.concurrent.TimeoutException: Timeout while connecting UiAutomation@4f789df[id=-1, displayId=0, flags=0]
+01-14 12:18:27.443  6295  6295 E AndroidRuntime: 	at android.app.UiAutomation.connect(UiAutomation.java:333)
+01-14 12:18:27.443  6295  6295 E AndroidRuntime: 	at com.android.uiautomator.core.UiAutomationShellWrapper.connect(UiAutomationShellWrapper.java:36)
+01-14 12:18:27.443  6295  6295 E AndroidRuntime: 	at com.android.commands.uiautomator.DumpCommand.run(DumpCommand.java:78)
+01-14 12:18:27.443  6295  6295 E AndroidRuntime: 	at com.android.commands.uiautomator.Launcher.main(Launcher.java:83)
+01-14 12:18:27.443  6295  6295 E AndroidRuntime: 	at com.android.internal.os.RuntimeInit.nativeFinishInit(Native Method)
+01-14 12:18:27.443  6295  6295 E AndroidRuntime: 	at com.android.internal.os.RuntimeInit.main(RuntimeInit.java:371)
+01-14 12:18:27.443  6295  6295 E AndroidRuntime: Caused by: java.util.concurrent.TimeoutException: Timeout while connecting UiAutomation@4f789df[id=-1, displayId=0, flags=0]
+01-14 12:18:27.443  6295  6295 E AndroidRuntime: 	at android.app.UiAutomation.connectWithTimeout(UiAutomation.java:410)
+01-14 12:18:27.443  6295  6295 E AndroidRuntime: 	at android.app.UiAutomation.connect(UiAutomation.java:331)
+01-14 12:18:27.443  6295  6295 E AndroidRuntime: 	... 5 more
+01-14 12:18:27.443  6295  6295 E AndroidRuntime: Couldn't report crash. Here's the crash:
+01-14 12:18:27.443  6295  6295 E AndroidRuntime: java.lang.RuntimeException: java.util.concurrent.TimeoutException: Timeout while connecting UiAutomation@4f789df[id=-1, displayId=0, flags=0]
+01-14 12:18:27.443  6295  6295 E AndroidRuntime: 	at android.app.UiAutomation.connect(UiAutomation.java:333)
+01-14 12:18:27.443  6295  6295 E AndroidRuntime: 	at com.android.uiautomator.core.UiAutomationShellWrapper.connect(UiAutomationShellWrapper.java:36)
+01-14 12:18:27.443  6295  6295 E AndroidRuntime: 	at com.android.commands.uiautomator.DumpCommand.run(DumpCommand.java:78)
+01-14 12:18:27.443  6295  6295 E AndroidRuntime: 	at com.android.commands.uiautomator.Launcher.main(Launcher.java:83)
+01-14 12:18:27.443  6295  6295 E AndroidRuntime: 	at com.android.internal.os.RuntimeInit.nativeFinishInit(Native Method)
+01-14 12:18:27.443  6295  6295 E AndroidRuntime: 	at com.android.internal.os.RuntimeInit.main(RuntimeInit.java:371)
+01-14 12:18:27.443  6295  6295 E AndroidRuntime: Caused by: java.util.concurrent.TimeoutException: Timeout while connecting UiAutomation@4f789df[id=-1, displayId=0, flags=0]
+01-14 12:18:27.443  6295  6295 E AndroidRuntime: 	at android.app.UiAutomation.connectWithTimeout(UiAutomation.java:410)
+01-14 12:18:27.443  6295  6295 E AndroidRuntime: 	at android.app.UiAutomation.connect(UiAutomation.java:331)
+01-14 12:18:27.443  6295  6295 E AndroidRuntime: 	... 5 more
+01-14 12:18:27.443  6295  6295 E AndroidRuntime: Error reporting crash. Here's the error:
+01-14 12:18:27.443  6295  6295 E AndroidRuntime: java.lang.RuntimeException: Bad file descriptor
+01-14 12:18:27.443  6295  6295 E AndroidRuntime: 	at android.os.BinderProxy.transactNative(Native Method)
+01-14 12:18:27.443  6295  6295 E AndroidRuntime: 	at android.os.BinderProxy.transact(BinderProxy.java:592)
+01-14 12:18:27.443  6295  6295 E AndroidRuntime: 	at android.app.IActivityManager$Stub$Proxy.handleApplicationCrash(IActivityManager.java:6016)
+01-14 12:18:27.443  6295  6295 E AndroidRuntime: 	at com.android.internal.os.RuntimeInit$KillApplicationHandler.uncaughtException(RuntimeInit.java:170)
+01-14 12:18:27.443  6295  6295 E AndroidRuntime: 	at java.lang.ThreadGroup.uncaughtException(ThreadGroup.java:1071)
+01-14 12:18:27.443  6295  6295 E AndroidRuntime: 	at java.lang.ThreadGroup.uncaughtException(ThreadGroup.java:1066)
+01-14 12:18:27.443  6295  6295 E AndroidRuntime: 	at java.lang.Thread.dispatchUncaughtException(Thread.java:2442)
