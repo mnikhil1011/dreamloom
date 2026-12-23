@@ -14,6 +14,7 @@ import '../screens/cards_sheet.dart';
 import '../widgets/commission_card.dart';
 import '../widgets/common.dart';
 import 'breakdown.dart';
+import 'building_album.dart';
 import 'minigame_entry.dart';
 import 'resources.dart';
 
@@ -613,6 +614,13 @@ class StationCard extends ConsumerWidget {
     final n = StationRules.lanterns(g);
     final max = StationRules.lanternMax(g);
     return [
+      Align(
+        alignment: Alignment.centerRight,
+        child: AlbumButton(
+          id: StationId.lantern,
+          level: StationRules.level(g, StationId.lantern),
+        ),
+      ),
       _Stat(
         '$n of $max lanterns lit and ready',
         'A lantern doubles a station for ${Stations.lanternSeconds.round()} s',
@@ -662,6 +670,13 @@ class StationCard extends ConsumerWidget {
       Machine.ribboner => 'Ties helper cards as dreams pass',
     };
     return [
+      Align(
+        alignment: Alignment.centerRight,
+        child: AlbumButton(
+          id: StationId.works,
+          level: BuildingAlbum.worksLevel(g),
+        ),
+      ),
       _Stat(
         w.keeper
             ? 'The Foreman keeps the line running'
@@ -1562,6 +1577,7 @@ class NextLook extends StatelessWidget {
               style: baloo(14, weight: 700, color: Palette.text),
             ),
           ),
+          AlbumButton(id: id, level: level),
         ],
       ),
     );

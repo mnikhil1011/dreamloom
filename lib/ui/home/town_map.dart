@@ -130,6 +130,13 @@ abstract final class TownMap {
       ? 2
       : 1;
 
+  /// A keeper's house grows at keeper levels 10 and 25, with the outfit.
+  static int tier3Keeper(int level) => level >= 25
+      ? 3
+      : level >= 10
+      ? 2
+      : 1;
+
   /// Town buildings (max level 5) grow at levels 3 and 5.
   static int townTier(int level) => level >= 5
       ? 3
@@ -188,6 +195,40 @@ abstract final class TownMap {
       turning: layer != null && manifest!.contains(layer) ? layer : null,
     );
   }
+
+  /// Where a building's decorations stand, round its front.
+  static const List<(double, double)> _propSpots = [
+    (0.15, 0.95),
+    (-0.75, 0.85),
+    (0.95, -0.55),
+    (0.6, 1.15),
+    (-0.95, 0.25),
+    (-0.35, 1.25),
+  ];
+
+  /// The decorations of building [id] at [level]: sprite, place, scale,
+  /// and whether it is a gilded second-round one.
+  static List<
+    ({String id, String sprite, WorldPoint at, double scale, bool gold})
+  >
+  propsOf(String id, WorldPoint c, int level) {
+    final n = Tiers.propCount(level);
+    final kinds = Tiers.props;
+    return [
+      for (var i = 0; i < math.min(n, kinds.length); i++)
+        (
+          id: '${id}_prop_$i',
+          sprite: kinds[i].$1,
+          at: WorldPoint(c.x + _propSpots[i].$1, c.z + _propSpots[i].$2),
+          scale: 0.55 + 0.1 * ((n - 1 - i) ~/ kinds.length),
+          gold: n > kinds.length + i,
+        ),
+    ];
+  }
+
+  /// The Lantern Workshop grows at levels 3 and 5.
+  static String lanternSprite(int level) =>
+      'village_workshop_t${1 + townTier(level)}';
 
   /// The loom workshop sprite for [town] at [tier].
   static String workshopSprite(GameState g, int tier) =>
@@ -552,12 +593,40 @@ class TownScene {
         _Want(
           'lantern',
           TownMap.lantern,
-          sprite: 'village_workshop_t2',
+          sprite: TownMap.lanternSprite(
+            StationRules.level(g, StationId.lantern),
+          ),
           tint: const Color(0xFFFFC46B),
           tappable: true,
-          label: 'Lantern Workshop',
+          label:
+              'Lantern Workshop, level ${StationRules.level(g, StationId.lantern)}',
         ),
       );
+    }
+
+    // A decoration every five levels between looks (1.5).
+    void props(String id, WorldPoint c, int level) {
+      for (final p in TownMap.propsOf(id, c, level)) {
+        out.add(
+          _Want(
+            p.id,
+            p.at,
+            sprite: p.sprite,
+            scale: p.scale,
+            tint: p.gold ? const Color(0xFFFFD98A) : null,
+          ),
+        );
+      }
+    }
+
+    props('well', TownMap.well, StationRules.level(g, StationId.well));
+    for (var i = 0; i < g.looms.length; i++) {
+      if (g.looms[i].owned) {
+        props('loom_$i', TownMap.loomPlots[i], g.looms[i].level);
+      }
+    }
+    if (Pipeline.postOpen(g)) {
+      props('post', TownMap.post, StationRules.level(g, StationId.post));
     }
 
     // Keepers at the well and the Post.
@@ -1042,10 +1111,46 @@ class TownScene {
       (WorldPoint(5.4, -1.0), 'b'),
       (WorldPoint(-3.4, -5.2), 'a'),
     ];
+    // Once hired, a keeper moves into one: it grows with their level (1.5).
+    const owners = [
+      StationId.well,
+      StationId.post,
+      StationId.works,
+      StationId.boulevard,
+    ];
     for (var i = 0; i < homes.length; i++) {
+      final (at, kind) = homes[i];
+      final st = g.station(owners[i]);
+      final look = st.keeper ? TownMap.tier3Keeper(st.keeperLevel) : 0;
       out.add(
-        _Want('home_$i', homes[i].$1, sprite: TownMap.cottage(g, homes[i].$2)),
+        _Want(
+          'home_$i',
+          at,
+          sprite: TownMap.cottage(g, kind),
+          scale: look == 0 ? 1 : 0.95 + 0.1 * look,
+          label: look == 0
+              ? null
+              : '${Stations.keeperName[owners[i]]}’s house, look $look of 3',
+        ),
       );
+      final dress = [
+        if (look >= 1) ('prop_flowerbox', 0.1, 0.9),
+        if (look >= 2) ...[('prop_lamp', -0.8, 0.7), ('prop_bench', 0.75, 0.9)],
+        if (look >= 3) ...[
+          ('prop_weathervane', 0.95, -0.5),
+          ('prop_bunting', -0.3, 1.2),
+        ],
+      ];
+      for (final (sprite, dx, dz) in dress) {
+        out.add(
+          _Want(
+            'home_${i}_$sprite',
+            WorldPoint(at.x + dx, at.z + dz),
+            sprite: sprite,
+            scale: 0.6,
+          ),
+        );
+      }
     }
   }
 

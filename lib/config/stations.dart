@@ -5,6 +5,8 @@
 /// here; nothing else in lib/ may hard-code them.
 library;
 
+import 'dart:math' as math;
+
 import 'moon_tree.dart';
 
 /// Every station on the map. [looms] stands for all eight loom workshops
@@ -317,6 +319,46 @@ abstract final class Tiers {
   static int? nextLevel(int level) {
     for (final l in levels) {
       if (level < l) return l;
+    }
+    return null;
+  }
+
+  /// A small decoration comes every this many levels between looks (1.5).
+  static const int propEvery = 5;
+
+  /// The decorations, in order: (sprite, name). After the last one they
+  /// come round again, bigger and gilded.
+  static const List<(String, String)> props = [
+    ('prop_flowerbox', 'flower box'),
+    ('prop_lamp', 'lamp'),
+    ('prop_flag', 'flag'),
+    ('prop_bench', 'bench'),
+    ('prop_weathervane', 'weathervane'),
+    ('prop_bunting', 'string of bunting'),
+  ];
+
+  static bool _propAt(int level) =>
+      level > 0 &&
+      level <= levels.last &&
+      level % propEvery == 0 &&
+      !levels.contains(level);
+
+  /// Decorations a building has earned by [level].
+  static int propCount(int level) {
+    var n = 0;
+    for (var l = propEvery; l <= math.min(level, levels.last); l += propEvery) {
+      if (_propAt(l)) n++;
+    }
+    return n;
+  }
+
+  /// The next decoration after [level]: its level and name, or null.
+  static ({int level, String name})? nextProp(int level) {
+    for (var l = level + 1; l <= levels.last; l++) {
+      if (!_propAt(l)) continue;
+      final n = propCount(l) - 1;
+      final name = props[n % props.length].$2;
+      return (level: l, name: n >= props.length ? 'golden $name' : name);
     }
     return null;
   }
