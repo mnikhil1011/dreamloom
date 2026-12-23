@@ -1,0 +1,66 @@
+=== [12:32:19] API 26
+=== [12:32:19] 1. a late 1.4.1 save on 14 Jan 2027, 12:00 UTC
+Performing Streamed Install
+Success
+=== [12:32:51]   clock now Thu Jan 14 12:00:00 UTC 2027
+=== [12:33:08]   clock now Thu Jan 14 12:00:00 UTC 2027
+=== [12:33:35]   process alive
+=== [12:33:35] 2. Welcome back, then the notification question
+=== [12:34:43]   !!! missing: the question comes after Welcome back
+=== [12:34:54]   (no 'Yes please')
+=== [12:35:30] 3. Settings show the switches
+=== [12:35:40]   (no 'Settings')
+=== [12:35:51]   (no 'Settings')
+=== [12:37:30]   !!! never found 'event'
+=== [12:37:43] 4. leave: what is planned
+  alarm lines: 0
+=== [12:37:48] 5. the alarms come late, at 01:00: nothing may show
+=== [12:37:48]   clock now Sat Jan 16 01:00:00 UTC 2027
+=== [12:38:13]   ok: quiet at 01:00
+=== [12:38:13] 6. by the afternoon they have come
+=== [12:38:13]   clock now Sat Jan 16 14:00:00 UTC 2027
+=== [12:38:38]   shown: nothing
+=== [12:38:38]   !!! nothing shown by 14:00
+=== [12:38:42]   (no 'keepers')
+=== [12:38:43]   (no 'Lantern Festival')
+=== [12:39:07]   process alive
+=== [12:39:07]   ok: notifications gone in the game
+=== [12:39:10]   tapped 'Claim ' at 540 1661
+=== [12:39:15]   tapped 'Collect' at 307 1967
+=== [12:39:20] 7. Lantern Festival
+=== [12:39:22]   (no 'Tab 4 of 5')
+=== [12:39:23]   (no 'Lantern Festival')
+=== [12:39:23]   !!! no way into Lantern Festival
+=== [12:39:29]   !!! missing: Lantern Festival screen
+=== [12:40:08]   !!! never found 'Goals pay out'
+=== [12:40:15]   tapped 'Tab 1 of 5' at 108 2190
+=== [12:40:17] 8. Star Shower, two weeks later
+=== [12:40:19]   clock now Sat Jan 30 14:00:00 UTC 2027
+=== [12:40:31]   process alive
+=== [12:40:35]   tapped 'Collect' at 307 1967
+=== [12:40:39]   tapped 'Claim ' at 540 1661
+=== [12:40:47]   tapped 'Tab 4 of 5' at 756 2190
+=== [12:40:59]   (no 'Star Shower')
+=== [12:40:59]   !!! no way into Star Shower
+=== [12:41:22]   !!! missing: Star Shower screen
+=== [12:43:21]   !!! never found 'Goals pay out'
+=== [12:43:37]   tapped 'Tab 1 of 5' at 108 2190
+=== [12:43:39] 9. Journal: missions and the weekly chest
+=== [12:43:46]   tapped 'Missions' at 540 1334
+=== [12:43:52]   tapped 'Weekly' at 805 804
+=== [12:43:57]   ok: the weekly chest
+=== [12:44:00] 10. rare dreams
+=== [12:44:07]   tapped 'Rare dreams' at 540 1733
+=== [12:44:21] 11. Moon Tree ranks
+=== [12:44:28]   tapped 'Moon Tree' at 540 2132
+=== [12:44:35]   tapped 'Moonlit ranks' at 540 247
+=== [12:44:40]   (no 'Income rank')
+=== [12:44:44]   tapped 'Yes' at 540 1715
+=== [12:44:55] 12. Dawn rank
+=== [12:44:57]   tapped 'Tab 4 of 5' at 756 2190
+=== [12:46:46]   !!! never found 'Dawn rank'
+=== [12:47:07]   tapped 'Tab 1 of 5' at 108 2190
+=== [12:47:09] 13. kill and reopen: all kept
+=== [12:47:22]   process alive
+=== [12:47:27] summary
+0
