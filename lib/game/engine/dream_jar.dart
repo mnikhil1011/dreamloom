@@ -31,6 +31,13 @@ abstract final class DreamJarRules {
     );
   }
 
+  /// Who the bonus card can go to, each with the same chance: shown on
+  /// the jar before it is bought, as Google Play asks for random items.
+  static List<String> cardHelpers(GameState s) => [
+    for (final id in Rewards.cardCandidates(s))
+      s.townDef.looms.firstWhere((l) => l.id == id).helperName,
+  ];
+
   /// Grants the jar after a confirmed purchase: its stars and a bonus
   /// card. Granted whatever the fill, because the purchase went through.
   static GameState open(GameState s, int seed) {

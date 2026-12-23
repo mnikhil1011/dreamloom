@@ -21,13 +21,14 @@ when the player taps a button to watch one.
 - Sexuality, nudity: **No**
 - Language: **No**
 - Controlled substances (drugs, alcohol, tobacco): **No**
-- Gambling, simulated gambling: **No**. The daily chest has fixed, known rewards; there are no loot boxes or random paid rewards.
+- Gambling, simulated gambling: **No**. The daily chest has fixed, known rewards; nothing is staked or won back as money.
+- Random items bought with money: **Yes, one**, if the form asks. The dream jar holds a known number of stars plus one helper card. The card is always Rare, but which helper it is for is random, each with the same chance. The odds are written on the jar in the Shop, before the purchase, as the Payments policy requires. Stars only buy boosts, time warps and research speed-ups, none of them random. Helper cards and companions are otherwise won by playing and are not sold.
 - User-generated content or user interaction / chat: **No**
 - Shares user location: **No**
 - Allows purchase of digital goods: **Yes**
 - Unrestricted internet access (web browser): **No**
 
-Expected rating: PEGI 3 / Everyone / IARC 3+.
+Expected rating: PEGI 3 / Everyone / IARC 3+, unless the random item above changes it: some boards add an "In-app purchases (includes random items)" notice or a higher age. Whatever the questionnaire returns is the answer.
 
 ## Target audience and content
 - Target age groups: **13–15, 16–17, 18 and over** (not designed for children; ads are not set for families)

@@ -13,6 +13,7 @@ them for other countries.
 | stars_300 | 300 stars | Best value. | ₹249 | consumable |
 | stars_1100 | 1,100 stars | A bag of stars. | ₹799 | consumable |
 | stars_3000 | 3,000 stars | A sky full of stars. | ₹1,999 | consumable |
+| dream_jar | Dream jar | Every star in your dream jar, plus 1 rare helper card. The odds are shown in the game. | ₹49 (suggested; not decided yet) | consumable |
 
 All are "managed products"; the app consumes the star packs itself after
 granting them, and acknowledges the one-time products. Before the closed

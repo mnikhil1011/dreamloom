@@ -583,6 +583,13 @@ void main() {
       );
       await h.pump(tester);
       await h.openTab(tester, 'Shop');
+      await h.scrollTo(tester, key('dream-jar'));
+      // The random card's odds show before the purchase.
+      final names = DreamJarRules.cardHelpers(h.game);
+      final odds = tester.widget<Text>(key('jar-odds')).data!;
+      for (final n in names) {
+        expect(odds, contains(n));
+      }
       await h.tap(tester, 'buy-dream_jar');
       await h.settle(tester);
       expect(h.billing.bought, ['dream_jar']);

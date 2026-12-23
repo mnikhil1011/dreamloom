@@ -1294,7 +1294,8 @@ class _ShopTabState extends ConsumerState<ShopTab> {
           ),
         ),
         Txt(
-          'Prices are shown before you buy. No random or loot-box rewards.',
+          'Prices are shown before you buy. The only random item is the dream '
+          "jar's helper card, and its odds are on the jar.",
           textAlign: TextAlign.center,
           style: baloo(14, color: Palette.textDim),
         ),
@@ -1333,6 +1334,17 @@ class _DreamJarCard extends ConsumerWidget {
     final canOpen = Engine.canOpenDreamJar(g);
     final fill = cap <= 0 ? 0.0 : (g.jarStars / cap).clamp(0.0, 1.0);
     final full = g.jarStars >= cap;
+    // The odds of the random card, before the purchase.
+    final helpers = DreamJarRules.cardHelpers(g);
+    final percent = 100 / helpers.length;
+    final odds = helpers.length == 1
+        ? tr('The card is always for {0}.', [helpers.single])
+        : tr('Card odds: {0}% each for {1}.', [
+            percent == percent.roundToDouble()
+                ? percent.round()
+                : percent.toStringAsFixed(1),
+            helpers.map(tr).join(', '),
+          ]);
     return GlowCard(
       key: const Key('dream-jar'),
       glow: canOpen ? Palette.moonGold : null,
@@ -1388,12 +1400,18 @@ class _DreamJarCard extends ConsumerWidget {
                 const SizedBox(height: 3),
                 Txt(
                   canOpen
-                      ? 'Open it for every star inside plus a rare helper card.'
+                      ? 'Open it for every star inside plus 1 rare helper card.'
                       : tr(
                           'Fills as you spin, chase nightmares and catch lucid moments. Opens from {0} stars.',
                           [DreamJar.openMinimum],
                         ),
                   key: const Key('jar-state'),
+                  style: baloo(14, color: Palette.textDim),
+                ),
+                const SizedBox(height: 3),
+                Txt(
+                  odds,
+                  key: const Key('jar-odds'),
                   style: baloo(14, color: Palette.textDim),
                 ),
               ],
