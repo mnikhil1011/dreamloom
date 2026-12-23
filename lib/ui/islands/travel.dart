@@ -7,7 +7,7 @@ import 'package:material_ui/material_ui.dart';
 import '../../app/game_controller.dart';
 import '../../app/theme.dart';
 import '../../config/islands.dart';
-import 'boat_journey.dart';
+import 'island_ride.dart';
 
 /// Takes the player to [to] (the town for null): the interactive ride the
 /// first time, a two-second wipe after that. Any open page closes on the
@@ -26,7 +26,7 @@ Future<void> travelTo(BuildContext context, WidgetRef ref, IslandId? to) async {
   }
 
   if (to != null && !c.game.islands.visited.contains(to)) {
-    await nav.push(BoatJourney.route(to, onArrive: arrive));
+    await nav.push(IslandRide.route(to, onArrive: arrive));
     return;
   }
   // The look of the way there; going home shows the way back up.

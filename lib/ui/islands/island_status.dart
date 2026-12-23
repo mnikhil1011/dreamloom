@@ -5,6 +5,7 @@ import '../../game/engine/economy.dart';
 import '../../game/engine/engine.dart';
 import '../../game/engine/islands.dart';
 import '../../game/engine/sleepsea.dart';
+import '../../game/engine/stargarden.dart';
 import '../../game/model/game_state.dart';
 import '../widgets/content_widgets.dart';
 
@@ -42,8 +43,11 @@ class PlaceStatus {
         'Ready for a first visit!',
         ready: 1,
       ),
-      IslandStage.open =>
-        id == IslandId.sleepsea ? _sea(g, now) : PlaceStatus(def.what),
+      IslandStage.open => switch (id) {
+        IslandId.sleepsea => _sea(g, now),
+        IslandId.stargarden => _garden(g, now),
+        IslandId.dunes => PlaceStatus(def.what),
+      },
     };
   }
 
@@ -64,6 +68,29 @@ class PlaceStatus {
             formatRate(SeaRules.glowRate(s)),
           ]);
     return PlaceStatus(line, ready: ready);
+  }
+
+  static PlaceStatus _garden(GameState g, DateTime now) {
+    final s = GardenRules.of(GardenRules.advance(g, now));
+    final n = GardenRules.ready(s, now);
+    final grown = [
+      for (var i = 0; i < s.crosses.length; i++)
+        if (GardenRules.crossDone(s, i, now)) i,
+    ].isNotEmpty;
+    final line = grown
+        ? 'Something new grew in the Pollinator'
+        : GardenRules.runBack(s, now)
+        ? 'Ondo is back with seeds'
+        : n == 1
+        ? '1 star is ripe'
+        : n > 1
+        ? tr('{0} stars are ripe', [n])
+        : GardenRules.shower(now)
+        ? 'Stars are falling today!'
+        : tr('{0} stars are growing', [
+            s.plots.where((p) => p.kind != null).length,
+          ]);
+    return PlaceStatus(line, ready: GardenRules.waiting(g, now));
   }
 
   /// Things waiting anywhere but where the player is.

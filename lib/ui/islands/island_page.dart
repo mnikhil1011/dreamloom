@@ -11,6 +11,7 @@ import '../home/welcome_show.dart';
 import '../widgets/common.dart';
 import '../widgets/txt.dart';
 import 'island_art.dart';
+import 'garden/garden_page.dart';
 import 'sea/sea_page.dart';
 import 'world_map.dart';
 
@@ -85,6 +86,7 @@ class IslandPage extends ConsumerWidget {
                   Expanded(
                     child: switch (id) {
                       IslandId.sleepsea => const SeaPage(),
+                      IslandId.stargarden => const GardenPage(),
                       // Built in the next steps; never reached before.
                       _ => Center(
                         child: IslandPic(IslandPic.mapName(id), height: 220),
@@ -111,7 +113,7 @@ class IslandPage extends ConsumerWidget {
                   ),
                 ),
               ],
-              if (id != IslandId.sleepsea)
+              if (id == IslandId.dunes)
                 const Positioned(right: 10, bottom: 10, child: IslandsButton()),
             ],
           ),

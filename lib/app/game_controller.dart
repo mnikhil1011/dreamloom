@@ -11,15 +11,18 @@ import '../config/content.dart';
 import '../config/events.dart';
 import '../config/moon_tree.dart';
 import '../config/sleepsea.dart';
+import '../config/stargarden.dart';
 import '../config/stations.dart';
 import '../config/test_tools.dart';
 import '../config/towns.dart';
 import '../config/islands.dart';
 import '../game/engine/dive.dart';
 import '../game/engine/economy.dart';
+import '../game/engine/garden_goals.dart';
 import '../game/engine/sea_goals.dart';
 import '../game/engine/sea_haul.dart';
 import '../game/engine/sleepsea.dart';
+import '../game/engine/stargarden.dart';
 import '../game/engine/islands.dart';
 import '../game/engine/engine.dart';
 import '../game/engine/nudges.dart';
@@ -82,6 +85,12 @@ abstract final class ContentEvents {
 abstract final class SeaEvents {
   static const dive = 'sea_dive';
   static const upgrade = 'sea_upgrade';
+}
+
+abstract final class GardenEvents {
+  static const cross = 'garden_cross';
+  static const upgrade = 'garden_upgrade';
+  static const constellation = 'garden_constellation';
 }
 
 abstract final class StationEvents {
@@ -557,6 +566,13 @@ class GameController extends Notifier<AppModel> {
   Future<void> boostSea() async {
     if (!TestTools.enabled || !state.loaded) return;
     _set(SeaRules.testBoost(game));
+    await _save();
+  }
+
+  /// Testers only: the next greenhouse in reach, everything ripe.
+  Future<void> boostGarden() async {
+    if (!TestTools.enabled || !state.loaded) return;
+    _set(GardenRules.testBoost(game, _now));
     await _save();
   }
 
@@ -1132,7 +1148,12 @@ class GameController extends Notifier<AppModel> {
 
   /// Goes to [id], or back to the town for null.
   bool travel(IslandId? id) {
-    if (!_apply((g) => IslandRules.travel(g, id, _now))) return false;
+    // The garden's first seeds are there on arrival, not a tick later.
+    if (!_apply(
+      (g) => GardenRules.start(IslandRules.travel(g, id, _now), _now),
+    )) {
+      return false;
+    }
     _s.music.setHarbour(_harbour(game));
     unawaited(_save());
     return true;
@@ -1232,6 +1253,114 @@ class GameController extends Notifier<AppModel> {
   }
 
   void claimSeaGoal() => _sea(SeaGoals.claim, Sfx.milestone);
+
+  // ---------------------------------------------------------- Stargarden
+
+  bool _garden(GameState Function(GameState) action, [Sfx? sfx]) {
+    if (!_apply(action)) return false;
+    if (sfx != null) _feedback(sfx, strong: sfx == Sfx.milestone);
+    unawaited(_save());
+    return true;
+  }
+
+  /// Runs [action] and says how much stardust it brought.
+  double _dust(GameState Function(GameState) action, Sfx sfx) {
+    final before = GardenRules.of(game).lifetimeDust;
+    if (!_garden(action, sfx)) return 0;
+    return GardenRules.of(game).lifetimeDust - before;
+  }
+
+  bool plantStar(int plot, int kind) =>
+      _garden((g) => GardenRules.plant(g, plot, kind, _now), Sfx.tap);
+  bool plantEmptyPlots(int kind) =>
+      _garden((g) => GardenRules.plantEmpties(g, kind, _now), Sfx.tap);
+  bool mistStar(int plot) =>
+      _garden((g) => GardenRules.mist(g, plot, _now), Sfx.mistPuff);
+  bool mistAllStars() =>
+      _garden((g) => GardenRules.mistAll(g, _now), Sfx.mistPuff);
+
+  /// Stardust earned by each, for the "+12 stardust" that floats up.
+  double harvestStar(int plot) =>
+      _dust((g) => GardenRules.harvest(g, plot, _now), Sfx.starPluck);
+  double harvestAllStars() =>
+      _dust((g) => GardenRules.harvestAll(g, _now), Sfx.starPluck);
+  double greetVisitor() =>
+      _dust((g) => GardenRules.greet(g, _now), Sfx.telescopeTing);
+
+  bool crossStars(int a, int b) {
+    if (!_garden((g) => GardenRules.cross(g, a, b, _now), Sfx.wellSplash)) {
+      return false;
+    }
+    unawaited(
+      _s.analytics.logEvent(GardenEvents.cross, {
+        'kind': Stargarden.childOf(a, b)!,
+      }),
+    );
+    return true;
+  }
+
+  /// Opens a basin of the Pollinator: the kind inside and whether it is
+  /// new, or null when it isn't done.
+  ({int kind, bool isNew, int seeds})? openCross(int basin) {
+    final s = GardenRules.of(game);
+    final cross = s.crosses[basin];
+    if (cross == null) return null;
+    if (!_garden((g) => GardenRules.openCross(g, basin, _now))) return null;
+    return (
+      kind: cross.child,
+      isNew: !s.known.contains(cross.child),
+      seeds: GardenRules.crossSeeds(s),
+    );
+  }
+
+  /// Places what constellation [c] still needs; true when that finished it.
+  bool placeStars(int c) {
+    if (!_garden((g) => GardenRules.placeAll(g, c), Sfx.telescopeTing)) {
+      return false;
+    }
+    if (!GardenRules.finished(GardenRules.of(game), c)) return false;
+    _feedback(Sfx.milestone, strong: true);
+    _say(tr('{0} shines! +10 stars', [tr(Stargarden.sky[c].name)]));
+    unawaited(
+      _s.analytics.logEvent(GardenEvents.constellation, {'constellation': c}),
+    );
+    return true;
+  }
+
+  bool buyGarden(GardenUpgrade u) {
+    if (!_garden(
+      (g) => GardenRules.buy(g, u),
+      u == GardenUpgrade.greenhouse ? Sfx.milestone : Sfx.buy,
+    )) {
+      return false;
+    }
+    unawaited(
+      _s.analytics.logEvent(GardenEvents.upgrade, {
+        'upgrade': u.name,
+        'level': GardenRules.of(game).level(u),
+      }),
+    );
+    return true;
+  }
+
+  void buyStarLoom() => _garden(GardenRules.buyStarLoom, Sfx.buy);
+  void buyStarlight() => _garden(GardenRules.buyStarlight, Sfx.buy);
+  void refreshSkills() =>
+      _garden((g) => GardenRules.refreshSkills(g, _now) ?? g, Sfx.buy);
+  void hurryResearch() =>
+      _garden((g) => GardenRules.hurryResearch(g, _now) ?? g, Sfx.buy);
+  void sendOndo(int minutes) =>
+      _garden((g) => GardenRules.sendRun(g, minutes, _now), Sfx.whaleSong);
+
+  /// What Ondo brought back; null when still away.
+  ({List<int> seeds, int fruit, int? card})? unpackOndo() {
+    if (!GardenRules.runBack(GardenRules.of(game), _now)) return null;
+    final haul = GardenRules.runHaul(game);
+    _garden((g) => GardenRules.unpackRun(g, _now), Sfx.collect);
+    return haul;
+  }
+
+  void claimGardenGoal() => _garden(GardenGoals.claim, Sfx.milestone);
 
   /// Luma's opening story was shown (once per save).
   static const introHint = 'intro';
@@ -1358,7 +1487,12 @@ class GameController extends Notifier<AppModel> {
     }
     _welcomeBackParts.clear();
     // The Sleepsea's share comes with it: one Collect for every place.
-    _set(SeaRules.unpackAll(SeaRules.collect(g), _now));
+    _set(
+      GardenRules.collectAll(
+        SeaRules.unpackAll(SeaRules.collect(g), _now),
+        _now,
+      ),
+    );
     state = state.copyWith(
       clearWelcomeBack: true,
       askNudges: _s.nudges.supported && !game.settings.notifyAsked,

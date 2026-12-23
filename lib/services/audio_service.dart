@@ -29,7 +29,11 @@ enum Sfx {
 
   /// The Sleepsea: the Bell's ping, and bubbles as it goes down.
   sonarPing('sfx/sonar_ping.ogg'),
-  bubbles('sfx/bubbles.ogg');
+  bubbles('sfx/bubbles.ogg'),
+
+  /// The Stargarden: a ripe star comes off its stem, and Ondo sings.
+  starPluck('sfx/star_pluck.ogg'),
+  whaleSong('sfx/whale_song.ogg');
 
   const Sfx(this.file);
   final String file;

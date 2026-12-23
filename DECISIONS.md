@@ -773,3 +773,11 @@ The first two builds of 1.5 killed the Android 11 to 17 emulators seconds after 
 - A Dawn sends a tide: one dive with a full tank, whatever the air. At most a few are kept.
 - The dive draws its glow with plain see-through discs, not blurs, for cheap phones.
 - Hold the version number in a test build for the tester menu: skip days and Dawns, and pay for the next hull.
+
+### The Stargarden
+- Plots, gardeners, crosses and Ondo's runs are worked out from the moment each started, so one long absence pays exactly what many short ones do.
+- Every star left alone still pays: a harvest gives its seed back, the two first kinds never run out of seeds, and planting over a growing star returns its seed.
+- A new kind waits in the Pollinator for its own show; Collect on the Welcome back card opens only crosses of kinds already known.
+- Constellations use up the stars placed in them, so the garden always has something to grow for.
+- Pacing for a regular player (dart run tool/simulate_garden.dart): a greenhouse at 14 minutes, then on days 1.5, 4, 8, 16 and 27; all 96 kinds around day 54.
+- The bulk of the ride (vehicle, guide, one interactive stretch) is shared with the next island: lib/ui/islands/island_ride.dart.

@@ -111,6 +111,7 @@ abstract final class Islands {
       teaser: 'Something sings above the clouds.',
       needs: 'Reach the third layer of the Sleepsea',
       color: 0xFFF2A7D8,
+      built: true,
     ),
     IslandDef(
       id: IslandId.dunes,

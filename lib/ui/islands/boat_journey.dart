@@ -232,7 +232,7 @@ class BoatJourneyState extends ConsumerState<BoatJourney>
                     mainAxisSize: MainAxisSize.min,
                     children: [
                       if (scene == JourneyScene.station)
-                        _Says(BoatJourney.mossback[_line]),
+                        Says(BoatJourney.mossback[_line]),
                       const SizedBox(height: 10),
                       Txt(
                         _hint,
@@ -353,8 +353,9 @@ class BoatJourneyState extends ConsumerState<BoatJourney>
   }
 }
 
-class _Says extends StatelessWidget {
-  const _Says(this.text);
+/// A guide speaks, in a bubble over the picture.
+class Says extends StatelessWidget {
+  const Says(this.text, {super.key});
   final String text;
 
   @override

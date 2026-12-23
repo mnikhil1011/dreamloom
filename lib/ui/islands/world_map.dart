@@ -11,7 +11,7 @@ import '../guide/game_guide.dart';
 import '../widgets/common.dart';
 import '../widgets/content_widgets.dart';
 import '../widgets/txt.dart';
-import 'boat_journey.dart';
+import 'island_ride.dart';
 import 'island_art.dart';
 import 'island_status.dart';
 import 'travel.dart';
@@ -101,7 +101,7 @@ class WorldMapPage extends ConsumerWidget {
                                 ? null
                                 : () => unawaited(
                                     Navigator.of(context).push(
-                                      BoatJourney.route(
+                                      IslandRide.route(
                                         IslandId.sleepsea,
                                         onArrive: () =>
                                             Navigator.of(context).pop(),

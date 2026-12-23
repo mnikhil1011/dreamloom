@@ -6,6 +6,7 @@ import '../model/game_state.dart';
 import 'economy.dart';
 import 'engine.dart';
 import 'sleepsea.dart';
+import 'stargarden.dart';
 import '../../core/i18n.dart';
 
 enum NudgeKind { storage, tries, event }
@@ -78,7 +79,9 @@ abstract final class Nudges {
           NudgeKind.storage,
           full,
           'Your keepers’ storage is full',
-          SeaRules.open(s)
+          GardenRules.open(s)
+              ? 'Collect the dreamlight, and see which stars are ripe.'
+              : SeaRules.open(s)
               ? 'Collect the dreamlight, and see what the Sleepsea has for you.'
               : 'Collect the dreamlight so they can get back to work.',
         );

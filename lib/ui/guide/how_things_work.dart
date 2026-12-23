@@ -3,12 +3,14 @@ import 'package:material_ui/material_ui.dart';
 import '../../app/theme.dart';
 import '../../config/islands.dart';
 import '../../config/sleepsea.dart';
+import '../../config/stargarden.dart';
 import '../../config/stations.dart';
 
 import '../../game/engine/economy.dart';
 import '../../game/engine/engine.dart';
 import '../../game/engine/islands.dart';
 import '../../game/engine/sleepsea.dart';
+import '../../game/engine/stargarden.dart';
 import '../../game/model/game_state.dart';
 import '../widgets/common.dart';
 import '../widgets/txt.dart';
@@ -379,6 +381,93 @@ final List<HowTo> howThingsWork = [
         'also while the game is closed.',
     Icons.groups_rounded,
     known: (g) => SeaRules.of(g).level(SeaUpgrade.berths) > 0,
+  ),
+  HowTo(
+    'stars_grow',
+    'Growing stars',
+    'Plant a seed, mist it once to save time, and tap the ripe star. The '
+        'bed replants itself. Hold a bed to change it.',
+    Icons.yard_rounded,
+    draw: const [
+      DrawStep('Seed', Icons.grain_rounded, _gold, gameIcon: 'cur_star_seeds'),
+      DrawStep('Mist', Icons.water_drop_rounded, _blue),
+      DrawStep('Ripe', Icons.star_rounded, _pink),
+      DrawStep(
+        'Stardust',
+        Icons.auto_awesome_rounded,
+        _pink,
+        gameIcon: 'cur_stardust',
+      ),
+    ],
+    known: GardenRules.open,
+  ),
+  HowTo(
+    'crosses',
+    'New kinds of star',
+    'Put two harvested stars in the Pollinator. The right pair makes a '
+        'star nobody has seen, and seeds to grow it.',
+    Icons.local_florist_rounded,
+    draw: const [
+      DrawStep('A star', Icons.star_rounded, _blue),
+      DrawStep('Another', Icons.star_rounded, _gold),
+      DrawStep('Pollinator', Icons.local_florist_rounded, _violet),
+      DrawStep('A new kind', Icons.auto_awesome_rounded, _pink),
+    ],
+    known: GardenRules.open,
+  ),
+  HowTo(
+    'constellations',
+    'Constellations',
+    'Harvested stars go into the night sky. Every finished constellation '
+        'lifts the town, the reef and the garden for good.',
+    Icons.auto_awesome_rounded,
+    draw: const [
+      DrawStep('Harvest', Icons.star_rounded, _pink),
+      DrawStep('Place', Icons.touch_app_rounded, _gold),
+      DrawStep('It shines', Icons.auto_awesome_rounded, _gold),
+      DrawStep('Every place', Icons.public_rounded, _green),
+    ],
+    known: GardenRules.open,
+  ),
+  HowTo(
+    'gardeners',
+    'Gardeners',
+    'A gardener tends six plots: stars are picked and replanted, also while '
+        'you are away, until the star barn is full.',
+    Icons.person_rounded,
+    known: (g) => GardenRules.of(g).level(GardenUpgrade.gardener) > 0,
+  ),
+  HowTo(
+    'ondo',
+    'Ondo’s runs',
+    'Ondo flies for 1 to 8 hours and comes back with seeds of your newest '
+        'kinds, starfruit, and sometimes a gardener’s card.',
+    Icons.air_rounded,
+    known: GardenRules.open,
+  ),
+  HowTo(
+    'starfruit',
+    'Starfruit',
+    'Slow stars leave starfruit. Star looms make every dream in the town '
+        'worth more, for good.',
+    Icons.spa_rounded,
+    draw: const [
+      DrawStep('Slow stars', Icons.star_rounded, _violet),
+      DrawStep(
+        'Starfruit',
+        Icons.spa_rounded,
+        _gold,
+        gameIcon: 'cur_starfruit',
+      ),
+      DrawStep('Star loom', Icons.cloud_rounded, _violet),
+      DrawStep(
+        'More light',
+        Icons.auto_awesome_rounded,
+        _gold,
+        gameIcon: 'cur_dreamlight',
+      ),
+    ],
+    known: GardenRules.open,
   ),
 ];
 

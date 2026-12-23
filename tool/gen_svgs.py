@@ -100,6 +100,23 @@ fill="{GOLD}" {S}/>
 <path d="M8 58 C14 80 32 88 48 88 C64 88 82 80 88 58 Z" fill="#FFD9E6" {S}/>
 <circle cx="48" cy="54" r="21" fill="#FFF8EC" {S}/>
 <path d="M38 50 C39 45 43 42 48 41" fill="none" stroke="#C9B8FF" stroke-width="4" stroke-linecap="round"/>''',
+    # Stardust: a small pile of pink glitter with a sparkle over it.
+    'cur_stardust': f'''
+<path d="M8 82 C18 62 34 58 48 48 C62 58 78 62 88 82 C76 90 20 90 8 82 Z" fill="#F2A7D8" {S}/>
+<circle cx="32" cy="74" r="5" fill="#FFF0FA"/><circle cx="50" cy="66" r="5" fill="#FFF0FA"/>
+<circle cx="66" cy="76" r="5" fill="#FFF0FA"/><circle cx="48" cy="80" r="3" fill="#C9A8FF"/>
+<path d="M48 4 C50 18 56 22 68 24 C56 26 50 30 48 44 C46 30 40 26 28 24 C40 22 46 18 48 4 Z" fill="#FFF0FA" {S}/>''',
+    # Starfruit: a round fruit, cut open to its star.
+    'cur_starfruit': f'''
+<circle cx="48" cy="54" r="34" fill="#FF8A4A" {S}/>
+<circle cx="48" cy="54" r="24" fill="#FFD9A0"/>
+<path d="M48 34 L54 47 L68 48 L57 57 L61 71 L48 63 L35 71 L39 57 L28 48 L42 47 Z" fill="#FF8A4A"/>
+<path d="M48 20 C46 8 56 2 74 4 C72 18 60 24 48 20 Z" fill="#7FCF94" {S}/>''',
+    # Star seeds: a seed with a light in it.
+    'cur_star_seeds': f'''
+<path d="M48 14 C68 26 76 44 72 62 C68 80 58 88 48 88 C38 88 28 80 24 62 C20 44 28 26 48 14 Z" fill="#B98A5A" {S}/>
+<path d="M48 40 L53 52 L66 53 L56 61 L59 74 L48 67 L37 74 L40 61 L30 53 L43 52 Z" fill="#FFE08A"/>
+<path d="M48 16 C50 6 60 2 72 6 C68 16 58 20 48 16 Z" fill="#7FCF94" {S}/>''',
     # Nightmare: a wobbly shadow with sleepy-grumpy eyes.
     'nightmare': f'''
 <path d="M16 72 C8 52 14 24 40 16 C62 10 86 24 84 50 C90 62 86 78 76 82 C72 74 66 74 62 82

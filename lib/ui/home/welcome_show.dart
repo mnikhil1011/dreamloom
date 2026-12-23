@@ -10,6 +10,7 @@ import '../../core/number_format.dart';
 import '../../game/engine/economy.dart';
 import '../../game/engine/engine.dart';
 import '../../game/engine/sleepsea.dart';
+import '../../game/engine/stargarden.dart';
 import '../../game/model/game_state.dart';
 import '../widgets/common.dart';
 import '../world/world_camera.dart';
@@ -174,6 +175,15 @@ class WelcomeBackCard extends ConsumerWidget {
           'Divers',
           n == 1 ? '1 back with pearls' : tr('{0} back with pearls', [n]),
         ),
+      if (GardenRules.open(g)) ...[
+        if (GardenRules.ready(GardenRules.of(g), now) case final n when n > 0)
+          (
+            'The Stargarden',
+            n == 1 ? '1 ripe star' : tr('{0} ripe stars', [n]),
+          ),
+        if (GardenRules.runBack(GardenRules.of(g), now))
+          ('Ondo', 'back with seeds'),
+      ],
     ];
   }
 

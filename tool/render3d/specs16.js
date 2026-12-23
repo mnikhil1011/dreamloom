@@ -24,5 +24,13 @@ const SPRITES = [
   ...[0, 1, 2, 3].map((k) => s(`diver_${k}`, 'diver', { k }, { ppu: 170 })),
   s('sea_bedroom', 'bedroom', {}, { ppu: 150, canvas: [900, 800] }), s('sea_vent', 'vent', {}, { ppu: 150 }), s('sea_sleeper', 'sleeper', {}, { ppu: 200, canvas: [1200, 1000] }),
   s('sea_page', 'page', {}, small), s('sea_dream', 'dreamOrb', {}, small), s('sea_glow', 'mote', {}, small),
+  // The Stargarden (garden.js).
+  ...Array.from({ length: 96 }, (_, k) => s(`star_${k}`, 'gstar', { k }, { canvas: [480, 480], target: [0, 0.5, 0], ppu: 170 })),
+  ...[0, 1, 2, 3].map((k) => s(`bed_${k}`, 'bed', { stage: k }, { ppu: 170 })),
+  ...[0, 1, 2, 3].map((k) => s(`greenhouse_${k}`, 'greenhouse', { level: k }, { ppu: 170 })),
+  s('pollinator', 'pollinator', {}, { ppu: 180 }), s('ondo', 'ondo', { r: 20 }, { ppu: 170, target: [0, 1, 0], canvas: [1100, 1100] }), s('star_barn', 'barn', {}, { ppu: 170 }), s('rain_cloud', 'rainCloud', {}, { ppu: 170 }),
+  s('star_moth', 'moth', {}, small), s('mothling', 'moth', {}), s('puffin_cloud', 'puffkin'), s('twinkit', 'twinkit'),
+  ...[0, 1, 2, 3].map((k) => s(`gardener_${k}`, 'gardener', { k }, { ppu: 170 })),
+  s('star_seed', 'starSeed', {}, small), s('star_fruit', 'starFruit', {}, small), s('falling_star', 'falling', { r: 10 }, small),
 ];
 module.exports = { SPRITES };

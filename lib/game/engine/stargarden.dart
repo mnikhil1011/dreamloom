@@ -67,6 +67,10 @@ abstract final class GardenRules {
     return Stargarden.friends[friend].steps.where((n) => have >= n).length;
   }
 
+  static bool hasFriend(GardenState s) =>
+      [for (var i = 0; i < Stargarden.friends.length; i++) friendLevel(s, i)]
+          .any((l) => l > 0);
+
   /// Constellations finished, and those of one gift.
   static bool finished(GardenState s, int c) =>
       (s.placed[c] ?? 0) == (1 << Stargarden.sky[c].points.length) - 1;
@@ -222,6 +226,20 @@ abstract final class GardenRules {
         ),
       ),
     );
+    return next;
+  }
+
+  static List<int> empties(GardenState s) => [
+    for (final (i, p) in s.plots.indexed)
+      if (p.kind == null) i,
+  ];
+
+  /// Plants [kind] in every empty plot, as far as its seeds go.
+  static GameState plantEmpties(GameState g, int kind, DateTime now) {
+    var next = g;
+    for (final i in empties(of(g))) {
+      next = plant(next, i, kind, now);
+    }
     return next;
   }
 
@@ -511,6 +529,15 @@ abstract final class GardenRules {
 
   // ----------------------------------------------------------- upgrades
 
+  /// Every star in hand that constellation [c] asks for.
+  static GameState placeAll(GameState g, int c) {
+    var next = g;
+    for (var p = 0; p < Stargarden.sky[c].points.length; p++) {
+      next = place(next, c, p);
+    }
+    return next;
+  }
+
   static double? cost(GardenState s, GardenUpgrade u) {
     final lv = s.level(u);
     return lv >= Stargarden.upgrades[u]!.max ? null : Stargarden.costOf(u, lv);
@@ -585,14 +612,18 @@ abstract final class GardenRules {
           );
   }
 
+  static List<StationId> tiredKeepers(GameState g, DateTime now) => [
+    for (final id in StationId.values)
+      if (StationRules.hasSkill(g, id) &&
+          g.station(id).skillReadyMs > now.millisecondsSinceEpoch)
+        id,
+  ];
+
   /// Every keeper's skill is ready again. Null when there is nothing to
   /// do or not enough starfruit.
   static GameState? refreshSkills(GameState g, DateTime now) {
     final ms = now.millisecondsSinceEpoch;
-    final tired = [
-      for (final id in StationId.values)
-        if (StationRules.hasSkill(g, id) && g.station(id).skillReadyMs > ms) id,
-    ];
+    final tired = tiredKeepers(g, now);
     if (tired.isEmpty) return null;
     var next = spendFruit(g, Stargarden.skillFruit);
     for (final id in tired) {

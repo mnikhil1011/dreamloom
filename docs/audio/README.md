@@ -67,6 +67,8 @@ Mono one-shots, peak -4 dBFS like the existing effects, 8-17 KB each.
 | `telescope_ting.ogg` | 1.45 s | Stargazing Hill: two high chime tubes, a fifth apart |
 | `sonar_ping.ogg` | 1.61 s | the Nautilus Bell's ping, with one echo |
 | `bubbles.ogg` | 1.37 s | the Bell going down |
+| `star_pluck.ogg` | 1.01 s | a ripe star comes off its stem |
+| `whale_song.ogg` | 2.51 s | Ondo sets off |
 
 Note: `pubspec.yaml` lists `assets/audio/`, which does **not** include
 subfolders. Add `assets/audio/music/`, `assets/audio/ambience/` and

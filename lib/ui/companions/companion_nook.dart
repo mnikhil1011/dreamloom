@@ -8,10 +8,13 @@ import '../../app/theme.dart';
 import '../../config/companions.dart';
 import '../../config/moon_tree.dart';
 import '../../config/sleepsea.dart';
+import '../../config/stargarden.dart';
 import '../../core/number_format.dart';
 import '../../game/engine/engine.dart';
 import '../../game/engine/sleepsea.dart';
+import '../../game/engine/stargarden.dart';
 import '../../game/model/game_state.dart';
+import '../islands/garden/garden_sheets.dart';
 import '../islands/sea/sea_finds.dart';
 import '../widgets/common.dart';
 import 'companion_float.dart';
@@ -136,6 +139,13 @@ class _CompanionNookSheetState extends ConsumerState<CompanionNookSheet> {
                       def: c,
                       level: SeaRules.of(g).companions[c.id]!,
                     ),
+                const SizedBox(height: 12),
+              ],
+              if (GardenRules.hasFriend(GardenRules.of(g))) ...[
+                Txt('From the Stargarden', style: baloo(17, weight: 800)),
+                for (var i = 0; i < Stargarden.friends.length; i++)
+                  if (GardenRules.friendLevel(GardenRules.of(g), i) > 0)
+                    GardenFriendTile(index: i, state: GardenRules.of(g)),
                 const SizedBox(height: 12),
               ],
               Txt(

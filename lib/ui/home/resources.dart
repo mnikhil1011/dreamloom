@@ -8,6 +8,7 @@ import '../../config/stations.dart';
 import '../../core/number_format.dart';
 import '../../game/engine/economy.dart';
 import '../../game/engine/sleepsea.dart';
+import '../../game/engine/stargarden.dart';
 import '../../game/engine/engine.dart' show StationRules, UnlockRules;
 import '../../game/model/game_state.dart';
 import '../guide/luma_bubble.dart';
@@ -115,6 +116,39 @@ enum Resource {
     how: 'Bring them up on dives, or let your divers find them.',
     use: 'Plant them for deepglow, or send them home to lift every loom.',
     luma: 'A pearl! Plant it on the reef, or send it home to the looms.',
+  ),
+  stardust(
+    'Stardust',
+    Icons.auto_awesome_rounded,
+    Color(0xFFF2A7D8),
+    icon: 'cur_stardust',
+    place: IslandId.stargarden,
+    what: 'The Stargarden\'s money: glitter from ripe stars.',
+    how: 'Every star you harvest, and every moth you shoo.',
+    use: 'Greenhouses, plots, soil and gardeners. Never the town.',
+    luma: 'Stardust! Ripe stars are full of it.',
+  ),
+  starfruit(
+    'Starfruit',
+    Icons.spa_rounded,
+    Color(0xFFFF9A5A),
+    icon: 'cur_starfruit',
+    place: IslandId.stargarden,
+    what: 'A sweet fruit that slow stars leave behind.',
+    how: 'Harvest stars that take 30 minutes or more, or send Ondo out.',
+    use: 'Star looms for the town, the Bell\'s starlight, keepers, research.',
+    luma: 'Starfruit! Ondo trades it for things that help everywhere.',
+  ),
+  starSeeds(
+    'Star seeds',
+    Icons.grain_rounded,
+    Color(0xFFD9A066),
+    icon: 'cur_star_seeds',
+    place: IslandId.stargarden,
+    what: 'One seed grows one kind of star, again and again.',
+    how: 'Cross two stars, catch falling ones, or send Ondo out.',
+    use: 'Plant them. A bed replants itself until you change it.',
+    luma: 'A new seed! Give it a bed in the garden.',
   );
 
   const Resource(
@@ -183,7 +217,7 @@ enum Resource {
       essence => const StationRef(StationId.edge),
       stars => const StationRef(StationId.market),
       // Not in the town: the island itself shows it.
-      deepglow || pearls => null,
+      deepglow || pearls || stardust || starfruit || starSeeds => null,
     };
     if (r == null) return null;
     if (this == stars && !UnlockRules.isOpen(g, 'board')) return null;
@@ -201,6 +235,11 @@ enum Resource {
     essence => g.companions.essence,
     deepglow => SeaRules.of(g).deepglow,
     pearls => SeaRules.of(g).bagCount.toDouble(),
+    stardust => GardenRules.of(g).dust,
+    starfruit => GardenRules.of(g).fruit.toDouble(),
+    starSeeds => GardenRules.of(
+      g,
+    ).seeds.values.fold(0, (a, b) => a + b).toDouble(),
   };
 
   /// Whether it has ever been earned (for Luma's first line).
@@ -214,6 +253,9 @@ enum Resource {
     essence => g.companions.essence > 0,
     deepglow => SeaRules.of(g).lifetimeGlow > 0,
     pearls => SeaRules.of(g).dives > 0,
+    stardust => GardenRules.of(g).lifetimeDust > 0,
+    starfruit => GardenRules.of(g).fruit > 0 || GardenRules.of(g).starLooms > 0,
+    starSeeds => GardenRules.of(g).startedMs > 0,
   };
 
   Widget iconWidget({double size = 22}) => icon != null

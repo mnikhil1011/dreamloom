@@ -9,6 +9,9 @@ import 'package:dreamloom/core/clock.dart';
 import 'package:dreamloom/game/engine/engine.dart';
 import 'package:dreamloom/config/islands.dart';
 import 'package:dreamloom/game/model/game_state.dart';
+import 'package:dreamloom/config/stargarden.dart';
+import 'package:dreamloom/game/engine/stargarden.dart';
+import 'package:dreamloom/game/model/garden_state.dart';
 import 'package:dreamloom/game/model/islands_state.dart';
 import 'package:dreamloom/services/save_service.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -91,6 +94,7 @@ GameState _rich() => gameWithLooms(level: 40, helpers: true).copyWith(
     bottleRead: true,
     visited: {IslandId.sleepsea},
     place: IslandId.sleepsea,
+    garden: _garden,
   ),
   companions: const CompanionsState(
     levels: {'puddlemoth': 2, 'boo_hum': 1},
@@ -117,6 +121,41 @@ GameState _rich() => gameWithLooms(level: 40, helpers: true).copyWith(
         meter: 0.5,
       ),
   },
+);
+
+/// A garden with every field set.
+const GardenState _garden = GardenState(
+  startedMs: 5,
+  dust: 90,
+  lifetimeDust: 400,
+  fruit: 12,
+  seeds: {0: 2, 3: 1},
+  stars: {0: 4, 12: 5},
+  known: {0, 1, 12},
+  plots: [
+    GardenPlot(kind: 0, startMs: 3, misted: true, stored: 2),
+    GardenPlot(kind: 12, startMs: 4),
+    GardenPlot.empty,
+    GardenPlot.empty,
+    GardenPlot.empty,
+    GardenPlot.empty,
+  ],
+  crosses: [GardenCross(a: 0, b: 12, startMs: 6, seconds: 20), null, null],
+  levels: {
+    GardenUpgrade.plots: 1,
+    GardenUpgrade.gardener: 1,
+    GardenUpgrade.soil: 3,
+  },
+  placed: {0: 7, 1: 1},
+  run: GardenRun(7, 60),
+  runsDone: 2,
+  harvests: 30,
+  crossed: 3,
+  mists: 9,
+  moths: 4,
+  visitMs: 8,
+  starLooms: 2,
+  goal: 5,
 );
 
 /// Every number anywhere in [v] (a JSON-like tree).
@@ -202,6 +241,14 @@ void _play(GameState s, DateTime now) {
     g = Engine.feedCompanion(g, id);
     g = Engine.setActiveCompanion(g, id);
   }
+  g = GardenRules.collectAll(GardenRules.advance(g, now), now);
+  for (final u in GardenUpgrade.values) {
+    g = GardenRules.buy(g, u);
+  }
+  g = GardenRules.plantEmpties(g, 0, now);
+  g = GardenRules.placeAll(GardenRules.mistAll(g, now), 0);
+  g = GardenRules.cross(g, 0, 12, now);
+  g = GardenRules.sendRun(GardenRules.greet(g, now), 60, now);
   g = Engine.dawn(g, now);
   Engine.tick(g, 1, now, rng);
   encodeSave(g);

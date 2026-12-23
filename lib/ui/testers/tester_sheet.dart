@@ -5,6 +5,7 @@ import '../../app/game_controller.dart';
 import '../../app/theme.dart';
 import '../../game/engine/islands.dart';
 import '../../game/engine/sleepsea.dart';
+import '../../game/engine/stargarden.dart';
 import '../widgets/common.dart';
 
 /// Skips ahead in days and Dawns, for testers (TestTools). Plain [Text]
@@ -47,6 +48,12 @@ class TesterSheet extends ConsumerWidget {
             go('skip-dawns', '+3 Dawns', () => c.skipDawns(3)),
             if (SeaRules.open(g))
               go('boost-sea', 'Sleepsea: pay for the next hull', c.boostSea),
+            if (GardenRules.open(g))
+              go(
+                'boost-garden',
+                'Stargarden: pay for a greenhouse, ripen everything',
+                c.boostGarden,
+              ),
           ],
         ),
       ],

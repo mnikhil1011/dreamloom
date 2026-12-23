@@ -193,6 +193,16 @@ class _GameGuideState extends ConsumerState<GameGuide> {
         ),
         const SizedBox(height: 6),
       ],
+      if (d.id == IslandId.stargarden) ...[
+        FlowDrawing(howTo('crosses').draw),
+        const SizedBox(height: 6),
+        Txt(
+          'Harvest for stardust, cross stars for new kinds, and place them '
+          'in the sky to lift every place. Dawn takes nothing here.',
+          style: baloo(14, color: Palette.textDim),
+        ),
+        const SizedBox(height: 6),
+      ],
       for (final r in Resource.of(d.id))
         if (r.earned(g))
           CurrencyRow(resource: r)

@@ -456,6 +456,28 @@ def sfx_bubbles(rng):
     return out
 
 
+def sfx_star_pluck(rng):
+    # Three quick rising plucks with a glassy ring.
+    out = np.zeros(int(1.0 * SR))
+    for k, f in enumerate((784, 1175, 1568)):
+        m = int(0.6 * SR)
+        t = np.arange(m) / SR
+        s = (np.sin(2 * np.pi * f * t) + 0.3 * np.sin(2 * np.pi * 2.76 * f * t) * np.exp(-t / 0.05)) * np.exp(-t / 0.16)
+        s[:80] *= smooth_ramp(80)
+        place_linear(out, s * (0.5 - 0.08 * k), 0.06 * k * SR)
+    return out
+
+
+def sfx_whale_song(rng):
+    # A slow, kind call: up, a wobble, and down again.
+    n = int(2.2 * SR)
+    t = np.arange(n) / SR
+    f = 196 + 90 * np.sin(np.pi * t / 2.2) ** 2 + 4 * np.sin(2 * np.pi * 5 * t)
+    phase = 2 * np.pi * np.cumsum(f) / SR
+    x = np.sin(phase) + 0.35 * np.sin(2 * phase) + 0.12 * np.sin(3 * phase)
+    return x * np.sin(np.pi * t / 2.2) ** 1.2 * 0.5
+
+
 SFX = {
     'well_splash': sfx_well_splash,
     'post_send': sfx_post_send,
@@ -465,6 +487,8 @@ SFX = {
     'telescope_ting': sfx_telescope_ting,
     'sonar_ping': sfx_sonar_ping,
     'bubbles': sfx_bubbles,
+    'star_pluck': sfx_star_pluck,
+    'whale_song': sfx_whale_song,
 }
 
 
