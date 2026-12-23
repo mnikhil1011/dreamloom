@@ -14,16 +14,15 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        commit: [1dd03ff, 595b9fa, 01e5d46, f1c454f, 040432d, c4efb83, 7531d25, 7531d25-nointro]
+        commit: [icon, arrows, merge, seen, raster, all]
     steps:
       - uses: actions/checkout@v5
         with: {fetch-depth: 0}
       - name: Pick the commit
         run: |
           cp tool/apk_smoke.sh /tmp/apk_smoke.sh
-          c=${{ matrix.commit }}
-          git checkout -q "${c%-nointro}"
-          case "$c" in *-nointro) git show f1c454f -- lib | git apply -R; git diff --stat;; esac
+          python3 tool/v/patch.py ${{ matrix.commit }}
+          git diff
       - uses: actions/setup-java@v5
         with: {distribution: temurin, java-version: '21'}
       - uses: subosito/flutter-action@v2
