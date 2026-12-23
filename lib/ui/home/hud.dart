@@ -109,7 +109,8 @@ class HudChips extends ConsumerWidget {
       if (event != null)
         GoalChip(
           id: 'event-chip',
-          content: event.name,
+          // This edition, not its name: the next festival is news again.
+          content: event.id,
           icon: Icons.celebration_rounded,
           color: const Color(0xFFFFC27A),
           text: event.name,
