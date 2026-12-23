@@ -357,7 +357,7 @@ class _JarCounts extends StatelessWidget {
             ),
           ),
           const SizedBox(width: 3),
-          Text('${n % 3}/3', style: baloo(13, weight: 700)),
+          Text('${n % 3}/3', style: baloo(14, weight: 700)),
         ],
       ),
     );
@@ -395,7 +395,7 @@ class _JarCounts extends StatelessWidget {
                     Text(
                       '${hud.trios}',
                       key: const Key('bottle-trios'),
-                      style: baloo(13, weight: 800, color: Palette.moonGold),
+                      style: baloo(14, weight: 800, color: Palette.moonGold),
                     ),
                   ],
                 ],

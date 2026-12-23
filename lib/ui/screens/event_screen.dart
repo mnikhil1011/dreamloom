@@ -45,7 +45,7 @@ class EventBanner extends ConsumerWidget {
               Expanded(
                 child: Text(
                   '${next.name} begins in ${formatLongDuration(wait)}',
-                  style: baloo(13, weight: 700),
+                  style: baloo(14, weight: 700),
                 ),
               ),
             ],
@@ -89,7 +89,7 @@ class EventBanner extends ConsumerWidget {
                       Text(e.name, style: baloo(16, weight: 800)),
                       Text(
                         'Goals $reached/${e.goals.length} · ends in ${formatLongDuration(EventRules.timeLeft(now))}',
-                        style: baloo(12, color: Palette.textDim),
+                        style: baloo(14, color: Palette.textDim),
                       ),
                     ],
                   ),
@@ -175,7 +175,7 @@ class _EventScreenState extends ConsumerState<EventScreen> {
           const EdgeInsets.all(12) +
           EdgeInsets.only(bottom: MediaQuery.paddingOf(context).bottom),
       children: [
-        Text(e.blurb, style: baloo(13, color: Palette.textDim)),
+        Text(e.blurb, style: baloo(14, color: Palette.textDim)),
         const SizedBox(height: 10),
         GlowCard(
           glow: _lantern,
@@ -194,7 +194,7 @@ class _EventScreenState extends ConsumerState<EventScreen> {
                     ),
                     Text(
                       '${fmt(rate)}/s · ${fmt(p.earned)} launched in all',
-                      style: baloo(12, color: Palette.textDim),
+                      style: baloo(14, color: Palette.textDim),
                     ),
                   ],
                 ),
@@ -202,7 +202,7 @@ class _EventScreenState extends ConsumerState<EventScreen> {
               Column(
                 crossAxisAlignment: CrossAxisAlignment.end,
                 children: [
-                  Text('Ends in', style: baloo(11, color: Palette.textDim)),
+                  Text('Ends in', style: baloo(14, color: Palette.textDim)),
                   Text(
                     formatLongDuration(EventRules.timeLeft(now)),
                     key: const Key('event-time-left'),
@@ -225,7 +225,7 @@ class _EventScreenState extends ConsumerState<EventScreen> {
         Text(
           'Goals pay out the moment you reach them. All of them can be '
           'reached by playing.',
-          style: baloo(12, color: Palette.textDim),
+          style: baloo(14, color: Palette.textDim),
         ),
         const SizedBox(height: 6),
         for (var k = 0; k < e.goals.length; k++) ...[
@@ -314,7 +314,7 @@ class _EventLoomCard extends ConsumerWidget {
                           ? '${def.helperName} launches ${fmt(EventRules.rate(event, l, index))}/s'
                           : '${fmt(EventRules.payoutPerCycle(event, l, index))} per launch${canTap ? ' · tap to launch' : ''}',
                       maxLines: 2,
-                      style: baloo(12, color: Palette.textDim),
+                      style: baloo(14, color: Palette.textDim),
                     ),
                     const SizedBox(height: 3),
                     SoftBar(value: cycleValue, color: Palette.windowGlow),
@@ -408,7 +408,7 @@ class _GoalRow extends StatelessWidget {
                       size: 18,
                       color: Palette.skyTop,
                     )
-                  : Text('${index + 1}', style: baloo(13, weight: 800)),
+                  : Text('${index + 1}', style: baloo(14, weight: 800)),
             ),
             const SizedBox(width: 10),
             Expanded(
@@ -434,7 +434,7 @@ class _GoalRow extends StatelessWidget {
                 child: Text(
                   'Claimed',
                   key: Key('event-goal-done-$index'),
-                  style: baloo(12, weight: 700, color: _lantern),
+                  style: baloo(14, weight: 700, color: _lantern),
                 ),
               ),
           ],

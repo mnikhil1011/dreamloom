@@ -109,7 +109,7 @@ class AskLumaSheet extends ConsumerWidget {
         if (seen.isEmpty)
           Text(
             'Lessons you have heard show up here, to hear again.',
-            style: baloo(13, color: Palette.textDim),
+            style: baloo(14, color: Palette.textDim),
           ),
         for (final l in seen)
           ListTile(

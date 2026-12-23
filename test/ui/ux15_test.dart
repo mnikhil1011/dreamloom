@@ -1,5 +1,6 @@
 // The 1.5 UX rules: a calm map, one close rule, and buttons that say
 // what they need.
+import 'dart:async';
 import 'dart:math' as math;
 
 import 'package:dreamloom/app/game_controller.dart';
@@ -354,5 +355,43 @@ void main() {
     await tester.tap(key('center-map'));
     await h.settle(tester, frames: 25);
     expect(key('center-map'), findsNothing);
+  });
+
+  testWidgets('a building is tagged New until its card is opened', (
+    tester,
+  ) async {
+    final h = AppHarness(save: quietGame());
+    await h.pump(tester);
+    await h.openTab(tester, 'Upgrades');
+    final row = key('station-row-loom_0');
+    final tag = find.descendant(of: row, matching: find.byType(NewTag));
+    expect(tag, findsOneWidget);
+    await h.tap(tester, 'station-row-loom_0');
+    await tester.tap(find.byTooltip('Close').last);
+    await h.settle(tester);
+    expect(tag, findsNothing);
+    expect(h.game.hintsSeen, contains(NewTag.hint('loom_0')));
+  });
+
+  testWidgets('messages wait their turn', (tester) async {
+    final h = AppHarness(save: quietGame());
+    await h.pump(tester);
+    // Two in a row: the first is still up, the second follows.
+    unawaited(h.c.restorePurchases());
+    await tester.pump(const Duration(milliseconds: 1));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 400));
+    expect(find.text(Messages.nothingToRestore), findsOneWidget);
+    unawaited(h.c.restorePurchases());
+    await tester.pump(const Duration(milliseconds: 1));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 400));
+    expect(find.byType(SnackBar), findsOneWidget);
+    await tester.pump(const Duration(seconds: 3));
+    await h.settle(tester);
+    expect(find.text(Messages.nothingToRestore), findsOneWidget);
+    await tester.pump(const Duration(seconds: 3));
+    await h.settle(tester);
+    expect(find.byType(SnackBar), findsNothing);
   });
 }

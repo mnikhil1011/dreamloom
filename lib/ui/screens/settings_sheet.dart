@@ -8,6 +8,7 @@ import '../../app/game_controller.dart';
 import '../../app/links.dart';
 import '../../app/theme.dart';
 import '../../game/engine/engine.dart';
+import '../../game/model/game_state.dart';
 import '../widgets/cloud_save_tile.dart';
 import '../widgets/common.dart';
 import 'credits_screen.dart';
@@ -48,6 +49,35 @@ class _SettingsSheetState extends ConsumerState<SettingsSheet> {
           value: value,
           onChanged: f,
         );
+    Widget slider(
+      String key,
+      String label,
+      bool on,
+      double value,
+      Settings Function(Settings, double) set,
+    ) => Row(
+      children: [
+        SizedBox(width: 110, child: Text(label, style: baloo(14))),
+        Expanded(
+          child: Slider(
+            key: Key(key),
+            value: value.clamp(0.0, 1.0),
+            divisions: 20,
+            label: '${(value * 100).round()}%',
+            semanticFormatterCallback: (v) => '$label ${(v * 100).round()}%',
+            // Heard while dragging, saved once on release.
+            onChanged: on
+                ? (v) => c.updateSettings((s) => set(s, v), save: false)
+                : null,
+            onChangeEnd: (v) => c.updateSettings((s) => set(s, v)),
+          ),
+        ),
+      ],
+    );
+    Widget head(String text) => Padding(
+      padding: const EdgeInsets.only(top: 10),
+      child: Text(text, style: baloo(16, weight: 800, color: Palette.moonGold)),
+    );
     return Column(
       mainAxisSize: MainAxisSize.min,
       children: [
@@ -56,11 +86,19 @@ class _SettingsSheetState extends ConsumerState<SettingsSheet> {
           child: ListView(
             shrinkWrap: true,
             children: [
+              head('Sound'),
               toggle(
                 'set-sound',
                 'Sound',
                 st.sound,
                 (v) => c.updateSettings((s) => s.copyWith(sound: v)),
+              ),
+              slider(
+                'set-sound-volume',
+                'Sound volume',
+                st.sound,
+                st.soundVolume,
+                (s, v) => s.copyWith(soundVolume: v),
               ),
               // Saved in Settings.music; the controller passes it to the
               // MusicService (see lib/services/music_service.dart).
@@ -71,11 +109,44 @@ class _SettingsSheetState extends ConsumerState<SettingsSheet> {
                   st.music,
                   (v) => c.updateSettings((s) => s.copyWith(music: v)),
                 ),
+              slider(
+                'set-music-volume',
+                'Music volume',
+                st.music,
+                st.musicVolume,
+                (s, v) => s.copyWith(musicVolume: v),
+              ),
               toggle(
                 'set-haptics',
                 'Vibration',
                 st.haptics,
                 (v) => c.updateSettings((s) => s.copyWith(haptics: v)),
+              ),
+              head('Comfort'),
+              toggle(
+                'set-motion',
+                'Reduced motion',
+                st.reducedMotion,
+                (v) => c.updateSettings((s) => s.copyWith(reducedMotion: v)),
+              ),
+              toggle(
+                'set-larger-text',
+                'Larger text',
+                st.largerText,
+                (v) => c.updateSettings((s) => s.copyWith(largerText: v)),
+              ),
+              toggle(
+                'set-battery',
+                'Battery saver (30 fps)',
+                st.batterySaver,
+                (v) => c.updateSettings((s) => s.copyWith(batterySaver: v)),
+              ),
+              head('Game'),
+              toggle(
+                'set-confirm-spend',
+                'Ask before big spends',
+                st.confirmSpend,
+                (v) => c.updateSettings((s) => s.copyWith(confirmSpend: v)),
               ),
               toggle(
                 'set-scientific',
@@ -96,6 +167,13 @@ class _SettingsSheetState extends ConsumerState<SettingsSheet> {
                 (v) => ref.read(chipDismissalsProvider.notifier).showNews(v),
               ),
               const CloudSaveTile(),
+              ListTile(
+                key: const Key('set-restore'),
+                contentPadding: EdgeInsets.zero,
+                leading: const Icon(Icons.restore_rounded),
+                title: Text('Restore purchases', style: baloo(15)),
+                onTap: c.restorePurchases,
+              ),
               const Divider(),
               ListTile(
                 key: const Key('open-ask-luma'),
@@ -107,7 +185,7 @@ class _SettingsSheetState extends ConsumerState<SettingsSheet> {
                 title: Text('Ask Luma', style: baloo(15)),
                 subtitle: Text(
                   'Hear her lessons again',
-                  style: baloo(12, color: Palette.textDim),
+                  style: baloo(14, color: Palette.textDim),
                 ),
                 trailing: const Icon(Icons.chevron_right_rounded),
                 onTap: () => AskLumaSheet.open(context),
@@ -125,7 +203,7 @@ class _SettingsSheetState extends ConsumerState<SettingsSheet> {
                 title: Text('Privacy policy', style: baloo(15)),
                 subtitle: Text(
                   Links.privacyPolicy,
-                  style: baloo(11, color: Palette.textDim),
+                  style: baloo(14, color: Palette.textDim),
                 ),
                 trailing: const Icon(Icons.open_in_new_rounded),
                 onTap: () => Links.open(Links.privacyPolicy),
@@ -183,7 +261,7 @@ class _SettingsSheetState extends ConsumerState<SettingsSheet> {
               Text(
                 'Dreamloom ${Links.version}',
                 textAlign: TextAlign.center,
-                style: baloo(12, color: Palette.textDim),
+                style: baloo(14, color: Palette.textDim),
               ),
             ],
           ),

@@ -127,7 +127,7 @@ class _MinigamesSheetState extends ConsumerState<MinigamesSheet> {
                 child: Text(
                   'Each game lives in a building you build. Some have a few '
                   'plays a day, others only need a short rest.',
-                  style: baloo(13, color: Palette.textDim),
+                  style: baloo(14, color: Palette.textDim),
                 ),
               ),
               for (final k in kinds)
@@ -303,7 +303,7 @@ class _GameCardState extends ConsumerState<_GameCard> {
                         st.built
                             ? '${def.building} · level ${st.level} · $district'
                             : '${def.building} · $district',
-                        style: baloo(12, color: Palette.textDim),
+                        style: baloo(14, color: Palette.textDim),
                       ),
                       const SizedBox(height: 4),
                       status,
@@ -340,7 +340,7 @@ class _GameCardState extends ConsumerState<_GameCard> {
                             child: SpeechBubble(
                               child: Text(
                                 minigameHowTo[k]!,
-                                style: baloo(13.5, color: bubbleInk),
+                                style: baloo(14, color: bubbleInk),
                               ),
                             ),
                           ),
@@ -382,7 +382,7 @@ class _Line extends StatelessWidget {
       Expanded(
         child: Text(
           text,
-          style: baloo(13, weight: 600, color: color ?? Palette.textDim),
+          style: baloo(14, weight: 600, color: color ?? Palette.textDim),
         ),
       ),
     ],
@@ -427,7 +427,7 @@ class _PlaysLine extends StatelessWidget {
             Expanded(
               child: Text(
                 text,
-                style: baloo(13, weight: 600, color: Palette.text),
+                style: baloo(14, weight: 600, color: Palette.text),
               ),
             ),
           ],
@@ -482,14 +482,14 @@ class _Medals extends StatelessWidget {
               const SizedBox(width: 3),
               Text(
                 '${t[tier.index].round()}',
-                style: baloo(12, weight: 700, color: Palette.textDim),
+                style: baloo(14, weight: 700, color: Palette.textDim),
               ),
             ],
           ),
         if (best > 0)
           Text(
             'Best ${best.round()}',
-            style: baloo(12, weight: 700, color: Palette.windowGlow),
+            style: baloo(14, weight: 700, color: Palette.windowGlow),
           ),
       ],
     );

@@ -39,6 +39,10 @@ abstract interface class AudioService {
   /// only when [enabled].
   set enabled(bool value);
   bool get enabled;
+
+  /// The Settings slider, 0 to 1 (1.5).
+  set volume(double value);
+  double get volume;
 }
 
 class FakeAudio implements AudioService {
@@ -46,6 +50,9 @@ class FakeAudio implements AudioService {
 
   @override
   bool enabled = true;
+
+  @override
+  double volume = 1;
 
   @override
   Future<void> play(Sfx sfx) async {

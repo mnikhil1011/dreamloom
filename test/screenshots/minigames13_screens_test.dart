@@ -23,7 +23,7 @@ import '../minigames/mini_harness.dart';
 import '../world/world_test_utils.dart';
 
 /// The 1.3 minigames and Companion Nook at phone size (1080x2400 at 3x).
-/// Writes docs/screens14/minigames_*.png and nook_*.png with
+/// Writes docs/screens15/minigames_*.png and nook_*.png with
 /// CAPTURE_SCREENSHOTS=1; without it every shot still renders.
 void main() {
   setUpAll(loadFonts);

@@ -81,7 +81,7 @@ class _Chip extends StatelessWidget {
     child: Text(
       text,
       maxLines: 1,
-      style: baloo(12, weight: 800, color: Palette.skyTop),
+      style: baloo(14, weight: 800, color: Palette.skyTop),
     ),
   );
 }
@@ -220,7 +220,7 @@ class TideGauge extends ConsumerWidget {
               Text(
                 'Tide x${tide.toStringAsFixed(2)}',
                 key: const Key('tide-value'),
-                style: baloo(11, weight: 800),
+                style: baloo(14, weight: 800),
               ),
               SizedBox(
                 width: 64,
@@ -451,7 +451,7 @@ class _RevealToastState extends ConsumerState<RevealToast>
                   r.detail,
                   maxLines: 2,
                   overflow: TextOverflow.ellipsis,
-                  style: baloo(12),
+                  style: baloo(14),
                 ),
               ],
             ),
@@ -579,7 +579,7 @@ class _AchievementToastState extends ConsumerState<AchievementToast> {
                     ),
                     maxLines: 2,
                     overflow: TextOverflow.ellipsis,
-                    style: baloo(13, weight: 800),
+                    style: baloo(14, weight: 800),
                   ),
                 ),
               ],
@@ -643,7 +643,7 @@ class _DreamChip extends StatelessWidget {
                   Text(
                     'Rare dream',
                     maxLines: 1,
-                    style: baloo(12, weight: 800, color: color),
+                    style: baloo(14, weight: 800, color: color),
                   ),
                 ],
               ),

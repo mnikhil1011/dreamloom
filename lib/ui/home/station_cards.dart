@@ -704,7 +704,7 @@ class StationCard extends ConsumerWidget {
       _ => '',
     };
     return [
-      Text(text, style: baloo(13, color: Palette.textDim)),
+      Text(text, style: baloo(14, color: Palette.textDim)),
       const SizedBox(height: 6),
       _keeperRow(g, c, id),
       _StationUpgrade(id: id, effect: 'Bigger tips', modes: const [BuyMode.x1]),
@@ -719,7 +719,7 @@ class StationCard extends ConsumerWidget {
     return [
       Text(
         'Prices drift. Feature the dream in demand.',
-        style: baloo(13, color: Palette.textDim),
+        style: baloo(14, color: Palette.textDim),
       ),
       const SizedBox(height: 6),
       Wrap(
@@ -736,7 +736,7 @@ class StationCard extends ConsumerWidget {
                   '${Engine.loomDef(g, i).name} '
                   'x${Pipeline.priceOf(g, i, period).toStringAsFixed(2)}'
                   '${i == best ? ' (best)' : ''}',
-                  style: baloo(12, weight: 700),
+                  style: baloo(14, weight: 700),
                 ),
               ),
         ],
@@ -774,7 +774,7 @@ class StationCard extends ConsumerWidget {
       ] else
         Text(
           'Choose what to study next. Research runs in real time.',
-          style: baloo(13, color: Palette.textDim),
+          style: baloo(14, color: Palette.textDim),
         ),
       for (final r in list.take(6))
         _Row(
@@ -806,7 +806,7 @@ class StationCard extends ConsumerWidget {
     return [
       Text(
         'Mist creatures creep in from here. Chase them off for shards.',
-        style: baloo(13, color: Palette.textDim),
+        style: baloo(14, color: Palette.textDim),
       ),
       const SizedBox(height: 6),
       Wrap(
@@ -1070,7 +1070,7 @@ class _BuyRow extends StatelessWidget {
                 child: Text(
                   effect,
                   key: const Key('card-effect'),
-                  style: baloo(13, color: Palette.textDim),
+                  style: baloo(14, color: Palette.textDim),
                 ),
               ),
             ],
@@ -1209,13 +1209,13 @@ class _Banner extends StatelessWidget {
         Icon(icon, color: color, size: 20),
         const SizedBox(width: 8),
         Expanded(
-          child: Text(text, style: baloo(13, weight: 700, color: color)),
+          child: Text(text, style: baloo(14, weight: 700, color: color)),
         ),
         if (action != null)
           TextButton(
             key: const Key('card-go'),
             onPressed: action!.$2,
-            child: Text(action!.$1, style: baloo(13, weight: 800)),
+            child: Text(action!.$1, style: baloo(14, weight: 800)),
           ),
       ],
     ),
@@ -1270,7 +1270,7 @@ class _Row extends StatelessWidget {
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Text(title, style: baloo(14, weight: 700)),
-              Text(subtitle, style: baloo(12, color: Palette.textDim)),
+              Text(subtitle, style: baloo(14, color: Palette.textDim)),
             ],
           ),
         ),
@@ -1450,7 +1450,7 @@ class PeekCard extends ConsumerWidget {
                     Text(
                       level,
                       maxLines: 1,
-                      style: baloo(13, weight: 700, color: Palette.moonGold),
+                      style: baloo(14, weight: 700, color: Palette.moonGold),
                     ),
                 ],
               ),
@@ -1500,16 +1500,16 @@ class TakesMakes extends StatelessWidget {
         children: [
           TextSpan(
             text: 'Takes ',
-            style: baloo(13, color: Palette.textDim),
+            style: baloo(14, color: Palette.textDim),
           ),
-          TextSpan(text: takes, style: baloo(13, weight: 700)),
+          TextSpan(text: takes, style: baloo(14, weight: 700)),
           TextSpan(
             text: ', makes ',
-            style: baloo(13, color: Palette.textDim),
+            style: baloo(14, color: Palette.textDim),
           ),
           TextSpan(
             text: makes,
-            style: baloo(13, weight: 700, color: Palette.moonGold),
+            style: baloo(14, weight: 700, color: Palette.moonGold),
           ),
         ],
       ),
@@ -1559,7 +1559,7 @@ class NextLook extends StatelessWidget {
             child: Text(
               text(id, level),
               key: const Key('card-next-look'),
-              style: baloo(13, weight: 700, color: Palette.text),
+              style: baloo(14, weight: 700, color: Palette.text),
             ),
           ),
         ],

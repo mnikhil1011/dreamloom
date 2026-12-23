@@ -90,6 +90,22 @@ class MusicService {
 
   bool get started => _started;
   int get layers => _layers;
+
+  /// The Settings sliders, 0 to 1. Ambience follows the sound slider.
+  double _musicVolume = 1;
+  double _soundVolume = 1;
+  double get musicVolume => _musicVolume;
+  double get soundVolume => _soundVolume;
+
+  void setVolumes({required double music, required double sound}) {
+    final m = music.clamp(0.0, 1.0);
+    final s = sound.clamp(0.0, 1.0);
+    if (m == _musicVolume && s == _soundVolume) return;
+    _musicVolume = m;
+    _soundVolume = s;
+    _retarget(const Duration(milliseconds: 150));
+  }
+
   bool get musicEnabled => _musicOn;
   bool get soundEnabled => _soundOn;
   bool get inForeground => _foreground;
@@ -234,10 +250,12 @@ class MusicService {
   double _target(String id) {
     if (id.startsWith('stem')) {
       final i = int.parse(id.substring(4));
-      return _musicOn && i < _layers ? stemVolume * _duck : 0;
+      return _musicOn && i < _layers ? stemVolume * _duck * _musicVolume : 0;
     }
-    if (id == 'harbour') return _soundOn && _harbour ? harbourVolume : 0;
-    return _soundOn ? ambience[id]!.$2 : 0;
+    if (id == 'harbour') {
+      return _soundOn && _harbour ? harbourVolume * _soundVolume : 0;
+    }
+    return _soundOn ? ambience[id]!.$2 * _soundVolume : 0;
   }
 
   void _retarget(Duration fade, {bool Function(String id)? only}) {

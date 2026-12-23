@@ -245,7 +245,7 @@ class GoalsButton extends StatelessWidget {
                       Text(
                         '$count',
                         key: const Key('goals-count'),
-                        style: baloo(13, weight: 800),
+                        style: baloo(14, weight: 800),
                       ),
                   ],
                 ),
