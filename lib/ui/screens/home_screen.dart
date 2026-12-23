@@ -69,6 +69,8 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
   /// chest, then the nightmare bonus. (Welcome back plays on the map.)
   void _maybeShowDialog() {
     if (_dialogOpen || !mounted) return;
+    // Not over a dive, a minigame or an open sheet: it waits for the way back.
+    if (ModalRoute.of(context)?.isCurrent == false) return;
     // Always read the current model: a captured snapshot could be stale
     // and reopen a pop-up that was just dismissed.
     final m = ref.read(gameProvider);
