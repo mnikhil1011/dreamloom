@@ -1,0 +1,68 @@
+=== [12:32:36] API 34
+=== [12:32:36] 1. a late 1.4.1 save on 14 Jan 2027, 12:00 UTC
+Performing Streamed Install
+Success
+=== [12:33:13]   clock now Thu Jan 14 12:00:00 UTC 2027
+=== [12:33:32]   clock now Thu Jan 14 12:00:00 UTC 2027
+=== [12:34:03]   process alive
+=== [12:34:03] 2. Welcome back, then the notification question
+=== [12:35:24]   !!! missing: the question comes after Welcome back
+=== [12:35:37]   (no 'Yes please')
+=== [12:36:18]   (no 'Allow')
+=== [12:36:18]   !!! no Android prompt
+=== [12:36:46] 3. Settings show the switches
+=== [12:36:58]   (no 'Settings')
+=== [12:37:10]   (no 'Settings')
+=== [12:39:01]   !!! never found 'event'
+=== [12:39:18] 4. leave: what is planned
+  alarm lines: 0
+=== [12:39:22] 5. the alarms come late, at 01:00: nothing may show
+=== [12:39:22]   clock now Sat Jan 16 01:00:00 UTC 2027
+=== [12:39:47]   ok: quiet at 01:00
+=== [12:39:47] 6. by the afternoon they have come
+=== [12:39:47]   clock now Sat Jan 16 14:00:00 UTC 2027
+=== [12:40:12]   shown: nothing
+=== [12:40:12]   !!! nothing shown by 14:00
+=== [12:40:19]   (no 'keepers')
+=== [12:40:21]   (no 'Lantern Festival')
+=== [12:40:46]   process alive
+=== [12:40:46]   ok: notifications gone in the game
+=== [12:40:52]   tapped 'Claim ' at 540 1725
+=== [12:41:03]   tapped 'Collect' at 307 2030
+=== [12:41:14] 7. Lantern Festival
+=== [12:41:17]   (no 'Tab 4 of 5')
+=== [12:41:20]   (no 'Lantern Festival')
+=== [12:41:20]   !!! no way into Lantern Festival
+=== [12:41:30]   !!! missing: Lantern Festival screen
+=== [12:42:26]   !!! never found 'Goals pay out'
+=== [12:42:40]   tapped 'Tab 1 of 5' at 108 2253
+=== [12:42:41] 8. Star Shower, two weeks later
+=== [12:42:44]   clock now Sat Jan 30 14:00:00 UTC 2027
+=== [12:42:57]   process alive
+=== [12:43:02]   tapped 'Collect' at 307 2030
+=== [12:43:10]   tapped 'Claim ' at 540 1725
+=== [12:43:25]   tapped 'Tab 4 of 5' at 756 2253
+=== [12:43:38]   (no 'Star Shower')
+=== [12:43:38]   !!! no way into Star Shower
+=== [12:44:02]   !!! missing: Star Shower screen
+=== [12:46:08]   !!! never found 'Goals pay out'
+=== [12:46:26]   tapped 'Tab 1 of 5' at 108 2253
+=== [12:46:28] 9. Journal: missions and the weekly chest
+=== [12:46:41]   tapped 'Missions' at 540 1397
+=== [12:46:50]   tapped 'Weekly' at 805 867
+=== [12:47:00]   ok: the weekly chest
+=== [12:47:03] 10. rare dreams
+=== [12:47:12]   tapped 'Rare dreams' at 540 1796
+=== [12:47:30] 11. Moon Tree ranks
+=== [12:47:42]   tapped 'Moon Tree' at 540 2195
+=== [12:47:55]   tapped 'Moonlit ranks' at 540 312
+=== [12:48:06]   (no 'Income rank')
+=== [12:48:18]   tapped 'Yes' at 540 1778
+=== [12:48:34] 12. Dawn rank
+=== [12:48:37]   tapped 'Tab 4 of 5' at 756 2253
+=== [12:50:33]   !!! never found 'Dawn rank'
+=== [12:50:56]   tapped 'Tab 1 of 5' at 108 2253
+=== [12:50:57] 13. kill and reopen: all kept
+=== [12:51:11]   process alive
+=== [12:51:20] summary
+0
