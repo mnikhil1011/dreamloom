@@ -19,7 +19,7 @@ jobs:
       fail-fast: false
       matrix:
         api-level: [36]
-        play: [asis, notrans, nopainter, nosil, nosway, nomappics, lowfilter]
+        play: [asis, norays, nowater, noclip, nosand, stargarden, dunes]
     steps:
       - uses: actions/checkout@v5
       - name: Free disk space for the emulator
