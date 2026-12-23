@@ -25,7 +25,11 @@ enum Sfx {
   mistPuff('sfx/mist_puff.ogg'),
 
   /// Stargazing Hill telescope.
-  telescopeTing('sfx/telescope_ting.ogg');
+  telescopeTing('sfx/telescope_ting.ogg'),
+
+  /// The Sleepsea: the Bell's ping, and bubbles as it goes down.
+  sonarPing('sfx/sonar_ping.ogg'),
+  bubbles('sfx/bubbles.ogg');
 
   const Sfx(this.file);
   final String file;

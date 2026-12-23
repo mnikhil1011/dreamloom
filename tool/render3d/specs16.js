@@ -1,6 +1,7 @@
 // 1.6 sprite set: the islands (islands.js). Kept in its own list so
 // `render.js sprites` can render it alone: node render.js sprites @16
 const s = (name, proc, o = {}, spec = {}) => ({ name, dir: 'islands', group: 'islands', parts: [{ proc, ...o }], target: [0, 0.8, 0], canvas: [900, 1000], shadowCatcher: false, ...spec });
+const small = { canvas: [600, 600], target: [0, 0.4, 0], ppu: 200 };
 const SPRITES = [
   s('cove_wreck', 'cove', {}, { ppu: 200, canvas: [1000, 900] }), s('cove_pier', 'cove', { pier: true }, { ppu: 200, target: [0, 1.0, 0], canvas: [1000, 1100] }),
   s('dream_boat', 'dreamBoat', { r: 20 }, { target: [0, 1.2, 0], canvas: [900, 1200] }),
@@ -12,5 +13,16 @@ const SPRITES = [
   s('flying_fish', 'flyingFish', { r: 30 }, { canvas: [600, 600], target: [0, 0.3, 0] }),
   s('map_town', 'islandTown', {}, { ppu: 100 }), s('map_sleepsea', 'islandSleepsea', {}, { ppu: 100 }),
   s('map_stargarden', 'islandStargarden', {}, { ppu: 100 }), s('map_dunes', 'islandDunes', {}, { ppu: 100 }),
+  // The Sleepsea (sea.js).
+  ...[0, 1, 2, 3, 4, 5].map((g) => s(`pearl_${g}`, 'pearl', { g }, small)),
+  s('reef_empty', 'coral', { stage: 0 }, { ppu: 150 }),
+  ...[0, 1, 2, 3, 4, 5].flatMap((g) => [1, 2, 3].map((k) => s(`coral_${g}_${k}`, 'coral', { g, stage: k }, { ppu: 150 }))),
+  s('sea_kelp', 'kelp', {}, { ppu: 150, target: [0, 1, 0] }), s('sea_whale', 'whale', { r: 20 }, { ppu: 170, canvas: [1100, 900] }),
+  s('sea_inkmare', 'inkmare'), s('sea_jelly', 'jelly'), s('sea_school', 'lanternFish', { r: 30 }), s('sea_chest', 'chest'), s('sea_chest_open', 'chest', { open: true }),
+  ...[0, 1, 2].map((k) => s(`sea_shell_${k}`, 'shell', { k }, small)), s('sea_bubble', 'bubble', {}, small), s('sea_current', 'current'),
+  s('bubblefin', 'bubblefin'), s('lampjelly', 'jelly', { color: 0xffd98a, lamp: true }), s('tidewing', 'tidewing'),
+  ...[0, 1, 2, 3].map((k) => s(`diver_${k}`, 'diver', { k }, { ppu: 170 })),
+  s('sea_bedroom', 'bedroom', {}, { ppu: 150, canvas: [900, 800] }), s('sea_vent', 'vent', {}, { ppu: 150 }), s('sea_sleeper', 'sleeper', {}, { ppu: 200, canvas: [1200, 1000] }),
+  s('sea_page', 'page', {}, small), s('sea_dream', 'dreamOrb', {}, small), s('sea_glow', 'mote', {}, small),
 ];
 module.exports = { SPRITES };

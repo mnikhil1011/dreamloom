@@ -24,8 +24,11 @@ abstract final class IslandRules {
     IslandId.dunes => constellations(s) >= Islands.dunesNeedConstellations,
   };
 
-  /// Layers of the Sleepsea reached (step 2 of 1.6 fills this in).
-  static int layersReached(GameState s) => 0;
+  /// Layers of the Sleepsea reached.
+  static int layersReached(GameState s) =>
+      s.islands.visited.contains(IslandId.sleepsea)
+      ? s.islands.sea.reached + 1
+      : 0;
 
   /// Constellations finished in the Stargarden (step 3 of 1.6).
   static int constellations(GameState s) => 0;

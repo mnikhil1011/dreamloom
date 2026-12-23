@@ -348,7 +348,9 @@ String nextUnlockText(GameState g, UnlockProgress next, DateTime now) {
   final left = math.max(0.0, next.need - next.have);
   final title = next.def.title.replaceFirst(RegExp(r'^(The|A) '), '');
   if (next.def.need == UnlockNeed.earned) {
-    final rate = Engine.stationRates(g, now).income;
+    // Only what keepers earn on their own: a time would never pass while
+    // the player has to tap for every dreamlight.
+    final rate = Engine.stationRates(g, now, automatedOnly: true).income;
     if (rate > 0 && left / rate < 3600) {
       final secs = (left / rate).ceil();
       return tr('{0} in {1}', [
