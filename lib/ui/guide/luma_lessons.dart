@@ -123,7 +123,9 @@ const lessons = <String, Lesson>{
     title: 'Upgrades',
     target: 'station:well',
     lines: [
-      LumaLine('Tap any building to open its card. Upgrade it right there.'),
+      LumaLine(
+        'Tap the arrow badge on a building to open its card and upgrade it.',
+      ),
       LumaLine(
         "Watch it grow: bigger wheels, extra floors. It's like a haircut, but for houses.",
         LumaMood.happy,
