@@ -205,7 +205,7 @@ Reviewed `MinigameRules` (build and upgrade, plays and recharge, clock moved bac
 
 ### Late Sleepsea on emulators (main at 5021965)
 
-Android 11, 14 and 16, no game crash or freeze: world map and back, town and back five times, a dive to the Sleeping Heart, phone clock a month back with divers out (trips went on and paid out), sideways, double-size text, small screen, airplane mode, a low-memory signal, 5000 random touches, close and reopen. Memory stayed level. Not reached by the script: the other layers and the reef sheet (run on its own next). How smooth it runs can't be judged on these emulators. Cosmetic: at double-size text the red counts cover part of the Bell, Reef and Station icons.
+Android 11, 14 and 16, no game crash or freeze: world map and back, town and back five times, a dive to the Sleeping Heart, phone clock a month back with divers out (trips went on and paid out), sideways, double-size text, small screen, airplane mode, a low-memory signal, 5000 random touches, close and reopen. Memory stayed level. A second run (main at ebe0123, Android 11 and 16) picked and dived in all six layers and opened the reef sheet: no problems. How smooth it runs can't be judged on these emulators. Cosmetic: at double-size text the red counts cover part of the Bell, Reef and Station icons.
 
 The Test APK check at 5021965 failed on Android 14: the app died two seconds after opening, in Android's WebView. The builder's change ebe0123 aims at it; the cause is a likely one, not proven.
 
