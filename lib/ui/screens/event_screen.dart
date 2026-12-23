@@ -1,6 +1,7 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../widgets/calm_route.dart';
 import '../../app/game_controller.dart';
 import '../../app/theme.dart';
 import '../../config/balance.dart';
@@ -160,9 +161,9 @@ class FestivalButton extends ConsumerWidget {
 class EventScreen extends ConsumerStatefulWidget {
   const EventScreen({super.key});
 
-  static Future<void> open(BuildContext context) => Navigator.of(context).push(
-    MaterialPageRoute<void>(builder: (_) => const UiZoom(child: EventScreen())),
-  );
+  static Future<void> open(BuildContext context) => Navigator.of(
+    context,
+  ).push(CalmRoute<void>(builder: (_) => const UiZoom(child: EventScreen())));
 
   @override
   ConsumerState<EventScreen> createState() => _EventScreenState();

@@ -3,6 +3,7 @@ import 'dart:math' as math;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../widgets/calm_route.dart';
 import '../../config/balance.dart';
 import 'dialogs.dart';
 import '../../app/game_controller.dart';
@@ -114,9 +115,7 @@ class MoonTreeScreen extends ConsumerStatefulWidget {
   const MoonTreeScreen({super.key});
 
   static Future<void> open(BuildContext context) => Navigator.of(context).push(
-    MaterialPageRoute<void>(
-      builder: (_) => const UiZoom(child: MoonTreeScreen()),
-    ),
+    CalmRoute<void>(builder: (_) => const UiZoom(child: MoonTreeScreen())),
   );
 
   @override

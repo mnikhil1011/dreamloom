@@ -804,3 +804,8 @@ The first two builds of 1.5 killed the Android 11 to 17 emulators seconds after 
 ### From the 1.5 playtest
 - The town shows how far its pictures are while they load, and loads a few packs at a time instead of all at once.
 - Before the keepers the top bar says "Tap to earn" instead of a rate nothing earned by itself.
+
+## Page changes and emulator crashes (1.6)
+
+- Full pages open with `CalmRoute`: the new page fades in and the one below is left alone. Android's standard change draws both through extra layers on every frame, which is slow over a living scene. Over the Sleepsea it also crashed the Android 11, 14 and 16 emulators nearly every time (QA finding 66).
+- The Android 7 emulator now and then crashes inside its own graphics driver (`libEGL_emulation.so`: its list of textures is changed by two threads at once). It did so in 1.5 (1 of 69 first starts) and 1.6 (3 of 69), always at the same place. Phones don't have that file, so `tool/apk_smoke.sh` reports it and only fails when it is more than about one start in ten, or when a crash is anywhere else.

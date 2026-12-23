@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../widgets/calm_route.dart';
 import '../../app/game_controller.dart';
 import '../../app/theme.dart';
 import '../../config/islands.dart';
@@ -24,7 +25,7 @@ class WorldMapPage extends ConsumerWidget {
 
   static Future<void> open(BuildContext context) =>
       Navigator.of(context)
-          .push(MaterialPageRoute<void>(builder: (_) => const WorldMapPage()));
+          .push(CalmRoute<void>(builder: (_) => const WorldMapPage()));
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {

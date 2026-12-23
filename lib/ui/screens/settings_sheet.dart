@@ -1,3 +1,4 @@
+import '../widgets/calm_route.dart';
 import '../home/ask_luma.dart';
 import '../home/chip_dismissals.dart';
 
@@ -320,7 +321,7 @@ class _SettingsSheetState extends ConsumerState<SettingsSheet> {
                 title: Txt('Credits', style: baloo(15)),
                 trailing: const Icon(Icons.chevron_right_rounded),
                 onTap: () => Navigator.of(context).push(
-                  MaterialPageRoute<void>(
+                  CalmRoute<void>(
                     builder: (_) => const UiZoom(child: CreditsScreen()),
                   ),
                 ),
