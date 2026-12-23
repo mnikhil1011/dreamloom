@@ -1,0 +1,60 @@
+[   10.859078] EXT4-fs (dm-0): re-mounted c87739a3-68b6-41b3-a743-d1dc7bcb5025 r/w.
+[   10.860830] pstore: Registered efi_pstore as persistent store backend
+[   10.861272] systemd[1]: Mounted sys-kernel-tracing.mount - Kernel Trace File System.
+[   10.863733] systemd[1]: modprobe@efi_pstore.service: Deactivated successfully.
+[   10.863834] systemd[1]: Finished modprobe@efi_pstore.service - Load Kernel Module efi_pstore.
+[   10.865075] systemd[1]: Mounted sys-fs-fuse-connections.mount - FUSE Control File System.
+[   10.866336] systemd[1]: Finished systemd-remount-fs.service - Remount Root and Kernel File Systems.
+[   10.869397] systemd[1]: Starting cloud-init-main.service - Cloud-init: Single Process...
+[   10.879704] systemd[1]: Starting configure-dm-snapshot-growpart.service - Configure cloud-init partition growth for COW root...
+[   10.882427] systemd[1]: systemd-hwdb-update.service - Rebuild Hardware Database skipped, unmet condition check ConditionNeedsUpdate=/etc
+[   10.882476] systemd[1]: systemd-pstore.service - Platform Persistent Storage Archival skipped, unmet condition check ConditionDirectoryNotEmpty=/sys/fs/pstore
+[   10.883251] systemd[1]: Starting systemd-random-seed.service - Load/Save OS Random Seed...
+[   10.887335] systemd[1]: systemd-tpm2-setup.service - TPM SRK Setup skipped, unmet condition check ConditionSecurity=measured-uki
+[   10.899506] systemd[1]: Finished systemd-modules-load.service - Load Kernel Modules.
+[   10.900364] systemd-journald[618]: Collecting audit messages is disabled.
+[   10.903354] systemd[1]: Starting systemd-sysctl.service - Apply Kernel Variables...
+[   10.904352] systemd[1]: Started systemd-journald.service - Journal Service.
+[   10.919982] systemd-journald[618]: Received client request to flush runtime journal.
+[   11.584420] vmclock AMZNC10C:00: vmclock0: registered miscdev
+[   11.600636] parport_pc 00:02: reported by Plug and Play ACPI
+[   11.640607] loop0: detected capacity change from 0 to 66584
+[   11.642986] loop1: detected capacity change from 0 to 151640
+[   11.688363] piix4_smbus 0000:00:01.3: SMBus base address uninitialized - upgrade BIOS or use force_addr=0xaddr
+[   11.776353] ppdev: user-space parallel port driver
+[   11.965703] intel_powerclamp: No package C-state available
+[   12.596481] EXT4-fs (nvme0n1p13): Supports (experimental) DIO atomic writes awu_min: 4096, awu_max: 4096
+[   12.617784] EXT4-fs (nvme0n1p13): mounted filesystem 107d57eb-2f54-4918-a454-757d733af39b r/w with ordered data mode. Quota mode: none.
+[   13.083360] audit: type=1400 audit(1798045939.041:2): apparmor="STATUS" operation="profile_load" profile="unconfined" name="Discord" pid=833 comm="apparmor_parser"
+[   13.083370] audit: type=1400 audit(1798045939.041:3): apparmor="STATUS" operation="profile_load" profile="unconfined" name=4D6F6E676F444220436F6D70617373 pid=834 comm="apparmor_parser"
+[   13.083372] audit: type=1400 audit(1798045939.041:4): apparmor="STATUS" operation="profile_load" profile="unconfined" name="1password" pid=832 comm="apparmor_parser"
+[   13.083374] audit: type=1400 audit(1798045939.041:5): apparmor="STATUS" operation="profile_load" profile="unconfined" name="QtWebEngineProcess" pid=835 comm="apparmor_parser"
+[   13.085283] audit: type=1400 audit(1798045939.043:6): apparmor="STATUS" operation="profile_load" profile="unconfined" name="balena-etcher" pid=839 comm="apparmor_parser"
+[   13.126357] audit: type=1400 audit(1798045939.084:7): apparmor="STATUS" operation="profile_load" profile="unconfined" name="babeld" pid=838 comm="apparmor_parser"
+[   13.126376] audit: type=1400 audit(1798045939.084:8): apparmor="STATUS" operation="profile_load" profile="unconfined" name="bfdd" pid=840 comm="apparmor_parser"
+[   13.126520] audit: type=1400 audit(1798045939.084:9): apparmor="STATUS" operation="profile_load" profile="unconfined" name="alsamixer" pid=837 comm="apparmor_parser"
+[   13.128104] audit: type=1400 audit(1798045939.086:10): apparmor="STATUS" operation="profile_load" profile="unconfined" name="buildah" pid=843 comm="apparmor_parser"
+[   13.128161] audit: type=1400 audit(1798045939.086:11): apparmor="STATUS" operation="profile_load" profile="unconfined" name="brave" pid=842 comm="apparmor_parser"
+[   14.772677] 8021q: 802.1Q VLAN Support v1.8
+[   14.839961] cfg80211: Loading compiled-in X.509 certificates for regulatory database
+[   14.840169] Loaded X.509 cert 'sforshee: 00b28ddf47aef9cea7'
+[   14.840258] Loaded X.509 cert 'wens: 61c038651aabdcf94bd0ac7ff06c7248db18c600'
+[   14.840715] faux_driver regulatory: Direct firmware load for regulatory.db failed with error -2
+[   14.840721] cfg80211: failed to load regulatory.db
+[   15.702714] systemd-fstab-generator[1064]: 'ephemeral0' is not a device path, ignoring x-systemd.device-timeout= option.
+[   15.976018] EXT4-fs (dm-0): resizing filesystem from 19370235 to 39031035 blocks
+[   16.300765] EXT4-fs (dm-0): resized filesystem to 39031035
+[   16.309821] ephemeral0: Can't lookup blockdev
+[   16.352290] systemd-fstab-generator[1152]: 'ephemeral0' is not a device path, ignoring x-systemd.device-timeout= option.
+[   16.823744] ephemeral0: Can't lookup blockdev
+[   17.137128] loop2: detected capacity change from 0 to 8
+[   17.538305] nvme nvme0: using unchecked data buffer
+[   18.060097] NET: Registered PF_QIPCRTR protocol family
+[   22.151930] systemd-fstab-generator[1761]: 'ephemeral0' is not a device path, ignoring x-systemd.device-timeout= option.
+[   22.416823] zram: Added device: zram0
+[   22.429567] zram0: detected capacity change from 0 to 6291456
+[   22.433731] Adding 3145724k swap on /dev/zram0.  Priority:-1 extents:1 across:3145724k SS
+[   25.417453] kauditd_printk_skb: 180 callbacks suppressed
+[   25.417458] audit: type=1400 audit(1798045952.766:192): apparmor="STATUS" operation="profile_load" profile="unconfined" name="docker-default" pid=1888 comm="apparmor_parser"
+[   25.764676] Initializing XFRM netlink socket
+[   25.806690] bridge: filtering via arp/ip/ip6tables is no longer available by default. Update your scripts to load br_netfilter if you need this.
