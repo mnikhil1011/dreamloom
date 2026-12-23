@@ -91,6 +91,10 @@ while [ "$(date +%s)" -lt "$end" ]; do
   adb exec-out screencap -p > "$OUT/cur.png"
   ring=$(python3 tool/qa/ring.py "$OUT/cur.png" || true)
   if [ -n "$ring" ]; then
+    # A little below-right of the centre: Luma floats in the first circle
+    # and catches centre taps until PR #25 lands.
+    rx=${ring% *}; ry=${ring#* }; off=$((40 * W / 1080))
+    ring="$((rx + off)) $((ry + off))"
     adb shell input tap $ring
     case " $rings " in *" ${ring// /,} "*) ;; *) rings="$rings ${ring// /,}"; log "  circle at $ring";; esac
     loom=$ring
