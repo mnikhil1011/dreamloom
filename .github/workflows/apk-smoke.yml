@@ -1,114 +1,50 @@
-# "Does the real APK open?" Installs the exact release-mode APK that would
-# be shipped on emulators at the oldest supported Android (7.0, API 24),
-# Android 11, 14, 15, 16 and 17 (API 30, 34, 35, 36, 37), launches it cold and
-# checks that the town
-# appears with no crash or ANR. Other workflows call this before they
-# publish anything; it can also be run by hand on any published test build.
+# Temporary: finds the commit that freezes the emulator. Publishes nothing.
 name: APK smoke
-
 on:
-  workflow_call:
-    inputs:
-      artifact:
-        description: Name of the uploaded artifact holding app-release.apk
-        type: string
-        required: true
-      apis:
-        description: JSON list of Android API levels to check
-        type: string
-        default: '[24, 30, 34, 35, 36, 37]'
   workflow_dispatch:
     inputs:
       tag:
-        description: Release tag whose APK to check, e.g. test-build-1
-        required: true
-      apis:
-        description: JSON list of Android API levels to check
-        default: '[24, 30, 34, 35, 36, 37]'
-
+        required: false
 permissions:
   contents: read
-
 jobs:
-  smoke:
+  bisect:
     runs-on: ubuntu-latest
-    timeout-minutes: 45
+    timeout-minutes: 40
     strategy:
       fail-fast: false
       matrix:
-        api: ${{ fromJSON(inputs.apis || '[24, 30, 34, 35, 36, 37]') }}
+        commit: [1dd03ff, 595b9fa, 01e5d46, f1c454f, 040432d, c4efb83, 7531d25, 7531d25-nointro]
     steps:
       - uses: actions/checkout@v5
-      - name: Get the APK from this run
-        if: inputs.artifact != ''
-        uses: actions/download-artifact@v5
-        with:
-          name: ${{ inputs.artifact }}
-          path: apk
-      - name: Get the APK from a release
-        if: inputs.artifact == ''
-        env:
-          GH_TOKEN: ${{ github.token }}
-        run: gh release download "${{ inputs.tag }}" --pattern '*.apk' --dir apk
-      - name: Name it
+        with: {fetch-depth: 0}
+      - name: Pick the commit
         run: |
-          mv "$(ls apk/*.apk | head -1)" app.apk
-          tool/check_apk.sh app.apk
-      - name: Free disk space for the emulator
+          cp tool/apk_smoke.sh /tmp/apk_smoke.sh
+          c=${{ matrix.commit }}
+          git checkout -q "${c%-nointro}"
+          case "$c" in *-nointro) git show f1c454f -- lib | git apply -R; git diff --stat;; esac
+      - uses: actions/setup-java@v5
+        with: {distribution: temurin, java-version: '21'}
+      - uses: subosito/flutter-action@v2
+        with: {channel: stable, flutter-version: '3.50.3', cache: true}
+      - name: Build
         run: |
-          sudo rm -rf /usr/share/dotnet /opt/ghc /usr/local/.ghcup /usr/share/swift \
-            /usr/local/share/powershell /usr/local/share/chromium /opt/hostedtoolcache/CodeQL
-      - name: Enable KVM for the emulator
+          for t in 1 2 3; do flutter build apk --release --target-platform android-x64 && break; sleep 60; done
+          cp build/app/outputs/flutter-apk/app-release.apk app.apk
+      - name: Free disk space
+        run: sudo rm -rf /usr/share/dotnet /opt/ghc /usr/local/.ghcup /usr/share/swift /opt/hostedtoolcache/CodeQL
+      - name: KVM
         run: |
           echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
           sudo udevadm control --reload-rules
           sudo udevadm trigger --name-match=kvm
-      # New Android versions sometimes ship images under another name
-      # (android-37.0) or target, or not at all yet. Pick the exact version
-      # if it exists; otherwise the newest one there is, with a warning.
-      - name: Pick the emulator image
-        id: img
-        run: |
-          want=${{ matrix.api }}
-          sdk="$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager"
-          list=$("$sdk" --list 2>/dev/null \
-            | grep -oE 'system-images;android-[0-9.]+;(google_apis|google_apis_playstore|default);x86_64' \
-            | sort -u)
-          pick() {
-            for v in "$1" "$1.0"; do
-              for t in google_apis google_apis_playstore default; do
-                if echo "$list" | grep -qx "system-images;android-$v;$t;x86_64"; then
-                  echo "$v $t"; return 0
-                fi
-              done
-            done
-            return 1
-          }
-          if found=$(pick "$want"); then
-            set -- $found
-          else
-            newest=$(echo "$list" | sed -E 's/.*android-([0-9.]+);.*/\1/' | sort -V | tail -1)
-            set -- $(pick "$newest")
-            echo "::warning::No Android API $want emulator image yet; checked API $1 instead"
-            echo "No Android API $want emulator image yet; checked API $1 ($2) instead." >> "$GITHUB_STEP_SUMMARY"
-          fi
-          echo "Using system-images;android-$1;$2;x86_64"
-          echo "api=$1" >> "$GITHUB_OUTPUT"
-          echo "target=$2" >> "$GITHUB_OUTPUT"
-      - name: Install, launch cold, check the town appears
-        uses: reactivecircus/android-emulator-runner@v2
+      - uses: reactivecircus/android-emulator-runner@v2
         with:
-          api-level: ${{ steps.img.outputs.api }}
+          api-level: 34
           arch: x86_64
-          target: ${{ steps.img.outputs.target }}
+          target: google_apis
           ram-size: 3072M
           disk-size: 4096M
           disable-animations: true
-          script: bash tool/apk_smoke.sh app.apk smoke-out
-      - name: Keep the logcat and screenshot
-        if: always()
-        uses: actions/upload-artifact@v5
-        with:
-          name: smoke-api${{ matrix.api }}
-          path: smoke-out
-          retention-days: 14
+          script: bash /tmp/apk_smoke.sh app.apk smoke-out
