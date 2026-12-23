@@ -1,0 +1,60 @@
+[    4.288555] hv_netvsc 000d3af8-8c8a-000d-3af8-8c8a000d3af8 eth0: VF registering: eth1
+[    4.288596] mlx5_core ee6f:00:02.0 eth1: joined to eth0
+[    4.294163] mlx5_core ee6f:00:02.0: MLX5E: StrdRq(1) RqSz(8) StrdSz(256) RxCqeCmprss(0 basic)
+[    4.312707] mlx5_core ee6f:00:02.0 enP61039s1: renamed from eth1
+[    4.340266] MACsec IEEE 802.1AE
+[    4.667866] workqueue: drm_fb_helper_damage_work hogged CPU for >10000us 4 times, consider switching to WQ_UNBOUND
+[    4.884867] workqueue: drm_fb_helper_damage_work hogged CPU for >10000us 5 times, consider switching to WQ_UNBOUND
+[    4.892028] EXT4-fs (sda13): mounted filesystem 6d3e3f86-10e7-45c6-88ba-6793d08183b0 r/w with ordered data mode. Quota mode: none.
+[    4.927769] hv_utils: KVP IC version 4.0
+[    5.011981] audit: type=1400 audit(1798046682.468:2): apparmor="STATUS" operation="profile_load" profile="unconfined" name="Discord" pid=482 comm="apparmor_parser"
+[    5.011991] audit: type=1400 audit(1798046682.468:3): apparmor="STATUS" operation="profile_load" profile="unconfined" name="QtWebEngineProcess" pid=484 comm="apparmor_parser"
+[    5.011995] audit: type=1400 audit(1798046682.469:4): apparmor="STATUS" operation="profile_load" profile="unconfined" name=4D6F6E676F444220436F6D70617373 pid=483 comm="apparmor_parser"
+[    5.012000] audit: type=1400 audit(1798046682.469:5): apparmor="STATUS" operation="profile_load" profile="unconfined" name="1password" pid=481 comm="apparmor_parser"
+[    5.012540] audit: type=1400 audit(1798046682.474:6): apparmor="STATUS" operation="profile_load" profile="unconfined" name="balena-etcher" pid=491 comm="apparmor_parser"
+[    5.016708] audit: type=1400 audit(1798046682.478:7): apparmor="STATUS" operation="profile_load" profile="unconfined" name="babeld" pid=490 comm="apparmor_parser"
+[    5.017279] audit: type=1400 audit(1798046682.479:8): apparmor="STATUS" operation="profile_load" profile="unconfined" name="bfdd" pid=495 comm="apparmor_parser"
+[    5.018270] audit: type=1400 audit(1798046682.480:9): apparmor="STATUS" operation="profile_load" profile="unconfined" name="alsamixer" pid=489 comm="apparmor_parser"
+[    5.022390] audit: type=1400 audit(1798046682.484:10): apparmor="STATUS" operation="profile_load" profile="unconfined" name="bgpd" pid=498 comm="apparmor_parser"
+[    5.224966] /dev/sr0: Can't lookup blockdev
+[    5.330343] mlx5_core ee6f:00:02.0 enP61039s1: Link up
+[    5.358714] hv_netvsc 000d3af8-8c8a-000d-3af8-8c8a000d3af8 eth0: Data path switched to VF: enP61039s1
+[    5.359872] mlx5_core ee6f:00:02.0 mlx5_0: Port: 1 Link ACTIVE
+[    5.379907] 8021q: 802.1Q VLAN Support v1.8
+[    5.433796] cfg80211: Loading compiled-in X.509 certificates for regulatory database
+[    5.434193] Loaded X.509 cert 'sforshee: 00b28ddf47aef9cea7'
+[    5.434407] Loaded X.509 cert 'wens: 61c038651aabdcf94bd0ac7ff06c7248db18c600'
+[    5.434493] faux_driver regulatory: Direct firmware load for regulatory.db failed with error -2
+[    5.434500] cfg80211: failed to load regulatory.db
+[    6.989100] hv_netvsc 000d3af8-8c8a-000d-3af8-8c8a000d3af8 eth0: Data path switched from VF: enP61039s1
+[    7.003993] mlx5_core ee6f:00:02.0 mlx5_0: Port: 1 Link DOWN
+[    7.684976] mlx5_core ee6f:00:02.0 enP61039s1: Link up
+[    7.700053] hv_netvsc 000d3af8-8c8a-000d-3af8-8c8a000d3af8 eth0: Data path switched to VF: enP61039s1
+[    7.701131] mlx5_core ee6f:00:02.0 mlx5_0: Port: 1 Link ACTIVE
+[    8.364847] EXT4-fs (sda1): resizing filesystem from 19370235 to 39031035 blocks
+[    8.502937] EXT4-fs (sda1): resized filesystem to 39031035
+[    8.516269] ephemeral0: Can't lookup blockdev
+[    8.578452] systemd-fstab-generator[1070]: 'ephemeral0' is not a device path, ignoring x-systemd.device-timeout= option.
+[    9.340888] kauditd_printk_skb: 175 callbacks suppressed
+[    9.340894] audit: type=1400 audit(1798046686.802:186): apparmor="DENIED" operation="sendmsg" class="file" profile="systemd-detect-virt" name="/att/systemd-detect-virt/run/systemd/journal/socket" pid=1248 comm="systemd-detect-" requested_mask="w" denied_mask="w" fsuid=0 ouid=0
+[    9.340974] audit: type=1400 audit(1798046686.803:187): apparmor="DENIED" operation="capable" class="cap" profile="systemd-detect-virt" pid=1248 comm="systemd-detect-" capability=38  capname="perfmon"
+[    9.341058] audit: type=1400 audit(1798046686.803:188): apparmor="DENIED" operation="sendmsg" class="file" profile="systemd-detect-virt" name="/att/systemd-detect-virt/run/systemd/notify" pid=1248 comm="systemd-detect-" requested_mask="w" denied_mask="w" fsuid=0 ouid=0
+[    9.366824] audit: type=1400 audit(1798046686.828:189): apparmor="STATUS" operation="profile_replace" info="same as current profile, skipping" profile="unconfined" name="rsyslogd" pid=1217 comm="apparmor_parser"
+[    9.534173] loop0: detected capacity change from 0 to 8
+[    9.722306] ephemeral0: Can't lookup blockdev
+[    9.803377] NET: Registered PF_QIPCRTR protocol family
+[   10.018908] audit: type=1400 audit(1798046687.480:190): apparmor="STATUS" operation="profile_replace" info="same as current profile, skipping" profile="unconfined" name="/usr/lib/snapd/snap-confine" pid=1402 comm="apparmor_parser"
+[   10.295559] audit: type=1400 audit(1798046687.757:191): apparmor="STATUS" operation="profile_load" profile="unconfined" name="docker-default" pid=1577 comm="apparmor_parser"
+[   10.687885] Initializing XFRM netlink socket
+[   10.716948] bridge: filtering via arp/ip/ip6tables is no longer available by default. Update your scripts to load br_netfilter if you need this.
+[   11.302534] systemd-fstab-generator[1925]: 'ephemeral0' is not a device path, ignoring x-systemd.device-timeout= option.
+[   12.068714] systemd-fstab-generator[2071]: 'ephemeral0' is not a device path, ignoring x-systemd.device-timeout= option.
+[   12.485355] Adding 3145724k swap on /swapfile.  Priority:-1 extents:17 across:154894336k 
+[   14.617858] workqueue: drm_fb_helper_damage_work hogged CPU for >10000us 7 times, consider switching to WQ_UNBOUND
+[   48.909998] hv_balloon: Max. dynamic memory size: 16384 MB
+[   99.625030] kvm: kvm [2876]: vcpu0, guest rIP: 0xffffffffb618a78f Unhandled WRMSR(0xc0010007) = 0xffff
+[  182.773514] hrtimer: interrupt took 18066 ns
+[  661.112040] audit: type=1400 audit(1798047338.567:192): apparmor="DENIED" operation="open" class="file" profile="who" name="/etc/nsswitch.conf" pid=7774 comm="who" requested_mask="r" denied_mask="r" fsuid=0 ouid=0
+[  661.112072] audit: type=1400 audit(1798047338.568:193): apparmor="DENIED" operation="open" class="file" profile="who" name="/etc/passwd" pid=7774 comm="who" requested_mask="r" denied_mask="r" fsuid=0 ouid=0
+[  661.261979] audit: type=1400 audit(1798047338.717:194): apparmor="DENIED" operation="open" class="file" profile="who" name="/etc/nsswitch.conf" pid=7779 comm="who" requested_mask="r" denied_mask="r" fsuid=0 ouid=0
+[  661.262000] audit: type=1400 audit(1798047338.717:195): apparmor="DENIED" operation="open" class="file" profile="who" name="/etc/passwd" pid=7779 comm="who" requested_mask="r" denied_mask="r" fsuid=0 ouid=0
