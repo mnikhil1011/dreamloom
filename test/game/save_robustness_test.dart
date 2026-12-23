@@ -9,8 +9,11 @@ import 'package:dreamloom/core/clock.dart';
 import 'package:dreamloom/game/engine/engine.dart';
 import 'package:dreamloom/config/islands.dart';
 import 'package:dreamloom/game/model/game_state.dart';
+import 'package:dreamloom/config/dunes.dart';
 import 'package:dreamloom/config/stargarden.dart';
+import 'package:dreamloom/game/engine/dunes.dart';
 import 'package:dreamloom/game/engine/stargarden.dart';
+import 'package:dreamloom/game/model/dunes_state.dart';
 import 'package:dreamloom/game/model/garden_state.dart';
 import 'package:dreamloom/game/model/islands_state.dart';
 import 'package:dreamloom/services/save_service.dart';
@@ -95,6 +98,7 @@ GameState _rich() => gameWithLooms(level: 40, helpers: true).copyWith(
     visited: {IslandId.sleepsea},
     place: IslandId.sleepsea,
     garden: _garden,
+    dunes: _dunes,
   ),
   companions: const CompanionsState(
     levels: {'puddlemoth': 2, 'boo_hum': 1},
@@ -155,7 +159,55 @@ const GardenState _garden = GardenState(
   moths: 4,
   visitMs: 8,
   starLooms: 2,
+  sand: 3,
   goal: 5,
+);
+
+/// The Dunes with every field set.
+const DunesState _dunes = DunesState(
+  startedMs: 5,
+  sand: 900,
+  lifetimeSand: 4000,
+  sleep: 12,
+  lifetimeSleep: 30,
+  opened: {0, 1, 2, 3},
+  emptied: {0: 6, 1: 6},
+  caravans: [
+    Caravan(
+      a: 0,
+      b: 1,
+      startMs: 6,
+      tripMs: 90000,
+      load: DuneLoad(sand: 5, sleep: 1, loads: 1, mixed: 1),
+      yard: DuneLoad(sand: 9, loads: 2, goods: {Good.tea: 2}),
+    ),
+    Caravan(a: 2, b: 3),
+  ],
+  levels: {DuneUpgrade.caravans: 1, DuneUpgrade.masters: 1},
+  sleepers: 4,
+  bank: 12.5,
+  flips: 2,
+  contracts: [
+    DuneContract(seq: 1, good: Good.tea, need: 3, startMs: 7, have: 1),
+    null,
+    null,
+  ],
+  contractSeq: 4,
+  contractsDone: 1,
+  week: 1,
+  weekHave: 3,
+  weekPaid: true,
+  letters: 1,
+  loads: 11,
+  handTrips: 5,
+  mixed: 4,
+  finds: 2,
+  stormSeen: 3,
+  cratesUsed: 1,
+  crateMs: 8,
+  awake: true,
+  wishes: 1,
+  goal: 6,
 );
 
 /// Every number anywhere in [v] (a JSON-like tree).
@@ -249,6 +301,17 @@ void _play(GameState s, DateTime now) {
   g = GardenRules.placeAll(GardenRules.mistAll(g, now), 0);
   g = GardenRules.cross(g, 0, 12, now);
   g = GardenRules.sendRun(GardenRules.greet(g, now), 60, now);
+  g = DunesRules.sellAll(DunesRules.dig(g, now), now);
+  for (final u in DuneUpgrade.values) {
+    g = DunesRules.buy(g, u);
+  }
+  for (final l in Lull.values) {
+    g = DunesRules.spread(g, l, now);
+  }
+  g = DunesRules.send(g, 0, 1, now);
+  g = DunesRules.claimWeek(DunesRules.claimContract(g, 0, now), now);
+  g = DunesRules.wish(DunesRules.wake(g));
+  g = DunesRules.flip(g, null, now).state;
   g = Engine.dawn(g, now);
   Engine.tick(g, 1, now, rng);
   encodeSave(g);

@@ -4,6 +4,7 @@ library;
 import 'dart:convert';
 import 'dart:math' as math;
 
+import '../../config/dunes.dart';
 import '../../config/sleepsea.dart';
 import 'content_state.dart';
 
@@ -26,6 +27,13 @@ class CrewTrip {
     'minutes': minutes,
     'layer': layer,
   };
+
+  /// The same trip, begun [ms] sooner.
+  CrewTrip earlier(int ms) => CrewTrip(
+    startMs: math.max(0, startMs - ms),
+    minutes: minutes,
+    layer: layer,
+  );
 
   static CrewTrip? fromJson(Object? v) {
     if (v is! Map) return null;
@@ -65,6 +73,7 @@ class SeaState {
     this.whales = 0,
     this.boost = 1,
     this.starlight = 0,
+    this.sand = 0,
   });
 
   static const List<int> _none = [0, 0, 0, 0, 0, 0];
@@ -125,6 +134,9 @@ class SeaState {
   /// Starlight in the Bell's lamp, bought with the Stargarden's starfruit.
   final int starlight;
 
+  /// Sleep sand from the Dunes, spread over the coral.
+  final int sand;
+
   int level(SeaUpgrade u) => levels[u] ?? 0;
   int get plantedCount => planted.fold(0, (a, b) => a + b);
   int get bagCount => pearls.fold(0, (a, b) => a + b);
@@ -153,6 +165,7 @@ class SeaState {
     int? whales,
     double? boost,
     int? starlight,
+    int? sand,
   }) => SeaState(
     lastMs: lastMs ?? this.lastMs,
     deepglow: deepglow ?? this.deepglow,
@@ -177,6 +190,7 @@ class SeaState {
     whales: whales ?? this.whales,
     boost: boost ?? this.boost,
     starlight: starlight ?? this.starlight,
+    sand: sand ?? this.sand,
   );
 
   @override
@@ -219,6 +233,7 @@ class SeaState {
     'whales': whales,
     'boost': boost,
     'starlight': starlight,
+    'sand': sand,
   };
 
   /// Anything damaged or out of range falls back to a safe value.
@@ -285,6 +300,7 @@ class SeaState {
       whales: readCount(json['whales']),
       boost: readDouble(json['boost'], 1).clamp(1.0, 1000.0),
       starlight: readIntIn(json['starlight'], 0, Sleepsea.starlightMax),
+      sand: readIntIn(json['sand'], 0, Dunes.lulls[Lull.coral]!.max),
     );
   }
 }

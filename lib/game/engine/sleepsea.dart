@@ -10,6 +10,7 @@ import 'dive.dart';
 import 'helper_cards.dart';
 import 'rewards.dart';
 import 'seeded.dart';
+import 'dunes.dart';
 import 'stargarden.dart';
 
 /// The Sleepsea's rules (1.6). It runs on the clock, not on ticks: the
@@ -103,7 +104,7 @@ abstract final class SeaRules {
   static GameState tick(GameState g, DateTime now) {
     var next = advance(g, now);
     if (!open(next)) return next;
-    final boost = GardenRules.seaBonus(next);
+    final boost = GardenRules.seaBonus(next) * DunesRules.seaBonus(next);
     if (of(next).boost != boost) {
       next = _with(next, of(next).copyWith(boost: boost));
     }

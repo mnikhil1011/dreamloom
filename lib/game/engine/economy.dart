@@ -4,6 +4,7 @@ import '../../config/balance.dart';
 import '../../config/moon_tree.dart';
 import '../../core/number_format.dart';
 import '../model/game_state.dart';
+import 'dunes.dart';
 import 'helper_cards.dart';
 import 'lucid_moments.dart';
 import 'perks.dart';
@@ -115,6 +116,7 @@ abstract final class Economy {
     m *= Perks.value(s, PerkEffect.incomeMult);
     m *= Perks.value(s, PerkEffect.townIncomeMult, param: s.town);
     m *= SeaRules.townBonus(s) * GardenRules.townBonus(s);
+    m *= DunesRules.townBonus(s);
     if (boosted) m *= Balance.boostMultiplier;
     return m;
   }

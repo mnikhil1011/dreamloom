@@ -4,6 +4,7 @@ library;
 import 'dart:convert';
 import 'dart:math' as math;
 
+import '../../config/dunes.dart';
 import '../../config/stargarden.dart';
 import 'content_state.dart';
 
@@ -144,6 +145,7 @@ class GardenState {
     this.moths = 0,
     this.visitMs = 0,
     this.starLooms = 0,
+    this.sand = 0,
     this.goal = 0,
   });
 
@@ -181,6 +183,9 @@ class GardenState {
   /// Star looms in the town, bought with starfruit.
   final int starLooms;
 
+  /// Sleep sand from the Dunes, spread over the beds.
+  final int sand;
+
   /// The next first-days goal (see GardenGoals).
   final int goal;
 
@@ -209,6 +214,7 @@ class GardenState {
     int? moths,
     int? visitMs,
     int? starLooms,
+    int? sand,
     int? goal,
   }) => GardenState(
     startedMs: startedMs ?? this.startedMs,
@@ -230,6 +236,7 @@ class GardenState {
     moths: moths ?? this.moths,
     visitMs: visitMs ?? this.visitMs,
     starLooms: starLooms ?? this.starLooms,
+    sand: sand ?? this.sand,
     goal: goal ?? this.goal,
   );
 
@@ -280,6 +287,7 @@ class GardenState {
     'moths': moths,
     'visitMs': visitMs,
     'starLooms': starLooms,
+    'sand': sand,
     'goal': goal,
   };
 
@@ -342,6 +350,7 @@ class GardenState {
       moths: readCount(json['moths']),
       visitMs: readCount(json['visitMs']),
       starLooms: readIntIn(json['starLooms'], 0, Stargarden.starLoomMax),
+      sand: readIntIn(json['sand'], 0, Dunes.lulls[Lull.crops]!.max),
       goal: readCount(json['goal']),
     );
   }

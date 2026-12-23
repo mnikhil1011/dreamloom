@@ -14,6 +14,7 @@ import 'achievements.dart';
 import 'commissions.dart';
 import 'companions.dart';
 import 'dream_jar.dart';
+import 'dunes.dart';
 import 'economy.dart';
 import 'events.dart';
 import 'helper_cards.dart';
@@ -230,6 +231,7 @@ abstract final class Engine {
     );
     next = EventRules.tick(next, dt, now);
     next = GardenRules.advance(SeaRules.tick(next, now), now);
+    next = DunesRules.advance(DunesRules.play(next, dt), now);
     return _checkTutorial(next, now);
   }
 
@@ -678,13 +680,9 @@ abstract final class Engine {
     if (w != null) {
       next = next.withStation(StationId.well, next.well.copyWith(stock: w));
     }
-    return GardenRules.advance(
-      SeaRules.advance(
-        StationRules.finishResearch(UnlockRules.update(next), now),
-        now,
-      ),
-      now,
-    );
+    next = StationRules.finishResearch(UnlockRules.update(next), now);
+    next = GardenRules.advance(SeaRules.advance(next, now), now);
+    return DunesRules.advance(DunesRules.away(next, report.awaySeconds), now);
   }
 
   /// The integral of the time-varying multipliers (boost, lucid bonus,

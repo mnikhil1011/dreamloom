@@ -3,6 +3,7 @@
 /// to [Islands.station], then by a ride of its own.
 library;
 
+import 'dunes.dart';
 import 'sleepsea.dart';
 import 'stargarden.dart';
 
@@ -134,5 +135,5 @@ abstract final class Islands {
 
   /// Whether [id] is the card of someone who works on an island.
   static bool isCrew(String id) =>
-      Sleepsea.isCrew(id) || Stargarden.isGardener(id);
+      Sleepsea.isCrew(id) || Stargarden.isGardener(id) || Dunes.isCrew(id);
 }

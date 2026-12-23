@@ -3,6 +3,7 @@ library;
 
 import '../../config/islands.dart';
 import 'content_state.dart';
+import 'dunes_state.dart';
 import 'garden_state.dart';
 import 'sea_state.dart';
 
@@ -14,6 +15,7 @@ class IslandsState {
     this.place,
     this.sea = const SeaState(),
     this.garden = const GardenState(),
+    this.dunes = const DunesState(),
   });
 
   /// The wrecked Dream Boat on the town's shore is seaworthy again.
@@ -34,6 +36,9 @@ class IslandsState {
   /// The Stargarden.
   final GardenState garden;
 
+  /// The Hourglass Dunes.
+  final DunesState dunes;
+
   IslandsState copyWith({
     bool? boatRepaired,
     bool? bottleRead,
@@ -42,6 +47,7 @@ class IslandsState {
     bool toTown = false,
     SeaState? sea,
     GardenState? garden,
+    DunesState? dunes,
   }) => IslandsState(
     boatRepaired: boatRepaired ?? this.boatRepaired,
     bottleRead: bottleRead ?? this.bottleRead,
@@ -49,6 +55,7 @@ class IslandsState {
     place: toTown ? null : place ?? this.place,
     sea: sea ?? this.sea,
     garden: garden ?? this.garden,
+    dunes: dunes ?? this.dunes,
   );
 
   Map<String, Object?> toJson() => {
@@ -61,6 +68,7 @@ class IslandsState {
     'place': place?.name,
     'sea': sea.toJson(),
     'garden': garden.toJson(),
+    'dunes': dunes.toJson(),
   };
 
   factory IslandsState.fromJson(Map<String, Object?> json) {
@@ -80,6 +88,7 @@ class IslandsState {
       place: visited.contains(place) ? place : null,
       sea: SeaState.fromJson(readMap(json['sea'])),
       garden: GardenState.fromJson(readMap(json['garden'])),
+      dunes: DunesState.fromJson(readMap(json['dunes'])),
     );
   }
 
@@ -91,6 +100,7 @@ class IslandsState {
       other.place == place &&
       other.sea == sea &&
       other.garden == garden &&
+      other.dunes == dunes &&
       other.visited.length == visited.length &&
       other.visited.containsAll(visited);
 
@@ -101,6 +111,7 @@ class IslandsState {
     place,
     sea,
     garden,
+    dunes,
     Object.hashAllUnordered(visited),
   );
 }

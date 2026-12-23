@@ -2,6 +2,7 @@ import 'dart:math' as math;
 
 import '../../config/balance.dart';
 import '../../config/content.dart';
+import '../../config/dunes.dart';
 import '../../config/islands.dart';
 import '../../config/sleepsea.dart';
 import '../../config/stargarden.dart';
@@ -100,6 +101,7 @@ abstract final class GardenRules {
   static int growMs(GardenState s, int plot, int kind) {
     var f = 1 - Stargarden.giftOf(SkyGift.grow) * _gifts(s, SkyGift.grow);
     f *= 1 - Stargarden.puffkinStep * friendLevel(s, 1);
+    f *= 1 - Dunes.cropsLull * s.sand;
     if (rained(s, plot)) f *= 1 - mistCut(s);
     return (Stargarden.minutesOf(kind) * 60000 * f).round();
   }
