@@ -2,7 +2,7 @@
 // Dreamloom 3D sprite renderer.
 //
 //   node tool/render3d/render.js sprites [filter]   render sprite specs (sprites.js) to assets/3d/sprites/
-//   node tool/render3d/render.js webp               pack every sprite PNG to WebP in assets/3d/webp/
+//   node tool/render3d/render.js webp [filter]      pack sprite PNGs to WebP in assets/3d/webp/
 //   node tool/render3d/render.js mock [name]        composite docs/art3d/mock_*.png (village|harbour|loomworks|map)
 //   node tool/render3d/render.js contact <regex>    contact sheet of raw source models (survey aid)
 //   node tool/render3d/render.js all                sprites + webp + every mock-up
@@ -52,7 +52,7 @@ async function withPage(fn, viewport = { width: 1080, height: 2400 }) {
 
 async function renderSprites(filter) {
   const { SPRITES } = require('./sprites.js');
-  const set13 = filter === '@13' ? new Set(require('./specs13.js').SPRITES.map(s => s.name)) : null;
+  const set13 = /^@1[36]$/.test(filter || '') ? new Set(require(`./specs${filter.slice(1)}.js`).SPRITES.map(s => s.name)) : null;
   const list = SPRITES.filter(s => set13 ? set13.has(s.name) : (!filter || new RegExp(filter).test(s.name)));
   const manPath = path.join(OUT, 'manifest.json');
   const manifest = fs.existsSync(manPath) ? JSON.parse(fs.readFileSync(manPath, 'utf8')) : {};
@@ -79,9 +79,10 @@ async function renderSprites(filter) {
 }
 
 // Encode PNGs as WebP with Chromium's encoder (keeps alpha), no extra deps.
-async function packWebp() {
+async function packWebp(only) {
   const files = [];
   (function walk(d) { for (const f of fs.readdirSync(d)) { const p = path.join(d, f); if (fs.statSync(p).isDirectory()) walk(p); else if (f.endsWith('.png') && !f.endsWith('_cells.png')) files.push(p); } })(OUT);
+  if (only) files.splice(0, files.length, ...files.filter(f => new RegExp(only).test(path.relative(OUT, f))));
   let total = 0, totalPng = 0;
   await withPage(async (page, base) => {
     await page.goto(base + '/tool/render3d/scene.html');
@@ -235,7 +236,7 @@ async function story() {
 (async () => {
   const [cmd = 'all', arg] = process.argv.slice(2);
   if (cmd === 'sprites') await renderSprites(arg);
-  else if (cmd === 'webp') await packWebp();
+  else if (cmd === 'webp') await packWebp(arg);
   else if (cmd === 'mock') { for (const t of (arg ? [arg] : ['village', 'harbour', 'loomworks', 'map'])) await mock(t); }
   else if (cmd === 'story') await story();
   else if (cmd === 'look') await look(arg, process.argv[4]);

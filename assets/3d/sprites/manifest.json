@@ -6335,5 +6335,213 @@
   "glow": true,
   "roof": false,
   "group": "prop"
+ },
+ "dream_boat": {
+  "file": "islands/dream_boat.png",
+  "w": 526,
+  "h": 569,
+  "anchor": [
+   263,
+   547
+  ],
+  "ppu": 240,
+  "glow": true,
+  "roof": false,
+  "group": "islands"
+ },
+ "dream_boat_wreck": {
+  "file": "islands/dream_boat_wreck.png",
+  "w": 538,
+  "h": 425,
+  "anchor": [
+   238,
+   324
+  ],
+  "ppu": 240,
+  "glow": true,
+  "roof": false,
+  "group": "islands"
+ },
+ "drift_station": {
+  "file": "islands/drift_station.png",
+  "w": 860,
+  "h": 1051,
+  "anchor": [
+   436,
+   818
+  ],
+  "ppu": 240,
+  "glow": true,
+  "roof": false,
+  "group": "islands"
+ },
+ "nautilus_bell_1": {
+  "file": "islands/nautilus_bell_1.png",
+  "w": 306,
+  "h": 450,
+  "anchor": [
+   153,
+   383
+  ],
+  "ppu": 240,
+  "glow": true,
+  "roof": false,
+  "group": "islands"
+ },
+ "nautilus_bell_2": {
+  "file": "islands/nautilus_bell_2.png",
+  "w": 306,
+  "h": 450,
+  "anchor": [
+   153,
+   383
+  ],
+  "ppu": 240,
+  "glow": true,
+  "roof": false,
+  "group": "islands"
+ },
+ "nautilus_bell_3": {
+  "file": "islands/nautilus_bell_3.png",
+  "w": 306,
+  "h": 450,
+  "anchor": [
+   153,
+   383
+  ],
+  "ppu": 240,
+  "glow": true,
+  "roof": false,
+  "group": "islands"
+ },
+ "mossback": {
+  "file": "islands/mossback.png",
+  "w": 311,
+  "h": 353,
+  "anchor": [
+   150,
+   305
+  ],
+  "ppu": 240,
+  "glow": true,
+  "roof": false,
+  "group": "islands"
+ },
+ "mossback_nod": {
+  "file": "islands/mossback_nod.png",
+  "w": 311,
+  "h": 355,
+  "anchor": [
+   150,
+   307
+  ],
+  "ppu": 240,
+  "glow": true,
+  "roof": false,
+  "group": "islands"
+ },
+ "bottle_note": {
+  "file": "islands/bottle_note.png",
+  "w": 236,
+  "h": 148,
+  "anchor": [
+   118,
+   95
+  ],
+  "ppu": 240,
+  "glow": true,
+  "roof": false,
+  "group": "islands"
+ },
+ "flying_fish": {
+  "file": "islands/flying_fish.png",
+  "w": 197,
+  "h": 153,
+  "anchor": [
+   124,
+   155
+  ],
+  "ppu": 240,
+  "glow": true,
+  "roof": false,
+  "group": "islands"
+ },
+ "map_town": {
+  "file": "islands/map_town.png",
+  "w": 336,
+  "h": 278,
+  "anchor": [
+   170,
+   184
+  ],
+  "ppu": 100,
+  "glow": true,
+  "roof": false,
+  "group": "islands"
+ },
+ "map_sleepsea": {
+  "file": "islands/map_sleepsea.png",
+  "w": 336,
+  "h": 230,
+  "anchor": [
+   170,
+   136
+  ],
+  "ppu": 100,
+  "glow": true,
+  "roof": false,
+  "group": "islands"
+ },
+ "map_stargarden": {
+  "file": "islands/map_stargarden.png",
+  "w": 294,
+  "h": 214,
+  "anchor": [
+   144,
+   132
+  ],
+  "ppu": 100,
+  "glow": true,
+  "roof": false,
+  "group": "islands"
+ },
+ "map_dunes": {
+  "file": "islands/map_dunes.png",
+  "w": 336,
+  "h": 287,
+  "anchor": [
+   170,
+   193
+  ],
+  "ppu": 100,
+  "glow": true,
+  "roof": false,
+  "group": "islands"
+ },
+ "cove_wreck": {
+  "file": "islands/cove_wreck.png",
+  "w": 803,
+  "h": 517,
+  "anchor": [
+   402,
+   317
+  ],
+  "ppu": 200,
+  "glow": true,
+  "roof": false,
+  "group": "islands"
+ },
+ "cove_pier": {
+  "file": "islands/cove_pier.png",
+  "w": 802,
+  "h": 600,
+  "anchor": [
+   401,
+   400
+  ],
+  "ppu": 200,
+  "glow": true,
+  "roof": false,
+  "group": "islands"
  }
 }

@@ -32,6 +32,8 @@ jobs:
         run: flutter analyze
       - name: Tests with coverage
         run: flutter test --coverage
+      - name: The testers' menu (only in the test APK)
+        run: flutter test test/tester_menu_test.dart --dart-define=TEST_TOOLS=true
       - name: Engine coverage at least 90%
         run: dart run tool/check_coverage.dart coverage/lcov.info lib/game/ 90
       - name: Balance simulator

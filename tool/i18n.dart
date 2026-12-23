@@ -58,7 +58,12 @@ const _notShownNames = {
 };
 
 /// Folders with no player-facing text.
-const _skipFiles = ['/services/real/', '/ui/world/sprite', '/firebase'];
+const _skipFiles = [
+  '/services/real/',
+  '/ui/world/sprite',
+  '/ui/testers/',
+  '/firebase',
+];
 
 /// The sorted texts of the whole game.
 List<String> gameTexts([String root = 'lib']) {

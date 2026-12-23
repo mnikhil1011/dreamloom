@@ -2,8 +2,10 @@ import '../../config/balance.dart';
 import '../../config/collections.dart';
 import '../../config/moon_tree.dart';
 import '../../config/stations.dart';
+import '../../config/test_tools.dart';
 import '../../config/towns.dart';
 import 'content_state.dart';
+import 'islands_state.dart';
 import 'extras_state.dart';
 import 'station_state.dart';
 
@@ -862,6 +864,8 @@ class GameState {
     this.moments = const MomentBoard(),
     Map<String, MinigameState>? minigames,
     this.companions = const CompanionsState(),
+    this.islands = const IslandsState(),
+    this.testSkipDays = 0,
   }) : minigames = minigames ?? const {},
        stations = stations ?? _emptyStations,
        unlocked = unlocked ?? const {},
@@ -1034,6 +1038,12 @@ class GameState {
   /// Companions and nightmare essence.
   final CompanionsState companions;
 
+  /// The islands beyond the town (1.6); Dawn leaves them alone.
+  final IslandsState islands;
+
+  /// Days a tester skipped ahead (TestTools); always 0 in the store build.
+  final int testSkipDays;
+
   MinigameState minigame(String id) => minigames[id] ?? const MinigameState();
 
   StationState station(StationId id) => stations[id] ?? const StationState();
@@ -1109,6 +1119,8 @@ class GameState {
     MomentBoard? moments,
     Map<String, MinigameState>? minigames,
     CompanionsState? companions,
+    IslandsState? islands,
+    int? testSkipDays,
   }) => GameState(
     schemaVersion: schemaVersion ?? this.schemaVersion,
     looms: looms ?? this.looms,
@@ -1171,6 +1183,8 @@ class GameState {
     moments: moments ?? this.moments,
     minigames: minigames ?? this.minigames,
     companions: companions ?? this.companions,
+    islands: islands ?? this.islands,
+    testSkipDays: testSkipDays ?? this.testSkipDays,
   );
 
   /// Returns a copy with station [id] replaced.
@@ -1250,6 +1264,8 @@ class GameState {
     'moments': moments.toJson(),
     'minigames': {for (final e in minigames.entries) e.key: e.value.toJson()},
     'companions': companions.toJson(),
+    'islands': islands.toJson(),
+    if (testSkipDays > 0) 'testSkipDays': testSkipDays,
   };
 
   /// Reads a save already migrated to [currentSchemaVersion]. Missing or
@@ -1366,6 +1382,10 @@ class GameState {
       moments: MomentBoard.fromJson(sub('moments')),
       minigames: readMinigames(json['minigames']),
       companions: CompanionsState.fromJson(sub('companions')),
+      islands: IslandsState.fromJson(sub('islands')),
+      testSkipDays: TestTools.enabled
+          ? readIntIn(json['testSkipDays'], 0, TestTools.maxSkipDays)
+          : 0,
     );
   }
 }

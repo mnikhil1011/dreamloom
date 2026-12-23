@@ -11,6 +11,7 @@ import '../config/content.dart';
 import '../config/events.dart';
 import '../config/moon_tree.dart';
 import '../config/stations.dart';
+import '../config/test_tools.dart';
 import '../config/towns.dart';
 import '../game/engine/economy.dart';
 import '../game/engine/engine.dart';
@@ -258,7 +259,15 @@ class GameController extends Notifier<AppModel> {
   }
 
   GameState get game => state.game!;
-  DateTime get _now => _s.clock.now();
+  int _skipped = 0;
+
+  DateTime get _now {
+    final now = _s.clock.now();
+    // A tester's skipped days (never in the store build).
+    return TestTools.enabled && _skipped > 0
+        ? now.add(Duration(days: _skipped))
+        : now;
+  }
 
   /// The injected clock's time; widgets use this rather than
   /// DateTime.now() so tests can control time.
@@ -275,7 +284,7 @@ class GameController extends Notifier<AppModel> {
   Future<void> start() async {
     if (_started) return;
     _started = true;
-    final now = _now;
+    var now = _now;
     LoadResult result;
     try {
       result = await _s.save.load();
@@ -287,6 +296,10 @@ class GameController extends Notifier<AppModel> {
       unawaited(_s.analytics.recordError(e, null, reason: 'save_load'));
     }
     var g = result.state ?? GameState.initial(now.millisecondsSinceEpoch);
+    state = state.copyWith(game: g);
+    // Read again: a tester's skipped days come with the save.
+    _skipped = g.testSkipDays;
+    now = _now;
     g = Engine.rollAdDay(g, now);
     state = state.copyWith(game: g);
     _applyAudio(g.settings);
@@ -459,7 +472,16 @@ class GameController extends Notifier<AppModel> {
     _set(Engine.touch(game, _now));
     final plan = Nudges.plan(_gameToSave, _now);
     _set(game.copyWith(nudgeTimes: Nudges.remember(game, _now, plan)));
-    unawaited(_s.nudges.schedule(plan));
+    final skip = Duration(days: game.testSkipDays);
+    unawaited(
+      _s.nudges.schedule([
+        // Android's clock knows nothing of a tester's skipped days.
+        for (final n in plan)
+          skip == Duration.zero
+              ? n
+              : Nudge(n.kind, n.at.subtract(skip), n.title, n.body),
+      ]),
+    );
     await _save();
     // Keep the cloud copy fresh when the player leaves.
     final save = _s.save;
@@ -478,6 +500,39 @@ class GameController extends Notifier<AppModel> {
     _startTicker();
     if (_chestReady()) state = state.copyWith(showChest: true);
     unawaited(syncInvites());
+  }
+
+  /// Testers only: jumps [days] ahead, as if the phone had been put away
+  /// that long. Everything that waits for a day or an hour moves on.
+  Future<void> skipDays(int days) async {
+    if (!TestTools.enabled || !state.loaded || days <= 0) return;
+    _set(Engine.touch(game, _now));
+    _set(
+      game.copyWith(
+        testSkipDays: math.min(TestTools.maxSkipDays, game.testSkipDays + days),
+      ),
+    );
+    _skipped = game.testSkipDays;
+    onResume();
+    await _save();
+  }
+
+  /// Testers only: [n] more Dawns' worth of progress, without the wait.
+  Future<void> skipDawns(int n) async {
+    if (!TestTools.enabled || !state.loaded) return;
+    for (var i = 0; i < n; i++) {
+      var g = game;
+      while (!Economy.canDawn(g)) {
+        final earned = math.max(1e6, g.runEarned * 2);
+        g = g.copyWith(
+          runEarned: earned,
+          totalEarned: math.max(g.totalEarned, earned),
+        );
+      }
+      _set(g);
+      _set(Engine.dawn(game, _now));
+    }
+    await _save();
   }
 
   /// Back in the game: drop what was planned, keep what was shown.
@@ -2065,6 +2120,7 @@ class GameController extends Notifier<AppModel> {
   Future<void> deleteSave() async {
     // Switch to the new game first: an autosave that runs while the files
     // are being deleted must not write the old town back.
+    _skipped = 0;
     final fresh = GameState.initial(_now.millisecondsSinceEpoch);
     _stashedEvent = null;
     _eventOffset = Duration.zero;
