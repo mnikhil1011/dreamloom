@@ -755,3 +755,6 @@ It is numbered 1.4.1 (versionCode 10401) because Android only installs an update
 - No schema change. test/fixtures/saves/save_v3_1_4_1.json is six days of play written by the 1.4.1 code; the test compares every field.
 - The smoke test on emulators now ignores crashes of other apps (finding 34) and also looks for native crashes of ours.
 - Not checked by any test: frame rate, sound and the feel of the animations on a real phone.
+
+### The launch freeze (fixed before release)
+The first two builds of 1.5 killed the Android 11 to 17 emulators seconds after launch, while Android 7 was fine. Building the commits one by one on CI led to `01e5d46`, and testing its halves apart led to the dreamlight icon drawn from its SVG at 17 dp in the top strip: without that change the game opened, with it the emulator died. Why that small see-through gradient crashes the emulator's graphics is not known, nor whether a real phone would have been affected. The icon is now a picture everywhere (`GameIcon.pictures`, assets/icons, tool/render_icons.js), and test/ui/icon_pictures_test.dart keeps gradient icons from being drawn live again.
