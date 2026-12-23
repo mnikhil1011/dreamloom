@@ -29,16 +29,26 @@ fail() {
   timeout 15 "$ADB" exec-out screencap -p > "$OUT/screen.png" 2>/dev/null || true
   [ -n "$LOGPID" ] && kill "$LOGPID" 2>/dev/null
   echo "---- crash lines ----"
-  grep -E "FATAL|AndroidRuntime|ANR in|Force finishing|Unhandled Exception|E/flutter|DartVM|libc  " "$OUT/logcat.txt" | head -80
+  grep -E "FATAL|AndroidRuntime|ANR in|Force finishing|Unhandled Exception|E/flutter|DartVM|libc  " "$OUT/logcat.txt" |
+    grep -vE "RuntimeInit uid|CheckJNI|Calling main entry|Shutting down VM|attach of thread" | head -60
   # A native crash: every frame, with the library it is in.
   echo "---- native crash report ----"
   grep -E " F DEBUG +:" "$OUT/logcat.txt" | head -90
+  echo "---- on screen ----"
+  timeout 15 "$ADB" shell dumpsys window windows 2>/dev/null | grep -E "mCurrentFocus|mFocusedApp" | head -4
+  grep -oE '(text|content-desc)="[^"]+"' "$OUT/ui.xml" 2>/dev/null | head -20
+  # Its threads and what they wait for, if it still runs.
+  local pid
+  pid=$(timeout 15 "$ADB" shell pidof "$PKG" 2>/dev/null | tr -d '\r')
+  [ -n "$pid" ] && timeout 20 "$ADB" shell "cd /proc/$pid/task && for t in *; do echo \"\$t \$(cat \$t/comm) \$(cut -d' ' -f3,14,15 \$t/stat | tail -c 30) \$(cat \$t/wchan)\"; done" 2>/dev/null | head -60
   echo "---- the game's last lines ----"
   grep -iE "flutter|impeller|dreamloom|lowmemory|lmkd|vulkan|gralloc" "$OUT/logcat.txt" | tail -40
   echo "---- last lines ----"
   tail -40 "$OUT/logcat.txt"
   echo "---- host ----"
   free -m; pgrep -af qemu | cut -c1-120; sudo dmesg 2>/dev/null | grep -iE "out of memory|killed process|segfault" | tail -5
+  # The runner drops output written just before the end.
+  sleep 3
   exit 1
 }
 
@@ -111,7 +121,18 @@ for n in $(seq 2 "$LAUNCHES"); do
   adb shell pm clear "$PKG" >/dev/null 2>&1
   adb logcat -c
   adb shell am start -W -n "$PKG/.MainActivity" >/dev/null 2>&1
-  sleep "${WATCH:-14}"
+  shown=0
+  for _ in $(seq 1 25); do
+    sleep 1
+    adb shell uiautomator dump /sdcard/ui.xml >/dev/null 2>&1 || true
+    if adb shell cat /sdcard/ui.xml 2>/dev/null | grep -q Town; then
+      shown=1
+      break
+    fi
+  done
+  adb shell rm -f /sdcard/ui.xml
+  # The pictures of the town go on loading: that is when it crashed.
+  sleep "${WATCH:-10}"
   alive=$(adb shell pidof "$PKG" 2>/dev/null)
   adb logcat -d > "$OUT/again.txt" 2>/dev/null
   opened=$((opened + 1))
@@ -120,6 +141,11 @@ for n in $(seq 2 "$LAUNCHES"); do
     cp "$OUT/again.txt" "$OUT/crash-$n.txt"
     echo "---- start $n died ----"
     grep -E " F DEBUG +:|FATAL|ANR in" "$OUT/again.txt" | head -60
+  elif [ "$shown" = 0 ]; then
+    adb shell uiautomator dump /sdcard/ui.xml >/dev/null 2>&1 || true
+    adb pull /sdcard/ui.xml "$OUT/ui.xml" >/dev/null 2>&1
+    cp "$OUT/again.txt" "$OUT/logcat.txt"
+    fail "start $n never showed the town"
   fi
 done
 [ "$LAUNCHES" -gt 1 ] && echo "Opened $opened more times, crashed $crashed"
