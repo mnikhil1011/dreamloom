@@ -59,7 +59,25 @@ abstract final class SeaRules {
     final ms = now.millisecondsSinceEpoch;
     if (s.lastMs == ms) return g;
     if (s.lastMs == 0 || ms < s.lastMs) {
-      return _with(g, s.copyWith(lastMs: ms));
+      return _with(
+        g,
+        s.copyWith(
+          lastMs: ms,
+          // A trip that would start later than now starts now.
+          trips: s.trips.any((t) => t != null && t.startMs > ms)
+              ? List.unmodifiable([
+                  for (final t in s.trips)
+                    t != null && t.startMs > ms
+                        ? CrewTrip(
+                            startMs: ms,
+                            minutes: t.minutes,
+                            layer: t.layer,
+                          )
+                        : t,
+                ])
+              : null,
+        ),
+      );
     }
     final dt = (ms - s.lastMs) / 1000;
     return _with(
