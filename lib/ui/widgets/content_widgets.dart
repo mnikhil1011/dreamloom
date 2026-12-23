@@ -8,6 +8,7 @@ import '../../app/game_controller.dart';
 import '../../app/theme.dart';
 import '../../config/content.dart';
 import '../../config/moon_tree.dart';
+import '../../config/sleepsea.dart';
 import '../../core/number_format.dart';
 import '../../game/engine/engine.dart';
 import '../../game/model/game_state.dart';
@@ -176,7 +177,10 @@ class Claimables {
         SkillRules.treeOpen(g) &&
         (MoonTree.nodes.any((n) => Engine.canBuySkill(g, n.id)) ||
             SkillBranch.values.any((b) => SkillRules.canRankUp(g, b))),
-    cardsReady: g.cards.keys.where((id) => Engine.canLevelUpCard(g, id)).length,
+    // Keepers only: a diver levels up in the Sleepsea's Station.
+    cardsReady: g.cards.keys
+        .where((id) => !Sleepsea.isCrew(id) && Engine.canLevelUpCard(g, id))
+        .length,
     commissions: g.commissions.where((c) => c.done).length,
   );
 
