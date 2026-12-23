@@ -133,6 +133,16 @@ class Settings {
     this.scientific = false,
     this.goalChips = true,
     this.closedChips = const {},
+    this.soundVolume = 1,
+    this.musicVolume = 1,
+    this.reducedMotion = false,
+    this.batterySaver = false,
+    this.largerText = false,
+    this.confirmSpend = true,
+    this.notifyAsked = false,
+    this.notifyStorage = false,
+    this.notifyTries = false,
+    this.notifyEvents = false,
   });
 
   final bool sound;
@@ -148,6 +158,30 @@ class Settings {
   /// then: it stays closed until that changes.
   final Map<String, String> closedChips;
 
+  /// Volumes from 0 to 1 (1.5).
+  final double soundVolume;
+  final double musicVolume;
+
+  /// Less motion inside the game, on top of the phone's own setting.
+  final bool reducedMotion;
+
+  /// Draws the town at 30 frames a second.
+  final bool batterySaver;
+
+  /// 1.2x text, on top of the phone's own font size.
+  final bool largerText;
+
+  /// Ask before a big spend of stars or moon shards.
+  final bool confirmSpend;
+
+  /// Notifications: whether the game has asked, and what the player chose.
+  final bool notifyAsked;
+  final bool notifyStorage;
+  final bool notifyTries;
+  final bool notifyEvents;
+
+  bool get anyNotifications => notifyStorage || notifyTries || notifyEvents;
+
   Settings copyWith({
     bool? sound,
     bool? music,
@@ -155,6 +189,16 @@ class Settings {
     bool? scientific,
     bool? goalChips,
     Map<String, String>? closedChips,
+    double? soundVolume,
+    double? musicVolume,
+    bool? reducedMotion,
+    bool? batterySaver,
+    bool? largerText,
+    bool? confirmSpend,
+    bool? notifyAsked,
+    bool? notifyStorage,
+    bool? notifyTries,
+    bool? notifyEvents,
   }) => Settings(
     sound: sound ?? this.sound,
     music: music ?? this.music,
@@ -162,6 +206,16 @@ class Settings {
     scientific: scientific ?? this.scientific,
     goalChips: goalChips ?? this.goalChips,
     closedChips: closedChips ?? this.closedChips,
+    soundVolume: soundVolume ?? this.soundVolume,
+    musicVolume: musicVolume ?? this.musicVolume,
+    reducedMotion: reducedMotion ?? this.reducedMotion,
+    batterySaver: batterySaver ?? this.batterySaver,
+    largerText: largerText ?? this.largerText,
+    confirmSpend: confirmSpend ?? this.confirmSpend,
+    notifyAsked: notifyAsked ?? this.notifyAsked,
+    notifyStorage: notifyStorage ?? this.notifyStorage,
+    notifyTries: notifyTries ?? this.notifyTries,
+    notifyEvents: notifyEvents ?? this.notifyEvents,
   );
 
   Map<String, Object?> toJson() => {
@@ -171,7 +225,20 @@ class Settings {
     'scientific': scientific,
     'goalChips': goalChips,
     'closedChips': closedChips,
+    'soundVolume': soundVolume,
+    'musicVolume': musicVolume,
+    'reducedMotion': reducedMotion,
+    'batterySaver': batterySaver,
+    'largerText': largerText,
+    'confirmSpend': confirmSpend,
+    'notifyAsked': notifyAsked,
+    'notifyStorage': notifyStorage,
+    'notifyTries': notifyTries,
+    'notifyEvents': notifyEvents,
   };
+
+  static double _volume(Object? v) =>
+      v is num && v.isFinite ? v.toDouble().clamp(0.0, 1.0) : 1;
 
   factory Settings.fromJson(Map<String, Object?> json) => Settings(
     sound: _b(json['sound'], true),
@@ -186,26 +253,51 @@ class Settings {
       }),
       _ => const {},
     },
+    soundVolume: _volume(json['soundVolume']),
+    musicVolume: _volume(json['musicVolume']),
+    reducedMotion: _b(json['reducedMotion']),
+    batterySaver: _b(json['batterySaver']),
+    largerText: _b(json['largerText']),
+    confirmSpend: _b(json['confirmSpend'], true),
+    notifyAsked: _b(json['notifyAsked']),
+    notifyStorage: _b(json['notifyStorage']),
+    notifyTries: _b(json['notifyTries']),
+    notifyEvents: _b(json['notifyEvents']),
   );
 
-  @override
-  bool operator ==(Object other) =>
-      other is Settings &&
-      other.sound == sound &&
-      other.music == music &&
-      other.haptics == haptics &&
-      other.scientific == scientific &&
-      other.goalChips == goalChips &&
-      other.closedChips.length == closedChips.length &&
-      closedChips.entries.every((e) => other.closedChips[e.key] == e.value);
-
-  @override
-  int get hashCode => Object.hash(
+  /// Everything but the chips, for comparing.
+  List<Object> get _values => [
     sound,
     music,
     haptics,
     scientific,
     goalChips,
+    soundVolume,
+    musicVolume,
+    reducedMotion,
+    batterySaver,
+    largerText,
+    confirmSpend,
+    notifyAsked,
+    notifyStorage,
+    notifyTries,
+    notifyEvents,
+  ];
+
+  @override
+  bool operator ==(Object other) {
+    if (other is! Settings) return false;
+    final a = _values, b = other._values;
+    for (var i = 0; i < a.length; i++) {
+      if (a[i] != b[i]) return false;
+    }
+    return other.closedChips.length == closedChips.length &&
+        closedChips.entries.every((e) => other.closedChips[e.key] == e.value);
+  }
+
+  @override
+  int get hashCode => Object.hash(
+    Object.hashAll(_values),
     Object.hashAllUnordered(closedChips.keys),
   );
 }

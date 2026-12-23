@@ -102,8 +102,34 @@ void main() {
       expect(await back(tester, h), isFalse);
       expect(h.container.read(gameProvider).tab, 0);
       expect(find.byKey(const Key('world-home')), findsOneWidget);
-      // From the Town, back leaves the app as usual (it saves on pause).
-      expect(await back(tester, h), isTrue);
+      // From the Town, Back closes the open card, then asks before
+      // leaving; it never quits by surprise (1.5).
+      h.world.openCard('well');
+      await h.settle(tester);
+      expect(await back(tester, h), isFalse);
+      expect(find.byKey(const Key('station-panel')), findsNothing);
+      expect(find.byKey(const Key('leave-dialog')), findsNothing);
+      expect(await back(tester, h), isFalse);
+      expect(find.byKey(const Key('leave-dialog')), findsOneWidget);
+      // Back again closes the question.
+      expect(await back(tester, h), isFalse);
+      expect(find.byKey(const Key('leave-dialog')), findsNothing);
+      expect(await back(tester, h), isFalse);
+      var left = false;
+      tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(
+        SystemChannels.platform,
+        (call) async {
+          if (call.method == 'SystemNavigator.pop') left = true;
+          return null;
+        },
+      );
+      await tester.tap(find.byKey(const Key('leave-go')));
+      await h.settle(tester);
+      tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(
+        SystemChannels.platform,
+        null,
+      );
+      expect(left, isTrue);
     });
 
     testWidgets('on Welcome back collects it, and it does not come back', (

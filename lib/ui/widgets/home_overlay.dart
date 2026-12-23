@@ -49,17 +49,13 @@ class HomeOverlay extends ConsumerWidget {
             ),
           ),
         if (tides) const Positioned(left: 8, bottom: 8, child: TideGauge()),
+        // Pop-ups stack under the top bar, clear of the card's buttons at
+        // the bottom, one below the other and never on top of each other.
         const Positioned(
           left: 12,
           right: 12,
-          top: 34,
-          child: Center(child: RevealToast()),
-        ),
-        Positioned(
-          left: 12,
-          right: 12,
-          bottom: tides ? 52 : 8,
-          child: const Center(child: AchievementToast()),
+          top: 38,
+          child: Column(children: [RevealToast(), AchievementToast()]),
         ),
       ],
     );

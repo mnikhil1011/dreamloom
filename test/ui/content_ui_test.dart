@@ -355,7 +355,7 @@ void main() {
       await h.openTab(tester, 'Town');
       await h.openCard(tester, 'loom_0');
       expect(
-        find.textContaining(Towns.all[1].looms[0].name, findRichText: true),
+        find.textContaining(Towns.all[1].looms[0].title, findRichText: true),
         findsWidgets,
       );
       await h.openTab(tester, 'Keepers');

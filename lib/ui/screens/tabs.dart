@@ -65,15 +65,15 @@ class UpgradesTab extends ConsumerWidget {
       items.add(
         _UpgradeItem(
           key: 'up-$i',
-          title: '${def.name} ${'I' * (loom.upgrades + 1)}',
+          title: '${def.title} boost ${'I' * (loom.upgrades + 1)}',
           effect:
-              'x${Balance.loomUpgradeMultiplier.toInt()} ${def.name.toLowerCase()} output',
+              'x${Balance.loomUpgradeMultiplier.toInt()} ${def.name.toLowerCase()}',
           cost: cost,
           affordable: Engine.canBuyLoomUpgrade(g, i),
           onBuy: () => c.buyLoomUpgrade(i),
           icon: def.icon,
           locked: !loom.owned,
-          lockedReason: 'Unlock ${def.name} first',
+          lockedReason: 'Build the ${def.title} first',
         ),
       );
     }
@@ -83,7 +83,7 @@ class UpgradesTab extends ConsumerWidget {
       items.add(
         _UpgradeItem(
           key: 'up-global',
-          title: 'Moonlit workshop ${'I' * (g.globalUpgrades + 1)}',
+          title: 'Moonlit looms ${'I' * (g.globalUpgrades + 1)}',
           effect: 'x${Balance.globalUpgradeMultiplier.toInt()} every loom',
           cost: globalCost,
           affordable:
@@ -117,15 +117,15 @@ class UpgradesTab extends ConsumerWidget {
       final r = rank(a).compareTo(rank(b));
       return r != 0 ? r : a.cost.compareTo(b.cost);
     });
-    if (items.isEmpty) {
-      return const Center(
-        child: Text('Every upgrade is yours. Time for Dawn!'),
-      );
-    }
+    // The boost a station card pointed at comes first.
+    final focus = ref.watch(boostFocusProvider);
+    final focused = items.where((u) => u.key == focus).firstOrNull;
+    if (focused != null) items.remove(focused);
     Widget item(_UpgradeItem u) => Opacity(
-      opacity: u.locked ? 0.5 : 1,
+      opacity: u.locked ? 0.75 : 1,
       child: GlowCard(
         key: Key(u.key),
+        glow: u.key == focus ? Palette.moonGold : null,
         child: Row(
           children: [
             if (u.icon != null) GameIcon(u.icon!, size: 40),
@@ -143,11 +143,15 @@ class UpgradesTab extends ConsumerWidget {
               ),
             ),
             const SizedBox(width: 8),
-            PopButton(
+            BuyButton(
               key: Key('${u.key}-buy'),
+              label: 'Boost',
               semanticLabel: 'Buy ${u.title}',
-              onPressed: u.affordable && !u.locked ? u.onBuy : null,
-              child: Text(fmt(u.cost)),
+              cost: u.cost,
+              have: g.dreamlight,
+              format: fmt,
+              lockedText: u.locked ? 'Locked' : null,
+              onBuy: u.onBuy,
             ),
           ],
         ),
@@ -169,9 +173,23 @@ class UpgradesTab extends ConsumerWidget {
       key: const Key('upgrades-list'),
       padding: const EdgeInsets.all(12),
       children: [
+        const TabHeader(
+          'Building levels, and one-time boosts that multiply a loom.',
+        ),
+        if (focused != null) ...[
+          item(focused),
+          Align(
+            alignment: Alignment.centerRight,
+            child: TextButton(
+              key: const Key('boost-focus-clear'),
+              onPressed: () => ref.read(boostFocusProvider.notifier).clear(),
+              child: Text('Show everything in order', style: baloo(14)),
+            ),
+          ),
+        ],
         // Town orders sit at the top: they ask for the levels below.
         const CommissionPanel(),
-        const _Section('Stations'),
+        const _Section('Buildings'),
         for (final id in stations) ...[
           StationRow(station: StationRef(id)),
           const SizedBox(height: 8),
@@ -194,6 +212,19 @@ class UpgradesTab extends ConsumerWidget {
       ],
     );
   }
+}
+
+/// One line on what a tab is for (1.5).
+class TabHeader extends StatelessWidget {
+  const TabHeader(this.text, {super.key});
+  final String text;
+
+  @override
+  Widget build(BuildContext context) => Padding(
+    key: const Key('tab-header'),
+    padding: const EdgeInsets.fromLTRB(4, 0, 4, 8),
+    child: Text(text, style: baloo(15, weight: 600)),
+  );
 }
 
 class _Section extends StatelessWidget {
@@ -222,15 +253,9 @@ class StationRow extends ConsumerWidget {
     final id = r.station;
     final isLoom = id == StationId.looms;
     final level = isLoom ? g.looms[r.loom].level : StationRules.level(g, id);
-    final double? cost;
-    final bool can;
-    if (isLoom) {
-      cost = Engine.costFor(g, r.loom, BuyMode.x1);
-      can = Engine.canBuy(g, r.loom, BuyMode.x1);
-    } else {
-      cost = StationRules.levelCost(g, id);
-      can = StationRules.canBuyLevel(g, id);
-    }
+    final cost = isLoom
+        ? Engine.costFor(g, r.loom, BuyMode.x1)
+        : StationRules.levelCost(g, id);
     final bottleneck =
         Pipeline.postOpen(g) &&
         Engine.stationRates(g, c.now).bottleneck == id &&
@@ -242,55 +267,59 @@ class StationRow extends ConsumerWidget {
       child: Row(
         children: [
           Expanded(
-            child: GestureDetector(
-              key: Key('station-row-${r.spriteId}'),
-              behavior: HitTestBehavior.opaque,
-              onTap: () => showGameSheet<void>(
-                context,
-                (ctx) => StationCard(
-                  selected: r,
-                  onClose: () => Navigator.of(ctx).pop(),
+            child: Semantics(
+              container: true,
+              button: true,
+              child: GestureDetector(
+                key: Key('station-row-${r.spriteId}'),
+                behavior: HitTestBehavior.opaque,
+                onTap: () => showGameSheet<void>(
+                  context,
+                  (ctx) => StationCard(
+                    selected: r,
+                    onClose: () => Navigator.of(ctx).pop(),
+                  ),
                 ),
-              ),
-              child: Container(
-                constraints: const BoxConstraints(minHeight: 48),
-                alignment: Alignment.centerLeft,
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      '${stationName(g, r)} · Lv $level',
-                      style: baloo(15, weight: 700),
-                    ),
-                    Text(
-                      bottleneck
-                          ? 'Slowing the flow: upgrade it!'
-                          : 'Tap for its card',
-                      style: baloo(
-                        12,
-                        color: bottleneck
-                            ? const Color(0xFFFFB454)
-                            : Palette.textDim,
+                child: Container(
+                  constraints: const BoxConstraints(minHeight: 48),
+                  alignment: Alignment.centerLeft,
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        '${stationName(g, r)} · Lv $level',
+                        style: baloo(15, weight: 700),
                       ),
-                    ),
-                  ],
+                      Text(
+                        bottleneck
+                            ? 'Slowing the flow: upgrade it!'
+                            : isLoom
+                            ? 'Spins ${Engine.loomDef(g, r.loom).name.toLowerCase()}'
+                            : 'Tap for its card',
+                        style: baloo(
+                          12,
+                          color: bottleneck
+                              ? const Color(0xFFFFB454)
+                              : Palette.textDim,
+                        ),
+                      ),
+                    ],
+                  ),
                 ),
               ),
             ),
           ),
-          const SizedBox(width: 8),
-          SizedBox(
-            height: 48,
-            child: PopButton(
-              key: Key('station-up-${r.spriteId}'),
-              semanticLabel: 'Upgrade ${stationName(g, r)}',
-              onPressed: can
-                  ? () => isLoom
-                        ? c.buyLoom(r.loom, mode: BuyMode.x1)
-                        : c.upgradeStation(id)
-                  : null,
-              child: Text(cost == null ? 'Max' : Economy.format(cost, g)),
-            ),
+          ShowOnMap(station: r),
+          BuyButton(
+            key: Key('station-up-${r.spriteId}'),
+            label: 'Upgrade',
+            semanticLabel: 'Upgrade the ${stationName(g, r)}',
+            cost: cost,
+            have: g.dreamlight,
+            format: (v) => Economy.format(v, g),
+            onBuy: () => isLoom
+                ? c.buyLoom(r.loom, mode: BuyMode.x1)
+                : c.upgradeStation(id),
           ),
         ],
       ),
@@ -323,17 +352,23 @@ class HelpersTab extends ConsumerWidget {
         }
         if (row > keepers.length) row -= keepers.length;
         if (row == 0) {
-          return Align(
-            alignment: Alignment.centerRight,
-            child: TextButton.icon(
-              key: const Key('open-album'),
-              onPressed: () {
-                c.logJournal('cards');
-                showGameSheet(context, (_) => const CardsSheet());
-              },
-              icon: const Icon(Icons.style_rounded, color: Palette.moonGold),
-              label: Text('Card album', style: baloo(14, weight: 700)),
-            ),
+          return Column(
+            crossAxisAlignment: CrossAxisAlignment.end,
+            children: [
+              const TabHeader(
+                'Helpers spin a loom and keepers run a building, even while '
+                'you are away.',
+              ),
+              TextButton.icon(
+                key: const Key('open-album'),
+                onPressed: () {
+                  c.logJournal('cards');
+                  showGameSheet(context, (_) => const CardsSheet());
+                },
+                icon: const Icon(Icons.style_rounded, color: Palette.moonGold),
+                label: Text('Card album', style: baloo(14, weight: 700)),
+              ),
+            ],
           );
         }
         final i = row - 1;
@@ -387,10 +422,10 @@ class HelpersTab extends ConsumerWidget {
                     ),
                     Text(
                       loom.hasHelper
-                          ? 'Spinning ${def.name.toLowerCase()} for you'
+                          ? 'Runs the ${def.title}'
                           : loom.owned
-                          ? 'Runs ${def.name.toLowerCase()} on their own'
-                          : 'Unlock ${def.name} first',
+                          ? 'Runs the ${def.title} for you'
+                          : 'Build the ${def.title} first',
                       style: baloo(12, color: Palette.textDim),
                     ),
                     if (info.found) ...[
@@ -406,7 +441,7 @@ class HelpersTab extends ConsumerWidget {
                   ],
                 ),
               ),
-              const SizedBox(width: 8),
+              if (loom.owned) ShowOnMap(station: StationRef.loom(i)),
               Column(
                 mainAxisSize: MainAxisSize.min,
                 children: [
@@ -416,15 +451,18 @@ class HelpersTab extends ConsumerWidget {
                       color: Palette.moonGold,
                     )
                   else
-                    PopButton(
+                    BuyButton(
                       key: Key('hire-$i'),
+                      label: 'Hire',
                       semanticLabel: 'Hire ${def.helperName}',
-                      onPressed: Engine.canHire(g, i)
-                          ? () => c.hireHelper(i)
-                          : null,
-                      child: Text(
-                        'Hire\n${Economy.format(Economy.helperCostFor(g, i), g)}',
-                      ),
+                      cost: Economy.helperCostFor(g, i),
+                      have: g.dreamlight,
+                      format: (v) => Economy.format(v, g),
+                      lockedText:
+                          loom.owned && UnlockRules.isOpen(g, 'loom_helper')
+                          ? null
+                          : 'Not yet',
+                      onBuy: () => c.hireHelper(i),
                     ),
                   if (info.canLevel) ...[
                     const SizedBox(height: 6),
@@ -462,15 +500,9 @@ class KeeperRow extends ConsumerWidget {
     final st = g.station(id);
     final name = Stations.keeperName[id] ?? 'Keeper';
     final where = stationName(g, StationRef(id));
-    final double? cost;
-    final bool can;
-    if (st.keeper) {
-      cost = StationRules.trainCost(g, id);
-      can = cost != null && cost <= g.dreamlight;
-    } else {
-      cost = StationRules.keeperCost(g, id);
-      can = StationRules.canHireKeeper(g, id);
-    }
+    final cost = st.keeper
+        ? StationRules.trainCost(g, id)
+        : StationRules.keeperCost(g, id);
     final available = st.keeper || StationRules.keeperAvailable(g, id);
     return GlowCard(
       key: Key('keeper-${id.name}'),
@@ -502,18 +534,18 @@ class KeeperRow extends ConsumerWidget {
               ],
             ),
           ),
-          const SizedBox(width: 8),
-          PopButton(
+          ShowOnMap(station: StationRef(id)),
+          BuyButton(
             key: Key('keeper-${st.keeper ? 'train' : 'hire'}-${id.name}'),
+            label: st.keeper ? 'Train' : 'Hire',
             semanticLabel: '${st.keeper ? 'Train' : 'Hire'} the $name',
-            onPressed: can
-                ? () => st.keeper ? c.trainKeeper(id) : c.hireKeeper(id)
-                : null,
-            child: Text(
-              cost == null
-                  ? (st.keeper ? 'Max' : 'Hire')
-                  : '${st.keeper ? 'Train' : 'Hire'}\n${Economy.format(cost, g)}',
-            ),
+            cost: st.keeper ? cost : cost ?? 0,
+            have: g.dreamlight,
+            format: (v) => Economy.format(v, g),
+            lockedText: available && (st.keeper || cost != null)
+                ? null
+                : 'Not yet',
+            onBuy: () => st.keeper ? c.trainKeeper(id) : c.hireKeeper(id),
           ),
         ],
       ),
@@ -563,6 +595,9 @@ class _DawnTabState extends ConsumerState<DawnTab> {
       key: const Key('dawn-tab'),
       padding: const EdgeInsets.all(16),
       children: [
+        const TabHeader(
+          'End the night for moonstones: every night after earns more.',
+        ),
         const EventBanner(),
         const Center(child: GameIcon('cur_moonstone', size: 72)),
         const SizedBox(height: 8),
@@ -967,6 +1002,9 @@ class _ShopTabState extends ConsumerState<ShopTab> {
       key: const Key('shop-list'),
       padding: const EdgeInsets.all(12),
       children: [
+        const TabHeader(
+          'Boosts for stars, and treasures that support the game.',
+        ),
         Text('Treasures', style: baloo(18, weight: 700)),
         const SizedBox(height: 6),
         if (storeDown) ...[

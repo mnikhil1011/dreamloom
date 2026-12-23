@@ -21,7 +21,7 @@ class ChipDismissals extends Notifier<Map<String, String>> {
 
   /// Brings every closed chip back (the goals sheet's "Show all"). The
   /// town news is not a goal: Settings, "Town news", brings it back.
-  void restoreAll() => _save({news: ?state[news]});
+  void restoreAll() => _save({news: ?state[news], seenNews: ?state[seenNews]});
 
   /// The town-news line. Its headline changes every few hours, so unlike
   /// a goal chip it stays closed until the player turns it on again.
@@ -29,7 +29,17 @@ class ChipDismissals extends Notifier<Map<String, String>> {
 
   bool get newsOff => state.containsKey(news);
 
-  void showNews(bool on) => on ? restore(news) : dismiss(news, 'off');
+  void showNews(bool on) => on
+      ? _save(
+          {...state}
+            ..remove(news)
+            ..remove(seenNews),
+        )
+      : dismiss(news, 'off');
+
+  /// The headline that had its few seconds on the map; it now waits in the
+  /// goals sheet, also after a restart, until there is a new one.
+  static const String seenNews = 'murmur-seen';
 
   /// Brings chip [id] back.
   void restore(String id) => _save({...state}..remove(id));

@@ -8,7 +8,6 @@ import '../../config/towns.dart';
 import '../../game/engine/economy.dart';
 import '../../game/engine/engine.dart';
 import '../widgets/common.dart';
-import '../widgets/ui_zoom.dart';
 
 /// Asks before ending the night.
 Future<void> confirmDawn(
@@ -20,34 +19,137 @@ Future<void> confirmDawn(
   final gain = Economy.dawnGain(g);
   final shards = Engine.shardsForDawn(g, ref.read(gameProvider.notifier).now);
   final next = Towns.all[town ?? g.town];
-  final ok = await showDialog<bool>(
-    context: context,
-    builder: (context) => UiZoom(
-      child: AlertDialog(
-        scrollable: true,
-        title: Text('End the night?', style: baloo(20, weight: 700)),
-        content: Text(
-          'You’ll gain $gain moonstones and $shards dream shards, and the next '
-          'night is in ${next.name}. Your looms, helpers and upgrades will '
-          'reset; moonstones, shards, cards, stars and purchases stay.',
-          style: baloo(14),
-        ),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(context, false),
-            child: const Text('Not yet'),
+  final ok = await showGameDialog<bool>(
+    context,
+    (context) => GameDialog(
+      title: 'End the night?',
+      content: Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(
+            'You’ll gain $gain moonstones and $shards dream shards. The next '
+            'night is in ${next.name}.',
+            style: baloo(15),
           ),
-          FilledButton(
-            key: const Key('dawn-confirm'),
-            onPressed: () => Navigator.pop(context, true),
-            child: const Text('Welcome the dawn'),
+          const SizedBox(height: 10),
+          const _KeepReset(
+            key: Key('dawn-keeps'),
+            title: 'You keep',
+            mark: Icons.check_circle_rounded,
+            color: Color(0xFF39D3A6),
+            items: [
+              ('cur_moonstone', null, 'Moonstones and shards'),
+              ('cur_star', null, 'Stars and purchases'),
+              (null, Icons.style_rounded, 'Cards and companions'),
+              (null, Icons.park_rounded, 'The Moon Tree'),
+            ],
+          ),
+          const SizedBox(height: 8),
+          const _KeepReset(
+            key: Key('dawn-resets'),
+            title: 'Starts again',
+            mark: Icons.refresh_rounded,
+            color: Color(0xFFFFB454),
+            items: [
+              ('cur_dreamlight', null, 'Dreamlight'),
+              (null, Icons.house_rounded, 'Looms and buildings'),
+              (null, Icons.bedtime_rounded, 'Helpers and keepers'),
+              (null, Icons.upgrade_rounded, 'Upgrades'),
+            ],
           ),
         ],
       ),
+      actions: [
+        TextButton(
+          onPressed: () => Navigator.pop(context, false),
+          child: const Text('Not yet'),
+        ),
+        FilledButton(
+          key: const Key('dawn-confirm'),
+          onPressed: () => Navigator.pop(context, true),
+          child: const Text('Welcome the dawn'),
+        ),
+      ],
     ),
   );
   if (ok == true) await ref.read(gameProvider.notifier).dawn(town: town);
 }
+
+/// One half of the Dawn confirm: what stays, or what starts again.
+class _KeepReset extends StatelessWidget {
+  const _KeepReset({
+    super.key,
+    required this.title,
+    required this.mark,
+    required this.color,
+    required this.items,
+  });
+
+  final String title;
+  final IconData mark;
+  final Color color;
+
+  /// (game icon, or a plain icon, and the words).
+  final List<(String?, IconData?, String)> items;
+
+  @override
+  Widget build(BuildContext context) => Column(
+    crossAxisAlignment: CrossAxisAlignment.start,
+    children: [
+      Row(
+        children: [
+          Icon(mark, size: 18, color: color),
+          const SizedBox(width: 6),
+          Expanded(
+            child: Text(title, style: baloo(15, weight: 800, color: color)),
+          ),
+        ],
+      ),
+      for (final (svg, icon, text) in items)
+        Padding(
+          padding: const EdgeInsets.only(left: 8, top: 3),
+          child: Row(
+            children: [
+              svg != null
+                  ? GameIcon(svg, size: 18)
+                  : Icon(icon, size: 18, color: Palette.text),
+              const SizedBox(width: 8),
+              Expanded(child: Text(text, style: baloo(14))),
+            ],
+          ),
+        ),
+    ],
+  );
+}
+
+/// Asks before Back on the Town leaves the game (1.5).
+Future<bool> confirmLeave(BuildContext context) async =>
+    await showGameDialog<bool>(
+      context,
+      (context) => GameDialog(
+        key: const Key('leave-dialog'),
+        title: 'Leave Dreamloom?',
+        content: Text(
+          'Your town is saved. Keepers and helpers go on working while '
+          'you are away.',
+          style: baloo(15),
+        ),
+        actions: [
+          TextButton(
+            key: const Key('leave-stay'),
+            onPressed: () => Navigator.pop(context, false),
+            child: const Text('Stay'),
+          ),
+          FilledButton(
+            key: const Key('leave-go'),
+            onPressed: () => Navigator.pop(context, true),
+            child: const Text('Leave'),
+          ),
+        ],
+      ),
+    ) ??
+    false;
 
 /// The daily chest pop-up with the 7-day ladder.
 class ChestDialog extends ConsumerWidget {
@@ -60,10 +162,11 @@ class ChestDialog extends ConsumerWidget {
     final g = ref.watch(gameProvider.select((m) => m.game!));
     final status = Engine.chestStatus(g, now);
     final c = ref.read(gameProvider.notifier);
-    return AlertDialog(
-      scrollable: true,
+    return GameDialog(
       key: const Key('chest'),
-      title: Text('Daily dream chest', style: baloo(20, weight: 800)),
+      title: 'Daily dream chest',
+      onClose: c.dismissChest,
+      centreActions: true,
       content: Column(
         mainAxisSize: MainAxisSize.min,
         children: [
@@ -112,7 +215,6 @@ class ChestDialog extends ConsumerWidget {
           ),
         ],
       ),
-      actionsAlignment: MainAxisAlignment.center,
       actions: [
         FilledButton(
           key: const Key('claim-chest'),
@@ -136,10 +238,11 @@ class NightmareAdDialog extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final g = ref.watch(gameProvider.select((m) => m.game!));
     final c = ref.read(gameProvider.notifier);
-    return AlertDialog(
-      scrollable: true,
+    return GameDialog(
       key: const Key('nightmare-ad'),
-      title: Text('A big nightmare!', style: baloo(20, weight: 800)),
+      title: 'A big nightmare!',
+      onClose: c.dismissNightmareAd,
+      centreActions: true,
       content: Column(
         mainAxisSize: MainAxisSize.min,
         children: [
@@ -153,7 +256,6 @@ class NightmareAdDialog extends ConsumerWidget {
           ),
         ],
       ),
-      actionsAlignment: MainAxisAlignment.center,
       actions: [
         TextButton(
           onPressed: c.dismissNightmareAd,
@@ -171,9 +273,9 @@ class NightmareAdDialog extends ConsumerWidget {
 
 /// Delete save needs the word DELETE typed in.
 Future<void> confirmDeleteSave(BuildContext context, WidgetRef ref) async {
-  final ok = await showDialog<bool>(
-    context: context,
-    builder: (context) => const UiZoom(child: _DeleteDialog()),
+  final ok = await showGameDialog<bool>(
+    context,
+    (context) => const _DeleteDialog(),
   );
   if (ok == true) await ref.read(gameProvider.notifier).deleteSave();
 }
@@ -195,9 +297,8 @@ class _DeleteDialogState extends State<_DeleteDialog> {
   }
 
   @override
-  Widget build(BuildContext context) => AlertDialog(
-    scrollable: true,
-    title: Text('Delete your save?', style: baloo(20, weight: 700)),
+  Widget build(BuildContext context) => GameDialog(
+    title: 'Delete your save?',
     content: Column(
       mainAxisSize: MainAxisSize.min,
       children: [

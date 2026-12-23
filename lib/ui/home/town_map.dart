@@ -455,7 +455,7 @@ class TownScene {
                   village: village,
                 ).scale,
             tappable: true,
-            label: 'Empty plot: build the ${def.name} loom',
+            label: 'Empty plot: build the ${def.title}',
           ),
         );
         continue;
@@ -477,7 +477,7 @@ class TownScene {
           glow: l.running || l.hasHelper ? 1 : 0.7,
           tappable: true,
           label:
-              '${def.name} loom, level ${l.level}, '
+              '${def.title}, level ${l.level}, '
               '${Tiers.name(StationId.looms, Tiers.of(l.level))}',
           fx: _loomFx(g, i)..turning = look.turning,
         ),
@@ -671,8 +671,7 @@ class TownScene {
       ..skillReady =
           w.keeper && StationRules.canUseSkill(g, StationId.well, now)
       ..icon = Icons.water_drop_rounded.codePoint
-      ..badge = true
-      ..badgeGold = StationRules.canBuyLevel(g, StationId.well);
+      ..offer(StationRules.canBuyLevel(g, StationId.well));
     if (!w.keeper && !w.running && w.queued == 0 && w.stock < cap) {
       fx.ready = ReadyKind.ready;
     }
@@ -695,8 +694,7 @@ class TownScene {
       ..keeper = l.hasHelper
       ..from = TownMap.well
       ..icon = Icons.autorenew_rounded.codePoint
-      ..badge = true
-      ..badgeGold = Engine.canBuy(g, i, BuyMode.x1);
+      ..offer(Engine.canBuy(g, i, BuyMode.x1));
     if (!l.hasHelper && !l.running && l.queued == 0) {
       if (g.well.stock > 0) {
         fx.ready = ReadyKind.ready;
@@ -724,10 +722,10 @@ class TownScene {
       ..queued = p.keeper ? 0 : p.queued
       ..keeper = p.keeper
       ..icon = Icons.mail_rounded.codePoint
-      ..badge = true
-      ..badgeGold =
-          StationRules.canBuyLevel(g, StationId.post) ||
-          (StationRules.carrierCost(g) ?? double.infinity) <= g.dreamlight;
+      ..offer(
+        StationRules.canBuyLevel(g, StationId.post) ||
+            (StationRules.carrierCost(g) ?? double.infinity) <= g.dreamlight,
+      );
     if (!p.keeper && !p.running && p.queued == 0) {
       if (g.porch > 0) {
         fx.ready = ReadyKind.ready;
@@ -771,11 +769,12 @@ class TownScene {
             tappable: true,
             label: 'Loomworks hall',
             fx: StationFx(StationFxKind.post)
-              ..badge = true
-              ..badgeGold = Machine.values.any((m) {
-                final c = StationRules.machineCost(g, m);
-                return c != null && c <= g.dreamlight;
-              }),
+              ..offer(
+                Machine.values.any((m) {
+                  final c = StationRules.machineCost(g, m);
+                  return c != null && c <= g.dreamlight;
+                }),
+              ),
           ),
         );
         final spots = [at(1.7, 0.2), at(0.3, 1.7), at(-1.9, 1.0)];

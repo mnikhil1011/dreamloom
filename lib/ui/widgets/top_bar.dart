@@ -64,7 +64,7 @@ class TopBar extends ConsumerWidget {
                                 value: g.dreamlight,
                                 format: fmt,
                                 fit: true,
-                                style: baloo(22, weight: 800, height: 1.1),
+                                style: baloo(22, weight: 800, height: 1.05),
                               ),
                             ),
                             FittedBox(
@@ -72,16 +72,16 @@ class TopBar extends ConsumerWidget {
                               alignment: Alignment.centerLeft,
                               child: Text(
                                 // Before any keeper the town earns only by
-                                // hand: say what tapping is worth instead
-                                // of "0/s".
-                                '${income <= 0 && byHand > 0 ? 'Tap for up to ${fmt(byHand)}/s' : '${fmt(income)}/s'}'
+                                // hand: what steady tapping is worth.
+                                '+${fmt(income > 0 ? income : byHand)}/s'
                                 '${boosted ? '  •  2x ${formatDuration(Engine.boostRemaining(g, now))}' : ''}',
                                 key: const Key('income'),
                                 style: baloo(
-                                  12,
+                                  14,
+                                  weight: 600,
                                   color: boosted
                                       ? Palette.moonGold
-                                      : Palette.textDim,
+                                      : Palette.text,
                                 ),
                                 maxLines: 1,
                               ),

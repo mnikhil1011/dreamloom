@@ -56,64 +56,89 @@ class _HatchRevealState extends State<HatchReveal> {
     final maxed =
         widget.result.state.companions.levelOf(id) >= Companions.maxLevel;
     final last = _i == woke.length - 1;
-    return Material(
-      type: MaterialType.transparency,
-      child: SafeArea(
-        child: Center(
-          child: Padding(
-            padding: const EdgeInsets.all(20),
-            child: HatchEgg(
-              key: ValueKey('egg-$_i'),
-              companionId: id,
-              repeat: repeat,
-              footer: (revealed) => AnimatedOpacity(
-                opacity: revealed ? 1 : 0,
-                duration: const Duration(milliseconds: 300),
-                child: Column(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    Text(
-                      repeat ? 'Another ${def.name}!' : 'Welcome, ${def.name}!',
-                      key: const Key('hatch-name'),
-                      textAlign: TextAlign.center,
-                      style: baloo(28, weight: 800),
+    return GestureDetector(
+      behavior: HitTestBehavior.opaque,
+      onVerticalDragEnd: (d) {
+        if ((d.primaryVelocity ?? 0) > 300) Navigator.of(context).maybePop();
+      },
+      child: Material(
+        type: MaterialType.transparency,
+        child: SafeArea(
+          child: Stack(
+            children: [
+              Positioned.fill(
+                child: Center(
+                  child: Padding(
+                    padding: const EdgeInsets.all(20),
+                    child: HatchEgg(
+                      key: ValueKey('egg-$_i'),
+                      companionId: id,
+                      repeat: repeat,
+                      footer: (revealed) => AnimatedOpacity(
+                        opacity: revealed ? 1 : 0,
+                        duration: const Duration(milliseconds: 300),
+                        child: Column(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            Text(
+                              repeat
+                                  ? 'Another ${def.name}!'
+                                  : 'Welcome, ${def.name}!',
+                              key: const Key('hatch-name'),
+                              textAlign: TextAlign.center,
+                              style: baloo(28, weight: 800),
+                            ),
+                            Text(
+                              repeat
+                                  ? (maxed
+                                        ? 'Yours is fully grown, so this one became '
+                                              '${Companions.duplicateEssence} essence.'
+                                        : 'It cuddles up with the one you have: '
+                                              'a level up!')
+                                  : 'A ${familyName(def.family).toLowerCase()} '
+                                        'woke in the Nook.',
+                              textAlign: TextAlign.center,
+                              style: baloo(15, color: familyColor(def.family)),
+                            ),
+                            const SizedBox(height: 4),
+                            Text(
+                              companionFlavour[id] ?? '',
+                              textAlign: TextAlign.center,
+                              style: baloo(14, color: Palette.textDim),
+                            ),
+                            const SizedBox(height: 14),
+                            FilledButton(
+                              key: const Key('hatch-next'),
+                              onPressed: revealed
+                                  ? () {
+                                      if (last) {
+                                        Navigator.of(context).maybePop();
+                                      } else {
+                                        setState(() => _i++);
+                                      }
+                                    }
+                                  : null,
+                              child: Text(last ? 'Lovely!' : 'Next egg'),
+                            ),
+                          ],
+                        ),
+                      ),
                     ),
-                    Text(
-                      repeat
-                          ? (maxed
-                                ? 'Yours is fully grown, so this one became '
-                                      '${Companions.duplicateEssence} essence.'
-                                : 'It cuddles up with the one you have: '
-                                      'a level up!')
-                          : 'A ${familyName(def.family).toLowerCase()} '
-                                'woke in the Nook.',
-                      textAlign: TextAlign.center,
-                      style: baloo(15, color: familyColor(def.family)),
-                    ),
-                    const SizedBox(height: 4),
-                    Text(
-                      companionFlavour[id] ?? '',
-                      textAlign: TextAlign.center,
-                      style: baloo(14, color: Palette.textDim),
-                    ),
-                    const SizedBox(height: 14),
-                    FilledButton(
-                      key: const Key('hatch-next'),
-                      onPressed: revealed
-                          ? () {
-                              if (last) {
-                                Navigator.of(context).maybePop();
-                              } else {
-                                setState(() => _i++);
-                              }
-                            }
-                          : null,
-                      child: Text(last ? 'Lovely!' : 'Next egg'),
-                    ),
-                  ],
+                  ),
                 ),
               ),
-            ),
+              // Closes like every pop-up: the X, a swipe down, or Back.
+              Positioned(
+                right: 4,
+                top: 4,
+                child: IconButton(
+                  key: const Key('hatch-close'),
+                  tooltip: 'Close',
+                  onPressed: () => Navigator.of(context).maybePop(),
+                  icon: const Icon(Icons.close_rounded, color: Palette.text),
+                ),
+              ),
+            ],
           ),
         ),
       ),

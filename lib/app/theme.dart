@@ -61,6 +61,12 @@ TextStyle baloo(
   );
 }
 
+extension TabularStyle on TextStyle {
+  /// Fixed-width digits, so a counting number doesn't jitter (1.5).
+  TextStyle get tabular =>
+      copyWith(fontFeatures: const [FontFeature.tabularFigures()]);
+}
+
 ThemeData buildTheme() {
   final scheme = ColorScheme.fromSeed(
     seedColor: Palette.moonGold,
@@ -95,10 +101,20 @@ ThemeData buildTheme() {
         backgroundColor: Palette.moonGold,
         foregroundColor: Palette.skyTop,
         disabledBackgroundColor: Palette.cardHigh,
-        disabledForegroundColor: Palette.textDim,
-        minimumSize: const Size(48, 44),
+        disabledForegroundColor: Palette.text,
+        overlayColor: Colors.black,
+        minimumSize: const Size(48, 48),
         textStyle: baloo(15, weight: 700),
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
+      ),
+    ),
+    iconButtonTheme: IconButtonThemeData(
+      style: IconButton.styleFrom(minimumSize: const Size(48, 48)),
+    ),
+    textButtonTheme: TextButtonThemeData(
+      style: TextButton.styleFrom(
+        minimumSize: const Size(48, 48),
+        textStyle: baloo(14, weight: 700),
       ),
     ),
     switchTheme: SwitchThemeData(

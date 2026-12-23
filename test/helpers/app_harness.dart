@@ -206,8 +206,15 @@ class AppHarness {
   }
 
   /// Taps a widget by key after scrolling it into view.
+  /// A goal chip that is not the one on the map is tapped in the goals
+  /// sheet instead.
   Future<void> tap(WidgetTester tester, String key) async {
     final finder = find.byKey(Key(key));
+    if (finder.evaluate().isEmpty &&
+        const {'event-chip', 'wish-chip', 'next-unlock'}.contains(key)) {
+      await tap(tester, 'goals-button');
+      return tap(tester, 'goal-$key');
+    }
     await scrollTo(tester, finder);
     await _centre(tester, finder.first);
     await tester.tap(finder.first);
@@ -283,11 +290,7 @@ class AppHarness {
     final topLeft = tester.getTopLeft(find.byType(WorldHome));
     // The clear band of map: below the top bar and HUD chips, above an
     // open station card.
-    var top = view.height * 0.3;
-    final hud = find.byType(HudChips);
-    if (hud.evaluate().isNotEmpty) {
-      top = math.max(top, tester.getRect(hud).bottom - topLeft.dy + 36);
-    }
+    final top = view.height * 0.3;
     var bottom = view.height * 0.55;
     final panel = find.byKey(const Key('station-panel'));
     if (panel.evaluate().isNotEmpty) {
@@ -295,6 +298,11 @@ class AppHarness {
         bottom,
         tester.getRect(panel.last).top - topLeft.dy - 36,
       );
+    }
+    // The goal chip and button sit above the card, at the right.
+    final hud = find.byType(HudChips);
+    if (hud.evaluate().isNotEmpty) {
+      bottom = math.min(bottom, tester.getRect(hud).top - topLeft.dy - 30);
     }
     if (bottom < top + 24) bottom = top + 24;
     final safe =
@@ -329,11 +337,7 @@ class AppHarness {
     final topLeft = tester.getTopLeft(find.byType(WorldHome));
     // The badge in the clear band of map: below the HUD, above an open
     // card.
-    var top = view.height * 0.25;
-    final hud = find.byType(HudChips);
-    if (hud.evaluate().isNotEmpty) {
-      top = math.max(top, tester.getRect(hud).bottom - topLeft.dy + 30);
-    }
+    final top = view.height * 0.25;
     var bottom = view.height * 0.6;
     final panel = find.byKey(const Key('station-panel'));
     if (panel.evaluate().isNotEmpty) {
@@ -341,6 +345,11 @@ class AppHarness {
         bottom,
         tester.getRect(panel.last).top - topLeft.dy - 30,
       );
+    }
+    // The goal chip and button sit above the card, at the right.
+    final hud = find.byType(HudChips);
+    if (hud.evaluate().isNotEmpty) {
+      bottom = math.min(bottom, tester.getRect(hud).top - topLeft.dy - 30);
     }
     if (bottom < top + 24) bottom = top + 24;
     final at = w.badgeOf(id) ?? w.screenOf(id);

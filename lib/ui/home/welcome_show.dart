@@ -152,103 +152,118 @@ class WelcomeBackCard extends ConsumerWidget {
         border: Border.all(color: Palette.moonGold.withValues(alpha: 0.6)),
         boxShadow: const [BoxShadow(color: Color(0x99000010), blurRadius: 18)],
       ),
-      child: Padding(
-        padding: const EdgeInsets.fromLTRB(18, 14, 18, 14),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            // The words scroll when space is short; the buttons stay.
-            Flexible(
-              child: SingleChildScrollView(
-                child: Column(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    Text('Welcome back!', style: baloo(24, weight: 800)),
-                    Text(
-                      'The town kept dreaming for ${formatDuration(away)}.',
-                      textAlign: TextAlign.center,
-                      style: baloo(14, color: Palette.textDim),
-                    ),
-                    const SizedBox(height: 8),
-                    Row(
-                      mainAxisAlignment: MainAxisAlignment.center,
+      child: Stack(
+        children: [
+          Padding(
+            padding: const EdgeInsets.fromLTRB(18, 14, 18, 14),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                // The words scroll when space is short; the buttons stay.
+                Flexible(
+                  child: SingleChildScrollView(
+                    child: Column(
+                      mainAxisSize: MainAxisSize.min,
                       children: [
-                        const GameIcon('cur_dreamlight', size: 34),
-                        const SizedBox(width: 6),
-                        Flexible(
-                          child: Text(
-                            Economy.format(report.earned, g),
-                            key: const Key('welcome-amount'),
-                            style: baloo(
-                              30,
-                              weight: 800,
-                              color: Palette.moonGold,
-                            ),
-                          ),
+                        Text('Welcome back!', style: baloo(24, weight: 800)),
+                        Text(
+                          'The town kept dreaming for ${formatDuration(away)}.',
+                          textAlign: TextAlign.center,
+                          style: baloo(14, color: Palette.textDim),
                         ),
+                        const SizedBox(height: 8),
+                        Row(
+                          mainAxisAlignment: MainAxisAlignment.center,
+                          children: [
+                            const GameIcon('cur_dreamlight', size: 34),
+                            const SizedBox(width: 6),
+                            Flexible(
+                              child: Text(
+                                Economy.format(report.earned, g),
+                                key: const Key('welcome-amount'),
+                                style: baloo(
+                                  30,
+                                  weight: 800,
+                                  color: Palette.moonGold,
+                                ),
+                              ),
+                            ),
+                          ],
+                        ),
+                        if (capped)
+                          Text(
+                            'Your keepers rest after ${formatDuration(Duration(seconds: report.creditedSeconds.round()))}. Upgrade “Deeper sleep” to dream longer.',
+                            textAlign: TextAlign.center,
+                            style: baloo(12, color: Palette.textDim),
+                          ),
                       ],
                     ),
-                    if (capped)
-                      Text(
-                        'Your keepers rest after ${formatDuration(Duration(seconds: report.creditedSeconds.round()))}. Upgrade “Deeper sleep” to dream longer.',
-                        textAlign: TextAlign.center,
-                        style: baloo(12, color: Palette.textDim),
-                      ),
-                  ],
-                ),
-              ),
-            ),
-            const SizedBox(height: 10),
-            Row(
-              children: [
-                Expanded(
-                  child: OutlinedButton(
-                    key: const Key('collect'),
-                    onPressed: () => c.collectWelcomeBack(doubled: false),
-                    style: OutlinedButton.styleFrom(
-                      minimumSize: const Size.fromHeight(48),
-                    ),
-                    child: Text('Collect', style: baloo(16, weight: 800)),
                   ),
                 ),
-                const SizedBox(width: 10),
-                Expanded(
-                  child: FilledButton(
-                    key: const Key('collect-x2'),
-                    onPressed: () => c.collectWelcomeBack(doubled: true),
-                    style: FilledButton.styleFrom(
-                      minimumSize: const Size.fromHeight(48),
+                const SizedBox(height: 10),
+                Row(
+                  children: [
+                    Expanded(
+                      child: OutlinedButton(
+                        key: const Key('collect'),
+                        onPressed: () => c.collectWelcomeBack(doubled: false),
+                        style: OutlinedButton.styleFrom(
+                          minimumSize: const Size.fromHeight(48),
+                        ),
+                        child: Text('Collect', style: baloo(16, weight: 800)),
+                      ),
                     ),
-                    child: FittedBox(
-                      fit: BoxFit.scaleDown,
-                      child: Row(
-                        mainAxisSize: MainAxisSize.min,
-                        children: [
-                          if (!g.removeAds) ...[
-                            const Icon(
-                              Icons.play_circle_fill_rounded,
-                              size: 20,
-                              color: Palette.skyTop,
-                            ),
-                            const SizedBox(width: 6),
-                          ],
-                          Text(
-                            'Collect x2',
-                            style: baloo(
-                              16,
-                              weight: 800,
-                              color: Palette.skyTop,
-                            ),
+                    const SizedBox(width: 10),
+                    Expanded(
+                      child: FilledButton(
+                        key: const Key('collect-x2'),
+                        onPressed: () => c.collectWelcomeBack(doubled: true),
+                        style: FilledButton.styleFrom(
+                          minimumSize: const Size.fromHeight(48),
+                        ),
+                        child: FittedBox(
+                          fit: BoxFit.scaleDown,
+                          child: Row(
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              if (!g.removeAds) ...[
+                                const Icon(
+                                  Icons.play_circle_fill_rounded,
+                                  size: 20,
+                                  color: Palette.skyTop,
+                                ),
+                                const SizedBox(width: 6),
+                              ],
+                              Text(
+                                'Collect x2',
+                                style: baloo(
+                                  16,
+                                  weight: 800,
+                                  color: Palette.skyTop,
+                                ),
+                              ),
+                            ],
                           ),
-                        ],
+                        ),
                       ),
                     ),
-                  ),
+                  ],
                 ),
               ],
             ),
-          ],
-        ),
+          ),
+          // The X collects it as it is, like Back: nothing is ever lost.
+          Positioned(
+            right: 0,
+            top: 0,
+            child: IconButton(
+              key: const Key('welcome-close'),
+              tooltip: 'Close',
+              onPressed: () => c.collectWelcomeBack(doubled: false),
+              icon: const Icon(Icons.close_rounded, color: Palette.text),
+            ),
+          ),
+        ],
       ),
     );
   }

@@ -542,27 +542,39 @@ class GuideOverlayState extends State<GuideOverlay>
   Widget _skipButton() {
     final pad = MediaQuery.paddingOf(context);
     final settings = widget.onSettings;
+    // A solid pill over the top bar's own buttons (1.5: they used to show
+    // through and overlap).
     return Positioned(
-      top: pad.top + 10,
-      right: 12,
-      child: Row(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          if (settings != null) ...[
-            IconButton(
-              key: const Key('guide-settings'),
-              tooltip: 'Settings',
-              onPressed: settings,
-              style: IconButton.styleFrom(
-                backgroundColor: const Color(0x66000020),
-                minimumSize: const Size(44, 44),
+      top: pad.top + 6,
+      right: 4,
+      child: Container(
+        constraints: const BoxConstraints(minWidth: 152, minHeight: 52),
+        padding: const EdgeInsets.symmetric(horizontal: 4),
+        decoration: BoxDecoration(
+          color: const Color(0xFF1B1842),
+          borderRadius: BorderRadius.circular(26),
+          border: Border.all(color: const Color(0x55F4F1FF)),
+        ),
+        child: Row(
+          mainAxisSize: MainAxisSize.min,
+          mainAxisAlignment: MainAxisAlignment.end,
+          children: [
+            if (settings != null) ...[
+              IconButton(
+                key: const Key('guide-settings'),
+                tooltip: 'Settings',
+                onPressed: settings,
+                style: IconButton.styleFrom(
+                  backgroundColor: Colors.transparent,
+                  minimumSize: const Size(48, 48),
+                ),
+                icon: const Icon(Icons.settings_rounded, color: Palette.text),
               ),
-              icon: const Icon(Icons.settings_rounded, color: Palette.text),
-            ),
-            const SizedBox(width: 6),
+              const SizedBox(width: 6),
+            ],
+            _skip(),
           ],
-          _skip(),
-        ],
+        ),
       ),
     );
   }
@@ -578,8 +590,8 @@ class GuideOverlayState extends State<GuideOverlay>
         onPressed: widget.onSkip,
         style: TextButton.styleFrom(
           foregroundColor: Palette.text,
-          backgroundColor: const Color(0x66000020),
-          minimumSize: const Size(64, 44),
+          backgroundColor: Colors.transparent,
+          minimumSize: const Size(72, 48),
           shape: const StadiumBorder(),
         ),
         child: Text(widget.skipLabel, style: baloo(14, weight: 700)),

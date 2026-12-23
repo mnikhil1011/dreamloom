@@ -74,7 +74,7 @@ String stationName(GameState g, StationRef r) {
   if (r.board) return 'Request Board';
   return switch (r.station) {
     StationId.well => 'Moon Well',
-    StationId.looms => '${Engine.loomDef(g, r.loom).name} loom',
+    StationId.looms => Engine.loomDef(g, r.loom).title,
     StationId.post => switch (g.townDef.id) {
       'harbour' => 'Tide Dock',
       'isles' => 'Wind Lift',
@@ -203,8 +203,29 @@ class StationCard extends ConsumerWidget {
           ],
         ),
         ...body,
+        if (_boostKey(g, r) case final key?)
+          Align(
+            alignment: Alignment.centerLeft,
+            child: TextButton.icon(
+              key: const Key('card-boosts'),
+              onPressed: () {
+                ref.read(boostFocusProvider.notifier).show(key);
+                onClose?.call();
+                c.setTab(HomeTabs.upgrades);
+              },
+              icon: const Icon(Icons.auto_awesome_rounded, size: 18),
+              label: Text('See its boosts', style: baloo(14, weight: 700)),
+            ),
+          ),
       ],
     );
+  }
+
+  /// The Upgrades-tab boosts that lift this station, if any are left.
+  static String? _boostKey(GameState g, StationRef r) {
+    if (r.station != StationId.looms || !g.looms[r.loom].owned) return null;
+    if (Engine.loomUpgradeCost(g, r.loom) != null) return 'up-${r.loom}';
+    return Engine.globalUpgradeCost(g) != null ? 'up-global' : null;
   }
 
   // ---------------------------------------------------------- the flow
@@ -315,20 +336,22 @@ class StationCard extends ConsumerWidget {
       return [
         Text(
           prev
-              ? 'An empty plot. Build a loom here to spin ${def.name.toLowerCase()} dreams.'
+              ? 'An empty plot. Build a loom here to spin ${def.name.toLowerCase()}.'
               : 'Build the loom before this one first.',
           style: baloo(14, color: Palette.textDim),
         ),
         const SizedBox(height: 10),
         Center(
-          child: PopButton(
+          child: BuyButton(
             key: const Key('card-build'),
             maxWidth: 220,
-            semanticLabel: 'Build the ${def.name} loom',
-            onPressed: prev && Engine.canBuy(g, i, BuyMode.x1)
-                ? () => c.buyLoom(i, mode: BuyMode.x1)
-                : null,
-            child: Text('Build for ${Economy.format(cost, g)}'),
+            label: 'Build',
+            semanticLabel: 'Build the ${def.title}',
+            cost: cost,
+            have: g.dreamlight,
+            format: (v) => Economy.format(v, g),
+            lockedText: prev ? null : 'Build the last one first',
+            onBuy: () => c.buyLoom(i, mode: BuyMode.x1),
           ),
         ),
       ];
@@ -364,6 +387,8 @@ class StationCard extends ConsumerWidget {
             ),
         ],
         format: (v) => Economy.format(v, g),
+        have: g.dreamlight,
+        level: l.level,
       ),
       if (!l.hasHelper)
         _ActButton(
@@ -387,30 +412,33 @@ class StationCard extends ConsumerWidget {
             ? _levelUpCard(g, c, def.id)
             : GuideTarget(
                 kind: 'hire',
-                child: PopButton(
+                child: BuyButton(
                   key: const Key('card-hire'),
+                  label: 'Hire',
                   semanticLabel: 'Hire ${def.helperName}',
-                  onPressed: Engine.canHire(g, i)
-                      ? () => c.hireHelper(i)
-                      : null,
-                  child: Text(
-                    'Hire\n${Economy.format(Economy.helperCostFor(g, i), g)}',
-                  ),
+                  cost: Economy.helperCostFor(g, i),
+                  have: g.dreamlight,
+                  format: (v) => Economy.format(v, g),
+                  lockedText: UnlockRules.isOpen(g, 'loom_helper')
+                      ? null
+                      : 'Not yet',
+                  onBuy: () => c.hireHelper(i),
                 ),
               ),
       ),
       _skillRow(g, c, StationId.looms),
       if (upCost != null)
         _Row(
-          title: '${def.name} upgrade ${'I' * (l.upgrades + 1)}',
-          subtitle: 'x2 ${def.name.toLowerCase()} output',
-          trailing: PopButton(
+          title: '${def.title} boost ${'I' * (l.upgrades + 1)}',
+          subtitle: 'Once a night: x2 ${def.name.toLowerCase()}',
+          trailing: BuyButton(
             key: const Key('card-loom-upgrade'),
-            semanticLabel: 'Buy the ${def.name} upgrade',
-            onPressed: Engine.canBuyLoomUpgrade(g, i)
-                ? () => c.buyLoomUpgrade(i)
-                : null,
-            child: Text(Economy.format(upCost, g)),
+            label: 'Boost',
+            semanticLabel: 'Boost the ${def.title}',
+            cost: upCost,
+            have: g.dreamlight,
+            format: (v) => Economy.format(v, g),
+            onBuy: () => c.buyLoomUpgrade(i),
           ),
         ),
     ];
@@ -494,27 +522,29 @@ class StationCard extends ConsumerWidget {
       _Row(
         title: 'Hire a carrier',
         subtitle: 'Another walker on the lanes',
-        trailing: PopButton(
+        trailing: BuyButton(
           key: const Key('card-carrier'),
-          onPressed: carrierCost != null && carrierCost <= g.dreamlight
-              ? c.buyCarrier
-              : null,
-          child: Text(
-            carrierCost == null ? 'All hired' : Economy.format(carrierCost, g),
-          ),
+          label: 'Hire',
+          semanticLabel: 'Hire a carrier',
+          cost: carrierCost,
+          doneText: 'All hired',
+          have: g.dreamlight,
+          format: (v) => Economy.format(v, g),
+          onBuy: c.buyCarrier,
         ),
       ),
       _Row(
         title: 'Comfier slippers',
         subtitle: 'Carriers walk faster',
-        trailing: PopButton(
+        trailing: BuyButton(
           key: const Key('card-speed'),
-          onPressed: speedCost != null && speedCost <= g.dreamlight
-              ? c.buyCarrierSpeed
-              : null,
-          child: Text(
-            speedCost == null ? 'Fastest' : Economy.format(speedCost, g),
-          ),
+          label: 'Buy',
+          semanticLabel: 'Buy comfier slippers',
+          cost: speedCost,
+          doneText: 'Fastest',
+          have: g.dreamlight,
+          format: (v) => Economy.format(v, g),
+          onBuy: c.buyCarrierSpeed,
         ),
       ),
     ];
@@ -530,15 +560,14 @@ class StationCard extends ConsumerWidget {
       return _Row(
         title: '$name · Lv ${st.keeperLevel}',
         subtitle: 'Runs it for you, even while away',
-        trailing: PopButton(
+        trailing: BuyButton(
           key: const Key('card-train'),
+          label: 'Train',
           semanticLabel: 'Train the $name',
-          onPressed: train != null && train <= g.dreamlight
-              ? () => c.trainKeeper(id)
-              : null,
-          child: Text(
-            train == null ? 'Max' : 'Train\n${Economy.format(train, g)}',
-          ),
+          cost: train,
+          have: g.dreamlight,
+          format: (v) => Economy.format(v, g),
+          onBuy: () => c.trainKeeper(id),
         ),
       );
     }
@@ -551,15 +580,15 @@ class StationCard extends ConsumerWidget {
           : 'Not hiring yet: ${Engine.nextUnlock(g)?.text ?? 'soon'}',
       trailing: GuideTarget(
         kind: 'hire',
-        child: PopButton(
+        child: BuyButton(
           key: const Key('card-hire'),
+          label: 'Hire',
           semanticLabel: 'Hire the $name',
-          onPressed: StationRules.canHireKeeper(g, id)
-              ? () => c.hireKeeper(id)
-              : null,
-          child: Text(
-            cost == null ? 'Hire' : 'Hire\n${Economy.format(cost, g)}',
-          ),
+          cost: cost ?? 0,
+          have: g.dreamlight,
+          format: (v) => Economy.format(v, g),
+          lockedText: available && cost != null ? null : 'Not yet',
+          onBuy: () => c.hireKeeper(id),
         ),
       ),
     );
@@ -590,6 +619,7 @@ class StationCard extends ConsumerWidget {
             PopButton(
               key: Key('card-lantern-${id.name}'),
               color: const Color(0xFFFFC46B),
+              semanticLabel: 'Light a lantern at ${_flowName(g, id)}',
               onPressed: n > 0 ? () => c.lightLantern(id) : null,
               child: Text(switch (id) {
                 StationId.well => 'Well',
@@ -644,12 +674,14 @@ class StationCard extends ConsumerWidget {
           subtitle: what(m),
           trailing: () {
             final cost = StationRules.machineCost(g, m);
-            return PopButton(
+            return BuyButton(
               key: Key('card-machine-${m.name}'),
-              onPressed: cost != null && cost <= g.dreamlight
-                  ? () => c.buyMachine(m)
-                  : null,
-              child: Text(cost == null ? 'Max' : Economy.format(cost, g)),
+              label: 'Upgrade',
+              semanticLabel: 'Upgrade the ${name(m)}',
+              cost: cost,
+              have: g.dreamlight,
+              format: (v) => Economy.format(v, g),
+              onBuy: () => c.buyMachine(m),
             );
           }(),
         ),
@@ -741,12 +773,15 @@ class StationCard extends ConsumerWidget {
           title: r.name,
           subtitle:
               '${r.description} · ${formatDuration(Duration(minutes: StationRules.researchMinutes(g, r).round()))}',
-          trailing: PopButton(
+          trailing: BuyButton(
             key: Key('card-research-${r.id}'),
-            onPressed: StationRules.canStartResearch(g, r.id)
-                ? () => c.startResearch(r.id)
-                : null,
-            child: Text(Economy.format(r.cost, g)),
+            label: 'Study',
+            semanticLabel: 'Study ${r.name}',
+            cost: r.cost,
+            have: g.dreamlight,
+            format: (v) => Economy.format(v, g),
+            lockedText: res.running ? 'Studying' : null,
+            onBuy: () => c.startResearch(r.id),
           ),
         ),
       _keeperRow(g, c, StationId.library),
@@ -824,6 +859,46 @@ class StationCard extends ConsumerWidget {
       ),
     ];
   }
+}
+
+/// The boost a station card pointed at: the Upgrades tab puts it on top.
+class BoostFocus extends Notifier<String?> {
+  @override
+  String? build() => null;
+  void show(String key) => state = key;
+  void clear() => state = null;
+}
+
+final boostFocusProvider = NotifierProvider<BoostFocus, String?>(
+  BoostFocus.new,
+);
+
+/// "Show on map" from a list row (1.5): the home screen switches to the
+/// Town and glides there.
+class MapRequest extends Notifier<StationRef?> {
+  @override
+  StationRef? build() => null;
+  void show(StationRef r) => state = r;
+  void clear() => state = null;
+}
+
+final mapRequestProvider = NotifierProvider<MapRequest, StationRef?>(
+  MapRequest.new,
+);
+
+/// The round button that shows [station] on the map.
+class ShowOnMap extends ConsumerWidget {
+  const ShowOnMap({super.key, required this.station});
+
+  final StationRef station;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) => IconButton(
+    key: Key('show-${station.spriteId}'),
+    tooltip: 'Show on map',
+    onPressed: () => ref.read(mapRequestProvider.notifier).show(station),
+    icon: const Icon(Icons.map_rounded, color: Palette.moonGold),
+  );
 }
 
 /// Bottom-bar tab indexes.
@@ -943,6 +1018,8 @@ class _StationUpgrade extends ConsumerWidget {
           }(),
       ],
       format: (v) => Economy.format(v, g),
+      have: g.dreamlight,
+      level: StationRules.level(g, id),
     );
   }
 }
@@ -952,11 +1029,17 @@ class _BuyRow extends StatelessWidget {
     required this.effect,
     required this.options,
     required this.format,
+    required this.have,
+    required this.level,
   });
 
   final String effect;
+
+  /// (mode, levels it buys, price, what pressing does or null).
   final List<(BuyMode, int, double, VoidCallback?)> options;
   final String Function(double) format;
+  final double have;
+  final int level;
 
   @override
   Widget build(BuildContext context) {
@@ -979,9 +1062,7 @@ class _BuyRow extends StatelessWidget {
                 child: Text(
                   effect,
                   key: const Key('card-effect'),
-                  maxLines: 2,
-                  overflow: TextOverflow.ellipsis,
-                  style: baloo(12, color: Palette.textDim),
+                  style: baloo(13, color: Palette.textDim),
                 ),
               ),
             ],
@@ -990,40 +1071,30 @@ class _BuyRow extends StatelessWidget {
           Row(
             children: [
               for (final (m, n, cost, onTap) in options) ...[
-                if (m != options.first.$1) const SizedBox(width: 8),
+                if (m != options.first.$1) const SizedBox(width: 6),
                 Expanded(
                   child: GuideTarget(
                     kind: m == options.first.$1 ? 'upgrade' : 'none',
-                    child: PopButton(
+                    child: BuyButton(
                       key: Key('card-up-${m.name}'),
                       minWidth: 0,
                       maxWidth: 400,
-                      semanticLabel:
-                          'Upgrade ${m == BuyMode.max ? 'as much as you can' : m.name}',
-                      onPressed: onTap,
-                      child: Column(
-                        mainAxisSize: MainAxisSize.min,
-                        children: [
-                          Text(
-                            m == BuyMode.max
-                                ? 'Max${n > 0 ? ' (+$n)' : ''}'
-                                : m.name,
-                            style: baloo(
-                              13,
-                              weight: 800,
-                              color: Palette.skyTop,
-                            ),
-                          ),
-                          Text(
-                            n > 0 ? format(cost) : '—',
-                            style: baloo(
-                              12,
-                              weight: 700,
-                              color: Palette.skyTop,
-                            ),
-                          ),
-                        ],
-                      ),
+                      // Max names the level it reaches before you press.
+                      label: m == BuyMode.max
+                          ? (n > 0 && onTap != null
+                                ? 'Max → Lv ${level + n}'
+                                : 'Max')
+                          : m.name,
+                      semanticLabel: m == BuyMode.max
+                          ? (n > 0
+                                ? 'Upgrade to level ${level + n}'
+                                : 'Upgrade as much as you can')
+                          : 'Upgrade ${m.name}',
+                      // With nothing affordable Max costs what x1 costs.
+                      cost: n > 0 ? cost : options.first.$3,
+                      have: have,
+                      format: format,
+                      onBuy: onTap,
                     ),
                   ),
                 ),
@@ -1113,8 +1184,15 @@ class _ActButton extends StatelessWidget {
       key: const Key('card-act'),
       onPressed: onPressed,
       icon: Icon(icon),
-      label: Text(label, style: baloo(15, weight: 800, color: Palette.skyTop)),
-      style: FilledButton.styleFrom(minimumSize: const Size.fromHeight(46)),
+      label: Text(
+        label,
+        style: baloo(
+          15,
+          weight: 800,
+          color: onPressed == null ? Palette.text : Palette.skyTop,
+        ),
+      ),
+      style: FilledButton.styleFrom(minimumSize: const Size.fromHeight(48)),
     ),
   );
 }
@@ -1224,7 +1302,7 @@ class PeekCard extends ConsumerWidget {
 
   /// The strip's one action: (label, price, onPressed, key), or null when
   /// the station has no simple upgrade (the Loomworks, the Gate).
-  static (String, String, VoidCallback?, String)? action(
+  static (String, double, VoidCallback, String, String?)? action(
     GameState g,
     GameController c,
     StationRef r,
@@ -1234,21 +1312,22 @@ class PeekCard extends ConsumerWidget {
       final i = r.loom;
       final l = g.looms[i];
       final cost = Engine.costFor(g, i, BuyMode.x1);
-      final can = Engine.canBuy(g, i, BuyMode.x1);
       if (!l.owned) {
         final prev = i == 0 || g.looms[i - 1].owned;
         return (
           'Build',
-          Economy.format(cost, g),
-          prev && can ? () => c.buyLoom(i, mode: BuyMode.x1) : null,
+          cost,
+          () => c.buyLoom(i, mode: BuyMode.x1),
           'card-build',
+          prev ? null : 'Not yet',
         );
       }
       return (
         'Upgrade',
-        Economy.format(cost, g),
-        can ? () => c.buyLoom(i, mode: BuyMode.x1) : null,
+        cost,
+        () => c.buyLoom(i, mode: BuyMode.x1),
         'peek-up',
+        null,
       );
     }
     final id = r.station;
@@ -1256,11 +1335,10 @@ class PeekCard extends ConsumerWidget {
     final p = GameController.stationPlan(g, id, BuyMode.x1);
     return (
       'Upgrade',
-      Economy.format(p.cost, g),
-      p.count > 0 && p.cost <= g.dreamlight
-          ? () => c.upgradeStationBy(id, BuyMode.x1)
-          : null,
+      p.cost,
+      () => c.upgradeStationBy(id, BuyMode.x1),
       'peek-up',
+      null,
     );
   }
 
@@ -1324,25 +1402,16 @@ class PeekCard extends ConsumerWidget {
             if (act != null)
               GuideTarget(
                 kind: act.$4 == 'peek-up' ? 'upgrade' : 'none',
-                child: PopButton(
+                child: BuyButton(
                   key: Key(act.$4),
                   minWidth: 0,
                   maxWidth: 150,
-                  semanticLabel: '${act.$1} for ${act.$2} dreamlight',
-                  onPressed: act.$3,
-                  child: Column(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      Text(
-                        act.$1,
-                        style: baloo(13, weight: 800, color: Palette.skyTop),
-                      ),
-                      Text(
-                        act.$2,
-                        style: baloo(12, weight: 700, color: Palette.skyTop),
-                      ),
-                    ],
-                  ),
+                  label: act.$1,
+                  cost: act.$2,
+                  have: g.dreamlight,
+                  format: (v) => Economy.format(v, g),
+                  lockedText: act.$5,
+                  onBuy: act.$3,
                 ),
               ),
             IconButton(

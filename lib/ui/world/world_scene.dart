@@ -190,8 +190,11 @@ class StationFx {
   bool skillReady = false;
 
   /// The upgrade badge: shown, and gold when an upgrade is affordable.
+  /// Since 1.5 it shows only then ([offer]), to keep the map calm.
   bool badge = false;
   bool badgeGold = false;
+
+  void offer(bool affordable) => badge = badgeGold = affordable;
 
   /// Where the thread to a loom starts (the Moon Well).
   WorldPoint? from;

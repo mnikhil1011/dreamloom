@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -12,10 +13,11 @@ import '../widgets/home_overlay.dart';
 import '../widgets/murmur_ticker.dart';
 import '../widgets/top_bar.dart';
 import '../widgets/ui_zoom.dart';
+import '../guide/luma_bubble.dart';
 import '../home/home_controller.dart';
-import '../home/hud.dart';
 import '../home/resources.dart';
 import '../home/luma_guide.dart';
+import '../home/station_cards.dart';
 import '../home/world_home.dart';
 import 'dialogs.dart';
 import 'tabs.dart';
@@ -38,6 +40,19 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
 
   /// Bumped at each Dawn: the sunrise wash plays once per bump.
   int _dawnWash = 0;
+
+  bool _cached = false;
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    if (_cached) return;
+    _cached = true;
+    // Luma's portraits are ready before any sheet shows them.
+    for (final a in const [lumaPortraitAsset, lumaPortraitHappyAsset]) {
+      unawaited(precacheImage(AssetImage(a), context, onError: (_, _) {}));
+    }
+  }
 
   @override
   void dispose() {
@@ -66,7 +81,6 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
     final c = ref.read(gameProvider.notifier);
     showDialog<void>(
       context: context,
-      barrierDismissible: false,
       builder: (_) => UiZoom(
         child: PopScope(
           // Back answers the pop-up instead of just hiding it (it would come
@@ -132,6 +146,16 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
       }
       WidgetsBinding.instance.addPostFrameCallback((_) => _maybeShowDialog());
     });
+    ref.listen<StationRef?>(mapRequestProvider, (_, r) {
+      if (r == null) return;
+      ref.read(mapRequestProvider.notifier).clear();
+      // Any card sheet over the list closes with it.
+      Navigator.of(context).popUntil((route) => route.isFirst);
+      ref.read(gameProvider.notifier).setTab(HomeTabs.town);
+      WidgetsBinding.instance.addPostFrameCallback(
+        (_) => home.worldHomeKey.currentState?.showStation(r),
+      );
+    });
     final tab = ref.watch(gameProvider.select((m) => m.tab));
     final c = ref.read(gameProvider.notifier);
     // "Bold text" changes every baloo() style, so a change rebuilds the
@@ -151,19 +175,23 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
       const ShopTab(),
     ];
     final onTown = tab == 0;
-    // Back closes an open station card first (the world handles it), then
-    // collects Welcome back, then returns to the Town from another tab;
-    // from the Town it leaves the app as usual (the game saves on pause).
-    final welcome = ref.watch(gameProvider.select((m) => m.welcomeBack));
+    // Back steps out one layer at a time (1.5): pop-ups and sheets are
+    // their own routes; then Welcome back is collected, the station card
+    // closes, another tab returns to the Town, and the Town asks before
+    // leaving.
     return PopScope(
-      canPop: tab == 0 && welcome == null,
-      onPopInvokedWithResult: (didPop, _) {
+      canPop: false,
+      onPopInvokedWithResult: (didPop, _) async {
         if (didPop) return;
         // Back on Welcome back collects it (x1), like the old pop-up.
         if (ref.read(gameProvider).welcomeBack != null) {
           unawaited(c.collectWelcomeBack(doubled: false));
-        } else {
+        } else if (onTown && home.selected != null) {
+          home.select(null);
+        } else if (!onTown) {
           c.setTab(0);
+        } else if (await confirmLeave(context)) {
+          await SystemNavigator.pop();
         }
       },
       // Tablets zoom the whole screen, the town included.
@@ -236,26 +264,27 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                           ),
                           child: ReadableWidth(
                             child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
                               children: [
                                 const TopBar(),
-                                // Town news belongs to the town, and gives
-                                // its row back to the map on small phones.
-                                if (onTown &&
-                                    MediaQuery.sizeOf(context).height >=
-                                        MurmurTicker.minScreenHeight)
-                                  const MurmurTicker(),
+                                if (onTown) const FlowStrip(),
                               ],
                             ),
                           ),
                         ),
-                        if (onTown) const FlowStrip(),
-                        if (onTown) HudChips(home: home),
+                        // Town news: a few seconds per headline, then it
+                        // folds into the goals button. Small phones skip
+                        // straight to the fold.
+                        if (onTown &&
+                            MediaQuery.sizeOf(context).height >=
+                                MurmurTicker.minScreenHeight)
+                          const ReadableWidth(child: MurmurTicker()),
                       ],
                     ),
                   ),
                 ),
                 Positioned.fill(
-                  top: 140,
+                  top: 96 + MediaQuery.paddingOf(context).top,
                   bottom: 0,
                   child: HomeOverlay(town: onTown),
                 ),

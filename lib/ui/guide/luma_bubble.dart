@@ -173,6 +173,16 @@ class LumaPortrait extends StatelessWidget {
               fit: BoxFit.cover,
               filterQuality: FilterQuality.medium,
               excludeFromSemantics: true,
+              // Never an empty circle while the picture loads.
+              frameBuilder: (_, child, frame, sync) => frame == null && !sync
+                  ? Center(
+                      child: Icon(
+                        Icons.auto_awesome,
+                        size: size * 0.4,
+                        color: Palette.moonGold,
+                      ),
+                    )
+                  : child,
               errorBuilder: (_, _, _) => const Center(
                 child: Icon(Icons.auto_awesome, color: Palette.moonGold),
               ),

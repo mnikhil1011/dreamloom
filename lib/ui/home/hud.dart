@@ -14,6 +14,8 @@ import '../../game/model/game_state.dart';
 import '../screens/event_screen.dart';
 import '../screens/missions_sheet.dart';
 import '../widgets/common.dart';
+import '../widgets/content_widgets.dart';
+import '../widgets/murmur_ticker.dart';
 import 'chip_dismissals.dart';
 import 'home_controller.dart';
 import 'town_map.dart';
@@ -30,6 +32,7 @@ class GoalChip {
     this.progress,
     this.onTap,
     this.news = false,
+    this.claim = false,
   });
 
   final String id;
@@ -43,14 +46,16 @@ class GoalChip {
   /// Worth a dot on the goals button while folded away (a wish to claim,
   /// an unlock nearly there).
   final bool news;
+
+  /// Something to collect: the only thing a red dot means (1.5).
+  final bool claim;
 }
 
-/// The small chips under the top bar on the map: what opens next (and
-/// roughly when), a running boost or event, and Tonight's wish.
+/// The goals, at the bottom right above the card where a thumb reaches
+/// (1.5): one goal chip at most, and a goals button with the rest.
 ///
-/// 1.4: each chip has a close button (and can be swiped away). Closed
-/// chips fold into a goals button, which shows a dot when one of them
-/// has news; a chip comes back by itself only when its content changes.
+/// A closed chip (X or a swipe) folds into the goals button until its
+/// content changes; no other chip takes its place unless it has news.
 /// Settings, "Show goal chips", folds them all.
 class HudChips extends ConsumerWidget {
   const HudChips({super.key, required this.home});
@@ -120,6 +125,7 @@ class HudChips extends ConsumerWidget {
           color: Palette.aurora[2],
           text: wish,
           news: wish.startsWith('Wish granted'),
+          claim: wish.startsWith('Wish granted'),
           onTap: () =>
               showGameSheet<void>(context, (_) => const MissionsSheet()),
         ),
@@ -131,24 +137,18 @@ class HudChips extends ConsumerWidget {
     final g = ref.watch(gameProvider.select((m) => m.game!));
     final closed = ref.watch(chipDismissalsProvider);
     final all = chips(context, ref, g, home);
-    final showAll = g.settings.goalChips;
-    final shown = [
-      for (final chip in all)
-        if (showAll && closed[chip.id] != chip.content) chip,
-    ];
-    final folded = all.length - shown.length;
-    final news = all.any((c) => !shown.contains(c) && c.news);
+    final chip = pick(all, closed, g.settings.goalChips);
     final dismissals = ref.read(chipDismissalsProvider.notifier);
+    final waiting = all.length - (chip == null ? 0 : 1);
     return MediaQuery.withClampedTextScaling(
       maxScaleFactor: 1.3,
-      child: Padding(
-        padding: const EdgeInsets.fromLTRB(10, 2, 10, 0),
-        child: Wrap(
-          spacing: 8,
-          runSpacing: 0,
-          children: [
-            for (final chip in shown)
-              _Chip(
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        mainAxisAlignment: MainAxisAlignment.end,
+        children: [
+          if (chip != null)
+            Flexible(
+              child: _Chip(
                 key: Key(chip.id),
                 icon: chip.icon,
                 color: chip.color,
@@ -157,80 +157,101 @@ class HudChips extends ConsumerWidget {
                 onTap: chip.onTap,
                 onClose: () => dismissals.dismiss(chip.id, chip.content),
               ),
-            if (folded > 0)
-              GoalsButton(
-                count: folded,
-                news: news,
-                onTap: () =>
-                    showGameSheet<void>(context, (_) => GoalsSheet(home: home)),
-              ),
-          ],
-        ),
+            ),
+          if (all.isNotEmpty || MurmurTicker.ready(g))
+            GoalsButton(
+              count: waiting,
+              claims: all.where((c) => c != chip && c.claim).length,
+              onTap: () =>
+                  showGameSheet<void>(context, (_) => GoalsSheet(home: home)),
+            ),
+        ],
       ),
     );
   }
+
+  /// The one chip on the map: a chip with news first, else the first goal
+  /// unless the player closed it.
+  static GoalChip? pick(
+    List<GoalChip> all,
+    Map<String, String> closed,
+    bool showChips,
+  ) {
+    if (!showChips) return null;
+    bool open(GoalChip c) => closed[c.id] != c.content;
+    for (final c in all) {
+      if (c.news && open(c)) return c;
+    }
+    final first = all.firstOrNull;
+    return first != null && open(first) ? first : null;
+  }
 }
 
-/// The closed chips, folded into one round button (with a dot for news).
+/// Every goal behind one round button: how many wait, and a red badge
+/// with a count when something can be claimed.
 class GoalsButton extends StatelessWidget {
   const GoalsButton({
     super.key,
     required this.count,
-    required this.news,
+    required this.claims,
     required this.onTap,
   });
 
   final int count;
-  final bool news;
+  final int claims;
   final VoidCallback onTap;
 
   @override
-  Widget build(BuildContext context) => Semantics(
-    button: true,
-    label: news ? 'Goals, something new' : 'Goals',
-    excludeSemantics: true,
-    child: InkResponse(
-      key: const Key('goals-button'),
-      onTap: onTap,
-      radius: 26,
-      child: SizedBox(
-        width: 48,
-        height: 48,
-        child: Stack(
-          alignment: Alignment.center,
-          children: [
-            Container(
-              width: 34,
-              height: 34,
-              decoration: BoxDecoration(
-                color: const Color(0xCC17143E),
-                shape: BoxShape.circle,
-                border: Border.all(
-                  color: Palette.moonGold.withValues(alpha: 0.55),
-                ),
-              ),
-              child: const Icon(
-                Icons.flag_rounded,
-                size: 18,
-                color: Palette.moonGold,
-              ),
-            ),
-            if (news)
-              Positioned(
-                right: 8,
-                top: 8,
-                child: Container(
-                  key: const Key('goals-dot'),
-                  width: 10,
-                  height: 10,
-                  decoration: BoxDecoration(
-                    color: const Color(0xFFFF6B6B),
-                    shape: BoxShape.circle,
-                    border: Border.all(color: const Color(0xFF17143E)),
+  Widget build(BuildContext context) => Tooltip(
+    message: 'Goals',
+    child: Semantics(
+      button: true,
+      label: [
+        'Goals',
+        if (count > 0) '$count waiting',
+        if (claims > 0) '$claims to claim',
+      ].join(', '),
+      excludeSemantics: true,
+      child: InkResponse(
+        key: const Key('goals-button'),
+        onTap: onTap,
+        radius: 26,
+        child: SizedBox(
+          width: 48,
+          height: 48,
+          child: Center(
+            child: CountBadge(
+              count: claims > 0 ? claims : null,
+              show: claims > 0,
+              child: Container(
+                height: 40,
+                width: 40,
+                decoration: BoxDecoration(
+                  color: const Color(0xE617143E),
+                  shape: BoxShape.circle,
+                  border: Border.all(
+                    color: Palette.moonGold.withValues(alpha: 0.6),
                   ),
                 ),
+                child: Row(
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  children: [
+                    const Icon(
+                      Icons.flag_rounded,
+                      size: 17,
+                      color: Palette.moonGold,
+                    ),
+                    if (count > 0)
+                      Text(
+                        '$count',
+                        key: const Key('goals-count'),
+                        style: baloo(13, weight: 800),
+                      ),
+                  ],
+                ),
               ),
-          ],
+            ),
+          ),
         ),
       ),
     ),
@@ -248,10 +269,9 @@ class GoalsSheet extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final g = ref.watch(gameProvider.select((m) => m.game!));
     final all = HudChips.chips(context, ref, g, home);
-    return Column(
+    return ListView(
       key: const Key('goals-sheet'),
-      mainAxisSize: MainAxisSize.min,
-      crossAxisAlignment: CrossAxisAlignment.stretch,
+      shrinkWrap: true,
       children: [
         const SheetTitle('Goals'),
         if (all.isEmpty)
@@ -261,10 +281,17 @@ class GoalsSheet extends ConsumerWidget {
           ),
         for (final chip in all)
           ListTile(
+            key: Key('goal-${chip.id}'),
             contentPadding: EdgeInsets.zero,
             leading: Icon(chip.icon, color: chip.color),
             title: Text(chip.text, style: baloo(15, weight: 700)),
-            trailing: chip.news
+            subtitle: chip.progress == null
+                ? null
+                : Padding(
+                    padding: const EdgeInsets.only(top: 4),
+                    child: SoftBar(value: chip.progress!, color: chip.color),
+                  ),
+            trailing: chip.claim
                 ? const Icon(Icons.circle, size: 10, color: Color(0xFFFF6B6B))
                 : null,
             onTap: chip.onTap == null
@@ -273,6 +300,20 @@ class GoalsSheet extends ConsumerWidget {
                     Navigator.of(context).pop();
                     chip.onTap!();
                   },
+          ),
+        if (MurmurTicker.ready(g))
+          ListTile(
+            key: const Key('goals-news'),
+            contentPadding: EdgeInsets.zero,
+            leading: const Icon(
+              Icons.campaign_rounded,
+              color: Palette.moonGold,
+            ),
+            title: Text('Town news', style: baloo(15, weight: 700)),
+            subtitle: Text(
+              Engine.murmur(g, ref.read(gameProvider.notifier).now),
+              style: baloo(14, color: Palette.textDim),
+            ),
           ),
         const SizedBox(height: 8),
         Center(
@@ -371,10 +412,7 @@ class _Chip extends StatelessWidget {
             // As wide as the screen allows (QA round 7: the goal pill was
             // cut off at font x2), with a second line for big text.
             constraints: BoxConstraints(
-              maxWidth: math.max(
-                200,
-                math.min(340, MediaQuery.sizeOf(context).width - 76),
-              ),
+              maxWidth: math.min(300, MediaQuery.sizeOf(context).width - 76),
               minHeight: 34,
             ),
             padding: const EdgeInsets.fromLTRB(8, 0, 0, 0),
@@ -402,12 +440,9 @@ class _Chip extends StatelessWidget {
                       children: [
                         Text(
                           text,
-                          maxLines:
-                              MediaQuery.textScalerOf(context).scale(1) > 1.1
-                              ? 2
-                              : 1,
+                          maxLines: 2,
                           overflow: TextOverflow.ellipsis,
-                          style: baloo(12.5, weight: 700, height: 1.15),
+                          style: baloo(14, weight: 700, height: 1.15),
                         ),
                         if (progress != null) ...[
                           const SizedBox(height: 2),

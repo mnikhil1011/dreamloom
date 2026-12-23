@@ -20,7 +20,13 @@ class LoomDef {
   });
 
   final String id;
+
+  /// The dreams it spins ("Flying dreams").
   final String name;
+
+  /// The loom house's one name, everywhere (1.5): "Flying Dreams Loom".
+  String get title =>
+      '${name.split(' ').map((w) => w[0].toUpperCase() + w.substring(1)).join(' ')} Loom';
 
   /// Cost of the first level (b in the spec).
   final double baseCost;

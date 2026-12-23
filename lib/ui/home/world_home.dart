@@ -17,11 +17,13 @@ import '../world/sprite_bank.dart';
 import '../world/world_camera.dart';
 import '../world/world_scene.dart';
 import '../world/world_painter.dart';
+import '../widgets/common.dart';
 import '../world/world_view.dart';
 import '../../config/minigames.dart';
 import '../companions/active_companion_overlay.dart';
 import 'ask_luma.dart';
 import 'home_controller.dart';
+import 'hud.dart';
 import 'minigame_entry.dart';
 import 'resources.dart';
 import 'sprite_source.dart';
@@ -292,9 +294,7 @@ class WorldHomeState extends ConsumerState<WorldHome>
     final reduce = MediaQuery.maybeDisableAnimationsOf(context) ?? false;
     final at = s.pos;
     final g = ref.read(gameProvider).game!;
-    final name = id == StationId.looms
-        ? '${Engine.loomDef(g, int.parse(sprite.substring(5))).name} loom'
-        : stationName(g, StationRef(id));
+    final name = stationName(g, StationRef.fromSprite(sprite)!);
     final what = Tiers.doubles[id]!;
     final text = '$name: ${Tiers.name(id, tier)}, x2 $what';
     setState(() => _banner = ('tier-up', text, _now));
@@ -516,8 +516,37 @@ class WorldHomeState extends ConsumerState<WorldHome>
         if (near != null) {
           near.squashAt = _view?.time;
           tapSprite(near.id);
+          return;
         }
+        _groundTap(screen);
     }
+  }
+
+  DateTime _lastGround = DateTime.fromMillisecondsSinceEpoch(0);
+  Offset _lastGroundAt = Offset.zero;
+
+  /// Empty ground: closes the open card (the tap-outside rule), and two
+  /// quick taps zoom in there, or back out (1.5). Station taps never wait
+  /// for a second tap.
+  void _groundTap(Offset p) {
+    final now = DateTime.now();
+    final double =
+        now.difference(_lastGround) < const Duration(milliseconds: 320) &&
+        (p - _lastGroundAt).distance < 40;
+    _lastGround = now;
+    _lastGroundAt = p;
+    if (home.selected != null) {
+      home.select(null);
+      return;
+    }
+    if (!double) return;
+    _lastGround = DateTime.fromMillisecondsSinceEpoch(0);
+    final z = home.camera.zoom;
+    home.flyTo(
+      home.camera.toWorld(p),
+      zoom: z < 1.5 ? 1.8 : 1,
+      duration: const Duration(milliseconds: 300),
+    );
   }
 
   void _onLongPress(WorldHit hit) {
@@ -530,6 +559,21 @@ class WorldHomeState extends ConsumerState<WorldHome>
       case MistHit():
         break;
     }
+  }
+
+  /// Glides to [r]'s building and makes it hop ("Show on map").
+  void showStation(StationRef r) {
+    final p = r.station == StationId.looms
+        ? TownMap.loomPlots[r.loom]
+        : TownMap.stationPoint(r.station);
+    home.select(null);
+    home.flyTo(p, zoom: math.max(1.15, home.camera.zoom));
+    _view?.poke(r.spriteId, count: 18);
+    pop(
+      stationName(ref.read(gameProvider).game!, r),
+      WorldPoint(p.x, p.z, 1.7),
+      big: true,
+    );
   }
 
   /// Opens the card of the station drawn as map sprite [id] (its upgrade
@@ -778,11 +822,11 @@ class WorldHomeState extends ConsumerState<WorldHome>
   Future<void> _merchant(MomentView m) async {
     final c = ref.read(gameProvider.notifier);
     final g = ref.read(gameProvider).game!;
-    final yes = await showDialog<bool>(
-      context: context,
-      builder: (context) => AlertDialog(
+    final yes = await showGameDialog<bool>(
+      context,
+      (context) => GameDialog(
         key: const Key('merchant-offer'),
-        title: Text('The dream merchant', style: baloo(20, weight: 800)),
+        title: 'The dream merchant',
         content: Text(
           'A ${rarityName(m.rarity).toLowerCase()} helper card for '
           '${Economy.format(m.price, g)} dreamlight?',
@@ -818,115 +862,129 @@ class WorldHomeState extends ConsumerState<WorldHome>
       if (next != null) _sync(next);
     });
     final bank = _bank;
-    final selected = home.selected;
     final size = MediaQuery.sizeOf(context);
-    return PopScope(
-      canPop: selected == null,
-      onPopInvokedWithResult: (didPop, _) {
-        if (!didPop) home.select(null);
-      },
-      child: Stack(
-        key: const Key('world-home'),
-        children: [
-          Positioned.fill(
-            child: bank == null
-                ? _Placeholder(failed: _loadFailed)
-                : WorldView(
-                    key: home.worldKey,
-                    scene: town.scene,
-                    bank: bank,
-                    camera: home.camera,
-                    budget: budget,
-                    onTap: _onTap,
-                    onLongPress: _onLongPress,
-                    frozenTime: widget.animate ? null : 2.3,
-                    semanticLabel: 'Town map',
-                  ),
-          ),
-          if (bank == null)
-            Positioned.fill(
-              child: GestureDetector(
-                behavior: HitTestBehavior.translucent,
-                onTapUp: (d) {
-                  final near = _nearestAny(d.localPosition);
-                  final alive =
-                      near != null && town.scene.byId(near)?.fx == null;
-                  final badge = alive ? null : _badgeNear(d.localPosition);
-                  if (badge != null) {
-                    openCard(badge.id);
-                    return;
-                  }
-                  if (near != null) tapSprite(near);
-                },
-                onLongPressStart: (d) {
-                  final near = _nearestAny(d.localPosition);
-                  if (near != null) openCard(near);
-                },
-              ),
-            ),
-          Positioned.fill(
-            child: IgnorePointer(
-              child: CustomPaint(
-                painter: _PopPainter(
-                  pops: _pops,
+    final card = home.panelSize;
+    // Back closes the open card: HomeScreen owns the whole Back order.
+    return Stack(
+      key: const Key('world-home'),
+      children: [
+        Positioned.fill(
+          child: bank == null
+              ? _Placeholder(failed: _loadFailed)
+              : WorldView(
+                  key: home.worldKey,
+                  scene: town.scene,
+                  bank: bank,
                   camera: home.camera,
-                  clock: () => _now,
-                  repaint: Listenable.merge([_fxFrame, home.camera]),
+                  budget: budget,
+                  onTap: _onTap,
+                  onLongPress: _onLongPress,
+                  frozenTime: widget.animate ? null : 2.3,
+                  semanticLabel: 'Town map',
                 ),
-              ),
-            ),
-          ),
-          if (bank != null)
-            Positioned.fill(
-              child: EdgeArrows(home: home, town: town),
-            ),
-          // Below the HUD chips (1.4: they had covered the tier-up line).
-          if (_banner != null && _now - _banner!.$3 < 3.2)
-            Positioned(
-              left: 24,
-              right: 24,
-              top: size.height * 0.36,
-              child: IgnorePointer(
-                child: Center(
-                  child: _BannerToast(key: Key(_banner!.$1), text: _banner!.$2),
-                ),
-              ),
-            ),
-          // The active companion floats in the lower left, clear of the
-          // HUD chips above and the station panel (which slides over it).
+        ),
+        if (bank == null)
           Positioned.fill(
-            child: ActiveCompanionOverlay(
-              animate: widget.animate,
-              padding: const EdgeInsets.fromLTRB(12, 160, 12, 20),
+            child: GestureDetector(
+              behavior: HitTestBehavior.translucent,
+              onTapUp: (d) {
+                final near = _nearestAny(d.localPosition);
+                final alive = near != null && town.scene.byId(near)?.fx == null;
+                final badge = alive ? null : _badgeNear(d.localPosition);
+                if (badge != null) {
+                  openCard(badge.id);
+                  return;
+                }
+                near != null ? tapSprite(near) : _groundTap(d.localPosition);
+              },
+              onLongPressStart: (d) {
+                final near = _nearestAny(d.localPosition);
+                if (near != null) openCard(near);
+              },
             ),
           ),
-          if (ref.watch(gameProvider.select((m) => _minigamesOpen(m.game!))))
-            Positioned(
-              right: 12,
-              bottom: 20,
-              child: _MinigamesButton(
-                onTap: () => unawaited(openTownMinigame(context, ref)),
+        Positioned.fill(
+          child: IgnorePointer(
+            child: CustomPaint(
+              painter: _PopPainter(
+                pops: _pops,
+                camera: home.camera,
+                clock: () => _now,
+                repaint: Listenable.merge([_fxFrame, home.camera]),
               ),
             ),
-          // Clear of side system bars (landscape), and not too wide on
-          // tablets.
+          ),
+        ),
+        if (bank != null)
+          Positioned.fill(
+            child: EdgeArrows(home: home, town: town),
+          ),
+        // Below the HUD chips (1.4: they had covered the tier-up line).
+        if (_banner != null && _now - _banner!.$3 < 3.2)
           Positioned(
-            left: MediaQuery.paddingOf(context).left,
-            right: MediaQuery.paddingOf(context).right,
-            bottom: 0,
-            child: Align(
-              alignment: Alignment.bottomCenter,
-              child: ConstrainedBox(
-                constraints: const BoxConstraints(maxWidth: 640),
-                child: StationPanel(home: home),
+            left: 24,
+            right: 24,
+            top: size.height * 0.36,
+            child: IgnorePointer(
+              child: Center(
+                child: _BannerToast(key: Key(_banner!.$1), text: _banner!.$2),
               ),
             ),
           ),
-          Positioned.fill(
-            child: WelcomeShowHost(home: home, pop: pop),
+        // The active companion floats in the lower left, clear of the
+        // HUD chips above and the station panel (which slides over it).
+        Positioned.fill(
+          child: ActiveCompanionOverlay(
+            animate: widget.animate,
+            padding: const EdgeInsets.fromLTRB(12, 110, 12, 64),
           ),
-        ],
-      ),
+        ),
+        // Clear of side system bars (landscape), and not too wide on
+        // tablets.
+        Positioned(
+          left: MediaQuery.paddingOf(context).left,
+          right: MediaQuery.paddingOf(context).right,
+          bottom: 0,
+          child: Align(
+            alignment: Alignment.bottomCenter,
+            child: ConstrainedBox(
+              constraints: const BoxConstraints(maxWidth: 640),
+              // Everything a thumb needs sits at the bottom right, just
+              // above the card (1.5): Center, Games, the goals.
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: CrossAxisAlignment.end,
+                children: [
+                  if (card == PanelSize.closed) ...[
+                    Padding(
+                      padding: const EdgeInsets.only(right: 10),
+                      child: CenterButton(home: home),
+                    ),
+                    if (ref.watch(
+                      gameProvider.select((m) => _minigamesOpen(m.game!)),
+                    ))
+                      Padding(
+                        padding: const EdgeInsets.only(right: 10, top: 4),
+                        child: _MinigamesButton(
+                          onTap: () =>
+                              unawaited(openTownMinigame(context, ref)),
+                        ),
+                      ),
+                  ],
+                  Padding(
+                    padding: const EdgeInsets.fromLTRB(10, 4, 6, 4),
+                    child: HudChips(home: home),
+                  ),
+                  StationPanel(home: home),
+                ],
+              ),
+            ),
+          ),
+        ),
+        Positioned.fill(
+          child: WelcomeShowHost(home: home, pop: pop),
+        ),
+      ],
     );
   }
 
@@ -967,6 +1025,7 @@ class _MinigamesButton extends StatelessWidget {
       key: const Key('open-minigames'),
       onTap: onTap,
       child: Container(
+        constraints: const BoxConstraints(minHeight: 48),
         padding: const EdgeInsets.fromLTRB(12, 8, 14, 8),
         decoration: BoxDecoration(
           color: const Color(0xE61B1842),
@@ -983,6 +1042,59 @@ class _MinigamesButton extends StatelessWidget {
         ),
       ),
     ),
+  );
+}
+
+/// Brings the camera back over the Moon Well (1.5). Shows only once the
+/// map has been moved well away from it, or zoomed.
+class CenterButton extends StatelessWidget {
+  const CenterButton({super.key, required this.home});
+
+  final HomeController home;
+
+  /// Whether the square is far enough away to need the way back.
+  static bool lost(HomeController home) {
+    final vp = home.camera.viewport;
+    if (vp.isEmpty) return false;
+    final p = home.camera.toScreen(home.camera.home);
+    return (p - vp.center(Offset.zero)).distance > vp.shortestSide * 0.6 ||
+        (home.camera.zoom - 1).abs() > 0.35;
+  }
+
+  @override
+  Widget build(BuildContext context) => ListenableBuilder(
+    listenable: home.camera,
+    builder: (context, _) => !lost(home)
+        ? const SizedBox.shrink()
+        : Tooltip(
+            message: 'Center',
+            child: Semantics(
+              button: true,
+              label: 'Center on the Moon Well',
+              excludeSemantics: true,
+              child: InkResponse(
+                key: const Key('center-map'),
+                radius: 26,
+                onTap: () => home.flyTo(home.camera.home, zoom: 1),
+                child: Container(
+                  width: 48,
+                  height: 48,
+                  decoration: BoxDecoration(
+                    color: const Color(0xE61B1842),
+                    shape: BoxShape.circle,
+                    border: Border.all(
+                      color: Palette.moonGold.withValues(alpha: 0.6),
+                    ),
+                  ),
+                  child: const Icon(
+                    Icons.my_location_rounded,
+                    size: 22,
+                    color: Palette.moonGold,
+                  ),
+                ),
+              ),
+            ),
+          ),
   );
 }
 
@@ -1274,7 +1386,7 @@ class EdgeArrows extends ConsumerWidget {
   }
 
   /// Keeps arrows clear of the HUD at the top and the panel below.
-  static const clear = EdgeInsets.fromLTRB(22, 190, 22, 120);
+  static const clear = EdgeInsets.fromLTRB(22, 185, 22, 200);
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {

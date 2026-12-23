@@ -164,10 +164,20 @@ class _PopButtonState extends State<PopButton>
     super.dispose();
   }
 
+  bool _down = false;
+
+  bool get _still => MediaQuery.maybeDisableAnimationsOf(context) ?? false;
+
+  /// Darkens and squashes while the finger is down (1.5).
+  void _press(bool down) {
+    if (_down == down || !mounted) return;
+    setState(() => _down = down);
+    if (_still) return;
+    down ? _c.reverse() : _c.forward();
+  }
+
   void _tap() {
-    if (!(MediaQuery.maybeDisableAnimationsOf(context) ?? false)) {
-      _c.reverse().then((_) => _c.forward());
-    }
+    _press(false);
     widget.onPressed?.call();
   }
 
@@ -175,17 +185,23 @@ class _PopButtonState extends State<PopButton>
   Widget build(BuildContext context) {
     final enabled = widget.onPressed != null;
     return Semantics(
+      container: true,
       button: true,
       enabled: enabled,
       label: widget.semanticLabel,
+      // The label says it all once; without one the child's text reads.
+      excludeSemantics: widget.semanticLabel != null,
+      onTap: widget.semanticLabel != null && enabled ? _tap : null,
       child: ScaleTransition(
         scale: _c,
         child: GestureDetector(
+          onTapDown: enabled ? (_) => _press(true) : null,
+          onTapCancel: () => _press(false),
           onTap: enabled ? _tap : null,
           child: AnimatedContainer(
-            duration: (MediaQuery.maybeDisableAnimationsOf(context) ?? false)
+            duration: _still
                 ? Duration.zero
-                : const Duration(milliseconds: 200),
+                : const Duration(milliseconds: 120),
             // The width is capped so a long price or a big font shrinks
             // the label instead of squeezing the rest of the row.
             constraints: BoxConstraints(
@@ -193,12 +209,22 @@ class _PopButtonState extends State<PopButton>
               maxWidth: widget.maxWidth < widget.minWidth
                   ? widget.minWidth
                   : widget.maxWidth,
-              minHeight: 44,
+              minHeight: 48,
             ),
-            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+            padding: EdgeInsets.symmetric(
+              horizontal: widget.minWidth == 0 ? 6 : 12,
+              vertical: 6,
+            ),
             decoration: BoxDecoration(
-              color: enabled ? widget.color : Palette.cardHigh,
+              color: !enabled
+                  ? Palette.cardHigh
+                  : _down
+                  ? Color.lerp(widget.color, Colors.black, 0.22)
+                  : widget.color,
               borderRadius: BorderRadius.circular(14),
+              border: enabled
+                  ? null
+                  : Border.all(color: const Color(0x66F4F1FF)),
               boxShadow: [
                 if (enabled)
                   BoxShadow(
@@ -211,17 +237,130 @@ class _PopButtonState extends State<PopButton>
               style: baloo(
                 14,
                 weight: 700,
-                color: enabled ? Palette.skyTop : Palette.textDim,
+                color: enabled ? Palette.skyTop : Palette.text,
               ),
               textAlign: TextAlign.center,
               // Long prices shrink rather than overflow at large fonts.
               child: Center(
                 widthFactor: 1,
+                heightFactor: 1,
                 child: FittedBox(fit: BoxFit.scaleDown, child: widget.child),
               ),
             ),
           ),
         ),
+      ),
+    );
+  }
+}
+
+/// What a [BuyButton] can do now; each state has its own icon as well as
+/// its own colour.
+enum BuyState {
+  /// Affordable: bright, with the price.
+  ready,
+
+  /// Affordable later: "Need 1.2K more".
+  short,
+
+  /// Something else comes first: a lock.
+  locked,
+
+  /// Nothing left to buy: a tick.
+  done,
+}
+
+/// The one buy button (1.5): bright with its price when you can pay, and
+/// otherwise saying in readable words what is missing.
+class BuyButton extends StatelessWidget {
+  const BuyButton({
+    super.key,
+    required this.label,
+    required this.cost,
+    required this.have,
+    required this.format,
+    required this.onBuy,
+    this.lockedText,
+    this.doneText = 'Max',
+    this.icon = 'cur_dreamlight',
+    this.color = Palette.moonGold,
+    this.semanticLabel,
+    this.minWidth = 96,
+    this.maxWidth = 150,
+  });
+
+  /// What pressing does ("Hire", "x10"); empty shows the price alone.
+  final String label;
+
+  /// The price, or null when there is nothing left to buy.
+  final double? cost;
+  final double have;
+  final String Function(double) format;
+  final VoidCallback? onBuy;
+
+  /// What must happen first, when that is not money.
+  final String? lockedText;
+  final String doneText;
+
+  /// The currency's icon.
+  final String icon;
+  final Color color;
+  final String? semanticLabel;
+  final double minWidth;
+  final double maxWidth;
+
+  BuyState get state => cost == null
+      ? BuyState.done
+      : lockedText != null
+      ? BuyState.locked
+      : cost! > have
+      ? BuyState.short
+      : BuyState.ready;
+
+  /// The line under the label.
+  String get line => switch (state) {
+    BuyState.ready => format(cost!),
+    BuyState.short => 'Need ${format(cost! - have)} more',
+    BuyState.locked => lockedText!,
+    BuyState.done => doneText,
+  };
+
+  @override
+  Widget build(BuildContext context) {
+    final st = state;
+    final ready = st == BuyState.ready && onBuy != null;
+    final ink = ready ? Palette.skyTop : Palette.text;
+    final mark = switch (st) {
+      BuyState.ready => GameIcon(icon, size: 15),
+      BuyState.short => GameIcon(icon, size: 13),
+      BuyState.locked => Icon(Icons.lock_rounded, size: 13, color: ink),
+      BuyState.done => const Icon(
+        Icons.check_rounded,
+        size: 15,
+        color: Palette.moonGold,
+      ),
+    };
+    final what = semanticLabel ?? label;
+    return PopButton(
+      semanticLabel: '${what.isEmpty ? '' : '$what: '}$line',
+      minWidth: minWidth,
+      maxWidth: maxWidth,
+      color: color,
+      onPressed: ready ? onBuy : null,
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          if (label.isNotEmpty)
+            Text(label, style: baloo(14, weight: 800, color: ink)),
+          Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              mark,
+              const SizedBox(width: 3),
+              Text(line, style: baloo(12.5, weight: 700, color: ink)),
+            ],
+          ),
+        ],
       ),
     );
   }
@@ -380,23 +519,35 @@ class SheetTitle extends StatelessWidget {
   );
 }
 
-/// Opens a rounded bottom sheet that scrolls with large fonts.
-Future<T?> showGameSheet<T>(BuildContext context, WidgetBuilder builder) =>
-    showModalBottomSheet<T>(
-      context: context,
-      isScrollControlled: true,
-      backgroundColor: Palette.card,
-      shape: const RoundedRectangleBorder(
-        borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
-      ),
-      // Tablets zoom the sheet like the screen behind it.
-      builder: (_) => UiZoom(
-        child: Builder(
-          builder: (context) => SafeArea(
-            child: ConstrainedBox(
-              constraints: BoxConstraints(
-                maxHeight: MediaQuery.sizeOf(context).height * 0.85,
-              ),
+/// Opens a rounded bottom sheet that scrolls with large fonts. Every
+/// sheet closes the same way (1.5): its X, a tap outside, a swipe down
+/// (also from inside a list that is already at its top) and Back.
+Future<T?> showGameSheet<T>(BuildContext context, WidgetBuilder builder) {
+  final still = MediaQuery.maybeDisableAnimationsOf(context) ?? false;
+  return showModalBottomSheet<T>(
+    context: context,
+    isScrollControlled: true,
+    backgroundColor: Palette.card,
+    sheetAnimationStyle: still
+        ? AnimationStyle.noAnimation
+        : const AnimationStyle(
+            curve: Curves.easeOutCubic,
+            duration: Duration(milliseconds: 250),
+            reverseCurve: Curves.easeInCubic,
+            reverseDuration: Duration(milliseconds: 200),
+          ),
+    shape: const RoundedRectangleBorder(
+      borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
+    ),
+    // Tablets zoom the sheet like the screen behind it.
+    builder: (_) => UiZoom(
+      child: Builder(
+        builder: (context) => SafeArea(
+          child: ConstrainedBox(
+            constraints: BoxConstraints(
+              maxHeight: MediaQuery.sizeOf(context).height * 0.85,
+            ),
+            child: PullToClose(
               child: Padding(
                 padding: const EdgeInsets.fromLTRB(16, 8, 8, 16),
                 child: builder(context),
@@ -405,7 +556,102 @@ Future<T?> showGameSheet<T>(BuildContext context, WidgetBuilder builder) =>
           ),
         ),
       ),
+    ),
+  );
+}
+
+/// Closes its route when a list inside is pulled down past its top.
+class PullToClose extends StatefulWidget {
+  const PullToClose({super.key, required this.child});
+
+  final Widget child;
+
+  @override
+  State<PullToClose> createState() => _PullToCloseState();
+}
+
+class _PullToCloseState extends State<PullToClose> {
+  double _pull = 0;
+  bool _closing = false;
+
+  @override
+  Widget build(BuildContext context) =>
+      NotificationListener<ScrollNotification>(
+        onNotification: (n) {
+          if (n.metrics.axis != Axis.vertical) return false;
+          if (n is ScrollStartNotification) _pull = 0;
+          if (n is OverscrollNotification && n.dragDetails != null) {
+            _pull += n.overscroll;
+            if (_pull < -56 && !_closing) {
+              _closing = true;
+              Navigator.of(context).maybePop();
+            }
+          }
+          return false;
+        },
+        child: widget.child,
+      );
+}
+
+/// Opens a [GameDialog]. Like the sheets it closes by its X, a tap
+/// outside, a swipe down and Back.
+Future<T?> showGameDialog<T>(BuildContext context, WidgetBuilder builder) =>
+    showDialog<T>(
+      context: context,
+      builder: (context) => UiZoom(child: Builder(builder: builder)),
     );
+
+/// The one pop-up (1.5): a title with a 48 dp X at the top right, a body
+/// that scrolls, and its buttons.
+class GameDialog extends StatelessWidget {
+  const GameDialog({
+    super.key,
+    required this.title,
+    required this.content,
+    this.actions = const [],
+    this.onClose,
+    this.centreActions = false,
+  });
+
+  final String title;
+  final Widget content;
+  final List<Widget> actions;
+
+  /// What closing does; by default the dialog pops with no answer.
+  final VoidCallback? onClose;
+  final bool centreActions;
+
+  @override
+  Widget build(BuildContext context) {
+    void close() =>
+        onClose != null ? onClose!() : Navigator.of(context).maybePop();
+    return GestureDetector(
+      onVerticalDragEnd: (d) {
+        if ((d.primaryVelocity ?? 0) > 300) close();
+      },
+      child: AlertDialog(
+        scrollable: true,
+        titlePadding: const EdgeInsets.fromLTRB(20, 6, 6, 0),
+        contentPadding: const EdgeInsets.fromLTRB(20, 6, 20, 14),
+        title: Row(
+          children: [
+            Expanded(child: Text(title, style: baloo(20, weight: 800))),
+            IconButton(
+              key: const Key('dialog-close'),
+              tooltip: 'Close',
+              constraints: const BoxConstraints(minWidth: 48, minHeight: 48),
+              onPressed: close,
+              icon: const Icon(Icons.close_rounded, color: Palette.text),
+            ),
+          ],
+        ),
+        content: content,
+        actionsAlignment: centreActions ? MainAxisAlignment.center : null,
+        actions: actions.isEmpty ? null : actions,
+      ),
+    );
+  }
+}
 
 /// A chip's close button: a small X centred in a 48 dp tap target.
 class CloseX extends StatelessWidget {

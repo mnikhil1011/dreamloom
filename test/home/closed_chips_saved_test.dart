@@ -38,15 +38,23 @@ void main() {
     expect(find.byKey(const Key('next-unlock')), findsOneWidget);
   });
 
-  testWidgets('a closed boost chip returns for the next boost', (tester) async {
+  testWidgets('one chip at most; the rest wait in the goals button', (
+    tester,
+  ) async {
     final ms0 = appStart.millisecondsSinceEpoch;
     final h = AppHarness(save: quietGame().copyWith(boostEndMs: ms0 + 3600000));
     await h.pump(tester);
-    await tester.tap(closeOf('boost-chip'));
-    await h.settle(tester);
+    expect(find.byKey(const Key('next-unlock')), findsOneWidget);
     expect(find.byKey(const Key('boost-chip')), findsNothing);
-    h.c.debugSetGame(h.game.copyWith(boostEndMs: ms0 + 7200000));
+    expect(tester.widget<Text>(find.byKey(const Key('goals-count'))).data, '1');
+    // Closing it brings no other chip in its place.
+    await tester.tap(closeOf('next-unlock'));
     await h.settle(tester);
-    expect(find.byKey(const Key('boost-chip')), findsOneWidget);
+    expect(find.byKey(const Key('next-unlock')), findsNothing);
+    expect(find.byKey(const Key('boost-chip')), findsNothing);
+    expect(tester.widget<Text>(find.byKey(const Key('goals-count'))).data, '2');
+    await h.tap(tester, 'goals-button');
+    expect(find.byKey(const Key('goal-boost-chip')), findsOneWidget);
+    expect(find.byKey(const Key('goal-next-unlock')), findsOneWidget);
   });
 }

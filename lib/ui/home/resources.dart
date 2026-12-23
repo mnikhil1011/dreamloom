@@ -5,7 +5,6 @@ import '../../app/game_controller.dart';
 import '../../app/theme.dart';
 import '../../core/number_format.dart';
 import '../../game/engine/economy.dart';
-import '../../game/engine/engine.dart';
 import '../../game/model/game_state.dart';
 import '../guide/luma_bubble.dart';
 import '../guide/luma_lessons.dart';
@@ -195,32 +194,24 @@ class ResourceSheet extends StatelessWidget {
   }
 }
 
-/// The town's flow in one strip on the map: moonlight → dreams →
-/// dreamlight, each with how much there is and how fast it comes. A tap
-/// opens [FlowExplainer].
+/// The town's flow, folded into the top bar (1.5): moonlight → dreams →
+/// dreamlight as three small icons, the first two with how much there is
+/// (dreamlight's number is right above). A tap opens [FlowExplainer].
 class FlowStrip extends ConsumerWidget {
   const FlowStrip({super.key});
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final g = ref.watch(gameProvider.select((m) => m.game!));
-    final now = ref.read(gameProvider.notifier).now;
-    final rates = Engine.stationRates(g, now);
-    String fmt(double v) => formatNumber(v);
-    Widget part(Resource r, double amount, double rate) => Row(
+    Widget part(Resource r, [double? amount]) => Row(
       mainAxisSize: MainAxisSize.min,
       children: [
-        Icon(r.iconData, size: 14, color: r.color),
-        const SizedBox(width: 3),
-        Text(
-          '${fmt(amount)} ${r.title.toLowerCase()}',
-          style: baloo(12, weight: 700),
-        ),
-        if (rate > 0) ...[
+        Icon(r.iconData, size: 17, color: r.color),
+        if (amount != null) ...[
           const SizedBox(width: 3),
           Text(
-            '+${fmt(rate)}/s',
-            style: baloo(11, weight: 600, color: Palette.textDim),
+            formatNumber(amount),
+            style: baloo(14, weight: 700, height: 1.1).tabular,
           ),
         ],
       ],
@@ -233,49 +224,50 @@ class FlowStrip extends ConsumerWidget {
         color: Palette.textDim,
       ),
     );
-    final income = Economy.automatedIncome(g, boosted: false);
     return MediaQuery.withClampedTextScaling(
       maxScaleFactor: 1.3,
       child: Semantics(
         button: true,
         label:
-            'Moonlight becomes dreams, dreams become dreamlight. '
+            '${formatNumber(g.well.stock)} moonlight becomes dreams, '
+            '${formatNumber(g.porch)} dreams become dreamlight. '
             'Tap to learn more',
         excludeSemantics: true,
         child: GestureDetector(
           key: const Key('flow-strip'),
           behavior: HitTestBehavior.opaque,
           onTap: () => FlowExplainer.open(context),
+          // A slim pill in a 48 dp tap target.
           child: Container(
-            constraints: const BoxConstraints(minHeight: 40),
-            margin: const EdgeInsets.fromLTRB(10, 2, 10, 0),
-            padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
-            decoration: BoxDecoration(
-              color: const Color(0xB317143E),
-              borderRadius: BorderRadius.circular(14),
-            ),
-            child: FittedBox(
-              fit: BoxFit.scaleDown,
-              alignment: Alignment.centerLeft,
-              child: Row(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  part(Resource.moonlight, g.well.stock, rates.well),
-                  arrow,
-                  part(Resource.dreams, g.porch, rates.loomsTotal),
-                  arrow,
-                  part(
-                    Resource.dreamlight,
-                    g.dreamlight,
-                    income > 0 ? income : 0,
-                  ),
-                  const SizedBox(width: 6),
-                  const Icon(
-                    Icons.help_outline_rounded,
-                    size: 14,
-                    color: Palette.textDim,
-                  ),
-                ],
+            constraints: const BoxConstraints(minHeight: 48),
+            alignment: Alignment.topLeft,
+            width: 210,
+            padding: const EdgeInsets.fromLTRB(10, 0, 0, 0),
+            child: Container(
+              padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+              decoration: BoxDecoration(
+                color: const Color(0xD917143E),
+                borderRadius: BorderRadius.circular(14),
+              ),
+              child: FittedBox(
+                fit: BoxFit.scaleDown,
+                alignment: Alignment.centerLeft,
+                child: Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    part(Resource.moonlight, g.well.stock),
+                    arrow,
+                    part(Resource.dreams, g.porch),
+                    arrow,
+                    part(Resource.dreamlight),
+                    const SizedBox(width: 6),
+                    const Icon(
+                      Icons.help_outline_rounded,
+                      size: 15,
+                      color: Palette.text,
+                    ),
+                  ],
+                ),
               ),
             ),
           ),
@@ -329,7 +321,7 @@ class FlowExplainer extends ConsumerWidget {
         ),
         step(
           Resource.dreams,
-          '2. The looms (the little houses)',
+          '2. The Dream Looms',
           'Tap one to spin: it takes moonlight and makes '
               '${formatNumber(perSpin)} ${perSpin == 1 ? 'dream' : 'dreams'} '
               'a spin, left on the porch.',
@@ -343,12 +335,12 @@ class FlowExplainer extends ConsumerWidget {
         const SizedBox(height: 6),
         // The owner's question, answered in his words.
         Text(
-          'What happens if I spin a house?',
+          'What happens if I spin a loom?',
           key: const Key('spin-a-house'),
           style: baloo(15, weight: 800),
         ),
         Text(
-          'The house is a loom. A spin takes a little moonlight from the '
+          'Every house round the well is a loom. A spin takes a little moonlight from the '
           'well and makes ${formatNumber(perSpin)} '
           '${perSpin == 1 ? 'dream' : 'dreams'}. They wait on its porch '
           'until the Post sends them, and every dream sent pays '
@@ -357,8 +349,8 @@ class FlowExplainer extends ConsumerWidget {
         ),
         const SizedBox(height: 6),
         Text(
-          'Spend dreamlight on upgrades (the arrow badge over each '
-          'building) and keepers, who do the tapping for you, even while '
+          'Spend dreamlight on upgrades (a gold arrow shows over a '
+          'building when you can pay; press and hold it any time) and keepers, who do the tapping for you, even while '
           'you are away. The slowest step holds the others back: upgrade '
           'that one first.',
           style: baloo(14),

@@ -12,8 +12,14 @@ import '../helpers/app_harness.dart';
 /// What each main screen shows for a given game: the right numbers, the
 /// right buttons enabled, and nothing that shouldn't be there.
 void main() {
-  PopButton button(WidgetTester tester, String key) =>
-      tester.widget<PopButton>(find.byKey(Key(key)));
+  /// The button with [key]: a PopButton, or the one inside a BuyButton.
+  PopButton button(WidgetTester tester, String key) => tester.widget<PopButton>(
+    find.descendant(
+      of: find.byKey(Key(key)),
+      matching: find.byType(PopButton),
+      matchRoot: true,
+    ),
+  );
 
   Finder text(String s) => find.textContaining(s, findRichText: true);
 
@@ -34,7 +40,7 @@ void main() {
       expect(find.text(formatNumber(h.game.dreamlight)), findsOneWidget);
       expect(
         tester.widget<Text>(find.byKey(const Key('income'))).data,
-        startsWith('${formatNumber(income)}/s'),
+        startsWith('+${formatNumber(income)}/s'),
       );
       expect(find.text('145'), findsOneWidget);
       expect(text('2x'), findsNothing, reason: 'no boost running');
@@ -49,7 +55,6 @@ void main() {
       final h = AppHarness(save: g);
       await h.pump(tester);
       expect(text('2x 3h 30m'), findsOneWidget);
-      expect(find.text('2x BOOST'), findsOneWidget);
     });
   });
 
@@ -77,7 +82,7 @@ void main() {
       // the map yet.
       await h.tapMap(tester, 'loom_3'); // an empty plot opens its card
       await h.settle(tester);
-      expect(text(Balance.looms[3].name), findsWidgets);
+      expect(text(Balance.looms[3].title), findsWidgets);
       await h.scrollTo(tester, find.byKey(const Key('card-build')));
       expect(button(tester, 'card-build').onPressed, isNotNull);
       expect(await h.tapMap(tester, 'loom_5'), isFalse);
@@ -131,7 +136,7 @@ void main() {
       final h = AppHarness(save: midGame(dreamlight: 1e6));
       await h.pump(tester);
       await h.openTab(tester, 'Upgrades');
-      final name = Balance.looms[0].name;
+      final name = '${Balance.looms[0].title} boost';
       await h.scrollTo(tester, find.byKey(const Key('up-0-buy')));
       expect(find.text('$name I'), findsOneWidget);
       await h.tap(tester, 'up-0-buy');
@@ -154,7 +159,7 @@ void main() {
       expect(button(tester, 'hire-2').onPressed, isNull, reason: 'too dear');
       await h.scrollTo(tester, find.byKey(const Key('hire-5')));
       expect(button(tester, 'hire-5').onPressed, isNull, reason: 'no loom');
-      expect(text('Unlock ${Balance.looms[5].name} first'), findsOneWidget);
+      expect(text('Build the ${Balance.looms[5].title} first'), findsOneWidget);
     });
   });
 

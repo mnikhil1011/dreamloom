@@ -170,7 +170,7 @@ void main() {
       await h.pump(tester);
       expect(BoldText.on, isFalse);
       final style = tester.widget<Text>(find.byKey(const Key('income'))).style!;
-      expect(style.fontVariations, [const FontVariation.weight(500)]);
+      expect(style.fontVariations, [const FontVariation.weight(600)]);
     });
   });
 
