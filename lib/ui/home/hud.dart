@@ -91,9 +91,10 @@ class HudChips extends ConsumerWidget {
           },
         ),
       if (Engine.boostRemaining(g, now) > Duration.zero)
-        const GoalChip(
+        GoalChip(
           id: 'boost-chip',
-          content: 'boost',
+          // A new or longer boost is news: a closed chip comes back.
+          content: 'boost-${g.boostEndMs}',
           icon: Icons.bolt_rounded,
           color: Palette.moonGold,
           text: '2x BOOST',
@@ -110,7 +111,10 @@ class HudChips extends ConsumerWidget {
       if (wish != null)
         GoalChip(
           id: 'wish-chip',
-          content: wish,
+          // Two wishes can read the same ("Wish granted! Claim it").
+          content:
+              '${g.missions.day}-'
+              '${g.missions.daily.where((m) => m.claimed).length}-$wish',
           icon: Icons.auto_awesome_rounded,
           color: Palette.aurora[2],
           text: wish,

@@ -132,6 +132,7 @@ class Settings {
     this.haptics = true,
     this.scientific = false,
     this.goalChips = true,
+    this.closedChips = const {},
   });
 
   final bool sound;
@@ -143,18 +144,24 @@ class Settings {
   /// into the goals button).
   final bool goalChips;
 
+  /// Map chips the player closed, by id, each with the content it showed
+  /// then: it stays closed until that changes.
+  final Map<String, String> closedChips;
+
   Settings copyWith({
     bool? sound,
     bool? music,
     bool? haptics,
     bool? scientific,
     bool? goalChips,
+    Map<String, String>? closedChips,
   }) => Settings(
     sound: sound ?? this.sound,
     music: music ?? this.music,
     haptics: haptics ?? this.haptics,
     scientific: scientific ?? this.scientific,
     goalChips: goalChips ?? this.goalChips,
+    closedChips: closedChips ?? this.closedChips,
   );
 
   Map<String, Object?> toJson() => {
@@ -163,6 +170,7 @@ class Settings {
     'haptics': haptics,
     'scientific': scientific,
     'goalChips': goalChips,
+    'closedChips': closedChips,
   };
 
   factory Settings.fromJson(Map<String, Object?> json) => Settings(
@@ -171,6 +179,13 @@ class Settings {
     haptics: _b(json['haptics'], true),
     scientific: _b(json['scientific']),
     goalChips: _b(json['goalChips'], true),
+    closedChips: switch (json['closedChips']) {
+      final Map<Object?, Object?> m => Map.unmodifiable({
+        for (final e in m.entries)
+          if ((e.key, e.value) case (final String k, final String v)) k: v,
+      }),
+      _ => const {},
+    },
   );
 
   @override
@@ -180,10 +195,19 @@ class Settings {
       other.music == music &&
       other.haptics == haptics &&
       other.scientific == scientific &&
-      other.goalChips == goalChips;
+      other.goalChips == goalChips &&
+      other.closedChips.length == closedChips.length &&
+      closedChips.entries.every((e) => other.closedChips[e.key] == e.value);
 
   @override
-  int get hashCode => Object.hash(sound, music, haptics, scientific, goalChips);
+  int get hashCode => Object.hash(
+    sound,
+    music,
+    haptics,
+    scientific,
+    goalChips,
+    Object.hashAllUnordered(closedChips.keys),
+  );
 }
 
 /// Invite-a-friend progress as last reported by the server.
