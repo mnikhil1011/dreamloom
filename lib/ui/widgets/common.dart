@@ -16,6 +16,11 @@ class GameIcon extends StatelessWidget {
   final double size;
   final String? semantics;
 
+  /// Icons with a gradient, shown as a picture made from their SVG
+  /// (tool/render_icons.js). Drawn live at 17 dp, the see-through gradient
+  /// of the dreamlight icon killed the Android 11 to 17 emulators.
+  static const Set<String> pictures = {'cur_dreamlight'};
+
   /// What shows when the SVG can't be loaded.
   static Widget fallback(double size) => Icon(
     Icons.auto_awesome_rounded,
@@ -29,6 +34,16 @@ class GameIcon extends StatelessWidget {
     dimension: size,
     child: name.isEmpty
         ? fallback(size)
+        : pictures.contains(name)
+        ? Image.asset(
+            'assets/icons/$name.png',
+            width: size,
+            height: size,
+            filterQuality: FilterQuality.medium,
+            semanticLabel: semantics,
+            excludeFromSemantics: semantics == null,
+            errorBuilder: (context, error, stack) => fallback(size),
+          )
         : SvgPicture.asset(
             'assets/svg/$name.svg',
             width: size,

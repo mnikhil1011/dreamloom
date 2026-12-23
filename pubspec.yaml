@@ -38,6 +38,8 @@ flutter:
   uses-material-design: true
   assets:
     - assets/svg/
+    # Icons drawn from their SVG ahead of time (tool/render_icons.js).
+    - assets/icons/
     # Every text of the game, one file per language (tool/i18n.dart).
     - assets/i18n/
     - assets/audio/
