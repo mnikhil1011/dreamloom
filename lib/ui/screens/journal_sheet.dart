@@ -216,11 +216,10 @@ class _JournalTile extends StatelessWidget {
               CountBadge(
                 count: dot ? null : badge,
                 show: dot || badge > 0,
-                child: const Icon(
-                  Icons.chevron_right_rounded,
-                  color: Palette.textDim,
-                ),
+                child: const SizedBox(width: 20, height: 20),
               ),
+              const SizedBox(width: 6),
+              const Icon(Icons.chevron_right_rounded, color: Palette.textDim),
             ],
           ),
         ),
