@@ -1,0 +1,60 @@
+[    5.894746] workqueue: drm_fb_helper_damage_work hogged CPU for >10000us 7 times, consider switching to WQ_UNBOUND
+[    5.919539] EXT4-fs (sda13): mounted filesystem 6d3e3f86-10e7-45c6-88ba-6793d08183b0 r/w with ordered data mode. Quota mode: none.
+[    5.941529] hv_utils: KVP IC version 4.0
+[    6.038278] audit: type=1400 audit(1798049952.140:2): apparmor="STATUS" operation="profile_load" profile="unconfined" name="QtWebEngineProcess" pid=461 comm="apparmor_parser"
+[    6.042245] audit: type=1400 audit(1798049952.141:3): apparmor="STATUS" operation="profile_load" profile="unconfined" name="Discord" pid=459 comm="apparmor_parser"
+[    6.042274] audit: type=1400 audit(1798049952.141:4): apparmor="STATUS" operation="profile_load" profile="unconfined" name=4D6F6E676F444220436F6D70617373 pid=460 comm="apparmor_parser"
+[    6.042278] audit: type=1400 audit(1798049952.141:5): apparmor="STATUS" operation="profile_load" profile="unconfined" name="1password" pid=458 comm="apparmor_parser"
+[    6.049749] audit: type=1400 audit(1798049952.150:6): apparmor="STATUS" operation="profile_load" profile="unconfined" name="balena-etcher" pid=467 comm="apparmor_parser"
+[    6.052190] audit: type=1400 audit(1798049952.154:7): apparmor="STATUS" operation="profile_load" profile="unconfined" name="babeld" pid=466 comm="apparmor_parser"
+[    6.054145] audit: type=1400 audit(1798049952.156:8): apparmor="STATUS" operation="profile_load" profile="unconfined" name="alsamixer" pid=465 comm="apparmor_parser"
+[    6.056901] audit: type=1400 audit(1798049952.159:9): apparmor="STATUS" operation="profile_load" profile="unconfined" name="brave" pid=470 comm="apparmor_parser"
+[    6.059964] audit: type=1400 audit(1798049952.162:10): apparmor="STATUS" operation="profile_load" profile="unconfined" name="bgpd" pid=469 comm="apparmor_parser"
+[    6.061085] audit: type=1400 audit(1798049952.163:11): apparmor="STATUS" operation="profile_load" profile="unconfined" name="bfdd" pid=468 comm="apparmor_parser"
+[    6.310025] /dev/sr0: Can't lookup blockdev
+[    6.384131] 8021q: 802.1Q VLAN Support v1.8
+[    6.437669] cfg80211: Loading compiled-in X.509 certificates for regulatory database
+[    6.438606] Loaded X.509 cert 'sforshee: 00b28ddf47aef9cea7'
+[    6.438802] Loaded X.509 cert 'wens: 61c038651aabdcf94bd0ac7ff06c7248db18c600'
+[    6.438891] faux_driver regulatory: Direct firmware load for regulatory.db failed with error -2
+[    6.438897] cfg80211: failed to load regulatory.db
+[    8.695073] EXT4-fs (sda1): resizing filesystem from 19370235 to 39031035 blocks
+[    9.630378] EXT4-fs (sda1): resized filesystem to 39031035
+[    9.647761] ephemeral0: Can't lookup blockdev
+[    9.713005] systemd-fstab-generator[1043]: 'ephemeral0' is not a device path, ignoring x-systemd.device-timeout= option.
+[   10.681348] ephemeral0: Can't lookup blockdev
+[   11.314546] loop0: detected capacity change from 0 to 8
+[   11.340665] NET: Registered PF_QIPCRTR protocol family
+[   11.596218] kauditd_printk_skb: 178 callbacks suppressed
+[   11.596224] audit: type=1400 audit(1798049957.698:190): apparmor="STATUS" operation="profile_replace" info="same as current profile, skipping" profile="unconfined" name="/usr/lib/snapd/snap-confine" pid=1467 comm="apparmor_parser"
+[   12.026291] audit: type=1400 audit(1798049958.128:191): apparmor="STATUS" operation="profile_load" profile="unconfined" name="docker-default" pid=1637 comm="apparmor_parser"
+[   12.338173] Initializing XFRM netlink socket
+[   12.357965] bridge: filtering via arp/ip/ip6tables is no longer available by default. Update your scripts to load br_netfilter if you need this.
+[   12.407001] systemd-fstab-generator[1844]: 'ephemeral0' is not a device path, ignoring x-systemd.device-timeout= option.
+[   12.984466] systemd-fstab-generator[2046]: 'ephemeral0' is not a device path, ignoring x-systemd.device-timeout= option.
+[   13.298689] Adding 3145724k swap on /swapfile.  Priority:-1 extents:17 across:154894336k 
+[   49.021401] hv_balloon: Max. dynamic memory size: 16384 MB
+[   51.503089] hv_netvsc 00224802-9b9e-0022-4802-9b9e00224802 eth0: VF slot 1 added
+[   51.504584] hv_pci f556a71a-c6cb-49ea-bd41-7c31e941611e: PCI VMBus probing: Using version 0x10004
+[   51.506558] hv_pci f556a71a-c6cb-49ea-bd41-7c31e941611e: PCI host bridge to bus c6cb:00
+[   51.506565] pci_bus c6cb:00: root bus resource [mem 0xfc0000000-0xfc00fffff window]
+[   51.506570] pci_bus c6cb:00: No busn resource found for root bus, will use [bus 00-ff]
+[   51.509311] pci c6cb:00:02.0: [15b3:1016] type 00 class 0x020000 PCIe Endpoint
+[   51.514085] pci c6cb:00:02.0: BAR 0 [mem 0xfc0000000-0xfc00fffff 64bit pref]
+[   51.514914] pci c6cb:00:02.0: enabling Extended Tags
+[   51.524082] pci c6cb:00:02.0: 0.000 Gb/s available PCIe bandwidth, limited by Unknown x0 link at c6cb:00:02.0 (capable of 63.008 Gb/s with 8.0 GT/s PCIe x8 link)
+[   51.532128] pci_bus c6cb:00: busn_res: [bus 00-ff] end is updated to 00
+[   51.532141] pci c6cb:00:02.0: BAR 0 [mem 0xfc0000000-0xfc00fffff 64bit pref]: assigned
+[   51.787369] mlx5_core c6cb:00:02.0: enabling device (0000 -> 0002)
+[   51.791750] mlx5_core c6cb:00:02.0: firmware version: 14.30.5026
+[   51.932001] mlx5_core c6cb:00:02.0: Flow counters bulk query buffer size increased, bulk_query_len(8)
+[   52.021740] hv_netvsc 00224802-9b9e-0022-4802-9b9e00224802 eth0: VF registering: eth1
+[   52.021806] mlx5_core c6cb:00:02.0 eth1: joined to eth0
+[   52.023119] mlx5_core c6cb:00:02.0: MLX5E: StrdRq(0) RqSz(1024) StrdSz(256) RxCqeCmprss(0 basic)
+[   52.048747] mlx5_core c6cb:00:02.0 enP50891s1: renamed from eth1
+[   52.076920] MACsec IEEE 802.1AE
+[   52.189261] mlx5_core c6cb:00:02.0 enP50891s1: Link up
+[   52.216491] hv_netvsc 00224802-9b9e-0022-4802-9b9e00224802 eth0: Data path switched to VF: enP50891s1
+[   52.216780] mlx5_core c6cb:00:02.0 mlx5_0: Port: 1 Link ACTIVE
+[  253.052366] /proc/cgroups lists only v1 controllers, use cgroup.controllers of root cgroup for v2 info
+[  682.914121] kvm: kvm [4280]: vcpu0, guest rIP: 0xffffffffa238a78f Unhandled WRMSR(0xc0010007) = 0xffff
