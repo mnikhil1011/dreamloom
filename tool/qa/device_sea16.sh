@@ -72,6 +72,8 @@ play() { # $1 seconds: ping and grab all over the water
 watch() { while true; do echo "$(date +%T) $(ps -eo rss,comm | grep -i qemu | awk '{s+=$1} END {print int(s/1024)}') MB qemu, $(free -m | awk '/Mem:/ {print $7}') MB free"; sleep 1; done; }
 watch > "$OUT/host.txt" & WP=$!
 adb logcat -b all > "$OUT/logcat-live.txt" & LP=$!
+if [ "${GDB:-}" = 1 ]; then sudo apt-get install -y gdb >/dev/null 2>&1; QP=$(pgrep -f qemu-system | head -1); echo "gdb on $QP"
+sudo gdb -p "$QP" -batch -ex "set pagination off" -ex "handle SIGUSR1 SIGUSR2 SIGPIPE SIGALRM SIGIO SIGCHLD nostop noprint pass" -ex continue -ex "info signals SIGSEGV" -ex bt -ex "info registers" -ex "x/6i \$pc" -ex "thread apply all bt 8" > "$OUT/gdb.txt" 2>&1 & sleep 25; fi
 save=tool/qa/sea16_late.json; [ -f tool/qa/v_$PART.json ] && save=tool/qa/v_$PART.json
 adb shell settings put global auto_time 0; adb shell setprop persist.sys.timezone UTC
 adb install -r "$APK"; sleep 20; clock 011412002027.00; launch 15

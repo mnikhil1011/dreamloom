@@ -18,8 +18,13 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        api-level: [36]
-        play: [nodivers2, smallbell, firstdivers, newtown_latesea, oldtown_newsea, fromtown, nogoal]
+        include:
+          - {api-level: 36, play: gdb, gpu: swiftshader_indirect, gdb: 1}
+          - {api-level: 30, play: gdb, gpu: swiftshader_indirect, gdb: 1}
+          - {api-level: 36, play: swangle, gpu: swangle_indirect}
+          - {api-level: 30, play: swangle, gpu: swangle_indirect}
+          - {api-level: 36, play: lavapipe, gpu: lavapipe}
+          - {api-level: 34, play: plain, gpu: swiftshader_indirect}
     steps:
       - uses: actions/checkout@v5
       - uses: actions/download-artifact@v5
@@ -46,7 +51,8 @@ jobs:
           ram-size: 3072M
           disk-size: 4096M
           profile: pixel_6
-          script: PART=${{ matrix.play }} APK=apk/app-release.apk bash tool/qa/device_sea16.sh
+          emulator-options: -no-window -gpu ${{ matrix.gpu }} -no-snapshot -noaudio -no-boot-anim
+          script: GDB=${{ matrix.gdb }} PART=${{ matrix.play }} APK=apk/app-release.apk bash tool/qa/device_sea16.sh
       - uses: actions/upload-artifact@v5
         if: always()
         with:
