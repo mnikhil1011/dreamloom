@@ -107,6 +107,23 @@ adb exec-out screencap -p > "$OUT/screen.png"
 # The testers' build writes how fast it opened and how smooth it ran.
 grep -oE "DREAMLOOM (start|frames).*" "$OUT/logcat.txt" | tail -12
 
+# How smooth it runs with its animations on (the checks above and below
+# turn them off). The emulator draws without a graphics chip, so this is
+# the slowest phone there could be: read it as a trend, not a target.
+if [ -n "${FRAMES:-}" ]; then
+  for k in window_animation_scale transition_animation_scale animator_duration_scale; do
+    adb shell settings put global $k 1
+  done
+  adb shell am force-stop "$PKG"
+  adb logcat -c
+  adb shell am start -W -n "$PKG/.MainActivity" >/dev/null 2>&1
+  sleep "$FRAMES"
+  adb logcat -d 2>/dev/null | grep -oE "DREAMLOOM (start|frames).*" | sed 's/^/with animations: /'
+  for k in window_animation_scale transition_animation_scale animator_duration_scale; do
+    adb shell settings put global $k 0
+  done
+fi
+
 LAUNCHES="${LAUNCHES:-1}"
 crashed=0
 driver=0
