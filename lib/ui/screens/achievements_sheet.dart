@@ -180,7 +180,7 @@ class _AchievementsSheetState extends ConsumerState<AchievementsSheet> {
       selected: _filter == f,
       onSelected: (_) => setState(() => _filter = f),
       selectedColor: Palette.moonGold.withValues(alpha: 0.35),
-      labelStyle: baloo(13, weight: 700),
+      labelStyle: baloo(14, weight: 700),
       showCheckmark: false,
     );
     // The summary and filters scroll with the list, so a big font on a
@@ -199,7 +199,7 @@ class _AchievementsSheetState extends ConsumerState<AchievementsSheet> {
                     Text(
                       '$done of $total done',
                       key: const Key('ach-summary'),
-                      style: baloo(13, color: Palette.textDim),
+                      style: baloo(14, color: Palette.textDim),
                     ),
                     const SizedBox(height: 4),
                     SoftBar(value: done / total),
@@ -295,7 +295,7 @@ class _HeaderTile extends StatelessWidget {
             style: baloo(15, weight: 800, color: Palette.moonGold),
           ),
         ),
-        Text('${h.done}/${h.total}', style: baloo(12, color: Palette.textDim)),
+        Text('${h.done}/${h.total}', style: baloo(14, color: Palette.textDim)),
       ],
     ),
   );
@@ -336,7 +336,7 @@ class _AchievementTile extends StatelessWidget {
                 Text(a.title, style: baloo(15, weight: 700)),
                 Text(
                   Engine.achievementText(a),
-                  style: baloo(12, color: Palette.textDim),
+                  style: baloo(14, color: Palette.textDim),
                 ),
                 const SizedBox(height: 4),
                 SoftBar(value: value),
@@ -396,7 +396,7 @@ class _RungDots extends StatelessWidget {
     runSpacing: 3,
     crossAxisAlignment: WrapCrossAlignment.center,
     children: [
-      Text('Tier $rung of $rungs', style: baloo(11, color: Palette.textDim)),
+      Text('Tier $rung of $rungs', style: baloo(14, color: Palette.textDim)),
       Wrap(
         spacing: 3,
         runSpacing: 3,

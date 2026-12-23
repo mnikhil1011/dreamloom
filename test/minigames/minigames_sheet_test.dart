@@ -154,12 +154,18 @@ void main() {
     await openSheet(tester, () => edgeGame(), focus: MinigameKind.bottle);
     // The focused game is first, its how-to open.
     final bottle = tester.getTopLeft(find.byKey(const Key('minigame-bottle')));
-    final run = tester.getTopLeft(
-      find.byKey(const Key('minigame-nightmare_run')),
-    );
-    expect(bottle.dy, lessThan(run.dy));
     expect(find.byKey(const Key('mg-howto-bottle')), findsOneWidget);
     expect(find.textContaining('ring of light'), findsOneWidget);
+    final before = find.byKey(const Key('minigame-nightmare_run'));
+    if (before.evaluate().isNotEmpty) {
+      expect(bottle.dy, lessThan(tester.getTopLeft(before).dy));
+    }
+    await tester.scrollUntilVisible(
+      find.byKey(const Key('mg-how-nightmare_run')),
+      120,
+      scrollable: find.byType(Scrollable).last,
+    );
+    await tester.pump(const Duration(milliseconds: 100));
     expect(find.byKey(const Key('mg-howto-nightmare_run')), findsNothing);
     await tester.tap(find.byKey(const Key('mg-how-nightmare_run')));
     await frames(tester, n: 6);

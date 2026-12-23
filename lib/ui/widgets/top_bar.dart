@@ -12,6 +12,7 @@ import '../home/breakdown.dart';
 import '../home/resources.dart';
 import '../screens/settings_sheet.dart';
 import 'common.dart';
+import 'star_flights.dart';
 import 'content_widgets.dart';
 import 'pulse.dart';
 
@@ -114,7 +115,11 @@ class TopBar extends ConsumerWidget {
                   mainAxisSize: MainAxisSize.min,
                   children: [
                     const SizedBox(width: 4),
-                    const GameIcon('cur_star', size: 20),
+                    GameIcon(
+                      key: ref.watch(starCounterKeyProvider),
+                      'cur_star',
+                      size: 20,
+                    ),
                     const SizedBox(width: 3),
                     // Capped rather than Flexible: a Flexible took half the
                     // spare width on wide screens and left it empty after

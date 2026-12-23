@@ -17,6 +17,7 @@ import '../world/sprite_bank.dart';
 import '../world/world_camera.dart';
 import '../world/world_scene.dart';
 import '../world/world_painter.dart';
+import '../widgets/town_backdrop.dart';
 import '../widgets/common.dart';
 import '../world/world_view.dart';
 import '../../config/minigames.dart';
@@ -48,12 +49,22 @@ class WorldHome extends ConsumerStatefulWidget {
 
 /// A number or word floating up from a spot on the map.
 class _Pop {
-  _Pop(this.text, this.at, this.color, this.born, {this.big = false});
+  _Pop(
+    this.text,
+    this.at,
+    this.color,
+    this.born, {
+    this.big = false,
+    this.toCounter = false,
+  });
   final String text;
   final WorldPoint at;
   final Color color;
   final double born;
   final bool big;
+
+  /// Flies up to the dreamlight counter instead of fading in place.
+  final bool toCounter;
 }
 
 class WorldHomeState extends ConsumerState<WorldHome>
@@ -142,12 +153,24 @@ class WorldHomeState extends ConsumerState<WorldHome>
     }
   }
 
+  void _retry() {
+    setState(() => _loadFailed = false);
+    unawaited(_loadBank());
+  }
+
   void _onHome() {
+    final r = home.selected;
+    if (r != null && mounted) {
+      // Its "New" tag has done its job.
+      ref.read(gameProvider.notifier).markHint(NewTag.hint(r.spriteId));
+    }
     if (mounted) setState(() {});
   }
 
   @override
   void dispose() {
+    _hold?.cancel();
+    _pillTimer?.cancel();
     for (final t in _showTimers) {
       t.cancel();
     }
@@ -232,11 +255,37 @@ class WorldHomeState extends ConsumerState<WorldHome>
     }
     for (var i = 0; i < b.looms.length && i < a.looms.length; i++) {
       final l0 = a.looms[i], l1 = b.looms[i];
+      final plot = TownMap.loomPlots[i];
+      if (l1.perfect && !l0.perfect) {
+        pop(
+          'Perfect! +20% dreams',
+          WorldPoint(plot.x, plot.z, 1.9),
+          color: Palette.moonGold,
+        );
+      }
       if (l1.hasHelper ||
           !ended(l0.progress, l0.running, l1.progress, l1.running)) {
         continue;
       }
       final made = b.stats.woven - a.stats.woven;
+      final c = ref.read(gameProvider.notifier);
+      if (l1.luckyMs != l0.luckyMs) {
+        pop(
+          'Lucky spin! x5 dreams',
+          WorldPoint(plot.x, plot.z, 2.1),
+          color: Palette.moonGold,
+          big: true,
+        );
+        _view?.sparks(
+          WorldPoint(plot.x, plot.z, 0.8),
+          count: 36,
+          color: Palette.moonGold,
+          cap: budget.particleCap,
+          speed: 320,
+        );
+        // After this build of the listeners: it changes nothing here.
+        scheduleMicrotask(c.luckyFeedback);
+      }
       final at = TownMap.loomPlots[i];
       pop(
         made >= 1
@@ -261,6 +310,7 @@ class WorldHomeState extends ConsumerState<WorldHome>
           WorldPoint(at.x, at.z, 1.6),
           color: Palette.moonGold,
           big: true,
+          toCounter: true,
         );
       }
     }
@@ -443,8 +493,9 @@ class WorldHomeState extends ConsumerState<WorldHome>
     WorldPoint at, {
     Color color = Palette.windowGlow,
     bool big = false,
+    bool toCounter = false,
   }) {
-    _pops.add(_Pop(text, at, color, _now, big: big));
+    _pops.add(_Pop(text, at, color, _now, big: big, toCounter: toCounter));
     if (_pops.length > 12) _pops.removeAt(0);
     _runFx();
   }
@@ -549,13 +600,115 @@ class WorldHomeState extends ConsumerState<WorldHome>
     );
   }
 
+  // ---------------------------------------------------------------- hold
+
+  Timer? _hold;
+  Timer? _pillTimer;
+
+  /// The station whose "Open card" button shows after a hold.
+  StationRef? _pill;
+
+  /// Whether another tap on [r] would start or queue something.
+  static bool canRepeat(StationRef r, GameState g) {
+    bool room(bool running, int queued) =>
+        !running || queued < StationState.maxQueue;
+    switch (r.station) {
+      case StationId.well:
+        return !g.well.keeper && room(g.well.running, g.well.queued);
+      case StationId.looms:
+        final l = g.looms[r.loom];
+        if (!l.owned || l.hasHelper) return false;
+        final wet = g.well.stock > 0 || g.well.running || g.well.queued > 0;
+        return wet && room(l.running, l.queued);
+      case StationId.post:
+        return !g.post.keeper &&
+            Pipeline.postOpen(g) &&
+            g.porch > 0 &&
+            room(g.post.running, g.post.queued);
+      default:
+        return false;
+    }
+  }
+
+  /// Whether [r] is worked by hand, so a hold repeats its tap.
+  static bool handWorked(StationRef r, GameState g) => switch (r.station) {
+    StationId.well => !g.well.keeper,
+    StationId.looms => g.looms[r.loom].owned && !g.looms[r.loom].hasHelper,
+    StationId.post => Pipeline.postOpen(g) && !g.post.keeper,
+    _ => false,
+  };
+
+  /// Press and hold (1.5): a hand-worked station keeps being tapped while
+  /// it has inputs, and a small button offers its card. Any other station
+  /// opens its card at once.
+  void _holdOn(String id) {
+    final g = ref.read(gameProvider).game!;
+    final r = StationRef.fromSprite(id);
+    if (r == null || !handWorked(r, g)) {
+      openCard(id);
+      return;
+    }
+    _holdEnd();
+    void again() {
+      final now = ref.read(gameProvider).game!;
+      if (!handWorked(r, now)) return _holdEnd();
+      if (!canRepeat(r, now)) return;
+      final s = town.scene.byId(id);
+      s?.squashAt = _view?.time;
+      _act(r, now, s?.pos ?? TownMap.home);
+    }
+
+    again();
+    _hold = Timer.periodic(const Duration(milliseconds: 250), (_) => again());
+    _pillTimer?.cancel();
+    setState(() => _pill = r);
+  }
+
+  void _holdEnd() {
+    _hold?.cancel();
+    _hold = null;
+    if (_pill == null) return;
+    _pillTimer?.cancel();
+    _pillTimer = Timer(const Duration(seconds: 3), () {
+      if (mounted) setState(() => _pill = null);
+    });
+  }
+
+  Widget _openCardPill(StationRef r) => ListenableBuilder(
+    listenable: home.camera,
+    builder: (context, _) {
+      final at = screenOf(r.spriteId) ?? Offset.zero;
+      final w = MediaQuery.sizeOf(context).width;
+      return Stack(
+        children: [
+          Positioned(
+            left: (at.dx - 66).clamp(8.0, math.max(8.0, w - 140)),
+            top: math.max(150, at.dy - 130),
+            child: PopButton(
+              key: const Key('hold-open-card'),
+              onPressed: () {
+                _hold?.cancel();
+                _pillTimer?.cancel();
+                setState(() => _pill = null);
+                _open(r);
+              },
+              child: const Text('Open card'),
+            ),
+          ),
+        ],
+      );
+    },
+  );
+
   void _onLongPress(WorldHit hit) {
     switch (hit) {
-      case BadgeHit(:final sprite) || SpriteHit(:final sprite):
+      case BadgeHit(:final sprite):
         openCard(sprite.id);
+      case SpriteHit(:final sprite):
+        _holdOn(sprite.id);
       case GroundHit(:final screen):
         final near = _nearest(screen);
-        if (near != null) openCard(near.id);
+        if (near != null) _holdOn(near.id);
       case MistHit():
         break;
     }
@@ -870,8 +1023,18 @@ class WorldHomeState extends ConsumerState<WorldHome>
       children: [
         Positioned.fill(
           child: bank == null
-              ? _Placeholder(failed: _loadFailed)
+              ? TownBackdrop(
+                  message: _loadFailed
+                      ? 'The town pictures could not load.'
+                      : 'Luma is lighting the lamps…',
+                  onRetry: _loadFailed ? _retry : null,
+                )
               : WorldView(
+                  halfRate: ref.watch(
+                    gameProvider.select(
+                      (m) => m.game?.settings.batterySaver ?? false,
+                    ),
+                  ),
                   key: home.worldKey,
                   scene: town.scene,
                   bank: bank,
@@ -879,6 +1042,7 @@ class WorldHomeState extends ConsumerState<WorldHome>
                   budget: budget,
                   onTap: _onTap,
                   onLongPress: _onLongPress,
+                  onLongPressEnd: _holdEnd,
                   frozenTime: widget.animate ? null : 2.3,
                   semanticLabel: 'Town map',
                 ),
@@ -899,8 +1063,10 @@ class WorldHomeState extends ConsumerState<WorldHome>
               },
               onLongPressStart: (d) {
                 final near = _nearestAny(d.localPosition);
-                if (near != null) openCard(near);
+                if (near != null) _holdOn(near);
               },
+              onLongPressEnd: (_) => _holdEnd(),
+              onLongPressCancel: _holdEnd,
             ),
           ),
         Positioned.fill(
@@ -920,6 +1086,8 @@ class WorldHomeState extends ConsumerState<WorldHome>
             child: EdgeArrows(home: home, town: town),
           ),
         // Below the HUD chips (1.4: they had covered the tier-up line).
+        if (_pill != null && card == PanelSize.closed)
+          Positioned.fill(child: _openCardPill(_pill!)),
         if (_banner != null && _now - _banner!.$3 < 3.2)
           Positioned(
             left: 24,
@@ -1099,30 +1267,6 @@ class CenterButton extends StatelessWidget {
 }
 
 /// Shown until the sprites arrive: the night sky and a soft line.
-class _Placeholder extends StatelessWidget {
-  const _Placeholder({required this.failed});
-  final bool failed;
-
-  @override
-  Widget build(BuildContext context) => DecoratedBox(
-    decoration: const BoxDecoration(
-      gradient: LinearGradient(
-        begin: Alignment.topCenter,
-        end: Alignment.bottomCenter,
-        colors: [Color(0xFF0E0C2A), Color(0xFF1B1846), Color(0xFF2B5079)],
-      ),
-    ),
-    child: Center(
-      child: Text(
-        failed
-            ? 'The town is resting its eyes.'
-            : 'Luma is lighting the lamps…',
-        style: baloo(15, color: Palette.textDim),
-      ),
-    ),
-  );
-}
-
 class _BannerToast extends StatelessWidget {
   const _BannerToast({super.key, required this.text});
   final String text;
@@ -1167,7 +1311,13 @@ class _PopPainter extends CustomPainter {
     for (final p in pops) {
       final life = p.big ? 2.2 : 1.4;
       final k = ((now - p.born) / life).clamp(0.0, 1.0);
-      final at = camera.toScreen(p.at) - Offset(0, 46 * k);
+      var at = camera.toScreen(p.at) - Offset(0, 46 * k);
+      var shrink = 1.0;
+      if (p.toCounter && k > 0.45) {
+        final f = Curves.easeInCubic.transform((k - 0.45) / 0.55);
+        at = Offset.lerp(at, const Offset(70, 44), f)!;
+        shrink = 1 - 0.5 * f;
+      }
       final alpha = k < 0.7 ? 1.0 : 1 - (k - 0.7) / 0.3;
       final scale = k < 0.12 ? 0.6 + k / 0.12 * 0.4 : 1.0;
       final tp = TextPainter(
@@ -1175,11 +1325,19 @@ class _PopPainter extends CustomPainter {
           text: p.text,
           style: baloo(p.big ? 22 : 17, weight: 800, color: p.color).copyWith(
             color: p.color.withValues(alpha: alpha),
+            // An outline, readable over bright roofs.
             shadows: [
-              Shadow(
-                color: const Color(0xFF0E0C2A).withValues(alpha: alpha),
-                blurRadius: 6,
-              ),
+              for (final o in const [
+                Offset(1.2, 1.2),
+                Offset(-1.2, 1.2),
+                Offset(1.2, -1.2),
+                Offset(-1.2, -1.2),
+              ])
+                Shadow(
+                  color: const Color(0xFF0E0C2A).withValues(alpha: alpha),
+                  offset: o,
+                  blurRadius: 1,
+                ),
             ],
           ),
         ),
@@ -1187,7 +1345,7 @@ class _PopPainter extends CustomPainter {
       )..layout();
       canvas.save();
       canvas.translate(at.dx, at.dy);
-      canvas.scale(scale);
+      canvas.scale(scale * shrink);
       tp.paint(canvas, Offset(-tp.width / 2, -tp.height / 2));
       canvas.restore();
     }

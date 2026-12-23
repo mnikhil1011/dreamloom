@@ -9,6 +9,7 @@ import '../../app/theme.dart';
 import '../../core/number_format.dart';
 import '../../game/engine/economy.dart';
 import '../../game/engine/engine.dart';
+import '../../game/model/game_state.dart';
 import '../widgets/common.dart';
 import '../world/world_camera.dart';
 import 'home_controller.dart';
@@ -138,6 +139,24 @@ class WelcomeBackCard extends ConsumerWidget {
 
   final OfflineReport report;
 
+  /// What each keeper made while the player was away.
+  List<(String, String)> _made(GameState g) {
+    final total = report.loomEarned.fold(0.0, (a, b) => a + b);
+    return [
+      if (g.well.keeper && report.drawn >= 1)
+        ('Well-keeper', '${formatNumber(report.drawn)} moonlight'),
+      if (total > 0)
+        for (var i = 0; i < g.townDef.looms.length; i++)
+          if (i < report.loomEarned.length && report.loomEarned[i] > 0)
+            (
+              g.townDef.looms[i].helperName,
+              '${formatNumber(report.woven * report.loomEarned[i] / total)} dreams',
+            ),
+      if (g.post.keeper && report.delivered >= 1)
+        ('Postmaster', '${formatNumber(report.delivered)} delivered'),
+    ];
+  }
+
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final g = ref.watch(gameProvider.select((m) => m.game!));
@@ -190,11 +209,46 @@ class WelcomeBackCard extends ConsumerWidget {
                             ),
                           ],
                         ),
-                        if (capped)
-                          Text(
-                            'Your keepers rest after ${formatDuration(Duration(seconds: report.creditedSeconds.round()))}. Upgrade “Deeper sleep” to dream longer.',
-                            textAlign: TextAlign.center,
-                            style: baloo(12, color: Palette.textDim),
+                        const SizedBox(height: 6),
+                        SoftBar(
+                          key: const Key('welcome-cap'),
+                          value: report.awaySeconds <= 0
+                              ? 1
+                              : report.creditedSeconds / report.awaySeconds,
+                          height: 10,
+                        ),
+                        const SizedBox(height: 4),
+                        Text(
+                          capped
+                              ? 'Your keepers worked ${formatDuration(Duration(seconds: report.creditedSeconds.round()))} of your ${formatDuration(away)} away. “Deeper sleep” upgrades let them work longer.'
+                              : 'Your keepers worked the whole time.',
+                          key: const Key('welcome-cap-text'),
+                          textAlign: TextAlign.center,
+                          style: baloo(14, color: Palette.textDim),
+                        ),
+                        const SizedBox(height: 8),
+                        for (final (i, (who, what)) in _made(g).indexed)
+                          Padding(
+                            key: Key('welcome-keeper-$i'),
+                            padding: const EdgeInsets.symmetric(vertical: 1),
+                            child: Row(
+                              children: [
+                                Expanded(
+                                  child: Text(
+                                    who,
+                                    style: baloo(14, color: Palette.textDim),
+                                  ),
+                                ),
+                                const SizedBox(width: 8),
+                                Flexible(
+                                  child: Text(
+                                    what,
+                                    textAlign: TextAlign.end,
+                                    style: baloo(14, weight: 700),
+                                  ),
+                                ),
+                              ],
+                            ),
                           ),
                       ],
                     ),

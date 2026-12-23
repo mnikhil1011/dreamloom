@@ -1,0 +1,163 @@
+package com.dreamloom.idle
+
+import android.Manifest
+import android.app.Activity
+import android.app.AlarmManager
+import android.app.Notification
+import android.app.NotificationChannel
+import android.app.NotificationManager
+import android.app.PendingIntent
+import android.content.BroadcastReceiver
+import android.content.Context
+import android.content.Intent
+import android.content.pm.PackageManager
+import android.os.Build
+import android.util.Log
+import io.flutter.plugin.common.BinaryMessenger
+import io.flutter.plugin.common.MethodChannel
+
+/**
+ * Opt-in notifications. The game plans them (lib/game/engine/nudges.dart)
+ * when the player leaves, and clears them when they return. Alarms are
+ * inexact, so no exact-alarm permission is needed; a restart of the phone
+ * drops them, which only costs a nudge.
+ */
+class NudgeBridge(private val activity: Activity, messenger: BinaryMessenger) {
+    private var asking: OnceResult? = null
+
+    init {
+        MethodChannel(messenger, "com.dreamloom.idle/nudges").setMethodCallHandler { call, raw ->
+            val result = OnceResult(raw)
+            try {
+                when (call.method) {
+                    "ask" -> ask(result)
+                    "schedule" -> {
+                        schedule(call.arguments as? List<*> ?: emptyList<Any>())
+                        result.success(null)
+                    }
+                    else -> raw.notImplemented()
+                }
+            } catch (e: Exception) {
+                Log.w(TAG, "${call.method} failed", e)
+                result.error("failed", e.message)
+            }
+        }
+    }
+
+    private fun manager(): NotificationManager =
+        activity.getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
+
+    private fun ask(result: OnceResult) {
+        if (Build.VERSION.SDK_INT >= 33 &&
+            activity.checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS) !=
+            PackageManager.PERMISSION_GRANTED
+        ) {
+            asking?.success(false)
+            asking = result
+            activity.requestPermissions(arrayOf(Manifest.permission.POST_NOTIFICATIONS), REQUEST)
+            return
+        }
+        result.success(manager().areNotificationsEnabled())
+    }
+
+    /** MainActivity passes the answer to Android's prompt on. */
+    fun onPermissionResult(requestCode: Int, grantResults: IntArray): Boolean {
+        if (requestCode != REQUEST) return false
+        asking?.success(grantResults.firstOrNull() == PackageManager.PERMISSION_GRANTED)
+        asking = null
+        return true
+    }
+
+    private fun pending(id: Int, intent: Intent, flags: Int): PendingIntent? =
+        PendingIntent.getBroadcast(
+            activity.applicationContext,
+            id,
+            intent,
+            flags or PendingIntent.FLAG_IMMUTABLE,
+        )
+
+    private fun schedule(nudges: List<*>) {
+        val app = activity.applicationContext
+        val alarms = app.getSystemService(Context.ALARM_SERVICE) as AlarmManager
+        for (id in 0 until KINDS) {
+            pending(id, Intent(app, NudgeReceiver::class.java), PendingIntent.FLAG_NO_CREATE)?.let {
+                alarms.cancel(it)
+                it.cancel()
+            }
+        }
+        // Back in the game: a shown nudge has done its job.
+        if (nudges.isEmpty()) {
+            for (id in 0 until KINDS) manager().cancel(id)
+        }
+        for (n in nudges) {
+            val nudge = n as? Map<*, *> ?: continue
+            val id = (nudge["id"] as? Number)?.toInt() ?: continue
+            val at = (nudge["at"] as? Number)?.toLong() ?: continue
+            if (id !in 0 until KINDS) continue
+            val intent = Intent(app, NudgeReceiver::class.java)
+                .putExtra("id", id)
+                .putExtra("title", nudge["title"] as? String ?: "")
+                .putExtra("body", nudge["body"] as? String ?: "")
+            pending(id, intent, PendingIntent.FLAG_UPDATE_CURRENT)?.let {
+                alarms.set(AlarmManager.RTC, at, it)
+            }
+        }
+    }
+
+    companion object {
+        private const val TAG = "DreamloomNudges"
+        private const val REQUEST = 4107
+        private const val KINDS = 3
+    }
+}
+
+/** Shows one planned notification; a tap on it opens the game. */
+class NudgeReceiver : BroadcastReceiver() {
+    override fun onReceive(context: Context, intent: Intent) {
+        try {
+            show(context, intent)
+        } catch (e: Exception) {
+            Log.w("DreamloomNudges", "not shown", e)
+        }
+    }
+
+    private fun show(context: Context, intent: Intent) {
+        val manager =
+            context.getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
+        val builder = if (Build.VERSION.SDK_INT >= 26) {
+            manager.createNotificationChannel(
+                NotificationChannel(
+                    CHANNEL,
+                    context.getString(R.string.nudge_channel),
+                    NotificationManager.IMPORTANCE_DEFAULT,
+                ),
+            )
+            Notification.Builder(context, CHANNEL)
+        } else {
+            @Suppress("DEPRECATION")
+            Notification.Builder(context)
+        }
+        val id = intent.getIntExtra("id", 0)
+        val open = PendingIntent.getActivity(
+            context,
+            100 + id,
+            Intent(context, MainActivity::class.java)
+                .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_SINGLE_TOP),
+            PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE,
+        )
+        manager.notify(
+            id,
+            builder
+                .setSmallIcon(R.drawable.ic_nudge)
+                .setContentTitle(intent.getStringExtra("title"))
+                .setContentText(intent.getStringExtra("body"))
+                .setContentIntent(open)
+                .setAutoCancel(true)
+                .build(),
+        )
+    }
+
+    companion object {
+        private const val CHANNEL = "nudges"
+    }
+}

@@ -9,8 +9,8 @@ import '../helpers/app_harness.dart';
 /// Every screen at 360, 411 and 600 dp, at normal and 1.5x font size. A
 /// RenderFlex overflow throws, which fails the test.
 void main() {
-  const widths = [360.0, 411.0, 600.0];
-  const scales = [1.0, 1.5];
+  const widths = [320.0, 360.0, 411.0, 600.0];
+  const scales = [1.0, 1.3, 1.6, 2.0];
 
   /// A busy mid-game state that fills every card with long numbers.
   GameState busy() {

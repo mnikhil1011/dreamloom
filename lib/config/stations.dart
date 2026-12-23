@@ -784,8 +784,8 @@ abstract final class Lessons {
 
   static final Map<String, LessonDef> byId = {for (final l in all) l.id: l};
 
-  /// The shop lesson waits for this many stars.
-  static const int shopStars = 30;
+  /// The shop lesson comes with the first stars (1.5): what they buy.
+  static const int shopStars = 1;
 }
 
 // ----------------------------------------------------------------- research
@@ -981,12 +981,32 @@ enum MomentKind {
   lucid,
 }
 
+/// Hand spins that pay more (1.5).
+abstract final class SpinLuck {
+  /// A tap this soon after the loom is ready is "Perfect!".
+  static const int perfectMs = 1000;
+  static const double perfectBonus = 1.2;
+
+  /// One hand spin in this many is lucky and pays [luckyBonus].
+  static const int luckyOneIn = 25;
+  static const double luckyBonus = 5;
+}
+
 abstract final class Moments {
   /// Seconds of active play between new moments, uniform in [min, max].
   /// Nightmares (90-180 s), lucid bubbles and parades come on their own
   /// timers, so the map has something to tap about every 30-90 s.
-  static const double minGapSeconds = 35;
-  static const double maxGapSeconds = 80;
+  /// Spread from 1 to 10 minutes and leaning to the short end (1.5): the
+  /// next one can't be timed, but a long wait is rare.
+  static const double minGapSeconds = 60;
+  static const double maxGapSeconds = 600;
+  static const double gapSkew = 3;
+
+  /// Every new player sees a falling star at this many seconds of play...
+  static const double firstStarSeconds = 120;
+
+  /// ...and finds a first rare dream by this many.
+  static const double firstDreamSeconds = 360;
 
   /// While another moment is on the map a due one waits this long.
   static const double retrySeconds = 5;

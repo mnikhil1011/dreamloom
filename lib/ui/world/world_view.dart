@@ -112,12 +112,14 @@ WorldHit hitTestWorld({
 /// [onTap].
 class WorldView extends StatefulWidget {
   const WorldView({
+    this.halfRate = false,
     super.key,
     required this.scene,
     required this.bank,
     this.camera,
     this.onTap,
     this.onLongPress,
+    this.onLongPressEnd,
     this.budget,
     this.frozenTime,
     this.stats,
@@ -134,7 +136,13 @@ class WorldView extends StatefulWidget {
 
   /// A long press (on a station: open its card).
   final ValueChanged<WorldHit>? onLongPress;
+
+  /// The finger of a long press lifted (or it was cancelled).
+  final VoidCallback? onLongPressEnd;
   final FrameBudget? budget;
+
+  /// Draws at about 30 frames a second (Settings, battery saver).
+  final bool halfRate;
 
   /// Freezes time (screenshots, golden tests): no ticker runs.
   final double? frozenTime;
@@ -244,6 +252,11 @@ class WorldViewState extends State<WorldView>
   }
 
   void _tick(Duration now) {
+    // Battery saver: every other frame at 60 Hz. The slack keeps a 33 ms
+    // step from slipping to 50 ms on timer noise.
+    if (widget.halfRate && now - _last < const Duration(milliseconds: 30)) {
+      return;
+    }
     var dt = (now - _last).inMicroseconds / 1e6;
     _last = now;
     // After a pause (app in background, a long frame) do not jump.
@@ -387,6 +400,8 @@ class WorldViewState extends State<WorldView>
             onLongPressStart: widget.onLongPress == null
                 ? null
                 : (d) => longPressAt(d.localPosition),
+            onLongPressEnd: (_) => widget.onLongPressEnd?.call(),
+            onLongPressCancel: () => widget.onLongPressEnd?.call(),
             onScaleStart: (d) {
               _startZoom = camera.zoom;
               _lastFocal = d.localFocalPoint;

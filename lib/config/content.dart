@@ -218,6 +218,21 @@ abstract final class MissionPool {
   static const int dailyCount = 3;
   static const int weeklyCount = 5;
 
+  /// For claiming all of a day's missions.
+  static const Reward dailyBonus = Reward(stars: 5, shards: 2);
+
+  /// The weekly chest: one step for each weekly mission claimed.
+  static const List<({Reward reward, double essence})> weeklyChest = [
+    (reward: Reward(stars: 10), essence: 0),
+    (reward: Reward(shards: 10), essence: 0),
+    (reward: Reward(cards: 3), essence: 0),
+    (reward: Reward(stars: 10), essence: 60),
+    (
+      reward: Reward(stars: 30, shards: 15, cards: 1, cardRarity: Rarity.epic),
+      essence: 0,
+    ),
+  ];
+
   /// nightEarned missions ask for this share of the best night so far, and
   /// at least [nightEarnedMin].
   static const double nightEarnedShare = 0.5;

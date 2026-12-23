@@ -23,8 +23,11 @@ class GameAudio implements AudioService {
   bool enabled = true;
 
   @override
-  Future<void> play(Sfx sfx) async {
-    if (!enabled) return;
+  double volume = 1;
+
+  @override
+  Future<void> play(Sfx sfx, {double pitch = 1}) async {
+    if (!enabled || volume <= 0) return;
     try {
       final player = _players.putIfAbsent(
         sfx,
@@ -36,7 +39,9 @@ class GameAudio implements AudioService {
           ..setPlayerMode(PlayerMode.lowLatency),
       );
       await player.stop();
-      await player.play(AssetSource('audio/${sfx.file}'), volume: 0.6);
+      await player.play(AssetSource('audio/${sfx.file}'), volume: 0.6 * volume);
+      // Set every time: the player keeps its last rate.
+      await player.setPlaybackRate(pitch);
     } catch (_) {
       // A missing sound must never break the game.
     }

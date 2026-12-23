@@ -228,7 +228,9 @@ void main() {
     });
 
     test('a long session sees one every 90 to 180 s', () {
-      var s = freshGame();
+      // The clock stands still here, so the scripted first star (which
+      // nightmares wait for) would never leave.
+      var s = Engine.markHint(freshGame(), MomentRules.firstStarHint);
       final r = DartRandomSource(3);
       for (var i = 0; i < 36000; i++) {
         s = Engine.tick(s, 0.1, t0, r);

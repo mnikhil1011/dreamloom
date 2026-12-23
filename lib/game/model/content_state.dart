@@ -183,6 +183,8 @@ class MissionBoard {
     this.week = -1,
     this.daily = const [],
     this.weekly = const [],
+    this.dailyBonus = false,
+    this.chestSteps = 0,
   });
 
   /// Day index (as for the chest) the daily missions belong to.
@@ -193,16 +195,26 @@ class MissionBoard {
   final List<Mission> daily;
   final List<Mission> weekly;
 
+  /// Today's bonus for finishing every daily mission is paid.
+  final bool dailyBonus;
+
+  /// Steps of this week's chest opened, 0 to 5.
+  final int chestSteps;
+
   MissionBoard copyWith({
     int? day,
     int? week,
     List<Mission>? daily,
     List<Mission>? weekly,
+    bool? dailyBonus,
+    int? chestSteps,
   }) => MissionBoard(
     day: day ?? this.day,
     week: week ?? this.week,
     daily: daily ?? this.daily,
     weekly: weekly ?? this.weekly,
+    dailyBonus: dailyBonus ?? this.dailyBonus,
+    chestSteps: chestSteps ?? this.chestSteps,
   );
 
   Map<String, Object?> toJson() => {
@@ -210,6 +222,8 @@ class MissionBoard {
     'week': week,
     'daily': [for (final m in daily) m.toJson()],
     'weekly': [for (final m in weekly) m.toJson()],
+    'dailyBonus': dailyBonus,
+    'chestSteps': chestSteps,
   };
 
   factory MissionBoard.fromJson(Map<String, Object?> json) => MissionBoard(
@@ -217,6 +231,8 @@ class MissionBoard {
     week: readInt(json['week'], -1),
     daily: List.unmodifiable(readMaps(json['daily']).map(Mission.fromJson)),
     weekly: List.unmodifiable(readMaps(json['weekly']).map(Mission.fromJson)),
+    dailyBonus: json['dailyBonus'] == true,
+    chestSteps: readIntIn(json['chestSteps'], 0, 5),
   );
 
   @override
@@ -224,6 +240,8 @@ class MissionBoard {
       other is MissionBoard &&
       other.day == day &&
       other.week == week &&
+      other.dailyBonus == dailyBonus &&
+      other.chestSteps == chestSteps &&
       _listEq(other.daily, daily) &&
       _listEq(other.weekly, weekly);
 

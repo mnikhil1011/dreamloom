@@ -32,23 +32,34 @@ enum Sfx {
 }
 
 abstract interface class AudioService {
-  Future<void> play(Sfx sfx);
+  /// [pitch] above 1 plays faster and higher (quick taps climb).
+  Future<void> play(Sfx sfx, {double pitch = 1});
 
   /// Turned on or off from Settings; also respects the phone's silent mode
   /// because effects play on the notification-independent media stream
   /// only when [enabled].
   set enabled(bool value);
   bool get enabled;
+
+  /// The Settings slider, 0 to 1 (1.5).
+  set volume(double value);
+  double get volume;
 }
 
 class FakeAudio implements AudioService {
   final played = <Sfx>[];
+  final pitches = <double>[];
 
   @override
   bool enabled = true;
 
   @override
-  Future<void> play(Sfx sfx) async {
-    if (enabled) played.add(sfx);
+  double volume = 1;
+
+  @override
+  Future<void> play(Sfx sfx, {double pitch = 1}) async {
+    if (!enabled) return;
+    played.add(sfx);
+    pitches.add(pitch);
   }
 }

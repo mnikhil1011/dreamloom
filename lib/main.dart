@@ -17,6 +17,7 @@ import 'core/clock.dart';
 import 'services/analytics_service.dart';
 import 'services/device_services.dart';
 import 'services/invite_service.dart';
+import 'services/nudge_service.dart';
 import 'services/real/admob_ads.dart';
 import 'services/real/device_impls.dart';
 import 'services/real/firebase_analytics_service.dart';
@@ -109,6 +110,7 @@ Future<void> main() async {
       resetFlag: FileResetFlag(getApplicationDocumentsDirectory),
     ),
     cloud: cloud,
+    nudges: const AndroidNudges(),
     analytics: analytics,
     ads: AdMobAds(),
     consent: UmpConsent(

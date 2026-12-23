@@ -60,6 +60,17 @@ class EventDef {
 int _utc(int y, int m, int d) => DateTime.utc(y, m, d).millisecondsSinceEpoch;
 
 abstract final class GameEvents {
+  /// The first event that starts after [nowMs], if one is planned.
+  static EventDef? nextAfter(int nowMs) {
+    EventDef? next;
+    for (final e in all) {
+      if (e.startMs > nowMs && (next == null || e.startMs < next.startMs)) {
+        next = e;
+      }
+    }
+    return next;
+  }
+
   static final List<EventDef> all = [lanternFestival];
 
   static final EventDef lanternFestival = EventDef(

@@ -8,6 +8,7 @@ import '../../config/towns.dart';
 import '../../game/engine/economy.dart';
 import '../../game/engine/engine.dart';
 import '../widgets/common.dart';
+import '../widgets/content_widgets.dart';
 
 /// Asks before ending the night.
 Future<void> confirmDawn(
@@ -151,77 +152,146 @@ Future<bool> confirmLeave(BuildContext context) async =>
     ) ??
     false;
 
-/// The daily chest pop-up with the 7-day ladder.
+/// The daily chest: today and the next six days as a calendar strip. Pops
+/// up when a chest waits; the Journal opens it any time ([browse]).
 class ChestDialog extends ConsumerWidget {
-  const ChestDialog({super.key, required this.now});
+  const ChestDialog({super.key, required this.now, this.browse = false});
 
   final DateTime now;
+
+  /// Opened by the player: closing just closes it.
+  final bool browse;
+
+  static Future<void> open(BuildContext context, DateTime now) =>
+      showGameDialog<void>(context, (_) => ChestDialog(now: now, browse: true));
+
+  static const _weekdays = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final g = ref.watch(gameProvider.select((m) => m.game!));
     final status = Engine.chestStatus(g, now);
     final c = ref.read(gameProvider.notifier);
+    final days = Balance.dailyChestStars.length;
+    void close() =>
+        browse ? Navigator.of(context).maybePop() : c.dismissChest();
+    Widget tile(int i) {
+      final day = (status.day - 1 + i) % days + 1;
+      final today = i == 0;
+      final big = day == days;
+      final cards = Engine.chestCards(ChestStatus(available: true, day: day));
+      final date = DateTime(now.year, now.month, now.day + i);
+      return Container(
+        key: Key('chest-day-$i'),
+        width: big ? 92 : 76,
+        padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 6),
+        decoration: BoxDecoration(
+          borderRadius: BorderRadius.circular(12),
+          color: today
+              ? Palette.moonGold.withValues(alpha: 0.3)
+              : Palette.cardHigh,
+          border: Border.all(
+            color: today || big ? Palette.moonGold : Colors.transparent,
+            width: 2,
+          ),
+        ),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Text(
+              today ? 'Today' : _weekdays[date.weekday - 1],
+              style: baloo(14, color: Palette.textDim),
+            ),
+            if (today && !status.available)
+              const Icon(Icons.check_circle_rounded, color: Palette.moonGold)
+            else
+              Text.rich(
+                TextSpan(
+                  children: [
+                    TextSpan(text: '${Balance.dailyChestStars[day - 1]}'),
+                    iconSpan('cur_star', size: big ? 20 : 14),
+                  ],
+                ),
+                style: baloo(big ? 20 : 15, weight: 700),
+              ),
+            Text(
+              big ? '+ rare card' : '+ card',
+              textAlign: TextAlign.center,
+              style: baloo(14, color: rarityColor(cards.cardRarity)),
+            ),
+          ],
+        ),
+      );
+    }
+
     return GameDialog(
       key: const Key('chest'),
       title: 'Daily dream chest',
-      onClose: c.dismissChest,
+      onClose: close,
       centreActions: true,
       content: Column(
         mainAxisSize: MainAxisSize.min,
         children: [
+          Text('Day ${status.day} of $days', style: baloo(14, weight: 700)),
+          const SizedBox(height: 6),
           Wrap(
             alignment: WrapAlignment.center,
             spacing: 6,
             runSpacing: 6,
-            children: [
-              for (var d = 1; d <= Balance.dailyChestStars.length; d++)
-                Container(
-                  width: 54,
-                  padding: const EdgeInsets.symmetric(vertical: 4),
-                  decoration: BoxDecoration(
-                    borderRadius: BorderRadius.circular(12),
-                    color: d == status.day
-                        ? Palette.moonGold.withValues(alpha: 0.3)
-                        : Palette.cardHigh,
-                    border: Border.all(
-                      color: d == status.day
-                          ? Palette.moonGold
-                          : Colors.transparent,
-                      width: 2,
-                    ),
-                  ),
-                  child: Column(
-                    children: [
-                      Text('Day $d', style: baloo(11, color: Palette.textDim)),
-                      Text.rich(
-                        TextSpan(
-                          children: [
-                            TextSpan(text: '${Balance.dailyChestStars[d - 1]}'),
-                            iconSpan('cur_star', size: 14),
-                          ],
-                        ),
-                        style: baloo(15, weight: 700),
-                      ),
-                    ],
-                  ),
-                ),
-            ],
+            children: [for (var i = 0; i < days; i++) tile(i)],
           ),
           const SizedBox(height: 8),
           Text(
-            'Come back tomorrow to keep your streak.',
-            style: baloo(12, color: Palette.textDim),
+            status.graced
+                ? 'You missed a day, and your streak is safe. That works once a week.'
+                : 'Come back each day to keep your streak. Missing one day a week is fine.',
+            textAlign: TextAlign.center,
+            style: baloo(14, color: Palette.textDim),
           ),
         ],
       ),
       actions: [
         FilledButton(
           key: const Key('claim-chest'),
-          onPressed: status.available ? c.claimChest : c.dismissChest,
+          onPressed: status.available ? c.claimChest : close,
           child: Text(
             status.available ? 'Claim ${status.stars} stars' : 'Close',
           ),
+        ),
+      ],
+    );
+  }
+}
+
+/// Once, after the first Welcome back: offers notifications. Android's own
+/// prompt comes only after a yes.
+class NudgeDialog extends ConsumerWidget {
+  const NudgeDialog({super.key});
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final c = ref.read(gameProvider.notifier);
+    return GameDialog(
+      key: const Key('nudge-ask'),
+      title: 'Want a nudge?',
+      onClose: () => c.answerNudges(yes: false),
+      centreActions: true,
+      content: Text(
+        'Dreamloom can tell you when your keepers’ storage is full, a game try is ready or an event starts. '
+        'At most 2 a day and never at night. You can change it in Settings.',
+        textAlign: TextAlign.center,
+        style: baloo(15),
+      ),
+      actions: [
+        TextButton(
+          key: const Key('nudge-no'),
+          onPressed: () => c.answerNudges(yes: false),
+          child: const Text('No thanks'),
+        ),
+        FilledButton(
+          key: const Key('nudge-yes'),
+          onPressed: () => c.answerNudges(yes: true),
+          child: const Text('Yes please'),
         ),
       ],
     );
@@ -327,6 +397,76 @@ class _DeleteDialogState extends State<_DeleteDialog> {
             ? () => Navigator.pop(context, true)
             : null,
         child: const Text('Delete'),
+      ),
+    ],
+  );
+}
+
+/// Asks before a big spend of stars or shards (1.5). True at once for a
+/// small one, or when the player ticked "Don't ask again".
+Future<bool> confirmSpend(
+  BuildContext context,
+  WidgetRef ref, {
+  required String what,
+  required String price,
+  required bool big,
+}) async {
+  if (!big || !ref.read(gameProvider).game!.settings.confirmSpend) return true;
+  final ask = await showGameDialog<bool>(
+    context,
+    (_) => _SpendDialog(what: what, price: price),
+  );
+  if (ask == null) return false;
+  if (!ask) {
+    ref
+        .read(gameProvider.notifier)
+        .updateSettings((s) => s.copyWith(confirmSpend: false));
+  }
+  return true;
+}
+
+/// Pops whether to keep asking; null means "don't spend".
+class _SpendDialog extends StatefulWidget {
+  const _SpendDialog({required this.what, required this.price});
+
+  final String what;
+  final String price;
+
+  @override
+  State<_SpendDialog> createState() => _SpendDialogState();
+}
+
+class _SpendDialogState extends State<_SpendDialog> {
+  bool _never = false;
+
+  @override
+  Widget build(BuildContext context) => GameDialog(
+    key: const Key('spend-dialog'),
+    title: 'Spend ${widget.price}?',
+    content: Column(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        Text(widget.what, style: baloo(15)),
+        CheckboxListTile(
+          key: const Key('spend-never'),
+          contentPadding: EdgeInsets.zero,
+          controlAffinity: ListTileControlAffinity.leading,
+          title: Text("Don't ask again", style: baloo(14)),
+          value: _never,
+          onChanged: (v) => setState(() => _never = v ?? false),
+        ),
+      ],
+    ),
+    actions: [
+      TextButton(
+        key: const Key('spend-no'),
+        onPressed: () => Navigator.pop(context),
+        child: const Text('Not now'),
+      ),
+      FilledButton(
+        key: const Key('spend-yes'),
+        onPressed: () => Navigator.pop(context, !_never),
+        child: const Text('Spend'),
       ),
     ],
   );

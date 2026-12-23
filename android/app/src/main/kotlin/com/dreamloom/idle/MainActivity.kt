@@ -17,9 +17,21 @@ import io.flutter.plugin.common.MethodChannel
  *  - links: opens a web page (privacy policy, store page) in the browser.
  *  - referrer: reads the Play Install Referrer once, for invite codes.
  *  - device: Android version and memory, to pick the sprite quality.
+ * Notifications live in [NudgeBridge].
  * Cloud save (Play Games saved games) lives in [CloudSaveBridge].
  */
 class MainActivity : FlutterActivity() {
+    private var nudges: NudgeBridge? = null
+
+    override fun onRequestPermissionsResult(
+        requestCode: Int,
+        permissions: Array<out String>,
+        grantResults: IntArray,
+    ) {
+        if (nudges?.onPermissionResult(requestCode, grantResults) == true) return
+        super.onRequestPermissionsResult(requestCode, permissions, grantResults)
+    }
+
     override fun configureFlutterEngine(flutterEngine: FlutterEngine) {
         super.configureFlutterEngine(flutterEngine)
         val messenger = flutterEngine.dartExecutor.binaryMessenger
@@ -43,6 +55,7 @@ class MainActivity : FlutterActivity() {
         }
 
         CloudSaveBridge(this, messenger)
+        nudges = NudgeBridge(this, messenger)
 
         MethodChannel(messenger, "com.dreamloom.idle/device").setMethodCallHandler { call, result ->
             if (call.method != "info") {

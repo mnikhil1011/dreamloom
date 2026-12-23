@@ -2,6 +2,7 @@ import 'dart:math' as math;
 
 import '../../config/collections.dart';
 import '../../config/moon_tree.dart';
+import '../../config/stations.dart';
 import '../../core/clock.dart';
 import '../model/game_state.dart';
 import 'perks.dart';
@@ -32,7 +33,11 @@ abstract final class RareDreams {
     if (s.rareNextAt <= 0) {
       return s.copyWith(rareNextAt: _draw(s, rng));
     }
-    if (s.rareMeter < s.rareNextAt) return s;
+    // The very first one comes by minute 6 of play, whatever the meter.
+    final first =
+        s.stats.rareDrops == 0 &&
+        s.stats.playSeconds >= Moments.firstDreamSeconds;
+    if (s.rareMeter < s.rareNextAt && !first) return s;
     final all = Collections.allDreams;
     final unfound = [
       for (final d in all)
