@@ -57,6 +57,12 @@ String formatNumber(double value, {NumberStyle style = NumberStyle.letters}) {
   return '$sign$digits${suffixForTier(tier)}';
 }
 
+/// A rate ("1.5 a second"): under 100 it keeps up to two decimals, so a
+/// small gain is not shown as 0.
+String formatRate(double value) => value >= 100 || !value.isFinite
+    ? formatNumber(value)
+    : value.toStringAsFixed(2).replaceFirst(RegExp(r'\.?0+$'), '');
+
 double _truncate(double value, int decimals) {
   final factor = math.pow(10.0, decimals);
   return (value * factor * (1 + 1e-12)).floorToDouble() / factor;
