@@ -134,6 +134,7 @@ class PopButton extends StatefulWidget {
     required this.child,
     this.color = Palette.moonGold,
     this.semanticLabel,
+    this.onLongPress,
     this.minWidth = 88,
     this.maxWidth = 128,
   });
@@ -142,6 +143,9 @@ class PopButton extends StatefulWidget {
   final Widget child;
   final Color color;
   final String? semanticLabel;
+
+  /// Works on a disabled button too (what is this price?).
+  final VoidCallback? onLongPress;
   final double minWidth;
   final double maxWidth;
 
@@ -193,12 +197,14 @@ class _PopButtonState extends State<PopButton>
       // The label says it all once; without one the child's text reads.
       excludeSemantics: widget.semanticLabel != null,
       onTap: widget.semanticLabel != null && enabled ? _tap : null,
+      onLongPress: widget.semanticLabel != null ? widget.onLongPress : null,
       child: ScaleTransition(
         scale: _c,
         child: GestureDetector(
           onTapDown: enabled ? (_) => _press(true) : null,
           onTapCancel: () => _press(false),
           onTap: enabled ? _tap : null,
+          onLongPress: widget.onLongPress,
           child: AnimatedContainer(
             duration: _still
                 ? Duration.zero
@@ -344,31 +350,29 @@ class BuyButton extends StatelessWidget {
     final what = semanticLabel ?? label;
     // Press and hold a price: what is this, and how do I get it?
     final res = Resource.values.where((r) => r.icon == icon).firstOrNull;
-    return GestureDetector(
+    return PopButton(
       onLongPress: res == null || st == BuyState.done
           ? null
           : () => ResourceSheet.open(context, res),
-      child: PopButton(
-        semanticLabel: '${what.isEmpty ? '' : '$what: '}$line',
-        minWidth: minWidth,
-        maxWidth: maxWidth,
-        color: color,
-        onPressed: ready ? onBuy : null,
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            if (label.isNotEmpty)
-              Text(label, style: baloo(14, weight: 800, color: ink)),
-            Row(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                mark,
-                const SizedBox(width: 3),
-                Text(line, style: baloo(12.5, weight: 700, color: ink)),
-              ],
-            ),
-          ],
-        ),
+      semanticLabel: '${what.isEmpty ? '' : '$what: '}$line',
+      minWidth: minWidth,
+      maxWidth: maxWidth,
+      color: color,
+      onPressed: ready ? onBuy : null,
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          if (label.isNotEmpty)
+            Text(label, style: baloo(14, weight: 800, color: ink)),
+          Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              mark,
+              const SizedBox(width: 3),
+              Text(line, style: baloo(12.5, weight: 700, color: ink)),
+            ],
+          ),
+        ],
       ),
     );
   }
