@@ -417,12 +417,27 @@ class _CrewCard extends ConsumerWidget {
                         ),
                       ),
                       if (need != null)
-                        Txt(
-                          tr('{0} of {1} cards to the next step', [
-                            card.copies,
-                            need,
-                          ]),
-                          style: baloo(14, color: Palette.textDim),
+                        Row(
+                          children: [
+                            Expanded(
+                              child: SoftBar(
+                                value: (card.copies / need).clamp(0.0, 1.0),
+                                height: 6,
+                              ),
+                            ),
+                            const SizedBox(width: 8),
+                            Semantics(
+                              label: tr('{0} of {1} cards to the next step', [
+                                card.copies,
+                                need,
+                              ]),
+                              excludeSemantics: true,
+                              child: Txt(
+                                '${card.copies}/$need',
+                                style: baloo(14, color: Palette.textDim),
+                              ),
+                            ),
+                          ],
                         ),
                     ],
                   ),

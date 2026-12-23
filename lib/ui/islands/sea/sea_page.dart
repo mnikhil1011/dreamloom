@@ -456,7 +456,6 @@ class _LayerTile extends StatelessWidget {
                       : tr('{0} to {1} m', [l.from, l.to]),
                   style: baloo(14, weight: 700, color: Palette.windowGlow),
                 ),
-                Txt(l.what, style: baloo(14)),
                 const SizedBox(height: 4),
                 Row(
                   children: [
