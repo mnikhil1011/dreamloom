@@ -5,6 +5,7 @@ import 'package:dreamloom/game/engine/economy.dart';
 import 'package:dreamloom/game/engine/engine.dart';
 import 'package:dreamloom/game/model/game_state.dart';
 import 'package:dreamloom/services/save_service.dart';
+import 'package:dreamloom/config/dawn_ranks.dart';
 import 'package:dreamloom/config/stations.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -222,6 +223,55 @@ void main() {
       expect(s.invite.myCode, 'DREAM-ABCD');
       expect(s.settings.music, isFalse);
       expect(s.stats.taps, 321);
+    });
+
+    test('a 1.4.1 save loads into 1.5 with its progress intact', () async {
+      // Six days of an active player, written by the 1.4.1 code.
+      final raw = jsonDecode(
+        await File('test/fixtures/saves/save_v3_1_4_1.json').readAsString(),
+      ) as Map<String, Object?>;
+      final s = decodeSave(jsonEncode(raw));
+      final now = s.toJson();
+      // Every field 1.4.1 wrote reads back the same; 1.5 only adds.
+      void same(Object? was, Object? isNow, String path) {
+        if (was is Map && isNow is Map) {
+          for (final k in was.keys) {
+            expect(isNow.containsKey(k), isTrue, reason: '$path.$k');
+            same(was[k], isNow[k], '$path.$k');
+          }
+        } else if (was is List && isNow is List) {
+          expect(isNow.length, was.length, reason: path);
+          for (var i = 0; i < was.length; i++) {
+            same(was[i], isNow[i], '$path[$i]');
+          }
+        } else {
+          expect(jsonEncode(isNow), jsonEncode(was), reason: path);
+        }
+      }
+
+      // No study was running; loading clears the last one's old times
+      // (1.4.1 did the same).
+      final research = raw['research']! as Map<String, Object?>;
+      expect(research['activeId'], isNull);
+      research
+        ..['startMs'] = 0
+        ..['endMs'] = 0;
+      same(raw, now, 'save');
+      expect(s.settings.music, isFalse);
+      expect(s.settings.goalChips, isFalse);
+      expect(s.settings.scientific, isTrue);
+      expect(s.settings.anyNotifications, isFalse);
+      expect(s.settings.language, isEmpty);
+      // The Dawns already done count for the new Dawn rank.
+      expect(DawnRanks.rank(s.dawnCount), greaterThan(0));
+      expect(s.moonRanks, isEmpty);
+      // The next chest goes on with the old streak.
+      final next = Engine.claimChest(
+        s,
+        DateTime.fromMillisecondsSinceEpoch(s.lastSeenMs)
+            .add(const Duration(days: 1)),
+      );
+      expect(next.stats.chestRun, s.chestStreak + 1);
     });
 
     test('v2 to v3: nobody loses income, and progress opens the town', () {
