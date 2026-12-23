@@ -3,15 +3,18 @@
 A cosy idle game for Android about a sleeping town whose dreams have gone
 dim. Built with Flutter.
 
-> **Version 1.3 is in testing, not released yet.** The pictures below come
-> from the 1.3 work in progress, and details may still change before it
-> ships.
+> **In testing, not released yet.** The first row of pictures is from 1.3,
+> the second from 1.6; details may still change.
 
 | Luma's story | The guide | The town | Nightmare Run | Bottle the Nightmare | A companion wakes |
 |---|---|---|---|---|---|
 | ![](docs/screens13/intro_1.png) | ![](docs/screens13/guide_well_1.png) | ![](docs/screens13/world_demo.png) | ![](docs/screens13/minigames_run.png) | ![](docs/screens13/minigames_bottle.png) | ![](docs/screens13/nook_hatch_reveal.png) |
 
-## The game (1.3)
+| The world map | The Sleepsea | A dive | The Stargarden | The Hourglass Dunes | The ride there |
+|---|---|---|---|---|---|
+| ![](docs/screens16/world_map.jpg) | ![](docs/screens16/sleepsea.jpg) | ![](docs/screens16/dive.jpg) | ![](docs/screens16/stargarden.jpg) | ![](docs/screens16/dunes.jpg) | ![](docs/screens16/ride.jpg) |
+
+## The game
 - **Luma**, a small lantern-moth who keeps the dream looms lit, tells the
   story in a short, skippable intro and then guides you. A pointing finger
   shows exactly where to tap, and Luma explains each new thing as it
@@ -36,6 +39,15 @@ dim. Built with Flutter.
 - **Companions:** a tamed nightmare sleeps a night in the Companion Nook and
   wakes as a dream pet, a friendly ghost or, rarely, a guardian. Each gives
   the town a small boost.
+- **Three islands (1.6)**, found by boat as the game goes on, each with its
+  own play, story and currencies, and gifts that travel home:
+  - **The Sleepsea** (from day 3): dive for lost dreams, plant a reef, send
+    a crew.
+  - **The Stargarden** (around week 3): grow and cross stars, light the
+    night sky.
+  - **The Hourglass Dunes** (around week 6): plan caravan routes, watch
+    prices and storms, wake the Sandman.
+- **Festivals** every two weeks, in the town and on each island in turn.
 - **Dawn:** end the night for moonstones that boost the town for good.
   Missions, requests, rare dreams and events keep each night fresh.
 
@@ -74,6 +86,7 @@ flutter analyze
 flutter test --coverage
 dart run tool/check_coverage.dart coverage/lcov.info lib/game/ 90
 dart run tool/simulate.dart          # balance targets
+dart run tool/simulate_world.dart 180 --check   # 180 days with the islands
 cd functions && npm ci && npm test   # invite server (npm run test:emulator for Firestore)
 ```
 

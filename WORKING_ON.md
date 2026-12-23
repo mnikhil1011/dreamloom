@@ -2,10 +2,13 @@
 
 So parallel sessions (e.g. QA) can avoid clashing edits. Updated as work moves.
 
-- **Done:** launch-crash fix and the APK smoke gate; town art v2 (modern).
-- **Now, big redesigns (please avoid editing these files):**
-  - Town art polish: lib/ui/town/*, lib/ui/widgets/town_scene.dart.
-  - Content depth: lib/config/balance.dart, lib/game/** (model, engine), new
-    screens under lib/ui/screens/.
-- QA fixes elsewhere are welcome as PRs (qa/... branches); they get merged
-  when CI is green.
+- **Done for 1.6:** the three islands, festivals and missions on them, the
+  180-day balance run in CI, QA's five findings from 1.5, every town screen
+  checked at all sizes (test/ui/all_sizes_test.dart).
+- **Now:** Test build 1.6: many first starts on Android 7, then the
+  six-version check.
+- QA fixes are welcome as PRs (qa/... branches); they get merged when CI is
+  green.
+- In a test build, hold the version number in Settings to skip days and
+  reach an island. `adb logcat | grep DREAMLOOM` shows how smoothly each
+  place runs.
