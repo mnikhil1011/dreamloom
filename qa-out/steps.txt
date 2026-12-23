@@ -1,0 +1,52 @@
+=== [15:42:49] API 30
+=== [15:42:50] 1. a 1.5 town (day 13, 36 Dawns) opens in 1.6, 14 Jan 2027 12:00 UTC
+Performing Streamed Install
+Success
+=== [15:43:29]   clock now Thu Jan 14 12:00:00 UTC 2027
+=== [15:43:47]   clock now Thu Jan 14 12:00:00 UTC 2027
+=== [15:44:04]   process alive
+=== [15:44:49]   tapped 'Collect' at 307 1967
+=== [15:44:58]   tapped 'Claim ' at 540 1661
+=== [15:45:10]   (no 'Not now')
+=== [15:45:16]   tapped 'No' at 376 1372
+  save loaded {'boatRepaired': False, 'bottleRead': False, 'visited': [], 'place': None} {'dives': 0, 'reached': 0, 'records': 0, 'pearls': [0, 0, 0, 0, 0, 0], 'planted': [0, 0, 0, 0, 0, 0], 'deepglow': 0.0, 'tank': 0.0, 'air': 1.0, 'tides': 0, 'levels': {}, 'goal': 0, 'dreams': [], 'trips': [None, None, None, None]} dawns 36 stars 2279
+=== [15:45:38] 2. the wreck, the letter and the boat
+=== [15:45:58]   the wreck opened at 18 66
+=== [15:46:16]   tapped 'Repair the boat' at 550 2137
+  save repaired {'boatRepaired': True, 'bottleRead': True, 'visited': [], 'place': None} {'dives': 0, 'reached': 0, 'records': 0, 'pearls': [0, 0, 0, 0, 0, 0], 'planted': [0, 0, 0, 0, 0, 0], 'deepglow': 0.0, 'tank': 0.0, 'air': 1.0, 'tides': 0, 'levels': {}, 'goal': 0, 'dreams': [], 'trips': [None, None, None, None]} dawns 36 stars 2279
+=== [15:46:31] 3. the first ride, left in the middle and taken again
+=== [15:46:36]   tapped 'Set sail' at 550 2148
+  frames ride 54 median ms 66.799005 p95 149.607033
+=== [15:47:13]   process alive
+=== [15:49:45]   !!! missing: the Sleepsea after the ride
+  save arrived {'boatRepaired': True, 'bottleRead': True, 'visited': ['sleepsea'], 'place': 'sleepsea'} {'dives': 0, 'reached': 0, 'records': 0, 'pearls': [0, 0, 0, 0, 0, 0], 'planted': [0, 0, 0, 0, 0, 0], 'deepglow': 0.0, 'tank': 0.0, 'air': 1.0, 'tides': 0, 'levels': {}, 'goal': 0, 'dreams': [], 'trips': [None, None, None, None]} dawns 36 stars 2279
+=== [15:49:51]   memory sea-first:  TOTAL 191770 108500 69644 0 191770 91018 69087 17677
+=== [15:49:51] 4. the first dive
+=== [15:49:54]   (no 'Dive: ')
+  frames dive 41 median ms 108.112298 p95 248.142129
+=== [15:50:37]   memory dive:  TOTAL 189441 106068 69728 0 189441 90142 68207 17682
+  save dive1 {'boatRepaired': True, 'bottleRead': True, 'visited': ['sleepsea'], 'place': 'sleepsea'} {'dives': 0, 'reached': 0, 'records': 0, 'pearls': [0, 0, 0, 0, 0, 0], 'planted': [0, 0, 0, 0, 0, 0], 'deepglow': 0.0, 'tank': 0.0, 'air': 1.0, 'tides': 0, 'levels': {}, 'goal': 0, 'dreams': [], 'trips': [None, None, None, None]} dawns 36 stars 2279
+=== [15:50:50]   (no 'Plant the best')
+=== [15:50:53]   (no 'Lovely')
+=== [15:51:02]   (no 'Claim the reward')
+=== [15:51:04]   (no 'Claim the reward')
+=== [15:51:10] 5. killed in the middle of a dive
+=== [15:51:14]   tapped 'Dive: ' at 540 2030
+  save killed-in-dive {'boatRepaired': True, 'bottleRead': True, 'visited': ['sleepsea'], 'place': 'sleepsea'} {'dives': 1, 'reached': 0, 'records': 0, 'pearls': [1, 0, 0, 0, 0, 0], 'planted': [0, 0, 0, 0, 0, 0], 'deepglow': 0.0, 'tank': 0.0, 'air': 0.5734042333333292, 'tides': 0, 'levels': {}, 'goal': 0, 'dreams': [], 'trips': [None, None, None, None]} dawns 36 stars 2279
+=== [15:52:01]   process alive
+=== [15:52:24]   ok: still in the Sleepsea
+=== [15:52:24] 6. a new day in the middle of a dive
+=== [15:52:49]   tapped 'Dive: ' at 540 2030
+=== [15:53:01]   clock now Fri Jan 15 12:00:00 UTC 2027
+=== [15:54:47]   process alive
+  save new-day {'boatRepaired': True, 'bottleRead': True, 'visited': ['sleepsea'], 'place': None} {'dives': 2, 'reached': 0, 'records': 0, 'pearls': [1, 0, 0, 0, 0, 0], 'planted': [0, 0, 0, 0, 0, 0], 'deepglow': 0.0, 'tank': 0.0, 'air': 0.7899935499999952, 'tides': 0, 'levels': {}, 'goal': 0, 'dreams': [], 'trips': [None, None, None, None]} dawns 36 stars 2279
+=== [15:54:47] 7. every sheet
+=== [15:54:51]   (no 'Bell')
+=== [15:54:54]   (no 'Reef')
+=== [15:54:58]   (no 'Station')
+=== [15:55:02]   (no 'Finds')
+=== [15:55:05]   (no 'Rank')
+=== [15:55:08]   (no 'deepglow')
+=== [15:55:14]   tapped 'Islands' at 915 1896
+=== [15:56:04] summary
+6
