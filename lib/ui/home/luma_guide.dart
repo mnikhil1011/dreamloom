@@ -541,7 +541,8 @@ class LumaGuideState extends ConsumerState<LumaGuide> {
           Positioned(
             left: 12,
             right: 12,
-            bottom: MediaQuery.paddingOf(context).bottom + 96,
+            // Above the tab bar (64) and the goals row in the bottom right.
+            bottom: MediaQuery.paddingOf(context).bottom + 64 + 76,
             // Not over an open station card: it would hide the Upgrade
             // button. This sits outside the Scaffold, so it brings its own
             // Material (bare text gets a yellow underline).
