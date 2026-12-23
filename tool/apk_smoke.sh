@@ -27,6 +27,9 @@ fail() {
   [ -n "$LOGPID" ] && kill "$LOGPID" 2>/dev/null
   echo "---- crash lines ----"
   grep -E "FATAL|AndroidRuntime|ANR in|Force finishing|Unhandled Exception|E/flutter|DartVM|libc  " "$OUT/logcat.txt" | head -80
+  # A native crash: every frame, with the library it is in.
+  echo "---- native crash report ----"
+  grep -E " F DEBUG +:" "$OUT/logcat.txt" | head -90
   echo "---- the game's last lines ----"
   grep -iE "flutter|impeller|dreamloom|lowmemory|lmkd|vulkan|gralloc" "$OUT/logcat.txt" | tail -40
   echo "---- last lines ----"
