@@ -203,6 +203,27 @@ abstract final class SeaRules {
 
   // ----------------------------------------------------------- upgrades
 
+  /// Testers only: money for the next hull (one layer a tap), five pearls
+  /// of the deepest layer's grade, a full tank and every diver back.
+  static GameState testBoost(GameState g) {
+    if (!open(g)) return g;
+    final s = of(g);
+    final need = cost(s, SeaUpgrade.hull) ?? s.lifetimeGlow;
+    return _with(
+      g,
+      _earn(s, math.max(1000, need * 1.5)).copyWith(
+        air: 1,
+        pearls: _change(s.pearls, deepestLayer(s), 5),
+        trips: [
+          for (final t in s.trips)
+            t == null
+                ? null
+                : CrewTrip(startMs: 0, minutes: t.minutes, layer: t.layer),
+        ],
+      ),
+    );
+  }
+
   static double? cost(SeaState s, SeaUpgrade u) {
     final lv = s.level(u);
     return lv >= Sleepsea.upgrades[u]!.max ? null : Sleepsea.costOf(u, lv);
@@ -284,7 +305,7 @@ abstract final class SeaRules {
   /// Brings a finished dive home.
   static GameState land(GameState g, DiveRun run, DateTime now) {
     var s = of(g);
-    final tide = usesTide(s);
+    final tide = run.setup.tide;
     final deepest = math.max(run.layer, run.setup.layer);
     // A current may have shown a layer the hull can't stand yet.
     final reached = math.min(deepestLayer(s), deepest);
@@ -294,7 +315,7 @@ abstract final class SeaRules {
       layerDives: reached > s.reached ? 1 : s.layerDives + 1,
       reached: math.max(s.reached, reached),
       records: math.max(s.records, run.setup.record),
-      tides: tide ? s.tides - 1 : null,
+      tides: tide ? math.max(0, s.tides - 1) : null,
       air: tide ? null : (run.air / run.setup.tankSeconds).clamp(0.0, 1.0),
     );
     return bring(_with(g, s), run.haul(), Seeded.hash(run.setup.seed, 99));
@@ -454,6 +475,15 @@ abstract final class SeaRules {
     );
   }
 
+  /// Every diver who is back unpacks.
+  static GameState unpackAll(GameState g, DateTime now) {
+    var next = g;
+    for (var i = 0; i < of(g).trips.length; i++) {
+      next = unpack(next, i, now);
+    }
+    return next;
+  }
+
   // ------------------------------------------------------------- waiting
 
   /// Things to come back for (the world map's badge).
@@ -463,6 +493,9 @@ abstract final class SeaRules {
     return tripsBack(s, now) + (s.tides > 0 ? 1 : 0) + (reefFull(s) ? 1 : 0);
   }
 
+  /// Never with a tender, who empties it on sight.
   static bool reefFull(SeaState s) =>
-      s.tank > 0 && s.tank >= tankCap(s) * 0.999;
+      s.level(SeaUpgrade.tender) == 0 &&
+      s.tank > 0 &&
+      s.tank >= tankCap(s) * 0.999;
 }

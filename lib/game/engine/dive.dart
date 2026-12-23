@@ -65,6 +65,7 @@ class DiveSetup {
     required this.hold,
     required this.luck,
     required this.seed,
+    this.tide = false,
     this.first = false,
     this.friends = const [],
     this.dreams = const {},
@@ -84,6 +85,9 @@ class DiveSetup {
   final int hold;
   final double luck;
   final int seed;
+
+  /// Paid for by a Dawn's tide, not by the tank.
+  final bool tide;
 
   /// The very first dive: a sunken dream lies close by.
   final bool first;
@@ -442,6 +446,7 @@ DiveSetup diveSetup(
         (friend(2) - 1) +
         math.min(0.8, record * 0.04),
     seed: seed,
+    tide: tide,
     first: s.dives == 0,
     friends: _friendsDue(s, layer, seed),
     dreams: s.dreams,

@@ -476,4 +476,16 @@ void main() {
       hasLength(Sleepsea.dreams.length),
     );
   });
+
+  test('the testers\' boost opens a layer a tap', () {
+    var g = quietGame().copyWith(
+      islands: const IslandsState(visited: {IslandId.sleepsea}),
+    );
+    for (var layer = 1; layer < Sleepsea.layers.length; layer++) {
+      g = SeaRules.testBoost(g);
+      expect(SeaRules.canBuy(SeaRules.of(g), SeaUpgrade.hull), isTrue);
+      g = SeaRules.buy(g, SeaUpgrade.hull);
+      expect(SeaRules.deepestLayer(SeaRules.of(g)), layer);
+    }
+  });
 }

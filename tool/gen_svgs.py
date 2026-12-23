@@ -88,6 +88,18 @@ L86 78 L10 78 Z" fill="{LIGHT}" {S}/>
 <path d="M48 8 L59 34 L87 36 L65 54 L72 82 L48 67 L24 82 L31 54 L9 36 L37 34 Z"
 fill="{GOLD}" {S}/>
 <path d="M40 30 L44 22" fill="none" stroke="#FFFFFF" stroke-width="4" stroke-linecap="round"/>''',
+    # Deepglow: a drop of light from the Sleepsea (flat colours only).
+    'cur_deepglow': f'''
+<path d="M48 6 C60 26 78 42 78 60 C78 78 64 90 48 90 C32 90 18 78 18 60 C18 42 36 26 48 6 Z" fill="#3FD8CC" {S}/>
+<path d="M48 34 C55 46 64 54 64 64 C64 74 57 80 48 80 C39 80 32 74 32 64 C32 54 41 46 48 34 Z" fill="#C9FFF6"/>
+<path d="M29 58 C30 52 33 47 36 43" fill="none" stroke="#FFFFFF" stroke-width="4" stroke-linecap="round"/>''',
+    # Pearl: in its open shell.
+    'cur_pearl': f'''
+<path d="M8 46 C14 20 34 8 48 8 C62 8 82 20 88 46 Z" fill="#F2A9C8" {S}/>
+<path d="M30 42 L26 18 M48 42 L48 10 M66 42 L70 18" fill="none" stroke="{INK}" stroke-width="2"/>
+<path d="M8 58 C14 80 32 88 48 88 C64 88 82 80 88 58 Z" fill="#FFD9E6" {S}/>
+<circle cx="48" cy="54" r="21" fill="#FFF8EC" {S}/>
+<path d="M38 50 C39 45 43 42 48 41" fill="none" stroke="#C9B8FF" stroke-width="4" stroke-linecap="round"/>''',
     # Nightmare: a wobbly shadow with sleepy-grumpy eyes.
     'nightmare': f'''
 <path d="M16 72 C8 52 14 24 40 16 C62 10 86 24 84 50 C90 62 86 78 76 82 C72 74 66 74 62 82

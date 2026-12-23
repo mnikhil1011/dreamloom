@@ -394,7 +394,7 @@ void main() {
           home: Scaffold(body: SingleChildScrollView(child: Glossary())),
         ),
       );
-      for (final r in Resource.values) {
+      for (final r in Resource.town) {
         expect(find.textContaining(r.title), findsWidgets, reason: r.name);
         expect(r.what, isNotEmpty);
         expect(r.luma, isNotEmpty);

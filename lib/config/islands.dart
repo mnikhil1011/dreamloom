@@ -95,6 +95,7 @@ abstract final class Islands {
       teaser: 'Something is wrecked on the shore.',
       needs: 'Finish 3 Dawns',
       color: 0xFF3FA9C9,
+      built: true,
     ),
     IslandDef(
       id: IslandId.stargarden,

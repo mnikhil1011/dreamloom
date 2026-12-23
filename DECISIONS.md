@@ -758,3 +758,18 @@ It is numbered 1.4.1 (versionCode 10401) because Android only installs an update
 
 ### The launch freeze (fixed before release)
 The first two builds of 1.5 killed the Android 11 to 17 emulators seconds after launch, while Android 7 was fine. Building the commits one by one on CI led to `01e5d46`, and testing its halves apart led to the dreamlight icon drawn from its SVG at 17 dp in the top strip: without that change the game opened, with it the emulator died. Why that small see-through gradient crashes the emulator's graphics is not known, nor whether a real phone would have been affected. The icon is now a picture everywhere (`GameIcon.pictures`, assets/icons, tool/render_icons.js), and test/ui/icon_pictures_test.dart keeps gradient icons from being drawn live again.
+
+## 1.6: islands
+
+### The shared base
+- An island stays out of sight until `built` is true in lib/config/islands.dart, so main can always be shipped while the next island is in the making.
+- One Welcome back card for every place: it shows wherever the player is, and its Collect also empties the reef and unpacks the divers.
+- An island's own money never leaves it. What travels is a bonus to every loom, stars, shards and cards.
+
+### The Sleepsea
+- **Dives** are worked out by a plain-Dart engine (lib/game/engine/dive.dart) with a seed, so the balance simulators play the same dives as the screen. Leaving the app during a dive saves it as if the Bell had surfaced at that moment.
+- Finds lie between the edges of a phone-shaped strip of water; wider screens see more water, not more finds.
+- Going down a layer costs hull levels. The later hulls cost less than the first plan so that no stretch without news lasts longer than a few days (dart run tool/simulate_sea.dart).
+- A Dawn sends a tide: one dive with a full tank, whatever the air. At most a few are kept.
+- The dive draws its glow with plain see-through discs, not blurs, for cheap phones.
+- Hold the version number in a test build for the tester menu: skip days and Dawns, and pay for the next hull.
