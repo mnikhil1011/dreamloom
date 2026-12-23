@@ -1,0 +1,31 @@
+=== [12:32:28] 1. install 1.4.1 and play for 5 minutes
+Performing Streamed Install
+Success
+  save {'adDay': 20810, 'autoBuyTimer': 0.0, 'boostEndMs': 0, 'cards': 0, 'chestLastDay': -1, 'chestStreak': 0, 'claimedAchievements': 0, 'collection': 0, 'commissionNextMs': 0, 'commissionSeq': 0, 'commissions': 0, 'companions': 5, 'dawnCount': 0, 'dreamlight': 109.65, 'event': None, 'freeStarAdsToday': 0, 'globalUpgrades': 0, 'goldenLoom': False, 'grantedTokens': 0, 'highTideCycle': -1, 'hintsSeen': 4, 'installMs': 1798029153142, 'invite': 7, 'jarPoints': 0, 'jarStars': 0, 'lastDawnMs': 1798029153142, 'lastSeenMs': 1798029501889, 'looms': 8, 'lucid': 3, 'minigames': 0, 'missions': 4, 'moments': 3, 'moonstones': 0, 'nightmareAdsToday': 0, 'nightmareCount': 0, 'nightmareLeft': 0.0, 'nightmareTimer': 27.20242500000005, 'offlineCapLevel': 0, 'porch': 30.00000000000007, 'rareMeter': 51.00000000000006, 'rareNextAt': 470.05569699315856, 'removeAds': False, 'research': 4, 'runEarned': 205.0, 'schemaVersion': 3, 'seenLessons': 9, 'settings': 6, 'shards': 0, 'skills': 0, 'stars': 0, 'starterPackBought': False, 'starterPackDeadlineMs': 1798288639079, 'stations': 10, 'stats': 31, 'totalEarned': 205.0, 'town': 0, 'tutorialStep': 5, 'unlocked': 5}
+=== [12:38:28] 2. install 1.5 over it
+Performing Streamed Install
+Success
+    versionCode=10500 minSdk=24 targetSdk=36
+    versionName=1.5
+Status: ok
+ThisTime: 978
+TotalTime: 978
+WaitTime: 990
+=== [12:38:45]   process alive
+  save {'adDay': 20810, 'autoBuyTimer': 0.0, 'boostEndMs': 0, 'cards': 0, 'chestGraceWeek': -1, 'chestLastDay': -1, 'chestStreak': 0, 'claimedAchievements': 0, 'collection': 0, 'commissionNextMs': 0, 'commissionSeq': 0, 'commissions': 0, 'companions': 5, 'dawnCount': 0, 'dreamlight': 109.65, 'event': None, 'freeStarAdsToday': 0, 'globalUpgrades': 0, 'goldenLoom': False, 'grantedTokens': 0, 'highTideCycle': -1, 'hintsSeen': 4, 'installMs': 1798029153142, 'invite': 7, 'jarPoints': 0, 'jarStars': 0, 'lastDawnMs': 1798029153142, 'lastSeenMs': 1798029544082, 'looms': 8, 'lucid': 3, 'minigames': 0, 'missions': 6, 'moments': 3, 'moonRanks': 0, 'moonstones': 0, 'nightmareAdsToday': 0, 'nightmareCount': 1, 'nightmareLeft': 15.498625000000004, 'nightmareTimer': 159.02982892571038, 'nudgeTimes': 0, 'offlineCapLevel': 0, 'porch': 30.00000000000007, 'rareMeter': 52.00950000000006, 'rareNextAt': 470.05569699315856, 'removeAds': False, 'research': 4, 'runEarned': 205.0, 'schemaVersion': 3, 'seenLessons': 9, 'settings': 17, 'shards': 0, 'skills': 0, 'stars': 0, 'starterPackBought': False, 'starterPackDeadlineMs': 1798288639079, 'stations': 10, 'stats': 37, 'totalEarned': 205.0, 'town': 0, 'tutorialStep': 5, 'unlocked': 5}
+=== [12:39:09] 3. ten cold starts (the first 1.5 builds froze here)
+=== [12:39:49]   start 1: window 858 ms, town seen: no after 38 s
+=== [12:40:32]   start 2: window 929 ms, town seen: no after 39 s
+=== [12:41:14]   start 3: window 829 ms, town seen: no after 39 s
+=== [12:41:56]   start 4: window 862 ms, town seen: no after 38 s
+=== [12:42:38]   start 5: window 911 ms, town seen: no after 39 s
+=== [12:43:20]   start 6: window 932 ms, town seen: no after 38 s
+=== [12:44:02]   start 7: window 925 ms, town seen: no after 39 s
+=== [12:44:44]   start 8: window 1003 ms, town seen: no after 38 s
+=== [12:45:25]   start 9: window 860 ms, town seen: no after 37 s
+=== [12:46:08]   start 10: window 1014 ms, town seen: no after 39 s
+=== [12:46:10] 4. sound and frames, measured on a software-drawn emulator
+=== [12:46:10]   layer: SurfaceView - com.dreamloom.idle/com.dreamloom.idle.MainActivity#0
+  frames 26 median ms 99.999996 p95 133.333328
+        TOTAL   237688   160792    63464        0   169067   131078    37988
+=== [12:46:15] summary

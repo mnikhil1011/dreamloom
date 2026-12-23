@@ -1,0 +1,855 @@
+Libraries NOT loaded:
+Libraries loaded:
+ Library loudness_enhancer
+  path: /vendor/lib/soundfx/libldnhncr.so
+  Loudness Enhancer / The Android Open Source Project
+    UUID: fa415329-2034-4bea-b5dc-5b381c8d1e2c
+    TYPE: fe3199be-aed0-413f-87bb-11260eb63cf1
+    apiVersion: 00020000
+    flags: 00000008
+ Library downmix
+  path: /vendor/lib/soundfx/libdownmix.so
+  Multichannel Downmix To Stereo / The Android Open Source Project
+    UUID: 93f04452-e4fe-41cc-91f9-e475b6d1d69f
+    TYPE: 381e49cc-a858-4aa2-87f6-e8388e7601b2
+    apiVersion: 00020000
+    flags: 00000008
+ Library visualizer
+  path: /vendor/lib/soundfx/libvisualizer.so
+  Visualizer / The Android Open Source Project
+    UUID: d069d9e0-8329-11df-9168-0002a5d5c51b
+    TYPE: e46b26a0-dddd-11db-8afd-0002a5d5c51b
+    apiVersion: 00020000
+    flags: 00000008
+ Library reverb
+  path: /vendor/lib/soundfx/libreverbwrapper.so
+  Insert Preset Reverb / NXP Software Ltd.
+    UUID: 172cdf00-a3bc-11df-a72f-0002a5d5c51b
+    TYPE: 47382d60-ddd8-11db-bf3a-0002a5d5c51b
+    apiVersion: 00020000
+    flags: 00000048
+  Auxiliary Preset Reverb / NXP Software Ltd.
+    UUID: f29a1400-a3bb-11df-8ddc-0002a5d5c51b
+    TYPE: 47382d60-ddd8-11db-bf3a-0002a5d5c51b
+    apiVersion: 00020000
+    flags: 00000001
+  Insert Environmental Reverb / NXP Software Ltd.
+    UUID: c7a511a0-a3bb-11df-860e-0002a5d5c51b
+    TYPE: c2e5d5f0-94bd-4763-9cac-4e234d06839e
+    apiVersion: 00020000
+    flags: 00000048
+  Auxiliary Environmental Reverb / NXP Software Ltd.
+    UUID: 4a387fc0-8ab3-11df-8bad-0002a5d5c51b
+    TYPE: c2e5d5f0-94bd-4763-9cac-4e234d06839e
+    apiVersion: 00020000
+    flags: 00000001
+ Library bundle
+  path: /vendor/lib/soundfx/libbundlewrapper.so
+  Volume / NXP Software Ltd.
+    UUID: 119341a0-8469-11df-81f9-0002a5d5c51b
+    TYPE: 09e8ede0-ddde-11db-b4f6-0002a5d5c51b
+    apiVersion: 00020000
+    flags: 00000050
+  Equalizer / NXP Software Ltd.
+    UUID: ce772f20-847d-11df-bb17-0002a5d5c51b
+    TYPE: 0bed4300-ddd6-11db-8f34-0002a5d5c51b
+    apiVersion: 00020000
+    flags: 00000048
+  Virtualizer / NXP Software Ltd.
+    UUID: 1d4033c0-8557-11df-9f2d-0002a5d5c51b
+    TYPE: 37cc2c00-dddd-11db-8577-0002a5d5c51b
+    apiVersion: 00020000
+    flags: 00000250
+  Dynamic Bass Boost / NXP Software Ltd.
+    UUID: 8631f300-72e2-11df-b57e-0002a5d5c51b
+    TYPE: 0634f220-ddd4-11db-a0fc-0002a5d5c51b
+    apiVersion: 00020000
+    flags: 00000248
+Clients:
+  pid: 1608
+  pid: 2587
+  pid: 17237
+Notification Clients:
+  pid: 1509
+  pid: 1510
+  pid: 1535
+  pid: 1608
+  pid: 2587
+  pid: 17237
+Global session refs:
+  session   pid count
+       41  2587     1
+       49  2587     1
+       57  2587     1
+       65  2587     1
+       73  2587     1
+       81  2587     1
+       89  2587     1
+       97  2587     1
+      105  2587     1
+      113  2587     1
+      121  2587     1
+      393  1608     1
+     1897  2587     1
+     1905  2587     1
+     1993  2587     1
+     2001  2587     1
+     2105  2587     1
+     2201  2587     1
+     2297  2587     1
+     2377  2587     1
+     2481  2587     1
+     2577  2587     1
+     2665  2587     1
+     2769  2587     1
+     2857  2587     1
+     2865 17237     1
+     2873 17237     1
+     2881 17237     1
+     2889 17237     1
+     2897 17237     1
+     2905 17237     1
+     2913 17237     1
+     2921 17237     1
+     2897  1535     1
+     2873  1535     1
+     2865  1535     1
+     2905  1535     1
+     2881  1535     1
+     2921  1535     1
+     2913  1535     1
+     2937 17237     1
+Hardware status: 0
+Standby Time mSec: 3000
+
+Output thread 0xec603240, name AudioOut_D, tid 1527, type 0 (MIXER):
+  I/O handle: 13
+  Standby: no
+  Sample rate: 48000 Hz
+  HAL frame count: 720
+  HAL format: 0x1 (AUDIO_FORMAT_PCM_16_BIT)
+  HAL buffer size: 2880 bytes
+  Channel count: 2
+  Channel mask: 0x00000003 (front-left, front-right)
+  Processing format: 0x5 (AUDIO_FORMAT_PCM_FLOAT)
+  Processing frame size: 8 bytes
+  Pending config events: none
+  Output device: 0x2 (AUDIO_DEVICE_OUT_SPEAKER)
+  Input device: 0 (AUDIO_DEVICE_NONE)
+  Audio source: 0 (default)
+  Normal frame count: 1152
+  Last write occurred (msecs): 15
+  Total writes: 33509
+  Delayed writes: 0
+  Blocked in write: yes
+  Suspend count: 0
+  Sink buffer : 0xeceec800
+  Mixer buffer: 0xeceea000
+  Effect buffer: 0xecedc400
+  Fast track availMask=0xfc
+  Standby delay ns=3000000000
+  AudioStreamOut: 0xeceb0d40 flags 0x2 (AUDIO_OUTPUT_FLAG_PRIMARY)
+  Frames written: 38602368
+  Suspended frames: 0
+  PipeSink frames written: 38602368
+  Hal stream dump:
+	out_dump:
+		sample rate: 48000
+		buffer size: 2880
+		channel mask: 00000003
+		format: 1
+		device: 00000002
+		audio dev: 0xe7a0f000
+
+  Thread throttle time (msecs): 125
+  AudioMixer tracks: 0x000001ff
+  Master mono: off
+  FastMixer thread 0xec583dc0 tid=1526  FastMixer command=MIX_WRITE writeSequence=107261 framesWritten=38613600
+            numTracks=1 writeErrors=0 underruns=82 overruns=282
+            sampleRate=48000 frameCount=720 measuredWarmup=32.1 ms, warmupCycles=5
+            mixPeriod=15.00 ms
+  Simple moving statistics over last 418.8 seconds:
+    wall clock time in ms per mix cycle:
+      mean=15.00 min=0.24 max=38.48 stddev=2.17
+    raw CPU load in us per mix cycle:
+      mean=728 min=0 max=19628 stddev=1055
+  Distribution of mix cycle times in ms for the tails (> ~3 stddev outliers):
+    left tail: mean=0.73 min=0.24 max=2.04 stddev=0.53
+    right tail: mean=30.47 min=27.70 max=38.48 stddev=2.73
+  Fast tracks: sMaxFastTracks=8 activeMask=0x1
+  Index Active Full Partial Empty  Recent Ready    Written
+      0    yes  364       4     0    full  2016   38601504
+      1     no   18       3    12   empty     0      13536
+      2     no    0       0     0    full     0          0
+      3     no    0       0     0    full     0          0
+      4     no    0       0     0    full     0          0
+      5     no    0       0     0    full     0          0
+      6     no    0       0     0    full     0          0
+      7     no    0       0     0    full     0          0
+  Stream volumes in dB: 0:0, 1:-11, 2:-8.7, 3:-7.4, 4:0, 5:0, 6:0, 7:-6, 8:-6, 9:0, 10:0, 11:0, 12:0
+  Normal mixer raw underrun counters: partial=4 empty=0
+  9 Tracks of which 7 are active
+    Name Active Client Type      Fmt Chn mask Session fCount S F SRate  L dB  R dB  VS dB    Server Main buf  Aux buf Flags UndFrmCnt  Flushed
+       7     no  17237    3 00000005 00000003    2937   2124 I 1 44100     0     0     0   00001089 ECEEC800 00000000 0x400         0     2124
+       2    yes  17237    2 00000001 00000003    2865  22218 A 3 44100  -inf  -inf     0   001ADF99 ECEEC800 00000000 0x001      1058    33851
+    F  1     no   1608    1 00000001 00000003     393   4512 S 1 48000  -inf  -inf     0   000034E0 ECEEC800 00000000 0x600         0        0
+       0    yes  17237    2 00000001 00000003    2897  22218 A 3 44100  -5.2  -5.2     0   001AF868 ECEEC800 00000000 0x001      1062        0
+       1    yes  17237    2 00000001 00000003    2873  22218 A 3 44100  -inf  -inf     0   001AF868 ECEEC800 00000000 0x000         0        0
+       3    yes  17237    2 00000001 00000003    2905  22218 A 3 44100  -inf  -inf     0   001ADF99 ECEEC800 00000000 0x001      2120    35969
+       4    yes  17237    2 00000001 00000003    2881  22218 A 3 44100    -6    -6     0   001AD072 ECEEC800 00000000 0x001      2122        0
+       5    yes  17237    2 00000001 00000003    2921  22218 A 3 44100    -8    -8     0   001ACF10 ECEEC800 00000000 0x001      1058        0
+       6    yes  17237    2 00000001 00000003    2913  22218 S 3 44100  -6.9  -6.9     0   001ADF99 ECEEC800 00000000 0x201      1062        0
+  0 Effect Chains
+  Local log:
+   12-23 12:44:46.257 removeTrack_l (0xea585100)    3     no  16115    2 00000001 00000003    2705  22218 T 1 44100    -6    -6     0   001AE0FC ECEEC800 00000000 0x601      1062        0
+   12-23 12:44:46.275 removeTrack_l (0xea584680)    2     no  16115    2 00000001 00000003    2681  22218 T 1 44100  -inf  -inf     0   001AEC00 ECEEC800 00000000 0x600         0    12693
+   12-23 12:44:46.275 removeTrack_l (0xea584c80)    0     no  16115    2 00000001 00000003    2673  22218 T 1 44100  -5.2  -5.2     0   001AFC8A ECEEC800 00000000 0x600         0        0
+   12-23 12:44:46.299 removeTrack_l (0xea584f80)    1     no  16115    2 00000001 00000003    2689  22218 T 1 44100  -inf  -inf     0   001AE7DE ECEEC800 00000000 0x601      2120    30677
+   12-23 12:44:46.299 removeTrack_l (0xea585b80)    6     no  16115    2 00000001 00000003    2697  22218 T 1 44100  -inf  -inf     0   001AE3BC ECEEC800 00000000 0x601      2120    12692
+   12-23 12:44:48.015 addTrack_l    (0xea583d80)    0     no  16657    2 00000001 00000003    2777  22218 A 1 44100  -5.2  -5.2     0   00000000 ECEEC800 00000000 0x000         0        0
+   12-23 12:44:48.043 addTrack_l    (0xeaa18000)    1     no  16657    2 00000001 00000003    2833  22218 A 1 44100  -inf  -inf     0   00000000 ECEEC800 00000000 0x000         0        0
+   12-23 12:44:48.069 addTrack_l    (0xeaa18300)    2     no  16657    2 00000001 00000003    2825  22218 A 1 44100  -inf  -inf     0   00000000 ECEEC800 00000000 0x000         0        0
+   12-23 12:44:48.080 addTrack_l    (0xea583480)    3     no  16657    2 00000001 00000003    2809  22218 A 1 44100  -inf  -inf     0   00000000 ECEEC800 00000000 0x000         0        0
+   12-23 12:44:48.083 addTrack_l    (0xea584200)    4     no  16657    2 00000001 00000003    2801  22218 A 1 44100    -6    -6     0   00000000 ECEEC800 00000000 0x000         0        0
+   12-23 12:44:48.088 addTrack_l    (0xea584500)    5     no  16657    2 00000001 00000003    2793  22218 A 1 44100    -8    -8     0   00000000 ECEEC800 00000000 0x000         0        0
+   12-23 12:44:48.146 addTrack_l    (0xeaa18780)    6     no  16657    2 00000001 00000003    2785  22218 A 1 44100  -6.9  -6.9     0   00000000 ECEEC800 00000000 0x000         0        0
+   12-23 12:44:57.389 addTrack_l    (0xeaa18c00)    7     no  16657    3 00000005 00000003    2841   2124 A 1 44100     0     0     0   00000000 ECEEC800 00000000 0x000         0        0
+   12-23 12:44:57.466 addTrack_l    (0xeaa18d80)    9     no  16657    3 00000005 00000003    2849   2124 A 1 44100     0     0     0   00000000 ECEEC800 00000000 0x000         0        0
+   12-23 12:44:57.683 removeTracks_l(0xeaa18c00)    7     no  16657    3 00000005 00000003    2841   2124 I 1 44100     0     0     0   00002113 ECEEC800 00000000 0x400         0     2124
+   12-23 12:44:57.690 addTrack_l    (0xeaa18c00)    7     no  16657    3 00000005 00000003    2841   2124 A 1 44100     0     0     0   00002113 ECEEC800 00000000 0x000         0     2124
+   12-23 12:44:57.923 removeTracks_l(0xeaa18d80)    9     no  16657    3 00000005 00000003    2849   2124 I 1 44100     0     0     0   00003E04 ECEEC800 00000000 0x400         0     1065
+   12-23 12:44:58.187 removeTrack_l (0xeaa18c00)    7     no  16657    3 00000005 00000003    2841   2124 T 1 44100     0     0     0   0000675B ECEEC800 00000000 0x600         0     2124
+   12-23 12:44:58.200 addTrack_l    (0xeaa18d80)    9     no  16657    3 00000005 00000003    2849   2124 A 1 44100     0     0     0   00003E04 ECEEC800 00000000 0x000         0     1065
+   12-23 12:44:58.499 removeTracks_l(0xeaa18d80)    9     no  16657    3 00000005 00000003    2849   2124 I 1 44100     0     0     0   00005F17 ECEEC800 00000000 0x400         0     3189
+   12-23 12:45:03.388 removeTrack_l (0xeaa18d80)    9     no  16657    3 00000005 00000003    2849   2124 T 1 44100     0     0     0   00005F17 ECEEC800 00000000 0x600         0     3189
+   12-23 12:45:27.585 removeTrack_l (0xea584500)    5     no  16657    2 00000001 00000003    2793  22218 T 1 44100    -8    -8     0   001A6FF8 ECEEC800 00000000 0x601      1059    20102
+   12-23 12:45:27.617 removeTrack_l (0xea584200)    4     no  16657    2 00000001 00000003    2801  22218 T 1 44100    -6    -6     0   001A7DC2 ECEEC800 00000000 0x600         0        0
+   12-23 12:45:27.617 removeTrack_l (0xeaa18300)    2     no  16657    2 00000001 00000003    2825  22218 T 1 44100  -inf  -inf     0   001A84A4 ECEEC800 00000000 0x601      2121    19043
+   12-23 12:45:27.617 removeTrack_l (0xeaa18780)    6     no  16657    2 00000001 00000003    2785  22218 T 1 44100  -6.9  -6.9     0   001A741B ECEEC800 00000000 0x601      2120    15867
+   12-23 12:45:27.630 removeTrack_l (0xea583d80)    0     no  16657    2 00000001 00000003    2777  22218 T 1 44100  -5.2  -5.2     0   001A8CE9 ECEEC800 00000000 0x601      2121    22218
+   12-23 12:45:27.672 removeTrack_l (0xeaa18000)    1     no  16657    2 00000001 00000003    2833  22218 T 1 44100  -inf  -inf     0   001A952E ECEEC800 00000000 0x601      3182    16926
+   12-23 12:45:27.697 removeTrack_l (0xea583480)    3     no  16657    2 00000001 00000003    2809  22218 T 1 44100  -inf  -inf     0   001A8482 ECEEC800 00000000 0x601      1094    37028
+   12-23 12:45:29.584 addTrack_l    (0xeaa18c00)    0     no  17237    2 00000001 00000003    2897  22218 A 1 44100  -5.2  -5.2     0   00000000 ECEEC800 00000000 0x000         0        0
+   12-23 12:45:29.597 addTrack_l    (0xeaa19200)    1     no  17237    2 00000001 00000003    2873  22218 A 1 44100  -inf  -inf     0   00000000 ECEEC800 00000000 0x000         0        0
+   12-23 12:45:29.633 addTrack_l    (0xea585580)    2     no  17237    2 00000001 00000003    2865  22218 A 1 44100  -inf  -inf     0   00000000 ECEEC800 00000000 0x000         0        0
+   12-23 12:45:29.653 addTrack_l    (0xeaa19380)    3     no  17237    2 00000001 00000003    2905  22218 A 1 44100  -inf  -inf     0   00000000 ECEEC800 00000000 0x000         0        0
+   12-23 12:45:29.668 addTrack_l    (0xeaa19800)    4     no  17237    2 00000001 00000003    2881  22218 A 1 44100    -6    -6     0   00000000 ECEEC800 00000000 0x000         0        0
+   12-23 12:45:29.672 addTrack_l    (0xeaa19b00)    5     no  17237    2 00000001 00000003    2921  22218 A 1 44100    -8    -8     0   00000000 ECEEC800 00000000 0x000         0        0
+   12-23 12:45:29.688 addTrack_l    (0xeaa19c80)    6     no  17237    2 00000001 00000003    2913  22218 A 1 44100  -6.9  -6.9     0   00000000 ECEEC800 00000000 0x000         0        0
+   12-23 12:45:37.645 addTrack_l    (0xea585880)    7     no  17237    3 00000005 00000003    2929   2124 A 1 44100     0     0     0   00000000 ECEEC800 00000000 0x000         0        0
+   12-23 12:45:38.378 removeTracks_l(0xea585880)    7     no  17237    3 00000005 00000003    2929   2124 I 1 44100     0     0     0   00005AF4 ECEEC800 00000000 0x400         0     6372
+   12-23 12:45:43.292 removeTrack_l (0xea585880)    7     no  17237    3 00000005 00000003    2929   2124 T 1 44100     0     0     0   00005AF4 ECEEC800 00000000 0x600         0     6372
+   12-23 12:46:05.963 addTrack_l    (0xea583600)    7     no  17237    3 00000005 00000003    2937   2124 A 1 44100     0     0     0   00000000 ECEEC800 00000000 0x000         0        0
+   12-23 12:46:06.172 removeTracks_l(0xea583600)    7     no  17237    3 00000005 00000003    2937   2124 I 1 44100     0     0     0   00001089 ECEEC800 00000000 0x400         0     2124
+
+Input thread 0xebf83200, name AudioIn_1E, tid 3052, type 3 (RECORD):
+  I/O handle: 30
+  Standby: yes
+  Sample rate: 16000 Hz
+  HAL frame count: 240
+  HAL format: 0x1 (AUDIO_FORMAT_PCM_16_BIT)
+  HAL buffer size: 480 bytes
+  Channel count: 1
+  Channel mask: 0x00000010 (front)
+  Processing format: 0x1 (AUDIO_FORMAT_PCM_16_BIT)
+  Processing frame size: 2 bytes
+  Pending config events: none
+  Output device: 0x2 (AUDIO_DEVICE_OUT_SPEAKER)
+  Input device: 0x80000004 (AUDIO_DEVICE_IN_BUILTIN_MIC)
+  Audio source: 0 (default)
+  AudioStreamIn: 0xec696200 flags 0 (AUDIO_INPUT_FLAG_NONE)
+  No active record clients
+  Fast capture thread: no
+  Fast track available: no
+  FastCapture not initialized
+  1 Tracks of which 0 are active
+    Active Client Fmt Chn mask Session S   Server fCount SRate
+        no   2587   1 00000010      41 0 00000000  64000 16000
+  0 Effect Chains
+
+Input thread 0xeba032c0, name AudioIn_26, tid 3727, type 3 (RECORD):
+  I/O handle: 38
+  Standby: yes
+  Sample rate: 16000 Hz
+  HAL frame count: 240
+  HAL format: 0x1 (AUDIO_FORMAT_PCM_16_BIT)
+  HAL buffer size: 480 bytes
+  Channel count: 1
+  Channel mask: 0x00000010 (front)
+  Processing format: 0x1 (AUDIO_FORMAT_PCM_16_BIT)
+  Processing frame size: 2 bytes
+  Pending config events: none
+  Output device: 0x2 (AUDIO_DEVICE_OUT_SPEAKER)
+  Input device: 0x80000004 (AUDIO_DEVICE_IN_BUILTIN_MIC)
+  Audio source: 0 (default)
+  AudioStreamIn: 0xec6962b0 flags 0 (AUDIO_INPUT_FLAG_NONE)
+  No active record clients
+  Fast capture thread: no
+  Fast track available: no
+  FastCapture not initialized
+  1 Tracks of which 0 are active
+    Active Client Fmt Chn mask Session S   Server fCount SRate
+        no   2587   1 00000010      49 0 00000000  64000 16000
+  0 Effect Chains
+
+Input thread 0xeb883140, name AudioIn_2E, tid 4111, type 3 (RECORD):
+  I/O handle: 46
+  Standby: yes
+  Sample rate: 16000 Hz
+  HAL frame count: 240
+  HAL format: 0x1 (AUDIO_FORMAT_PCM_16_BIT)
+  HAL buffer size: 480 bytes
+  Channel count: 1
+  Channel mask: 0x00000010 (front)
+  Processing format: 0x1 (AUDIO_FORMAT_PCM_16_BIT)
+  Processing frame size: 2 bytes
+  Pending config events: none
+  Output device: 0x2 (AUDIO_DEVICE_OUT_SPEAKER)
+  Input device: 0x80000004 (AUDIO_DEVICE_IN_BUILTIN_MIC)
+  Audio source: 0 (default)
+  AudioStreamIn: 0xec696590 flags 0 (AUDIO_INPUT_FLAG_NONE)
+  No active record clients
+  Fast capture thread: no
+  Fast track available: no
+  FastCapture not initialized
+  1 Tracks of which 0 are active
+    Active Client Fmt Chn mask Session S   Server fCount SRate
+        no   2587   1 00000010      57 0 00000000  64000 16000
+  0 Effect Chains
+
+Input thread 0xeb683f80, name AudioIn_36, tid 4285, type 3 (RECORD):
+  I/O handle: 54
+  Standby: yes
+  Sample rate: 16000 Hz
+  HAL frame count: 240
+  HAL format: 0x1 (AUDIO_FORMAT_PCM_16_BIT)
+  HAL buffer size: 480 bytes
+  Channel count: 1
+  Channel mask: 0x00000010 (front)
+  Processing format: 0x1 (AUDIO_FORMAT_PCM_16_BIT)
+  Processing frame size: 2 bytes
+  Pending config events: none
+  Output device: 0x2 (AUDIO_DEVICE_OUT_SPEAKER)
+  Input device: 0x80000004 (AUDIO_DEVICE_IN_BUILTIN_MIC)
+  Audio source: 0 (default)
+  AudioStreamIn: 0xec696640 flags 0 (AUDIO_INPUT_FLAG_NONE)
+  No active record clients
+  Fast capture thread: no
+  Fast track available: no
+  FastCapture not initialized
+  1 Tracks of which 0 are active
+    Active Client Fmt Chn mask Session S   Server fCount SRate
+        no   2587   1 00000010      65 0 00000000  64000 16000
+  0 Effect Chains
+
+Input thread 0xeb71fc00, name AudioIn_3E, tid 4344, type 3 (RECORD):
+  I/O handle: 62
+  Standby: yes
+  Sample rate: 16000 Hz
+  HAL frame count: 240
+  HAL format: 0x1 (AUDIO_FORMAT_PCM_16_BIT)
+  HAL buffer size: 480 bytes
+  Channel count: 1
+  Channel mask: 0x00000010 (front)
+  Processing format: 0x1 (AUDIO_FORMAT_PCM_16_BIT)
+  Processing frame size: 2 bytes
+  Pending config events: none
+  Output device: 0x2 (AUDIO_DEVICE_OUT_SPEAKER)
+  Input device: 0x80000004 (AUDIO_DEVICE_IN_BUILTIN_MIC)
+  Audio source: 0 (default)
+  AudioStreamIn: 0xec67d170 flags 0 (AUDIO_INPUT_FLAG_NONE)
+  No active record clients
+  Fast capture thread: no
+  Fast track available: no
+  FastCapture not initialized
+  1 Tracks of which 0 are active
+    Active Client Fmt Chn mask Session S   Server fCount SRate
+        no   2587   1 00000010      73 0 00000000  64000 16000
+  0 Effect Chains
+
+Input thread 0xeb403480, name AudioIn_46, tid 4429, type 3 (RECORD):
+  I/O handle: 70
+  Standby: yes
+  Sample rate: 16000 Hz
+  HAL frame count: 240
+  HAL format: 0x1 (AUDIO_FORMAT_PCM_16_BIT)
+  HAL buffer size: 480 bytes
+  Channel count: 1
+  Channel mask: 0x00000010 (front)
+  Processing format: 0x1 (AUDIO_FORMAT_PCM_16_BIT)
+  Processing frame size: 2 bytes
+  Pending config events: none
+  Output device: 0x2 (AUDIO_DEVICE_OUT_SPEAKER)
+  Input device: 0x80000004 (AUDIO_DEVICE_IN_BUILTIN_MIC)
+  Audio source: 0 (default)
+  AudioStreamIn: 0xec67d2d0 flags 0 (AUDIO_INPUT_FLAG_NONE)
+  No active record clients
+  Fast capture thread: no
+  Fast track available: no
+  FastCapture not initialized
+  1 Tracks of which 0 are active
+    Active Client Fmt Chn mask Session S   Server fCount SRate
+        no   2587   1 00000010      81 0 00000000  64000 16000
+  0 Effect Chains
+
+Input thread 0xeb283cc0, name AudioIn_4E, tid 4481, type 3 (RECORD):
+  I/O handle: 78
+  Standby: yes
+  Sample rate: 16000 Hz
+  HAL frame count: 240
+  HAL format: 0x1 (AUDIO_FORMAT_PCM_16_BIT)
+  HAL buffer size: 480 bytes
+  Channel count: 1
+  Channel mask: 0x00000010 (front)
+  Processing format: 0x1 (AUDIO_FORMAT_PCM_16_BIT)
+  Processing frame size: 2 bytes
+  Pending config events: none
+  Output device: 0x2 (AUDIO_DEVICE_OUT_SPEAKER)
+  Input device: 0x80000004 (AUDIO_DEVICE_IN_BUILTIN_MIC)
+  Audio source: 0 (default)
+  AudioStreamIn: 0xec67d470 flags 0 (AUDIO_INPUT_FLAG_NONE)
+  No active record clients
+  Fast capture thread: no
+  Fast track available: no
+  FastCapture not initialized
+  1 Tracks of which 0 are active
+    Active Client Fmt Chn mask Session S   Server fCount SRate
+        no   2587   1 00000010      89 0 00000000  64000 16000
+  0 Effect Chains
+
+Input thread 0xeb103f00, name AudioIn_56, tid 4496, type 3 (RECORD):
+  I/O handle: 86
+  Standby: yes
+  Sample rate: 16000 Hz
+  HAL frame count: 240
+  HAL format: 0x1 (AUDIO_FORMAT_PCM_16_BIT)
+  HAL buffer size: 480 bytes
+  Channel count: 1
+  Channel mask: 0x00000010 (front)
+  Processing format: 0x1 (AUDIO_FORMAT_PCM_16_BIT)
+  Processing frame size: 2 bytes
+  Pending config events: none
+  Output device: 0x2 (AUDIO_DEVICE_OUT_SPEAKER)
+  Input device: 0x80000004 (AUDIO_DEVICE_IN_BUILTIN_MIC)
+  Audio source: 0 (default)
+  AudioStreamIn: 0xec67d640 flags 0 (AUDIO_INPUT_FLAG_NONE)
+  No active record clients
+  Fast capture thread: no
+  Fast track available: no
+  FastCapture not initialized
+  1 Tracks of which 0 are active
+    Active Client Fmt Chn mask Session S   Server fCount SRate
+        no   2587   1 00000010      97 0 00000000  64000 16000
+  0 Effect Chains
+
+Input thread 0xeaf83bc0, name AudioIn_5E, tid 4503, type 3 (RECORD):
+  I/O handle: 94
+  Standby: yes
+  Sample rate: 16000 Hz
+  HAL frame count: 240
+  HAL format: 0x1 (AUDIO_FORMAT_PCM_16_BIT)
+  HAL buffer size: 480 bytes
+  Channel count: 1
+  Channel mask: 0x00000010 (front)
+  Processing format: 0x1 (AUDIO_FORMAT_PCM_16_BIT)
+  Processing frame size: 2 bytes
+  Pending config events: none
+  Output device: 0x2 (AUDIO_DEVICE_OUT_SPEAKER)
+  Input device: 0x80000004 (AUDIO_DEVICE_IN_BUILTIN_MIC)
+  Audio source: 0 (default)
+  AudioStreamIn: 0xec67d7d0 flags 0 (AUDIO_INPUT_FLAG_NONE)
+  No active record clients
+  Fast capture thread: no
+  Fast track available: no
+  FastCapture not initialized
+  1 Tracks of which 0 are active
+    Active Client Fmt Chn mask Session S   Server fCount SRate
+        no   2587   1 00000010     105 0 00000000  64000 16000
+  0 Effect Chains
+
+Input thread 0xeae03580, name AudioIn_66, tid 4508, type 3 (RECORD):
+  I/O handle: 102
+  Standby: yes
+  Sample rate: 16000 Hz
+  HAL frame count: 240
+  HAL format: 0x1 (AUDIO_FORMAT_PCM_16_BIT)
+  HAL buffer size: 480 bytes
+  Channel count: 1
+  Channel mask: 0x00000010 (front)
+  Processing format: 0x1 (AUDIO_FORMAT_PCM_16_BIT)
+  Processing frame size: 2 bytes
+  Pending config events: none
+  Output device: 0x2 (AUDIO_DEVICE_OUT_SPEAKER)
+  Input device: 0x80000004 (AUDIO_DEVICE_IN_BUILTIN_MIC)
+  Audio source: 0 (default)
+  AudioStreamIn: 0xec67d990 flags 0 (AUDIO_INPUT_FLAG_NONE)
+  No active record clients
+  Fast capture thread: no
+  Fast track available: no
+  FastCapture not initialized
+  1 Tracks of which 0 are active
+    Active Client Fmt Chn mask Session S   Server fCount SRate
+        no   2587   1 00000010     113 0 00000000  64000 16000
+  0 Effect Chains
+
+Input thread 0xeac830c0, name AudioIn_6E, tid 4543, type 3 (RECORD):
+  I/O handle: 110
+  Standby: yes
+  Sample rate: 16000 Hz
+  HAL frame count: 240
+  HAL format: 0x1 (AUDIO_FORMAT_PCM_16_BIT)
+  HAL buffer size: 480 bytes
+  Channel count: 1
+  Channel mask: 0x00000010 (front)
+  Processing format: 0x1 (AUDIO_FORMAT_PCM_16_BIT)
+  Processing frame size: 2 bytes
+  Pending config events: none
+  Output device: 0x2 (AUDIO_DEVICE_OUT_SPEAKER)
+  Input device: 0x80000004 (AUDIO_DEVICE_IN_BUILTIN_MIC)
+  Audio source: 0 (default)
+  AudioStreamIn: 0xec67db20 flags 0 (AUDIO_INPUT_FLAG_NONE)
+  No active record clients
+  Fast capture thread: no
+  Fast track available: no
+  FastCapture not initialized
+  1 Tracks of which 0 are active
+    Active Client Fmt Chn mask Session S   Server fCount SRate
+        no   2587   1 00000010     121 0 00000000  64000 16000
+  0 Effect Chains
+
+Input thread 0xe9603800, name AudioIn_76, tid 11696, type 3 (RECORD):
+  I/O handle: 118
+  Standby: yes
+  Sample rate: 16000 Hz
+  HAL frame count: 240
+  HAL format: 0x1 (AUDIO_FORMAT_PCM_16_BIT)
+  HAL buffer size: 480 bytes
+  Channel count: 1
+  Channel mask: 0x00000010 (front)
+  Processing format: 0x1 (AUDIO_FORMAT_PCM_16_BIT)
+  Processing frame size: 2 bytes
+  Pending config events: none
+  Output device: 0x2 (AUDIO_DEVICE_OUT_SPEAKER)
+  Input device: 0x80000004 (AUDIO_DEVICE_IN_BUILTIN_MIC)
+  Audio source: 0 (default)
+  AudioStreamIn: 0xeaffe620 flags 0 (AUDIO_INPUT_FLAG_NONE)
+  No active record clients
+  Fast capture thread: no
+  Fast track available: no
+  FastCapture not initialized
+  1 Tracks of which 0 are active
+    Active Client Fmt Chn mask Session S   Server fCount SRate
+        no   2587   1 00000010    1897 0 00000000  64000 16000
+  0 Effect Chains
+
+Input thread 0xe9303880, name AudioIn_7E, tid 11723, type 3 (RECORD):
+  I/O handle: 126
+  Standby: yes
+  Sample rate: 16000 Hz
+  HAL frame count: 240
+  HAL format: 0x1 (AUDIO_FORMAT_PCM_16_BIT)
+  HAL buffer size: 480 bytes
+  Channel count: 1
+  Channel mask: 0x00000010 (front)
+  Processing format: 0x1 (AUDIO_FORMAT_PCM_16_BIT)
+  Processing frame size: 2 bytes
+  Pending config events: none
+  Output device: 0x2 (AUDIO_DEVICE_OUT_SPEAKER)
+  Input device: 0x80000004 (AUDIO_DEVICE_IN_BUILTIN_MIC)
+  Audio source: 0 (default)
+  AudioStreamIn: 0xeaffea10 flags 0 (AUDIO_INPUT_FLAG_NONE)
+  No active record clients
+  Fast capture thread: no
+  Fast track available: no
+  FastCapture not initialized
+  1 Tracks of which 0 are active
+    Active Client Fmt Chn mask Session S   Server fCount SRate
+        no   2587   1 00000010    1905 0 00000000  64000 16000
+  0 Effect Chains
+
+Input thread 0xe9c83180, name AudioIn_86, tid 12324, type 3 (RECORD):
+  I/O handle: 134
+  Standby: yes
+  Sample rate: 16000 Hz
+  HAL frame count: 240
+  HAL format: 0x1 (AUDIO_FORMAT_PCM_16_BIT)
+  HAL buffer size: 480 bytes
+  Channel count: 1
+  Channel mask: 0x00000010 (front)
+  Processing format: 0x1 (AUDIO_FORMAT_PCM_16_BIT)
+  Processing frame size: 2 bytes
+  Pending config events: none
+  Output device: 0x2 (AUDIO_DEVICE_OUT_SPEAKER)
+  Input device: 0x80000004 (AUDIO_DEVICE_IN_BUILTIN_MIC)
+  Audio source: 0 (default)
+  AudioStreamIn: 0xeaffe400 flags 0 (AUDIO_INPUT_FLAG_NONE)
+  No active record clients
+  Fast capture thread: no
+  Fast track available: no
+  FastCapture not initialized
+  1 Tracks of which 0 are active
+    Active Client Fmt Chn mask Session S   Server fCount SRate
+        no   2587   1 00000010    1993 0 00000000  64000 16000
+  0 Effect Chains
+
+Input thread 0xea983800, name AudioIn_8E, tid 12363, type 3 (RECORD):
+  I/O handle: 142
+  Standby: yes
+  Sample rate: 16000 Hz
+  HAL frame count: 240
+  HAL format: 0x1 (AUDIO_FORMAT_PCM_16_BIT)
+  HAL buffer size: 480 bytes
+  Channel count: 1
+  Channel mask: 0x00000010 (front)
+  Processing format: 0x1 (AUDIO_FORMAT_PCM_16_BIT)
+  Processing frame size: 2 bytes
+  Pending config events: none
+  Output device: 0x2 (AUDIO_DEVICE_OUT_SPEAKER)
+  Input device: 0x80000004 (AUDIO_DEVICE_IN_BUILTIN_MIC)
+  Audio source: 0 (default)
+  AudioStreamIn: 0xec6961a0 flags 0 (AUDIO_INPUT_FLAG_NONE)
+  No active record clients
+  Fast capture thread: no
+  Fast track available: no
+  FastCapture not initialized
+  1 Tracks of which 0 are active
+    Active Client Fmt Chn mask Session S   Server fCount SRate
+        no   2587   1 00000010    2001 0 00000000  64000 16000
+  0 Effect Chains
+
+Input thread 0xe8d83300, name AudioIn_96, tid 12879, type 3 (RECORD):
+  I/O handle: 150
+  Standby: yes
+  Sample rate: 16000 Hz
+  HAL frame count: 240
+  HAL format: 0x1 (AUDIO_FORMAT_PCM_16_BIT)
+  HAL buffer size: 480 bytes
+  Channel count: 1
+  Channel mask: 0x00000010 (front)
+  Processing format: 0x1 (AUDIO_FORMAT_PCM_16_BIT)
+  Processing frame size: 2 bytes
+  Pending config events: none
+  Output device: 0x2 (AUDIO_DEVICE_OUT_SPEAKER)
+  Input device: 0x80000004 (AUDIO_DEVICE_IN_BUILTIN_MIC)
+  Audio source: 0 (default)
+  AudioStreamIn: 0xeaffe450 flags 0 (AUDIO_INPUT_FLAG_NONE)
+  No active record clients
+  Fast capture thread: no
+  Fast track available: no
+  FastCapture not initialized
+  1 Tracks of which 0 are active
+    Active Client Fmt Chn mask Session S   Server fCount SRate
+        no   2587   1 00000010    2105 0 00000000  64000 16000
+  0 Effect Chains
+
+Input thread 0xe90832c0, name AudioIn_9E, tid 13413, type 3 (RECORD):
+  I/O handle: 158
+  Standby: yes
+  Sample rate: 16000 Hz
+  HAL frame count: 240
+  HAL format: 0x1 (AUDIO_FORMAT_PCM_16_BIT)
+  HAL buffer size: 480 bytes
+  Channel count: 1
+  Channel mask: 0x00000010 (front)
+  Processing format: 0x1 (AUDIO_FORMAT_PCM_16_BIT)
+  Processing frame size: 2 bytes
+  Pending config events: none
+  Output device: 0x2 (AUDIO_DEVICE_OUT_SPEAKER)
+  Input device: 0x80000004 (AUDIO_DEVICE_IN_BUILTIN_MIC)
+  Audio source: 0 (default)
+  AudioStreamIn: 0xec696990 flags 0 (AUDIO_INPUT_FLAG_NONE)
+  No active record clients
+  Fast capture thread: no
+  Fast track available: no
+  FastCapture not initialized
+  1 Tracks of which 0 are active
+    Active Client Fmt Chn mask Session S   Server fCount SRate
+        no   2587   1 00000010    2201 0 00000000  64000 16000
+  0 Effect Chains
+
+Input thread 0xe8903080, name AudioIn_A6, tid 13944, type 3 (RECORD):
+  I/O handle: 166
+  Standby: yes
+  Sample rate: 16000 Hz
+  HAL frame count: 240
+  HAL format: 0x1 (AUDIO_FORMAT_PCM_16_BIT)
+  HAL buffer size: 480 bytes
+  Channel count: 1
+  Channel mask: 0x00000010 (front)
+  Processing format: 0x1 (AUDIO_FORMAT_PCM_16_BIT)
+  Processing frame size: 2 bytes
+  Pending config events: none
+  Output device: 0x2 (AUDIO_DEVICE_OUT_SPEAKER)
+  Input device: 0x80000004 (AUDIO_DEVICE_IN_BUILTIN_MIC)
+  Audio source: 0 (default)
+  AudioStreamIn: 0xec696cd0 flags 0 (AUDIO_INPUT_FLAG_NONE)
+  No active record clients
+  Fast capture thread: no
+  Fast track available: no
+  FastCapture not initialized
+  1 Tracks of which 0 are active
+    Active Client Fmt Chn mask Session S   Server fCount SRate
+        no   2587   1 00000010    2297 0 00000000  64000 16000
+  0 Effect Chains
+
+Input thread 0xe8783500, name AudioIn_AE, tid 14478, type 3 (RECORD):
+  I/O handle: 174
+  Standby: yes
+  Sample rate: 16000 Hz
+  HAL frame count: 240
+  HAL format: 0x1 (AUDIO_FORMAT_PCM_16_BIT)
+  HAL buffer size: 480 bytes
+  Channel count: 1
+  Channel mask: 0x00000010 (front)
+  Processing format: 0x1 (AUDIO_FORMAT_PCM_16_BIT)
+  Processing frame size: 2 bytes
+  Pending config events: none
+  Output device: 0x2 (AUDIO_DEVICE_OUT_SPEAKER)
+  Input device: 0x80000004 (AUDIO_DEVICE_IN_BUILTIN_MIC)
+  Audio source: 0 (default)
+  AudioStreamIn: 0xec696cb0 flags 0 (AUDIO_INPUT_FLAG_NONE)
+  No active record clients
+  Fast capture thread: no
+  Fast track available: no
+  FastCapture not initialized
+  1 Tracks of which 0 are active
+    Active Client Fmt Chn mask Session S   Server fCount SRate
+        no   2587   1 00000010    2377 0 00000000  64000 16000
+  0 Effect Chains
+
+Input thread 0xe8c83140, name AudioIn_B6, tid 15023, type 3 (RECORD):
+  I/O handle: 182
+  Standby: yes
+  Sample rate: 16000 Hz
+  HAL frame count: 240
+  HAL format: 0x1 (AUDIO_FORMAT_PCM_16_BIT)
+  HAL buffer size: 480 bytes
+  Channel count: 1
+  Channel mask: 0x00000010 (front)
+  Processing format: 0x1 (AUDIO_FORMAT_PCM_16_BIT)
+  Processing frame size: 2 bytes
+  Pending config events: none
+  Output device: 0x2 (AUDIO_DEVICE_OUT_SPEAKER)
+  Input device: 0x80000004 (AUDIO_DEVICE_IN_BUILTIN_MIC)
+  Audio source: 0 (default)
+  AudioStreamIn: 0xe9e77630 flags 0 (AUDIO_INPUT_FLAG_NONE)
+  No active record clients
+  Fast capture thread: no
+  Fast track available: no
+  FastCapture not initialized
+  1 Tracks of which 0 are active
+    Active Client Fmt Chn mask Session S   Server fCount SRate
+        no   2587   1 00000010    2481 0 00000000  64000 16000
+  0 Effect Chains
+
+Input thread 0xe8b03b00, name AudioIn_BE, tid 15548, type 3 (RECORD):
+  I/O handle: 190
+  Standby: yes
+  Sample rate: 16000 Hz
+  HAL frame count: 240
+  HAL format: 0x1 (AUDIO_FORMAT_PCM_16_BIT)
+  HAL buffer size: 480 bytes
+  Channel count: 1
+  Channel mask: 0x00000010 (front)
+  Processing format: 0x1 (AUDIO_FORMAT_PCM_16_BIT)
+  Processing frame size: 2 bytes
+  Pending config events: none
+  Output device: 0x2 (AUDIO_DEVICE_OUT_SPEAKER)
+  Input device: 0x80000004 (AUDIO_DEVICE_IN_BUILTIN_MIC)
+  Audio source: 0 (default)
+  AudioStreamIn: 0xec696d80 flags 0 (AUDIO_INPUT_FLAG_NONE)
+  No active record clients
+  Fast capture thread: no
+  Fast track available: no
+  FastCapture not initialized
+  1 Tracks of which 0 are active
+    Active Client Fmt Chn mask Session S   Server fCount SRate
+        no   2587   1 00000010    2577 0 00000000  64000 16000
+  0 Effect Chains
+
+Input thread 0xe8628c40, name AudioIn_C6, tid 16100, type 3 (RECORD):
+  I/O handle: 198
+  Standby: yes
+  Sample rate: 16000 Hz
+  HAL frame count: 240
+  HAL format: 0x1 (AUDIO_FORMAT_PCM_16_BIT)
+  HAL buffer size: 480 bytes
+  Channel count: 1
+  Channel mask: 0x00000010 (front)
+  Processing format: 0x1 (AUDIO_FORMAT_PCM_16_BIT)
+  Processing frame size: 2 bytes
+  Pending config events: none
+  Output device: 0x2 (AUDIO_DEVICE_OUT_SPEAKER)
+  Input device: 0x80000004 (AUDIO_DEVICE_IN_BUILTIN_MIC)
+  Audio source: 0 (default)
+  AudioStreamIn: 0xeaffe250 flags 0 (AUDIO_INPUT_FLAG_NONE)
+  No active record clients
+  Fast capture thread: no
+  Fast track available: no
+  FastCapture not initialized
+  1 Tracks of which 0 are active
+    Active Client Fmt Chn mask Session S   Server fCount SRate
+        no   2587   1 00000010    2665 0 00000000  64000 16000
+  0 Effect Chains
+
+Input thread 0xe818d980, name AudioIn_CE, tid 16642, type 3 (RECORD):
+  I/O handle: 206
+  Standby: yes
+  Sample rate: 16000 Hz
+  HAL frame count: 240
+  HAL format: 0x1 (AUDIO_FORMAT_PCM_16_BIT)
+  HAL buffer size: 480 bytes
+  Channel count: 1
+  Channel mask: 0x00000010 (front)
+  Processing format: 0x1 (AUDIO_FORMAT_PCM_16_BIT)
+  Processing frame size: 2 bytes
+  Pending config events: none
+  Output device: 0x2 (AUDIO_DEVICE_OUT_SPEAKER)
+  Input device: 0x80000004 (AUDIO_DEVICE_IN_BUILTIN_MIC)
+  Audio source: 0 (default)
+  AudioStreamIn: 0xe8d72550 flags 0 (AUDIO_INPUT_FLAG_NONE)
+  No active record clients
+  Fast capture thread: no
+  Fast track available: no
+  FastCapture not initialized
+  1 Tracks of which 0 are active
+    Active Client Fmt Chn mask Session S   Server fCount SRate
+        no   2587   1 00000010    2769 0 00000000  64000 16000
+  0 Effect Chains
+
+Input thread 0xe85a5f80, name AudioIn_D6, tid 17220, type 3 (RECORD):
+  I/O handle: 214
+  Standby: yes
+  Sample rate: 16000 Hz
+  HAL frame count: 240
+  HAL format: 0x1 (AUDIO_FORMAT_PCM_16_BIT)
+  HAL buffer size: 480 bytes
+  Channel count: 1
+  Channel mask: 0x00000010 (front)
+  Processing format: 0x1 (AUDIO_FORMAT_PCM_16_BIT)
+  Processing frame size: 2 bytes
+  Pending config events: none
+  Output device: 0x2 (AUDIO_DEVICE_OUT_SPEAKER)
+  Input device: 0x80000004 (AUDIO_DEVICE_IN_BUILTIN_MIC)
+  Audio source: 0 (default)
+  AudioStreamIn: 0xeaffe310 flags 0 (AUDIO_INPUT_FLAG_NONE)
+  No active record clients
+  Fast capture thread: no
+  Fast track available: no
+  FastCapture not initialized
+  1 Tracks of which 0 are active
+    Active Client Fmt Chn mask Session S   Server fCount SRate
+        no   2587   1 00000010    2857 0 00000000  64000 16000
+  0 Effect Chains
+
+Reroute submix audio module:
+ route[0] rate in=0 out=0, addr=[]
+ route[1] rate in=0 out=0, addr=[]
+ route[2] rate in=0 out=0, addr=[]
+ route[3] rate in=0 out=0, addr=[]
+ route[4] rate in=0 out=0, addr=[]
+ route[5] rate in=0 out=0, addr=[]
+ route[6] rate in=0 out=0, addr=[]
+ route[7] rate in=0 out=0, addr=[]
+ route[8] rate in=0 out=0, addr=[]
+ route[9] rate in=48000 out=48000, addr=[]
