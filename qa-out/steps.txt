@@ -1,0 +1,51 @@
+=== [19:31:37] API 36
+=== [19:31:37] 13. every layer, and the reef sheet
+Performing Streamed Install
+Success
+=== [19:32:25]   clock now Thu Jan 14 12:00:00 UTC 2027
+=== [19:32:45]   clock now Thu Jan 14 12:00:00 UTC 2027
+=== [19:33:19]   tapped 'Collect' at 307 2198
+=== [19:33:28]   tapped 'Claim ' at 540 1725
+=== [19:33:43]   (no 'Not now')
+=== [19:33:47]   tapped 'No' at 376 1436
+=== [19:34:14]   tapped 'Choose a layer' at 985 2090
+=== [19:34:23]   ok: the layer picker is open
+=== [19:34:27]   tapped 'Shallows' at 540 601
+=== [19:34:39]   ok: Shallows is picked
+=== [19:34:44]   tapped 'Dive: ' at 461 2090
+=== [19:35:18]   process alive
+=== [19:35:34]   tapped 'Choose a layer' at 985 2090
+=== [19:35:45]   ok: the layer picker is open
+=== [19:35:49]   tapped 'Twilight' at 540 916
+=== [19:36:02]   ok: Twilight is picked
+=== [19:36:06]   tapped 'Dive: ' at 461 2090
+=== [19:36:41]   process alive
+=== [19:36:59]   tapped 'Choose a layer' at 985 2090
+=== [19:37:10]   ok: the layer picker is open
+=== [19:37:14]   tapped 'Midnight' at 540 1231
+=== [19:37:26]   ok: Midnight is picked
+=== [19:37:31]   tapped 'Dive: ' at 461 2090
+=== [19:38:04]   process alive
+=== [19:38:19]   tapped 'Choose a layer' at 985 2090
+=== [19:38:29]   ok: the layer picker is open
+=== [19:38:33]   tapped 'Abyss' at 540 1546
+=== [19:38:44]   ok: Abyss is picked
+=== [19:38:48]   tapped 'Dive: ' at 461 2090
+=== [19:39:19]   process alive
+=== [19:39:33]   tapped 'Choose a layer' at 985 2090
+=== [19:39:44]   ok: the layer picker is open
+=== [19:39:47]   tapped 'Trench' at 540 1861
+=== [19:39:59]   ok: Trench is picked
+=== [19:40:03]   tapped 'Dive: ' at 461 2090
+=== [19:40:36]   process alive
+=== [19:40:51]   tapped 'Choose a layer' at 985 2090
+=== [19:41:01]   ok: the layer picker is open
+=== [19:41:04]   tapped 'Sleeping Heart' at 540 2157
+=== [19:41:15]   ok: Sleeping Heart is picked
+=== [19:41:19]   tapped 'Dive: ' at 461 2090
+=== [19:41:54]   process alive
+=== [19:42:18]   ok: the reef sheet
+=== [19:42:26]   process alive
+  save layers {'boatRepaired': True, 'bottleRead': True, 'visited': ['sleepsea'], 'place': 'sleepsea'} {'dives': 86, 'reached': 5, 'records': 3, 'pearls': [10, 7, 7, 9, 13, 5], 'planted': [0, 0, 0, 0, 10, 110], 'deepglow': 40127588234.49235, 'tank': 0.0, 'air': 1.0, 'tides': 1, 'levels': {'hull': 8, 'air': 20, 'lamp': 10, 'sonar': 10, 'claw': 10, 'hold': 11, 'berths': 4, 'sorter': 5, 'workshop': 5, 'plots': 10, 'pool': 8, 'tender': 1}, 'goal': 21, 'dreams': ['bath_ocean', 'jelly_disco', 'kite_sea', 'sock_school'], 'trips': [{'startMs': 1804675800000, 'minutes': 60, 'layer': 2}, {'startMs': 1804679280000, 'minutes': 30, 'layer': 2}, None, None]} dawns 36 stars 2279
+=== [19:42:28] summary
+0
