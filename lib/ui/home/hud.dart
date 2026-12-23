@@ -5,6 +5,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../app/game_controller.dart';
 import '../../app/theme.dart';
+import '../../config/content.dart';
 import '../../config/stations.dart';
 import '../../core/number_format.dart';
 import '../../game/engine/economy.dart';
@@ -324,6 +325,14 @@ String? tonightsWish(GameState g) {
   if (!UnlockRules.isOpen(g, 'works')) return null;
   for (final m in g.missions.daily) {
     if (m.claimed) continue;
+    // Not one the player can't do yet: commissions need the Request
+    // Board, and lucid moments the Lantern Workshop.
+    final place = switch (MissionRules.template(m.templateId)?.metric) {
+      MissionMetric.commissionsDone => 'board',
+      MissionMetric.lucidCaught => 'lantern',
+      _ => null,
+    };
+    if (!m.done && place != null && !UnlockRules.isOpen(g, place)) continue;
     final text = MissionRules.describe(m);
     return m.done ? 'Wish granted! Claim it' : 'Wish: $text';
   }
