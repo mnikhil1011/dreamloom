@@ -72,7 +72,7 @@ play() { # $1 seconds: ping and grab all over the water
 watch() { while true; do echo "$(date +%T) $(ps -eo rss,comm | grep -i qemu | awk '{s+=$1} END {print int(s/1024)}') MB qemu, $(free -m | awk '/Mem:/ {print $7}') MB free"; sleep 1; done; }
 watch > "$OUT/host.txt" & WP=$!
 adb logcat -b all > "$OUT/logcat-live.txt" & LP=$!
-save=tool/qa/sea16_late.json; [ "$PART" = few ] && save=tool/qa/sea16_first.json
+save=tool/qa/sea16_late.json; [ -f tool/qa/v_$PART.json ] && save=tool/qa/v_$PART.json
 adb shell settings put global auto_time 0; adb shell setprop persist.sys.timezone UTC
 adb install -r "$APK"; sleep 20; clock 011412002027.00; launch 15
 put $save; clock 011412152027.00; [ "$PART" = still ] && adb shell settings put global animator_duration_scale 0
