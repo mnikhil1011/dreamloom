@@ -12,6 +12,7 @@ import '../world/sprite_catalog.dart';
 import '../world/sprite_manifest.dart';
 import '../world/world_camera.dart';
 import '../world/world_scene.dart';
+import 'station_cards.dart' show StationRef, stationName;
 
 /// Where everything stands on the big night map, and how the scene is
 /// kept in step with the game.
@@ -557,7 +558,8 @@ class TownScene {
           scale: look.scale,
           tappable: true,
           label:
-              'Dream Post, level $level, '
+              '${stationName(g, const StationRef(StationId.post))}, '
+              'level $level, '
               '${Tiers.name(StationId.post, Tiers.of(level))}',
           fx: _postFx(g),
         ),
