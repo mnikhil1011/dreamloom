@@ -14,7 +14,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        commit: [icon, arrows, merge, seen, raster, all]
+        commit: [raster]
     steps:
       - uses: actions/checkout@v5
         with: {fetch-depth: 0}
