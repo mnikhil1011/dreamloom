@@ -289,7 +289,7 @@ class StationCard extends ConsumerWidget {
         level: StationRules.level(g, StationId.well),
       ),
       _Stat(
-        'Draws ${formatNumber(rates.well)} moonlight/s',
+        'Draws ${formatRate(rates.well)} moonlight/s',
         'Bucket ${formatNumber(w.stock)} / ${formatNumber(cap)}',
         of: selected,
         resource: Resource.moonlight,
@@ -319,9 +319,9 @@ class StationCard extends ConsumerWidget {
     final a = Engine.stationRates(g, now), b = Engine.stationRates(up, now);
     return switch (id) {
       StationId.well =>
-        '+${formatNumber(math.max(0, b.well - a.well))} moonlight/s',
+        '+${formatRate(math.max(0, b.well - a.well))} moonlight/s',
       StationId.post =>
-        '+${formatNumber(math.max(0, b.post - a.post))} dreams/s delivered',
+        '+${formatRate(math.max(0, b.post - a.post))} dreams/s delivered',
       _ => '',
     };
   }
@@ -372,7 +372,7 @@ class StationCard extends ConsumerWidget {
       ),
       NextLook(id: StationId.looms, level: l.level),
       _Stat(
-        'Spins ${formatNumber(rate)} dreams/s',
+        'Spins ${formatRate(rate)} dreams/s',
         l.hasHelper
             ? '${def.helperName} spins it for you'
             : (l.running ? 'Spinning…' : 'Tap the loom to spin'),
@@ -508,7 +508,7 @@ class StationCard extends ConsumerWidget {
         level: StationRules.level(g, StationId.post),
       ),
       _Stat(
-        'Delivers ${formatNumber(rates.post)} dreams/s',
+        'Delivers ${formatRate(rates.post)} dreams/s',
         'Porches ${formatNumber(g.porch)} waiting · ${Pipeline.carriers(g)} carriers',
         of: selected,
         resource: Resource.dreamlight,
