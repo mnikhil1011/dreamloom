@@ -59,7 +59,7 @@ Baseline (main @ 2c6173c): format, analyze and all 353 tests green.
 | 45 | Low | 1.5 map | On a short screen (320 x 570 dp), and after a full card closes, the "off this way" arrows also point at buildings that are already in view. | Fixed by the builder (01e5d46) |
 | 46 | Medium | 1.5 weekly chest | "Level up helpers 2 times with cards" is still set once every card is maxed (77 of 200 simulated weeks). It can't be done, so the chest's last step can't be reached. | Fixed, PR #38 |
 | 47 | Low | 1.5 rare dreams | Long dream names are cut at 2x text on a 320 dp phone. | Fixed, PR #39 |
-| 48 | Medium | 1.5 notifications | The alarms are inexact and wait for the phone to wake, so one planned for 21:30 can show at 01:00 despite "never at night". | Fixed on `qa/fix-nudge-late-at-night` |
+| 48 | Medium | 1.5 notifications | The alarms are inexact and wait for the phone to wake, so one planned for 21:30 can show at 01:00 despite "never at night". | Fixed, PR #40 |
 | 49 | Medium | Harbour City | The tide gauge (and its own "Collect" button at high tide) covers part of "Collect" on Welcome back and the corner of an open station card. | Fixed on `qa/fix-tide-over-collect` |
 | 50 | Medium | 1.5 events | A closed event chip is remembered by the event's name. Events repeat now, so closing one Lantern Festival's chip hides it for all later ones. | Fixed on `qa/fix-event-chip-stays-closed` |
 | 51 | Balance | 1.5 weekly chest | Late players rarely finish it: 3 whole chests in 13 weeks (active simulation), 4 (casual). Missed most: 3 Dawns (5 of 7 weeks set, both players), the next loom level step (4 of 6, 5 of 6), 1,500 hand spins (2 of 3, 3 of 3; the simulated player barely spins by hand late), 15 helpers hired (3 of 4, 1 of 4). | Reported to builder |
