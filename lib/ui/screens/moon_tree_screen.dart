@@ -166,7 +166,10 @@ class _MoonTreeScreenState extends ConsumerState<MoonTreeScreen>
       appBar: AppBar(
         backgroundColor: Palette.skyTop,
         foregroundColor: Palette.text,
-        title: Txt('Moon Tree', style: baloo(20, weight: 800)),
+        title: FittedBox(
+          fit: BoxFit.scaleDown,
+          child: Txt('Moon Tree', style: baloo(20, weight: 800)),
+        ),
         actions: [
           const HowToButton('moon_tree'),
           Padding(

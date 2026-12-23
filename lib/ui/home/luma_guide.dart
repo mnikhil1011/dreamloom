@@ -41,6 +41,10 @@ class LumaGuide extends ConsumerStatefulWidget {
 }
 
 class LumaGuideState extends ConsumerState<LumaGuide> {
+  /// Another tab or an island: nothing of the town to point at.
+  static bool _away(AppModel m) =>
+      m.tab != HomeTabs.town || m.game?.islands.place != null;
+
   static const _none = <GuideStep>[];
 
   /// What is playing: `tut-N`, `tut-N-wait`, `tut-N-again-K`, `lesson-ID`,
@@ -88,7 +92,7 @@ class LumaGuideState extends ConsumerState<LumaGuide> {
     }
     if (_tag.startsWith('replay-') || _tag.startsWith('lesson-')) return;
     if (g.tutorialStep < GameState.tutorialDone) {
-      if (m.tab != HomeTabs.town) return _play('', _none);
+      if (_away(m)) return _play('', _none);
       final step = g.tutorialStep;
       if (!_tag.startsWith('tut-$step')) {
         _again = 0;
@@ -109,7 +113,7 @@ class LumaGuideState extends ConsumerState<LumaGuide> {
         return;
       }
     }
-    if (m.tab != HomeTabs.town || m.welcomeBack != null) return;
+    if (_away(m) || m.welcomeBack != null) return;
     if (ModalRoute.of(context)?.isCurrent == false) return;
     if (_c.now.difference(_lastLessonEnd) < const Duration(seconds: 4)) return;
     final due = Engine.lessonDue(g, _c.now);
@@ -503,6 +507,7 @@ class LumaGuideState extends ConsumerState<LumaGuide> {
     ref.listen(gameProvider, (prev, next) {
       if (prev?.game?.tutorialStep != next.game?.tutorialStep ||
           prev?.tab != next.tab ||
+          prev?.game?.islands.place != next.game?.islands.place ||
           prev?.welcomeBack != next.welcomeBack ||
           !identical(prev?.game?.unlocked, next.game?.unlocked) ||
           _tag.isEmpty ||
@@ -522,11 +527,9 @@ class LumaGuideState extends ConsumerState<LumaGuide> {
       ),
     );
     final step = ref.watch(gameProvider.select((m) => m.game!.tutorialStep));
-    final tab = ref.watch(gameProvider.select((m) => m.tab));
+    final away = ref.watch(gameProvider.select(_away));
     final waiting =
-        _tag.endsWith('-wait') &&
-        tab == HomeTabs.town &&
-        step < GameState.tutorialDone;
+        _tag.endsWith('-wait') && !away && step < GameState.tutorialDone;
     return Stack(
       fit: StackFit.expand,
       children: [

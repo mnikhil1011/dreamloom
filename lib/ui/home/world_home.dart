@@ -18,6 +18,8 @@ import '../world/world_camera.dart';
 import '../world/world_scene.dart';
 import '../world/world_painter.dart';
 import '../widgets/town_backdrop.dart';
+import '../islands/cove_sheet.dart';
+import '../islands/world_map.dart';
 import '../widgets/common.dart';
 import '../world/world_view.dart';
 import '../../config/minigames.dart';
@@ -831,6 +833,18 @@ class WorldHomeState extends ConsumerState<WorldHome>
       case 'nook':
         unawaited(openTownNook(context, ref));
         return;
+      case 'bottle':
+        c.readBottle();
+        unawaited(BottleLetter.open(context));
+        return;
+      case 'cove':
+        // The pier leads to the map once someone has sailed from it.
+        unawaited(
+          g.islands.visited.isEmpty
+              ? CoveSheet.open(context)
+              : WorldMapPage.open(context),
+        );
+        return;
     }
     final r = StationRef.fromSprite(id);
     if (r == null) return;
@@ -1157,6 +1171,10 @@ class WorldHomeState extends ConsumerState<WorldHome>
                               unawaited(openTownMinigame(context, ref)),
                         ),
                       ),
+                    const Padding(
+                      padding: EdgeInsets.only(right: 10, top: 4),
+                      child: IslandsButton(),
+                    ),
                   ],
                   Padding(
                     padding: const EdgeInsets.fromLTRB(10, 4, 6, 4),
