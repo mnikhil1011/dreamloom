@@ -76,6 +76,8 @@ has 'Story, part' && log "  !!! still on the story after 10 taps"
 rings=""; last=""; loom=""; quiet=0; end=$(( $(date +%s) + 720 )); n=0
 while [ "$(date +%s)" -lt "$end" ]; do
   dump; n=$((n+1))
+  # A tap opened a sheet by accident: close it and carry on.
+  if has 'Scrim' && ! has 'Tutorial'; then log "  closing a sheet"; adb shell input keyevent KEYCODE_BACK; sleep 1; continue; fi
   bubble=$(python3 tool/qa/luma.py "$OUT/cur.xml")
   # Luma waits without dimming ("Keep spinning!"): only no overlay and no
   # bubble three times running means the tutorial is over.
@@ -171,9 +173,6 @@ adb shell settings put system font_scale 1.0; sleep 2
 log "12. small screen 480x854 @ 240dpi (320 dp wide)"
 adb shell wm size 480x854; adb shell wm density 240; sleep 4; shot small-screen; alive
 for t in Upgrades Shop Dawn; do tap_label "$t" || true; sleep 1.5; shot "small-$t"; done
-log "13. tablet 1600x2560 @ 320dpi"
-adb shell wm size 1600x2560; adb shell wm density 320; sleep 4; shot tablet; alive
-tap_label "Tab 1 of 5" || true; sleep 1.5; shot tablet-town
 adb shell wm size reset; adb shell wm density reset; sleep 3
 
 log "14. low memory: trim-memory signals"
@@ -205,6 +204,17 @@ adb logcat -d -b crash > "$OUT/logcat-crash.txt" 2>&1 || true
 adb shell dumpsys meminfo $PKG > "$OUT/meminfo.txt" 2>&1 || true
 adb shell dumpsys gfxinfo $PKG > "$OUT/gfxinfo.txt" 2>&1 || true
 ls /data/anr 2>/dev/null; adb shell ls /data/anr > "$OUT/anr-list.txt" 2>&1 || true
+# Last: on API 34 the software-GPU emulator itself has died while drawing
+# the town at 1600x2560. Everything else is collected by now.
+log "19. tablet 1600x2560 @ 320dpi"
+adb shell wm size 1600x2560; adb shell wm density 320; sleep 4; shot tablet; alive
+timeout 60 adb shell dumpsys meminfo $PKG > "$OUT/meminfo-tablet.txt" 2>&1 || true
+free -m | tee -a "$OUT/steps.txt"
+tap_label "Tab 1 of 5" || true; sleep 1.5; shot tablet-town
+sleep 5
+if timeout 20 adb shell true 2>/dev/null; then alive; adb shell wm size reset; adb shell wm density reset
+else log "  !!! THE EMULATOR DIED drawing the town at tablet size"; free -m | tee -a "$OUT/steps.txt"; fi
+
 log "summary"
 grep -E "FATAL EXCEPTION|ANR in|E/flutter|E/AndroidRuntime|Unhandled Exception|Application Not Responding" "$OUT/logcat.txt" | head -50 | tee "$OUT/problems.txt"
 grep -c "" "$OUT/logcat-crash.txt" | tee -a "$OUT/steps.txt"
