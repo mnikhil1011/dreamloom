@@ -671,7 +671,11 @@ class TownScene {
       ..skillReady =
           w.keeper && StationRules.canUseSkill(g, StationId.well, now)
       ..icon = Icons.water_drop_rounded.codePoint
-      ..offer(StationRules.canBuyLevel(g, StationId.well));
+      // Hiring counts too: Luma's hire step points at this arrow.
+      ..offer(
+        StationRules.canBuyLevel(g, StationId.well) ||
+            StationRules.canHireKeeper(g, StationId.well),
+      );
     if (!w.keeper && !w.running && w.queued == 0 && w.stock < cap) {
       fx.ready = ReadyKind.ready;
     }
@@ -694,7 +698,7 @@ class TownScene {
       ..keeper = l.hasHelper
       ..from = TownMap.well
       ..icon = Icons.autorenew_rounded.codePoint
-      ..offer(Engine.canBuy(g, i, BuyMode.x1));
+      ..offer(Engine.canBuy(g, i, BuyMode.x1) || Engine.canHire(g, i));
     if (!l.hasHelper && !l.running && l.queued == 0) {
       if (g.well.stock > 0) {
         fx.ready = ReadyKind.ready;
@@ -724,6 +728,7 @@ class TownScene {
       ..icon = Icons.mail_rounded.codePoint
       ..offer(
         StationRules.canBuyLevel(g, StationId.post) ||
+            StationRules.canHireKeeper(g, StationId.post) ||
             (StationRules.carrierCost(g) ?? double.infinity) <= g.dreamlight,
       );
     if (!p.keeper && !p.running && p.queued == 0) {
