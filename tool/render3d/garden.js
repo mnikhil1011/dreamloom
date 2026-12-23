@@ -68,10 +68,16 @@ function gstar(opt) {
 const CLOUD = [0xf4eeff, 0xe6dcfa, 0xffeaf6];
 function puff(p, n, R, r0, seed, y = 0) { const r = rng(seed); for (let i = 0; i < n; i++) { const a = i / n * TAU; add(p, sph(r0 * (0.8 + r() * 0.45), 16, 12), M(CLOUD[i % 3]), [Math.cos(a) * R, y + r() * 0.05, Math.sin(a) * R], { scale: [1.15, 0.72, 1.1] }); } }
 
-// A bed of cloud: empty, or with something in it (stage 1 and 2; a grown
+// A little grass and a few flowers round the foot of [p], so it grows out
+// of the lawn it stands on.
+function tuft(p, n, R, seed) { const r = rng(seed); for (let i = 0; i < n; i++) { const a = i / n * TAU + r() * 0.3, x = Math.cos(a) * R, z = Math.sin(a) * R; const m = M([0x5a8fb0, 0x6fa8a8, 0x7f7fc8][i % 3]); for (let k = -1; k <= 1; k++) add(p, cone(0.022, 0.1 + r() * 0.08, 6), m, [x + k * 0.03, 0.05, z], { rot: [0, 0, -k * 0.35] }); if (i % 3 === 0) add(p, sph(0.026, 8, 6), G([0xffc6e6, 0xfff0b8, 0xbfe6ff][i % 9 / 3 | 0], 0.9), [x, 0.13, z], { glow: 0.6 }); } }
+
+// A bed of dark soil in a ring of stones: empty, or with something in it (stage 1 and 2; a grown
 // star is drawn on the stalk of stage 3).
 function bed(opt) {
-  const g = new T.Group(); puff(g, 11, 0.44, 0.17, 5); add(g, cyl(0.5, 0.46, 0.18, 26), M(CLOUD[0]), [0, 0.05, 0]); add(g, cyl(0.4, 0.4, 0.05, 26), M(0x8a6ab0), [0, 0.15, 0]); add(g, sph(0.38, 22, 8), M(0x9a7ac0), [0, 0.16, 0], { scale: [1, 0.18, 1] });
+  const g = new T.Group(); const r0 = rng(5);
+  add(g, sph(0.42, 26, 10), M(0x4f3a78), [0, 0.0, 0], { scale: [1, 0.42, 1] }); add(g, sph(0.34, 22, 8), M(0x6a4f98), [0, 0.06, 0], { scale: [1, 0.42, 1] });
+  for (let i = 0; i < 11; i++) { const a = i / 11 * TAU; add(g, sph(0.075 + r0() * 0.03, 12, 8), M([0xb9b4e6, 0xd6cdf2, 0x9fa4d8][i % 3]), [Math.cos(a) * 0.43, 0.03, Math.sin(a) * 0.43], { scale: [1.15, 0.75, 1], rot: [0, -a, 0] }); }
   const s = opt.stage ?? 0; const green = M(0x5fc088), leaf = M(0x86dca0);
   const lf = (y, k, ry) => { for (const v of [-1, 1]) add(g, sph(0.12 * k, 14, 8), leaf, [Math.cos(ry) * v * 0.1 * k, y, -Math.sin(ry) * v * 0.1 * k], { scale: [1.35, 0.28, 0.75], rot: [0, ry, v * 0.5] }); };
   if (s === 1) { add(g, cyl(0.022, 0.03, 0.18, 8), green, [0, 0.27, 0]); lf(0.37, 0.9, deg(45)); }
@@ -82,7 +88,7 @@ function bed(opt) {
 
 function greenhouse(opt) {
   // Taller and richer with every family that lives in it.
-  const g = new T.Group(); const n = opt.level ?? 0; puff(g, 13, 0.82, 0.2, 7); add(g, cyl(0.86, 0.8, 0.2, 30), M(CLOUD[0]), [0, 0.06, 0]);
+  const g = new T.Group(); const n = opt.level ?? 0; tuft(g, 18, 0.74, 7); add(g, cyl(0.7, 0.74, 0.16, 30), M(0x9a94cc), [0, 0.06, 0]);
   const gold = M(P.gold), glass = M(0xc4efff, { em: 0x7fd8ff, ei: 0.32, rough: 0.12 }); const dome = (x, z, r, y) => { const d = grp(g, [x, y, z]); add(d, cyl(r * 1.05, r * 1.08, 0.12, 26), gold, [0, 0, 0]); add(d, cyl(r, r, 0.26, 26), glass, [0, 0.18, 0], { glow: 0.2 }); add(d, sph(r, 28, 14, 0, TAU, 0, Math.PI / 2), glass, [0, 0.31, 0], { glow: 0.25 }); for (let i = 0; i < 4; i++) add(d, tor(r * 1.01, 0.018, 6, 30, Math.PI), M(0xfff3dc), [0, 0.31, 0], { rot: [0, i * Math.PI / 4, 0] }); add(d, tor(r * 1.01, 0.02, 6, 34), M(0xfff3dc), [0, 0.31, 0], { rot: [Math.PI / 2, 0, 0] }); add(d, extrude(star(0.09, 0.045), 0.03, 0.012), G(0xffe27a, 1.4), [0, 0.42 + r, 0], { rot: [0, deg(45), 0], glow: true }); return d; };
   if (n > 0) dome(-0.5, 0.42, 0.28, 0.2); if (n > 1) dome(0.5, -0.42, 0.28, 0.2); if (n > 2) dome(0, 0.02, 0.24, 0.92);
   const m = dome(0, 0.02, 0.5, 0.2); const dr = grp(m, [0, 0, 0], [0, deg(45), 0]); add(dr, box(0.26, 0.4, 0.06, 0.03), M(0x8a6ab0), [0, 0.2, 0.5]); add(dr, sph(0.02, 8, 6), gold, [0.08, 0.2, 0.54]);
@@ -92,7 +98,7 @@ function greenhouse(opt) {
 
 function pollinator() {
   // Two glass bowls on brass arms, and a big flower where they meet.
-  const g = new T.Group(); puff(g, 10, 0.52, 0.17, 11); add(g, cyl(0.56, 0.52, 0.18, 26), M(CLOUD[0]), [0, 0.05, 0]); const f = grp(g, [0, 0.14, 0], [0, deg(45), 0]); const br = M(P.brass);
+  const g = new T.Group(); tuft(g, 12, 0.42, 11); add(g, cyl(0.36, 0.4, 0.16, 26), M(0x9a94cc), [0, 0.05, 0]); const f = grp(g, [0, 0.14, 0], [0, deg(45), 0]); const br = M(P.brass);
   add(f, cyl(0.12, 0.2, 0.2, 20), br, [0, 0.1, 0]); add(f, cyl(0.05, 0.07, 0.5, 14), br, [0, 0.4, 0]);
   for (const s of [-1, 1]) { add(f, tube([[0, 0.3, 0], [s * 0.3, 0.3, 0], [s * 0.45, 0.52, 0]], 0.03, 16), br); add(f, lathe([[0, 0], [0.13, 0.03], [0.2, 0.14], [0.21, 0.24], [0.185, 0.24], [0.17, 0.14], [0, 0.05]], 24), M(0xc4efff, { em: 0x7fd8ff, ei: 0.35, rough: 0.1 }), [s * 0.45, 0.52, 0], { glow: 0.25 }); add(f, extrude(star(0.12, 0.06), 0.05, 0.02), G(s < 0 ? 0x9fe8ff : 0xffb06a, 1.1), [s * 0.45, 0.72, 0.02], { rot: [0, 0, s * 0.2], glow: 0.8 }); }
   for (let k = 0; k < 7; k++) { const a = k / 7 * TAU + Math.PI / 2; add(f, sph(0.17, 18, 12), M(k % 2 ? 0xffa8d4 : 0xe88ad0), [Math.cos(a) * 0.24, 0.98 + Math.sin(a) * 0.24, 0], { scale: [1.3, 0.7, 0.4], rot: [0, 0, a] }); } add(f, sph(0.18, 22, 16), G(0xffe27a, 0.8), [0, 0.98, 0.06], { scale: [1, 1, 0.6], glow: 0.6 }); face(f, 0.175, 0.9, true, 0.98);
@@ -142,7 +148,7 @@ function gardener(opt) {
 }
 
 function barn() {
-  const g = new T.Group(); puff(g, 12, 0.66, 0.19, 13); add(g, cyl(0.7, 0.66, 0.2, 28), M(CLOUD[0]), [0, 0.05, 0]); const b = grp(g, [0, 0.16, 0], [0, deg(40), 0]); const w = M(0xf08a9c), tr = M(0xfff3ea);
+  const g = new T.Group(); tuft(g, 14, 0.62, 13); const b = grp(g, [0, 0.16, 0], [0, deg(40), 0]); const w = M(0xf08a9c), tr = M(0xfff3ea);
   add(b, box(0.84, 0.52, 0.66, 0.04), w, [0, 0.26, 0]); add(b, extrude(shape([[-0.42, 0], [0.42, 0], [0.3, 0.26], [0, 0.4], [-0.3, 0.26]]), 0.62, 0.02), w, [0, 0.5, 0]);
   for (const [x, y, a, l] of [[0.39, 0.62, -1.1, 0.34], [0.17, 0.85, -0.42, 0.38], [-0.17, 0.85, 0.42, 0.38], [-0.39, 0.62, 1.1, 0.34]]) add(b, box(l, 0.07, 0.8, 0.02), M(0x8a6ab0), [x, y, 0], { rot: [0, 0, a] });
   add(b, box(0.38, 0.4, 0.04, 0.02), M(0xffe9b8, { em: 0xffcf6a, ei: 0.7 }), [0, 0.22, 0.33], { glow: 0.5 }); for (const s of [-1, 1]) { add(b, box(0.2, 0.42, 0.04, 0.02), M(0xc85f7c), [s * 0.31, 0.22, 0.36]); add(b, box(0.03, 0.46, 0.02, 0), tr, [s * 0.31, 0.22, 0.39], { rot: [0, 0, s * 0.42] }); } add(b, extrude(star(0.1, 0.05), 0.03, 0.012), G(0xffe27a, 1.4), [0, 0.64, 0.35], { glow: true });

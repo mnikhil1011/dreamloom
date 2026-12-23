@@ -13,6 +13,7 @@ import '../../../game/engine/dunes.dart';
 import '../../../game/engine/seeded.dart';
 import '../../../game/model/dunes_state.dart';
 import '../../widgets/common.dart';
+import '../../widgets/fly.dart';
 import '../../widgets/txt.dart';
 import '../island_art.dart';
 import '../sea/sea_parts.dart';
@@ -22,14 +23,25 @@ import 'route_planner.dart';
 /// Where everything stands on the Dunes' map, for a width: the market at
 /// the bottom, the rings above it, each in two rows of oases.
 class DuneMap {
-  DuneMap(this.width, {required this.shown, this.textScale = 1})
-    : cell = (width * 0.27).clamp(80.0, 150.0);
+  DuneMap(
+    this.width, {
+    required this.shown,
+    this.textScale = 1,
+    this.head = 0,
+    this.foot = 0,
+    this.homeMax = 330,
+  }) : cell = (width * 0.27).clamp(80.0, 150.0);
 
   final double width;
 
   /// Rings drawn: those the stars reach, and one in the mist.
   final int shown;
   final double textScale;
+
+  /// Room above and below for the sky and for the buttons, which lie over
+  /// the map.
+  final double head;
+  final double foot;
 
   /// How wide an oasis is.
   final double cell;
@@ -42,10 +54,14 @@ class DuneMap {
 
   /// The hill that breathes, above the last ring.
   double get top => shown >= Dunes.rings ? cell * 1.5 : 16;
-  double get home => (width * 0.72).clamp(210.0, 330.0);
-  double get height => top + shown * ring + home;
+  double get home =>
+      math.min((width * 0.72).clamp(210.0, 330.0), math.max(150, homeMax));
 
-  double ringTop(int r) => top + (shown - 1 - r) * ring;
+  /// On a short screen the market makes room for the nearest oases.
+  final double homeMax;
+  double get height => head + top + shown * ring + home + foot;
+
+  double ringTop(int r) => head + top + (shown - 1 - r) * ring;
 
   static final List<int> _place = [
     for (var i = 0; i < Dunes.oases.length; i++)
@@ -58,7 +74,7 @@ class DuneMap {
   /// The middle of oasis [o]'s cell.
   Offset spot(int o) {
     final def = Dunes.oases[o];
-    if (o == Dunes.sleepingDune) return Offset(width / 2, top * 0.5);
+    if (o == Dunes.sleepingDune) return Offset(width / 2, head + top * 0.5);
     final lower = _place[o] < 3;
     final half = cell / 2;
     return Offset(
@@ -67,8 +83,17 @@ class DuneMap {
     );
   }
 
-  Offset get market => Offset(width * 0.32, height - home * 0.42);
-  Offset get gate => Offset(width * 0.5, height - home * 0.30);
+  /// Where the ground of ring [r] (-1: the market) begins, and its picture.
+  Rect strip(int r) {
+    final high = r < 0
+        ? math.max(width * 1.25, (home + foot) * 1.3)
+        : math.max(width / 1.2, ring * 1.6);
+    final crest = r < 0 ? 0.17 : 0.13;
+    final from = r < 0 ? height - foot - home : ringTop(r);
+    return Rect.fromLTWH(0, from - high * crest, width, high);
+  }
+
+  Offset get gate => Offset(width * 0.5, height - foot - home * 0.30);
 
   /// Where a storm blows.
   Offset storm(int ring, {required bool west}) =>
@@ -148,6 +173,23 @@ class DunesSceneState extends ConsumerState<DunesScene>
     super.dispose();
   }
 
+  /// The buttons are higher while a route is planned.
+  static const double _foot = 150;
+  static const double _planFoot = 250;
+
+  @override
+  void didUpdateWidget(DunesScene old) {
+    super.didUpdateWidget(old);
+    final was = old.draft != null;
+    final now = widget.draft != null;
+    // The room below changes, the dunes in sight stay where they are.
+    if (was != now && _scroll.hasClients) {
+      final by = now ? _planFoot - _foot : _foot - _planFoot;
+      final p = _scroll.position;
+      p.correctBy(math.max(by, -p.pixels));
+    }
+  }
+
   /// "+1.2K glimmer sand" floats up over the map.
   void earned(String words) {
     if (!mounted) return;
@@ -155,6 +197,14 @@ class DunesSceneState extends ConsumerState<DunesScene>
       _floats.add('+$words');
       if (_floats.length > 3) _floats.removeAt(0);
     });
+    final box = context.findRenderObject()! as RenderBox;
+    flyToCounter(
+      context,
+      icon: 'cur_glimmer',
+      from: box.localToGlobal(
+        Offset(box.size.width * 0.3, box.size.height * 0.62),
+      ),
+    );
   }
 
   @override
@@ -176,12 +226,21 @@ class DunesSceneState extends ConsumerState<DunesScene>
     return LayoutBuilder(
       builder: (context, box) {
         if (box.maxHeight < 30) return const SizedBox.shrink();
+        // The sky stays: new dunes come up from under it.
+        final sky = math.min(box.maxWidth * 0.75, box.maxHeight * 0.34);
         final map = DuneMap(
           box.maxWidth,
+          homeMax: box.maxHeight * 0.32,
+          head: sky * 0.8,
+          foot: math.min(
+            box.maxHeight * 0.55,
+            widget.draft == null ? _foot : _planFoot,
+          ),
           shown: math.min(Dunes.rings, lit + 1),
           textScale: MediaQuery.textScalerOf(context).scale(14) / 14,
         );
-        return ClipRect(
+        return ColoredBox(
+          color: const Color(0xFFD9785E),
           child: Stack(
             fit: StackFit.expand,
             children: [
@@ -199,11 +258,13 @@ class DunesSceneState extends ConsumerState<DunesScene>
                       child: Stack(
                         clipBehavior: Clip.none,
                         children: [
-                          Positioned.fill(
-                            child: RepaintBoundary(
-                              child: CustomPaint(painter: DunesPainter(map)),
+                          for (var r = map.shown - 1; r >= -1; r--)
+                            Positioned.fromRect(
+                              rect: map.strip(r),
+                              child: RepaintBoundary(
+                                child: _Plate(r < 0 ? 'home' : '$r'),
+                              ),
                             ),
-                          ),
                           Positioned.fill(
                             child: IgnorePointer(
                               child: _Roads(map: map, draft: widget.draft),
@@ -279,6 +340,22 @@ class DunesSceneState extends ConsumerState<DunesScene>
                   ),
                 ),
               ),
+              Positioned(
+                left: 0,
+                right: 0,
+                top: 0,
+                height: sky,
+                child: const IgnorePointer(
+                  child: RepaintBoundary(child: _Plate('sky')),
+                ),
+              ),
+              Positioned.fill(
+                child: IgnorePointer(
+                  child: RepaintBoundary(
+                    child: CustomPaint(painter: SandPainter(_time, sky: sky)),
+                  ),
+                ),
+              ),
               for (final f in _floats)
                 _Floating(
                   key: ObjectKey(f),
@@ -294,10 +371,11 @@ class DunesSceneState extends ConsumerState<DunesScene>
 
   List<Widget> _home(DuneMap map) {
     final h = map.home;
+    final foot = map.foot;
     return [
       Positioned(
         left: map.width * 0.02,
-        bottom: 4,
+        bottom: foot + 4,
         child: _spot(
           'dunes-market',
           'The Sandglass Market',
@@ -307,12 +385,12 @@ class DunesSceneState extends ConsumerState<DunesScene>
       ),
       Positioned(
         right: map.width * 0.03,
-        bottom: 6,
+        bottom: foot + 6,
         child: _Glass(map: map, onTap: widget.onGlass),
       ),
       Positioned(
         left: map.width * 0.53,
-        bottom: 8,
+        bottom: foot + 8,
         child: _spot(
           'dunes-grain',
           'Grain',
@@ -435,15 +513,39 @@ class _RingTitle extends StatelessWidget {
       padding: const EdgeInsets.symmetric(horizontal: 10),
       child: FittedBox(
         fit: BoxFit.scaleDown,
-        child: Txt(
-          lit
-              ? Dunes.ringNames[ring]
+        child: Semantics(
+          label: lit
+              ? null
               : tr('{0}: finish {1} constellations', [
                   tr(Dunes.ringNames[ring]),
                   Dunes.ringStars[ring],
                 ]),
-          style: baloo(15, weight: 800, color: Palette.text).copyWith(
-            shadows: const [Shadow(color: Color(0xE617143E), blurRadius: 5)],
+          excludeSemantics: !lit,
+          child: Container(
+            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 1),
+            decoration: BoxDecoration(
+              color: const Color(0x8017143E),
+              borderRadius: BorderRadius.circular(14),
+            ),
+            child: Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Txt(
+                  Dunes.ringNames[ring],
+                  style: baloo(15, weight: 800, color: Palette.text),
+                ),
+                if (!lit) ...[
+                  const SizedBox(width: 8),
+                  const Icon(Icons.lock_rounded, size: 14, color: Palette.text),
+                  const SizedBox(width: 3),
+                  const IslandPic('star_0', height: 18),
+                  Txt(
+                    '${Dunes.ringStars[ring]}',
+                    style: baloo(15, weight: 800, color: Palette.moonGold),
+                  ),
+                ],
+              ],
+            ),
           ),
         ),
       ),
@@ -652,7 +754,7 @@ class _Caravan extends ConsumerWidget {
     // Those at home stand in a row before the market.
     final home = Offset(
       map.width * (0.10 + 0.17 * index) + size * 0.3,
-      map.height - map.home * 0.80 + (index.isOdd ? 12 : 0),
+      map.height - map.foot - map.home * 0.80 + (index.isOdd ? 12 : 0),
     );
     Widget place(double t) {
       var at = home;
@@ -790,78 +892,94 @@ class RoadPainter extends CustomPainter {
       old.draft?.b != draft?.b;
 }
 
-/// The violet sky and the dunes rolling down to the market.
-class DunesPainter extends CustomPainter {
-  DunesPainter(this.map);
-  final DuneMap map;
+/// One painted strip of the desert.
+class _Plate extends StatelessWidget {
+  const _Plate(this.name);
+  final String name;
 
-  static const _far = Color(0xFF5C3F8E);
-  static const _mid = Color(0xFFB9789C);
-  static const _near = Color(0xFFE3AE68);
+  @override
+  Widget build(BuildContext context) => LayoutBuilder(
+    builder: (context, box) => Image.asset(
+      'assets/scenery/dunes_$name.webp',
+      width: box.maxWidth,
+      height: box.maxHeight,
+      fit: BoxFit.fill,
+      cacheWidth: (box.maxWidth * MediaQuery.devicePixelRatioOf(context))
+          .ceil()
+          .clamp(1, 1000),
+      filterQuality: FilterQuality.medium,
+      gaplessPlayback: true,
+      excludeFromSemantics: true,
+      errorBuilder: (_, _, _) => const SizedBox.shrink(),
+    ),
+  );
+}
+
+/// Sand that the wind carries over the dunes, grains that glint in the low
+/// sun, and a few birds far away.
+class SandPainter extends CustomPainter {
+  SandPainter(this.time, {required this.sky}) : super(repaint: time);
+
+  final ValueNotifier<double> time;
+
+  /// How high the sky is.
+  final double sky;
 
   @override
   void paint(Canvas canvas, Size size) {
+    final t = time.value;
     final w = size.width;
     final h = size.height;
-    canvas.drawRect(
-      // Above it, on a tall screen, the page's own sky goes on.
-      Rect.fromLTWH(0, 0, w, h),
-      Paint()
-        ..shader = const LinearGradient(
-          begin: Alignment.topCenter,
-          end: Alignment.bottomCenter,
-          colors: [Color(0x005C3F8E), _far],
-          stops: [0, 0.06],
-        ).createShader(Rect.fromLTWH(0, 0, w, h)),
-    );
-    final p = Paint();
-    for (var i = 0; i < 26; i++) {
-      p.color = Palette.windowGlow.withValues(
-        alpha: 0.35 + 0.4 * Seeded.unit(51, i, 4),
-      );
-      canvas.drawCircle(
-        Offset(
-          Seeded.unit(51, i, 1) * w,
-          Seeded.unit(51, i, 2) * map.top * 0.9,
-        ),
-        0.9 + Seeded.unit(51, i, 3),
+    final p = Paint()..strokeCap = StrokeCap.round;
+    for (var i = 0; i < 16; i++) {
+      final part =
+          (Seeded.unit(61, i, 1) + t * (0.05 + 0.05 * Seeded.unit(61, i, 2))) %
+          1;
+      final y =
+          sky + (h - sky) * Seeded.unit(61, i, 3) + math.sin(part * 9 + i) * 9;
+      final x = w * (part * 1.4 - 0.2);
+      final a = math.sin(part * math.pi);
+      p
+        ..color = const Color(0xFFFFE9C4).withValues(alpha: 0.26 * a)
+        ..strokeWidth = 1.2 + 1.4 * Seeded.unit(61, i, 4);
+      canvas.drawLine(
+        Offset(x, y),
+        Offset(x + 26 + 40 * Seeded.unit(61, i, 5), y - 3),
         p,
       );
     }
-    final n = map.shown * 3 + 2;
-    final from = map.top * 0.45;
-    for (var i = 0; i < n; i++) {
-      final part = i / (n - 1);
-      final base = part < 0.55
-          ? Color.lerp(_far, _mid, part / 0.55)!
-          : Color.lerp(_mid, _near, (part - 0.55) / 0.45)!;
-      final y = from + (h - from) * i / n;
-      final dune = Path()..moveTo(0, h);
-      for (var x = 0.0; x <= w + 10; x += 10) {
-        dune.lineTo(
-          x,
-          y +
-              math.sin(x / w * 4.4 + i * 1.9) * 16 +
-              math.sin(x / w * 9 + i * 3.1) * 5,
-        );
-      }
-      dune
-        ..lineTo(w + 10, h)
-        ..close();
-      // A lit crest, then the sand.
-      canvas.drawPath(
-        dune.shift(const Offset(0, -3)),
-        p..color = Color.lerp(base, Colors.white, 0.22)!,
+    for (var i = 0; i < 18; i++) {
+      final a = math.max(0, math.sin(t * 1.4 + i * 2.3)).toDouble();
+      p.color = const Color(0xFFFFF3CF).withValues(alpha: 0.9 * a * a);
+      final c = Offset(
+        w * Seeded.unit(62, i, 1),
+        sky + (h - sky) * Seeded.unit(62, i, 2),
       );
-      canvas.drawPath(dune, p..color = base);
+      canvas
+        ..drawRect(Rect.fromCenter(center: c, width: 7 * a, height: 1), p)
+        ..drawRect(Rect.fromCenter(center: c, width: 1, height: 7 * a), p);
+    }
+    final wing = Paint()
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = 1.6
+      ..strokeCap = StrokeCap.round
+      ..color = const Color(0xB35A2F6E);
+    for (var i = 0; i < 5; i++) {
+      final x = w * (((t * 0.012 + 0.5) % 1.3) - 0.15) - (i - 2).abs() * 11;
+      final y = sky * 0.46 + (i - 2) * 6 + math.sin(t * 0.6) * 4;
+      final up = 2.5 + 2.5 * math.sin(t * 5 + i);
+      canvas.drawPath(
+        Path()
+          ..moveTo(x - 6, y - up)
+          ..quadraticBezierTo(x - 2, y - 1, x, y)
+          ..quadraticBezierTo(x + 2, y - 1, x + 6, y - up),
+        wing,
+      );
     }
   }
 
   @override
-  bool shouldRepaint(DunesPainter old) =>
-      old.map.width != map.width ||
-      old.map.shown != map.shown ||
-      old.map.height != map.height;
+  bool shouldRepaint(SandPainter old) => old.time != time || old.sky != sky;
 }
 
 class _Floating extends StatelessWidget {
@@ -878,7 +996,7 @@ class _Floating extends StatelessWidget {
     builder: (_, t, child) => Positioned(
       left: 12,
       right: 12,
-      bottom: 70 + 60 * Curves.easeOut.transform(t),
+      bottom: 190 + 60 * Curves.easeOut.transform(t),
       child: IgnorePointer(
         child: Opacity(opacity: t < 0.7 ? 1 : (1 - t) / 0.3, child: child),
       ),

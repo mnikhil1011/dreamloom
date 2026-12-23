@@ -10,6 +10,7 @@ import '../../../game/model/sea_state.dart';
 import '../../widgets/common.dart';
 import '../../widgets/txt.dart';
 import '../island_art.dart';
+import '../island_parts.dart';
 
 /// Small pieces the Sleepsea's page, sheets and dives share.
 
@@ -129,53 +130,30 @@ class SeaUpgradeRow extends ConsumerWidget {
     final level = s.level(upgrade);
     final cost = SeaRules.cost(s, upgrade);
     final open = SeaRules.unlocked(s, upgrade);
-    final now = tr(seaEffect(upgrade, level));
-    return Padding(
-      padding: const EdgeInsets.symmetric(vertical: 6),
-      child: Row(
-        children: [
-          Icon(seaIcon(upgrade), color: seaTeal, size: 26),
-          const SizedBox(width: 10),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Txt(
-                  def.max == 1
-                      ? tr(def.name)
-                      : tr('{0} · Lv {1}', [tr(def.name), level]),
-                  style: baloo(15, weight: 800, height: 1.15),
-                ),
-                Txt(
-                  def.what,
-                  style: baloo(14, color: Palette.textDim, height: 1.2),
-                ),
-                Txt(
-                  cost == null
-                      ? now
-                      : '$now → ${tr(seaEffect(upgrade, level + 1))}',
-                  style: baloo(14, weight: 700, color: seaTeal, height: 1.25),
-                ),
-              ],
-            ),
-          ),
-          const SizedBox(width: 8),
-          BuyButton(
-            key: Key('sea-buy-${upgrade.name}'),
-            label: '',
-            cost: cost,
-            have: s.deepglow,
-            icon: 'cur_deepglow',
-            color: seaTeal,
-            format: formatNumber,
-            semanticLabel: def.name,
-            lockedText: open
-                ? null
-                : tr('Reach {0}', [tr(Sleepsea.layers[def.needsLayer].name)]),
-            onBuy: () => ref.read(gameProvider.notifier).buySea(upgrade),
-          ),
-        ],
-      ),
+    final buy = BuyButton(
+      key: Key('sea-buy-${upgrade.name}'),
+      label: '',
+      cost: cost,
+      have: s.deepglow,
+      icon: 'cur_deepglow',
+      color: seaTeal,
+      format: formatNumber,
+      semanticLabel: def.name,
+      lockedText: open
+          ? null
+          : tr('Reach {0}', [tr(Sleepsea.layers[def.needsLayer].name)]),
+      onBuy: () => ref.read(gameProvider.notifier).buySea(upgrade),
+    );
+    return UpgradeRow(
+      icon: seaIcon(upgrade),
+      accent: seaTeal,
+      name: def.name,
+      level: level,
+      single: def.max == 1,
+      what: def.what,
+      now: seaEffect(upgrade, level),
+      next: cost == null ? null : seaEffect(upgrade, level + 1),
+      buy: buy,
     );
   }
 }

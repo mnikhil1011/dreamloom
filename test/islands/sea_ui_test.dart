@@ -8,6 +8,7 @@ import 'package:dreamloom/game/model/game_state.dart';
 import 'package:dreamloom/game/model/sea_state.dart';
 import 'package:dreamloom/services/save_service.dart';
 import 'package:dreamloom/ui/islands/sea/dive_screen.dart';
+import 'package:dreamloom/ui/islands/scene/scenery.dart';
 import 'package:dreamloom/ui/islands/sea/sea_scene.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
@@ -314,20 +315,20 @@ void main() {
     expect(sea(h).trips.map((t) => t?.minutes), [null, 30, null, null]);
   });
 
-  test('the reef lays out every plot size inside the scene', () {
+  test('the whole reef shows on every phone, clear of the edges', () {
     for (final size in const [
-      Size(320, 160),
-      Size(411, 420),
-      Size(720, 700),
-      Size(700, 200),
+      Size(320, 570),
+      Size(360, 740),
+      Size(360, 800),
+      Size(411, 860),
     ]) {
-      for (var plots = 4; plots <= 24; plots += 2) {
-        final l = SeaLayout(size, plots);
-        for (var i = 0; i < plots; i++) {
-          final p = l.plot(i);
-          expect(p.dx, inInclusiveRange(0, size.width));
-          expect(p.dy, inInclusiveRange(l.reefTop, size.height + 1));
-        }
+      final v = SceneView('sleepsea', size, aspect: 0.6);
+      final left = (v.size.width - size.width) / 2;
+      final all = SeaScene.places(v, 24);
+      expect(all, hasLength(24));
+      for (final (foot, _) in all) {
+        expect(foot.dx - left, inInclusiveRange(0, size.width));
+        expect(foot.dy, inInclusiveRange(size.height * .4, size.height * .86));
       }
     }
     // Planted pearls fill plots finest first, and none is lost.

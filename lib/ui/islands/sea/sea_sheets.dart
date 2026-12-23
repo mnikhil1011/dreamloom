@@ -14,8 +14,10 @@ import '../../../game/engine/sleepsea.dart';
 import '../../guide/how_things_work.dart' show HowToButton;
 import '../../widgets/common.dart';
 import '../../widgets/content_widgets.dart';
+import '../../widgets/tiles.dart';
 import '../../widgets/txt.dart';
 import '../island_art.dart';
+import '../island_parts.dart' show IslandSheet;
 import 'haul_view.dart';
 import 'sea_finds.dart';
 import 'sea_parts.dart';
@@ -45,37 +47,6 @@ class _Purse extends ConsumerWidget {
   }
 }
 
-class _Sheet extends StatelessWidget {
-  const _Sheet({
-    required this.id,
-    required this.title,
-    required this.help,
-    required this.children,
-  });
-
-  final String id;
-  final String title;
-  final String help;
-  final List<Widget> children;
-
-  @override
-  Widget build(BuildContext context) => Column(
-    key: Key('$id-sheet'),
-    mainAxisSize: MainAxisSize.min,
-    children: [
-      SheetTitle(title, help: help),
-      const _Purse(),
-      Flexible(
-        child: ListView(
-          shrinkWrap: true,
-          padding: const EdgeInsets.only(right: 8, bottom: 8),
-          children: children,
-        ),
-      ),
-    ],
-  );
-}
-
 /// The Nautilus Bell and its six upgrades.
 class BellSheet extends ConsumerWidget {
   const BellSheet({super.key});
@@ -85,14 +56,20 @@ class BellSheet extends ConsumerWidget {
     final look = ref.watch(
       gameProvider.select((m) => bellLook(SeaRules.of(m.game!))),
     );
-    return _Sheet(
+    return IslandSheet(
+      purse: const _Purse(),
+      picture: 'nautilus_bell_$look',
       id: 'bell',
       title: 'Nautilus Bell',
       help: 'dives',
       children: [
-        Center(child: IslandPic('nautilus_bell_$look', height: 120)),
-        for (final u in SeaUpgrade.values)
-          if (Sleepsea.upgrades[u]!.place == SeaPlace.bell) SeaUpgradeRow(u),
+        TileGrid(
+          children: [
+            for (final u in SeaUpgrade.values)
+              if (Sleepsea.upgrades[u]!.place == SeaPlace.bell)
+                SeaUpgradeRow(u),
+          ],
+        ),
       ],
     );
   }
@@ -119,7 +96,9 @@ class _ReefSheetState extends ConsumerState<ReefSheet> {
       for (var g = 0; g < s.pearls.length; g++)
         if (SeaRules.canPlant(s, g)) g,
     ];
-    return _Sheet(
+    return IslandSheet(
+      purse: const _Purse(),
+      picture: 'coral_1_3',
       id: 'reef',
       title: 'The reef',
       help: 'reef',
@@ -150,12 +129,6 @@ class _ReefSheetState extends ConsumerState<ReefSheet> {
           ),
         ),
         const SeaHeading('Your pearls', help: HowToButton('inlays')),
-        Txt(
-          'Plant a pearl for deepglow, or send it home for good to lift '
-          'every loom.',
-          style: baloo(14, color: Palette.textDim),
-        ),
-        const SizedBox(height: 6),
         InlayBar(state: s),
         const SizedBox(height: 6),
         Wrap(
@@ -175,28 +148,38 @@ class _ReefSheetState extends ConsumerState<ReefSheet> {
               ),
           ],
         ),
-        for (
-          var g = math.min(Sleepsea.pearls.length - 1, s.reached + 1);
-          g >= 0;
-          g--
-        )
-          _PearlRow(
-            grade: g,
-            bag: s.pearls[g],
-            planted: s.planted[g],
-            canPlant: SeaRules.canPlant(s, g),
-            all: _all,
-          ),
+        TileGrid(
+          children: [
+            for (
+              var g = math.min(Sleepsea.pearls.length - 1, s.reached + 1);
+              g >= 0;
+              g--
+            )
+              _PearlTile(
+                grade: g,
+                bag: s.pearls[g],
+                planted: s.planted[g],
+                canPlant: SeaRules.canPlant(s, g),
+                all: _all,
+              ),
+          ],
+        ),
         const SeaHeading('Make the reef bigger'),
-        for (final u in SeaUpgrade.values)
-          if (Sleepsea.upgrades[u]!.place == SeaPlace.reef) SeaUpgradeRow(u),
+        TileGrid(
+          children: [
+            for (final u in SeaUpgrade.values)
+              if (Sleepsea.upgrades[u]!.place == SeaPlace.reef)
+                SeaUpgradeRow(u),
+          ],
+        ),
       ],
     );
   }
 }
 
-class _PearlRow extends ConsumerWidget {
-  const _PearlRow({
+/// One kind of pearl: how many there are, and its two uses.
+class _PearlTile extends ConsumerWidget {
+  const _PearlTile({
     required this.grade,
     required this.bag,
     required this.planted,
@@ -215,38 +198,52 @@ class _PearlRow extends ConsumerWidget {
     final c = ref.read(gameProvider.notifier);
     final def = Sleepsea.pearls[grade];
     final send = all ? bag : math.min(1, bag);
-    return Padding(
+    final home = tr('Send {0} home (+{1})', [
+      send,
+      send * Sleepsea.inlayOf(grade),
+    ]);
+    Widget action(IconData icon, String text, Color ink) => Column(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        Icon(icon, size: 20, color: ink),
+        Txt(text, style: baloo(14, weight: 800, color: ink, height: 1.1)),
+      ],
+    );
+    return TileCard(
       key: Key('pearl-row-$grade'),
-      padding: const EdgeInsets.symmetric(vertical: 5),
+      accent: seaTeal,
+      lit: canPlant,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          Row(
-            children: [
-              IslandPic(pearlPic(grade), height: 38),
-              const SizedBox(width: 10),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Txt(
-                      tr('{0}: {1} in the bag', [tr(def.name), bag]),
-                      style: baloo(15, weight: 700, height: 1.15),
-                    ),
-                    Txt(
-                      tr('{0} planted · {1} deepglow a second each', [
-                        planted,
-                        formatRate(Sleepsea.glowOf(grade)),
-                      ]),
-                      style: baloo(14, color: Palette.textDim, height: 1.2),
-                    ),
-                  ],
+          Semantics(
+            label: tr('{0}: {1} in the bag', [tr(def.name), bag]),
+            excludeSemantics: true,
+            child: Row(
+              children: [
+                CountBadge(
+                  count: bag,
+                  child: IslandPic(pearlPic(grade), height: 44),
                 ),
-              ),
-            ],
+                const SizedBox(width: 12),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Txt(def.name, style: baloo(15, weight: 800, height: 1.1)),
+                      Txt(
+                        tr('{0} planted', [planted]),
+                        style: baloo(14, color: Palette.textDim, height: 1.2),
+                      ),
+                    ],
+                  ),
+                ),
+              ],
+            ),
           ),
-          if (bag > 0) ...[
-            const SizedBox(height: 4),
+          const Spacer(),
+          const SizedBox(height: 8),
+          if (bag > 0)
             Row(
               children: [
                 Expanded(
@@ -255,8 +252,15 @@ class _PearlRow extends ConsumerWidget {
                     minWidth: 0,
                     maxWidth: double.infinity,
                     color: seaTeal,
+                    semanticLabel: canPlant ? 'Plant one' : 'The reef is full',
                     onPressed: canPlant ? () => c.plantPearl(grade) : null,
-                    child: Txt(canPlant ? 'Plant one' : 'The reef is full'),
+                    child: action(
+                      Icons.spa_rounded,
+                      canPlant
+                          ? tr('+{0}/s', [formatRate(Sleepsea.glowOf(grade))])
+                          : 'Full',
+                      canPlant ? Palette.skyTop : Palette.text,
+                    ),
                   ),
                 ),
                 const SizedBox(width: 8),
@@ -265,18 +269,23 @@ class _PearlRow extends ConsumerWidget {
                     key: Key('send-home-$grade'),
                     minWidth: 0,
                     maxWidth: double.infinity,
+                    semanticLabel: home,
                     onPressed: () => c.sendPearlsHome(grade, send),
-                    child: Txt(
-                      tr('Send {0} home (+{1})', [
-                        send,
-                        send * Sleepsea.inlayOf(grade),
-                      ]),
+                    child: action(
+                      Icons.home_rounded,
+                      '+${send * Sleepsea.inlayOf(grade)}',
+                      Palette.skyTop,
                     ),
                   ),
                 ),
               ],
+            )
+          else
+            Txt(
+              tr('+{0}/s', [formatRate(Sleepsea.glowOf(grade))]),
+              textAlign: TextAlign.center,
+              style: baloo(14, weight: 700, color: Palette.textDim),
             ),
-          ],
         ],
       ),
     );
@@ -293,15 +302,22 @@ class StationSheet extends ConsumerWidget {
     final berths = s.level(SeaUpgrade.berths);
     final workshop = s.level(SeaUpgrade.workshop);
     final c = ref.read(gameProvider.notifier);
-    return _Sheet(
+    return IslandSheet(
+      purse: const _Purse(),
+      picture: 'drift_station',
       id: 'station',
       title: 'Driftlight Station',
       help: 'divers',
       children: [
         for (var i = 0; i < berths; i++) _CrewCard(berth: i),
         const SizedBox(height: 4),
-        for (final u in SeaUpgrade.values)
-          if (Sleepsea.upgrades[u]!.place == SeaPlace.station) SeaUpgradeRow(u),
+        TileGrid(
+          children: [
+            for (final u in SeaUpgrade.values)
+              if (Sleepsea.upgrades[u]!.place == SeaPlace.station)
+                SeaUpgradeRow(u),
+          ],
+        ),
         if (workshop > 0) ...[
           const SeaHeading('Polish pearls'),
           Txt(

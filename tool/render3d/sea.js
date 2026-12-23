@@ -30,10 +30,14 @@ function pearl(opt) {
 // A plot of the reef: a sand mound with a coral of kind g, stage 0 to 3.
 function coral(opt) {
   const g = new T.Group(); const { g: kind, stage: s } = opt; const r = rng(3 + (kind ?? 0));
-  add(g, sph(0.6, 28, 14), M(SAND), [0, 0, 0], { scale: [1, 0.22, 1] });
-  for (let i = 0; i < 7; i++) { const a = r() * TAU; add(g, sph(0.05 + r() * 0.05, 8, 6), M([0x9a90bf, 0xc4bce0, 0xffd9c4][i % 3]), [Math.cos(a) * 0.46, 0.07, Math.sin(a) * 0.46], { scale: [1, 0.6, 1] }); }
-  if (!s) return g;
-  const k = [0, 0.55, 0.8, 1.05][s]; const c = grp(g, [0, 0.1, 0]); c.scale.setScalar(k);
+  if (!s) { // room for a coral: a raked ring of sand with a few pebbles
+    add(g, tor(0.36, 0.05, 10, 40), M(SAND), [0, 0.01, 0], { rot: [Math.PI / 2, 0, 0], scale: [1, 1, 0.7] });
+    for (let i = 0; i < 9; i++) { const a = i / 9 * TAU + r() * 0.3; add(g, sph(0.05 + r() * 0.035, 10, 8), M([0x9a90bf, 0xc4bce0, 0xffd9c4][i % 3]), [Math.cos(a) * 0.36, 0.05, Math.sin(a) * 0.36], { scale: [1, 0.7, 1] }); }
+    return g;
+  }
+  // A few stones at its foot, so it stands on any ground.
+  for (let i = 0; i < 6; i++) { const a = r() * TAU; add(g, sph(0.06 + r() * 0.06, 10, 8), M([0x9a90bf, 0xc4bce0, 0xe8cdbb][i % 3]), [Math.cos(a) * 0.24 * s ** 0.5, 0.03, Math.sin(a) * 0.24 * s ** 0.5], { scale: [1, 0.7, 1] }); }
+  const k = [0, 0.55, 0.8, 1.05][s]; const c = grp(g, [0, 0.02, 0]); c.scale.setScalar(k);
   const col = [0xffe2cf, 0xff8fb4, 0x4fd6c4, 0xffb04a, 0xa67cff, 0xffe27a][kind]; const lit = G(col, 0.55), tip = G(PEARLS[kind], 1.3);
   if (kind === 0) { // finger coral
     for (let i = 0; i < 9; i++) { const a = i / 9 * TAU, d = i === 0 ? 0 : 0.2; const h = 0.35 + r() * 0.35; add(c, cap(0.065, h, 6, 12), lit, [Math.cos(a) * d, h / 2, Math.sin(a) * d], { rot: [Math.sin(a) * 0.35, 0, -Math.cos(a) * 0.35], glow: 0.25 }); add(c, sph(0.05, 10, 8), tip, [Math.cos(a) * (d + h * 0.24), h + 0.05, Math.sin(a) * (d + h * 0.24)], { glow: true }); }

@@ -240,22 +240,49 @@ class _PopButtonState extends State<PopButton>
               horizontal: widget.minWidth == 0 ? 6 : 12,
               vertical: 6,
             ),
+            // Thick like a real button: light on top, a dark edge below
+            // that goes in while it is pressed.
+            transform: Matrix4.translationValues(0, _down ? 3 : 0, 0),
             decoration: BoxDecoration(
-              color: !enabled
-                  ? Palette.cardHigh
-                  : _down
-                  ? Color.lerp(widget.color, Colors.black, 0.22)
-                  : widget.color,
-              borderRadius: BorderRadius.circular(14),
+              gradient: LinearGradient(
+                begin: Alignment.topCenter,
+                end: Alignment.bottomCenter,
+                stops: const [0, 0.5, 0.5, 1],
+                colors: !enabled
+                    ? const [
+                        Palette.cardHigh,
+                        Palette.cardHigh,
+                        Palette.cardHigh,
+                        Palette.cardHigh,
+                      ]
+                    : [
+                        for (final light
+                            in _down
+                                ? const [-0.18, -0.18, -0.22, -0.22]
+                                : const [0.32, 0.12, 0.0, -0.04])
+                          Color.lerp(
+                            widget.color,
+                            light > 0 ? Colors.white : Colors.black,
+                            light.abs(),
+                          )!,
+                      ],
+              ),
+              borderRadius: BorderRadius.circular(16),
               border: enabled
                   ? null
                   : Border.all(color: const Color(0x66F4F1FF)),
               boxShadow: [
-                if (enabled)
+                if (enabled) ...[
                   BoxShadow(
-                    color: widget.color.withValues(alpha: 0.45),
-                    blurRadius: 12,
+                    color: Color.lerp(widget.color, Colors.black, 0.45)!,
+                    offset: Offset(0, _down ? 1 : 4),
                   ),
+                  BoxShadow(
+                    color: widget.color.withValues(alpha: 0.35),
+                    blurRadius: 12,
+                    offset: const Offset(0, 4),
+                  ),
+                ],
               ],
             ),
             child: DefaultTextStyle(
@@ -527,7 +554,20 @@ class CountUpText extends StatelessWidget {
 
 /// Title row used at the top of sheets and dialogs.
 class SheetTitle extends StatelessWidget {
-  const SheetTitle(this.title, {super.key, this.onClose, this.help});
+  const SheetTitle(
+    this.title, {
+    super.key,
+    this.onClose,
+    this.help,
+    this.picture,
+    this.purse,
+  });
+
+  /// Stands at the left, bigger than the line.
+  final Widget? picture;
+
+  /// The money in hand, under the title.
+  final Widget? purse;
 
   final String title;
   final VoidCallback? onClose;
@@ -538,16 +578,29 @@ class SheetTitle extends StatelessWidget {
   @override
   Widget build(BuildContext context) => Row(
     children: [
+      // With large text the words need its room.
+      if (picture != null &&
+          MediaQuery.textScalerOf(context).scale(14) < 20) ...[
+        SizedBox(width: 60, height: 64, child: FittedBox(child: picture)),
+        const SizedBox(width: 10),
+      ],
       Expanded(
-        // Titles are large already: past 1.5x a long word broke in two.
-        child: MediaQuery.withClampedTextScaling(
-          maxScaleFactor: 1.5,
-          child: Txt(
-            title,
-            maxLines: 2,
-            overflow: TextOverflow.ellipsis,
-            style: Theme.of(context).textTheme.titleLarge,
-          ),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            // Titles are large already: past 1.5x a long word broke in two.
+            MediaQuery.withClampedTextScaling(
+              maxScaleFactor: 1.5,
+              child: Txt(
+                title,
+                maxLines: 2,
+                overflow: TextOverflow.ellipsis,
+                style: baloo(22, weight: 800, height: 1.15),
+              ),
+            ),
+            ?purse,
+          ],
         ),
       ),
       if (help != null) HowToButton(help!),
@@ -568,7 +621,9 @@ Future<T?> showGameSheet<T>(BuildContext context, WidgetBuilder builder) {
   return showModalBottomSheet<T>(
     context: context,
     isScrollControlled: true,
-    backgroundColor: Palette.card,
+    // The place it was opened from stays in sight above it.
+    backgroundColor: const Color(0xFF292360),
+    barrierColor: const Color(0x73080618),
     sheetAnimationStyle: still
         ? AnimationStyle.noAnimation
         : const AnimationStyle(
@@ -578,7 +633,8 @@ Future<T?> showGameSheet<T>(BuildContext context, WidgetBuilder builder) {
             reverseDuration: Duration(milliseconds: 200),
           ),
     shape: const RoundedRectangleBorder(
-      borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
+      borderRadius: BorderRadius.vertical(top: Radius.circular(28)),
+      side: BorderSide(color: Color(0x80FFE7A3), width: 1.5),
     ),
     // Tablets zoom the sheet like the screen behind it.
     builder: (_) => UiZoom(
@@ -586,7 +642,7 @@ Future<T?> showGameSheet<T>(BuildContext context, WidgetBuilder builder) {
         builder: (context) => SafeArea(
           child: ConstrainedBox(
             constraints: BoxConstraints(
-              maxHeight: MediaQuery.sizeOf(context).height * 0.85,
+              maxHeight: MediaQuery.sizeOf(context).height * 0.8,
             ),
             child: PullToClose(
               child: Padding(

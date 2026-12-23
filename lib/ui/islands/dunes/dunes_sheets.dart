@@ -11,6 +11,7 @@ import '../../../game/engine/dunes.dart';
 import '../../../game/engine/stargarden.dart';
 import '../../../game/model/dunes_state.dart';
 import '../../widgets/common.dart';
+import '../../widgets/tiles.dart';
 import '../../widgets/txt.dart';
 import '../island_art.dart';
 import '../island_parts.dart';
@@ -310,7 +311,9 @@ class YardSheet extends ConsumerWidget {
             ],
           ),
         const IslandHeading('What glimmer sand buys'),
-        for (final u in DuneUpgrade.values) DuneUpgradeRow(u),
+        TileGrid(
+          children: [for (final u in DuneUpgrade.values) DuneUpgradeRow(u)],
+        ),
         if (masters + keepers > 0) const IslandHeading('The crew'),
         for (var i = 0; i < masters; i++)
           CrewCard(
@@ -390,35 +393,39 @@ class SleepSandSheet extends ConsumerWidget {
           'through every Dawn.',
           style: baloo(15),
         ),
-        for (final l in Lull.values)
-          if (lullOpen(g, l))
-            UpgradeRow(
-              icon: switch (l) {
-                Lull.town => Icons.bedtime_rounded,
-                Lull.coral => Icons.spa_rounded,
-                Lull.crops => Icons.star_rounded,
-              },
-              accent: duneViolet,
-              name: Dunes.lulls[l]!.name,
-              level: DunesRules.lullLevel(g, l),
-              single: false,
-              what: Dunes.lulls[l]!.what,
-              now: _lull(l, DunesRules.lullLevel(g, l)),
-              next: DunesRules.lullCost(g, l) == null
-                  ? null
-                  : _lull(l, DunesRules.lullLevel(g, l) + 1),
-              buy: BuyButton(
-                key: Key('lull-${l.name}'),
-                label: '',
-                cost: DunesRules.lullCost(g, l)?.toDouble(),
-                have: s.sleep.toDouble(),
-                icon: 'cur_sleep_sand',
-                color: duneViolet,
-                format: formatNumber,
-                semanticLabel: Dunes.lulls[l]!.name,
-                onBuy: () => c.spreadSleep(l),
-              ),
-            ),
+        TileGrid(
+          children: [
+            for (final l in Lull.values)
+              if (lullOpen(g, l))
+                UpgradeRow(
+                  icon: switch (l) {
+                    Lull.town => Icons.bedtime_rounded,
+                    Lull.coral => Icons.spa_rounded,
+                    Lull.crops => Icons.star_rounded,
+                  },
+                  accent: duneViolet,
+                  name: Dunes.lulls[l]!.name,
+                  level: DunesRules.lullLevel(g, l),
+                  single: false,
+                  what: Dunes.lulls[l]!.what,
+                  now: _lull(l, DunesRules.lullLevel(g, l)),
+                  next: DunesRules.lullCost(g, l) == null
+                      ? null
+                      : _lull(l, DunesRules.lullLevel(g, l) + 1),
+                  buy: BuyButton(
+                    key: Key('lull-${l.name}'),
+                    label: '',
+                    cost: DunesRules.lullCost(g, l)?.toDouble(),
+                    have: s.sleep.toDouble(),
+                    icon: 'cur_sleep_sand',
+                    color: duneViolet,
+                    format: formatNumber,
+                    semanticLabel: Dunes.lulls[l]!.name,
+                    onBuy: () => c.spreadSleep(l),
+                  ),
+                ),
+          ],
+        ),
       ],
     );
   }

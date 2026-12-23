@@ -4,14 +4,62 @@ import 'package:material_ui/material_ui.dart';
 import '../../app/game_controller.dart';
 import '../../app/theme.dart';
 import '../../config/content.dart';
+import '../../config/islands.dart';
+import '../../core/number_format.dart';
 import '../../game/engine/helper_cards.dart';
+import '../guide/game_guide.dart';
+import '../home/resources.dart';
+import '../screens/event_screen.dart';
+import '../widgets/bubble.dart';
 import '../widgets/common.dart';
 import '../widgets/content_widgets.dart';
+import '../widgets/fly.dart';
+import '../widgets/pulse.dart';
+import '../widgets/tiles.dart';
 import '../widgets/txt.dart';
 import 'island_art.dart';
+import 'world_map.dart';
 
 /// Pieces every island's page is put together from (1.6), so that each one
 /// works the way the last one did.
+
+/// The dark glass that everything floating over a scene lies on: dark
+/// enough to read on any picture, with a thin light edge.
+class HudPill extends StatelessWidget {
+  const HudPill({
+    super.key,
+    required this.child,
+    this.padding = const EdgeInsets.symmetric(horizontal: 12, vertical: 4),
+    this.edge = const Color(0x4DF4F1FF),
+    this.radius = 22,
+  });
+
+  final Widget child;
+  final EdgeInsets padding;
+  final Color edge;
+  final double radius;
+
+  @override
+  Widget build(BuildContext context) => DecoratedBox(
+    decoration: BoxDecoration(
+      gradient: const LinearGradient(
+        begin: Alignment.topCenter,
+        end: Alignment.bottomCenter,
+        colors: [Color(0xE62F2870), Color(0xE6151238)],
+      ),
+      borderRadius: BorderRadius.circular(radius),
+      border: Border.all(color: edge, width: 1.2),
+      boxShadow: const [
+        BoxShadow(
+          color: Color(0x59050418),
+          blurRadius: 8,
+          offset: Offset(0, 3),
+        ),
+      ],
+    ),
+    child: Padding(padding: padding, child: child),
+  );
+}
 
 /// One currency at the top of an island; a tap explains it.
 class MoneyChip extends StatelessWidget {
@@ -35,18 +83,30 @@ class MoneyChip extends StatelessWidget {
     button: true,
     label: say,
     excludeSemantics: true,
-    child: InkWell(
+    child: GestureDetector(
+      behavior: HitTestBehavior.opaque,
       onTap: onTap,
-      borderRadius: BorderRadius.circular(14),
       child: ConstrainedBox(
         constraints: const BoxConstraints(minHeight: 48, minWidth: 48),
-        child: Row(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            GameIcon(icon, size: 24),
-            const SizedBox(width: 5),
-            Txt(text, style: baloo(17, weight: 800).tabular),
-          ],
+        child: Center(
+          widthFactor: 1,
+          child: Counter(
+            icon: icon,
+            child: HudPill(
+              padding: const EdgeInsets.fromLTRB(4, 3, 12, 3),
+              child: Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  GameIcon(icon, size: 28),
+                  const SizedBox(width: 5),
+                  Txt(
+                    text,
+                    style: baloo(17, weight: 800, height: 1.25).tabular,
+                  ),
+                ],
+              ),
+            ),
+          ),
         ),
       ),
     ),
@@ -75,14 +135,13 @@ class InfoChip extends StatelessWidget {
       child: Container(
         constraints: const BoxConstraints(minHeight: 48, minWidth: 48),
         alignment: Alignment.center,
-        child: Container(
-          padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 3),
-          decoration: BoxDecoration(
-            color: const Color(0x9917143E),
-            borderRadius: BorderRadius.circular(12),
-            border: Border.all(color: color),
+        child: HudPill(
+          edge: color,
+          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 5),
+          child: Txt(
+            text,
+            style: baloo(14, weight: 800, color: color, height: 1.3),
           ),
-          child: Txt(text, style: baloo(14, weight: 800, color: color)),
         ),
       ),
     ),
@@ -97,7 +156,7 @@ class MoneyRow extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Padding(
-    padding: const EdgeInsets.symmetric(horizontal: 14),
+    padding: const EdgeInsets.only(left: 8),
     child: Align(
       alignment: Alignment.centerLeft,
       child: FittedBox(
@@ -105,7 +164,7 @@ class MoneyRow extends StatelessWidget {
         child: Row(
           children: [
             for (final (i, w) in children.indexed) ...[
-              if (i > 0) const SizedBox(width: 16),
+              if (i > 0) const SizedBox(width: 6),
               w,
             ],
           ],
@@ -142,126 +201,308 @@ class GuideStrip extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Padding(
-    padding: const EdgeInsets.fromLTRB(10, 0, 10, 6),
-    child: Container(
-      key: Key('$id-goal'),
-      padding: const EdgeInsets.fromLTRB(6, 4, 8, 4),
-      decoration: BoxDecoration(
-        color: const Color(0xD917143E),
-        borderRadius: BorderRadius.circular(18),
-        border: Border.all(
-          color: ready ? Palette.moonGold : accent.withValues(alpha: 0.35),
-        ),
-      ),
-      child: Row(
-        children: [
-          IslandPic(picture, height: 46),
-          const SizedBox(width: 8),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Txt(
-                  ready ? 'Well done!' : title,
-                  style: baloo(14, color: Palette.textDim, height: 1.1),
+    padding: const EdgeInsets.fromLTRB(4, 0, 10, 4),
+    child: Align(
+      alignment: Alignment.centerLeft,
+      child: ConstrainedBox(
+        key: Key('$id-goal'),
+        constraints: const BoxConstraints(maxWidth: 420),
+        child: Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            // The keeper themselves, saying it.
+            PulseRing(active: ready, child: IslandPic(picture, height: 58)),
+            const SizedBox(width: 2),
+            Flexible(
+              child: HudPill(
+                edge: ready ? Palette.moonGold : accent.withValues(alpha: 0.6),
+                radius: 18,
+                padding: const EdgeInsets.fromLTRB(12, 5, 8, 5),
+                child: Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Flexible(
+                      child: Txt(
+                        text,
+                        style: baloo(15, weight: 700, height: 1.15),
+                      ),
+                    ),
+                    const SizedBox(width: 8),
+                    if (ready)
+                      Builder(
+                        builder: (context) => PopButton(
+                          key: Key('$id-goal-claim'),
+                          minWidth: 72,
+                          semanticLabel: 'Claim the reward',
+                          onPressed: () {
+                            for (final (icon, _) in rewards) {
+                              flyToCounter(
+                                context,
+                                icon: icon,
+                                from: globalRect(context).center,
+                              );
+                            }
+                            onClaim();
+                          },
+                          child: const Txt('Claim'),
+                        ),
+                      )
+                    else
+                      Column(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          for (final (icon, amount) in rewards)
+                            Row(
+                              mainAxisSize: MainAxisSize.min,
+                              children: [
+                                GameIcon(icon, size: 16),
+                                const SizedBox(width: 3),
+                                Txt(
+                                  amount,
+                                  style: baloo(14, weight: 700).tabular,
+                                ),
+                              ],
+                            ),
+                        ],
+                      ),
+                  ],
                 ),
-                Txt(text, style: baloo(15, weight: 700, height: 1.15)),
-              ],
+              ),
             ),
-          ),
-          const SizedBox(width: 6),
-          if (ready)
-            PopButton(
-              key: Key('$id-goal-claim'),
-              minWidth: 72,
-              semanticLabel: 'Claim the reward',
-              onPressed: onClaim,
-              child: const Txt('Claim'),
-            )
-          else
-            Column(
-              children: [
-                for (final (icon, amount) in rewards)
-                  Row(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      GameIcon(icon, size: 16),
-                      const SizedBox(width: 3),
-                      Txt(amount, style: baloo(14, weight: 700).tabular),
-                    ],
-                  ),
-              ],
-            ),
-        ],
+          ],
+        ),
       ),
     ),
   );
 }
 
 class NavItem {
-  const NavItem(this.id, this.label, this.icon, this.count, this.onTap);
+  const NavItem(this.id, this.label, this.picture, this.count, this.onTap);
   final String id;
   final String label;
-  final IconData icon;
+
+  /// The islands picture on it.
+  final String picture;
 
   /// What waits there.
   final int count;
   final VoidCallback onTap;
 }
 
-/// An island's places along the bottom, with a badge for what waits.
+/// An island's places along the bottom: a big picture each, with a badge
+/// for what waits there, and the way to the other islands at the end.
 class IslandNav extends StatelessWidget {
-  const IslandNav({super.key, required this.island, required this.items});
+  const IslandNav({
+    super.key,
+    required this.island,
+    required this.items,
+    this.accent = Palette.moonGold,
+  });
 
   final String island;
   final List<NavItem> items;
+  final Color accent;
 
   @override
-  Widget build(BuildContext context) => DecoratedBox(
-    decoration: BoxDecoration(
-      color: const Color(0xD9221E52),
-      borderRadius: BorderRadius.circular(18),
-    ),
+  Widget build(BuildContext context) => HudPill(
+    radius: 24,
+    edge: accent.withValues(alpha: 0.55),
+    padding: const EdgeInsets.fromLTRB(4, 2, 4, 3),
     child: Row(
       children: [
         for (final i in items)
           Expanded(
-            child: Semantics(
-              button: true,
-              label: i.count == 0
-                  ? tr(i.label)
-                  : tr('{0}, {1} ready', [tr(i.label), i.count]),
-              excludeSemantics: true,
-              child: InkWell(
-                key: Key('$island-nav-${i.id}'),
-                borderRadius: BorderRadius.circular(14),
-                onTap: i.onTap,
-                child: ConstrainedBox(
-                  constraints: const BoxConstraints(minHeight: 52),
+            child: DockButton(
+              key: Key('$island-nav-${i.id}'),
+              label: i.label,
+              count: i.count,
+              onTap: i.onTap,
+              picture: IslandPic(i.picture, height: 40),
+            ),
+          ),
+        const IslandsDockButton(),
+      ],
+    ),
+  );
+}
+
+/// One big picture button of a bottom bar. It hops when pressed.
+class DockButton extends StatefulWidget {
+  const DockButton({
+    super.key,
+    required this.label,
+    required this.count,
+    required this.picture,
+    required this.onTap,
+  });
+
+  final String label;
+  final int count;
+  final Widget picture;
+  final VoidCallback onTap;
+
+  @override
+  State<DockButton> createState() => _DockButtonState();
+}
+
+class _DockButtonState extends State<DockButton> {
+  bool _down = false;
+
+  void _press(bool v) {
+    if (mounted && _down != v) setState(() => _down = v);
+  }
+
+  @override
+  Widget build(BuildContext context) => Semantics(
+    button: true,
+    label: widget.count == 0
+        ? tr(widget.label)
+        : tr('{0}, {1} ready', [tr(widget.label), widget.count]),
+    excludeSemantics: true,
+    child: GestureDetector(
+      behavior: HitTestBehavior.opaque,
+      onTapDown: (_) => _press(true),
+      onTapCancel: () => _press(false),
+      onTap: () {
+        _press(false);
+        widget.onTap();
+      },
+      child: ConstrainedBox(
+        constraints: const BoxConstraints(minHeight: 62, minWidth: 48),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: [
+            AnimatedScale(
+              scale: _down ? 0.86 : 1,
+              duration: const Duration(milliseconds: 90),
+              child: CountBadge(count: widget.count, child: widget.picture),
+            ),
+            Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 2),
+              child: FittedBox(
+                fit: BoxFit.scaleDown,
+                child: Txt(
+                  widget.label,
+                  style: baloo(14, weight: 700, height: 1.2),
+                ),
+              ),
+            ),
+          ],
+        ),
+      ),
+    ),
+  );
+}
+
+/// The frame of every island: its scene fills the screen, and only a few
+/// things float over it.
+class IslandFrame extends StatelessWidget {
+  const IslandFrame({
+    super.key,
+    required this.id,
+    required this.scene,
+    required this.money,
+    required this.goal,
+    required this.bottom,
+    this.bottomShare = 0.5,
+  });
+
+  final IslandId id;
+  final Widget scene;
+  final List<Widget> money;
+
+  /// The keeper's next step.
+  final Widget goal;
+  final List<Widget> bottom;
+
+  /// How much of the screen the bottom may take before it shrinks.
+  final double bottomShare;
+
+  @override
+  Widget build(BuildContext context) => Stack(
+    fit: StackFit.expand,
+    children: [
+      Positioned.fill(child: scene),
+      // The top is a little darker, so the counters read on any sky.
+      const Positioned(
+        left: 0,
+        right: 0,
+        top: 0,
+        height: 130,
+        child: IgnorePointer(
+          child: DecoratedBox(
+            decoration: BoxDecoration(
+              gradient: LinearGradient(
+                begin: Alignment.topCenter,
+                end: Alignment.bottomCenter,
+                colors: [Color(0x99100D30), Color(0x00100D30)],
+              ),
+            ),
+          ),
+        ),
+      ),
+      SafeArea(
+        child: Column(
+          children: [
+            ReadableWidth(
+              child: ShrinkToFit(
+                maxFraction: 0.26,
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    Row(
+                      children: [
+                        Expanded(
+                          child: MoneyRow(children: [...money, const _Stars()]),
+                        ),
+                        const FestivalButton(),
+                        GuideButton(page: GuidePage.values[id.index + 1]),
+                      ],
+                    ),
+                    goal,
+                  ],
+                ),
+              ),
+            ),
+            const Spacer(),
+            ReadableWidth(
+              // On its side with huge text the controls shrink to fit.
+              child: ShrinkToFit(
+                maxFraction: bottomShare,
+                child: Padding(
+                  padding: const EdgeInsets.fromLTRB(8, 0, 8, 8),
                   child: Column(
                     mainAxisSize: MainAxisSize.min,
-                    mainAxisAlignment: MainAxisAlignment.center,
-                    children: [
-                      CountBadge(
-                        count: i.count,
-                        child: Icon(i.icon, color: Palette.text, size: 26),
-                      ),
-                      Padding(
-                        padding: const EdgeInsets.symmetric(horizontal: 3),
-                        child: FittedBox(
-                          fit: BoxFit.scaleDown,
-                          child: Txt(i.label, style: baloo(14, weight: 700)),
-                        ),
-                      ),
-                    ],
+                    children: bottom,
                   ),
                 ),
               ),
             ),
-          ),
-      ],
-    ),
+          ],
+        ),
+      ),
+    ],
   );
+}
+
+/// The stars travel with the player to every island.
+class _Stars extends ConsumerWidget {
+  const _Stars();
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final stars = ref.watch(gameProvider.select((m) => m.game!.stars));
+    final text = formatNumber(stars.toDouble());
+    return MoneyChip(
+      key: const Key('island-stars'),
+      icon: 'cur_star',
+      text: text,
+      say: tr('{0} stars', [text]),
+      onTap: () => ResourceSheet.open(context, Resource.stars),
+    );
+  }
 }
 
 /// A sheet of an island: its title, the money in hand, a scrolling body.
@@ -272,8 +513,12 @@ class IslandSheet extends StatelessWidget {
     required this.title,
     this.help,
     this.purse,
+    this.picture,
     required this.children,
   });
+
+  /// The islands picture beside its title.
+  final String? picture;
 
   final String id;
   final String title;
@@ -286,8 +531,13 @@ class IslandSheet extends StatelessWidget {
     key: Key('$id-sheet'),
     mainAxisSize: MainAxisSize.min,
     children: [
-      SheetTitle(title, help: help),
-      ?purse,
+      SheetTitle(
+        title,
+        help: help,
+        purse: purse,
+        picture: picture == null ? null : IslandPic(picture!, height: 64),
+      ),
+      const SizedBox(height: 4),
       Flexible(
         child: ListView(
           shrinkWrap: true,
@@ -326,7 +576,7 @@ class Purse extends StatelessWidget {
   );
 }
 
-/// One upgrade: what it does now, what the next level does, its price.
+/// One upgrade of an island, as a card for a [TileGrid].
 class UpgradeRow extends StatelessWidget {
   const UpgradeRow({
     super.key,
@@ -354,32 +604,16 @@ class UpgradeRow extends StatelessWidget {
   final Widget buy;
 
   @override
-  Widget build(BuildContext context) => Padding(
-    padding: const EdgeInsets.symmetric(vertical: 6),
-    child: Row(
-      children: [
-        Icon(icon, color: accent, size: 26),
-        const SizedBox(width: 10),
-        Expanded(
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Txt(
-                single ? tr(name) : tr('{0} · Lv\u00A0{1}', [tr(name), level]),
-                style: baloo(15, weight: 800, height: 1.15),
-              ),
-              Txt(what, style: baloo(14, color: Palette.textDim, height: 1.2)),
-              Txt(
-                next == null ? now : '$now → $next',
-                style: baloo(14, weight: 700, color: accent, height: 1.25),
-              ),
-            ],
-          ),
-        ),
-        const SizedBox(width: 8),
-        buy,
-      ],
-    ),
+  Widget build(BuildContext context) => UpgradeTile(
+    picture: Icon(icon, color: Palette.text, size: 26),
+    accent: accent,
+    name: name,
+    level: single ? null : level,
+    what: what,
+    now: now,
+    next: next,
+    buy: buy,
+    lit: buy is BuyButton && (buy as BuyButton).state == BuyState.ready,
   );
 }
 

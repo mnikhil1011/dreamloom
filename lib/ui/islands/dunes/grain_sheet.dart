@@ -9,6 +9,7 @@ import '../../../config/dunes.dart';
 import '../../../core/number_format.dart';
 import '../../../game/engine/dunes.dart';
 import '../../widgets/common.dart';
+import '../../widgets/tiles.dart';
 import '../../widgets/txt.dart';
 import '../island_art.dart';
 import '../island_parts.dart';
@@ -133,26 +134,30 @@ class GrainSheet extends ConsumerWidget {
       ]),
       style: baloo(15, weight: 700),
     ),
-    UpgradeRow(
-      icon: Icons.auto_awesome_rounded,
-      accent: duneViolet,
-      name: 'A wish',
-      level: wishes,
-      single: false,
-      what: 'The town and the caravans earn a little more, for good.',
-      now: '+${percent(Dunes.wishStep * wishes)}',
-      next: '+${percent(Dunes.wishStep * (wishes + 1))}',
-      buy: BuyButton(
-        key: const Key('sandman-wish'),
-        label: '',
-        cost: Dunes.wishCost(wishes),
-        have: sand,
-        icon: 'cur_glimmer',
-        color: duneViolet,
-        format: formatNumber,
-        semanticLabel: 'A wish',
-        onBuy: c.wishSandman,
-      ),
+    TileGrid(
+      children: [
+        UpgradeRow(
+          icon: Icons.auto_awesome_rounded,
+          accent: duneViolet,
+          name: 'A wish',
+          level: wishes,
+          single: false,
+          what: 'The town and the caravans earn a little more, for good.',
+          now: '+${percent(Dunes.wishStep * wishes)}',
+          next: '+${percent(Dunes.wishStep * (wishes + 1))}',
+          buy: BuyButton(
+            key: const Key('sandman-wish'),
+            label: '',
+            cost: Dunes.wishCost(wishes),
+            have: sand,
+            icon: 'cur_glimmer',
+            color: duneViolet,
+            format: formatNumber,
+            semanticLabel: 'A wish',
+            onBuy: c.wishSandman,
+          ),
+        ),
+      ],
     ),
   ];
 }

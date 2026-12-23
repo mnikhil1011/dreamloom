@@ -1,7 +1,5 @@
-import 'dart:async';
 import 'dart:math' as math;
 
-import 'package:flutter/scheduler.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -12,9 +10,12 @@ import '../../../core/number_format.dart';
 import '../../../game/engine/seeded.dart';
 import '../../../game/engine/sleepsea.dart';
 import '../../../game/model/sea_state.dart';
+import '../../widgets/bubble.dart';
 import '../../widgets/common.dart';
+import '../../widgets/fly.dart';
 import '../../widgets/txt.dart';
 import '../island_art.dart';
+import '../scene/scenery.dart';
 import 'sea_parts.dart';
 
 /// One plot of the reef: how many pearls it holds and the finest kind.
@@ -50,222 +51,245 @@ class ReefPlot {
   }
 }
 
-/// Where everything stands, for a scene of [size].
-class SeaLayout {
-  SeaLayout(this.size, int plots)
-    : unit = math.min(size.width, size.height * 0.8),
-      columns = math.max(
-        2,
-        math.sqrt(plots * size.width / math.max(1, size.height) * 1.2).round(),
-      ),
-      _plots = plots;
-
-  final Size size;
-  final double unit;
-  final int columns;
-  final int _plots;
-
-  /// The water's surface and where the reef begins.
-  double get surface => size.height * 0.24;
-  double get reefTop => size.height * 0.55;
-
-  int get rows => (_plots / columns).ceil();
-  double get rowPitch => (size.height - reefTop) / (rows + 0.35);
-  double get plotWidth =>
-      math.min(size.width / (columns + 0.4) * 0.98, rowPitch * 1.7);
-
-  /// The bottom centre of plot [i]; every other row is shifted.
-  Offset plot(int i) {
-    final row = i ~/ columns;
-    final inRow = math.min(columns, _plots - row * columns);
-    final step = size.width / (columns + 0.4);
-    final shift = (row.isEven ? -0.12 : 0.12) * step;
-    final x = size.width / 2 + ((i % columns) - (inRow - 1) / 2) * step + shift;
-    return Offset(x, reefTop + (row + 1) * rowPitch + rowPitch * 0.2);
-  }
-}
-
-/// The Sleepsea itself: the station on the surface, the Bell on its chain,
-/// the divers and the reef with every pearl planted so far.
-class SeaScene extends ConsumerStatefulWidget {
+/// The sunken town (1.6.2): the reef grows on its terraces, the divers
+/// swim round the station's pier and the Bell hangs from its chain. The
+/// scenery's own spots say where each thing stands.
+class SeaScene extends ConsumerWidget {
   const SeaScene({
     super.key,
     required this.onBell,
     required this.onStation,
+    required this.onDiver,
     required this.onReef,
   });
 
-  final VoidCallback onBell;
-  final VoidCallback onStation;
-  final VoidCallback onReef;
+  final ValueChanged<Rect> onBell;
+  final ValueChanged<Rect> onStation;
+  final void Function(int berth, Rect at) onDiver;
+
+  /// The plot tapped, or the one nearest to the tap.
+  final void Function(int plot, Rect at) onReef;
+
+  /// How big the corals are: a young reef's few are bigger.
+  static double coralScale(int plots) => plots <= 8
+      ? 1.75
+      : plots <= 14
+      ? 1.55
+      : 1.38;
+
+  static const List<Color> _pearlGlow = [
+    Color(0xFFDDE8FF),
+    Color(0xFFFF9CCB),
+    Color(0xFF6FF0E2),
+    Color(0xFFFFC46B),
+    Color(0xFFB894FF),
+    Color(0xFFFFF0A8),
+  ];
+
+  /// The light a grown coral gives off: the colour of its pearls.
+  static Color? _glow(String pic) =>
+      pic == 'reef_empty' ? null : _pearlGlow[int.parse(pic.split('_')[1])];
+
+  /// The first [plots] places of the reef, on [v].
+  static List<(Offset, double)> places(SceneView v, int plots) => [
+    for (final s in v.spots('plots').take(plots))
+      (v.at(s), v.unit(s) * coralScale(plots)),
+  ];
 
   @override
-  ConsumerState<SeaScene> createState() => _SeaSceneState();
-}
-
-class _SeaSceneState extends ConsumerState<SeaScene>
-    with SingleTickerProviderStateMixin {
-  late final Ticker _ticker = createTicker(
-    (d) => _time.value = d.inMicroseconds / 1e6,
-  );
-
-  /// Seconds, for everything that sways. Only the painter and the small
-  /// moving parts listen, never the whole page.
-  final ValueNotifier<double> _time = ValueNotifier(0);
-
-  @override
-  void didChangeDependencies() {
-    super.didChangeDependencies();
-    final still = MediaQuery.maybeDisableAnimationsOf(context) ?? false;
-    if (still && _ticker.isActive) _ticker.stop();
-    if (!still && !_ticker.isActive) unawaited(_ticker.start());
-  }
-
-  @override
-  void dispose() {
-    _ticker.dispose();
-    _time.dispose();
-    super.dispose();
-  }
-
-  @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     // The tank and the clock change ten times a second; the reef doesn't.
-    final (plots, bell, layer, berths) = ref.watch(
+    final (plots, bell, berths) = ref.watch(
       gameProvider.select((m) {
         final s = SeaRules.of(m.game!);
         return (
           ReefPlot.of(s).map((p) => p.pic).join(','),
           bellLook(s),
-          s.reached,
           s.level(SeaUpgrade.berths),
         );
       }),
     );
     final pics = plots.split(',');
-    return LayoutBuilder(
-      builder: (context, box) {
-        final size = Size(box.maxWidth, box.maxHeight);
-        if (size.shortestSide < 40) return const SizedBox.shrink();
-        final l = SeaLayout(size, pics.length);
-        return ClipRect(
-          child: Stack(
-            clipBehavior: Clip.hardEdge,
-            children: [
-              Positioned.fill(
-                child: RepaintBoundary(
-                  child: CustomPaint(
-                    painter: ReefPainter(
-                      _time,
-                      surface: l.surface,
-                      deep: Color(Sleepsea.layers[layer].color),
-                    ),
-                  ),
+    return SceneryStage(
+      name: 'sleepsea',
+      focus: const Offset(0.5, 0.5),
+      air: SeaAirPainter.new,
+      over: SeaBubblePainter.new,
+      things: (v, time) {
+        final at = places(v, pics.length);
+        final order = [for (var i = 0; i < pics.length; i++) i]
+          ..sort((a, b) => at[a].$1.dy.compareTo(at[b].$1.dy));
+        final pier = v.at(v.spots('pier').first);
+        final u = v.size.width;
+        final bellH = u * 0.27;
+        final bellW = bellH * 306 / 450;
+        final bellX = u * 0.79;
+        return [
+          Positioned(
+            left: pier.dx - u * 0.13,
+            top: pier.dy - u * 0.20,
+            width: u * 0.27,
+            height: u * 0.27,
+            child: _Tap(
+              id: 'sea-station',
+              label: 'Driftlight Station',
+              onTap: onStation,
+              child: const SizedBox.expand(),
+            ),
+          ),
+          // The reef is one button: it finds the coral that was meant.
+          Positioned.fill(
+            top: at.map((p) => p.$1.dy - p.$2 * 1.2).reduce(math.min),
+            child: Builder(
+              builder: (context) => Semantics(
+                button: true,
+                label: tr('The reef'),
+                child: GestureDetector(
+                  key: const Key('sea-reef'),
+                  behavior: HitTestBehavior.opaque,
+                  onTapUp: (d) {
+                    final box = context.findRenderObject()! as RenderBox;
+                    final top = v.size.height - box.size.height;
+                    final p = d.localPosition + Offset(0, top);
+                    var best = 0;
+                    double far(int i) =>
+                        (at[i].$1 - Offset(0, at[i].$2 * 0.4) - p).distance;
+                    for (var i = 1; i < at.length; i++) {
+                      if (far(i) < far(best)) best = i;
+                    }
+                    final r = StandPic.box(
+                      pics[best],
+                      at[best].$1,
+                      at[best].$2,
+                    );
+                    onReef(
+                      best,
+                      box.localToGlobal(r.topLeft - Offset(0, top)) & r.size,
+                    );
+                  },
+                  child: const SizedBox.expand(),
                 ),
               ),
-              _at(
-                Offset(size.width * 0.96, l.reefTop + l.unit * 0.02),
-                l.unit * 0.13,
-                const SeaPicBox('sea_kelp'),
+            ),
+          ),
+          Positioned.fill(
+            child: IgnorePointer(
+              child: RepaintBoundary(
+                child: Stack(
+                  children: [
+                    for (final i in order) ...[
+                      if (_glow(pics[i]) case final c?)
+                        Positioned.fromRect(
+                          rect: Rect.fromCenter(
+                            center: at[i].$1 - Offset(0, at[i].$2 * 0.4),
+                            width: at[i].$2 * 1.9,
+                            height: at[i].$2 * 1.7,
+                          ),
+                          child: DecoratedBox(
+                            decoration: BoxDecoration(
+                              gradient: RadialGradient(
+                                colors: [
+                                  c.withValues(alpha: 0.42),
+                                  c.withValues(alpha: 0),
+                                ],
+                              ),
+                            ),
+                          ),
+                        ),
+                      StandPic(pics[i], foot: at[i].$1, scale: at[i].$2),
+                    ],
+                  ],
+                ),
               ),
-              // The reef, back to front.
-              Positioned.fill(
-                child: Semantics(
-                  button: true,
-                  label: tr('The reef'),
-                  child: GestureDetector(
-                    key: const Key('sea-reef'),
-                    behavior: HitTestBehavior.opaque,
-                    onTap: widget.onReef,
-                    child: RepaintBoundary(
-                      child: Stack(
-                        clipBehavior: Clip.none,
-                        children: [
-                          for (var i = 0; i < pics.length; i++)
-                            _at(l.plot(i), l.plotWidth, SeaPicBox(pics[i])),
-                        ],
+            ),
+          ),
+          for (var i = 0; i < berths; i++)
+            Positioned(
+              left: u * (0.17 + 0.145 * i),
+              top: v.size.height * (0.285 + (i.isOdd ? 0.045 : 0)),
+              child: Bob(
+                time: time,
+                phase: 1.1 * i,
+                sway: 6,
+                reach: 5,
+                child: _Diver(
+                  berth: i,
+                  width: math.max(48, u * 0.105),
+                  onTap: (r) => onDiver(i, r),
+                ),
+              ),
+            ),
+          Positioned(
+            left: bellX - bellW / 2,
+            top: v.size.height * 0.225,
+            child: Bob(
+              time: time,
+              phase: 0.4,
+              sway: 5,
+              child: _Tap(
+                id: 'sea-bell',
+                label: 'Nautilus Bell',
+                onTap: onBell,
+                child: Stack(
+                  clipBehavior: Clip.none,
+                  children: [
+                    Positioned(
+                      left: bellW / 2 - 1.5,
+                      bottom: bellH * 0.93,
+                      width: 3,
+                      height: v.size.height * 0.3,
+                      child: const ColoredBox(color: Color(0xFF6E5A8E)),
+                    ),
+                    Positioned(
+                      left: -bellW * 0.35,
+                      top: bellH * 0.1,
+                      width: bellW * 1.7,
+                      height: bellH,
+                      child: const DecoratedBox(
+                        decoration: BoxDecoration(
+                          gradient: RadialGradient(
+                            colors: [Color(0x59FFD98A), Color(0x00FFD98A)],
+                          ),
+                        ),
                       ),
                     ),
-                  ),
+                    IslandPic('nautilus_bell_$bell', height: bellH),
+                  ],
                 ),
               ),
-              _station(l),
-              _bell(l, bell),
-              if (berths > 0) _divers(l, berths),
-            ],
+            ),
           ),
-        );
+        ];
       },
     );
   }
+}
 
-  /// [child] with the middle of its bottom edge at [foot].
-  Widget _at(Offset foot, double width, Widget child) => Positioned(
-    left: foot.dx - width / 2,
-    top: foot.dy - width * 1.6,
-    width: width,
-    height: width * 1.6,
-    child: child,
+/// A thing in the scene that can be tapped; it says where it is.
+class _Tap extends StatelessWidget {
+  const _Tap({
+    required this.id,
+    required this.label,
+    required this.onTap,
+    required this.child,
+  });
+
+  final String id;
+  final String label;
+  final ValueChanged<Rect> onTap;
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) => Semantics(
+    button: true,
+    label: tr(label),
+    child: GestureDetector(
+      key: Key(id),
+      behavior: HitTestBehavior.opaque,
+      onTap: () => onTap(globalRect(context)),
+      child: child,
+    ),
   );
-
-  Widget _station(SeaLayout l) {
-    // Its whole tower fits above, its foot stands in the waves.
-    final w = math.min(l.unit * 0.40, l.surface / 0.92);
-    return Positioned(
-      left: l.size.width * 0.02,
-      top: l.surface - w * 0.92,
-      child: Semantics(
-        button: true,
-        label: tr('Driftlight Station'),
-        child: GestureDetector(
-          key: const Key('sea-station'),
-          behavior: HitTestBehavior.opaque,
-          onTap: widget.onStation,
-          child: SeaPic('drift_station', width: w),
-        ),
-      ),
-    );
-  }
-
-  Widget _bell(SeaLayout l, int look) {
-    final h = l.unit * 0.30;
-    return Positioned(
-      right: l.size.width * 0.08,
-      top: l.surface + l.unit * 0.02,
-      child: _Sway(
-        time: _time,
-        phase: 0.4,
-        child: Semantics(
-          button: true,
-          label: tr('Nautilus Bell'),
-          child: GestureDetector(
-            key: const Key('sea-bell'),
-            behavior: HitTestBehavior.opaque,
-            onTap: widget.onBell,
-            child: IslandPic('nautilus_bell_$look', height: h),
-          ),
-        ),
-      ),
-    );
-  }
-
-  Widget _divers(SeaLayout l, int berths) {
-    final w = l.unit * 0.13;
-    return Positioned(
-      left: l.size.width * 0.03,
-      top: l.surface + l.unit * 0.11,
-      child: Row(
-        children: [
-          for (var i = 0; i < berths; i++)
-            _Sway(
-              time: _time,
-              phase: 1.1 * i,
-              child: _Diver(berth: i, width: w, onTap: widget.onStation),
-            ),
-        ],
-      ),
-    );
-  }
 }
 
 /// The Bell grows with its upgrades: rivets, a bigger window, twin lamps.
@@ -281,26 +305,12 @@ int bellLook(SeaState s) {
       : 3;
 }
 
-/// Stretches a [SeaPic] over the box it is given.
-class SeaPicBox extends StatelessWidget {
-  const SeaPicBox(this.name, {super.key});
-  final String name;
-
-  @override
-  Widget build(BuildContext context) => LayoutBuilder(
-    builder: (_, box) => Align(
-      alignment: Alignment.bottomCenter,
-      child: SeaPic(name, width: box.maxWidth),
-    ),
-  );
-}
-
 class _Diver extends ConsumerWidget {
   const _Diver({required this.berth, required this.width, required this.onTap});
 
   final int berth;
   final double width;
-  final VoidCallback onTap;
+  final ValueChanged<Rect> onTap;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -326,7 +336,7 @@ class _Diver extends ConsumerWidget {
       child: GestureDetector(
         key: Key('sea-diver-$berth'),
         behavior: HitTestBehavior.opaque,
-        onTap: onTap,
+        onTap: () => onTap(globalRect(context)),
         child: SizedBox(
           width: math.max(48, width * 1.15),
           child: Column(
@@ -368,147 +378,142 @@ class _Diver extends ConsumerWidget {
   }
 }
 
-/// Bobs [child] gently in the water.
-class _Sway extends StatelessWidget {
-  const _Sway({required this.time, required this.phase, required this.child});
+/// Light from the surface and far fish, behind the town.
+class SeaAirPainter extends CustomPainter {
+  SeaAirPainter(this.time) : super(repaint: time);
 
   final ValueNotifier<double> time;
-  final double phase;
-  final Widget child;
-
-  @override
-  Widget build(BuildContext context) => ValueListenableBuilder<double>(
-    valueListenable: time,
-    child: RepaintBoundary(child: child),
-    builder: (_, t, child) => Transform.translate(
-      offset: Offset(
-        math.sin(t * 0.8 + phase) * 4,
-        math.sin(t * 1.2 + phase * 2) * 5,
-      ),
-      child: child,
-    ),
-  );
-}
-
-/// The water: a starry strip of night above, light rays, bubbles and the
-/// sand the reef grows on.
-class ReefPainter extends CustomPainter {
-  ReefPainter(this.time, {required this.surface, required this.deep})
-    : super(repaint: time);
-
-  final ValueNotifier<double> time;
-  final double surface;
-
-  /// The colour of the deepest layer reached.
-  final Color deep;
-
-  static const Color _top = Color(0xFF2F8FB8);
 
   @override
   void paint(Canvas canvas, Size size) {
     final t = time.value;
     final w = size.width;
     final h = size.height;
-    // Night above the waves.
-    final p = Paint();
-    for (var i = 0; i < 18; i++) {
-      final a = 0.4 + 0.4 * math.sin(t * 1.3 + i * 1.7);
-      p.color = Palette.windowGlow.withValues(alpha: a);
-      canvas.drawCircle(
-        Offset(
-          Seeded.unit(16, i, 1) * w,
-          Seeded.unit(16, i, 2) * surface * 0.9,
-        ),
-        1.1 + Seeded.unit(16, i, 3),
-        p,
-      );
-    }
-    final water = Path()..moveTo(0, surface);
-    // Counted in steps: adding up w / 24 can stop one short of the edge.
-    for (var i = 0; i <= 24; i++) {
-      final x = w * i / 24;
-      water.lineTo(x, surface + math.sin(x / w * 14 + t * 1.1) * 3);
-    }
-    water
-      ..lineTo(w, h)
-      ..lineTo(0, h)
-      ..close();
-    canvas.drawPath(
-      water,
-      Paint()
-        ..shader = LinearGradient(
-          begin: Alignment.topCenter,
-          end: Alignment.bottomCenter,
-          colors: [
-            _top,
-            Color.lerp(_top, deep, 0.75)!,
-            Color.lerp(deep, Palette.skyTop, 0.35)!,
-          ],
-          stops: const [0, 0.45, 1],
-        ).createShader(Rect.fromLTRB(0, surface, w, h)),
-    );
-    // A rectangle, not the wavy line: a clip that changes shape on every
-    // frame is slow.
-    canvas
-      ..save()
-      ..clipRect(Rect.fromLTRB(0, surface, w, h));
     // Rays that lean and breathe.
-    for (var i = 0; i < 4; i++) {
-      final x = w * (0.12 + i * 0.26) + math.sin(t * 0.25 + i) * 14;
-      final wide = w * (0.07 + 0.03 * i % 2);
+    for (var i = 0; i < 5; i++) {
+      final x = w * (0.02 + i * 0.23) + math.sin(t * 0.23 + i * 1.7) * 18;
+      final wide = w * (0.06 + 0.035 * (i % 3));
       final ray = Path()
-        ..moveTo(x, surface)
-        ..lineTo(x + wide, surface)
-        ..lineTo(x + wide * 2.6 - w * 0.12, h * 0.85)
-        ..lineTo(x - w * 0.14, h * 0.85)
+        ..moveTo(x, -4)
+        ..lineTo(x + wide, -4)
+        ..lineTo(x + wide * 2.8 - w * 0.10, h * 0.72)
+        ..lineTo(x - w * 0.16, h * 0.72)
         ..close();
       canvas.drawPath(
         ray,
         Paint()
+          ..blendMode = BlendMode.plus
           ..shader = LinearGradient(
             begin: Alignment.topCenter,
             end: Alignment.bottomCenter,
             colors: [
-              Colors.white.withValues(
-                alpha: 0.09 + 0.04 * math.sin(t * 0.6 + i * 2),
-              ),
-              Colors.white.withValues(alpha: 0),
+              const Color(0xFFBFF6FF)
+                  .withValues(alpha: 0.15 + 0.07 * math.sin(t * 0.55 + i * 2)),
+              const Color(0x00BFF6FF),
             ],
-          ).createShader(Rect.fromLTRB(0, surface, w, h * 0.85)),
+          ).createShader(Rect.fromLTWH(0, 0, w, h * 0.72)),
       );
     }
-    // The sand, in two soft hills.
-    for (final (y, c) in [
-      (0.53, Color.lerp(deep, const Color(0xFF6E7FC8), 0.45)!),
-      (0.69, Color.lerp(deep, const Color(0xFF8C97DA), 0.5)!),
-    ]) {
-      final hill = Path()..moveTo(0, h * (y + 0.03));
-      hill
-        ..quadraticBezierTo(w * 0.3, h * (y - 0.03), w * 0.6, h * (y + 0.02))
-        ..quadraticBezierTo(w * 0.85, h * (y + 0.05), w, h * y)
-        ..lineTo(w, h)
-        ..lineTo(0, h)
-        ..close();
-      canvas.drawPath(hill, Paint()..color = c.withValues(alpha: 0.75));
+    // Two small schools cross the bay, far away.
+    final p = Paint()..color = const Color(0x7FD8F6FF);
+    for (var k = 0; k < 2; k++) {
+      final part = (t / (34 + k * 13) + k * 0.45) % 1;
+      final right = k.isEven;
+      final x0 = w * (right ? part * 1.5 - 0.25 : 1.25 - part * 1.5);
+      final y0 = h * (0.17 + k * 0.13) + math.sin(t * 0.4 + k) * 9;
+      for (var i = 0; i < 9; i++) {
+        final x = x0 + (Seeded.unit(31, i, k) - 0.5) * 78;
+        final y =
+            y0 +
+            (Seeded.unit(32, i, k) - 0.5) * 34 +
+            math.sin(t * 2.2 + i) * 1.6;
+        final len = 3.2 + Seeded.unit(33, i, k) * 2.4;
+        final d = right ? 1.0 : -1.0;
+        canvas
+          ..drawOval(
+            Rect.fromCenter(center: Offset(x, y), width: len * 2, height: len),
+            p,
+          )
+          ..drawPath(
+            Path()
+              ..moveTo(x - d * len * 0.8, y)
+              ..lineTo(x - d * len * 1.8, y - len * 0.55)
+              ..lineTo(x - d * len * 1.8, y + len * 0.55)
+              ..close(),
+            p,
+          );
+      }
     }
-    // Bubbles.
-    for (var i = 0; i < 16; i++) {
-      final speed = 0.03 + 0.04 * Seeded.unit(9, i, 1);
-      final up = (Seeded.unit(9, i, 2) + t * speed) % 1;
-      final y = h - up * (h - surface);
-      final x = Seeded.unit(9, i, 3) * w + math.sin(t + i) * 6 * (0.5 + up);
-      canvas.drawCircle(
-        Offset(x, y),
-        1.5 + 3 * Seeded.unit(9, i, 4),
-        p..color = Colors.white.withValues(alpha: 0.28 * (1 - up) + 0.06),
-      );
-    }
-    canvas.restore();
   }
 
   @override
-  bool shouldRepaint(ReefPainter old) =>
-      old.surface != surface || old.deep != deep;
+  bool shouldRepaint(SeaAirPainter old) => old.time != time;
+}
+
+/// Bubbles on their way up, and motes that glow over the reef.
+class SeaBubblePainter extends CustomPainter {
+  SeaBubblePainter(this.time) : super(repaint: time);
+
+  final ValueNotifier<double> time;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final t = time.value;
+    final w = size.width;
+    final h = size.height;
+    final fill = Paint();
+    final rim = Paint()
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = 1.1;
+    for (var i = 0; i < 18; i++) {
+      final up =
+          (Seeded.unit(9, i, 2) + t * (0.025 + 0.035 * Seeded.unit(9, i, 1))) %
+          1;
+      final r = 1.6 + 4.2 * Seeded.unit(9, i, 4) * Seeded.unit(9, i, 5);
+      final c = Offset(
+        Seeded.unit(9, i, 3) * w + math.sin(t * 0.9 + i) * 7 * (0.4 + up),
+        h * (1 - up),
+      );
+      final a = math.min(1, up * 6) * (1 - up);
+      canvas
+        ..drawCircle(
+          c,
+          r,
+          fill..color = Colors.white.withValues(alpha: 0.10 * a),
+        )
+        ..drawCircle(
+          c,
+          r,
+          rim..color = const Color(0xFFD6FAFF).withValues(alpha: 0.65 * a),
+        )
+        ..drawCircle(
+          c - Offset(r * 0.35, r * 0.4),
+          r * 0.22,
+          fill..color = Colors.white.withValues(alpha: 0.9 * a),
+        );
+    }
+    for (var i = 0; i < 14; i++) {
+      final a = 0.25 + 0.75 * math.sin(t * 0.8 + i * 1.9).abs();
+      final c = Offset(
+        Seeded.unit(11, i, 1) * w + math.sin(t * 0.3 + i) * 16,
+        h * (0.45 + 0.42 * Seeded.unit(11, i, 2)) + math.cos(t * 0.4 + i) * 10,
+      );
+      canvas
+        ..drawCircle(
+          c,
+          5,
+          fill..color = const Color(0xFF7FF3E4).withValues(alpha: 0.13 * a),
+        )
+        ..drawCircle(
+          c,
+          1.5,
+          fill..color = const Color(0xFFD9FFF8).withValues(alpha: 0.8 * a),
+        );
+    }
+  }
+
+  @override
+  bool shouldRepaint(SeaBubblePainter old) => old.time != time;
 }
 
 /// The reef's deepglow, waiting: a tap banks it.
@@ -545,7 +550,16 @@ class CollectPill extends ConsumerWidget {
       child: GestureDetector(
         key: const Key('sea-collect'),
         behavior: HitTestBehavior.opaque,
-        onTap: on ? ref.read(gameProvider.notifier).collectReef : null,
+        onTap: !on
+            ? null
+            : () {
+                flyToCounter(
+                  context,
+                  icon: 'cur_deepglow',
+                  from: globalRect(context).center,
+                );
+                ref.read(gameProvider.notifier).collectReef();
+              },
         child: Container(
           constraints: const BoxConstraints(minHeight: 48),
           clipBehavior: Clip.antiAlias,

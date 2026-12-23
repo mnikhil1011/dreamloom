@@ -5,6 +5,7 @@ import 'package:dreamloom/game/model/game_state.dart';
 import 'package:dreamloom/game/model/garden_state.dart';
 import 'package:dreamloom/services/save_service.dart';
 import 'package:dreamloom/ui/islands/garden/garden_scene.dart';
+import 'package:dreamloom/ui/islands/scene/scenery.dart';
 import 'package:dreamloom/ui/islands/island_ride.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
@@ -253,18 +254,21 @@ void main() {
     expect(GardenRules.of(loaded), garden(h));
   });
 
-  test('beds always fit or scroll, and are never too small to tap', () {
+  test('beds stand in the picture, big enough to tap', () {
     for (final size in const [
-      Size(308, 120),
-      Size(348, 330),
-      Size(400, 420),
-      Size(700, 700),
-      Size(700, 120),
+      Size(320, 570),
+      Size(360, 740),
+      Size(360, 800),
+      Size(411, 860),
+      Size(860, 400),
     ]) {
+      final v = SceneView('stargarden', size, aspect: 0.6);
       for (var n = 4; n <= 24; n += 2) {
-        final g = BedGrid(size, n);
-        expect(g.cell, greaterThanOrEqualTo(BedGrid.minCell));
-        expect(g.columns * g.cell, lessThanOrEqualTo(size.width + 0.01));
+        for (var i = 0; i < n; i++) {
+          final r = GardenSceneState.bedBox(v, i, n);
+          expect(r.shortestSide, greaterThanOrEqualTo(48));
+          expect((Offset.zero & v.size).contains(r.center), isTrue);
+        }
       }
     }
   });
@@ -373,8 +377,12 @@ void main() {
           await look('garden-nav-garden', 'garden');
           await look('garden-nav-ondo', 'ondo');
           await look('garden-week', 'week');
-          await tester.ensureVisible(key('plot-7'));
-          await h.settle(tester, frames: 4);
+          if (hgt < 500) {
+            // Lying down, the garden is pulled into sight.
+            final at = tester.getCenter(key('plot-7')).dy;
+            await tester.dragFrom(Offset(w / 2, 130), Offset(0, 130 - at));
+            await h.settle(tester, frames: 4);
+          }
           await look('plot-7', 'plot');
           await tester.tap(key('garden-nav-cross'));
           await h.settle(tester, frames: 10);

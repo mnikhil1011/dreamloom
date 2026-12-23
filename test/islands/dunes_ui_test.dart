@@ -55,6 +55,10 @@ void main() {
     await h.settle(tester, frames: 6);
   }
 
+  /// Between the counters above and the buttons below.
+  Future<void> bring(WidgetTester tester, String what) =>
+      Scrollable.ensureVisible(tester.element(key(what)), alignment: 0.6);
+
   /// Lying down, only a part of an oasis may be in sight.
   Future<void> tapSeen(WidgetTester tester, String what) => tester.tapAt(
     tester
@@ -172,7 +176,7 @@ void main() {
   testWidgets('a new oasis is opened from its card', (tester) async {
     final h = await open(tester, dunesMid);
     final stars = h.game.stars;
-    await tester.ensureVisible(key('oasis-7'));
+    await bring(tester, 'oasis-7');
     await h.settle(tester);
     await h.tap(tester, 'oasis-7');
     await h.settle(tester);
@@ -182,7 +186,7 @@ void main() {
     expect(dunes(h).opened, contains(7));
     expect(h.game.stars, stars + 1);
     // One past the stars' reach says what it takes.
-    await tester.ensureVisible(key('oasis-15'));
+    await bring(tester, 'oasis-15');
     await h.settle(tester);
     await h.tap(tester, 'oasis-15');
     await h.settle(tester);
@@ -482,12 +486,12 @@ void main() {
           for (final s in ['market', 'yard', 'glass', 'sleep', 'grain']) {
             await look(s);
           }
-          await tester.ensureVisible(key('oasis-2'));
+          await bring(tester, 'oasis-2');
           await h.settle(tester, frames: 4);
           await tester.tap(key('oasis-2'));
           await h.settle(tester, frames: 10);
           await scan(tester, 'planner');
-          await tester.ensureVisible(key('oasis-1'));
+          await bring(tester, 'oasis-1');
           await h.settle(tester, frames: 4);
           await tapSeen(tester, 'oasis-1');
           await h.settle(tester, frames: 10);
@@ -495,7 +499,7 @@ void main() {
           await tester.tap(key('plan-send'));
           await h.settle(tester, frames: 10);
           expect(dunes(h).handTrips, 61);
-          await tester.ensureVisible(key('oasis-7'));
+          await bring(tester, 'oasis-7');
           await h.settle(tester, frames: 4);
           await tapSeen(tester, 'oasis-7');
           await h.settle(tester, frames: 10);

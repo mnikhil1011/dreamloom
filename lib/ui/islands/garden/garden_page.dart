@@ -5,6 +5,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../../app/game_controller.dart';
 import '../../../app/theme.dart';
+import '../../../config/islands.dart';
 import '../../../config/stargarden.dart';
 import '../../../core/number_format.dart';
 import '../../../game/engine/garden_goals.dart';
@@ -15,7 +16,6 @@ import '../../widgets/common.dart';
 import '../../widgets/pulse.dart';
 import '../../widgets/txt.dart';
 import '../island_parts.dart';
-import '../world_map.dart';
 import 'garden_parts.dart';
 import 'garden_scene.dart';
 import 'garden_sheets.dart';
@@ -40,73 +40,7 @@ class _GardenPageState extends ConsumerState<GardenPage> {
       unawaited(showGameSheet<void>(context, (_) => sheet));
 
   @override
-  Widget build(BuildContext context) => Column(
-    key: const Key('garden-page'),
-    children: [
-      ReadableWidth(
-        child: ShrinkToFit(
-          maxFraction: 0.24,
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              _Money(onWeek: () => _sheet(const WeekSheet())),
-              const _GoalStrip(),
-            ],
-          ),
-        ),
-      ),
-      Expanded(
-        child: ReadableWidth(
-          child: GardenScene(
-            key: _scene,
-            onPlot: (i) => _sheet(PlotSheet(plot: i)),
-            onGarden: () => _sheet(const GardenSheet()),
-            onCross: () => _sheet(const PollinatorSheet()),
-            onOndo: () => _sheet(const OndoSheet()),
-            onSky: () => _sheet(const NightSkySheet()),
-          ),
-        ),
-      ),
-      ReadableWidth(
-        child: ShrinkToFit(
-          maxFraction: 0.5,
-          child: Padding(
-            padding: const EdgeInsets.fromLTRB(10, 6, 10, 8),
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                Row(
-                  children: [
-                    Expanded(
-                      child: _MainButton(
-                        onPlant: (i) => _sheet(PlotSheet(plot: i, fill: true)),
-                        onDust: (d) => _scene.currentState?.earned(d),
-                      ),
-                    ),
-                    const SizedBox(width: 8),
-                    const Padding(
-                      padding: EdgeInsets.only(right: 8),
-                      child: IslandsButton(),
-                    ),
-                  ],
-                ),
-                const SizedBox(height: 8),
-                _Nav(open: _sheet),
-              ],
-            ),
-          ),
-        ),
-      ),
-    ],
-  );
-}
-
-class _Money extends ConsumerWidget {
-  const _Money({required this.onWeek});
-  final VoidCallback onWeek;
-
-  @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  Widget build(BuildContext context) {
     final c = ref.read(gameProvider.notifier);
     final (dust, fruit, week, falling) = ref.watch(
       gameProvider.select((m) {
@@ -119,8 +53,10 @@ class _Money extends ConsumerWidget {
         );
       }),
     );
-    return MoneyRow(
-      children: [
+    return IslandFrame(
+      key: const Key('garden-page'),
+      id: IslandId.stargarden,
+      money: [
         MoneyChip(
           key: const Key('garden-dust'),
           icon: 'cur_stardust',
@@ -139,8 +75,25 @@ class _Money extends ConsumerWidget {
           key: const Key('garden-week'),
           color: falling ? Palette.moonGold : gardenPink,
           text: falling ? 'Falling stars!' : Stargarden.seasonNames[week.index],
-          onTap: onWeek,
+          onTap: () => _sheet(const WeekSheet()),
         ),
+      ],
+      goal: const _GoalStrip(),
+      scene: GardenScene(
+        key: _scene,
+        onPlot: (i) => _sheet(PlotSheet(plot: i)),
+        onGarden: () => _sheet(const GardenSheet()),
+        onCross: () => _sheet(const PollinatorSheet()),
+        onOndo: () => _sheet(const OndoSheet()),
+        onSky: () => _sheet(const NightSkySheet()),
+      ),
+      bottom: [
+        _MainButton(
+          onPlant: (i) => _sheet(PlotSheet(plot: i, fill: true)),
+          onDust: (d) => _scene.currentState?.earned(d),
+        ),
+        const SizedBox(height: 8),
+        _Nav(open: _sheet),
       ],
     );
   }
@@ -274,42 +227,37 @@ class _Nav extends ConsumerWidget {
     );
     return IslandNav(
       island: 'garden',
+      accent: gardenPink,
       items: [
         NavItem(
           'cross',
           'Pollinate',
-          Icons.local_florist_rounded,
+          'pollinator',
           cross,
           () => open(const PollinatorSheet()),
         ),
         NavItem(
           'book',
           'Starbook',
-          Icons.auto_stories_rounded,
+          'star_9',
           0,
           () => open(const StarbookSheet()),
         ),
         NavItem(
           'sky',
           'Sky',
-          Icons.auto_awesome_rounded,
+          'falling_star',
           sky,
           () => open(const NightSkySheet()),
         ),
         NavItem(
           'garden',
           'Garden',
-          Icons.yard_rounded,
+          'greenhouse_0',
           garden,
           () => open(const GardenSheet()),
         ),
-        NavItem(
-          'ondo',
-          'Ondo',
-          Icons.air_rounded,
-          ondo,
-          () => open(const OndoSheet()),
-        ),
+        NavItem('ondo', 'Ondo', 'ondo', ondo, () => open(const OndoSheet())),
       ],
     );
   }

@@ -14,6 +14,7 @@ import '../widgets/content_widgets.dart';
 import '../widgets/txt.dart';
 import 'island_ride.dart';
 import 'island_art.dart';
+import 'island_parts.dart';
 import 'island_status.dart';
 import 'travel.dart';
 
@@ -309,6 +310,34 @@ class IslandsButton extends ConsumerWidget {
             ),
           ),
         ),
+      ),
+    );
+  }
+}
+
+/// The way to the other islands at the end of an island's bottom bar.
+class IslandsDockButton extends ConsumerWidget {
+  const IslandsDockButton({super.key});
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final c = ref.read(gameProvider.notifier);
+    final (shows, ready) = ref.watch(
+      gameProvider.select((m) {
+        final g = m.game!;
+        return IslandRules.buttonShows(g)
+            ? (true, PlaceStatus.elsewhere(g, c.now))
+            : (false, 0);
+      }),
+    );
+    if (!shows) return const SizedBox.shrink();
+    return Expanded(
+      child: DockButton(
+        key: const Key('islands-button'),
+        label: 'Islands',
+        count: ready,
+        onTap: () => unawaited(WorldMapPage.open(context)),
+        picture: const IslandPic('dream_boat', height: 40),
       ),
     );
   }

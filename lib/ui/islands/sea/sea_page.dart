@@ -6,19 +6,21 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../../app/game_controller.dart';
 import '../../../app/theme.dart';
+import '../../../config/islands.dart';
 import '../../../config/sleepsea.dart';
 import '../../../core/number_format.dart';
 import '../../../game/engine/sea_goals.dart';
 import '../../../game/engine/sleepsea.dart';
 import '../../home/resources.dart';
+import '../../widgets/bubble.dart';
 import '../../widgets/common.dart';
-import '../../widgets/content_widgets.dart';
 import '../../widgets/pulse.dart';
 import '../../widgets/txt.dart';
 import '../island_art.dart';
-import '../world_map.dart';
+import '../island_parts.dart';
 import 'dive_screen.dart';
 import 'haul_view.dart';
+import 'sea_bubbles.dart';
 import 'sea_finds.dart';
 import 'sea_parts.dart';
 import 'sea_scene.dart';
@@ -67,6 +69,30 @@ class _SeaPageState extends ConsumerState<SeaPage> {
     if (layer != null && mounted) setState(() => _layer = layer);
   }
 
+  void _sheet(Widget sheet) =>
+      unawaited(showGameSheet<void>(context, (_) => sheet));
+
+  void _diver(int berth, Rect at) {
+    final c = ref.read(gameProvider.notifier);
+    // Back with a haul: one tap unpacks it.
+    if (SeaRules.tripBack(SeaRules.of(c.game), berth, c.now)) {
+      final haul = c.unpackDiver(berth);
+      if (haul != null) {
+        unawaited(
+          showHaul(
+            context,
+            haul,
+            title: tr('{0} is back', [Sleepsea.crew[berth].name]),
+          ),
+        );
+      }
+      return;
+    }
+    unawaited(
+      showBubble<void>(context, at: at, builder: (_) => DiverBubble(berth)),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     final deepest = ref.watch(
@@ -75,168 +101,63 @@ class _SeaPageState extends ConsumerState<SeaPage> {
     final layer = _layer == Sleepsea.starlitLayer
         ? Sleepsea.starlitLayer
         : math.min(_layer ?? deepest, deepest);
-    return Column(
-      key: const Key('sea-page'),
-      children: [
-        const ReadableWidth(
-          child: ShrinkToFit(
-            maxFraction: 0.24,
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              children: [_Money(), _GoalStrip()],
-            ),
-          ),
-        ),
-        Expanded(
-          child: ReadableWidth(
-            child: SeaScene(
-              onBell: () => unawaited(
-                showGameSheet<void>(context, (_) => const BellSheet()),
-              ),
-              onStation: () => unawaited(
-                showGameSheet<void>(context, (_) => const StationSheet()),
-              ),
-              onReef: () => unawaited(
-                showGameSheet<void>(context, (_) => const ReefSheet()),
-              ),
-            ),
-          ),
-        ),
-        ReadableWidth(
-          // On its side with huge text the controls shrink to fit.
-          child: ShrinkToFit(
-            maxFraction: 0.56,
-            child: Padding(
-              padding: const EdgeInsets.fromLTRB(10, 6, 10, 8),
-              child: Column(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  const Row(
-                    children: [
-                      Expanded(
-                        child: Align(
-                          alignment: Alignment.centerLeft,
-                          child: CollectPill(),
-                        ),
-                      ),
-                      SizedBox(width: 8),
-                      Padding(
-                        // Room for its badge with large text.
-                        padding: EdgeInsets.only(right: 8),
-                        child: IslandsButton(),
-                      ),
-                    ],
-                  ),
-                  const SizedBox(height: 8),
-                  _DiveBar(
-                    layer: layer,
-                    canPick: deepest > 0,
-                    onDive: () => unawaited(_dive(layer)),
-                    onPick: () => unawaited(_pickLayer(layer)),
-                  ),
-                  const SizedBox(height: 6),
-                  const _SeaNav(),
-                ],
-              ),
-            ),
-          ),
-        ),
-      ],
-    );
-  }
-}
-
-/// Deepglow, pearls in the bag and the rank; a tap explains each.
-class _Money extends ConsumerWidget {
-  const _Money();
-
-  @override
-  Widget build(BuildContext context, WidgetRef ref) {
     final (glow, pearls, rank) = ref.watch(
       gameProvider.select((m) {
         final s = SeaRules.of(m.game!);
         return (formatNumber(s.deepglow), s.bagCount, SeaRules.rank(s));
       }),
     );
-    Widget chip(
-      Key key,
-      String icon,
-      String text,
-      String say,
-      VoidCallback f,
-    ) => Semantics(
-      button: true,
-      label: say,
-      excludeSemantics: true,
-      child: InkWell(
-        key: key,
-        onTap: f,
-        borderRadius: BorderRadius.circular(14),
-        child: ConstrainedBox(
-          constraints: const BoxConstraints(minHeight: 48, minWidth: 48),
-          child: Row(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              GameIcon(icon, size: 24),
-              const SizedBox(width: 5),
-              Txt(text, style: baloo(17, weight: 800).tabular),
-            ],
+    return IslandFrame(
+      key: const Key('sea-page'),
+      id: IslandId.sleepsea,
+      money: [
+        MoneyChip(
+          key: const Key('sea-glow'),
+          icon: 'cur_deepglow',
+          text: glow,
+          say: tr('{0} deepglow', [glow]),
+          onTap: () => ResourceSheet.open(context, Resource.deepglow),
+        ),
+        MoneyChip(
+          key: const Key('sea-pearls'),
+          icon: 'cur_pearl',
+          text: '$pearls',
+          say: tr('{0} pearls in the bag', [pearls]),
+          onTap: () => ResourceSheet.open(context, Resource.pearls),
+        ),
+        InfoChip(
+          key: const Key('sea-rank'),
+          text: tr('Rank {0}', [rank]),
+          onTap: () => _sheet(const RankCard()),
+        ),
+      ],
+      goal: const _GoalStrip(),
+      scene: SeaScene(
+        onBell: (_) => _sheet(const BellSheet()),
+        onStation: (_) => _sheet(const StationSheet()),
+        onDiver: _diver,
+        onReef: (plot, at) => unawaited(
+          showBubble<void>(
+            context,
+            at: at,
+            builder: (_) =>
+                ReefBubble(plot, onMore: () => _sheet(const ReefSheet())),
           ),
         ),
       ),
-    );
-    return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: 14),
-      child: FittedBox(
-        fit: BoxFit.scaleDown,
-        alignment: Alignment.centerLeft,
-        child: Row(
-          mainAxisAlignment: MainAxisAlignment.start,
-          children: [
-            chip(
-              const Key('sea-glow'),
-              'cur_deepglow',
-              glow,
-              tr('{0} deepglow', [glow]),
-              () => ResourceSheet.open(context, Resource.deepglow),
-            ),
-            const SizedBox(width: 16),
-            chip(
-              const Key('sea-pearls'),
-              'cur_pearl',
-              '$pearls',
-              tr('{0} pearls in the bag', [pearls]),
-              () => ResourceSheet.open(context, Resource.pearls),
-            ),
-            const SizedBox(width: 16),
-            InkWell(
-              key: const Key('sea-rank'),
-              onTap: () =>
-                  showGameSheet<void>(context, (_) => const RankCard()),
-              borderRadius: BorderRadius.circular(14),
-              child: Container(
-                constraints: const BoxConstraints(minHeight: 48),
-                alignment: Alignment.center,
-                child: Container(
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: 10,
-                    vertical: 3,
-                  ),
-                  decoration: BoxDecoration(
-                    color: const Color(0x9917143E),
-                    borderRadius: BorderRadius.circular(12),
-                    border: Border.all(color: Palette.moonGold),
-                  ),
-                  child: Txt(
-                    tr('Rank {0}', [rank]),
-                    style: baloo(14, weight: 800, color: Palette.moonGold),
-                  ),
-                ),
-              ),
-            ),
-          ],
+      bottomShare: 0.56,
+      bottom: [
+        const Align(alignment: Alignment.centerLeft, child: CollectPill()),
+        const SizedBox(height: 6),
+        _DiveBar(
+          layer: layer,
+          canPick: deepest > 0,
+          onDive: () => unawaited(_dive(layer)),
+          onPick: () => unawaited(_pickLayer(layer)),
         ),
-      ),
+        const SizedBox(height: 8),
+        const _SeaNav(),
+      ],
     );
   }
 }
@@ -256,67 +177,20 @@ class _GoalStrip extends ConsumerWidget {
     if (index >= SeaGoals.all.length) return const SizedBox.shrink();
     final goal = SeaGoals.all[index];
     final s = SeaRules.of(ref.read(gameProvider).game!);
-    return Padding(
-      padding: const EdgeInsets.fromLTRB(10, 0, 10, 6),
-      child: Container(
-        key: const Key('sea-goal'),
-        padding: const EdgeInsets.fromLTRB(6, 4, 8, 4),
-        decoration: BoxDecoration(
-          color: const Color(0xD917143E),
-          borderRadius: BorderRadius.circular(18),
-          border: Border.all(
-            color: ready ? Palette.moonGold : const Color(0x553FD8CC),
-          ),
-        ),
-        child: Row(
-          children: [
-            const IslandPic('mossback', height: 46),
-            const SizedBox(width: 8),
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Txt(
-                    ready ? 'Well done!' : 'Mossback’s next step',
-                    style: baloo(14, color: Palette.textDim, height: 1.1),
-                  ),
-                  Txt(goal.text, style: baloo(15, weight: 700, height: 1.15)),
-                ],
-              ),
-            ),
-            const SizedBox(width: 6),
-            if (ready)
-              PopButton(
-                key: const Key('sea-goal-claim'),
-                minWidth: 72,
-                semanticLabel: 'Claim the reward',
-                onPressed: ref.read(gameProvider.notifier).claimSeaGoal,
-                child: const Txt('Claim'),
-              )
-            else
-              Column(
-                children: [
-                  _reward(
-                    'cur_deepglow',
-                    formatNumber(math.max(1, SeaGoals.glow(s))),
-                  ),
-                  if (goal.stars > 0) _reward('cur_star', '${goal.stars}'),
-                ],
-              ),
-          ],
-        ),
-      ),
+    return GuideStrip(
+      id: 'sea',
+      picture: 'mossback',
+      title: 'Mossback’s next step',
+      text: goal.text,
+      ready: ready,
+      accent: seaTeal,
+      rewards: [
+        ('cur_deepglow', formatNumber(math.max(1, SeaGoals.glow(s)))),
+        if (goal.stars > 0) ('cur_star', '${goal.stars}'),
+      ],
+      onClaim: ref.read(gameProvider.notifier).claimSeaGoal,
     );
   }
-
-  Widget _reward(String icon, String text) => Row(
-    mainAxisSize: MainAxisSize.min,
-    children: [
-      GameIcon(icon, size: 16),
-      const SizedBox(width: 3),
-      Txt(text, style: baloo(14, weight: 700).tabular),
-    ],
-  );
 }
 
 /// "Dive" with the layer it goes to, and beside it the layer picker.
@@ -389,19 +263,15 @@ class _DiveBar extends ConsumerWidget {
             button: true,
             label: tr('Choose a layer'),
             excludeSemantics: true,
-            child: InkWell(
+            child: GestureDetector(
               key: const Key('dive-layers'),
+              behavior: HitTestBehavior.opaque,
               onTap: onPick,
-              borderRadius: BorderRadius.circular(14),
-              child: Ink(
-                width: 52,
-                height: 56,
-                decoration: BoxDecoration(
-                  color: Palette.cardHigh,
-                  borderRadius: BorderRadius.circular(14),
-                  border: Border.all(color: seaTeal.withValues(alpha: 0.7)),
-                ),
-                child: const Icon(Icons.unfold_more_rounded, color: seaTeal),
+              child: const HudPill(
+                edge: seaTeal,
+                radius: 18,
+                padding: EdgeInsets.symmetric(horizontal: 13, vertical: 16),
+                child: Icon(Icons.unfold_more_rounded, color: seaTeal),
               ),
             ),
           ),
@@ -437,70 +307,41 @@ class _SeaNav extends ConsumerWidget {
         );
       }),
     );
-    Widget item(String id, String label, IconData icon, int n, Widget sheet) =>
-        Expanded(
-          child: Semantics(
-            button: true,
-            label: n == 0 ? tr(label) : tr('{0}, {1} ready', [tr(label), n]),
-            excludeSemantics: true,
-            child: InkWell(
-              key: Key('sea-nav-$id'),
-              borderRadius: BorderRadius.circular(14),
-              onTap: () => showGameSheet<void>(context, (_) => sheet),
-              child: ConstrainedBox(
-                constraints: const BoxConstraints(minHeight: 52),
-                child: Column(
-                  mainAxisSize: MainAxisSize.min,
-                  mainAxisAlignment: MainAxisAlignment.center,
-                  children: [
-                    CountBadge(
-                      count: n,
-                      child: Icon(icon, color: Palette.text, size: 26),
-                    ),
-                    Padding(
-                      padding: const EdgeInsets.symmetric(horizontal: 3),
-                      child: FittedBox(
-                        fit: BoxFit.scaleDown,
-                        child: Txt(label, style: baloo(14, weight: 700)),
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-            ),
-          ),
-        );
-    return DecoratedBox(
-      decoration: BoxDecoration(
-        color: const Color(0xD9221E52),
-        borderRadius: BorderRadius.circular(18),
-      ),
-      child: Row(
-        children: [
-          item(
-            'bell',
-            'Bell',
-            Icons.scuba_diving_rounded,
-            bell,
-            const BellSheet(),
-          ),
-          item('reef', 'Reef', Icons.spa_rounded, reef, const ReefSheet()),
-          item(
-            'station',
-            'Station',
-            Icons.anchor_rounded,
-            station,
-            const StationSheet(),
-          ),
-          item(
-            'finds',
-            'Finds',
-            Icons.auto_stories_rounded,
-            0,
-            const FindsSheet(),
-          ),
-        ],
-      ),
+    void open(Widget sheet) =>
+        unawaited(showGameSheet<void>(context, (_) => sheet));
+    return IslandNav(
+      island: 'sea',
+      accent: seaTeal,
+      items: [
+        NavItem(
+          'bell',
+          'Bell',
+          'nautilus_bell_1',
+          bell,
+          () => open(const BellSheet()),
+        ),
+        NavItem(
+          'reef',
+          'Reef',
+          'coral_1_3',
+          reef,
+          () => open(const ReefSheet()),
+        ),
+        NavItem(
+          'station',
+          'Station',
+          'diver_0',
+          station,
+          () => open(const StationSheet()),
+        ),
+        NavItem(
+          'finds',
+          'Finds',
+          'sea_chest_open',
+          0,
+          () => open(const FindsSheet()),
+        ),
+      ],
     );
   }
 }

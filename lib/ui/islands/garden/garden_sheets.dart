@@ -12,6 +12,7 @@ import '../../../game/engine/stargarden.dart';
 import '../../../game/model/garden_state.dart';
 import '../../guide/how_things_work.dart' show HowToButton;
 import '../../widgets/common.dart';
+import '../../widgets/tiles.dart';
 import '../../widgets/txt.dart';
 import '../island_art.dart';
 import '../island_parts.dart';
@@ -205,7 +206,9 @@ class GardenSheet extends ConsumerWidget {
           ]),
           style: baloo(14, weight: 700, color: gardenPink),
         ),
-        for (final u in GardenUpgrade.values) GardenUpgradeRow(u),
+        TileGrid(
+          children: [for (final u in GardenUpgrade.values) GardenUpgradeRow(u)],
+        ),
         if (s.level(GardenUpgrade.gardener) > 0) ...[
           const IslandHeading('Gardeners'),
           for (var i = 0; i < s.level(GardenUpgrade.gardener); i++)

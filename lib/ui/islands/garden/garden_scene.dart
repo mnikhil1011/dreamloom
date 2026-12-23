@@ -1,7 +1,5 @@
-import 'dart:async';
 import 'dart:math' as math;
 
-import 'package:flutter/scheduler.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -11,39 +9,16 @@ import '../../../config/stargarden.dart';
 import '../../../core/number_format.dart';
 import '../../../game/engine/seeded.dart';
 import '../../../game/engine/stargarden.dart';
+import '../../widgets/fly.dart';
 import '../../widgets/txt.dart';
 import '../island_art.dart';
+import '../scene/scenery.dart';
 import '../sea/sea_parts.dart' show SeaPic;
 import 'garden_parts.dart';
 
-/// How the beds are laid out in a space of [size]: as big as they can be
-/// while they all fit, and never too small to tap.
-class BedGrid {
-  factory BedGrid(Size size, int plots) {
-    for (var c = 3; c <= 12; c++) {
-      final w = math.min(size.width / c, 118.0);
-      if (w < minCell) break;
-      if ((plots / c).ceil() * w * aspect <= size.height) {
-        return BedGrid._(c, w);
-      }
-    }
-    // They scroll.
-    final c = math.max(1, (size.width / minCell).floor());
-    return BedGrid._(c, size.width / c);
-  }
-
-  const BedGrid._(this.columns, this.cell);
-
-  static const double minCell = 60;
-  static const double aspect = 1.28;
-
-  final int columns;
-  final double cell;
-  double get height => cell * aspect;
-}
-
-/// The Stargarden itself: the night above, the buildings on their clouds
-/// and every bed with what grows in it.
+/// The Stargarden itself (1.6.2): a garden on a floating island under the
+/// river of stars. Every bed stands on a terrace of the scenery, the
+/// greenhouses at the end of its path, and Ondo swims in the sky.
 class GardenScene extends ConsumerStatefulWidget {
   const GardenScene({
     super.key,
@@ -71,29 +46,9 @@ class _Float {
   final Offset at;
 }
 
-class GardenSceneState extends ConsumerState<GardenScene>
-    with SingleTickerProviderStateMixin {
-  late final Ticker _ticker = createTicker(
-    (d) => _time.value = d.inMicroseconds / 1e6,
-  );
-  final ValueNotifier<double> _time = ValueNotifier(0);
+class GardenSceneState extends ConsumerState<GardenScene> {
   final List<_Float> _floats = [];
   Size _size = Size.zero;
-
-  @override
-  void didChangeDependencies() {
-    super.didChangeDependencies();
-    final still = MediaQuery.maybeDisableAnimationsOf(context) ?? false;
-    if (still && _ticker.isActive) _ticker.stop();
-    if (!still && !_ticker.isActive) unawaited(_ticker.start());
-  }
-
-  @override
-  void dispose() {
-    _ticker.dispose();
-    _time.dispose();
-    super.dispose();
-  }
 
   /// "+12 stardust" floats up where it was earned.
   void earned(double dust, [Offset? at]) {
@@ -106,6 +61,8 @@ class GardenSceneState extends ConsumerState<GardenScene>
       _floats.add(f);
       if (_floats.length > 6) _floats.removeAt(0);
     });
+    final box = context.findRenderObject()! as RenderBox;
+    flyToCounter(context, icon: 'cur_stardust', from: box.localToGlobal(f.at));
   }
 
   void _tapBed(int plot, Offset global) {
@@ -136,181 +93,195 @@ class GardenSceneState extends ConsumerState<GardenScene>
         );
       }),
     );
+    final look = house >= 6
+        ? 3
+        : house >= 4
+        ? 2
+        : house >= 2
+        ? 1
+        : 0;
     return LayoutBuilder(
       builder: (context, box) {
         final size = _size = Size(box.maxWidth, box.maxHeight);
-        if (size.shortestSide < 40) return const SizedBox.shrink();
-        final top = math.min(
-          230.0,
-          math.max(size.height * 0.36, math.min(96.0, size.height * 0.45)),
-        );
-        final grid = BedGrid(
-          Size(size.width - 12, size.height - top - 6),
-          plots,
-        );
-        final look = house >= 6
-            ? 3
-            : house >= 4
-            ? 2
-            : house >= 2
-            ? 1
-            : 0;
-        final u = math.min(top, size.width * 0.5);
-        return ClipRect(
-          child: Stack(
-            // A visitor that is away must not shrink the scene.
-            fit: StackFit.expand,
-            children: [
-              Positioned.fill(
-                child: RepaintBoundary(
-                  child: CustomPaint(
-                    painter: GardenPainter(_time, lawn: top, done: sky),
-                  ),
-                ),
-              ),
-              // The night sky is a button of its own.
-              Positioned(
-                left: 0,
-                right: 0,
-                top: 0,
-                height: top * 0.6,
-                child: _spot('garden-sky', 'The night sky', widget.onSky, null),
-              ),
-              _place(
-                left: size.width * 0.01,
-                top: 0,
-                child: _Bob(
-                  time: _time,
-                  phase: 0,
+        return Stack(
+          fit: StackFit.expand,
+          children: [
+            SceneryStage(
+              name: 'stargarden',
+              focus: const Offset(0.5, 0.72),
+              air: (t) => StarryPainter(t, done: sky),
+              over: FireflyPainter.new,
+              things: (v, time) => [
+                // The night sky is a button of its own.
+                Positioned(
+                  left: 0,
+                  right: 0,
+                  top: 0,
+                  height: v.size.height * 0.34,
                   child: _spot(
-                    'garden-ondo',
-                    'Ondo, the sky-whale',
-                    widget.onOndo,
-                    _OndoTag(width: u * 0.78),
+                    'garden-sky',
+                    'The night sky',
+                    widget.onSky,
+                    null,
                   ),
                 ),
-              ),
-              _place(
-                right: size.width * 0.01,
-                bottom: size.height - top - 6,
-                child: _spot(
+                Positioned(
+                  left: v.size.width * 0.50,
+                  top: v.size.height * 0.155,
+                  child: Bob(
+                    time: time,
+                    pace: 0.5,
+                    reach: 9,
+                    sway: 16,
+                    child: _spot(
+                      'garden-ondo',
+                      'Ondo, the sky-whale',
+                      widget.onOndo,
+                      _OndoTag(width: v.size.width * 0.25),
+                    ),
+                  ),
+                ),
+                _building(
+                  v,
+                  'greenhouse',
+                  'greenhouse_$look',
+                  2.1,
                   'garden-house',
                   'Greenhouses',
                   widget.onGarden,
-                  SeaPic('greenhouse_$look', width: u * 0.92),
                 ),
-              ),
-              if (barn > 0)
-                _place(
-                  left: size.width * 0.01,
-                  bottom: size.height - top - 8,
-                  child: _spot(
+                if (barn > 0)
+                  _building(
+                    v,
+                    'barn',
+                    'star_barn',
+                    1.9,
                     'garden-barn',
                     'Star barn',
                     widget.onGarden,
-                    SeaPic('star_barn', width: u * 0.42),
                   ),
-                ),
-              _place(
-                left: size.width * 0.5 - u * 0.32,
-                bottom: size.height - top - 10,
-                child: _spot(
+                _building(
+                  v,
+                  'pollinator',
+                  'pollinator',
+                  1.7,
                   'garden-pollinator',
                   'Pollinator',
                   widget.onCross,
-                  SeaPic('pollinator', width: u * 0.5),
                 ),
-              ),
-              for (var i = 0; i < crew; i++)
-                _place(
-                  left: size.width * 0.5 + u * (0.16 + 0.13 * i) - u * 0.06,
-                  bottom: size.height - top - 12 - (i.isOdd ? 6 : 0),
-                  child: IgnorePointer(
-                    child: SeaPic('gardener_$i', width: u * 0.2),
-                  ),
-                ),
-              if (cloud > 0)
-                _place(
-                  left: size.width * 0.52,
-                  top: top * 0.08,
-                  child: IgnorePointer(
-                    child: _Bob(
-                      time: _time,
-                      phase: 2,
-                      child: SeaPic('rain_cloud', width: u * 0.34),
-                    ),
-                  ),
-                ),
-              Positioned(
-                left: 6,
-                right: 6,
-                top: top + 2,
-                bottom: 0,
-                child: SingleChildScrollView(
-                  key: const Key('garden-beds'),
-                  child: ConstrainedBox(
-                    constraints: BoxConstraints(
-                      minHeight: math.max(0, size.height - top - 6),
-                    ),
-                    child: Center(
-                      child: Column(
-                        mainAxisSize: MainAxisSize.min,
+                for (final (i, p) in v.spots('crew').take(crew).indexed)
+                  Positioned.fill(
+                    child: IgnorePointer(
+                      child: Stack(
                         children: [
-                          for (var i = 0; i < plots; i += grid.columns)
-                            Row(
-                              mainAxisSize: MainAxisSize.min,
-                              children: [
-                                for (
-                                  var k = i;
-                                  k < math.min(plots, i + grid.columns);
-                                  k++
-                                )
-                                  SizedBox(
-                                    width: grid.cell,
-                                    height: grid.height,
-                                    child: _Bed(
-                                      plot: k,
-                                      time: _time,
-                                      onTap: (at) => _tapBed(k, at),
-                                      onHold: () => widget.onPlot(k),
-                                    ),
-                                  ),
-                              ],
-                            ),
+                          StandPic(
+                            'gardener_$i',
+                            foot: v.at(p),
+                            scale: v.unit(p) * 1.3,
+                          ),
                         ],
                       ),
                     ),
                   ),
-                ),
+                if (cloud > 0)
+                  Positioned(
+                    left: v.size.width * 0.16,
+                    top: v.size.height * 0.335,
+                    child: IgnorePointer(
+                      child: Bob(
+                        time: time,
+                        phase: 2,
+                        pace: 0.4,
+                        sway: 22,
+                        child: SeaPic('rain_cloud', width: v.size.width * 0.14),
+                      ),
+                    ),
+                  ),
+                ..._beds(v, time, plots),
+                _Visitor(time: time, area: v.size, onDust: _visited),
+              ],
+            ),
+            for (final f in _floats)
+              _Floating(
+                key: ObjectKey(f),
+                float: f,
+                width: size.width,
+                onDone: () => setState(() => _floats.remove(f)),
               ),
-              _Visitor(time: _time, area: size, onDust: earned),
-              for (final f in _floats)
-                _Floating(
-                  key: ObjectKey(f),
-                  float: f,
-                  width: size.width,
-                  onDone: () => setState(() => _floats.remove(f)),
-                ),
-            ],
-          ),
+          ],
         );
       },
     );
   }
 
-  Widget _place({
-    double? left,
-    double? right,
-    double? top,
-    double? bottom,
-    required Widget child,
-  }) => Positioned(
-    left: left,
-    right: right,
-    top: top,
-    bottom: bottom,
-    child: child,
-  );
+  /// How big a bed is: a young garden's few are bigger.
+  static double bedScale(int plots) => plots <= 8
+      ? 1.62
+      : plots <= 14
+      ? 1.42
+      : 1.2;
+
+  /// Where bed [i] of [plots] can be tapped; its foot is near the bottom.
+  static Rect bedBox(SceneView v, int i, int plots) {
+    final p = v.spots('plots')[i];
+    final w = math.max(54.0, v.unit(p) * bedScale(plots));
+    return Rect.fromLTWH(
+      v.at(p).dx - w / 2,
+      v.at(p).dy - w * 0.86,
+      w,
+      w * 1.28,
+    );
+  }
+
+  List<Widget> _beds(SceneView v, ValueNotifier<double> time, int plots) {
+    // Back to front, so a near star covers the bed behind it.
+    final order = [
+      for (var i = 0; i < plots; i++) i,
+    ]..sort((a, b) => v.spots('plots')[a].$2.compareTo(v.spots('plots')[b].$2));
+    return [
+      for (final i in order)
+        Positioned.fromRect(
+          rect: bedBox(v, i, plots),
+          child: _Bed(
+            plot: i,
+            time: time,
+            onTap: (at) => _tapBed(i, at),
+            onHold: () => widget.onPlot(i),
+          ),
+        ),
+    ];
+  }
+
+  void _visited(double dust, Offset global) {
+    final box = context.findRenderObject()! as RenderBox;
+    earned(dust, box.globalToLocal(global));
+  }
+
+  Widget _building(
+    SceneView v,
+    String spot,
+    String pic,
+    double k,
+    String key,
+    String label,
+    VoidCallback onTap,
+  ) {
+    final p = v.spots(spot).first;
+    final scale = v.unit(p) * k;
+    final box = StandPic.box(pic, v.at(p), scale);
+    return Positioned.fromRect(
+      rect: box,
+      child: _spot(
+        key,
+        label,
+        onTap,
+        Stack(
+          clipBehavior: Clip.none,
+          children: [StandPic(pic, foot: v.at(p) - box.topLeft, scale: scale)],
+        ),
+      ),
+    );
+  }
 
   Widget _spot(String key, String label, VoidCallback onTap, Widget? child) =>
       Semantics(
@@ -402,7 +373,6 @@ class _Bed extends ConsumerWidget {
           left: shortLeft(GardenRules.left(s, plot, c.now)),
           stored: p.stored,
           wet: p.misted || GardenRules.rained(s, plot),
-          tended: GardenRules.tended(s, plot),
         );
       }),
     );
@@ -428,31 +398,40 @@ class _Bed extends ConsumerWidget {
           builder: (context, box) {
             final w = box.maxWidth;
             final h = box.maxHeight;
-            final bed = w * 0.92;
-            // The stalk's tip, where the star sits.
-            final tip = h - w * 0.10 - bed * 0.80;
+            final scale = w * 0.98;
+            final foot = Offset(w / 2, h - w * 0.42);
             final young = kind != null && v.part < 0.25 && ready == 0;
-            final star = w * (ready > 0 ? 0.68 : 0.30 + 0.3 * v.part);
+            final pic = kind == null
+                ? 'bed_0'
+                : young
+                ? 'bed_1'
+                : 'bed_3';
+            // The stalk's tip, where the star sits.
+            final tip = StandPic.box(pic, foot, scale).top;
+            final star = w * (ready > 0 ? 0.84 : 0.36 + 0.34 * v.part);
             return Stack(
               clipBehavior: Clip.none,
               children: [
-                Positioned(
-                  left: (w - bed) / 2,
-                  bottom: w * 0.10,
-                  child: SeaPic(
-                    kind == null
-                        ? 'bed_0'
-                        : young
-                        ? 'bed_1'
-                        : 'bed_3',
-                    width: bed,
+                if (ready > 0)
+                  Positioned(
+                    left: -w * 0.1,
+                    top: tip - w * 0.55,
+                    width: w * 1.2,
+                    height: w * 1.2,
+                    child: const DecoratedBox(
+                      decoration: BoxDecoration(
+                        gradient: RadialGradient(
+                          colors: [Color(0x73FFE7A3), Color(0x00FFE7A3)],
+                        ),
+                      ),
+                    ),
                   ),
-                ),
+                StandPic(pic, foot: foot, scale: scale),
                 if (kind == null)
                   Positioned(
                     left: 0,
                     right: 0,
-                    bottom: w * 0.10 + bed * 0.24,
+                    top: foot.dy - w * 0.36,
                     child: Icon(
                       Icons.add_circle_rounded,
                       color: Palette.text.withValues(alpha: 0.85),
@@ -462,10 +441,10 @@ class _Bed extends ConsumerWidget {
                 else if (!young)
                   Positioned(
                     left: (w - star) / 2,
-                    top: tip + w * 0.14 - star / 2,
+                    top: tip + w * 0.04 - star / 2,
                     width: star,
                     height: star,
-                    child: _Bob(
+                    child: _BobIf(
                       time: time,
                       phase: plot * 0.9,
                       still: ready == 0,
@@ -489,7 +468,6 @@ class _Bed extends ConsumerWidget {
                             : v.left,
                         ripe: ready > 0,
                         wet: v.wet && ready == 0,
-                        tended: v.tended,
                       ),
                     ),
                   ),
@@ -503,16 +481,10 @@ class _Bed extends ConsumerWidget {
 }
 
 class _BedTag extends StatelessWidget {
-  const _BedTag({
-    required this.text,
-    required this.ripe,
-    required this.wet,
-    required this.tended,
-  });
+  const _BedTag({required this.text, required this.ripe, required this.wet});
   final String text;
   final bool ripe;
   final bool wet;
-  final bool tended;
 
   @override
   Widget build(BuildContext context) {
@@ -527,7 +499,6 @@ class _BedTag extends StatelessWidget {
         child: Row(
           mainAxisSize: MainAxisSize.min,
           children: [
-            if (tended) Icon(Icons.person_rounded, size: 13, color: color),
             if (wet)
               const Icon(
                 Icons.water_drop_rounded,
@@ -594,7 +565,13 @@ class _Visitor extends ConsumerWidget {
         child: GestureDetector(
           key: const Key('garden-visitor'),
           behavior: HitTestBehavior.opaque,
-          onTap: () => onDust(c.greetVisitor(), at(time.value)),
+          onTap: () {
+            final box = context.findRenderObject();
+            final where = box is RenderBox
+                ? box.localToGlobal(box.size.center(Offset.zero))
+                : Offset.zero;
+            onDust(c.greetVisitor(), where);
+          },
           child: Center(
             child: IslandPic(
               falling ? 'falling_star' : 'star_moth',
@@ -654,9 +631,9 @@ class _Floating extends StatelessWidget {
   );
 }
 
-/// Bobs [child] gently, as if on a cloud.
-class _Bob extends StatelessWidget {
-  const _Bob({
+/// Bobs [child] while there is something to pick.
+class _BobIf extends StatelessWidget {
+  const _BobIf({
     required this.time,
     required this.phase,
     required this.child,
@@ -671,25 +648,15 @@ class _Bob extends StatelessWidget {
   @override
   Widget build(BuildContext context) => still
       ? child
-      : ValueListenableBuilder<double>(
-          valueListenable: time,
-          child: RepaintBoundary(child: child),
-          builder: (_, t, child) => Transform.translate(
-            offset: Offset(0, math.sin(t * 1.6 + phase) * 3),
-            child: child,
-          ),
-        );
+      : Bob(time: time, phase: phase, reach: 3, pace: 1.6, child: child);
 }
 
-/// The night, the last constellations finished, and the cloud lawn.
-class GardenPainter extends CustomPainter {
-  GardenPainter(this.time, {required this.lawn, required this.done})
-    : super(repaint: time);
+/// Stars that twinkle, more with every constellation finished, and now and
+/// then one that falls.
+class StarryPainter extends CustomPainter {
+  StarryPainter(this.time, {required this.done}) : super(repaint: time);
 
   final ValueNotifier<double> time;
-
-  /// Where the lawn begins.
-  final double lawn;
 
   /// Constellations finished: the more, the brighter the night.
   final int done;
@@ -699,56 +666,104 @@ class GardenPainter extends CustomPainter {
     final t = time.value;
     final w = size.width;
     final h = size.height;
-    canvas.drawRect(
-      Offset.zero & size,
-      Paint()
-        ..shader = const LinearGradient(
-          begin: Alignment.topCenter,
-          end: Alignment.bottomCenter,
-          colors: [Color(0x001C1748), Color(0xFF4B3A86), Color(0xFF8A64AE)],
-        ).createShader(Rect.fromLTWH(0, 0, w, lawn)),
-    );
     final p = Paint();
-    for (var i = 0; i < 26 + done * 2; i++) {
-      p.color = Palette.windowGlow.withValues(
-        alpha: 0.45 + 0.4 * math.sin(t * 1.3 + i * 1.7),
+    for (var i = 0; i < 22 + done * 2; i++) {
+      final a = (0.5 + 0.5 * math.sin(t * 1.1 + i * 1.7)) * 0.95;
+      final c = Offset(
+        Seeded.unit(21, i, 1) * w,
+        Seeded.unit(21, i, 2) * h * 0.38,
       );
-      canvas.drawCircle(
-        Offset(Seeded.unit(21, i, 1) * w, Seeded.unit(21, i, 2) * lawn * 0.85),
-        0.9 + Seeded.unit(21, i, 3),
-        p,
+      final r = 1.0 + 1.5 * Seeded.unit(21, i, 3);
+      p.color = Palette.windowGlow.withValues(alpha: 0.18 * a);
+      canvas.drawCircle(c, r * 3, p);
+      p.color = Colors.white.withValues(alpha: a);
+      canvas
+        ..drawRect(Rect.fromCenter(center: c, width: r * 5 * a, height: 0.8), p)
+        ..drawRect(Rect.fromCenter(center: c, width: 0.8, height: r * 5 * a), p)
+        ..drawCircle(c, r * 0.8, p);
+    }
+    // One falls every nine seconds.
+    final turn = (t / 9).floor();
+    final part = (t % 9) / 1.1;
+    if (part < 1) {
+      final from = Offset(
+        w * (0.25 + 0.7 * Seeded.unit(22, turn, 1)),
+        h * (0.04 + 0.10 * Seeded.unit(22, turn, 2)),
+      );
+      final head = from + Offset(-w * 0.36, h * 0.12) * part;
+      final tail = head + Offset(w * 0.15, -h * 0.05);
+      canvas.drawLine(
+        head,
+        tail,
+        Paint()
+          ..strokeWidth = 2.2
+          ..strokeCap = StrokeCap.round
+          ..shader = LinearGradient(
+            colors: [
+              const Color(0xFFFFF6D8)
+                  .withValues(alpha: math.sin(part * math.pi)),
+              const Color(0x00FFF6D8),
+            ],
+          ).createShader(Rect.fromPoints(head, tail)),
       );
     }
-    // Rows of soft cloud, back to front.
-    for (final (y, r, c) in [
-      (lawn - 26, 30.0, const Color(0xFF9C82CC)),
-      (lawn - 4, 26.0, const Color(0xFFB59BDD)),
-    ]) {
-      p.color = c;
-      final n = (w / (r * 1.25)).ceil() + 1;
-      for (var i = 0; i <= n; i++) {
-        canvas.drawCircle(
-          Offset(
-            i * r * 1.25 + math.sin(t * 0.2 + y) * 5,
-            y + 8 * math.sin(i * 1.9 + y),
-          ),
-          r,
-          p,
-        );
-      }
-      canvas.drawRect(Rect.fromLTRB(0, y + 10, w, h), p);
-    }
-    canvas.drawRect(
-      Rect.fromLTRB(0, lawn + 6, w, h),
-      Paint()
-        ..shader = const LinearGradient(
-          begin: Alignment.topCenter,
-          end: Alignment.bottomCenter,
-          colors: [Color(0xFFB59BDD), Color(0xFF6E58AE), Color(0xFF2A2560)],
-        ).createShader(Rect.fromLTRB(0, lawn + 6, w, h)),
-    );
   }
 
   @override
-  bool shouldRepaint(GardenPainter old) => old.lawn != lawn || old.done != done;
+  bool shouldRepaint(StarryPainter old) => old.time != time || old.done != done;
+}
+
+/// Fireflies over the beds, and petals the wishing tree lets go.
+class FireflyPainter extends CustomPainter {
+  FireflyPainter(this.time) : super(repaint: time);
+
+  final ValueNotifier<double> time;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final t = time.value;
+    final w = size.width;
+    final h = size.height;
+    final p = Paint();
+    for (var i = 0; i < 16; i++) {
+      final a = math.max(0, math.sin(t * 0.9 + i * 2.1)).toDouble();
+      final c = Offset(
+        Seeded.unit(23, i, 1) * w + math.sin(t * 0.35 + i) * 26,
+        h * (0.42 + 0.45 * Seeded.unit(23, i, 2)) +
+            math.cos(t * 0.5 + i * 1.3) * 16,
+      );
+      p.color = const Color(0xFFFFE27A).withValues(alpha: 0.18 * a);
+      canvas.drawCircle(c, 6, p);
+      p.color = const Color(0xFFFFF7D0).withValues(alpha: 0.95 * a);
+      canvas.drawCircle(c, 1.7, p);
+    }
+    for (var i = 0; i < 12; i++) {
+      final part =
+          (Seeded.unit(24, i, 1) + t * (0.03 + 0.02 * Seeded.unit(24, i, 2))) %
+          1;
+      final c = Offset(
+        w * (-0.1 + 1.2 * ((Seeded.unit(24, i, 3) + part * 0.45) % 1)) +
+            math.sin(t * 1.1 + i) * 10,
+        h * (0.25 + 0.7 * part),
+      );
+      p.color = const Color(0xFFFFB3E2)
+          .withValues(alpha: 0.75 * math.sin(part * math.pi));
+      canvas
+        ..save()
+        ..translate(c.dx, c.dy)
+        ..rotate(t * 1.2 + i)
+        ..drawOval(
+          Rect.fromCenter(
+            center: Offset.zero,
+            width: 7,
+            height: 2.2 + 2.4 * math.sin(t * 2 + i).abs(),
+          ),
+          p,
+        )
+        ..restore();
+    }
+  }
+
+  @override
+  bool shouldRepaint(FireflyPainter old) => old.time != time;
 }

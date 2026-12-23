@@ -22,7 +22,8 @@ function face(p, z, k = 1, shut = false, y = 0) {
   add(p, tor(0.03 * k, 0.009 * k, 5, 12, HALF), ink, [0, y - 0.02 * k, z + 0.004], { rot: [0, 0, HALF] });
 }
 
-const base = (g, r = 0.86) => { add(g, cyl(r, r * 1.12, 0.12, 30), M(SAND[1]), [0, 0.02, 0]); add(g, sph(r, 30, 10), M(SAND[0]), [0, 0.07, 0], { scale: [1, 0.1, 1] }); };
+// Green that spreads from the water and thins out into the sand; no plate.
+const base = (g, r = 0.86) => { const q = rng(9), c = [0x7fae6a, 0x93bd70, 0x6fa86f]; for (let i = 0; i < 16; i++) { const a = i / 16 * TAU, d = r * (0.42 + q() * 0.42), k = r * (0.24 + q() * 0.16); add(g, sph(k, 18, 8), M(c[i % 3]), [Math.cos(a) * d, 0.02, Math.sin(a) * d], { scale: [1.25, 0.16, 1] }); } add(g, sph(r * 0.7, 26, 8), M(c[0]), [0, 0.03, 0], { scale: [1, 0.1, 1] }); for (let i = 0; i < 20; i++) { const a = q() * TAU, d = r * (0.85 + q() * 0.25); add(g, cone(0.018, 0.1 + q() * 0.08, 4), M(c[i % 3]), [Math.cos(a) * d, 0.05, Math.sin(a) * d], { rot: [(q() - 0.5) * 0.6, 0, (q() - 0.5) * 0.6] }); } };
 function palm(p, x, z, k = 1, lean = 0.08) {
   add(p, tube([[x, 0.05, z], [x + lean * k, 0.4 * k, z], [x + lean * 0.6 * k, 0.8 * k, z]], 0.042 * k, 12), M(P.wood));
   const tx = x + lean * 0.6 * k, ty = 0.82 * k;

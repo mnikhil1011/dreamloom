@@ -6,6 +6,7 @@ import 'package:material_ui/material_ui.dart';
 import '../../../app/game_controller.dart';
 import '../../../app/theme.dart';
 import '../../../config/dunes.dart';
+import '../../../config/islands.dart';
 import '../../../core/number_format.dart';
 import '../../../game/engine/dune_goals.dart';
 import '../../../game/engine/dunes.dart';
@@ -14,7 +15,6 @@ import '../../widgets/common.dart';
 import '../../widgets/pulse.dart';
 import '../../widgets/txt.dart';
 import '../island_parts.dart';
-import '../world_map.dart';
 import 'dunes_parts.dart';
 import 'dunes_scene.dart';
 import 'dunes_sheets.dart';
@@ -74,87 +74,17 @@ class _DunesPageState extends ConsumerState<DunesPage> {
   }
 
   @override
-  Widget build(BuildContext context) => Column(
-    key: const Key('dunes-page'),
-    children: [
-      ReadableWidth(
-        child: ShrinkToFit(
-          maxFraction: 0.24,
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            // The map needs the room while a route is planned.
-            children: [const _Money(), if (_draft == null) const _GoalStrip()],
-          ),
-        ),
-      ),
-      Expanded(
-        child: ReadableWidth(
-          child: DunesScene(
-            key: _scene,
-            draft: _draft,
-            onOasis: _tapOasis,
-            onFind: _dig,
-            onMarket: () => _sheet(const MarketSheet()),
-            onGlass: () => _sheet(const HourglassSheet()),
-            onGrain: () => _sheet(const GrainSheet()),
-          ),
-        ),
-      ),
-      ReadableWidth(
-        child: ShrinkToFit(
-          maxFraction: MediaQuery.sizeOf(context).height < 500 ? 0.42 : 0.55,
-          child: Padding(
-            padding: const EdgeInsets.fromLTRB(10, 6, 10, 8),
-            child: _draft != null
-                ? RoutePlanner(
-                    draft: _draft!,
-                    onChange: (d) => setState(() => _draft = d),
-                    onOasis: (o) => _sheet(OasisSheet(oasis: o)),
-                    onDone: () => setState(() => _draft = null),
-                  )
-                : Column(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      Row(
-                        children: [
-                          Expanded(
-                            child: _MainButton(
-                              onSell: _sell,
-                              onDig: _dig,
-                              onPlan: _plan,
-                            ),
-                          ),
-                          const SizedBox(width: 8),
-                          const Padding(
-                            padding: EdgeInsets.only(right: 8),
-                            child: IslandsButton(),
-                          ),
-                        ],
-                      ),
-                      const SizedBox(height: 8),
-                      _Nav(open: _sheet),
-                    ],
-                  ),
-          ),
-        ),
-      ),
-    ],
-  );
-}
-
-class _Money extends ConsumerWidget {
-  const _Money();
-
-  @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  Widget build(BuildContext context) {
     final (sand, sleep, bank) = ref.watch(
       gameProvider.select((m) {
         final s = DunesRules.of(m.game!);
         return (formatNumber(s.sand), formatCount(s.sleep), s.bank.floor());
       }),
     );
-    return MoneyRow(
-      children: [
+    return IslandFrame(
+      key: const Key('dunes-page'),
+      id: IslandId.dunes,
+      money: [
         MoneyChip(
           key: const Key('dunes-sand'),
           icon: 'cur_glimmer',
@@ -177,6 +107,32 @@ class _Money extends ConsumerWidget {
           onTap: () => ResourceSheet.open(context, Resource.bankedTime),
         ),
       ],
+      // The map needs the room while a route is planned.
+      goal: _draft == null ? const _GoalStrip() : const SizedBox.shrink(),
+      scene: DunesScene(
+        key: _scene,
+        draft: _draft,
+        onOasis: _tapOasis,
+        onFind: _dig,
+        onMarket: () => _sheet(const MarketSheet()),
+        onGlass: () => _sheet(const HourglassSheet()),
+        onGrain: () => _sheet(const GrainSheet()),
+      ),
+      bottomShare: MediaQuery.sizeOf(context).height < 500 ? 0.42 : 0.55,
+      bottom: _draft != null
+          ? [
+              RoutePlanner(
+                draft: _draft!,
+                onChange: (d) => setState(() => _draft = d),
+                onOasis: (o) => _sheet(OasisSheet(oasis: o)),
+                onDone: () => setState(() => _draft = null),
+              ),
+            ]
+          : [
+              _MainButton(onSell: _sell, onDig: _dig, onPlan: _plan),
+              const SizedBox(height: 8),
+              _Nav(open: _sheet),
+            ],
     );
   }
 }
@@ -309,39 +265,40 @@ class _Nav extends ConsumerWidget {
     );
     return IslandNav(
       island: 'dunes',
+      accent: duneGold,
       items: [
         NavItem(
           'market',
           'Market',
-          Icons.storefront_rounded,
+          'dune_market',
           market,
           () => open(const MarketSheet()),
         ),
         NavItem(
           'yard',
           'Yard',
-          Icons.sailing_rounded,
+          'dune_caravan',
           yard,
           () => open(const YardSheet()),
         ),
         NavItem(
           'glass',
           'Hourglass',
-          Icons.hourglass_bottom_rounded,
+          'great_glass_2',
           glass,
           () => open(const HourglassSheet()),
         ),
         NavItem(
           'sleep',
           'Sleep sand',
-          Icons.bedtime_rounded,
+          'good_5',
           sleep,
           () => open(const SleepSandSheet()),
         ),
         NavItem(
           'grain',
           'Grain',
-          Icons.search_rounded,
+          'grain',
           grain,
           () => open(const GrainSheet()),
         ),
