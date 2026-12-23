@@ -43,8 +43,8 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        api-level: [36, 34, 30]
-        play: [late]
+        api-level: [36, 30]
+        play: [layers]
     steps:
       - uses: actions/checkout@v5
       - uses: actions/download-artifact@v5

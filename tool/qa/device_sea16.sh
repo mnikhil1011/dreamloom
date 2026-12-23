@@ -97,6 +97,16 @@ log "7. every sheet"
 for s in Bell Reef Station Finds; do tap "$s" || continue; shot "sheet-$s"; scroll; shot "sheet-$s-2"; back; done
 tap "Rank" && { shot rank; back; }; tap "deepglow" && { shot glow; back; }
 tap "Islands" && { shot map; back; }
+elif [ "$PART" = layers ]; then
+log "13. every layer, and the reef sheet"
+adb shell settings put global auto_time 0; adb shell setprop persist.sys.timezone UTC
+adb install -r "$APK" | tee -a "$OUT/steps.txt"; sleep 30; clock 011412002027.00; launch 15
+put tool/qa/sea16_late.json; clock 011412002027.00; launch 15; answer; shot late
+for l in Shallows Twilight Midnight Abyss Trench "Sleeping Heart"; do n=${l// /-}
+  answer; tap "Choose a layer"; shot "layers-$n"; want 'Shallows' "the layer picker is open"
+  tap "$l" || { back; continue; }; shot "picked-$n"; want "Dive: .*$l" "$l is picked"
+  tap "Dive: "; sleep 2; play 15; pic "dive-$n"; back; sleep 2; shot "haul-$n"; back; alive; done
+answer; dump; xy=$(python3 tool/qa/ui.py "$OUT/cur.xml" "Finds"); adb shell input tap $((W*36/100)) ${xy#* }; sleep 2; shot reef; want 'Reef\|reef' "the reef sheet"; scroll; shot reef-2; back; alive; sea layers
 else
 log "8. the clock back a month with a diver out (late town)"
 adb shell settings put global auto_time 0; adb shell setprop persist.sys.timezone UTC
