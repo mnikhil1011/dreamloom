@@ -7,6 +7,8 @@ now = 1799928000000  # 2027-01-14 12:00 UTC
 d['lastSeenMs'] = now - 2 * 3600 * 1000
 d['shards'] = 50000
 d['skills'] = re.findall(r"SkillNode\(\s*id: '(\w+)'", open('lib/config/moon_tree.dart').read())
+# The simulator that made the save has no lessons: a player at 83 Dawns has.
+d['seenLessons'] = re.findall(r"LessonDef\('(\w+)'", open('lib/config/stations.dart').read())
 d['settings'].pop('notifyAsked', None)
 json.dump(d, open(sys.argv[1], 'w'))
-print(len(d['skills']), 'skills')
+print(len(d['skills']), 'skills,', len(d['seenLessons']), 'lessons')

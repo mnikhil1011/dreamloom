@@ -17,14 +17,18 @@ clear_popups() { # chest, Welcome back, news, tiers: whatever is open
   for _ in 1 2 3 4 5 6 7 8; do
     dump
     if has 'Want a nudge'; then return; fi
+    if has 'has stopped'; then log '  !!! the app has stopped'; adb shell input keyevent KEYCODE_BACK; sleep 1; launch 12; continue; fi
     if has 'isn.t responding'; then tap "Wait" || true
-    elif has 'content-desc="Collect'; then tap "Collect" || true
+    elif has 'content-desc="Collect"'; then tap "Collect" --exact || true
     elif has 'Claim [0-9]* stars'; then tap "Claim " || true
     elif has 'Scrim' || has 'Dismiss'; then adb shell input keyevent KEYCODE_BACK; sleep 1.5
     else return; fi
   done; }
 scroll() { adb shell input swipe $((W/2)) $((H*75/100)) $((W/2)) $((H*35/100)) 500; sleep 1; }
 find_scroll() { for _ in 1 2 3 4 5 6 7 8; do dump; python3 tool/qa/ui.py "$OUT/cur.xml" "$1" >/dev/null && return 0; scroll; done; log "  !!! never found '$1'"; return 1; }
+# Android 9+ keeps a badged button's name out of the dump: left of Friends.
+journal() { dump; local xy; xy=$(python3 tool/qa/ui.py "$OUT/cur.xml" "Friends") || { log "  !!! no top bar"; return 1; }
+  adb shell input tap $((${xy% *} - W*117/1000)) ${xy#* }; sleep 2; }
 back() { adb shell input keyevent KEYCODE_BACK; sleep 1.5; }
 
 adb logcat -c -b all; adb logcat -G 16M; adb root >/dev/null 2>&1; sleep 3
@@ -64,19 +68,19 @@ dump; has $PKG || { adb shell cmd statusbar collapse; launch 10; }; alive
 clear_popups; shot town-festival
 log "7. Lantern Festival"
 event() { # $1 name
-  tap "$1" || { tap "Journal" && tap "$1"; } || log "  !!! no way into $1"; sleep 2; shot "event-$2"; want 'Event looms' "$1 screen"
+  tap "Tab 4 of 5"; tap "$1" || log "  !!! no way into $1"; sleep 2; shot "event-$2"; want 'Event looms' "$1 screen"
   for i in $(seq 1 25); do xy=$(python3 tool/qa/ui.py "$OUT/cur.xml" "$3") && adb shell input tap $xy; sleep 0.4; done; shot "event-$2-tapped"
-  find_scroll "Goals pay out"; scroll; shot "event-$2-goals"; back; }
+  find_scroll "Goals pay out"; scroll; shot "event-$2-goals"; back; tap "Tab 1 of 5"; }
 event "Lantern Festival" lantern "Paper lanterns"
 log "8. Star Shower, two weeks later"
 adb shell input keyevent KEYCODE_HOME; sleep 2; clock 013014002027.00; launch 12; alive; clear_popups; shot town-star
 event "Star Shower" star "Sparks"
 log "9. Journal: missions and the weekly chest"
-tap "Journal"; shot journal; tap "Missions" || true; shot missions; tap "Weekly" || true; shot weekly; want 'Weekly chest' "the weekly chest"; back; back
+journal; shot journal; tap "Missions" || true; shot missions; tap "Weekly" || true; shot weekly; want 'Weekly chest' "the weekly chest"; back; back
 log "10. rare dreams"
-tap "Journal"; tap "Rare dreams" || tap "dreams" || true; shot dreams; scroll; scroll; scroll; shot dreams-end; back; back
+journal; tap "Rare dreams" || tap "dreams" || true; shot dreams; scroll; scroll; scroll; shot dreams-end; back; back
 log "11. Moon Tree ranks"
-tap "Journal"; find_scroll "Moon Tree"; tap "Moon Tree"; sleep 2; shot tree; tap "Moonlit ranks" || tap "Open Moonlit ranks"; shot ranks
+journal; find_scroll "Moon Tree"; tap "Moon Tree"; sleep 2; shot tree; tap "Moonlit ranks" || tap "Open Moonlit ranks"; shot ranks
 tap "Income rank" || true; sleep 1; shot rank-ask; tap "Yes" || tap "Spend" || tap "Buy" || true; sleep 1; shot rank-bought; back; back; back; clear_popups
 log "12. Dawn rank"
 tap "Tab 4 of 5"; shot dawn; find_scroll "Dawn rank"; shot dawn-rank; tap "Tab 1 of 5"
