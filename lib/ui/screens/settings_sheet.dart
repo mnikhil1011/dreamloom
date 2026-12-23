@@ -122,6 +122,31 @@ class _SettingsSheetState extends ConsumerState<SettingsSheet> {
                 st.haptics,
                 (v) => c.updateSettings((s) => s.copyWith(haptics: v)),
               ),
+              if (c.nudgesSupported) ...[
+                head('Notifications'),
+                toggle(
+                  'set-nudge-storage',
+                  'Keepers’ storage is full',
+                  st.notifyStorage,
+                  (v) => c.setNudges((s) => s.copyWith(notifyStorage: v)),
+                ),
+                toggle(
+                  'set-nudge-tries',
+                  'A game try is ready',
+                  st.notifyTries,
+                  (v) => c.setNudges((s) => s.copyWith(notifyTries: v)),
+                ),
+                toggle(
+                  'set-nudge-events',
+                  'An event is starting',
+                  st.notifyEvents,
+                  (v) => c.setNudges((s) => s.copyWith(notifyEvents: v)),
+                ),
+                Text(
+                  'At most 2 a day, never between 22:00 and 08:00.',
+                  style: baloo(14, color: Palette.textDim),
+                ),
+              ],
               head('Comfort'),
               toggle(
                 'set-motion',

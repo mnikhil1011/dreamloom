@@ -31,6 +31,7 @@ GameState _rich() => gameWithLooms(level: 40, helpers: true).copyWith(
   chestLastDay: 20000,
   chestStreak: 3,
   chestGraceWeek: 2856,
+  nudgeTimes: const [1700000000000],
   missions: const MissionBoard(
     day: 20000,
     week: 2857,

@@ -765,6 +765,7 @@ class GameState {
     this.chestLastDay = -1,
     this.chestStreak = 0,
     this.chestGraceWeek = -1,
+    this.nudgeTimes = const [],
     this.starterPackDeadlineMs,
     this.removeAds = false,
     this.goldenLoom = false,
@@ -873,6 +874,9 @@ class GameState {
 
   /// The week a missed day was last forgiven (1.5: one a week).
   final int chestGraceWeek;
+
+  /// When notifications were shown or are planned, in ms (1.5).
+  final List<int> nudgeTimes;
 
   /// When the starter pack offer ends; null until the tutorial finishes.
   final int? starterPackDeadlineMs;
@@ -1003,6 +1007,7 @@ class GameState {
     int? chestLastDay,
     int? chestStreak,
     int? chestGraceWeek,
+    List<int>? nudgeTimes,
     int? starterPackDeadlineMs,
     bool? removeAds,
     bool? goldenLoom,
@@ -1064,6 +1069,7 @@ class GameState {
     chestLastDay: chestLastDay ?? this.chestLastDay,
     chestStreak: chestStreak ?? this.chestStreak,
     chestGraceWeek: chestGraceWeek ?? this.chestGraceWeek,
+    nudgeTimes: nudgeTimes ?? this.nudgeTimes,
     starterPackDeadlineMs: starterPackDeadlineMs ?? this.starterPackDeadlineMs,
     removeAds: removeAds ?? this.removeAds,
     goldenLoom: goldenLoom ?? this.goldenLoom,
@@ -1137,6 +1143,7 @@ class GameState {
     'chestLastDay': chestLastDay,
     'chestStreak': chestStreak,
     'chestGraceWeek': chestGraceWeek,
+    'nudgeTimes': nudgeTimes,
     'starterPackDeadlineMs': starterPackDeadlineMs,
     'removeAds': removeAds,
     'goldenLoom': goldenLoom,
@@ -1229,6 +1236,11 @@ class GameState {
       lastDawnMs: _i(json['lastDawnMs']),
       chestLastDay: _i(json['chestLastDay'], -1),
       chestGraceWeek: readInt(json['chestGraceWeek'], -1),
+      nudgeTimes: List.unmodifiable([
+        if (json['nudgeTimes'] case final List<dynamic> l)
+          for (final t in l.take(12))
+            if (t is num && t.isFinite && t > 0) readInt(t, 0),
+      ]),
       chestStreak: readIntIn(
         json['chestStreak'],
         0,

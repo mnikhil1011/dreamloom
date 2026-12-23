@@ -263,6 +263,41 @@ class ChestDialog extends ConsumerWidget {
   }
 }
 
+/// Once, after the first Welcome back: offers notifications. Android's own
+/// prompt comes only after a yes.
+class NudgeDialog extends ConsumerWidget {
+  const NudgeDialog({super.key});
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final c = ref.read(gameProvider.notifier);
+    return GameDialog(
+      key: const Key('nudge-ask'),
+      title: 'Want a nudge?',
+      onClose: () => c.answerNudges(yes: false),
+      centreActions: true,
+      content: Text(
+        'Dreamloom can tell you when your keepers’ storage is full, a game try is ready or an event starts. '
+        'At most 2 a day and never at night. You can change it in Settings.',
+        textAlign: TextAlign.center,
+        style: baloo(15),
+      ),
+      actions: [
+        TextButton(
+          key: const Key('nudge-no'),
+          onPressed: () => c.answerNudges(yes: false),
+          child: const Text('No thanks'),
+        ),
+        FilledButton(
+          key: const Key('nudge-yes'),
+          onPressed: () => c.answerNudges(yes: true),
+          child: const Text('Yes please'),
+        ),
+      ],
+    );
+  }
+}
+
 /// Offered on every 5th nightmare.
 class NightmareAdDialog extends ConsumerWidget {
   const NightmareAdDialog({super.key, required this.now});

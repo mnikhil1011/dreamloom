@@ -8,6 +8,7 @@ import 'consent_service.dart';
 import 'device_services.dart';
 import 'invite_service.dart';
 import 'music_service.dart';
+import 'nudge_service.dart';
 import 'save_service.dart';
 
 /// Every outside dependency of the game, injected once at start-up.
@@ -26,6 +27,7 @@ class Services {
     required this.share,
     required this.invites,
     this.cloud = const NoCloudSave(),
+    this.nudges = const NoNudges(),
     MusicService? music,
     this.storeUrl = defaultStoreUrl,
     this.autoTick = true,
@@ -51,6 +53,7 @@ class Services {
     ShareService? share,
     InviteService? invites,
     CloudSave? cloud,
+    NudgeService? nudges,
     MusicService? music,
     bool autoTick = false,
   }) => Services(
@@ -66,11 +69,13 @@ class Services {
     share: share ?? FakeShare(),
     invites: invites ?? FakeInviteService(),
     cloud: cloud ?? const NoCloudSave(),
+    nudges: nudges ?? const NoNudges(),
     music: music,
     autoTick: autoTick,
   );
 
   final Clock clock;
+  final NudgeService nudges;
   final RandomSource random;
   final SaveService save;
   final AnalyticsService analytics;
