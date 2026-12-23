@@ -339,7 +339,7 @@ class FlowDrawing extends StatelessWidget {
         child: Wrap(
           alignment: WrapAlignment.center,
           crossAxisAlignment: WrapCrossAlignment.center,
-          spacing: 4,
+          spacing: 2,
           runSpacing: 8,
           children: [
             for (final (i, s) in steps.indexed)
@@ -349,7 +349,7 @@ class FlowDrawing extends StatelessWidget {
                 children: [
                   if (i > 0)
                     const Padding(
-                      padding: EdgeInsets.only(right: 4),
+                      padding: EdgeInsets.only(right: 2),
                       child: Icon(
                         Icons.arrow_forward_rounded,
                         size: 16,
@@ -358,7 +358,7 @@ class FlowDrawing extends StatelessWidget {
                     ),
                   ConstrainedBox(
                     constraints: const BoxConstraints(
-                      minWidth: 56,
+                      minWidth: 44,
                       maxWidth: 120,
                     ),
                     child: Column(
@@ -368,7 +368,11 @@ class FlowDrawing extends StatelessWidget {
                             ? GameIcon(s.gameIcon!, size: 26)
                             : Icon(s.icon, size: 26, color: s.color),
                         Txt(
-                          s.label,
+                          // Four in a row fit a phone when two-word names
+                          // take two lines.
+                          steps.length > 3
+                              ? tr(s.label).replaceFirst(' ', '\n')
+                              : s.label,
                           textAlign: TextAlign.center,
                           style: baloo(14, weight: 600, height: 1.15),
                         ),

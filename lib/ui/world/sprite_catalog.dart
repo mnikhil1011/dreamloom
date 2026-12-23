@@ -216,7 +216,29 @@ Set<String> get allReferencedSprites => {
   'luma_portrait',
   'luma_portrait_happy',
   for (final s in storyFrames) s,
+  ...islandSprites,
 };
+
+/// The islands' set (1.6): the bay in the town, the journeys and the
+/// world map.
+const islandSprites = [
+  'cove_wreck',
+  'cove_pier',
+  'dream_boat',
+  'dream_boat_wreck',
+  'drift_station',
+  'nautilus_bell_1',
+  'nautilus_bell_2',
+  'nautilus_bell_3',
+  'mossback',
+  'mossback_nod',
+  'bottle_note',
+  'flying_fish',
+  'map_town',
+  'map_sleepsea',
+  'map_stargarden',
+  'map_dunes',
+];
 
 /// The four intro story frames, in order.
 const storyFrames = [

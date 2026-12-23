@@ -13,7 +13,9 @@ import '../config/moon_tree.dart';
 import '../config/stations.dart';
 import '../config/test_tools.dart';
 import '../config/towns.dart';
+import '../config/islands.dart';
 import '../game/engine/economy.dart';
+import '../game/engine/islands.dart';
 import '../game/engine/engine.dart';
 import '../game/engine/nudges.dart';
 import '../game/model/game_state.dart';
@@ -1089,6 +1091,25 @@ class GameController extends Notifier<AppModel> {
   }
 
   void markHint(String hint) => _apply((g) => Engine.markHint(g, hint));
+
+  // ------------------------------------------------------------- islands
+
+  void readBottle() => _apply((g) => IslandRules.readBottle(g, _now));
+
+  /// Repairs the wrecked Dream Boat; returns whether it happened.
+  bool repairBoat() {
+    if (!_apply((g) => IslandRules.repairBoat(g, _now))) return false;
+    _feedback(Sfx.milestone);
+    unawaited(_save());
+    return true;
+  }
+
+  /// Goes to [id], or back to the town for null.
+  bool travel(IslandId? id) {
+    if (!_apply((g) => IslandRules.travel(g, id, _now))) return false;
+    unawaited(_save());
+    return true;
+  }
 
   /// Luma's opening story was shown (once per save).
   static const introHint = 'intro';
