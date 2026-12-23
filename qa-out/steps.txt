@@ -1,0 +1,106 @@
+=== [03:04:05] install
+Performing Streamed Install
+Success
+=== [03:04:10] 0. let the emulator settle
+=== [03:04:57] 1. first launch (cold)
+Starting: Intent { cmp=com.dreamloom.idle/.MainActivity }
+Status: ok
+LaunchState: COLD
+Activity: com.dreamloom.idle/.MainActivity
+TotalTime: 1011
+WaitTime: 1019
+Complete
+=== [03:05:15]   process alive
+=== [03:05:15] 2. new player: Luma's story, then her finger tutorial (up to 12 minutes)
+=== [03:05:23]   first screen after 7 s
+=== [03:05:59]   Luma: This is the Moon Well. Moonlight pools here every night. / Tap to continue / Hide Luma
+=== [03:06:09]   Luma: Tap it to draw a bucket. Moonlight is what dreams are made of. Also my snacks. / Tap the well! / Hid
+=== [03:06:21]   circle at 578 1146
+=== [03:06:26]   Luma: A loom spins moonlight into dreams. This one does flying dreams. / Tap to continue / Hide Luma
+=== [03:06:37]   Luma: Tap it to spin. Finished dreams stack up on the porch, all fluffy. / Give the loom a spin! / Hide Lu
+=== [03:06:45]   circle at 406 862
+=== [03:06:49]   Luma: Keep spinning! The Dream Post opens soon: spin 3 more dreams. / Close
+=== [03:07:05]   Luma: The Dream Post delivers dreams to sleeping houses. Every one pays dreamlight. / Tap to continue / Hi
+=== [03:07:14]   Luma: Tap it to send a round. No stamps needed. Moths can't lick stamps anyway. / Send a delivery! / Hide 
+=== [03:07:21]   circle at 742 734
+=== [03:07:25]   Luma: Draw, spin, send! Save a little dreamlight for your first upgrade. / Close
+=== [03:07:44]   Luma: Tap any building to open its card. Upgrade it right there. / Tap to continue / Hide Luma
+=== [03:07:55]   Luma: Watch it grow: bigger wheels, extra floors. It's like a haircut, but for houses. / Tap the arrow bad
+=== [03:08:05]   circle at 574 822
+=== [03:08:09]   Luma: The looms is slowing you: upgrade it!
+=== [03:08:15]   circle at 244 1760
+=== [03:08:19]   Luma: Helpers are coming! Keep the dreams flowing: earn 293 more dreamlight. / Close
+=== [03:12:37]   Luma: Achievements, wishes, requests, the daily chest.
+=== [03:12:58]   
+=== [03:18:13]   (no 'Tab 3 of 5' on screen)
+=== [03:18:17]   (no 'Hire' on screen)
+=== [03:18:20]   (no 'Train' on screen)
+=== [03:18:29]   (no 'Tab 2 of 5' on screen)
+=== [03:18:39]   (no 'Tab 1 of 5' on screen)
+=== [03:18:44]   
+=== [03:18:44] 3. rapid taps on one spot (40 taps, no delay)
+=== [03:18:51]   process alive
+=== [03:18:51] 3b. kill with Welcome back open, before Collect
+=== [03:20:22]   
+=== [03:20:41]   after reopen: Dreamlight 1\nTap for up to 1/s
+=== [03:20:44]   (no 'Collect' on screen)
+=== [03:20:48]   Dreamlight 1\nTap for up to 1/s
+=== [03:20:48] 4. every tab
+=== [03:20:54]   tapped 'Tab 1 of 5' at 108 2253
+=== [03:21:07]   tapped 'Tab 2 of 5' at 324 2253
+=== [03:21:16]   tapped 'Tab 3 of 5' at 540 2253
+=== [03:21:23]   tapped 'Tab 4 of 5' at 756 2253
+=== [03:21:31]   tapped 'Tab 5 of 5' at 972 2253
+=== [03:21:37]   tapped 'Tab 1 of 5' at 108 2253
+=== [03:21:39]   (no 'Journal' on screen)
+=== [03:21:51]   (no 'Friends' on screen)
+=== [03:21:58]   (no 'Settings' on screen)
+=== [03:22:03] 5. kill and reopen
+=== [03:22:17]   process alive
+=== [03:22:17] 6. home, background 75 s, return (welcome back needs helpers)
+=== [03:23:43]   process alive
+=== [03:23:43] 7. clock forward 3 hours while backgrounded
+Wed Dec 23 06:23:45 UTC 2026
+=== [03:23:57]   process alive
+=== [03:23:57] 8. clock back 6 hours while running
+Wed Dec 23 00:23:57 UTC 2026
+=== [03:24:09]   process alive
+=== [03:24:21]   process alive
+=== [03:24:22] 9. airplane mode
+=== [03:24:37]   process alive
+=== [03:24:41]   tapped 'Shop' at 972 2253
+=== [03:24:45]   (no 'Watch ad' on screen)
+=== [03:24:56]   process alive
+=== [03:24:58]   (no 'Restore purchases' on screen)
+=== [03:25:04]   process alive
+=== [03:25:06]   tapped 'Friends' at 880 207
+=== [03:25:13]   tapped 'Share' at 550 1607
+=== [03:25:18]   process alive
+=== [03:25:27] 10. rotation (app is portrait-locked)
+=== [03:25:36]   process alive
+=== [03:25:38] 11. font scale 1.6 and 2.0
+=== [03:25:48]   process alive
+=== [03:25:51]   tapped 'Shop' at 972 2253
+=== [03:26:01]   process alive
+=== [03:26:04]   tapped 'Tab 1 of 5' at 108 2253
+=== [03:26:14] 12. small screen 480x854 @ 240dpi (320 dp wide)
+=== [03:26:21]   process alive
+=== [03:26:24]   tapped 'Upgrades' at 144 770
+=== [03:26:29]   tapped 'Shop' at 432 770
+=== [03:26:35]   tapped 'Dawn' at 240 440
+=== [03:26:39] 13. tablet 1600x2560 @ 320dpi
+=== [03:26:46]   process alive
+=== [03:26:49]   tapped 'Tab 1 of 5' at 160 2344
+=== [03:27:39] 14. low memory: trim-memory signals
+=== [03:27:42]   !!! PROCESS NOT RUNNING
+=== [03:27:45] 15. process death in background, return from recents
+=== [03:27:47]   killed
+=== [03:27:55]   !!! PROCESS NOT RUNNING
+=== [03:27:55] 16. monkey: 4000 random events, 30 ms apart
+adb: device 'emulator-5554' not found
+=== [03:28:01]   !!! PROCESS NOT RUNNING
+=== [03:28:01] 17. second monkey with seed 7, faster
+adb: device 'emulator-5554' not found
+=== [03:28:07]   !!! PROCESS NOT RUNNING
+=== [03:28:07] 18. save file
+adb: device 'emulator-5554' not found
