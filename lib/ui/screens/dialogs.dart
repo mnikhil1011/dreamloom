@@ -202,9 +202,12 @@ class ChestDialog extends ConsumerWidget {
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            Txt(
-              today ? 'Today' : _weekdays[date.weekday - 1],
-              style: baloo(14, color: Palette.textDim),
+            FittedBox(
+              fit: BoxFit.scaleDown,
+              child: Txt(
+                today ? 'Today' : _weekdays[date.weekday - 1],
+                style: baloo(14, color: Palette.textDim),
+              ),
             ),
             if (today && !status.available)
               const Icon(Icons.check_circle_rounded, color: Palette.moonGold)

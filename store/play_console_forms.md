@@ -1,7 +1,8 @@
 # Play Console form answers
 
 Play Console > Policy and programmes > App content. Answers match what the
-code actually does; if the code changes, update this file.
+code actually does; if the code changes, update this file. Last checked
+against pubspec.yaml and the manifest for 1.6.
 
 ## Privacy policy
 `https://YOUR-GITHUB-NAME.github.io/privacy.html` (the page built from
@@ -46,6 +47,12 @@ None.
 Purposes: **Advertising or marketing** and **Analytics**.
 (The manifest declares `com.google.android.gms.permission.AD_ID`.)
 
+## Permissions
+Internet, the advertising ID, vibration and notifications. None needs a
+declaration form. Notifications are asked for only after the player says
+yes in the game, are made by the phone itself (no push service, nothing is
+sent), and can be turned off in Settings.
+
 ## Data safety
 
 **Does your app collect or share any of the required user data types?** Yes.
@@ -57,16 +64,17 @@ privacy policy) and it is deleted within 30 days.
 
 | Data type | Collected | Shared | Optional? | Purposes |
 |---|---|---|---|---|
-| Device or other IDs (advertising ID, Firebase installation ID, anonymous player ID) | Yes | Yes (with AdMob for ads) | Required | Advertising or marketing, Analytics, App functionality, Fraud prevention |
+| Device or other IDs (advertising ID, Firebase installation ID, and the random player ID behind invite codes) | Yes | Yes (with AdMob for ads) | Required | Advertising or marketing, Analytics, App functionality, Fraud prevention |
 | App activity: app interactions | Yes | No | Required | Analytics |
-| App activity: in-app purchase history | Yes | No | Required | App functionality, Analytics |
+| Financial info: purchase history (what was bought in the game, from Google Play's receipt; no payment details) | Yes | No | Required | App functionality, Analytics |
 | App info and performance: crash logs | Yes | No | Required | Analytics |
 | App info and performance: diagnostics | Yes | No | Required | Analytics |
 | Approximate location (from IP, by AdMob/Analytics) | Yes | Yes (AdMob) | Required | Advertising or marketing, Analytics |
 
 Not collected: name, email, phone number, contacts, photos, files, precise
-location, messages, health, financial info (Google Play handles payments;
-the app never sees card details).
+location, messages, health, payment details (Google Play handles payments;
+the app never sees card details). The islands and festivals of 1.6 collect
+nothing new.
 
 Data is processed ephemerally? No. Data is sold? No.
 

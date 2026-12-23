@@ -802,4 +802,4 @@ The first two builds of 1.5 killed the Android 11 to 17 emulators seconds after 
 
 ### From the 1.5 playtest
 - The town shows how far its pictures are while they load, and loads a few packs at a time instead of all at once.
-- Before the keepers the top bar says "Earns when you tap" instead of a rate nothing earned by itself.
+- Before the keepers the top bar says "Tap to earn" instead of a rate nothing earned by itself.

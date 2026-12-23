@@ -40,10 +40,13 @@ class RarityBadge extends StatelessWidget {
         borderRadius: BorderRadius.circular(8),
         border: Border.all(color: c, width: 1.2),
       ),
-      child: Txt(
-        tr(rarityName(rarity)).toUpperCase(),
-        maxLines: 1,
-        style: baloo(compact ? 9 : 10, weight: 800, color: c),
+      child: FittedBox(
+        fit: BoxFit.scaleDown,
+        child: Txt(
+          tr(rarityName(rarity)).toUpperCase(),
+          maxLines: 1,
+          style: baloo(compact ? 9 : 10, weight: 800, color: c),
+        ),
       ),
     );
   }

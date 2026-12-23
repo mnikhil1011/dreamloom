@@ -48,6 +48,6 @@ void main() {
     final h = AppHarness(save: freshGame());
     await h.pump(tester);
     String line() => tester.widget<Text>(find.byKey(const Key('income'))).data!;
-    expect(line(), 'Earns when you tap');
+    expect(line(), 'Tap to earn');
   });
 }

@@ -106,6 +106,9 @@ for n in $(seq 2 "$LAUNCHES"); do
     break
   }
   adb shell am force-stop "$PKG"
+  # As new as after installing: the crashes seen so far were all on a
+  # first start (1.5: 2 of 154 first starts, none of 89 later ones).
+  adb shell pm clear "$PKG" >/dev/null 2>&1
   adb logcat -c
   adb shell am start -W -n "$PKG/.MainActivity" >/dev/null 2>&1
   sleep "${WATCH:-14}"

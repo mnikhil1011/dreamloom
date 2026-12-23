@@ -1340,26 +1340,29 @@ class _TownLoadingState extends State<TownLoading> {
         final share = widget.bank.share(widget.names());
         if (share >= 1) _done = true;
         if (_done) return const SizedBox.shrink();
-        return Container(
-          key: const Key('town-loading'),
-          constraints: const BoxConstraints(maxWidth: 240),
-          margin: const EdgeInsets.all(24),
-          padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 12),
-          decoration: BoxDecoration(
-            color: const Color(0xE61B1842),
-            borderRadius: BorderRadius.circular(18),
-          ),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              Txt(
-                'Luma is lighting the lamps…',
-                textAlign: TextAlign.center,
-                style: baloo(15, weight: 700),
-              ),
-              const SizedBox(height: 8),
-              SoftBar(value: share, height: 8),
-            ],
+        return MediaQuery.withClampedTextScaling(
+          maxScaleFactor: 1.4,
+          child: Container(
+            key: const Key('town-loading'),
+            constraints: const BoxConstraints(maxWidth: 240),
+            margin: const EdgeInsets.all(24),
+            padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 12),
+            decoration: BoxDecoration(
+              color: const Color(0xE61B1842),
+              borderRadius: BorderRadius.circular(18),
+            ),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Txt(
+                  'Luma is lighting the lamps…',
+                  textAlign: TextAlign.center,
+                  style: baloo(15, weight: 700),
+                ),
+                const SizedBox(height: 8),
+                SoftBar(value: share, height: 8),
+              ],
+            ),
           ),
         );
       },

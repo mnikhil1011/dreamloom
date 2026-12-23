@@ -328,6 +328,7 @@ class _RankButton extends StatelessWidget {
       child: PopButton(
         key: const Key('open-ranks'),
         semanticLabel: 'Open Moonlit ranks',
+        maxWidth: 260,
         color: ready ? Palette.moonGold : Palette.aurora[1],
         onPressed: () => showGameSheet<void>(context, (_) => const RankSheet()),
         child: Txt(ready ? 'Moonlit ranks: one ready' : 'Moonlit ranks'),

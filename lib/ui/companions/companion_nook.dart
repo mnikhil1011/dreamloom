@@ -103,10 +103,11 @@ class _CompanionNookSheetState extends ConsumerState<CompanionNookSheet> {
               const SizedBox(height: 12),
               _ActiveSlots(game: g),
               const SizedBox(height: 14),
-              Row(
+              Wrap(
+                alignment: WrapAlignment.spaceBetween,
+                crossAxisAlignment: WrapCrossAlignment.center,
                 children: [
                   Txt('Companions', style: baloo(17, weight: 800)),
-                  const Spacer(),
                   Txt(
                     tr('{0} of {1} met', [owned, Companions.all.length]),
                     key: const Key('nook-count'),
@@ -231,27 +232,38 @@ class _NookHeader extends StatelessWidget {
             style: baloo(14, weight: 700, color: Palette.textDim),
           ),
           const SizedBox(height: 6),
-          Row(
-            children: [
-              for (var i = 0; i < Companions.nookSize; i++)
-                Padding(
-                  padding: const EdgeInsets.only(right: 10),
-                  child: _EggSlot(
-                    wake: i < sorted.length ? sorted[i] : null,
-                    nowMs: ms,
+          SizedBox(
+            width: double.infinity,
+            // The button moves below the beds when large text needs the room.
+            child: Wrap(
+              alignment: WrapAlignment.spaceBetween,
+              crossAxisAlignment: WrapCrossAlignment.center,
+              spacing: 10,
+              runSpacing: 8,
+              children: [
+                FittedBox(
+                  fit: BoxFit.scaleDown,
+                  child: Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      for (var i = 0; i < Companions.nookSize; i++)
+                        Padding(
+                          padding: const EdgeInsets.only(right: 10),
+                          child: _EggSlot(
+                            wake: i < sorted.length ? sorted[i] : null,
+                            nowMs: ms,
+                          ),
+                        ),
+                    ],
                   ),
                 ),
-              Expanded(
-                child: Align(
-                  alignment: Alignment.centerRight,
-                  child: FilledButton(
-                    key: const Key('nook-hatch'),
-                    onPressed: ready > 0 ? onHatch : null,
-                    child: Txt(ready > 1 ? tr('Wake {0}', [ready]) : 'Wake'),
-                  ),
+                FilledButton(
+                  key: const Key('nook-hatch'),
+                  onPressed: ready > 0 ? onHatch : null,
+                  child: Txt(ready > 1 ? tr('Wake {0}', [ready]) : 'Wake'),
                 ),
-              ),
-            ],
+              ],
+            ),
           ),
           if (comp.nook.isEmpty)
             Padding(
@@ -377,15 +389,17 @@ class _ActiveSlots extends StatelessWidget {
                           tr('Slot {0}', [i + 1]),
                           style: baloo(14, color: Palette.textDim),
                         ),
-                        Txt(
-                          locked
-                              ? 'Moon Tree'
-                              : def == null
-                              ? 'Empty'
-                              : def.name,
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                          style: baloo(14, weight: 700),
+                        FittedBox(
+                          fit: BoxFit.scaleDown,
+                          child: Txt(
+                            locked
+                                ? 'Moon Tree'
+                                : def == null
+                                ? 'Empty'
+                                : def.name,
+                            maxLines: 1,
+                            style: baloo(14, weight: 700),
+                          ),
                         ),
                       ],
                     ),
@@ -424,11 +438,7 @@ class _FamilyHeader extends StatelessWidget {
         }, style: baloo(14, weight: 800, color: familyColor(family))),
         const SizedBox(width: 6),
         Expanded(
-          child: Txt(
-            blurb,
-            overflow: TextOverflow.ellipsis,
-            style: baloo(14, color: Palette.textDim),
-          ),
+          child: Txt(blurb, style: baloo(14, color: Palette.textDim)),
         ),
       ],
     );
@@ -539,11 +549,13 @@ class _CompanionTile extends StatelessWidget {
                 ],
               ),
               const SizedBox(height: 4),
-              Txt(
-                owned ? def.name : '???',
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-                style: baloo(14, weight: 700),
+              FittedBox(
+                fit: BoxFit.scaleDown,
+                child: Txt(
+                  owned ? def.name : '???',
+                  maxLines: 1,
+                  style: baloo(14, weight: 700),
+                ),
               ),
               _LevelPips(level: level, color: color, size: 6),
             ],
