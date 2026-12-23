@@ -125,6 +125,7 @@ abstract final class Islands {
       teaser: 'An hourglass has started to trickle.',
       needs: 'Finish a constellation in the Stargarden',
       color: 0xFFE9B44C,
+      built: true,
     ),
   ];
 

@@ -8,11 +8,14 @@ import '../../app/theme.dart';
 import '../../config/companions.dart';
 import '../../config/moon_tree.dart';
 import '../../config/sleepsea.dart';
+import '../../config/dunes.dart';
 import '../../config/stargarden.dart';
 import '../../core/number_format.dart';
 import '../../game/engine/engine.dart';
 import '../../game/engine/sleepsea.dart';
+import '../../game/engine/dunes.dart';
 import '../../game/engine/stargarden.dart';
+import '../islands/dunes/dunes_sheets.dart';
 import '../../game/model/game_state.dart';
 import '../islands/garden/garden_sheets.dart';
 import '../islands/sea/sea_finds.dart';
@@ -146,6 +149,13 @@ class _CompanionNookSheetState extends ConsumerState<CompanionNookSheet> {
                 for (var i = 0; i < Stargarden.friends.length; i++)
                   if (GardenRules.friendLevel(GardenRules.of(g), i) > 0)
                     GardenFriendTile(index: i, state: GardenRules.of(g)),
+                const SizedBox(height: 12),
+              ],
+              if (DunesRules.hasFriend(DunesRules.of(g))) ...[
+                Txt('From the Hourglass Dunes', style: baloo(17, weight: 800)),
+                for (var i = 0; i < Dunes.friends.length; i++)
+                  if (DunesRules.friendLevel(DunesRules.of(g), i) > 0)
+                    DuneFriendTile(index: i, state: DunesRules.of(g)),
                 const SizedBox(height: 12),
               ],
               Txt(

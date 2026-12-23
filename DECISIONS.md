@@ -781,3 +781,13 @@ The first two builds of 1.5 killed the Android 11 to 17 emulators seconds after 
 - Constellations use up the stars placed in them, so the garden always has something to grow for.
 - Pacing for a regular player (dart run tool/simulate_garden.dart): a greenhouse at 14 minutes, then on days 1.5, 4, 8, 16 and 27; all 96 kinds around day 54.
 - The bulk of the ride (vehicle, guide, one interactive stretch) is shared with the next island: lib/ui/islands/island_ride.dart.
+
+### The Hourglass Dunes
+- Caravans, wells, prices, storms and contracts are worked out from the moment each started and from a seed, so nothing depends on the app being open.
+- A route is planned on the map itself: tap an oasis, then another. "Best sale" and "Sleep sand" fill in a good route for players who don't want to compare.
+- A load is sold by hand; a caravan master repeats the route and keeps a few loads in the yard until the player comes by.
+- A storm never takes a load. It makes the trip longer, and leaves something to dig up.
+- The Great Hourglass fills only while the game is open, in any place. Turned over in the town it pays what the town would earn in that time with every keeper at work.
+- Waking the Sandman needs all eight clues (five from oases, three from Grain's letters) and 180 saved minutes: day 50 for a casual player. Wishes go on after that without an end.
+- Pacing (dart run tool/simulate_dunes.dart 180): something new on every day of 180 for both players.
+- Every currency's card scrolls, so it fits a small phone with double-size text.

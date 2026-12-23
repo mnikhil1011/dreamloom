@@ -10,10 +10,9 @@ import '../home/resources.dart';
 import '../home/welcome_show.dart';
 import '../widgets/common.dart';
 import '../widgets/txt.dart';
-import 'island_art.dart';
+import 'dunes/dunes_page.dart';
 import 'garden/garden_page.dart';
 import 'sea/sea_page.dart';
-import 'world_map.dart';
 
 /// The frame every island shares: its name, the stars that travel, the
 /// "i" and the Islands button in the corner it has in the town. What fills
@@ -87,10 +86,7 @@ class IslandPage extends ConsumerWidget {
                     child: switch (id) {
                       IslandId.sleepsea => const SeaPage(),
                       IslandId.stargarden => const GardenPage(),
-                      // Built in the next steps; never reached before.
-                      _ => Center(
-                        child: IslandPic(IslandPic.mapName(id), height: 220),
-                      ),
+                      IslandId.dunes => const DunesPage(),
                     },
                   ),
                 ],
@@ -113,8 +109,6 @@ class IslandPage extends ConsumerWidget {
                   ),
                 ),
               ],
-              if (id == IslandId.dunes)
-                const Positioned(right: 10, bottom: 10, child: IslandsButton()),
             ],
           ),
         ),

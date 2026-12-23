@@ -1,6 +1,10 @@
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../app/game_controller.dart';
 import '../../app/theme.dart';
+import '../../config/content.dart';
+import '../../game/engine/helper_cards.dart';
 import '../widgets/common.dart';
 import '../widgets/content_widgets.dart';
 import '../widgets/txt.dart';
@@ -361,7 +365,7 @@ class UpgradeRow extends StatelessWidget {
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Txt(
-                single ? tr(name) : tr('{0} · Lv {1}', [tr(name), level]),
+                single ? tr(name) : tr('{0} · Lv\u00A0{1}', [tr(name), level]),
                 style: baloo(15, weight: 800, height: 1.15),
               ),
               Txt(what, style: baloo(14, color: Palette.textDim, height: 1.2)),
@@ -419,4 +423,126 @@ class WideButton extends StatelessWidget {
     onPressed: onPressed,
     child: Txt(text),
   );
+}
+
+/// One of an island's people: the card, what it does, and "Level up".
+class CrewCard extends ConsumerWidget {
+  const CrewCard({
+    super.key,
+    required this.id,
+    required this.name,
+    required this.picture,
+    required this.effect,
+    required this.levelKey,
+    this.line,
+  });
+
+  /// The helper card's id.
+  final String id;
+  final String name;
+  final String picture;
+
+  /// "{0}% more stardust", for the level it has.
+  final String Function(int level) effect;
+  final Key levelKey;
+  final String? line;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final g = ref.watch(gameProvider.select((m) => m.game!));
+    final card = HelperCards.of(g, id);
+    final rarity = Rarity.values[card.rarity];
+    final need = HelperCards.copiesForNext(g, id);
+    return Padding(
+      padding: const EdgeInsets.symmetric(vertical: 5),
+      child: Row(
+        children: [
+          IslandPic(picture, height: 60),
+          const SizedBox(width: 10),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Txt(
+                  tr('{0} · Lv {1}', [name, card.level]),
+                  style: baloo(16, weight: 800),
+                ),
+                Txt(
+                  '${tr(rarityName(rarity))} · ${effect(card.level)}',
+                  style: baloo(14, weight: 700, color: rarityColor(rarity)),
+                ),
+                if (line != null)
+                  Txt(line!, style: baloo(14, color: Palette.textDim)),
+                if (need != null)
+                  Txt(
+                    tr('{0} of {1} cards to the next step', [
+                      card.copies,
+                      need,
+                    ]),
+                    style: baloo(14, color: Palette.textDim),
+                  ),
+              ],
+            ),
+          ),
+          if (HelperCards.canLevelUp(g, id))
+            PopButton(
+              key: levelKey,
+              minWidth: 72,
+              semanticLabel: tr('Level up {0}', [name]),
+              onPressed: () => ref.read(gameProvider.notifier).levelUpCard(id),
+              child: const Txt('Level up'),
+            ),
+        ],
+      ),
+    );
+  }
+}
+
+/// An island's companion: its level, or what brings it.
+class IslandFriendTile extends StatelessWidget {
+  const IslandFriendTile({
+    super.key,
+    required this.id,
+    required this.name,
+    required this.gives,
+    required this.how,
+    required this.steps,
+    required this.level,
+    required this.have,
+  });
+
+  final String id;
+  final String name;
+  final String gives;
+
+  /// What raises it, with {0} for the count.
+  final String how;
+  final List<int> steps;
+  final int level;
+  final int have;
+
+  @override
+  Widget build(BuildContext context) {
+    final next = level < steps.length
+        ? tr('{0} of {1}', [
+            have,
+            tr(how, [steps[level]]),
+          ])
+        : null;
+    return ListTile(
+      contentPadding: EdgeInsets.zero,
+      leading: SizedBox(
+        width: 56,
+        child: IslandPic(id, height: 48, silhouette: level == 0),
+      ),
+      title: Txt(
+        level == 0 ? '?' : tr('{0} · Lv {1}', [tr(name), level]),
+        style: baloo(15, weight: 800),
+      ),
+      subtitle: Txt(
+        [if (level > 0) tr(gives), ?next].join(' · '),
+        style: baloo(14, color: Palette.textDim),
+      ),
+    );
+  }
 }

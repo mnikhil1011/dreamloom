@@ -10,6 +10,7 @@ import '../../core/number_format.dart';
 import '../../game/engine/economy.dart';
 import '../../game/engine/engine.dart';
 import '../../game/engine/sleepsea.dart';
+import '../../game/engine/dunes.dart';
 import '../../game/engine/stargarden.dart';
 import '../../game/model/game_state.dart';
 import '../widgets/common.dart';
@@ -182,6 +183,7 @@ class Breakdown {
         ),
         Factor('The Sleepsea', SeaRules.townBonus(g)),
         Factor('The Stargarden', GardenRules.townBonus(g)),
+        Factor('The Hourglass Dunes', DunesRules.townBonus(g)),
         Factor('2x boost', ms < g.boostEndMs ? Balance.boostMultiplier : 1),
         Factor('This moment', Economy.timeMultiplier(g, now)),
         Factor(

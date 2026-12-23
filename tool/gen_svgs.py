@@ -117,6 +117,24 @@ fill="{GOLD}" {S}/>
 <path d="M48 14 C68 26 76 44 72 62 C68 80 58 88 48 88 C38 88 28 80 24 62 C20 44 28 26 48 14 Z" fill="#B98A5A" {S}/>
 <path d="M48 40 L53 52 L66 53 L56 61 L59 74 L48 67 L37 74 L40 61 L30 53 L43 52 Z" fill="#FFE08A"/>
 <path d="M48 16 C50 6 60 2 72 6 C68 16 58 20 48 16 Z" fill="#7FCF94" {S}/>''',
+    # Glimmer sand: a gold coin with a dune on it.
+    'cur_glimmer': f'''
+<circle cx="48" cy="48" r="40" fill="#E9B44C" {S}/>
+<circle cx="48" cy="48" r="30" fill="#FFE3A0"/>
+<path d="M19 56 C28 42 38 40 48 52 C56 42 66 42 77 56 C74 68 62 78 48 78 C34 78 22 68 19 56 Z" fill="#E09A3A"/>
+<path d="M48 20 L52 30 L62 32 L52 35 L48 46 L44 35 L34 32 L44 30 Z" fill="#FFF8E0"/>''',
+    # Sleep sand: a tied sack with a moon.
+    'cur_sleep_sand': f'''
+<path d="M34 28 C20 38 10 56 14 72 C18 88 78 88 82 72 C86 56 76 38 62 28 Z" fill="#9B86E0" {S}/>
+<path d="M30 10 C38 16 42 8 48 12 C54 8 58 16 66 10 L62 28 L34 28 Z" fill="#D8C8FF" {S}/>
+<path d="M32 28 L64 28" fill="none" stroke="#F2C35A" stroke-width="7" stroke-linecap="round"/>
+<path d="M54 44 C42 44 34 52 34 62 C34 72 44 78 54 76 C46 72 43 67 43 60 C43 53 47 47 54 44 Z" fill="#FFF0B8"/>''',
+    # Banked time: an hourglass.
+    'cur_time': f'''
+<path d="M24 14 L72 14 L72 24 C72 38 56 42 54 48 C56 54 72 58 72 72 L72 82 L24 82 L24 72 C24 58 40 54 42 48 C40 42 24 38 24 24 Z" fill="#BFE6FA" {S}/>
+<path d="M34 30 L62 30 C58 38 50 40 48 46 C46 40 38 38 34 30 Z" fill="#FFCF6A"/>
+<path d="M30 78 C32 66 44 64 48 56 C52 64 64 66 66 78 Z" fill="#FFCF6A"/>
+<path d="M18 12 L78 12 M18 84 L78 84" fill="none" stroke="#8A5AA0" stroke-width="11" stroke-linecap="round"/>''',
     # Nightmare: a wobbly shadow with sleepy-grumpy eyes.
     'nightmare': f'''
 <path d="M16 72 C8 52 14 24 40 16 C62 10 86 24 84 50 C90 62 86 78 76 82 C72 74 66 74 62 82

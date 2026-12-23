@@ -11,6 +11,7 @@ import '../config/content.dart';
 import '../config/events.dart';
 import '../config/moon_tree.dart';
 import '../config/sleepsea.dart';
+import '../config/dunes.dart';
 import '../config/stargarden.dart';
 import '../config/stations.dart';
 import '../config/test_tools.dart';
@@ -22,7 +23,10 @@ import '../game/engine/garden_goals.dart';
 import '../game/engine/sea_goals.dart';
 import '../game/engine/sea_haul.dart';
 import '../game/engine/sleepsea.dart';
+import '../game/engine/dune_goals.dart';
+import '../game/engine/dunes.dart';
 import '../game/engine/stargarden.dart';
+import '../game/model/dunes_state.dart';
 import '../game/engine/islands.dart';
 import '../game/engine/engine.dart';
 import '../game/engine/nudges.dart';
@@ -91,6 +95,14 @@ abstract final class GardenEvents {
   static const cross = 'garden_cross';
   static const upgrade = 'garden_upgrade';
   static const constellation = 'garden_constellation';
+}
+
+abstract final class DuneEvents {
+  static const caravan = 'dunes_caravan';
+  static const oasis = 'dunes_oasis';
+  static const upgrade = 'dunes_upgrade';
+  static const flip = 'dunes_flip';
+  static const sandman = 'dunes_sandman';
 }
 
 abstract final class StationEvents {
@@ -573,6 +585,13 @@ class GameController extends Notifier<AppModel> {
   Future<void> boostGarden() async {
     if (!TestTools.enabled || !state.loaded) return;
     _set(GardenRules.testBoost(game, _now));
+    await _save();
+  }
+
+  /// Testers only: the next oasis in reach, every caravan home.
+  Future<void> boostDunes() async {
+    if (!TestTools.enabled || !state.loaded) return;
+    _set(DunesRules.testBoost(game, _now));
     await _save();
   }
 
@@ -1148,9 +1167,13 @@ class GameController extends Notifier<AppModel> {
 
   /// Goes to [id], or back to the town for null.
   bool travel(IslandId? id) {
-    // The garden's first seeds are there on arrival, not a tick later.
+    // The first seeds and the first caravan are there on arrival, not a
+    // tick later.
     if (!_apply(
-      (g) => GardenRules.start(IslandRules.travel(g, id, _now), _now),
+      (g) => DunesRules.start(
+        GardenRules.start(IslandRules.travel(g, id, _now), _now),
+        _now,
+      ),
     )) {
       return false;
     }
@@ -1362,6 +1385,116 @@ class GameController extends Notifier<AppModel> {
 
   void claimGardenGoal() => _garden(GardenGoals.claim, Sfx.milestone);
 
+  // ------------------------------------------------------ Hourglass Dunes
+
+  bool openOasis(int o) {
+    if (!_garden((g) => DunesRules.openSpring(g, o), Sfx.milestone)) {
+      return false;
+    }
+    _say(tr('{0} is open! +1 star', [tr(Dunes.oases[o].name)]));
+    unawaited(
+      _s.analytics.logEvent(DuneEvents.oasis, {
+        'oasis': o,
+        'open': DunesRules.of(game).opened.length,
+      }),
+    );
+    return true;
+  }
+
+  bool sendCaravan(int a, int b, {Extra extra = Extra.none, int grade = 0}) {
+    if (!_garden(
+      (g) => DunesRules.send(
+        DunesRules.advance(g, _now),
+        a,
+        b,
+        _now,
+        extra: extra,
+        grade: grade,
+      ),
+      Sfx.caravanBells,
+    )) {
+      return false;
+    }
+    unawaited(
+      _s.analytics.logEvent(DuneEvents.caravan, {
+        'trip': DunesRules.of(game).handTrips,
+        'extra': extra.name,
+      }),
+    );
+    return true;
+  }
+
+  /// Every caravan standing at home goes round its route again.
+  bool repeatRoutes() =>
+      _garden((g) => DunesRules.repeatAll(g, _now), Sfx.caravanBells);
+
+  /// Sells everything that waits; what was sold, or null for nothing.
+  DuneLoad? sellLoads() {
+    _apply((g) => DunesRules.advance(g, _now));
+    final load = DunesRules.waitingLoad(DunesRules.of(game), _now);
+    if (load.loads == 0) return null;
+    _garden((g) => DunesRules.sellAll(g, _now), Sfx.collect);
+    return load;
+  }
+
+  /// Digs where a storm has passed: the sand found and the oasis it
+  /// uncovered, or null when nothing glints.
+  ({double sand, int? oasis})? digFind() {
+    final before = DunesRules.of(game);
+    if (!DunesRules.findWaits(before, _now)) return null;
+    final sand = DunesRules.findSand(game);
+    _garden((g) => DunesRules.dig(g, _now), Sfx.milestone);
+    final fresh = DunesRules.of(game).opened.difference(before.opened);
+    return (sand: sand, oasis: fresh.isEmpty ? null : fresh.first);
+  }
+
+  bool buyDunes(DuneUpgrade u) {
+    if (!_garden((g) => DunesRules.buy(g, u), Sfx.buy)) return false;
+    unawaited(
+      _s.analytics.logEvent(DuneEvents.upgrade, {
+        'upgrade': u.name,
+        'level': DunesRules.of(game).level(u),
+      }),
+    );
+    return true;
+  }
+
+  void spreadSleep(Lull l) =>
+      _garden((g) => DunesRules.spread(g, l, _now), Sfx.mistPuff);
+
+  /// Turns the Great Hourglass for [place]; null when there is too little
+  /// in it.
+  FlipResult? flipGlass(IslandId? place) {
+    final r = Engine.flipGlass(game, place, _now);
+    if (r.minutes == 0) return null;
+    _garden((_) => r.state, Sfx.sandFlip);
+    unawaited(
+      _s.analytics.logEvent(DuneEvents.flip, {
+        'place': place?.name ?? 'town',
+        'minutes': r.minutes,
+      }),
+    );
+    return r;
+  }
+
+  bool claimContract(int slot) =>
+      _garden((g) => DunesRules.claimContract(g, slot, _now), Sfx.milestone);
+  bool claimGrainWeek() =>
+      _garden((g) => DunesRules.claimWeek(g, _now), Sfx.milestone);
+
+  bool wakeSandman() {
+    if (!_garden(DunesRules.wake, Sfx.sandFlip)) return false;
+    unawaited(
+      _s.analytics.logEvent(DuneEvents.sandman, {
+        'day': (_now.millisecondsSinceEpoch - game.installMs) ~/ 86400000 + 1,
+      }),
+    );
+    return true;
+  }
+
+  void wishSandman() => _garden(DunesRules.wish, Sfx.telescopeTing);
+  void claimDuneGoal() => _garden(DuneGoals.claim, Sfx.milestone);
+
   /// Luma's opening story was shown (once per save).
   static const introHint = 'intro';
   bool get introSeen => game.hintsSeen.contains(introHint);
@@ -1488,8 +1621,11 @@ class GameController extends Notifier<AppModel> {
     _welcomeBackParts.clear();
     // The Sleepsea's share comes with it: one Collect for every place.
     _set(
-      GardenRules.collectAll(
-        SeaRules.unpackAll(SeaRules.collect(g), _now),
+      DunesRules.collectAll(
+        GardenRules.collectAll(
+          SeaRules.unpackAll(SeaRules.collect(g), _now),
+          _now,
+        ),
         _now,
       ),
     );

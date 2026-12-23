@@ -61,6 +61,20 @@ class RideScript {
       sound: Sfx.whaleSong,
       rising: true,
     ),
+    IslandId.dunes: RideScript(
+      vehicle: 'sand_train',
+      guide: 'grain',
+      lines: [
+        'All aboard! Oh, a real passenger! I am Grain, the Sandman’s helper.',
+        'The Sandman lay down for a nap, long ago. Nobody knows where.',
+        'The Sandglass Railway goes through the glass and out the other side!',
+      ],
+      push: 'Tap to ring the bell!',
+      from: Color(0xFF3A2A6B),
+      to: Color(0xFFB06A9A),
+      puffs: Color(0xFFF2CB7E),
+      sound: Sfx.caravanBells,
+    ),
   };
 }
 
@@ -281,11 +295,18 @@ class IslandRideState extends ConsumerState<IslandRide>
                         hint,
                         key: const Key('journey-hint'),
                         textAlign: TextAlign.center,
-                        style: baloo(
-                          scene == RideScene.arrive ? 26 : 18,
-                          weight: 800,
-                          color: Palette.windowGlow,
-                        ),
+                        style:
+                            baloo(
+                              scene == RideScene.arrive ? 26 : 18,
+                              weight: 800,
+                              color: Palette.windowGlow,
+                            ).copyWith(
+                              // Readable over pale sand too.
+                              shadows: const [
+                                Shadow(color: Palette.skyTop, blurRadius: 4),
+                                Shadow(color: Palette.skyTop, blurRadius: 10),
+                              ],
+                            ),
                       ),
                     ],
                   ),
@@ -387,6 +408,66 @@ class RidePainter extends CustomPainter {
           p..color = Color.lerp(c, script.puffs, 0.25 + 0.6 * k)!,
         );
       }
+      _throughTheGlass(canvas, size);
+    }
+  }
+
+  /// Halfway, the train passes the neck of a giant hourglass: its walls
+  /// close in, and the sand runs upward.
+  void _throughTheGlass(Canvas canvas, Size size) {
+    final part = ((way - 0.3) / 0.4).clamp(0.0, 1.0);
+    final near = math.sin(part * math.pi);
+    if (near <= 0) return;
+    final w = size.width;
+    final h = size.height;
+    final wall = Paint()
+      ..color = const Color(0xFF8FD0F0).withValues(alpha: 0.42 * near);
+    final rim = Paint()
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = 5
+      ..color = Colors.white.withValues(alpha: 0.5 * near);
+    // The walls bend in to the neck at the train's height.
+    final reach = w * 0.34 * near;
+    for (final side in [-1.0, 1.0]) {
+      final edge = side < 0 ? 0.0 : w;
+      final line = Path()..moveTo(edge - side * reach * 0.1, -10);
+      line.cubicTo(
+        edge - side * reach * 0.2,
+        h * 0.25,
+        edge - side * reach * 1.25,
+        h * 0.30,
+        edge - side * reach,
+        h * 0.42,
+      );
+      line.cubicTo(
+        edge - side * reach * 1.25,
+        h * 0.55,
+        edge - side * reach * 0.2,
+        h * 0.62,
+        edge - side * reach * 0.1,
+        h + 10,
+      );
+      canvas
+        ..drawPath(
+          Path.from(line)
+            ..lineTo(edge, h + 10)
+            ..lineTo(edge, -10)
+            ..close(),
+          wall,
+        )
+        ..drawPath(line, rim);
+    }
+    final sand = Paint()..color = script.puffs.withValues(alpha: 0.9 * near);
+    for (var i = 0; i < 70; i++) {
+      final up = (Seeded.unit(35, i, 1) + t * (0.35 + 0.4 * (i % 5) / 5)) % 1;
+      final y = h * (1 - up);
+      // Narrow at the neck, wide above and below it.
+      final spread = 0.10 + 0.5 * ((y / h) - 0.42).abs();
+      canvas.drawCircle(
+        Offset(w / 2 + (Seeded.unit(35, i, 2) - 0.5) * w * spread * 2, y),
+        1.6 + 2 * Seeded.unit(35, i, 3),
+        sand,
+      );
     }
   }
 

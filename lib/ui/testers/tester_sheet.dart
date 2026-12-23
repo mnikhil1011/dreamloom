@@ -5,6 +5,7 @@ import '../../app/game_controller.dart';
 import '../../app/theme.dart';
 import '../../game/engine/islands.dart';
 import '../../game/engine/sleepsea.dart';
+import '../../game/engine/dunes.dart';
 import '../../game/engine/stargarden.dart';
 import '../widgets/common.dart';
 
@@ -53,6 +54,12 @@ class TesterSheet extends ConsumerWidget {
                 'boost-garden',
                 'Stargarden: pay for a greenhouse, ripen everything',
                 c.boostGarden,
+              ),
+            if (DunesRules.open(g))
+              go(
+                'boost-dunes',
+                'Dunes: pay for an oasis, caravans home, glass full',
+                c.boostDunes,
               ),
           ],
         ),

@@ -10,6 +10,7 @@ import '../../core/number_format.dart';
 import '../../game/engine/economy.dart';
 import '../../game/engine/engine.dart';
 import '../../game/engine/sleepsea.dart';
+import '../../game/engine/dunes.dart';
 import '../../game/engine/stargarden.dart';
 import '../../game/model/game_state.dart';
 import '../widgets/common.dart';
@@ -184,6 +185,15 @@ class WelcomeBackCard extends ConsumerWidget {
         if (GardenRules.runBack(GardenRules.of(g), now))
           ('Ondo', 'back with seeds'),
       ],
+      if (DunesRules.open(g))
+        if (DunesRules.waitingLoad(DunesRules.of(g), now) case final load
+            when load.loads > 0)
+          (
+            'Caravans',
+            load.sand >= 1
+                ? tr('{0} glimmer sand', [formatNumber(load.sand)])
+                : tr('{0} sleep sand', [load.sleep]),
+          ),
     ];
   }
 

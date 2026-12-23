@@ -6,6 +6,7 @@ import '../../app/theme.dart';
 import '../../config/islands.dart';
 import '../../config/stations.dart';
 import '../../core/number_format.dart';
+import '../../game/engine/dunes.dart';
 import '../../game/engine/economy.dart';
 import '../../game/engine/sleepsea.dart';
 import '../../game/engine/stargarden.dart';
@@ -149,6 +150,39 @@ enum Resource {
     how: 'Cross two stars, catch falling ones, or send Ondo out.',
     use: 'Plant them. A bed replants itself until you change it.',
     luma: 'A new seed! Give it a bed in the garden.',
+  ),
+  glimmer(
+    'Glimmer sand',
+    Icons.landscape_rounded,
+    Color(0xFFF2C35A),
+    icon: 'cur_glimmer',
+    place: IslandId.dunes,
+    what: 'The Dunes\' money: sand that has seen the sun rise.',
+    how: 'Caravans carry goods from two oases and sell them at the market.',
+    use: 'New oases, caravans, masters and saddlebags. Never the town.',
+    luma: 'Glimmer sand! The market pays with it.',
+  ),
+  sleepSand(
+    'Sleep sand',
+    Icons.bedtime_rounded,
+    Color(0xFFB7A2F0),
+    icon: 'cur_sleep_sand',
+    place: IslandId.dunes,
+    what: 'The Sandman\'s own sand. One pinch, and everybody yawns.',
+    how: 'Some oases make it. Their caravans bring it home.',
+    use: 'More sleepers for the town, a brighter reef, faster stars.',
+    luma: 'Sleep sand! It helps every other place, for good.',
+  ),
+  bankedTime(
+    'Saved time',
+    Icons.hourglass_bottom_rounded,
+    Color(0xFF9FE0FF),
+    icon: 'cur_time',
+    place: IslandId.dunes,
+    what: 'Minutes that run into the Great Hourglass.',
+    how: 'It fills while you play anywhere, and a little while you are away.',
+    use: 'Turn the glass: the saved minutes pass at once in one place.',
+    luma: 'The Great Hourglass has saved some time for you. Turn it!',
   );
 
   const Resource(
@@ -217,7 +251,14 @@ enum Resource {
       essence => const StationRef(StationId.edge),
       stars => const StationRef(StationId.market),
       // Not in the town: the island itself shows it.
-      deepglow || pearls || stardust || starfruit || starSeeds => null,
+      deepglow ||
+      pearls ||
+      stardust ||
+      starfruit ||
+      starSeeds ||
+      glimmer ||
+      sleepSand ||
+      bankedTime => null,
     };
     if (r == null) return null;
     if (this == stars && !UnlockRules.isOpen(g, 'board')) return null;
@@ -240,6 +281,9 @@ enum Resource {
     starSeeds => GardenRules.of(
       g,
     ).seeds.values.fold(0, (a, b) => a + b).toDouble(),
+    glimmer => DunesRules.of(g).sand,
+    sleepSand => DunesRules.of(g).sleep.toDouble(),
+    bankedTime => DunesRules.of(g).bank.floorToDouble(),
   };
 
   /// Whether it has ever been earned (for Luma's first line).
@@ -256,6 +300,9 @@ enum Resource {
     stardust => GardenRules.of(g).lifetimeDust > 0,
     starfruit => GardenRules.of(g).fruit > 0 || GardenRules.of(g).starLooms > 0,
     starSeeds => GardenRules.of(g).startedMs > 0,
+    glimmer => DunesRules.of(g).lifetimeSand > 0,
+    sleepSand => DunesRules.of(g).lifetimeSleep > 0,
+    bankedTime => DunesRules.of(g).startedMs > 0,
   };
 
   Widget iconWidget({double size = 22}) => icon != null
@@ -308,46 +355,63 @@ class ResourceSheet extends ConsumerWidget {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         SheetTitle(r.title),
-        Row(
-          children: [
-            r.iconWidget(size: 40),
-            const SizedBox(width: 12),
-            Expanded(child: Txt(named(r.what), style: baloo(15, weight: 600))),
-          ],
-        ),
-        const SizedBox(height: 6),
-        Txt(
-          tr('You have {0}', [formatNumber(amount)]),
-          key: const Key('resource-amount'),
-          style: baloo(15, weight: 700, color: Palette.moonGold).tabular,
-        ),
-        const SizedBox(height: 10),
-        row('How do I get it?', r.how),
-        row('What is it for?', r.use),
-        row(
-          'Does Dawn take it?',
-          r.resetsAtDawn
-              ? 'Yes. It starts again with each new night.'
-              : 'No. You keep it.',
-        ),
-        row(
-          'Does it travel?',
-          r.shared
-              ? 'Yes. Every place shares it.'
-              : r.place == null
-              ? 'No. It stays in the dream town.'
-              : tr('No. It stays in {0}.', [Islands.of(r.place!).name]),
-        ),
-        if (source != null)
-          Align(
-            alignment: Alignment.centerLeft,
-            child: PopButton(
-              key: const Key('resource-show-me'),
-              onPressed: () =>
-                  ref.read(mapRequestProvider.notifier).show(source),
-              child: const Txt('Show me'),
+        // Large text on a small phone: it scrolls.
+        Flexible(
+          child: SingleChildScrollView(
+            padding: const EdgeInsets.only(right: 8),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                Row(
+                  children: [
+                    r.iconWidget(size: 40),
+                    const SizedBox(width: 12),
+                    Expanded(
+                      child: Txt(named(r.what), style: baloo(15, weight: 600)),
+                    ),
+                  ],
+                ),
+                const SizedBox(height: 6),
+                Txt(
+                  tr('You have {0}', [formatNumber(amount)]),
+                  key: const Key('resource-amount'),
+                  style: baloo(
+                    15,
+                    weight: 700,
+                    color: Palette.moonGold,
+                  ).tabular,
+                ),
+                const SizedBox(height: 10),
+                row('How do I get it?', r.how),
+                row('What is it for?', r.use),
+                row(
+                  'Does Dawn take it?',
+                  r.resetsAtDawn
+                      ? 'Yes. It starts again with each new night.'
+                      : 'No. You keep it.',
+                ),
+                row(
+                  'Does it travel?',
+                  r.shared
+                      ? 'Yes. Every place shares it.'
+                      : r.place == null
+                      ? 'No. It stays in the dream town.'
+                      : tr('No. It stays in {0}.', [Islands.of(r.place!).name]),
+                ),
+                if (source != null)
+                  Align(
+                    alignment: Alignment.centerLeft,
+                    child: PopButton(
+                      key: const Key('resource-show-me'),
+                      onPressed: () =>
+                          ref.read(mapRequestProvider.notifier).show(source),
+                      child: const Txt('Show me'),
+                    ),
+                  ),
+              ],
             ),
           ),
+        ),
       ],
     );
   }

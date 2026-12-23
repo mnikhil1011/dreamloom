@@ -293,6 +293,7 @@ import { CREATURES } from './creatures.js';
 import { ISLANDS } from './islands.js';
 import { SEA } from './sea.js';
 import { GARDEN } from './garden.js';
+import { DUNES } from './dunes.js';
 
 // A cluster of flowers and grass tufts for the meadow.
 function flowerPatch(T, opt) {
@@ -321,6 +322,7 @@ export function buildProc(name, opt, T) {
   if (ISLANDS[name]) return ISLANDS[name](opt);
   if (SEA[name]) return SEA[name](opt);
   if (GARDEN[name]) return GARDEN[name](opt);
+  if (DUNES[name]) return DUNES[name](opt);
   const f = BUILDERS[name];
   if (!f) throw new Error('unknown procedural part ' + name);
   return f(T, opt);

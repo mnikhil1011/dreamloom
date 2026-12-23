@@ -478,6 +478,32 @@ def sfx_whale_song(rng):
     return x * np.sin(np.pi * t / 2.2) ** 1.2 * 0.5
 
 
+def sfx_caravan_bells(rng):
+    # Little brass bells swinging in step with a slow walk.
+    out = np.zeros(int(1.5 * SR))
+    for k in range(6):
+        m = int(0.5 * SR)
+        t = np.arange(m) / SR
+        f = (1320, 1100, 1480)[k % 3] * (1 + 0.004 * rng.random())
+        s = (np.sin(2 * np.pi * f * t) + 0.5 * np.sin(2 * np.pi * 2.41 * f * t) * np.exp(-t / 0.06)) * np.exp(-t / 0.11)
+        s[:60] *= smooth_ramp(60)
+        place_linear(out, s * (0.42 - 0.04 * k), (0.17 * k + 0.02 * (k % 2)) * SR)
+    return out
+
+
+def sfx_sand_flip(rng):
+    # Sand rushing over, and a low bell as the glass comes to rest.
+    n = int(1.9 * SR)
+    t = np.arange(n) / SR
+    out = sweep_noise(rng, n, 5200, 1800) * np.sin(np.pi * np.clip(t / 1.5, 0, 1)) ** 1.4 * 0.55
+    m = int(0.9 * SR)
+    u = np.arange(m) / SR
+    bell = sum(a * np.sin(2 * np.pi * f * u) * np.exp(-u / d) for f, a, d in ((392, 0.6, 0.4), (784, 0.3, 0.25), (1176, 0.15, 0.15)))
+    bell[:120] *= smooth_ramp(120)
+    place_linear(out, bell * 0.6, 0.98 * SR)
+    return out
+
+
 SFX = {
     'well_splash': sfx_well_splash,
     'post_send': sfx_post_send,
@@ -489,6 +515,8 @@ SFX = {
     'bubbles': sfx_bubbles,
     'star_pluck': sfx_star_pluck,
     'whale_song': sfx_whale_song,
+    'caravan_bells': sfx_caravan_bells,
+    'sand_flip': sfx_sand_flip,
 }
 
 

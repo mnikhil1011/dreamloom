@@ -5,16 +5,13 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../../app/game_controller.dart';
 import '../../../app/theme.dart';
-import '../../../config/content.dart';
 import '../../../config/sleepsea.dart';
 import '../../../config/stargarden.dart';
 import '../../../core/number_format.dart';
-import '../../../game/engine/helper_cards.dart';
 import '../../../game/engine/stargarden.dart';
 import '../../../game/model/garden_state.dart';
 import '../../guide/how_things_work.dart' show HowToButton;
 import '../../widgets/common.dart';
-import '../../widgets/content_widgets.dart';
 import '../../widgets/txt.dart';
 import '../island_art.dart';
 import '../island_parts.dart';
@@ -222,72 +219,28 @@ class GardenSheet extends ConsumerWidget {
   }
 }
 
-class _GardenerCard extends ConsumerWidget {
+class _GardenerCard extends StatelessWidget {
   const _GardenerCard({required this.index});
 
   final int index;
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final g = ref.watch(gameProvider.select((m) => m.game!));
+  Widget build(BuildContext context) {
     final def = Stargarden.gardeners[index];
-    final card = HelperCards.of(g, def.id);
-    final rarity = Rarity.values[card.rarity];
-    final need = HelperCards.copiesForNext(g, def.id);
     final from = index * Stargarden.plotsPerGardener;
-    return Padding(
+    return CrewCard(
       key: Key('gardener-$index'),
-      padding: const EdgeInsets.symmetric(vertical: 5),
-      child: Row(
-        children: [
-          IslandPic('gardener_$index', height: 60),
-          const SizedBox(width: 10),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Txt(
-                  tr('{0} · Lv {1}', [def.name, card.level]),
-                  style: baloo(16, weight: 800),
-                ),
-                Txt(
-                  tr('{0} · {1}% more stardust', [
-                    tr(rarityName(rarity)),
-                    (Stargarden.gardenerStep * (card.level - 1) * 100)
-                        .round()
-                        .clamp(0, 999),
-                  ]),
-                  style: baloo(14, weight: 700, color: rarityColor(rarity)),
-                ),
-                Txt(
-                  tr('Plots {0} to {1}', [
-                    from + 1,
-                    from + Stargarden.plotsPerGardener,
-                  ]),
-                  style: baloo(14, color: Palette.textDim),
-                ),
-                if (need != null)
-                  Txt(
-                    tr('{0} of {1} cards to the next step', [
-                      card.copies,
-                      need,
-                    ]),
-                    style: baloo(14, color: Palette.textDim),
-                  ),
-              ],
-            ),
-          ),
-          if (HelperCards.canLevelUp(g, def.id))
-            PopButton(
-              key: Key('gardener-level-$index'),
-              minWidth: 72,
-              semanticLabel: tr('Level up {0}', [def.name]),
-              onPressed: () =>
-                  ref.read(gameProvider.notifier).levelUpCard(def.id),
-              child: const Txt('Level up'),
-            ),
-        ],
-      ),
+      id: def.id,
+      name: def.name,
+      picture: 'gardener_$index',
+      levelKey: Key('gardener-level-$index'),
+      effect: (level) => tr('{0}% more stardust', [
+        (Stargarden.gardenerStep * (level - 1) * 100).round().clamp(0, 999),
+      ]),
+      line: tr('Plots {0} to {1}', [
+        from + 1,
+        from + Stargarden.plotsPerGardener,
+      ]),
     );
   }
 }
@@ -302,33 +255,19 @@ class GardenFriendTile extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final def = Stargarden.friends[index];
-    final level = GardenRules.friendLevel(state, index);
-    final have = switch (index) {
-      0 => state.moths,
-      1 => state.mists,
-      _ => state.known.length,
-    };
-    final next = level < def.steps.length
-        ? tr('{0} of {1}', [
-            have,
-            tr(def.how, [def.steps[level]]),
-          ])
-        : null;
-    return ListTile(
+    return IslandFriendTile(
       key: Key('garden-friend-${def.id}'),
-      contentPadding: EdgeInsets.zero,
-      leading: SizedBox(
-        width: 56,
-        child: IslandPic(def.id, height: 48, silhouette: level == 0),
-      ),
-      title: Txt(
-        level == 0 ? '?' : tr('{0} · Lv {1}', [tr(def.name), level]),
-        style: baloo(15, weight: 800),
-      ),
-      subtitle: Txt(
-        [if (level > 0) tr(def.what), ?next].join(' · '),
-        style: baloo(14, color: Palette.textDim),
-      ),
+      id: def.id,
+      name: def.name,
+      gives: def.what,
+      how: def.how,
+      steps: def.steps,
+      level: GardenRules.friendLevel(state, index),
+      have: switch (index) {
+        0 => state.moths,
+        1 => state.mists,
+        _ => state.known.length,
+      },
     );
   }
 }

@@ -203,6 +203,16 @@ class _GameGuideState extends ConsumerState<GameGuide> {
         ),
         const SizedBox(height: 6),
       ],
+      if (d.id == IslandId.dunes) ...[
+        FlowDrawing(howTo('caravans').draw),
+        const SizedBox(height: 6),
+        Txt(
+          'Glimmer sand opens the way further out. Sleep sand and saved time '
+          'help every other place. Dawn takes nothing here.',
+          style: baloo(14, color: Palette.textDim),
+        ),
+        const SizedBox(height: 6),
+      ],
       for (final r in Resource.of(d.id))
         if (r.earned(g))
           CurrencyRow(resource: r)
@@ -219,6 +229,15 @@ class _GameGuideState extends ConsumerState<GameGuide> {
       'Stars and moon shards are shared by every place.',
       style: baloo(15, weight: 700),
     ),
+    // What travels between the places the player knows.
+    for (final (icon, title, text, a, b) in _links)
+      if (_known(g, a) && _known(g, b))
+        ListTile(
+          contentPadding: EdgeInsets.zero,
+          leading: GameIcon(icon, size: 28),
+          title: Txt(title, style: baloo(15, weight: 700)),
+          subtitle: Txt(text, style: baloo(14, color: Palette.textDim)),
+        ),
     for (final d in Islands.all)
       if (g.islands.visited.contains(d.id))
         ListTile(
@@ -233,6 +252,83 @@ class _GameGuideState extends ConsumerState<GameGuide> {
         ),
   ];
 }
+
+bool _known(GameState g, IslandId? id) =>
+    id == null || g.islands.visited.contains(id);
+
+/// Icon, from and to, what it does; and the two places it needs.
+const List<(String, String, String, IslandId?, IslandId?)> _links = [
+  (
+    'cur_moonstone',
+    'Dream town → Sleepsea',
+    'Every Dawn sends a Dawn tide: a free dive.',
+    null,
+    IslandId.sleepsea,
+  ),
+  (
+    'cur_pearl',
+    'Sleepsea → Dream town',
+    'Pearls set into the looms, and each sea rank, lift every dream.',
+    IslandId.sleepsea,
+    null,
+  ),
+  (
+    'cur_star_seeds',
+    'Dream town → Stargarden',
+    'Falling stars caught in town become seeds.',
+    null,
+    IslandId.stargarden,
+  ),
+  (
+    'cur_pearl',
+    'Sleepsea → Stargarden',
+    'Pearls grow the sea stars.',
+    IslandId.sleepsea,
+    IslandId.stargarden,
+  ),
+  (
+    'cur_starfruit',
+    'Stargarden → Dream town',
+    'Star looms, awake keepers and quicker research.',
+    IslandId.stargarden,
+    null,
+  ),
+  (
+    'cur_starfruit',
+    'Stargarden → Sleepsea',
+    'Starlight takes the Bell to the Starlit Deep.',
+    IslandId.stargarden,
+    IslandId.sleepsea,
+  ),
+  (
+    'cur_stardust',
+    'Stargarden → Hourglass Dunes',
+    'Finished constellations show the caravans new roads.',
+    IslandId.stargarden,
+    IslandId.dunes,
+  ),
+  (
+    'cur_glimmer',
+    'Every place → Hourglass Dunes',
+    'Dreams, pearls and starfruit ride along and make a load worth more.',
+    null,
+    IslandId.dunes,
+  ),
+  (
+    'cur_sleep_sand',
+    'Hourglass Dunes → every place',
+    'Sleep sand: more sleepers, a brighter reef, faster stars.',
+    IslandId.dunes,
+    null,
+  ),
+  (
+    'cur_time',
+    'Hourglass Dunes → every place',
+    'The Great Hourglass moves one place ahead at once.',
+    IslandId.dunes,
+    null,
+  ),
+];
 
 class _Fit extends StatelessWidget {
   const _Fit(this.text);

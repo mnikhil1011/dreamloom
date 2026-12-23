@@ -1,5 +1,6 @@
 import 'dart:math' as math;
 
+import '../../config/islands.dart';
 import '../../config/balance.dart';
 import '../../config/collections.dart';
 import '../../config/content.dart';
@@ -180,6 +181,18 @@ abstract final class Engine {
       dreamlight: clampValue(s.dreamlight + amount),
       totalEarned: clampValue(s.totalEarned + amount),
       runEarned: clampValue(s.runEarned + amount),
+    );
+  }
+
+  /// Turns the Great Hourglass over in [place] (null is the town) and pays
+  /// what the town earned in the saved time.
+  static FlipResult flipGlass(GameState s, IslandId? place, DateTime now) {
+    final r = DunesRules.flip(s, place, now);
+    if (r.dreamlight <= 0) return r;
+    return FlipResult(
+      addEarnings(r.state, r.dreamlight),
+      r.minutes,
+      dreamlight: r.dreamlight,
     );
   }
 

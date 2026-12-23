@@ -69,6 +69,8 @@ Mono one-shots, peak -4 dBFS like the existing effects, 8-17 KB each.
 | `bubbles.ogg` | 1.37 s | the Bell going down |
 | `star_pluck.ogg` | 1.01 s | a ripe star comes off its stem |
 | `whale_song.ogg` | 2.51 s | Ondo sets off |
+| `caravan_bells.ogg` | 1.50 s | a caravan sets off |
+| `sand_flip.ogg` | 1.90 s | the Great Hourglass turns over |
 
 Note: `pubspec.yaml` lists `assets/audio/`, which does **not** include
 subfolders. Add `assets/audio/music/`, `assets/audio/ambience/` and

@@ -32,5 +32,15 @@ const SPRITES = [
   s('star_moth', 'moth', {}, small), s('mothling', 'moth', {}), s('puffin_cloud', 'puffkin'), s('twinkit', 'twinkit'),
   ...[0, 1, 2, 3].map((k) => s(`gardener_${k}`, 'gardener', { k }, { ppu: 170 })),
   s('star_seed', 'starSeed', {}, small), s('star_fruit', 'starFruit', {}, small), s('falling_star', 'falling', { r: 10 }, small),
+  // The Hourglass Dunes (dunes.js).
+  ...[0, 1, 2, 3, 4, 5].map((k) => s(`oasis_${k}`, 'oasis', { k }, { ppu: 170 })),
+  ...[0, 1, 2, 3, 4, 5].map((k) => s(`good_${k}`, 'duneGood', { k }, small)),
+  ...[0, 1, 2, 3, 4].map((k) => s(`great_glass_${k}`, 'greatGlass', { lvl: k }, { ppu: 180, target: [0, 1.1, 0], canvas: [900, 1200] })),
+  s('dune_market', 'duneMarket', {}, { ppu: 170, canvas: [1000, 900] }), s('dune_caravan', 'caravan', {}, { ppu: 170 }),
+  ...[0, 1, 2, 3, 4, 5].map((k) => s(`duner_${k}`, 'duner', { k }, { ppu: 170 })),
+  s('grain', 'grain', {}, { ppu: 200 }), s('sandman_asleep', 'sandman', {}, { ppu: 170, canvas: [1100, 900] }), s('sandman_awake', 'sandman', { awake: true }, { ppu: 170, target: [0, 1.2, 0], canvas: [1100, 1200] }),
+  s('sand_train', 'sandTrain', {}, { ppu: 170, canvas: [1200, 1100] }),
+  s('humpkin', 'humpkin'), s('fennip', 'fennip'), s('tumblet', 'tumblet'),
+  s('sandstorm', 'sandstorm', {}, { ppu: 150, canvas: [900, 900] }), s('dune_find', 'duneFind', {}, small), s('dream_crate', 'dreamCrate', {}, small),
 ];
 module.exports = { SPRITES };

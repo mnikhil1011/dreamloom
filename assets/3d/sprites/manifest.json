@@ -8740,5 +8740,460 @@
   "glow": true,
   "roof": false,
   "group": "islands"
+ },
+ "oasis_0": {
+  "file": "islands/oasis_0.png",
+  "w": 343,
+  "h": 299,
+  "anchor": [
+   170,
+   205
+  ],
+  "ppu": 170,
+  "glow": true,
+  "roof": false,
+  "group": "islands"
+ },
+ "oasis_1": {
+  "file": "islands/oasis_1.png",
+  "w": 347,
+  "h": 299,
+  "anchor": [
+   174,
+   205
+  ],
+  "ppu": 170,
+  "glow": true,
+  "roof": false,
+  "group": "islands"
+ },
+ "oasis_2": {
+  "file": "islands/oasis_2.png",
+  "w": 343,
+  "h": 299,
+  "anchor": [
+   170,
+   205
+  ],
+  "ppu": 170,
+  "glow": true,
+  "roof": false,
+  "group": "islands"
+ },
+ "oasis_3": {
+  "file": "islands/oasis_3.png",
+  "w": 340,
+  "h": 299,
+  "anchor": [
+   170,
+   205
+  ],
+  "ppu": 170,
+  "glow": true,
+  "roof": false,
+  "group": "islands"
+ },
+ "oasis_4": {
+  "file": "islands/oasis_4.png",
+  "w": 343,
+  "h": 299,
+  "anchor": [
+   170,
+   205
+  ],
+  "ppu": 170,
+  "glow": true,
+  "roof": false,
+  "group": "islands"
+ },
+ "oasis_5": {
+  "file": "islands/oasis_5.png",
+  "w": 343,
+  "h": 299,
+  "anchor": [
+   170,
+   205
+  ],
+  "ppu": 170,
+  "glow": true,
+  "roof": false,
+  "group": "islands"
+ },
+ "good_0": {
+  "file": "islands/good_0.png",
+  "w": 205,
+  "h": 140,
+  "anchor": [
+   123,
+   148
+  ],
+  "ppu": 200,
+  "glow": true,
+  "roof": false,
+  "group": "islands"
+ },
+ "good_1": {
+  "file": "islands/good_1.png",
+  "w": 235,
+  "h": 148,
+  "anchor": [
+   114,
+   151
+  ],
+  "ppu": 200,
+  "glow": true,
+  "roof": false,
+  "group": "islands"
+ },
+ "good_2": {
+  "file": "islands/good_2.png",
+  "w": 138,
+  "h": 171,
+  "anchor": [
+   69,
+   166
+  ],
+  "ppu": 200,
+  "glow": true,
+  "roof": false,
+  "group": "islands"
+ },
+ "good_3": {
+  "file": "islands/good_3.png",
+  "w": 166,
+  "h": 188,
+  "anchor": [
+   81,
+   158
+  ],
+  "ppu": 200,
+  "glow": true,
+  "roof": false,
+  "group": "islands"
+ },
+ "good_4": {
+  "file": "islands/good_4.png",
+  "w": 174,
+  "h": 189,
+  "anchor": [
+   87,
+   169
+  ],
+  "ppu": 200,
+  "glow": true,
+  "roof": false,
+  "group": "islands"
+ },
+ "good_5": {
+  "file": "islands/good_5.png",
+  "w": 148,
+  "h": 173,
+  "anchor": [
+   74,
+   167
+  ],
+  "ppu": 200,
+  "glow": true,
+  "roof": false,
+  "group": "islands"
+ },
+ "great_glass_0": {
+  "file": "islands/great_glass_0.png",
+  "w": 372,
+  "h": 511,
+  "anchor": [
+   186,
+   402
+  ],
+  "ppu": 180,
+  "glow": true,
+  "roof": false,
+  "group": "islands"
+ },
+ "great_glass_1": {
+  "file": "islands/great_glass_1.png",
+  "w": 372,
+  "h": 511,
+  "anchor": [
+   186,
+   402
+  ],
+  "ppu": 180,
+  "glow": true,
+  "roof": false,
+  "group": "islands"
+ },
+ "great_glass_2": {
+  "file": "islands/great_glass_2.png",
+  "w": 372,
+  "h": 511,
+  "anchor": [
+   186,
+   402
+  ],
+  "ppu": 180,
+  "glow": true,
+  "roof": false,
+  "group": "islands"
+ },
+ "great_glass_3": {
+  "file": "islands/great_glass_3.png",
+  "w": 372,
+  "h": 511,
+  "anchor": [
+   186,
+   402
+  ],
+  "ppu": 180,
+  "glow": true,
+  "roof": false,
+  "group": "islands"
+ },
+ "great_glass_4": {
+  "file": "islands/great_glass_4.png",
+  "w": 372,
+  "h": 511,
+  "anchor": [
+   186,
+   402
+  ],
+  "ppu": 180,
+  "glow": true,
+  "roof": false,
+  "group": "islands"
+ },
+ "dune_market": {
+  "file": "islands/dune_market.png",
+  "w": 434,
+  "h": 375,
+  "anchor": [
+   217,
+   253
+  ],
+  "ppu": 170,
+  "glow": true,
+  "roof": false,
+  "group": "islands"
+ },
+ "dune_caravan": {
+  "file": "islands/dune_caravan.png",
+  "w": 424,
+  "h": 258,
+  "anchor": [
+   188,
+   223
+  ],
+  "ppu": 170,
+  "glow": true,
+  "roof": false,
+  "group": "islands"
+ },
+ "duner_0": {
+  "file": "islands/duner_0.png",
+  "w": 143,
+  "h": 209,
+  "anchor": [
+   69,
+   181
+  ],
+  "ppu": 170,
+  "glow": true,
+  "roof": false,
+  "group": "islands"
+ },
+ "duner_1": {
+  "file": "islands/duner_1.png",
+  "w": 143,
+  "h": 209,
+  "anchor": [
+   69,
+   181
+  ],
+  "ppu": 170,
+  "glow": true,
+  "roof": false,
+  "group": "islands"
+ },
+ "duner_2": {
+  "file": "islands/duner_2.png",
+  "w": 143,
+  "h": 209,
+  "anchor": [
+   69,
+   181
+  ],
+  "ppu": 170,
+  "glow": true,
+  "roof": false,
+  "group": "islands"
+ },
+ "duner_3": {
+  "file": "islands/duner_3.png",
+  "w": 143,
+  "h": 209,
+  "anchor": [
+   69,
+   181
+  ],
+  "ppu": 170,
+  "glow": true,
+  "roof": false,
+  "group": "islands"
+ },
+ "duner_4": {
+  "file": "islands/duner_4.png",
+  "w": 158,
+  "h": 209,
+  "anchor": [
+   69,
+   181
+  ],
+  "ppu": 170,
+  "glow": true,
+  "roof": false,
+  "group": "islands"
+ },
+ "duner_5": {
+  "file": "islands/duner_5.png",
+  "w": 158,
+  "h": 209,
+  "anchor": [
+   69,
+   181
+  ],
+  "ppu": 170,
+  "glow": true,
+  "roof": false,
+  "group": "islands"
+ },
+ "grain": {
+  "file": "islands/grain.png",
+  "w": 241,
+  "h": 299,
+  "anchor": [
+   129,
+   268
+  ],
+  "ppu": 200,
+  "glow": true,
+  "roof": false,
+  "group": "islands"
+ },
+ "sandman_asleep": {
+  "file": "islands/sandman_asleep.png",
+  "w": 464,
+  "h": 355,
+  "anchor": [
+   244,
+   232
+  ],
+  "ppu": 170,
+  "glow": true,
+  "roof": false,
+  "group": "islands"
+ },
+ "sandman_awake": {
+  "file": "islands/sandman_awake.png",
+  "w": 337,
+  "h": 408,
+  "anchor": [
+   168,
+   352
+  ],
+  "ppu": 170,
+  "glow": true,
+  "roof": false,
+  "group": "islands"
+ },
+ "sand_train": {
+  "file": "islands/sand_train.png",
+  "w": 450,
+  "h": 298,
+  "anchor": [
+   219,
+   265
+  ],
+  "ppu": 170,
+  "glow": true,
+  "roof": false,
+  "group": "islands"
+ },
+ "humpkin": {
+  "file": "islands/humpkin.png",
+  "w": 301,
+  "h": 298,
+  "anchor": [
+   132,
+   267
+  ],
+  "ppu": 240,
+  "glow": true,
+  "roof": false,
+  "group": "islands"
+ },
+ "fennip": {
+  "file": "islands/fennip.png",
+  "w": 258,
+  "h": 286,
+  "anchor": [
+   102,
+   260
+  ],
+  "ppu": 240,
+  "glow": true,
+  "roof": false,
+  "group": "islands"
+ },
+ "tumblet": {
+  "file": "islands/tumblet.png",
+  "w": 170,
+  "h": 202,
+  "anchor": [
+   85,
+   199
+  ],
+  "ppu": 240,
+  "glow": true,
+  "roof": false,
+  "group": "islands"
+ },
+ "sandstorm": {
+  "file": "islands/sandstorm.png",
+  "w": 286,
+  "h": 262,
+  "anchor": [
+   136,
+   246
+  ],
+  "ppu": 150,
+  "glow": true,
+  "roof": false,
+  "group": "islands"
+ },
+ "dune_find": {
+  "file": "islands/dune_find.png",
+  "w": 250,
+  "h": 241,
+  "anchor": [
+   125,
+   157
+  ],
+  "ppu": 200,
+  "glow": true,
+  "roof": false,
+  "group": "islands"
+ },
+ "dream_crate": {
+  "file": "islands/dream_crate.png",
+  "w": 152,
+  "h": 157,
+  "anchor": [
+   76,
+   142
+  ],
+  "ppu": 200,
+  "glow": true,
+  "roof": false,
+  "group": "islands"
  }
 }

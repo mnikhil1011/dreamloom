@@ -6,6 +6,7 @@ import '../model/game_state.dart';
 import 'economy.dart';
 import 'engine.dart';
 import 'sleepsea.dart';
+import 'dunes.dart';
 import 'stargarden.dart';
 import '../../core/i18n.dart';
 
@@ -79,7 +80,9 @@ abstract final class Nudges {
           NudgeKind.storage,
           full,
           'Your keepers’ storage is full',
-          GardenRules.open(s)
+          DunesRules.open(s)
+              ? 'Collect the dreamlight, and see what the caravans brought.'
+              : GardenRules.open(s)
               ? 'Collect the dreamlight, and see which stars are ripe.'
               : SeaRules.open(s)
               ? 'Collect the dreamlight, and see what the Sleepsea has for you.'

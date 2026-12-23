@@ -5,6 +5,7 @@ import '../../game/engine/economy.dart';
 import '../../game/engine/engine.dart';
 import '../../game/engine/islands.dart';
 import '../../game/engine/sleepsea.dart';
+import '../../game/engine/dunes.dart';
 import '../../game/engine/stargarden.dart';
 import '../../game/model/game_state.dart';
 import '../widgets/content_widgets.dart';
@@ -46,7 +47,7 @@ class PlaceStatus {
       IslandStage.open => switch (id) {
         IslandId.sleepsea => _sea(g, now),
         IslandId.stargarden => _garden(g, now),
-        IslandId.dunes => PlaceStatus(def.what),
+        IslandId.dunes => _dunes(g, now),
       },
     };
   }
@@ -91,6 +92,25 @@ class PlaceStatus {
             s.plots.where((p) => p.kind != null).length,
           ]);
     return PlaceStatus(line, ready: GardenRules.waiting(g, now));
+  }
+
+  static PlaceStatus _dunes(GameState g, DateTime now) {
+    final s = DunesRules.of(DunesRules.advance(g, now));
+    final n = DunesRules.allWaiting(s, now);
+    final line = n == 1
+        ? 'A caravan is back with a load'
+        : n > 1
+        ? tr('{0} loads wait at the market', [n])
+        : s.contracts.any((c) => c?.done ?? false)
+        ? 'A contract is ready to claim'
+        : DunesRules.findWaits(s, now)
+        ? 'Something glints where a storm passed'
+        : s.bank >= DunesRules.bankCap(s)
+        ? 'The Great Hourglass is full'
+        : tr('{0} caravans on the road', [
+            s.caravans.where((c) => c.out).length,
+          ]);
+    return PlaceStatus(line, ready: DunesRules.waiting(g, now));
   }
 
   /// Things waiting anywhere but where the player is.

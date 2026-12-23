@@ -33,7 +33,12 @@ enum Sfx {
 
   /// The Stargarden: a ripe star comes off its stem, and Ondo sings.
   starPluck('sfx/star_pluck.ogg'),
-  whaleSong('sfx/whale_song.ogg');
+  whaleSong('sfx/whale_song.ogg'),
+
+  /// The Hourglass Dunes: a caravan's bells, and the Great Hourglass
+  /// turning over.
+  caravanBells('sfx/caravan_bells.ogg'),
+  sandFlip('sfx/sand_flip.ogg');
 
   const Sfx(this.file);
   final String file;

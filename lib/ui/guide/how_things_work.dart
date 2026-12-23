@@ -1,11 +1,13 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../../app/theme.dart';
+import '../../config/dunes.dart';
 import '../../config/islands.dart';
 import '../../config/sleepsea.dart';
 import '../../config/stargarden.dart';
 import '../../config/stations.dart';
 
+import '../../game/engine/dunes.dart';
 import '../../game/engine/economy.dart';
 import '../../game/engine/engine.dart';
 import '../../game/engine/islands.dart';
@@ -468,6 +470,105 @@ final List<HowTo> howThingsWork = [
       ),
     ],
     known: GardenRules.open,
+  ),
+  HowTo(
+    'caravans',
+    'Caravans',
+    'Tap one oasis, then another. The caravan loads up at both and sells at '
+        'the market. Two different goods sell for 25% more.',
+    Icons.route_rounded,
+    draw: const [
+      DrawStep('Oasis', Icons.water_rounded, _blue),
+      DrawStep('Another', Icons.park_rounded, _green),
+      DrawStep('Market', Icons.storefront_rounded, _violet),
+      DrawStep(
+        'Glimmer sand',
+        Icons.landscape_rounded,
+        _gold,
+        gameIcon: 'cur_glimmer',
+      ),
+    ],
+    known: DunesRules.open,
+  ),
+  HowTo(
+    'prices',
+    'The Sandglass Market',
+    'Prices change every 4 hours. The good everybody wants pays double. '
+        'Contracts ask for a few loads of one good.',
+    Icons.storefront_rounded,
+    known: DunesRules.open,
+  ),
+  HowTo(
+    'hourglass',
+    'The Great Hourglass',
+    'It fills while you play anywhere. Turn it over, and all the saved '
+        'minutes pass at once in the place you pick.',
+    Icons.hourglass_bottom_rounded,
+    draw: const [
+      DrawStep('Play', Icons.touch_app_rounded, _pink),
+      DrawStep(
+        'It fills',
+        Icons.hourglass_bottom_rounded,
+        _gold,
+        gameIcon: 'cur_time',
+      ),
+      DrawStep('Turn it', Icons.flip_camera_android_rounded, _violet),
+      DrawStep('A place jumps ahead', Icons.public_rounded, _green),
+    ],
+    known: DunesRules.open,
+  ),
+  HowTo(
+    'sleep_sand',
+    'Sleep sand',
+    'Sleep sand is not sold. Send it out: more sleepers for the town, a '
+        'brighter reef, or faster stars. It lasts for good.',
+    Icons.bedtime_rounded,
+    draw: const [
+      DrawStep(
+        'Sleep sand',
+        Icons.bedtime_rounded,
+        _violet,
+        gameIcon: 'cur_sleep_sand',
+      ),
+      DrawStep('Send it', Icons.send_rounded, _blue),
+      DrawStep('Another place', Icons.public_rounded, _green),
+      DrawStep('More, for good', Icons.auto_awesome_rounded, _gold),
+    ],
+    known: DunesRules.open,
+  ),
+  HowTo(
+    'storms',
+    'Sandstorms',
+    'A storm makes caravans take a detour. When it has passed, tap what '
+        'glints: sometimes a buried oasis comes to light.',
+    Icons.cyclone_rounded,
+    known: DunesRules.open,
+  ),
+  HowTo(
+    'masters',
+    'Caravan masters',
+    'A master runs a caravan’s route again and again, also while you are '
+        'away, until the yard is full.',
+    Icons.person_rounded,
+    known: (g) => DunesRules.of(g).level(DuneUpgrade.masters) > 0,
+  ),
+  HowTo(
+    'sandman',
+    'The search for the Sandman',
+    'Five oases and Grain’s letters each hold a clue. With all of them and '
+        'enough saved time, you can wake him.',
+    Icons.search_rounded,
+    draw: const [
+      DrawStep('Clues', Icons.search_rounded, _blue),
+      DrawStep(
+        'Saved time',
+        Icons.hourglass_bottom_rounded,
+        _gold,
+        gameIcon: 'cur_time',
+      ),
+      DrawStep('He wakes', Icons.wb_twilight_rounded, _pink),
+    ],
+    known: DunesRules.open,
   ),
 ];
 

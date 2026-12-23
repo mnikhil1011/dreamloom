@@ -4,6 +4,7 @@ import 'package:dreamloom/config/content.dart';
 import 'package:dreamloom/config/dunes.dart';
 import 'package:dreamloom/config/islands.dart';
 import 'package:dreamloom/config/stargarden.dart';
+import 'package:dreamloom/config/stations.dart';
 import 'package:dreamloom/core/clock.dart';
 import 'package:dreamloom/game/engine/dune_goals.dart';
 import 'package:dreamloom/game/engine/dunes.dart';
@@ -640,6 +641,27 @@ void main() {
     }
     expect(DuneGoals.claim(g), g);
     expect(DuneGoals.ready(of(fresh())), isFalse);
+  });
+
+  test('the glass turned over in the town pays what the town earns', () {
+    var g = mid();
+    g = g
+        .withLoom(0, const LoomState(level: 20, hasHelper: true))
+        .withStation(StationId.well, g.well.copyWith(level: 10))
+        .withStation(StationId.post, g.post.copyWith(level: 10))
+        .copyWith(islands: g.islands.copyWith(dunes: of(g).copyWith(bank: 40)));
+    final rate = Economy.potentialIncome(g, boosted: false);
+    final r = Engine.flipGlass(g, null, at(5));
+    expect(r.minutes, 40);
+    expect(rate, greaterThan(0));
+    expect(r.dreamlight, closeTo(rate * 40 * 60, 0.01));
+    expect(r.state.dreamlight, closeTo(g.dreamlight + r.dreamlight, 1));
+    expect(r.state.totalEarned, greaterThan(g.totalEarned));
+    expect(of(r.state).bank, 0);
+    // An empty glass does nothing.
+    final again = Engine.flipGlass(r.state, null, at(5));
+    expect(again.state, same(r.state));
+    expect(again.minutes, 0);
   });
 
   group('saving', () {
