@@ -1,0 +1,32 @@
+--------- beginning of crash
+12-23 20:08:55.500   469  8203 F DEBUG   : *** *** *** *** *** *** *** *** *** *** *** *** *** *** *** ***
+12-23 20:08:55.500   469  8203 F DEBUG   : Build fingerprint: 'google/sdk_gphone64_x86_64/emu64xa:16/BE2A.250530.026.F3/13894323:userdebug/dev-keys'
+12-23 20:08:55.500   469  8203 F DEBUG   : Revision: '0'
+12-23 20:08:55.500   469  8203 F DEBUG   : ABI: 'x86_64'
+12-23 20:08:55.500   469  8203 F DEBUG   : Timestamp: 2026-12-23 20:08:55.328242204+0000
+12-23 20:08:55.500   469  8203 F DEBUG   : Process uptime: 309s
+12-23 20:08:55.500   469  8203 F DEBUG   : Cmdline: /vendor/bin/hw/android.hardware.media.c2@1.0-service-goldfish
+12-23 20:08:55.500   469  8203 F DEBUG   : pid: 469, tid: 8203, name: ish.vp9.decoder  >>> /vendor/bin/hw/android.hardware.media.c2@1.0-service-goldfish <<<
+12-23 20:08:55.500   469  8203 F DEBUG   : uid: 1013
+12-23 20:08:55.500   469  8203 F DEBUG   : signal 11 (SIGSEGV), code 1 (SEGV_MAPERR), fault addr --------
+12-23 20:08:55.500   469  8203 F DEBUG   : Cause: null pointer dereference
+12-23 20:08:55.500   469  8203 F DEBUG   :     rax 0000000000000016  rbx 0000718065961450  rcx 0000000000000001  rdx 0000000000000002
+12-23 20:08:55.500   469  8203 F DEBUG   :     r8  0000000000000010  r9  0000000000010001  r10 0000000000026206  r11 0000000000000206
+12-23 20:08:55.500   469  8203 F DEBUG   :     r12 00007180659613b8  r13 0000000000002711  r14 000071829baf72c0  r15 00007181b595f3a0
+12-23 20:08:55.500   469  8203 F DEBUG   :     rdi 0000000000000000  rsi 00000000000000c0
+12-23 20:08:55.500   469  8203 F DEBUG   :     rbp 0000717ffbb1e690  rsp 0000717ffbb1e680  rip 0000718295d5fc37
+12-23 20:08:55.500   469  8203 F DEBUG   : 13 total frames
+12-23 20:08:55.500   469  8203 F DEBUG   : backtrace:
+12-23 20:08:55.500   469  8203 F DEBUG   :       #00 pc 000000000005fc37  /vendor/lib64/libcodec2_vndk.so (C2Block2D::handle() const+7) (BuildId: 3dd1c9bfb563e54fd4a6047ae3cf1247)
+12-23 20:08:55.500   469  8203 F DEBUG   :       #01 pc 0000000000024a0c  /vendor/lib64/libcodec2_goldfish_common.so (ColorBufferUtilsGlobalState::getClientUsage(std::__1::shared_ptr<C2BlockPool> const&)+92) (BuildId: 945fdc582132500453962dfade7ad0c4)
+12-23 20:08:55.500   469  8203 F DEBUG   :       #02 pc 0000000000008bdc  /vendor/lib64/libcodec2_goldfish_vp9dec.so (android::C2GoldfishVpxDec::checkContext(std::__1::shared_ptr<C2BlockPool> const&)+140) (BuildId: 67433d686d4fa295632ae783cb680858)
+12-23 20:08:55.500   469  8203 F DEBUG   :       #03 pc 00000000000098ae  /vendor/lib64/libcodec2_goldfish_vp9dec.so (android::C2GoldfishVpxDec::process(std::__1::unique_ptr<C2Work, std::__1::default_delete<C2Work>> const&, std::__1::shared_ptr<C2BlockPool> const&)+846) (BuildId: 67433d686d4fa295632ae783cb680858)
+12-23 20:08:55.500   469  8203 F DEBUG   :       #04 pc 000000000000d879  /vendor/lib64/libcodec2_goldfish_common.so (android::SimpleC2Component::processQueue()+1641) (BuildId: 945fdc582132500453962dfade7ad0c4)
+12-23 20:08:55.500   469  8203 F DEBUG   :       #05 pc 000000000000cda7  /vendor/lib64/libcodec2_goldfish_common.so (android::SimpleC2Component::WorkHandler::onMessageReceived(android::sp<android::AMessage> const&)+183) (BuildId: 945fdc582132500453962dfade7ad0c4)
+12-23 20:08:55.500   469  8203 F DEBUG   :       #06 pc 000000000001c3ac  /vendor/lib64/libstagefright_foundation.so (android::AHandler::deliverMessage(android::sp<android::AMessage> const&)+172) (BuildId: d9ee172e12f6a7cc78df33c7876ac106)
+12-23 20:08:55.501   469  8203 F DEBUG   :       #07 pc 000000000002323b  /vendor/lib64/libstagefright_foundation.so (android::AMessage::deliver()+187) (BuildId: d9ee172e12f6a7cc78df33c7876ac106)
+12-23 20:08:55.501   469  8203 F DEBUG   :       #08 pc 000000000001d9a5  /vendor/lib64/libstagefright_foundation.so (android::ALooper::loop()+613) (BuildId: d9ee172e12f6a7cc78df33c7876ac106)
+12-23 20:08:55.501   469  8203 F DEBUG   :       #09 pc 00000000000196f1  /vendor/lib64/libutils.so (android::Thread::_threadLoop(void*)+161) (BuildId: 56ed7379adf143651344f90f9d84f9ed)
+12-23 20:08:55.501   469  8203 F DEBUG   :       #10 pc 000000000001b9af  /vendor/lib64/libutils.so (libutil_thread_trampoline(void*) (.__uniq.226528677032898775202282855395389835431)+15) (BuildId: 56ed7379adf143651344f90f9d84f9ed)
+12-23 20:08:55.501   469  8203 F DEBUG   :       #11 pc 000000000007ac5f  /apex/com.android.runtime/lib64/bionic/libc.so (__pthread_start(void*)+63) (BuildId: fcb82240218d1473de1e3d2137c0be35)
+12-23 20:08:55.501   469  8203 F DEBUG   :       #12 pc 000000000006d94d  /apex/com.android.runtime/lib64/bionic/libc.so (__start_thread+61) (BuildId: fcb82240218d1473de1e3d2137c0be35)
