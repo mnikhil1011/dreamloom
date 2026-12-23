@@ -17,6 +17,7 @@ import '../world/sprite_bank.dart';
 import '../world/world_camera.dart';
 import '../world/world_scene.dart';
 import '../world/world_painter.dart';
+import '../widgets/town_backdrop.dart';
 import '../widgets/common.dart';
 import '../world/world_view.dart';
 import '../../config/minigames.dart';
@@ -142,7 +143,17 @@ class WorldHomeState extends ConsumerState<WorldHome>
     }
   }
 
+  void _retry() {
+    setState(() => _loadFailed = false);
+    unawaited(_loadBank());
+  }
+
   void _onHome() {
+    final r = home.selected;
+    if (r != null && mounted) {
+      // Its "New" tag has done its job.
+      ref.read(gameProvider.notifier).markHint(NewTag.hint(r.spriteId));
+    }
     if (mounted) setState(() {});
   }
 
@@ -870,8 +881,18 @@ class WorldHomeState extends ConsumerState<WorldHome>
       children: [
         Positioned.fill(
           child: bank == null
-              ? _Placeholder(failed: _loadFailed)
+              ? TownBackdrop(
+                  message: _loadFailed
+                      ? 'The town pictures could not load.'
+                      : 'Luma is lighting the lamps…',
+                  onRetry: _loadFailed ? _retry : null,
+                )
               : WorldView(
+                  halfRate: ref.watch(
+                    gameProvider.select(
+                      (m) => m.game?.settings.batterySaver ?? false,
+                    ),
+                  ),
                   key: home.worldKey,
                   scene: town.scene,
                   bank: bank,
@@ -1099,30 +1120,6 @@ class CenterButton extends StatelessWidget {
 }
 
 /// Shown until the sprites arrive: the night sky and a soft line.
-class _Placeholder extends StatelessWidget {
-  const _Placeholder({required this.failed});
-  final bool failed;
-
-  @override
-  Widget build(BuildContext context) => DecoratedBox(
-    decoration: const BoxDecoration(
-      gradient: LinearGradient(
-        begin: Alignment.topCenter,
-        end: Alignment.bottomCenter,
-        colors: [Color(0xFF0E0C2A), Color(0xFF1B1846), Color(0xFF2B5079)],
-      ),
-    ),
-    child: Center(
-      child: Text(
-        failed
-            ? 'The town is resting its eyes.'
-            : 'Luma is lighting the lamps…',
-        style: baloo(15, color: Palette.textDim),
-      ),
-    ),
-  );
-}
-
 class _BannerToast extends StatelessWidget {
   const _BannerToast({super.key, required this.text});
   final String text;
@@ -1175,11 +1172,19 @@ class _PopPainter extends CustomPainter {
           text: p.text,
           style: baloo(p.big ? 22 : 17, weight: 800, color: p.color).copyWith(
             color: p.color.withValues(alpha: alpha),
+            // An outline, readable over bright roofs.
             shadows: [
-              Shadow(
-                color: const Color(0xFF0E0C2A).withValues(alpha: alpha),
-                blurRadius: 6,
-              ),
+              for (final o in const [
+                Offset(1.2, 1.2),
+                Offset(-1.2, 1.2),
+                Offset(1.2, -1.2),
+                Offset(-1.2, -1.2),
+              ])
+                Shadow(
+                  color: const Color(0xFF0E0C2A).withValues(alpha: alpha),
+                  offset: o,
+                  blurRadius: 1,
+                ),
             ],
           ),
         ),

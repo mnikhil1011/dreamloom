@@ -619,7 +619,7 @@ class ResultPanel extends StatelessWidget {
                     style: baloo(18, weight: 700),
                   ),
                 ),
-                Text(next, style: baloo(13, color: Palette.textDim)),
+                Text(next, style: baloo(14, color: Palette.textDim)),
                 if (s.nookFull)
                   Padding(
                     padding: const EdgeInsets.only(top: 6),
@@ -629,7 +629,7 @@ class ResultPanel extends StatelessWidget {
                       'to make room.',
                       key: const Key('mg-nook-full'),
                       textAlign: TextAlign.center,
-                      style: baloo(13, color: Palette.moonGold),
+                      style: baloo(14, color: Palette.moonGold),
                     ),
                   ),
                 const SizedBox(height: 12),

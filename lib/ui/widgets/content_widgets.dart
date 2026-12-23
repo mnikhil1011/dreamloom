@@ -105,7 +105,7 @@ class RewardChips extends StatelessWidget {
               text,
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
-              style: baloo(11, weight: 700),
+              style: baloo(14, weight: 700),
             ),
           ),
         ],

@@ -68,7 +68,7 @@ class CollectionsSheet extends ConsumerWidget {
                           Expanded(
                             child: Text(
                               'Dream luck: the next find comes as your looms spin.',
-                              style: baloo(12, color: Palette.textDim),
+                              style: baloo(14, color: Palette.textDim),
                             ),
                           ),
                         ],
@@ -119,7 +119,7 @@ class _SetCard extends ConsumerWidget {
               Expanded(child: Text(set.name, style: baloo(16, weight: 800))),
               Text(
                 '$n/${set.dreams.length}',
-                style: baloo(13, weight: 700, color: color),
+                style: baloo(14, weight: 700, color: color),
               ),
             ],
           ),

@@ -100,7 +100,7 @@ class _CompanionNookSheetState extends ConsumerState<CompanionNookSheet> {
                   Text(
                     '$owned of ${Companions.all.length} met',
                     key: const Key('nook-count'),
-                    style: baloo(13, color: Palette.textDim),
+                    style: baloo(14, color: Palette.textDim),
                   ),
                 ],
               ),
@@ -126,7 +126,7 @@ class _CompanionNookSheetState extends ConsumerState<CompanionNookSheet> {
               Text(
                 'Companions are optional friends. Your town works just as '
                 'well without them.',
-                style: baloo(12, color: Palette.textDim),
+                style: baloo(14, color: Palette.textDim),
               ),
             ],
           ),
@@ -178,7 +178,7 @@ class _NookHeader extends StatelessWidget {
                       ),
                       TextSpan(
                         text: '  nightmare essence',
-                        style: baloo(13, color: Palette.textDim),
+                        style: baloo(14, color: Palette.textDim),
                       ),
                     ],
                   ),
@@ -216,7 +216,7 @@ class _NookHeader extends StatelessWidget {
               child: Text(
                 'Bottle the Nightmare at silver or gold to tame a nightmare. '
                 'It sleeps a night here and wakes as a companion.',
-                style: baloo(12.5, color: Palette.textDim),
+                style: baloo(14, color: Palette.textDim),
               ),
             ),
         ],
@@ -327,7 +327,7 @@ class _ActiveSlots extends StatelessWidget {
                       children: [
                         Text(
                           'Slot ${i + 1}',
-                          style: baloo(11, color: Palette.textDim),
+                          style: baloo(14, color: Palette.textDim),
                         ),
                         Text(
                           locked
@@ -378,7 +378,7 @@ class _FamilyHeader extends StatelessWidget {
           child: Text(
             blurb,
             overflow: TextOverflow.ellipsis,
-            style: baloo(12, color: Palette.textDim),
+            style: baloo(14, color: Palette.textDim),
           ),
         ),
       ],
@@ -473,7 +473,7 @@ class _CompanionTile extends StatelessWidget {
                         ),
                         child: Text(
                           '${slot + 1}',
-                          style: baloo(12, weight: 800, color: Palette.skyTop),
+                          style: baloo(14, weight: 800, color: Palette.skyTop),
                         ),
                       ),
                     ),
@@ -484,7 +484,7 @@ class _CompanionTile extends StatelessWidget {
                 owned ? def.name : '???',
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
-                style: baloo(13, weight: 700),
+                style: baloo(14, weight: 700),
               ),
               _LevelPips(level: level, color: color, size: 6),
             ],
@@ -563,7 +563,14 @@ class CompanionDetailSheet extends ConsumerWidget {
             key: Key('companion-slot-${i + 1}'),
             onPressed: !owned || locked || here
                 ? null
-                : () => c.setActiveCompanion(id, slot: i),
+                : () {
+                    final before = List.of(comp.active);
+                    c.setActiveCompanion(id, slot: i);
+                    // Only a swap can be undone; a free slot loses nothing.
+                    if (before.length > i) {
+                      ref.read(_swapUndoProvider.notifier).offer(before);
+                    }
+                  },
             icon: Icon(
               locked
                   ? Icons.lock_rounded
@@ -638,7 +645,7 @@ class CompanionDetailSheet extends ConsumerWidget {
                       Text(
                         familyName(def.family),
                         key: const Key('companion-family'),
-                        style: baloo(13, weight: 800, color: color),
+                        style: baloo(14, weight: 800, color: color),
                       ),
                     ],
                   ),
@@ -682,7 +689,7 @@ class CompanionDetailSheet extends ConsumerWidget {
                       const SizedBox(height: 4),
                       Text(
                         'At level ${level + 1}: ${next.join(', ')}',
-                        style: baloo(12.5, color: Palette.textDim),
+                        style: baloo(14, color: Palette.textDim),
                       ),
                     ],
                     if (owned && slot < 0)
@@ -690,7 +697,7 @@ class CompanionDetailSheet extends ConsumerWidget {
                         padding: const EdgeInsets.only(top: 4),
                         child: Text(
                           'Only active companions help.',
-                          style: baloo(12.5, color: Palette.textDim),
+                          style: baloo(14, color: Palette.textDim),
                         ),
                       ),
                   ],
@@ -726,13 +733,13 @@ class CompanionDetailSheet extends ConsumerWidget {
                           ? 'Ghosts eat nightmare essence, from the Edge '
                                 'minigames.'
                           : 'Guardians eat dreamlight and nightmare essence.',
-                      style: baloo(12, color: Palette.textDim),
+                      style: baloo(14, color: Palette.textDim),
                     ),
                   ),
                 const SizedBox(height: 10),
                 Text(
                   'Walk with you',
-                  style: baloo(13, weight: 700, color: Palette.textDim),
+                  style: baloo(14, weight: 700, color: Palette.textDim),
                 ),
                 const SizedBox(height: 6),
                 Row(
@@ -748,16 +755,17 @@ class CompanionDetailSheet extends ConsumerWidget {
                     child: Text(
                       '$secondSlotNodeName on the Moon Tree opens slot 2.',
                       key: const Key('companion-slot2-hint'),
-                      style: baloo(12, color: Palette.textDim),
+                      style: baloo(14, color: Palette.textDim),
                     ),
                   ),
+                const _SwapUndoBar(),
               ] else ...[
                 const SizedBox(height: 12),
                 Text(
                   'Tamed nightmares from Bottle the Nightmare sleep a night '
                   'in the Nook and wake as dream pets, friendly ghosts or, '
                   'rarely, guardians.',
-                  style: baloo(13, color: Palette.textDim),
+                  style: baloo(14, color: Palette.textDim),
                 ),
               ],
             ],
@@ -789,4 +797,53 @@ class _Effect extends StatelessWidget {
       ],
     ),
   );
+}
+
+/// Who walked with you before the last swap, for five seconds.
+class _SwapUndo extends Notifier<List<String>?> {
+  Timer? _t;
+
+  @override
+  List<String>? build() {
+    ref.onDispose(() => _t?.cancel());
+    return null;
+  }
+
+  void offer(List<String> before) {
+    _t?.cancel();
+    state = before;
+    _t = Timer(const Duration(seconds: 5), () => state = null);
+  }
+
+  void undo() {
+    final before = state;
+    _t?.cancel();
+    state = null;
+    if (before != null) {
+      ref.read(gameProvider.notifier).restoreActiveCompanions(before);
+    }
+  }
+}
+
+final _swapUndoProvider =
+    NotifierProvider.autoDispose<_SwapUndo, List<String>?>(_SwapUndo.new);
+
+class _SwapUndoBar extends ConsumerWidget {
+  const _SwapUndoBar();
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final before = ref.watch(_swapUndoProvider);
+    if (before == null) return const SizedBox.shrink();
+    return Row(
+      children: [
+        Expanded(child: Text('Swapped.', style: baloo(14))),
+        TextButton(
+          key: const Key('companion-undo'),
+          onPressed: ref.read(_swapUndoProvider.notifier).undo,
+          child: const Text('Undo'),
+        ),
+      ],
+    );
+  }
 }

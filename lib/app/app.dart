@@ -50,9 +50,46 @@ class _DreamloomAppState extends ConsumerState<DreamloomApp> {
       title: 'Dreamloom',
       debugShowCheckedModeBanner: false,
       theme: buildTheme(),
+      // Above the navigator, so sheets and pop-ups follow them too.
+      builder: (context, child) => ComfortSettings(child: child!),
       home: loaded
           ? HomeScreen(animateScene: widget.animateScene)
           : const LoadingScreen(),
+    );
+  }
+}
+
+/// The in-game "Reduced motion" and "Larger text" switches, on top of the
+/// phone's own settings (1.5).
+class ComfortSettings extends ConsumerWidget {
+  const ComfortSettings({super.key, required this.child});
+
+  final Widget child;
+
+  static const double largerText = 1.2;
+
+  /// Text never grows past this because of the game's own switch; a phone
+  /// set larger than this keeps its size.
+  static const double maxScale = 2;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final (calm, large) = ref.watch(
+      gameProvider.select((m) {
+        final st = m.game?.settings;
+        return (st?.reducedMotion ?? false, st?.largerText ?? false);
+      }),
+    );
+    final mq = MediaQuery.of(context);
+    final now = mq.textScaler.scale(16) / 16;
+    return MediaQuery(
+      data: mq.copyWith(
+        disableAnimations: mq.disableAnimations || calm,
+        textScaler: large && now < maxScale
+            ? TextScaler.linear((now * largerText).clamp(now, maxScale))
+            : mq.textScaler,
+      ),
+      child: child,
     );
   }
 }

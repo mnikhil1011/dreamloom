@@ -2,6 +2,7 @@ import 'package:flutter_svg/flutter_svg.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../app/theme.dart';
+import '../../game/model/game_state.dart';
 import '../home/resources.dart';
 import 'ui_zoom.dart';
 
@@ -369,7 +370,7 @@ class BuyButton extends StatelessWidget {
             children: [
               mark,
               const SizedBox(width: 3),
-              Text(line, style: baloo(12.5, weight: 700, color: ink)),
+              Text(line, style: baloo(14, weight: 700, color: ink)),
             ],
           ),
         ],
@@ -683,6 +684,32 @@ class CloseX extends StatelessWidget {
         key: Key('chip-close'),
         child: Icon(Icons.close_rounded, size: 15, color: Palette.textDim),
       ),
+    ),
+  );
+}
+
+/// A small "New" on a building whose card hasn't been opened yet (1.5).
+class NewTag extends StatelessWidget {
+  const NewTag({super.key});
+
+  static String hint(String id) => 'visited-$id';
+
+  /// Only while it is still level 1: a save from before 1.5 doesn't light
+  /// up every building it has long known.
+  static bool show(GameState g, String id, int level) =>
+      level <= 1 && !g.hintsSeen.contains(hint(id));
+
+  @override
+  Widget build(BuildContext context) => Container(
+    margin: const EdgeInsets.symmetric(vertical: 2),
+    padding: const EdgeInsets.symmetric(horizontal: 8),
+    decoration: BoxDecoration(
+      color: Palette.moonGold,
+      borderRadius: BorderRadius.circular(8),
+    ),
+    child: Text(
+      'New',
+      style: baloo(14, weight: 800, color: Palette.skyTop, height: 1.3),
     ),
   );
 }

@@ -80,7 +80,7 @@ class CardsSheet extends ConsumerWidget {
                     '$found of $total helpers carded · ${HelperCards.totalLevels(g)} card levels. '
                     'Cards come from chests, missions, commissions and lucid moments.',
                     key: const Key('cards-summary'),
-                    style: baloo(12, color: Palette.textDim),
+                    style: baloo(14, color: Palette.textDim),
                   ),
                 );
               }
@@ -160,7 +160,7 @@ class HelperCardTile extends ConsumerWidget {
             info.found ? def.helperName : '?',
             maxLines: 1,
             overflow: TextOverflow.ellipsis,
-            style: baloo(13, weight: 800),
+            style: baloo(14, weight: 800),
           ),
           if (info.found) ...[
             const SizedBox(height: 2),
@@ -173,7 +173,7 @@ class HelperCardTile extends ConsumerWidget {
                   const SizedBox(width: 4),
                   Text(
                     'Lv ${info.card.level}',
-                    style: baloo(11, weight: 800, color: rc),
+                    style: baloo(14, weight: 800, color: rc),
                   ),
                 ],
               ),
@@ -185,7 +185,7 @@ class HelperCardTile extends ConsumerWidget {
               info.copiesText,
               maxLines: 2,
               textAlign: TextAlign.center,
-              style: baloo(10, color: Palette.textDim),
+              style: baloo(14, color: Palette.textDim),
             ),
             if (info.canLevel) ...[
               const SizedBox(height: 4),
@@ -205,7 +205,7 @@ class HelperCardTile extends ConsumerWidget {
               def.name,
               maxLines: 2,
               textAlign: TextAlign.center,
-              style: baloo(10, color: Palette.textDim),
+              style: baloo(14, color: Palette.textDim),
             ),
         ],
       ),

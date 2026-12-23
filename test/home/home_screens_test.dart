@@ -1,4 +1,4 @@
-// Captures the home screens to docs/screens14/ (1.4; docs/screens13/ is
+// Captures the home screens to docs/screens15/ (1.4; docs/screens13/ is
 // kept as the 1.3 "before") with
 // CAPTURE_SCREENSHOTS=1 (1080x2400: 360x800 dp at 3x). Without it the
 // same scenes still run as checks.

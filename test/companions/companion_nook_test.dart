@@ -33,6 +33,20 @@ GameState nook({
   );
 }
 
+/// Scrolls a sheet's list until [key] can be tapped.
+Future<void> reach(WidgetTester tester, String key) async {
+  final f = find.byKey(Key(key));
+  if (f.evaluate().isEmpty) {
+    await tester.scrollUntilVisible(
+      f,
+      80,
+      scrollable: find.byType(Scrollable).last,
+    );
+  }
+  await tester.ensureVisible(f);
+  await tester.pump(const Duration(milliseconds: 100));
+}
+
 void main() {
   Future<MiniHarness> openNook(WidgetTester tester, GameState g) async {
     final h = MiniHarness(g);
@@ -226,10 +240,39 @@ void main() {
         'sheetling',
       );
       expect(find.text('Slot 1'), findsOneWidget);
+      await reach(tester, 'companion-slot-1');
       await tester.tap(find.byKey(const Key('companion-slot-1')));
       await frames(tester, n: 2);
       expect(h.game.companions.active, ['sheetling']);
       expect(find.text('In slot 1'), findsOneWidget);
+    });
+
+    testWidgets('a swap can be undone for five seconds', (tester) async {
+      Future<MiniHarness> swap() async {
+        final h = await openDetail(
+          tester,
+          nook(levels: {'boo_hum': 1, 'sheetling': 1}, active: ['boo_hum']),
+          'sheetling',
+        );
+        await reach(tester, 'companion-slot-1');
+        await tester.tap(find.byKey(const Key('companion-slot-1')));
+        await frames(tester, n: 2);
+        expect(h.game.companions.active, ['sheetling']);
+        return h;
+      }
+
+      final h = await swap();
+      await reach(tester, 'companion-undo');
+      await tester.tap(find.byKey(const Key('companion-undo')));
+      await frames(tester, n: 2);
+      expect(h.game.companions.active, ['boo_hum']);
+      expect(find.byKey(const Key('companion-undo')), findsNothing);
+      await tester.tap(find.byKey(const Key('companion-slot-1')));
+      await frames(tester, n: 2);
+      await tester.pump(const Duration(seconds: 5));
+      await frames(tester, n: 2);
+      expect(find.byKey(const Key('companion-undo')), findsNothing);
+      expect(h.game.companions.active, ['sheetling']);
     });
 
     testWidgets('slot 2 is locked without the Moon Tree node', (tester) async {
@@ -243,6 +286,7 @@ void main() {
       );
       expect(b.onPressed, isNull);
       expect(find.text('Slot 2 locked'), findsOneWidget);
+      await reach(tester, 'companion-slot2-hint');
       expect(find.byKey(const Key('companion-slot2-hint')), findsOneWidget);
       expect(find.textContaining('Kindred spirits'), findsWidgets);
       await tester.tap(
@@ -263,6 +307,7 @@ void main() {
         'sheetling',
       );
       expect(find.byKey(const Key('companion-slot2-hint')), findsNothing);
+      await reach(tester, 'companion-slot-2');
       await tester.tap(find.byKey(const Key('companion-slot-2')));
       await frames(tester, n: 2);
       expect(h.game.companions.active, ['boo_hum', 'sheetling']);

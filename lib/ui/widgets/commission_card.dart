@@ -54,7 +54,7 @@ class CommissionPanel extends ConsumerWidget {
                 Expanded(
                   child: Text(
                     'A townsperson will knock with a dream request in ${formatDuration(wait)}',
-                    style: baloo(12, color: Palette.textDim),
+                    style: baloo(14, color: Palette.textDim),
                   ),
                 ),
               ],
@@ -101,7 +101,7 @@ class CommissionCard extends ConsumerWidget {
       actions = TextButton(
         key: Key('commission-decline-$slot'),
         onPressed: () => ctl.declineCommission(slot),
-        child: Text('Give up', style: baloo(12, color: Palette.textDim)),
+        child: Text('Give up', style: baloo(14, color: Palette.textDim)),
       );
     } else {
       actions = Column(
@@ -117,7 +117,7 @@ class CommissionCard extends ConsumerWidget {
           TextButton(
             key: Key('commission-decline-$slot'),
             onPressed: () => ctl.declineCommission(slot),
-            child: Text('Decline', style: baloo(12, color: Palette.textDim)),
+            child: Text('Decline', style: baloo(14, color: Palette.textDim)),
           ),
         ],
       );
@@ -151,7 +151,7 @@ class CommissionCard extends ConsumerWidget {
                       : c.accepted
                       ? 'Commission'
                       : 'A dream request',
-                  style: baloo(11, weight: 700, color: color),
+                  style: baloo(14, weight: 700, color: color),
                 ),
                 Text(ask, style: baloo(14, weight: 700)),
                 const SizedBox(height: 4),
@@ -164,12 +164,12 @@ class CommissionCard extends ConsumerWidget {
                         : '${produce ? '${fmt(c.progress)} / ${fmt(c.target)}' : 'Lv ${c.progress.round()} / ${c.target.round()}'}'
                               ' · ${formatDuration(left)} left',
                     key: Key('commission-status-$slot'),
-                    style: baloo(11, color: Palette.textDim),
+                    style: baloo(14, color: Palette.textDim),
                   ),
                 ] else
                   Text(
                     'You’ll have $minutes minutes once you accept',
-                    style: baloo(11, color: Palette.textDim),
+                    style: baloo(14, color: Palette.textDim),
                   ),
                 const SizedBox(height: 4),
                 RewardChips(c.reward),

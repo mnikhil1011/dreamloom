@@ -7,6 +7,7 @@ import 'package:material_ui/material_ui.dart';
 import '../../app/game_controller.dart';
 import '../../app/theme.dart';
 import '../../game/engine/economy.dart';
+import '../widgets/town_backdrop.dart';
 import '../widgets/common.dart';
 import '../widgets/content_widgets.dart';
 import '../widgets/home_overlay.dart';
@@ -111,30 +112,45 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
     });
   }
 
+  int _toasts = 0;
+
+  /// Messages wait their turn instead of cutting each other off; past two
+  /// waiting, the oldest are dropped so nothing talks about old news.
+  void _toast(Widget content) {
+    final m = ScaffoldMessenger.of(context);
+    if (_toasts >= 3) {
+      m.clearSnackBars();
+      _toasts = 0;
+    }
+    _toasts++;
+    m
+        .showSnackBar(
+          SnackBar(
+            duration: Duration(milliseconds: _toasts > 1 ? 1800 : 2800),
+            content: content,
+          ),
+        )
+        .closed
+        .then((_) => _toasts = _toasts > 0 ? _toasts - 1 : 0);
+  }
+
   @override
   Widget build(BuildContext context) {
     ref.listen<AppModel>(gameProvider, (prev, next) {
       if (next.message != null &&
           next.message!.isNotEmpty &&
           next.messageId != prev?.messageId) {
-        ScaffoldMessenger.of(context)
-          ..hideCurrentSnackBar()
-          ..showSnackBar(SnackBar(content: Text(next.message!)));
+        _toast(Text(next.message!));
       }
       if (prev?.lastNightmareReward != next.lastNightmareReward &&
           next.lastNightmareReward > 0 &&
           next.game!.stats.nightmaresChased !=
               prev?.game?.stats.nightmaresChased) {
-        ScaffoldMessenger.of(context)
-          ..hideCurrentSnackBar()
-          ..showSnackBar(
-            SnackBar(
-              duration: const Duration(seconds: 2),
-              content: Text(
-                'Nightmare chased away! +${Economy.format(next.lastNightmareReward, next.game!)} dreamlight',
-              ),
-            ),
-          );
+        _toast(
+          Text(
+            'Nightmare chased away! +${Economy.format(next.lastNightmareReward, next.game!)} dreamlight',
+          ),
+        );
       }
       final before = prev?.game?.dawnCount ?? 0;
       if (prev?.game != null && (next.game?.dawnCount ?? 0) > before) {
@@ -231,7 +247,12 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                         bottom: false,
                         child: Padding(
                           padding: const EdgeInsets.only(top: 64),
-                          child: ReadableWidth(child: tabs[tab]),
+                          child: ReadableWidth(
+                            child: FadeInTab(
+                              key: ValueKey('tab-$tab'),
+                              child: tabs[tab],
+                            ),
+                          ),
                         ),
                       ),
                     ),
@@ -459,22 +480,27 @@ class LoadingScreen extends StatelessWidget {
   const LoadingScreen({super.key});
 
   @override
-  Widget build(BuildContext context) => Scaffold(
-    body: Center(
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          Text(
-            'Dreamloom',
-            style: baloo(36, weight: 800, color: Palette.moonGold),
-          ),
-          const SizedBox(height: 12),
-          Text(
-            'The town is drifting off…',
-            style: baloo(14, color: Palette.textDim),
-          ),
-        ],
-      ),
-    ),
+  Widget build(BuildContext context) => const Scaffold(
+    body: TownBackdrop(message: 'The town is drifting off…', title: true),
   );
+}
+
+/// A tab's content fades in over the steady night sky. No fade with
+/// reduced motion.
+class FadeInTab extends StatelessWidget {
+  const FadeInTab({super.key, required this.child});
+
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) {
+    if (MediaQuery.disableAnimationsOf(context)) return child;
+    return TweenAnimationBuilder<double>(
+      tween: Tween(begin: 0, end: 1),
+      duration: const Duration(milliseconds: 180),
+      curve: Curves.easeOut,
+      builder: (_, v, child) => Opacity(opacity: v, child: child),
+      child: child,
+    );
+  }
 }

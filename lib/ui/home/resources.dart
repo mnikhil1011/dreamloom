@@ -177,7 +177,7 @@ class ResourceSheet extends ConsumerWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text(q, style: baloo(13, weight: 800, color: r.color)),
+          Text(q, style: baloo(14, weight: 800, color: r.color)),
           Text(named(a), style: baloo(15)),
         ],
       ),
@@ -300,7 +300,7 @@ class FlowExplainer extends ConsumerWidget {
       contentPadding: EdgeInsets.zero,
       leading: r.iconWidget(size: 30),
       title: Text(station, style: baloo(15, weight: 800)),
-      subtitle: Text(text, style: baloo(13, color: Palette.textDim)),
+      subtitle: Text(text, style: baloo(14, color: Palette.textDim)),
       onTap: () => ResourceSheet.open(context, r),
     );
     final perSpin = Economy.basePerCycle(g, 0);
@@ -373,7 +373,7 @@ class FlowExplainer extends ConsumerWidget {
             contentPadding: EdgeInsets.zero,
             leading: r.iconWidget(size: 22),
             title: Text(r.title, style: baloo(14, weight: 700)),
-            subtitle: Text(r.use, style: baloo(12, color: Palette.textDim)),
+            subtitle: Text(r.use, style: baloo(14, color: Palette.textDim)),
             onTap: () => ResourceSheet.open(context, r),
           ),
       ],
@@ -398,7 +398,7 @@ class Glossary extends StatelessWidget {
           contentPadding: EdgeInsets.zero,
           leading: r.iconWidget(size: 22),
           title: Text(r.title, style: baloo(14, weight: 700)),
-          subtitle: Text(r.what, style: baloo(12, color: Palette.textDim)),
+          subtitle: Text(r.what, style: baloo(14, color: Palette.textDim)),
           onTap: () => ResourceSheet.open(context, r),
         ),
     ],

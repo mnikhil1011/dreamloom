@@ -43,7 +43,7 @@ class FriendsSheet extends ConsumerWidget {
                         children: [
                           Text(
                             'Your code',
-                            style: baloo(12, color: Palette.textDim),
+                            style: baloo(14, color: Palette.textDim),
                           ),
                           SelectableText(
                             code ?? 'Connect to get your code',
@@ -86,7 +86,7 @@ class FriendsSheet extends ConsumerWidget {
                   g.invite.inviteeGiftClaimed
                       ? 'You joined with ${inv.appliedCode}. Gift received!'
                       : 'You joined with ${inv.appliedCode}. Reach your first Dawn to unlock your gift.',
-                  style: baloo(13, color: Palette.textDim),
+                  style: baloo(14, color: Palette.textDim),
                 ),
               const SizedBox(height: 10),
               Text('Reward ladder', style: baloo(15, weight: 700)),
@@ -108,10 +108,10 @@ class FriendsSheet extends ConsumerWidget {
                         width: 72,
                         child: Text(
                           '${t.friends} friend${t.friends == 1 ? '' : 's'}',
-                          style: baloo(13, weight: 700),
+                          style: baloo(14, weight: 700),
                         ),
                       ),
-                      Expanded(child: Text(t.label, style: baloo(13))),
+                      Expanded(child: Text(t.label, style: baloo(14))),
                     ],
                   ),
                 ),
@@ -120,7 +120,7 @@ class FriendsSheet extends ConsumerWidget {
                 'After ${Balance.inviteLadder.last.friends} friends, each new one gives '
                 '${Balance.inviteExtraStarsAfterLadder} stars, up to '
                 '${Balance.inviteMaxFriends}. Rewards are in-game only.',
-                style: baloo(12, color: Palette.textDim),
+                style: baloo(14, color: Palette.textDim),
               ),
               if (Engine.isAmbassador(g))
                 Padding(

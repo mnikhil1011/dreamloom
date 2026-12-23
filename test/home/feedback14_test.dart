@@ -517,6 +517,8 @@ void main() {
       await tester.pump(const Duration(seconds: 3));
       await h.settle(tester);
       await h.tap(tester, 'guide-settings');
+      expect(find.byKey(const Key('set-sound')), findsOneWidget);
+      await h.scrollTo(tester, find.byKey(const Key('set-goal-chips')));
       expect(find.byKey(const Key('set-goal-chips')), findsOneWidget);
     });
 
