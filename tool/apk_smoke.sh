@@ -21,6 +21,13 @@ ADB=$(command -v adb)
 adb() { timeout 180 "$ADB" "$@"; }
 LOGPID=
 
+# Times Android closed and reopened the game's screen by itself, with what
+# changed (the last number: 1 and 2 are the SIM's country and network).
+restarts() {
+  timeout 20 "$ADB" logcat -b events -d 2>/dev/null |
+    grep -E "(wm|am)_relaunch.*$PKG" | sed 's/^/Restarted by Android: /' | head -5
+}
+
 fail() {
   echo "SMOKE FAIL: $*"
   local state
@@ -28,6 +35,7 @@ fail() {
   echo "Device state: $state"
   timeout 15 "$ADB" exec-out screencap -p > "$OUT/screen.png" 2>/dev/null || true
   [ -n "$LOGPID" ] && kill "$LOGPID" 2>/dev/null
+  restarts
   echo "---- crash lines ----"
   grep -E "FATAL|AndroidRuntime|ANR in|Force finishing|Unhandled Exception|E/flutter|DartVM|libc  " "$OUT/logcat.txt" |
     grep -vE "RuntimeInit uid|CheckJNI|Calling main entry|Shutting down VM|attach of thread" | head -60
@@ -103,6 +111,7 @@ if our_crash "$OUT/logcat.txt"; then
   fail "crash or ANR in logcat"
 fi
 adb exec-out screencap -p > "$OUT/screen.png"
+restarts
 
 # The testers' build writes how fast it opened and how smooth it ran.
 grep -oE "DREAMLOOM (start|frames).*" "$OUT/logcat.txt" | tail -12
@@ -158,6 +167,7 @@ for n in $(seq 2 "$LAUNCHES"); do
   opened=$((opened + 1))
   if [ -z "$alive" ] || our_crash "$OUT/again.txt"; then
     crashed=$((crashed + 1))
+    restarts
     # Where: the first frame of a native crash names its library.
     where=$(grep -m1 -oE "#00 pc [0-9a-f]+ +[^ ]+" "$OUT/again.txt" | awk '{print $NF}')
     echo "Start $n crashed in ${where:-the app}, $(grep -m1 -oE "name: [^ ]+" "$OUT/again.txt")"
