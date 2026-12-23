@@ -1,0 +1,45 @@
+/tmp/android-runner:
+total 24
+drwxr--r--  4 runner runner  4096 Dec 23 17:51 .
+drwxrwxrwt 13 root   root   12288 Dec 23 17:56 ..
+drwx------  6 runner runner  4096 Dec 23 17:51 emu-crash-37.3.10.db
+drwxr-xr-x  2 runner runner  4096 Dec 23 17:56 netsimd
+
+/tmp/android-runner/emu-crash-37.3.10.db:
+total 28
+drwx------ 6 runner runner 4096 Dec 23 17:51 .
+drwxr--r-- 4 runner runner 4096 Dec 23 17:51 ..
+drwx------ 2 runner runner 4096 Dec 23 17:51 attachments
+drwx------ 2 runner runner 4096 Dec 23 17:51 completed
+drwx------ 2 runner runner 4096 Dec 23 17:51 new
+drwx------ 2 runner runner 4096 Dec 23 17:51 pending
+-rw------- 1 runner runner   40 Dec 23 17:51 settings.dat
+
+/tmp/android-runner/emu-crash-37.3.10.db/attachments:
+total 8
+drwx------ 2 runner runner 4096 Dec 23 17:51 .
+drwx------ 6 runner runner 4096 Dec 23 17:51 ..
+
+/tmp/android-runner/emu-crash-37.3.10.db/completed:
+total 8
+drwx------ 2 runner runner 4096 Dec 23 17:51 .
+drwx------ 6 runner runner 4096 Dec 23 17:51 ..
+
+/tmp/android-runner/emu-crash-37.3.10.db/new:
+total 8
+drwx------ 2 runner runner 4096 Dec 23 17:51 .
+drwx------ 6 runner runner 4096 Dec 23 17:51 ..
+
+/tmp/android-runner/emu-crash-37.3.10.db/pending:
+total 8
+drwx------ 2 runner runner 4096 Dec 23 17:51 .
+drwx------ 6 runner runner 4096 Dec 23 17:51 ..
+
+/tmp/android-runner/netsimd:
+total 28
+drwxr-xr-x 2 runner runner 4096 Dec 23 17:56 .
+drwxr--r-- 4 runner runner 4096 Dec 23 17:51 ..
+-rw-r--r-- 1 runner runner 3743 Dec 23 17:56 netsim_artifacts_2026-12-23-17-56-58.zip
+-rw-r--r-- 1 runner runner 3412 Dec 23 17:56 netsim_session_stats.json
+-rw-r--r-- 1 runner runner 9959 Dec 23 17:56 netsim_stderr.log
+-rw-r--r-- 1 runner runner    0 Dec 23 17:51 netsim_stdout.log
