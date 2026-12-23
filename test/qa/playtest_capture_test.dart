@@ -5,6 +5,10 @@ import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 
+import 'package:dreamloom/app/game_controller.dart';
+import 'package:dreamloom/config/stations.dart';
+import 'package:dreamloom/game/model/game_state.dart';
+
 import '../helpers/app_harness.dart';
 import '../helpers/playthrough.dart';
 
@@ -12,6 +16,11 @@ import '../helpers/playthrough.dart';
 /// and a return after time away, with the real UI, font and town art, and
 /// records the game time of each moment. Screenshots go to
 /// `qa-playtest/NN-name.png` only with CAPTURE_PLAYTEST=1.
+///
+/// It also logs the 1.4 plan's pacing checks (game time and taps of the
+/// first unlocks, upgrade, keeper, 6 looms and Dawn, and the longest gap
+/// with nothing new in the first 30 minutes). Targets live in the plan;
+/// this only measures.
 void main() {
   final write = Platform.environment['CAPTURE_PLAYTEST'] == '1';
 
@@ -62,6 +71,35 @@ void main() {
           .writeAsBytesSync(bytes!);
     }
 
+    // Milestones: the first game time (and tap count) each one is seen.
+    final seen = <String, (Duration, int)>{};
+    void mark(String key, GameState g) => seen.putIfAbsent(
+      key,
+      () => (h.clock.now().difference(start), g.stats.taps),
+    );
+    final sub = h.container.listen(gameProvider, (_, next) {
+      final g = next.game;
+      if (g == null) return;
+      for (final u in g.unlocked) {
+        mark('unlock $u', g);
+      }
+      if (g.stats.levelsBought + g.stats.upgradesBought > 0) {
+        mark('first upgrade', g);
+      }
+      // Loom helpers (Pip...) and station keepers are counted apart.
+      if (g.stats.helpersHired > 0) mark('first loom helper hired', g);
+      for (final id in StationId.values) {
+        if (g.station(id).keeper) mark('keeper hired: ${id.name}', g);
+      }
+      if (g.dreamlight > 0) mark('first dreamlight', g);
+      final owned = g.looms.where((l) => l.owned).length;
+      for (var n = 2; n <= owned; n++) {
+        mark('$n looms', g);
+      }
+      if (g.moonstones > 0) mark('first Dawn', g);
+    });
+    addTearDown(sub.close);
+
     await shot('first-launch');
     await runPlaythrough(
       tester,
@@ -86,6 +124,23 @@ void main() {
     h.c.onResume();
     await h.settle(tester, frames: 6);
     await shot('back-after-3h');
+    String t(Duration d) =>
+        '${d.inMinutes}:${(d.inSeconds % 60).toString().padLeft(2, '0')}';
+    final order = seen.entries.toList()
+      ..sort((a, b) => a.value.$1.compareTo(b.value.$1));
+    log.add('--- milestones (game time, taps so far) ---');
+    var prev = Duration.zero;
+    var gap = Duration.zero;
+    for (final e in order) {
+      log.add('${t(e.value.$1).padLeft(6)}  ${e.value.$2} taps  ${e.key}');
+      if (e.value.$1 <= const Duration(minutes: 30) &&
+          e.value.$1 - prev > gap) {
+        gap = e.value.$1 - prev;
+      }
+      prev = e.value.$1;
+    }
+    log.add('longest gap with nothing new in the first 30 min: ${t(gap)}');
+    expect(seen.containsKey('first Dawn'), isTrue);
     File('qa-playtest-log.txt').writeAsStringSync('${log.join('\n')}\n');
     // ignore: avoid_print
     print(log.join('\n'));
