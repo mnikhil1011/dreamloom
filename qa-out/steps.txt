@@ -1,0 +1,117 @@
+=== [03:04:18] install
+Performing Streamed Install
+Success
+=== [03:04:48] 0. let the emulator settle
+=== [03:05:35] 1. first launch (cold)
+Starting: Intent { cmp=com.dreamloom.idle/.MainActivity }
+Status: ok
+Activity: com.dreamloom.idle/.MainActivity
+ThisTime: 922
+TotalTime: 922
+WaitTime: 930
+Complete
+=== [03:05:51]   process alive
+=== [03:05:51] 2. new player: Luma's story, then her finger tutorial (up to 12 minutes)
+=== [03:05:56]   first screen after 4 s
+=== [03:06:19]   Luma: This is the Moon Well. Moonlight pools here every night. / Tap to continue / Hide Luma
+=== [03:06:24]   Luma: Tap it to draw a bucket. Moonlight is what dreams are made of. Also my snacks. / Tap the well! / Hid
+=== [03:06:29]   circle at 536 1076
+=== [03:06:32]   Luma: A loom spins moonlight into dreams. This one does flying dreams. / Tap to continue / Hide Luma
+=== [03:06:38]   Luma: Tap it to spin. Finished dreams stack up on the porch, all fluffy. / Give the loom a spin! / Hide Lu
+=== [03:06:43]   circle at 362 782
+=== [03:06:45]   Luma: Keep spinning! The Dream Post opens soon: spin 3 more dreams. / Close
+=== [03:06:58]   Luma: The Dream Post delivers dreams to sleeping houses. Every one pays dreamlight. / Tap to continue / Hi
+=== [03:07:04]   Luma: Tap it to send a round. No stamps needed. Moths can't lick stamps anyway. / Send a delivery! / Hide 
+=== [03:07:10]   circle at 690 650
+=== [03:07:12]   Luma: Draw, spin, send! Save a little dreamlight for your first upgrade. / Close
+=== [03:07:28]   Luma: Tap any building to open its card. Upgrade it right there. / Tap to continue / Hide Luma
+=== [03:07:35]   Luma: Watch it grow: bigger wheels, extra floors. It's like a haircut, but for houses. / Tap the arrow bad
+=== [03:07:39]   circle at 600 816
+=== [03:07:42]   Luma: The looms is slowing you: upgrade it!
+=== [03:07:46]   circle at 192 1760
+=== [03:07:49]   Luma: Helpers are coming! Keep the dreams flowing: earn 293 more dreamlight. / Close
+=== [03:08:07]   Luma: Helpers are coming! Keep the dreams flowing: earn 287 more dreamlight. / Close
+=== [03:08:25]   Luma: Helpers are coming! Keep the dreams flowing: earn 281 more dreamlight. / Close
+=== [03:12:03]   Luma: Splinters of moon left behind when nightmares are chased off.
+=== [03:12:51]   
+=== [03:18:28]   (no 'Tab 3 of 5' on screen)
+=== [03:18:32]   (no 'Hire' on screen)
+=== [03:18:33]   (no 'Train' on screen)
+=== [03:18:39]   (no 'Tab 2 of 5' on screen)
+=== [03:18:45]   (no 'Tab 1 of 5' on screen)
+=== [03:18:48]   
+=== [03:18:48] 3. rapid taps on one spot (40 taps, no delay)
+=== [03:19:02]   process alive
+=== [03:19:02] 3b. kill with Welcome back open, before Collect
+=== [03:20:29]   
+=== [03:20:47]   after reopen: Dreamlight 13\nTap for up to 1/s
+=== [03:20:49]   (no 'Collect' on screen)
+=== [03:20:52]   Dreamlight 13\nTap for up to 1/s
+=== [03:20:52] 4. every tab
+=== [03:20:55]   tapped 'Tab 1 of 5' at 108 2190
+=== [03:21:03]   tapped 'Tab 2 of 5' at 324 2190
+=== [03:21:10]   tapped 'Tab 3 of 5' at 540 2190
+=== [03:21:17]   tapped 'Tab 4 of 5' at 756 2190
+=== [03:21:24]   tapped 'Tab 5 of 5' at 972 2190
+=== [03:21:30]   tapped 'Tab 1 of 5' at 108 2190
+=== [03:21:32]   tapped 'Journal' at 754 142
+=== [03:21:39]   tapped 'Friends' at 880 142
+=== [03:21:46]   tapped 'Settings' at 1006 142
+=== [03:21:51] 5. kill and reopen
+=== [03:22:04]   process alive
+=== [03:22:04] 6. home, background 75 s, return (welcome back needs helpers)
+=== [03:23:28]   process alive
+=== [03:23:28] 7. clock forward 3 hours while backgrounded
+Wed Dec 23 06:23:31 UTC 2026
+=== [03:23:39]   process alive
+=== [03:23:39] 8. clock back 6 hours while running
+Wed Dec 23 00:23:39 UTC 2026
+=== [03:23:47]   process alive
+=== [03:23:58]   process alive
+=== [03:23:58] 9. airplane mode
+=== [03:24:13]   process alive
+=== [03:24:16]   tapped 'Shop' at 972 2190
+=== [03:24:20]   (no 'Watch ad' on screen)
+=== [03:24:30]   process alive
+=== [03:24:32]   (no 'Restore purchases' on screen)
+=== [03:24:38]   process alive
+=== [03:24:40]   tapped 'Friends' at 880 142
+=== [03:24:47]   tapped 'Share' at 550 1544
+=== [03:24:52]   process alive
+=== [03:25:01] 10. rotation (app is portrait-locked)
+=== [03:25:07]   process alive
+=== [03:25:09] 11. font scale 1.6 and 2.0
+=== [03:25:14]   process alive
+=== [03:25:16]   tapped 'Shop' at 972 2190
+=== [03:25:26]   process alive
+=== [03:25:28]   tapped 'Tab 1 of 5' at 108 2190
+=== [03:25:34] 12. small screen 480x854 @ 240dpi (320 dp wide)
+=== [03:25:41]   process alive
+=== [03:25:42]   tapped 'Upgrades' at 144 707
+=== [03:25:48]   tapped 'Shop' at 432 707
+=== [03:25:53]   tapped 'Dawn' at 240 430
+=== [03:25:57] 13. tablet 1600x2560 @ 320dpi
+=== [03:26:04]   process alive
+=== [03:26:07]   tapped 'Tab 1 of 5' at 160 2368
+=== [03:26:16] 14. low memory: trim-memory signals
+=== [03:26:19]   process alive
+=== [03:26:23] 15. process death in background, return from recents
+=== [03:26:36]   process alive
+=== [03:26:36] 16. monkey: 4000 random events, 30 ms apart
+Events injected: 4000
+:Sending rotation degree=0, persist=false
+:Dropped: keys=1 pointers=26 trackballs=0 flips=15 rotations=0
+## Network stats: elapsed time=53349ms (0ms mobile, 0ms wifi, 53349ms not connected)
+// Monkey finished
+=== [03:27:39]   process alive
+=== [03:27:39] 17. second monkey with seed 7, faster
+Events injected: 3000
+:Sending rotation degree=0, persist=false
+:Dropped: keys=0 pointers=14 trackballs=0 flips=5 rotations=0
+## Network stats: elapsed time=32292ms (0ms mobile, 0ms wifi, 32292ms not connected)
+// Monkey finished
+=== [03:28:20]   process alive
+=== [03:28:20] 18. save file
+run-as: package not debuggable: com.dreamloom.idle
+=== [03:28:23] summary
+0
