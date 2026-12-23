@@ -167,9 +167,13 @@ grep -q "package=\"$PKG\"" "$OUT/cur.xml" && log "  !!! still in the game after 
 launch 6; dismiss; shot ux-after-leave; alive
 log "4e. 1.5 UX: station card, then a closed chip stays closed after a kill"
 # The Moon Well: the middle of the map, a little above the screen's.
-adb shell input swipe $((W / 2)) $((H * 46 / 100)) $((W / 2 + 1)) $((H * 46 / 100)) 900; sleep 1.5; shot ux-long-press
-dump; has 'Moon Well' && log "  a long press opens the well's card" || log "  !!! no card after a long press"
-adb shell input keyevent KEYCODE_BACK; sleep 1
+adb shell input swipe $((W / 2)) $((H * 46 / 100)) $((W / 2 + 1)) $((H * 46 / 100)) 900; sleep 0.5
+# A hold works the well and offers "Open card" for 3 s: too short for a dump.
+adb shell input tap $((W * 445 / 1000)) $((H * 345 / 1000)); sleep 1.5; shot ux-long-press
+dump; if has 'Moon Well'; then
+  log "  hold, then Open card: the well's card opens"
+  adb shell input keyevent KEYCODE_BACK; sleep 1
+else log "  !!! no card after a hold and Open card"; fi
 dump; python3 tool/qa/ui.py "$OUT/cur.xml" x --all > "$OUT/map-labels-before.txt" || true
 tap_exact "Close" || true; sleep 1; shot ux-chip-closed
 adb shell am force-stop $PKG; sleep 1; launch 8; dismiss; dump; shot ux-chip-after-restart
