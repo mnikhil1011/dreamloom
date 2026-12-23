@@ -34,11 +34,6 @@ back() { adb shell input keyevent KEYCODE_BACK; sleep 1.5; }
 adb logcat -c -b all; adb logcat -G 16M; adb root >/dev/null 2>&1; sleep 3
 SDK=$(adb shell getprop ro.build.version.sdk | tr -d '\r'); log "API $SDK"
 size=$(adb shell wm size | grep -o '[0-9]*x[0-9]*' | tail -1); W=${size%x*}; H=${size#*x}
-log "1. a late 1.4.1 save on 14 Jan 2027, 12:00 UTC"
-adb shell settings put global auto_time 0; adb shell setprop persist.sys.timezone UTC
-adb logcat -c -b all; adb logcat -G 16M; adb root >/dev/null 2>&1; sleep 3
-SDK=$(adb shell getprop ro.build.version.sdk | tr -d '\r'); log "API $SDK"
-size=$(adb shell wm size | grep -o '[0-9]*x[0-9]*' | tail -1); W=${size%x*}; H=${size#*x}
 DIR=/data/data/$PKG/app_flutter
 sea() { # what the save says of the sea
   adb pull $DIR/save.json "$OUT/cur-save.json" >/dev/null 2>&1; cp "$OUT/cur-save.json" "$OUT/save-$1.json" 2>/dev/null
@@ -66,22 +61,24 @@ PY
 put() { adb shell am force-stop $PKG; sleep 1; ID=$(adb shell stat -c %u /data/data/$PKG | tr -d '\r')
   adb shell mkdir -p $DIR; adb shell rm -f "$DIR/save.json*"; adb push "$1" $DIR/save.json >/dev/null
   adb shell chown -R $ID:$ID $DIR; adb shell restorecon -R $DIR; }
-answer() { clear_popups; dump; has 'Want a nudge' && { tap "Not now" || tap "No" || back; sleep 1; clear_popups; }; }
+answer() { for _ in 1 2 3 4 5 6; do rm -f "$OUT/cur.xml"; dump; has 'Tab 1 of 5' || has 'Rank ' || has 'content-desc="Collect"' && break; sleep 4; done; clear_popups; dump; has 'Want a nudge' && { tap "Not now" || tap "No" || back; sleep 1; clear_popups; }; }
 pic() { step=$((step+1)); adb exec-out screencap -p > "$OUT/$(printf '%02d-%s' $step "$1").png"; }
 play() { # $1 seconds: ping and grab all over the water
   local end=$(( $(date +%s) + $1 )); while [ "$(date +%s)" -lt $end ]; do
     for p in "50 40" "25 45" "75 45" "20 60" "50 62" "80 60" "35 72" "65 72"; do set -- $p; adb shell input tap $((W*$1/100)) $((H*$2/100)); done; done; }
 
+if [ "${PART:-early}" = early ]; then
 log "1. a 1.5 town (day 13, 36 Dawns) opens in 1.6, 14 Jan 2027 12:00 UTC"
 adb shell settings put global auto_time 0; adb shell setprop persist.sys.timezone UTC
 adb install -r "$APK" | tee -a "$OUT/steps.txt"; sleep 30; clock 011412002027.00
 launch 15; put tool/qa/sea16_early.json; clock 011412002027.00; launch 15; alive; answer; shot town; sea loaded
 log "2. the wreck, the letter and the boat"
-found=no; for d in "50 70 50 30" "50 70 50 30" "70 50 30 50" "50 70 50 30" "30 50 70 50" "30 50 70 50"; do
-  dump; has 'wrecked boat' && { found=yes; break; }; set -- $d; adb shell input swipe $((W*$1/100)) $((H*$2/100)) $((W*$3/100)) $((H*$4/100)) 700; sleep 2; done
-log "  wreck seen on the map: $found"; shot bay
-tap "message in a bottle" && { shot letter; back; }
-tap "wrecked boat" && shot wreck-sheet; tap "Repair the boat"; shot repaired; sea repaired
+# The map has no labels without a screen reader: the bay is low on the left.
+for _ in 1 2 3; do back; dump; has 'Tab 1 of 5' && ! has 'Scrim' && break; done
+for p in "18 66" "22 62" "14 70" "25 68" "30 64" "18 58"; do set -- $p; adb shell input tap $((W*$1/100)) $((H*$2/100)); sleep 2; dump
+  if has 'letter' || has 'Mossback' || has 'bottle'; then shot letter; back; fi
+  has 'Repair the boat' && { log "  the wreck opened at $p"; break; }; has 'Scrim' && back; done
+shot wreck-sheet; tap "Repair the boat"; shot repaired; sea repaired
 log "3. the first ride, left in the middle and taken again"
 tap "Set sail"; sleep 2; pic ride-sail; frames ride; for _ in $(seq 1 12); do adb shell input tap $((W/2)) $((H/2)); done; pic ride-sail-2
 adb shell input keyevent KEYCODE_HOME; sleep 5; launch 4; alive; pic ride-back
@@ -100,8 +97,13 @@ log "7. every sheet"
 for s in Bell Reef Station Finds; do tap "$s" || continue; shot "sheet-$s"; scroll; shot "sheet-$s-2"; back; done
 tap "Rank" && { shot rank; back; }; tap "deepglow" && { shot glow; back; }
 tap "Islands" && { shot map; back; }
+else
 log "8. the clock back a month with a diver out (late town)"
-put tool/qa/sea16_late.json; clock 011412002027.00; launch 15; answer; shot late; mem late; frames late-page
+adb shell settings put global auto_time 0; adb shell setprop persist.sys.timezone UTC
+adb install -r "$APK" | tee -a "$OUT/steps.txt"; sleep 30; clock 011412002027.00; launch 15
+put tool/qa/sea16_late.json; clock 011412002027.00; launch 15; answer; shot late; mem late
+log "8a. the world map, at once and again"
+for i in 1 2 3 4; do tap "Islands"; sleep 2; shot "map-$i"; alive; back; sleep 2; done; tap "Islands"; sleep 1; tap "Dream town" || tap "town"; sleep 5; shot town-late; alive; tap "Islands"; sleep 1; tap "Sleepsea"; sleep 5; shot again; frames late-page
 for s in Bell Reef Station Finds; do tap "$s" || continue; shot "late-$s"; scroll; shot "late-$s-2"; back; done
 tap "Station"; find_scroll "10 min" && tap "10 min"; shot diver-out; back; clock 121412002026.00; sleep 6; tap "Station"; shot diver-clock-back; back; clock 011412102027.00; sleep 4
 log "9. dives in deep water"
@@ -118,6 +120,7 @@ answer; for i in $(seq 1 5); do tap "Islands" >/dev/null; tap "Dream town" >/dev
 log "12. 5000 random touches in the sea"
 adb shell monkey -p $PKG --pct-touch 85 --pct-motion 15 --throttle 40 -s 16 5000 > "$OUT/monkey.txt" 2>&1; tail -3 "$OUT/monkey.txt" | tee -a "$OUT/steps.txt"; sleep 5; alive; shot after-monkey
 adb shell am force-stop $PKG; launch 12; alive; answer; shot reopened; sea end
+fi
 adb logcat -d > "$OUT/logcat.txt"; adb logcat -d -b crash > "$OUT/logcat-crash.txt"
 grep -E "FATAL EXCEPTION|ANR in $PKG|E/flutter|flutter *: .*(rror|xception)" "$OUT/logcat.txt" > "$OUT/problems.txt"; true
 log "summary"; wc -l < "$OUT/problems.txt" | tee -a "$OUT/steps.txt"; head -20 "$OUT/problems.txt"
