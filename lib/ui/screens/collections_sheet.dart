@@ -132,7 +132,9 @@ class _SetCard extends ConsumerWidget {
           const SizedBox(height: 8),
           LayoutBuilder(
             builder: (context, box) {
-              final cols = box.maxWidth < 280 ? 2 : 3;
+              // Large text gets wider tiles, so names keep to a few lines.
+              final text = MediaQuery.textScalerOf(context).scale(1);
+              final cols = box.maxWidth < 280 * math.max(1, text) ? 2 : 3;
               final w = (box.maxWidth - (cols - 1) * 6) / cols;
               return Wrap(
                 spacing: 6,
@@ -205,8 +207,6 @@ class _DreamTile extends StatelessWidget {
         Txt(
           found ? dream.name : '? ? ?',
           textAlign: TextAlign.center,
-          maxLines: 2,
-          overflow: TextOverflow.ellipsis,
           style: baloo(
             11,
             weight: found ? 700 : 500,
