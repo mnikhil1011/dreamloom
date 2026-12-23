@@ -70,6 +70,14 @@ Baseline (main @ 2c6173c): format, analyze and all 353 tests green.
 | 56 | Medium | First minutes | "Loom helpers in 1m 14s" never counts down before the first keepers, because the time comes from the hand-worked rate. | Fixed, PR #45 |
 | 57 | Low | First minutes | The top bar shows "+1/s" while nothing earns unless the player taps (1.4.1 said "Tap for up to 1/s"). | Reported to builder |
 | 58 | Medium | Launch | The town is empty at first and buildings pop in one by one, with nothing to say it is loading: still incomplete about 8 s after opening on the Android 14 and 16 emulators. The 1.5 plan (U8) asked for a progress bar. | Reported to builder |
+| 59 | **High** | 1.6 dives | Back in the app on a new day in the middle of a dive, the daily chest opened over it. The air ran out behind it, then the dive closed the chest instead of itself and froze: Surface and Back did nothing until the app was closed. | Fixed, PR #47, merged |
+| 60 | Medium | 1.6 divers | After sending a diver with the phone's clock ahead and then correcting it, the diver stayed away until the wrong date came round. | Fixed, PR #46, merged |
+| 61 | Low | 1.6 divers | A diver's card that can level up put a badge on the town's Keepers tab, where nothing could clear it. | Fixed, PR #48, merged |
+| 62 | Low | 1.6 stories | A finished bedtime story paid 15 stars without a word. | Fixed, PR #50, merged |
+| 63 | Low | 1.6 memory | The first ride's big pictures were never dropped from memory. | Fixed, PR #49, merged |
+| 64 | Medium | 1.6 Dunes contracts | Claiming one contract threw away any other with less than 3 hours left, with the loads already brought for it. | Fix in PR #53 |
+| 65 | Medium | 1.6 Dunes clock | After the phone's clock ran ahead once and was put right, Grain's weekly request, storm finds and dream crates stayed stuck until that far date. Without the requests the Sandman can't be woken. | Fix in PR #54 |
+| 66 | Being checked | 1.6 world map | Going from a full Sleepsea to the world map kills the Android 11 and 16 emulators (4 of 4 runs). Android 8 is fine, and so is a new Sleepsea or the map from the town. No Dreamloom crash is logged first. | Under investigation |
 | 9 | Info | Cheats | Moving the clock forward (or back, then forward) credits up to the offline cap, and boosts end by wall-clock time. Usual for offline idle games; chest is protected against going backwards. | Accepted |
 
 ### Checked and fine
@@ -175,6 +183,18 @@ Reviewed `MinigameRules` (build and upgrade, plays and recharge, clock moved bac
 3. Fix "Spin looms by hand": skip it when everything has a keeper, or let taps help a keeper (55).
 4. Make the weekly chest reachable late: fewer Dawns and an easier loom level step (51).
 5. Speed up the end of the Moon Tree, so the endless ranks start near day 50 as planned (52).
+
+### Round 12 (23 Dec, 1.6: Sleepsea, islands, Dunes rules; main @ 0da02b6)
+- **Read:** island rules and saves, the Sleepsea (rules, dives, goals, screens), the testers' menu, the "i" button and guide against the rules, card odds, the Hourglass Dunes' rules and page, festivals and missions on the islands. The Stargarden and the Dunes' art were not reviewed in depth.
+- **Old saves:** 18 saves written by the 1.3, 1.4 and 1.5 code open with every field the same. Six stay in the project as a test (PR #51).
+- **Random play:** 60,000 moves in the Sleepsea and 80,000 in the Dunes, with clock jumps and a save after each move: nothing negative, nothing stuck, nothing lost.
+- **180 days simulated:** the Sleepsea's layers open on days 5, 13, 22 and 32 for a regular player and 6, 17, 31 and 42 for a casual one.
+- **Screens:** the Sleepsea and the world map in 16 combinations of screen size and text size, nothing cut or too small to tap (PR #52).
+- **On Android 8, 11 and 16 (a real 1.5 save, day 13):** the save opens, the boat is repaired, the first ride goes on after leaving the app, the first dive works. A dive cut off by closing the app keeps its finds. A new day in the middle of a dive no longer freezes it (59).
+- **On Android 8, a late Sleepsea:** all sheets, deep dives, the clock set back, sideways, small screen, double-size text, airplane mode, low memory, ten trips between town and sea, 5,000 random touches, reopening. No crash. Not finished on Android 11 and 16 because of finding 66.
+- **Tester menu:** only in test builds. Card odds are shown before anything random is bought.
+- **Not tested:** a real phone, frame rate, sound, the Dunes and the Stargarden on a device.
+- **Small, not fixed:** while filling the sail on the first ride, quick taps carry on into the Sleepsea and can open the reef page.
 
 ### Test coverage added
 - #6: randomized engine invariants (5 seeds × 3,000 random actions incl.
