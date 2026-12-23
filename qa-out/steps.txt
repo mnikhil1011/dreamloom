@@ -1,0 +1,82 @@
+=== [09:10:58] install
+Performing Streamed Install
+Success
+=== [09:11:04] 0. let the emulator settle
+=== [09:11:52] 1. first launch (cold)
+Starting: Intent { cmp=com.dreamloom.idle/.MainActivity }
+Status: ok
+LaunchState: COLD
+Activity: com.dreamloom.idle/.MainActivity
+TotalTime: 1668
+WaitTime: 1755
+Complete
+=== [09:12:14]   process alive
+=== [09:12:14] 2. new player: Luma's story, then her finger tutorial (up to 12 minutes)
+=== [09:12:22]   first screen after 8 s
+=== [09:13:00]   Luma: This is the Moon Well. Moonlight pools here every night. / Tap to continue / Hide Luma
+=== [09:13:11]   Luma: Tap it to draw a bucket. Moonlight is what dreams are made of. Also my snacks. / Tap the well! / Hid
+=== [09:13:24]   circle at 538 1106
+=== [09:13:29]   Luma: A loom spins moonlight into dreams. This one does flying dreams. / Tap to continue / Hide Luma
+=== [09:13:41]   Luma: Tap it to spin. Finished dreams stack up on the porch, all fluffy. / Give the loom a spin! / Hide Lu
+=== [09:13:50]   circle at 366 822
+=== [09:13:55]   Luma: Keep spinning! The Dream Post opens soon: spin 3 more dreams. / Close
+=== [09:14:15]   Luma: The Dream Post delivers dreams to sleeping houses. Every one pays dreamlight. / Tap to continue / Hi
+=== [09:14:25]   Luma: Tap it to send a round. No stamps needed. Moths can't lick stamps anyway. / Send a delivery! / Hide 
+=== [09:14:39]   circle at 702 694
+=== [09:14:43]   Luma: Draw, spin, send! Save a little dreamlight for your first upgrade. / Close
+=== [09:14:55]   circle at 534 782
+=== [09:14:59]   Luma: Boost the Flying Dreams Loom: Need 1.49K more
+=== [09:15:08]   circle at 156 1746
+=== [09:15:12]   Luma: New storey at Lv 10 · faster at Lv 10
+=== [09:15:31]   Luma: Helpers are coming! Keep the dreams flowing: earn 124 more dreamlight. / Close
+=== [09:16:33]   tapped 'Tab 3 of 5' at 540 2253
+=== [09:16:38]   tapped 'Hire' at 891 713
+=== [09:16:44]   tapped 'Tab 2 of 5' at 324 2253
+=== [09:16:51]   tapped 'Tab 1 of 5' at 108 2253
+=== [09:16:56]   Dreamlight 0\n+1/s
+=== [09:16:56] 4c. 1.5 UX: every sheet closes by X, tap outside, swipe down and Back
+=== [09:16:59]   tapped 'Tab 1 of 5' at 108 2253
+=== [09:17:18]   tapped 'Close' at 996 1035
+=== [09:17:23]   Journal closes by x
+=== [09:17:37]   Journal closes by outside
+=== [09:17:51]   Journal closes by swipe
+=== [09:18:04]   Journal closes by back
+=== [09:18:08]   tapped 'Friends' at 880 207
+=== [09:18:23]   tapped 'Close' at 996 1048
+=== [09:18:29]   Friends closes by x
+=== [09:18:32]   tapped 'Friends' at 880 207
+=== [09:18:42]   Friends closes by outside
+=== [09:18:45]   tapped 'Friends' at 880 207
+=== [09:18:55]   Friends closes by swipe
+=== [09:18:58]   tapped 'Friends' at 880 207
+=== [09:19:08]   Friends closes by back
+=== [09:19:11]   tapped 'Settings' at 1006 207
+=== [09:19:25]   tapped 'Close' at 996 381
+=== [09:19:30]   Settings closes by x
+=== [09:19:33]   tapped 'Settings' at 1006 207
+=== [09:19:42]   Settings closes by outside
+=== [09:19:45]   tapped 'Settings' at 1006 207
+=== [09:19:55]   Settings closes by swipe
+=== [09:19:58]   tapped 'Settings' at 1006 207
+=== [09:20:06]   Settings closes by back
+=== [09:20:10]   tapped 'Goals' at 1001 2096
+=== [09:20:23]   tapped 'Close' at 996 1896
+=== [09:20:28]   Goals closes by x
+=== [09:20:31]   tapped 'Goals' at 1001 2096
+=== [09:20:40]   Goals closes by outside
+=== [09:20:44]   tapped 'Goals' at 1001 2096
+=== [09:20:53]   Goals closes by swipe
+=== [09:20:56]   tapped 'Goals' at 1001 2096
+=== [09:21:06]   Goals closes by back
+=== [09:21:06] 4d. 1.5 UX: Back order
+=== [09:21:09]   tapped 'Tab 5 of 5' at 972 2253
+=== [09:21:30]   Back on the Town asks before leaving
+=== [09:21:35]   process alive
+=== [09:21:40]   tapped exactly 'Leave' at 799 1353
+=== [09:21:45]   left the game
+=== [09:22:01]   process alive
+=== [09:22:01] 4e. 1.5 UX: station card, then a closed chip stays closed after a kill
+=== [09:22:11]   !!! no card after a long press
+=== [09:22:19]   tapped exactly 'Close' at 896 1065
+=== [09:22:49] summary
+0
