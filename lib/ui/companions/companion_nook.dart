@@ -83,7 +83,7 @@ class _CompanionNookSheetState extends ConsumerState<CompanionNookSheet> {
     return Column(
       mainAxisSize: MainAxisSize.min,
       children: [
-        const SheetTitle('Companion Nook'),
+        const SheetTitle('Companion Nook', help: 'companions'),
         Flexible(
           child: ListView(
             key: const Key('nook-list'),

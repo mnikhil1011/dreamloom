@@ -67,7 +67,7 @@ class CardsSheet extends ConsumerWidget {
     return Column(
       mainAxisSize: MainAxisSize.min,
       children: [
-        const SheetTitle('Card album'),
+        const SheetTitle('Card album', help: 'cards'),
         Flexible(
           child: ListView.builder(
             key: const Key('cards-list'),

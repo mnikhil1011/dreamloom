@@ -6,11 +6,12 @@ import '../../app/theme.dart';
 import '../../config/stations.dart';
 import '../../core/number_format.dart';
 import '../../game/engine/economy.dart';
+import '../../game/engine/engine.dart' show StationRules, UnlockRules;
 import '../../game/model/game_state.dart';
 import '../guide/luma_bubble.dart';
 import '../guide/luma_lessons.dart';
 import '../widgets/common.dart';
-import 'station_cards.dart' show StationRef, stationName;
+import 'station_cards.dart' show StationRef, mapRequestProvider, stationName;
 import '../../ui/widgets/txt.dart';
 
 /// Everything the town counts, explained (1.4: "the currency and what
@@ -65,10 +66,10 @@ enum Resource {
     Icons.diamond_rounded,
     Color(0xFF9FE3FF),
     icon: 'cur_shard',
-    what: 'Splinters of moon left behind when nightmares are chased off.',
-    how: 'Nightmare Edge, and some Dawns.',
-    use: 'Keeper skills and ward-lanterns.',
-    luma: 'Moon shards! The keepers use them to learn new skills.',
+    what: 'Splinters of moon, shared by every place you visit.',
+    how: 'Every Dawn, missions, achievements, requests and Nightmare Edge.',
+    use: 'Perks on the Moon Tree. You keep every perk for good.',
+    luma: 'Moon shards! The Moon Tree turns them into perks you keep.',
   ),
   moonstones(
     'Moonstones',
@@ -87,7 +88,7 @@ enum Resource {
     Icons.blur_on_rounded,
     Color(0xFFB98CFF),
     what: 'What is left of a nightmare once it is shooed away.',
-    how: 'Chase nightmares and play the Nightmare Run.',
+    how: 'The Nightmare Edge and its minigames, and the weekly chest.',
     use: 'Feeds the companions in the Nook.',
     luma: 'Nightmare essence! The companions in the Nook love it.',
   );
@@ -118,6 +119,34 @@ enum Resource {
 
   /// The hint id that marks Luma's first line as heard.
   String get hint => 'res_$name';
+
+  /// The hint ids of the guide's dot (until its card is opened) and of the
+  /// "i" button's glow when it first appears (1.6).
+  String get guideHint => 'guide_res_$name';
+  String get glowHint => 'guide_glow_$name';
+
+  /// Whether Dawn takes it.
+  bool get resetsAtDawn => switch (this) {
+    moonlight || dreams || dreamlight => true,
+    _ => false,
+  };
+
+  /// Shared by every place.
+  bool get shared => this == stars || this == shards;
+
+  /// The station that makes it, for "Show me".
+  StationRef? source(GameState g) {
+    final r = switch (this) {
+      moonlight => const StationRef(StationId.well),
+      dreams => const StationRef(StationId.looms),
+      dreamlight => const StationRef(StationId.post),
+      shards || moonstones => const StationRef(StationId.gate),
+      essence => const StationRef(StationId.edge),
+      stars => const StationRef(StationId.market),
+    };
+    if (this == stars && !UnlockRules.isOpen(g, 'board')) return null;
+    return StationRules.isOpen(g, r.station) ? r : null;
+  }
 
   /// How much the player has now (0 where it is not kept as a count).
   double amount(GameState g) => switch (this) {
@@ -172,6 +201,8 @@ class ResourceSheet extends ConsumerWidget {
         (m) => stationName(m.game!, const StationRef(StationId.post)),
       ),
     );
+    final source = ref.watch(gameProvider.select((m) => r.source(m.game!)));
+    final amount = ref.watch(gameProvider.select((m) => r.amount(m.game!)));
     String named(String text) => text.replaceAll('Dream Post', post);
     Widget row(String q, String a) => Padding(
       padding: const EdgeInsets.only(bottom: 10),
@@ -196,9 +227,37 @@ class ResourceSheet extends ConsumerWidget {
             Expanded(child: Txt(named(r.what), style: baloo(15, weight: 600))),
           ],
         ),
-        const SizedBox(height: 14),
+        const SizedBox(height: 6),
+        Txt(
+          tr('You have {0}', [formatNumber(amount)]),
+          key: const Key('resource-amount'),
+          style: baloo(15, weight: 700, color: Palette.moonGold).tabular,
+        ),
+        const SizedBox(height: 10),
         row('How do I get it?', r.how),
         row('What is it for?', r.use),
+        row(
+          'Does Dawn take it?',
+          r.resetsAtDawn
+              ? 'Yes. It starts again with each new night.'
+              : 'No. You keep it.',
+        ),
+        row(
+          'Does it travel?',
+          r.shared
+              ? 'Yes. Every place shares it.'
+              : 'No. It stays in the dream town.',
+        ),
+        if (source != null)
+          Align(
+            alignment: Alignment.centerLeft,
+            child: PopButton(
+              key: const Key('resource-show-me'),
+              onPressed: () =>
+                  ref.read(mapRequestProvider.notifier).show(source),
+              child: const Txt('Show me'),
+            ),
+          ),
       ],
     );
   }
@@ -271,12 +330,6 @@ class FlowStrip extends ConsumerWidget {
                     part(Resource.dreams, g.porch),
                     arrow,
                     part(Resource.dreamlight),
-                    const SizedBox(width: 6),
-                    const Icon(
-                      Icons.help_outline_rounded,
-                      size: 15,
-                      color: Palette.text,
-                    ),
                   ],
                 ),
               ),

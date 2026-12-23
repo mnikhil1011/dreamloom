@@ -116,7 +116,7 @@ class _MinigamesSheetState extends ConsumerState<MinigamesSheet> {
     return Column(
       mainAxisSize: MainAxisSize.min,
       children: [
-        const SheetTitle('Minigames'),
+        const SheetTitle('Minigames', help: 'minigames'),
         Flexible(
           child: ListView(
             key: const Key('minigames-list'),

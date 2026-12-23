@@ -14,6 +14,7 @@ import '../widgets/home_overlay.dart';
 import '../widgets/murmur_ticker.dart';
 import '../widgets/top_bar.dart';
 import '../widgets/ui_zoom.dart';
+import '../guide/game_guide.dart';
 import '../guide/luma_bubble.dart';
 import '../home/home_controller.dart';
 import '../home/resources.dart';
@@ -296,7 +297,12 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                               crossAxisAlignment: CrossAxisAlignment.start,
                               children: [
                                 const TopBar(),
-                                if (onTown) const FlowStrip(),
+                                if (onTown)
+                                  const Row(
+                                    crossAxisAlignment:
+                                        CrossAxisAlignment.start,
+                                    children: [FlowStrip(), GuideButton()],
+                                  ),
                               ],
                             ),
                           ),

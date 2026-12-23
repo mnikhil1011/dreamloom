@@ -40,7 +40,7 @@ class CollectionsSheet extends ConsumerWidget {
     return Column(
       mainAxisSize: MainAxisSize.min,
       children: [
-        const SheetTitle('Rare dreams'),
+        const SheetTitle('Rare dreams', help: 'rare_dreams'),
         Flexible(
           child: ListView.builder(
             key: const Key('collections-list'),
