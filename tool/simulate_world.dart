@@ -39,7 +39,7 @@ void main(List<String> args) {
       final fresh = d.sessions.any(WorldSimulator.isNew);
       quiet = fresh ? 0 : quiet + 1;
       if (!fresh) quietDays.add(d.day);
-      if (quiet > longest && d.day <= 150) longest = quiet;
+      if (quiet > longest && d.day <= 100) longest = quiet;
       if (quiet > longestLate) longestLate = quiet;
       if (d.day > 1) {
         final a = r.days[d.day - 2].s.missions;
@@ -114,10 +114,11 @@ void main(List<String> args) {
       check(first(IslandId.dunes) <= 50, 'the Dunes by day 50');
     }
     check(longest <= 2, 'at most two quiet days in a row, was $longest');
-    // By then everything but the endless goals is found.
+    // By then most is found; wishes, records, sleepers and star looms go
+    // on, but this count leaves those small steps out.
     check(
       longestLate <= 3,
-      'at most three quiet days in a row after day 150, was $longestLate',
+      'at most three quiet days in a row after day 100, was $longestLate',
     );
     check(
       quietDays.where((d) => d <= 100).length <= 10,

@@ -259,6 +259,71 @@ void main() {
     });
   });
 
+  group('a clock that ran ahead and was put right', () {
+    // A year ahead: one storm find, one crate and one request, then back.
+    const year = 365 * 24 * 60;
+    GameState ahead({bool claim = true}) {
+      var g = DunesRules.advance(mid(), at(year));
+      expect(DunesRules.findWaits(of(g), at(year)), isTrue);
+      g = DunesRules.dig(g, at(year));
+      g = DunesRules.send(g, 0, 1, at(year), extra: Extra.dreams);
+      final need = Dunes.weekNeed(DunesRules.ask(of(g)));
+      g = edit(g, (s) => s.copyWith(weekHave: need));
+      return claim ? DunesRules.claimWeek(g, at(year)) : g;
+    }
+
+    test('storms leave something to dig up again', () {
+      var now = 60.0;
+      final g = DunesRules.advance(ahead(), at(now));
+      while (now < 60 * 8 && !DunesRules.findWaits(of(g), at(now))) {
+        now += 10;
+      }
+      expect(DunesRules.findWaits(of(g), at(now)), isTrue);
+    });
+
+    test('crates of dreams keep coming', () {
+      final g = DunesRules.advance(ahead(), at(60));
+      expect(
+        DunesRules.crates(of(g), at(60 + Dunes.crateMinutes + 1)),
+        greaterThan(0),
+      );
+    });
+
+    test('Grain asks again next week, and pays nothing twice', () {
+      final g = DunesRules.advance(ahead(), at(60));
+      expect(of(g).letters, 1);
+      expect(DunesRules.claimWeek(g, at(60)), g);
+      final next = DunesRules.advance(g, at(7 * 24 * 60 + 60));
+      expect(of(next).week, 1);
+      expect(of(next).weekHave, 0);
+      expect(of(next).weekPaid, isFalse);
+    });
+
+    test('thanks not collected yet still wait', () {
+      final g = DunesRules.advance(ahead(claim: false), at(60));
+      final paid = DunesRules.advance(DunesRules.claimWeek(g, at(60)), at(61));
+      expect(of(paid).letters, 1);
+      final next = DunesRules.advance(paid, at(7 * 24 * 60 + 60));
+      expect(of(next).week, 1);
+      expect(of(next).weekPaid, isFalse);
+    });
+
+    test('work on a request isn’t counted for another one', () {
+      var g = DunesRules.advance(mid(), at(7 * 24 * 60 + 1));
+      expect(DunesRules.ask(of(g)), WeekAsk.mixed);
+      g = edit(g, (s) => s.copyWith(weekHave: 12));
+      final back = DunesRules.advance(g, at(60));
+      expect(DunesRules.ask(of(back)), WeekAsk.hand);
+      expect(of(back).weekHave, 0);
+    });
+
+    test('someone who arrived while it was ahead gets storms too', () {
+      final late = DunesRules.start(DuneSimulator.fresh(stars: 1), at(year));
+      final g = DunesRules.advance(late, at(0));
+      expect(DunesRules.findWaits(of(g), at(60)), isTrue);
+    });
+  });
+
   group('extras from the other places', () {
     test('crates of dreams: one on arrival, then one every four hours', () {
       var g = mid(masters: 0);
@@ -347,6 +412,26 @@ void main() {
         DunesRules.contractHere(next, at(now + 60 * Dunes.contractGapHours)),
         isTrue,
       );
+    });
+
+    test('claiming one order leaves the others alone', () {
+      final late = at(Dunes.contractHours * 60 - 60);
+      final had = of(mid()).contracts;
+      final one = had[1]!.withHave(1);
+      // An hour before the other two run out.
+      final g = DunesRules.claimContract(
+        edit(
+          mid(),
+          (s) => s.copyWith(contracts: [had[0]!.withHave(99), one, had[2]]),
+        ),
+        0,
+        late,
+      );
+      final now = of(g).contracts;
+      expect(now[0]!.seq, isNot(had[0]!.seq));
+      expect(DunesRules.contractHere(now[0]!, late), isFalse);
+      expect(now[1]!.toJson(), one.toJson());
+      expect(now[2]!.toJson(), had[2]!.toJson());
     });
 
     test('an order left too long makes way for another', () {

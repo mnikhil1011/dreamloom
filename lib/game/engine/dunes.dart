@@ -397,9 +397,10 @@ abstract final class DunesRules {
     if (!open(g)) return g;
     if (of(g).startedMs == 0) return start(g, now);
     final ms = now.millisecondsSinceEpoch;
-    var next = g;
+    final right = _clockBack(of(g), now);
+    var next = identical(right, of(g)) ? g : _with(g, right);
     // A clock set back: nobody travels in the future.
-    final s0 = of(g);
+    final s0 = right;
     if (s0.caravans.any((c) => c.out && c.startMs > ms) ||
         s0.emptied.values.any((at) => at > ms)) {
       next = _with(
@@ -443,6 +444,27 @@ abstract final class DunesRules {
     }
     final weekly = _turnWeek(_fillContracts(of(next), ms), now);
     return identical(weekly, of(next)) ? next : _with(next, weekly);
+  }
+
+  /// The phone's clock ran ahead and was put right: storms, crates and
+  /// Grain's week go on from now, not from that far day.
+  static DunesState _clockBack(DunesState s, DateTime now) {
+    final ms = now.millisecondsSinceEpoch;
+    var next = s;
+    if (next.startedMs > ms) next = next.copyWith(startedMs: ms);
+    if (next.crateMs > ms) next = next.copyWith(crateMs: ms);
+    final seen = (storm(next, now)?.seq ?? -1) + 1;
+    if (next.stormSeen > seen) next = next.copyWith(stormSeen: seen);
+    final w = weekOf(next, now);
+    // A finished request still waits for its thank-you.
+    if (next.week > w && (next.weekPaid || !weekDone(next))) {
+      next = next.copyWith(
+        week: w,
+        // Paid stays paid; anything else starts over.
+        weekHave: next.weekPaid ? Dunes.weekNeed(Dunes.askOf(w)) : 0,
+      );
+    }
+    return next;
   }
 
   static bool back(DunesState s, int i, DateTime now) {
@@ -676,7 +698,9 @@ abstract final class DunesRules {
 
   // ----------------------------------------------------------- contracts
 
-  static DunesState _fillContracts(DunesState s, int ms) {
+  /// New orders for the empty places, on the board [wait] from now, and for
+  /// those left too long.
+  static DunesState _fillContracts(DunesState s, int ms, {int wait = 0}) {
     var next = s;
     for (var i = 0; i < Dunes.contractSlots; i++) {
       final c = i < next.contracts.length ? next.contracts[i] : null;
@@ -704,7 +728,7 @@ abstract final class DunesRules {
               seq: seq,
               good: goods[Seeded.below(goods.length, 41, seq)],
               need: Dunes.contractNeed(Seeded.below(97, 43, seq)),
-              startMs: ms,
+              startMs: old ? ms : ms + wait,
             );
       next = next.copyWith(
         contractSeq: fresh.seq == seq ? seq + 1 : null,
@@ -744,7 +768,8 @@ abstract final class DunesRules {
     // The next order comes in a few hours.
     next = _fillContracts(
       next,
-      now.millisecondsSinceEpoch + Dunes.contractGapHours * 3600000,
+      now.millisecondsSinceEpoch,
+      wait: Dunes.contractGapHours * 3600000,
     );
     return _with(g.copyWith(stars: g.stars + Dunes.contractStars), next);
   }

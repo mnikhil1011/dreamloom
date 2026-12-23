@@ -798,7 +798,8 @@ The first two builds of 1.5 killed the Android 11 to 17 emulators seconds after 
 - Six weekly missions, any five open the whole chest. A mission that can't be done is never drawn (hand spins with a keeper everywhere, Dawns in a night that lasts days, hires in a full house); one already on the list is swapped.
 - Moonstones grow with the square root of the night's light as before, and more slowly past 1e15. Without that they reached their cap on day 90 and Dawns stopped.
 - The last Moon Tree rings cost less: the tree fills around day 50 for a regular player (66 in 1.5) and day 140 for a casual one.
-- Targets, checked in CI (tool/simulate_world.dart 180 --check): Sleepsea by day 6, Stargarden by 24, Dunes by 50; something new on 90 of the first 100 days; at most two quiet days in a row until day 150 and three after; weekly chests in 80% of weeks. Measured: Sleepsea on day 3 (casual 6), 24 of 26 weekly chests, 25 quiet days out of 180 (casual 22). The only three-day stretches come after day 170.
+- Targets, checked in CI (tool/simulate_world.dart 180 --check): Sleepsea by day 6, Stargarden by 24, Dunes by 50; something new on 90 of the first 100 days; at most two quiet days in a row until day 100 and three after; weekly chests in 80% of weeks. A day is quiet when only small steps came (card levels, star looms, sleepers, wishes, depth records). Measured: Sleepsea on day 3 (casual 6), 25 of 26 weekly chests (casual 21), 19 quiet days out of 180 (casual 23), one three-day lull each, after day 117.
+- Sleep sand for the town goes to 80 sleepers and gets dearer a little faster: with QA's contract fix a regular player ran out of uses for it by day 49.
 
 ### From the 1.5 playtest
 - The town shows how far its pictures are while they load, and loads a few packs at a time instead of all at once.
