@@ -30,11 +30,14 @@ GameState _rich() => gameWithLooms(level: 40, helpers: true).copyWith(
   rareNextAt: 40000,
   chestLastDay: 20000,
   chestStreak: 3,
+  chestGraceWeek: 2856,
   missions: const MissionBoard(
     day: 20000,
     week: 2857,
     daily: [Mission(templateId: 'd_taps', target: 100, baseline: 4)],
     weekly: [Mission(templateId: 'w_rare', target: 3, claimed: true)],
+    dailyBonus: true,
+    chestSteps: 1,
   ),
   commissions: const [
     Commission(

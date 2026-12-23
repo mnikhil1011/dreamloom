@@ -68,6 +68,8 @@ class OfflineReport {
     this.wellStock,
     this.porch,
     this.woven = 0,
+    this.drawn = 0,
+    this.delivered = 0,
   });
 
   static const none = OfflineReport(
@@ -99,6 +101,10 @@ class OfflineReport {
   /// Dreams spun while away (base value).
   final double woven;
 
+  /// Moonlight the Well-keeper drew and dreams the Postmaster sent.
+  final double drawn;
+  final double delivered;
+
   /// Two absences in a row, both not yet collected.
   OfflineReport plus(OfflineReport other) => OfflineReport(
     awaySeconds: awaySeconds + other.awaySeconds,
@@ -114,6 +120,8 @@ class OfflineReport {
         (i < loomEarned.length ? loomEarned[i] : 0.0) +
             (i < other.loomEarned.length ? other.loomEarned[i] : 0.0),
     ],
+    drawn: clampValue(drawn + other.drawn),
+    delivered: clampValue(delivered + other.delivered),
     wellStock: other.wellStock ?? wellStock,
     porch: other.porch ?? porch,
     woven: woven + other.woven,
@@ -136,12 +144,19 @@ class NightmareResult {
 
 /// Status of the daily chest for today.
 class ChestStatus {
-  const ChestStatus({required this.available, required this.day});
+  const ChestStatus({
+    required this.available,
+    required this.day,
+    this.graced = false,
+  });
 
   final bool available;
 
   /// Streak day (1 to 7) that claiming now would give.
   final int day;
+
+  /// A missed day was forgiven to keep the streak.
+  final bool graced;
 
   int get stars => Balance.dailyChestStars[day - 1];
 }
@@ -250,6 +265,27 @@ abstract final class Engine {
     next = MomentRules.tick(next, dt, now);
     next = _autoBuy(next, dt, now);
     next = MissionRules.update(MissionRules.refresh(next, now));
+    return _firstStars(next);
+  }
+
+  static const String firstStarsHint = 'first-stars';
+
+  /// By minute 5 every new player holds some stars: the first finished
+  /// achievements pay by themselves if none was claimed yet.
+  static GameState _firstStars(GameState s) {
+    if (s.stats.playSeconds < 240 || s.hintsSeen.contains(firstStarsHint)) {
+      return s;
+    }
+    final ready = claimableAchievements(s);
+    if (s.claimedAchievements.isEmpty && s.stars == 0 && ready.isEmpty) {
+      return s;
+    }
+    var next = markHint(s, firstStarsHint);
+    if (s.claimedAchievements.isEmpty && s.stars == 0) {
+      for (final a in ready.take(2)) {
+        next = claimAchievement(next, a.id);
+      }
+    }
     return next;
   }
 
@@ -615,6 +651,8 @@ abstract final class Engine {
       wellStock: flow.well,
       porch: flow.porch,
       woven: flow.woven,
+      drawn: clampValue(math.max(0, flow.woven + flow.well - s.well.stock)),
+      delivered: clampValue(math.max(0, flow.woven + s.porch - flow.porch)),
     );
   }
 
@@ -956,10 +994,19 @@ abstract final class Engine {
       // Claimed today, or the clock went backwards: nothing until tomorrow.
       return ChestStatus(available: false, day: _clampDay(s.chestStreak));
     }
+    // One missed day a week is forgiven (1.5).
+    final graced =
+        today == s.chestLastDay + 2 &&
+        s.chestStreak > 0 &&
+        s.chestGraceWeek != MissionRules.weekOf(today);
     final continues =
-        today == s.chestLastDay + 1 &&
+        (today == s.chestLastDay + 1 || graced) &&
         s.chestStreak < Balance.dailyChestStars.length;
-    return ChestStatus(available: true, day: continues ? s.chestStreak + 1 : 1);
+    return ChestStatus(
+      available: true,
+      day: continues ? s.chestStreak + 1 : 1,
+      graced: graced && continues,
+    );
   }
 
   static int _clampDay(int d) =>
@@ -973,6 +1020,7 @@ abstract final class Engine {
       stars: s.stars + status.stars,
       chestLastDay: today,
       chestStreak: status.day,
+      chestGraceWeek: status.graced ? MissionRules.weekOf(today) : null,
       stats: s.stats.copyWith(
         bestChestStreak: math.max(s.stats.bestChestStreak, status.day),
         chestsClaimed: s.stats.chestsClaimed + 1,
@@ -1229,6 +1277,12 @@ abstract final class Engine {
   /// tick.
   static GameState refreshMissions(GameState s, DateTime now) =>
       MissionRules.update(MissionRules.refresh(s, now));
+
+  static GameState claimDailyBonus(GameState s) =>
+      MissionRules.claimDailyBonus(s);
+
+  static GameState openWeeklyChest(GameState s) =>
+      MissionRules.openChestStep(s);
 
   static GameState claimMission(
     GameState s, {

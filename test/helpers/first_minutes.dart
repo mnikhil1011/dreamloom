@@ -79,6 +79,13 @@ Future<FirstMinutesLog> playFirstMinutes(
 
   while (elapsed() < minutes * 60) {
     final before = spentMarker();
+    // A tap on the map can land on a pop-up and open the Journal: close
+    // whatever is on top, as a player would.
+    final nav = tester.state<NavigatorState>(find.byType(Navigator).first);
+    for (var k = 0; k < 4 && nav.canPop(); k++) {
+      await nav.maybePop();
+      await h.settle(tester);
+    }
     if (h.container.read(gameProvider).tab != 0) {
       await h.openTab(tester, 'Town');
     }

@@ -764,6 +764,7 @@ class GameState {
     this.lastDawnMs = 0,
     this.chestLastDay = -1,
     this.chestStreak = 0,
+    this.chestGraceWeek = -1,
     this.starterPackDeadlineMs,
     this.removeAds = false,
     this.goldenLoom = false,
@@ -869,6 +870,9 @@ class GameState {
 
   /// Chest days claimed in the current streak (0 to 7).
   final int chestStreak;
+
+  /// The week a missed day was last forgiven (1.5: one a week).
+  final int chestGraceWeek;
 
   /// When the starter pack offer ends; null until the tutorial finishes.
   final int? starterPackDeadlineMs;
@@ -998,6 +1002,7 @@ class GameState {
     int? lastDawnMs,
     int? chestLastDay,
     int? chestStreak,
+    int? chestGraceWeek,
     int? starterPackDeadlineMs,
     bool? removeAds,
     bool? goldenLoom,
@@ -1058,6 +1063,7 @@ class GameState {
     lastDawnMs: lastDawnMs ?? this.lastDawnMs,
     chestLastDay: chestLastDay ?? this.chestLastDay,
     chestStreak: chestStreak ?? this.chestStreak,
+    chestGraceWeek: chestGraceWeek ?? this.chestGraceWeek,
     starterPackDeadlineMs: starterPackDeadlineMs ?? this.starterPackDeadlineMs,
     removeAds: removeAds ?? this.removeAds,
     goldenLoom: goldenLoom ?? this.goldenLoom,
@@ -1130,6 +1136,7 @@ class GameState {
     'lastDawnMs': lastDawnMs,
     'chestLastDay': chestLastDay,
     'chestStreak': chestStreak,
+    'chestGraceWeek': chestGraceWeek,
     'starterPackDeadlineMs': starterPackDeadlineMs,
     'removeAds': removeAds,
     'goldenLoom': goldenLoom,
@@ -1221,6 +1228,7 @@ class GameState {
       installMs: _i(json['installMs']),
       lastDawnMs: _i(json['lastDawnMs']),
       chestLastDay: _i(json['chestLastDay'], -1),
+      chestGraceWeek: readInt(json['chestGraceWeek'], -1),
       chestStreak: readIntIn(
         json['chestStreak'],
         0,

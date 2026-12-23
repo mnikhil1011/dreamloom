@@ -1421,6 +1421,21 @@ class GameController extends Notifier<AppModel> {
     unawaited(_save());
   }
 
+  void claimDailyBonus() {
+    if (!_apply(Engine.claimDailyBonus)) return;
+    _feedback(Sfx.purchase, strong: true);
+    unawaited(_save());
+  }
+
+  void openWeeklyChest() {
+    final k = game.missions.chestSteps;
+    final before = game;
+    if (!_apply(Engine.openWeeklyChest)) return;
+    _revealCards(before, game, MissionPool.weeklyChest[k].reward.cardRarity);
+    _feedback(Sfx.purchase, strong: true);
+    unawaited(_save());
+  }
+
   // --------------------------------------------------------- commissions
 
   void acceptCommission(int slot) {

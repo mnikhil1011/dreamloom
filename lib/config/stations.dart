@@ -784,8 +784,8 @@ abstract final class Lessons {
 
   static final Map<String, LessonDef> byId = {for (final l in all) l.id: l};
 
-  /// The shop lesson waits for this many stars.
-  static const int shopStars = 30;
+  /// The shop lesson comes with the first stars (1.5): what they buy.
+  static const int shopStars = 1;
 }
 
 // ----------------------------------------------------------------- research

@@ -10,6 +10,7 @@ import '../../config/moon_tree.dart';
 import '../../config/towns.dart';
 import '../../game/engine/engine.dart';
 import '../widgets/common.dart';
+import 'dialogs.dart';
 import '../widgets/content_widgets.dart';
 import 'achievements_sheet.dart';
 import 'cards_sheet.dart';
@@ -31,6 +32,7 @@ class JournalSheet extends ConsumerWidget {
     final preview = ref.watch(gameProvider.select((m) => m.eventPreview));
     final c = ref.read(gameProvider.notifier);
     final claim = Claimables.of(g);
+    final chest = Engine.chestStatus(g, c.now);
     final treeOpen = SkillRules.treeOpen(g);
     final daily = g.missions.daily;
     final carded = Towns.allLooms
@@ -52,6 +54,20 @@ class JournalSheet extends ConsumerWidget {
             shrinkWrap: true,
             padding: const EdgeInsets.only(right: 8),
             children: [
+              _JournalTile(
+                key: const Key('journal-chest'),
+                icon: Icons.calendar_month_rounded,
+                color: Palette.moonGold,
+                title: 'Daily chest',
+                subtitle: chest.available
+                    ? '${chest.stars} stars waiting'
+                    : 'Day ${chest.day} claimed. More tomorrow',
+                badge: chest.available ? 1 : 0,
+                onTap: () {
+                  c.logJournal('chest');
+                  ChestDialog.open(context, c.now);
+                },
+              ),
               _JournalTile(
                 key: const Key('journal-missions'),
                 icon: Icons.flag_rounded,

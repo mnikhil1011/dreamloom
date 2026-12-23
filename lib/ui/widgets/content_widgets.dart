@@ -189,10 +189,18 @@ class Claimables {
   /// What the Journal button counts.
   int get journal => missions + achievements;
 
-  static int missionsClaimable(GameState g) => [
-    ...g.missions.daily,
-    ...g.missions.weekly,
-  ].where((m) => m.done && !m.claimed).length;
+  static int missionsClaimable(GameState g) =>
+      dailyClaimable(g) + weeklyClaimable(g);
+
+  /// Finished daily missions, plus the bonus for finishing them all.
+  static int dailyClaimable(GameState g) =>
+      g.missions.daily.where((m) => m.done && !m.claimed).length +
+      (MissionRules.dailyBonusReady(g) ? 1 : 0);
+
+  /// Finished weekly missions, plus the weekly chest's waiting steps.
+  static int weeklyClaimable(GameState g) =>
+      g.missions.weekly.where((m) => m.done && !m.claimed).length +
+      MissionRules.chestStepsReady(g);
 
   @override
   bool operator ==(Object other) =>

@@ -14,6 +14,7 @@ import '../../game/model/game_state.dart';
 import '../screens/collections_sheet.dart';
 import '../screens/journal_sheet.dart';
 import 'common.dart';
+import 'star_flights.dart';
 import 'content_widgets.dart';
 
 /// Layers drawn over the town (never inside it): the lucid bubble, the
@@ -57,6 +58,7 @@ class HomeOverlay extends ConsumerWidget {
           top: 38,
           child: Column(children: [RevealToast(), AchievementToast()]),
         ),
+        const Positioned.fill(child: StarFlights()),
       ],
     );
   }
