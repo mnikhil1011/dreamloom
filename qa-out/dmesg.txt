@@ -1,0 +1,60 @@
+[   10.797747] systemd[1]: Mounted sys-kernel-debug.mount - Kernel Debug File System.
+[   10.800863] systemd[1]: modprobe@efi_pstore.service: Deactivated successfully.
+[   10.800968] systemd[1]: Finished modprobe@efi_pstore.service - Load Kernel Module efi_pstore.
+[   10.801965] EXT4-fs (dm-0): re-mounted c87739a3-68b6-41b3-a743-d1dc7bcb5025 r/w.
+[   10.806012] systemd[1]: Mounted sys-fs-fuse-connections.mount - FUSE Control File System.
+[   10.807300] systemd[1]: Finished systemd-remount-fs.service - Remount Root and Kernel File Systems.
+[   10.810350] systemd[1]: Starting cloud-init-main.service - Cloud-init: Single Process...
+[   10.811819] systemd[1]: Starting configure-dm-snapshot-growpart.service - Configure cloud-init partition growth for COW root...
+[   10.814221] systemd[1]: systemd-hwdb-update.service - Rebuild Hardware Database skipped, unmet condition check ConditionNeedsUpdate=/etc
+[   10.814262] systemd[1]: systemd-pstore.service - Platform Persistent Storage Archival skipped, unmet condition check ConditionDirectoryNotEmpty=/sys/fs/pstore
+[   10.818206] systemd[1]: Starting systemd-random-seed.service - Load/Save OS Random Seed...
+[   10.819234] systemd[1]: systemd-tpm2-setup.service - TPM SRK Setup skipped, unmet condition check ConditionSecurity=measured-uki
+[   10.822794] systemd[1]: Finished systemd-modules-load.service - Load Kernel Modules.
+[   10.826151] systemd[1]: Starting systemd-sysctl.service - Apply Kernel Variables...
+[   10.831963] systemd-journald[615]: Collecting audit messages is disabled.
+[   10.834578] systemd[1]: Started systemd-journald.service - Journal Service.
+[   10.852035] systemd-journald[615]: Received client request to flush runtime journal.
+[   11.500639] parport_pc 00:02: reported by Plug and Play ACPI
+[   11.504534] vmclock AMZNC10C:00: vmclock0: registered miscdev
+[   11.617073] ppdev: user-space parallel port driver
+[   11.621836] loop0: detected capacity change from 0 to 66584
+[   11.624948] loop1: detected capacity change from 0 to 151640
+[   11.637927] piix4_smbus 0000:00:01.3: SMBus base address uninitialized - upgrade BIOS or use force_addr=0xaddr
+[   11.835681] intel_powerclamp: No package C-state available
+[   12.580042] EXT4-fs (nvme0n1p13): Supports (experimental) DIO atomic writes awu_min: 4096, awu_max: 4096
+[   12.603831] EXT4-fs (nvme0n1p13): mounted filesystem 107d57eb-2f54-4918-a454-757d733af39b r/w with ordered data mode. Quota mode: none.
+[   13.068862] audit: type=1400 audit(1798048522.064:2): apparmor="STATUS" operation="profile_load" profile="unconfined" name="1password" pid=832 comm="apparmor_parser"
+[   13.068866] audit: type=1400 audit(1798048522.064:3): apparmor="STATUS" operation="profile_load" profile="unconfined" name="QtWebEngineProcess" pid=835 comm="apparmor_parser"
+[   13.068868] audit: type=1400 audit(1798048522.064:4): apparmor="STATUS" operation="profile_load" profile="unconfined" name=4D6F6E676F444220436F6D70617373 pid=834 comm="apparmor_parser"
+[   13.068870] audit: type=1400 audit(1798048522.064:5): apparmor="STATUS" operation="profile_load" profile="unconfined" name="Discord" pid=833 comm="apparmor_parser"
+[   13.070972] audit: type=1400 audit(1798048522.066:6): apparmor="STATUS" operation="profile_load" profile="unconfined" name="balena-etcher" pid=839 comm="apparmor_parser"
+[   13.108057] audit: type=1400 audit(1798048522.103:7): apparmor="STATUS" operation="profile_load" profile="unconfined" name="bfdd" pid=840 comm="apparmor_parser"
+[   13.108345] audit: type=1400 audit(1798048522.103:8): apparmor="STATUS" operation="profile_load" profile="unconfined" name="babeld" pid=838 comm="apparmor_parser"
+[   13.108479] audit: type=1400 audit(1798048522.103:9): apparmor="STATUS" operation="profile_load" profile="unconfined" name="alsamixer" pid=837 comm="apparmor_parser"
+[   13.109889] audit: type=1400 audit(1798048522.105:10): apparmor="STATUS" operation="profile_load" profile="unconfined" name="buildah" pid=843 comm="apparmor_parser"
+[   13.109923] audit: type=1400 audit(1798048522.105:11): apparmor="STATUS" operation="profile_load" profile="unconfined" name="brave" pid=842 comm="apparmor_parser"
+[   14.751975] 8021q: 802.1Q VLAN Support v1.8
+[   14.831429] cfg80211: Loading compiled-in X.509 certificates for regulatory database
+[   14.831592] Loaded X.509 cert 'sforshee: 00b28ddf47aef9cea7'
+[   14.831730] Loaded X.509 cert 'wens: 61c038651aabdcf94bd0ac7ff06c7248db18c600'
+[   14.832176] faux_driver regulatory: Direct firmware load for regulatory.db failed with error -2
+[   14.832181] cfg80211: failed to load regulatory.db
+[   15.826390] systemd-fstab-generator[1064]: 'ephemeral0' is not a device path, ignoring x-systemd.device-timeout= option.
+[   16.132888] EXT4-fs (dm-0): resizing filesystem from 19370235 to 39031035 blocks
+[   16.470326] EXT4-fs (dm-0): resized filesystem to 39031035
+[   16.477105] ephemeral0: Can't lookup blockdev
+[   16.518750] systemd-fstab-generator[1153]: 'ephemeral0' is not a device path, ignoring x-systemd.device-timeout= option.
+[   16.967894] ephemeral0: Can't lookup blockdev
+[   17.232153] loop2: detected capacity change from 0 to 8
+[   17.663684] nvme nvme0: using unchecked data buffer
+[   18.175747] NET: Registered PF_QIPCRTR protocol family
+[   22.254060] kauditd_printk_skb: 180 callbacks suppressed
+[   22.254065] audit: type=1400 audit(1798048531.248:192): apparmor="STATUS" operation="profile_load" profile="unconfined" name="docker-default" pid=1704 comm="apparmor_parser"
+[   22.338503] systemd-fstab-generator[1784]: 'ephemeral0' is not a device path, ignoring x-systemd.device-timeout= option.
+[   22.622367] Initializing XFRM netlink socket
+[   22.623924] zram: Added device: zram0
+[   22.636054] zram0: detected capacity change from 0 to 6291456
+[   22.640934] Adding 3145724k swap on /dev/zram0.  Priority:-1 extents:1 across:3145724k SS
+[   22.667835] bridge: filtering via arp/ip/ip6tables is no longer available by default. Update your scripts to load br_netfilter if you need this.
+[  788.554791] /proc/cgroups lists only v1 controllers, use cgroup.controllers of root cgroup for v2 info
