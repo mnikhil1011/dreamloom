@@ -1,0 +1,13 @@
+12-23 20:03:40.481   520   542 I configuration_changed: 536871936
+12-23 20:04:06.901   520   539 I configuration_changed: -2147483648
+12-23 20:04:39.734   520   539 I configuration_changed: -2147483648
+12-23 20:05:16.923   520   539 I configuration_changed: -2147483648
+12-23 20:05:46.539   520   539 I configuration_changed: -2147483648
+12-23 20:06:20.758   520   539 I configuration_changed: -2147483648
+12-23 20:06:55.701   520   539 I configuration_changed: -2147483648
+12-23 20:07:30.333   520   539 I configuration_changed: -2147483648
+12-23 20:08:01.870   520   539 I configuration_changed: -2147483648
+12-23 20:08:34.086   520   539 I configuration_changed: -2147483648
+12-23 20:09:08.922   520   539 I configuration_changed: -2147483648
+12-23 20:09:44.228   520   539 I configuration_changed: -2147483648
+12-23 20:10:16.125   520   539 I configuration_changed: -2147483648
