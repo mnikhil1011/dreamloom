@@ -37,10 +37,13 @@ class _SettingsSheetState extends ConsumerState<SettingsSheet> {
 
   @override
   Widget build(BuildContext context) {
-    final g = ref.watch(gameProvider.select((m) => m.game!));
+    // Only what it shows: watching the whole game rebuilt the sheet on each
+    // tick, and its sliders told the screen reader every time.
+    final st = ref.watch(gameProvider.select((m) => m.game!.settings));
     final c = ref.read(gameProvider.notifier);
-    final st = g.settings;
-    final now = c.now;
+    final canEnterCode = ref.watch(
+      gameProvider.select((m) => Engine.canEnterInviteCode(m.game!, c.now)),
+    );
     Widget toggle(String key, String label, bool value, ValueChanged<bool> f) =>
         SwitchListTile(
           key: Key(key),
@@ -255,7 +258,7 @@ class _SettingsSheetState extends ConsumerState<SettingsSheet> {
                   ),
                 ),
               ),
-              if (Engine.canEnterInviteCode(g, now)) ...[
+              if (canEnterCode) ...[
                 const Divider(),
                 Text('Got an invite code?', style: baloo(15, weight: 700)),
                 Row(
