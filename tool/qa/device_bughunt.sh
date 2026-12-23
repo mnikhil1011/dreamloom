@@ -93,10 +93,6 @@ while [ "$(date +%s)" -lt "$end" ]; do
   adb exec-out screencap -p > "$OUT/cur.png"
   ring=$(python3 tool/qa/ring.py "$OUT/cur.png" || true)
   if [ -n "$ring" ]; then
-    # A little below-right of the centre: Luma floats in the first circle
-    # and catches centre taps until PR #25 lands.
-    rx=${ring% *}; ry=${ring#* }; off=$((40 * W / 1080))
-    ring="$((rx + off)) $((ry + off))"
     adb shell input tap $ring
     case " $rings " in *" ${ring// /,} "*) ;; *) rings="$rings ${ring// /,}"; log "  circle at $ring";; esac
     loom=$ring
@@ -127,6 +123,43 @@ log "4. every tab"
 for i in 1 2 3 4 5; do dismiss; tap_label "Tab $i of 5" || true; sleep 1.5; shot "tab-$i"; done
 tap_label "Tab 1 of 5" || true
 for d in Journal Friends Settings; do tap_label "$d" || true; sleep 1.5; shot "sheet-$d"; adb shell input keyevent KEYCODE_BACK; sleep 1; done
+
+log "4c. 1.5 UX: every sheet closes by X, tap outside, swipe down and Back"
+open_sheet() { dump; has 'Scrim' || has 'Dismiss'; }
+tap_label "Tab 1 of 5" || true; sleep 1
+for d in Journal Friends Settings Goals; do
+  for how in x outside swipe back; do
+    tap_label "$d" >/dev/null || { log "  (no $d button)"; break; }
+    sleep 1.5; open_sheet || { log "  !!! $d did not open"; shot "ux-$d-not-open"; continue; }
+    [ $how = x ] && shot "ux-$d"
+    case $how in
+      x) tap_label "Close" >/dev/null || log "  !!! $d has no Close";;
+      outside) adb shell input tap $((W / 2)) $((H / 20));;
+      swipe) adb shell input swipe $((W / 2)) $((H / 2)) $((W / 2)) $((H * 92 / 100)) 180;;
+      back) adb shell input keyevent KEYCODE_BACK;;
+    esac
+    sleep 1.5
+    if open_sheet; then log "  !!! $d stays open after: $how"; shot "ux-$d-stuck-$how"; adb shell input keyevent KEYCODE_BACK; sleep 1
+    else log "  $d closes by $how"; fi
+  done
+done
+log "4d. 1.5 UX: Back order"
+tap_label "Tab 5 of 5" || true; sleep 1; adb shell input keyevent KEYCODE_BACK; sleep 1.5; shot ux-back-from-shop
+adb shell input keyevent KEYCODE_BACK; sleep 1.5; shot ux-leave
+dump; has 'Leave Dreamloom' && log "  Back on the Town asks before leaving" || log "  !!! no leave question"
+adb shell input keyevent KEYCODE_BACK; sleep 1.5; dump
+has 'Leave Dreamloom' && log "  !!! Back does not close the leave question"
+alive
+adb shell input keyevent KEYCODE_BACK; sleep 1.5; tap_label "Leave" ; sleep 2; dump
+grep -q "package=\"$PKG\"" "$OUT/cur.xml" && log "  (still in the game after Leave)" || log "  left the game"
+launch 6; dismiss; shot ux-after-leave; alive
+log "4e. 1.5 UX: station card, then a closed chip stays closed after a kill"
+adb shell input swipe $((W / 2)) $((H / 2)) $((W / 2 + 1)) $((H / 2)) 900; sleep 1.5; shot ux-long-press
+adb shell input keyevent KEYCODE_BACK; sleep 1
+dump; python3 tool/qa/ui.py "$OUT/cur.xml" x --all > "$OUT/map-labels-before.txt" || true
+tap_label "Close" || true; sleep 1; shot ux-chip-closed
+adb shell am force-stop $PKG; sleep 1; launch 8; dismiss; dump; shot ux-chip-after-restart
+python3 tool/qa/ui.py "$OUT/cur.xml" x --all > "$OUT/map-labels-after.txt" || true
 
 log "5. kill and reopen"
 adb shell am force-stop $PKG; sleep 1; launch 8; shot reopen-after-kill; alive
