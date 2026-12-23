@@ -29,9 +29,7 @@ class Factor {
   /// Small amounts keep two decimals (1.5 a second is not "1").
   String get text => '${start ? '' : 'x'}${factorText(value)}';
 
-  static String factorText(double v) => v >= 100
-      ? formatNumber(v)
-      : v.toStringAsFixed(2).replaceFirst(RegExp(r'\.?0+$'), '');
+  static String factorText(double v) => formatRate(v);
 }
 
 /// A number and the factors that multiply up to it.
