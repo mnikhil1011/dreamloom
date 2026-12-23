@@ -40,4 +40,36 @@ void main() {
     await tester.runAsync(() => bank.ensure(['lamp_post_friendly']));
     expect(bank.isLoaded('lamp_post_friendly'), isTrue);
   });
+
+  testWidgets('a few packs at a time, and how far they are', (tester) async {
+    var open = 0, most = 0;
+    final bank = SpriteBank(
+      manifest: loadManifest(),
+      loader: (asset) async {
+        if (asset.contains('lamp_post')) throw StateError('corrupt $asset');
+        most = ++open > most ? open : most;
+        final bytes = await fileLoader(asset);
+        open--;
+        return bytes;
+      },
+      // Far too little: packs leave as fast as they come.
+      budgetBytes: 1 << 20,
+      keepFrames: 0,
+      loadsAtOnce: 2,
+    );
+    addTearDown(bank.dispose);
+    const names = [
+      'luma_idle_3',
+      'moon_well',
+      'villager_blue_walk_0',
+      'lamp_post_friendly',
+    ];
+    expect(bank.share(names), 0);
+    final seen = <double>[];
+    bank.addListener(() => seen.add(bank.share(names)));
+    await tester.runAsync(() => bank.ensure(names));
+    expect(most, lessThanOrEqualTo(2));
+    expect(seen, [...seen]..sort(), reason: 'it only goes up');
+    expect(bank.share(names), 1, reason: 'the broken one does not hold it');
+  });
 }

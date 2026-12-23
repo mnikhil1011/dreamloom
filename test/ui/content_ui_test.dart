@@ -131,7 +131,7 @@ void main() {
       await openJournalTile(tester, h, 'journal-achievements');
       expect(
         tester.widget<Text>(key('ach-summary')).data,
-        '0 of ${Balance.achievements.length} done',
+        '0 of ${AchievementRules.shownCount(h.game)} done',
       );
       expect(key('ach-cat-looms'), findsOneWidget);
       // A ladder shows one rung at a time.

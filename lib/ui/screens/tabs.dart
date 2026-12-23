@@ -605,7 +605,7 @@ class _DawnTabState extends ConsumerState<DawnTab> {
     final bonusAfter = (bonus * (g.moonstones + gain) * 100).round();
     final nextNeeded = g.moonstones + Balance.dawnMinGain;
     final earnedNeeded =
-        nextNeeded * nextNeeded * Balance.moonstoneDivisor - g.totalEarned;
+        Economy.earnedForMoonstones(nextNeeded.toDouble()) - g.totalEarned;
     final open = Engine.dawnTowns(g);
     var town = _picked ?? g.town;
     if (!open.contains(town)) town = open.isEmpty ? 0 : open.first;

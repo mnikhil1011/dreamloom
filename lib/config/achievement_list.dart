@@ -381,4 +381,44 @@ List<AchievementDef> tieredAchievements() => [
     35,
     45,
   ]),
+  // 1.6: the islands, with steps up to half a year in.
+  ..._ladder('islands', 'Far traveller', AchievementKind.islandsSeen, [
+    1, 2, 3, //
+  ]),
+  ..._ladder('dives', 'Deep breath', AchievementKind.seaDives, [
+    10, 50, 150, 300, 600, 1000, //
+  ]),
+  ..._ladder('records', 'Deeper still', AchievementKind.deepRecords, [
+    1, 5, 10, 20, 30, 45, //
+  ]),
+  ..._ladder('sunken', 'Lost and found', AchievementKind.sunkenDreams, [
+    5, 12, 18, //
+  ]),
+  ..._ladder('harvests', 'Star farmer', AchievementKind.starHarvests, [
+    100, 1000, 5000, 15000, 40000, 80000, //
+  ]),
+  ..._ladder('star_kinds', 'Star keeper', AchievementKind.starKinds, [
+    12, 24, 48, 72, 96, //
+  ]),
+  ..._ladder('sky', 'Sky painter', AchievementKind.constellations, [
+    1, 6, 12, 18, 24, //
+  ]),
+  ..._ladder('star_looms', 'Threads of light', AchievementKind.starLooms, [
+    5, 15, 30, 45, 60, //
+  ]),
+  ..._ladder('oases', 'Map maker', AchievementKind.oases, [
+    8, 14, 20, 25, 30, //
+  ]),
+  ..._ladder('loads', 'Merchant of the sands', AchievementKind.caravanLoads, [
+    50, 500, 2500, 10000, 25000, 50000, 90000, //
+  ]),
+  ..._ladder('contracts', 'A deal is a deal', AchievementKind.contracts, [
+    10, 50, 150, 350, 600, 1000, //
+  ]),
+  ..._ladder('storms', 'After the storm', AchievementKind.stormFinds, [
+    5, 50, 150, 350, 600, //
+  ]),
+  ..._ladder('wishes', 'Three wishes', AchievementKind.wishes, [
+    1, 3, 6, 10, 15, //
+  ]),
 ];

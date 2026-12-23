@@ -6,6 +6,7 @@ library;
 
 import 'balance.dart';
 import 'content.dart';
+import 'islands.dart';
 
 class EventGoal {
   const EventGoal(this.target, this.reward);
@@ -33,6 +34,7 @@ class EventDef {
     this.first = 'Light',
     this.helperCostFactor = 40,
     this.offlineCapHours = 8,
+    this.host,
   });
 
   final String id;
@@ -70,6 +72,10 @@ class EventDef {
   /// Event looms with helpers keep earning while away, up to this long.
   final double offlineCapHours;
 
+  /// The island it is held on (1.6), or null for the town. Everyone can
+  /// play it; whoever has been there also earns that island's money.
+  final IslandId? host;
+
   bool activeAt(int nowMs) => nowMs >= startMs && nowMs < endMs;
 
   Duration get length => Duration(milliseconds: endMs - startMs);
@@ -95,12 +101,23 @@ abstract final class GameEvents {
   /// The rotation's edition [n].
   static EventDef edition(int n) {
     if (n == 0) return lanternFestival;
-    return _editions[n] ??= _themed(
-      n.isEven ? lanternFestival : starShower,
-      '${n.isEven ? 'lantern' : 'star'}_r$n',
-      lanternFestival.startMs + n * everyDays * _day,
-    );
+    final theme = n < 0 ? 'star' : themes.keys.elementAt(n % themes.length);
+    return _editions[n] ??= _at(theme, n);
   }
+
+  /// The town and the islands take turns (1.6).
+  static final Map<String, EventDef> themes = {
+    'lantern': lanternFestival,
+    'star': starShower,
+    'sea': pearlRegatta,
+    'fair': caravanFair,
+  };
+
+  static EventDef _at(String theme, int n) => _themed(
+    themes[theme]!,
+    '${theme}_r$n',
+    lanternFestival.startMs + n * everyDays * _day,
+  );
 
   static EventDef _themed(EventDef theme, String id, int startMs) => EventDef(
     id: id,
@@ -119,6 +136,7 @@ abstract final class GameEvents {
     first: theme.first,
     helperCostFactor: theme.helperCostFactor,
     offlineCapHours: theme.offlineCapHours,
+    host: theme.host,
   );
 
   static int _editionAt(int nowMs) =>
@@ -146,8 +164,9 @@ abstract final class GameEvents {
   /// rotation).
   static final EventDef starShower = const EventDef(
     id: 'star_theme',
+    host: IslandId.stargarden,
     name: 'Star Shower',
-    currency: 'stardust',
+    currency: 'sparkles',
     startMs: 0,
     endMs: 3 * _day,
     icon: 'event_star_comet',
@@ -202,6 +221,168 @@ abstract final class GameEvents {
         growth: 1.09,
         color: 0xFFFFB4D2,
         icon: 'event_star_crown',
+        helperName: 'Luma',
+      ),
+    ],
+    goals: [
+      EventGoal(1.5e3, Reward(shards: 4)),
+      EventGoal(3e4, Reward(stars: 10, cards: 1)),
+      EventGoal(3e5, Reward(shards: 8)),
+      EventGoal(3e6, Reward(stars: 20, cards: 1, cardRarity: Rarity.rare)),
+      EventGoal(3e7, Reward(shards: 20)),
+      EventGoal(1.5e8, Reward(stars: 40, cards: 1, cardRarity: Rarity.epic)),
+      EventGoal(
+        6e8,
+        Reward(stars: 60, shards: 30, cards: 1, cardRarity: Rarity.legendary),
+      ),
+      // Three more (1.5), so the last day still has something to reach.
+      EventGoal(1.5e10, Reward(stars: 20)),
+      EventGoal(8e10, Reward(shards: 20, cards: 1, cardRarity: Rarity.epic)),
+      EventGoal(2.5e11, Reward(stars: 30, shards: 30)),
+    ],
+  );
+
+  /// The Sleepsea's festival (1.6).
+  static final EventDef pearlRegatta = const EventDef(
+    id: 'sea_theme',
+    host: IslandId.sleepsea,
+    name: 'Pearl Regatta',
+    currency: 'ribbons',
+    startMs: 0,
+    endMs: 3 * _day,
+    icon: 'event_sea_cup',
+    verb: 'Win',
+    verbs: 'wins',
+    first: 'Launch',
+    color: 0xFF7FE0F0,
+    thanks: 'The last boat is home. Thank you for every ribbon!',
+    blurb:
+        'For three nights small boats race over the water by moonlight. '
+        'Launch them, cheer them on and win ribbons for prizes.',
+    looms: [
+      LoomDef(
+        id: 'sea_shell',
+        name: 'Shell boats',
+        baseCost: 15,
+        output: 3,
+        cycleSeconds: 2,
+        growth: 1.08,
+        color: 0xFFFFB4C8,
+        icon: 'event_sea_shell',
+        helperName: 'Coral',
+      ),
+      LoomDef(
+        id: 'sea_buoy',
+        name: 'Singing buoys',
+        baseCost: 600,
+        output: 110,
+        cycleSeconds: 6,
+        growth: 1.10,
+        color: 0xFFFF8F9E,
+        icon: 'event_sea_buoy',
+        helperName: 'Bobbin',
+      ),
+      LoomDef(
+        id: 'sea_swan',
+        name: 'Swan boats',
+        baseCost: 18000,
+        output: 2800,
+        cycleSeconds: 15,
+        growth: 1.10,
+        color: 0xFFF4F0FF,
+        icon: 'event_sea_swan',
+        helperName: 'Pearl',
+      ),
+      LoomDef(
+        id: 'sea_cup',
+        name: 'The big race',
+        baseCost: 600000,
+        output: 78000,
+        cycleSeconds: 40,
+        growth: 1.09,
+        color: 0xFFFFD36E,
+        icon: 'event_sea_cup',
+        helperName: 'Luma',
+      ),
+    ],
+    goals: [
+      EventGoal(1.5e3, Reward(shards: 4)),
+      EventGoal(3e4, Reward(stars: 10, cards: 1)),
+      EventGoal(3e5, Reward(shards: 8)),
+      EventGoal(3e6, Reward(stars: 20, cards: 1, cardRarity: Rarity.rare)),
+      EventGoal(3e7, Reward(shards: 20)),
+      EventGoal(1.5e8, Reward(stars: 40, cards: 1, cardRarity: Rarity.epic)),
+      EventGoal(
+        6e8,
+        Reward(stars: 60, shards: 30, cards: 1, cardRarity: Rarity.legendary),
+      ),
+      // Three more (1.5), so the last day still has something to reach.
+      EventGoal(1.5e10, Reward(stars: 20)),
+      EventGoal(8e10, Reward(shards: 20, cards: 1, cardRarity: Rarity.epic)),
+      EventGoal(2.5e11, Reward(stars: 30, shards: 30)),
+    ],
+  );
+
+  /// The Hourglass Dunes' festival (1.6).
+  static final EventDef caravanFair = const EventDef(
+    id: 'fair_theme',
+    host: IslandId.dunes,
+    name: 'Caravan Fair',
+    currency: 'fair tokens',
+    startMs: 0,
+    endMs: 3 * _day,
+    icon: 'event_fair_wheel',
+    verb: 'Win',
+    verbs: 'wins',
+    first: 'Open',
+    color: 0xFFFFC27A,
+    thanks: 'The last tent is packed. Thank you for every token!',
+    blurb:
+        'For three nights travellers put up tents, stalls and a big wheel. '
+        'Open the stalls and win fair tokens for prizes.',
+    looms: [
+      LoomDef(
+        id: 'fair_dates',
+        name: 'Sugared dates',
+        baseCost: 15,
+        output: 3,
+        cycleSeconds: 2,
+        growth: 1.08,
+        color: 0xFFE09A5F,
+        icon: 'event_fair_dates',
+        helperName: 'Honey',
+      ),
+      LoomDef(
+        id: 'fair_box',
+        name: 'Music boxes',
+        baseCost: 600,
+        output: 110,
+        cycleSeconds: 6,
+        growth: 1.10,
+        color: 0xFFB98AE8,
+        icon: 'event_fair_box',
+        helperName: 'Chime',
+      ),
+      LoomDef(
+        id: 'fair_carpet',
+        name: 'Carpet rides',
+        baseCost: 18000,
+        output: 2800,
+        cycleSeconds: 15,
+        growth: 1.10,
+        color: 0xFFFF8F9E,
+        icon: 'event_fair_carpet',
+        helperName: 'Tassel',
+      ),
+      LoomDef(
+        id: 'fair_wheel',
+        name: 'The big wheel',
+        baseCost: 600000,
+        output: 78000,
+        cycleSeconds: 40,
+        growth: 1.09,
+        color: 0xFFFFD36E,
+        icon: 'event_fair_wheel',
         helperName: 'Luma',
       ),
     ],
@@ -310,9 +491,13 @@ abstract final class GameEvents {
     for (final e in all) {
       if (e.id == id) return e;
     }
-    final m = RegExp(r'^(lantern|star)_r(-?\d{1,4})$').firstMatch(id);
+    final m = RegExp(r'^(lantern|star|sea|fair)_r(-?\d{1,4})$').firstMatch(id);
     if (m == null) return null;
     final n = int.parse(m[2]!);
-    return _inRotation(n) && edition(n).id == id ? edition(n) : null;
+    if (n == 0 || !_inRotation(n)) return null;
+    if (edition(n).id == id) return edition(n);
+    // Before 1.6 the lanterns and the stars took turns: a save may still
+    // hold one of those.
+    return id == '${n.isEven ? 'lantern' : 'star'}_r$n' ? _at(m[1]!, n) : null;
   }
 }

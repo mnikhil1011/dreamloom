@@ -791,3 +791,15 @@ The first two builds of 1.5 killed the Android 11 to 17 emulators seconds after 
 - Waking the Sandman needs all eight clues (five from oases, three from Grain's letters) and 180 saved minutes: day 50 for a casual player. Wishes go on after that without an end.
 - Pacing (dart run tool/simulate_dunes.dart 180): something new on every day of 180 for both players.
 - Every currency's card scrolls, so it fits a small phone with double-size text.
+
+### Links between the places, and 180 days
+- Festivals take turns: the town's Lantern Festival, the Star Shower (Stargarden), the Pearl Regatta (Sleepsea) and the Caravan Fair (Dunes), three days every two weeks. Everyone can play all four. Whoever has been on the host island also earns about 20 minutes of that island's money with every goal. A save in the middle of a festival from the old rotation keeps it.
+- Once an island is known, one daily and one weekly mission are set on it, each island in turn. Its achievements appear only then, so nothing is given away.
+- Six weekly missions, any five open the whole chest. A mission that can't be done is never drawn (hand spins with a keeper everywhere, Dawns in a night that lasts days, hires in a full house); one already on the list is swapped.
+- Moonstones grow with the square root of the night's light as before, and more slowly past 1e15. Without that they reached their cap on day 90 and Dawns stopped.
+- The last Moon Tree rings cost less: the tree fills around day 50 for a regular player (66 in 1.5) and day 140 for a casual one.
+- Targets, checked in CI (tool/simulate_world.dart 180 --check): Sleepsea by day 6, Stargarden by 24, Dunes by 50; something new on 90 of the first 100 days; at most two quiet days in a row until day 150 and three after; weekly chests in 80% of weeks. Measured: Sleepsea on day 3 (casual 6), 24 of 26 weekly chests, 25 quiet days out of 180 (casual 22). The only three-day stretches come after day 170.
+
+### From the 1.5 playtest
+- The town shows how far its pictures are while they load, and loads a few packs at a time instead of all at once.
+- Before the keepers the top bar says "Earns when you tap" instead of a rate nothing earned by itself.

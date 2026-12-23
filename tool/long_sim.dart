@@ -351,6 +351,16 @@ class LongSimulator {
           s = _buy(s, now);
         }
       }
+      if (t % 60 == 0) {
+        final spent = away(s, now, seconds - t);
+        s = spent.$1;
+        // The town goes on while the player is elsewhere.
+        for (var left = spent.$2; left > 0; left -= dt) {
+          now = now.add(const Duration(seconds: dt));
+          s = Engine.tick(s, dt.toDouble(), now, rng);
+          t += dt;
+        }
+      }
       sinceTap += dt;
       if (sinceTap >= profile.tapIntervalSeconds) {
         sinceTap = 0;
@@ -363,9 +373,18 @@ class LongSimulator {
       s = Engine.tick(s, dt.toDouble(), now, rng);
     }
     s = _chores(s, now);
+    s = away(s, now, 0).$1;
     s = _automate(s, now);
     return (s: Engine.touch(s, now), dawns: dawns);
   }
+
+  /// What the player does on the islands once a minute, and the seconds it
+  /// took ([WorldSimulator] plays them; here the town is all there is).
+  /// [left] is what remains of the session, 0 when it ends.
+  (GameState, int) away(GameState s, DateTime now, int left) => (s, 0);
+
+  /// More news of a session, from the islands.
+  List<String> islandNews(GameState a, GameState b) => const [];
 
   static int _cardLevels(GameState s) => HelperCards.totalLevels(s);
   static int _rarities(GameState s) =>
@@ -397,6 +416,7 @@ class LongSimulator {
     if ((b.event?.goalsReached ?? 0) > (a.event?.goalsReached ?? 0) &&
         b.event?.id == a.event?.id)
       'event goal',
+    ...islandNews(a, b),
   ];
 
   LongSimResult run({int days = 30}) {

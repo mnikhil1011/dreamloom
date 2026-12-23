@@ -56,7 +56,7 @@ void main() {
     expect(find.textContaining('Sparks'), findsWidgets);
     expect(h.game.event?.id, e.id);
     await h.scrollTo(tester, key('event-goal-0'));
-    expect(find.textContaining(RegExp('^Catch .* stardust')), findsWidgets);
+    expect(find.textContaining(RegExp('^Catch .* sparkles')), findsWidgets);
     expect(find.textContaining('lantern'), findsNothing);
   });
 }

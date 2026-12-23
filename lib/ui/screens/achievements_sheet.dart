@@ -15,7 +15,8 @@ enum AchievementCategory {
   helpers('Helpers and cards', Icons.style_rounded),
   dawn('Dawns and towns', Icons.wb_twilight_rounded),
   life('Night life', Icons.nights_stay_rounded),
-  wonders('Wonders', Icons.diamond_rounded);
+  wonders('Wonders', Icons.diamond_rounded),
+  islands('Islands', Icons.sailing_rounded);
 
   const AchievementCategory(this.label, this.icon);
 
@@ -65,6 +66,19 @@ enum AchievementCategory {
     AchievementKind.luckySpins ||
     AchievementKind.momentsCaught ||
     AchievementKind.lanternsLit => wonders,
+    AchievementKind.islandsSeen ||
+    AchievementKind.seaDives ||
+    AchievementKind.deepRecords ||
+    AchievementKind.sunkenDreams ||
+    AchievementKind.starHarvests ||
+    AchievementKind.starKinds ||
+    AchievementKind.constellations ||
+    AchievementKind.starLooms ||
+    AchievementKind.oases ||
+    AchievementKind.caravanLoads ||
+    AchievementKind.contracts ||
+    AchievementKind.stormFinds ||
+    AchievementKind.wishes => islands,
   };
 }
 
@@ -126,7 +140,9 @@ class _AchievementsSheetState extends ConsumerState<AchievementsSheet> {
   List<_Item> _items(GameState g, Set<String> ready) {
     final out = <_Item>[];
     for (final cat in AchievementCategory.values) {
-      final groups = AchievementGroup.all.where((x) => x.category == cat);
+      final groups = AchievementGroup.all.where(
+        (x) => x.category == cat && AchievementRules.shows(g, x.rungs.first),
+      );
       final rows = <_Item>[];
       var done = 0;
       var total = 0;
@@ -184,7 +200,7 @@ class _AchievementsSheetState extends ConsumerState<AchievementsSheet> {
     final g = ref.watch(gameProvider.select((m) => m.game!));
     final c = ref.read(gameProvider.notifier);
     final ready = {for (final a in Engine.claimableAchievements(g)) a.id};
-    final total = Balance.achievements.length;
+    final total = AchievementRules.shownCount(g);
     final done = g.claimedAchievements.length;
     final items = _items(g, ready);
     Widget chip(_Filter f, String label) => ChoiceChip(

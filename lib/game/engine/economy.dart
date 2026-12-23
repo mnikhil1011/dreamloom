@@ -212,16 +212,27 @@ abstract final class Economy {
             globalMultiplier(s, boosted: boosted),
       );
 
-  /// S_total = floor(sqrt(E / divisor)).
+  /// S_total = floor(sqrt(E / divisor)), and slower past
+  /// [Balance.moonstoneSoftCap].
   static int totalMoonstonesFor(double totalEarned) {
     if (totalEarned <= 0) return 0;
     // Capped so a runaway save can never overflow an int (and stall Dawn).
-    return math
-        .min(
-          math.sqrt(totalEarned / Balance.moonstoneDivisor),
-          Balance.maxMoonstones,
-        )
-        .floor();
+    var v = math.sqrt(totalEarned / Balance.moonstoneDivisor);
+    const soft = Balance.moonstoneSoftCap;
+    if (v > soft) {
+      v = soft * math.pow(v / soft, Balance.moonstoneSoftPower);
+    }
+    return math.min(v, Balance.maxMoonstones).floor();
+  }
+
+  /// What must be earned in total for [stones] moonstones: the other way
+  /// round.
+  static double earnedForMoonstones(double stones) {
+    const soft = Balance.moonstoneSoftCap;
+    final v = stones <= soft
+        ? stones
+        : soft * math.pow(stones / soft, 1 / Balance.moonstoneSoftPower);
+    return clampValue(v * v * Balance.moonstoneDivisor);
   }
 
   /// Moonstones a Dawn would add now. The Dawn chorus perk counts

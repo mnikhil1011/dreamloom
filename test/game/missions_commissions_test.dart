@@ -24,7 +24,7 @@ void main() {
   group('missions', () {
     final base = gameWithLooms(level: 10);
 
-    test('3 daily and 5 weekly, the same for everyone on a day', () {
+    test('3 daily and 6 weekly, the same for everyone on a day', () {
       final a = Engine.refreshMissions(base, t0);
       final other = gameWithLooms(level: 3).copyWith(installMs: 5);
       final b = Engine.refreshMissions(other, t0);
@@ -35,7 +35,7 @@ void main() {
         b.missions.daily.map((m) => m.templateId),
       );
       expect(a.missions.daily.map((m) => m.templateId).toSet().length, 3);
-      expect(a.missions.weekly.map((m) => m.templateId).toSet().length, 5);
+      expect(a.missions.weekly.map((m) => m.templateId).toSet().length, 6);
       expect(a.missions.day, localDayIndex(t0));
       // Same day: nothing changes.
       final later = t0.add(const Duration(hours: 3));

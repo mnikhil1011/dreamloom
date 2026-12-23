@@ -38,6 +38,10 @@ jobs:
         run: dart run tool/check_coverage.dart coverage/lcov.info lib/game/ 90
       - name: Balance simulator
         run: dart run tool/simulate.dart
+      - name: 180 days with the islands
+        run: |
+          dart compile exe tool/simulate_world.dart -o "$RUNNER_TEMP/world"
+          "$RUNNER_TEMP/world" 180 --check
       - name: Release bundle (test ad IDs, debug-signed)
         run: flutter build appbundle --release
       - uses: actions/upload-artifact@v5

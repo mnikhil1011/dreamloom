@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:collection';
 import 'dart:convert';
 import 'dart:math' as math;
 import 'dart:ui' as ui;
@@ -129,6 +130,7 @@ class SpriteBank extends ChangeNotifier {
     this.softGlowScale = 0.5,
     this.softGlowSigma = 12,
     this.keepFrames = 90,
+    this.loadsAtOnce = 4,
   }) : _loader = loader ?? rootBundleLoader;
 
   /// Loads the manifest from the bundle, with decode scale and budget
@@ -144,6 +146,7 @@ class SpriteBank extends ChangeNotifier {
       loader: l,
       decodeScale: quality.decodeScale,
       budgetBytes: quality.budgetBytes,
+      loadsAtOnce: quality == SpriteQuality.low ? 2 : 4,
     );
   }
 
@@ -159,8 +162,17 @@ class SpriteBank extends ChangeNotifier {
   final double softGlowSigma;
   final int keepFrames;
 
+  /// How many packs are decoded and packed at the same time. All at once
+  /// (40 and more when the town opens) asked cheap phones for hundreds of
+  /// megabytes and a crowd of picture uploads in the same moment.
+  final int loadsAtOnce;
+
   final _packs = <String, _Pack>{};
   final _loading = <String, Future<void>>{};
+  // Every pack that came in or failed, evicted since or not.
+  final _tried = <String>{};
+  final _waiting = Queue<Completer<void>>();
+  int _busy = 0;
   final _tints = <String, _Tint>{};
   final _tintLoading = <String>{};
   int _frame = 0;
@@ -209,6 +221,18 @@ class SpriteBank extends ChangeNotifier {
     return Future.wait(todo);
   }
 
+  /// How much of what [names] need is here, 0 to 1. A picture that could
+  /// not be loaded counts as done: it will not come.
+  double share(Iterable<String> names) {
+    final packs = packsFor(manifest, names);
+    if (packs.isEmpty) return 1;
+    var done = 0;
+    for (final p in packs) {
+      if (_tried.contains(p)) done++;
+    }
+    return done / packs.length;
+  }
+
   /// Loads a district's sprites plus the common set.
   Future<void> ensureDistrict(WorldDistrict d) =>
       ensure([...commonSprites, ...?districtSprites[d]]);
@@ -219,7 +243,15 @@ class SpriteBank extends ChangeNotifier {
   }
 
   Future<void> _loadPack(String id) async {
+    if (_busy >= loadsAtOnce) {
+      final turn = Completer<void>();
+      _waiting.add(turn);
+      await turn.future;
+    } else {
+      _busy++;
+    }
     try {
+      if (_disposed) return;
       final members = [
         for (final s in manifest.packMembers(id))
           if (!supersededSprites.contains(s.name)) s,
@@ -231,6 +263,7 @@ class SpriteBank extends ChangeNotifier {
       }
       pack.lastUsed = _frame;
       _packs[id] = pack;
+      _tried.add(id);
       _evictOverBudget();
       notifyListeners();
     } catch (e) {
@@ -239,8 +272,18 @@ class SpriteBank extends ChangeNotifier {
       // throwing out of ensure(), which callers don't await. Not sent to
       // Crashlytics, where uncaught errors count as fatal crashes.
       debugPrint('Sprite pack "$id" failed to load: $e');
+      if (!_disposed) {
+        _tried.add(id);
+        notifyListeners();
+      }
     } finally {
       _loading.remove(id);
+      // The next in line takes this one's place.
+      if (_waiting.isEmpty) {
+        _busy--;
+      } else {
+        _waiting.removeFirst().complete();
+      }
     }
   }
 

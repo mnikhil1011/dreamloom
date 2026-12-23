@@ -104,6 +104,20 @@ enum AchievementKind {
   lanternsLit,
   stationLevels,
   companionLevels,
+  // 1.6: the islands. They show once the player has been there.
+  islandsSeen,
+  seaDives,
+  deepRecords,
+  sunkenDreams,
+  starHarvests,
+  starKinds,
+  constellations,
+  starLooms,
+  oases,
+  caravanLoads,
+  contracts,
+  stormFinds,
+  wishes,
 }
 
 class AchievementDef {
@@ -299,7 +313,12 @@ abstract final class Balance {
 
   /// Moonstones never go past this (far beyond any real save; keeps the
   /// count well inside an int).
-  static const double maxMoonstones = 1e18;
+  static const double maxMoonstones = 9e18;
+
+  /// Past this many, moonstones come more slowly (1.6): the islands lift
+  /// the town for months, and without it the cap would end the Dawns.
+  static const double moonstoneSoftCap = 1e15;
+  static const double moonstoneSoftPower = 0.75;
   static const int dawnMinGain = 10;
 
   // ---------------------------------------------------- boosts and stars

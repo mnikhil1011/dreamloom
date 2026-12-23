@@ -304,6 +304,49 @@ stroke-linejoin="round"/>
 <circle cx="50" cy="20" r="9" fill="{GLOW}" {S}/><circle cx="76" cy="32" r="7" fill="{GOLD}" {S}/>
 <circle cx="84" cy="70" r="7" fill="{GLOW}" {S}/>
 <path d="M22 84 L78 84" stroke="{INK}" stroke-width="4" stroke-linecap="round"/>''',
+    # Pearl Regatta (1.6): shell boats, a pearl buoy, a swan boat, a cup.
+    'event_sea_shell': f'''
+<path d="M10 58 C10 28 28 12 48 12 C68 12 86 28 86 58 L48 70 Z" fill="#FFB4C8" {S}/>
+<path d="M48 14 L48 68 M30 20 L42 66 M66 20 L54 66" fill="none" stroke="{INK}" stroke-width="2.5"/>
+<path d="M12 66 L84 66 C80 80 68 86 48 86 C28 86 16 80 12 66 Z" fill="#5FC2D8" {S}/>''',
+    'event_sea_buoy': f'''
+<path d="M30 60 L38 24 L58 24 L66 60 Z" fill="#FF8F9E" {S}/>
+<path d="M35 40 L61 40" stroke="{GLOW}" stroke-width="8"/>
+<circle cx="48" cy="16" r="10" fill="#F4F0FF" {S}/>
+<path d="M14 60 L82 60 C80 78 66 86 48 86 C30 86 16 78 14 60 Z" fill="#3FA9C9" {S}/>''',
+    'event_sea_swan': f'''
+<path d="M26 60 C14 40 18 14 38 14 C52 14 54 30 42 34 C36 38 38 48 44 54 L82 40 C88 62 76 84 50 84 C32 84 26 74 26 60 Z" fill="#F4F0FF" {S}/>
+<path d="M50 24 L62 28 L50 32 Z" fill="{GOLD}" {S}/>
+<circle cx="40" cy="22" r="3" fill="{INK}"/>
+<path d="M50 62 C60 64 70 60 76 52" fill="none" {S}/>''',
+    'event_sea_cup': f'''
+<path d="M26 14 L70 14 C70 42 62 56 48 56 C34 56 26 42 26 14 Z" fill="{GOLD}" {S}/>
+<path d="M26 20 C8 18 10 42 32 42 M70 20 C88 18 86 42 64 42" fill="none" {S}/>
+<path d="M44 56 L52 56 L54 72 L42 72 Z" fill="#E8A83C" {S}/>
+<path d="M28 72 L68 72 L72 86 L24 86 Z" fill="#3FA9C9" {S}/>
+<circle cx="48" cy="32" r="9" fill="#F4F0FF" {S}/>''',
+    # Caravan Fair (1.6): sugared dates, music boxes, carpets, the big wheel.
+    'event_fair_dates': f'''
+<path d="M14 44 L82 44 L72 84 L24 84 Z" fill="#B98AE8" {S}/>
+<circle cx="32" cy="34" r="13" fill="#C77B4A" {S}/><circle cx="62" cy="34" r="13" fill="#C77B4A" {S}/>
+<circle cx="47" cy="24" r="13" fill="#E09A5F" {S}/>
+<path d="M40 20 L46 16 M56 30 L62 26" stroke="{GLOW}" stroke-width="4" stroke-linecap="round"/>''',
+    'event_fair_box': f'''
+<path d="M14 44 L82 44 L82 84 L14 84 Z" fill="#7A4AB0" {S}/>
+<path d="M14 44 L24 18 L92 18 L82 44 Z" fill="#B98AE8" {S}/>
+<path d="M38 74 L38 54 L56 50 L56 70" fill="none" stroke="{GLOW}" stroke-width="5"/>
+<circle cx="34" cy="74" r="6" fill="{GOLD}"/><circle cx="52" cy="70" r="6" fill="{GOLD}"/>''',
+    'event_fair_carpet': f'''
+<path d="M6 54 C20 40 34 66 48 54 C62 42 76 68 90 52 L84 74 C70 88 60 62 46 74 C32 86 22 62 12 76 Z" fill="#FF8F9E" {S}/>
+<path d="M18 58 C30 52 38 68 50 62 C62 54 70 72 82 62" fill="none" stroke="{GOLD}" stroke-width="4"/>
+<path d="M44 14 L48 24 L58 25 L50 32 L53 42 L44 36 L35 42 L38 32 L30 25 L40 24 Z" fill="{GLOW}" {S}/>''',
+    'event_fair_wheel': f'''
+<path d="M48 48 L30 88 M48 48 L66 88" stroke="#B98AE8" stroke-width="6" stroke-linecap="round"/>
+<circle cx="48" cy="42" r="30" fill="none" stroke="{GOLD}" stroke-width="6"/>
+<path d="M48 12 L48 72 M18 42 L78 42 M27 21 L69 63 M69 21 L27 63" stroke="{GLOW}" stroke-width="2.5"/>
+<circle cx="48" cy="12" r="8" fill="#FF8F9E" {S}/><circle cx="78" cy="42" r="8" fill="#5FC2D8" {S}/>
+<circle cx="48" cy="72" r="8" fill="#B98AE8" {S}/><circle cx="18" cy="42" r="8" fill="{GLOW}" {S}/>
+<circle cx="48" cy="42" r="6" fill="{GLOW}" {S}/>''',
     # ------------------------------------------------------------ extras
     # Dream shard: a glowing crystal shard (Moon Tree currency).
     'cur_shard': f'''

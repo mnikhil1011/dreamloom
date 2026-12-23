@@ -1,3 +1,8 @@
+import 'package:dreamloom/config/dunes.dart';
+import 'package:dreamloom/config/islands.dart';
+import 'package:dreamloom/config/sleepsea.dart';
+import 'package:dreamloom/config/stargarden.dart';
+
 import 'dart:math' as math;
 
 import 'package:dreamloom/config/balance.dart';
@@ -163,6 +168,12 @@ void main() {
         AchievementKind.helpersOfRarity: cards,
         AchievementKind.townLoomsOwned: Balance.looms.length,
         AchievementKind.townsUnlocked: Towns.all.length,
+        AchievementKind.islandsSeen: IslandId.values.length,
+        AchievementKind.sunkenDreams: Sleepsea.dreams.length,
+        AchievementKind.starKinds: Stargarden.kindCount,
+        AchievementKind.constellations: Stargarden.sky.length,
+        AchievementKind.starLooms: Stargarden.starLoomMax,
+        AchievementKind.oases: Dunes.oases.length,
       };
       for (final a in all) {
         final m = most[a.kind];

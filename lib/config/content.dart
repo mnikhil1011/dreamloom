@@ -4,6 +4,7 @@
 library;
 
 import 'balance.dart';
+import 'islands.dart';
 
 /// Helper card rarities, weakest first.
 enum Rarity { common, rare, epic, legendary }
@@ -187,6 +188,14 @@ enum MissionMetric {
   cardLevelUps,
   skillNodes,
   highTides,
+  seaDives,
+  seaTrips,
+  starHarvests,
+  starsMisted,
+  gardenVisitors,
+  caravansSent,
+  loadsSold,
+  stormFinds,
   // Absolute values reached at any moment (latched).
   anyLoomLevel,
   loomsOwned,
@@ -200,10 +209,14 @@ class MissionTemplate {
     this.target,
     this.reward, {
     required this.text,
+    this.place,
   });
 
   final String id;
   final MissionMetric metric;
+
+  /// The island it is done on (1.6), or null for the town.
+  final IslandId? place;
 
   /// For [MissionMetric.nightEarned] the target is a fraction of the best
   /// night so far (see Missions.target).
@@ -216,7 +229,10 @@ class MissionTemplate {
 
 abstract final class MissionPool {
   static const int dailyCount = 3;
-  static const int weeklyCount = 5;
+
+  /// One more than the chest has steps (1.6): any five of them open it, so
+  /// one that doesn't suit the week can be left.
+  static const int weeklyCount = 6;
 
   /// For claiming all of a day's missions.
   static const Reward dailyBonus = Reward(stars: 5, shards: 2);
@@ -331,6 +347,102 @@ abstract final class MissionPool {
       0,
       _d,
       text: 'Earn {n} dreamlight in one night',
+    ),
+  ];
+
+  /// Once an island is open, one daily and one weekly mission are set
+  /// there, on each island in turn.
+  static const List<MissionTemplate> dailyIslands = [
+    MissionTemplate(
+      'd_dives',
+      MissionMetric.seaDives,
+      2,
+      _dc,
+      text: 'Dive {n} times in the Sleepsea',
+      place: IslandId.sleepsea,
+    ),
+    MissionTemplate(
+      'd_trips',
+      MissionMetric.seaTrips,
+      2,
+      _d,
+      text: 'Unpack {n} divers’ trips in the Sleepsea',
+      place: IslandId.sleepsea,
+    ),
+    MissionTemplate(
+      'd_harvest',
+      MissionMetric.starHarvests,
+      12,
+      _dc,
+      text: 'Harvest {n} stars in the Stargarden',
+      place: IslandId.stargarden,
+    ),
+    MissionTemplate(
+      'd_mist',
+      MissionMetric.starsMisted,
+      8,
+      _d,
+      text: 'Mist {n} stars in the Stargarden',
+      place: IslandId.stargarden,
+    ),
+    MissionTemplate(
+      'd_moths',
+      MissionMetric.gardenVisitors,
+      2,
+      _dc,
+      text: 'Greet {n} visitors in the Stargarden',
+      place: IslandId.stargarden,
+    ),
+    MissionTemplate(
+      'd_caravans',
+      MissionMetric.caravansSent,
+      4,
+      _dc,
+      text: 'Send {n} caravans yourself in the Dunes',
+      place: IslandId.dunes,
+    ),
+    MissionTemplate(
+      'd_loads',
+      MissionMetric.loadsSold,
+      6,
+      _d,
+      text: 'Sell {n} loads at the Sandglass Market',
+      place: IslandId.dunes,
+    ),
+    MissionTemplate(
+      'd_storm',
+      MissionMetric.stormFinds,
+      1,
+      _dc,
+      text: 'Dig where a storm passed in the Dunes',
+      place: IslandId.dunes,
+    ),
+  ];
+
+  static const List<MissionTemplate> weeklyIslands = [
+    MissionTemplate(
+      'w_dives',
+      MissionMetric.seaDives,
+      12,
+      _wc,
+      text: 'Dive {n} times in the Sleepsea',
+      place: IslandId.sleepsea,
+    ),
+    MissionTemplate(
+      'w_harvest',
+      MissionMetric.starHarvests,
+      100,
+      _wc,
+      text: 'Harvest {n} stars in the Stargarden',
+      place: IslandId.stargarden,
+    ),
+    MissionTemplate(
+      'w_loads',
+      MissionMetric.loadsSold,
+      50,
+      _wc,
+      text: 'Sell {n} loads at the Sandglass Market',
+      place: IslandId.dunes,
     ),
   ];
 

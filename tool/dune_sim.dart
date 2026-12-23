@@ -67,6 +67,15 @@ class DuneSimulator {
 
   DunesState get _s => DunesRules.of(_g);
 
+  /// Everything there is to do on the island, as one place of a whole game
+  /// (tool/world_sim.dart).
+  GameState visit(GameState g, DateTime now) {
+    _g = g;
+    _now = now;
+    _chores();
+    return _g;
+  }
+
   void _wait(double seconds, {bool playing = true}) {
     _now = _now.add(Duration(milliseconds: (seconds * 1000).round()));
     _g = playing ? DunesRules.play(_g, seconds) : DunesRules.away(_g, seconds);

@@ -25,7 +25,17 @@ void main() {
         final e = GameEvents.edition(n);
         expect(e.startMs, first.startMs + n * 14 * day);
         expect(e.endMs - e.startMs, 3 * day);
-        expect(e.name, n.isEven ? 'Lantern Festival' : 'Star Shower');
+        expect(
+          e.name,
+          n < 0
+              ? 'Star Shower'
+              : [
+                  'Lantern Festival',
+                  'Star Shower',
+                  'Pearl Regatta',
+                  'Caravan Fair',
+                ][n % 4],
+        );
         expect(GameEvents.activeAt(e.startMs), same(e));
         expect(GameEvents.activeAt(e.endMs - 1), same(e));
         expect(GameEvents.activeAt(e.endMs), isNull);

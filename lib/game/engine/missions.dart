@@ -2,11 +2,13 @@ import 'dart:math' as math;
 
 import '../../config/balance.dart';
 import '../../config/content.dart';
+import '../../config/islands.dart';
 import '../../config/moon_tree.dart';
 import '../../config/towns.dart';
 import '../../core/clock.dart';
 import '../../core/number_format.dart';
 import '../model/game_state.dart';
+import 'economy.dart';
 import 'helper_cards.dart';
 import 'minigames.dart';
 import 'perks.dart';
@@ -22,7 +24,13 @@ abstract final class MissionRules {
   static int weekOf(int day) => (day + 3) ~/ 7;
 
   static final Map<String, MissionTemplate> _templates = {
-    for (final t in [...MissionPool.daily, ...MissionPool.weekly]) t.id: t,
+    for (final t in [
+      ...MissionPool.daily,
+      ...MissionPool.weekly,
+      ...MissionPool.dailyIslands,
+      ...MissionPool.weeklyIslands,
+    ])
+      t.id: t,
   };
 
   static MissionTemplate? template(String id) => _templates[id];
@@ -47,6 +55,14 @@ abstract final class MissionRules {
     MissionMetric.cardLevelUps => s.stats.cardLevelUps.toDouble(),
     MissionMetric.skillNodes => s.skills.length.toDouble(),
     MissionMetric.highTides => s.stats.highTides.toDouble(),
+    MissionMetric.seaDives => s.islands.sea.dives.toDouble(),
+    MissionMetric.seaTrips => s.islands.sea.tripsDone.toDouble(),
+    MissionMetric.starHarvests => s.islands.garden.harvests.toDouble(),
+    MissionMetric.starsMisted => s.islands.garden.mists.toDouble(),
+    MissionMetric.gardenVisitors => s.islands.garden.moths.toDouble(),
+    MissionMetric.caravansSent => s.islands.dunes.handTrips.toDouble(),
+    MissionMetric.loadsSold => s.islands.dunes.loads.toDouble(),
+    MissionMetric.stormFinds => s.islands.dunes.finds.toDouble(),
     MissionMetric.anyLoomLevel =>
       s.looms.fold<int>(0, (m, l) => math.max(m, l.level)).toDouble(),
     MissionMetric.loomsOwned => s.looms.where((l) => l.owned).length.toDouble(),
@@ -105,6 +121,42 @@ abstract final class MissionRules {
     return false;
   }
 
+  /// Whether something in the town still waits for a hand: a station
+  /// without its keeper, or a loom without its helper.
+  static bool handWork(GameState s) =>
+      !s.well.keeper ||
+      !s.post.keeper ||
+      s.looms.any((l) => l.owned && !l.hasHelper);
+
+  /// Whether the player can get [t] done the way the town stands now:
+  /// late in the game nights last for days, and a full house has nobody
+  /// left to hire (QA, 1.5 playtest).
+  static bool fits(GameState s, MissionTemplate t, double target, int nowMs) {
+    // Dawns no longer come every day.
+    final slow =
+        s.dawnCount > 0 &&
+        nowMs - s.lastDawnMs > const Duration(days: 1).inMilliseconds;
+    return switch (t.metric) {
+      MissionMetric.taps => handWork(s),
+      MissionMetric.dawns => !slow,
+      // 75 levels take a while late in a long night, 1,000 a new one.
+      MissionMetric.levelsBought => !slow || target <= 100,
+      MissionMetric.anyLoomLevel => !slow || target <= t.target,
+      MissionMetric.helpersHired =>
+        !slow || s.looms.where((l) => !l.hasHelper).length >= target,
+      MissionMetric.nightEarned =>
+        target - s.runEarned <=
+            math.max(
+              MissionPool.nightEarnedMin,
+              Economy.potentialIncome(s, boosted: false) * 6 * 3600,
+            ),
+      MissionMetric.cardLevelUps => _cardsCanLevel(s, target),
+      MissionMetric.seaTrips => s.islands.sea.tripsDone > 0,
+      MissionMetric.stormFinds => s.islands.dunes.finds > 0,
+      _ => true,
+    };
+  }
+
   /// Draws [count] missions from [pool] in a seeded order. A value
   /// mission the player has already reached (a loom past level 50 at
   /// midnight, a night already over the target) would be done the moment
@@ -115,23 +167,23 @@ abstract final class MissionRules {
     List<MissionTemplate> pool,
     int count,
     int seed,
-  ) {
+    int nowMs, {
+    Set<String> not = const {},
+  }) {
     final out = <Mission>[];
     for (final i in Seeded.pick(pool.length, pool.length, seed)) {
       if (out.length >= count) break;
       final t = pool[i];
+      if (not.contains(t.id)) continue;
       final counter = isCounter(t.metric);
       var target = targetFor(s, t);
-      if (t.metric == MissionMetric.cardLevelUps &&
-          !_cardsCanLevel(s, target)) {
-        continue;
-      }
       final now = metric(s, t.metric);
       if (!counter && now >= target) {
         final raised = _raised(t.metric, now);
         if (raised == null) continue;
         target = raised;
       }
+      if (!fits(s, t, target, nowMs)) continue;
       out.add(
         Mission(
           templateId: t.id,
@@ -144,6 +196,78 @@ abstract final class MissionRules {
     return List.unmodifiable(out);
   }
 
+  /// The town's missions with one on an island among them, once there is
+  /// one: a different island each day or week.
+  static List<Mission> _mixed(
+    GameState s, {
+    required bool weekly,
+    required int round,
+    required int nowMs,
+  }) {
+    final (pool, islands, count, salt) = weekly
+        ? (
+            MissionPool.weekly,
+            MissionPool.weeklyIslands,
+            MissionPool.weeklyCount,
+            202,
+          )
+        : (
+            MissionPool.daily,
+            MissionPool.dailyIslands,
+            MissionPool.dailyCount,
+            101,
+          );
+    final seed = Seeded.hash(round, salt);
+    final open = [
+      for (final id in IslandId.values)
+        if (s.islands.visited.contains(id)) id,
+    ];
+    final there = open.isEmpty
+        ? const <Mission>[]
+        : _generate(
+            s,
+            [
+              for (final t in islands)
+                if (t.place == open[round % open.length]) t,
+            ],
+            1,
+            seed,
+            nowMs,
+          );
+    return List.unmodifiable([
+      ...there,
+      ..._generate(s, pool, count - there.length, seed, nowMs),
+    ]);
+  }
+
+  /// A mission to spin by hand can't be finished once a keeper runs every
+  /// station: another takes its place.
+  static List<Mission>? _unstuck(
+    GameState s,
+    List<Mission> list,
+    List<MissionTemplate> pool,
+    int nowMs,
+  ) {
+    final i = list.indexWhere(
+      (m) =>
+          !m.done &&
+          !m.claimed &&
+          template(m.templateId)?.metric == MissionMetric.taps,
+    );
+    if (i < 0) return null;
+    final next = _generate(
+      s,
+      pool,
+      1,
+      Seeded.hash(nowMs ~/ Duration.millisecondsPerDay, 505),
+      nowMs,
+      not: {for (final m in list) m.templateId},
+    );
+    return next.isEmpty
+        ? null
+        : List.unmodifiable(List.of(list)..[i] = next.first);
+  }
+
   /// Sets new daily and weekly missions when the day or week has changed.
   /// A clock moved backwards keeps the current missions.
   static GameState refresh(GameState s, DateTime now) {
@@ -152,7 +276,17 @@ abstract final class MissionRules {
     final b = s.missions;
     final newDay = day > b.day;
     final newWeek = week > b.week;
-    if (!newDay && !newWeek) return s;
+    final nowMs = now.millisecondsSinceEpoch;
+    if (!newDay && !newWeek) {
+      if (handWork(s)) return s;
+      final daily = _unstuck(s, b.daily, MissionPool.daily, nowMs);
+      final weekly = _unstuck(s, b.weekly, MissionPool.weekly, nowMs);
+      return daily == null && weekly == null
+          ? s
+          : s.copyWith(
+              missions: b.copyWith(daily: daily, weekly: weekly),
+            );
+    }
     return s.copyWith(
       missions: b.copyWith(
         day: newDay ? day : null,
@@ -160,20 +294,10 @@ abstract final class MissionRules {
         chestSteps: newWeek ? 0 : null,
         week: newWeek ? week : null,
         daily: newDay
-            ? _generate(
-                s,
-                MissionPool.daily,
-                MissionPool.dailyCount,
-                Seeded.hash(day, 101),
-              )
+            ? _mixed(s, weekly: false, round: day, nowMs: nowMs)
             : null,
         weekly: newWeek
-            ? _generate(
-                s,
-                MissionPool.weekly,
-                MissionPool.weeklyCount,
-                Seeded.hash(week, 202),
-              )
+            ? _mixed(s, weekly: true, round: week, nowMs: nowMs)
             : null,
       ),
     );

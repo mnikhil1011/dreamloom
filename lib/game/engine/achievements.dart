@@ -1,10 +1,12 @@
 import 'dart:math' as math;
 
 import '../../config/balance.dart';
+import '../../config/islands.dart';
 import '../model/game_state.dart';
 import 'helper_cards.dart';
 import 'moon_tree.dart';
 import 'perks.dart';
+import 'stargarden.dart';
 import 'town_rules.dart';
 import '../../core/i18n.dart';
 
@@ -107,8 +109,61 @@ abstract final class AchievementRules {
         return s.companions.levels.values
             .fold<int>(0, (a, b) => a + b)
             .toDouble();
+      case AchievementKind.islandsSeen:
+        return s.islands.visited.length.toDouble();
+      case AchievementKind.seaDives:
+        return s.islands.sea.dives.toDouble();
+      case AchievementKind.deepRecords:
+        return s.islands.sea.records.toDouble();
+      case AchievementKind.sunkenDreams:
+        return s.islands.sea.dreams.length.toDouble();
+      case AchievementKind.starHarvests:
+        return s.islands.garden.harvests.toDouble();
+      case AchievementKind.starKinds:
+        return s.islands.garden.known.length.toDouble();
+      case AchievementKind.constellations:
+        return GardenRules.finishedCount(s.islands.garden).toDouble();
+      case AchievementKind.starLooms:
+        return s.islands.garden.starLooms.toDouble();
+      case AchievementKind.oases:
+        return s.islands.dunes.opened.length.toDouble();
+      case AchievementKind.caravanLoads:
+        return s.islands.dunes.loads.toDouble();
+      case AchievementKind.contracts:
+        return s.islands.dunes.contractsDone.toDouble();
+      case AchievementKind.stormFinds:
+        return s.islands.dunes.finds.toDouble();
+      case AchievementKind.wishes:
+        return s.islands.dunes.wishes.toDouble();
     }
   }
+
+  /// The island an achievement belongs to, or null for the town's.
+  static IslandId? island(AchievementKind k) => switch (k) {
+    AchievementKind.islandsSeen ||
+    AchievementKind.seaDives ||
+    AchievementKind.deepRecords ||
+    AchievementKind.sunkenDreams => IslandId.sleepsea,
+    AchievementKind.starHarvests ||
+    AchievementKind.starKinds ||
+    AchievementKind.constellations ||
+    AchievementKind.starLooms => IslandId.stargarden,
+    AchievementKind.oases ||
+    AchievementKind.caravanLoads ||
+    AchievementKind.contracts ||
+    AchievementKind.stormFinds ||
+    AchievementKind.wishes => IslandId.dunes,
+    _ => null,
+  };
+
+  /// Whether [a] is listed: an island's only once the player was there.
+  static bool shows(GameState s, AchievementDef a) {
+    final id = island(a.kind);
+    return id == null || s.islands.visited.contains(id);
+  }
+
+  static int shownCount(GameState s) =>
+      Balance.achievements.where((a) => shows(s, a)).length;
 
   /// Best value recorded for the achievement's town, including tonight.
   static double _town(
@@ -218,6 +273,29 @@ abstract final class AchievementRules {
         'Reach {0} companion levels in total',
         [n],
       ),
+      AchievementKind.islandsSeen =>
+        a.target == 1
+            ? 'Set foot on an island'
+            : tr('Set foot on {0} islands', [n]),
+      AchievementKind.seaDives => tr('Dive {0} times', [n]),
+      AchievementKind.deepRecords =>
+        a.target == 1 ? 'Set a Deep Record' : tr('Set {0} Deep Records', [n]),
+      AchievementKind.sunkenDreams => tr('Find {0} sunken dreams', [n]),
+      AchievementKind.starHarvests => tr('Harvest {0} stars', [n]),
+      AchievementKind.starKinds => tr('Know {0} kinds of stars', [n]),
+      AchievementKind.constellations =>
+        a.target == 1
+            ? 'Finish a constellation'
+            : tr('Finish {0} constellations', [n]),
+      AchievementKind.starLooms => tr('Raise star looms to level {0}', [n]),
+      AchievementKind.oases => tr('Open {0} oases', [n]),
+      AchievementKind.caravanLoads => tr('Sell {0} caravan loads', [n]),
+      AchievementKind.contracts => tr('Finish {0} market contracts', [n]),
+      AchievementKind.stormFinds => tr('Dig up {0} finds after storms', [n]),
+      AchievementKind.wishes =>
+        a.target == 1
+            ? 'Make a wish with the Sandman'
+            : tr('Make {0} wishes with the Sandman', [n]),
     };
   }
 }

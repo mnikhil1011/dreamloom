@@ -5,6 +5,7 @@ import '../../app/game_controller.dart';
 import '../../app/theme.dart';
 import '../../config/balance.dart';
 import '../../config/events.dart';
+import '../../config/islands.dart';
 import '../../game/engine/economy.dart';
 import '../../game/engine/engine.dart';
 import '../../game/model/game_state.dart';
@@ -113,6 +114,46 @@ class EventBanner extends ConsumerWidget {
   }
 }
 
+/// Beside the "i" on an island while a festival runs: opens it from there.
+class FestivalButton extends ConsumerWidget {
+  const FestivalButton({super.key});
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    // Watched, so it comes and goes with the festival.
+    ref.watch(gameProvider.select((m) => m.game!.lastSeenMs ~/ 60000));
+    final e = Engine.activeEvent(ref.read(gameProvider.notifier).eventNow);
+    if (e == null) return const SizedBox.shrink();
+    return Semantics(
+      button: true,
+      label: trn(e.name),
+      excludeSemantics: true,
+      child: InkWell(
+        key: const Key('island-festival'),
+        customBorder: const CircleBorder(),
+        onTap: () => EventScreen.open(context),
+        child: SizedBox(
+          width: 48,
+          height: 48,
+          child: Center(
+            child: Container(
+              width: 38,
+              height: 38,
+              padding: const EdgeInsets.all(5),
+              decoration: BoxDecoration(
+                shape: BoxShape.circle,
+                color: const Color(0xFF3A2456),
+                border: Border.all(color: _tone(e), width: 1.5),
+              ),
+              child: GameIcon(e.icon, size: 26),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
 /// The event's own little town: its looms (tap, buy levels, hire), the
 /// goal ladder with rewards, and the time left. Every goal can be reached
 /// by playing; nothing here costs money.
@@ -190,6 +231,27 @@ class _EventScreenState extends ConsumerState<EventScreen> {
           EdgeInsets.only(bottom: MediaQuery.paddingOf(context).bottom),
       children: [
         Txt(e.blurb, style: baloo(14, color: Palette.textDim)),
+        if (EventRules.hostGift(g, e) > 0) ...[
+          const SizedBox(height: 4),
+          Txt(
+            switch (e.host!) {
+              IslandId.sleepsea => tr(
+                'Held in the Sleepsea: every goal also pays {0} deepglow.',
+                [fmt(EventRules.hostGift(g, e))],
+              ),
+              IslandId.stargarden => tr(
+                'Held in the Stargarden: every goal also pays {0} stardust.',
+                [fmt(EventRules.hostGift(g, e))],
+              ),
+              IslandId.dunes => tr(
+                'Held in the Dunes: every goal also pays {0} glimmer sand.',
+                [fmt(EventRules.hostGift(g, e))],
+              ),
+            },
+            key: const Key('event-host'),
+            style: baloo(14, weight: 700, color: _tone(e)),
+          ),
+        ],
         const SizedBox(height: 10),
         GlowCard(
           glow: _tone(e),

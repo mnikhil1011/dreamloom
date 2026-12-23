@@ -5,7 +5,6 @@ import 'package:material_ui/material_ui.dart';
 import '../../core/number_format.dart';
 import '../../app/game_controller.dart';
 import '../../app/theme.dart';
-import '../../config/balance.dart';
 import '../../config/collections.dart';
 import '../../config/moon_tree.dart';
 import '../../config/towns.dart';
@@ -89,7 +88,7 @@ class JournalSheet extends ConsumerWidget {
                 title: 'Achievements',
                 subtitle: tr('{0} of {1} done', [
                   g.claimedAchievements.length,
-                  Balance.achievements.length,
+                  AchievementRules.shownCount(g),
                 ]),
                 badge: claim.achievements,
                 onTap: () =>

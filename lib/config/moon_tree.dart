@@ -176,7 +176,7 @@ class SkillNode {
 
 abstract final class MoonTree {
   /// Shard cost per tier.
-  static const List<int> tierCosts = [8, 20, 40, 75, 125, 375, 900];
+  static const List<int> tierCosts = [8, 20, 40, 75, 125, 300, 800];
 
   /// Moonlit ranks (1.5): once a whole branch is grown it keeps going in
   /// small steps, for good. Rank r of a branch costs

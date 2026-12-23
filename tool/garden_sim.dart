@@ -36,6 +36,15 @@ class GardenSimulator {
 
   GardenState get _s => GardenRules.of(_g);
 
+  /// Everything there is to do on the island, as one place of a whole game
+  /// (tool/world_sim.dart). [minutesAhead]: until the next visit.
+  GameState visit(GameState g, DateTime now, int minutesAhead) {
+    _g = g;
+    _now = now;
+    _chores(minutesAhead);
+    return _g;
+  }
+
   void _first(String what) =>
       firsts.putIfAbsent(what, () => _now.difference(arrival).inSeconds / 60);
 

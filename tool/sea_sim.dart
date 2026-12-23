@@ -79,7 +79,35 @@ class SeaSimulator {
 
   SeaState get _s => SeaRules.of(_g);
 
+  /// Playing one island of a whole game (tool/world_sim.dart), which keeps
+  /// the time itself.
+  bool _guest = false;
+
+  /// Everything there is to do on the island, but dives.
+  GameState visit(GameState g, DateTime now) {
+    _guest = true;
+    _g = g;
+    _now = now;
+    _chores();
+    return _g;
+  }
+
+  /// One dive, if the Bell has air for it: the game after it and how many
+  /// seconds it took.
+  (GameState, double)? dive(GameState g, DateTime now) {
+    _guest = true;
+    _g = g;
+    _now = now;
+    if (!SeaRules.canDive(_s, SeaRules.deepestLayer(_s)) ||
+        (_s.air <= 0.6 && _s.tides == 0)) {
+      return null;
+    }
+    final took = _dive();
+    return (_g, took);
+  }
+
   void _wait(double seconds) {
+    if (_guest) return;
     _now = _now.add(Duration(milliseconds: (seconds * 1000).round()));
     _g = SeaRules.tick(_g, _now);
   }
@@ -150,8 +178,10 @@ class SeaSimulator {
     // What the reef has no room for goes home.
     if (_s.plantedCount >= SeaRules.room(_s)) {
       for (var g = 0; g < _s.pearls.length; g++) {
-        if (_s.pearls[g] > 0) {
-          _g = SeaRules.sendHome(_g, g, _s.pearls[g]);
+        // The Stargarden and the caravans want a few.
+        final keep = _g.islands.visited.length > 1 ? 4 : 0;
+        if (_s.pearls[g] > keep) {
+          _g = SeaRules.sendHome(_g, g, _s.pearls[g] - keep);
           _first('first inlay');
         }
       }
@@ -181,7 +211,7 @@ class SeaSimulator {
     if (SeaRules.rank(_s) >= 2) _first('rank 2');
   }
 
-  void _dive() {
+  double _dive() {
     final layer = SeaRules.deepestLayer(_s);
     final run = DiveRun(SeaRules.setup(_g, layer));
     play(run, player.tapEvery);
@@ -200,6 +230,7 @@ class SeaSimulator {
         Sleepsea.stories.length) {
       _first('all stories');
     }
+    return run.time + 6;
   }
 
   /// A sensible player: ping when ready, take the best thing in sight,

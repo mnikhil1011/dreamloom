@@ -1118,6 +1118,18 @@ class WorldHomeState extends ConsumerState<WorldHome>
           Positioned.fill(
             child: EdgeArrows(home: home, town: town),
           ),
+        if (bank != null)
+          Positioned.fill(
+            child: IgnorePointer(
+              child: Align(
+                alignment: const Alignment(0, -0.1),
+                child: TownLoading(
+                  bank: bank,
+                  names: () => town.scene.spriteNames,
+                ),
+              ),
+            ),
+          ),
         // Below the HUD chips (1.4: they had covered the tier-up line).
         if (_pill != null && card == PanelSize.closed)
           Positioned.fill(child: _openCardPill(_pill!)),
@@ -1303,7 +1315,59 @@ class CenterButton extends StatelessWidget {
   );
 }
 
-/// Shown until the sprites arrive: the night sky and a soft line.
+/// While the town's pictures come in: how far they are. The first time on
+/// a cheap phone takes seconds, and an empty meadow looked broken (QA, 1.5
+/// playtest). Once everything is there it never comes back.
+class TownLoading extends StatefulWidget {
+  const TownLoading({super.key, required this.bank, required this.names});
+
+  final SpriteBank bank;
+  final Iterable<String> Function() names;
+
+  @override
+  State<TownLoading> createState() => _TownLoadingState();
+}
+
+class _TownLoadingState extends State<TownLoading> {
+  bool _done = false;
+
+  @override
+  Widget build(BuildContext context) {
+    if (_done) return const SizedBox.shrink();
+    return ListenableBuilder(
+      listenable: widget.bank,
+      builder: (context, _) {
+        final share = widget.bank.share(widget.names());
+        if (share >= 1) _done = true;
+        if (_done) return const SizedBox.shrink();
+        return Container(
+          key: const Key('town-loading'),
+          constraints: const BoxConstraints(maxWidth: 240),
+          margin: const EdgeInsets.all(24),
+          padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 12),
+          decoration: BoxDecoration(
+            color: const Color(0xE61B1842),
+            borderRadius: BorderRadius.circular(18),
+          ),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Txt(
+                'Luma is lighting the lamps…',
+                textAlign: TextAlign.center,
+                style: baloo(15, weight: 700),
+              ),
+              const SizedBox(height: 8),
+              SoftBar(value: share, height: 8),
+            ],
+          ),
+        );
+      },
+    );
+  }
+}
+
+/// A line of news in the middle of the map.
 class _BannerToast extends StatelessWidget {
   const _BannerToast({super.key, required this.text});
   final String text;

@@ -8,6 +8,7 @@ import '../../core/number_format.dart';
 import '../guide/game_guide.dart';
 import '../home/resources.dart';
 import '../home/welcome_show.dart';
+import '../screens/event_screen.dart';
 import '../widgets/common.dart';
 import '../widgets/txt.dart';
 import 'dunes/dunes_page.dart';
@@ -78,6 +79,7 @@ class IslandPage extends ConsumerWidget {
                             ),
                           ),
                         ),
+                        const FestivalButton(),
                         GuideButton(page: GuidePage.values[id.index + 1]),
                       ],
                     ),

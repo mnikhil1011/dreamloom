@@ -2,11 +2,19 @@ import 'package:dreamloom/config/balance.dart';
 import 'package:dreamloom/config/collections.dart';
 import 'package:dreamloom/config/companions.dart';
 import 'package:dreamloom/config/content.dart';
+import 'package:dreamloom/config/dunes.dart';
+import 'package:dreamloom/config/islands.dart';
 import 'package:dreamloom/config/moon_tree.dart';
+import 'package:dreamloom/config/sleepsea.dart';
+import 'package:dreamloom/config/stargarden.dart';
 import 'package:dreamloom/config/stations.dart';
 import 'package:dreamloom/config/towns.dart';
 import 'package:dreamloom/game/engine/engine.dart';
+import 'package:dreamloom/game/model/dunes_state.dart';
 import 'package:dreamloom/game/model/game_state.dart';
+import 'package:dreamloom/game/model/garden_state.dart';
+import 'package:dreamloom/game/model/islands_state.dart';
+import 'package:dreamloom/game/model/sea_state.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import '../helpers/fixtures.dart';
@@ -27,6 +35,30 @@ GameState _veteran() {
     },
     collection: {for (final d in Collections.allDreams) d.id},
     moonRanks: const {'income': 1000},
+    islands: IslandsState(
+      visited: {...IslandId.values},
+      sea: SeaState(
+        dives: 1 << 30,
+        records: 1 << 30,
+        dreams: {for (final d in Sleepsea.dreams) d.id},
+      ),
+      garden: GardenState(
+        harvests: 1 << 30,
+        starLooms: 1 << 30,
+        known: {for (var k = 0; k < 96; k++) k},
+        placed: {
+          for (final (i, c) in Stargarden.sky.indexed)
+            i: (1 << c.points.length) - 1,
+        },
+      ),
+      dunes: DunesState(
+        opened: {for (var o = 0; o < Dunes.oases.length; o++) o},
+        loads: 1 << 30,
+        contractsDone: 1 << 30,
+        finds: 1 << 30,
+        wishes: 1 << 30,
+      ),
+    ),
     companions: CompanionsState(
       levels: {for (final c in Companions.all) c.id: Companions.maxLevel},
     ),

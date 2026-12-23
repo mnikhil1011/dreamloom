@@ -1,11 +1,15 @@
 import 'dart:math' as math;
 
 import '../../config/events.dart';
+import '../../config/islands.dart';
 import '../../core/number_format.dart';
 import '../model/game_state.dart';
+import 'dunes.dart';
 import 'economy.dart';
 import 'rewards.dart';
 import 'seeded.dart';
+import 'sleepsea.dart';
+import 'stargarden.dart';
 
 /// Timed events: a mini-town of looms on the usual loom loop, earning the
 /// event's own currency. Goals pay out the moment they are reached. The
@@ -133,6 +137,50 @@ abstract final class EventRules {
     );
   }
 
+  /// Every goal also pays the money of the island that holds the festival:
+  /// about twenty minutes of what it earns. 0 in the town, and for a
+  /// player who hasn't been there.
+  static double hostGift(GameState s, EventDef e) {
+    if (!s.islands.visited.contains(e.host)) return 0;
+    return switch (e.host) {
+      IslandId.sleepsea => math.max(
+        20,
+        SeaRules.glowRate(SeaRules.of(s)) * 1200,
+      ),
+      IslandId.stargarden => math.max(20, GardenRules.dustRate(s) * 1200),
+      IslandId.dunes => math.max(20, DunesRules.bestRate(s) * 20),
+      null => 0,
+    };
+  }
+
+  static GameState _payHost(GameState s, EventDef e) {
+    final gift = hostGift(s, e);
+    if (gift <= 0) return s;
+    final i = s.islands;
+    return s.copyWith(
+      islands: switch (e.host!) {
+        IslandId.sleepsea => i.copyWith(
+          sea: i.sea.copyWith(
+            deepglow: clampValue(i.sea.deepglow + gift),
+            lifetimeGlow: clampValue(i.sea.lifetimeGlow + gift),
+          ),
+        ),
+        IslandId.stargarden => i.copyWith(
+          garden: i.garden.copyWith(
+            dust: clampValue(i.garden.dust + gift),
+            lifetimeDust: clampValue(i.garden.lifetimeDust + gift),
+          ),
+        ),
+        IslandId.dunes => i.copyWith(
+          dunes: i.dunes.copyWith(
+            sand: clampValue(i.dunes.sand + gift),
+            lifetimeSand: clampValue(i.dunes.lifetimeSand + gift),
+          ),
+        ),
+      },
+    );
+  }
+
   static GameState _reachGoals(GameState s, EventDef e) {
     var p = s.event!;
     var next = s;
@@ -144,6 +192,7 @@ abstract final class EventRules {
         goal.reward,
         Seeded.hash(Seeded.ofString(e.id), p.goalsReached),
       );
+      next = _payHost(next, e);
       p = p.copyWith(goalsReached: p.goalsReached + 1);
       next = next.copyWith(
         event: p,
