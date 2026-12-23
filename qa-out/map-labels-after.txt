@@ -1,0 +1,14 @@
+'Town map, Drag to look around, pinch to zoom' [0,0][1080,2106] false
+'Dreamlight 13\n+1/s' [32,79][566,205] true
+'0' [566,79][692,205] true
+'1\nJournal' [691,79][817,205] true
+'Friends' [817,79][943,205] true
+'6 moonlight becomes dreams, 78 dreams become dreamlight. Tap to learn more' [0,210][551,336] false
+'Settings' [943,79][1070,205] true
+'Helpers are coming! Keep the dreams flowing: earn 111 more dreamlight.\nClose' [32,1775][1049,1907] false
+'Goals, 1 waiting\nGoals' [938,1970][1064,2096] false
+'Town\nTab 1 of 5' [0,2106][216,2274] true
+'Upgrades\nTab 2 of 5' [216,2106][432,2274] true
+'Keepers\nTab 3 of 5' [432,2106][648,2274] true
+'Dawn\nTab 4 of 5' [648,2106][864,2274] true
+'Shop\nTab 5 of 5' [864,2106][1080,2274] true
