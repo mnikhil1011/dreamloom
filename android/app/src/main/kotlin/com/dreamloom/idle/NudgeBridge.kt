@@ -13,6 +13,7 @@ import android.content.Intent
 import android.content.pm.PackageManager
 import android.os.Build
 import android.util.Log
+import java.util.Calendar
 import io.flutter.plugin.common.BinaryMessenger
 import io.flutter.plugin.common.MethodChannel
 
@@ -115,10 +116,37 @@ class NudgeBridge(private val activity: Activity, messenger: BinaryMessenger) {
 class NudgeReceiver : BroadcastReceiver() {
     override fun onReceive(context: Context, intent: Intent) {
         try {
-            show(context, intent)
+            if (!waitForMorning(context, intent)) show(context, intent)
         } catch (e: Exception) {
             Log.w("DreamloomNudges", "not shown", e)
         }
+    }
+
+    /**
+     * Inexact alarms can come late: a sleeping phone holds them until it
+     * wakes. One that would show at night is set again for 08:00, so
+     * "never at night" holds. The hours match Nudges in nudges.dart.
+     */
+    private fun waitForMorning(context: Context, intent: Intent): Boolean {
+        val morning = Calendar.getInstance()
+        val hour = morning.get(Calendar.HOUR_OF_DAY)
+        if (hour in QUIET_TO until QUIET_FROM) return false
+        if (hour >= QUIET_FROM) morning.add(Calendar.DAY_OF_MONTH, 1)
+        morning.set(Calendar.HOUR_OF_DAY, QUIET_TO)
+        morning.set(Calendar.MINUTE, 0)
+        morning.set(Calendar.SECOND, 0)
+        val app = context.applicationContext
+        // The same id and target as in NudgeBridge, so a return to the game
+        // still cancels it.
+        val again = PendingIntent.getBroadcast(
+            app,
+            intent.getIntExtra("id", 0),
+            Intent(app, NudgeReceiver::class.java).putExtras(intent),
+            PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE,
+        )
+        (app.getSystemService(Context.ALARM_SERVICE) as AlarmManager)
+            .set(AlarmManager.RTC, morning.timeInMillis, again)
+        return true
     }
 
     private fun show(context: Context, intent: Intent) {
@@ -159,5 +187,7 @@ class NudgeReceiver : BroadcastReceiver() {
 
     companion object {
         private const val CHANNEL = "nudges"
+        private const val QUIET_FROM = 22
+        private const val QUIET_TO = 8
     }
 }
