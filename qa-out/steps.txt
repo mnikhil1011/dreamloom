@@ -1,0 +1,88 @@
+=== [12:01:43] API 34
+=== [12:01:44] 1. a late 1.4.1 save on 14 Jan 2027, 12:00 UTC
+Performing Streamed Install
+Success
+=== [12:02:26]   clock now Thu Jan 14 12:00:00 UTC 2027
+=== [12:02:45]   clock now Thu Jan 14 12:00:00 UTC 2027
+=== [12:03:18]   process alive
+=== [12:03:19] 2. Welcome back, then the notification question
+=== [12:03:35]   tapped 'Collect' at 307 2030
+=== [12:03:43]   tapped 'Claim ' at 540 1725
+=== [12:04:01]   ok: the question comes after Welcome back
+=== [12:04:05]   tapped 'Yes please' at 664 1436
+=== [12:04:19]   tapped 'Allow' at 540 1304
+=== [12:04:28]   tapped 'Collect' at 369 2072
+=== [12:04:37]   tapped 'Collect' at 369 2072
+=== [12:04:47]   tapped 'Collect' at 369 2072
+=== [12:04:57]   tapped 'Collect' at 369 2072
+=== [12:05:06]   tapped 'Collect' at 373 2072
+=== [12:05:17]   tapped 'Collect' at 373 2072
+=== [12:05:26]   tapped 'Collect' at 373 2072
+=== [12:05:36]   tapped 'Collect' at 369 2072
+=== [12:05:45] 3. Settings show the switches
+=== [12:05:48]   tapped 'Settings' at 789 212
+=== [12:06:01] 4. leave: what is planned
+  alarm lines: 4
+=== [12:06:06] 5. the alarms come late, at 01:00: nothing may show
+=== [12:06:06]   clock now Sat Jan 16 01:00:00 UTC 2027
+=== [12:06:31]   ok: quiet at 01:00
+=== [12:06:31] 6. by the afternoon they have come
+=== [12:06:31]   clock now Sat Jan 16 14:00:00 UTC 2027
+=== [12:06:56]   shown:                 android.text=String (Collect the dreamlight so they can get back to work.)
+                android.text=String (Three days of lanterns and rewards. Come and see!)
+                android.title=String (Lantern Festival is starting)
+                android.title=String (Your keepers’ storage is full)
+=== [12:07:02]   tapped 'keepers' at 411 719
+=== [12:07:27]   process alive
+=== [12:07:27]   ok: notifications gone in the game
+=== [12:07:36]   tapped 'Collect' at 307 2030
+=== [12:07:45]   tapped 'Claim ' at 540 1725
+=== [12:07:55]   tapped 'Collect' at 369 2072
+=== [12:08:02]   tapped 'Collect' at 370 2072
+=== [12:08:11]   tapped 'Collect' at 369 2072
+=== [12:08:20]   tapped 'Collect' at 369 2072
+=== [12:08:29]   tapped 'Collect' at 369 2072
+=== [12:08:37]   tapped 'Collect' at 369 2072
+=== [12:08:45] 7. Lantern Festival
+=== [12:08:49]   (no 'Lantern Festival')
+=== [12:08:52]   (no 'Journal')
+=== [12:08:52]   !!! no way into Lantern Festival
+=== [12:09:05]   !!! missing: Lantern Festival screen
+=== [12:10:05]   !!! never found 'Goals pay out'
+=== [12:10:16] 8. Star Shower, two weeks later
+=== [12:10:19]   clock now Sat Jan 30 14:00:00 UTC 2027
+=== [12:10:33]   process alive
+=== [12:10:47]   tapped 'Collect' at 307 2030
+=== [12:10:56]   tapped 'Claim ' at 540 1725
+=== [12:11:13]   (no 'Star Shower')
+=== [12:11:16]   (no 'Journal')
+=== [12:11:16]   !!! no way into Star Shower
+=== [12:11:29]   !!! missing: Star Shower screen
+=== [12:12:30]   !!! never found 'Goals pay out'
+=== [12:12:44] 9. Journal: missions and the weekly chest
+=== [12:12:47]   (no 'Journal')
+=== [12:12:57]   (no 'Missions')
+=== [12:13:08]   (no 'Weekly')
+=== [12:13:17]   !!! missing: the weekly chest
+=== [12:13:21] 10. rare dreams
+=== [12:13:24]   (no 'Journal')
+=== [12:13:28]   (no 'Rare dreams')
+=== [12:13:31]   (no 'dreams')
+=== [12:13:52] 11. Moon Tree ranks
+=== [12:13:55]   (no 'Journal')
+=== [12:14:36]   !!! never found 'Moon Tree'
+=== [12:14:39]   (no 'Moon Tree')
+=== [12:14:49]   (no 'Moonlit ranks')
+=== [12:14:53]   (no 'Open Moonlit ranks')
+=== [12:15:01]   (no 'Income rank')
+=== [12:15:12]   (no 'Yes')
+=== [12:15:17]   (no 'Spend')
+=== [12:15:20]   (no 'Buy')
+=== [12:15:38] 12. Dawn rank
+=== [12:15:41]   tapped 'Tab 4 of 5' at 756 2253
+=== [12:16:38]   !!! never found 'Dawn rank'
+=== [12:16:49]   tapped 'Tab 1 of 5' at 108 2253
+=== [12:16:50] 13. kill and reopen: all kept
+=== [12:17:05]   process alive
+=== [12:17:16] summary
+0
