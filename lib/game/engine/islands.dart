@@ -4,6 +4,7 @@ import '../../config/islands.dart';
 import '../../core/clock.dart';
 import '../model/game_state.dart';
 import 'economy.dart';
+import 'stargarden.dart';
 
 /// When the islands open and how the player gets there (1.6). The islands
 /// earn side by side: neither they nor the town reset each other.
@@ -30,8 +31,9 @@ abstract final class IslandRules {
       ? s.islands.sea.reached + 1
       : 0;
 
-  /// Constellations finished in the Stargarden (step 3 of 1.6).
-  static int constellations(GameState s) => 0;
+  /// Constellations finished in the Stargarden.
+  static int constellations(GameState s) =>
+      GardenRules.finishedCount(s.islands.garden);
 
   static IslandStage stage(GameState s, IslandId id, DateTime now) {
     final def = Islands.of(id);

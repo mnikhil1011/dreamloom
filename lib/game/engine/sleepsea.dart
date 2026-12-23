@@ -10,6 +10,7 @@ import 'dive.dart';
 import 'helper_cards.dart';
 import 'rewards.dart';
 import 'seeded.dart';
+import 'stargarden.dart';
 
 /// The Sleepsea's rules (1.6). It runs on the clock, not on ticks: the
 /// reef, the air and the crew are worked out for any moment, so one long
@@ -37,7 +38,9 @@ abstract final class SeaRules {
   ].length;
 
   static double reefBonus(SeaState s) =>
-      (1 + Sleepsea.dreamSetStep * dreamSets(s)) * (1 + 0.1 * s.records);
+      (1 + Sleepsea.dreamSetStep * dreamSets(s)) *
+      (1 + 0.1 * s.records) *
+      s.boost;
 
   /// Deepglow a second.
   static double glowRate(SeaState s) {
@@ -80,8 +83,13 @@ abstract final class SeaRules {
 
   /// Every live tick: the clock, and the tender's gathering.
   static GameState tick(GameState g, DateTime now) {
-    final next = advance(g, now);
-    if (!open(next) || of(next).level(SeaUpgrade.tender) == 0) return next;
+    var next = advance(g, now);
+    if (!open(next)) return next;
+    final boost = GardenRules.seaBonus(next);
+    if (of(next).boost != boost) {
+      next = _with(next, of(next).copyWith(boost: boost));
+    }
+    if (of(next).level(SeaUpgrade.tender) == 0) return next;
     return collect(next);
   }
 
@@ -283,9 +291,14 @@ abstract final class SeaRules {
   static int recordOpen(SeaState s) =>
       math.max(0, s.level(SeaUpgrade.hull) - (Sleepsea.layers.length - 1));
 
+  /// The Starlit Deep: past the Heart, by starlight.
+  static bool starlitOpen(SeaState s) =>
+      s.starlight > 0 && s.reached >= Sleepsea.layers.length - 1;
+
   static bool canDive(SeaState s, int layer) =>
       layer >= 0 &&
-      layer <= deepestLayer(s) &&
+      (layer <= deepestLayer(s) ||
+          layer == Sleepsea.starlitLayer && starlitOpen(s)) &&
       (s.tides > 0 || s.air >= Sleepsea.minAir);
 
   /// The dive's abilities; a Dawn's tide is used when the tank isn't full.
@@ -293,7 +306,8 @@ abstract final class SeaRules {
     final s = of(g);
     return diveSetup(
       s,
-      layer: layer,
+      layer: math.min(layer, Sleepsea.layers.length - 1),
+      starlit: layer == Sleepsea.starlitLayer,
       record: layer == Sleepsea.layers.length - 1 ? recordOpen(s) : 0,
       seed: Seeded.hash(g.installMs & 0x7FFFFFFF, s.dives, 1606),
       tide: usesTide(s),
@@ -363,6 +377,8 @@ abstract final class SeaRules {
             Seeded.unit(seed, i, 9) < 0.2 ? Rarity.rare : Rarity.common,
             1,
           );
+        case FindKind.seed:
+          next = GardenRules.fallingSeed(next, Seeded.hash(seed, i, 12));
         case FindKind.friend:
           final lv = s.companions[f.id] ?? 0;
           next = _with(

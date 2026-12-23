@@ -166,6 +166,7 @@ class DiveScreenState extends ConsumerState<DiveScreen>
     FindKind.card => 'A diver’s card',
     FindKind.friend => 'A new friend!',
     FindKind.whale => 'The Dream Whale hums to you',
+    FindKind.seed => 'A star seed',
   };
 
   static String findPic(SeaFind f) => switch (f.kind) {
@@ -176,6 +177,7 @@ class DiveScreenState extends ConsumerState<DiveScreen>
     FindKind.card => 'diver_0',
     FindKind.friend => f.id,
     FindKind.whale => 'sea_whale',
+    FindKind.seed => 'star_seed',
   };
 
   String _eventDone(DiveEvent e) => switch (e.kind) {
@@ -505,7 +507,7 @@ class DiveScreenState extends ConsumerState<DiveScreen>
                                 alignment: Alignment.centerLeft,
                                 child: Txt(
                                   tr('{0} · {1} m', [
-                                    tr(Sleepsea.layers[run.layer].name),
+                                    tr(run.place.name),
                                     run.metres,
                                   ]),
                                   key: const Key('dive-depth'),
@@ -710,7 +712,7 @@ class DivePainter extends CustomPainter {
     if (size.isEmpty) return;
     final rect = Offset.zero & size;
     final deep = (run.time / run.setup.tankSeconds).clamp(0.0, 1.0);
-    final layer = Sleepsea.layers[run.layer];
+    final layer = run.place;
     final below = run.layer + 1 < Sleepsea.layers.length
         ? Color(Sleepsea.layers[run.layer + 1].color)
         : Palette.skyTop;

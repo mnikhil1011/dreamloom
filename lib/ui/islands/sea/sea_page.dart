@@ -72,7 +72,9 @@ class _SeaPageState extends ConsumerState<SeaPage> {
     final deepest = ref.watch(
       gameProvider.select((m) => SeaRules.deepestLayer(SeaRules.of(m.game!))),
     );
-    final layer = math.min(_layer ?? deepest, deepest);
+    final layer = _layer == Sleepsea.starlitLayer
+        ? Sleepsea.starlitLayer
+        : math.min(_layer ?? deepest, deepest);
     return Column(
       key: const Key('sea-page'),
       children: [
@@ -367,7 +369,7 @@ class _DiveBar extends ConsumerWidget {
                 mainAxisSize: MainAxisSize.min,
                 children: [
                   Txt(
-                    tr('Dive: {0}', [tr(Sleepsea.layers[layer].name)]),
+                    tr('Dive: {0}', [tr(Sleepsea.layerAt(layer).name)]),
                     style: baloo(
                       18,
                       weight: 800,
@@ -524,6 +526,13 @@ class LayerSheet extends ConsumerWidget {
             shrinkWrap: true,
             padding: const EdgeInsets.only(right: 8, bottom: 8),
             children: [
+              if (SeaRules.starlitOpen(s))
+                _LayerTile(
+                  layer: Sleepsea.starlitLayer,
+                  selected: selected == Sleepsea.starlitLayer,
+                  record: 0,
+                  onTap: () => Navigator.of(context).pop(Sleepsea.starlitLayer),
+                ),
               for (final (i, l) in Sleepsea.layers.indexed)
                 if (i <= deepest)
                   _LayerTile(
@@ -571,8 +580,11 @@ class _LayerTile extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final l = Sleepsea.layers[layer];
-    final odds = Sleepsea.gradeOdds(layer, 0);
+    final l = Sleepsea.layerAt(layer);
+    final odds = Sleepsea.gradeOdds(
+      math.min(layer, Sleepsea.layers.length - 1),
+      0,
+    );
     return Padding(
       padding: const EdgeInsets.only(bottom: 8),
       child: Material(

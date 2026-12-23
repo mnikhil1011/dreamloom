@@ -3,6 +3,9 @@
 /// to [Islands.station], then by a ride of its own.
 library;
 
+import 'sleepsea.dart';
+import 'stargarden.dart';
+
 enum IslandId { sleepsea, stargarden, dunes }
 
 /// How close an island is to opening, in order.
@@ -127,4 +130,8 @@ abstract final class Islands {
   static bool previewUnbuilt = false;
 
   static IslandDef of(IslandId id) => all[id.index];
+
+  /// Whether [id] is the card of someone who works on an island.
+  static bool isCrew(String id) =>
+      Sleepsea.isCrew(id) || Stargarden.isGardener(id);
 }

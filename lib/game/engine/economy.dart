@@ -8,6 +8,7 @@ import 'helper_cards.dart';
 import 'lucid_moments.dart';
 import 'perks.dart';
 import 'sleepsea.dart';
+import 'stargarden.dart';
 import 'pipeline.dart';
 import 'town_rules.dart';
 
@@ -113,7 +114,7 @@ abstract final class Economy {
     m *= inviteMultiplier(s.invite.friendsRewarded);
     m *= Perks.value(s, PerkEffect.incomeMult);
     m *= Perks.value(s, PerkEffect.townIncomeMult, param: s.town);
-    m *= SeaRules.townBonus(s);
+    m *= SeaRules.townBonus(s) * GardenRules.townBonus(s);
     if (boosted) m *= Balance.boostMultiplier;
     return m;
   }

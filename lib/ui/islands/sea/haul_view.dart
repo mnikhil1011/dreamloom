@@ -6,6 +6,7 @@ import 'package:material_ui/material_ui.dart';
 import '../../../app/game_controller.dart';
 import '../../../app/theme.dart';
 import '../../../config/sleepsea.dart';
+import '../../../config/stargarden.dart';
 import '../../../core/number_format.dart';
 import '../../../game/engine/sea_haul.dart';
 import '../../../game/engine/sleepsea.dart';
@@ -118,6 +119,11 @@ class HaulDialog extends ConsumerWidget {
               line(
                 IslandPic('diver_${Sleepsea.crew.indexOf(c)}', height: 44),
                 tr('A card for {0}', [c.name]),
+              ),
+            for (final k in haul.seeds)
+              line(
+                const IslandPic('star_seed', height: 36),
+                tr('A seed: {0}', [tr(Stargarden.nameOf(k))]),
               ),
             if (haul.whales > 0)
               line(

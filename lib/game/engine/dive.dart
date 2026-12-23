@@ -5,7 +5,7 @@ import '../model/sea_state.dart';
 import 'seeded.dart';
 
 /// What a find turns out to be.
-enum FindKind { pearl, glow, dream, page, card, friend, whale }
+enum FindKind { pearl, glow, dream, page, card, friend, whale, seed }
 
 /// Something brought up (or waiting to be): [value] is the pearl's grade;
 /// [id] names the dream, story or companion.
@@ -66,6 +66,7 @@ class DiveSetup {
     required this.luck,
     required this.seed,
     this.tide = false,
+    this.starlit = false,
     this.first = false,
     this.friends = const [],
     this.dreams = const {},
@@ -88,6 +89,9 @@ class DiveSetup {
 
   /// Paid for by a Dawn's tide, not by the tank.
   final bool tide;
+
+  /// In the Starlit Deep, past the Sleeping Heart.
+  final bool starlit;
 
   /// The very first dive: a sunken dream lies close by.
   final bool first;
@@ -159,9 +163,13 @@ class DiveRun {
           Sleepsea.recordMetres * (setup.record - 1) +
           (Sleepsea.recordMetres * _progress).round();
     }
-    final l = Sleepsea.layers[layer];
+    final l = place;
     return l.from + ((l.to - l.from) * _progress).round();
   }
+
+  /// The layer it is in now.
+  SeaLayer get place =>
+      setup.starlit ? Sleepsea.starlit : Sleepsea.layers[layer];
 
   double get _progress => (time / setup.tankSeconds).clamp(0.0, 1.0);
 
@@ -326,6 +334,9 @@ class DiveRun {
     }
     final r = Seeded.unit(s, i, 3);
     if (r < 0.10) return const SeaFind(FindKind.glow);
+    if (setup.starlit && r < 0.10 + Sleepsea.starlitSeeds) {
+      return const SeaFind(FindKind.seed);
+    }
     if (r > 0.965) {
       final open = [
         for (final d in Sleepsea.dreams)
@@ -422,6 +433,7 @@ DiveSetup diveSetup(
   required int layer,
   required int seed,
   required bool tide,
+  bool starlit = false,
   int record = 0,
 }) {
   int lv(SeaUpgrade u) => s.level(u);
@@ -436,7 +448,9 @@ DiveSetup diveSetup(
     record: record,
     tankSeconds: tank,
     startAir: tide ? tank : tank * s.air,
-    sight: Sleepsea.sight(lv(SeaUpgrade.lamp)) * friend(1),
+    sight:
+        Sleepsea.sight(lv(SeaUpgrade.lamp)) * friend(1) +
+        Sleepsea.starlightSight * s.starlight,
     pingReach: Sleepsea.pingReach(lv(SeaUpgrade.sonar)),
     pingSeconds: Sleepsea.pingSeconds(lv(SeaUpgrade.sonar)),
     clawSeconds: Sleepsea.clawSeconds(lv(SeaUpgrade.claw)),
@@ -444,9 +458,11 @@ DiveSetup diveSetup(
     luck:
         Sleepsea.lampLuck(lv(SeaUpgrade.lamp)) +
         (friend(2) - 1) +
+        Sleepsea.starlightLuck * s.starlight +
         math.min(0.8, record * 0.04),
     seed: seed,
     tide: tide,
+    starlit: starlit,
     first: s.dives == 0,
     friends: _friendsDue(s, layer, seed),
     dreams: s.dreams,

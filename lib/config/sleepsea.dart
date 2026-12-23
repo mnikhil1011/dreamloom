@@ -171,6 +171,28 @@ abstract final class Sleepsea {
     ),
   ];
 
+  /// Past the Sleeping Heart, once starlight shines from the Bell's lamp:
+  /// star seeds drift between the finest pearls. It is dived to as layer
+  /// [starlitLayer], and counts as the Heart in everything else.
+  static const SeaLayer starlit = SeaLayer(
+    name: 'The Starlit Deep',
+    from: 6500,
+    to: 7500,
+    what: 'Where falling stars come to rest. Star seeds drift here',
+    color: 0xFF3A2E86,
+  );
+  static const int starlitLayer = 6;
+  static const double starlitSeeds = 0.16;
+
+  static SeaLayer layerAt(int i) => i == starlitLayer ? starlit : layers[i];
+
+  static const int starlightMax = 5;
+
+  /// Starfruit for the next level; each lights up more and adds luck.
+  static int starlightCost(int level) => (40 * math.pow(2.4, level)).round();
+  static const double starlightSight = 0.05;
+  static const double starlightLuck = 0.15;
+
   /// Below the last layer every hull level is a Deep Record this many
   /// metres further down.
   static const int recordMetres = 500;

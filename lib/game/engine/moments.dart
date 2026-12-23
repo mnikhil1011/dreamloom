@@ -12,6 +12,7 @@ import 'minigames.dart';
 import 'pipeline.dart';
 import 'rewards.dart';
 import 'seeded.dart';
+import 'stargarden.dart';
 import 'unlocks.dart';
 
 /// A moment on the map, for the UI: the engine's own map moments plus
@@ -358,6 +359,8 @@ abstract final class MomentRules {
             math.max(0, next.station(StationId.boulevard).level - 1);
     switch (m.kind) {
       case MomentKind.fallingStar:
+        // It leaves a seed behind for whoever has a garden to plant it in.
+        next = GardenRules.fallingSeed(next, ms ~/ 1000);
         final burst = Pipeline.wellRate(next) * Moments.starSeconds;
         final cap = Pipeline.wellCap(next);
         final well = next.well;

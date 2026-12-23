@@ -63,6 +63,8 @@ class SeaState {
     this.inlay = 0,
     this.goal = 0,
     this.whales = 0,
+    this.boost = 1,
+    this.starlight = 0,
   });
 
   static const List<int> _none = [0, 0, 0, 0, 0, 0];
@@ -117,6 +119,12 @@ class SeaState {
   /// Dream Whales greeted.
   final int whales;
 
+  /// What the other islands add to the reef, as of the last tick.
+  final double boost;
+
+  /// Starlight in the Bell's lamp, bought with the Stargarden's starfruit.
+  final int starlight;
+
   int level(SeaUpgrade u) => levels[u] ?? 0;
   int get plantedCount => planted.fold(0, (a, b) => a + b);
   int get bagCount => pearls.fold(0, (a, b) => a + b);
@@ -143,6 +151,8 @@ class SeaState {
     double? inlay,
     int? goal,
     int? whales,
+    double? boost,
+    int? starlight,
   }) => SeaState(
     lastMs: lastMs ?? this.lastMs,
     deepglow: deepglow ?? this.deepglow,
@@ -165,6 +175,8 @@ class SeaState {
     inlay: inlay ?? this.inlay,
     goal: goal ?? this.goal,
     whales: whales ?? this.whales,
+    boost: boost ?? this.boost,
+    starlight: starlight ?? this.starlight,
   );
 
   @override
@@ -205,6 +217,8 @@ class SeaState {
     'inlay': inlay,
     'goal': goal,
     'whales': whales,
+    'boost': boost,
+    'starlight': starlight,
   };
 
   /// Anything damaged or out of range falls back to a safe value.
@@ -269,6 +283,8 @@ class SeaState {
       inlay: readAmount(json['inlay']),
       goal: readCount(json['goal']),
       whales: readCount(json['whales']),
+      boost: readDouble(json['boost'], 1).clamp(1.0, 1000.0),
+      starlight: readIntIn(json['starlight'], 0, Sleepsea.starlightMax),
     );
   }
 }

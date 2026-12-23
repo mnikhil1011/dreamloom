@@ -30,6 +30,7 @@ import 'rare_dreams.dart';
 import 'rewards.dart';
 import 'seeded.dart';
 import 'sleepsea.dart';
+import 'stargarden.dart';
 import 'stations.dart';
 import 'town_rules.dart';
 import 'unlocks.dart';
@@ -228,7 +229,7 @@ abstract final class Engine {
       loomSeconds: flow.loomSeconds,
     );
     next = EventRules.tick(next, dt, now);
-    next = SeaRules.tick(next, now);
+    next = GardenRules.advance(SeaRules.tick(next, now), now);
     return _checkTutorial(next, now);
   }
 
@@ -677,8 +678,11 @@ abstract final class Engine {
     if (w != null) {
       next = next.withStation(StationId.well, next.well.copyWith(stock: w));
     }
-    return SeaRules.advance(
-      StationRules.finishResearch(UnlockRules.update(next), now),
+    return GardenRules.advance(
+      SeaRules.advance(
+        StationRules.finishResearch(UnlockRules.update(next), now),
+        now,
+      ),
       now,
     );
   }
