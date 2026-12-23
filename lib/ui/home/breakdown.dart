@@ -26,7 +26,8 @@ class Factor {
   /// The first line: an amount, not a multiplier.
   final bool start;
 
-  String get text => start ? formatNumber(value) : 'x${factorText(value)}';
+  /// Small amounts keep two decimals (1.5 a second is not "1").
+  String get text => '${start ? '' : 'x'}${factorText(value)}';
 
   static String factorText(double v) => v >= 100
       ? formatNumber(v)
@@ -46,6 +47,8 @@ class Breakdown {
   final String unit;
   final double total;
   final List<Factor> factors;
+
+  String get totalText => Factor.factorText(total);
 
   double get product => factors.fold(1, (a, f) => a * f.value);
 
@@ -246,7 +249,7 @@ class BreakdownSheet extends ConsumerWidget {
             children: [
               Expanded(child: Text('Together', style: baloo(16, weight: 800))),
               Text(
-                '${formatNumber(b.total)} ${b.unit}',
+                '${b.totalText} ${b.unit}',
                 key: const Key('breakdown-total'),
                 style: baloo(16, weight: 800, color: Palette.moonGold).tabular,
               ),
