@@ -710,7 +710,7 @@ They are in docs/screens14/; docs/screens13/ stays as the "before". To regenerat
 It is numbered 1.4.1 (versionCode 10401) because Android only installs an update over 1.4 when its version code is higher.
 
 - **First loom helper (finding 32):** unlocks at 130 dreamlight earned (was 300) and Pip costs 18x the first loom's price, 90 dreamlight (was 200x, 1,000). The other seven helpers keep 200x. Pip is the tutorial's guided first hire.
-- **Well-keeper:** now comes second: 200 earned (was 150), cost 40 (was 100).
+- **Well-keeper:** now comes second: 180 earned (was 150), cost 40 (was 100).
 - **The quiet stretch from minute 15:** Market Square opens at 3e6 earned (was 1e7) and Stargazing Hill at 1e8 (was 1.5e8). The Request Board stays at 3e7.
 - Measured in QA's scripted run (test/qa/playtest_capture_test.dart, which now fails if these slip):
 
