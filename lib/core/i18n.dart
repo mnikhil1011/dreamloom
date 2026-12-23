@@ -5,9 +5,9 @@
 /// it complete, and a test checks it). A translation is a copy of that
 /// file with the right-hand sides translated; {0}, {1}... stand for the
 /// numbers and names the game fills in, in any order.
+///
+/// Plain Dart, because the game engine and the tools use it too.
 library;
-
-import 'package:flutter/foundation.dart';
 
 abstract final class I18n {
   /// Languages the game ships, by code. A new one needs its file in
@@ -21,8 +21,8 @@ abstract final class I18n {
 
   static String get language => _language;
 
-  /// Bumped when the language changes, so the app redraws.
-  static final ValueNotifier<int> changes = ValueNotifier(0);
+  /// Called when the language changes, so the app redraws.
+  static final Set<void Function()> listeners = {};
 
   /// A name inside a sentence, also when the sentence wants it in lower
   /// case ("flying dreams").
@@ -46,12 +46,18 @@ abstract final class I18n {
   static Map<String, String> _lower = const {};
 
   static void use(String language, Map<String, String> table) {
-    if (language == _language && mapEquals(table, _table)) return;
+    if (language == _language && _same(table)) return;
     _language = language;
     _table = table;
     _lower = {for (final e in table.entries) e.key.toLowerCase(): e.value};
-    changes.value++;
+    for (final l in listeners.toList()) {
+      l();
+    }
   }
+
+  static bool _same(Map<String, String> table) =>
+      table.length == _table.length &&
+      table.entries.every((e) => _table[e.key] == e.value);
 
   /// The language to use: the player's [choice] ('' follows the phone),
   /// else the first of the phone's [phone] languages the game has, else

@@ -82,12 +82,12 @@ class _LanguageHostState extends ConsumerState<LanguageHost> {
   @override
   void initState() {
     super.initState();
-    I18n.changes.addListener(_redraw);
+    I18n.listeners.add(_redraw);
   }
 
   @override
   void dispose() {
-    I18n.changes.removeListener(_redraw);
+    I18n.listeners.remove(_redraw);
     super.dispose();
   }
 

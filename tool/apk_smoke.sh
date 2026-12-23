@@ -12,12 +12,27 @@ OUT="${2:-smoke-out}"
 PKG=com.dreamloom.idle
 mkdir -p "$OUT"
 
+# adb waits forever for an emulator that froze or died, so every call has a
+# limit.
+ADB=$(command -v adb)
+adb() { timeout 180 "$ADB" "$@"; }
+LOGPID=
+
 fail() {
   echo "SMOKE FAIL: $*"
-  adb logcat -d > "$OUT/logcat.txt" 2>/dev/null || true
-  adb exec-out screencap -p > "$OUT/screen.png" 2>/dev/null || true
+  local state
+  state=$(timeout 15 "$ADB" get-state 2>&1)
+  echo "Device state: $state"
+  timeout 15 "$ADB" exec-out screencap -p > "$OUT/screen.png" 2>/dev/null || true
+  [ -n "$LOGPID" ] && kill "$LOGPID" 2>/dev/null
   echo "---- crash lines ----"
   grep -E "FATAL|AndroidRuntime|ANR in|Force finishing|Unhandled Exception|E/flutter|DartVM|libc  " "$OUT/logcat.txt" | head -80
+  echo "---- the game's last lines ----"
+  grep -iE "flutter|impeller|dreamloom|lowmemory|lmkd|vulkan|gralloc" "$OUT/logcat.txt" | tail -40
+  echo "---- last lines ----"
+  tail -40 "$OUT/logcat.txt"
+  echo "---- host ----"
+  free -m; pgrep -af qemu | cut -c1-120; sudo dmesg 2>/dev/null | grep -iE "out of memory|killed process|segfault" | tail -5
   exit 1
 }
 
@@ -32,6 +47,9 @@ our_crash() {
 adb uninstall "$PKG" >/dev/null 2>&1 || true
 adb install -r "$APK" || fail "install failed"
 adb logcat -c
+# Saved live, so the log survives the emulator itself dying.
+"$ADB" logcat > "$OUT/logcat.txt" 2>/dev/null &
+LOGPID=$!
 # Cold start, as when the icon is tapped.
 adb shell am force-stop "$PKG"
 adb shell am start -W -n "$PKG/.MainActivity" \
@@ -42,9 +60,10 @@ ready=0
 for i in $(seq 1 45); do
   sleep 2
   if ! adb shell pidof "$PKG" >/dev/null 2>&1; then
-    fail "the app process died ${i}x2 s after launch"
+    [ "$(timeout 15 "$ADB" get-state 2>/dev/null)" = device ] ||
+      fail "the emulator stopped answering, check $i after launch"
+    fail "the app process died, check $i after launch"
   fi
-  adb logcat -d > "$OUT/logcat.txt"
   if our_crash "$OUT/logcat.txt"; then
     fail "crash or ANR in logcat"
   fi
@@ -62,7 +81,8 @@ done
 # Stay a little longer: a crash a few seconds in counts too.
 sleep 10
 adb shell pidof "$PKG" >/dev/null 2>&1 || fail "the app died after showing the town"
-adb logcat -d > "$OUT/logcat.txt"
+sleep 1
+kill "$LOGPID" 2>/dev/null
 if our_crash "$OUT/logcat.txt"; then
   fail "crash or ANR in logcat"
 fi
