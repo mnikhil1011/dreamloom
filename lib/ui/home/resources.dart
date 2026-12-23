@@ -215,7 +215,8 @@ class FlowStrip extends ConsumerWidget {
     Widget part(Resource r, [double? amount]) => Row(
       mainAxisSize: MainAxisSize.min,
       children: [
-        Icon(r.iconData, size: 17, color: r.color),
+        // The same picture as everywhere else (the counter right above).
+        r.iconWidget(size: 17),
         if (amount != null) ...[
           const SizedBox(width: 3),
           Text(

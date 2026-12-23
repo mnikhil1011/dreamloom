@@ -57,7 +57,7 @@ void main() {
     expect(action, findsNothing);
     await h.settle(tester);
     expect(find.byType(CircularProgressIndicator), findsNothing);
-    expect(find.text("Couldn't reach the cloud. Try later."), findsOneWidget);
+    expect(find.text('Couldn’t reach the cloud. Check your internet, then try again.'), findsOneWidget);
     expect(action, findsOneWidget);
     expect(cloud.interactiveSignIns, 1);
     expect(tester.takeException(), isNull);

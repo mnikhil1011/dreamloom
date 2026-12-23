@@ -1534,11 +1534,19 @@ class EdgeArrows extends ConsumerWidget {
       size.height - clear.bottom,
     );
     if (box.width <= 0 || box.height <= 0) return out;
+    // In view is in view, also right next to the bars: only the arrows
+    // themselves keep [clear] of them.
+    final seen = Rect.fromLTRB(
+      0,
+      math.min(100, clear.top),
+      size.width,
+      size.height - (home.selected == null ? 90 : clear.bottom),
+    );
     for (final s in town.scene.sprites) {
       final fx = s.fx;
       if (fx == null || fx.ready == ReadyKind.none || s.silhouette) continue;
       final p = home.camera.toScreen(WorldPoint(s.pos.x, s.pos.z, 0.5));
-      if (box.contains(p)) continue;
+      if (box.contains(p) || seen.contains(p)) continue;
       out.add((
         Offset(
           p.dx.clamp(box.left, box.right),
@@ -1559,7 +1567,7 @@ class EdgeArrows extends ConsumerWidget {
     ref.watch(gameProvider.select((m) => m.game));
     return LayoutBuilder(
       builder: (context, box) => ListenableBuilder(
-        listenable: home.camera,
+        listenable: Listenable.merge([home, home.camera]),
         builder: (context, _) {
           final list = arrows(town, home, box.biggest, clear);
           return Stack(
