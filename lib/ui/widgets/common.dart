@@ -2,6 +2,7 @@ import 'package:flutter_svg/flutter_svg.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../app/theme.dart';
+import '../home/resources.dart';
 import 'ui_zoom.dart';
 
 /// An SVG from assets/svg/. An unknown name (a loom added to the config
@@ -341,26 +342,33 @@ class BuyButton extends StatelessWidget {
       ),
     };
     final what = semanticLabel ?? label;
-    return PopButton(
-      semanticLabel: '${what.isEmpty ? '' : '$what: '}$line',
-      minWidth: minWidth,
-      maxWidth: maxWidth,
-      color: color,
-      onPressed: ready ? onBuy : null,
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          if (label.isNotEmpty)
-            Text(label, style: baloo(14, weight: 800, color: ink)),
-          Row(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              mark,
-              const SizedBox(width: 3),
-              Text(line, style: baloo(12.5, weight: 700, color: ink)),
-            ],
-          ),
-        ],
+    // Press and hold a price: what is this, and how do I get it?
+    final res = Resource.values.where((r) => r.icon == icon).firstOrNull;
+    return GestureDetector(
+      onLongPress: res == null || st == BuyState.done
+          ? null
+          : () => ResourceSheet.open(context, res),
+      child: PopButton(
+        semanticLabel: '${what.isEmpty ? '' : '$what: '}$line',
+        minWidth: minWidth,
+        maxWidth: maxWidth,
+        color: color,
+        onPressed: ready ? onBuy : null,
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            if (label.isNotEmpty)
+              Text(label, style: baloo(14, weight: 800, color: ink)),
+            Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                mark,
+                const SizedBox(width: 3),
+                Text(line, style: baloo(12.5, weight: 700, color: ink)),
+              ],
+            ),
+          ],
+        ),
       ),
     );
   }

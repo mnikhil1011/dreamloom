@@ -1,0 +1,269 @@
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:material_ui/material_ui.dart';
+
+import '../../app/game_controller.dart';
+import '../../app/theme.dart';
+import '../../config/balance.dart';
+import '../../config/moon_tree.dart';
+import '../../config/stations.dart';
+import '../../core/number_format.dart';
+import '../../game/engine/economy.dart';
+import '../../game/engine/engine.dart';
+import '../../game/model/game_state.dart';
+import '../widgets/common.dart';
+import 'resources.dart';
+import 'station_cards.dart';
+
+/// One line of "where does this number come from" (1.5): a start value,
+/// then things that multiply it.
+@immutable
+class Factor {
+  const Factor(this.label, this.value, {this.start = false});
+
+  final String label;
+  final double value;
+
+  /// The first line: an amount, not a multiplier.
+  final bool start;
+
+  String get text => start ? formatNumber(value) : 'x${factorText(value)}';
+
+  static String factorText(double v) => v >= 100
+      ? formatNumber(v)
+      : v.toStringAsFixed(2).replaceFirst(RegExp(r'\.?0+$'), '');
+}
+
+/// A number and the factors that multiply up to it.
+class Breakdown {
+  Breakdown(this.title, this.unit, this.total, List<Factor> all)
+    : factors = [
+        // Lines that change nothing are left out.
+        for (final f in all)
+          if (f.start || (f.value - 1).abs() > 1e-9) f,
+      ];
+
+  final String title;
+  final String unit;
+  final double total;
+  final List<Factor> factors;
+
+  double get product => factors.fold(1, (a, f) => a * f.value);
+
+  static List<Factor> _now(GameState g, StationId id, int ms) => [
+    Factor(
+      skillName(id),
+      Pipeline.skillActive(g, id, ms) ? Pipeline.skillMultiplier(g) : 1,
+    ),
+    Factor(
+      'Lantern',
+      Pipeline.lanternActive(g, id, ms) ? Stations.lanternMultiplier : 1,
+    ),
+  ];
+
+  /// What a station makes a second, from its base up.
+  static Breakdown? station(GameState g, StationRef r, DateTime now) {
+    final ms = now.millisecondsSinceEpoch;
+    final rates = Engine.stationRates(g, now);
+    switch (r.station) {
+      case StationId.well:
+        final level = Pipeline.wellLevel(g);
+        final base = Stations.wellBaseRate * Pipeline.townScale(g);
+        final atLevel =
+            Pipeline.wellRate(g) /
+            base /
+            Pipeline.tierMultiplier(level) /
+            Pipeline.keeperMultiplier(g.well) /
+            Perks.value(g, PerkEffect.wellRateMult);
+        return Breakdown('Moon Well', 'moonlight/s', rates.well, [
+          Factor('A new well', base, start: true),
+          Factor('Level $level', atLevel),
+          Factor('Building look', Pipeline.tierMultiplier(level)),
+          Factor('Keeper training', Pipeline.keeperMultiplier(g.well)),
+          Factor('Moon Tree', Perks.value(g, PerkEffect.wellRateMult)),
+          ..._now(g, StationId.well, ms),
+          Factor('Mist', Pipeline.slowFactor(g, ms, id: StationId.well)),
+        ]);
+      case StationId.looms:
+        final l = g.looms[r.loom];
+        if (!l.owned) return null;
+        final def = Engine.loomDef(g, r.loom);
+        final m = Economy.milestoneEffect(def, l.level);
+        final card = HelperCards.multiplier(g, def.id);
+        final wind = TownRules.windMultiplier(g, r.loom);
+        return Breakdown(def.title, 'dreams/s', rates.looms[r.loom], [
+          Factor('Level 1', def.output / def.cycleSeconds, start: true),
+          Factor('Level ${l.level}', l.level.toDouble()),
+          Factor(
+            'Milestones: faster spins',
+            def.cycleSeconds / m.cycle * m.multiplier,
+          ),
+          Factor(
+            'Boosts from Upgrades',
+            _pow(Balance.loomUpgradeMultiplier, l.upgrades),
+          ),
+          Factor('${def.helperName}’s card', card),
+          Factor('Wind from the neighbours', wind),
+          Factor(
+            'Spun by hand (Moon Tree)',
+            l.hasHelper ? 1 : Perks.value(g, PerkEffect.manualMult),
+          ),
+          Factor('Moon Tree', Perks.value(g, PerkEffect.loomSpinMult)),
+          ..._now(g, StationId.looms, ms),
+          Factor('Jammed', Pipeline.slowFactor(g, ms, loom: r.loom)),
+        ]);
+      case StationId.post:
+        if (!Pipeline.postOpen(g)) return null;
+        final per = Pipeline.roundLoad(g) / Pipeline.tripSeconds(g);
+        final level = Pipeline.postLevel(g);
+        final one =
+            Stations.postBaseLoad *
+            Pipeline.townScale(g) /
+            Stations.postTripSeconds;
+        final speed = 1 + Stations.speedStep * g.post.speed;
+        final rest =
+            Pipeline.tierMultiplier(level) *
+            Pipeline.keeperMultiplier(g.post) *
+            Pipeline.carriers(g) *
+            speed;
+        return Breakdown(stationName(g, r), 'dreams/s delivered', rates.post, [
+          Factor('One new carrier', one, start: true),
+          Factor('Level $level and the Moon Tree', per / one / rest),
+          Factor('Building look', Pipeline.tierMultiplier(level)),
+          Factor('Keeper training', Pipeline.keeperMultiplier(g.post)),
+          Factor(
+            '${Pipeline.carriers(g)} carriers',
+            Pipeline.carriers(g).toDouble(),
+          ),
+          Factor('Comfier slippers', speed),
+          ..._now(g, StationId.post, ms),
+          Factor('Mist', Pipeline.slowFactor(g, ms, id: StationId.post)),
+          Factor('Wind', Pipeline.windAt(g, ms)),
+          Factor(
+            'Bottler',
+            Pipeline.lineRunning(g, ms) ? Pipeline.bottle(g) : 1,
+          ),
+        ]);
+      default:
+        return null;
+    }
+  }
+
+  /// What the town earns a second: the slowest step's flow, then every
+  /// multiplier on it. [byHand] as if every station were kept busy.
+  static Breakdown income(GameState g, DateTime now, {required bool byHand}) {
+    final ms = now.millisecondsSinceEpoch;
+    final rates = Engine.stationRates(g, now, automatedOnly: !byHand);
+    double perk(PerkEffect e, {int? param}) =>
+        param == null ? Perks.value(g, e) : Perks.value(g, e, param: param);
+    return Breakdown(
+      byHand ? 'Dreamlight, with steady taps' : 'Dreamlight a second',
+      'dreamlight/s',
+      rates.income,
+      [
+        Factor('Dreams delivered a second', rates.flow, start: true),
+        Factor(
+          '${formatNumber(g.moonstones.toDouble())} moonstones',
+          1 + Economy.moonstoneBonus(g) * g.moonstones,
+        ),
+        Factor(
+          'Research and workshops',
+          _pow(Balance.globalUpgradeMultiplier, g.globalUpgrades),
+        ),
+        Factor('Golden loom', g.goldenLoom ? Balance.goldenLoomMultiplier : 1),
+        Factor('Friends', Economy.inviteMultiplier(g.invite.friendsRewarded)),
+        Factor(
+          'Moon Tree',
+          perk(PerkEffect.incomeMult) *
+              perk(PerkEffect.townIncomeMult, param: g.town),
+        ),
+        Factor('2x boost', ms < g.boostEndMs ? Balance.boostMultiplier : 1),
+        Factor('This moment', Economy.timeMultiplier(g, now)),
+        Factor(
+          'Polisher',
+          Pipeline.lineRunning(g, ms) ? Pipeline.polish(g) : 1,
+        ),
+        Factor('Market prices', Pipeline.marketFactor(g, ms)),
+      ],
+    );
+  }
+
+  static double _pow(double base, int n) {
+    var v = 1.0;
+    for (var i = 0; i < n; i++) {
+      v *= base;
+    }
+    return v;
+  }
+}
+
+/// "Where does this come from?" in a sheet, from a long press on a stat.
+class BreakdownSheet extends ConsumerWidget {
+  const BreakdownSheet({super.key, required this.of, this.resource});
+
+  final Breakdown? Function(GameState g, DateTime now) of;
+
+  /// Its resource, explained one tap further.
+  final Resource? resource;
+
+  static Future<void> open(
+    BuildContext context,
+    Breakdown? Function(GameState g, DateTime now) of, {
+    Resource? resource,
+  }) => showGameSheet<void>(
+    context,
+    (_) => BreakdownSheet(of: of, resource: resource),
+  );
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final g = ref.watch(gameProvider.select((m) => m.game!));
+    final b = of(g, ref.read(gameProvider.notifier).now);
+    if (b == null) return const SheetTitle('Nothing here yet');
+    return ListView(
+      key: const Key('breakdown'),
+      shrinkWrap: true,
+      children: [
+        SheetTitle(b.title),
+        Text(
+          'Where this number comes from:',
+          style: baloo(14, color: Palette.textDim),
+        ),
+        const SizedBox(height: 8),
+        for (final f in b.factors)
+          Padding(
+            padding: const EdgeInsets.fromLTRB(0, 4, 8, 4),
+            child: Row(
+              children: [
+                Expanded(child: Text(f.label, style: baloo(15))),
+                Text(f.text, style: baloo(15, weight: 700).tabular),
+              ],
+            ),
+          ),
+        const Divider(),
+        Padding(
+          padding: const EdgeInsets.only(right: 8),
+          child: Row(
+            children: [
+              Expanded(child: Text('Together', style: baloo(16, weight: 800))),
+              Text(
+                '${formatNumber(b.total)} ${b.unit}',
+                key: const Key('breakdown-total'),
+                style: baloo(16, weight: 800, color: Palette.moonGold).tabular,
+              ),
+            ],
+          ),
+        ),
+        if (resource != null)
+          Align(
+            alignment: Alignment.centerLeft,
+            child: TextButton.icon(
+              key: const Key('breakdown-resource'),
+              onPressed: () => ResourceSheet.open(context, resource!),
+              icon: resource!.iconWidget(),
+              label: Text('What is ${resource!.title.toLowerCase()}?'),
+            ),
+          ),
+      ],
+    );
+  }
+}

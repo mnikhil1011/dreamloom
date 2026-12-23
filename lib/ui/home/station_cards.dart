@@ -13,7 +13,9 @@ import '../../game/model/game_state.dart';
 import '../screens/cards_sheet.dart';
 import '../widgets/commission_card.dart';
 import '../widgets/common.dart';
+import 'breakdown.dart';
 import 'minigame_entry.dart';
+import 'resources.dart';
 
 /// What the station panel shows: a station, one loom, or the Request
 /// Board.
@@ -288,6 +290,8 @@ class StationCard extends ConsumerWidget {
       _Stat(
         'Draws ${formatNumber(rates.well)} moonlight/s',
         'Bucket ${formatNumber(w.stock)} / ${formatNumber(cap)}',
+        of: selected,
+        resource: Resource.moonlight,
       ),
       SoftBar(value: cap <= 0 ? 0 : (w.stock / cap).clamp(0.0, 1.0)),
       const SizedBox(height: 6),
@@ -371,6 +375,8 @@ class StationCard extends ConsumerWidget {
         l.hasHelper
             ? '${def.helperName} spins it for you'
             : (l.running ? 'Spinning…' : 'Tap the loom to spin'),
+        of: selected,
+        resource: Resource.dreams,
       ),
       if (l.running && !l.hasHelper) SoftBar(value: l.progress.clamp(0, 1)),
       const SizedBox(height: 6),
@@ -503,6 +509,8 @@ class StationCard extends ConsumerWidget {
       _Stat(
         'Delivers ${formatNumber(rates.post)} dreams/s',
         'Porches ${formatNumber(g.porch)} waiting · ${Pipeline.carriers(g)} carriers',
+        of: selected,
+        resource: Resource.dreamlight,
       ),
       const SizedBox(height: 6),
       _bottleneck(g, rates, StationId.post),
@@ -1108,18 +1116,66 @@ class _BuyRow extends StatelessWidget {
 }
 
 class _Stat extends StatelessWidget {
-  const _Stat(this.main, this.sub);
+  const _Stat(this.main, this.sub, {this.of, this.resource});
   final String main;
   final String sub;
 
+  /// The station whose rate this is: a tap or a long press shows where
+  /// the number comes from.
+  final StationRef? of;
+  final Resource? resource;
+
   @override
-  Widget build(BuildContext context) => Padding(
+  Widget build(BuildContext context) {
+    final r = of;
+    if (r == null) return _text(false);
+    void open() => BreakdownSheet.open(
+      context,
+      (g, now) => Breakdown.station(g, r, now),
+      resource: resource,
+    );
+    return Semantics(
+      container: true,
+      button: true,
+      hint: 'Shows where this number comes from',
+      child: InkWell(
+        key: const Key('card-stat'),
+        borderRadius: BorderRadius.circular(10),
+        onTap: open,
+        onLongPress: open,
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(minHeight: 48),
+          child: _text(true),
+        ),
+      ),
+    );
+  }
+
+  Widget _text(bool info) => Padding(
     padding: const EdgeInsets.only(bottom: 4),
     child: Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Text(main, key: const Key('card-rate'), style: baloo(15, weight: 700)),
-        Text(sub, style: baloo(12, color: Palette.textDim)),
+        Row(
+          children: [
+            Flexible(
+              child: Text(
+                main,
+                key: const Key('card-rate'),
+                style: baloo(15, weight: 700).tabular,
+              ),
+            ),
+            if (info) ...[
+              const SizedBox(width: 6),
+              const Icon(
+                Icons.info_outline_rounded,
+                size: 16,
+                color: Palette.textDim,
+              ),
+            ],
+          ],
+        ),
+        Text(sub, style: baloo(14, color: Palette.textDim)),
       ],
     ),
   );

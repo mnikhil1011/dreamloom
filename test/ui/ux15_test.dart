@@ -7,6 +7,7 @@ import 'package:dreamloom/app/theme.dart';
 import 'package:dreamloom/config/stations.dart';
 import 'package:dreamloom/game/engine/engine.dart';
 import 'package:dreamloom/game/model/game_state.dart';
+import 'package:dreamloom/ui/home/breakdown.dart';
 import 'package:dreamloom/ui/home/resources.dart';
 import 'package:dreamloom/ui/home/station_cards.dart';
 import 'package:dreamloom/ui/widgets/common.dart';
@@ -291,6 +292,52 @@ void main() {
       expect(h.container.read(gameProvider).tab, 1);
       expect(key('up-0'), findsOneWidget);
       expect(key('boost-focus-clear'), findsOneWidget);
+    });
+  });
+
+  group('U4: every number says where it comes from', () {
+    test('the factors multiply up to the number shown', () {
+      for (final minutes in [3, 12, 40]) {
+        final g = playedFor(Duration(minutes: minutes)).copyWith(
+          moonstones: 7,
+          boostEndMs: appStart.millisecondsSinceEpoch + 60000,
+        );
+        for (final r in [
+          const StationRef(StationId.well),
+          const StationRef(StationId.post),
+          const StationRef.loom(0),
+        ]) {
+          final b = Breakdown.station(g, r, appStart)!;
+          expect(
+            b.product,
+            closeTo(b.total, b.total * 1e-6),
+            reason: '${b.title} after $minutes min',
+          );
+        }
+        final all = Breakdown.income(g, appStart, byHand: true);
+        expect(all.product, closeTo(all.total, all.total * 1e-6));
+      }
+    });
+
+    testWidgets('a stat opens its breakdown; a held price its currency', (
+      tester,
+    ) async {
+      final h = AppHarness(save: quietGame());
+      await h.pump(tester);
+      h.world.openCard('well');
+      await h.settle(tester);
+      await h.tap(tester, 'card-stat');
+      expect(key('breakdown'), findsOneWidget);
+      await tester.tap(find.byTooltip('Close').last);
+      await h.settle(tester);
+      await tester.longPress(key('card-up-x1'));
+      await h.settle(tester);
+      expect(key('resource-dreamlight'), findsOneWidget);
+      await tester.tap(find.byTooltip('Close').last);
+      await h.settle(tester);
+      await tester.longPress(key('info-dreamlight'));
+      await h.settle(tester);
+      expect(key('breakdown'), findsOneWidget);
     });
   });
 

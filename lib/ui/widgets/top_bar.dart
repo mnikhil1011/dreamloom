@@ -8,6 +8,7 @@ import '../../game/engine/economy.dart';
 import '../../game/engine/engine.dart';
 import '../screens/friends_sheet.dart';
 import '../screens/journal_sheet.dart';
+import '../home/breakdown.dart';
 import '../home/resources.dart';
 import '../screens/settings_sheet.dart';
 import 'common.dart';
@@ -45,6 +46,11 @@ class TopBar extends ConsumerWidget {
                 key: const Key('info-dreamlight'),
                 borderRadius: BorderRadius.circular(12),
                 onTap: () => ResourceSheet.open(context, Resource.dreamlight),
+                onLongPress: () => BreakdownSheet.open(
+                  context,
+                  (g, now) => Breakdown.income(g, now, byHand: income <= 0),
+                  resource: Resource.dreamlight,
+                ),
                 child: ConstrainedBox(
                   constraints: const BoxConstraints(minHeight: 48),
                   child: Row(
@@ -64,7 +70,11 @@ class TopBar extends ConsumerWidget {
                                 value: g.dreamlight,
                                 format: fmt,
                                 fit: true,
-                                style: baloo(22, weight: 800, height: 1.05),
+                                style: baloo(
+                                  22,
+                                  weight: 800,
+                                  height: 1.05,
+                                ).tabular,
                               ),
                             ),
                             FittedBox(
