@@ -447,9 +447,11 @@ class ReefPainter extends CustomPainter {
           stops: const [0, 0.45, 1],
         ).createShader(Rect.fromLTRB(0, surface, w, h)),
     );
+    // A rectangle, not the wavy line: a clip that changes shape on every
+    // frame is slow, and crashed emulators (QA finding 66).
     canvas
       ..save()
-      ..clipPath(water);
+      ..clipRect(Rect.fromLTRB(0, surface, w, h));
     // Rays that lean and breathe.
     for (var i = 0; i < 4; i++) {
       final x = w * (0.12 + i * 0.26) + math.sin(t * 0.25 + i) * 14;

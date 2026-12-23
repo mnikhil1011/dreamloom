@@ -164,7 +164,12 @@ class WipePainter extends CustomPainter {
           ..color = Colors.white.withValues(alpha: 0.5 * ease);
         canvas
           ..save()
-          ..clipPath(path);
+          // Not the wavy line: see the Sleepsea's water.
+          ..clipRect(
+            leaving
+                ? Rect.fromLTRB(0, 0, size.width, math.max(0, edge))
+                : Rect.fromLTRB(0, edge, size.width, size.height),
+          );
         for (var i = 0; i < 34; i++) {
           final x = r.nextDouble() * size.width;
           final y =
