@@ -1,6 +1,7 @@
 import 'dart:math' as math;
 
 import 'package:dreamloom/config/balance.dart';
+import 'package:dreamloom/config/stations.dart';
 import 'package:dreamloom/game/engine/economy.dart';
 import 'package:dreamloom/game/model/game_state.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -97,42 +98,51 @@ void main() {
   });
 
   group('milestones', () {
-    test('no effect below 25', () {
-      final e = Economy.milestoneEffect(sweet, 24);
+    test('no effect below 10', () {
+      final e = Economy.milestoneEffect(sweet, 9);
       expect(e.cycle, sweet.cycleSeconds);
       expect(e.multiplier, 1);
     });
 
-    test('cycle halves exactly at 25, 50, 100 ...', () {
-      // Ocean dreams: 6 s -> 3 -> 1.5 -> 0.75 -> 0.375 -> 0.25 (floor) -> x2.
+    test('cycle halves exactly at 10, 25, 50, 100 ...', () {
+      // Ocean dreams: 6 s -> 3 -> 1.5 -> 0.75 -> 0.375 -> 0.25 (floor)
+      // -> x2.
       final ocean = Balance.looms[2];
-      expect(Economy.milestoneEffect(ocean, 25).cycle, 3);
-      expect(Economy.milestoneEffect(ocean, 49).cycle, 3);
-      expect(Economy.milestoneEffect(ocean, 50).cycle, 1.5);
-      expect(Economy.milestoneEffect(ocean, 100).cycle, 0.75);
-      expect(Economy.milestoneEffect(ocean, 200).cycle, 0.375);
-      expect(Economy.milestoneEffect(ocean, 300).cycle, 0.25);
-      expect(Economy.milestoneEffect(ocean, 300).multiplier, 1);
-      expect(Economy.milestoneEffect(ocean, 399).multiplier, 1);
-      expect(Economy.milestoneEffect(ocean, 400).multiplier, 2);
+      expect(Economy.milestoneEffect(ocean, 10).cycle, 3);
+      expect(Economy.milestoneEffect(ocean, 24).cycle, 3);
+      expect(Economy.milestoneEffect(ocean, 25).cycle, 1.5);
+      expect(Economy.milestoneEffect(ocean, 50).cycle, 0.75);
+      expect(Economy.milestoneEffect(ocean, 100).cycle, 0.375);
+      expect(Economy.milestoneEffect(ocean, 200).cycle, 0.25);
+      expect(Economy.milestoneEffect(ocean, 200).multiplier, 1);
+      expect(Economy.milestoneEffect(ocean, 299).multiplier, 1);
+      expect(Economy.milestoneEffect(ocean, 300).multiplier, 2);
+      expect(Economy.milestoneEffect(ocean, 400).multiplier, 4);
     });
 
     test('after the 0.25 s floor, milestones double output', () {
-      // Flying dreams: 1 s -> 0.5 -> 0.25, then x2 x2 x2 x2.
-      expect(Economy.milestoneEffect(flying, 25).cycle, 0.5);
-      expect(Economy.milestoneEffect(flying, 50).cycle, 0.25);
-      expect(Economy.milestoneEffect(flying, 50).multiplier, 1);
-      expect(Economy.milestoneEffect(flying, 100).multiplier, 2);
-      expect(Economy.milestoneEffect(flying, 200).multiplier, 4);
-      expect(Economy.milestoneEffect(flying, 300).multiplier, 8);
-      expect(Economy.milestoneEffect(flying, 400).multiplier, 16);
-      expect(Economy.milestoneEffect(flying, 10000).multiplier, 16);
+      // Flying dreams: 1 s -> 0.5 -> 0.25, then x2 x2 x2 x2 x2.
+      expect(Economy.milestoneEffect(flying, 10).cycle, 0.5);
+      expect(Economy.milestoneEffect(flying, 25).cycle, 0.25);
+      expect(Economy.milestoneEffect(flying, 25).multiplier, 1);
+      expect(Economy.milestoneEffect(flying, 50).multiplier, 2);
+      expect(Economy.milestoneEffect(flying, 100).multiplier, 4);
+      expect(Economy.milestoneEffect(flying, 200).multiplier, 8);
+      expect(Economy.milestoneEffect(flying, 300).multiplier, 16);
+      expect(Economy.milestoneEffect(flying, 400).multiplier, 32);
+      expect(Economy.milestoneEffect(flying, 10000).multiplier, 32);
       expect(Economy.milestoneEffect(flying, 10000).cycle, 0.25);
+    });
+
+    test('the loom milestones include every new look (Tiers)', () {
+      for (final l in Tiers.levels.skip(1)) {
+        expect(Balance.milestoneLevels, contains(l));
+      }
     });
 
     test('the cycle never drops below the floor', () {
       for (final def in Balance.looms) {
-        for (final level in [0, 25, 50, 100, 200, 300, 400, 999]) {
+        for (final level in [0, 10, 25, 50, 100, 200, 300, 400, 999]) {
           expect(
             Economy.milestoneEffect(def, level).cycle,
             greaterThanOrEqualTo(Balance.minCycleSeconds),
@@ -142,8 +152,8 @@ void main() {
     });
 
     test('next and previous milestone', () {
-      expect(Economy.nextMilestone(0), 25);
-      expect(Economy.nextMilestone(25), 50);
+      expect(Economy.nextMilestone(0), 10);
+      expect(Economy.nextMilestone(10), 25);
       expect(Economy.nextMilestone(399), 400);
       expect(Economy.nextMilestone(400), isNull);
       expect(Economy.previousMilestone(0), 0);
@@ -154,11 +164,8 @@ void main() {
 
   group('income per second', () {
     test('rate = o * L / t for a plain loom', () {
-      final s = gameWithOneLoom(1, level: 10);
-      expect(
-        Economy.loomRate(s, 1, boosted: false),
-        closeTo(50 * 10 / 3, 1e-9),
-      );
+      final s = gameWithOneLoom(1, level: 9);
+      expect(Economy.loomRate(s, 1, boosted: false), closeTo(50 * 9 / 3, 1e-9));
     });
 
     test('locked looms earn nothing', () {
@@ -168,7 +175,7 @@ void main() {
     });
 
     test('every multiplier combines', () {
-      // level 100 flying: cycle 0.25, milestone x2; 2 upgrades x9;
+      // level 100 flying: cycle 0.25, milestones x4; 2 upgrades x9;
       // 5 moonstones; boost x2; golden x2; 1 global upgrade x3;
       // 3 friends rewarded x1.25.
       final base = gameWithOneLoom(0, level: 100);
@@ -183,7 +190,7 @@ void main() {
       final expected =
           1 *
           100 *
-          2 *
+          4 *
           9 *
           (1 + Balance.moonstoneBonus * 5) *
           2 *

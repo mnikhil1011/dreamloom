@@ -5,6 +5,7 @@ import 'package:dreamloom/game/engine/economy.dart';
 import 'package:dreamloom/game/engine/engine.dart';
 import 'package:dreamloom/game/model/game_state.dart';
 import 'package:dreamloom/services/save_service.dart';
+import 'package:dreamloom/config/stations.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import '../helpers/fixtures.dart';
@@ -166,6 +167,38 @@ void main() {
       }
       // One fixture for every version from 0 to the current one.
       expect(versions, {for (var v = 0; v <= currentSchemaVersion; v++) v});
+    });
+
+    test('a 1.3 save loads into 1.4 with its progress intact', () async {
+      final raw = jsonDecode(
+        await File('test/fixtures/saves/save_v3_1_3.json').readAsString(),
+      ) as Map<String, Object?>;
+      final s = decodeSave(jsonEncode(raw));
+      expect(s.schemaVersion, currentSchemaVersion);
+      final looms = raw['looms']! as List<Object?>;
+      for (var i = 0; i < 8; i++) {
+        final l = looms[i]! as Map<String, Object?>;
+        expect(s.looms[i].level, l['level'], reason: 'loom $i');
+        expect(s.looms[i].hasHelper, l['hasHelper'], reason: 'loom $i');
+        // New in 1.4, absent from the old save: no taps waiting.
+        expect(s.looms[i].queued, 0);
+      }
+      expect(s.looms[0].level, 130);
+      expect(s.well.level, 55);
+      expect(s.post.level, 45);
+      expect(s.well.queued, 0);
+      expect(s.dreamlight, raw['dreamlight']);
+      expect(s.totalEarned, raw['totalEarned']);
+      expect(s.unlocked, containsAll(raw['unlocked']! as List<Object?>));
+      // The new "Show goal chips" setting defaults to on.
+      expect(s.settings.goalChips, isTrue);
+      // The levels already earned show as building looks (well 55: the
+      // fourth, the Moon Fountain).
+      expect(Tiers.of(s.well.level), 4);
+      expect(
+        jsonEncode(decodeSave(encodeSave(s)).toJson()),
+        jsonEncode(s.toJson()),
+      );
     });
 
     test('v0 (no schemaVersion) keeps its progress', () async {

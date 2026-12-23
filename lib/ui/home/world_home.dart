@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:math' as math;
 
 import 'package:flutter/scheduler.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -15,12 +16,14 @@ import '../world/frame_budget.dart';
 import '../world/sprite_bank.dart';
 import '../world/world_camera.dart';
 import '../world/world_scene.dart';
+import '../world/world_painter.dart';
 import '../world/world_view.dart';
 import '../../config/minigames.dart';
 import '../companions/active_companion_overlay.dart';
 import 'ask_luma.dart';
 import 'home_controller.dart';
 import 'minigame_entry.dart';
+import 'resources.dart';
 import 'sprite_source.dart';
 import 'station_cards.dart';
 import 'town_map.dart';
@@ -115,6 +118,8 @@ class WorldHomeState extends ConsumerState<WorldHome>
     final g = ref.read(gameProvider).game!;
     town.sync(g, ref.read(gameProvider.notifier).now);
     _levels = _fingerprint(g);
+    // The first change after opening gets its pops and tier-ups too.
+    _prev = g;
     unawaited(_loadBank());
   }
 
@@ -125,6 +130,9 @@ class WorldHomeState extends ConsumerState<WorldHome>
         bank.dispose();
         return;
       }
+      town.manifest = bank.manifest;
+      final g = ref.read(gameProvider).game;
+      if (g != null) town.sync(g, ref.read(gameProvider.notifier).now);
       setState(() => _bank = bank);
     } catch (e) {
       debugPrint('Sprite bank failed to load: $e');
@@ -138,6 +146,9 @@ class WorldHomeState extends ConsumerState<WorldHome>
 
   @override
   void dispose() {
+    for (final t in _showTimers) {
+      t.cancel();
+    }
     home.removeListener(_onHome);
     _fxTimer?.cancel();
     _fx.dispose();
@@ -166,8 +177,13 @@ class WorldHomeState extends ConsumerState<WorldHome>
     'market': g.station(StationId.market).level,
   };
 
+  GameState? _prev;
+
   void _sync(GameState g) {
     final now = ref.read(gameProvider.notifier).now;
+    final prev = _prev;
+    _prev = g;
+    if (prev != null) _gainPops(prev, g);
     final ev = town.sync(g, now);
     final bank = _bank;
     if (ev.namesChanged && bank != null) {
@@ -176,13 +192,200 @@ class WorldHomeState extends ConsumerState<WorldHome>
     for (final d in ev.opened) {
       _reveal(d);
     }
+    if (prev != null) _tierUps(prev, g);
+    _explainResource(g);
     final levels = _fingerprint(g);
     levels.forEach((id, v) {
       final before = _levels[id] ?? 0;
-      if (v > before) _celebrate(id, g, grew: ev.grew.contains(_spriteFor(id)));
+      // The Moon Well, the Post and the looms have their own tier-up show.
+      final flow = id == 'well' || id == 'post' || id.startsWith('loom_');
+      if (v > before) {
+        _celebrate(id, g, grew: !flow && ev.grew.contains(_spriteFor(id)));
+      }
     });
     _levels = levels;
   }
+
+  /// When a hand cycle ends, what it made floats up, named: "+6
+  /// moonlight", "+1 dream", "+12 dreamlight" (keeper stations stay quiet).
+  void _gainPops(GameState a, GameState b) {
+    bool ended(double p0, bool r0, double p1, bool r1) =>
+        r0 && (!r1 || p1 < p0);
+    if (!b.well.keeper &&
+        ended(
+          a.well.progress,
+          a.well.running,
+          b.well.progress,
+          b.well.running,
+        )) {
+      final got = b.well.stock - a.well.stock;
+      if (got > 0) {
+        final at = TownMap.well;
+        pop(
+          '+${formatNumber(got)} moonlight',
+          WorldPoint(at.x, at.z, 1.5),
+          color: const Color(0xFFB8E8FF),
+        );
+      }
+    }
+    for (var i = 0; i < b.looms.length && i < a.looms.length; i++) {
+      final l0 = a.looms[i], l1 = b.looms[i];
+      if (l1.hasHelper ||
+          !ended(l0.progress, l0.running, l1.progress, l1.running)) {
+        continue;
+      }
+      final made = b.stats.woven - a.stats.woven;
+      final at = TownMap.loomPlots[i];
+      pop(
+        made >= 1
+            ? '+${formatNumber(made)} ${made == 1 ? 'dream' : 'dreams'}'
+            : '+dreams',
+        WorldPoint(at.x, at.z, 1.5),
+        color: Color(Engine.loomDef(b, i).color),
+      );
+    }
+    if (!b.post.keeper &&
+        ended(
+          a.post.progress,
+          a.post.running,
+          b.post.progress,
+          b.post.running,
+        )) {
+      final got = b.totalEarned - a.totalEarned;
+      if (got > 0) {
+        final at = TownMap.post;
+        pop(
+          '+${Economy.format(got, b)} dreamlight',
+          WorldPoint(at.x, at.z, 1.6),
+          color: Palette.moonGold,
+          big: true,
+        );
+      }
+    }
+  }
+
+  /// Tier-ups between [a] and [b] (the Moon Well, the Post, each loom):
+  /// each gets its show.
+  void _tierUps(GameState a, GameState b) {
+    if (a.town != b.town || a.dawnCount != b.dawnCount) return;
+    void check(String sprite, StationId id, int before, int after) {
+      final t0 = Tiers.of(before), t1 = Tiers.of(after);
+      if (t1 > t0 && before > 0) tierUp(sprite, id, t1);
+    }
+
+    check('well', StationId.well, a.well.level, b.well.level);
+    check('post', StationId.post, a.post.level, b.post.level);
+    for (var i = 0; i < b.looms.length && i < a.looms.length; i++) {
+      check('loom_$i', StationId.looms, a.looms[i].level, b.looms[i].level);
+    }
+  }
+
+  final _showTimers = <Timer>[];
+
+  /// The tier-up show (1.4), about 2 s: scaffolding and dust, the new
+  /// look pops in with a bounce and sparkles, a banner names it and its
+  /// x2, and the camera leans in a little. Luma explains the first one.
+  void tierUp(String sprite, StationId id, int tier) {
+    final s = town.scene.byId(sprite);
+    if (s == null) return;
+    final view = _view;
+    final reduce = MediaQuery.maybeDisableAnimationsOf(context) ?? false;
+    final at = s.pos;
+    final g = ref.read(gameProvider).game!;
+    final name = id == StationId.looms
+        ? '${Engine.loomDef(g, int.parse(sprite.substring(5))).name} loom'
+        : stationName(g, StationRef(id));
+    final what = Tiers.doubles[id]!;
+    final text = '$name: ${Tiers.name(id, tier)}, x2 $what';
+    setState(() => _banner = ('tier-up', text, _now));
+    _runFx();
+    pop('New look!', WorldPoint(at.x, at.z, 1.9), big: true);
+    final bank = _bank;
+    if (bank != null) unawaited(bank.ensure(['prop_scaffold']));
+    if (view != null && !reduce && home.animate) {
+      s.tierUpAt = view.time;
+      final zoom = home.camera.zoom;
+      home.flyTo(
+        at,
+        zoom: math.min(1.6, zoom * 1.15),
+        duration: const Duration(milliseconds: 500),
+      );
+      // Dust as the scaffold comes down, sparkles as the new look lands.
+      _showTimers
+        ..add(
+          Timer(const Duration(milliseconds: 500), () {
+            _view?.sparks(
+              WorldPoint(at.x, at.z, 0.2),
+              count: 22,
+              color: const Color(0xFFBDB2A0),
+              cap: budget.particleCap,
+              speed: 160,
+            );
+          }),
+        )
+        ..add(
+          Timer(const Duration(milliseconds: 1200), () {
+            _view?.sparks(
+              WorldPoint(at.x, at.z, 0.9),
+              count: 26,
+              color: Palette.moonGold,
+              cap: budget.particleCap,
+              speed: 340,
+            );
+          }),
+        )
+        ..add(
+          Timer(const Duration(milliseconds: 2200), () {
+            if (!mounted) return;
+            s.tierUpAt = null;
+            home.flyTo(
+              at,
+              zoom: zoom,
+              duration: const Duration(milliseconds: 600),
+            );
+          }),
+        );
+    }
+    // The first one: Luma says what a new look means.
+    if (!g.hintsSeen.contains(tierHint)) {
+      ref.read(gameProvider.notifier).markHint(tierHint);
+      _showTimers.add(
+        Timer(const Duration(milliseconds: 2400), () {
+          if (!mounted) return;
+          setState(
+            () => _banner = (
+              'tier-luma',
+              'Luma: Every new look doubles what that building makes. '
+                  'The next one comes at level ${_nextTierLevel(tier)}!',
+              _now,
+            ),
+          );
+          _runFx();
+        }),
+      );
+    }
+  }
+
+  /// Luma names each resource the first time it is earned (1.4), one at
+  /// a time, once the tutorial's first steps are done.
+  void _explainResource(GameState g) {
+    if (g.tutorialStep < 3 || _banner != null) return;
+    final r = resourceToExplain(g);
+    if (r == null) return;
+    _banner = ('luma-${r.name}', 'Luma: ${r.luma}', _now);
+    _runFx();
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted) return;
+      ref.read(gameProvider.notifier).markHint(r.hint);
+      setState(() {});
+    });
+  }
+
+  /// The hint id for Luma's first tier-up line.
+  static const tierHint = 'tier_up';
+
+  static String _nextTierLevel(int tier) =>
+      tier < Tiers.levels.length ? '${Tiers.levels[tier]}' : 'the top';
 
   String _spriteFor(String id) {
     if (id.startsWith('keeper_')) return id;
@@ -255,19 +458,94 @@ class WorldHomeState extends ConsumerState<WorldHome>
     return home.camera.toScreen(WorldPoint(s.pos.x, s.pos.z, s.pos.y + 0.45));
   }
 
+  /// The screen point (in this widget) of map sprite [id]'s upgrade
+  /// badge, if it has one and its art is loaded (tests and Luma).
+  Offset? badgeOf(String id) {
+    final s = town.scene.byId(id);
+    if (s == null || s.fx?.badge != true || s.silhouette) return null;
+    return StationFxLayout.badge(_screenRect(s));
+  }
+
+  /// Sprite [s]'s box on screen; before its art arrives, a box of about
+  /// a building's size over its ground point.
+  Rect _screenRect(WorldSprite s) {
+    final at = home.camera.toScreen(s.pos);
+    final f = _bank?.frame(s.nameAt(0));
+    if (f != null) {
+      final scale = home.camera.spriteScale(f.info.ppu) * s.scale;
+      return f.screenRect(at, scale);
+    }
+    final z = home.camera.zoom;
+    return Rect.fromLTRB(
+      at.dx - 60 * z,
+      at.dy - 100 * z,
+      at.dx + 60 * z,
+      at.dy,
+    );
+  }
+
+  /// A badge under [p] of a station whose art isn't loaded.
+  WorldSprite? _badgeNear(Offset p) {
+    for (final s in town.scene.sprites) {
+      if (s.fx?.badge != true || !s.tappable || s.silhouette) continue;
+      if (_bank?.frame(s.nameAt(0)) != null) continue;
+      final b = StationFxLayout.badge(_screenRect(s));
+      if ((b - p).distance <= StationFxLayout.badgeHitRadius) return s;
+    }
+    return null;
+  }
+
   void _onTap(WorldHit hit) {
     switch (hit) {
+      case BadgeHit(:final sprite):
+        openCard(sprite.id);
       case SpriteHit(:final sprite):
         tapSprite(sprite.id);
       case MistHit(:final zone):
         _mistInfo(zone);
       case GroundHit(:final screen):
         final near = _nearest(screen);
+        // As on the drawn map: something alive first, then a badge.
+        final badge = near != null && near.fx == null
+            ? null
+            : _badgeNear(screen);
+        if (badge != null) {
+          openCard(badge.id);
+          return;
+        }
         if (near != null) {
           near.squashAt = _view?.time;
           tapSprite(near.id);
         }
     }
+  }
+
+  void _onLongPress(WorldHit hit) {
+    switch (hit) {
+      case BadgeHit(:final sprite) || SpriteHit(:final sprite):
+        openCard(sprite.id);
+      case GroundHit(:final screen):
+        final near = _nearest(screen);
+        if (near != null) openCard(near.id);
+      case MistHit():
+        break;
+    }
+  }
+
+  /// Opens the card of the station drawn as map sprite [id] (its upgrade
+  /// badge, a long press). Returns whether there was one.
+  bool openCard(String id) {
+    final r = id.startsWith('keeper_')
+        ? StationRef(
+            StationId.values.firstWhere(
+              (x) => x.name == id.substring(7),
+              orElse: () => StationId.well,
+            ),
+          )
+        : StationRef.fromSprite(id);
+    if (r == null) return false;
+    _open(r);
+    return true;
   }
 
   /// A tappable sprite near [p] whose art isn't loaded (slow phones):
@@ -321,6 +599,7 @@ class WorldHomeState extends ConsumerState<WorldHome>
         c.useKeeperSkill(station);
         pop('${skillName(station)}!', WorldPoint(at.x, at.z, 1.4), big: true);
         _view?.sparks(at, count: 20, color: Palette.aurora[0]);
+        return;
       }
       return _open(StationRef(station));
     }
@@ -346,56 +625,91 @@ class WorldHomeState extends ConsumerState<WorldHome>
     }
     final r = StationRef.fromSprite(id);
     if (r == null) return;
-    _act(r, g, at);
-    // In the first three guided steps a tap just does the thing; cards
-    // come in with the upgrade step.
-    if (g.tutorialStep >= 3) _open(r);
+    // 1.4: a tap only does the station's job; its card opens from the
+    // upgrade badge or a long press. Stations with no job of their own
+    // (the Boulevard, the Market ...) still open their card on a tap.
+    if (!_act(r, g, at)) _open(r);
   }
 
-  /// The station's own tap: draw, spin, send, run.
-  void _act(StationRef r, GameState g, WorldPoint at) {
+  /// Whether a tap on [r] has a job of its own.
+  static bool hasJob(StationRef r) => switch (r.station) {
+    StationId.well || StationId.looms || StationId.post => true,
+    StationId.works => true,
+    _ => false,
+  };
+
+  /// The station's own tap: draw, spin, send, run. Returns false when
+  /// the station has no job of its own (its card opens instead).
+  ///
+  /// Every pop names what it is about (1.4): the gains themselves float
+  /// up when a cycle ends (see [_gainPops]).
+  bool _act(StationRef r, GameState g, WorldPoint at) {
     final c = ref.read(gameProvider.notifier);
     final lift = WorldPoint(at.x, at.z, 1.3);
     switch (r.station) {
       case StationId.well:
         if (g.well.keeper) {
-          pop('The keeper is on it', lift);
-          return;
+          pop('The keeper draws moonlight', lift);
+          return true;
         }
         final before = c.game;
         c.tapWell();
-        if (!identical(before, c.game)) {
+        final after = c.game;
+        if (identical(before, after)) {
+          if (g.well.queued >= StationState.maxQueue) {
+            pop('Moonlight queue full', lift, color: Palette.textDim);
+          } else {
+            pop('Bucket full of moonlight', lift, color: Palette.textDim);
+          }
+        } else if (after.well.queued > g.well.queued) {
+          pop('Queued moonlight ${after.well.queued}/3', lift);
+        } else {
           _view?.sparks(
             WorldPoint(at.x, at.z, 0.4),
             count: 18,
             color: const Color(0xFF8FD8FF),
             cap: budget.particleCap,
           );
-          pop('Splash!', lift, color: const Color(0xFFB8E8FF));
-        } else if (g.well.running) {
-          pop('Drawing…', lift);
+          pop('Drawing moonlight', lift, color: const Color(0xFFB8E8FF));
         }
       case StationId.looms:
         final l = g.looms[r.loom];
-        if (!l.owned || l.hasHelper) return;
+        // An empty plot has no job yet: its card (Build) opens.
+        if (!l.owned) return false;
+        if (l.hasHelper) {
+          pop('${Engine.loomDef(g, r.loom).helperName} spins dreams', lift);
+          return true;
+        }
+        final color = Color(Engine.loomDef(g, r.loom).color);
         final before = c.game;
         c.tapLoom(r.loom);
-        if (!identical(before, c.game)) {
-          _view?.sparks(
-            at,
-            count: 14,
-            color: Color(Engine.loomDef(g, r.loom).color),
-            cap: budget.particleCap,
-          );
-          pop('Spin!', lift, color: Color(Engine.loomDef(g, r.loom).color));
-        } else if (g.well.stock <= 0) {
-          pop('Needs moonlight', lift, color: Palette.textDim);
+        final after = c.game;
+        if (identical(before, after)) {
+          if (l.queued >= StationState.maxQueue) {
+            pop('Dream queue full', lift, color: Palette.textDim);
+          } else if (g.well.stock <= 0) {
+            pop('Needs moonlight', lift, color: Palette.textDim);
+          }
+        } else if (after.looms[r.loom].queued > l.queued) {
+          pop('Queued dream ${after.looms[r.loom].queued}/3', lift);
+        } else {
+          _view?.sparks(at, count: 14, color: color, cap: budget.particleCap);
+          pop('Spinning a dream', lift, color: color);
         }
       case StationId.post:
-        if (!Pipeline.postOpen(g) || g.post.keeper) return;
+        if (!Pipeline.postOpen(g) || g.post.keeper) return true;
         final before = c.game;
         c.tapPost();
-        if (!identical(before, c.game)) {
+        final after = c.game;
+        if (identical(before, after)) {
+          if (g.post.queued >= StationState.maxQueue) {
+            pop('Delivery queue full', lift, color: Palette.textDim);
+          } else if (g.porch <= 0) {
+            pop('No dreams to deliver', lift, color: Palette.textDim);
+          }
+        } else if (after.post.queued > g.post.queued) {
+          pop('Queued delivery ${after.post.queued}/3', lift);
+        } else {
           _view?.sparks(
             at,
             count: 16,
@@ -404,20 +718,19 @@ class WorldHomeState extends ConsumerState<WorldHome>
             speed: 300,
           );
           pop(
-            '+${formatNumber(Pipeline.roundLoad(g))} sent',
+            '${formatNumber(Pipeline.roundLoad(g))} dreams sent',
             lift,
             color: Palette.moonGold,
           );
-        } else if (g.porch <= 0) {
-          pop('Porches empty', lift, color: Palette.textDim);
         }
       case StationId.works:
         final before = c.game;
         c.runLine();
-        if (!identical(before, c.game)) pop('Line running!', lift);
+        if (!identical(before, c.game)) pop('Line running: polish', lift);
       default:
-        break;
+        return false;
     }
+    return true;
   }
 
   void _open(StationRef r) {
@@ -456,7 +769,7 @@ class WorldHomeState extends ConsumerState<WorldHome>
       _ => 'Yay!',
     };
     pop(
-      gain > 0 ? '$word +${Economy.format(gain, after)}' : word,
+      gain > 0 ? '$word +${Economy.format(gain, after)} dreamlight' : word,
       WorldPoint(at.x, at.z, at.y + 1.0),
       big: true,
     );
@@ -525,6 +838,7 @@ class WorldHomeState extends ConsumerState<WorldHome>
                     camera: home.camera,
                     budget: budget,
                     onTap: _onTap,
+                    onLongPress: _onLongPress,
                     frozenTime: widget.animate ? null : 2.3,
                     semanticLabel: 'Town map',
                   ),
@@ -535,7 +849,18 @@ class WorldHomeState extends ConsumerState<WorldHome>
                 behavior: HitTestBehavior.translucent,
                 onTapUp: (d) {
                   final near = _nearestAny(d.localPosition);
+                  final alive =
+                      near != null && town.scene.byId(near)?.fx == null;
+                  final badge = alive ? null : _badgeNear(d.localPosition);
+                  if (badge != null) {
+                    openCard(badge.id);
+                    return;
+                  }
                   if (near != null) tapSprite(near);
+                },
+                onLongPressStart: (d) {
+                  final near = _nearestAny(d.localPosition);
+                  if (near != null) openCard(near);
                 },
               ),
             ),
@@ -551,11 +876,16 @@ class WorldHomeState extends ConsumerState<WorldHome>
               ),
             ),
           ),
+          if (bank != null)
+            Positioned.fill(
+              child: EdgeArrows(home: home, town: town),
+            ),
+          // Below the HUD chips (1.4: they had covered the tier-up line).
           if (_banner != null && _now - _banner!.$3 < 3.2)
             Positioned(
               left: 24,
               right: 24,
-              top: size.height * 0.22,
+              top: size.height * 0.36,
               child: IgnorePointer(
                 child: Center(
                   child: _BannerToast(key: Key(_banner!.$1), text: _banner!.$2),
@@ -755,7 +1085,13 @@ class _PopPainter extends CustomPainter {
   bool shouldRepaint(_PopPainter old) => true;
 }
 
-/// The station card in a panel sliding up from the bottom of the map.
+/// The station card in a panel sliding up from the bottom of the map, at
+/// one of three sizes (1.4): full, a peek strip (name, level, one Upgrade
+/// button and its price), or closed. Swipe it up or down, or use the
+/// chevron; the last size is kept for the session.
+/// How far the full card was pulled down past its top in this drag.
+double _pull = 0;
+
 class StationPanel extends ConsumerWidget {
   const StationPanel({super.key, required this.home});
 
@@ -765,78 +1101,241 @@ class StationPanel extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final selected = home.selected;
     final generation = home.cardGeneration;
+    final size = home.panelSize;
     final reduce = MediaQuery.maybeDisableAnimationsOf(context) ?? false;
     final maxH = MediaQuery.sizeOf(context).height * 0.5;
-    return AnimatedSwitcher(
-      duration: Duration(milliseconds: reduce ? 0 : 260),
-      switchInCurve: Curves.easeOutCubic,
-      transitionBuilder: (child, a) => SlideTransition(
-        position: Tween(begin: const Offset(0, 1), end: Offset.zero).animate(a),
-        child: child,
-      ),
-      child: selected == null
-          ? const SizedBox.shrink(key: ValueKey('no-card'))
-          : GestureDetector(
-              key: ValueKey('panel-${selected.spriteId}'),
-              onVerticalDragEnd: (d) {
-                if ((d.primaryVelocity ?? 0) > 300) home.select(null);
-              },
-              child: Container(
-                key: const Key('station-panel'),
-                constraints: BoxConstraints(maxHeight: maxH),
-                decoration: BoxDecoration(
-                  color: Palette.card.withValues(alpha: 0.97),
-                  borderRadius: const BorderRadius.vertical(
-                    top: Radius.circular(22),
-                  ),
-                  border: Border(
-                    top: BorderSide(
-                      color: Palette.moonGold.withValues(alpha: 0.5),
+    final Widget child;
+    if (selected == null) {
+      child = const SizedBox.shrink(key: ValueKey('no-card'));
+    } else {
+      Widget guide(Widget c) => GuideScope(
+        upgradeKey: home.upgradeKey,
+        hireKey: home.hireKey,
+        changes: home,
+        // Only the card at the current size owns the guide's keys (the
+        // one sliding away during a resize does not).
+        current: () =>
+            home.cardGeneration == generation && home.panelSize == size,
+        child: c,
+      );
+      final peek = size == PanelSize.peek;
+      child = GestureDetector(
+        key: ValueKey('panel-${selected.spriteId}-${size.name}'),
+        onVerticalDragEnd: (d) {
+          final v = d.primaryVelocity ?? 0;
+          if (v > 300) home.shrinkPanel();
+          if (v < -300) home.growPanel();
+        },
+        // The full card scrolls: pulling down past its top shrinks it.
+        child: NotificationListener<ScrollNotification>(
+          onNotification: (n) {
+            if (n.metrics.axis != Axis.vertical) return false;
+            if (n is ScrollStartNotification) _pull = 0;
+            if (n is OverscrollNotification && n.dragDetails != null) {
+              _pull += n.overscroll;
+              if (_pull < -24 && home.panelSize == PanelSize.full) {
+                _pull = 0;
+                home.shrinkPanel();
+              }
+            }
+            return false;
+          },
+          child: Container(
+            key: const Key('station-panel'),
+            constraints: BoxConstraints(maxHeight: maxH),
+            decoration: BoxDecoration(
+              color: Palette.card.withValues(alpha: 0.97),
+              borderRadius: const BorderRadius.vertical(
+                top: Radius.circular(22),
+              ),
+              border: Border(
+                top: BorderSide(color: Palette.moonGold.withValues(alpha: 0.5)),
+              ),
+              boxShadow: const [
+                BoxShadow(color: Color(0x88000010), blurRadius: 20),
+              ],
+            ),
+            child: peek
+                ? guide(
+                    PeekCard(
+                      selected: selected,
+                      onGrow: home.growPanel,
+                      onClose: () => home.select(null),
                     ),
-                  ),
-                  boxShadow: const [
-                    BoxShadow(color: Color(0x88000010), blurRadius: 20),
-                  ],
-                ),
-                child: Column(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    Container(
-                      margin: const EdgeInsets.only(top: 6),
-                      width: 40,
-                      height: 4,
-                      decoration: BoxDecoration(
-                        color: Palette.textDim,
-                        borderRadius: BorderRadius.circular(2),
+                  )
+                : Column(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      Semantics(
+                        button: true,
+                        label: 'Make the card smaller',
+                        excludeSemantics: true,
+                        child: InkResponse(
+                          key: const Key('panel-peek'),
+                          onTap: home.shrinkPanel,
+                          radius: 28,
+                          // A grab handle: wide and tall enough for a thumb.
+                          child: const SizedBox(
+                            width: 120,
+                            height: 40,
+                            child: Icon(
+                              Icons.keyboard_arrow_down_rounded,
+                              color: Palette.textDim,
+                              size: 22,
+                            ),
+                          ),
+                        ),
                       ),
-                    ),
-                    Flexible(
-                      child: SingleChildScrollView(
-                        key: const Key('station-panel-scroll'),
-                        padding: const EdgeInsets.fromLTRB(16, 2, 8, 14),
-                        child: GuideScope(
-                          upgradeKey: home.upgradeKey,
-                          hireKey: home.hireKey,
-                          changes: home,
-                          current: () => home.cardGeneration == generation,
-                          child: StationCard(
-                            selected: selected,
-                            onClose: () => home.select(null),
-                            onGo: (r) {
-                              home.select(r);
-                              final p = r.station == StationId.looms
-                                  ? TownMap.loomPlots[r.loom]
-                                  : TownMap.stationPoint(r.station);
-                              home.showAbovePanel(p);
-                            },
+                      Flexible(
+                        child: SingleChildScrollView(
+                          key: const Key('station-panel-scroll'),
+                          padding: const EdgeInsets.fromLTRB(16, 0, 8, 14),
+                          child: guide(
+                            StationCard(
+                              selected: selected,
+                              onClose: () => home.select(null),
+                              // "Fix it" (1.4): the slowest station's card,
+                              // whole, with its Upgrade buttons in view.
+                              onGo: (r) {
+                                home.select(r);
+                                home.setPanelSize(PanelSize.full);
+                                final p = r.station == StationId.looms
+                                    ? TownMap.loomPlots[r.loom]
+                                    : TownMap.stationPoint(r.station);
+                                home.showAbovePanel(p);
+                              },
+                            ),
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
+          ),
+        ),
+      );
+    }
+    return AnimatedSwitcher(
+      duration: Duration(milliseconds: reduce ? 0 : 220),
+      switchInCurve: Curves.easeOutCubic,
+      transitionBuilder: (child, a) => SizeTransition(
+        sizeFactor: a,
+        alignment: Alignment.bottomCenter,
+        child: SlideTransition(
+          position: Tween(
+            begin: const Offset(0, 0.3),
+            end: Offset.zero,
+          ).animate(a),
+          child: child,
+        ),
+      ),
+      child: child,
+    );
+  }
+}
+
+/// Arrows at the screen edge for stations that are ready (or stuck) but
+/// off screen (1.4); a tap on one glides the camera there.
+class EdgeArrows extends ConsumerWidget {
+  const EdgeArrows({super.key, required this.home, required this.town});
+
+  final HomeController home;
+  final TownScene town;
+
+  /// The arrows now: (where on screen, the station's world point, ready).
+  static List<(Offset, WorldPoint, bool)> arrows(
+    TownScene town,
+    HomeController home,
+    Size size,
+    EdgeInsets clear,
+  ) {
+    final out = <(Offset, WorldPoint, bool)>[];
+    final box = Rect.fromLTRB(
+      clear.left,
+      clear.top,
+      size.width - clear.right,
+      size.height - clear.bottom,
+    );
+    if (box.width <= 0 || box.height <= 0) return out;
+    for (final s in town.scene.sprites) {
+      final fx = s.fx;
+      if (fx == null || fx.ready == ReadyKind.none || s.silhouette) continue;
+      final p = home.camera.toScreen(WorldPoint(s.pos.x, s.pos.z, 0.5));
+      if (box.contains(p)) continue;
+      out.add((
+        Offset(
+          p.dx.clamp(box.left, box.right),
+          p.dy.clamp(box.top, box.bottom),
+        ),
+        s.pos,
+        fx.ready == ReadyKind.ready,
+      ));
+    }
+    return out;
+  }
+
+  /// Keeps arrows clear of the HUD at the top and the panel below.
+  static const clear = EdgeInsets.fromLTRB(22, 190, 22, 120);
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    ref.watch(gameProvider.select((m) => m.game));
+    return LayoutBuilder(
+      builder: (context, box) => ListenableBuilder(
+        listenable: home.camera,
+        builder: (context, _) {
+          final list = arrows(town, home, box.biggest, clear);
+          return Stack(
+            children: [
+              for (final (i, (at, world, ready)) in list.indexed)
+                Positioned(
+                  left: at.dx - 24,
+                  top: at.dy - 24,
+                  width: 48,
+                  height: 48,
+                  child: Semantics(
+                    button: true,
+                    label: ready ? 'A station is ready' : 'A station is stuck',
+                    excludeSemantics: true,
+                    child: GestureDetector(
+                      key: Key('edge-arrow-$i'),
+                      behavior: HitTestBehavior.opaque,
+                      onTap: () => home.flyTo(
+                        world,
+                        duration: const Duration(milliseconds: 500),
+                      ),
+                      child: Center(
+                        child: Transform.rotate(
+                          angle: math.atan2(
+                            home.camera.toScreen(world).dy - at.dy,
+                            home.camera.toScreen(world).dx - at.dx,
+                          ),
+                          child: Container(
+                            width: 30,
+                            height: 30,
+                            decoration: BoxDecoration(
+                              color: ready
+                                  ? const Color(0xEEFFF6E0)
+                                  : const Color(0xE6524E73),
+                              shape: BoxShape.circle,
+                              border: Border.all(color: Palette.moonGold),
+                            ),
+                            child: Icon(
+                              Icons.arrow_forward_rounded,
+                              size: 18,
+                              color: ready
+                                  ? const Color(0xFF3A2A12)
+                                  : const Color(0xFFE4DCFF),
+                            ),
                           ),
                         ),
                       ),
                     ),
-                  ],
+                  ),
                 ),
-              ),
-            ),
+            ],
+          );
+        },
+      ),
     );
   }
 }

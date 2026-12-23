@@ -1,0 +1,558 @@
+{
+    "schemaVersion": 3,
+    "looms": [
+        {
+            "level": 130,
+            "progress": 0.0,
+            "running": true,
+            "hasHelper": true,
+            "upgrades": 2
+        },
+        {
+            "level": 48,
+            "progress": 1.0,
+            "running": true,
+            "hasHelper": true,
+            "upgrades": 1
+        },
+        {
+            "level": 39,
+            "progress": 1.0,
+            "running": true,
+            "hasHelper": true,
+            "upgrades": 1
+        },
+        {
+            "level": 19,
+            "progress": 10.0,
+            "running": true,
+            "hasHelper": false,
+            "upgrades": 0
+        },
+        {
+            "level": 13,
+            "progress": 2.0,
+            "running": true,
+            "hasHelper": false,
+            "upgrades": 0
+        },
+        {
+            "level": 3,
+            "progress": 34.0,
+            "running": true,
+            "hasHelper": false,
+            "upgrades": 0
+        },
+        {
+            "level": 1,
+            "progress": 84.0,
+            "running": true,
+            "hasHelper": false,
+            "upgrades": 0
+        },
+        {
+            "level": 0,
+            "progress": 0.0,
+            "running": false,
+            "hasHelper": false,
+            "upgrades": 0
+        }
+    ],
+    "dreamlight": 8665398.632160913,
+    "totalEarned": 167968787.0163831,
+    "runEarned": 167968787.0163831,
+    "moonstones": 0,
+    "stars": 0,
+    "dawnCount": 0,
+    "globalUpgrades": 0,
+    "offlineCapLevel": 0,
+    "boostEndMs": 0,
+    "lastSeenMs": 1804680000000,
+    "installMs": 1804677300000,
+    "lastDawnMs": 1804677300000,
+    "chestLastDay": -1,
+    "chestStreak": 0,
+    "starterPackDeadlineMs": 1804936500000,
+    "removeAds": false,
+    "goldenLoom": false,
+    "starterPackBought": false,
+    "grantedTokens": [],
+    "claimedAchievements": [],
+    "hintsSeen": [
+        "dawn",
+        "intro",
+        "shop",
+        "upgrade"
+    ],
+    "tutorialStep": 5,
+    "nightmareTimer": 109.0,
+    "nightmareLeft": 0.0,
+    "nightmareCount": 20,
+    "adDay": 20887,
+    "freeStarAdsToday": 0,
+    "nightmareAdsToday": 0,
+    "stats": {
+        "taps": 1477,
+        "nightmaresChased": 20,
+        "upgradesBought": 4,
+        "bestChestStreak": 0,
+        "levelsBought": 252,
+        "helpersHired": 3,
+        "lucidCaught": 3,
+        "commissionsDone": 0,
+        "missionsDone": 0,
+        "chestsClaimed": 0,
+        "jarsOpened": 0,
+        "highTides": 0,
+        "shardsEarned": 0,
+        "rareDrops": 1,
+        "cardLevelUps": 0,
+        "eventGoals": 0,
+        "autoBuys": 0,
+        "bestRunEarned": 0.0,
+        "wellDraws": 141,
+        "deliveries": 108,
+        "skillsUsed": 29,
+        "researchDone": 2,
+        "lanternsLit": 14,
+        "momentsCaught": 49,
+        "stationLevels": 146,
+        "keepersHired": 6,
+        "bestWellLevel": 55,
+        "woven": 63669097.11207983,
+        "townNights": [
+            0,
+            0,
+            0
+        ],
+        "townBestOwned": [
+            7,
+            0,
+            0
+        ],
+        "townBestLevel": [
+            130,
+            0,
+            0
+        ]
+    },
+    "invite": {
+        "myCode": null,
+        "appliedCode": null,
+        "friendsQualified": 0,
+        "friendsRewarded": 0,
+        "inviteeGiftClaimed": false,
+        "codeConfirmed": false,
+        "firstDawnReported": false
+    },
+    "settings": {
+        "sound": true,
+        "music": true,
+        "haptics": true,
+        "scientific": false
+    },
+    "town": 0,
+    "shards": 0,
+    "skills": [],
+    "cards": {
+        "flying": {
+            "rarity": 0,
+            "level": 1,
+            "copies": 6
+        },
+        "friends": {
+            "rarity": 0,
+            "level": 1,
+            "copies": 0
+        },
+        "sweet": {
+            "rarity": 0,
+            "level": 1,
+            "copies": 2
+        }
+    },
+    "collection": [
+        "sea_tea"
+    ],
+    "rareMeter": 10708.807154763013,
+    "rareNextAt": 40000.0,
+    "missions": {
+        "day": 20887,
+        "week": 2984,
+        "daily": [
+            {
+                "templateId": "d_commission",
+                "target": 1.0,
+                "baseline": 0.0,
+                "progress": 0.0,
+                "claimed": false,
+                "seed": 727320706
+            },
+            {
+                "templateId": "d_night",
+                "target": 1000000.0,
+                "baseline": 0.0,
+                "progress": 1016127.6381049274,
+                "claimed": false,
+                "seed": 1901870784
+            },
+            {
+                "templateId": "d_upgrades",
+                "target": 2.0,
+                "baseline": 0.0,
+                "progress": 2.0,
+                "claimed": false,
+                "seed": 1373639659
+            }
+        ],
+        "weekly": [
+            {
+                "templateId": "w_rare",
+                "target": 3.0,
+                "baseline": 0.0,
+                "progress": 1.0,
+                "claimed": false,
+                "seed": 2013279704
+            },
+            {
+                "templateId": "w_helpers",
+                "target": 15.0,
+                "baseline": 0.0,
+                "progress": 3.0,
+                "claimed": false,
+                "seed": 1077380553
+            },
+            {
+                "templateId": "w_levels",
+                "target": 1000.0,
+                "baseline": 0.0,
+                "progress": 252.0,
+                "claimed": false,
+                "seed": 644453351
+            },
+            {
+                "templateId": "w_cards",
+                "target": 2.0,
+                "baseline": 0.0,
+                "progress": 0.0,
+                "claimed": false,
+                "seed": 74817326
+            },
+            {
+                "templateId": "w_lucid",
+                "target": 6.0,
+                "baseline": 0.0,
+                "progress": 3.0,
+                "claimed": false,
+                "seed": 935456584
+            }
+        ]
+    },
+    "commissions": [
+        {
+            "seq": 1,
+            "town": 0,
+            "loom": 3,
+            "kind": "reachLevel",
+            "target": 24.0,
+            "durationMs": 600000,
+            "stars": 0,
+            "shards": 2,
+            "cards": 2,
+            "cardRarity": 0,
+            "acceptedMs": 0,
+            "progress": 0.0
+        }
+    ],
+    "commissionNextMs": 1804679435000,
+    "commissionSeq": 1,
+    "lucid": {
+        "nextMs": 1804680019000,
+        "visibleUntilMs": 1804679460000,
+        "endMs": 1804679520000
+    },
+    "jarStars": 60,
+    "jarPoints": 0,
+    "event": null,
+    "highTideCycle": -1,
+    "autoBuyTimer": 0.0,
+    "stations": {
+        "well": {
+            "level": 55,
+            "keeper": true,
+            "keeperLevel": 1,
+            "stock": 6219631.077624802,
+            "progress": 0.0,
+            "running": false,
+            "carriers": 0,
+            "speed": 0,
+            "skillEndMs": 1804680012000,
+            "skillReadyMs": 1804680222000,
+            "boostEndMs": 1804679992000,
+            "tracks": [
+                0,
+                0,
+                0
+            ],
+            "runEndMs": 0,
+            "choice": -1,
+            "meter": 0.0
+        },
+        "looms": {
+            "level": 1,
+            "keeper": false,
+            "keeperLevel": 0,
+            "stock": 0.0,
+            "progress": 0.0,
+            "running": false,
+            "carriers": 0,
+            "speed": 0,
+            "skillEndMs": 1804679906000,
+            "skillReadyMs": 1804680116000,
+            "boostEndMs": 0,
+            "tracks": [
+                0,
+                0,
+                0
+            ],
+            "runEndMs": 0,
+            "choice": -1,
+            "meter": 0.0
+        },
+        "post": {
+            "level": 45,
+            "keeper": true,
+            "keeperLevel": 1,
+            "stock": 0.0,
+            "progress": 0.0,
+            "running": false,
+            "carriers": 6,
+            "speed": 7,
+            "skillEndMs": 1804680016000,
+            "skillReadyMs": 1804680226000,
+            "boostEndMs": 0,
+            "tracks": [
+                0,
+                0,
+                0
+            ],
+            "runEndMs": 0,
+            "choice": -1,
+            "meter": 0.0
+        },
+        "lantern": {
+            "level": 4,
+            "keeper": false,
+            "keeperLevel": 0,
+            "stock": 0.22222222222219296,
+            "progress": 0.0,
+            "running": false,
+            "carriers": 0,
+            "speed": 0,
+            "skillEndMs": 0,
+            "skillReadyMs": 0,
+            "boostEndMs": 0,
+            "tracks": [
+                0,
+                0,
+                0
+            ],
+            "runEndMs": 0,
+            "choice": -1,
+            "meter": 0.0
+        },
+        "works": {
+            "level": 1,
+            "keeper": true,
+            "keeperLevel": 1,
+            "stock": 0.0,
+            "progress": 0.0,
+            "running": false,
+            "carriers": 0,
+            "speed": 0,
+            "skillEndMs": 0,
+            "skillReadyMs": 0,
+            "boostEndMs": 0,
+            "tracks": [
+                12,
+                6,
+                12
+            ],
+            "runEndMs": 1804678123000,
+            "choice": -1,
+            "meter": 0.06900000000000414
+        },
+        "boulevard": {
+            "level": 3,
+            "keeper": true,
+            "keeperLevel": 1,
+            "stock": 0.0,
+            "progress": 0.0,
+            "running": false,
+            "carriers": 0,
+            "speed": 0,
+            "skillEndMs": 0,
+            "skillReadyMs": 0,
+            "boostEndMs": 0,
+            "tracks": [
+                0,
+                0,
+                0
+            ],
+            "runEndMs": 0,
+            "choice": -1,
+            "meter": 266.0
+        },
+        "market": {
+            "level": 1,
+            "keeper": true,
+            "keeperLevel": 1,
+            "stock": 0.0,
+            "progress": 0.0,
+            "running": false,
+            "carriers": 0,
+            "speed": 0,
+            "skillEndMs": 0,
+            "skillReadyMs": 0,
+            "boostEndMs": 0,
+            "tracks": [
+                0,
+                0,
+                0
+            ],
+            "runEndMs": 0,
+            "choice": 1,
+            "meter": 0.0
+        },
+        "library": {
+            "level": 2,
+            "keeper": true,
+            "keeperLevel": 1,
+            "stock": 0.0,
+            "progress": 0.0,
+            "running": false,
+            "carriers": 0,
+            "speed": 0,
+            "skillEndMs": 0,
+            "skillReadyMs": 0,
+            "boostEndMs": 0,
+            "tracks": [
+                0,
+                0,
+                0
+            ],
+            "runEndMs": 0,
+            "choice": -1,
+            "meter": 0.0
+        },
+        "edge": {
+            "level": 0,
+            "keeper": false,
+            "keeperLevel": 0,
+            "stock": 0.0,
+            "progress": 0.0,
+            "running": false,
+            "carriers": 0,
+            "speed": 0,
+            "skillEndMs": 0,
+            "skillReadyMs": 0,
+            "boostEndMs": 0,
+            "tracks": [
+                0,
+                0,
+                0
+            ],
+            "runEndMs": 0,
+            "choice": -1,
+            "meter": 0.0
+        },
+        "gate": {
+            "level": 0,
+            "keeper": false,
+            "keeperLevel": 0,
+            "stock": 0.0,
+            "progress": 0.0,
+            "running": false,
+            "carriers": 0,
+            "speed": 0,
+            "skillEndMs": 0,
+            "skillReadyMs": 0,
+            "boostEndMs": 0,
+            "tracks": [
+                0,
+                0,
+                0
+            ],
+            "runEndMs": 0,
+            "choice": -1,
+            "meter": 0.0
+        }
+    },
+    "porch": 0.0,
+    "unlocked": [
+        "board",
+        "boulevard",
+        "lantern",
+        "library",
+        "loom",
+        "loom_helper",
+        "market",
+        "post",
+        "postmaster",
+        "well",
+        "well_keeper",
+        "works"
+    ],
+    "seenLessons": [
+        "board",
+        "boulevard",
+        "cards",
+        "carriers",
+        "commissions",
+        "dawn",
+        "edge",
+        "events",
+        "gate",
+        "keeper_skill",
+        "lantern",
+        "library",
+        "loom",
+        "loom_helper",
+        "market",
+        "missions",
+        "moments",
+        "moon_tree",
+        "post",
+        "postmaster",
+        "rare_dreams",
+        "research",
+        "shop",
+        "towns",
+        "upgrades",
+        "well",
+        "well_keeper",
+        "works"
+    ],
+    "research": {
+        "done": [
+            "res_buckets",
+            "res_satchels"
+        ],
+        "activeId": "res_wheels",
+        "startMs": 1804679823000,
+        "endMs": 1804680399000
+    },
+    "moments": {
+        "active": [],
+        "nextMs": 1804680044964,
+        "seq": 31
+    },
+    "minigames": {},
+    "companions": {
+        "levels": {},
+        "active": [],
+        "nook": [],
+        "hatched": 0,
+        "essence": 0.0
+    }
+}

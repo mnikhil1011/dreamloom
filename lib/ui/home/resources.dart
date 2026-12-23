@@ -1,0 +1,405 @@
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:material_ui/material_ui.dart';
+
+import '../../app/game_controller.dart';
+import '../../app/theme.dart';
+import '../../core/number_format.dart';
+import '../../game/engine/economy.dart';
+import '../../game/engine/engine.dart';
+import '../../game/model/game_state.dart';
+import '../guide/luma_bubble.dart';
+import '../guide/luma_lessons.dart';
+import '../widgets/common.dart';
+
+/// Everything the town counts, explained (1.4: "the currency and what
+/// does what is not explained properly").
+enum Resource {
+  moonlight(
+    'Moonlight',
+    Icons.water_drop_rounded,
+    Color(0xFF8FD8FF),
+    what: 'Light drawn up from the Moon Well, kept in its bucket.',
+    how: 'Tap the Moon Well (or hire a Well-keeper).',
+    use: 'The looms spin it into dreams. No moonlight, no spinning.',
+    luma:
+        'That glow in the bucket is moonlight! The looms need it to spin '
+        'dreams.',
+  ),
+  dreams(
+    'Dreams',
+    Icons.cloud_rounded,
+    Color(0xFFC9A8FF),
+    what: 'Dreams spun by the looms, waiting on the porches.',
+    how: 'Tap a loom: it takes moonlight and spins dreams.',
+    use: 'The Dream Post delivers them to sleepers, for dreamlight.',
+    luma:
+        'You spun a dream! It waits on the porch until the Dream Post '
+        'delivers it.',
+  ),
+  dreamlight(
+    'Dreamlight',
+    Icons.auto_awesome_rounded,
+    Palette.moonGold,
+    icon: 'cur_dreamlight',
+    what: 'The town\'s money: the glow of a delivered dream.',
+    how: 'The Dream Post delivers dreams. Each one pays dreamlight.',
+    use: 'Levels, new looms, keepers, machines: almost everything.',
+    luma:
+        'Dreamlight! That is what deliveries pay. Spend it on upgrades and '
+        'helpers.',
+  ),
+  stars(
+    'Stars',
+    Icons.star_rounded,
+    Color(0xFFFFE27A),
+    icon: 'cur_star',
+    what: 'Rare little stars, kept across Dawns.',
+    how: 'Achievements, wishes, requests, the daily chest.',
+    use: 'Boosts, helper cards and treats in the shop.',
+    luma: 'A star! Keep them: the shop trades them for boosts and cards.',
+  ),
+  shards(
+    'Moon shards',
+    Icons.diamond_rounded,
+    Color(0xFF9FE3FF),
+    icon: 'cur_shard',
+    what: 'Splinters of moon left behind when nightmares are chased off.',
+    how: 'Nightmare Edge, and some Dawns.',
+    use: 'Keeper skills and ward-lanterns.',
+    luma: 'Moon shards! The keepers use them to learn new skills.',
+  ),
+  moonstones(
+    'Moonstones',
+    Icons.brightness_3_rounded,
+    Color(0xFFE6DCFF),
+    icon: 'cur_moonstone',
+    what: 'What a night earns at Dawn. They stay forever.',
+    how: 'Greet Dawn at the Moon Gate: the more you earned, the more.',
+    use: 'Each one makes every dream worth 10% more, every night after.',
+    luma:
+        'Moonstones! Each one makes every dream worth more, forever. That is '
+        'why Dawn is worth it.',
+  ),
+  essence(
+    'Nightmare essence',
+    Icons.blur_on_rounded,
+    Color(0xFFB98CFF),
+    what: 'What is left of a nightmare once it is shooed away.',
+    how: 'Chase nightmares and play the Nightmare Run.',
+    use: 'Feeds the companions in the Nook.',
+    luma: 'Nightmare essence! The companions in the Nook love it.',
+  );
+
+  const Resource(
+    this.title,
+    this.iconData,
+    this.color, {
+    this.icon,
+    required this.what,
+    required this.how,
+    required this.use,
+    required this.luma,
+  });
+
+  final String title;
+  final IconData iconData;
+  final Color color;
+
+  /// The game's own icon for it, if it has one.
+  final String? icon;
+  final String what;
+  final String how;
+  final String use;
+
+  /// What Luma says the first time it is earned.
+  final String luma;
+
+  /// The hint id that marks Luma's first line as heard.
+  String get hint => 'res_$name';
+
+  /// How much the player has now (0 where it is not kept as a count).
+  double amount(GameState g) => switch (this) {
+    moonlight => g.well.stock,
+    dreams => g.porch,
+    dreamlight => g.dreamlight,
+    stars => g.stars.toDouble(),
+    shards => g.shards.toDouble(),
+    moonstones => g.moonstones.toDouble(),
+    essence => g.companions.essence,
+  };
+
+  /// Whether it has ever been earned (for Luma's first line).
+  bool earned(GameState g) => switch (this) {
+    moonlight => g.stats.wellDraws > 0 || g.well.stock > 0,
+    dreams => g.stats.woven > 0,
+    dreamlight => g.totalEarned > 0,
+    stars => g.stars > 0,
+    shards => g.shards > 0 || g.stats.shardsEarned > 0,
+    moonstones => g.moonstones > 0,
+    essence => g.companions.essence > 0,
+  };
+
+  Widget iconWidget({double size = 22}) => icon != null
+      ? GameIcon(icon!, size: size)
+      : Icon(iconData, size: size, color: color);
+}
+
+/// The first resource earned that Luma has not explained yet.
+Resource? resourceToExplain(GameState g) {
+  for (final r in Resource.values) {
+    if (r.earned(g) && !g.hintsSeen.contains(r.hint)) return r;
+  }
+  return null;
+}
+
+/// "What is this? How do I get it? What is it for?" for one resource.
+class ResourceSheet extends StatelessWidget {
+  const ResourceSheet({super.key, required this.resource});
+
+  final Resource resource;
+
+  static Future<void> open(BuildContext context, Resource r) =>
+      showGameSheet<void>(context, (_) => ResourceSheet(resource: r));
+
+  @override
+  Widget build(BuildContext context) {
+    final r = resource;
+    Widget row(String q, String a) => Padding(
+      padding: const EdgeInsets.only(bottom: 10),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(q, style: baloo(13, weight: 800, color: r.color)),
+          Text(a, style: baloo(15)),
+        ],
+      ),
+    );
+    return Column(
+      key: Key('resource-${r.name}'),
+      mainAxisSize: MainAxisSize.min,
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        SheetTitle(r.title),
+        Row(
+          children: [
+            r.iconWidget(size: 40),
+            const SizedBox(width: 12),
+            Expanded(child: Text(r.what, style: baloo(15, weight: 600))),
+          ],
+        ),
+        const SizedBox(height: 14),
+        row('How do I get it?', r.how),
+        row('What is it for?', r.use),
+      ],
+    );
+  }
+}
+
+/// The town's flow in one strip on the map: moonlight → dreams →
+/// dreamlight, each with how much there is and how fast it comes. A tap
+/// opens [FlowExplainer].
+class FlowStrip extends ConsumerWidget {
+  const FlowStrip({super.key});
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final g = ref.watch(gameProvider.select((m) => m.game!));
+    final now = ref.read(gameProvider.notifier).now;
+    final rates = Engine.stationRates(g, now);
+    String fmt(double v) => formatNumber(v);
+    Widget part(Resource r, double amount, double rate) => Row(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        Icon(r.iconData, size: 14, color: r.color),
+        const SizedBox(width: 3),
+        Text(
+          '${fmt(amount)} ${r.title.toLowerCase()}',
+          style: baloo(12, weight: 700),
+        ),
+        if (rate > 0) ...[
+          const SizedBox(width: 3),
+          Text(
+            '+${fmt(rate)}/s',
+            style: baloo(11, weight: 600, color: Palette.textDim),
+          ),
+        ],
+      ],
+    );
+    const arrow = Padding(
+      padding: EdgeInsets.symmetric(horizontal: 4),
+      child: Icon(
+        Icons.arrow_forward_rounded,
+        size: 13,
+        color: Palette.textDim,
+      ),
+    );
+    final income = Economy.automatedIncome(g, boosted: false);
+    return MediaQuery.withClampedTextScaling(
+      maxScaleFactor: 1.3,
+      child: Semantics(
+        button: true,
+        label:
+            'Moonlight becomes dreams, dreams become dreamlight. '
+            'Tap to learn more',
+        excludeSemantics: true,
+        child: GestureDetector(
+          key: const Key('flow-strip'),
+          behavior: HitTestBehavior.opaque,
+          onTap: () => FlowExplainer.open(context),
+          child: Container(
+            constraints: const BoxConstraints(minHeight: 40),
+            margin: const EdgeInsets.fromLTRB(10, 2, 10, 0),
+            padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+            decoration: BoxDecoration(
+              color: const Color(0xB317143E),
+              borderRadius: BorderRadius.circular(14),
+            ),
+            child: FittedBox(
+              fit: BoxFit.scaleDown,
+              alignment: Alignment.centerLeft,
+              child: Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  part(Resource.moonlight, g.well.stock, rates.well),
+                  arrow,
+                  part(Resource.dreams, g.porch, rates.loomsTotal),
+                  arrow,
+                  part(
+                    Resource.dreamlight,
+                    g.dreamlight,
+                    income > 0 ? income : 0,
+                  ),
+                  const SizedBox(width: 6),
+                  const Icon(
+                    Icons.help_outline_rounded,
+                    size: 14,
+                    color: Palette.textDim,
+                  ),
+                ],
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// One screen on how the town works, from a tap on the flow strip.
+class FlowExplainer extends ConsumerWidget {
+  const FlowExplainer({super.key});
+
+  static Future<void> open(BuildContext context) =>
+      showGameSheet<void>(context, (_) => const FlowExplainer());
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final g = ref.watch(gameProvider.select((m) => m.game!));
+    Widget step(Resource r, String station, String text) => ListTile(
+      contentPadding: EdgeInsets.zero,
+      leading: r.iconWidget(size: 30),
+      title: Text(station, style: baloo(15, weight: 800)),
+      subtitle: Text(text, style: baloo(13, color: Palette.textDim)),
+      onTap: () => ResourceSheet.open(context, r),
+    );
+    final perSpin = Economy.basePerCycle(g, 0);
+    return ListView(
+      key: const Key('flow-explainer'),
+      shrinkWrap: true,
+      children: [
+        const SheetTitle('How the town works'),
+        Row(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            const LumaPortrait(size: 48, mood: LumaMood.happy),
+            const SizedBox(width: 10),
+            Expanded(
+              child: Text(
+                'Three steps, again and again: draw, spin, send!',
+                style: baloo(15, weight: 700),
+              ),
+            ),
+          ],
+        ),
+        const SizedBox(height: 8),
+        step(
+          Resource.moonlight,
+          '1. The Moon Well',
+          'Tap it to draw moonlight into its bucket.',
+        ),
+        step(
+          Resource.dreams,
+          '2. The looms (the little houses)',
+          'Tap one to spin: it takes moonlight and makes '
+              '${formatNumber(perSpin)} ${perSpin == 1 ? 'dream' : 'dreams'} '
+              'a spin, left on the porch.',
+        ),
+        step(
+          Resource.dreamlight,
+          '3. The Dream Post',
+          'Tap it to send the porch dreams to sleepers. They pay '
+              'dreamlight: the town\'s money.',
+        ),
+        const SizedBox(height: 6),
+        // The owner's question, answered in his words.
+        Text(
+          'What happens if I spin a house?',
+          key: const Key('spin-a-house'),
+          style: baloo(15, weight: 800),
+        ),
+        Text(
+          'The house is a loom. A spin takes a little moonlight from the '
+          'well and makes ${formatNumber(perSpin)} '
+          '${perSpin == 1 ? 'dream' : 'dreams'}. They wait on its porch '
+          'until the Post sends them, and every dream sent pays '
+          'dreamlight.',
+          style: baloo(14),
+        ),
+        const SizedBox(height: 6),
+        Text(
+          'Spend dreamlight on upgrades (the arrow badge over each '
+          'building) and keepers, who do the tapping for you, even while '
+          'you are away. The slowest step holds the others back: upgrade '
+          'that one first.',
+          style: baloo(14),
+        ),
+        const SizedBox(height: 10),
+        Text('Everything you collect', style: baloo(15, weight: 800)),
+        for (final r in Resource.values)
+          ListTile(
+            key: Key('glossary-${r.name}'),
+            dense: true,
+            contentPadding: EdgeInsets.zero,
+            leading: r.iconWidget(size: 22),
+            title: Text(r.title, style: baloo(14, weight: 700)),
+            subtitle: Text(r.use, style: baloo(12, color: Palette.textDim)),
+            onTap: () => ResourceSheet.open(context, r),
+          ),
+      ],
+    );
+  }
+}
+
+/// The glossary in Ask Luma: every resource, a tap for its sheet.
+class Glossary extends StatelessWidget {
+  const Glossary({super.key});
+
+  @override
+  Widget build(BuildContext context) => Column(
+    key: const Key('glossary'),
+    crossAxisAlignment: CrossAxisAlignment.stretch,
+    children: [
+      Text('Glossary', style: baloo(16, weight: 800)),
+      for (final r in Resource.values)
+        ListTile(
+          key: Key('ask-glossary-${r.name}'),
+          dense: true,
+          contentPadding: EdgeInsets.zero,
+          leading: r.iconWidget(size: 22),
+          title: Text(r.title, style: baloo(14, weight: 700)),
+          subtitle: Text(r.what, style: baloo(12, color: Palette.textDim)),
+          onTap: () => ResourceSheet.open(context, r),
+        ),
+    ],
+  );
+}

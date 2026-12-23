@@ -36,11 +36,50 @@ void main() {
       expect(s.porch, 0);
     });
 
-    test('tapping a running loom does not restart it or count a tap', () {
+    test('tapping a running loom queues the next spin (up to 3)', () {
       var s = Engine.tapLoom(gameWithOneLoom(1, level: 1), 1, t0);
       s = Engine.tick(s, 1, t0, rng);
-      final again = Engine.tapLoom(s, 1, t0);
-      expect(identical(again, s), isTrue);
+      final progress = s.looms[1].progress;
+      var again = s;
+      for (var i = 0; i < 5; i++) {
+        again = Engine.tapLoom(again, 1, t0);
+      }
+      // Not restarted; three taps saved and counted, the rest refused.
+      expect(again.looms[1].progress, progress);
+      expect(again.looms[1].queued, StationState.maxQueue);
+      expect(again.stats.taps, s.stats.taps + StationState.maxQueue);
+    });
+
+    test('queued spins run one after another and none is lost', () {
+      var s = gameWithOneLoom(0, level: 1);
+      final woven = s.stats.woven;
+      for (var i = 0; i < 4; i++) {
+        s = Engine.tapLoom(s, 0, t0);
+      }
+      expect(s.looms[0].queued, 3);
+      for (var i = 0; i < 60; i++) {
+        s = Engine.tick(s, 0.1, t0, rng);
+      }
+      expect(s.looms[0].queued, 0);
+      expect(s.looms[0].running, isFalse);
+      expect(s.stats.woven - woven, closeTo(4, 1e-9));
+    });
+
+    test('the well and the Post queue taps too', () {
+      var s = withTown(gameWithOneLoom(0, level: 1)).copyWith(porch: 50);
+      final draws = s.stats.wellDraws;
+      for (var i = 0; i < 4; i++) {
+        s = Engine.tapWell(s, t0);
+        s = Engine.tapPost(s, t0);
+      }
+      expect(s.well.queued, 3);
+      expect(s.post.queued, 3);
+      for (var i = 0; i < 300; i++) {
+        s = Engine.tick(s, 0.1, t0, rng);
+      }
+      expect(s.well.queued, 0);
+      expect(s.post.queued, 0);
+      expect(s.stats.wellDraws - draws, 4);
     });
 
     test('tapping a locked loom or a helper loom does nothing', () {

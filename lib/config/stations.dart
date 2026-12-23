@@ -89,12 +89,12 @@ abstract final class Stations {
   static const double wellBaseRate = 1.5;
 
   /// Each well level multiplies the gather rate by this.
-  static const double wellLevelRate = 1.22;
+  static const double wellLevelRate = 1.2;
 
   /// Cost of the second level; each later level costs [wellCostGrowth]
   /// times the one before.
   static const double wellBaseCost = 8;
-  static const double wellCostGrowth = 1.32;
+  static const double wellCostGrowth = 1.34;
 
   /// A hand draw takes this long and brings up this many seconds of
   /// gathering.
@@ -106,9 +106,9 @@ abstract final class Stations {
   // ------------------------------------------------------------ Dream Post
   /// Dreams one carrier takes per round at level 1.
   static const double postBaseLoad = 6;
-  static const double postLevelLoad = 1.22;
+  static const double postLevelLoad = 1.2;
   static const double postBaseCost = 10;
-  static const double postCostGrowth = 1.32;
+  static const double postCostGrowth = 1.34;
 
   /// Seconds for one delivery round at speed level 0.
   static const double postTripSeconds = 4;
@@ -134,7 +134,7 @@ abstract final class Stations {
   /// Hire costs (Village; later towns scale them). Loom helpers keep
   /// their own cost (LoomDef.helperCost).
   static const Map<StationId, double> keeperCost = {
-    StationId.well: 120,
+    StationId.well: 100,
     StationId.post: 800,
     StationId.works: 2e4,
     StationId.boulevard: 1e5,
@@ -286,6 +286,88 @@ abstract final class Stations {
   static const double windMax = 1.6;
 }
 
+// ------------------------------------------------------------ building looks
+
+/// Five looks (tiers) for the Moon Well, every loom workshop and the Dream
+/// Post (DECISIONS.md, "1.4: buildings grow"). A tier-up is also a real
+/// boost: x[multiplier] at that station. For the looms the tiers are the
+/// first entries of Balance.milestoneLevels (10, 25, 50, 100), so the x2
+/// is the milestone's own (no second x2 is stacked on top).
+abstract final class Tiers {
+  /// The level at which each look starts: tier 1 at level 1 ... tier 5 at
+  /// level 100.
+  static const List<int> levels = [1, 10, 25, 50, 100];
+
+  /// Output multiplier per tier above the first (well and Post; the looms
+  /// get theirs from their milestones).
+  static const double multiplier = 2;
+
+  static int get count => levels.length;
+
+  /// The look (1 to 5) of a station at [level] (unbuilt counts as 1).
+  static int of(int level) {
+    var t = 1;
+    for (var i = 1; i < levels.length; i++) {
+      if (level >= levels[i]) t = i + 1;
+    }
+    return t;
+  }
+
+  /// The level of the next look after [level], or null at the last one.
+  static int? nextLevel(int level) {
+    for (final l in levels) {
+      if (level < l) return l;
+    }
+    return null;
+  }
+
+  /// Names of each look, by station (looms share theirs).
+  static const Map<StationId, List<String>> names = {
+    StationId.well: [
+      'Wooden Well',
+      'Stone Well',
+      'Pulley Well',
+      'Moon Fountain',
+      'Crystal Well',
+    ],
+    StationId.looms: [
+      'Cottage Loom',
+      'Two-storey Loom',
+      'Brick Workshop',
+      'Dream Mill',
+      'Moonsilver Hall',
+    ],
+    StationId.post: [
+      'Post Kiosk',
+      'Post Office',
+      'Sorting Tower',
+      'Balloon Dock',
+      'Grand Post',
+    ],
+  };
+
+  /// What the x2 of a tier-up doubles, for banners and cards.
+  static const Map<StationId, String> doubles = {
+    StationId.well: 'moonlight',
+    StationId.looms: 'dreams',
+    StationId.post: 'deliveries',
+  };
+
+  /// Sprite base names: `<base>_t<tier>` when the art exists.
+  static const Map<StationId, String> spriteBase = {
+    StationId.well: 'moon_well',
+    StationId.looms: 'loom_workshop',
+    StationId.post: 'dream_post',
+  };
+
+  /// Without the tier art, the current sprite is drawn this much bigger
+  /// per tier above the first, so growth shows anyway.
+  static const double fallbackScaleStep = 0.08;
+
+  static String name(StationId id, int tier) =>
+      names[id]![(tier - 1).clamp(0, levels.length - 1)];
+}
+
 // ------------------------------------------------------------------ unlocks
 
 /// What an unlock waits for.
@@ -356,7 +438,7 @@ abstract final class Unlocks {
       title: 'The Dream Post',
       blurb: 'Carriers take dreams to the sleeping houses. Deliveries pay.',
       need: UnlockNeed.woven,
-      amount: 40,
+      amount: 4,
       station: StationId.post,
     ),
     UnlockDef(
@@ -364,28 +446,28 @@ abstract final class Unlocks {
       title: 'Loom helpers',
       blurb: 'Helpers spin a loom on their own.',
       need: UnlockNeed.earned,
-      amount: 250,
+      amount: 300,
     ),
     UnlockDef(
       id: 'well_keeper',
       title: 'A Well-keeper',
       blurb: 'Hire a keeper to draw moonlight for you, even while away.',
       need: UnlockNeed.earned,
-      amount: 400,
+      amount: 150,
     ),
     UnlockDef(
       id: 'postmaster',
       title: 'The Postmaster',
       blurb: 'The Postmaster sends deliveries without a tap.',
       need: UnlockNeed.earned,
-      amount: 900,
+      amount: 1500,
     ),
     UnlockDef(
       id: 'works',
       title: 'Loomworks',
       blurb: 'Conveyor machines polish, bottle and ribbon your dreams.',
       need: UnlockNeed.earned,
-      amount: 3000,
+      amount: 8000,
       station: StationId.works,
       district: DistrictId.works,
     ),
@@ -394,7 +476,7 @@ abstract final class Unlocks {
       title: 'The Lantern Workshop',
       blurb: 'Light lanterns to boost a station for a minute.',
       need: UnlockNeed.earned,
-      amount: 1.2e4,
+      amount: 6e4,
       station: StationId.lantern,
     ),
     UnlockDef(
@@ -402,7 +484,7 @@ abstract final class Unlocks {
       title: 'Sleepwalk Boulevard',
       blurb: 'Guide sleepwalkers home for tips. Parades pass by.',
       need: UnlockNeed.earned,
-      amount: 4e4,
+      amount: 3e5,
       station: StationId.boulevard,
       district: DistrictId.boulevard,
     ),
@@ -411,7 +493,7 @@ abstract final class Unlocks {
       title: 'Market Square',
       blurb: 'Dream prices drift: feature the kind in demand.',
       need: UnlockNeed.earned,
-      amount: 2.5e5,
+      amount: 1e7,
       station: StationId.market,
       district: DistrictId.market,
     ),
@@ -420,14 +502,14 @@ abstract final class Unlocks {
       title: 'The Request Board',
       blurb: 'Townsfolk ask for dreams and pay in shards, stars and cards.',
       need: UnlockNeed.earned,
-      amount: 3e6,
+      amount: 3e7,
     ),
     UnlockDef(
       id: 'library',
       title: 'Stargazing Hill',
       blurb: 'The Observatory researches upgrades over real time.',
       need: UnlockNeed.earned,
-      amount: 2.5e7,
+      amount: 1.5e8,
       station: StationId.library,
       district: DistrictId.hill,
     ),
@@ -436,7 +518,7 @@ abstract final class Unlocks {
       title: 'Nightmare Edge',
       blurb: 'Chase off mist creatures with ward-lanterns for shards.',
       need: UnlockNeed.earned,
-      amount: 8e8,
+      amount: 4e9,
       station: StationId.edge,
       district: DistrictId.edge,
     ),
@@ -774,7 +856,7 @@ abstract final class Research {
       name: 'Wide porches',
       description: 'Buckets and porches hold twice as much',
       perk: Perk(PerkEffect.stockCapMult, 2),
-      minutes: 20,
+      minutes: 14,
       cost: 1e6,
       requires: 'res_wheels',
     ),
@@ -783,7 +865,7 @@ abstract final class Research {
       name: 'Moonlit workshop',
       description: '+50% income everywhere',
       perk: Perk(PerkEffect.incomeMult, 1.5),
-      minutes: 30,
+      minutes: 20,
       cost: 1e7,
       requires: 'res_porches',
     ),

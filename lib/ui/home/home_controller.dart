@@ -8,6 +8,10 @@ import 'station_cards.dart';
 import 'town_map.dart';
 import 'world_home.dart';
 
+/// How much of a station card shows (1.4): all of it, a strip with the
+/// name and one Upgrade button, or nothing.
+enum PanelSize { full, peek, closed }
+
 /// Shared by the world, its station panel, the HUD and Luma's guide: the
 /// camera, which station card is open, and the keys the guide points at.
 class HomeController extends ChangeNotifier {
@@ -40,13 +44,48 @@ class HomeController extends ChangeNotifier {
   int get cardGeneration => _generation;
   StationRef? get selected => _selected;
 
-  /// Opens [r]'s card (or closes the panel with null).
+  PanelSize _size = PanelSize.full;
+
+  /// The size a card opens at: the last open size this session (full or
+  /// peek).
+  PanelSize _open = PanelSize.full;
+
+  /// How much of the card shows ([PanelSize.closed] when none is open).
+  PanelSize get panelSize => _selected == null ? PanelSize.closed : _size;
+
+  /// The size the next card opens at.
+  PanelSize get openSize => _open;
+
+  /// Opens [r]'s card (or closes the panel with null), at the size last
+  /// used.
   void select(StationRef? r) {
     if (r == _selected) return;
     _selected = r;
+    if (r != null) _size = _open;
     _generation++;
     notifyListeners();
   }
+
+  /// Grows or shrinks the open card; [PanelSize.closed] closes it. Full
+  /// and peek are remembered for the next card.
+  void setPanelSize(PanelSize size) {
+    if (size == PanelSize.closed) {
+      select(null);
+      return;
+    }
+    _open = size;
+    if (_size == size) return;
+    _size = size;
+    notifyListeners();
+  }
+
+  /// One step smaller (a swipe down): full to peek, peek to closed.
+  void shrinkPanel() => setPanelSize(
+    panelSize == PanelSize.full ? PanelSize.peek : PanelSize.closed,
+  );
+
+  /// One step bigger (a swipe up, the chevron).
+  void growPanel() => setPanelSize(PanelSize.full);
 
   /// Glides the camera to [p] (at [zoom], if given).
   void flyTo(WorldPoint p, {double? zoom, Duration? duration}) {
@@ -64,9 +103,14 @@ class HomeController extends ChangeNotifier {
   void showAbovePanel(WorldPoint p) {
     final vp = camera.viewport;
     final screen = camera.toScreen(p);
-    if (screen.dy < vp.height * 0.42 && screen.dy > 80) return;
-    // Move the camera so p lands at 32% of the height.
-    final want = Offset(vp.width / 2, vp.height * 0.32);
+    // A peek strip leaves most of the map: move only when it would cover
+    // the station (or the HUD does).
+    final peek = _open == PanelSize.peek;
+    final low = peek ? 0.72 : 0.42;
+    final top = peek ? 200.0 : 80.0;
+    if (screen.dy < vp.height * low && screen.dy > top) return;
+    // Move the camera so p lands at 32% of the height (50% under a peek).
+    final want = Offset(vp.width / 2, vp.height * (peek ? 0.5 : 0.32));
     final delta = screen - want;
     final centre = camera.toWorld(Offset(vp.width / 2, vp.height / 2) + delta);
     flyTo(centre, duration: const Duration(milliseconds: 450));

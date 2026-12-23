@@ -32,6 +32,7 @@ void main() {
         5e4,
         3e5,
         2e6,
+        2e7,
       ]) {
         s = UnlockRules.update(s.copyWith(totalEarned: need));
         for (final u in Unlocks.schedule) {
@@ -77,7 +78,7 @@ void main() {
     });
 
     test('a newly opened station is built and logged once', () {
-      final s = freshGame().copyWith(totalEarned: 2e4);
+      final s = freshGame().copyWith(totalEarned: 8e4);
       final u = UnlockRules.update(s);
       expect(u.unlocked, containsAll(['post', 'lantern']));
       expect(u.post.level, 1);

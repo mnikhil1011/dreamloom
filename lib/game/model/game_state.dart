@@ -49,6 +49,7 @@ class LoomState {
     this.running = false,
     this.hasHelper = false,
     this.upgrades = 0,
+    this.queued = 0,
   });
 
   /// Levels owned; 0 means the loom is still locked.
@@ -64,6 +65,10 @@ class LoomState {
   /// Loom upgrades bought, 0 to 3.
   final int upgrades;
 
+  /// Spins tapped while the loom was busy, started one after another (at
+  /// most StationState.maxQueue).
+  final int queued;
+
   bool get owned => level > 0;
 
   LoomState copyWith({
@@ -72,12 +77,14 @@ class LoomState {
     bool? running,
     bool? hasHelper,
     int? upgrades,
+    int? queued,
   }) => LoomState(
     level: level ?? this.level,
     progress: progress ?? this.progress,
     running: running ?? this.running,
     hasHelper: hasHelper ?? this.hasHelper,
     upgrades: upgrades ?? this.upgrades,
+    queued: queued ?? this.queued,
   );
 
   Map<String, Object?> toJson() => {
@@ -86,6 +93,7 @@ class LoomState {
     'running': running,
     'hasHelper': hasHelper,
     'upgrades': upgrades,
+    'queued': queued,
   };
 
   factory LoomState.fromJson(Map<String, Object?> json) => LoomState(
@@ -98,11 +106,13 @@ class LoomState {
       0,
       Balance.loomUpgradeCostFactors.length,
     ),
+    queued: readIntIn(json['queued'], 0, StationState.maxQueue),
   );
 
   @override
   bool operator ==(Object other) =>
       other is LoomState &&
+      other.queued == queued &&
       other.level == level &&
       other.progress == progress &&
       other.running == running &&
@@ -111,7 +121,7 @@ class LoomState {
 
   @override
   int get hashCode =>
-      Object.hash(level, progress, running, hasHelper, upgrades);
+      Object.hash(level, progress, running, hasHelper, upgrades, queued);
 }
 
 /// Player-facing preferences, saved with the game.
@@ -121,6 +131,7 @@ class Settings {
     this.music = true,
     this.haptics = true,
     this.scientific = false,
+    this.goalChips = true,
   });
 
   final bool sound;
@@ -128,16 +139,22 @@ class Settings {
   final bool haptics;
   final bool scientific;
 
+  /// Whether the goal chips over the map show (dismissed ones still fold
+  /// into the goals button).
+  final bool goalChips;
+
   Settings copyWith({
     bool? sound,
     bool? music,
     bool? haptics,
     bool? scientific,
+    bool? goalChips,
   }) => Settings(
     sound: sound ?? this.sound,
     music: music ?? this.music,
     haptics: haptics ?? this.haptics,
     scientific: scientific ?? this.scientific,
+    goalChips: goalChips ?? this.goalChips,
   );
 
   Map<String, Object?> toJson() => {
@@ -145,6 +162,7 @@ class Settings {
     'music': music,
     'haptics': haptics,
     'scientific': scientific,
+    'goalChips': goalChips,
   };
 
   factory Settings.fromJson(Map<String, Object?> json) => Settings(
@@ -152,6 +170,7 @@ class Settings {
     music: _b(json['music'], true),
     haptics: _b(json['haptics'], true),
     scientific: _b(json['scientific']),
+    goalChips: _b(json['goalChips'], true),
   );
 
   @override
@@ -160,10 +179,11 @@ class Settings {
       other.sound == sound &&
       other.music == music &&
       other.haptics == haptics &&
-      other.scientific == scientific;
+      other.scientific == scientific &&
+      other.goalChips == goalChips;
 
   @override
-  int get hashCode => Object.hash(sound, music, haptics, scientific);
+  int get hashCode => Object.hash(sound, music, haptics, scientific, goalChips);
 }
 
 /// Invite-a-friend progress as last reported by the server.

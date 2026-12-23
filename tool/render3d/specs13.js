@@ -23,6 +23,23 @@ sp('moon_well', { proc: 'moonWell', level: 2 }, [0, 0.9, 0], [900, 1000], { glow
 sp('moon_well_basic', { proc: 'moonWell', level: 1 }, [0, 0.9, 0], [900, 1000], { glowColor: [160, 210, 255] });
 for (let t = 1; t <= 4; t++) sp(`loom_workshop_${t}`, { proc: 'loomWorkshop', tier: t, s: 0.8 }, [0, 0.5 + t * 0.28, 0], [820, 600 + t * 180], { roof: true });
 sp('dream_post', { proc: 'dreamPost', s: 0.85 }, [0, 1.1, 0], [860, 1080]);
+// 1.4 upgrade looks (tiers.js): five per building at levels 1/10/25/50/100,
+// each ~10% bigger around the same ground origin, so the game swaps them in
+// place. The turning part is its own layer (`_crank`, `_wheel`): same anchor
+// convention, plus `pivot` in the manifest, the hub pixel to rotate about.
+const SPIN = { shadowCatcher: false, ao: false, autoLights: false, pivotName: 'pivot' };
+for (let t = 1; t <= 5; t++) {
+  const mw = [[0, 0.6 + t * 0.2, 0], [700 + t * 90, 700 + t * 150]];
+  sp(`moon_well_t${t}`, { proc: 'moonWellT', tier: t }, ...mw, { glowColor: [160, 210, 255] });
+  sp(`moon_well_t${t}_crank`, { proc: 'moonWellT', tier: t, layer: 'wheel' }, ...mw, { glowColor: [160, 210, 255], ...SPIN });
+  const lw = [[0, 0.5 + t * 0.25, 0], [760 + t * 110, 640 + t * 170]];
+  sp(`loom_workshop_t${t}`, { proc: 'loomWorkshopT', tier: t, s: 0.8 }, ...lw, { roof: true });
+  sp(`loom_workshop_t${t}_wheel`, { proc: 'loomWorkshopT', tier: t, s: 0.8, layer: 'wheel' }, ...lw, SPIN);
+  sp(`dream_post_t${t}`, { proc: 'dreamPostT', tier: t, s: 0.85 }, [0, 0.6 + t * 0.3, 0], [760 + t * 150, 700 + t * 200]);
+}
+// Small props for the levels between looks, and the tier-up scaffold.
+for (const kind of ['flag', 'lamp', 'flowerbox', 'weathervane', 'bunting', 'bench']) sp(`prop_${kind}`, { proc: 'tierProp', kind }, [0, 0.45, 0], [420, 460], { group: 'prop' });
+sp('prop_scaffold', { proc: 'tierProp', kind: 'scaffold' }, [0, 0.75, 0], [760, 760], { group: 'prop' });
 for (let p = 0; p <= 3; p++) sp(`moon_gate_${p}`, { proc: 'moonGate', power: p }, [0, 1.1, 0], [1100, 1000], { glowColor: [160, 220, 255] });
 
 // ------------------------------------------------------------ townsfolk

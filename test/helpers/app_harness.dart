@@ -23,6 +23,7 @@ import 'package:dreamloom/services/services.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:dreamloom/ui/home/resources.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import 'package:dreamloom/ui/guide/guide_overlay.dart';
@@ -48,7 +49,14 @@ GameState quietGame({double dreamlight = 0, DateTime? now}) {
     dreamlight: dreamlight,
     stars: 0,
     cards: const {},
-    hintsSeen: {'upgrade', 'dawn', 'shop', 'intro'},
+    // Luma's first word on each resource is heard too (1.4).
+    hintsSeen: {
+      'upgrade',
+      'dawn',
+      'shop',
+      'intro',
+      for (final r in Resource.values) r.hint,
+    },
     // Luma's lessons are heard: none covers the town unless a test asks.
     seenLessons: {for (final l in Lessons.all) l.id},
   );
@@ -301,6 +309,49 @@ class AppHarness {
     return true;
   }
 
+  /// Opens map sprite [id]'s card like a player (1.4): brings it into
+  /// view, then taps its upgrade badge (a long press when its art is not
+  /// loaded). False when it is not on the map.
+  Future<bool> openCard(WidgetTester tester, String id) async {
+    final w = _world;
+    if (w == null || w.town.scene.byId(id) == null) return false;
+    // Bring it into the clear band first (tapMap's pan) without tapping.
+    final home = w.widget.home;
+    if (container.read(gameProvider).tab != 0) await openTab(tester, 'Town');
+    final view = tester.getSize(find.byType(WorldHome));
+    final topLeft = tester.getTopLeft(find.byType(WorldHome));
+    // The badge in the clear band of map: below the HUD, above an open
+    // card.
+    var top = view.height * 0.25;
+    final hud = find.byType(HudChips);
+    if (hud.evaluate().isNotEmpty) {
+      top = math.max(top, tester.getRect(hud).bottom - topLeft.dy + 30);
+    }
+    var bottom = view.height * 0.6;
+    final panel = find.byKey(const Key('station-panel'));
+    if (panel.evaluate().isNotEmpty) {
+      bottom = math.min(
+        bottom,
+        tester.getRect(panel.last).top - topLeft.dy - 30,
+      );
+    }
+    if (bottom < top + 24) bottom = top + 24;
+    final at = w.badgeOf(id) ?? w.screenOf(id);
+    if (at != null) {
+      home.camera.panBy(Offset(view.width / 2, (top + bottom) / 2) - at);
+      await tester.pump();
+    }
+    final badge = w.badgeOf(id);
+    if (badge != null) {
+      await tester.tapAt(topLeft + badge);
+    } else {
+      w.openCard(id);
+    }
+    await tester.pump();
+    await settle(tester);
+    return true;
+  }
+
   /// Plays Luma's guide like a player who follows the finger: taps the
   /// circled thing when she waits for it, else taps to read on. Returns
   /// whether a guide step was showing.
@@ -342,9 +393,13 @@ class AppHarness {
 
   /// One level for loom [i] from its card on the map.
   Future<void> levelLoom(WidgetTester tester, int i) async {
-    await tapMap(tester, 'loom_$i');
-    await settle(tester);
-    await tap(tester, 'card-up-x1');
+    await openCard(tester, 'loom_$i');
+    if (container.read(gameProvider).game != null &&
+        find.byKey(const Key('card-up-x1')).evaluate().isEmpty) {
+      await tap(tester, 'peek-up');
+    } else {
+      await tap(tester, 'card-up-x1');
+    }
   }
 
   /// Skips the opening story when it shows.

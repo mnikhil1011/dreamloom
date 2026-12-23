@@ -2,6 +2,7 @@ import 'package:dreamloom/services/analytics_service.dart';
 import 'package:dreamloom/services/save_service.dart';
 import 'package:flutter_test/flutter_test.dart';
 
+import '../../tool/simulator.dart';
 import '../helpers/app_harness.dart';
 import '../helpers/playthrough.dart';
 
@@ -12,15 +13,30 @@ void main() {
     final h = AppHarness();
     await h.pump(tester);
     final night = await runPlaythrough(tester, h);
-    // Spec target: first Dawn after about 1 to 2 hours of play. This
-    // player is less efficient than the simulator, so allow up to 3 h.
-    expect(night, lessThan(const Duration(hours: 3)));
+    // 1.4 plan: the first Dawn after 60 to 90 minutes of play, and the
+    // simulator's playtest-like player within 25% of this run (measured:
+    // 72.4 min here, 76.6 in the simulator; 1.3's QA run took 155 min
+    // while the simulator said 85).
+    final minutes = night.inSeconds / 60;
+    expect(minutes, inInclusiveRange(60, 90));
+    final sim = Simulator.playtest().run(dawns: 1).dawnTimes.single / 60;
+    expect((sim - minutes).abs() / minutes, lessThanOrEqualTo(0.25));
     expect(h.analytics.named(Events.dawn).length, 1);
     expect(h.analytics.named(Events.tutorialStep).length, 5);
     // Progress was saved along the way and survives a reload.
     await h.c.saveNow();
     final saved = decodeSave(h.saveService.text!);
     expect(saved.dawnCount, 1);
+    expect(tester.takeException(), isNull);
+  }, timeout: const Timeout(Duration(minutes: 5)));
+
+  testWidgets('a casual player (no catching, cheapest levels) still gets '
+      'there', (tester) async {
+    final h = AppHarness();
+    await h.pump(tester);
+    final night = await runPlaythrough(tester, h, shopper: Shopper.casual);
+    // About 1.5x the guided player (measured: 109 min).
+    expect(night, lessThan(const Duration(hours: 2, minutes: 30)));
     expect(tester.takeException(), isNull);
   }, timeout: const Timeout(Duration(minutes: 5)));
 }

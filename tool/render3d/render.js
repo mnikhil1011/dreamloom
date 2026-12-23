@@ -70,6 +70,8 @@ async function renderSprites(filter) {
       if (r.debug) savePng(path.join(dir, spec.name + '_cells.png'), r.debug);
       manifest[spec.name] = { file: path.posix.join(spec.dir || '', spec.name + '.png'), w: r.w, h: r.h, anchor: r.anchor, ppu: r.ppu,
         glow: !!r.glow, roof: !!r.roof, group: spec.group || null };
+      // A rotating layer (wheel, crank) records its hub: rotate about it.
+      if (spec.pivotName && r.points && r.points.length) manifest[spec.name].pivot = r.points[r.points.length - 1];
       console.log(`${spec.name.padEnd(28)} ${r.w}x${r.h} anchor ${r.anchor}  ${Date.now() - t0} ms`);
     }
   }, { width: 512, height: 512 });

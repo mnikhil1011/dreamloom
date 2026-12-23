@@ -141,8 +141,8 @@ void main() {
       ('loom_0', () => h.game.looms[0].level),
       ('post', () => h.game.post.level),
     ]) {
-      expect(await h.tapMap(tester, id), isTrue);
-      await h.settle(tester);
+      // 1.4: the upgrade badge opens the card (a tap runs the station).
+      expect(await h.openCard(tester, id), isTrue);
       expect(find.byKey(Key('card-$id')), findsOneWidget, reason: id);
       final before = level();
       await h.tap(tester, 'card-up-x1');

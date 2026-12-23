@@ -16,6 +16,7 @@ class LessonPlayer extends StatefulWidget {
     required this.child,
     this.onFinished,
     this.onStep,
+    this.onSettings,
     this.active = true,
   });
 
@@ -28,6 +29,10 @@ class LessonPlayer extends StatefulWidget {
 
   /// Called when a step starts (for analytics or camera moves).
   final ValueChanged<int>? onStep;
+
+  /// Shown as a Settings button beside Skip (Settings stays reachable
+  /// while the screen is dimmed).
+  final VoidCallback? onSettings;
   final bool active;
 
   @override
@@ -88,6 +93,7 @@ class LessonPlayerState extends State<LessonPlayer> {
       step: current,
       onStepDone: next,
       onSkip: skip,
+      onSettings: widget.onSettings,
       child: widget.child,
     );
   }

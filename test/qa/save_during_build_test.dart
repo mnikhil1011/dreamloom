@@ -53,8 +53,7 @@ void main() {
     final h = AppHarness(save: quietGame(dreamlight: 1e9));
     await h.pump(tester, animateScene: true);
     await h.buildLoom(tester, 1);
-    await h.tapMap(tester, 'loom_0');
-    await h.settle(tester);
+    await h.openCard(tester, 'loom_0');
     for (var i = 0; i < 10; i++) {
       await tester.tap(find.byKey(const Key('card-up-x1')));
       await tester.pump(const Duration(milliseconds: 30));

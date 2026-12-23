@@ -1,4 +1,5 @@
-// Captures the 1.3 home screens to docs/screens13/ with
+// Captures the home screens to docs/screens14/ (1.4; docs/screens13/ is
+// kept as the 1.3 "before") with
 // CAPTURE_SCREENSHOTS=1 (1080x2400: 360x800 dp at 3x). Without it the
 // same scenes still run as checks.
 import 'package:dreamloom/config/stations.dart';
@@ -71,7 +72,7 @@ void main() {
     final g = playedFor(const Duration(minutes: 6));
     final h = await _open(tester, g);
     final w = tester.state<WorldHomeState>(find.byType(WorldHome));
-    w.tapSprite('post');
+    w.openCard('post');
     await h.settle(tester, frames: 20);
     expect(find.byKey(const Key('station-panel')), findsOneWidget);
     await capture(tester, _screen, 'station_card');
@@ -101,7 +102,9 @@ void main() {
 
   testWidgets('welcome back', (tester) async {
     final away = appStart.subtract(const Duration(hours: 2));
-    final g = playedFor(const Duration(minutes: 10), end: away);
+    // 15 minutes in, the first loom helper spins while away (1.4 pacing:
+    // at 10 the keepers run the well and the Post, but no loom).
+    final g = playedFor(const Duration(minutes: 15), end: away);
     final h = await _open(tester, g);
     expect(find.byKey(const Key('welcome-back')), findsOneWidget);
     await h.settle(tester, frames: 30);

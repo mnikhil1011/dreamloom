@@ -317,9 +317,17 @@ abstract final class Engine {
   static GameState tapLoom(GameState s, int index, DateTime now) {
     if (index < 0 || index >= s.looms.length) return s;
     final loom = s.looms[index];
-    if (!loom.owned || loom.hasHelper || loom.running || s.well.stock <= 0) {
-      return s;
+    if (!loom.owned || loom.hasHelper) return s;
+    // Busy, or waiting on a draw already under way: the tap is saved and
+    // starts the next spin (at most StationState.maxQueue).
+    final wellBusy = s.well.running || s.well.queued > 0;
+    if (loom.running || (s.well.stock <= 0 && wellBusy)) {
+      if (loom.queued >= StationState.maxQueue) return s;
+      return s
+          .withLoom(index, loom.copyWith(queued: loom.queued + 1))
+          .copyWith(stats: s.stats.copyWith(taps: s.stats.taps + 1));
     }
+    if (s.well.stock <= 0) return s;
     final next = s
         .withLoom(index, loom.copyWith(running: true, progress: 0))
         .copyWith(stats: s.stats.copyWith(taps: s.stats.taps + 1));
@@ -861,6 +869,9 @@ abstract final class Engine {
 
   // ------------------------------------------------------------ nightmares
 
+  /// No ad is offered this soon after install.
+  static const int noAdsFirstMs = 10 * 60 * 1000;
+
   static NightmareResult tapNightmare(GameState s, DateTime now) {
     if (!s.nightmareVisible) return NightmareResult(s, 0, offerAd: false);
     final reward =
@@ -873,7 +884,12 @@ abstract final class Engine {
     );
     next = DreamJarRules.addPoints(next, DreamJar.pointsPerNightmare);
     next = rollAdDay(next, now);
+    // No ad offers in the tutorial or the first ten minutes (1.4).
+    final settled =
+        s.tutorialStep >= GameState.tutorialDone &&
+        now.millisecondsSinceEpoch - s.installMs >= noAdsFirstMs;
     final offer =
+        settled &&
         s.nightmareCount % Balance.nightmareAdEvery == 0 &&
         next.nightmareAdsToday < Balance.nightmareAdsPerDay;
     return NightmareResult(next, reward, offerAd: offer);

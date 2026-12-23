@@ -14,6 +14,7 @@ import '../widgets/top_bar.dart';
 import '../widgets/ui_zoom.dart';
 import '../home/home_controller.dart';
 import '../home/hud.dart';
+import '../home/resources.dart';
 import '../home/luma_guide.dart';
 import '../home/world_home.dart';
 import 'dialogs.dart';
@@ -237,6 +238,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                             child: Column(children: [TopBar(), MurmurTicker()]),
                           ),
                         ),
+                        if (onTown) const FlowStrip(),
                         if (onTown) HudChips(home: home),
                       ],
                     ),

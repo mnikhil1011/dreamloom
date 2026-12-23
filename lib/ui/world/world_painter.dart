@@ -3,6 +3,7 @@ import 'dart:typed_data';
 import 'dart:ui' as ui;
 
 import 'package:flutter/rendering.dart';
+import 'package:material_ui/material_ui.dart' show Icons;
 
 import 'frame_budget.dart';
 import 'sprite_atlas.dart';
@@ -10,6 +11,23 @@ import 'sprite_bank.dart';
 import 'world_camera.dart';
 import 'world_effects.dart';
 import 'world_scene.dart';
+
+/// Where a station's bubble and upgrade badge sit, from its sprite's
+/// screen rect [r] and ground point [at]. Shared by the painter and the
+/// hit test.
+abstract final class StationFxLayout {
+  static Offset bubble(Rect r, Offset at) =>
+      Offset(at.dx, r.top + r.height * 0.18 - 14);
+
+  static Offset badge(Rect r) =>
+      Offset(r.right - r.width * 0.18, r.top + r.height * 0.32);
+
+  /// Taps this close to the badge's centre hit it (a 48 dp target).
+  static const double badgeHitRadius = 24;
+
+  /// Taps this close to the bubble's centre count as a tap on the station.
+  static const double bubbleHitRadius = 24;
+}
 
 /// The colour locked districts are drawn in under the mist.
 const silhouetteColor = Color(0xFF2A2458);
@@ -172,6 +190,7 @@ class WorldPainter extends CustomPainter {
     _paintFireflies(canvas, batch);
     _paintParticles(canvas, batch);
     batch.flush(canvas);
+    _paintStationFx(canvas, view);
 
     for (final m in scene.mists) {
       _paintMist(canvas, m, view);
@@ -211,7 +230,12 @@ class WorldPainter extends CustomPainter {
       return;
     }
     st.sprites++;
-    final (sx, sy) = reducedMotion ? (1.0, 1.0) : ws.squashScale(time);
+    var (sx, sy) = reducedMotion ? (1.0, 1.0) : ws.squashScale(time);
+    if (ws.tierUpAt != null && !reducedMotion) {
+      final k = ws.tierUpScale(time);
+      sx *= k;
+      sy *= k;
+    }
     final squashed = sx != 1 || sy != 1;
     final tinted = ws.tint != null && f.info.roof
         ? bank.tinted(f.name, ws.tint!)
@@ -261,6 +285,7 @@ class WorldPainter extends CustomPainter {
       }
       canvas.restore();
       if (g > 0 && !squashed && !ws.flip) glowing.add((f, at, s, false, g));
+      _drawTurning(canvas, batch, ws, at, s * sx);
       return;
     }
     final useFlip = ws.flip && f.flipped != null;
@@ -304,6 +329,53 @@ class WorldPainter extends CustomPainter {
       );
     }
     if (g > 0 && !useFlip) glowing.add((f, at, s, false, g));
+    _drawTurning(canvas, batch, ws, at, s);
+  }
+
+  /// A building's turning layer (the well's crank, a loom's wheel),
+  /// rotating about its pivot while the station works; slower with
+  /// reduced motion.
+  void _drawTurning(
+    Canvas canvas,
+    _Batch batch,
+    WorldSprite ws,
+    Offset at,
+    double s,
+  ) {
+    final name = ws.fx?.turning;
+    if (name == null || ws.silhouette) return;
+    final f = bank.frame(name);
+    final pivot = f?.info.pivot;
+    if (f == null || pivot == null) return;
+    batch.flush(canvas);
+    final fx = ws.fx!;
+    final speed = fx.kind == StationFxKind.well ? 2.4 : 4.0;
+    final angle = fx.working
+        ? (time + ws.phase) * speed * (reducedMotion ? 0.3 : 1)
+        : 0.0;
+    final topLeft = at - f.anchor * s;
+    final p = topLeft + pivot * s;
+    canvas.save();
+    canvas.translate(p.dx, p.dy);
+    canvas.rotate(angle);
+    canvas.translate(-pivot.dx * s, -pivot.dy * s);
+    final dst = Rect.fromLTWH(0, 0, f.info.width * s, f.info.height * s);
+    final paint = Paint()
+      ..filterQuality = FilterQuality.medium
+      ..color = Color.fromRGBO(255, 255, 255, ws.opacity);
+    canvas.drawImageRect(f.color.page, f.color.rect, dst, paint);
+    final glow = f.glow;
+    if (glow != null && fx.working) {
+      canvas.drawImageRect(
+        glow.page,
+        glow.rect,
+        dst,
+        Paint()
+          ..blendMode = BlendMode.plus
+          ..color = const Color(0x88FFFFFF),
+      );
+    }
+    canvas.restore();
   }
 
   /// Adds a region of [f] with its anchor at [at], [s] screen pixels per
@@ -336,6 +408,377 @@ class WorldPainter extends CustomPainter {
       blend: blend,
       colorBlend: colorBlend,
     );
+  }
+
+  // ------------------------------------------------------- station fx
+
+  static final _textCache = <String, TextPainter>{};
+
+  static TextPainter _text(String key, TextSpan Function() span) =>
+      _textCache.putIfAbsent(
+        key,
+        () =>
+            TextPainter(text: span(), textDirection: TextDirection.ltr)
+              ..layout(),
+      );
+
+  static TextPainter _icon(int code, double size, Color color) => _text(
+    'i$code-$size-${color.toARGB32()}',
+    () => TextSpan(
+      text: String.fromCharCode(code),
+      style: TextStyle(
+        fontFamily: 'MaterialIcons',
+        fontSize: size,
+        color: color,
+        height: 1,
+      ),
+    ),
+  );
+
+  /// Working animations, progress rings, queue pips, ready and blocked
+  /// bubbles and upgrade badges over the stations (cheap vector shapes,
+  /// a handful per station).
+  void _paintStationFx(Canvas canvas, Rect view) {
+    for (final ws in scene.sprites) {
+      final fx = ws.fx;
+      if (fx == null || ws.silhouette) continue;
+      final f = bank.frame(ws.nameAt(time));
+      if (f == null) continue;
+      final s = camera.spriteScale(f.info.ppu) * ws.scale;
+      final at = camera.toScreen(ws.pos);
+      final r = f.screenRect(at, s);
+      if (!r.inflate(80).overlaps(view)) continue;
+      fx.syncBubble(time);
+      final up = ws.tierUpAt;
+      if (up != null && time - up < 0.9) {
+        _paintScaffold(canvas, r, at, time - up);
+      }
+      if (fx.working) _paintWork(canvas, ws, fx, at, r);
+      final rx = math.max(18.0, r.width * 0.34);
+      final base = Rect.fromCenter(center: at, width: rx * 2, height: rx * 0.9);
+      if (fx.working && !fx.keeper && fx.progress > 0) {
+        canvas.drawOval(
+          base,
+          Paint()
+            ..style = PaintingStyle.stroke
+            ..strokeWidth = 3
+            ..color = const Color(0x55FFFFFF),
+        );
+        canvas.drawArc(
+          base,
+          -math.pi / 2,
+          fx.progress * math.pi * 2,
+          false,
+          Paint()
+            ..style = PaintingStyle.stroke
+            ..strokeWidth = 3.5
+            ..strokeCap = StrokeCap.round
+            ..color = fx.color,
+        );
+      }
+      if (fx.kind == StationFxKind.well && !fx.keeper) {
+        _paintGauge(canvas, fx, Offset(r.left + r.width * 0.12, at.dy), r);
+      }
+      final pulse = reducedMotion ? 0.6 : 0.5 + 0.5 * math.sin(time * 4);
+      if (fx.ready == ReadyKind.ready || fx.skillReady) {
+        canvas.drawOval(
+          base.inflate(3 + 3 * pulse),
+          Paint()
+            ..style = PaintingStyle.stroke
+            ..strokeWidth = 2.5
+            ..color = (fx.skillReady ? const Color(0xFFF6C75A) : fx.color)
+                .withValues(alpha: 0.35 + 0.45 * pulse),
+        );
+      }
+      final top = StationFxLayout.bubble(r, at);
+      if (fx.ready != ReadyKind.none) _paintBubble(canvas, fx, top);
+      if (fx.queued > 0) _paintPips(canvas, fx, top);
+      if (fx.badge) _paintBadge(canvas, fx, StationFxLayout.badge(r));
+    }
+  }
+
+  void _paintWork(
+    Canvas canvas,
+    WorldSprite ws,
+    StationFx fx,
+    Offset at,
+    Rect r,
+  ) {
+    final t = reducedMotion ? time * 0.3 : time;
+    final dot = Paint();
+    switch (fx.kind) {
+      case StationFxKind.well:
+        // Moonlight rising from the water in a slow swirl.
+        for (var i = 0; i < 5; i++) {
+          final k = ((t * 0.7 + i / 5) % 1);
+          final a = t * 2 + i * 1.3;
+          final p = Offset(
+            at.dx + math.cos(a) * r.width * 0.12,
+            at.dy - r.height * (0.25 + 0.5 * k),
+          );
+          dot.color = const Color(0xFFB8F0FF).withValues(alpha: 1 - k);
+          canvas.drawCircle(p, 2.5 + 2 * (1 - k), dot);
+        }
+        if (fx.turning == null) {
+          // A crank turning at the well's side.
+          final c = Offset(at.dx + r.width * 0.3, at.dy - r.height * 0.35);
+          final a = t * 4;
+          final paint = Paint()
+            ..color = const Color(0xFFE8D2A0)
+            ..strokeWidth = 3
+            ..strokeCap = StrokeCap.round;
+          canvas.drawCircle(c, 5, paint);
+          canvas.drawLine(
+            c,
+            c + Offset(math.cos(a), math.sin(a) * 0.6) * 12,
+            paint,
+          );
+        }
+      case StationFxKind.loom:
+        final from = fx.from;
+        if (from != null && !fx.keeper) {
+          // A thread of moonlight from the well with motes running down it.
+          final a = camera.toScreen(WorldPoint(from.x, from.z, 0.6));
+          final b = Offset(at.dx, at.dy - r.height * 0.4);
+          final mid = Offset((a.dx + b.dx) / 2, math.min(a.dy, b.dy) - 40);
+          final path = Path()
+            ..moveTo(a.dx, a.dy)
+            ..quadraticBezierTo(mid.dx, mid.dy, b.dx, b.dy);
+          canvas.drawPath(
+            path,
+            Paint()
+              ..style = PaintingStyle.stroke
+              ..strokeWidth = 1.6
+              ..color = const Color(0x88B8F0FF),
+          );
+          for (var i = 0; i < 4; i++) {
+            final k = (t * 0.8 + i / 4) % 1;
+            final u = 1 - k;
+            final p = Offset(
+              u * u * a.dx + 2 * u * k * mid.dx + k * k * b.dx,
+              u * u * a.dy + 2 * u * k * mid.dy + k * k * b.dy,
+            );
+            dot.color = const Color(0xFFDFF7FF);
+            canvas.drawCircle(p, 2.4, dot);
+          }
+        }
+        if (fx.turning == null) {
+          // A spinning wheel with spokes.
+          final c = Offset(at.dx - r.width * 0.2, at.dy - r.height * 0.3);
+          final rad = math.max(8.0, r.width * 0.09);
+          final paint = Paint()
+            ..style = PaintingStyle.stroke
+            ..strokeWidth = 2
+            ..color = fx.color;
+          canvas.drawCircle(c, rad, paint);
+          for (var i = 0; i < 6; i++) {
+            final a = t * 5 + i * math.pi / 3;
+            canvas.drawLine(
+              c,
+              c + Offset(math.cos(a), math.sin(a)) * rad,
+              paint,
+            );
+          }
+        }
+        // Thread curling off the wheel in the loom's colour.
+        for (var i = 0; i < 3; i++) {
+          final k = (t * 1.2 + i / 3) % 1;
+          dot.color = fx.color.withValues(alpha: 1 - k);
+          canvas.drawCircle(
+            Offset(
+              at.dx + math.sin(t * 3 + i) * r.width * 0.15,
+              at.dy - r.height * (0.45 + 0.35 * k),
+            ),
+            2 + 2 * (1 - k),
+            dot,
+          );
+        }
+      case StationFxKind.post:
+        // Letters flying out of the slot towards the houses.
+        for (var i = 0; i < 3; i++) {
+          final k = (t * 0.6 + i / 3) % 1;
+          final side = i.isEven ? 1 : -1;
+          final p = Offset(
+            at.dx + side * r.width * 0.5 * k,
+            at.dy - r.height * 0.55 - math.sin(k * math.pi) * 40,
+          );
+          final env = Rect.fromCenter(center: p, width: 12, height: 8);
+          final a = 1 - k * k;
+          canvas.drawRect(
+            env,
+            Paint()..color = const Color(0xFFFFF4D6).withValues(alpha: a),
+          );
+          canvas.drawPath(
+            Path()
+              ..moveTo(env.left, env.top)
+              ..lineTo(env.center.dx, env.center.dy + 1)
+              ..lineTo(env.right, env.top),
+            Paint()
+              ..style = PaintingStyle.stroke
+              ..strokeWidth = 1
+              ..color = const Color(0xFFB0640A).withValues(alpha: a),
+          );
+        }
+    }
+  }
+
+  /// Scaffolding over a building in the first part of its tier-up show,
+  /// fading as the new look arrives.
+  void _paintScaffold(Canvas canvas, Rect r, Offset at, double k) {
+    final f = bank.frame('prop_scaffold');
+    if (f == null) return;
+    final s = r.width * 1.05 / f.info.width;
+    final topLeft = at - f.anchor * s;
+    final dst = Rect.fromLTWH(
+      topLeft.dx,
+      topLeft.dy,
+      f.info.width * s,
+      f.info.height * s,
+    );
+    final a = k < 0.6 ? 1.0 : 1 - (k - 0.6) / 0.3;
+    canvas.drawImageRect(
+      f.color.page,
+      f.color.rect,
+      dst,
+      Paint()
+        ..filterQuality = FilterQuality.medium
+        ..color = Color.fromRGBO(255, 255, 255, a.clamp(0.0, 1.0)),
+    );
+  }
+
+  /// The bucket gauge beside the well: how much moonlight it holds.
+  void _paintGauge(Canvas canvas, StationFx fx, Offset bottom, Rect r) {
+    final h = math.max(26.0, r.height * 0.35);
+    final box = Rect.fromLTWH(bottom.dx - 4, bottom.dy - h, 8, h);
+    canvas.drawRRect(
+      RRect.fromRectAndRadius(box, const Radius.circular(4)),
+      Paint()..color = const Color(0xAA17143E),
+    );
+    final fill = Rect.fromLTRB(
+      box.left + 1.5,
+      box.bottom - (h - 3) * fx.fill - 1.5,
+      box.right - 1.5,
+      box.bottom - 1.5,
+    );
+    canvas.drawRRect(
+      RRect.fromRectAndRadius(fill, const Radius.circular(3)),
+      Paint()..color = const Color(0xFF8FD8FF),
+    );
+  }
+
+  void _paintBubble(Canvas canvas, StationFx fx, Offset c) {
+    final since = fx.readyAt == null ? 1.0 : time - fx.readyAt!;
+    // A 200 ms squash-and-stretch pop, then a gentle bob.
+    var scale = 1.0;
+    var dy = 0.0;
+    if (!reducedMotion) {
+      if (since < 0.2) {
+        scale = 0.6 + 0.5 * math.sin(since / 0.2 * math.pi / 2);
+      }
+      dy = math.sin(time * 3) * 3;
+    }
+    final ready = fx.ready == ReadyKind.ready;
+    final fill = ready ? const Color(0xF2FFF6E0) : const Color(0xE6524E73);
+    final ink = ready ? const Color(0xFF3A2A12) : const Color(0xFFE4DCFF);
+    canvas.save();
+    canvas.translate(c.dx, c.dy + dy);
+    canvas.scale(scale);
+    if (ready) {
+      final icon = _icon(fx.icon, 20, ink);
+      final box = Rect.fromCenter(center: Offset.zero, width: 34, height: 34);
+      canvas.drawCircle(
+        Offset.zero,
+        19,
+        Paint()..color = fx.color.withValues(alpha: 0.9),
+      );
+      canvas.drawCircle(Offset.zero, 16, Paint()..color = fill);
+      canvas.drawPath(
+        Path()
+          ..moveTo(-5, 15)
+          ..lineTo(0, 24)
+          ..lineTo(5, 15),
+        Paint()..color = fill,
+      );
+      icon.paint(
+        canvas,
+        Offset(box.center.dx - icon.width / 2, box.center.dy - icon.height / 2),
+      );
+    } else {
+      final label = _text(
+        'need-${fx.need}',
+        () => TextSpan(
+          text: fx.need ?? '',
+          style: const TextStyle(
+            fontFamily: 'Baloo2',
+            fontSize: 12.5,
+            fontWeight: FontWeight.w700,
+            fontVariations: [FontVariation.weight(700)],
+            color: Color(0xFFE4DCFF),
+          ),
+        ),
+      );
+      final w = label.width + 18, h = label.height + 8;
+      final box = Rect.fromCenter(center: Offset.zero, width: w, height: h);
+      canvas.drawRRect(
+        RRect.fromRectAndRadius(box, Radius.circular(h / 2)),
+        Paint()..color = fill,
+      );
+      label.paint(canvas, Offset(-label.width / 2, -label.height / 2));
+      final from = fx.needFrom;
+      if (from != null) {
+        // A thin arrow towards the station that would fix it.
+        final target = camera.toScreen(from) - Offset(c.dx, c.dy + dy);
+        final len = target.distance;
+        if (len > 1) {
+          final d = target / len;
+          final a = d * (w / 2 + 4);
+          final b = d * (w / 2 + 34);
+          final paint = Paint()
+            ..color = const Color(0xCCE4DCFF)
+            ..strokeWidth = 2
+            ..strokeCap = StrokeCap.round;
+          canvas.drawLine(a, b, paint);
+          final n = Offset(-d.dy, d.dx);
+          canvas.drawLine(b, b - d * 7 + n * 5, paint);
+          canvas.drawLine(b, b - d * 7 - n * 5, paint);
+        }
+      }
+    }
+    canvas.restore();
+  }
+
+  void _paintPips(Canvas canvas, StationFx fx, Offset c) {
+    final n = fx.queued.clamp(0, 3);
+    final y = c.dy - 30;
+    for (var i = 0; i < n; i++) {
+      final p = Offset(c.dx + (i - (n - 1) / 2) * 12, y);
+      canvas.drawCircle(p, 5, Paint()..color = const Color(0xFF17143E));
+      canvas.drawCircle(p, 3.5, Paint()..color = fx.color);
+    }
+  }
+
+  void _paintBadge(Canvas canvas, StationFx fx, Offset c) {
+    final gold = fx.badgeGold;
+    final pulse = gold && !reducedMotion ? 1 + 0.08 * math.sin(time * 5) : 1.0;
+    canvas.drawCircle(
+      c,
+      14 * pulse,
+      Paint()..color = gold ? const Color(0xFFF6C75A) : const Color(0xCC2A2660),
+    );
+    canvas.drawCircle(
+      c,
+      14 * pulse,
+      Paint()
+        ..style = PaintingStyle.stroke
+        ..strokeWidth = 1.5
+        ..color = gold ? const Color(0xFFFFF4D6) : const Color(0x88E4DCFF),
+    );
+    final icon = _icon(
+      Icons.arrow_upward_rounded.codePoint,
+      18,
+      gold ? const Color(0xFF3A2A12) : const Color(0xCCE4DCFF),
+    );
+    icon.paint(canvas, c - Offset(icon.width / 2, icon.height / 2));
   }
 
   static final _stars = () {

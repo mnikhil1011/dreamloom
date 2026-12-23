@@ -105,7 +105,7 @@ String _flowName(GameState g, StationId id) => switch (id) {
 
 /// The card for [selected]: level, rate, the bottleneck, its keeper and
 /// skill, and upgrades. [onGo] moves the panel to another station (the
-/// bottleneck's "Go there").
+/// bottleneck's "Fix it").
 class StationCard extends ConsumerWidget {
   const StationCard({
     super.key,
@@ -219,7 +219,7 @@ class StationCard extends ConsumerWidget {
       color: Palette.textDim,
       icon: Icons.speed_rounded,
       text: '${_flowName(g, slow)} is the slowest step.',
-      action: onGo == null ? null : ('Go there', () => onGo!(target)),
+      action: onGo == null ? null : ('Fix it', () => onGo!(target)),
     );
   }
 
@@ -240,6 +240,15 @@ class StationCard extends ConsumerWidget {
     final w = g.well;
     final cap = Pipeline.wellCap(g);
     return [
+      TakesMakes(
+        takes: 'nothing',
+        makes:
+            '${formatNumber(Pipeline.wellRate(g) * Stations.wellCycleSeconds)} moonlight a draw',
+      ),
+      NextLook(
+        id: StationId.well,
+        level: StationRules.level(g, StationId.well),
+      ),
       _Stat(
         'Draws ${formatNumber(rates.well)} moonlight/s',
         'Bucket ${formatNumber(w.stock)} / ${formatNumber(cap)}',
@@ -311,7 +320,14 @@ class StationCard extends ConsumerWidget {
     }
     final rate = rates.looms.length > i ? rates.looms[i] : 0.0;
     final upCost = Engine.loomUpgradeCost(g, i);
+    final perSpin = Economy.basePerCycle(g, i);
     return [
+      TakesMakes(
+        takes: 'moonlight',
+        makes:
+            '${formatNumber(perSpin)} ${perSpin == 1 ? 'dream' : 'dreams'} a spin',
+      ),
+      NextLook(id: StationId.looms, level: l.level),
       _Stat(
         'Spins ${formatNumber(rate)} dreams/s',
         l.hasHelper
@@ -433,6 +449,14 @@ class StationCard extends ConsumerWidget {
     final carrierCost = StationRules.carrierCost(g);
     final speedCost = StationRules.speedCost(g);
     return [
+      TakesMakes(
+        takes: '${formatNumber(Pipeline.roundLoad(g))} dreams a round',
+        makes: 'dreamlight',
+      ),
+      NextLook(
+        id: StationId.post,
+        level: StationRules.level(g, StationId.post),
+      ),
       _Stat(
         'Delivers ${formatNumber(rates.post)} dreams/s',
         'Porches ${formatNumber(g.porch)} waiting · ${Pipeline.carriers(g)} carriers',
@@ -1153,6 +1177,253 @@ class GuideTarget extends StatelessWidget {
             )
           : KeyedSubtree(child: child!),
       child: child,
+    );
+  }
+}
+
+/// The card at peek size (1.4): one strip with the station's name and
+/// level, its single Upgrade button with the price, a chevron to open
+/// the whole card and a close button. The map stays free above it.
+class PeekCard extends ConsumerWidget {
+  const PeekCard({
+    super.key,
+    required this.selected,
+    this.onGrow,
+    this.onClose,
+  });
+
+  final StationRef selected;
+  final VoidCallback? onGrow;
+  final VoidCallback? onClose;
+
+  /// The strip's height at normal text size.
+  static const double height = 76;
+
+  /// The strip's height with the (capped) text size.
+  static double heightFor(BuildContext context) {
+    final scale = MediaQuery.textScalerOf(context)
+        .clamp(maxScaleFactor: 1.3)
+        .scale(1);
+    return height + 14 * (scale - 1);
+  }
+
+  /// The strip's one action: (label, price, onPressed, key), or null when
+  /// the station has no simple upgrade (the Loomworks, the Gate).
+  static (String, String, VoidCallback?, String)? action(
+    GameState g,
+    GameController c,
+    StationRef r,
+  ) {
+    if (r.board) return null;
+    if (r.station == StationId.looms) {
+      final i = r.loom;
+      final l = g.looms[i];
+      final cost = Engine.costFor(g, i, BuyMode.x1);
+      final can = Engine.canBuy(g, i, BuyMode.x1);
+      if (!l.owned) {
+        final prev = i == 0 || g.looms[i - 1].owned;
+        return (
+          'Build',
+          Economy.format(cost, g),
+          prev && can ? () => c.buyLoom(i, mode: BuyMode.x1) : null,
+          'card-build',
+        );
+      }
+      return (
+        'Upgrade',
+        Economy.format(cost, g),
+        can ? () => c.buyLoom(i, mode: BuyMode.x1) : null,
+        'peek-up',
+      );
+    }
+    final id = r.station;
+    if (StationRules.levelCost(g, id) == null) return null;
+    final p = GameController.stationPlan(g, id, BuyMode.x1);
+    return (
+      'Upgrade',
+      Economy.format(p.cost, g),
+      p.count > 0 && p.cost <= g.dreamlight
+          ? () => c.upgradeStationBy(id, BuyMode.x1)
+          : null,
+      'peek-up',
+    );
+  }
+
+  static String? _level(GameState g, StationRef r) {
+    if (r.board) return null;
+    return switch (r.station) {
+      StationId.looms =>
+        g.looms[r.loom].owned ? 'Lv ${g.looms[r.loom].level}' : null,
+      StationId.works || StationId.gate => null,
+      _ => 'Lv ${StationRules.level(g, r.station)}',
+    };
+  }
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final g = ref.watch(gameProvider.select((m) => m.game!));
+    final c = ref.read(gameProvider.notifier);
+    final r = selected;
+    final act = action(g, c, r);
+    final level = _level(g, r);
+    // The strip keeps its height: big text is capped here (the full card
+    // shows everything at any size).
+    return MediaQuery.withClampedTextScaling(
+      maxScaleFactor: 1.3,
+      child: SizedBox(
+        key: Key('card-peek-${r.spriteId}'),
+        height: heightFor(context),
+        child: Row(
+          children: [
+            const SizedBox(width: 4),
+            IconButton(
+              key: const Key('panel-full'),
+              tooltip: 'Show the whole card',
+              onPressed: onGrow,
+              icon: const Icon(
+                Icons.keyboard_arrow_up_rounded,
+                color: Palette.textDim,
+              ),
+            ),
+            Expanded(
+              child: Column(
+                mainAxisAlignment: MainAxisAlignment.center,
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    stationName(g, r),
+                    key: const Key('card-title'),
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: baloo(16, weight: 800),
+                  ),
+                  if (level != null)
+                    Text(
+                      level,
+                      maxLines: 1,
+                      style: baloo(13, weight: 700, color: Palette.moonGold),
+                    ),
+                ],
+              ),
+            ),
+            if (act != null)
+              GuideTarget(
+                kind: act.$4 == 'peek-up' ? 'upgrade' : 'none',
+                child: PopButton(
+                  key: Key(act.$4),
+                  minWidth: 0,
+                  maxWidth: 150,
+                  semanticLabel: '${act.$1} for ${act.$2} dreamlight',
+                  onPressed: act.$3,
+                  child: Column(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      Text(
+                        act.$1,
+                        style: baloo(13, weight: 800, color: Palette.skyTop),
+                      ),
+                      Text(
+                        act.$2,
+                        style: baloo(12, weight: 700, color: Palette.skyTop),
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+            IconButton(
+              key: const Key('card-close'),
+              tooltip: 'Close',
+              onPressed: onClose,
+              icon: const Icon(Icons.close_rounded, color: Palette.textDim),
+            ),
+            const SizedBox(width: 4),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+/// "Takes moonlight, makes 1 dream a spin" (1.4): what a station turns
+/// into what, in one line on its card.
+class TakesMakes extends StatelessWidget {
+  const TakesMakes({super.key, required this.takes, required this.makes});
+
+  final String takes;
+  final String makes;
+
+  @override
+  Widget build(BuildContext context) => Padding(
+    padding: const EdgeInsets.only(bottom: 4),
+    child: Text.rich(
+      TextSpan(
+        children: [
+          TextSpan(
+            text: 'Takes ',
+            style: baloo(13, color: Palette.textDim),
+          ),
+          TextSpan(text: takes, style: baloo(13, weight: 700)),
+          TextSpan(
+            text: ', makes ',
+            style: baloo(13, color: Palette.textDim),
+          ),
+          TextSpan(
+            text: makes,
+            style: baloo(13, weight: 700, color: Palette.moonGold),
+          ),
+        ],
+      ),
+      key: const Key('card-takes-makes'),
+    ),
+  );
+}
+
+/// "Next look at Lv 25 (4 to go), x2 dreams" with a small silhouette of
+/// it (1.4 building tiers).
+class NextLook extends StatelessWidget {
+  const NextLook({super.key, required this.id, required this.level});
+
+  final StationId id;
+  final int level;
+
+  /// The line's text (tests).
+  static String text(StationId id, int level) {
+    final next = Tiers.nextLevel(level);
+    if (next == null) {
+      return 'Final look: ${Tiers.name(id, Tiers.of(level))}';
+    }
+    final left = next - level;
+    return 'Next look at Lv $next ($left to go), x2 ${Tiers.doubles[id]}';
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final next = Tiers.nextLevel(level);
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 4),
+      child: Row(
+        children: [
+          // The next look, as a dark shape: what the building grows into.
+          Opacity(
+            opacity: next == null ? 0.9 : 0.55,
+            child: Icon(
+              next == null ? Icons.star_rounded : Icons.house_siding_rounded,
+              key: const Key('card-next-look-silhouette'),
+              size: 22,
+              color: next == null ? Palette.moonGold : const Color(0xFF0B0A24),
+              shadows: const [Shadow(color: Color(0x88FFE7A3), blurRadius: 6)],
+            ),
+          ),
+          const SizedBox(width: 6),
+          Expanded(
+            child: Text(
+              text(id, level),
+              key: const Key('card-next-look'),
+              style: baloo(13, weight: 700, color: Palette.text),
+            ),
+          ),
+        ],
+      ),
     );
   }
 }

@@ -13,7 +13,10 @@ import '../helpers/app_harness.dart';
 /// not.
 void main() {
   testWidgets('ten seconds of ticks rebuild only what changed', (tester) async {
+    // Districts already open (1.4's earlier unlocks would otherwise open
+    // two mid-test, each a legitimate rebuild for its banner).
     final g = quietGame(dreamlight: 1e6).copyWith(
+      totalEarned: 1e10,
       looms: [
         for (var i = 0; i < 8; i++) LoomState(level: 40, hasHelper: true),
       ],

@@ -51,13 +51,15 @@ Future<void> loadFonts() async {
 
 final captureScreens = Platform.environment['CAPTURE_SCREENSHOTS'] == '1';
 
-/// Renders the RepaintBoundary under [key] to a PNG in docs/screens13/
-/// when CAPTURE_SCREENSHOTS=1. Returns the image size.
+/// Renders the RepaintBoundary under [key] to a PNG in [dir] (1.4:
+/// docs/screens14/; docs/screens13/ stays as the "before") when
+/// CAPTURE_SCREENSHOTS=1. Returns the image size.
 Future<Size> capture(
   WidgetTester tester,
   Key key,
   String name, {
   double pixelRatio = 3,
+  String dir = 'docs/screens14',
 }) async {
   final boundary = tester.renderObject<RenderRepaintBoundary>(find.byKey(key));
   final out = await tester.runAsync(() async {
@@ -65,9 +67,8 @@ Future<Size> capture(
     final size = Size(image.width.toDouble(), image.height.toDouble());
     if (captureScreens) {
       final data = await image.toByteData(format: ui.ImageByteFormat.png);
-      Directory('docs/screens13').createSync(recursive: true);
-      File('docs/screens13/$name.png')
-          .writeAsBytesSync(data!.buffer.asUint8List());
+      Directory(dir).createSync(recursive: true);
+      File('$dir/$name.png').writeAsBytesSync(data!.buffer.asUint8List());
     }
     image.dispose();
     return size;

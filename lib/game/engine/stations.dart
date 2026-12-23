@@ -66,7 +66,14 @@ abstract final class StationRules {
   /// Starts a hand draw at the Moon Well (no Well-keeper).
   static GameState tapWell(GameState s, DateTime now) {
     final w = s.well;
-    if (w.keeper || w.running) return s;
+    if (w.keeper) return s;
+    if (w.running) {
+      // Busy: the tap is saved and starts the next draw.
+      if (w.queued >= StationState.maxQueue) return s;
+      return s
+          .withStation(StationId.well, w.copyWith(queued: w.queued + 1))
+          .copyWith(stats: s.stats.copyWith(taps: s.stats.taps + 1));
+    }
     return s
         .withStation(StationId.well, w.copyWith(running: true, progress: 0))
         .copyWith(
@@ -81,9 +88,14 @@ abstract final class StationRules {
   /// the porches).
   static GameState tapPost(GameState s, DateTime now) {
     final p = s.post;
-    if (!Pipeline.postOpen(s) || p.keeper || p.running || s.porch <= 0) {
-      return s;
+    if (!Pipeline.postOpen(s) || p.keeper) return s;
+    if (p.running) {
+      if (p.queued >= StationState.maxQueue) return s;
+      return s
+          .withStation(StationId.post, p.copyWith(queued: p.queued + 1))
+          .copyWith(stats: s.stats.copyWith(taps: s.stats.taps + 1));
     }
+    if (s.porch <= 0) return s;
     return s
         .withStation(
           StationId.post,

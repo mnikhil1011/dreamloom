@@ -601,6 +601,9 @@ void main() {
 
     test('nightmare tap, every 5th offers an ad', () async {
       final g = readyGame(start).copyWith(
+        installMs: start
+            .subtract(const Duration(hours: 1))
+            .millisecondsSinceEpoch,
         nightmareLeft: 10,
         nightmareCount: 5,
         looms: [
@@ -646,6 +649,8 @@ void main() {
       expect(h.game.dreamlight, greaterThan(0));
       expect(h.game.stats.deliveries, 1);
       expect(h.audio.played, contains(Sfx.tap));
+      // 1.4: the well and the Post have their own working sounds.
+      expect(h.audio.played, containsAll([Sfx.wellSplash, Sfx.postSend]));
       h.dispose();
     });
 

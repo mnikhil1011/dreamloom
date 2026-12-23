@@ -58,8 +58,7 @@ void main() {
         await h.pump(tester, width: w, textScale: s);
         // Every kind of station card lays out.
         for (final id in ['well', 'loom_0', 'post', 'loom_7']) {
-          await h.tapMap(tester, id);
-          await h.settle(tester, frames: 2);
+          await h.openCard(tester, id);
           final panel = find.byKey(const Key('station-panel-scroll'));
           if (panel.evaluate().isNotEmpty) {
             await tester.drag(panel.last, const Offset(0, -2000));
@@ -114,6 +113,10 @@ void main() {
     final g = quietGame().copyWith(
       nightmareLeft: 10,
       nightmareCount: Balance.nightmareAdEvery,
+      // Past the first ten minutes (no ad offers before, 1.4).
+      installMs: appStart
+          .subtract(const Duration(hours: 1))
+          .millisecondsSinceEpoch,
     );
     final h = AppHarness(save: g);
     await h.pump(tester, width: 360, textScale: 1.5);

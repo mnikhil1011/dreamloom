@@ -171,11 +171,32 @@ void main() {
   });
 
   group('nightmare taps', () {
-    GameState withNightmare({int count = 1}) => gameWithOneLoom(
-      0,
-      level: 1,
-      helper: true,
-    ).copyWith(nightmareLeft: 10, nightmareCount: count);
+    GameState withNightmare({int count = 1}) =>
+        gameWithOneLoom(0, level: 1, helper: true).copyWith(
+          nightmareLeft: 10,
+          nightmareCount: count,
+          // Settled in: past the tutorial and the first ten minutes.
+          tutorialStep: GameState.tutorialDone,
+          installMs: t0
+              .subtract(const Duration(hours: 1))
+              .millisecondsSinceEpoch,
+        );
+
+    test('no ad offer in the tutorial or the first ten minutes (1.4)', () {
+      final s = withNightmare(count: 5);
+      expect(
+        Engine.tapNightmare(
+          s.copyWith(installMs: t0.millisecondsSinceEpoch),
+          t0,
+        ).offerAd,
+        isFalse,
+      );
+      expect(
+        Engine.tapNightmare(s.copyWith(tutorialStep: 3), t0).offerAd,
+        isFalse,
+      );
+      expect(Engine.tapNightmare(s, t0).offerAd, isTrue);
+    });
 
     test('tapping gives 30 seconds of income and clears it', () {
       final r = Engine.tapNightmare(withNightmare(), t0);

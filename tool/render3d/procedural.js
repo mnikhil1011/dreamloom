@@ -288,6 +288,7 @@ function waterPlane(T, opt) {
 }
 
 import { BUILD } from './buildings.js';
+import { TIERS } from './tiers.js';
 import { CREATURES } from './creatures.js';
 
 // A cluster of flowers and grass tufts for the meadow.
@@ -312,6 +313,7 @@ const BUILDERS = { flowerPatch, groundDisc, waterPlane, boat, lighthouse, dock, 
 
 export function buildProc(name, opt, T) {
   if (BUILD[name]) return BUILD[name](opt);
+  if (TIERS[name]) return TIERS[name](opt);
   if (CREATURES[name]) return CREATURES[name](opt);
   const f = BUILDERS[name];
   if (!f) throw new Error('unknown procedural part ' + name);

@@ -27,6 +27,7 @@ class StationState {
     this.runEndMs = 0,
     this.choice = -1,
     this.meter = 0,
+    this.queued = 0,
   });
 
   /// 0 while not built.
@@ -64,6 +65,13 @@ class StationState {
   /// timer (seconds of play).
   final double meter;
 
+  /// Hand taps saved while a cycle runs (the well and the Post), started
+  /// one after another as each cycle ends (at most [maxQueue]).
+  final int queued;
+
+  /// Taps a busy hand-run station saves.
+  static const int maxQueue = 3;
+
   int track(Machine m) => m.index < tracks.length ? tracks[m.index] : 0;
 
   bool get built => level > 0;
@@ -84,6 +92,7 @@ class StationState {
     int? runEndMs,
     int? choice,
     double? meter,
+    int? queued,
   }) => StationState(
     level: level ?? this.level,
     keeper: keeper ?? this.keeper,
@@ -100,6 +109,7 @@ class StationState {
     runEndMs: runEndMs ?? this.runEndMs,
     choice: choice ?? this.choice,
     meter: meter ?? this.meter,
+    queued: queued ?? this.queued,
   );
 
   /// A copy with machine [m] at [level].
@@ -126,6 +136,7 @@ class StationState {
     'runEndMs': runEndMs,
     'choice': choice,
     'meter': meter,
+    'queued': queued,
   };
 
   /// Levels are capped well above anything reachable, so a damaged save
@@ -155,6 +166,7 @@ class StationState {
       runEndMs: readInt(json['runEndMs']),
       choice: readIntIn(json['choice'], -1, 7, -1),
       meter: readAmount(json['meter']),
+      queued: readIntIn(json['queued'], 0, maxQueue),
     );
   }
 
@@ -175,6 +187,7 @@ class StationState {
       other.runEndMs == runEndMs &&
       other.choice == choice &&
       other.meter == meter &&
+      other.queued == queued &&
       other.tracks.length == tracks.length &&
       Iterable.generate(tracks.length)
           .every((i) => other.tracks[i] == tracks[i]);
@@ -196,6 +209,7 @@ class StationState {
     skillEndMs,
     skillReadyMs,
     boostEndMs,
+    queued,
   );
 }
 

@@ -23,6 +23,12 @@ class SpriteHit extends WorldHit {
   final WorldSprite sprite;
 }
 
+/// A tap on a station's upgrade badge (opens its card, never runs it).
+class BadgeHit extends WorldHit {
+  const BadgeHit(this.sprite, super.world, super.screen);
+  final WorldSprite sprite;
+}
+
 class MistHit extends WorldHit {
   const MistHit(this.zone, super.world, super.screen);
   final MistZone zone;
@@ -48,6 +54,7 @@ WorldHit hitTestWorld({
   ]).reversed;
   final front = items.where((s) => s.overMist);
   final rest = items.where((s) => !s.overMist);
+  WorldSprite? under;
   for (final ws in [...front, ...rest]) {
     if (!ws.tappable || ws.silhouette) continue;
     final f = bank.frame(ws.nameAt(time));
@@ -57,9 +64,36 @@ WorldHit hitTestWorld({
         ? ws.pos
         : WorldPoint(ws.pos.x, ws.pos.z, ws.pos.y + ws.bobAt(time));
     if (f.hit(p, camera.toScreen(pos), s, flip: ws.flip)) {
+      under = ws;
+      break;
+    }
+  }
+  // Something alive under the finger (a nightmare, a falling star, a
+  // keeper) wins; then badges and bubbles, which float over buildings: a
+  // badge opens the card, a bubble counts as a tap on its station.
+  if (under != null && under.fx == null) {
+    return SpriteHit(under, camera.toWorld(p), p);
+  }
+  for (final ws in items) {
+    final fx = ws.fx;
+    if (fx == null || !ws.tappable || ws.silhouette) continue;
+    final f = bank.frame(ws.nameAt(time));
+    if (f == null) continue;
+    final s = camera.spriteScale(f.info.ppu) * ws.scale;
+    final at = camera.toScreen(ws.pos);
+    final r = f.screenRect(at, s);
+    if (fx.badge &&
+        (p - StationFxLayout.badge(r)).distance <=
+            StationFxLayout.badgeHitRadius) {
+      return BadgeHit(ws, camera.toWorld(p), p);
+    }
+    if (fx.ready != ReadyKind.none &&
+        (p - StationFxLayout.bubble(r, at)).distance <=
+            StationFxLayout.bubbleHitRadius) {
       return SpriteHit(ws, camera.toWorld(p), p);
     }
   }
+  if (under != null) return SpriteHit(under, camera.toWorld(p), p);
   final g = camera.toWorld(p);
   for (final m in scene.mists) {
     if (m.opacity > 0.3 && g.distanceTo(m.centre) <= m.radius) {
@@ -83,6 +117,7 @@ class WorldView extends StatefulWidget {
     required this.bank,
     this.camera,
     this.onTap,
+    this.onLongPress,
     this.budget,
     this.frozenTime,
     this.stats,
@@ -96,6 +131,9 @@ class WorldView extends StatefulWidget {
   /// Pass one to drive the camera from outside (fly-to, guide targets).
   final WorldCamera? camera;
   final ValueChanged<WorldHit>? onTap;
+
+  /// A long press (on a station: open its card).
+  final ValueChanged<WorldHit>? onLongPress;
   final FrameBudget? budget;
 
   /// Freezes time (screenshots, golden tests): no ticker runs.
@@ -311,6 +349,20 @@ class WorldViewState extends State<WorldView>
     widget.onTap?.call(hit);
   }
 
+  /// A long press at [local] (tests call it directly).
+  void longPressAt(Offset local) {
+    _wake();
+    final hit = hitTestWorld(
+      scene: widget.scene,
+      bank: widget.bank,
+      camera: camera,
+      p: local,
+      time: time,
+      walkerCap: budget.walkerCap,
+    );
+    widget.onLongPress?.call(hit);
+  }
+
   @override
   Widget build(BuildContext context) {
     final reduce = MediaQuery.maybeDisableAnimationsOf(context) ?? false;
@@ -332,6 +384,9 @@ class WorldViewState extends State<WorldView>
           child: GestureDetector(
             behavior: HitTestBehavior.opaque,
             onTapUp: (d) => tapAt(d.localPosition),
+            onLongPressStart: widget.onLongPress == null
+                ? null
+                : (d) => longPressAt(d.localPosition),
             onScaleStart: (d) {
               _startZoom = camera.zoom;
               _lastFocal = d.localFocalPoint;

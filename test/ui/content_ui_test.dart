@@ -353,8 +353,7 @@ void main() {
       expect(h.game.dawnCount, Towns.harbourUnlockDawns);
       expect(h.analytics.named('dawn').last.params['town'], 'harbour');
       await h.openTab(tester, 'Town');
-      await h.tapMap(tester, 'loom_0');
-      await h.settle(tester);
+      await h.openCard(tester, 'loom_0');
       expect(
         find.textContaining(Towns.all[1].looms[0].name, findRichText: true),
         findsWidgets,

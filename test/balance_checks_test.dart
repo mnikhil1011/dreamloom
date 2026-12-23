@@ -33,11 +33,16 @@ void main() {
       }
     });
 
-    test('no night is more than 25% longer than the one before', () {
+    // 1.4: tier-ups double a station, so a night that crosses a tier
+    // level runs quicker than its neighbours (was 25%). Late nights last
+    // 8-14 min, where one tier more or less is a few minutes either way:
+    // those may also grow by up to 4 minutes.
+    test('no night is more than 30% longer than the one before', () {
       for (var i = 1; i < r.dawnTimes.length; i++) {
+        final prev = r.dawnTimes[i - 1];
         expect(
           r.dawnTimes[i],
-          lessThanOrEqualTo(r.dawnTimes[i - 1] * 1.25),
+          lessThanOrEqualTo(math.max(prev * 1.3, prev + 240)),
           reason: 'night ${i + 1}',
         );
       }

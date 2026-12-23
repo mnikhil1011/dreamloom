@@ -5879,5 +5879,461 @@
   "glow": false,
   "roof": false,
   "group": "fx"
+ },
+ "moon_well_t1": {
+  "file": "showpieces/moon_well_t1.png",
+  "w": 378,
+  "h": 286,
+  "anchor": [
+   146,
+   216
+  ],
+  "ppu": 240,
+  "glow": true,
+  "roof": false,
+  "group": "showpiece"
+ },
+ "moon_well_t1_crank": {
+  "file": "showpieces/moon_well_t1_crank.png",
+  "w": 64,
+  "h": 64,
+  "anchor": [
+   -50,
+   119
+  ],
+  "ppu": 240,
+  "glow": true,
+  "roof": false,
+  "group": "showpiece",
+  "pivot": [
+   32.1,
+   31.9
+  ]
+ },
+ "loom_workshop_t1": {
+  "file": "showpieces/loom_workshop_t1.png",
+  "w": 408,
+  "h": 318,
+  "anchor": [
+   146,
+   244
+  ],
+  "ppu": 240,
+  "glow": true,
+  "roof": true,
+  "group": "showpiece"
+ },
+ "loom_workshop_t1_wheel": {
+  "file": "showpieces/loom_workshop_t1_wheel.png",
+  "w": 82,
+  "h": 81,
+  "anchor": [
+   -24,
+   47
+  ],
+  "ppu": 240,
+  "glow": true,
+  "roof": false,
+  "group": "showpiece",
+  "pivot": [
+   41.1,
+   40.7
+  ]
+ },
+ "dream_post_t1": {
+  "file": "showpieces/dream_post_t1.png",
+  "w": 342,
+  "h": 275,
+  "anchor": [
+   121,
+   207
+  ],
+  "ppu": 240,
+  "glow": true,
+  "roof": false,
+  "group": "showpiece"
+ },
+ "moon_well_t2": {
+  "file": "showpieces/moon_well_t2.png",
+  "w": 465,
+  "h": 357,
+  "anchor": [
+   181,
+   263
+  ],
+  "ppu": 240,
+  "glow": true,
+  "roof": false,
+  "group": "showpiece"
+ },
+ "moon_well_t2_crank": {
+  "file": "showpieces/moon_well_t2_crank.png",
+  "w": 88,
+  "h": 88,
+  "anchor": [
+   -58,
+   153
+  ],
+  "ppu": 240,
+  "glow": true,
+  "roof": false,
+  "group": "showpiece",
+  "pivot": [
+   44.3,
+   44.3
+  ]
+ },
+ "loom_workshop_t2": {
+  "file": "showpieces/loom_workshop_t2.png",
+  "w": 575,
+  "h": 474,
+  "anchor": [
+   181,
+   396
+  ],
+  "ppu": 240,
+  "glow": true,
+  "roof": true,
+  "group": "showpiece"
+ },
+ "loom_workshop_t2_wheel": {
+  "file": "showpieces/loom_workshop_t2_wheel.png",
+  "w": 115,
+  "h": 114,
+  "anchor": [
+   -18,
+   82
+  ],
+  "ppu": 240,
+  "glow": true,
+  "roof": false,
+  "group": "showpiece",
+  "pivot": [
+   57.4,
+   57
+  ]
+ },
+ "dream_post_t2": {
+  "file": "showpieces/dream_post_t2.png",
+  "w": 466,
+  "h": 451,
+  "anchor": [
+   162,
+   358
+  ],
+  "ppu": 240,
+  "glow": true,
+  "roof": false,
+  "group": "showpiece"
+ },
+ "moon_well_t3": {
+  "file": "showpieces/moon_well_t3.png",
+  "w": 630,
+  "h": 498,
+  "anchor": [
+   230,
+   380
+  ],
+  "ppu": 240,
+  "glow": true,
+  "roof": false,
+  "group": "showpiece"
+ },
+ "moon_well_t3_crank": {
+  "file": "showpieces/moon_well_t3_crank.png",
+  "w": 107,
+  "h": 107,
+  "anchor": [
+   -60,
+   194
+  ],
+  "ppu": 240,
+  "glow": true,
+  "roof": false,
+  "group": "showpiece",
+  "pivot": [
+   53.7,
+   53.1
+  ]
+ },
+ "loom_workshop_t3": {
+  "file": "showpieces/loom_workshop_t3.png",
+  "w": 699,
+  "h": 580,
+  "anchor": [
+   247,
+   469
+  ],
+  "ppu": 240,
+  "glow": true,
+  "roof": true,
+  "group": "showpiece"
+ },
+ "loom_workshop_t3_wheel": {
+  "file": "showpieces/loom_workshop_t3_wheel.png",
+  "w": 190,
+  "h": 189,
+  "anchor": [
+   -8,
+   123
+  ],
+  "ppu": 240,
+  "glow": true,
+  "roof": false,
+  "group": "showpiece",
+  "pivot": [
+   94.9,
+   94.4
+  ]
+ },
+ "dream_post_t3": {
+  "file": "showpieces/dream_post_t3.png",
+  "w": 671,
+  "h": 800,
+  "anchor": [
+   225,
+   609
+  ],
+  "ppu": 240,
+  "glow": true,
+  "roof": false,
+  "group": "showpiece"
+ },
+ "moon_well_t4": {
+  "file": "showpieces/moon_well_t4.png",
+  "w": 828,
+  "h": 756,
+  "anchor": [
+   286,
+   609
+  ],
+  "ppu": 240,
+  "glow": true,
+  "roof": false,
+  "group": "showpiece"
+ },
+ "moon_well_t4_crank": {
+  "file": "showpieces/moon_well_t4_crank.png",
+  "w": 128,
+  "h": 128,
+  "anchor": [
+   -61,
+   258
+  ],
+  "ppu": 240,
+  "glow": true,
+  "roof": false,
+  "group": "showpiece",
+  "pivot": [
+   64.1,
+   63.6
+  ]
+ },
+ "loom_workshop_t4": {
+  "file": "showpieces/loom_workshop_t4.png",
+  "w": 1051,
+  "h": 1006,
+  "anchor": [
+   278,
+   878
+  ],
+  "ppu": 240,
+  "glow": true,
+  "roof": true,
+  "group": "showpiece"
+ },
+ "loom_workshop_t4_wheel": {
+  "file": "showpieces/loom_workshop_t4_wheel.png",
+  "w": 226,
+  "h": 227,
+  "anchor": [
+   -4,
+   157
+  ],
+  "ppu": 240,
+  "glow": true,
+  "roof": false,
+  "group": "showpiece",
+  "pivot": [
+   112.9,
+   113.5
+  ]
+ },
+ "dream_post_t4": {
+  "file": "showpieces/dream_post_t4.png",
+  "w": 1017,
+  "h": 1205,
+  "anchor": [
+   257,
+   992
+  ],
+  "ppu": 240,
+  "glow": true,
+  "roof": false,
+  "group": "showpiece"
+ },
+ "moon_well_t5": {
+  "file": "showpieces/moon_well_t5.png",
+  "w": 985,
+  "h": 952,
+  "anchor": [
+   296,
+   801
+  ],
+  "ppu": 240,
+  "glow": true,
+  "roof": false,
+  "group": "showpiece"
+ },
+ "moon_well_t5_crank": {
+  "file": "showpieces/moon_well_t5_crank.png",
+  "w": 152,
+  "h": 152,
+  "anchor": [
+   -62,
+   315
+  ],
+  "ppu": 240,
+  "glow": true,
+  "roof": false,
+  "group": "showpiece",
+  "pivot": [
+   75.6,
+   75.6
+  ]
+ },
+ "loom_workshop_t5": {
+  "file": "showpieces/loom_workshop_t5.png",
+  "w": 1148,
+  "h": 1026,
+  "anchor": [
+   299,
+   850
+  ],
+  "ppu": 240,
+  "glow": true,
+  "roof": true,
+  "group": "showpiece"
+ },
+ "loom_workshop_t5_wheel": {
+  "file": "showpieces/loom_workshop_t5_wheel.png",
+  "w": 317,
+  "h": 317,
+  "anchor": [
+   18,
+   231
+  ],
+  "ppu": 240,
+  "glow": true,
+  "roof": false,
+  "group": "showpiece",
+  "pivot": [
+   158.8,
+   158.8
+  ]
+ },
+ "dream_post_t5": {
+  "file": "showpieces/dream_post_t5.png",
+  "w": 1348,
+  "h": 1361,
+  "anchor": [
+   348,
+   1122
+  ],
+  "ppu": 240,
+  "glow": true,
+  "roof": false,
+  "group": "showpiece"
+ },
+ "prop_flag": {
+  "file": "showpieces/prop_flag.png",
+  "w": 271,
+  "h": 269,
+  "anchor": [
+   28,
+   230
+  ],
+  "ppu": 240,
+  "glow": true,
+  "roof": false,
+  "group": "prop"
+ },
+ "prop_lamp": {
+  "file": "showpieces/prop_lamp.png",
+  "w": 221,
+  "h": 211,
+  "anchor": [
+   30,
+   181
+  ],
+  "ppu": 240,
+  "glow": true,
+  "roof": false,
+  "group": "prop"
+ },
+ "prop_flowerbox": {
+  "file": "showpieces/prop_flowerbox.png",
+  "w": 158,
+  "h": 114,
+  "anchor": [
+   71,
+   79
+  ],
+  "ppu": 240,
+  "glow": true,
+  "roof": false,
+  "group": "prop"
+ },
+ "prop_weathervane": {
+  "file": "showpieces/prop_weathervane.png",
+  "w": 324,
+  "h": 266,
+  "anchor": [
+   80,
+   248
+  ],
+  "ppu": 240,
+  "glow": true,
+  "roof": false,
+  "group": "prop"
+ },
+ "prop_bunting": {
+  "file": "showpieces/prop_bunting.png",
+  "w": 360,
+  "h": 302,
+  "anchor": [
+   100,
+   248
+  ],
+  "ppu": 240,
+  "glow": true,
+  "roof": false,
+  "group": "prop"
+ },
+ "prop_bench": {
+  "file": "showpieces/prop_bench.png",
+  "w": 232,
+  "h": 175,
+  "anchor": [
+   80,
+   133
+  ],
+  "ppu": 240,
+  "glow": true,
+  "roof": false,
+  "group": "prop"
+ },
+ "prop_scaffold": {
+  "file": "showpieces/prop_scaffold.png",
+  "w": 715,
+  "h": 535,
+  "anchor": [
+   242,
+   421
+  ],
+  "ppu": 240,
+  "glow": true,
+  "roof": false,
+  "group": "prop"
  }
 }
