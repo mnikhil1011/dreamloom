@@ -23,6 +23,7 @@ import 'chip_dismissals.dart';
 import 'home_controller.dart';
 import 'station_cards.dart';
 import 'town_map.dart';
+import 'world_home.dart';
 
 /// Luma over the whole home: the opening story (once), the five guided
 /// first steps (a finger and a circle on the thing to tap, the rest
@@ -547,12 +548,18 @@ class LumaGuideState extends ConsumerState<LumaGuide> {
             // button. This sits outside the Scaffold, so it brings its own
             // Material (bare text gets a yellow underline).
             child: ListenableBuilder(
-              listenable: widget.home,
+              listenable: Listenable.merge([widget.home, widget.home.camera]),
               builder: (_, _) => widget.home.selected != null
                   ? const SizedBox.shrink()
-                  : Material(
-                      type: MaterialType.transparency,
-                      child: _WaitChip(step: step),
+                  : Padding(
+                      // Room for the Center button once the map has moved.
+                      padding: EdgeInsets.only(
+                        right: CenterButton.lost(widget.home) ? 52 : 0,
+                      ),
+                      child: Material(
+                        type: MaterialType.transparency,
+                        child: _WaitChip(step: step),
+                      ),
                     ),
             ),
           ),
