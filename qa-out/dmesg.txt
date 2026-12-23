@@ -1,0 +1,60 @@
+[    5.571336] audit: type=1400 audit(1798047710.264:44): apparmor="STATUS" operation="profile_load" profile="unconfined" name="gs" pid=513 comm="apparmor_parser"
+[    5.572546] audit: type=1400 audit(1798047710.265:45): apparmor="STATUS" operation="profile_load" profile="unconfined" name="irssi" pid=517 comm="apparmor_parser"
+[    5.574439] audit: type=1400 audit(1798047710.267:46): apparmor="STATUS" operation="profile_load" profile="unconfined" name="kchmviewer" pid=520 comm="apparmor_parser"
+[    5.575539] audit: type=1400 audit(1798047710.268:47): apparmor="STATUS" operation="profile_load" profile="unconfined" name="john" pid=519 comm="apparmor_parser"
+[    5.576330] audit: type=1400 audit(1798047710.269:48): apparmor="STATUS" operation="profile_load" profile="unconfined" name="isisd" pid=518 comm="apparmor_parser"
+[    5.577448] audit: type=1400 audit(1798047710.270:49): apparmor="STATUS" operation="profile_load" profile="unconfined" name="lc-compliance" pid=523 comm="apparmor_parser"
+[    5.577750] audit: type=1400 audit(1798047710.271:50): apparmor="STATUS" operation="profile_load" profile="unconfined" name="keybase" pid=521 comm="apparmor_parser"
+[    5.726927] /dev/sr0: Can't lookup blockdev
+[    5.804061] 8021q: 802.1Q VLAN Support v1.8
+[    5.855102] cfg80211: Loading compiled-in X.509 certificates for regulatory database
+[    5.856228] Loaded X.509 cert 'sforshee: 00b28ddf47aef9cea7'
+[    5.856438] Loaded X.509 cert 'wens: 61c038651aabdcf94bd0ac7ff06c7248db18c600'
+[    5.856521] faux_driver regulatory: Direct firmware load for regulatory.db failed with error -2
+[    5.856553] cfg80211: failed to load regulatory.db
+[    8.740167] EXT4-fs (sda1): resizing filesystem from 19370235 to 39031035 blocks
+[    9.709559] EXT4-fs (sda1): resized filesystem to 39031035
+[    9.724230] ephemeral0: Can't lookup blockdev
+[    9.784082] systemd-fstab-generator[1048]: 'ephemeral0' is not a device path, ignoring x-systemd.device-timeout= option.
+[   10.610415] kauditd_printk_skb: 135 callbacks suppressed
+[   10.610420] audit: type=1400 audit(1798047715.301:186): apparmor="STATUS" operation="profile_replace" info="same as current profile, skipping" profile="unconfined" name="rsyslogd" pid=1154 comm="apparmor_parser"
+[   10.718401] ephemeral0: Can't lookup blockdev
+[   10.746638] audit: type=1400 audit(1798047715.440:187): apparmor="DENIED" operation="sendmsg" class="file" profile="systemd-detect-virt" name="/att/systemd-detect-virt/run/systemd/journal/socket" pid=1293 comm="systemd-detect-" requested_mask="w" denied_mask="w" fsuid=0 ouid=0
+[   10.746883] audit: type=1400 audit(1798047715.440:188): apparmor="DENIED" operation="capable" class="cap" profile="systemd-detect-virt" pid=1293 comm="systemd-detect-" capability=38  capname="perfmon"
+[   10.750934] audit: type=1400 audit(1798047715.444:189): apparmor="DENIED" operation="sendmsg" class="file" profile="systemd-detect-virt" name="/att/systemd-detect-virt/run/systemd/notify" pid=1293 comm="systemd-detect-" requested_mask="w" denied_mask="w" fsuid=0 ouid=0
+[   11.055934] loop0: detected capacity change from 0 to 8
+[   11.132738] NET: Registered PF_QIPCRTR protocol family
+[   11.319290] audit: type=1400 audit(1798047716.012:190): apparmor="STATUS" operation="profile_replace" info="same as current profile, skipping" profile="unconfined" name="/usr/lib/snapd/snap-confine" pid=1471 comm="apparmor_parser"
+[   11.736618] audit: type=1400 audit(1798047716.430:191): apparmor="STATUS" operation="profile_load" profile="unconfined" name="docker-default" pid=1633 comm="apparmor_parser"
+[   12.055379] Initializing XFRM netlink socket
+[   12.076966] bridge: filtering via arp/ip/ip6tables is no longer available by default. Update your scripts to load br_netfilter if you need this.
+[   12.214185] systemd-fstab-generator[1905]: 'ephemeral0' is not a device path, ignoring x-systemd.device-timeout= option.
+[   12.576282] systemd-fstab-generator[2053]: 'ephemeral0' is not a device path, ignoring x-systemd.device-timeout= option.
+[   12.886295] systemd-fstab-generator[2120]: 'ephemeral0' is not a device path, ignoring x-systemd.device-timeout= option.
+[   13.222080] systemd-fstab-generator[2203]: 'ephemeral0' is not a device path, ignoring x-systemd.device-timeout= option.
+[   14.337329] systemd-fstab-generator[2519]: 'ephemeral0' is not a device path, ignoring x-systemd.device-timeout= option.
+[   14.704611] Adding 3145724k swap on /swapfile.  Priority:-1 extents:15 across:152854528k 
+[   44.562642] hv_netvsc 7c1e52da-0f75-7c1e-52da-0f757c1e52da eth0: VF slot 1 added
+[   44.564205] hv_pci 22a18cfa-fd2f-4c41-b74c-89bb82fda2fa: PCI VMBus probing: Using version 0x10004
+[   44.565729] hv_pci 22a18cfa-fd2f-4c41-b74c-89bb82fda2fa: PCI host bridge to bus fd2f:00
+[   44.565738] pci_bus fd2f:00: root bus resource [mem 0xfc0000000-0xfc00fffff window]
+[   44.565744] pci_bus fd2f:00: No busn resource found for root bus, will use [bus 00-ff]
+[   44.569934] pci fd2f:00:02.0: [15b3:1016] type 00 class 0x020000 PCIe Endpoint
+[   44.574671] pci fd2f:00:02.0: BAR 0 [mem 0xfc0000000-0xfc00fffff 64bit pref]
+[   44.575449] pci fd2f:00:02.0: enabling Extended Tags
+[   44.586004] pci fd2f:00:02.0: 0.000 Gb/s available PCIe bandwidth, limited by Unknown x0 link at fd2f:00:02.0 (capable of 63.008 Gb/s with 8.0 GT/s PCIe x8 link)
+[   44.594275] pci_bus fd2f:00: busn_res: [bus 00-ff] end is updated to 00
+[   44.594288] pci fd2f:00:02.0: BAR 0 [mem 0xfc0000000-0xfc00fffff 64bit pref]: assigned
+[   44.869800] mlx5_core fd2f:00:02.0: enabling device (0000 -> 0002)
+[   44.873435] mlx5_core fd2f:00:02.0: firmware version: 14.30.5026
+[   45.009845] mlx5_core fd2f:00:02.0: Flow counters bulk query buffer size increased, bulk_query_len(8)
+[   45.099859] hv_netvsc 7c1e52da-0f75-7c1e-52da-0f757c1e52da eth0: VF registering: eth1
+[   45.099921] mlx5_core fd2f:00:02.0 eth1: joined to eth0
+[   45.100866] mlx5_core fd2f:00:02.0: MLX5E: StrdRq(0) RqSz(1024) StrdSz(256) RxCqeCmprss(0 basic)
+[   45.137376] mlx5_core fd2f:00:02.0 enP64815s1: renamed from eth1
+[   45.202065] MACsec IEEE 802.1AE
+[   45.293882] mlx5_core fd2f:00:02.0 enP64815s1: Link up
+[   45.322560] hv_netvsc 7c1e52da-0f75-7c1e-52da-0f757c1e52da eth0: Data path switched to VF: enP64815s1
+[   48.975250] hv_balloon: Max. dynamic memory size: 16384 MB
+[  213.761877] /proc/cgroups lists only v1 controllers, use cgroup.controllers of root cgroup for v2 info
+[  594.209308] kvm: kvm [4711]: vcpu0, guest rIP: 0xffffffffb9609cbd Unhandled WRMSR(0xc0010007) = 0xffff
