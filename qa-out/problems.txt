@@ -1,0 +1,4 @@
+01-14 12:00:06.384  3814  3814 I flutter : Device info unavailable (TimeoutException after 0:00:02.000000: Future not completed): normal sprites
+01-14 12:01:29.090  5503  5503 E AndroidRuntime: FATAL EXCEPTION: main
+01-14 12:01:39.192  5549  5549 E AndroidRuntime: FATAL EXCEPTION: main
+01-14 12:01:51.908  5669  5669 E AndroidRuntime: FATAL EXCEPTION: main
