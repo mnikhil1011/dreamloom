@@ -108,6 +108,14 @@ class HaulDialog extends ConsumerWidget {
                 tr('A page of “{0}”', [tr(s.name)]),
                 key: Key('haul-page-${s.id}'),
               ),
+            if (haul.stars > 0)
+              line(
+                const GameIcon('cur_star', size: 32),
+                tr('The whole story: a postcard for you. +{0} stars', [
+                  haul.stars,
+                ]),
+                key: const Key('haul-stars'),
+              ),
             for (final f in haul.friends)
               line(
                 IslandPic(f.id, height: 44),
