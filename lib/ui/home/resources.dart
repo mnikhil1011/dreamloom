@@ -3,12 +3,14 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../app/game_controller.dart';
 import '../../app/theme.dart';
+import '../../config/stations.dart';
 import '../../core/number_format.dart';
 import '../../game/engine/economy.dart';
 import '../../game/model/game_state.dart';
 import '../guide/luma_bubble.dart';
 import '../guide/luma_lessons.dart';
 import '../widgets/common.dart';
+import 'station_cards.dart' show StationRef, stationName;
 
 /// Everything the town counts, explained (1.4: "the currency and what
 /// does what is not explained properly").
@@ -152,7 +154,7 @@ Resource? resourceToExplain(GameState g) {
 }
 
 /// "What is this? How do I get it? What is it for?" for one resource.
-class ResourceSheet extends StatelessWidget {
+class ResourceSheet extends ConsumerWidget {
   const ResourceSheet({super.key, required this.resource});
 
   final Resource resource;
@@ -161,15 +163,22 @@ class ResourceSheet extends StatelessWidget {
       showGameSheet<void>(context, (_) => ResourceSheet(resource: r));
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     final r = resource;
+    // Each town has its own name for the post (Tide Dock, Wind Lift).
+    final post = ref.watch(
+      gameProvider.select(
+        (m) => stationName(m.game!, const StationRef(StationId.post)),
+      ),
+    );
+    String named(String text) => text.replaceAll('Dream Post', post);
     Widget row(String q, String a) => Padding(
       padding: const EdgeInsets.only(bottom: 10),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Text(q, style: baloo(13, weight: 800, color: r.color)),
-          Text(a, style: baloo(15)),
+          Text(named(a), style: baloo(15)),
         ],
       ),
     );
@@ -183,7 +192,7 @@ class ResourceSheet extends StatelessWidget {
           children: [
             r.iconWidget(size: 40),
             const SizedBox(width: 12),
-            Expanded(child: Text(r.what, style: baloo(15, weight: 600))),
+            Expanded(child: Text(named(r.what), style: baloo(15, weight: 600))),
           ],
         ),
         const SizedBox(height: 14),
@@ -328,7 +337,7 @@ class FlowExplainer extends ConsumerWidget {
         ),
         step(
           Resource.dreamlight,
-          '3. The Dream Post',
+          '3. The ${stationName(g, const StationRef(StationId.post))}',
           'Tap it to send the porch dreams to sleepers. They pay '
               'dreamlight: the town\'s money.',
         ),
