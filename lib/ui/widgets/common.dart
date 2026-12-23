@@ -587,13 +587,22 @@ class _PullToCloseState extends State<PullToClose> {
   double _pull = 0;
   bool _closing = false;
 
+  /// Whether this drag began with the list at its top: scrolling back up
+  /// to the top is not a swipe to close.
+  bool _fromTop = false;
+
   @override
   Widget build(BuildContext context) =>
       NotificationListener<ScrollNotification>(
         onNotification: (n) {
           if (n.metrics.axis != Axis.vertical) return false;
-          if (n is ScrollStartNotification) _pull = 0;
-          if (n is OverscrollNotification && n.dragDetails != null) {
+          if (n is ScrollStartNotification) {
+            _pull = 0;
+            _fromTop = n.metrics.pixels <= n.metrics.minScrollExtent;
+          }
+          if (_fromTop &&
+              n is OverscrollNotification &&
+              n.dragDetails != null) {
             _pull += n.overscroll;
             if (_pull < -56 && !_closing) {
               _closing = true;
