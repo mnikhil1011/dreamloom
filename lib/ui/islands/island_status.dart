@@ -4,6 +4,7 @@ import '../../core/number_format.dart';
 import '../../game/engine/economy.dart';
 import '../../game/engine/engine.dart';
 import '../../game/engine/islands.dart';
+import '../../game/engine/sleepsea.dart';
 import '../../game/model/game_state.dart';
 import '../widgets/content_widgets.dart';
 
@@ -41,8 +42,28 @@ class PlaceStatus {
         'Ready for a first visit!',
         ready: 1,
       ),
-      IslandStage.open => PlaceStatus(def.what),
+      IslandStage.open =>
+        id == IslandId.sleepsea ? _sea(g, now) : PlaceStatus(def.what),
     };
+  }
+
+  /// The Sleepsea's news, the most pressing first.
+  static PlaceStatus _sea(GameState g, DateTime now) {
+    final s = SeaRules.of(SeaRules.advance(g, now));
+    final ready = SeaRules.waiting(g, now);
+    final back = SeaRules.tripsBack(s, now);
+    final line = back == 1
+        ? 'A diver is back with pearls'
+        : back > 1
+        ? tr('{0} divers are back with pearls', [back])
+        : SeaRules.reefFull(s)
+        ? 'The reef is full: collect it'
+        : s.tides > 0
+        ? 'A Dawn tide is in: a free dive'
+        : tr('Making {0} deepglow a second', [
+            formatRate(SeaRules.glowRate(s)),
+          ]);
+    return PlaceStatus(line, ready: ready);
   }
 
   /// Things waiting anywhere but where the player is.

@@ -430,6 +430,32 @@ def sfx_telescope_ting(rng):
     return out
 
 
+def sfx_sonar_ping(rng):
+    # A round, watery ping that slides down a little and rings away.
+    n = int(1.5 * SR)
+    t = np.arange(n) / SR
+    f = 880 * (1 - 0.06 * (1 - np.exp(-t / 0.25)))
+    phase = 2 * np.pi * np.cumsum(f) / SR
+    x = (np.sin(phase) + 0.25 * np.sin(2 * phase)) * np.exp(-t / 0.28)
+    x[:200] *= smooth_ramp(200)
+    out = x * 0.5
+    place_linear(out, x[: int(1.0 * SR)] * 0.16, 0.34 * SR)  # its echo
+    return out
+
+
+def sfx_bubbles(rng):
+    out = np.zeros(int(1.1 * SR))
+    for k in range(14):
+        m = int(0.09 * SR)
+        t = np.arange(m) / SR
+        f0 = 380 + 700 * rng.random()
+        phase = 2 * np.pi * (f0 * t + f0 * 5 * t * t)
+        s = np.sin(phase) * np.exp(-t / 0.025)
+        s[:60] *= smooth_ramp(60)
+        place_linear(out, s * (0.25 + 0.3 * rng.random()), (0.055 * k + 0.03 * rng.random()) * SR)
+    return out
+
+
 SFX = {
     'well_splash': sfx_well_splash,
     'post_send': sfx_post_send,
@@ -437,13 +463,18 @@ SFX = {
     'parade_chime': sfx_parade_chime,
     'mist_puff': sfx_mist_puff,
     'telescope_ting': sfx_telescope_ting,
+    'sonar_ping': sfx_sonar_ping,
+    'bubbles': sfx_bubbles,
 }
 
 
 def render_sfx():
     print('Sound effects')
     ir = make_ir(np.random.default_rng(51), rt60=0.7, length=0.9, damp=5000.0)
+    only = os.environ.get('ONLY')  # a comma list renders just those
     for i, (name, fn) in enumerate(SFX.items()):
+        if only and name not in only.split(','):
+            continue
         x = fn(np.random.default_rng(600 + i))
         x = reverb_linear(x, ir, wet=0.15).mean(axis=1)
         x = x / np.max(np.abs(x)) * 10 ** (-4.0 / 20)  # peak -4 dBFS like the existing set

@@ -2,6 +2,7 @@ import 'dart:math' as math;
 
 import '../../config/content.dart';
 import '../../config/moon_tree.dart';
+import '../../config/sleepsea.dart';
 import '../../config/towns.dart';
 import '../model/game_state.dart';
 import 'perks.dart';
@@ -89,10 +90,14 @@ abstract final class HelperCards {
     );
   }
 
+  /// A loom's helper or a Sleepsea diver.
+  static bool known(String id) =>
+      Towns.loomById.containsKey(id) || Sleepsea.isCrew(id);
+
   /// Adds [count] cards of [rarity] to [loomId]'s helper. The first card
   /// makes the helper level 1; a rarer card raises the max level.
   static GameState add(GameState s, String loomId, Rarity rarity, int count) {
-    if (count <= 0 || !Towns.loomById.containsKey(loomId)) return s;
+    if (count <= 0 || !known(loomId)) return s;
     final card = of(s, loomId);
     var copies = card.copies + Cards.copiesPerCard[rarity.index] * count;
     var level = card.level;

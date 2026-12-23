@@ -10,11 +10,16 @@ import '../config/minigames.dart';
 import '../config/content.dart';
 import '../config/events.dart';
 import '../config/moon_tree.dart';
+import '../config/sleepsea.dart';
 import '../config/stations.dart';
 import '../config/test_tools.dart';
 import '../config/towns.dart';
 import '../config/islands.dart';
+import '../game/engine/dive.dart';
 import '../game/engine/economy.dart';
+import '../game/engine/sea_goals.dart';
+import '../game/engine/sea_haul.dart';
+import '../game/engine/sleepsea.dart';
 import '../game/engine/islands.dart';
 import '../game/engine/engine.dart';
 import '../game/engine/nudges.dart';
@@ -74,6 +79,11 @@ abstract final class ContentEvents {
 
 /// Analytics events of the town's stations, districts, map moments and
 /// lessons.
+abstract final class SeaEvents {
+  static const dive = 'sea_dive';
+  static const upgrade = 'sea_upgrade';
+}
+
 abstract final class StationEvents {
   static const stationLevel = 'station_level';
   static const keeperHire = 'keeper_hire';
@@ -330,7 +340,12 @@ class GameController extends Notifier<AppModel> {
     hill: UnlockRules.isOpen(g, 'library'),
   );
 
-  static bool _harbour(GameState g) => g.townDef.twist == TownTwist.tides;
+  /// Water under the lullaby: in Harbour City and in the Sleepsea.
+  static bool _harbour(GameState g) => switch (g.islands.place) {
+    IslandId.sleepsea => true,
+    null => g.townDef.twist == TownTwist.tides,
+    _ => false,
+  };
 
   Future<void> _startMusic() async {
     try {
@@ -433,6 +448,7 @@ class GameController extends Notifier<AppModel> {
         _logTutorial(after, before.tutorialStep);
       }
       _revealTick(before, after);
+      if (SeaRules.open(after)) _sayRank(SeaRules.rank(SeaRules.of(before)));
       if (!identical(after.unlocked, before.unlocked)) {
         // Something new opened in town: log it and keep it.
         for (final id in after.unlocked.difference(before.unlocked)) {
@@ -537,6 +553,13 @@ class GameController extends Notifier<AppModel> {
     await _save();
   }
 
+  /// Testers only: the next layer of the Sleepsea in reach.
+  Future<void> boostSea() async {
+    if (!TestTools.enabled || !state.loaded) return;
+    _set(SeaRules.testBoost(game));
+    await _save();
+  }
+
   /// Back in the game: drop what was planned, keep what was shown.
   void _clearNudges() {
     _set(game.copyWith(nudgeTimes: Nudges.remember(game, _now)));
@@ -610,6 +633,9 @@ class GameController extends Notifier<AppModel> {
     // Same as tapping Collect: dreamlight, commission progress and the
     // rare-dream meter.
     var g = report == null ? game : Engine.collectOffline(game, report);
+    // A dive under way is saved as if it surfaced now.
+    final dive = _dive;
+    if (dive != null) g = SeaRules.land(g, dive, _now);
     // A debug event preview never reaches the save: the real event's
     // progress is kept aside and written instead.
     if (state.eventPreview) {
@@ -1107,9 +1133,105 @@ class GameController extends Notifier<AppModel> {
   /// Goes to [id], or back to the town for null.
   bool travel(IslandId? id) {
     if (!_apply((g) => IslandRules.travel(g, id, _now))) return false;
+    _s.music.setHarbour(_harbour(game));
     unawaited(_save());
     return true;
   }
+
+  // ------------------------------------------------------------ Sleepsea
+
+  /// The dive under way. It lives here so that leaving the app in the
+  /// middle of one keeps what is in the hold (see [_gameToSave]).
+  DiveRun? _dive;
+
+  bool _sea(GameState Function(GameState) action, [Sfx? sfx]) {
+    final before = SeaRules.rank(SeaRules.of(game));
+    if (!_apply(action)) return false;
+    if (sfx != null) _feedback(sfx, strong: sfx == Sfx.milestone);
+    _sayRank(before);
+    unawaited(_save());
+    return true;
+  }
+
+  void _sayRank(int before) {
+    final rank = SeaRules.rank(SeaRules.of(game));
+    if (rank <= before) return;
+    _say(
+      tr('Sleepsea rank {0}! The town earns {1}% more.', [
+        rank,
+        (Sleepsea.rankStep * 100).round(),
+      ]),
+    );
+    _feedback(Sfx.milestone, strong: true);
+  }
+
+  /// Sets off for [layer], or null when the Bell can't go.
+  DiveRun? startDive(int layer) {
+    _apply((g) => SeaRules.advance(g, _now));
+    if (!SeaRules.open(game) || !SeaRules.canDive(SeaRules.of(game), layer)) {
+      return null;
+    }
+    _feedback(Sfx.bubbles);
+    return _dive = DiveRun(SeaRules.setup(game, layer));
+  }
+
+  /// Brings the dive home; null when there is none.
+  SeaHaul? endDive() {
+    final run = _dive;
+    if (run == null) return null;
+    _dive = null;
+    final before = game;
+    _sea((g) => SeaRules.land(g, run, _now));
+    _feedback(Sfx.collect);
+    final s = SeaRules.of(game);
+    unawaited(
+      _s.analytics.logEvent(SeaEvents.dive, {
+        'layer': run.setup.layer,
+        'finds': run.held.length,
+        'out_of_air': run.ranOut ? 1 : 0,
+        'dives': s.dives,
+      }),
+    );
+    return SeaHaul.between(before, game);
+  }
+
+  void seaSound(Sfx sfx) => _feedback(sfx);
+
+  void collectReef() => _sea(SeaRules.collect, Sfx.collect);
+  void plantPearl(int grade) => _sea((g) => SeaRules.plant(g, grade), Sfx.tap);
+  void plantBestPearls() => _sea(SeaRules.plantBest, Sfx.buy);
+  void sendPearlsHome(int grade, int count) =>
+      _sea((g) => SeaRules.sendHome(g, grade, count), Sfx.postSend);
+  void polishPearls(int grade) =>
+      _sea((g) => SeaRules.polish(g, grade), Sfx.machineClunk);
+
+  bool buySea(SeaUpgrade u) {
+    if (!_sea(
+      (g) => SeaRules.buy(g, u),
+      u == SeaUpgrade.hull ? Sfx.milestone : Sfx.buy,
+    )) {
+      return false;
+    }
+    unawaited(
+      _s.analytics.logEvent(SeaEvents.upgrade, {
+        'upgrade': u.name,
+        'level': SeaRules.of(game).level(u),
+      }),
+    );
+    return true;
+  }
+
+  void sendDiver(int berth, int minutes) =>
+      _sea((g) => SeaRules.send(g, berth, minutes, _now), Sfx.wellSplash);
+
+  /// Unpacks a diver's haul; null when they aren't back.
+  SeaHaul? unpackDiver(int berth) {
+    final before = game;
+    if (!_sea((g) => SeaRules.unpack(g, berth, _now), Sfx.collect)) return null;
+    return SeaHaul.between(before, game);
+  }
+
+  void claimSeaGoal() => _sea(SeaGoals.claim, Sfx.milestone);
 
   /// Luma's opening story was shown (once per save).
   static const introHint = 'intro';
@@ -1235,7 +1357,8 @@ class GameController extends Notifier<AppModel> {
       g = Engine.collectOffline(g, later);
     }
     _welcomeBackParts.clear();
-    _set(g);
+    // The Sleepsea's share comes with it: one Collect for every place.
+    _set(SeaRules.unpackAll(SeaRules.collect(g), _now));
     state = state.copyWith(
       clearWelcomeBack: true,
       askNudges: _s.nudges.supported && !game.settings.notifyAsked,
@@ -2142,6 +2265,7 @@ class GameController extends Notifier<AppModel> {
     // Switch to the new game first: an autosave that runs while the files
     // are being deleted must not write the old town back.
     _skipped = 0;
+    _dive = null;
     final fresh = GameState.initial(_now.millisecondsSinceEpoch);
     _stashedEvent = null;
     _eventOffset = Duration.zero;

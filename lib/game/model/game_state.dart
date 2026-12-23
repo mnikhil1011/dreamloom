@@ -1,6 +1,7 @@
 import '../../config/balance.dart';
 import '../../config/collections.dart';
 import '../../config/moon_tree.dart';
+import '../../config/sleepsea.dart';
 import '../../config/stations.dart';
 import '../../config/test_tools.dart';
 import '../../config/towns.dart';
@@ -1356,7 +1357,8 @@ class GameState {
       skills: _known(json['skills'], MoonTree.byId.containsKey),
       cards: {
         for (final e in sub('cards').entries)
-          if (e.value is Map && Towns.loomById.containsKey(e.key))
+          if (e.value is Map &&
+              (Towns.loomById.containsKey(e.key) || Sleepsea.isCrew(e.key)))
             e.key: CardState.fromJson((e.value as Map).cast<String, Object?>()),
       },
       collection: _known(json['collection'], _dreamIds.contains),

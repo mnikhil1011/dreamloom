@@ -2,11 +2,13 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../app/theme.dart';
 import '../../config/islands.dart';
+import '../../config/sleepsea.dart';
 import '../../config/stations.dart';
 
 import '../../game/engine/economy.dart';
 import '../../game/engine/engine.dart';
 import '../../game/engine/islands.dart';
+import '../../game/engine/sleepsea.dart';
 import '../../game/model/game_state.dart';
 import '../widgets/common.dart';
 import '../widgets/txt.dart';
@@ -298,6 +300,85 @@ final List<HowTo> howThingsWork = [
         'the same time.',
     Icons.hub_rounded,
     known: _beenAway,
+  ),
+  HowTo(
+    'dives',
+    'Dives',
+    'Tap the water to ping, tap a find to grab it, and surface before the '
+        'air is gone. Deeper water hides rarer pearls.',
+    Icons.scuba_diving_rounded,
+    draw: const [
+      DrawStep('Dive', Icons.scuba_diving_rounded, _blue),
+      DrawStep(
+        'Pearls',
+        Icons.blur_circular_rounded,
+        _pink,
+        gameIcon: 'cur_pearl',
+      ),
+      DrawStep('Reef', Icons.spa_rounded, _green),
+      DrawStep(
+        'Deepglow',
+        Icons.water_drop_rounded,
+        _blue,
+        gameIcon: 'cur_deepglow',
+      ),
+      DrawStep('Deeper', Icons.south_rounded, _violet),
+    ],
+    known: SeaRules.open,
+  ),
+  HowTo(
+    'reef',
+    'The reef',
+    'Planted pearls glow day and night until the tide pools are full. A '
+        'finer pearl takes the place of the plainest one.',
+    Icons.spa_rounded,
+    draw: const [
+      DrawStep(
+        'Plant',
+        Icons.blur_circular_rounded,
+        _pink,
+        gameIcon: 'cur_pearl',
+      ),
+      DrawStep('Pools fill', Icons.hourglass_bottom_rounded, _blue),
+      DrawStep(
+        'Collect',
+        Icons.water_drop_rounded,
+        _green,
+        gameIcon: 'cur_deepglow',
+      ),
+    ],
+    known: SeaRules.open,
+  ),
+  HowTo(
+    'inlays',
+    'Pearls for the town',
+    'Pearls sent home are set into the looms. Each inlay level lifts every '
+        'loom for good, through every Dawn.',
+    Icons.home_rounded,
+    draw: const [
+      DrawStep(
+        'Pearls',
+        Icons.blur_circular_rounded,
+        _pink,
+        gameIcon: 'cur_pearl',
+      ),
+      DrawStep('Looms', Icons.cloud_rounded, _violet),
+      DrawStep(
+        'More light',
+        Icons.auto_awesome_rounded,
+        _gold,
+        gameIcon: 'cur_dreamlight',
+      ),
+    ],
+    known: SeaRules.open,
+  ),
+  HowTo(
+    'divers',
+    'Divers',
+    'A diver goes down alone for 10 to 60 minutes and brings pearls back, '
+        'also while the game is closed.',
+    Icons.groups_rounded,
+    known: (g) => SeaRules.of(g).level(SeaUpgrade.berths) > 0,
   ),
 ];
 

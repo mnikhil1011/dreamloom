@@ -10,7 +10,7 @@ from oscillators and random noise by code in this repository.
 | `*.ogg` (tap, collect, buy, milestone, helper, dawn, purchase) | `tool/gen_sounds.py` | sine-wave bells |
 | `music/lullaby_1_pad.ogg` … `music/lullaby_4_sparkle.ogg` | `tool/gen_audio/gen_audio.py` | "Moonthread Lullaby", an original composition written for Dreamloom (score in `tool/gen_audio/composition.py`), rendered with additive, FM and Karplus-Strong synthesis |
 | `ambience/*.ogg` (crickets, wind, wind chimes, harbour water) | `tool/gen_audio/gen_audio.py` | shaped noise and synthetic chirps and chime tubes |
-| `sfx/*.ogg` (well splash, post send, machine clunk, parade chime, mist puff, telescope ting) | `tool/gen_audio/gen_audio.py` | synthesised one-shots |
+| `sfx/*.ogg` (well splash, post send, machine clunk, parade chime, mist puff, telescope ting, sonar ping, bubbles) | `tool/gen_audio/gen_audio.py` | synthesised one-shots |
 
 The melody, harmony and arrangement of "Moonthread Lullaby" are original and
 are not based on any existing tune. Because nothing third-party is included,

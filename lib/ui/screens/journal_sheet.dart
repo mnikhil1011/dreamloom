@@ -2,6 +2,7 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../core/number_format.dart';
 import '../../app/game_controller.dart';
 import '../../app/theme.dart';
 import '../../config/balance.dart';
@@ -127,7 +128,7 @@ class JournalSheet extends ConsumerWidget {
                     ? tr('{0} of {1} grown · {2} shards', [
                         g.skills.length,
                         MoonTree.nodes.length,
-                        g.shards,
+                        formatCount(g.shards),
                       ])
                     : 'Opens after your first Dawn',
                 dot: claim.skillReady,

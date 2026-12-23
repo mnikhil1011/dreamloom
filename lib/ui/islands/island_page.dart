@@ -7,9 +7,11 @@ import '../../config/islands.dart';
 import '../../core/number_format.dart';
 import '../guide/game_guide.dart';
 import '../home/resources.dart';
+import '../home/welcome_show.dart';
 import '../widgets/common.dart';
 import '../widgets/txt.dart';
 import 'island_art.dart';
+import 'sea/sea_page.dart';
 import 'world_map.dart';
 
 /// The frame every island shares: its name, the stars that travel, the
@@ -23,6 +25,7 @@ class IslandPage extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final def = Islands.of(id);
+    final welcome = ref.watch(gameProvider.select((m) => m.welcomeBack));
     final stars = ref.watch(gameProvider.select((m) => m.game!.stars));
     return Material(
       key: Key('island-${id.name}'),
@@ -80,13 +83,36 @@ class IslandPage extends ConsumerWidget {
                     ),
                   ),
                   Expanded(
-                    child: Center(
-                      child: IslandPic(IslandPic.mapName(id), height: 220),
-                    ),
+                    child: switch (id) {
+                      IslandId.sleepsea => const SeaPage(),
+                      // Built in the next steps; never reached before.
+                      _ => Center(
+                        child: IslandPic(IslandPic.mapName(id), height: 220),
+                      ),
+                    },
                   ),
                 ],
               ),
-              const Positioned(right: 10, bottom: 10, child: IslandsButton()),
+              if (welcome != null) ...[
+                const Positioned.fill(
+                  child: ColoredBox(color: Color(0x99000010)),
+                ),
+                Positioned(
+                  left: 14,
+                  right: 14,
+                  bottom: 14,
+                  top: 14,
+                  child: Align(
+                    alignment: Alignment.bottomCenter,
+                    child: ConstrainedBox(
+                      constraints: const BoxConstraints(maxWidth: 520),
+                      child: WelcomeBackCard(report: welcome),
+                    ),
+                  ),
+                ),
+              ],
+              if (id != IslandId.sleepsea)
+                const Positioned(right: 10, bottom: 10, child: IslandsButton()),
             ],
           ),
         ),
