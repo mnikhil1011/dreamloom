@@ -11,6 +11,7 @@ import '../../config/moon_tree.dart';
 import '../../core/number_format.dart';
 import '../../game/engine/engine.dart';
 import '../../game/model/game_state.dart';
+import '../guide/how_things_work.dart';
 import '../widgets/common.dart';
 import '../widgets/content_widgets.dart';
 import '../widgets/ui_zoom.dart';
@@ -165,8 +166,12 @@ class _MoonTreeScreenState extends ConsumerState<MoonTreeScreen>
       appBar: AppBar(
         backgroundColor: Palette.skyTop,
         foregroundColor: Palette.text,
-        title: Txt('Moon Tree', style: baloo(20, weight: 800)),
+        title: FittedBox(
+          fit: BoxFit.scaleDown,
+          child: Txt('Moon Tree', style: baloo(20, weight: 800)),
+        ),
         actions: [
+          const HowToButton('moon_tree'),
           Padding(
             padding: const EdgeInsets.only(right: 14),
             child: Center(

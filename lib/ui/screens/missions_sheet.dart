@@ -40,7 +40,7 @@ class _MissionsSheetState extends ConsumerState<MissionsSheet> {
       child: Column(
         mainAxisSize: MainAxisSize.min,
         children: [
-          const SheetTitle('Missions'),
+          const SheetTitle('Missions', help: 'missions'),
           TabBar(
             key: const Key('mission-tabs'),
             indicatorColor: Palette.moonGold,

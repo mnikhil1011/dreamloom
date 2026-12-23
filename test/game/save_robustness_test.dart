@@ -7,7 +7,9 @@ import 'package:dreamloom/config/events.dart';
 import 'package:dreamloom/config/stations.dart';
 import 'package:dreamloom/core/clock.dart';
 import 'package:dreamloom/game/engine/engine.dart';
+import 'package:dreamloom/config/islands.dart';
 import 'package:dreamloom/game/model/game_state.dart';
+import 'package:dreamloom/game/model/islands_state.dart';
 import 'package:dreamloom/services/save_service.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -84,6 +86,12 @@ GameState _rich() => gameWithLooms(level: 40, helpers: true).copyWith(
     'nightmare_run': MinigameState(level: 2, plays: 1, rechargeMs: 5),
     'bottle': MinigameState(level: 1, startedMs: 3, best: 4),
   },
+  islands: const IslandsState(
+    boatRepaired: true,
+    bottleRead: true,
+    visited: {IslandId.sleepsea},
+    place: IslandId.sleepsea,
+  ),
   companions: const CompanionsState(
     levels: {'puddlemoth': 2, 'boo_hum': 1},
     active: ['puddlemoth'],

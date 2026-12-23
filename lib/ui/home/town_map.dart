@@ -7,6 +7,7 @@ import '../../config/stations.dart';
 import '../../config/towns.dart';
 import '../../game/engine/economy.dart';
 import '../../game/engine/engine.dart';
+import '../../game/engine/islands.dart';
 import '../../game/model/game_state.dart';
 import '../world/sprite_catalog.dart';
 import '../world/sprite_manifest.dart';
@@ -71,6 +72,10 @@ abstract final class TownMap {
   static const WorldPoint well = WorldPoint(0, 0);
   static final WorldPoint post = hex(0, -2.6);
   static const WorldPoint lantern = WorldPoint(-5.0, -1.4);
+
+  /// The little bay where the Dream Boat lies wrecked, later its pier
+  /// (1.6).
+  static const WorldPoint cove = WorldPoint(2.4, 5.6);
 
   /// Where the camera starts: the well, a little up so the looms behind
   /// it are in view.
@@ -402,7 +407,8 @@ class TownScene {
         _locked(g, v, wants);
       }
     }
-    _scenery(g, open, wants);
+    final bay = _cove(g, now, wants);
+    _scenery(g, open, wants, bay: bay);
     _moments(g, now, open, wants);
     _apply(wants);
     _applyWalkers(walkers);
@@ -1118,9 +1124,50 @@ class TownScene {
 
   /// Trees round the square, woods between districts, and stepping
   /// stones along the roads. Fixed (seeded) so they never jump.
-  void _scenery(GameState g, Set<DistrictId> open, List<_Want> out) {
+  /// The wreck, the bottle washed up beside it, or the lit pier. Returns
+  /// whether the bay shows at all.
+  bool _cove(GameState g, DateTime now, List<_Want> out) {
+    final wreck = IslandRules.wreckShows(g, now);
+    if (!wreck && !g.islands.boatRepaired) return false;
+    out.add(
+      _Want(
+        'cove',
+        TownMap.cove,
+        sprite: wreck ? 'cove_wreck' : 'cove_pier',
+        scale: 1.2,
+        tappable: true,
+        label: wreck
+            ? 'A wrecked boat on the shore'
+            : 'The pier: the Dream Boat to the islands',
+      ),
+    );
+    if (IslandRules.bottleShows(g, now)) {
+      out.add(
+        _Want(
+          'bottle',
+          WorldPoint(TownMap.cove.x + 1.1, TownMap.cove.z + 1.3, 0.1),
+          sprite: 'bottle_note',
+          scale: 0.8,
+          bob: 0.05,
+          pulse: 0.3,
+          tappable: true,
+          label: 'A message in a bottle',
+        ),
+      );
+    }
+    return true;
+  }
+
+  void _scenery(
+    GameState g,
+    Set<DistrictId> open,
+    List<_Want> out, {
+    required bool bay,
+  }) {
     final items = _sceneryCache ??= _buildScenery();
     for (var i = 0; i < items.length; i++) {
+      // Nothing grows in the water.
+      if (bay && items[i].$2.distanceTo(TownMap.cove) < 2.6) continue;
       out.add(_Want('scn_$i', items[i].$2, sprite: items[i].$1));
     }
     // Cottages of the town (their look changes with the town).

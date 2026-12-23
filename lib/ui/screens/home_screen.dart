@@ -14,6 +14,9 @@ import '../widgets/home_overlay.dart';
 import '../widgets/murmur_ticker.dart';
 import '../widgets/top_bar.dart';
 import '../widgets/ui_zoom.dart';
+import '../guide/game_guide.dart';
+import '../islands/island_page.dart';
+import '../islands/travel.dart';
 import '../guide/luma_bubble.dart';
 import '../home/home_controller.dart';
 import '../home/resources.dart';
@@ -175,7 +178,9 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
       ref.read(mapRequestProvider.notifier).clear();
       // Any card sheet over the list closes with it.
       Navigator.of(context).popUntil((route) => route.isFirst);
-      ref.read(gameProvider.notifier).setTab(HomeTabs.town);
+      ref.read(gameProvider.notifier)
+        ..travel(null)
+        ..setTab(HomeTabs.town);
       WidgetsBinding.instance.addPostFrameCallback(
         (_) => home.worldHomeKey.currentState?.showStation(r),
       );
@@ -198,7 +203,9 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
       const DawnTab(),
       const ShopTab(),
     ];
-    final onTown = tab == 0;
+    // On an island its page covers the town, which stops drawing.
+    final place = ref.watch(gameProvider.select((m) => m.game!.islands.place));
+    final onTown = tab == 0 && place == null;
     // Back steps out one layer at a time (1.5): pop-ups and sheets are
     // their own routes; then Welcome back is collected, the station card
     // closes, another tab returns to the Town, and the Town asks before
@@ -210,6 +217,8 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
         // Back on Welcome back collects it (x1), like the old pop-up.
         if (ref.read(gameProvider).welcomeBack != null) {
           unawaited(c.collectWelcomeBack(doubled: false));
+        } else if (place != null) {
+          unawaited(travelTo(context, ref, null));
         } else if (onTown && home.selected != null) {
           home.select(null);
         } else if (!onTown) {
@@ -241,7 +250,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                     ),
                   ),
                 ),
-                if (!onTown)
+                if (!onTown && place == null)
                   Positioned.fill(
                     child: DecoratedBox(
                       decoration: const BoxDecoration(
@@ -265,57 +274,67 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                       ),
                     ),
                   ),
-                Positioned(
-                  left: 0,
-                  top: 0,
-                  right: 0,
-                  child: SafeArea(
-                    bottom: false,
-                    child: Column(
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        // Over the map, the numbers sit on a night-sky
-                        // scrim so they stay readable on bright roofs.
-                        DecoratedBox(
-                          decoration: BoxDecoration(
-                            gradient: onTown
-                                ? LinearGradient(
-                                    begin: Alignment.topCenter,
-                                    end: Alignment.bottomCenter,
-                                    colors: [
-                                      Palette.skyTop.withValues(alpha: 0.94),
-                                      Palette.skyTop.withValues(alpha: 0.82),
-                                      Palette.skyTop.withValues(alpha: 0),
-                                    ],
-                                    stops: const [0, 0.75, 1],
-                                  )
-                                : null,
-                          ),
-                          child: ReadableWidth(
-                            child: Column(
-                              crossAxisAlignment: CrossAxisAlignment.start,
-                              children: [
-                                const TopBar(),
-                                if (onTown) const FlowStrip(),
-                              ],
+                if (place == null)
+                  Positioned(
+                    left: 0,
+                    top: 0,
+                    right: 0,
+                    child: SafeArea(
+                      bottom: false,
+                      child: Column(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          // Over the map, the numbers sit on a night-sky
+                          // scrim so they stay readable on bright roofs.
+                          DecoratedBox(
+                            decoration: BoxDecoration(
+                              gradient: onTown
+                                  ? LinearGradient(
+                                      begin: Alignment.topCenter,
+                                      end: Alignment.bottomCenter,
+                                      colors: [
+                                        Palette.skyTop.withValues(alpha: 0.94),
+                                        Palette.skyTop.withValues(alpha: 0.82),
+                                        Palette.skyTop.withValues(alpha: 0),
+                                      ],
+                                      stops: const [0, 0.75, 1],
+                                    )
+                                  : null,
+                            ),
+                            child: ReadableWidth(
+                              child: Column(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: [
+                                  const TopBar(),
+                                  if (onTown)
+                                    const Row(
+                                      crossAxisAlignment:
+                                          CrossAxisAlignment.start,
+                                      children: [FlowStrip(), GuideButton()],
+                                    ),
+                                ],
+                              ),
                             ),
                           ),
-                        ),
-                        // Town news: a few seconds per headline, then it
-                        // folds into the goals button. Small phones skip
-                        // straight to the fold.
-                        if (onTown &&
-                            MediaQuery.sizeOf(context).height >=
-                                MurmurTicker.minScreenHeight)
-                          const ReadableWidth(child: MurmurTicker()),
-                      ],
+                          // Town news: a few seconds per headline, then it
+                          // folds into the goals button. Small phones skip
+                          // straight to the fold.
+                          if (onTown &&
+                              MediaQuery.sizeOf(context).height >=
+                                  MurmurTicker.minScreenHeight)
+                            const ReadableWidth(child: MurmurTicker()),
+                        ],
+                      ),
                     ),
                   ),
-                ),
+                if (place != null)
+                  Positioned.fill(
+                    child: IslandPage(key: ValueKey(place), id: place),
+                  ),
                 Positioned.fill(
                   top: 96 + MediaQuery.paddingOf(context).top,
                   bottom: 0,
-                  child: HomeOverlay(town: onTown),
+                  child: HomeOverlay(home: home, town: onTown),
                 ),
                 if (_dawnWash > 0)
                   Positioned.fill(
@@ -326,60 +345,62 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
             // Labels of five tabs share the width: bigger text would wrap
             // ("Upgrade/s") and overflow the bar, so it grows only where
             // there is room.
-            bottomNavigationBar: MediaQuery.withClampedTextScaling(
-              maxScaleFactor: MediaQuery.sizeOf(context).width < 400
-                  ? 1.0
-                  : 1.3,
-              child: NavigationBar(
-                key: const Key('nav'),
-                selectedIndex: tab,
-                backgroundColor: Palette.card,
-                indicatorColor: Palette.moonGold.withValues(alpha: 0.35),
-                height: 64,
-                onDestinationSelected: (i) {
-                  home.select(null);
-                  c.setTab(i);
-                },
-                destinations: [
-                  NavigationDestination(
-                    key: home.navKeys[0],
-                    icon: const Icon(Icons.nights_stay_rounded),
-                    label: tr('Town'),
-                  ),
-                  NavigationDestination(
-                    key: home.navKeys[1],
-                    // Town orders live at the top of Upgrades.
-                    icon: CountBadge(
-                      count: claim.commissions,
-                      child: const Icon(Icons.auto_awesome_rounded),
+            bottomNavigationBar: place != null
+                ? null
+                : MediaQuery.withClampedTextScaling(
+                    maxScaleFactor: MediaQuery.sizeOf(context).width < 400
+                        ? 1.0
+                        : 1.3,
+                    child: NavigationBar(
+                      key: const Key('nav'),
+                      selectedIndex: tab,
+                      backgroundColor: Palette.card,
+                      indicatorColor: Palette.moonGold.withValues(alpha: 0.35),
+                      height: 64,
+                      onDestinationSelected: (i) {
+                        home.select(null);
+                        c.setTab(i);
+                      },
+                      destinations: [
+                        NavigationDestination(
+                          key: home.navKeys[0],
+                          icon: const Icon(Icons.nights_stay_rounded),
+                          label: tr('Town'),
+                        ),
+                        NavigationDestination(
+                          key: home.navKeys[1],
+                          // Town orders live at the top of Upgrades.
+                          icon: CountBadge(
+                            count: claim.commissions,
+                            child: const Icon(Icons.auto_awesome_rounded),
+                          ),
+                          label: tr('Upgrades'),
+                        ),
+                        NavigationDestination(
+                          key: home.navKeys[2],
+                          icon: CountBadge(
+                            count: claim.cardsReady,
+                            child: const Icon(Icons.bedtime_rounded),
+                          ),
+                          label: tr('Keepers'),
+                        ),
+                        NavigationDestination(
+                          key: home.navKeys[3],
+                          icon: Badge(
+                            isLabelVisible: dawnReady,
+                            smallSize: 8,
+                            child: const Icon(Icons.wb_twilight_rounded),
+                          ),
+                          label: tr('Dawn'),
+                        ),
+                        NavigationDestination(
+                          key: home.navKeys[4],
+                          icon: const Icon(Icons.storefront_rounded),
+                          label: tr('Shop'),
+                        ),
+                      ],
                     ),
-                    label: tr('Upgrades'),
                   ),
-                  NavigationDestination(
-                    key: home.navKeys[2],
-                    icon: CountBadge(
-                      count: claim.cardsReady,
-                      child: const Icon(Icons.bedtime_rounded),
-                    ),
-                    label: tr('Keepers'),
-                  ),
-                  NavigationDestination(
-                    key: home.navKeys[3],
-                    icon: Badge(
-                      isLabelVisible: dawnReady,
-                      smallSize: 8,
-                      child: const Icon(Icons.wb_twilight_rounded),
-                    ),
-                    label: tr('Dawn'),
-                  ),
-                  NavigationDestination(
-                    key: home.navKeys[4],
-                    icon: const Icon(Icons.storefront_rounded),
-                    label: tr('Shop'),
-                  ),
-                ],
-              ),
-            ),
           ),
         ),
       ),

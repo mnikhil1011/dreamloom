@@ -1,0 +1,52 @@
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:material_ui/material_ui.dart';
+
+import '../../app/game_controller.dart';
+import '../../app/theme.dart';
+import '../../game/engine/islands.dart';
+import '../widgets/common.dart';
+
+/// Skips ahead in days and Dawns, for testers (TestTools). Plain [Text]
+/// on purpose: it is never translated, as no player sees it.
+class TesterSheet extends ConsumerWidget {
+  const TesterSheet({super.key});
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final g = ref.watch(gameProvider.select((m) => m.game!));
+    final c = ref.read(gameProvider.notifier);
+    Widget go(String key, String label, VoidCallback onPressed) => PopButton(
+      key: Key(key),
+      semanticLabel: label,
+      onPressed: onPressed,
+      child: Text(label),
+    );
+    return Column(
+      key: const Key('tester-sheet'),
+      mainAxisSize: MainAxisSize.min,
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        const SheetTitle('Tester menu'),
+        Text(
+          'Day ${IslandRules.day(g, c.now)}, ${g.dawnCount} Dawns. '
+          'Skipped so far: ${g.testSkipDays} days.\n'
+          'Skipped days cannot be undone in this save.',
+          key: const Key('tester-state'),
+          style: baloo(14),
+        ),
+        const SizedBox(height: 10),
+        Wrap(
+          spacing: 8,
+          runSpacing: 8,
+          children: [
+            for (final d in const [1, 7, 20])
+              go('skip-$d', d == 1 ? '+1 day' : '+$d days', () {
+                c.skipDays(d);
+              }),
+            go('skip-dawns', '+3 Dawns', () => c.skipDawns(3)),
+          ],
+        ),
+      ],
+    );
+  }
+}

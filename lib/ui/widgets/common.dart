@@ -2,6 +2,7 @@ import 'package:flutter_svg/flutter_svg.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../app/theme.dart';
+import '../guide/how_things_work.dart' show HowToButton;
 import '../../game/model/game_state.dart';
 import '../home/resources.dart';
 import 'ui_zoom.dart';
@@ -526,10 +527,13 @@ class CountUpText extends StatelessWidget {
 
 /// Title row used at the top of sheets and dialogs.
 class SheetTitle extends StatelessWidget {
-  const SheetTitle(this.title, {super.key, this.onClose});
+  const SheetTitle(this.title, {super.key, this.onClose, this.help});
 
   final String title;
   final VoidCallback? onClose;
+
+  /// The HowTo entry its "?" opens, if it has one.
+  final String? help;
 
   @override
   Widget build(BuildContext context) => Row(
@@ -542,6 +546,7 @@ class SheetTitle extends StatelessWidget {
           style: Theme.of(context).textTheme.titleLarge,
         ),
       ),
+      if (help != null) HowToButton(help!),
       IconButton(
         tooltip: tr('Close'),
         onPressed: onClose ?? () => Navigator.of(context).maybePop(),

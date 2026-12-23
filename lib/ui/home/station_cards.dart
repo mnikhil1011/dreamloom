@@ -11,6 +11,7 @@ import '../../game/engine/economy.dart';
 import '../../game/engine/engine.dart';
 import '../../game/model/game_state.dart';
 import '../screens/cards_sheet.dart';
+import '../guide/how_things_work.dart';
 import '../widgets/commission_card.dart';
 import '../widgets/common.dart';
 import 'breakdown.dart';
@@ -198,6 +199,7 @@ class StationCard extends ConsumerWidget {
                 key: const Key('card-title'),
               ),
             ),
+            HowToButton(howToOfStation(r.station)),
             IconButton(
               key: const Key('card-close'),
               tooltip: tr('Close'),

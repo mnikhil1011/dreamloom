@@ -15,6 +15,8 @@ import 'credits_screen.dart';
 import 'dialogs.dart';
 import '../widgets/ui_zoom.dart';
 import '../../ui/widgets/txt.dart';
+import '../../config/test_tools.dart';
+import '../testers/tester_sheet.dart';
 import '../../core/i18n.dart';
 
 /// Whether the game ships music: the 1.3 lullaby (MusicService). Music
@@ -360,10 +362,21 @@ class _SettingsSheetState extends ConsumerState<SettingsSheet> {
                 onTap: () => confirmDeleteSave(context, ref),
               ),
               const SizedBox(height: 8),
-              Txt(
-                tr('Dreamloom {0}', [Links.version]),
-                textAlign: TextAlign.center,
-                style: baloo(14, color: Palette.textDim),
+              GestureDetector(
+                key: const Key('version'),
+                // Testers hold it to skip days; in the store build it does
+                // nothing.
+                onLongPress: TestTools.enabled
+                    ? () => showGameSheet<void>(
+                        context,
+                        (_) => const TesterSheet(),
+                      )
+                    : null,
+                child: Txt(
+                  tr('Dreamloom {0}', [Links.version]),
+                  textAlign: TextAlign.center,
+                  style: baloo(14, color: Palette.textDim),
+                ),
               ),
             ],
           ),

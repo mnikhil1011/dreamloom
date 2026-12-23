@@ -159,5 +159,7 @@ add({ name: 'mist_sign', dir: 'props', group: 'prop', palette: V, target: [0, 0.
 // Phase 2 (1.3) sprite set: procedural showpieces, townsfolk, Luma,
 // companions, district sets and map moments.
 for (const s of require('./specs13.js').SPRITES) add({ palette: V, ...s });
+// The islands (1.6).
+for (const s of require('./specs16.js').SPRITES) add({ palette: V, ...s });
 
 module.exports = { SPRITES, PPU, STYLE, fixedRoof };

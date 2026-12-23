@@ -1,0 +1,136 @@
+import 'dart:convert';
+
+import 'package:dreamloom/config/islands.dart';
+import 'package:dreamloom/game/engine/engine.dart';
+import 'package:dreamloom/game/engine/islands.dart';
+import 'package:dreamloom/game/model/game_state.dart';
+import 'package:dreamloom/game/model/islands_state.dart';
+import 'package:dreamloom/services/save_service.dart';
+import 'package:flutter_test/flutter_test.dart';
+
+import '../helpers/app_harness.dart';
+
+void main() {
+  final install = DateTime(2027, 3, 1, 21, 30);
+  DateTime onDay(int d) => DateTime(2027, 3, d, 9);
+
+  GameState game({int dawns = 0, double light = 0}) => quietGame().copyWith(
+    installMs: install.millisecondsSinceEpoch,
+    dawnCount: dawns,
+    dreamlight: light,
+  );
+
+  setUp(() => Islands.previewUnbuilt = true);
+  tearDown(() => Islands.previewUnbuilt = false);
+
+  test('an island that is not built never shows', () {
+    Islands.previewUnbuilt = false;
+    for (final d in Islands.all.where((d) => !d.built)) {
+      expect(
+        IslandRules.stage(game(dawns: 99), d.id, onDay(300)),
+        IslandStage.hidden,
+      );
+    }
+  });
+
+  test('days follow the player\'s calendar, and a clock set back is day 1', () {
+    expect(IslandRules.day(game(), install), 1);
+    expect(IslandRules.day(game(), onDay(2)), 2);
+    expect(IslandRules.day(game(), onDay(45)), 45);
+    expect(IslandRules.day(game(), DateTime(2020)), 1);
+  });
+
+  test('the wreck shows from day 1, the bottle from day 2', () {
+    final g = game();
+    expect(IslandRules.wreckShows(g, install), isTrue);
+    expect(IslandRules.bottleShows(g, install), isFalse);
+    expect(IslandRules.bottleShows(g, onDay(2)), isTrue);
+    final read = IslandRules.readBottle(g, onDay(2));
+    expect(read.islands.bottleRead, isTrue);
+    expect(IslandRules.bottleShows(read, onDay(2)), isFalse);
+    final learning = g.copyWith(tutorialStep: 0);
+    expect(IslandRules.wreckShows(learning, install), isFalse);
+  });
+
+  test('the boat needs day 3, three Dawns and the dreamlight', () {
+    final rich = game(dawns: 3, light: 1e12);
+    expect(IslandRules.canRepairBoat(rich, onDay(2)), isFalse);
+    expect(
+      IslandRules.canRepairBoat(game(dawns: 2, light: 1e12), onDay(3)),
+      isFalse,
+    );
+    expect(IslandRules.canRepairBoat(game(dawns: 3), onDay(3)), isFalse);
+    expect(IslandRules.canRepairBoat(rich, onDay(3)), isTrue);
+    final done = IslandRules.repairBoat(rich, onDay(3));
+    expect(done.islands.boatRepaired, isTrue);
+    expect(done.dreamlight, rich.dreamlight - IslandRules.boatCost(rich));
+    expect(identical(IslandRules.repairBoat(done, onDay(3)), done), isTrue);
+    expect(IslandRules.wreckShows(done, onDay(3)), isFalse);
+    expect(IslandRules.buttonShows(rich), isFalse);
+    expect(IslandRules.buttonShows(done), isTrue);
+  });
+
+  test('no travel before the boat, nor to an island that is not ready', () {
+    final before = game(dawns: 3, light: 1e12);
+    for (final id in IslandId.values) {
+      expect(
+        identical(IslandRules.travel(before, id, onDay(3)), before),
+        isTrue,
+      );
+    }
+    final g = IslandRules.repairBoat(before, onDay(3));
+    expect(IslandRules.travel(g, IslandId.dunes, onDay(99)), same(g));
+    final there = IslandRules.travel(g, IslandId.sleepsea, onDay(3));
+    expect(there.islands.place, IslandId.sleepsea);
+    expect(
+      IslandRules.stage(there, IslandId.sleepsea, onDay(3)),
+      IslandStage.open,
+    );
+    final home = IslandRules.travel(there, null, onDay(3));
+    expect(home.islands.place, isNull);
+    // Open for good, even with a clock set back.
+    expect(IslandRules.canTravel(home, IslandId.sleepsea, install), isTrue);
+  });
+
+  test('Dawn leaves the islands alone', () {
+    final g = game(dawns: 5).copyWith(
+      runEarned: 1e15,
+      totalEarned: 1e15,
+      islands: const IslandsState(
+        boatRepaired: true,
+        bottleRead: true,
+        visited: {IslandId.sleepsea},
+        place: IslandId.sleepsea,
+      ),
+    );
+    final after = Engine.dawn(g, onDay(6));
+    expect(after.dawnCount, 6);
+    expect(after.islands, g.islands);
+  });
+
+  test('saves round-trip, and damaged ones load safely', () {
+    final g = game().copyWith(
+      islands: const IslandsState(
+        boatRepaired: true,
+        visited: {IslandId.sleepsea},
+        place: IslandId.sleepsea,
+      ),
+    );
+    expect(decodeSave(encodeSave(g)).islands, g.islands);
+    IslandsState read(Object? islands) =>
+        decodeSave(jsonEncode({...g.toJson(), 'islands': islands})).islands;
+    expect(read(null), const IslandsState());
+    expect(read('x'), const IslandsState());
+    expect(
+      read({'visited': 7, 'place': 'atlantis', 'boatRepaired': 'yes'}),
+      const IslandsState(),
+    );
+    // On an island never travelled to: back in the town.
+    expect(read({'boatRepaired': true, 'place': 'dunes'}).place, isNull);
+    // The store build ignores a tester's skipped days.
+    expect(
+      decodeSave(jsonEncode({...g.toJson(), 'testSkipDays': 40})).testSkipDays,
+      0,
+    );
+  });
+}
