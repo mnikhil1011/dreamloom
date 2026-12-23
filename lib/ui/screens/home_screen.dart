@@ -321,7 +321,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                 Positioned.fill(
                   top: 96 + MediaQuery.paddingOf(context).top,
                   bottom: 0,
-                  child: HomeOverlay(town: onTown),
+                  child: HomeOverlay(home: home, town: onTown),
                 ),
                 if (_dawnWash > 0)
                   Positioned.fill(

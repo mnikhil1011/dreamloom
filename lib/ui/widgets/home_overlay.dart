@@ -15,6 +15,7 @@ import '../screens/collections_sheet.dart';
 import '../screens/journal_sheet.dart';
 import 'common.dart';
 import 'star_flights.dart';
+import '../home/home_controller.dart';
 import 'content_widgets.dart';
 import '../../ui/widgets/txt.dart';
 
@@ -22,8 +23,9 @@ import '../../ui/widgets/txt.dart';
 /// lucid chip, Harbour's tide gauge and the reveal pop-ups. On the other
 /// tabs ([town] false) only the pop-ups show.
 class HomeOverlay extends ConsumerWidget {
-  const HomeOverlay({super.key, this.town = true});
+  const HomeOverlay({super.key, required this.home, this.town = true});
 
+  final HomeController home;
   final bool town;
 
   @override
@@ -33,7 +35,11 @@ class HomeOverlay extends ConsumerWidget {
     final now = c.now;
     final lucidVisible = town && Engine.lucidVisible(g, now);
     final lucidActive = town && Engine.lucidActive(g, now);
-    final tides = town && g.townDef.twist == TownTwist.tides;
+    // Not over Welcome back's buttons.
+    final tides =
+        town &&
+        g.townDef.twist == TownTwist.tides &&
+        ref.watch(gameProvider.select((m) => m.welcomeBack == null));
     return Stack(
       children: [
         if (lucidVisible) const Positioned.fill(child: LucidBubble()),
@@ -52,7 +58,18 @@ class HomeOverlay extends ConsumerWidget {
               ),
             ),
           ),
-        if (tides) const Positioned(left: 8, bottom: 8, child: TideGauge()),
+        if (tides)
+          Positioned(
+            left: 8,
+            bottom: 8,
+            // Nor over an open station card.
+            child: ListenableBuilder(
+              listenable: home,
+              builder: (_, _) => home.selected == null
+                  ? const TideGauge()
+                  : const SizedBox.shrink(),
+            ),
+          ),
         // Pop-ups stack under the top bar, clear of the card's buttons at
         // the bottom, one below the other and never on top of each other.
         const Positioned(
