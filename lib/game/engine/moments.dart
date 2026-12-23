@@ -53,6 +53,8 @@ class MomentView {
 /// run online: nothing appears, slows or expires while the player is
 /// away.
 abstract final class MomentRules {
+  static const String firstStarHint = 'first-star';
+
   static int _ms(DateTime t) => t.millisecondsSinceEpoch;
 
   static int _lifeMs(MomentKind k) =>
@@ -61,7 +63,8 @@ abstract final class MomentRules {
   static int _gapMs(GameState s, int seq) {
     final u = Seeded.unit(seq, s.installMs ~/ 1000, 61);
     return ((Moments.minGapSeconds +
-                (Moments.maxGapSeconds - Moments.minGapSeconds) * u) *
+                (Moments.maxGapSeconds - Moments.minGapSeconds) *
+                    math.pow(u, Moments.gapSkew)) *
             1000)
         .round();
   }
@@ -90,7 +93,11 @@ abstract final class MomentRules {
           MomentView(
             seq: m.seq,
             kind: m.kind,
-            district: districtOf(m.kind),
+            // The first star of all falls over the square: the Hill isn't
+            // open yet.
+            district: m.kind == MomentKind.fallingStar && !_kindOpen(s, m.kind)
+                ? DistrictId.square
+                : districtOf(m.kind),
             untilMs: m.untilMs,
             target: m.target,
             price: m.price,
@@ -197,6 +204,26 @@ abstract final class MomentRules {
         StationId.boulevard,
         blv.copyWith(meter: due && !parading ? 0 : meter),
       );
+    }
+    // The scripted first star: no one misses it.
+    if (!next.hintsSeen.contains(firstStarHint) &&
+        next.stats.playSeconds >= Moments.firstStarSeconds &&
+        !next.nightmareVisible &&
+        !b.active.any((m) => m.kind != MomentKind.parade)) {
+      final seq = b.seq + 1;
+      b = b.copyWith(
+        seq: seq,
+        active: List.unmodifiable([
+          ...b.active,
+          MapMoment(
+            seq: seq,
+            kind: MomentKind.fallingStar,
+            untilMs: ms + 2 * _lifeMs(MomentKind.fallingStar),
+            sinceMs: ms,
+          ),
+        ]),
+      );
+      next = next.copyWith(hintsSeen: {...next.hintsSeen, firstStarHint});
     }
     if (ms >= b.nextMs) {
       final busy =

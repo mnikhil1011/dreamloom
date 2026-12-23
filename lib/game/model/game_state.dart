@@ -50,6 +50,9 @@ class LoomState {
     this.hasHelper = false,
     this.upgrades = 0,
     this.queued = 0,
+    this.doneMs = 0,
+    this.perfect = false,
+    this.luckyMs = 0,
   });
 
   /// Levels owned; 0 means the loom is still locked.
@@ -69,6 +72,15 @@ class LoomState {
   /// most StationState.maxQueue).
   final int queued;
 
+  /// When the last hand spin ended (0: not yet), for perfect taps.
+  final int doneMs;
+
+  /// This spin was started right as the loom got ready: it pays more.
+  final bool perfect;
+
+  /// When a lucky spin last paid out here (0: never), for its golden puff.
+  final int luckyMs;
+
   bool get owned => level > 0;
 
   LoomState copyWith({
@@ -78,6 +90,9 @@ class LoomState {
     bool? hasHelper,
     int? upgrades,
     int? queued,
+    int? doneMs,
+    bool? perfect,
+    int? luckyMs,
   }) => LoomState(
     level: level ?? this.level,
     progress: progress ?? this.progress,
@@ -85,6 +100,9 @@ class LoomState {
     hasHelper: hasHelper ?? this.hasHelper,
     upgrades: upgrades ?? this.upgrades,
     queued: queued ?? this.queued,
+    doneMs: doneMs ?? this.doneMs,
+    perfect: perfect ?? this.perfect,
+    luckyMs: luckyMs ?? this.luckyMs,
   );
 
   Map<String, Object?> toJson() => {
@@ -94,6 +112,9 @@ class LoomState {
     'hasHelper': hasHelper,
     'upgrades': upgrades,
     'queued': queued,
+    'doneMs': doneMs,
+    'perfect': perfect,
+    'luckyMs': luckyMs,
   };
 
   factory LoomState.fromJson(Map<String, Object?> json) => LoomState(
@@ -107,12 +128,18 @@ class LoomState {
       Balance.loomUpgradeCostFactors.length,
     ),
     queued: readIntIn(json['queued'], 0, StationState.maxQueue),
+    doneMs: _n(json['doneMs']),
+    perfect: _b(json['perfect']),
+    luckyMs: _n(json['luckyMs']),
   );
 
   @override
   bool operator ==(Object other) =>
       other is LoomState &&
       other.queued == queued &&
+      other.doneMs == doneMs &&
+      other.perfect == perfect &&
+      other.luckyMs == luckyMs &&
       other.level == level &&
       other.progress == progress &&
       other.running == running &&
@@ -120,8 +147,17 @@ class LoomState {
       other.upgrades == upgrades;
 
   @override
-  int get hashCode =>
-      Object.hash(level, progress, running, hasHelper, upgrades, queued);
+  int get hashCode => Object.hash(
+    level,
+    progress,
+    running,
+    hasHelper,
+    upgrades,
+    queued,
+    doneMs,
+    perfect,
+    luckyMs,
+  );
 }
 
 /// Player-facing preferences, saved with the game.
@@ -429,6 +465,7 @@ class Stats {
     this.stationLevels = 0,
     this.keepersHired = 0,
     this.bestWellLevel = 0,
+    this.playSeconds = 0,
     this.woven = 0,
     this.townNights = const [0, 0, 0],
     this.townBestOwned = const [0, 0, 0],
@@ -492,6 +529,9 @@ class Stats {
   /// Dreams spun in total, in base value (opens the Dream Post).
   final double woven;
 
+  /// Seconds of play with the game open.
+  final double playSeconds;
+
   /// Nights finished (Dawns) in each town.
   final List<int> townNights;
 
@@ -530,6 +570,7 @@ class Stats {
     int? keepersHired,
     int? bestWellLevel,
     double? woven,
+    double? playSeconds,
     List<int>? townNights,
     List<int>? townBestOwned,
     List<int>? townBestLevel,
@@ -562,6 +603,7 @@ class Stats {
     keepersHired: keepersHired ?? this.keepersHired,
     bestWellLevel: bestWellLevel ?? this.bestWellLevel,
     woven: woven ?? this.woven,
+    playSeconds: playSeconds ?? this.playSeconds,
     townNights: townNights ?? this.townNights,
     townBestOwned: townBestOwned ?? this.townBestOwned,
     townBestLevel: townBestLevel ?? this.townBestLevel,
@@ -604,6 +646,7 @@ class Stats {
     'keepersHired': keepersHired,
     'bestWellLevel': bestWellLevel,
     'woven': woven,
+    'playSeconds': playSeconds,
     'townNights': townNights,
     'townBestOwned': townBestOwned,
     'townBestLevel': townBestLevel,
@@ -638,6 +681,7 @@ class Stats {
     keepersHired: _n(json['keepersHired']),
     bestWellLevel: _n(json['bestWellLevel']),
     woven: _d(json['woven']),
+    playSeconds: _d(json['playSeconds']),
     townNights: readInts(json['townNights'], 3),
     townBestOwned: readInts(json['townBestOwned'], 3),
     townBestLevel: readInts(json['townBestLevel'], 3),
@@ -677,6 +721,7 @@ class Stats {
     keepersHired,
     bestWellLevel,
     woven,
+    playSeconds,
     ...townNights,
     ...townBestOwned,
     ...townBestLevel,

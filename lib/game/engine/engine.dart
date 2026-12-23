@@ -191,7 +191,12 @@ abstract final class Engine {
         Pipeline.valueFactor(s, ms);
     final earned = clampValue(flow.delivered * value);
     final perLoom = [for (final d in flow.perLoom) d * value];
-    var next = flow.state.copyWith(lastSeenMs: ms);
+    var next = flow.state.copyWith(
+      lastSeenMs: ms,
+      stats: flow.state.stats.copyWith(
+        playSeconds: flow.state.stats.playSeconds + dt,
+      ),
+    );
     next = addEarnings(next, earned);
     next = UnlockRules.update(next);
     next = StationRules.tick(next, dt, now);
@@ -329,9 +334,22 @@ abstract final class Engine {
     }
     if (s.well.stock <= 0) return s;
     final next = s
-        .withLoom(index, loom.copyWith(running: true, progress: 0))
+        .withLoom(
+          index,
+          loom.copyWith(
+            running: true,
+            progress: 0,
+            // Right on time: this spin pays more (1.5).
+            perfect: _justReady(loom, now),
+          ),
+        )
         .copyWith(stats: s.stats.copyWith(taps: s.stats.taps + 1));
     return _checkTutorial(next, now);
+  }
+
+  static bool _justReady(LoomState l, DateTime now) {
+    final since = now.millisecondsSinceEpoch - l.doneMs;
+    return l.doneMs > 0 && since >= 0 && since <= SpinLuck.perfectMs;
   }
 
   /// How many levels [mode] buys right now (0 if none affordable). For

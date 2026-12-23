@@ -593,11 +593,29 @@ abstract final class Pipeline {
             0.0,
             math.min(want, math.min(stock, pCap - porch)),
           );
+          // Perfect taps and lucky spins make more dreams of the same
+          // moonlight, as far as the porch holds them.
+          final lucky =
+              take > 0 &&
+              Seeded.below(SpinLuck.luckyOneIn, s.installMs ~/ 1000, ms, i) ==
+                  0;
+          final made = math.min(
+            pCap - porch,
+            take *
+                (loom.perfect ? SpinLuck.perfectBonus : 1) *
+                (lucky ? SpinLuck.luckyBonus : 1),
+          );
           stock -= take;
-          porch += take;
-          produced[i] += take;
+          porch += made;
+          produced[i] += made;
           manualPayouts++;
-          looms[i] = loom.copyWith(progress: 0, running: false);
+          looms[i] = loom.copyWith(
+            progress: 0,
+            running: false,
+            doneMs: ms,
+            perfect: false,
+            luckyMs: lucky ? ms : null,
+          );
         } else {
           looms[i] = loom.copyWith(progress: p);
         }

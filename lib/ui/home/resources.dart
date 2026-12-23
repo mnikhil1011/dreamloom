@@ -350,7 +350,7 @@ class FlowExplainer extends ConsumerWidget {
         const SizedBox(height: 6),
         Text(
           'Spend dreamlight on upgrades (a gold arrow shows over a '
-          'building when you can pay; press and hold it any time) and keepers, who do the tapping for you, even while '
+          'building when you can pay; press and hold a building to keep it going or to open its card) and keepers, who do the tapping for you, even while '
           'you are away. The slowest step holds the others back: upgrade '
           'that one first.',
           style: baloo(14),

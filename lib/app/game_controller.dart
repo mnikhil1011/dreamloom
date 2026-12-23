@@ -538,8 +538,26 @@ class GameController extends Notifier<AppModel> {
       game.tutorialStep >= GameState.tutorialDone &&
       Engine.chestStatus(game, _now).available;
 
+  /// The sounds of a station's own tap.
+  static const _tapSounds = {Sfx.tap, Sfx.wellSplash, Sfx.postSend};
+  int _tapRun = 0;
+  int _lastTapMs = 0;
+
+  /// Quick taps climb in pitch over five, then stay there.
+  double _tapPitch(Sfx sfx) {
+    if (!_tapSounds.contains(sfx)) return 1;
+    final ms = _now.millisecondsSinceEpoch;
+    final quick = ms - _lastTapMs >= 0 && ms - _lastTapMs < 700;
+    _tapRun = quick ? math.min(_tapRun + 1, 4) : 0;
+    _lastTapMs = ms;
+    return 1 + 0.07 * _tapRun;
+  }
+
+  /// A lucky spin paid out.
+  void luckyFeedback() => _feedback(Sfx.milestone, strong: true);
+
   void _feedback(Sfx sfx, {bool strong = false}) {
-    unawaited(_s.audio.play(sfx));
+    unawaited(_s.audio.play(sfx, pitch: _tapPitch(sfx)));
     if (game.settings.haptics) {
       unawaited(strong ? _s.haptics.medium() : _s.haptics.light());
     }

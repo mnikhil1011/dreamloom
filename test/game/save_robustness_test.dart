@@ -612,6 +612,7 @@ void main() {
           keepersHired: 26,
           bestWellLevel: 27,
           woven: 28,
+          playSeconds: 29,
           townNights: [1, 2, 3],
           townBestOwned: [4, 5, 6],
           townBestLevel: [7, 8, 9],
