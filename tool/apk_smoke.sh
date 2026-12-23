@@ -5,6 +5,9 @@
 #
 #   tool/apk_smoke.sh path/to/app.apk out_dir
 #
+# LAUNCHES=n opens it n times in all, for crashes that come once in many
+# starts; every start is counted, and any crash fails the check.
+#
 # Leaves logcat.txt, ui.xml and screen.png in out_dir either way.
 set -u
 APK="$1"
@@ -90,4 +93,32 @@ if our_crash "$OUT/logcat.txt"; then
   fail "crash or ANR in logcat"
 fi
 adb exec-out screencap -p > "$OUT/screen.png"
+
+# The testers' build writes how fast it opened and how smooth it ran.
+grep -oE "DREAMLOOM (start|frames).*" "$OUT/logcat.txt" | tail -12
+
+LAUNCHES="${LAUNCHES:-1}"
+crashed=0
+opened=0
+for n in $(seq 2 "$LAUNCHES"); do
+  timeout 15 "$ADB" get-state >/dev/null 2>&1 || {
+    echo "The emulator stopped answering after $n starts"
+    break
+  }
+  adb shell am force-stop "$PKG"
+  adb logcat -c
+  adb shell am start -W -n "$PKG/.MainActivity" >/dev/null 2>&1
+  sleep "${WATCH:-14}"
+  alive=$(adb shell pidof "$PKG" 2>/dev/null)
+  adb logcat -d > "$OUT/again.txt" 2>/dev/null
+  opened=$((opened + 1))
+  if [ -z "$alive" ] || our_crash "$OUT/again.txt"; then
+    crashed=$((crashed + 1))
+    cp "$OUT/again.txt" "$OUT/crash-$n.txt"
+    echo "---- start $n died ----"
+    grep -E " F DEBUG +:|FATAL|ANR in" "$OUT/again.txt" | head -60
+  fi
+done
+[ "$LAUNCHES" -gt 1 ] && echo "Opened $opened more times, crashed $crashed"
+[ "$crashed" = 0 ] || fail "$crashed of $opened further starts crashed"
 echo "SMOKE OK"

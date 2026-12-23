@@ -25,6 +25,9 @@ on:
       apis:
         description: JSON list of Android API levels to check
         default: '[24, 30, 34, 35, 36, 37]'
+      launches:
+        description: How many times to open the game on each version
+        default: '1'
 
 permissions:
   contents: read
@@ -104,7 +107,7 @@ jobs:
           ram-size: 3072M
           disk-size: 4096M
           disable-animations: true
-          script: bash tool/apk_smoke.sh app.apk smoke-out
+          script: LAUNCHES=${{ inputs.launches || (matrix.api == 24 && '12' || '3') }} bash tool/apk_smoke.sh app.apk smoke-out
       - name: Keep the logcat and screenshot
         if: always()
         uses: actions/upload-artifact@v5

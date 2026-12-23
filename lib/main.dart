@@ -13,9 +13,11 @@ import 'package:path_provider/path_provider.dart';
 import 'app/app.dart';
 import 'app/game_controller.dart';
 import 'config/balance.dart';
+import 'config/test_tools.dart';
 import 'core/clock.dart';
 import 'services/analytics_service.dart';
 import 'services/device_services.dart';
+import 'services/frame_log.dart';
 import 'services/invite_service.dart';
 import 'services/nudge_service.dart';
 import 'services/real/admob_ads.dart';
@@ -125,9 +127,17 @@ Future<void> main() async {
     invites: firebase ? FirebaseInvites() : OfflineInvites(),
     music: MusicService(players: AudioplayersLoopPlayer.create),
   );
+  final container = ProviderContainer(
+    overrides: [servicesProvider.overrideWithValue(services)],
+  );
+  if (TestTools.enabled) {
+    FrameLog(
+      () => container.read(gameProvider).game?.islands.place?.name ?? 'town',
+    ).attach();
+  }
   runApp(
-    ProviderScope(
-      overrides: [servicesProvider.overrideWithValue(services)],
+    UncontrolledProviderScope(
+      container: container,
       child: const DreamloomApp(),
     ),
   );
