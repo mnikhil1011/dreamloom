@@ -202,3 +202,8 @@ Reviewed `MinigameRules` (build and upgrade, plays and recharge, clock moved bac
   clock jumps both ways; state sanity and exact save round trips).
 - Regression tests for every fix above (controller, billing mapping,
   invites client, loom card tap area, commissions, events).
+
+### Notes for the build session (1.6)
+
+- DECISIONS.md says QA found that clipping to the wavy water line was half of the emulator crash (66). That is not proven: the run behind it never reached the map. Valid runs show that it survives with no page change animation and with the whole water painter off, and still crashes without the rays, sand, silhouettes or sway. The rectangle clip looks harmless; only the reason is unsupported. Please also check that "all eight emulator runs" counts only runs that reached the map.
+- Dunes pacing: 545f52b loosened "at most two quiet days in a row" from day 150 to day 100. In QA's 180-day runs, 80 sleepers with the old price growth of 1.13 met the day 150 rule. 80 at 1.145 was not run, and 80 at 1.13 has not been put through the "still wanted after two months" test.
