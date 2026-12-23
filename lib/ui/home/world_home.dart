@@ -1204,6 +1204,9 @@ class _PopPainter extends CustomPainter {
 /// How far the full card was pulled down past its top in this drag.
 double _pull = 0;
 
+/// Whether that drag began at the top of the card's list.
+bool _pullFromTop = false;
+
 class StationPanel extends ConsumerWidget {
   const StationPanel({super.key, required this.home});
 
@@ -1242,8 +1245,13 @@ class StationPanel extends ConsumerWidget {
         child: NotificationListener<ScrollNotification>(
           onNotification: (n) {
             if (n.metrics.axis != Axis.vertical) return false;
-            if (n is ScrollStartNotification) _pull = 0;
-            if (n is OverscrollNotification && n.dragDetails != null) {
+            if (n is ScrollStartNotification) {
+              _pull = 0;
+              _pullFromTop = n.metrics.pixels <= n.metrics.minScrollExtent;
+            }
+            if (_pullFromTop &&
+                n is OverscrollNotification &&
+                n.dragDetails != null) {
               _pull += n.overscroll;
               if (_pull < -24 && home.panelSize == PanelSize.full) {
                 _pull = 0;
