@@ -1,7 +1,9 @@
 // Usage: dart run tool/simulate_world.dart [days] [--check]
 // The whole game with its islands, for a regular and a casual player.
+// --saves=DIR writes each player's game on the last day (save fixtures).
 // --check fails when the pacing misses its targets (DECISIONS.md).
 
+import 'dart:convert';
 import 'dart:io';
 
 import 'package:dreamloom/config/islands.dart';
@@ -16,6 +18,14 @@ void main(List<String> args) {
     final sw = Stopwatch()..start();
     final r = WorldSimulator(p).run(days: days);
     stdout.writeln('== ${p.name} (${sw.elapsed.inSeconds} s)');
+    final dir = args
+        .where((a) => a.startsWith('--saves='))
+        .map((a) => a.substring(8))
+        .firstOrNull;
+    if (dir != null) {
+      File('$dir/${p.name}_$days.json')
+          .writeAsStringSync(jsonEncode(r.days.last.s.toJson()));
+    }
     var quiet = 0;
     var longest = 0;
     var longestLate = 0;

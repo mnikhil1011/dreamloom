@@ -85,7 +85,7 @@ class TopBar extends ConsumerWidget {
                                 // Before the keepers nothing earns by itself:
                                 // a "+1/s" then was a promise the counter
                                 // didn't keep (QA, 1.5 playtest).
-                                '${income > 0 ? '+${fmt(income)}/s' : tr('Earns when you tap')}'
+                                '${income > 0 ? '+${fmt(income)}/s' : tr('Tap to earn')}'
                                 '${boosted ? '  •  2x ${formatDuration(Engine.boostRemaining(g, now))}' : ''}',
                                 key: const Key('income'),
                                 style: baloo(

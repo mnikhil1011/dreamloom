@@ -349,6 +349,8 @@ class _EventLoomCard extends ConsumerWidget {
       semanticLabel: said,
       cost: cost,
       have: progress.currency,
+      // Its own money, not the town's.
+      icon: event.icon,
       format: fmt,
       onBuy: f,
     );
@@ -406,8 +408,6 @@ class _EventLoomCard extends ConsumerWidget {
                           ? tr('{0}  Lv {1}', [def.name, l.level])
                           : def.name,
                       key: Key('event-level-$index'),
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
                       style: baloo(15, weight: 700),
                     ),
                     Txt(

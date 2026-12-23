@@ -159,11 +159,13 @@ class HelperCardTile extends ConsumerWidget {
             ),
           ),
           const SizedBox(height: 2),
-          Txt(
-            info.found ? def.helperName : '?',
-            maxLines: 1,
-            overflow: TextOverflow.ellipsis,
-            style: baloo(14, weight: 800),
+          FittedBox(
+            fit: BoxFit.scaleDown,
+            child: Txt(
+              info.found ? def.helperName : '?',
+              maxLines: 1,
+              style: baloo(14, weight: 800),
+            ),
           ),
           if (info.found) ...[
             const SizedBox(height: 2),
@@ -186,7 +188,6 @@ class HelperCardTile extends ConsumerWidget {
             const SizedBox(height: 2),
             Txt(
               info.copiesText,
-              maxLines: 2,
               textAlign: TextAlign.center,
               style: baloo(14, color: Palette.textDim),
             ),
@@ -206,7 +207,6 @@ class HelperCardTile extends ConsumerWidget {
           ] else
             Txt(
               def.name,
-              maxLines: 2,
               textAlign: TextAlign.center,
               style: baloo(14, color: Palette.textDim),
             ),
