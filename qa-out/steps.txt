@@ -1,0 +1,49 @@
+=== [15:43:01] API 26
+=== [15:43:02] 1. a 1.5 town (day 13, 36 Dawns) opens in 1.6, 14 Jan 2027 12:00 UTC
+Performing Streamed Install
+Success
+=== [15:44:03]   clock now Thu Jan 14 12:00:00 UTC 2027
+=== [15:44:20]   clock now Thu Jan 14 12:00:00 UTC 2027
+=== [15:44:37]   process alive
+  save loaded {'boatRepaired': False, 'bottleRead': False, 'visited': [], 'place': None} {'dives': 0, 'reached': 0, 'records': 0, 'pearls': [0, 0, 0, 0, 0, 0], 'planted': [0, 0, 0, 0, 0, 0], 'deepglow': 0.0, 'tank': 0.0, 'air': 1.0, 'tides': 0, 'levels': {}, 'goal': 0, 'dreams': [], 'trips': [None, None, None, None]} dawns 36 stars 2264
+=== [15:46:40] 2. the wreck, the letter and the boat
+=== [15:46:55]   the wreck opened at 18 66
+=== [15:47:00]   tapped 'Repair the boat' at 550 2137
+  save repaired {'boatRepaired': True, 'bottleRead': True, 'visited': [], 'place': None} {'dives': 0, 'reached': 0, 'records': 0, 'pearls': [0, 0, 0, 0, 0, 0], 'planted': [0, 0, 0, 0, 0, 0], 'deepglow': 0.0, 'tank': 0.0, 'air': 1.0, 'tides': 0, 'levels': {}, 'goal': 0, 'dreams': [], 'trips': [None, None, None, None]} dawns 36 stars 2264
+=== [15:47:05] 3. the first ride, left in the middle and taken again
+=== [15:47:07]   tapped 'Set sail' at 550 2148
+  frames ride 43 median ms 99.999996 p95 133.333328
+=== [15:47:34]   process alive
+=== [15:49:08]   !!! missing: the Sleepsea after the ride
+  save arrived {'boatRepaired': True, 'bottleRead': True, 'visited': ['sleepsea'], 'place': 'sleepsea'} {'dives': 0, 'reached': 0, 'records': 0, 'pearls': [0, 0, 0, 0, 0, 0], 'planted': [0, 0, 0, 0, 0, 0], 'deepglow': 0.0, 'tank': 0.0, 'air': 1.0, 'tides': 0, 'levels': {}, 'goal': 0, 'dreams': [], 'trips': [None, None, None, None]} dawns 36 stars 2264
+=== [15:49:11]   memory sea-first:  TOTAL 256930 178748 64240 0 225600 168973 56626
+=== [15:49:11] 4. the first dive
+=== [15:49:13]   (no 'Dive: ')
+  frames dive 41 median ms 99.999996 p95 149.999994
+=== [15:49:47]   memory dive:  TOTAL 261006 182800 64256 0 229719 171762 57956
+  save dive1 {'boatRepaired': True, 'bottleRead': True, 'visited': ['sleepsea'], 'place': 'sleepsea'} {'dives': 0, 'reached': 0, 'records': 0, 'pearls': [0, 0, 0, 0, 0, 0], 'planted': [0, 0, 0, 0, 0, 0], 'deepglow': 0.0, 'tank': 0.0, 'air': 1.0, 'tides': 0, 'levels': {}, 'goal': 0, 'dreams': [], 'trips': [None, None, None, None]} dawns 36 stars 2264
+=== [15:49:55]   (no 'Plant the best')
+=== [15:49:57]   (no 'Lovely')
+=== [15:50:01]   (no 'Claim the reward')
+=== [15:50:03]   (no 'Claim the reward')
+=== [15:50:05] 5. killed in the middle of a dive
+=== [15:50:08]   tapped 'Dive: ' at 540 2030
+  save killed-in-dive {'boatRepaired': True, 'bottleRead': True, 'visited': ['sleepsea'], 'place': 'sleepsea'} {'dives': 1, 'reached': 0, 'records': 0, 'pearls': [2, 1, 0, 0, 0, 0], 'planted': [0, 0, 0, 0, 0, 0], 'deepglow': 4.0, 'tank': 0.0, 'air': 0.5510998333333289, 'tides': 0, 'levels': {}, 'goal': 0, 'dreams': [], 'trips': [None, None, None, None]} dawns 36 stars 2264
+=== [15:50:54]   process alive
+=== [15:51:32]   tapped 'Claim ' at 540 1661
+=== [15:51:41]   ok: still in the Sleepsea
+=== [15:51:41] 6. a new day in the middle of a dive
+=== [15:52:04]   tapped 'Dive: ' at 540 2030
+=== [15:52:11]   clock now Fri Jan 15 12:00:00 UTC 2027
+=== [15:53:15]   process alive
+  save new-day {'boatRepaired': True, 'bottleRead': True, 'visited': ['sleepsea'], 'place': None} {'dives': 2, 'reached': 0, 'records': 0, 'pearls': [2, 1, 0, 0, 0, 0], 'planted': [0, 0, 0, 0, 0, 0], 'deepglow': 4.0, 'tank': 0.0, 'air': 0.7816078333333254, 'tides': 0, 'levels': {}, 'goal': 0, 'dreams': [], 'trips': [None, None, None, None]} dawns 36 stars 2279
+=== [15:53:15] 7. every sheet
+=== [15:53:17]   (no 'Bell')
+=== [15:53:19]   (no 'Reef')
+=== [15:53:21]   (no 'Station')
+=== [15:53:22]   (no 'Finds')
+=== [15:53:24]   (no 'Rank')
+=== [15:53:26]   (no 'deepglow')
+=== [15:53:28]   tapped 'Islands' at 915 1896
+=== [15:53:36] summary
+0
