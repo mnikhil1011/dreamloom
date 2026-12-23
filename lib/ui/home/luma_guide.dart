@@ -542,7 +542,18 @@ class LumaGuideState extends ConsumerState<LumaGuide> {
             left: 12,
             right: 12,
             bottom: MediaQuery.paddingOf(context).bottom + 96,
-            child: _WaitChip(step: step),
+            // Not over an open station card: it would hide the Upgrade
+            // button. This sits outside the Scaffold, so it brings its own
+            // Material (bare text gets a yellow underline).
+            child: ListenableBuilder(
+              listenable: widget.home,
+              builder: (_, _) => widget.home.selected != null
+                  ? const SizedBox.shrink()
+                  : Material(
+                      type: MaterialType.transparency,
+                      child: _WaitChip(step: step),
+                    ),
+            ),
           ),
         if (introDue)
           Positioned.fill(
