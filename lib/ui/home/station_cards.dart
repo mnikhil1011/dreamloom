@@ -903,7 +903,7 @@ class StationCard extends ConsumerWidget {
       Txt(
         can
             ? tr('The runes glow. Greet the Dawn for {0} moonstones!', [
-                Economy.dawnGain(g),
+                formatCount(Economy.dawnGain(g)),
               ])
             : 'The gate waits for the dawn. Keep weaving.',
         style: baloo(14),
