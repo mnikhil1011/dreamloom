@@ -6,6 +6,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import 'package:dreamloom/app/game_controller.dart';
+import 'package:dreamloom/config/stations.dart';
 import 'package:dreamloom/game/model/game_state.dart';
 
 import '../helpers/app_harness.dart';
@@ -85,9 +86,16 @@ void main() {
       if (g.stats.levelsBought + g.stats.upgradesBought > 0) {
         mark('first upgrade', g);
       }
-      if (g.stats.helpersHired > 0) mark('first keeper', g);
+      // Loom helpers (Pip...) and station keepers are counted apart.
+      if (g.stats.helpersHired > 0) mark('first loom helper hired', g);
+      for (final id in StationId.values) {
+        if (g.station(id).keeper) mark('keeper hired: ${id.name}', g);
+      }
       if (g.dreamlight > 0) mark('first dreamlight', g);
-      if (g.looms.where((l) => l.owned).length >= 6) mark('6 looms', g);
+      final owned = g.looms.where((l) => l.owned).length;
+      for (var n = 2; n <= owned; n++) {
+        mark('$n looms', g);
+      }
       if (g.moonstones > 0) mark('first Dawn', g);
     });
     addTearDown(sub.close);
