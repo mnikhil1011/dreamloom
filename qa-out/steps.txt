@@ -1,0 +1,83 @@
+=== [15:42:53] API 26
+=== [15:42:54] 8. the clock back a month with a diver out (late town)
+Performing Streamed Install
+Success
+=== [15:43:26]   clock now Thu Jan 14 12:00:00 UTC 2027
+=== [15:43:43]   clock now Thu Jan 14 12:00:00 UTC 2027
+=== [15:44:03]   tapped 'Collect' at 307 2135
+=== [15:44:07]   tapped 'Claim ' at 540 1661
+=== [15:44:13]   (no 'Not now')
+=== [15:44:14]   tapped 'No' at 376 1372
+=== [15:44:20]   memory late:  TOTAL 247365 169068 64208 0 194862 154039 40822
+=== [15:44:20] 8a. the world map, at once and again
+=== [15:44:21]   tapped 'Islands' at 894 1870
+=== [15:44:27]   process alive
+=== [15:44:32]   tapped 'Islands' at 894 1870
+=== [15:44:37]   process alive
+=== [15:44:42]   tapped 'Islands' at 894 1870
+=== [15:44:47]   process alive
+=== [15:44:52]   tapped 'Islands' at 894 1870
+=== [15:44:57]   process alive
+=== [15:45:03]   tapped 'Islands' at 894 1870
+=== [15:45:07]   tapped 'Dream town' at 279 499
+=== [15:45:15]   process alive
+=== [15:45:17]   tapped 'Islands' at 915 1896
+=== [15:45:21]   tapped 'Sleepsea' at 801 476
+  frames late-page 42 median ms 99.999996 p95 116.666662
+=== [15:45:35]   tapped 'Bell' at 892 994
+=== [15:45:44]   tapped 'Reef' at 540 1145
+=== [15:45:54]   tapped 'Station' at 190 705
+=== [15:46:04]   tapped 'Finds' at 925 2185
+=== [15:46:14]   tapped 'Station' at 190 705
+=== [15:46:18]   tapped '10 min' at 220 1559
+=== [15:46:23]   clock now Mon Dec 14 12:00:00 UTC 2026
+=== [15:46:31]   tapped 'Station' at 190 705
+=== [15:46:36]   clock now Thu Jan 14 12:10:00 UTC 2027
+=== [15:46:40] 9. dives in deep water
+=== [15:46:42]   tapped 'Choose a layer' at 985 2027
+=== [15:46:46]   (no 'Midnight')
+=== [15:46:49]   tapped 'Dive: ' at 461 2027
+  frames dive-deep 58 median ms 66.666664 p95 116.666662
+=== [15:48:11]   memory dive-deep:  TOTAL 263063 184264 64304 0 213293 167296 45996
+=== [15:48:19]   tapped 'Choose a layer' at 985 2027
+=== [15:48:24]   tapped 'Sleeping Heart' at 540 2053
+=== [15:49:27]   tapped 'Dive: ' at 461 2027
+  save late-dives {'boatRepaired': True, 'bottleRead': True, 'visited': ['sleepsea'], 'place': 'sleepsea'} {'dives': 82, 'reached': 5, 'records': 3, 'pearls': [10, 12, 11, 15, 20, 15], 'planted': [0, 0, 0, 0, 10, 110], 'deepglow': 41523428903.5388, 'tank': 0.0, 'air': 0.8952768696969668, 'tides': 1, 'levels': {'hull': 8, 'air': 20, 'lamp': 10, 'sonar': 10, 'claw': 10, 'hold': 11, 'berths': 4, 'sorter': 5, 'workshop': 5, 'plots': 10, 'pool': 8, 'tender': 1}, 'goal': 21, 'dreams': ['bath_ocean', 'jelly_disco', 'kite_sea', 'sock_school'], 'trips': [None, None, None, None]} dawns 36 stars 2279
+=== [15:50:09] 10. on its side, small, big text, offline, little memory
+=== [15:50:16]   tapped 'Dive: ' at 461 2027
+=== [15:50:42]   tapped 'Station' at 131 965
+=== [15:51:05]   tapped 'Dive: ' at 293 960
+=== [15:51:24]   process alive
+=== [15:51:26]   process alive
+=== [15:51:28] 11. home and back, ten times
+=== [15:51:33]   tapped 'Islands' at 921 1928
+=== [15:51:36]   tapped 'Dream town' at 278 417
+=== [15:51:46]   tapped 'Islands' at 939 1950
+=== [15:51:49]   tapped 'Sleepsea' at 802 417
+=== [15:51:56]   tapped 'Islands' at 921 1928
+=== [15:51:59]   tapped 'Dream town' at 278 417
+=== [15:52:06]   tapped 'Islands' at 939 1950
+=== [15:52:09]   tapped 'Sleepsea' at 802 417
+=== [15:52:16]   tapped 'Islands' at 921 1928
+=== [15:52:19]   tapped 'Dream town' at 278 417
+=== [15:52:26]   tapped 'Islands' at 939 1950
+=== [15:52:29]   tapped 'Sleepsea' at 802 417
+=== [15:52:36]   tapped 'Islands' at 921 1928
+=== [15:52:39]   tapped 'Dream town' at 278 417
+=== [15:52:46]   tapped 'Islands' at 939 1950
+=== [15:52:49]   tapped 'Sleepsea' at 802 417
+=== [15:52:56]   tapped 'Islands' at 921 1928
+=== [15:52:59]   tapped 'Dream town' at 278 417
+=== [15:53:06]   tapped 'Islands' at 939 1950
+=== [15:53:09]   tapped 'Sleepsea' at 802 417
+=== [15:53:15]   process alive
+=== [15:53:16]   memory trips:  TOTAL 270287 190284 64828 0 217382 171793 45588
+=== [15:53:16] 12. 5000 random touches in the sea
+data="16"
+Events injected: 5000
+## Network stats: elapsed time=83088ms (0ms mobile, 0ms wifi, 83088ms not connected)
+=== [15:54:45]   process alive
+=== [15:54:59]   process alive
+  save end {'boatRepaired': True, 'bottleRead': True, 'visited': ['sleepsea'], 'place': 'sleepsea'} {'dives': 88, 'reached': 5, 'records': 3, 'pearls': [7, 8, 0, 13, 19, 0], 'planted': [0, 0, 0, 0, 0, 120], 'deepglow': 41529672519.154526, 'tank': 0.0, 'air': 1.0, 'tides': 0, 'levels': {'hull': 8, 'air': 20, 'lamp': 10, 'sonar': 10, 'claw': 10, 'hold': 11, 'berths': 4, 'sorter': 5, 'workshop': 5, 'plots': 10, 'pool': 8, 'tender': 1}, 'goal': 21, 'dreams': ['bath_ocean', 'bunk_submarine', 'jelly_disco', 'kite_sea', 'sock_school'], 'trips': [{'startMs': 1799929004101, 'minutes': 30, 'layer': 5}, {'startMs': 1799929009077, 'minutes': 30, 'layer': 5}, {'startMs': 1799929048585, 'minutes': 30, 'layer': 5}, {'startMs': 1799929048418, 'minutes': 30, 'layer': 5}]} dawns 36 stars 2279
+=== [15:55:36] summary
+0
