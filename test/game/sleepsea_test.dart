@@ -222,6 +222,20 @@ void main() {
       expect(SeaRules.tripLeft(t, DateTime(2000)), const Duration(minutes: 30));
     });
 
+    // QA: the countdown said "at most 10 min" but never moved, and the
+    // diver stayed away until the old clock's date came round again.
+    test('a clock set back a month: the diver is home after the trip', () {
+      var g = SeaRules.send(withBerth(), 0, 10, at(30 * 86400));
+      g = SeaRules.advance(g, at(30 * 86400));
+      g = SeaRules.tick(g, at(0));
+      expect(SeaRules.tripBack(sea(g), 0, at(599)), isFalse);
+      expect(SeaRules.tripBack(sea(g), 0, at(600)), isTrue);
+      // A small step back changes nothing for one already under way.
+      g = SeaRules.advance(SeaRules.send(withBerth(), 0, 10, at(0)), at(60));
+      g = SeaRules.advance(g, at(50));
+      expect(sea(g).trips.first!.startMs, at(0).millisecondsSinceEpoch);
+    });
+
     test('the map counts what is ready', () {
       var g = SeaRules.send(withBerth(), 0, 10, at(0));
       expect(SeaRules.waiting(g, at(5)), 0);
