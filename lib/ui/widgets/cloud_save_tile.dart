@@ -19,6 +19,7 @@ class _CloudSaveTileState extends ConsumerState<CloudSaveTile> {
   bool _signedIn = false;
   bool _busy = false;
   String? _note;
+  bool _failed = false;
 
   CloudSave get _cloud => ref.read(servicesProvider).cloud;
 
@@ -50,13 +51,15 @@ class _CloudSaveTileState extends ConsumerState<CloudSaveTile> {
     // A second tap while working would sign in or upload twice.
     if (_busy) return;
     setState(() => _busy = true);
-    const unreachable = "Couldn't reach the cloud. Try later.";
+    const unreachable =
+        'Couldn’t reach the cloud. Check your internet, then try again.';
+    var failed = true;
     var note = unreachable;
     try {
       final wasSignedIn = _signedIn;
       if (!wasSignedIn) _signedIn = await _cloud.signIn(interactive: true);
       if (!_signedIn) {
-        note = "Couldn't sign in.";
+        note = 'Couldn’t sign in to Google Play Games.';
       } else {
         // Sign-in alone uploads nothing; make sure the cloud has the
         // latest of this town.
@@ -66,6 +69,7 @@ class _CloudSaveTileState extends ConsumerState<CloudSaveTile> {
           await ref.read(gameProvider.notifier).saveNow();
           ok = await save.flush();
         }
+        failed = wasSignedIn && !ok;
         note = !wasSignedIn
             ? 'Signed in. Your town is backed up.'
             : (ok ? 'Saved to the cloud.' : unreachable);
@@ -78,6 +82,7 @@ class _CloudSaveTileState extends ConsumerState<CloudSaveTile> {
         setState(() {
           _busy = false;
           _note = note;
+          _failed = failed;
         });
       }
     }
@@ -106,7 +111,9 @@ class _CloudSaveTileState extends ConsumerState<CloudSaveTile> {
           : TextButton(
               key: const Key('cloud-save-action'),
               onPressed: _act,
-              child: Text(_signedIn ? 'Save now' : 'Sign in'),
+              child: Text(
+                _failed ? 'Retry' : (_signedIn ? 'Save now' : 'Sign in'),
+              ),
             ),
     );
   }

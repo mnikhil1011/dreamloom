@@ -266,6 +266,22 @@ class _EventLoomCard extends ConsumerWidget {
     final cost1 = EventRules.levelCost(g, index, 1, now);
     final cost10 = EventRules.levelCost(g, index, 10, now);
     final hireCost = EventRules.helperCost(event, index);
+    // Says what is missing, like every other buy button (1.5).
+    Widget buy(
+      String k,
+      String label,
+      String said,
+      double cost,
+      VoidCallback f,
+    ) => BuyButton(
+      key: Key(k),
+      label: label,
+      semanticLabel: said,
+      cost: cost,
+      have: progress.currency,
+      format: fmt,
+      onBuy: f,
+    );
     final cycle = Economy.milestoneEffect(def, l.level).cycle;
     final canTap = l.owned && !l.hasHelper && !l.running;
     final cycleValue = l.hasHelper || l.running
@@ -283,7 +299,7 @@ class _EventLoomCard extends ConsumerWidget {
               Semantics(
                 button: canTap,
                 label: canTap
-                    ? 'Launch ${def.name}'
+                    ? '${event.verb} ${def.name}'
                     : '${def.name}${l.hasHelper ? ', run by ${def.helperName}' : ''}',
                 child: GestureDetector(
                   key: Key('event-tap-$index'),
@@ -315,10 +331,10 @@ class _EventLoomCard extends ConsumerWidget {
                     ),
                     Text(
                       !l.owned
-                          ? 'Light it for ${fmt(cost1)} ${event.currency}'
+                          ? '${event.first} it for ${fmt(cost1)} ${event.currency}'
                           : l.hasHelper
-                          ? '${def.helperName} launches ${fmt(EventRules.rate(event, l, index))}/s'
-                          : '${fmt(EventRules.payoutPerCycle(event, l, index))} per launch${canTap ? ' · tap to launch' : ''}',
+                          ? '${def.helperName} ${event.verbs} ${fmt(EventRules.rate(event, l, index))}/s'
+                          : '${fmt(EventRules.payoutPerCycle(event, l, index))} a tap${canTap ? ' · tap it' : ''}',
                       maxLines: 2,
                       style: baloo(14, color: Palette.textDim),
                     ),
@@ -335,35 +351,28 @@ class _EventLoomCard extends ConsumerWidget {
             spacing: 6,
             runSpacing: 6,
             children: [
-              PopButton(
-                key: Key('event-buy-$index'),
-                minWidth: 72,
-                semanticLabel: 'Buy a level of ${def.name}',
-                onPressed: cost1 <= progress.currency
-                    ? () => c.eventBuyLevels(index, 1)
-                    : null,
-                child: Text('${l.owned ? '+1' : 'Light'}\n${fmt(cost1)}'),
+              buy(
+                'event-buy-$index',
+                l.owned ? '+1' : event.first,
+                'Buy a level of ${def.name}',
+                cost1,
+                () => c.eventBuyLevels(index, 1),
               ),
               if (l.owned)
-                PopButton(
-                  key: Key('event-buy10-$index'),
-                  minWidth: 72,
-                  semanticLabel: 'Buy ten levels of ${def.name}',
-                  onPressed: cost10 <= progress.currency
-                      ? () => c.eventBuyLevels(index, 10)
-                      : null,
-                  child: Text('+10\n${fmt(cost10)}'),
+                buy(
+                  'event-buy10-$index',
+                  '+10',
+                  'Buy ten levels of ${def.name}',
+                  cost10,
+                  () => c.eventBuyLevels(index, 10),
                 ),
               if (l.owned && !l.hasHelper)
-                PopButton(
-                  key: Key('event-hire-$index'),
-                  minWidth: 72,
-                  color: color,
-                  semanticLabel: 'Hire ${def.helperName}',
-                  onPressed: hireCost <= progress.currency
-                      ? () => c.eventHireHelper(index)
-                      : null,
-                  child: Text('Hire\n${fmt(hireCost)}'),
+                buy(
+                  'event-hire-$index',
+                  'Hire ${def.helperName}',
+                  'Hire ${def.helperName}',
+                  hireCost,
+                  () => c.eventHireHelper(index),
                 ),
             ],
           ),

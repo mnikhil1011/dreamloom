@@ -1221,7 +1221,9 @@ class _ShopTabState extends ConsumerState<ShopTab> {
         spend(
           'boost-ad',
           '2x boost, ${Balance.boostHours.toInt()} hours',
-          'Watch a short ad.',
+          canBoost
+              ? 'Doubles all earnings for ${Balance.boostHours.toInt()} hours.'
+              : 'Boost is full (${Balance.boostMaxHours.toInt()} h).',
           Text(adLabel),
           canBoost ? c.boostWithAd : null,
         ),
@@ -1229,7 +1231,7 @@ class _ShopTabState extends ConsumerState<ShopTab> {
         spend(
           'stars-ad',
           '${Balance.freeStarsPerAd} free stars',
-          '$adsLeft left today.',
+          adsLeft > 0 ? '$adsLeft left today.' : 'All taken. More tomorrow.',
           Text(adLabel),
           adsLeft > 0 ? c.freeStarsWithAd : null,
         ),

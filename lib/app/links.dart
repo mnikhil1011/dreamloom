@@ -9,6 +9,7 @@ abstract final class Links {
     defaultValue: 'https://dreamloom-game.github.io',
   );
   static const privacyPolicy = '$site/privacy.html';
+  static const support = '$site/support.html';
   static const version = String.fromEnvironment(
     'APP_VERSION',
     defaultValue: '1.0.0',

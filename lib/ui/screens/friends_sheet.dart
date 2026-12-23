@@ -8,6 +8,33 @@ import '../../config/balance.dart';
 import '../../game/engine/engine.dart';
 import '../widgets/common.dart';
 
+/// Asks the invite server for a code again.
+class _RetryCode extends ConsumerStatefulWidget {
+  const _RetryCode();
+
+  @override
+  ConsumerState<_RetryCode> createState() => _RetryCodeState();
+}
+
+class _RetryCodeState extends ConsumerState<_RetryCode> {
+  bool _busy = false;
+
+  @override
+  Widget build(BuildContext context) => PopButton(
+    key: const Key('code-retry'),
+    minWidth: 72,
+    semanticLabel: 'Try to get your code again',
+    onPressed: _busy
+        ? null
+        : () async {
+            setState(() => _busy = true);
+            await ref.read(gameProvider.notifier).retryInviteCode();
+            if (mounted) setState(() => _busy = false);
+          },
+    child: Text(_busy ? 'Trying…' : 'Retry'),
+  );
+}
+
 /// Invite a friend: your code, Share, friends who joined, reward ladder.
 class FriendsSheet extends ConsumerWidget {
   const FriendsSheet({super.key});
@@ -45,15 +72,22 @@ class FriendsSheet extends ConsumerWidget {
                             'Your code',
                             style: baloo(14, color: Palette.textDim),
                           ),
-                          SelectableText(
-                            code ?? 'Connect to get your code',
-                            key: const Key('my-code'),
-                            style: baloo(
-                              22,
-                              weight: 800,
-                              color: Palette.moonGold,
+                          if (code != null)
+                            SelectableText(
+                              code,
+                              key: const Key('my-code'),
+                              style: baloo(
+                                22,
+                                weight: 800,
+                                color: Palette.moonGold,
+                              ),
+                            )
+                          else
+                            Text(
+                              'You need to be online once to get a code.',
+                              key: const Key('my-code'),
+                              style: baloo(15, weight: 700),
                             ),
-                          ),
                         ],
                       ),
                     ),
@@ -63,7 +97,9 @@ class FriendsSheet extends ConsumerWidget {
                         onPressed: () =>
                             Clipboard.setData(ClipboardData(text: code)),
                         icon: const Icon(Icons.copy_rounded),
-                      ),
+                      )
+                    else
+                      const _RetryCode(),
                   ],
                 ),
               ),

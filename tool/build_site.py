@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
-"""Builds docs/privacy.html from store/privacy.md (GitHub Pages site).
+"""Builds docs/privacy.html and docs/support.html from store/*.md (GitHub
+Pages site).
 
 Usage: python3 tool/build_site.py [contact-email]
 The contact email replaces CONTACT_EMAIL; without it the placeholder stays.
@@ -66,16 +67,22 @@ PAGE = '''<!DOCTYPE html>
 '''
 
 
+PAGES = [
+    ('privacy', 'Dreamloom privacy policy'),
+    ('support', 'Dreamloom help and feedback'),
+]
+
+
 def main():
     email = sys.argv[1] if len(sys.argv) > 1 else None
-    with open(os.path.join(ROOT, 'store', 'privacy.md'), encoding='utf-8') as f:
-        md = f.read()
-    body = markdown(md)
-    if email:
-        body = body.replace('CONTACT_EMAIL', f'<a href="mailto:{html.escape(email)}">{html.escape(email)}</a>')
-    with open(os.path.join(ROOT, 'docs', 'privacy.html'), 'w', encoding='utf-8') as f:
-        f.write(PAGE.format(title='Dreamloom privacy policy', body=body))
-    print('wrote docs/privacy.html')
+    for name, title in PAGES:
+        with open(os.path.join(ROOT, 'store', f'{name}.md'), encoding='utf-8') as f:
+            body = markdown(f.read())
+        if email:
+            body = body.replace('CONTACT_EMAIL', f'<a href="mailto:{html.escape(email)}">{html.escape(email)}</a>')
+        with open(os.path.join(ROOT, 'docs', f'{name}.html'), 'w', encoding='utf-8') as f:
+            f.write(PAGE.format(title=title, body=body))
+        print(f'wrote docs/{name}.html')
 
 
 if __name__ == '__main__':

@@ -1411,7 +1411,6 @@ class GameController extends Notifier<AppModel> {
 
   // ----------------------------------------------------------- Moon Tree
 
-  /// Buys a Moon Tree node. Returns true when it was bought.
   /// Buys the next Moonlit rank of a finished branch.
   bool buyRank(SkillBranch branch) {
     if (!_apply((g) => Engine.rankUpBranch(g, branch))) return false;
@@ -1427,6 +1426,7 @@ class GameController extends Notifier<AppModel> {
     return true;
   }
 
+  /// Buys a Moon Tree node. Returns true when it was bought.
   bool buySkill(String id) {
     final node = MoonTree.byId[id];
     if (node == null || !_apply((g) => Engine.buySkill(g, id))) return false;
@@ -1982,6 +1982,13 @@ class GameController extends Notifier<AppModel> {
     if (_disposed) return;
     _handleApplyResult(r);
     await _save();
+  }
+
+  /// The Friends sheet's Retry: says so when there is still no code.
+  Future<void> retryInviteCode() async {
+    await syncInvites();
+    if (_disposed || game.invite.myCode != null) return;
+    _say('Still no connection. Check your internet and try again.');
   }
 
   String inviteMessage() {

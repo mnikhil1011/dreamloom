@@ -1,6 +1,6 @@
 # Dreamloom privacy policy
 
-_Last updated: 21 December 2026_
+_Last updated: 23 December 2026_
 
 Dreamloom ("the game") is an idle game for Android. This page explains what
 data the game uses, why, and the choices you have. The same text is
@@ -11,6 +11,11 @@ Your progress (dreamlight, looms, helpers, stars, purchases, settings) is
 saved in a file on your phone. If Android backup is turned on, Android may
 copy that file to your Google account so your progress returns after a
 reinstall. You can erase it with Settings > Delete save.
+
+**Notifications.** If you say yes, the game can remind you when your town
+needs you (at most two a day). Your phone makes these reminders itself:
+nothing is sent to us or anyone else. You can turn them off at any time in
+the game's Settings or in your phone's settings.
 
 ## Data collected by services the game uses
 

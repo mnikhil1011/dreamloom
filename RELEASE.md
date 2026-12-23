@@ -64,7 +64,7 @@ AdMob reads `app-ads.txt` only from the **root** of the developer website,
 so publish `docs/` as a GitHub *user* site:
 1. Create a public repo named `YOUR-GITHUB-NAME.github.io`.
 2. Run `python3 tool/build_site.py your-support@email` to put your contact
-   email into `docs/privacy.html`.
+   email into `docs/privacy.html` and `docs/support.html`.
 3. Put your AdMob publisher ID (`pub-...`) into `docs/app-ads.txt`.
 4. Copy the contents of `docs/` into that repo and push. Pages serves it at
    `https://YOUR-GITHUB-NAME.github.io`.

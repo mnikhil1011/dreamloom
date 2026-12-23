@@ -234,6 +234,17 @@ class _SettingsSheetState extends ConsumerState<SettingsSheet> {
                 onTap: () => Links.open(Links.privacyPolicy),
               ),
               ListTile(
+                key: const Key('support'),
+                contentPadding: EdgeInsets.zero,
+                title: Text('Help and feedback', style: baloo(15)),
+                subtitle: Text(
+                  'Report a bug or send an idea',
+                  style: baloo(14, color: Palette.textDim),
+                ),
+                trailing: const Icon(Icons.open_in_new_rounded),
+                onTap: () => Links.open(Links.support),
+              ),
+              ListTile(
                 key: const Key('credits'),
                 contentPadding: EdgeInsets.zero,
                 title: Text('Credits', style: baloo(15)),

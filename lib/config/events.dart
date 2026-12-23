@@ -29,6 +29,8 @@ class EventDef {
     this.color = 0xFFFFC27A,
     this.thanks = 'The festival is over. Thank you for every lantern!',
     this.verb = 'Launch',
+    this.verbs = 'launches',
+    this.first = 'Light',
     this.helperCostFactor = 40,
     this.offlineCapHours = 8,
   });
@@ -57,6 +59,10 @@ class EventDef {
 
   /// What goals ask for: "Launch 3K lanterns".
   final String verb;
+
+  /// "Flicker launches 3/s", and the word on a loom's first buy.
+  final String verbs;
+  final String first;
 
   /// Helper cost = factor x the loom's base cost.
   final double helperCostFactor;
@@ -109,6 +115,8 @@ abstract final class GameEvents {
     color: theme.color,
     thanks: theme.thanks,
     verb: theme.verb,
+    verbs: theme.verbs,
+    first: theme.first,
     helperCostFactor: theme.helperCostFactor,
     offlineCapHours: theme.offlineCapHours,
   );
@@ -144,6 +152,8 @@ abstract final class GameEvents {
     endMs: 3 * _day,
     icon: 'event_star_comet',
     verb: 'Catch',
+    verbs: 'catches',
+    first: 'Wake',
     color: 0xFF9FD8FF,
     thanks: 'The last star has landed. Thank you for every wish!',
     blurb:
