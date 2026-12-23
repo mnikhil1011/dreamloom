@@ -21,7 +21,10 @@ on:
     inputs:
       tag:
         description: Release tag whose APK to check, e.g. test-build-1
-        required: true
+        default: ''
+      run:
+        description: Or the run whose APK to check (its test-apk or ci-release-apk)
+        default: ''
       apis:
         description: JSON list of Android API levels to check
         default: '[24, 30, 34, 35, 36, 37]'
@@ -52,7 +55,14 @@ jobs:
         if: inputs.artifact == ''
         env:
           GH_TOKEN: ${{ github.token }}
-        run: gh release download "${{ inputs.tag }}" --pattern '*.apk' --dir apk
+          TAG: ${{ inputs.tag }}
+          RUN: ${{ inputs.run }}
+        run: |
+          if [ -n "$RUN" ]; then
+            gh run download "$RUN" --name test-apk --dir apk || gh run download "$RUN" --name ci-release-apk --dir apk
+          else
+            gh release download "$TAG" --pattern '*.apk' --dir apk
+          fi
       - name: Name it
         run: |
           mv "$(ls apk/*.apk | head -1)" app.apk
@@ -107,7 +117,7 @@ jobs:
           ram-size: 3072M
           disk-size: 4096M
           disable-animations: true
-          script: LAUNCHES=${{ inputs.launches || (matrix.api == 24 && '12' || '3') }} bash tool/apk_smoke.sh app.apk smoke-out
+          script: FRAMES=45 LAUNCHES=${{ inputs.launches || (matrix.api == 24 && '12' || '3') }} bash tool/apk_smoke.sh app.apk smoke-out
       - name: Keep the logcat and screenshot
         if: always()
         uses: actions/upload-artifact@v5

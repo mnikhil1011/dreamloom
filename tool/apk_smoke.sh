@@ -107,8 +107,26 @@ adb exec-out screencap -p > "$OUT/screen.png"
 # The testers' build writes how fast it opened and how smooth it ran.
 grep -oE "DREAMLOOM (start|frames).*" "$OUT/logcat.txt" | tail -12
 
+# How smooth it runs with its animations on (the checks above and below
+# turn them off). The emulator draws without a graphics chip, so this is
+# the slowest phone there could be: read it as a trend, not a target.
+if [ -n "${FRAMES:-}" ]; then
+  for k in window_animation_scale transition_animation_scale animator_duration_scale; do
+    adb shell settings put global $k 1
+  done
+  adb shell am force-stop "$PKG"
+  adb logcat -c
+  adb shell am start -W -n "$PKG/.MainActivity" >/dev/null 2>&1
+  sleep "$FRAMES"
+  adb logcat -d 2>/dev/null | grep -oE "DREAMLOOM (start|frames).*" | sed 's/^/with animations: /'
+  for k in window_animation_scale transition_animation_scale animator_duration_scale; do
+    adb shell settings put global $k 0
+  done
+fi
+
 LAUNCHES="${LAUNCHES:-1}"
 crashed=0
+driver=0
 opened=0
 for n in $(seq 2 "$LAUNCHES"); do
   timeout 15 "$ADB" get-state >/dev/null 2>&1 || {
@@ -119,6 +137,8 @@ for n in $(seq 2 "$LAUNCHES"); do
   # As new as after installing: the crashes seen so far were all on a
   # first start (1.5: 2 of 154 first starts, none of 89 later ones).
   adb shell pm clear "$PKG" >/dev/null 2>&1
+  # The "has stopped" box of an earlier crash would hide this start.
+  adb shell am broadcast -a android.intent.action.CLOSE_SYSTEM_DIALOGS >/dev/null 2>&1
   adb logcat -c
   adb shell am start -W -n "$PKG/.MainActivity" >/dev/null 2>&1
   shown=0
@@ -138,9 +158,15 @@ for n in $(seq 2 "$LAUNCHES"); do
   opened=$((opened + 1))
   if [ -z "$alive" ] || our_crash "$OUT/again.txt"; then
     crashed=$((crashed + 1))
+    # Where: the first frame of a native crash names its library.
+    where=$(grep -m1 -oE "#00 pc [0-9a-f]+ +[^ ]+" "$OUT/again.txt" | awk '{print $NF}')
+    echo "Start $n crashed in ${where:-the app}, $(grep -m1 -oE "name: [^ ]+" "$OUT/again.txt")"
+    # The Android 7 emulator's own graphics driver keeps its list of
+    # textures without a lock, and falls over when two threads change it.
+    # No phone has this library, so a rare one is reported, not failed.
+    case "$where" in */libEGL_emulation.so) driver=$((driver + 1)) ;; esac
     cp "$OUT/again.txt" "$OUT/crash-$n.txt"
-    echo "---- start $n died ----"
-    grep -E " F DEBUG +:|FATAL|ANR in" "$OUT/again.txt" | head -60
+    grep -E " F DEBUG +:|FATAL|ANR in" "$OUT/again.txt" | head -"${TRACE:-34}"
   elif [ "$shown" = 0 ]; then
     adb shell uiautomator dump /sdcard/ui.xml >/dev/null 2>&1 || true
     adb pull /sdcard/ui.xml "$OUT/ui.xml" >/dev/null 2>&1
@@ -148,6 +174,10 @@ for n in $(seq 2 "$LAUNCHES"); do
     fail "start $n never showed the town"
   fi
 done
-[ "$LAUNCHES" -gt 1 ] && echo "Opened $opened more times, crashed $crashed"
-[ "$crashed" = 0 ] || fail "$crashed of $opened further starts crashed"
+[ "$LAUNCHES" -gt 1 ] && echo "Opened $opened more times, crashed $crashed, of those $driver in the emulator's graphics driver"
+if [ "$driver" -gt 0 ]; then
+  echo "::warning::$driver of $opened starts crashed in the emulator's own graphics driver (libEGL_emulation.so)"
+fi
+[ "$driver" -le $((1 + opened / 10)) ] || fail "$driver of $opened starts crashed in the emulator's driver, too many"
+[ "$crashed" = "$driver" ] || fail "$crashed of $opened further starts crashed"
 echo "SMOKE OK"
