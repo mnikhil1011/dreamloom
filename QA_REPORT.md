@@ -39,7 +39,14 @@ Baseline (main @ 2c6173c): format, analyze and all 353 tests green.
 | 25 | Low | 1.3 guide | After Dawn, Luma's Moon Tree lesson stays up over the Welcome-back card (playtest after 5 min and after 3 h away): the finger points at the Dawn tab while Collect sits dimmed behind. New lessons already wait for Welcome back; one already playing doesn't. | Reported to builder |
 | 26 | Low | 1.3 HUD | At font scale 2.0 the HUD goal pill truncates ("Dream Post: spin 40 m..."). | Reported to builder |
 | 27 | Medium | 1.3 tutorial | Luma hovers inside the tutorial circle round the Moon Well. A tap on the circle's middle hit her and opened Ask Luma instead of drawing moonlight; she then asked for the well again, so a player could loop (8 min on the emulator). | PR #25 (`qa/fix-luma-steals-tutorial-tap`) |
-| 28 | Low | 1.4 chips | Closed map chips are kept in memory only, so they all come back after the app restarts. The 1.4 plan says a closed chip returns only when its content changes. | Reported to builder |
+| 28 | Low | 1.4 chips | Closed map chips are kept in memory only, so they all come back after the app restarts. The 1.4 plan says a closed chip returns only when its content changes. | PR #26 (`qa/fix-closed-chips-return`) |
+| 29 | Medium | 1.4 wishes | "Wish: Finish a dream commission" showed from about 8 min, but the Request Board opens at about 25 min. Same for lucid moments before the Lantern Workshop. | PR #27 (`qa/fix-locked-wish`) |
+| 30 | Medium | 1.3 and 1.4 tutorial | Luma's hint bar had Flutter's yellow double underline, and in 1.4 it covered the small upgrade card and its button. | PR #28 (`qa/fix-luma-hint-bar`) |
+| 31 | Medium | 1.4 tutorial | Luma says "Tap any building to open its card", which 1.4 no longer does. Also "The looms is slowing you". | PR #29 (`qa/fix-upgrade-lesson-text`) |
+| 32 | Medium | 1.4 pacing | First loom helper at 11:14 in the scripted run (target 2:30), and 6:30 with nothing new between 14:44 and 21:14 (target 5:00 or less). | Reported to builder |
+| 33 | Low | 1.4 banners | No X on the town-news line or the "Rare dream" chip (stays 90 s). | Reported to builder |
+| 34 | Low | CI | `tool/apk_smoke.sh` fails on any app's crash: Google's Digital Wellbeing crashed on API 37 and failed PR #21. | Reported to builder |
+| 35 | Unknown | Android 14 emulator | The emulator itself dies after about half an hour with the town on screen (5 of 5 such runs, 1.3 and 1.4), at tablet or phone size. No Dreamloom crash logged first. | Needs a real Android 14 phone |
 | 9 | Info | Cheats | Moving the clock forward (or back, then forward) credits up to the offline cap, and boosts end by wall-clock time. Usual for offline idle games; chest is protected against going backwards. | Accepted |
 
 ### Checked and fine
@@ -105,8 +112,13 @@ Reviewed `MinigameRules` (build and upgrade, plays and recharge, clock moved bac
 
 ### Round 8 (22 Dec, device script for 1.3+, start of 1.4 review, main @ 9f5b9cc)
 - `tool/qa/device_bughunt.sh` plays 1.3+ as a new player: it taps through the story, follows Luma's circle (found in the screenshot by `tool/qa/ring.py`, since the circle has no accessibility node), and logs her lines (`tool/qa/luma.py`). On API 26 it reached the Dream Post at 3:20 and the first upgrade step, and it found finding 27.
-- The QA playtest logs the 1.4 plan's pacing milestones (PR #24). 1.3 baseline: Post 1:20 (81 taps), first keeper 20:25, 6 looms 63:25, first Dawn 2:35, longest gap 6:35.
+- The QA playtest logs the 1.4 plan's pacing milestones (PR #24). 1.3 baseline: Post 1:20 (81 taps), Well-keeper 7:24, first loom helper 20:25, 6 looms 63:25, first Dawn 2:35, longest gap 4:42. (Corrected in round 9: this first said "first keeper 20:25" and "gap 6:35". The log had counted loom helpers as keepers and left looms and keepers out of the gap.)
 - 1.4 review so far: the tap queue (well, loom, Post; at most 3; saved and clamped on load; pips hidden once a keeper takes over), no ad offers in the tutorial or the first 10 minutes, the tier x2 for the well and the Post, and chip closing (keyed by stable content). Finding 28.
+
+### Round 9 (23 Dec, Test build 1.4, main @ 9f5b9cc)
+- **Scripted new player (PR #24):** Post 0:08 (12 taps), first dreamlight 0:13, first upgrade 0:18, Well-keeper 2:43, first loom helper 11:14, 6 looms 21:14, first Dawn 75:08, longest gap 6:30.
+- **Emulators:** Android 8 completed every step twice with no crash or ANR, 7,000 random taps included. Android 14 completed low memory, process death and both random-tap runs, then the emulator died (finding 35). On both, the script reached the first upgrade and the Post opened after about 4 spins. It did not get further on a device; the scripted run covers the rest.
+- **Not measured:** frame rate, sound, and how the animations feel. Only stills were checked.
 
 ### Test coverage added
 - #6: randomized engine invariants (5 seeds × 3,000 random actions incl.
