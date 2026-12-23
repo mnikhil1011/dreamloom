@@ -611,7 +611,7 @@ class _WaitChip extends ConsumerWidget {
           children: [
             const LumaPortrait(size: 44, mood: LumaMood.happy),
             const SizedBox(width: 8),
-            Expanded(child: Text(text, style: baloo(13.5, weight: 700))),
+            Expanded(child: Text(text, style: baloo(14, weight: 700))),
             Semantics(
               button: true,
               label: 'Close',

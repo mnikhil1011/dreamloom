@@ -369,7 +369,7 @@ class BuyButton extends StatelessWidget {
             children: [
               mark,
               const SizedBox(width: 3),
-              Text(line, style: baloo(12.5, weight: 700, color: ink)),
+              Text(line, style: baloo(14, weight: 700, color: ink)),
             ],
           ),
         ],

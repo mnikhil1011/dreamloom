@@ -96,7 +96,7 @@ class _CloudSaveTileState extends ConsumerState<CloudSaveTile> {
             (_signedIn
                 ? 'Backed up to Google Play Games.'
                 : 'Sign in to keep your town on a new phone.'),
-        style: baloo(11, color: Palette.textDim),
+        style: baloo(14, color: Palette.textDim),
       ),
       trailing: _busy
           ? const SizedBox.square(

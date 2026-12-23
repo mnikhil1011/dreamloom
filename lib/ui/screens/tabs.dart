@@ -137,7 +137,7 @@ class UpgradesTab extends ConsumerWidget {
                   Text(u.title, style: baloo(15, weight: 700)),
                   Text(
                     u.locked ? u.lockedReason ?? '' : u.effect,
-                    style: baloo(12, color: Palette.textDim),
+                    style: baloo(14, color: Palette.textDim),
                   ),
                 ],
               ),
@@ -415,7 +415,7 @@ class HelpersTab extends ConsumerWidget {
                           Text(
                             'Lv ${info.card.level}',
                             key: Key('card-level-$i'),
-                            style: baloo(12, weight: 800, color: rc),
+                            style: baloo(14, weight: 800, color: rc),
                           ),
                         ],
                       ],
@@ -426,7 +426,7 @@ class HelpersTab extends ConsumerWidget {
                           : loom.owned
                           ? 'Runs the ${def.title} for you'
                           : 'Build the ${def.title} first',
-                      style: baloo(12, color: Palette.textDim),
+                      style: baloo(14, color: Palette.textDim),
                     ),
                     if (info.found) ...[
                       const SizedBox(height: 4),
@@ -435,7 +435,7 @@ class HelpersTab extends ConsumerWidget {
                       Text(
                         '${info.copiesText} · ${info.bonusText(g)}',
                         key: Key('card-copies-$i'),
-                        style: baloo(11, color: Palette.textDim),
+                        style: baloo(14, color: Palette.textDim),
                       ),
                     ],
                   ],
@@ -529,7 +529,7 @@ class KeeperRow extends ConsumerWidget {
                       : available
                       ? 'Hire to run the $where without taps'
                       : 'Not hiring yet',
-                  style: baloo(12, color: Palette.textDim),
+                  style: baloo(14, color: Palette.textDim),
                 ),
               ],
             ),
@@ -610,7 +610,7 @@ class _DawnTabState extends ConsumerState<DawnTab> {
         Text(
           'Each adds ${(bonus * 100).round()}% to all earnings, forever. Now +$bonusNow%.',
           textAlign: TextAlign.center,
-          style: baloo(13, color: Palette.textDim),
+          style: baloo(14, color: Palette.textDim),
         ),
         const SizedBox(height: 16),
         GlowCard(
@@ -639,7 +639,7 @@ class _DawnTabState extends ConsumerState<DawnTab> {
                       village
                           ? 'shards (Village x${Towns.villageShardBonus} included)'
                           : 'shards for the Moon Tree',
-                      style: baloo(12, color: Palette.textDim),
+                      style: baloo(14, color: Palette.textDim),
                     ),
                   ),
                 ],
@@ -647,7 +647,7 @@ class _DawnTabState extends ConsumerState<DawnTab> {
               Text(
                 '1 shard per ${Shards.dawnMinutesPerShard.round()} minutes of night, up to ${Shards.dawnMinutesCap.round()} minutes.',
                 textAlign: TextAlign.center,
-                style: baloo(11, color: Palette.textDim),
+                style: baloo(14, color: Palette.textDim),
               ),
               const SizedBox(height: 12),
               Align(
@@ -683,7 +683,7 @@ class _DawnTabState extends ConsumerState<DawnTab> {
                     ? 'Looms, helpers and upgrades reset. Moonstones, shards, cards, stars and purchases stay.'
                     : 'Earn ${Economy.format(earnedNeeded, g)} more dreamlight to light the dawn (needs ${Balance.dawnMinGain} or more).',
                 textAlign: TextAlign.center,
-                style: baloo(12, color: Palette.textDim),
+                style: baloo(14, color: Palette.textDim),
               ),
             ],
           ),
@@ -703,7 +703,7 @@ class _DawnTabState extends ConsumerState<DawnTab> {
                       Text('Moon Tree', style: baloo(16, weight: 800)),
                       Text(
                         '${g.skills.length} of ${MoonTree.nodes.length} grown · ${g.shards} shards',
-                        style: baloo(12, color: Palette.textDim),
+                        style: baloo(14, color: Palette.textDim),
                       ),
                     ],
                   ),
@@ -723,13 +723,13 @@ class _DawnTabState extends ConsumerState<DawnTab> {
           Text(
             'After your first Dawn the Moon Tree opens: spend dream shards on perks that last forever.',
             textAlign: TextAlign.center,
-            style: baloo(12, color: Palette.textDim),
+            style: baloo(14, color: Palette.textDim),
           ),
         const SizedBox(height: 12),
         Text(
           'Dawns so far: ${g.dawnCount}',
           textAlign: TextAlign.center,
-          style: baloo(13, color: Palette.textDim),
+          style: baloo(14, color: Palette.textDim),
         ),
       ],
     );
@@ -822,7 +822,7 @@ class _TownChoice extends ConsumerWidget {
                       Text(
                         lockText(),
                         key: Key('town-lock-$town'),
-                        style: baloo(11, color: Palette.textDim),
+                        style: baloo(14, color: Palette.textDim),
                       ),
                   ],
                 ),
@@ -926,13 +926,13 @@ class _ShopTabState extends ConsumerState<ShopTab> {
                         ),
                         child: Text(
                           'Best value',
-                          style: baloo(11, weight: 700, color: Palette.skyTop),
+                          style: baloo(14, weight: 700, color: Palette.skyTop),
                         ),
                       ),
                     ],
                   ],
                 ),
-                Text(detail, style: baloo(12, color: Palette.textDim)),
+                Text(detail, style: baloo(14, color: Palette.textDim)),
               ],
             ),
           ),
@@ -943,7 +943,7 @@ class _ShopTabState extends ConsumerState<ShopTab> {
               style: baloo(14, weight: 700, color: Palette.moonGold),
             )
           else if (pending.contains(id))
-            Text('Waiting…', style: baloo(13, color: Palette.textDim))
+            Text('Waiting…', style: baloo(14, color: Palette.textDim))
           else
             PopButton(
               key: Key('buy-$id'),
@@ -976,7 +976,7 @@ class _ShopTabState extends ConsumerState<ShopTab> {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(title, style: baloo(15, weight: 700)),
-                Text(detail, style: baloo(12, color: Palette.textDim)),
+                Text(detail, style: baloo(14, color: Palette.textDim)),
               ],
             ),
           ),
@@ -1037,7 +1037,7 @@ class _ShopTabState extends ConsumerState<ShopTab> {
                       Text(
                         'Prices could not be loaded. Check your connection '
                         'and try again.',
-                        style: baloo(12, color: Palette.textDim),
+                        style: baloo(14, color: Palette.textDim),
                       ),
                     ],
                   ),
@@ -1184,7 +1184,7 @@ class _ShopTabState extends ConsumerState<ShopTab> {
         Text(
           'Prices are shown before you buy. No random or loot-box rewards.',
           textAlign: TextAlign.center,
-          style: baloo(11, color: Palette.textDim),
+          style: baloo(14, color: Palette.textDim),
         ),
       ],
     );
@@ -1258,7 +1258,7 @@ class _DreamJarCard extends ConsumerWidget {
                 Text(
                   '${g.jarStars} / $cap stars inside${full ? ' (full)' : ''}',
                   key: const Key('jar-stars'),
-                  style: baloo(13, weight: 700, color: Palette.moonGold),
+                  style: baloo(14, weight: 700, color: Palette.moonGold),
                 ),
                 const SizedBox(height: 3),
                 SoftBar(value: fill),
@@ -1275,14 +1275,14 @@ class _DreamJarCard extends ConsumerWidget {
                       ? 'Open it for every star inside plus a rare helper card.'
                       : 'Fills as you spin, chase nightmares and catch lucid moments. Opens from ${DreamJar.openMinimum} stars.',
                   key: const Key('jar-state'),
-                  style: baloo(12, color: Palette.textDim),
+                  style: baloo(14, color: Palette.textDim),
                 ),
               ],
             ),
           ),
           const SizedBox(width: 8),
           if (pending)
-            Text('Waiting…', style: baloo(13, color: Palette.textDim))
+            Text('Waiting…', style: baloo(14, color: Palette.textDim))
           else
             PopButton(
               key: const Key('buy-dream_jar'),

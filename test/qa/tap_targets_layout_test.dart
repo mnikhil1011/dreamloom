@@ -111,6 +111,12 @@ void main() {
         for (var j = i + 1; j < nodes.length; j++) {
           final a = nodes[i].$2, b = nodes[j].$2;
           if (a.intersect(screen) != a || b.intersect(screen) != b) continue;
+          // On the list tabs a row scrolled past the list's end keeps its
+          // full rect, but the nav bar's own space starts there.
+          if (tab != 'Town' &&
+              nodes[i].$1.contains('Tab ') != nodes[j].$1.contains('Tab ')) {
+            continue;
+          }
           final o = a.intersect(b);
           if (o.width > 4 && o.height > 4) {
             problems.add(

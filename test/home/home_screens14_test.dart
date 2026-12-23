@@ -1,4 +1,4 @@
-// The 1.4 shots (docs/screens14/ with CAPTURE_SCREENSHOTS=1, 1080x2400:
+// The 1.4 shots (docs/screens15/ with CAPTURE_SCREENSHOTS=1, 1080x2400:
 // 360x800 dp at 3x): the first minute, a spin with its ring and a ready
 // bubble, the card at peek, the flow strip, a tier-up, the chips with
 // their close buttons and the goals button, the currency explainer and

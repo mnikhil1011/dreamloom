@@ -59,7 +59,8 @@ void main() {
       // The pop-up no longer covers the town: a small chip instead.
       expect(key('reveal-dream'), findsNothing);
       expect(key('reveal-chip'), findsOneWidget);
-      expect(tester.getSize(key('reveal-chip')).width, lessThan(200));
+      // Half the screen at most (readable 14 sp text since 1.5).
+      expect(tester.getSize(key('reveal-chip')).width, lessThan(411 * 0.55));
       await tester.tap(key('reveal-chip'));
       await h.settle(tester, frames: 2);
       expect(key('reveal-dream'), findsOneWidget);

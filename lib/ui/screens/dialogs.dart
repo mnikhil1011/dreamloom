@@ -193,7 +193,7 @@ class ChestDialog extends ConsumerWidget {
                   ),
                   child: Column(
                     children: [
-                      Text('Day $d', style: baloo(11, color: Palette.textDim)),
+                      Text('Day $d', style: baloo(14, color: Palette.textDim)),
                       Text.rich(
                         TextSpan(
                           children: [
@@ -211,7 +211,7 @@ class ChestDialog extends ConsumerWidget {
           const SizedBox(height: 8),
           Text(
             'Come back tomorrow to keep your streak.',
-            style: baloo(12, color: Palette.textDim),
+            style: baloo(14, color: Palette.textDim),
           ),
         ],
       ),

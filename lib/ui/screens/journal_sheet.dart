@@ -117,7 +117,7 @@ class JournalSheet extends ConsumerWidget {
                   ),
                   subtitle: Text(
                     'Runs the next event now on a throwaway copy.',
-                    style: baloo(12, color: Palette.textDim),
+                    style: baloo(14, color: Palette.textDim),
                   ),
                   value: preview,
                   onChanged: c.setEventPreview,
@@ -179,7 +179,7 @@ class _JournalTile extends StatelessWidget {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(title, style: baloo(16, weight: 800)),
-                    Text(subtitle, style: baloo(12, color: Palette.textDim)),
+                    Text(subtitle, style: baloo(14, color: Palette.textDim)),
                   ],
                 ),
               ),

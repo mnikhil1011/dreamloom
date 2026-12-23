@@ -185,7 +185,7 @@ class _SettingsSheetState extends ConsumerState<SettingsSheet> {
                 title: Text('Ask Luma', style: baloo(15)),
                 subtitle: Text(
                   'Hear her lessons again',
-                  style: baloo(12, color: Palette.textDim),
+                  style: baloo(14, color: Palette.textDim),
                 ),
                 trailing: const Icon(Icons.chevron_right_rounded),
                 onTap: () => AskLumaSheet.open(context),
@@ -203,7 +203,7 @@ class _SettingsSheetState extends ConsumerState<SettingsSheet> {
                 title: Text('Privacy policy', style: baloo(15)),
                 subtitle: Text(
                   Links.privacyPolicy,
-                  style: baloo(11, color: Palette.textDim),
+                  style: baloo(14, color: Palette.textDim),
                 ),
                 trailing: const Icon(Icons.open_in_new_rounded),
                 onTap: () => Links.open(Links.privacyPolicy),
@@ -261,7 +261,7 @@ class _SettingsSheetState extends ConsumerState<SettingsSheet> {
               Text(
                 'Dreamloom ${Links.version}',
                 textAlign: TextAlign.center,
-                style: baloo(12, color: Palette.textDim),
+                style: baloo(14, color: Palette.textDim),
               ),
             ],
           ),

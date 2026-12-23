@@ -124,7 +124,7 @@ class _MissionList extends ConsumerWidget {
               child: Text(
                 'New ${weekly ? 'weekly' : 'daily'} missions in ${formatLongDuration(resetIn)}',
                 key: Key('$prefix-reset'),
-                style: baloo(12, color: Palette.textDim),
+                style: baloo(14, color: Palette.textDim),
               ),
             ),
           ],
@@ -199,7 +199,7 @@ class _MissionCard extends ConsumerWidget {
                     children: [
                       Text(
                         '${n(m.progress.clamp(0, m.target))} / ${n(m.target)}',
-                        style: baloo(11, color: Palette.textDim),
+                        style: baloo(14, color: Palette.textDim),
                       ),
                       RewardChips(MissionRules.reward(g, m), dim: m.claimed),
                     ],

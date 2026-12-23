@@ -33,6 +33,20 @@ GameState nook({
   );
 }
 
+/// Scrolls a sheet's list until [key] can be tapped.
+Future<void> reach(WidgetTester tester, String key) async {
+  final f = find.byKey(Key(key));
+  if (f.evaluate().isEmpty) {
+    await tester.scrollUntilVisible(
+      f,
+      80,
+      scrollable: find.byType(Scrollable).last,
+    );
+  }
+  await tester.ensureVisible(f);
+  await tester.pump(const Duration(milliseconds: 100));
+}
+
 void main() {
   Future<MiniHarness> openNook(WidgetTester tester, GameState g) async {
     final h = MiniHarness(g);
@@ -226,6 +240,7 @@ void main() {
         'sheetling',
       );
       expect(find.text('Slot 1'), findsOneWidget);
+      await reach(tester, 'companion-slot-1');
       await tester.tap(find.byKey(const Key('companion-slot-1')));
       await frames(tester, n: 2);
       expect(h.game.companions.active, ['sheetling']);
@@ -243,6 +258,7 @@ void main() {
       );
       expect(b.onPressed, isNull);
       expect(find.text('Slot 2 locked'), findsOneWidget);
+      await reach(tester, 'companion-slot2-hint');
       expect(find.byKey(const Key('companion-slot2-hint')), findsOneWidget);
       expect(find.textContaining('Kindred spirits'), findsWidgets);
       await tester.tap(
@@ -263,6 +279,7 @@ void main() {
         'sheetling',
       );
       expect(find.byKey(const Key('companion-slot2-hint')), findsNothing);
+      await reach(tester, 'companion-slot-2');
       await tester.tap(find.byKey(const Key('companion-slot-2')));
       await frames(tester, n: 2);
       expect(h.game.companions.active, ['boo_hum', 'sheetling']);

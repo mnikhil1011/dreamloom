@@ -195,7 +195,7 @@ class _MoonTreeScreenState extends ConsumerState<MoonTreeScreen>
                             : 'The Moon Tree opens after your first Dawn.',
                         key: const Key('tree-summary'),
                         textAlign: TextAlign.center,
-                        style: baloo(13, color: Palette.textDim),
+                        style: baloo(14, color: Palette.textDim),
                       ),
                       const SizedBox(height: 6),
                       SoftBar(value: owned / MoonTree.nodes.length),
@@ -213,7 +213,7 @@ class _MoonTreeScreenState extends ConsumerState<MoonTreeScreen>
                                 const SizedBox(width: 3),
                                 Text(
                                   b.label,
-                                  style: baloo(12, weight: 700, color: b.color),
+                                  style: baloo(14, weight: 700, color: b.color),
                                 ),
                               ],
                             ),
@@ -584,7 +584,7 @@ class SkillDetailSheet extends ConsumerWidget {
                     Flexible(
                       child: Text(
                         '${node.branch.label} branch · tier ${node.tier}',
-                        style: baloo(13, weight: 700, color: color),
+                        style: baloo(14, weight: 700, color: color),
                       ),
                     ),
                   ],
@@ -596,11 +596,11 @@ class SkillDetailSheet extends ConsumerWidget {
                   style: baloo(17, weight: 700),
                 ),
                 const SizedBox(height: 10),
-                Text(status, style: baloo(13, color: Palette.textDim)),
+                Text(status, style: baloo(14, color: Palette.textDim)),
                 const SizedBox(height: 4),
                 Text(
                   'You have ${formatNumber(g.shards.toDouble())} shards.',
-                  style: baloo(12, color: Palette.textDim),
+                  style: baloo(14, color: Palette.textDim),
                 ),
               ],
             ),

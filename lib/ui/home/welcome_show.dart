@@ -194,7 +194,7 @@ class WelcomeBackCard extends ConsumerWidget {
                           Text(
                             'Your keepers rest after ${formatDuration(Duration(seconds: report.creditedSeconds.round()))}. Upgrade “Deeper sleep” to dream longer.',
                             textAlign: TextAlign.center,
-                            style: baloo(12, color: Palette.textDim),
+                            style: baloo(14, color: Palette.textDim),
                           ),
                       ],
                     ),

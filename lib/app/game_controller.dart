@@ -27,7 +27,7 @@ import '../services/services.dart';
 
 /// Short, player-facing messages.
 abstract final class Messages {
-  static const noAd = 'No ad available right now, try again soon';
+  static const noAd = 'No ad right now, try later';
   static const purchaseDone = 'Thank you! Your purchase is ready.';
   static const purchasePending =
       'Waiting for payment. We’ll add it as soon as it completes.';
