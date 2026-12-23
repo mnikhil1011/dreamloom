@@ -725,3 +725,33 @@ It is numbered 1.4.1 (versionCode 10401) because Android only installs an update
 | First Dawn | 75:08 | 75:57 | 60-90 min |
 
 - **Town news and the "Rare dream" chip close (finding 33)** with an X or a swipe. The news changes every few hours, so unlike a goal chip it stays closed until "Town news" is switched on in Settings. It shows on the Town tab only, and not on screens under 640 dp tall, because its 48 dp row takes room from the map.
+
+## 1.5: calmer screens and 30 days of new things
+
+### UX
+- The Journal stays in the top bar and the goals button sits bottom right. Tapping empty ground closes a building's card.
+- X on the town news turns it off until it is switched on again in Settings.
+- Undo also covers swapping companions.
+- Holding a building worked by hand repeats its tap and shows "Open card"; holding one run by a keeper opens its card.
+- **Languages:** every text is keyed on its English wording. `Txt` and `tr()` (lib/ui/widgets/txt.dart, lib/core/i18n.dart) look it up, and `dart run tool/i18n.dart` rebuilds assets/i18n/en.json from the code. To add a language: copy en.json, translate the values, and add the code to `I18n.languages`. English is the only one so far. test/i18n_test.dart fails when the file is out of date, and opens the main screens in a made-up language to catch text that skips it.
+
+### Fun
+- Gaps between map moments are 1 to 10 minutes, mostly short.
+- Notifications use a small Kotlin bridge with inexact alarms, so no extra package. They are lost when the phone restarts, until the game is next opened. They need a yes, come at most twice a day, and never between 22:00 and 08:00. "Storage full" means the time-away limit is reached.
+- After the sixth, building props come round again, gilded.
+
+### Content
+- **Events** come every 14 days for 3 days, alternating Star Shower and Lantern Festival (lib/config/events.dart). Each has 10 goals, so it lasts past its first day.
+- **Moonlit ranks:** a finished Moon Tree branch can be ranked up for shards without end, +2% a rank. **Dawn ranks:** every 10 Dawns, +3% income. Both exist so late shards and Dawns keep a use.
+- 9 dream sets (54 dreams); the last ones open with the later towns.
+- One missed chest day a week is forgiven.
+- A new long-term achievement may only ask for something the game can reach; two ladders were trimmed for that.
+
+### Pacing
+- The Postmaster unlocks at 350 earned and costs 100; the Dream Library's area opens at 6e7. In the scripted first run the Postmaster now comes at 4:41 (1.4.1: 7:41 in the same script), the longest gap in the first 30 minutes is 4:25, and the first Dawn is at 74:56 (was 75:57). The Postmaster moves by more than the plan's 10% on purpose.
+- test/balance_long_test.dart plays 90 days: never more than 2 days in a row without something new up to day 30, and a finished goal every week up to day 90.
+
+### Saves and checks
+- No schema change. test/fixtures/saves/save_v3_1_4_1.json is six days of play written by the 1.4.1 code; the test compares every field.
+- The smoke test on emulators now ignores crashes of other apps (finding 34) and also looks for native crashes of ours.
+- Not checked by any test: frame rate, sound and the feel of the animations on a real phone.

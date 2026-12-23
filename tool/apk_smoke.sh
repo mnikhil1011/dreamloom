@@ -21,6 +21,14 @@ fail() {
   exit 1
 }
 
+# Whether the log in $1 shows this game crashing or hanging. Another app's
+# crash on the emulator doesn't count: Android names the process on the line
+# after "FATAL EXCEPTION", and native crashes name it between >>> and <<<.
+our_crash() {
+  grep -A3 "FATAL EXCEPTION" "$1" | grep -qE "Process: $PKG(:|,| |$)" && return 0
+  grep -qE "ANR in $PKG|>>> $PKG(:[^ ]*)? <<<" "$1"
+}
+
 adb uninstall "$PKG" >/dev/null 2>&1 || true
 adb install -r "$APK" || fail "install failed"
 adb logcat -c
@@ -36,7 +44,8 @@ for i in $(seq 1 45); do
   if ! adb shell pidof "$PKG" >/dev/null 2>&1; then
     fail "the app process died ${i}x2 s after launch"
   fi
-  if adb logcat -d | grep -qE "FATAL EXCEPTION|ANR in $PKG"; then
+  adb logcat -d > "$OUT/logcat.txt"
+  if our_crash "$OUT/logcat.txt"; then
     fail "crash or ANR in logcat"
   fi
   # The town's bottom bar has a "Town" tab once the first screen is up.
@@ -54,7 +63,7 @@ done
 sleep 10
 adb shell pidof "$PKG" >/dev/null 2>&1 || fail "the app died after showing the town"
 adb logcat -d > "$OUT/logcat.txt"
-if grep -qE "FATAL EXCEPTION|ANR in $PKG" "$OUT/logcat.txt"; then
+if our_crash "$OUT/logcat.txt"; then
   fail "crash or ANR in logcat"
 fi
 adb exec-out screencap -p > "$OUT/screen.png"
