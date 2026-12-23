@@ -229,9 +229,11 @@ void main() {
     await h.pump(tester);
     await h.openTab(tester, 'Shop');
     await h.tap(tester, 'boost-stars-go');
+    await h.tap(tester, 'spend-yes');
     expect(h.game.stars, 70);
     expect(Engine.isBoosted(h.game, h.clock.now()), isTrue);
     await h.tap(tester, 'warp-short-go');
+    await h.tap(tester, 'spend-yes');
     expect(h.game.stars, 50);
     expect(h.game.dreamlight, closeTo(7200, 1), reason: 'boosted 1 h');
     await h.tap(tester, 'stars-ad-go');
@@ -249,6 +251,7 @@ void main() {
     expect(h.game.settings.sound, isFalse);
     await h.tap(tester, 'set-scientific');
     expect(h.game.settings.scientific, isTrue);
+    await h.scrollTo(tester, find.byKey(const Key('invite-field')));
     await tester.enterText(find.byKey(const Key('invite-field')), 'dream-7k2q');
     await h.tap(tester, 'invite-apply');
     expect(h.game.invite.codeConfirmed, isTrue);

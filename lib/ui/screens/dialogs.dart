@@ -331,3 +331,73 @@ class _DeleteDialogState extends State<_DeleteDialog> {
     ],
   );
 }
+
+/// Asks before a big spend of stars or shards (1.5). True at once for a
+/// small one, or when the player ticked "Don't ask again".
+Future<bool> confirmSpend(
+  BuildContext context,
+  WidgetRef ref, {
+  required String what,
+  required String price,
+  required bool big,
+}) async {
+  if (!big || !ref.read(gameProvider).game!.settings.confirmSpend) return true;
+  final ask = await showGameDialog<bool>(
+    context,
+    (_) => _SpendDialog(what: what, price: price),
+  );
+  if (ask == null) return false;
+  if (!ask) {
+    ref
+        .read(gameProvider.notifier)
+        .updateSettings((s) => s.copyWith(confirmSpend: false));
+  }
+  return true;
+}
+
+/// Pops whether to keep asking; null means "don't spend".
+class _SpendDialog extends StatefulWidget {
+  const _SpendDialog({required this.what, required this.price});
+
+  final String what;
+  final String price;
+
+  @override
+  State<_SpendDialog> createState() => _SpendDialogState();
+}
+
+class _SpendDialogState extends State<_SpendDialog> {
+  bool _never = false;
+
+  @override
+  Widget build(BuildContext context) => GameDialog(
+    key: const Key('spend-dialog'),
+    title: 'Spend ${widget.price}?',
+    content: Column(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        Text(widget.what, style: baloo(15)),
+        CheckboxListTile(
+          key: const Key('spend-never'),
+          contentPadding: EdgeInsets.zero,
+          controlAffinity: ListTileControlAffinity.leading,
+          title: Text("Don't ask again", style: baloo(14)),
+          value: _never,
+          onChanged: (v) => setState(() => _never = v ?? false),
+        ),
+      ],
+    ),
+    actions: [
+      TextButton(
+        key: const Key('spend-no'),
+        onPressed: () => Navigator.pop(context),
+        child: const Text('Not now'),
+      ),
+      FilledButton(
+        key: const Key('spend-yes'),
+        onPressed: () => Navigator.pop(context, !_never),
+        child: const Text('Spend'),
+      ),
+    ],
+  );
+}

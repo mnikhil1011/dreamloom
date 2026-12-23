@@ -293,6 +293,11 @@ abstract final class Balance {
   static const double boostMultiplier = 2;
   static const double boostHours = 4;
   static const double boostMaxHours = 12;
+
+  /// Spends at or above these ask first (Settings can turn it off).
+  static const int confirmStars = 20;
+  static const int confirmShards = 40;
+
   static const int boostStarCost = 30;
 
   static const double timeWarpShortHours = 1;

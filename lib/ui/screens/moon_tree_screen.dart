@@ -3,6 +3,8 @@ import 'dart:math' as math;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../config/balance.dart';
+import 'dialogs.dart';
 import '../../app/game_controller.dart';
 import '../../app/theme.dart';
 import '../../config/moon_tree.dart';
@@ -617,7 +619,15 @@ class SkillDetailSheet extends ConsumerWidget {
                   semanticLabel: 'Grow ${node.name}',
                   color: color,
                   onPressed: state == NodeState.available
-                      ? () {
+                      ? () async {
+                          final ok = await confirmSpend(
+                            context,
+                            ref,
+                            what: '${node.name}: ${node.description}',
+                            price: '${node.cost} moon shards',
+                            big: node.cost >= Balance.confirmShards,
+                          );
+                          if (!ok || !context.mounted) return;
                           if (ref
                               .read(gameProvider.notifier)
                               .buySkill(node.id)) {

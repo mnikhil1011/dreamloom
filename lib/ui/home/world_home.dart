@@ -872,6 +872,11 @@ class WorldHomeState extends ConsumerState<WorldHome>
           child: bank == null
               ? _Placeholder(failed: _loadFailed)
               : WorldView(
+                  halfRate: ref.watch(
+                    gameProvider.select(
+                      (m) => m.game?.settings.batterySaver ?? false,
+                    ),
+                  ),
                   key: home.worldKey,
                   scene: town.scene,
                   bank: bank,

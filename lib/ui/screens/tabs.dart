@@ -964,8 +964,10 @@ class _ShopTabState extends ConsumerState<ShopTab> {
       String title,
       String detail,
       Widget button,
-      VoidCallback? onPressed,
-    ) => GlowCard(
+      VoidCallback? onPressed, {
+      int? stars,
+      bool full = false,
+    }) => GlowCard(
       key: Key(key),
       child: Row(
         children: [
@@ -979,12 +981,25 @@ class _ShopTabState extends ConsumerState<ShopTab> {
             ),
           ),
           const SizedBox(width: 8),
-          PopButton(
-            key: Key('$key-go'),
-            semanticLabel: title,
-            onPressed: onPressed,
-            child: button,
-          ),
+          if (stars != null)
+            BuyButton(
+              key: Key('$key-go'),
+              label: '',
+              semanticLabel: title,
+              cost: stars.toDouble(),
+              have: g.stars.toDouble(),
+              format: (v) => formatNumber(v),
+              icon: 'cur_star',
+              lockedText: full ? 'Full' : null,
+              onBuy: onPressed ?? () {},
+            )
+          else
+            PopButton(
+              key: Key('$key-go'),
+              semanticLabel: title,
+              onPressed: onPressed,
+              child: button,
+            ),
         ],
       ),
     );
@@ -1087,30 +1102,58 @@ class _ShopTabState extends ConsumerState<ShopTab> {
           canBoost
               ? 'Doubles all earnings, even while away. Stacks to ${Balance.boostMaxHours.toInt()} h.'
               : 'Boost is full (${Balance.boostMaxHours.toInt()} h).',
-          starPrice(Balance.boostStarCost),
-          canBoost && g.stars >= Balance.boostStarCost
-              ? c.boostWithStars
-              : null,
+          const SizedBox.shrink(),
+          () async {
+            if (await confirmSpend(
+              context,
+              ref,
+              what: '2x boost for ${Balance.boostHours.toInt()} hours',
+              price: '${Balance.boostStarCost} stars',
+              big: Balance.boostStarCost >= Balance.confirmStars,
+            )) {
+              c.boostWithStars();
+            }
+          },
+          stars: Balance.boostStarCost,
+          full: !canBoost,
         ),
         const SizedBox(height: 8),
         spend(
           'warp-short',
           'Time warp, 1 hour',
           'Earn ${fmt(warpShort)} now.',
-          starPrice(Balance.timeWarpShortStars),
-          g.stars >= Balance.timeWarpShortStars
-              ? () => c.timeWarp(long: false)
-              : null,
+          const SizedBox.shrink(),
+          () async {
+            if (await confirmSpend(
+              context,
+              ref,
+              what: 'Time warp, 1 hour: earn ${fmt(warpShort)} now.',
+              price: '${Balance.timeWarpShortStars} stars',
+              big: Balance.timeWarpShortStars >= Balance.confirmStars,
+            )) {
+              c.timeWarp(long: false);
+            }
+          },
+          stars: Balance.timeWarpShortStars,
         ),
         const SizedBox(height: 8),
         spend(
           'warp-long',
           'Time warp, 4 hours',
           'Earn ${fmt(warpLong)} now.',
-          starPrice(Balance.timeWarpLongStars),
-          g.stars >= Balance.timeWarpLongStars
-              ? () => c.timeWarp(long: true)
-              : null,
+          const SizedBox.shrink(),
+          () async {
+            if (await confirmSpend(
+              context,
+              ref,
+              what: 'Time warp, 4 hours: earn ${fmt(warpLong)} now.',
+              price: '${Balance.timeWarpLongStars} stars',
+              big: Balance.timeWarpLongStars >= Balance.confirmStars,
+            )) {
+              c.timeWarp(long: true);
+            }
+          },
+          stars: Balance.timeWarpLongStars,
         ),
         const SizedBox(height: 16),
         Text('Free', style: baloo(18, weight: 700)),

@@ -279,9 +279,7 @@ class GameController extends Notifier<AppModel> {
     var g = result.state ?? GameState.initial(now.millisecondsSinceEpoch);
     g = Engine.rollAdDay(g, now);
     state = state.copyWith(game: g);
-    _s.audio.enabled = g.settings.sound;
-    _s.music.musicEnabled = g.settings.music;
-    _s.music.soundEnabled = g.settings.sound;
+    _applyAudio(g.settings);
     _returnFromAway(now);
     _refreshMissionsQuietly(now);
     _lastTick = now;
@@ -1905,13 +1903,22 @@ class GameController extends Notifier<AppModel> {
 
   // ------------------------------------------------------------- settings
 
-  void updateSettings(Settings Function(Settings) change) {
+  void _applyAudio(Settings st) {
+    _s.audio
+      ..enabled = st.sound
+      ..volume = st.soundVolume;
+    _s.music
+      ..musicEnabled = st.music
+      ..soundEnabled = st.sound
+      ..setVolumes(music: st.musicVolume, sound: st.soundVolume);
+  }
+
+  /// [save] is off while a slider is still being dragged.
+  void updateSettings(Settings Function(Settings) change, {bool save = true}) {
     final next = change(game.settings);
     _set(game.copyWith(settings: next));
-    _s.audio.enabled = next.sound;
-    _s.music.musicEnabled = next.music;
-    _s.music.soundEnabled = next.sound;
-    unawaited(_save());
+    _applyAudio(next);
+    if (save) unawaited(_save());
   }
 
   bool get privacyOptionsRequired => _s.consent.privacyOptionsRequired;
@@ -1931,9 +1938,7 @@ class GameController extends Notifier<AppModel> {
     _eventOffset = Duration.zero;
     state = AppModel(game: fresh, products: state.products);
     // The fresh game's settings: sound on, even if the old game had it off.
-    _s.audio.enabled = fresh.settings.sound;
-    _s.music.musicEnabled = fresh.settings.music;
-    _s.music.soundEnabled = fresh.settings.sound;
+    _applyAudio(fresh.settings);
     try {
       await _s.save.deleteAll();
     } catch (e, st) {
