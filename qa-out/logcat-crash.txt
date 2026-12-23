@@ -1,0 +1,82 @@
+01-14 12:00:06.922  5353  5128 F google-breakpad: Microdump skipped (uninteresting)
+01-14 12:00:06.937  5105  5128 F libc    : Fatal signal 11 (SIGSEGV), code 1, fault addr 0x10 in tid 5128 (1.io)
+01-14 12:00:07.017  5358  5358 F DEBUG   : *** *** *** *** *** *** *** *** *** *** *** *** *** *** *** ***
+01-14 12:00:07.017  5358  5358 F DEBUG   : Build fingerprint: 'Android/sdk_gphone_x86_64/generic_x86_64:8.0.0/OSR1.180418.026/6741039:userdebug/dev-keys'
+01-14 12:00:07.017  5358  5358 F DEBUG   : Revision: '0'
+01-14 12:00:07.017  5358  5358 F DEBUG   : ABI: 'x86_64'
+01-14 12:00:07.017  5358  5358 F DEBUG   : pid: 5105, tid: 5128, name: 1.io  >>> com.dreamloom.idle <<<
+01-14 12:00:07.017  5358  5358 F DEBUG   : signal 11 (SIGSEGV), code 1 (SEGV_MAPERR), fault addr 0x10
+01-14 12:00:07.017  5358  5358 F DEBUG   : Cause: null pointer dereference
+01-14 12:00:07.017  5358  5358 F DEBUG   :     rax 0000000000000000  rbx 000077d1b073ee10  rcx 000077d1b073f3b0  rdx 000077d1b73e6501
+01-14 12:00:07.017  5358  5358 F DEBUG   :     rsi 000077d1b073ee10  rdi 000077d1b73e54d0
+01-14 12:00:07.017  5358  5358 F DEBUG   :     r8  ffffffffffffff01  r9  0000000000000000  r10 000077d1b073f830  r11 000077d1b073f830
+01-14 12:00:07.017  5358  5358 F DEBUG   :     r12 000077d1b07f54a0  r13 000077d1b0ff0e24  r14 000077d1bf697000  r15 000077d1a9fdf490
+01-14 12:00:07.017  5358  5358 F DEBUG   :     cs  0000000000000033  ss  000000000000002b
+01-14 12:00:07.017  5358  5358 F DEBUG   :     rip 000077d1c7724302  rbp 000077d1bf697160  rsp 000077d1bc30cd68  eflags 0000000000010246
+01-14 12:00:07.022  5358  5358 F DEBUG   : 
+01-14 12:00:07.022  5358  5358 F DEBUG   : backtrace:
+01-14 12:00:07.022  5358  5358 F DEBUG   :     #00 pc 0000000000020302  /vendor/lib64/egl/libEGL_emulation.so (_ZNSt3__113__tree_removeIPNS_16__tree_node_baseIPvEEEEvT_S5_+242)
+01-14 12:00:07.022  5358  5358 F DEBUG   :     #01 pc 0000000000020cd3  /vendor/lib64/egl/libEGL_emulation.so (_ZNSt3__16__treeINS_12__value_typeIjP10TextureRecEENS_19__map_value_compareIjS4_NS_4lessIjEELb1EEENS_9allocatorIS4_EEE14__erase_uniqueIjEEmRKT_+163)
+01-14 12:00:07.022  5358  5358 F DEBUG   :     #02 pc 000000000001c729  /vendor/lib64/egl/libEGL_emulation.so (_ZN13GLClientState14deleteTexturesEiPKj+217)
+01-14 12:00:07.022  5358  5358 F DEBUG   :     #03 pc 000000000001fc67  /vendor/lib64/libGLESv2_enc.so (_ZN10GL2Encoder18s_glDeleteTexturesEPviPKj+23)
+01-14 12:00:07.022  5358  5358 F DEBUG   :     #04 pc 000000000070e3be  /data/app/com.dreamloom.idle-e2doEWe7cXMySv-C2RO0zw==/base.apk (offset 0x31e0000)
+01-14 12:00:07.022  5358  5358 F DEBUG   :     #05 pc 000000000067aea1  /data/app/com.dreamloom.idle-e2doEWe7cXMySv-C2RO0zw==/base.apk (offset 0x31e0000)
+01-14 12:00:07.022  5358  5358 F DEBUG   :     #06 pc 000000000067ad30  /data/app/com.dreamloom.idle-e2doEWe7cXMySv-C2RO0zw==/base.apk (offset 0x31e0000)
+01-14 12:00:07.022  5358  5358 F DEBUG   :     #07 pc 000000000067ad00  /data/app/com.dreamloom.idle-e2doEWe7cXMySv-C2RO0zw==/base.apk (offset 0x31e0000)
+01-14 12:00:07.022  5358  5358 F DEBUG   :     #08 pc 000000000067ae87  /data/app/com.dreamloom.idle-e2doEWe7cXMySv-C2RO0zw==/base.apk (offset 0x31e0000)
+01-14 12:00:07.022  5358  5358 F DEBUG   :     #09 pc 000000000067b123  /data/app/com.dreamloom.idle-e2doEWe7cXMySv-C2RO0zw==/base.apk (offset 0x31e0000)
+01-14 12:00:07.022  5358  5358 F DEBUG   :     #10 pc 0000000000666905  /data/app/com.dreamloom.idle-e2doEWe7cXMySv-C2RO0zw==/base.apk (offset 0x31e0000)
+01-14 12:00:07.022  5358  5358 F DEBUG   :     #11 pc 000000000091ccd0  /data/app/com.dreamloom.idle-e2doEWe7cXMySv-C2RO0zw==/base.apk (offset 0x31e0000)
+01-14 12:00:07.022  5358  5358 F DEBUG   :     #12 pc 00000000009376b1  /data/app/com.dreamloom.idle-e2doEWe7cXMySv-C2RO0zw==/base.apk (offset 0x31e0000)
+01-14 12:00:07.022  5358  5358 F DEBUG   :     #13 pc 00000000004bad94  /data/app/com.dreamloom.idle-e2doEWe7cXMySv-C2RO0zw==/base.apk (offset 0x31e0000)
+01-14 12:00:07.022  5358  5358 F DEBUG   :     #14 pc 00000000004bfa57  /data/app/com.dreamloom.idle-e2doEWe7cXMySv-C2RO0zw==/base.apk (offset 0x31e0000)
+01-14 12:00:07.022  5358  5358 F DEBUG   :     #15 pc 00000000000160b4  /system/lib64/libutils.so (_ZN7android6Looper9pollInnerEi+884)
+01-14 12:00:07.022  5358  5358 F DEBUG   :     #16 pc 0000000000015cae  /system/lib64/libutils.so (_ZN7android6Looper8pollOnceEiPiS1_PPv+94)
+01-14 12:00:07.022  5358  5358 F DEBUG   :     #17 pc 00000000000169f6  /system/lib64/libandroid.so (ALooper_pollOnce+86)
+01-14 12:00:07.022  5358  5358 F DEBUG   :     #18 pc 00000000004bfb69  /data/app/com.dreamloom.idle-e2doEWe7cXMySv-C2RO0zw==/base.apk (offset 0x31e0000)
+01-14 12:00:07.022  5358  5358 F DEBUG   :     #19 pc 00000000004bd37b  /data/app/com.dreamloom.idle-e2doEWe7cXMySv-C2RO0zw==/base.apk (offset 0x31e0000)
+01-14 12:00:07.022  5358  5358 F DEBUG   :     #20 pc 00000000004bd154  /data/app/com.dreamloom.idle-e2doEWe7cXMySv-C2RO0zw==/base.apk (offset 0x31e0000)
+01-14 12:00:07.022  5358  5358 F DEBUG   :     #21 pc 000000000007706b  /system/lib64/libc.so (_ZL15__pthread_startPv+27)
+01-14 12:00:07.022  5358  5358 F DEBUG   :     #22 pc 0000000000028aad  /system/lib64/libc.so (__start_thread+61)
+01-14 12:00:07.022  5358  5358 F DEBUG   :     #23 pc 0000000000027515  /system/lib64/libc.so (__bionic_clone+53)
+01-16 14:01:02.249  6427  6085 F google-breakpad: Microdump skipped (uninteresting)
+01-16 14:01:02.265  5610  6085 F libc    : Fatal signal 11 (SIGSEGV), code 1, fault addr 0x10 in tid 6085 (1.io)
+01-16 14:01:02.373  6439  6439 F DEBUG   : *** *** *** *** *** *** *** *** *** *** *** *** *** *** *** ***
+01-16 14:01:02.373  6439  6439 F DEBUG   : Build fingerprint: 'Android/sdk_gphone_x86_64/generic_x86_64:8.0.0/OSR1.180418.026/6741039:userdebug/dev-keys'
+01-16 14:01:02.376  6439  6439 F DEBUG   : Revision: '0'
+01-16 14:01:02.376  6439  6439 F DEBUG   : ABI: 'x86_64'
+01-16 14:01:02.376  6439  6439 F DEBUG   : pid: 5610, tid: 6085, name: 1.io  >>> com.dreamloom.idle <<<
+01-16 14:01:02.376  6439  6439 F DEBUG   : signal 11 (SIGSEGV), code 1 (SEGV_MAPERR), fault addr 0x10
+01-16 14:01:02.376  6439  6439 F DEBUG   : Cause: null pointer dereference
+01-16 14:01:02.376  6439  6439 F DEBUG   :     rax 0000000000000000  rbx 000077d1afbbda90  rcx 000077d1afbbda90  rdx 000077d1afbbda98
+01-16 14:01:02.376  6439  6439 F DEBUG   :     rsi 000077d1afbbda90  rdi 000077d1a9dea7d0
+01-16 14:01:02.376  6439  6439 F DEBUG   :     r8  ffffffffffffff01  r9  0000000000000000  r10 000077d1bf447b08  r11 000077d1a8800000
+01-16 14:01:02.376  6439  6439 F DEBUG   :     r12 000077d1b0e7d0e0  r13 000077d1afe9f624  r14 000077d1bf5c5000  r15 000077d1afbbda60
+01-16 14:01:02.376  6439  6439 F DEBUG   :     cs  0000000000000033  ss  000000000000002b
+01-16 14:01:02.376  6439  6439 F DEBUG   :     rip 000077d1c7724302  rbp 000077d1bf5c5160  rsp 000077d1bbb0bd68  eflags 0000000000010246
+01-16 14:01:02.381  6439  6439 F DEBUG   : 
+01-16 14:01:02.381  6439  6439 F DEBUG   : backtrace:
+01-16 14:01:02.381  6439  6439 F DEBUG   :     #00 pc 0000000000020302  /vendor/lib64/egl/libEGL_emulation.so (_ZNSt3__113__tree_removeIPNS_16__tree_node_baseIPvEEEEvT_S5_+242)
+01-16 14:01:02.381  6439  6439 F DEBUG   :     #01 pc 0000000000020cd3  /vendor/lib64/egl/libEGL_emulation.so (_ZNSt3__16__treeINS_12__value_typeIjP10TextureRecEENS_19__map_value_compareIjS4_NS_4lessIjEELb1EEENS_9allocatorIS4_EEE14__erase_uniqueIjEEmRKT_+163)
+01-16 14:01:02.381  6439  6439 F DEBUG   :     #02 pc 000000000001c729  /vendor/lib64/egl/libEGL_emulation.so (_ZN13GLClientState14deleteTexturesEiPKj+217)
+01-16 14:01:02.381  6439  6439 F DEBUG   :     #03 pc 000000000001fc67  /vendor/lib64/libGLESv2_enc.so (_ZN10GL2Encoder18s_glDeleteTexturesEPviPKj+23)
+01-16 14:01:02.381  6439  6439 F DEBUG   :     #04 pc 000000000070e3be  /data/app/com.dreamloom.idle-e2doEWe7cXMySv-C2RO0zw==/base.apk (offset 0x31e0000)
+01-16 14:01:02.381  6439  6439 F DEBUG   :     #05 pc 000000000067aea1  /data/app/com.dreamloom.idle-e2doEWe7cXMySv-C2RO0zw==/base.apk (offset 0x31e0000)
+01-16 14:01:02.381  6439  6439 F DEBUG   :     #06 pc 000000000067ad30  /data/app/com.dreamloom.idle-e2doEWe7cXMySv-C2RO0zw==/base.apk (offset 0x31e0000)
+01-16 14:01:02.381  6439  6439 F DEBUG   :     #07 pc 000000000067ad00  /data/app/com.dreamloom.idle-e2doEWe7cXMySv-C2RO0zw==/base.apk (offset 0x31e0000)
+01-16 14:01:02.381  6439  6439 F DEBUG   :     #08 pc 000000000067ae87  /data/app/com.dreamloom.idle-e2doEWe7cXMySv-C2RO0zw==/base.apk (offset 0x31e0000)
+01-16 14:01:02.381  6439  6439 F DEBUG   :     #09 pc 000000000067b123  /data/app/com.dreamloom.idle-e2doEWe7cXMySv-C2RO0zw==/base.apk (offset 0x31e0000)
+01-16 14:01:02.381  6439  6439 F DEBUG   :     #10 pc 0000000000666905  /data/app/com.dreamloom.idle-e2doEWe7cXMySv-C2RO0zw==/base.apk (offset 0x31e0000)
+01-16 14:01:02.381  6439  6439 F DEBUG   :     #11 pc 000000000091ccd0  /data/app/com.dreamloom.idle-e2doEWe7cXMySv-C2RO0zw==/base.apk (offset 0x31e0000)
+01-16 14:01:02.381  6439  6439 F DEBUG   :     #12 pc 00000000009376b1  /data/app/com.dreamloom.idle-e2doEWe7cXMySv-C2RO0zw==/base.apk (offset 0x31e0000)
+01-16 14:01:02.381  6439  6439 F DEBUG   :     #13 pc 00000000004bad94  /data/app/com.dreamloom.idle-e2doEWe7cXMySv-C2RO0zw==/base.apk (offset 0x31e0000)
+01-16 14:01:02.381  6439  6439 F DEBUG   :     #14 pc 00000000004bfa57  /data/app/com.dreamloom.idle-e2doEWe7cXMySv-C2RO0zw==/base.apk (offset 0x31e0000)
+01-16 14:01:02.381  6439  6439 F DEBUG   :     #15 pc 00000000000160b4  /system/lib64/libutils.so (_ZN7android6Looper9pollInnerEi+884)
+01-16 14:01:02.381  6439  6439 F DEBUG   :     #16 pc 0000000000015cae  /system/lib64/libutils.so (_ZN7android6Looper8pollOnceEiPiS1_PPv+94)
+01-16 14:01:02.381  6439  6439 F DEBUG   :     #17 pc 00000000000169f6  /system/lib64/libandroid.so (ALooper_pollOnce+86)
+01-16 14:01:02.381  6439  6439 F DEBUG   :     #18 pc 00000000004bfb69  /data/app/com.dreamloom.idle-e2doEWe7cXMySv-C2RO0zw==/base.apk (offset 0x31e0000)
+01-16 14:01:02.381  6439  6439 F DEBUG   :     #19 pc 00000000004bd37b  /data/app/com.dreamloom.idle-e2doEWe7cXMySv-C2RO0zw==/base.apk (offset 0x31e0000)
+01-16 14:01:02.381  6439  6439 F DEBUG   :     #20 pc 00000000004bd154  /data/app/com.dreamloom.idle-e2doEWe7cXMySv-C2RO0zw==/base.apk (offset 0x31e0000)
+01-16 14:01:02.381  6439  6439 F DEBUG   :     #21 pc 000000000007706b  /system/lib64/libc.so (_ZL15__pthread_startPv+27)
+01-16 14:01:02.381  6439  6439 F DEBUG   :     #22 pc 0000000000028aad  /system/lib64/libc.so (__start_thread+61)
+01-16 14:01:02.381  6439  6439 F DEBUG   :     #23 pc 0000000000027515  /system/lib64/libc.so (__bionic_clone+53)
