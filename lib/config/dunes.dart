@@ -398,7 +398,7 @@ abstract final class Dunes {
       'More townsfolk nod off, so every dream in the town is worth 3% more.',
       60,
       4,
-      1.13,
+      1.15,
     ),
     Lull.coral: LullDef(
       'Sand for the coral',
