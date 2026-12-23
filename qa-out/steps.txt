@@ -1,0 +1,52 @@
+=== [15:43:04] API 36
+=== [15:43:04] 1. a 1.5 town (day 13, 36 Dawns) opens in 1.6, 14 Jan 2027 12:00 UTC
+Performing Streamed Install
+Success
+=== [15:43:54]   clock now Thu Jan 14 12:00:00 UTC 2027
+=== [15:44:17]   clock now Thu Jan 14 12:00:00 UTC 2027
+=== [15:44:36]   process alive
+=== [15:45:08]   tapped 'Collect' at 307 2030
+=== [15:45:18]   tapped 'Claim ' at 540 1725
+=== [15:45:34]   (no 'Not now')
+=== [15:45:37]   tapped 'No' at 376 1436
+  save loaded {'boatRepaired': False, 'bottleRead': False, 'visited': [], 'place': None} {'dives': 0, 'reached': 0, 'records': 0, 'pearls': [0, 0, 0, 0, 0, 0], 'planted': [0, 0, 0, 0, 0, 0], 'deepglow': 0.0, 'tank': 0.0, 'air': 1.0, 'tides': 0, 'levels': {}, 'goal': 0, 'dreams': [], 'trips': [None, None, None, None]} dawns 36 stars 2279
+=== [15:45:57] 2. the wreck, the letter and the boat
+=== [15:46:16]   the wreck opened at 18 66
+=== [15:46:31]   tapped 'Repair the boat' at 550 2200
+  save repaired {'boatRepaired': True, 'bottleRead': True, 'visited': [], 'place': None} {'dives': 0, 'reached': 0, 'records': 0, 'pearls': [0, 0, 0, 0, 0, 0], 'planted': [0, 0, 0, 0, 0, 0], 'deepglow': 0.0, 'tank': 0.0, 'air': 1.0, 'tides': 0, 'levels': {}, 'goal': 0, 'dreams': [], 'trips': [None, None, None, None]} dawns 36 stars 2279
+=== [15:46:43] 3. the first ride, left in the middle and taken again
+=== [15:46:48]   tapped 'Set sail' at 550 2211
+  frames ride 0 median ms None p95 None
+=== [15:47:15]   process alive
+=== [15:49:18]   !!! missing: the Sleepsea after the ride
+  save arrived {'boatRepaired': True, 'bottleRead': True, 'visited': ['sleepsea'], 'place': 'sleepsea'} {'dives': 0, 'reached': 0, 'records': 0, 'pearls': [0, 0, 0, 0, 0, 0], 'planted': [0, 0, 0, 0, 0, 0], 'deepglow': 0.0, 'tank': 0.0, 'air': 1.0, 'tides': 0, 'levels': {}, 'goal': 0, 'dreams': [], 'trips': [None, None, None, None]} dawns 36 stars 2279
+=== [15:49:26]   memory sea-first:  TOTAL 175540 114148 30320 250 349776 80875 62735 14566
+=== [15:49:26] 4. the first dive
+=== [15:49:30]   (no 'Dive: ')
+  frames dive 0 median ms None p95 None
+=== [15:50:09]   memory dive:  TOTAL 166207 108048 32452 270 329208 79132 61016 14567
+  save dive1 {'boatRepaired': True, 'bottleRead': True, 'visited': ['sleepsea'], 'place': 'sleepsea'} {'dives': 0, 'reached': 0, 'records': 0, 'pearls': [0, 0, 0, 0, 0, 0], 'planted': [0, 0, 0, 0, 0, 0], 'deepglow': 0.0, 'tank': 0.0, 'air': 1.0, 'tides': 0, 'levels': {}, 'goal': 0, 'dreams': [], 'trips': [None, None, None, None]} dawns 36 stars 2279
+=== [15:50:27]   (no 'Plant the best')
+=== [15:50:31]   (no 'Lovely')
+=== [15:50:43]   (no 'Claim the reward')
+=== [15:50:48]   (no 'Claim the reward')
+=== [15:50:56] 5. killed in the middle of a dive
+=== [15:51:02]   tapped 'Dive: ' at 540 2093
+  save killed-in-dive {'boatRepaired': True, 'bottleRead': True, 'visited': ['sleepsea'], 'place': 'sleepsea'} {'dives': 1, 'reached': 0, 'records': 0, 'pearls': [1, 0, 0, 0, 0, 0], 'planted': [0, 0, 0, 0, 0, 0], 'deepglow': 0.0, 'tank': 0.0, 'air': 0.8688888833333315, 'tides': 0, 'levels': {}, 'goal': 0, 'dreams': [], 'trips': [None, None, None, None]} dawns 36 stars 2279
+=== [15:51:51]   process alive
+=== [15:52:15]   ok: still in the Sleepsea
+=== [15:52:15] 6. a new day in the middle of a dive
+=== [15:52:40]   tapped 'Dive: ' at 540 2093
+=== [15:52:48]   clock now Fri Jan 15 12:00:00 UTC 2027
+=== [15:53:30]   process alive
+  save new-day {'boatRepaired': True, 'bottleRead': True, 'visited': ['sleepsea'], 'place': None} {'dives': 2, 'reached': 0, 'records': 0, 'pearls': [1, 0, 0, 0, 0, 0], 'planted': [0, 0, 0, 0, 0, 0], 'deepglow': 0.0, 'tank': 0.0, 'air': 0.8519033333333302, 'tides': 0, 'levels': {}, 'goal': 0, 'dreams': [], 'trips': [None, None, None, None]} dawns 36 stars 2279
+=== [15:53:30] 7. every sheet
+=== [15:53:34]   (no 'Bell')
+=== [15:53:38]   (no 'Reef')
+=== [15:53:43]   (no 'Station')
+=== [15:53:48]   (no 'Finds')
+=== [15:53:53]   (no 'Rank')
+=== [15:53:58]   (no 'deepglow')
+=== [15:54:03]   tapped 'Islands' at 915 1959
+=== [15:54:17] summary
+1
