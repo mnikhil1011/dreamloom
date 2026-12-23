@@ -1,0 +1,162 @@
+=== [12:31:51] install
+Performing Streamed Install
+Success
+=== [12:32:01] 0. let the emulator settle
+=== [12:32:48] 1. first launch (cold)
+Starting: Intent { cmp=com.dreamloom.idle/.MainActivity }
+Status: ok
+LaunchState: COLD
+Activity: com.dreamloom.idle/.MainActivity
+TotalTime: 1965
+WaitTime: 1967
+Complete
+=== [12:33:09]   process alive
+=== [12:33:09] 2. new player: Luma's story, then her finger tutorial (up to 12 minutes)
+=== [12:33:15]   first screen after 6 s
+=== [12:33:46]   Luma: This is the Moon Well. Moonlight pools here every night. / Tap to continue / Hide Luma
+=== [12:33:55]   Luma: Tap it to draw a bucket. Moonlight is what dreams are made of. Also my snacks. / Tap the well! / Hid
+=== [12:34:03]   circle at 538 1106
+=== [12:34:08]   Luma: A loom spins moonlight into dreams. This one does flying dreams. / Tap to continue / Hide Luma
+=== [12:34:18]   Luma: Tap it to spin. Finished dreams stack up on the porch, all fluffy. / Give the loom a spin! / Hide Lu
+=== [12:34:26]   circle at 366 822
+=== [12:34:31]   Luma: Keep spinning! The Dream Post opens soon: spin 3 more dreams. / Close
+=== [12:34:47]   Luma: The Dream Post delivers dreams to sleeping houses. Every one pays dreamlight. / Tap to continue / Hi
+=== [12:34:56]   Luma: Tap it to send a round. No stamps needed. Moths can't lick stamps anyway. / Send a delivery! / Hide 
+=== [12:35:05]   circle at 702 694
+=== [12:35:09]   Luma: Draw, spin, send! Save a little dreamlight for your first upgrade. / Close
+=== [12:35:29]   circle at 534 782
+=== [12:35:33]   Luma: The looms are slowing you: upgrade them!
+=== [12:35:41]   circle at 156 1814
+=== [12:35:46]   Luma: New storey at Lv 10 · faster at Lv 10
+=== [12:36:04]   Luma: Helpers are coming! Keep the dreams flowing: earn 117 more dreamlight. / Close
+=== [12:36:27]   Luma: Helpers are coming! Keep the dreams flowing: earn 111 more dreamlight. / Close
+=== [12:40:53]   Dreamlight 13\n+1/s
+=== [12:46:06]   tapped 'Tab 3 of 5' at 540 2253
+=== [12:46:10]   tapped 'Hire' at 891 713
+=== [12:46:15]   tapped 'Tab 2 of 5' at 324 2253
+=== [12:46:22]   tapped 'Tab 1 of 5' at 108 2253
+=== [12:46:27]   Dreamlight 13\n+1/s
+=== [12:46:27] 3. rapid taps on one spot (40 taps, no delay)
+=== [12:46:37]   process alive
+=== [12:46:37] 3b. kill with Welcome back open, before Collect
+=== [12:48:07]   Dreamlight 13\n+1/s
+=== [12:48:27]   after reopen: Dreamlight 13\n+1/s
+=== [12:48:30]   (no 'Collect' on screen)
+=== [12:48:35]   Dreamlight 13\n+1/s
+=== [12:48:35] 4. every tab
+=== [12:48:41]   tapped 'Tab 1 of 5' at 108 2253
+=== [12:48:53]   tapped 'Tab 2 of 5' at 324 2253
+=== [12:49:01]   tapped 'Tab 3 of 5' at 540 2253
+=== [12:49:09]   tapped 'Tab 4 of 5' at 756 2253
+=== [12:49:17]   tapped 'Tab 5 of 5' at 972 2253
+=== [12:49:24]   tapped 'Tab 1 of 5' at 108 2253
+=== [12:49:27]   (no 'Journal' on screen)
+=== [12:49:41]   (no 'Friends' on screen)
+=== [12:49:52]   tapped 'Settings' at 1006 207
+=== [12:49:59] 4c. 1.5 UX: every sheet closes by X, tap outside, swipe down and Back
+=== [12:50:02]   tapped 'Tab 1 of 5' at 108 2253
+=== [12:50:21]   tapped 'Close' at 996 1035
+=== [12:50:25]   Journal closes by x
+=== [12:50:37]   Journal closes by outside
+=== [12:50:48]   Journal closes by swipe
+=== [12:51:00]   Journal closes by back
+=== [12:51:03]   tapped 'Friends' at 880 207
+=== [12:51:18]   tapped 'Close' at 996 1056
+=== [12:51:22]   Friends closes by x
+=== [12:51:25]   tapped 'Friends' at 880 207
+=== [12:51:35]   Friends closes by outside
+=== [12:51:38]   tapped 'Friends' at 880 207
+=== [12:51:48]   Friends closes by swipe
+=== [12:51:51]   tapped 'Friends' at 880 207
+=== [12:52:00]   Friends closes by back
+=== [12:52:03]   tapped 'Settings' at 1006 207
+=== [12:52:16]   tapped 'Close' at 996 381
+=== [12:52:22]   Settings closes by x
+=== [12:52:25]   tapped 'Settings' at 1006 207
+=== [12:52:34]   Settings closes by outside
+=== [12:52:37]   tapped 'Settings' at 1006 207
+=== [12:52:47]   Settings closes by swipe
+=== [12:52:50]   tapped 'Settings' at 1006 207
+=== [12:52:59]   Settings closes by back
+=== [12:53:02]   tapped 'Goals' at 1001 2096
+=== [12:53:16]   tapped 'Close' at 996 1896
+=== [12:53:21]   Goals closes by x
+=== [12:53:24]   tapped 'Goals' at 1001 2096
+=== [12:53:34]   Goals closes by outside
+=== [12:53:37]   tapped 'Goals' at 1001 2096
+=== [12:53:46]   Goals closes by swipe
+=== [12:53:50]   tapped 'Goals' at 1001 2096
+=== [12:53:59]   Goals closes by back
+=== [12:53:59] 4d. 1.5 UX: Back order
+=== [12:54:03]   tapped 'Tab 5 of 5' at 972 2253
+=== [12:54:22]   Back on the Town asks before leaving
+=== [12:54:27]   process alive
+=== [12:54:32]   tapped exactly 'Leave' at 799 1353
+=== [12:54:37]   left the game
+=== [12:54:53]   process alive
+=== [12:54:53] 4e. 1.5 UX: station card, then a closed chip stays closed after a kill
+=== [12:55:03]   hold, then Open card: the well's card opens
+=== [12:55:10]   tapped exactly 'Close' at 875 2096
+=== [12:55:40] 5. kill and reopen
+=== [12:55:54]   process alive
+=== [12:55:54] 6. home, background 75 s, return (welcome back needs helpers)
+=== [12:57:20]   process alive
+=== [12:57:20] 7. clock forward 3 hours while backgrounded
+Wed Dec 23 15:57:22 UTC 2026
+=== [12:57:37]   process alive
+=== [12:57:37] 8. clock back 6 hours while running
+Wed Dec 23 09:57:36 UTC 2026
+=== [12:57:49]   process alive
+=== [12:58:02]   process alive
+=== [12:58:02] 9. airplane mode
+=== [12:58:19]   process alive
+=== [12:58:22]   tapped 'Shop' at 972 2253
+=== [12:58:27]   (no 'Watch ad' on screen)
+=== [12:58:37]   process alive
+=== [12:58:39]   (no 'Restore purchases' on screen)
+=== [12:58:46]   process alive
+=== [12:58:48]   tapped 'Friends' at 880 207
+=== [12:58:55]   tapped 'Share' at 550 1534
+=== [12:59:00]   process alive
+=== [12:59:10] 10. rotation (app is portrait-locked)
+=== [12:59:19]   process alive
+=== [12:59:21] 11. font scale 1.6 and 2.0
+=== [12:59:31]   process alive
+=== [12:59:34]   tapped 'Shop' at 972 2253
+=== [12:59:45]   process alive
+=== [12:59:47]   tapped 'Tab 1 of 5' at 108 2253
+=== [12:59:58] 12. small screen 480x854 @ 240dpi (320 dp wide)
+=== [13:00:05]   process alive
+=== [13:00:07]   tapped 'Upgrades' at 144 770
+=== [13:00:13]   tapped 'Shop' at 432 770
+=== [13:00:19]   tapped 'Dawn' at 240 486
+=== [13:00:26] 14. low memory: trim-memory signals
+=== [13:00:29]   process alive
+=== [13:00:32] 15. process death in background, return from recents
+=== [13:00:34]   killed
+=== [13:00:47]   process alive
+=== [13:00:47] 16. monkey: 4000 random events, 30 ms apart
+Events injected: 4000
+:Sending rotation degree=0, persist=false
+:Dropped: keys=0 pointers=0 trackballs=0 flips=14 rotations=0
+## Network stats: elapsed time=64413ms (0ms mobile, 0ms wifi, 64413ms not connected)
+// Monkey finished
+=== [13:02:01]   process alive
+=== [13:02:01] 17. second monkey with seed 7, faster
+Events injected: 3000
+:Sending rotation degree=0, persist=false
+:Dropped: keys=0 pointers=0 trackballs=0 flips=5 rotations=0
+## Network stats: elapsed time=44585ms (0ms mobile, 0ms wifi, 44585ms not connected)
+// Monkey finished
+=== [13:02:55]   process alive
+=== [13:02:55] 18. save file
+run-as: package not debuggable: com.dreamloom.idle
+=== [13:02:56] 19. tablet 1600x2560 @ 320dpi
+=== [13:03:04]   process alive
+               total        used        free      shared  buff/cache   available
+Mem:           15983        5790        1070          50        9517       10192
+Swap:           3071           0        3071
+=== [13:03:06]   (no 'Tab 1 of 5' on screen)
+=== [13:03:15]   process alive
+=== [13:03:18] summary
+0
