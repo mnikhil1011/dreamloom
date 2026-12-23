@@ -135,7 +135,7 @@ Reviewed `MinigameRules` (build and upgrade, plays and recharge, clock moved bac
 - **Android 8, second run** (main @ 021c93b with PRs #30 to #35): Goals also closes by swipe; Leave quits the game; a long press on the Moon Well opens its card; a closed goal chip stays closed after the app is killed. The X, outside, swipe and Back checks on Settings could not be read in this run (finding 43); they passed in the first.
 - **Third run, Android 8 and 14** (main @ 1a8ef2e with all eight fixes): no crashes. Journal, Friends, Settings and Goals each close by X, tap outside, swipe down and Back on both versions; Back from Shop returns to Town, Back on Town asks, Leave quits. A long press on a hand-worked building now works it and offers "Open card" (new design); the script did not press that button in this run, so the card and the closed chip after a kill were not re-checked. A fourth run covers them.
 - **Fourth run, Android 8 and 14** (main @ 9833783 with PRs #34, #36 and #37): 0 problems, 0 crash lines. All 16 close checks pass on both; holding the Moon Well and pressing "Open card" opens its card, which now reads "Draws 1.5 moonlight/s" and "+0.3 moonlight/s"; a closed goal chip stays closed after a kill.
-- **Merged:** PRs #30 to #37. **Open:** #21 (intro picture drift, checks green) and finding 45 (no fix yet).
+- **Merged:** PRs #30 to #37, and #21 from an earlier round. **Open:** finding 45 (no fix yet).
 - **To check in the 1.5 playtest:** findings 36 to 45, sound and frame rate, and 30 minutes on a real Android 14 phone (finding 35).
 
 ### Test coverage added
