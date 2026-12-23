@@ -1,0 +1,40 @@
+=== [12:32:53] 1. install 1.4.1 and play for 5 minutes
+Performing Streamed Install
+Success
+  save {'adDay': 20810, 'autoBuyTimer': 0.0, 'boostEndMs': 0, 'cards': 0, 'chestLastDay': -1, 'chestStreak': 0, 'claimedAchievements': 0, 'collection': 0, 'commissionNextMs': 0, 'commissionSeq': 0, 'commissions': 0, 'companions': 5, 'dawnCount': 0, 'dreamlight': 16.65, 'event': None, 'freeStarAdsToday': 0, 'globalUpgrades': 0, 'goldenLoom': False, 'grantedTokens': 0, 'highTideCycle': -1, 'hintsSeen': 4, 'installMs': 1798029183733, 'invite': 7, 'jarPoints': 0, 'jarStars': 0, 'lastDawnMs': 1798029183733, 'lastSeenMs': 1798029563327, 'looms': 8, 'lucid': 3, 'minigames': 0, 'missions': 4, 'moments': 3, 'moonstones': 0, 'nightmareAdsToday': 0, 'nightmareCount': 0, 'nightmareLeft': 0.0, 'nightmareTimer': 90.0, 'offlineCapLevel': 0, 'porch': 78.0, 'rareMeter': 0.0, 'rareNextAt': 0.0, 'removeAds': False, 'research': 4, 'runEarned': 22.0, 'schemaVersion': 3, 'seenLessons': 0, 'settings': 6, 'shards': 0, 'skills': 0, 'stars': 0, 'starterPackBought': False, 'starterPackDeadlineMs': None, 'stations': 10, 'stats': 31, 'totalEarned': 22.0, 'town': 0, 'tutorialStep': 4, 'unlocked': 3}
+=== [12:39:26] 2. install 1.5 over it
+Performing Streamed Install
+Success
+    versionCode=10500 minSdk=24 targetSdk=36
+    versionName=1.5
+Status: ok
+TotalTime: 2214
+WaitTime: 2221
+=== [12:39:46]   process alive
+  save {'adDay': 20810, 'autoBuyTimer': 0.0, 'boostEndMs': 0, 'cards': 0, 'chestGraceWeek': -1, 'chestLastDay': -1, 'chestStreak': 0, 'claimedAchievements': 0, 'collection': 0, 'commissionNextMs': 0, 'commissionSeq': 0, 'commissions': 0, 'companions': 5, 'dawnCount': 0, 'dreamlight': 16.65, 'event': None, 'freeStarAdsToday': 0, 'globalUpgrades': 0, 'goldenLoom': False, 'grantedTokens': 0, 'highTideCycle': -1, 'hintsSeen': 4, 'installMs': 1798029183733, 'invite': 7, 'jarPoints': 0, 'jarStars': 0, 'lastDawnMs': 1798029183733, 'lastSeenMs': 1798029634940, 'looms': 8, 'lucid': 3, 'minigames': 0, 'missions': 6, 'moments': 3, 'moonRanks': 0, 'moonstones': 0, 'nightmareAdsToday': 0, 'nightmareCount': 0, 'nightmareLeft': 0.0, 'nightmareTimer': 90.0, 'nudgeTimes': 0, 'offlineCapLevel': 0, 'porch': 78.0, 'rareMeter': 0.0, 'rareNextAt': 0.0, 'removeAds': False, 'research': 4, 'runEarned': 22.0, 'schemaVersion': 3, 'seenLessons': 0, 'settings': 17, 'shards': 0, 'skills': 0, 'stars': 0, 'starterPackBought': False, 'starterPackDeadlineMs': None, 'stations': 10, 'stats': 37, 'totalEarned': 22.0, 'town': 0, 'tutorialStep': 4, 'unlocked': 3}
+=== [12:40:38] 3. ten cold starts (the first 1.5 builds froze here)
+=== [12:40:44]   start 1: window 1510 ms, town seen: yes after 3 s
+=== [12:40:51]   start 2: window 1658 ms, town seen: yes after 4 s
+=== [12:40:58]   start 3: window 1782 ms, town seen: yes after 4 s
+=== [12:41:09]   start 4: window 1620 ms, town seen: yes after 8 s
+=== [12:41:21]   start 5: window 1495 ms, town seen: yes after 9 s
+=== [12:41:32]   start 6: window 2076 ms, town seen: yes after 7 s
+=== [12:41:42]   start 7: window 1341 ms, town seen: yes after 7 s
+=== [12:41:53]   start 8: window 1475 ms, town seen: yes after 8 s
+=== [12:42:03]   start 9: window 1603 ms, town seen: yes after 7 s
+=== [12:42:15]   start 10: window 1611 ms, town seen: yes after 9 s
+=== [12:42:15] 4. sound and frames, measured on a software-drawn emulator
+12-23 12:40:51:994 AudioHardening background playback would be muted for com.dreamloom.idle (10216), level: full
+12-23 12:40:51:994 AudioHardening background playback would be muted for com.dreamloom.idle (10216), level: full
+12-23 12:40:51:994 AudioHardening background playback would be muted for com.dreamloom.idle (10216), level: full
+12-23 12:40:58:274 AudioHardening background playback would be muted for com.dreamloom.idle (10216), level: partial
+12-23 12:40:58:275 AudioHardening background playback would be muted for com.dreamloom.idle (10216), level: partial
+12-23 12:40:58:275 AudioHardening background playback would be muted for com.dreamloom.idle (10216), level: partial
+12-23 12:40:58:276 AudioHardening background playback would be muted for com.dreamloom.idle (10216), level: partial
+12-23 12:40:58:276 AudioHardening background playback would be muted for com.dreamloom.idle (10216), level: partial
+12-23 12:40:58:276 AudioHardening background playback would be muted for com.dreamloom.idle (10216), level: partial
+12-23 12:40:58:398 AudioHardening background playback would be muted for com.dreamloom.idle (10216), level: full
+=== [12:42:15]   layer: RequestedLayerState{6f3cbe1 SurfaceView[com.dreamloom.idle/com.dreamloom.idle.MainActivity](BLAST)#513 parentId=512}
+  frames 0 median ms None p95 None
+        TOTAL   210618   148688    34060      244   383968    87445    73667     9686
+=== [12:42:19] summary
