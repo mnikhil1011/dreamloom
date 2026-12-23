@@ -1,0 +1,88 @@
+=== [09:11:03] install
+Performing Streamed Install
+Success
+=== [09:11:11] 0. let the emulator settle
+=== [09:11:57] 1. first launch (cold)
+Starting: Intent { cmp=com.dreamloom.idle/.MainActivity }
+Status: ok
+Activity: com.dreamloom.idle/.MainActivity
+ThisTime: 860
+TotalTime: 860
+WaitTime: 874
+Complete
+=== [09:12:11]   process alive
+=== [09:12:11] 2. new player: Luma's story, then her finger tutorial (up to 12 minutes)
+=== [09:12:14]   first screen after 3 s
+=== [09:12:34]   Luma: This is the Moon Well. Moonlight pools here every night. / Tap to continue / Hide Luma
+=== [09:12:39]   Luma: Tap it to draw a bucket. Moonlight is what dreams are made of. Also my snacks. / Tap the well! / Hid
+=== [09:12:42]   circle at 496 1036
+=== [09:12:44]   Luma: A loom spins moonlight into dreams. This one does flying dreams. / Tap to continue / Hide Luma
+=== [09:12:49]   Luma: Tap it to spin. Finished dreams stack up on the porch, all fluffy. / Give the loom a spin! / Hide Lu
+=== [09:12:52]   circle at 322 742
+=== [09:12:54]   Luma: Keep spinning! The Dream Post opens soon: spin 3 more dreams. / Close
+=== [09:13:05]   Luma: The Dream Post delivers dreams to sleeping houses. Every one pays dreamlight. / Tap to continue / Hi
+=== [09:13:09]   Luma: Tap it to send a round. No stamps needed. Moths can't lick stamps anyway. / Send a delivery! / Hide 
+=== [09:13:12]   circle at 650 610
+=== [09:13:14]   Luma: Draw, spin, send! Save a little dreamlight for your first upgrade. / Close
+=== [09:13:33]   Luma: Watch it grow: bigger wheels, extra floors. It's like a haircut, but for houses. / Tap the arrow bad
+=== [09:13:36]   circle at 560 776
+=== [09:13:39]   Luma: The looms are slowing you: upgrade them!
+=== [09:13:42]   circle at 156 1746
+=== [09:13:44]   Luma: New storey at Lv 10 · faster at Lv 10
+=== [09:13:59]   Luma: Helpers are coming! Keep the dreams flowing: earn 117 more dreamlight. / Close
+=== [09:14:13]   Luma: Helpers are coming! Keep the dreams flowing: earn 111 more dreamlight. / Close
+=== [09:16:08]   tapped 'Tab 3 of 5' at 540 2190
+=== [09:16:12]   tapped 'Hire' at 891 648
+=== [09:16:16]   tapped 'Tab 2 of 5' at 324 2190
+=== [09:16:21]   tapped 'Tab 1 of 5' at 108 2190
+=== [09:16:24]   Dreamlight 13\n+1/s
+=== [09:16:24] 4c. 1.5 UX: every sheet closes by X, tap outside, swipe down and Back
+=== [09:16:26]   tapped 'Tab 1 of 5' at 108 2190
+=== [09:16:30]   tapped 'Journal' at 754 142
+=== [09:16:36]   tapped 'Close' at 996 972
+=== [09:16:39]   Journal closes by x
+=== [09:16:42]   tapped 'Journal' at 754 142
+=== [09:16:47]   Journal closes by outside
+=== [09:16:51]   tapped 'Journal' at 754 142
+=== [09:16:57]   Journal closes by swipe
+=== [09:17:00]   tapped 'Journal' at 754 142
+=== [09:17:06]   Journal closes by back
+=== [09:17:08]   tapped 'Friends' at 880 142
+=== [09:17:14]   tapped 'Close' at 996 985
+=== [09:17:17]   Friends closes by x
+=== [09:17:18]   tapped 'Friends' at 880 142
+=== [09:17:24]   Friends closes by outside
+=== [09:17:26]   tapped 'Friends' at 880 142
+=== [09:17:32]   Friends closes by swipe
+=== [09:17:33]   tapped 'Friends' at 880 142
+=== [09:17:39]   Friends closes by back
+=== [09:17:40]   tapped 'Settings' at 1006 142
+=== [09:17:46]   tapped 'Close' at 996 425
+=== [09:17:49]   Settings closes by x
+=== [09:17:51]   tapped 'Settings' at 1006 142
+=== [09:17:57]   Settings closes by outside
+=== [09:17:58]   tapped 'Settings' at 1006 142
+=== [09:18:04]   Settings closes by swipe
+=== [09:18:06]   tapped 'Settings' at 1006 142
+=== [09:18:12]   Settings closes by back
+=== [09:18:13]   tapped 'Goals' at 1001 2033
+=== [09:18:20]   tapped 'Close' at 996 1833
+=== [09:18:23]   Goals closes by x
+=== [09:18:24]   tapped 'Goals' at 1001 2033
+=== [09:18:30]   Goals closes by outside
+=== [09:18:32]   tapped 'Goals' at 1001 2033
+=== [09:18:38]   Goals closes by swipe
+=== [09:18:40]   tapped 'Goals' at 1001 2033
+=== [09:18:46]   Goals closes by back
+=== [09:18:46] 4d. 1.5 UX: Back order
+=== [09:18:47]   tapped 'Tab 5 of 5' at 972 2190
+=== [09:18:57]   Back on the Town asks before leaving
+=== [09:19:00]   process alive
+=== [09:19:03]   tapped exactly 'Leave' at 799 1289
+=== [09:19:07]   left the game
+=== [09:19:18]   process alive
+=== [09:19:18] 4e. 1.5 UX: station card, then a closed chip stays closed after a kill
+=== [09:19:25]   !!! no card after a long press
+=== [09:19:30]   tapped exactly 'Close' at 896 1001
+=== [09:19:49] summary
+0

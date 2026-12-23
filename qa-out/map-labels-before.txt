@@ -1,0 +1,6 @@
+'Leave Dreamloom?' [158,938][959,1064] false
+'Close' [833,938][959,1064] true
+'Your town is saved. Keepers and helpers go on working while you are away.' [158,1079][922,1190] false
+'Stay' [531,1226][666,1352] true
+'Leave' [687,1226][912,1352] true
+'Dismiss' [0,0][1080,2274] true
