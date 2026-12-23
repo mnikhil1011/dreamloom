@@ -115,6 +115,9 @@ class IslandRideState extends ConsumerState<IslandRide>
   @override
   void dispose() {
     _ticker.dispose();
+    // Seen once, and big: the memory goes back.
+    IslandPic.evict(_script.guide);
+    IslandPic.evict(_script.vehicle);
     super.dispose();
   }
 

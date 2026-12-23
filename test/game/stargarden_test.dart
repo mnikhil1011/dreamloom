@@ -163,6 +163,29 @@ void main() {
     });
   });
 
+  test('a clock set back a month: crosses and runs take their own time', () {
+    const month = 30 * 1440;
+    var g = game(
+      (s) => s.copyWith(
+        crosses: [
+          GardenCross(
+            a: 0,
+            b: 12,
+            startMs: at(month).millisecondsSinceEpoch,
+            seconds: 600,
+          ),
+          null,
+          null,
+        ],
+        run: GardenRun(at(month).millisecondsSinceEpoch, 60),
+      ),
+    );
+    g = GardenRules.advance(g, t0);
+    expect(GardenRules.crossDone(of(g), 0, at(9)), isFalse);
+    expect(GardenRules.crossDone(of(g), 0, at(10)), isTrue);
+    expect(GardenRules.runBack(of(g), at(60)), isTrue);
+  });
+
   group('gardeners', () {
     GameState tended({int barn = 0}) => game(
       (s) => s.copyWith(

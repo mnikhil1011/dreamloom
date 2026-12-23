@@ -141,7 +141,7 @@ abstract final class GardenRules {
   static GameState advance(GameState g, DateTime now) {
     if (!open(g)) return g;
     if (of(g).startedMs == 0) return start(g, now);
-    final s = of(g);
+    final s = _clockBack(of(g), now.millisecondsSinceEpoch);
     final ms = now.millisecondsSinceEpoch;
     final cap = barnCap(s);
     List<GardenPlot>? next;
@@ -168,9 +168,27 @@ abstract final class GardenRules {
       }
       if (q != null) (next ??= [...s.plots])[i] = q;
     }
-    return next == null
-        ? g
-        : _with(g, s.copyWith(plots: List.unmodifiable(next)));
+    if (next != null) {
+      return _with(g, s.copyWith(plots: List.unmodifiable(next)));
+    }
+    return identical(s, of(g)) ? g : _with(g, s);
+  }
+
+  /// A cross or a run that would start later than now starts now, so it
+  /// never takes longer than its own length.
+  static GardenState _clockBack(GardenState s, int ms) {
+    final run = s.run;
+    final late = run != null && run.startMs > ms;
+    if (!late && !s.crosses.any((c) => c != null && c.startMs > ms)) return s;
+    return s.copyWith(
+      run: late ? GardenRun(ms, run.minutes) : null,
+      crosses: List.unmodifiable([
+        for (final c in s.crosses)
+          c != null && c.startMs > ms
+              ? GardenCross(a: c.a, b: c.b, startMs: ms, seconds: c.seconds)
+              : c,
+      ]),
+    );
   }
 
   // -------------------------------------------------- planting, harvest
