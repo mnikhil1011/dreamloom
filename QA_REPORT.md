@@ -57,14 +57,19 @@ Baseline (main @ 2c6173c): format, analyze and all 353 tests green.
 | 43 | Medium | 1.5 settings / accessibility | With Settings open the sheet was rebuilt on every tick and its volume sliders sent 10 screen-reader updates a second. Android's own accessibility reader timed out. | Fixed, PR #37 |
 | 44 | Medium | Settings (all versions) | A switch that is on had no visible knob (gold on gold). | Fixed, PR #36 |
 | 45 | Low | 1.5 map | On a short screen (320 x 570 dp), and after a full card closes, the "off this way" arrows also point at buildings that are already in view. | Fixed by the builder (01e5d46) |
-| 46 | Medium | 1.5 weekly chest | "Level up helpers 2 times with cards" is still set once every card is maxed (77 of 200 simulated weeks). It can't be done, so the chest's last step can't be reached. | Fixed, PR #38 |
-| 47 | Low | 1.5 rare dreams | Long dream names are cut at 2x text on a 320 dp phone. | Fixed, PR #39 |
-| 48 | Medium | 1.5 notifications | The alarms are inexact and wait for the phone to wake, so one planned for 21:30 can show at 01:00 despite "never at night". | Fixed, PR #40 |
-| 49 | Medium | Harbour City | The tide gauge (and its own "Collect" button at high tide) covers part of "Collect" on Welcome back and the corner of an open station card. | Fixed on `qa/fix-tide-over-collect` |
-| 50 | Medium | 1.5 events | A closed event chip is remembered by the event's name. Events repeat now, so closing one Lantern Festival's chip hides it for all later ones. | Fixed on `qa/fix-event-chip-stays-closed` |
+| 46 | Medium | 1.5 weekly chest | "Level up helpers 2 times with cards" is still set once every card is maxed (77 of 200 simulated weeks). It can't be done, so the chest's last step can't be reached. | Fixed, PR #38, merged |
+| 47 | Low | 1.5 rare dreams | Long dream names are cut at 2x text on a 320 dp phone. | Fixed, PR #39, merged |
+| 48 | Medium | 1.5 notifications | The alarms are inexact and wait for the phone to wake, so one planned for 21:30 can show at 01:00 despite "never at night". | Fixed, PR #40, merged |
+| 49 | Medium | Harbour City | The tide gauge (and its own "Collect" button at high tide) covers part of "Collect" on Welcome back and the corner of an open station card. | Fixed, PR #42, merged |
+| 50 | Medium | 1.5 events | A closed event chip is remembered by the event's name. Events repeat now, so closing one Lantern Festival's chip hides it for all later ones. | Fixed, PR #43, merged |
 | 51 | Balance | 1.5 weekly chest | Late players rarely finish it: 3 whole chests in 13 weeks (active simulation), 4 (casual). Missed most: 3 Dawns (5 of 7 weeks set, both players), the next loom level step (4 of 6, 5 of 6), 1,500 hand spins (2 of 3, 3 of 3; the simulated player barely spins by hand late), 15 helpers hired (3 of 4, 1 of 4). | Reported to builder |
 | 52 | Balance | 1.5 Moon Tree | The tree is full on day 66 for the active simulation (plan: about day 50) and not by day 90 for the casual one, so the first Moonlit rank comes on day 67, or never. The simulator buys the cheapest skill first; filling one branch first opens its ranks sooner. | Reported to builder |
 | 53 | To watch | Android 8 emulator | Two crashes with a late town, in the emulator's own graphics driver (`libEGL_emulation`, deleting textures), soon after launch. Not seen on Android 14, and not looked into further (the builder has the launch freeze). | Reported to builder |
+| 54 | Medium | Dawn tab | Late in the game it shows raw numbers: "+1407819865511 moonstones", "New bonus: +27141066877836%". Also in the question before Dawn and on the Moon Gate's card. | Fixed, PR #44 |
+| 55 | Medium | 1.5 goals | "Spin looms by hand" (daily and weekly) counts only hand taps, and a building with a keeper takes none. With keepers everywhere the goal can't move until the next Dawn. | Design choice: reported to builder |
+| 56 | Medium | First minutes | "Loom helpers in 1m 14s" never counts down before the first keepers, because the time comes from the hand-worked rate. | Fixed on `qa/fix-unlock-time-by-hand` |
+| 57 | Low | First minutes | The top bar shows "+1/s" while nothing earns unless the player taps (1.4.1 said "Tap for up to 1/s"). | Reported to builder |
+| 58 | Medium | Launch | The town is empty at first and buildings pop in one by one, with nothing to say it is loading: still incomplete about 8 s after opening on the Android 14 and 16 emulators. The 1.5 plan (U8) asked for a progress bar. | Reported to builder |
 | 9 | Info | Cheats | Moving the clock forward (or back, then forward) credits up to the offline cap, and boosts end by wall-clock time. Usual for offline idle games; chest is protected against going backwards. | Accepted |
 
 ### Checked and fine
@@ -152,6 +157,24 @@ Reviewed `MinigameRules` (build and upgrade, plays and recharge, clock moved bac
 - **Notifications on Android 14** (with the fix for 48): the question comes after Welcome back, then Android's own prompt; all three switches turn on. Alarms made late on purpose showed nothing at 01:00 and both notifications by 14:00; a tap opens the game and clears them.
 - **Simulation (90 days):** all rare dreams by day 29 (active) and 51 (casual); findings 51 and 52.
 - **Small, not fixed:** if an unfinished event is only paid when the next one has begun (11 days or more away), its last goals pay out without a message.
+
+### Playtest of Test build 1.5 (23 Dec, 9a7fbd4, the published APK)
+**Verdict: good to go on, no blockers found. Fix 54, 56 and 58 before a store release, and play it on a real phone first.**
+- **Launch:** 30 of 30 cold starts opened (ten each on Android 8, 14 and 16). The launch freeze is gone.
+- **Update over 1.4.1:** a save about 5 minutes old was kept on all three versions (dreamlight, levels, unlocks, tutorial step).
+- **New player on Android 8, 14 and 16:** story and tutorial play through. Journal, Friends, Settings and Goals close by X, tap outside, swipe and Back (48 of 48). Kill and reopen, clock changes, airplane mode, font 2.0, a small screen, low memory and 7,000 random taps on each: no crash or freeze of the game. On Android 14 the second random-tap run stopped at 2,904 of 3,000 when an Android system app stopped responding.
+- **Pacing (scripted first game):** first helper 1:40, Postmaster 4:41, 6 looms 19:11, first Dawn 74:56, longest gap 4:25.
+- **Text:** all 1,663 lines are in the translation file, the English is unchanged, and no line is missing a value.
+- **Late town (83 Dawns, main before the freeze fix plus QA's fixes):** no crash on Android 8 this time (finding 53). Missions, weekly chest, rare dreams, Moon Tree and Dawn rank were seen on Android 14.
+- **Not tested:** frame rate, sound and animation feel (emulators draw in software); the event screens and buying a Moonlit rank on a device (tests only); a long 1.4.1 save updated on a device by the published APK.
+- **Script mistake:** after the first upgrade the scripted player left the well dry, so the device runs didn't get past the first few minutes of progress.
+
+**Top 5 suggestions**
+1. Show the town as loading: a progress bar until the buildings are drawn (58).
+2. Make early numbers honest: no "+1/s" until something earns by itself (57), no frozen countdown (56).
+3. Fix "Spin looms by hand": skip it when everything has a keeper, or let taps help a keeper (55).
+4. Make the weekly chest reachable late: fewer Dawns and an easier loom level step (51).
+5. Speed up the end of the Moon Tree, so the endless ranks start near day 50 as planned (52).
 
 ### Test coverage added
 - #6: randomized engine invariants (5 seeds × 3,000 random actions incl.
