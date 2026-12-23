@@ -20,6 +20,10 @@ tap_label() { # tap the first element whose text/desc contains $1 (fresh dump)
   adb pull /sdcard/ui.xml "$OUT/cur.xml" >/dev/null 2>&1
   local xy; xy=$(python3 tool/qa/ui.py "$OUT/cur.xml" "$1") || { log "  (no '$1' on screen)"; return 1; }
   adb shell input tap $xy; log "  tapped '$1' at $xy"; }
+tap_exact() { # as tap_label, but the whole label must match
+  adb shell uiautomator dump /sdcard/ui.xml >/dev/null 2>&1; adb pull /sdcard/ui.xml "$OUT/cur.xml" >/dev/null 2>&1
+  local xy; xy=$(python3 tool/qa/ui.py "$OUT/cur.xml" "$1" --exact) || { log "  !!! no '$1' button on screen"; return 1; }
+  adb shell input tap $xy; log "  tapped exactly '$1' at $xy"; }
 dismiss() { # close "X isn't responding" and other system dialogs
   for _ in 1 2 3; do
     adb shell uiautomator dump /sdcard/ui.xml >/dev/null 2>&1
@@ -73,7 +77,7 @@ for i in $(seq 1 10); do
   adb shell input tap $((W / 2)) $((H / 2)); sleep 2
 done
 has 'Story, part' && log "  !!! still on the story after 10 taps"
-rings=""; last=""; loom=""; quiet=0; end=$(( $(date +%s) + 720 )); n=0
+rings=""; last=""; loom=""; quiet=0; end=$(( $(date +%s) + ${TUTORIAL_S:-720} )); n=0
 while [ "$(date +%s)" -lt "$end" ]; do
   dump; n=$((n+1))
   # A tap opened a sheet by accident: close it and carry on.
@@ -110,6 +114,7 @@ tap_label "Hire" || tap_label "Train" || true; sleep 1; shot keepers
 tap_label "Tab 2 of 5" || true; sleep 2; shot upgrades
 tap_label "Tab 1 of 5" || true; sleep 2; log "  $(dreamlight)"
 
+if [ -z "${UX_ONLY:-}" ]; then
 log "3. rapid taps on one spot (40 taps, no delay)"
 xy=${loom:-"$((W / 2)) $((H / 2))"}
 for i in $(seq 1 40); do adb shell input tap $xy & done; wait; sleep 2; shot rapid-taps; alive
@@ -124,6 +129,7 @@ for i in 1 2 3 4 5; do dismiss; tap_label "Tab $i of 5" || true; sleep 1.5; shot
 tap_label "Tab 1 of 5" || true
 for d in Journal Friends Settings; do tap_label "$d" || true; sleep 1.5; shot "sheet-$d"; adb shell input keyevent KEYCODE_BACK; sleep 1; done
 
+fi
 log "4c. 1.5 UX: every sheet closes by X, tap outside, swipe down and Back"
 open_sheet() { dump; has 'Scrim' || has 'Dismiss'; }
 tap_label "Tab 1 of 5" || true; sleep 1
@@ -135,7 +141,8 @@ for d in Journal Friends Settings Goals; do
     case $how in
       x) tap_label "Close" >/dev/null || log "  !!! $d has no Close";;
       outside) adb shell input tap $((W / 2)) $((H / 20));;
-      swipe) adb shell input swipe $((W / 2)) $((H / 2)) $((W / 2)) $((H * 92 / 100)) 180;;
+      swipe) y=$(python3 tool/qa/ui.py "$OUT/cur.xml" Close | cut -d' ' -f2); # from the sheet's own title
+        adb shell input swipe $((W / 3)) $y $((W / 3)) $((H * 97 / 100)) 150;;
       back) adb shell input keyevent KEYCODE_BACK;;
     esac
     sleep 1.5
@@ -150,17 +157,20 @@ dump; has 'Leave Dreamloom' && log "  Back on the Town asks before leaving" || l
 adb shell input keyevent KEYCODE_BACK; sleep 1.5; dump
 has 'Leave Dreamloom' && log "  !!! Back does not close the leave question"
 alive
-adb shell input keyevent KEYCODE_BACK; sleep 1.5; tap_label "Leave" ; sleep 2; dump
-grep -q "package=\"$PKG\"" "$OUT/cur.xml" && log "  (still in the game after Leave)" || log "  left the game"
+adb shell input keyevent KEYCODE_BACK; sleep 1.5; tap_exact "Leave"; sleep 3; dump
+grep -q "package=\"$PKG\"" "$OUT/cur.xml" && log "  !!! still in the game after Leave" || log "  left the game"
 launch 6; dismiss; shot ux-after-leave; alive
 log "4e. 1.5 UX: station card, then a closed chip stays closed after a kill"
-adb shell input swipe $((W / 2)) $((H / 2)) $((W / 2 + 1)) $((H / 2)) 900; sleep 1.5; shot ux-long-press
+# The Moon Well: the middle of the map, a little above the screen's.
+adb shell input swipe $((W / 2)) $((H * 46 / 100)) $((W / 2 + 1)) $((H * 46 / 100)) 900; sleep 1.5; shot ux-long-press
+dump; has 'Moon Well' && log "  a long press opens the well's card" || log "  !!! no card after a long press"
 adb shell input keyevent KEYCODE_BACK; sleep 1
 dump; python3 tool/qa/ui.py "$OUT/cur.xml" x --all > "$OUT/map-labels-before.txt" || true
-tap_label "Close" || true; sleep 1; shot ux-chip-closed
+tap_exact "Close" || true; sleep 1; shot ux-chip-closed
 adb shell am force-stop $PKG; sleep 1; launch 8; dismiss; dump; shot ux-chip-after-restart
 python3 tool/qa/ui.py "$OUT/cur.xml" x --all > "$OUT/map-labels-after.txt" || true
 
+if [ -z "${UX_ONLY:-}" ]; then
 log "5. kill and reopen"
 adb shell am force-stop $PKG; sleep 1; launch 8; shot reopen-after-kill; alive
 
@@ -248,6 +258,9 @@ sleep 5
 if timeout 20 adb shell true 2>/dev/null; then alive; adb shell wm size reset; adb shell wm density reset
 else log "  !!! THE EMULATOR DIED drawing the town at tablet size"; free -m | tee -a "$OUT/steps.txt"; fi
 
+fi
+adb logcat -d -v time > "$OUT/logcat.txt" 2>&1
+adb logcat -d -b crash > "$OUT/logcat-crash.txt" 2>&1 || true
 log "summary"
 grep -E "FATAL EXCEPTION|ANR in|E/flutter|E/AndroidRuntime|Unhandled Exception|Application Not Responding" "$OUT/logcat.txt" | head -50 | tee "$OUT/problems.txt"
 grep -c "" "$OUT/logcat-crash.txt" | tee -a "$OUT/steps.txt"

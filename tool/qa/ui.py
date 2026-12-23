@@ -8,6 +8,8 @@ import xml.etree.ElementTree as ET
 
 path, needle = sys.argv[1], sys.argv[2].lower()
 show_all = '--all' in sys.argv
+# --exact: the whole label, not a part of it ("Leave", not "Leave Dreamloom?").
+exact = '--exact' in sys.argv
 # --right: tap near the right edge (the button of a merged list row).
 right = '--right' in sys.argv
 root = ET.parse(path).getroot()
@@ -18,7 +20,7 @@ for node in root.iter('node'):
         if label.strip():
             print(repr(label.strip()), node.get('bounds'), node.get('clickable'))
         continue
-    if needle in label.lower():
+    if (label.strip().lower() == needle) if exact else (needle in label.lower()):
         m = re.findall(r'\d+', node.get('bounds'))
         x1, y1, x2, y2 = map(int, m)
         print(x2 - 100 if right else (x1 + x2) // 2, (y1 + y2) // 2)
