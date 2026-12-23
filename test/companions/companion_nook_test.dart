@@ -247,6 +247,34 @@ void main() {
       expect(find.text('In slot 1'), findsOneWidget);
     });
 
+    testWidgets('a swap can be undone for five seconds', (tester) async {
+      Future<MiniHarness> swap() async {
+        final h = await openDetail(
+          tester,
+          nook(levels: {'boo_hum': 1, 'sheetling': 1}, active: ['boo_hum']),
+          'sheetling',
+        );
+        await reach(tester, 'companion-slot-1');
+        await tester.tap(find.byKey(const Key('companion-slot-1')));
+        await frames(tester, n: 2);
+        expect(h.game.companions.active, ['sheetling']);
+        return h;
+      }
+
+      final h = await swap();
+      await reach(tester, 'companion-undo');
+      await tester.tap(find.byKey(const Key('companion-undo')));
+      await frames(tester, n: 2);
+      expect(h.game.companions.active, ['boo_hum']);
+      expect(find.byKey(const Key('companion-undo')), findsNothing);
+      await tester.tap(find.byKey(const Key('companion-slot-1')));
+      await frames(tester, n: 2);
+      await tester.pump(const Duration(seconds: 5));
+      await frames(tester, n: 2);
+      expect(find.byKey(const Key('companion-undo')), findsNothing);
+      expect(h.game.companions.active, ['sheetling']);
+    });
+
     testWidgets('slot 2 is locked without the Moon Tree node', (tester) async {
       final h = await openDetail(
         tester,

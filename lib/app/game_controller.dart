@@ -899,6 +899,18 @@ class GameController extends Notifier<AppModel> {
     unawaited(_save());
   }
 
+  /// Puts back the companions that walked before a swap (Undo).
+  void restoreActiveCompanions(List<String> before) {
+    var changed = false;
+    for (final (i, id) in before.indexed) {
+      changed =
+          _apply((g) => Engine.setActiveCompanion(g, id, slot: i)) || changed;
+    }
+    if (!changed) return;
+    _feedback(Sfx.tap);
+    unawaited(_save());
+  }
+
   void feedCompanion(String id) {
     if (!_apply((g) => Engine.feedCompanion(g, id))) return;
     _feedback(Sfx.buy);

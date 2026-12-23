@@ -563,7 +563,14 @@ class CompanionDetailSheet extends ConsumerWidget {
             key: Key('companion-slot-${i + 1}'),
             onPressed: !owned || locked || here
                 ? null
-                : () => c.setActiveCompanion(id, slot: i),
+                : () {
+                    final before = List.of(comp.active);
+                    c.setActiveCompanion(id, slot: i);
+                    // Only a swap can be undone; a free slot loses nothing.
+                    if (before.length > i) {
+                      ref.read(_swapUndoProvider.notifier).offer(before);
+                    }
+                  },
             icon: Icon(
               locked
                   ? Icons.lock_rounded
@@ -751,6 +758,7 @@ class CompanionDetailSheet extends ConsumerWidget {
                       style: baloo(14, color: Palette.textDim),
                     ),
                   ),
+                const _SwapUndoBar(),
               ] else ...[
                 const SizedBox(height: 12),
                 Text(
@@ -789,4 +797,53 @@ class _Effect extends StatelessWidget {
       ],
     ),
   );
+}
+
+/// Who walked with you before the last swap, for five seconds.
+class _SwapUndo extends Notifier<List<String>?> {
+  Timer? _t;
+
+  @override
+  List<String>? build() {
+    ref.onDispose(() => _t?.cancel());
+    return null;
+  }
+
+  void offer(List<String> before) {
+    _t?.cancel();
+    state = before;
+    _t = Timer(const Duration(seconds: 5), () => state = null);
+  }
+
+  void undo() {
+    final before = state;
+    _t?.cancel();
+    state = null;
+    if (before != null) {
+      ref.read(gameProvider.notifier).restoreActiveCompanions(before);
+    }
+  }
+}
+
+final _swapUndoProvider =
+    NotifierProvider.autoDispose<_SwapUndo, List<String>?>(_SwapUndo.new);
+
+class _SwapUndoBar extends ConsumerWidget {
+  const _SwapUndoBar();
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final before = ref.watch(_swapUndoProvider);
+    if (before == null) return const SizedBox.shrink();
+    return Row(
+      children: [
+        Expanded(child: Text('Swapped.', style: baloo(14))),
+        TextButton(
+          key: const Key('companion-undo'),
+          onPressed: ref.read(_swapUndoProvider.notifier).undo,
+          child: const Text('Undo'),
+        ),
+      ],
+    );
+  }
 }

@@ -273,13 +273,18 @@ class StationRow extends ConsumerWidget {
               child: GestureDetector(
                 key: Key('station-row-${r.spriteId}'),
                 behavior: HitTestBehavior.opaque,
-                onTap: () => showGameSheet<void>(
-                  context,
-                  (ctx) => StationCard(
-                    selected: r,
-                    onClose: () => Navigator.of(ctx).pop(),
-                  ),
-                ),
+                onTap: () {
+                  ref
+                      .read(gameProvider.notifier)
+                      .markHint(NewTag.hint(r.spriteId));
+                  showGameSheet<void>(
+                    context,
+                    (ctx) => StationCard(
+                      selected: r,
+                      onClose: () => Navigator.of(ctx).pop(),
+                    ),
+                  );
+                },
                 child: Container(
                   constraints: const BoxConstraints(minHeight: 48),
                   alignment: Alignment.centerLeft,
@@ -290,6 +295,7 @@ class StationRow extends ConsumerWidget {
                         '${stationName(g, r)} · Lv $level',
                         style: baloo(15, weight: 700),
                       ),
+                      if (NewTag.show(g, r.spriteId, level)) const NewTag(),
                       Text(
                         bottleneck
                             ? 'Slowing the flow: upgrade it!'
@@ -910,11 +916,12 @@ class _ShopTabState extends ConsumerState<ShopTab> {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Row(
+                Wrap(
+                  spacing: 6,
+                  crossAxisAlignment: WrapCrossAlignment.center,
                   children: [
-                    Flexible(child: Text(title, style: baloo(15, weight: 700))),
-                    if (best) ...[
-                      const SizedBox(width: 6),
+                    Text(title, style: baloo(15, weight: 700)),
+                    if (best)
                       Container(
                         padding: const EdgeInsets.symmetric(
                           horizontal: 6,
@@ -929,7 +936,6 @@ class _ShopTabState extends ConsumerState<ShopTab> {
                           style: baloo(14, weight: 700, color: Palette.skyTop),
                         ),
                       ),
-                    ],
                   ],
                 ),
                 Text(detail, style: baloo(14, color: Palette.textDim)),
