@@ -238,6 +238,38 @@ for (const backend of backends) {
       for (const no of ['other@example.com', '', undefined, null, 5]) assert.equal(await review.isAdmin(no), false);
     });
 
+    it('deleting an account finds what was left behind elsewhere', async () => {
+      const kind = new Kindness(store);
+      const r = await clans.create('ann', { name: 'Moon Owls' }, NOW);
+      assert.ok(r.ok);
+      await clans.join('ben', r.id, NOW);
+      await say('ben', 'ben was here', NOW, 'clan');
+      await kind.sparkle('ben', 'ann', NOW); // clanmates, not friends
+      await s.block('ben', 'cat', NOW);
+      await s.hello('new', {}, NOW);
+      const code = (await s.hello('ben', {}, NOW)).me.code!;
+      assert.equal((await s.applyInvite('new', code, NOW)).ok, true);
+      await clans.leave('ben', NOW); // the lines stay in the room of a clan they left
+      await deletePlayer(store, 'ben', NOW);
+
+      assert.deepEqual(await lines('ann', NOW, 'clan'), []);
+      assert.deepEqual((await kind.visitors('ann', NOW)).visitors, []);
+      for (const [col, id] of [['rooms', `clan_${r.id}`], ['social', 'cat'], ['players', 'new']]) {
+        assert.equal(JSON.stringify(await store.run((tx) => tx.get(col, id))).includes('ben'), false, col);
+      }
+      const other = (await s.hello('cat', {}, NOW)).me.code!;
+      assert.deepEqual(await s.applyInvite('new', other, NOW), { ok: false, reason: 'already-applied' });
+    });
+
+    it('a clanmate who deletes their account leaves the list of visitors', async () => {
+      const r = await clans.create('ann', { name: 'Moon Owls' }, NOW);
+      assert.ok(r.ok);
+      await clans.join('ben', r.id, NOW);
+      await new Kindness(store).sparkle('ben', 'ann', NOW);
+      await deletePlayer(store, 'ben', NOW);
+      assert.equal(JSON.stringify(await store.run((tx) => tx.get('towns', 'ann'))).includes('ben'), false);
+    });
+
     it('deleting an account leaves nothing of it', async () => {
       const r = await clans.create('ann', { name: 'Moon Owls' }, NOW);
       assert.ok(r.ok);

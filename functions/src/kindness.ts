@@ -184,7 +184,10 @@ export class Kindness {
       const mine = await readSocial(tx, uid, now);
       const list = ((t?.visitors as Visitor[] | undefined) ?? [])
         .filter((v) => now - v.at < VISITOR_DAYS * DAY_MS && !(v.uid in mine.blocked));
-      return { sparkles: num(t?.sparkles), visitors: list };
+      // Whoever deleted their account since then isn't shown any more.
+      const there = new Set<string>();
+      for (const id of new Set(list.map((v) => v.uid))) if (await tx.get('profiles', id)) there.add(id);
+      return { sparkles: num(t?.sparkles), visitors: list.filter((v) => there.has(v.uid)) };
     });
   }
 

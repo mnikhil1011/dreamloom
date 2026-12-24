@@ -96,14 +96,18 @@ export async function deletePlayer(store: Store, uid: string, now: number): Prom
   await new Clans(store).leave(uid, now);
   return store.run(async (tx) => {
     const mine = await readSocial(tx, uid, now);
-    const others = [...new Set([mine.friends, mine.in, mine.out, mine.shut ?? {}].flatMap((m) => Object.keys(m)))];
+    const others = [...new Set([mine.friends, mine.in, mine.out, mine.blocked, mine.shut ?? {}].flatMap((m) => Object.keys(m)))];
     const theirs = await Promise.all(others.map(async (o) => ({ o, d: await readSocial(tx, o, now) })));
     const player = await tx.get('players', uid);
     const group = (await tx.get('rank', uid))?.group;
     const league = typeof group === 'string' ? await tx.get('leagues', group) : null;
-    const rooms = await Promise.all(['global', ...(clan ? [`clan_${clan.id}`] : [])]
+    // Also the rooms of clans they left before.
+    const wrote = Object.keys((await readSafety(tx, uid)).rooms ?? {});
+    const rooms = await Promise.all([...new Set(['global', ...(clan ? [`clan_${clan.id}`] : []), ...wrote])]
       .map(async (id) => ({ id, d: await tx.get('rooms', id) })));
-    const towns = await Promise.all(others.map(async (o) => ({ o, d: await tx.get('towns', o) })));
+    // Towns they may have been to: friends, clanmates and the league group.
+    const mates = [...Object.keys(clan?.doc.members ?? {}), ...((league?.seats as Doc[] | undefined) ?? []).map((s) => s.uid as string)];
+    const towns = await Promise.all([...new Set([...others, ...mates])].filter((o) => o !== uid).map(async (o) => ({ o, d: await tx.get('towns', o) })));
     // Friends they brought keep their own rewards; only the link goes.
     const brought = await tx.where('referrals', 'inviter', uid);
 
@@ -114,9 +118,15 @@ export async function deletePlayer(store: Store, uid: string, now: number): Prom
     if (league) tx.set('leagues', group as string, { ...league, seats: (league.seats as Doc[]).filter((s) => s.uid !== uid) });
     for (const { id, d } of rooms) if (d) tx.update('rooms', id, { msgs: (d.msgs as Doc[]).filter((m) => m.uid !== uid) });
     for (const { o, d } of towns) {
-      if (Array.isArray(d?.visitors)) tx.update('towns', o, { visitors: (d.visitors as Doc[]).filter((v) => v.uid !== uid) });
+      if (!Array.isArray(d?.visitors)) continue;
+      const { [uid]: _day, ...sparkDay } = (d.sparkDay as Record<string, number> | undefined) ?? {};
+      tx.set('towns', o, { ...d, sparkDay, visitors: (d.visitors as Doc[]).filter((v) => v.uid !== uid) });
     }
-    for (const b of brought) tx.delete('referrals', b.id);
+    for (const b of brought) {
+      tx.delete('referrals', b.id);
+      // They were invited once and can't be again.
+      tx.update('players', b.id, { invitedBy: 'gone' });
+    }
     if (typeof player?.code === 'string') tx.delete('codes', player.code);
     for (const c of ['players', 'profiles', 'social', 'inbox', 'towns', 'rank', 'referrals', 'activity', 'safety', 'push']) tx.delete(c, uid);
     return { ok: true as const };
