@@ -11,6 +11,7 @@ export interface Tx {
   where(collection: string, field: string, value: unknown): Promise<Array<{ id: string; data: Doc }>>;
   set(collection: string, id: string, data: Doc): void;
   update(collection: string, id: string, data: Doc): void;
+  delete(collection: string, id: string): void;
 }
 
 export interface Store {
@@ -47,6 +48,7 @@ export class MemoryStore implements Store {
         set: (c, id, d) => writes.push(() => this.col(c).set(id, structuredClone(d))),
         update: (c, id, d) =>
           writes.push(() => this.col(c).set(id, { ...(this.col(c).get(id) ?? {}), ...structuredClone(d) })),
+        delete: (c, id) => writes.push(() => this.col(c).delete(id)),
       };
       const out = await fn(tx);
       for (const w of writes) w();

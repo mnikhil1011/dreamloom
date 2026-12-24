@@ -1,12 +1,10 @@
 import { strict as assert } from 'node:assert';
 import { beforeEach, describe, it } from 'node:test';
-import { initializeApp, getApps } from 'firebase-admin/app';
-import { getFirestore } from 'firebase-admin/firestore';
-import { FirestoreStore } from '../src/firestore_store';
 import {
   DAILY_CAP, ENTRY_WINDOW_MS, Invites, MAX_FRIENDS, MIN_PLAY_MS, dayKey, normaliseCode,
 } from '../src/invites';
-import { MemoryStore, type Store } from '../src/store';
+import type { Store } from '../src/store';
+import { backends } from './backends';
 
 const DAY = 24 * 3600 * 1000;
 const T0 = Date.UTC(2027, 2, 10, 12);
@@ -15,29 +13,6 @@ const T0 = Date.UTC(2027, 2, 10, 12);
 function seq(values: number[]): () => number {
   let i = 0;
   return () => values[i++ % values.length];
-}
-
-type Backend = { name: string; make: () => Promise<Store> };
-const backends: Backend[] = [
-  { name: 'memory', make: async () => new MemoryStore() },
-];
-
-const emulator = process.env.FIRESTORE_EMULATOR_HOST;
-if (emulator) {
-  const project = process.env.GCLOUD_PROJECT ?? 'demo-dreamloom';
-  if (!getApps().length) initializeApp({ projectId: project });
-  const db = getFirestore();
-  backends.push({
-    name: 'firestore emulator',
-    make: async () => {
-      // Wipe the emulator's data so each test starts empty.
-      await fetch(
-        `http://${emulator}/emulator/v1/projects/${project}/databases/(default)/documents`,
-        { method: 'DELETE' },
-      );
-      return new FirestoreStore(db);
-    },
-  });
 }
 
 describe('code normalising', () => {

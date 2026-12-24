@@ -22,6 +22,9 @@ export class FirestoreStore implements Store {
         update: (c, id, d) => {
           t.set(this.db.collection(c).doc(id), d, { merge: true });
         },
+        delete: (c, id) => {
+          t.delete(this.db.collection(c).doc(id));
+        },
       };
       return fn(tx);
     });
