@@ -1,10 +1,12 @@
 import { initializeApp } from 'firebase-admin/app';
+import { getAuth } from 'firebase-admin/auth';
 import { getFirestore } from 'firebase-admin/firestore';
 import { HttpsError, onCall, type CallableRequest } from 'firebase-functions/v2/https';
 import { setGlobalOptions } from 'firebase-functions/v2';
 import { actionOf, socialActions } from './api';
 import { FirestoreStore } from './firestore_store';
 import { Invites } from './invites';
+import { Review } from './review';
 
 initializeApp();
 setGlobalOptions({ region: 'us-central1', maxInstances: 10 });
@@ -12,6 +14,7 @@ setGlobalOptions({ region: 'us-central1', maxInstances: 10 });
 const store = new FirestoreStore(getFirestore());
 const invites = new Invites(store);
 const actions = socialActions(store);
+const review = new Review(store);
 
 // Only the real app on a real phone may call: App Check with Play
 // Integrity (enforced), plus an anonymous Firebase sign-in.
@@ -53,5 +56,21 @@ export const social = onCall(options, async (req) => {
   const uid = uidOf(req);
   const action = actionOf(actions, field(req, 'do'));
   if (!action) throw new HttpsError('invalid-argument', 'Unknown action.');
-  return { result: await action(uid, req.data as Record<string, unknown>, Date.now()) };
+  const result = await action(uid, req.data as Record<string, unknown>, Date.now());
+  // The anonymous sign-in goes with everything else.
+  if (field(req, 'do') === 'deleteMe') await getAuth().deleteUser(uid);
+  return { result };
+});
+
+/**
+ * The owner's review page. It is a web page, so App Check with Play
+ * Integrity can't vouch for it; a Google sign-in with an address listed in
+ * config/admins does. Everybody else gets the same plain "no".
+ */
+export const moderate = onCall({ cors: true }, async (req) => {
+  const t = req.auth?.token;
+  if (!t?.email_verified || !(await review.isAdmin(t.email))) throw new HttpsError('permission-denied', 'Not allowed.');
+  return { result: field(req, 'do') === 'act'
+    ? await review.act(field(req, 'id'), field(req, 'what'), Date.now())
+    : await review.queue(Date.now()) };
 });

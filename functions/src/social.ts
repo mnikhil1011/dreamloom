@@ -67,6 +67,8 @@ export interface SocialDoc {
   in: Record<string, number>;
   out: Record<string, number>;
   blocked: Record<string, number>;
+  /** Players who blocked this one; never shown to anybody. */
+  shut?: Record<string, number>;
   kindness?: number;
   owned?: string[];
 }
@@ -122,7 +124,7 @@ export async function readSocial(tx: Tx, uid: string, now: number): Promise<Soci
   const fresh = (m: Record<string, number> = {}): Record<string, number> =>
     Object.fromEntries(Object.entries(m).filter(([, at]) => now - at < REQUEST_DAYS * DAY_MS));
   return {
-    friends: d?.friends ?? {}, in: fresh(d?.in), out: fresh(d?.out), blocked: d?.blocked ?? {},
+    friends: d?.friends ?? {}, in: fresh(d?.in), out: fresh(d?.out), blocked: d?.blocked ?? {}, shut: d?.shut ?? {},
     kindness: d?.kindness ?? 0, owned: d?.owned ?? [],
   };
 }
@@ -335,8 +337,13 @@ export class Social {
     return this.store.run(async (tx) => {
       const mine = await readSocial(tx, uid, now);
       if (isUid(other) && own(mine.blocked, other)) {
+        const theirs = await readSocial(tx, other, now);
         delete mine.blocked[other];
         writeSocial(tx, uid, mine);
+        if (theirs.shut && own(theirs.shut, uid)) {
+          delete theirs.shut[uid];
+          writeSocial(tx, other, theirs);
+        }
       }
       return { ok: true as const };
     });
@@ -353,9 +360,11 @@ export class Social {
         delete d.in[id];
         delete d.out[id];
       }
+      const real = block && (await tx.get('profiles', other)) !== null;
       if (block) mine.blocked[other] = now;
+      if (real) theirs.shut = { ...(theirs.shut ?? {}), [uid]: now };
       writeSocial(tx, uid, mine);
-      if (known) writeSocial(tx, other, theirs);
+      if (known || real) writeSocial(tx, other, theirs);
       return { ok: true as const };
     });
   }

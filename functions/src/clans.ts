@@ -325,6 +325,7 @@ export class Clans {
     doc.help = doc.help.filter((h) => h.uid !== uid);
     if (Object.keys(doc.members).length === 0 && !doc.official) {
       tx.delete('clans', id);
+      tx.delete('rooms', `clan_${id}`);
       delete list[id];
       tx.set('clanlist', 'all', { clans: list });
     } else {

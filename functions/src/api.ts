@@ -1,7 +1,9 @@
 import type { Doc, Store } from './store';
+import { Chat } from './chat';
 import { Clans } from './clans';
 import { Kindness } from './kindness';
 import { League } from './league';
+import { deletePlayer } from './review';
 import { Social } from './social';
 
 /**
@@ -15,6 +17,7 @@ export function socialActions(store: Store): Record<string, Action> {
   const k = new Kindness(store);
   const l = new League(store);
   const c = new Clans(store);
+  const chat = new Chat(store);
   return {
     hello: (u, d, now) => s.hello(u, d, now),
     setName: (u, d, now) => s.setName(u, d.name, now),
@@ -51,6 +54,11 @@ export function socialActions(store: Store): Record<string, Action> {
     openChest: (u, d, now) => c.openChest(u, d.last, now),
     askHelp: (u, d, now) => c.askHelp(u, d.item, now),
     giveHelp: (u, d, now) => c.giveHelp(u, d.id, now),
+    chat: (u, d, now) => chat.view(u, d.room, now),
+    chatRules: (u, d, now) => chat.accept(u, d.young, now),
+    say: (u, d, now) => chat.send(u, d, now),
+    report: (u, d, now) => chat.report(u, d, now),
+    deleteMe: (u, _, now) => deletePlayer(store, u, now),
   };
 }
 
