@@ -105,7 +105,14 @@ rules() { # month and year of birth, then I agree
   tap "Month"; sleep 1; tap "March" --exact || back; tap "Year"; sleep 1; for i in 1 2 3 4 5 6 7 8 9 10 11 12; do dump; python3 tool/qa/ui.py "$OUT/cur.xml" "$1" >/dev/null 2>&1 && break; adb shell input swipe $((W*62/100)) $((H*60/100)) $((W*62/100)) $((H*52/100)) 250; sleep 0.7; done
   tap "$1" --exact; shot "rules-$1"; tap "I agree"; sleep 2; }
 
-if [ "$PART" = pics ]; then
+if [ "$PART" = taps ]; then
+for round in 1 2 3; do
+start launch_noads; dump; p=$(python3 tool/qa/ui.py "$OUT/cur.xml" "Take it") || { p="$((W*792/1080)) $((H*2025/2400-NAV))"; log "  (Take it not read)"; }
+shot offer-$round
+adb shell "for i in 1 2 3 4 5 6; do date +%s.%N; cmd input tap $p; done; date +%s.%N" | tee "$OUT/times-$round.txt"
+sleep 3; shot after-$round; dump; has "Event looms" && log "  !!! Opening Night opened"; vals noads-$round
+done
+elif [ "$PART" = pics ]; then
 log "P1. pictures in 1.6.5"; pics old
 adb uninstall $PKG >/dev/null; adb install -r "$APK" | tee -a "$OUT/steps.txt"; sleep 20
 log "P2. pictures in 1.6.6"; pics new; mem pics

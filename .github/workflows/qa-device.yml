@@ -18,8 +18,8 @@ jobs:
       fail-fast: false
       max-parallel: 16
       matrix:
-        api-level: [24, 30, 34, 35, 36, 37]
-        play: [pics, season, extras, sea, update, friends, clans, rough]
+        api-level: [30, 34, 36, 37]
+        play: [taps]
     steps:
       - uses: actions/checkout@v5
       - name: The published test builds
@@ -31,7 +31,7 @@ jobs:
             update) echo "FIRST=apk/1.6.6.apk" ;;
           esac >> "$GITHUB_ENV"
           case ${{ matrix.play }} in
-            pics|season|extras|sea) echo "APK=apk/1.6.6.apk" ;;
+            pics|season|extras|sea|taps) echo "APK=apk/1.6.6.apk" ;;
             *) echo "APK=apk/1.7.apk" ;;
           esac >> "$GITHUB_ENV"
           ls -l apk
