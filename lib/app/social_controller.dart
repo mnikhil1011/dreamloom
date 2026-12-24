@@ -37,7 +37,6 @@ class SocialModel {
     this.league,
     this.clan,
     this.clanKnown = false,
-    this.helpSeen = const {},
     this.offline = false,
     this.busy = const {},
   });
@@ -69,9 +68,6 @@ class SocialModel {
   final ClanInfo? clan;
   final bool clanKnown;
 
-  /// Clanmates' requests already looked at: no dot for them any more.
-  final Set<String> helpSeen;
-
   /// The last call got no answer.
   final bool offline;
 
@@ -92,7 +88,8 @@ class SocialModel {
   }
 
   /// Clanmates' new requests the player has something for.
-  bool helpDot(GameState g) => canHelp(g).any((h) => !helpSeen.contains(h.id));
+  bool helpDot(GameState g) =>
+      canHelp(g).any((h) => !g.social.helpSeen.contains(h.id));
 
   Iterable<ClanHelp> canHelp(GameState g) => (clan?.help ?? const []).where(
     (h) =>
@@ -117,7 +114,6 @@ class SocialModel {
     Set<String>? owned,
     LeagueInfo? league,
     ClanInfo? Function()? clan,
-    Set<String>? helpSeen,
     bool? offline,
     Set<String>? busy,
   }) => SocialModel(
@@ -136,7 +132,6 @@ class SocialModel {
     league: league ?? this.league,
     clan: clan == null ? this.clan : clan(),
     clanKnown: clanKnown || clan != null,
-    helpSeen: helpSeen ?? this.helpSeen,
     offline: offline ?? this.offline,
     busy: busy ?? this.busy,
   );
@@ -378,8 +373,10 @@ class SocialController extends Notifier<SocialModel> {
   /// The player looked at the clan: its requests need no dot any more.
   void sawHelp() {
     final ids = {for (final h in state.clan?.help ?? const <ClanHelp>[]) h.id};
-    if (_disposed || setEquals(ids, state.helpSeen)) return;
-    state = state.copyWith(helpSeen: ids);
+    if (_disposed || setEquals(ids, _save?.social.helpSeen)) return;
+    unawaited(
+      _game.social((g) => g.copyWith(social: g.social.copyWith(helpSeen: ids))),
+    );
   }
 
   /// Clans to choose from; null without an answer.
