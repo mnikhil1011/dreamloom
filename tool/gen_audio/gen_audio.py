@@ -583,6 +583,61 @@ def sfx_sand_flip(rng):
     return out
 
 
+def sfx_claim(rng):
+    # A handful of little coins falling into a purse, going up.
+    out = np.zeros(int(0.95 * SR))
+    for k, name in enumerate(('C6', 'E6', 'G6', 'C7', 'E7')):
+        m = int(0.4 * SR)
+        t = np.arange(m) / SR
+        f = mtof(C.n(name)) * (1 + 0.003 * rng.random())
+        s = (np.sin(2 * np.pi * f * t) + 0.35 * np.sin(2 * np.pi * 2.76 * f * t) * np.exp(-t / 0.03)) * np.exp(-t / 0.09)
+        s[:40] *= smooth_ramp(40)
+        place_linear(out, s * (0.5 - 0.04 * k), (0.062 * k + 0.012 * rng.random()) * SR)
+    return out
+
+
+def sfx_chest_open(rng):
+    # A wooden lid, then a warm chord with sparkles over it.
+    out = np.zeros(int(1.9 * SR))
+    m = int(0.16 * SR)
+    t = np.arange(m) / SR
+    knock = np.sin(2 * np.pi * (150 * t - 160 * t * t)) * np.exp(-t / 0.035)
+    knock[:40] *= smooth_ramp(40)
+    place_linear(out, knock * 0.8, 0)
+    place_linear(out, knock * 0.5, 0.12 * SR)
+    for k, name in enumerate(('F4', 'A4', 'C5', 'F5')):
+        place_linear(out, harp(mtof(C.n(name)), 0.6, rng), (0.2 + 0.035 * k) * SR)
+    for k, name in enumerate(('A5', 'C6', 'F6', 'A6', 'C7')):
+        place_linear(out, celesta(mtof(C.n(name)), 0.32, rng), (0.42 + 0.075 * k) * SR)
+    return out
+
+
+def sfx_lantern(rng):
+    # A match-like breath that catches, and a soft glow after it.
+    n = int(0.9 * SR)
+    t = np.arange(n) / SR
+    out = sweep_noise(rng, n, 900, 3600) * np.clip(t / 0.09, 0, 1) * np.exp(-t / 0.14) * 0.7
+    for f, a in ((349.2, 0.32), (523.3, 0.24), (698.5, 0.14)):
+        out += a * np.sin(2 * np.pi * f * t) * np.clip((t - 0.08) / 0.12, 0, 1) * np.exp(-np.clip(t - 0.2, 0, None) / 0.2)
+    return out
+
+
+def sfx_page(rng):
+    # A page or a drawer: short, dry and quiet.
+    n = int(0.16 * SR)
+    t = np.arange(n) / SR
+    return sweep_noise(rng, n, 1500, 4200) * np.sin(np.pi * np.clip(t / 0.13, 0, 1)) ** 2 * 0.4
+
+
+def sfx_skill(rng):
+    # A keeper rolls up their sleeves: a quick run up the scale.
+    out = np.zeros(int(1.1 * SR))
+    for k, name in enumerate(('C5', 'D5', 'F5', 'G5', 'A5', 'C6')):
+        place_linear(out, harp(mtof(C.n(name)), 0.55, rng), 0.05 * k * SR)
+    place_linear(out, celesta(mtof(C.n('F6')), 0.5, rng), 0.32 * SR)
+    return out
+
+
 SFX = {
     'well_splash': sfx_well_splash,
     'post_send': sfx_post_send,
@@ -596,6 +651,11 @@ SFX = {
     'whale_song': sfx_whale_song,
     'caravan_bells': sfx_caravan_bells,
     'sand_flip': sfx_sand_flip,
+    'claim': sfx_claim,
+    'chest_open': sfx_chest_open,
+    'lantern': sfx_lantern,
+    'page': sfx_page,
+    'skill': sfx_skill,
 }
 
 
