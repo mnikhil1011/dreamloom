@@ -54,21 +54,22 @@ export const claimReward = onCall(options, async (req) =>
   invites.claimReward(uidOf(req), field(req, 'upTo')),
 );
 
-/** Tells the other player, if they want to know. Never spoils the call. */
+/** Tells the other players, if they want to know. Never spoils the call. */
 async function tell(uid: string, data: Record<string, unknown>, result: unknown): Promise<void> {
   try {
-    const note = await push.note(uid, data.do, data, result, Date.now());
-    if (!note) return;
-    try {
-      await getMessaging().send({
-        fid: note.fid, notification: { title: note.title, body: note.body },
-        android: { ttl: 12 * 3600 * 1000, collapseKey: 'friends', notification: { channelId: 'nudges', tag: 'friends' } },
-      });
-    } catch (e) {
-      const code = (e as { code?: string }).code ?? '';
-      if (code.includes('not-registered')) await push.gone(note.uid, note.fid);
-      else console.warn('push not sent', code);
-    }
+    const notes = await push.notes(uid, data.do, data, result, Date.now());
+    await Promise.all(notes.map(async (note) => {
+      try {
+        await getMessaging().send({
+          fid: note.fid, notification: { title: note.title, body: note.body },
+          android: { ttl: 12 * 3600 * 1000, collapseKey: 'friends', notification: { channelId: 'nudges', tag: 'friends' } },
+        });
+      } catch (e) {
+        const code = (e as { code?: string }).code ?? '';
+        if (code.includes('not-registered')) await push.gone(note.uid, note.fid);
+        else console.warn('push not sent', code);
+      }
+    }));
   } catch (e) {
     console.warn('push failed', e);
   }

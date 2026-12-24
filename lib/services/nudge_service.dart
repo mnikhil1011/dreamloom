@@ -80,6 +80,7 @@ class AndroidNudges implements NudgeService {
             'at': n.at.millisecondsSinceEpoch,
             'title': tr(n.title),
             'body': tr(n.body),
+            'until': ?n.until?.millisecondsSinceEpoch,
           },
       ]);
     } catch (e) {

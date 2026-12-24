@@ -19,6 +19,7 @@ import '../widgets/txt.dart';
 import 'chat_tab.dart';
 import 'clan_tab.dart';
 import 'league_tab.dart';
+import 'notify_me.dart';
 import 'player_look.dart';
 import 'player_profile.dart';
 import 'qr_code.dart';
@@ -67,6 +68,11 @@ class _SocialSheetState extends ConsumerState<SocialSheet> {
   Widget build(BuildContext context) {
     final s = ref.watch(socialProvider);
     final c = ref.read(socialProvider.notifier);
+    if (_tab == _Tab.clan && s.clan != null) {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted) c.sawHelp();
+      });
+    }
     final left = ref.watch(
       gameProvider.select((m) => m.game?.social.left ?? false),
     );
@@ -91,7 +97,7 @@ class _SocialSheetState extends ConsumerState<SocialSheet> {
         ),
         // While somebody types in the chat, the room goes to the messages.
         if (_tab != _Tab.chat || MediaQuery.viewInsetsOf(context).bottom == 0)
-          _TabBar(_tab, _show, s),
+          _TabBar(_tab, _show, ref.watch(socialDotsProvider)),
         const SizedBox(height: 8),
         if (_tab == _Tab.chat && s.me != null && !left)
           const Flexible(child: ChatTab())
@@ -154,20 +160,8 @@ class _SocialSheetState extends ConsumerState<SocialSheet> {
         ),
       ),
     if (s.visitors.isNotEmpty) _Visitors(s),
-    if (c.canNotify && s.friends.isNotEmpty)
-      Consumer(
-        builder: (context, ref, _) =>
-            ref.watch(
-              gameProvider.select((m) => m.game!.settings.notifyFriends),
-            )
-            ? const SizedBox.shrink()
-            : TextButton.icon(
-                key: const Key('notify-me'),
-                onPressed: () => c.setNotify(true),
-                icon: const Icon(Icons.notifications_rounded),
-                label: const Txt('Tell me about gifts and requests'),
-              ),
-      ),
+    if (s.friends.isNotEmpty)
+      const NotifyMe('Tell me about gifts and requests'),
     const SizedBox(height: 12),
     _InvitePath(s.invited),
     if (s.asked.isNotEmpty)
@@ -187,11 +181,11 @@ typedef _Tab = SocialTab;
 
 /// Pictures to switch between the parts, a red dot where something waits.
 class _TabBar extends StatelessWidget {
-  const _TabBar(this.tab, this.pick, this.s);
+  const _TabBar(this.tab, this.pick, this.dots);
 
   final SocialTab tab;
   final ValueChanged<SocialTab> pick;
-  final SocialModel s;
+  final ({int friends, bool clan}) dots;
 
   @override
   Widget build(BuildContext context) => ShortWords(
@@ -199,9 +193,9 @@ class _TabBar extends StatelessWidget {
     child: Row(
       children: [
         for (final (t, name, icon, dot) in [
-          (_Tab.friends, 'Friends', Icons.group_rounded, s.friendsDot),
+          (_Tab.friends, 'Friends', Icons.group_rounded, dots.friends > 0),
           (_Tab.league, 'League', Icons.emoji_events_rounded, false),
-          (_Tab.clan, 'Clan', Icons.shield_rounded, s.clanDot),
+          (_Tab.clan, 'Clan', Icons.shield_rounded, dots.clan),
           (_Tab.chat, 'Chat', Icons.forum_rounded, false),
         ])
           Expanded(

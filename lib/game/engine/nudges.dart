@@ -10,16 +10,20 @@ import 'dunes.dart';
 import 'stargarden.dart';
 import '../../core/i18n.dart';
 
-enum NudgeKind { storage, tries, event }
+/// The order is also the notification's number on the phone (NudgeBridge.kt).
+enum NudgeKind { storage, tries, event, league }
 
 /// One notification to show at [at] while the game is closed.
 class Nudge {
-  const Nudge(this.kind, this.at, this.title, this.body);
+  const Nudge(this.kind, this.at, this.title, this.body, {this.until});
 
   final NudgeKind kind;
   final DateTime at;
   final String title;
   final String body;
+
+  /// Not shown from this moment on, when the phone wakes too late.
+  final DateTime? until;
 }
 
 /// Plans the notifications for an absence (1.5): only kinds the player
@@ -44,11 +48,23 @@ abstract final class Nudges {
     return t;
   }
 
+  /// When to say that a league ending at [end] is nearly over: six hours
+  /// before; if that is at night, the morning when it leaves two hours to
+  /// play, else the evening before.
+  static DateTime leagueAt(DateTime end) {
+    final at = end.subtract(const Duration(hours: 6));
+    final morning = outOfNight(at);
+    if (end.difference(morning) >= const Duration(hours: 2)) return morning;
+    final day = at.hour < quietTo ? at.day - 1 : at.day;
+    return DateTime(at.year, at.month, day, quietFrom - 1);
+  }
+
   static bool _sameDay(DateTime a, DateTime b) =>
       a.year == b.year && a.month == b.month && a.day == b.day;
 
-  /// The plan when the player leaves at [now] (local time).
-  static List<Nudge> plan(GameState s, DateTime now) {
+  /// The plan when the player leaves at [now] (local time). [leagueEnds]
+  /// is given while they have points in this week's Dream League.
+  static List<Nudge> plan(GameState s, DateTime now, {DateTime? leagueEnds}) {
     final st = s.settings;
     final wanted = <Nudge>[];
     void want(NudgeKind k, DateTime at, String title, String body) {
@@ -68,6 +84,24 @@ abstract final class Nudges {
           DateTime.fromMillisecondsSinceEpoch(e.startMs),
           tr('{0} is starting', [e.name]),
           tr('Three days of {0} and rewards. Come and see!', [e.currency]),
+        );
+      }
+    }
+    if (st.notifyFriends && leagueEnds != null) {
+      final end = leagueEnds.toLocal();
+      final at = leagueAt(end);
+      // Whoever plays that late knows it already.
+      if (!at.isBefore(now.add(soonest))) {
+        wanted.add(
+          Nudge(
+            NudgeKind.league,
+            at,
+            tr('The Dream League ends soon'),
+            tr('The week is over at {0}. A few more points can still help.', [
+              '${'${end.hour}'.padLeft(2, '0')}:${'${end.minute}'.padLeft(2, '0')}',
+            ]),
+            until: end,
+          ),
         );
       }
     }

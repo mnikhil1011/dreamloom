@@ -37,6 +37,7 @@ class SocialModel {
     this.league,
     this.clan,
     this.clanKnown = false,
+    this.helpSeen = const {},
     this.offline = false,
     this.busy = const {},
   });
@@ -68,6 +69,9 @@ class SocialModel {
   final ClanInfo? clan;
   final bool clanKnown;
 
+  /// Clanmates' requests already looked at: no dot for them any more.
+  final Set<String> helpSeen;
+
   /// The last call got no answer.
   final bool offline;
 
@@ -87,7 +91,16 @@ class SocialModel {
         (c.last?.canOpen(id, last: true) ?? false);
   }
 
-  bool get anyDot => friendsDot || clanDot;
+  /// Clanmates' new requests the player has something for.
+  bool helpDot(GameState g) => canHelp(g).any((h) => !helpSeen.contains(h.id));
+
+  Iterable<ClanHelp> canHelp(GameState g) => (clan?.help ?? const []).where(
+    (h) =>
+        h.uid != me?.uid &&
+        h.gave < 2 &&
+        h.got < h.need &&
+        (SocialRules.has(g, h.item) ?? 0) > 0,
+  );
 
   SocialModel copyWith({
     PlayerCard? me,
@@ -104,6 +117,7 @@ class SocialModel {
     Set<String>? owned,
     LeagueInfo? league,
     ClanInfo? Function()? clan,
+    Set<String>? helpSeen,
     bool? offline,
     Set<String>? busy,
   }) => SocialModel(
@@ -122,6 +136,7 @@ class SocialModel {
     league: league ?? this.league,
     clan: clan == null ? this.clan : clan(),
     clanKnown: clanKnown || clan != null,
+    helpSeen: helpSeen ?? this.helpSeen,
     offline: offline ?? this.offline,
     busy: busy ?? this.busy,
   );
@@ -130,6 +145,16 @@ class SocialModel {
 final socialProvider = NotifierProvider<SocialController, SocialModel>(
   SocialController.new,
 );
+
+/// What waits on the social side: how many things among friends, and
+/// whether the clan has something (for the map, the Journal and the tabs).
+final socialDotsProvider = Provider<({int friends, bool clan})>((ref) {
+  final s = ref.watch(socialProvider);
+  final help = ref.watch(
+    gameProvider.select((m) => m.game != null && s.helpDot(m.game!)),
+  );
+  return (friends: s.friendsCount, clan: s.clanDot || help);
+});
 
 class SocialController extends Notifier<SocialModel> {
   late Services _s;
@@ -336,6 +361,7 @@ class SocialController extends Notifier<SocialModel> {
     if (league == null) return;
     _scored = deeds;
     state = state.copyWith(league: league);
+    _game.leagueEnds = league.points > 0 ? league.endsAt : null;
     if (league.points > before && state.clan != null) await refreshClan();
   }
 
@@ -347,6 +373,13 @@ class SocialController extends Notifier<SocialModel> {
     final clan = ClanInfo.fromJson(raw);
     state = state.copyWith(clan: () => clan);
     await _game.social((g) => SocialRules.clanLevel(g, clan?.level ?? 0));
+  }
+
+  /// The player looked at the clan: its requests need no dot any more.
+  void sawHelp() {
+    final ids = {for (final h in state.clan?.help ?? const <ClanHelp>[]) h.id};
+    if (_disposed || setEquals(ids, state.helpSeen)) return;
+    state = state.copyWith(helpSeen: ids);
   }
 
   /// Clans to choose from; null without an answer.
@@ -659,6 +692,7 @@ class SocialController extends Notifier<SocialModel> {
     if (_disposed) return false;
     _pings?.cancel();
     _scored = null;
+    _game.leagueEnds = null;
     _townSent = null;
     _townText = '';
     state = const SocialModel();

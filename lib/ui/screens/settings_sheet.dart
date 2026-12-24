@@ -202,7 +202,7 @@ class _SettingsSheetState extends ConsumerState<SettingsSheet> {
                 if (Social.on && ref.read(socialProvider.notifier).canNotify)
                   toggle(
                     'set-nudge-friends',
-                    'Friend requests and gifts',
+                    'Friends, clan and league',
                     st.notifyFriends,
                     ref.read(socialProvider.notifier).setNotify,
                   ),

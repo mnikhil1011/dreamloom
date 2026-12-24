@@ -869,6 +869,9 @@ The first two builds of 1.5 killed the Android 11 to 17 emulators seconds after 
 - The review page asks for the Firebase web settings once and keeps them in the browser, so no key goes into git. Who may review stands in Firestore, config/admins { emails: [...] }.
 - Deleting the account switches the social side off until the player taps "Start anew"; otherwise the next start would make a new account at once.
 - Notifications about friends: opt-in, at most one a day from the server, and the phone's own plan then keeps to one, so two a day in all. Quiet from 22:00 to 08:00 and while playing; a missed one isn't sent later, the gift waits in the game anyway.
+- The clan's notifications: a request goes to clanmates who have reached that island (the server doesn't know what is in their save); a new chest tier goes to everyone who put points in this week. They share the one place a day with gifts and friend requests, and the one switch in Settings ("Friends, clan and league").
+- "The league ends soon" is planned by the phone, so it costs no server call: six hours before the end. Where that is at night (India: 23:30) it comes the evening before at 21:00, and a late alarm is dropped once the league is over.
+- A dot for help shows only when the player has something to give, and goes once they looked at the clan; it comes back with a new request. League and Chat have no dot, as in the plan.
 - They go to the Firebase installation ID (`fid`), not the older token, which Firebase is phasing out.
 - The Friends button comes onto the map after the first Dawn; before it, the Journal has the same page, so the first minutes stay calm.
 

@@ -6,6 +6,9 @@ import 'social_service.dart';
 /// builds without a server, where a few Dreamfolk play the friends: the
 /// screens say so, nobody is passed off as a person.
 class PracticeSocial implements SocialService {
+  /// The clock (tests set their own).
+  DateTime Function() now = DateTime.now;
+
   PracticeSocial({
     this.online = true,
     Map<String, PlayerCard>? people,
@@ -145,9 +148,7 @@ class PracticeSocial implements SocialService {
     }
     return {
       'tier': leagueTier,
-      'endsAt': DateTime.now()
-          .add(const Duration(days: 3))
-          .millisecondsSinceEpoch,
+      'endsAt': now().add(const Duration(days: 3)).millisecondsSinceEpoch,
       'rows': leaguePoints > 0 ? rows : const <Object?>[],
       'points': leaguePoints,
       'today': leaguePoints,

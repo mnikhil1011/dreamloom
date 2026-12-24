@@ -62,6 +62,61 @@ void main() {
     );
   });
 
+  test('the league: six hours before its end, or before the night', () {
+    // Ends at 18:00: at noon. At 05:30 (India): the evening before, since
+    // the morning is too late. At 11:00: that morning. At 09:00: too short.
+    expect(
+      Nudges.leagueAt(DateTime(2027, 3, 14, 18)),
+      DateTime(2027, 3, 14, 12),
+    );
+    expect(
+      Nudges.leagueAt(DateTime(2027, 3, 15, 5, 30)),
+      DateTime(2027, 3, 14, 21),
+    );
+    expect(
+      Nudges.leagueAt(DateTime(2027, 3, 15, 11)),
+      DateTime(2027, 3, 15, 8),
+    );
+    expect(
+      Nudges.leagueAt(DateTime(2027, 3, 15, 9)),
+      DateTime(2027, 3, 14, 21),
+    );
+    for (var m = 0; m < 24 * 60; m += 15) {
+      final end = DateTime(2027, 3, 15, 0, m);
+      final at = Nudges.leagueAt(end);
+      expect(at.hour, inInclusiveRange(8, 21), reason: '$end');
+      expect(at.isBefore(end), isTrue);
+    }
+  });
+
+  test('the league reminder: only when wanted, one of the two a day', () {
+    final now = DateTime(2027, 3, 14, 9);
+    final end = DateTime(2027, 3, 14, 18);
+    final g = town();
+    expect(
+      Nudges.plan(g, now, leagueEnds: end).map((n) => n.kind),
+      isNot(contains(NudgeKind.league)),
+    );
+    final yes = g.copyWith(settings: g.settings.copyWith(notifyFriends: true));
+    final plan = Nudges.plan(yes, now, leagueEnds: end);
+    final n = plan.firstWhere((n) => n.kind == NudgeKind.league);
+    expect(n.at, DateTime(2027, 3, 14, 12));
+    expect(n.until, end);
+    expect(n.body, contains('18:00'));
+    expect(plan.where((o) => o.at.day == 14), hasLength(1));
+    // Playing this late, they know; and a league that is over is over.
+    for (final late in [13, 19]) {
+      expect(
+        Nudges.plan(
+          yes,
+          DateTime(2027, 3, 14, late),
+          leagueEnds: end,
+        ).map((n) => n.kind),
+        isNot(contains(NudgeKind.league)),
+      );
+    }
+  });
+
   test('storage: when the keepers stop, and only with keepers', () {
     final now = DateTime(2027, 3, 10, 9);
     final g = town(tries: false, events: false);

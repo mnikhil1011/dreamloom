@@ -15,6 +15,7 @@ import '../widgets/common.dart';
 import '../widgets/fly.dart';
 import '../widgets/tiles.dart';
 import '../widgets/txt.dart';
+import 'notify_me.dart';
 import 'player_look.dart';
 import 'player_profile.dart';
 import 'safety.dart';
@@ -601,6 +602,7 @@ class _Inside extends ConsumerWidget {
             ),
           ),
         _HelpCard(clan.help, me: me, busy: busy),
+        const NotifyMe('Tell me when the clan needs me'),
         TileHeading(
           'Members',
           trailing: Txt(

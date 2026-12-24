@@ -131,18 +131,22 @@ function handOver(doc: ClanDoc, now: number): void {
   next[1].role = 'leader';
 }
 
-/** League points fill the chest too (called by the league, writes only). */
-export function clanScore(tx: Tx, clan: { id: string; doc: ClanDoc }, uid: string, points: number, now: number): void {
+/**
+ * League points fill the chest too (called by the league, writes only).
+ * Gives the tier they opened, or 0.
+ */
+export function clanScore(tx: Tx, clan: { id: string; doc: ClanDoc }, uid: string, points: number, now: number): number {
   const { id, doc } = clan;
   turn(doc, now);
   // Someone who left another clan this week starts filling here next week.
-  if (doc.members[uid].joined > now) return;
+  if (doc.members[uid].joined > now) return 0;
   const before = tiersOf(doc.chest);
   doc.chest.by[uid] = num(doc.chest.by[uid]) + points;
   doc.chest.tiers = tiersOf(doc.chest);
   doc.xp += doc.chest.tiers - before;
   doc.members[uid].seen = now;
   write(tx, id, doc);
+  return doc.chest.tiers > before ? doc.chest.tiers : 0;
 }
 
 export type JoinReason = 'gone' | 'full' | 'closed' | 'in-clan' | 'dawns' | 'asked';

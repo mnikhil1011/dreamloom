@@ -560,6 +560,10 @@ class GameController extends Notifier<AppModel> {
     return false;
   }
 
+  /// End of this week's Dream League while the player has points in it
+  /// (told by the social side), for the reminder.
+  DateTime? leagueEnds;
+
   /// App went to the background: save right away.
   Future<void> onPause() async {
     _inBackground = true;
@@ -567,7 +571,7 @@ class GameController extends Notifier<AppModel> {
     _stopTicker();
     _logStay();
     _set(Engine.touch(game, _now));
-    final plan = Nudges.plan(_gameToSave, _now);
+    final plan = Nudges.plan(_gameToSave, _now, leagueEnds: leagueEnds);
     _set(game.copyWith(nudgeTimes: Nudges.remember(game, _now, plan)));
     final skip = Duration(days: game.testSkipDays);
     unawaited(
@@ -576,7 +580,13 @@ class GameController extends Notifier<AppModel> {
         for (final n in plan)
           skip == Duration.zero
               ? n
-              : Nudge(n.kind, n.at.subtract(skip), n.title, n.body),
+              : Nudge(
+                  n.kind,
+                  n.at.subtract(skip),
+                  n.title,
+                  n.body,
+                  until: n.until?.subtract(skip),
+                ),
       ]),
     );
     await _save();

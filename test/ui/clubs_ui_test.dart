@@ -4,9 +4,12 @@ import 'package:dreamloom/app/social_controller.dart';
 import 'package:dreamloom/config/islands.dart';
 import 'package:dreamloom/config/social.dart';
 import 'package:dreamloom/game/model/game_state.dart';
+import 'package:dreamloom/game/engine/nudges.dart';
 import 'package:dreamloom/game/engine/social.dart';
 import 'package:dreamloom/game/model/social_state.dart';
+import 'package:dreamloom/services/nudge_service.dart';
 import 'package:dreamloom/services/practice_social.dart';
+import 'package:dreamloom/services/push_service.dart';
 import 'package:dreamloom/ui/social/safety.dart';
 import 'package:dreamloom/ui/social/social_sheet.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -50,9 +53,16 @@ void main() {
     SocialTab tab, {
     PracticeSocial? social,
     GameState? save,
+    FakeNudges? nudges,
+    FakePush? push,
   }) async {
     await tester.runAsync(loadFonts);
-    final h = AppHarness(save: save ?? islander(), social: social);
+    final h = AppHarness(
+      save: save ?? islander(),
+      social: social,
+      nudges: nudges ?? const NoNudges(),
+      push: push ?? const NoPush(),
+    );
     await h.pump(tester, width: 360, height: 760);
     h.c.dismissChest();
     await h.settle(tester, frames: 20);
@@ -140,6 +150,82 @@ void main() {
     await h.settle(tester);
     expect(find.byKey(const Key('my-help')), findsOneWidget);
     expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('a clanmate needs help: a dot until it was seen', (tester) async {
+    for (final pearls in [3, 0]) {
+      final h = await open(
+        tester,
+        SocialTab.friends,
+        save: islander(pearls: pearls),
+      );
+      final c = h.container.read(socialProvider.notifier);
+      bool dot() => h.container.read(socialDotsProvider).clan;
+      await c.quickJoin();
+      await c.openChest();
+      await h.settle(tester);
+      expect(model(h).clanDot, isFalse);
+      expect(dot(), pearls > 0, reason: 'only with something to give');
+      if (pearls > 0) {
+        await h.tap(tester, 'tab-clan');
+        await h.settle(tester);
+        expect(dot(), isFalse, reason: 'seen');
+        await c.refreshClan();
+        expect(dot(), isFalse);
+        (h.social.clan!['help']! as List).add({
+          'id': 'help-oru',
+          'uid': 'df_oru',
+          'name': 'Oru',
+          'item': 'pearl',
+          'need': 5,
+          'got': 0,
+          'gave': 0,
+        });
+        await h.tap(tester, 'tab-friends');
+        await c.refreshClan();
+        await h.settle(tester);
+        expect(dot(), isTrue, reason: 'a new request');
+      }
+      await tester.pumpWidget(const SizedBox());
+    }
+  });
+
+  testWidgets('the clan offers notifications, and the league its reminder', (
+    tester,
+  ) async {
+    final phone = FakeNudges();
+    final h = await open(
+      tester,
+      SocialTab.clan,
+      social: PracticeSocial()..now = () => appStart,
+      nudges: phone,
+      push: FakePush(),
+    );
+    await h.tap(tester, 'quick-join');
+    await h.settle(tester);
+    expect(find.byKey(const Key('notify-me')), findsOneWidget);
+    await shot(tester, 'social_clan_notify');
+    final c = h.container.read(socialProvider.notifier);
+    await h.tap(tester, 'notify-me');
+    await h.settle(tester);
+    expect(find.byKey(const Key('notify-me')), findsNothing);
+    expect(h.game.settings.notifyFriends, isTrue);
+
+    bool planned() => phone.scheduled.any((n) => n.kind == NudgeKind.league);
+    await h.c.onPause();
+    expect(planned(), isFalse, reason: 'no points this week');
+    h.c.onResume();
+    await h.c.social(
+      (g) => g.copyWith(
+        stats: g.stats.copyWith(missionsDone: g.stats.missionsDone + 1),
+      ),
+    );
+    await c.score(always: true);
+    expect(model(h).league!.points, greaterThan(0));
+    await h.c.onPause();
+    expect(planned(), isTrue);
+    h.c.onResume();
+    await h.settle(tester);
   });
 
   testWidgets('nothing to give: the button waits', (tester) async {

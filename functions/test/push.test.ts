@@ -16,7 +16,7 @@ for (const b of backends) {
     let push: Push;
     let act: (uid: string, what: string, data?: Doc, now?: number) => Promise<Doc>;
     const does = async (uid: string, what: string, data: Doc = {}, now = NOON) =>
-      push.note(uid, what, data, await act(uid, what, data, now), now);
+      (await push.notes(uid, what, data, await act(uid, what, data, now), now))[0] ?? null;
 
     beforeEach(async () => {
       store = await b.make();
@@ -69,6 +69,53 @@ for (const b of backends) {
       await act('ann', 'pushTo', { fid: FID, offset: 0 });
       await act('ann', 'addPlayer', { uid: 'ben' });
       assert.equal(await does('ben', 'answer', { uid: 'ann', yes: false }), null);
+    });
+
+    describe('the clan', () => {
+      const all = async (uid: string, what: string, data: Doc = {}, now = NOON) =>
+        (await push.notes(uid, what, data, await act(uid, what, data, now), now)).sort((a, b) => a.uid.localeCompare(b.uid));
+
+      beforeEach(async () => {
+        for (const u of ['ann', 'ben', 'cat', 'dan']) {
+          await act(u, 'hello', { dawns: 2, islands: u === 'dan' ? 0 : 1 }, NOON - DAY_MS);
+          await act(u, 'score', { totals: { missions: 0 } }, NOON - DAY_MS);
+          await act(u, 'pushTo', { fid: `${FID}${u}`, offset: 0 });
+        }
+        const made = await act('ann', 'makeClan', { name: 'Moon Owls' }, NOON - DAY_MS);
+        for (const u of ['ben', 'cat', 'dan']) await act(u, 'joinClan', { id: made.id }, NOON - DAY_MS);
+      });
+
+      it('a request goes to those who can have some, once a day', async () => {
+        const notes = await all('ann', 'askHelp', { item: 'pearl' });
+        assert.deepEqual(notes.map((n) => n.uid), ['ben', 'cat'], 'dan has no Sleepsea yet');
+        assert.match(notes[0].title, / needs pearls$/);
+        assert.deepEqual(await all('ben', 'askHelp', { item: 'pearl' }), [
+          { uid: 'ann', fid: `${FID}ann`, title: notes[0].title.replace(/^.* needs/, `${((await act('ben', 'hello')).me as Doc).name} needs`), body: notes[0].body },
+        ], 'cat heard one today');
+        assert.deepEqual(await all('ann', 'askHelp', { item: 'pearl' }), [], 'refused: too soon');
+      });
+
+      it('nobody hears a request of someone they blocked, or for sand they never saw', async () => {
+        await act('ben', 'block', { uid: 'ann' });
+        assert.deepEqual((await all('ann', 'askHelp', { item: 'pearl' })).map((n) => n.uid), ['cat']);
+        assert.deepEqual(await all('cat', 'askHelp', { item: 'sand' }), []);
+      });
+
+      it('a new chest tier: everyone who helped fill it, once', async () => {
+        // Four members: the first tier needs 200 points.
+        const score = (uid: string, n: number, now = NOON) => all(uid, 'score', { totals: { missions: n } }, now);
+        assert.deepEqual(await score('ben', 9), []);
+        assert.deepEqual(await score('cat', 9), []);
+        const notes = await score('ann', 2);
+        assert.deepEqual(notes.map((n) => n.uid), ['ben', 'cat'], 'dan put nothing in');
+        assert.equal(notes[0].title, 'Moon Owls: the chest reached tier 1');
+        assert.deepEqual(await score('ann', 3), [], 'the same tier');
+      });
+
+      it('who left the clan hears no more of it', async () => {
+        await act('ben', 'leaveClan', {}, NOON);
+        assert.deepEqual((await all('ann', 'askHelp', { item: 'pearl' })).map((n) => n.uid), ['cat']);
+      });
     });
 
     it('off, a dead address, and switching off and on for more', async () => {

@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../app/game_controller.dart';
+import '../../app/social_controller.dart';
 import '../../app/theme.dart';
 import '../../config/collections.dart';
 import '../../config/moon_tree.dart';
@@ -55,6 +56,9 @@ class JournalSheet extends ConsumerWidget {
     final preview = ref.watch(gameProvider.select((m) => m.eventPreview));
     final c = ref.read(gameProvider.notifier);
     final claim = Claimables.of(g);
+    final friends =
+        Social.on &&
+        ref.watch(socialDotsProvider.select((d) => d.friends > 0 || d.clan));
     final chest = Engine.chestStatus(g, c.now);
     final treeOpen = SkillRules.treeOpen(g);
     final daily = g.missions.daily;
@@ -175,6 +179,7 @@ class JournalSheet extends ConsumerWidget {
                     color: const Color(0xFF6FB8FF),
                     title: 'Friends',
                     line: 'Invite and earn',
+                    dot: friends,
                     onTap: () {
                       c.logInviteScreen();
                       showGameSheet<void>(

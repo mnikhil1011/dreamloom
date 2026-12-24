@@ -70,6 +70,8 @@ export interface LeagueView {
   dayCap: number;
   /** Points a place among the first five needs to move up. */
   toMoveUp: number;
+  /** The tier of the clan's chest these points just opened. */
+  chestTier?: number;
 }
 
 const FOLK = [
@@ -223,7 +225,7 @@ export class League {
         tx.set('leagues', group, { week, tier, seats: withPoints(seats, uid, gained, now) });
         if (open) tx.set('leagueOpen', open.key, open.doc);
       }
-      if (clan && gained > 0) clanScore(tx, clan as { id: string; doc: ClanDoc }, uid, gained, now);
+      const chestTier = clan && gained > 0 ? clanScore(tx, clan as { id: string; doc: ClanDoc }, uid, gained, now) : 0;
       const next: Doc = {
         tier, totals, hot,
         day, dayPoints: dayPoints + gained, hour, hourPoints: hourPoints + gained,
@@ -234,7 +236,7 @@ export class League {
       // on file, already paid and already paid for.
       if (!group && typeof rank.week === 'number') next.week = Math.max(rank.week, week - 1);
       tx.set('rank', uid, next);
-      return { ...view, today: dayPoints + gained };
+      return { ...view, today: dayPoints + gained, ...(chestTier ? { chestTier } : {}) };
     });
   }
 

@@ -99,6 +99,7 @@ class NudgeBridge(private val activity: Activity, messenger: BinaryMessenger) {
                 .putExtra("id", id)
                 .putExtra("title", nudge["title"] as? String ?: "")
                 .putExtra("body", nudge["body"] as? String ?: "")
+                .putExtra("until", (nudge["until"] as? Number)?.toLong() ?: Long.MAX_VALUE)
             pending(id, intent, PendingIntent.FLAG_UPDATE_CURRENT)?.let {
                 alarms.set(AlarmManager.RTC, at, it)
             }
@@ -108,7 +109,7 @@ class NudgeBridge(private val activity: Activity, messenger: BinaryMessenger) {
     companion object {
         private const val TAG = "DreamloomNudges"
         private const val REQUEST = 4107
-        private const val KINDS = 3
+        private const val KINDS = 4
     }
 }
 
@@ -116,6 +117,8 @@ class NudgeBridge(private val activity: Activity, messenger: BinaryMessenger) {
 class NudgeReceiver : BroadcastReceiver() {
     override fun onReceive(context: Context, intent: Intent) {
         try {
+            // Too late to be of use (a league that is over).
+            if (System.currentTimeMillis() >= intent.getLongExtra("until", Long.MAX_VALUE)) return
             if (!waitForMorning(context, intent)) show(context, intent)
         } catch (e: Exception) {
             Log.w("DreamloomNudges", "not shown", e)

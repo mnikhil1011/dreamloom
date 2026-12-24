@@ -21,9 +21,7 @@ class FriendsButton extends ConsumerWidget {
         !ref.watch(gameProvider.select((m) => m.game!.dawnCount > 0))) {
       return const SizedBox.shrink();
     }
-    final (friends, clan) = ref.watch(
-      socialProvider.select((s) => (s.friendsCount, s.clanDot)),
-    );
+    final (:friends, :clan) = ref.watch(socialDotsProvider);
     return FloatPicture(
       key: const Key('friends-button'),
       label: 'Friends',
