@@ -1,0 +1,34 @@
+=== [09:55:59] API 34
+=== [09:56:45]   clock now Thu Jan 14 12:00:00 UTC 2027
+=== [09:57:03] P1. pictures in 1.6.5
+=== [09:57:03]   clock now Thu Jan 14 12:00:00 UTC 2027
+=== [09:57:05]   clock now Thu Jan 14 12:00:00 UTC 2027
+=== [09:57:32]   process alive
+=== [09:58:23]   tapped 'Wait' at 540 1359
+=== [09:59:42]   tapped 'Wait' at 540 1359
+=== [09:59:54]   tapped 'Wait' at 540 1359
+=== [10:00:05]   tapped 'Wait' at 540 1359
+=== [10:00:18]   tapped 'Wait' at 540 1359
+=== [10:01:19]   clock now Thu Jan 14 12:00:00 UTC 2027
+=== [10:01:21]   clock now Thu Jan 14 12:00:00 UTC 2027
+=== [10:01:47]   process alive
+=== [10:02:37]   tapped 'Wait' at 540 1359
+=== [10:02:51]   !!! no speed-up on screen
+=== [10:02:51]   process alive
+Performing Streamed Install
+Success
+=== [10:03:13] P2. pictures in 1.6.6
+=== [10:03:13]   clock now Thu Jan 14 12:00:00 UTC 2027
+=== [10:03:14]   clock now Thu Jan 14 12:00:00 UTC 2027
+=== [10:03:41]   process alive
+=== [10:04:29]   tapped 'Wait' at 540 1359
+=== [10:05:43]   tapped 'Wait' at 540 1359
+=== [10:06:31]   clock now Thu Jan 14 12:00:00 UTC 2027
+=== [10:06:33]   clock now Thu Jan 14 12:00:00 UTC 2027
+=== [10:06:59]   process alive
+=== [10:07:48]   tapped 'Wait' at 540 1359
+=== [10:08:03]   !!! no speed-up on screen
+=== [10:08:03]   process alive
+=== [10:08:04]   memory pics:  TOTAL 178803 94120 55876 468 320480 68761 55656 9243
+=== [10:08:06] summary
+14
