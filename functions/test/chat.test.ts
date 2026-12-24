@@ -169,6 +169,21 @@ for (const backend of backends) {
       assert.deepEqual(await review.queue(NOW), []);
     });
 
+    it('a message the owner found fine is not hidden by the same people again', async () => {
+      const r = await say('ann', 'nothing wrong here');
+      assert.ok(r.ok);
+      const report = (u: string) => chat.report(u, { room: 'global', id: r.id }, NOW);
+      for (const u of ['ben', 'cat', 'dan']) await report(u);
+      await review.act(`msg-${r.id}`, 'dismiss', NOW);
+      for (const u of ['ben', 'cat', 'dan']) await report(u);
+      assert.deepEqual(await lines('ben'), [], 'gone for the one who reports it');
+      assert.equal((await lines('eve')).length, 1, 'but not for everybody');
+      assert.deepEqual(await review.queue(NOW), []);
+      // Somebody new brings it back to the owner.
+      await report('eve');
+      assert.equal((await review.queue(NOW)).length, 1);
+    });
+
     it('nobody can flood the queue', async () => {
       for (let i = 0; i < REPORTS_A_DAY; i++) assert.equal((await chat.report('ann', { uid: 'ben' }, NOW)).ok, true);
       assert.deepEqual(await chat.report('ann', { uid: 'cat' }, NOW), { ok: false, reason: 'enough' });
