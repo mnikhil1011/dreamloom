@@ -159,6 +159,15 @@ class _Offers extends ConsumerWidget {
     return Column(
       key: const Key('pass-offer'),
       children: [
+        // Above the prices: the odds are read before anything is bought, on
+        // a small screen too.
+        Txt(
+          cardOdds(g),
+          key: const Key('pass-odds'),
+          textAlign: TextAlign.center,
+          style: baloo(14, color: Palette.textDim),
+        ),
+        const SizedBox(height: 6),
         if (!pass.bought)
           _PassCard(
             id: NightPass.productId,
@@ -188,12 +197,6 @@ class _Offers extends ConsumerWidget {
           ),
         Txt(
           'For this season only. One payment, it does not renew.',
-          textAlign: TextAlign.center,
-          style: baloo(14, color: Palette.textDim),
-        ),
-        Txt(
-          cardOdds(g),
-          key: const Key('pass-odds'),
           textAlign: TextAlign.center,
           style: baloo(14, color: Palette.textDim),
         ),

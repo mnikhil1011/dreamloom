@@ -170,6 +170,45 @@ void main() {
     }
   });
 
+  for (final (w, ht, scale) in [
+    (320.0, 568.0, 1.0),
+    (360.0, 640.0, 2.0),
+    (411.0, 891.0, 1.0),
+    (800.0, 1280.0, 1.3),
+  ]) {
+    testWidgets('the card odds come before a pass can be bought, '
+        '${w.round()}x${ht.round()} at $scale', (tester) async {
+      await tester.runAsync(loadFonts);
+      final h = AppHarness(
+        save: _with(
+          LaunchState(pass: PassState(season: 1, startMs: _ms, points: 150)),
+        ),
+      );
+      await h.pump(tester, width: w, height: ht, textScale: scale);
+      await h.openTab(tester, 'Shop');
+      await tester.scrollUntilVisible(
+        find.byKey(const Key('see-night_pass')),
+        200,
+        scrollable: find
+            .descendant(
+              of: find.byKey(const Key('shop-list')),
+              matching: find.byType(Scrollable),
+            )
+            .first,
+      );
+      await h.settle(tester);
+      await h.tap(tester, 'see-night_pass');
+      await h.settle(tester);
+      final odds = find.byKey(const Key('pass-odds'));
+      final offer = find.byKey(const Key('offer-night_pass'));
+      expect(
+        tester.getBottomLeft(odds).dy,
+        lessThanOrEqualTo(tester.getTopLeft(offer).dy),
+      );
+      expect(tester.takeException(), isNull);
+    });
+  }
+
   testWidgets('a pack is in the Shop for two days, and dresses the boat', (
     tester,
   ) async {
