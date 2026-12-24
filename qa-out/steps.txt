@@ -1,0 +1,79 @@
+=== [16:42:05] API 34
+Performing Streamed Install
+Success
+=== [16:42:47]   clock now Thu Jan 14 12:00:00 UTC 2027
+=== [16:43:05]   clock now Thu Jan 14 12:00:00 UTC 2027
+=== [16:43:07]   clock now Thu Jan 14 12:00:00 UTC 2027
+=== [16:43:35]   process alive
+=== [16:44:21]   ('Friends' not read: tapping 770 1711)
+=== [16:44:22]   'Friends' at 770 1711
+=== [16:44:28]   tapped 'Clan' at 678 670
+=== [16:45:15]   tapped 'Stay' at 598 1353
+=== [16:45:30]   ('Friends' not read: tapping 770 1711)
+=== [16:45:31]   'Friends' at 770 1711
+=== [16:45:36]   tapped 'Clan' at 678 670
+=== [16:45:41]   tapped 'Start your own' at 692 1130
+=== [16:45:57]   (no 'Name of the clan')
+=== [16:46:39]   tapped 'Stay' at 598 1353
+=== [16:46:47]   'Friends' at 770 1707
+=== [16:46:54]   tapped 'Clan' at 678 670
+=== [16:46:59]   tapped 'Join one now' at 373 1130
+  save clan moonstones 479509937317 stars 2264 used {} blessed 0 open [] pass {'season': 1, 'startMs': 1799841600000, 'points': 168, 'free': [], 'bought': False, 'midnight': False, 'midnightTaken': [], 'ahead': 0, 'aheadMidnight': 0, 'seen': 92, 'day': 20832, 'today': 20} opening 1799841600000 packs {'sleepsea': 1800072000000, 'stargarden': 1800072000000, 'dunes': 1800072000000} chest 20832 5 event opening_1799841600000
+=== [16:48:09]   tapped 'Stay' at 598 1353
+=== [16:48:23]   'Friends' at 770 1707
+=== [16:48:29]   (no 'Clan')
+=== [16:48:33]   tapped 'Clan, something' at 678 670
+=== [16:48:39]   tapped 'Open!' at 931 1170
+=== [16:48:50] C1. the chat for everyone: age, words, stickers, a bad line
+=== [16:49:18]   tapped 'Stay' at 598 1353
+=== [16:49:35]   ('Friends' not read: tapping 770 1711)
+=== [16:49:35]   'Friends' at 770 1711
+=== [16:49:41]   tapped 'Chat' at 932 670
+=== [16:49:50]   tapped 'Everyone' at 805 1681
+=== [16:50:10]   tapped 'Read the rules' at 542 2216
+=== [16:50:23]   tapped 'Month' at 445 1454
+=== [16:50:29]   tapped 'March' at 455 1706
+=== [16:50:34]   tapped 'Year' at 686 1454
+=== [16:51:29]   tapped '2000' at 696 2206
+=== [16:51:42]   tapped 'I agree' at 540 1670
+=== [16:51:59]   (no 'Say something kind')
+=== [16:52:05]   tapped 'Send' at 996 2232
+=== [16:52:30]   (no 'Sticker: heart')
+=== [16:52:51] C2. report a line, block its writer
+=== [16:53:04]   (no 'Dream Tree is glowing')
+=== [16:53:37]   (no 'Report')
+=== [16:54:12]   (no 'Rude')
+=== [16:55:00]   (no 'Oru the Owl')
+=== [16:55:14]   (no 'Block')
+=== [16:55:35] C3. closed and opened again, in the chat
+=== [16:56:20]   process alive
+=== [16:57:03]   process alive
+  save chat moonstones 479509937317 stars 2294 used {} blessed 0 open [] pass {'season': 1, 'startMs': 1799841600000, 'points': 168, 'free': [], 'bought': False, 'midnight': False, 'midnightTaken': [], 'ahead': 0, 'aheadMidnight': 0, 'seen': 92, 'day': 20832, 'today': 20} opening 1799841600000 packs {'sleepsea': 1800072000000, 'stargarden': 1800072000000, 'dunes': 1800072000000} chest 20832 5 event opening_1799841600000
+=== [16:57:17] C4. delete the account, start anew
+=== [16:57:29]   ('Settings' not read: tapping 1000 100)
+=== [16:57:30]   'Settings' at 1000 100
+=== [16:59:30]   !!! never found 'Friends and chat'
+=== [16:59:43]   (no 'Friends and chat')
+=== [17:00:17]   (no 'Delete my account')
+=== [17:00:47]   (no 'Delete')
+=== [17:01:26]   tapped 'Stay' at 598 1353
+=== [17:01:41]   ('Friends' not read: tapping 770 1711)
+=== [17:01:41]   'Friends' at 770 1711
+=== [17:01:57]   (no 'Start anew')
+  save anew moonstones 479509937317 stars 2294 used {} blessed 0 open [] pass {'season': 1, 'startMs': 1799841600000, 'points': 168, 'free': [], 'bought': False, 'midnight': False, 'midnightTaken': [], 'ahead': 0, 'aheadMidnight': 0, 'seen': 92, 'day': 20832, 'today': 20} opening 1799841600000 packs {'sleepsea': 1800072000000, 'stargarden': 1800072000000, 'dunes': 1800072000000} chest 20832 5 event opening_1799841600000
+=== [17:02:19] C5. under 16
+=== [17:02:46]   tapped 'Stay' at 598 1353
+=== [17:05:26]   ('Friends' not read: tapping 770 1711)
+=== [17:05:27]   'Friends' at 770 1711
+=== [17:05:42]   (no 'Chat')
+=== [17:05:54]   (no 'Chat, something')
+=== [17:06:09]   (no 'Everyone')
+=== [17:06:23]   (no 'Say something kind')
+=== [17:06:38]   (no 'Send')
+=== [17:06:52]   (no 'Month')
+=== [17:07:06]   (no 'March')
+=== [17:07:12]   (no 'Year')
+=== [17:09:49]   (no '2014')
+=== [17:09:59]   (no 'I agree')
+=== [17:10:13] summary
+0
