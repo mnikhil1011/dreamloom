@@ -1,0 +1,33 @@
+=== [05:49:22] API 35
+Performing Streamed Install
+Success
+=== [05:50:01]   clock now Thu Jan 14 12:00:00 UTC 2027
+=== [05:50:19] 1. a Dawn blessing with no network
+=== [05:50:19]   clock now Thu Jan 14 12:00:00 UTC 2027
+=== [05:50:22]   clock now Thu Jan 14 12:00:00 UTC 2027
+=== [05:50:49]   process alive
+=== [05:51:38]   tapped 'Wait' at 540 1359
+=== [05:51:52]   tapped 'Wait' at 540 1359
+=== [05:52:03]   tapped 'Wait' at 540 1359
+=== [05:52:15]   tapped 'Wait' at 540 1359
+=== [05:52:29]   tapped 'Wait' at 540 1359
+=== [05:52:40]   tapped 'Wait' at 540 1359
+=== [05:52:51]   tapped 'Wait' at 540 1359
+=== [05:53:04]   tapped 'Wait' at 540 1359
+=== [05:53:23]   ('Watch ad' not read: tapping 792 2025)
+=== [05:53:23]   'Watch ad' at 792 2025
+=== [05:53:46]   process alive
+  save offline moonstones 479509937317 stars 2264 used {} blessed 0 open ['dawnBlessing'] pass {'season': 1, 'startMs': 1799841600000, 'points': 168, 'free': [1], 'paid': [], 'bought': True, 'seen': 92, 'day': 20832, 'today': 20} opening 1799841600000 packs {'sleepsea': 1800072000000} chest 20832 5 event opening_1799841600000
+=== [05:54:09] 2. the same with a network: a test ad
+=== [05:54:09]   clock now Thu Jan 14 12:00:00 UTC 2027
+=== [05:54:11]   clock now Thu Jan 14 12:00:00 UTC 2027
+=== [05:54:39]   process alive
+=== [05:59:08]   ('Watch ad' not read: tapping 792 2025)
+=== [05:59:08]   'Watch ad' at 792 2025
+=== [06:00:01]   (no 'Close')
+=== [06:00:37]   process alive
+  save online moonstones 479509937317 stars 2264 used {} blessed 0 open [] pass {'season': 1, 'startMs': 1799841600000, 'points': 168, 'free': [1], 'paid': [], 'bought': True, 'seen': 92, 'day': 20832, 'today': 20} opening 1799841600000 packs {'sleepsea': 1800072000000} chest 20832 5 event opening_1799841600000
+=== [06:00:45] 3. Remove ads: six quick taps are paid once
+=== [06:00:45]   clock now Thu Jan 14 12:00:00 UTC 2027
+=== [06:00:47]   clock now Thu Jan 14 12:00:00 UTC 2027
+=== [06:01:13]   process alive
