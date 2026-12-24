@@ -98,6 +98,10 @@ abstract final class OfferText {
 
 /// "Not now" and "Watch ad", side by side and equally big.
 class OfferButtons extends StatelessWidget {
+  /// How far above the dock the buttons of a strip reach. The map keeps
+  /// its own buttons above this, so a late second tap opens nothing.
+  static const double reach = 80;
+
   const OfferButtons({
     super.key,
     required this.id,
@@ -120,7 +124,7 @@ class OfferButtons extends StatelessWidget {
         child: PopButton(
           key: Key('$id-no'),
           maxWidth: 400,
-          color: Palette.windowGlow,
+          outline: true,
           onPressed: onNo,
           child: const Txt('Not now'),
         ),

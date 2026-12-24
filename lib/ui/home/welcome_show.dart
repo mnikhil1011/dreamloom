@@ -146,10 +146,22 @@ class _WelcomeShowHostState extends ConsumerState<WelcomeShowHost> {
 }
 
 /// The card: how long, how much, and Collect / Collect x2.
-class WelcomeBackCard extends ConsumerWidget {
+class WelcomeBackCard extends ConsumerStatefulWidget {
   const WelcomeBackCard({super.key, required this.report});
 
   final OfflineReport report;
+
+  /// More lines than this about who made what are folded away.
+  static const int fewLines = 3;
+
+  @override
+  ConsumerState<WelcomeBackCard> createState() => _WelcomeBackCardState();
+}
+
+class _WelcomeBackCardState extends ConsumerState<WelcomeBackCard> {
+  bool _open = false;
+
+  OfflineReport get report => widget.report;
 
   /// What each keeper made while the player was away.
   List<(String, String)> _made(GameState g, DateTime now) {
@@ -198,9 +210,11 @@ class WelcomeBackCard extends ConsumerWidget {
   }
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  Widget build(BuildContext context) {
     final g = ref.watch(gameProvider.select((m) => m.game!));
     final c = ref.read(gameProvider.notifier);
+    final made = _made(g, c.now);
+    final folds = made.length > WelcomeBackCard.fewLines;
     final away = Duration(seconds: report.awaySeconds.round());
     final capped = report.creditedSeconds < report.awaySeconds;
     return Container(
@@ -226,9 +240,7 @@ class WelcomeBackCard extends ConsumerWidget {
                       children: [
                         Txt('Welcome back!', style: baloo(24, weight: 800)),
                         Txt(
-                          tr('The town kept dreaming for {0}.', [
-                            formatDuration(away),
-                          ]),
+                          tr('You were away for {0}.', [formatDuration(away)]),
                           textAlign: TextAlign.center,
                           style: baloo(14, color: Palette.textDim),
                         ),
@@ -263,14 +275,13 @@ class WelcomeBackCard extends ConsumerWidget {
                         Txt(
                           capped
                               ? tr(
-                                  'Your keepers worked {0} of your {1} away. “Deeper sleep” upgrades let them work longer.',
+                                  'Your keepers worked {0}, the longest they can. “Deeper sleep” upgrades let them work longer.',
                                   [
                                     formatDuration(
                                       Duration(
                                         seconds: report.creditedSeconds.round(),
                                       ),
                                     ),
-                                    formatDuration(away),
                                   ],
                                 )
                               : 'Your keepers worked the whole time.',
@@ -279,29 +290,49 @@ class WelcomeBackCard extends ConsumerWidget {
                           style: baloo(14, color: Palette.textDim),
                         ),
                         const SizedBox(height: 8),
-                        for (final (i, (who, what)) in _made(g, c.now).indexed)
-                          Padding(
-                            key: Key('welcome-keeper-$i'),
-                            padding: const EdgeInsets.symmetric(vertical: 1),
-                            child: Row(
-                              children: [
-                                Expanded(
-                                  child: Txt(
-                                    who,
-                                    style: baloo(14, color: Palette.textDim),
-                                  ),
-                                ),
-                                const SizedBox(width: 8),
-                                Flexible(
-                                  child: Txt(
-                                    what,
-                                    textAlign: TextAlign.end,
-                                    style: baloo(14, weight: 700),
-                                  ),
-                                ),
-                              ],
+                        if (folds)
+                          TextButton.icon(
+                            key: const Key('welcome-more'),
+                            onPressed: () => setState(() => _open = !_open),
+                            style: TextButton.styleFrom(
+                              minimumSize: const Size(48, 48),
+                              foregroundColor: Palette.text,
+                            ),
+                            iconAlignment: IconAlignment.end,
+                            icon: Icon(
+                              _open
+                                  ? Icons.expand_less_rounded
+                                  : Icons.expand_more_rounded,
+                            ),
+                            label: Txt(
+                              'Who made what',
+                              style: baloo(15, weight: 700),
                             ),
                           ),
+                        if (!folds || _open)
+                          for (final (i, (who, what)) in made.indexed)
+                            Padding(
+                              key: Key('welcome-keeper-$i'),
+                              padding: const EdgeInsets.symmetric(vertical: 1),
+                              child: Row(
+                                children: [
+                                  Expanded(
+                                    child: Txt(
+                                      who,
+                                      style: baloo(14, color: Palette.textDim),
+                                    ),
+                                  ),
+                                  const SizedBox(width: 8),
+                                  Flexible(
+                                    child: Txt(
+                                      what,
+                                      textAlign: TextAlign.end,
+                                      style: baloo(14, weight: 700),
+                                    ),
+                                  ),
+                                ],
+                              ),
+                            ),
                       ],
                     ),
                   ),
@@ -316,7 +347,10 @@ class WelcomeBackCard extends ConsumerWidget {
                         style: OutlinedButton.styleFrom(
                           minimumSize: const Size.fromHeight(48),
                         ),
-                        child: Txt('Collect', style: baloo(16, weight: 800)),
+                        child: FittedBox(
+                          fit: BoxFit.scaleDown,
+                          child: Txt('Collect', style: baloo(16, weight: 800)),
+                        ),
                       ),
                     ),
                     const SizedBox(width: 10),

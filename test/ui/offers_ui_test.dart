@@ -9,6 +9,8 @@ import 'package:dreamloom/game/engine/offers.dart';
 import 'package:dreamloom/game/engine/sea_haul.dart';
 import 'package:dreamloom/game/model/game_state.dart';
 import 'package:dreamloom/game/model/offers_state.dart';
+import 'package:dreamloom/ui/home/hud.dart';
+import 'package:dreamloom/ui/islands/world_map.dart';
 import 'package:dreamloom/ui/islands/island_art.dart';
 import 'package:dreamloom/ui/islands/sea/haul_view.dart';
 import 'package:dreamloom/ui/widgets/offer_strip.dart';
@@ -226,4 +228,57 @@ void main() {
     expect(strip, findsOneWidget);
     expect(tester.takeException(), isNull);
   });
+
+  for (final (w, h, text) in [
+    (320.0, 568.0, 1.0),
+    (320.0, 568.0, 2.0),
+    (360.0, 760.0, 1.0),
+    (411.0, 891.0, 1.3),
+    (800.0, 1280.0, 1.0),
+  ]) {
+    testWidgets('a late tap on an offer finds no goal or island behind it, '
+        '${w.round()}x${h.round()} at $text', (tester) async {
+      final app = AppHarness(
+        save: _with(quietGame(), AdPlacement.dawnBlessing, const {
+          'moonstones': 12,
+        }),
+      );
+      await app.pump(tester, width: w, height: h, textScale: text);
+      final was = [
+        for (final k in ['offer-no', 'offer-yes'])
+          tester.getRect(find.byKey(Key(k))),
+      ];
+      await shot(tester, 'offer_buttons_${w.round()}_$text');
+      await app.tap(tester, 'offer-no');
+      await app.settle(tester, frames: 30);
+      expect(find.byType(OfferButtons), findsNothing);
+      final behind = [
+        for (final f in [
+          find.byType(GoalsButton),
+          find.byType(IslandsButton),
+          find.byKey(const Key('open-minigames')),
+          find.byWidgetPredicate(
+            (w) =>
+                w.key is ValueKey<String> &&
+                const {
+                  'next-unlock',
+                  'event-chip',
+                  'pass-chip',
+                  'wish-chip',
+                }.contains((w.key! as ValueKey<String>).value),
+          ),
+        ])
+          for (final e in f.evaluate())
+            tester.getRect(find.byElementPredicate((x) => x == e)),
+      ];
+      expect(behind, isNotEmpty);
+      for (final r in behind) {
+        for (final b in was) {
+          expect(r.overlaps(b), isFalse, reason: '$r under $b');
+        }
+      }
+      await shot(tester, 'offer_gone_${w.round()}_$text');
+      expect(tester.takeException(), isNull);
+    });
+  }
 }

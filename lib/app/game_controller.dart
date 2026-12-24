@@ -180,6 +180,7 @@ class AppModel {
     this.message,
     this.messageId = 0,
     this.products = const {},
+    this.storeDown = false,
     this.pendingProducts = const {},
     this.tab = 0,
     this.lastNightmareReward = 0,
@@ -202,6 +203,9 @@ class AppModel {
   /// Changes with every new message so the same text can show twice.
   final int messageId;
   final Map<String, ProductInfo> products;
+
+  /// Google Play gave no prices when it was last asked.
+  final bool storeDown;
 
   /// Purchases waiting for payment (e.g. UPI).
   final Set<String> pendingProducts;
@@ -227,6 +231,7 @@ class AppModel {
     String? message,
     int? messageId,
     Map<String, ProductInfo>? products,
+    bool? storeDown,
     Set<String>? pendingProducts,
     int? tab,
     double? lastNightmareReward,
@@ -241,6 +246,7 @@ class AppModel {
     message: message ?? this.message,
     messageId: messageId ?? this.messageId,
     products: products ?? this.products,
+    storeDown: storeDown ?? this.storeDown,
     pendingProducts: pendingProducts ?? this.pendingProducts,
     tab: tab ?? this.tab,
     lastNightmareReward: lastNightmareReward ?? this.lastNightmareReward,
@@ -430,10 +436,13 @@ class GameController extends Notifier<AppModel> {
       if (await _s.billing.available) {
         final products = await _s.billing.loadProducts(Engine.allProducts);
         if (_disposed) return;
-        state = state.copyWith(products: {for (final p in products) p.id: p});
+        _priced(products);
         await _s.billing.restore();
+      } else {
+        _priced(const []);
       }
     } catch (e, st) {
+      _priced(const []);
       unawaited(_s.analytics.recordError(e, st, reason: 'billing_init'));
     }
     await syncInvites(firstLaunch: true);
@@ -2410,16 +2419,30 @@ class GameController extends Notifier<AppModel> {
   Future<void> reloadProducts() async {
     if (_reloadingProducts || _disposed) return;
     _reloadingProducts = true;
+    state = state.copyWith(storeDown: false);
     try {
-      if (!await _s.billing.available) return;
-      final products = await _s.billing.loadProducts(Engine.allProducts);
-      if (_disposed) return;
-      state = state.copyWith(products: {for (final p in products) p.id: p});
+      _priced(
+        await _s.billing.available
+            ? await _s.billing.loadProducts(Engine.allProducts)
+            : const [],
+      );
     } catch (e, st) {
+      _priced(const []);
       unawaited(_s.analytics.recordError(e, st, reason: 'billing_reload'));
     } finally {
       _reloadingProducts = false;
     }
+  }
+
+  /// The prices Play sent, or none: those from before stay then.
+  void _priced(List<ProductInfo> products) {
+    if (_disposed) return;
+    state = products.isEmpty
+        ? state.copyWith(storeDown: true)
+        : state.copyWith(
+            products: {for (final p in products) p.id: p},
+            storeDown: false,
+          );
   }
 
   Future<void> buyProduct(String id) async {
@@ -2819,7 +2842,11 @@ class GameController extends Notifier<AppModel> {
     final fresh = GameState.initial(_now.millisecondsSinceEpoch);
     _stashedEvent = null;
     _eventOffset = Duration.zero;
-    state = AppModel(game: fresh, products: state.products);
+    state = AppModel(
+      game: fresh,
+      products: state.products,
+      storeDown: state.storeDown,
+    );
     // The fresh game's settings: sound on, even if the old game had it off.
     _applyAudio(fresh.settings);
     try {

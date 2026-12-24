@@ -339,6 +339,7 @@ void main() {
     await h.pump(tester);
     await h.settle(tester);
     expect(key('welcome-back'), findsOneWidget);
+    await h.tap(tester, 'welcome-more');
     expect(find.text('Caravans'), findsOneWidget);
     await h.tap(tester, 'collect');
     await h.settle(tester);

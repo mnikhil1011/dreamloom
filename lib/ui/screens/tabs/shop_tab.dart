@@ -20,6 +20,7 @@ import '../../islands/pack_look.dart';
 import '../../islands/island_parts.dart' show Purse;
 import '../../widgets/card_odds.dart';
 import '../../widgets/common.dart';
+import '../../widgets/prices_note.dart';
 import '../../widgets/tiles.dart';
 import '../../widgets/txt.dart';
 import '../dialogs.dart';
@@ -103,9 +104,9 @@ class _ShopTabState extends ConsumerState<ShopTab> {
     final c = ref.read(gameProvider.notifier);
     // Prices come from Play. Without them (offline, no Play Store) the
     // buttons used to say "…" for ever: after a while the shop says so.
-    final storeDown = _timedOut && model.products.isEmpty;
+    final storeDown = (_timedOut || model.storeDown) && model.products.isEmpty;
     String price(String id) =>
-        model.products[id]?.price ?? (_timedOut ? '—' : '…');
+        model.products[id]?.price ?? (storeDown ? '—' : '…');
     final pending = model.pendingProducts;
 
     Widget product(
@@ -352,6 +353,8 @@ class _ShopTabState extends ConsumerState<ShopTab> {
           ],
         ),
         const TileHeading('Treasures'),
+        // The card about it is far up by now.
+        if (storeDown) const PricesNote(),
         _DreamJarCard(
           price: price(DreamJar.productId),
           loaded: model.products.containsKey(DreamJar.productId),

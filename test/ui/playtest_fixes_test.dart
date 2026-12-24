@@ -1,9 +1,13 @@
+import 'dart:async';
+
 import 'package:dreamloom/app/theme.dart';
 import 'package:dreamloom/game/engine/engine.dart';
 import 'package:dreamloom/game/model/game_state.dart';
 import 'package:dreamloom/services/billing_service.dart';
+import 'package:dreamloom/game/model/launch_state.dart';
 import 'package:dreamloom/ui/screens/tabs.dart';
 import 'package:dreamloom/ui/widgets/home_overlay.dart';
+import 'package:dreamloom/ui/screens/night_pass_sheet.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -180,9 +184,45 @@ void main() {
       tester,
     ) async {
       final h = AppHarness(
-        save: quietGame(),
+        save: quietGame().copyWith(
+          launch: LaunchState(
+            pass: PassState(
+              season: 1,
+              startMs: appStart.millisecondsSinceEpoch,
+            ),
+          ),
+        ),
         billing: FakeBilling(isAvailable: false),
       );
+      await h.pump(tester);
+      await h.openTab(tester, 'Shop');
+      // Known at once: nobody waits for prices that can't come.
+      expect(key('store-unavailable'), findsOneWidget);
+      expect(find.text('Store unavailable'), findsOneWidget);
+      expect(find.text('…'), findsNothing);
+      await h.tap(tester, 'store-retry');
+      expect(key('store-unavailable'), findsOneWidget);
+      // Said again beside the prices further down, and in the pass.
+      await tester.scrollUntilVisible(
+        key('prices-note'),
+        200,
+        scrollable: AppHarness.pageList.first,
+      );
+      unawaited(NightPassSheet.open(tester.element(key('shop-list'))));
+      await h.settle(tester, frames: 20);
+      expect(
+        find.descendant(
+          of: find.byType(NightPassSheet),
+          matching: key('prices-note'),
+        ),
+        findsOneWidget,
+      );
+    });
+
+    testWidgets('a store that never answers is called after a while', (
+      tester,
+    ) async {
+      final h = AppHarness(save: quietGame(), billing: _SilentStore());
       await h.pump(tester);
       await h.openTab(tester, 'Shop');
       expect(find.text('…'), findsWidgets);
@@ -190,14 +230,7 @@ void main() {
       await tester.pump(ShopTab.storeTimeout);
       await h.settle(tester, frames: 2);
       expect(key('store-unavailable'), findsOneWidget);
-      expect(find.text('Store unavailable'), findsOneWidget);
       expect(find.text('…'), findsNothing);
-      await h.tap(tester, 'store-retry');
-      expect(key('store-unavailable'), findsNothing);
-      expect(find.text('…'), findsWidgets);
-      await tester.pump(ShopTab.storeTimeout);
-      await h.settle(tester, frames: 2);
-      expect(key('store-unavailable'), findsOneWidget);
     });
 
     testWidgets('with prices there is no warning', (tester) async {
@@ -209,4 +242,9 @@ void main() {
       expect(key('store-unavailable'), findsNothing);
     });
   });
+}
+
+class _SilentStore extends FakeBilling {
+  @override
+  Future<bool> get available => Completer<bool>().future;
 }
