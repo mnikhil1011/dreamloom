@@ -171,7 +171,16 @@ for n in $(seq 2 "$LAUNCHES"); do
     restarts
     # Where: the first frame of a native crash names its library.
     where=$(grep -m1 -oE "#00 pc [0-9a-f]+ +[^ ]+" "$OUT/again.txt" | awk '{print $NF}')
-    echo "Start $n crashed in ${where:-the app}, $(grep -m1 -oE "name: [^ ]+" "$OUT/again.txt")"
+    if [ -n "$where" ] || our_crash "$OUT/again.txt"; then
+      echo "Start $n crashed in ${where:-the app}, $(grep -m1 -oE "name: [^ ]+" "$OUT/again.txt")"
+    else
+      echo "Start $n: the process is gone, with no crash in the log. Still gone a moment later: $([ -z "$(adb shell pidof "$PKG" 2>/dev/null)" ] && echo yes || echo no)"
+    fi
+    # Who ended it: Android names the reason (memory, another package's
+    # update, a signal) beside the process.
+    grep -E "(Killing|has died|died:|exited|Scheduling restart|Force stopping|Force removing|signal|lowmemorykiller|lmkd|am_kill|am_proc_died|deletePackage|installPackage|WebViewUpdate|webview_service).*" "$OUT/again.txt" |
+      grep -iE "$PKG|lmkd|lowmemory|webview" | cut -c1-260 | tail -20
+    adb shell dumpsys activity exit-info "$PKG" 2>/dev/null | grep -E "reason=|description=|timestamp=|pss=" | head -8
     # The Android 7 emulator's own graphics driver keeps its list of
     # textures without a lock, and falls over when two threads change it.
     # No phone has this library, so a rare one is reported, not failed.
