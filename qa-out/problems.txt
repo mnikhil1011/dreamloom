@@ -1,0 +1,1 @@
+01-14 12:00:04.799  4079  4079 I flutter : Device info unavailable (TimeoutException after 0:00:02.000000: Future not completed): normal sprites
