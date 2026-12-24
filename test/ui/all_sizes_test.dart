@@ -184,7 +184,11 @@ void main() {
       testWidgets('${w.toInt()} dp, text x$scale', (tester) async {
         await tester.runAsync(loadFonts);
         final wrong = <String>{};
-        final h = AppHarness(save: late(), asIs: true)..clock.set(now);
+        final h = AppHarness(
+          social: PracticeSocial()..rules = true,
+          save: late(),
+          asIs: true,
+        )..clock.set(now);
         await h.pump(tester, width: w, height: tall, textScale: scale);
         h.c.dismissChest();
         await h.settle(tester);

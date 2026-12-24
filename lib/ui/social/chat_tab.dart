@@ -149,7 +149,21 @@ class _ChatTabState extends ConsumerState<ChatTab> {
             children: [
               if (hidden)
                 const _Middle('You switched this room off in Settings.')
-              else if (shut != null)
+              else if (shut == 'rules') ...[
+                Center(
+                  child: PopButton(
+                    key: const Key('room-rules'),
+                    onPressed: () async {
+                      if (await readyToWrite(context, ref)) await _read();
+                    },
+                    child: const Txt('Read the rules'),
+                  ),
+                ),
+                const _Middle(
+                  'This room is for dreamers of 16 and over. The rules and '
+                  'your age come first.',
+                ),
+              ] else if (shut != null)
                 _Middle(
                   _room == ChatRoom.clan
                       ? 'Join a clan to talk with it.'

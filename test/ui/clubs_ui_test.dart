@@ -234,8 +234,45 @@ void main() {
     await h.settle(tester);
   }
 
+  testWidgets('chat for everyone: nothing is shown before the age question', (
+    tester,
+  ) async {
+    final h = await open(tester, SocialTab.chat);
+    expect(find.text('My Dream Tree is glowing tonight!'), findsNothing);
+    expect(find.byKey(const Key('ready')), findsNothing);
+    expect(find.byKey(const Key('chat-text')), findsNothing);
+    await shot(tester, 'social_age_first');
+    await h.tap(tester, 'room-rules');
+    await h.settle(tester);
+    await agree(tester, h, '${h.c.now.year - 20}');
+    expect(find.text('My Dream Tree is glowing tonight!'), findsOneWidget);
+    expect(find.byKey(const Key('chat-text')), findsOneWidget);
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('"under 16" stays after the account was made anew', (
+    tester,
+  ) async {
+    final h = await open(tester, SocialTab.chat);
+    await h.tap(tester, 'room-rules');
+    await h.settle(tester);
+    await agree(tester, h, '${h.c.now.year - 13}');
+    final c = h.container.read(socialProvider.notifier);
+    await c.deleteAccount();
+    h.social
+      ..young = false
+      ..rules = false;
+    await c.startAnew();
+    await c.acceptRules(young: false);
+    expect(h.social.young, isTrue);
+  });
+
   testWidgets('chat: phrases at once, typing after the rules', (tester) async {
     final h = await open(tester, SocialTab.chat);
+    await h.tap(tester, 'room-rules');
+    await h.settle(tester);
+    await shot(tester, 'social_rules');
+    await agree(tester, h, '${h.c.now.year - 20}');
     expect(find.text('My Dream Tree is glowing tonight!'), findsOneWidget);
     expect(find.text('From the game'), findsOneWidget);
     await h.tap(tester, 'say-heart');
@@ -245,9 +282,6 @@ void main() {
     await tester.enterText(find.byKey(const Key('chat-text')), 'Sweet dreams');
     await h.tap(tester, 'chat-send');
     await h.settle(tester);
-    await shot(tester, 'social_rules');
-    final year = h.c.now.year - 20;
-    await agree(tester, h, '$year');
     expect(h.game.social.rules, isTrue);
     expect(h.game.social.young, isFalse);
     expect(h.social.rooms['global']!.last['text'], 'Sweet dreams');
@@ -270,8 +304,7 @@ void main() {
     tester,
   ) async {
     final h = await open(tester, SocialTab.chat);
-    await tester.enterText(find.byKey(const Key('chat-text')), 'Hi');
-    await h.tap(tester, 'chat-send');
+    await h.tap(tester, 'room-rules');
     await h.settle(tester);
     await agree(tester, h, '${h.c.now.year - 13}');
     expect(h.game.social.young, isTrue);
@@ -284,7 +317,7 @@ void main() {
   });
 
   testWidgets('a line can be reported, its writer blocked', (tester) async {
-    final h = await open(tester, SocialTab.chat);
+    final h = await open(tester, SocialTab.chat, save: islander(rules: true));
     await h.tap(tester, 'line-g1');
     await h.tap(tester, 'line-report');
     await h.tap(tester, 'why-rude');
