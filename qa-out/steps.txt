@@ -1,0 +1,38 @@
+=== [04:51:44] API 30
+Performing Streamed Install
+Success
+=== [04:52:33]   clock now Thu Jan 14 12:00:00 UTC 2027
+=== [04:52:49] 9. an island speed-up and an island offer
+=== [04:52:50]   clock now Thu Jan 14 12:00:00 UTC 2027
+=== [04:52:51]   clock now Thu Jan 14 12:00:00 UTC 2027
+=== [04:53:09]   process alive
+=== [04:54:13]   tapped 'Claim ' at 540 1775
+=== [04:55:00]   (no 'Not now')
+=== [04:55:04]   tapped '30 minutes less' at 931 1688
+=== [04:55:26]   tapped 'Take it' at 737 1426
+  save speed moonstones 479509937317 stars 2279 used {'islandSpeed:sleepsea': 1} blessed 0 open ['dailyChest'] pass {'season': 1, 'startMs': 1799841600000, 'points': 168, 'free': [1], 'bought': True, 'ahead': 0, 'seen': 92, 'day': 20832, 'today': 20} opening 1799841600000 packs {'sleepsea': 1800072000000}
+=== [04:55:56] 10. a dive, and the offer after it
+=== [04:56:15]   tapped 'Dive: ' at 464 1983
+=== [04:57:18]   tapped 'Plant the best' at 540 1340
+=== [04:57:43]   (no 'Take it')
+  save sea-offer moonstones 479509937317 stars 2279 used {'islandSpeed:sleepsea': 1} blessed 0 open [] pass {'season': 1, 'startMs': 1799841600000, 'points': 168, 'free': [1], 'bought': True, 'ahead': 0, 'seen': 93, 'day': 20832, 'today': 20} opening 1799841600000 packs {'sleepsea': 1800072000000}
+=== [04:58:13] 11. 5000 random touches
+=== [04:58:13]   clock now Thu Jan 14 12:00:00 UTC 2027
+=== [04:58:16]   clock now Thu Jan 14 12:00:00 UTC 2027
+=== [04:58:33]   process alive
+=== [04:59:38]   tapped 'Claim ' at 540 1775
+=== [05:00:06]   tapped 'Claim ' at 540 1775
+=== [05:00:34]   tapped 'Claim ' at 540 1775
+=== [05:01:03]   tapped 'Claim ' at 540 1775
+=== [05:01:32]   tapped 'Claim ' at 540 1775
+=== [05:02:01]   tapped 'Claim ' at 540 1775
+=== [05:02:30]   tapped 'Claim ' at 540 1775
+=== [05:02:57]   tapped 'Claim ' at 540 1775
+=== [05:05:22]   tapped 'Claim ' at 540 1775
+    // Injection Failed
+Events injected: 5000
+## Network stats: elapsed time=118552ms (0ms mobile, 0ms wifi, 118552ms not connected)
+=== [05:07:36]   process alive
+=== [05:07:53]   process alive
+=== [05:08:27] summary
+8
