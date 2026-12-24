@@ -865,6 +865,7 @@ The first two builds of 1.5 killed the Android 11 to 17 emulators seconds after 
 - Help: a clanmate gives one of their own (pearl, starfruit, sleep sand), at most two to a request.
 - Chat is kept in Firestore and read again every 7 seconds while open, not in the Realtime Database as planned: one path for every rule (block, mute, age), nothing readable by the phone. Move it when global chat gets busy (about 1,000 players a day), since each look is one function call.
 - Under 16: the birth month and year stay on the phone, only "under 16" is sent, and it can't be taken back by answering again.
+- The rules and the age question come before the first look at the room for everyone (Nikhil's choice, #72), so there are no ready-made phrases there until they are answered. The privacy page stays as it is.
 - The review page asks for the Firebase web settings once and keeps them in the browser, so no key goes into git. Who may review stands in Firestore, config/admins { emails: [...] }.
 - Deleting the account switches the social side off until the player taps "Start anew"; otherwise the next start would make a new account at once.
 - Notifications about friends: opt-in, at most one a day from the server, and the phone's own plan then keeps to one, so two a day in all. Quiet from 22:00 to 08:00 and while playing; a missed one isn't sent later, the gift waits in the game anyway.
