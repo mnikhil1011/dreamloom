@@ -1,5 +1,7 @@
 // What the social side does to the save: invites handed in, rewards paid
 // once, whatever the connection does.
+import 'dart:async';
+
 import 'package:dreamloom/app/game_controller.dart';
 import 'package:dreamloom/app/social_controller.dart';
 import 'package:dreamloom/config/social.dart';
@@ -27,6 +29,22 @@ class _Lossy extends PracticeSocial {
   ]) async {
     final r = await super.call(action, data);
     if (lose.contains(action)) throw const OfflineException();
+    return r;
+  }
+}
+
+/// Holds one answer back until the test lets it go.
+class _Slow extends PracticeSocial {
+  String? hold;
+  final Completer<void> gate = Completer();
+
+  @override
+  Future<Object?> call(
+    String action, [
+    Map<String, Object?> data = const {},
+  ]) async {
+    final r = await super.call(action, data);
+    if (action == hold) await gate.future;
     return r;
   }
 }
@@ -237,6 +255,47 @@ void main() {
     await s.ping();
     await s.ping();
     expect(server.calls.where((a) => a == 'ping'), hasLength(n));
+  });
+
+  for (final action in ['hello', 'ping', 'friends']) {
+    test('deleting the account while "$action" is on its way: nothing more '
+        'is said, or a new account would be made at once', () async {
+      final server = _Slow();
+      final (box, _, s) = await start(server);
+      server
+        ..calls.clear()
+        ..hold = action;
+      final sync = s.sync();
+      await pumpEventQueue();
+      expect(server.calls.last, action);
+      final gone = s.deleteAccount();
+      await pumpEventQueue();
+      server.gate.complete();
+      expect(await gone, isTrue);
+      await sync;
+      await pumpEventQueue();
+      expect(server.calls.last, 'deleteMe');
+      expect(box.read(socialProvider).me, isNull);
+      expect(box.read(gameProvider).game!.social.left, isTrue);
+      // Anew when the player wants it, with every call.
+      server.calls.clear();
+      await s.startAnew();
+      await pumpEventQueue();
+      expect(server.calls, contains('hello'));
+    });
+  }
+
+  test('a deletion without an answer changes nothing', () async {
+    final server = PracticeSocial();
+    final (box, _, s) = await start(server);
+    server.online = false;
+    expect(await s.deleteAccount(), isFalse);
+    expect(box.read(gameProvider).game!.social.left, isFalse);
+    server
+      ..online = true
+      ..calls.clear();
+    await s.sync();
+    expect(server.calls, contains('hello'));
   });
 
   test('switched off, not a word goes out', () async {

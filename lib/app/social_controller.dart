@@ -138,6 +138,10 @@ class SocialController extends Notifier<SocialModel> {
   int _touches = -1;
   Future<void>? _sync;
 
+  /// The account is being deleted: any other call after that one would sign
+  /// in again and make a new account.
+  bool _leaving = false;
+
   GameController get _game => ref.read(gameProvider.notifier);
   GameState? get _save => ref.read(gameProvider).game;
 
@@ -173,9 +177,10 @@ class SocialController extends Notifier<SocialModel> {
     String action, [
     Map<String, Object?> data = const {},
   ]) async {
+    if (_leaving && action != 'deleteMe') return null;
     try {
       final r = await _s.social.call(action, data);
-      if (_disposed) return null;
+      if (_disposed || (_leaving && action != 'deleteMe')) return null;
       if (state.offline) state = state.copyWith(offline: false);
       return r ?? const <String, Object?>{};
     } on OfflineException {
@@ -628,6 +633,18 @@ class SocialController extends Notifier<SocialModel> {
 
   /// Everything about the player leaves the server.
   Future<bool> deleteAccount() async {
+    if (_leaving) return false;
+    _leaving = true;
+    try {
+      // What is on its way arrives first; it says nothing more after that.
+      await _sync;
+      return await _deleteAccount();
+    } finally {
+      _leaving = false;
+    }
+  }
+
+  Future<bool> _deleteAccount() async {
     final r = await _ask('deleteMe');
     if (r is! Map || r['ok'] != true) {
       _game.say(noServer);
