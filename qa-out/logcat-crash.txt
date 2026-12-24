@@ -1,0 +1,70 @@
+--------- beginning of crash
+01-14 12:00:07.743  1207  2921 F libc    : Fatal signal 11 (SIGSEGV), code 1 (SEGV_MAPERR), fault addr 0x7e75d8784163 in tid 2921 (lowpool[12]), pid 1207 (.gms.persistent)
+01-14 12:00:05.391  4240  4240 F DEBUG   : *** *** *** *** *** *** *** *** *** *** *** *** *** *** *** ***
+01-14 12:00:05.391  4240  4240 F DEBUG   : Build fingerprint: 'google/sdk_gphone64_x86_64/emu64xa:15/AE3A.240806.043/12960925:userdebug/dev-keys'
+01-14 12:00:05.391  4240  4240 F DEBUG   : Revision: '0'
+01-14 12:00:05.391  4240  4240 F DEBUG   : ABI: 'x86_64'
+01-14 12:00:05.391  4240  4240 F DEBUG   : Timestamp: 2027-01-14 12:00:15.164240930+0000
+01-14 12:00:05.391  4240  4240 F DEBUG   : Process uptime: 62s
+01-14 12:00:05.391  4240  4240 F DEBUG   : Cmdline: com.google.android.gms.persistent
+01-14 12:00:05.391  4240  4240 F DEBUG   : pid: 1207, tid: 2921, name: lowpool[12]  >>> com.google.android.gms.persistent <<<
+01-14 12:00:05.391  4240  4240 F DEBUG   : uid: 10143
+01-14 12:00:05.391  4240  4240 F DEBUG   : signal 11 (SIGSEGV), code 1 (SEGV_MAPERR), fault addr 0x00007e75d8784163
+01-14 12:00:05.391  4240  4240 F DEBUG   :     rax 000000000000c171  rbx 00007e766796e908  rcx 0000000000000001  rdx 00000000007fffff
+01-14 12:00:05.391  4240  4240 F DEBUG   :     r8  ffffffffffffffee  r9  00007e778a4f7be0  r10 000000000001a650  r11 00007e7919d76e00
+01-14 12:00:05.391  4240  4240 F DEBUG   :     r12 000000000000c171  r13 00000000000034c9  r14 fffffffffffffff6  r15 000000000000001b
+01-14 12:00:05.391  4240  4240 F DEBUG   :     rdi 00007e75d8777ff2  rsi 0000000000000006
+01-14 12:00:05.391  4240  4240 F DEBUG   :     rbp 00007e778a4f7ce0  rsp 00007e766796e748  rip 00007e7664d717a5
+01-14 12:00:05.391  4240  4240 F DEBUG   : 51 total frames
+01-14 12:00:05.391  4240  4240 F DEBUG   : backtrace:
+01-14 12:00:05.391  4240  4240 F DEBUG   :       #00 pc 000000000008f7a5  /product/priv-app/PrebuiltGmsCore/PrebuiltGmsCore.apk!libbrotli_native.so (offset 0x7874000) (BuildId: 3a32804912c8e097fe6a195b85cd2774)
+01-14 12:00:05.391  4240  4240 F DEBUG   :       #01 pc 000000000008f0e2  /product/priv-app/PrebuiltGmsCore/PrebuiltGmsCore.apk!libbrotli_native.so (offset 0x7874000) (BuildId: 3a32804912c8e097fe6a195b85cd2774)
+01-14 12:00:05.391  4240  4240 F DEBUG   :       #02 pc 00000000000820b2  /product/priv-app/PrebuiltGmsCore/PrebuiltGmsCore.apk!libbrotli_native.so (offset 0x7874000) (BuildId: 3a32804912c8e097fe6a195b85cd2774)
+01-14 12:00:05.391  4240  4240 F DEBUG   :       #03 pc 000000000007efe1  /product/priv-app/PrebuiltGmsCore/PrebuiltGmsCore.apk!libbrotli_native.so (offset 0x7874000) (BuildId: 3a32804912c8e097fe6a195b85cd2774)
+01-14 12:00:05.391  4240  4240 F DEBUG   :       #04 pc 000000000007df3d  /product/priv-app/PrebuiltGmsCore/PrebuiltGmsCore.apk!libbrotli_native.so (offset 0x7874000) (Java_org_brotli_wrapper_enc_EncoderJNI_nativePush+211) (BuildId: 3a32804912c8e097fe6a195b85cd2774)
+01-14 12:00:05.391  4240  4240 F DEBUG   :       #05 pc 00000000000a3580  /system/framework/x86_64/boot.oat (art_jni_trampoline+144) (BuildId: 68b5d9df423be4ebd4a6c38087fc90e635afb135)
+01-14 12:00:05.391  4240  4240 F DEBUG   :       #06 pc 0000000000208a15  /apex/com.android.art/lib64/libart.so (nterp_helper+165) (BuildId: 62338b1c62e3991543c9b8b8bae2b361)
+01-14 12:00:05.391  4240  4240 F DEBUG   :       #07 pc 0000000000313d20  /product/priv-app/PrebuiltGmsCore/PrebuiltGmsCore.apk (ggql.e+100)
+01-14 12:00:05.391  4240  4240 F DEBUG   :       #08 pc 0000000000209808  /apex/com.android.art/lib64/libart.so (nterp_helper+3736) (BuildId: 62338b1c62e3991543c9b8b8bae2b361)
+01-14 12:00:05.391  4240  4240 F DEBUG   :       #09 pc 0000000000313e8a  /product/priv-app/PrebuiltGmsCore/PrebuiltGmsCore.apk (ggqk.b+290)
+01-14 12:00:05.391  4240  4240 F DEBUG   :       #10 pc 0000000000209808  /apex/com.android.art/lib64/libart.so (nterp_helper+3736) (BuildId: 62338b1c62e3991543c9b8b8bae2b361)
+01-14 12:00:05.391  4240  4240 F DEBUG   :       #11 pc 0000000000313a5a  /product/priv-app/PrebuiltGmsCore/PrebuiltGmsCore.apk (ggqi.write+22)
+01-14 12:00:05.391  4240  4240 F DEBUG   :       #12 pc 00000000002cabc9  /system/framework/x86_64/boot.oat (java.nio.channels.Channels$WritableByteChannelImpl.write+473) (BuildId: 68b5d9df423be4ebd4a6c38087fc90e635afb135)
+01-14 12:00:05.391  4240  4240 F DEBUG   :       #13 pc 000000000020a5ca  /apex/com.android.art/lib64/libart.so (nterp_helper+7258) (BuildId: 62338b1c62e3991543c9b8b8bae2b361)
+01-14 12:00:05.391  4240  4240 F DEBUG   :       #14 pc 00000000004f1adc  /product/priv-app/PrebuiltGmsCore/PrebuiltGmsCore.apk (bpep.a+24)
+01-14 12:00:05.391  4240  4240 F DEBUG   :       #15 pc 000000000020a565  /apex/com.android.art/lib64/libart.so (nterp_helper+7157) (BuildId: 62338b1c62e3991543c9b8b8bae2b361)
+01-14 12:00:05.391  4240  4240 F DEBUG   :       #16 pc 00000000004f2244  /product/priv-app/PrebuiltGmsCore/PrebuiltGmsCore.apk (bpfg.a+236)
+01-14 12:00:05.391  4240  4240 F DEBUG   :       #17 pc 0000000000209808  /apex/com.android.art/lib64/libart.so (nterp_helper+3736) (BuildId: 62338b1c62e3991543c9b8b8bae2b361)
+01-14 12:00:05.391  4240  4240 F DEBUG   :       #18 pc 00000000002a1646  /product/priv-app/PrebuiltGmsCore/PrebuiltGmsCore.apk (bbng.b+46)
+01-14 12:00:05.391  4240  4240 F DEBUG   :       #19 pc 0000000000209808  /apex/com.android.art/lib64/libart.so (nterp_helper+3736) (BuildId: 62338b1c62e3991543c9b8b8bae2b361)
+01-14 12:00:05.391  4240  4240 F DEBUG   :       #20 pc 00000000006034dc  /product/priv-app/PrebuiltGmsCore/PrebuiltGmsCore.apk (bpfn.a+0)
+01-14 12:00:05.391  4240  4240 F DEBUG   :       #21 pc 0000000000209808  /apex/com.android.art/lib64/libart.so (nterp_helper+3736) (BuildId: 62338b1c62e3991543c9b8b8bae2b361)
+01-14 12:00:05.391  4240  4240 F DEBUG   :       #22 pc 000000000054d3e0  /product/priv-app/PrebuiltGmsCore/PrebuiltGmsCore.apk (czzh.a+572)
+01-14 12:00:05.391  4240  4240 F DEBUG   :       #23 pc 000000000020a565  /apex/com.android.art/lib64/libart.so (nterp_helper+7157) (BuildId: 62338b1c62e3991543c9b8b8bae2b361)
+01-14 12:00:05.391  4240  4240 F DEBUG   :       #24 pc 000000000054734c  /product/priv-app/PrebuiltGmsCore/PrebuiltGmsCore.apk (czzb.N+260)
+01-14 12:00:05.391  4240  4240 F DEBUG   :       #25 pc 0000000000209fbe  /apex/com.android.art/lib64/libart.so (nterp_helper+5710) (BuildId: 62338b1c62e3991543c9b8b8bae2b361)
+01-14 12:00:05.391  4240  4240 F DEBUG   :       #26 pc 0000000000549af2  /product/priv-app/PrebuiltGmsCore/PrebuiltGmsCore.apk (czzb.q+2126)
+01-14 12:00:05.391  4240  4240 F DEBUG   :       #27 pc 0000000000209fbe  /apex/com.android.art/lib64/libart.so (nterp_helper+5710) (BuildId: 62338b1c62e3991543c9b8b8bae2b361)
+01-14 12:00:05.391  4240  4240 F DEBUG   :       #28 pc 0000000000545e46  /product/priv-app/PrebuiltGmsCore/PrebuiltGmsCore.apk (czzb.B+18)
+01-14 12:00:05.391  4240  4240 F DEBUG   :       #29 pc 0000000000209fbe  /apex/com.android.art/lib64/libart.so (nterp_helper+5710) (BuildId: 62338b1c62e3991543c9b8b8bae2b361)
+01-14 12:00:05.391  4240  4240 F DEBUG   :       #30 pc 000000000054928c  /product/priv-app/PrebuiltGmsCore/PrebuiltGmsCore.apk (czzb.p+20)
+01-14 12:00:05.391  4240  4240 F DEBUG   :       #31 pc 0000000000209808  /apex/com.android.art/lib64/libart.so (nterp_helper+3736) (BuildId: 62338b1c62e3991543c9b8b8bae2b361)
+01-14 12:00:05.391  4240  4240 F DEBUG   :       #32 pc 000000000054241e  /product/priv-app/PrebuiltGmsCore/PrebuiltGmsCore.apk (com.google.android.gms.phenotype.sync.HeterodyneSyncTaskChimeraService.d+530)
+01-14 12:00:05.391  4240  4240 F DEBUG   :       #33 pc 0000000000209808  /apex/com.android.art/lib64/libart.so (nterp_helper+3736) (BuildId: 62338b1c62e3991543c9b8b8bae2b361)
+01-14 12:00:05.391  4240  4240 F DEBUG   :       #34 pc 0000000000542196  /product/priv-app/PrebuiltGmsCore/PrebuiltGmsCore.apk (com.google.android.gms.phenotype.sync.HeterodyneSyncTaskChimeraService.a+250)
+01-14 12:00:05.391  4240  4240 F DEBUG   :       #35 pc 000000000020a565  /apex/com.android.art/lib64/libart.so (nterp_helper+7157) (BuildId: 62338b1c62e3991543c9b8b8bae2b361)
+01-14 12:00:05.391  4240  4240 F DEBUG   :       #36 pc 00000000004f7a6a  /product/priv-app/PrebuiltGmsCore/PrebuiltGmsCore.apk (bpjj.call+62)
+01-14 12:00:05.391  4240  4240 F DEBUG   :       #37 pc 000000000023faa0  /system/framework/x86_64/boot.oat (java.util.concurrent.FutureTask.run+176) (BuildId: 68b5d9df423be4ebd4a6c38087fc90e635afb135)
+01-14 12:00:05.391  4240  4240 F DEBUG   :       #38 pc 00000000000acdf3  [anon_shmem:dalvik-jit-code-cache] (offset 0x2000000) (angs.c+467)
+01-14 12:00:05.391  4240  4240 F DEBUG   :       #39 pc 000000000009599d  [anon_shmem:dalvik-jit-code-cache] (offset 0x2000000) (angs.run+573)
+01-14 12:00:05.391  4240  4240 F DEBUG   :       #40 pc 000000000028a1c1  /system/framework/x86_64/boot.oat (java.util.concurrent.ThreadPoolExecutor.runWorker+769) (BuildId: 68b5d9df423be4ebd4a6c38087fc90e635afb135)
+01-14 12:00:05.391  4240  4240 F DEBUG   :       #41 pc 000000000028795b  /system/framework/x86_64/boot.oat (java.util.concurrent.ThreadPoolExecutor$Worker.run+59) (BuildId: 68b5d9df423be4ebd4a6c38087fc90e635afb135)
+01-14 12:00:05.391  4240  4240 F DEBUG   :       #42 pc 000000000020a5ca  /apex/com.android.art/lib64/libart.so (nterp_helper+7258) (BuildId: 62338b1c62e3991543c9b8b8bae2b361)
+01-14 12:00:05.391  4240  4240 F DEBUG   :       #43 pc 000000000040f60e  /product/priv-app/PrebuiltGmsCore/PrebuiltGmsCore.apk (anmg.run+14)
+01-14 12:00:05.391  4240  4240 F DEBUG   :       #44 pc 000000000015c3ba  /system/framework/x86_64/boot.oat (java.lang.Thread.run+74) (BuildId: 68b5d9df423be4ebd4a6c38087fc90e635afb135)
+01-14 12:00:05.391  4240  4240 F DEBUG   :       #45 pc 0000000000212154  /apex/com.android.art/lib64/libart.so (art_quick_invoke_stub+756) (BuildId: 62338b1c62e3991543c9b8b8bae2b361)
+01-14 12:00:05.391  4240  4240 F DEBUG   :       #46 pc 0000000000474bf5  /apex/com.android.art/lib64/libart.so (art::ArtMethod::Invoke(art::Thread*, unsigned int*, unsigned int, art::JValue*, char const*)+181) (BuildId: 62338b1c62e3991543c9b8b8bae2b361)
+01-14 12:00:05.391  4240  4240 F DEBUG   :       #47 pc 00000000008c5cc3  /apex/com.android.art/lib64/libart.so (art::Thread::CreateCallback(void*)+1427) (BuildId: 62338b1c62e3991543c9b8b8bae2b361)
+01-14 12:00:05.391  4240  4240 F DEBUG   :       #48 pc 00000000008c5725  /apex/com.android.art/lib64/libart.so (art::Thread::CreateCallbackWithUffdGc(void*)+5) (BuildId: 62338b1c62e3991543c9b8b8bae2b361)
+01-14 12:00:05.391  4240  4240 F DEBUG   :       #49 pc 000000000006d62a  /apex/com.android.runtime/lib64/bionic/libc.so (__pthread_start(void*)+58) (BuildId: eb58b4d427279994f00c0e1818477e4f)
+01-14 12:00:05.392  4240  4240 F DEBUG   :       #50 pc 0000000000060348  /apex/com.android.runtime/lib64/bionic/libc.so (__start_thread+56) (BuildId: eb58b4d427279994f00c0e1818477e4f)
