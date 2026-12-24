@@ -9,6 +9,10 @@ abstract final class NightPass {
   static const int days = 30;
   static const int steps = 30;
 
+  /// Nothing is sold this close to the end: the season would be over
+  /// before the payment was worth it.
+  static const int lastSaleMs = Duration.millisecondsPerDay;
+
   /// Points each step takes. Three daily missions are a step and a half:
   /// playing on two days of three finishes the pass, without the islands.
   static const int stepPoints = 20;

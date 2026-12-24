@@ -841,3 +841,10 @@ The first two builds of 1.5 killed the Android 11 to 17 emulators seconds after 
 
 ### Icon
 - Luma, because a face with big eyes is the clearest of the three at 48 dp. The whale and the town are kept in store/ for a store test.
+
+### QA's five suggestions from the 1.6.2 playtest (1.6.5)
+- **No pass is sold on a season's last day** (its last 24 hours), neither row; gifts already reached can still be taken. A payment that clears on that day still counts for the season.
+- **"Take all" shows every card it brought**, the best first. A single gift keeps its small pop-up.
+- **"The same again" waits until the haul is closed**, and its 45 seconds start then.
+- **A diver says "brings N% more" only above zero.**
+- **With more than 14 stars planted, a bed keeps its label only if the player is needed**: its barn is full, or it is dry. The glow and the harvest button show the rest. No label hangs over the screen's edge.

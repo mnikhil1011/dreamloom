@@ -343,6 +343,13 @@ class _ShopTabState extends ConsumerState<ShopTab> {
                         'Owned',
                         style: baloo(16, weight: 800, color: Palette.moonGold),
                       )
+                    // The last day: only a look, no price.
+                    : !PassRules.onSale(g, ref.read(gameProvider.notifier).now)
+                    ? PopButton(
+                        key: const Key('see-night_pass'),
+                        onPressed: () => NightPassSheet.open(context),
+                        child: const Txt('Look'),
+                      )
                     : PopButton(
                         key: const Key('see-night_pass'),
                         semanticLabel: tr('Look at {0}, {1}', [

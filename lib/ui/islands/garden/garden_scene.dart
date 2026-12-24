@@ -233,6 +233,16 @@ class GardenSceneState extends ConsumerState<GardenScene> {
     );
   }
 
+  /// How far a bed reaches over the left and right edge of the screen: its
+  /// label stays on it. The scenery hangs over both sides alike.
+  static (double, double) _hangs(SceneView v, Rect bed) {
+    final over = (v.size.width - v.screen.width) / 2;
+    return (
+      math.max(0, over - bed.left),
+      math.max(0, bed.right - (v.size.width - over)),
+    );
+  }
+
   List<Widget> _beds(SceneView v, ValueNotifier<double> time, int plots) {
     // Back to front, so a near star covers the bed behind it.
     final order = [
@@ -244,6 +254,7 @@ class GardenSceneState extends ConsumerState<GardenScene> {
           rect: bedBox(v, i, plots),
           child: _Bed(
             plot: i,
+            hangs: _hangs(v, bedBox(v, i, plots)),
             time: time,
             onTap: (at) => _tapBed(i, at),
             onHold: () => widget.onPlot(i),
@@ -349,12 +360,18 @@ class _OndoTag extends ConsumerWidget {
 class _Bed extends ConsumerWidget {
   const _Bed({
     required this.plot,
+    required this.hangs,
     required this.time,
     required this.onTap,
     required this.onHold,
   });
 
+  /// More planted beds than this, and only those that need the player keep
+  /// their label: 24 of them covered the stars.
+  static const int roomy = 14;
+
   final int plot;
+  final (double, double) hangs;
   final ValueNotifier<double> time;
   final ValueChanged<Offset> onTap;
   final VoidCallback onHold;
@@ -373,6 +390,7 @@ class _Bed extends ConsumerWidget {
           left: shortLeft(GardenRules.left(s, plot, c.now)),
           stored: p.stored,
           wet: p.misted || GardenRules.rained(s, plot),
+          crowded: s.plots.where((p) => p.kind != null).length > roomy,
         );
       }),
     );
@@ -454,10 +472,14 @@ class _Bed extends ConsumerWidget {
                       ),
                     ),
                   ),
-                if (kind != null)
+                // Ripe means it waits for the player: a gardener would have
+                // put it in the barn if there was room.
+                if (kind != null &&
+                    (!v.crowded || ripe || (ready == 0 && !v.wet)))
                   Positioned(
-                    left: 2,
-                    right: 2,
+                    key: Key('bed-tag-$plot'),
+                    left: 2 + hangs.$1,
+                    right: 2 + hangs.$2,
                     bottom: 0,
                     child: Center(
                       child: _BedTag(

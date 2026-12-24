@@ -383,6 +383,7 @@ class _CrewCard extends ConsumerWidget {
     final back = SeaRules.tripBack(SeaRules.of(g), berth, c.now);
     final card = HelperCards.of(g, crew.id);
     final need = HelperCards.copiesForNext(g, crew.id);
+    final more = ((SeaRules.crewBonus(g, berth) - 1) * 100).round();
     final up = HelperCards.canLevelUp(g, crew.id);
     return Card(
       key: Key('crew-$berth'),
@@ -406,10 +407,12 @@ class _CrewCard extends ConsumerWidget {
                         style: baloo(16, weight: 800),
                       ),
                       Txt(
-                        tr('{0} · brings {1}% more', [
-                          tr(rarityName(Rarity.values[card.rarity])),
-                          ((SeaRules.crewBonus(g, berth) - 1) * 100).round(),
-                        ]),
+                        more > 0
+                            ? tr('{0} · brings {1}% more', [
+                                tr(rarityName(Rarity.values[card.rarity])),
+                                more,
+                              ])
+                            : rarityName(Rarity.values[card.rarity]),
                         style: baloo(
                           14,
                           weight: 700,

@@ -399,4 +399,24 @@ void main() {
       expect(tester.binding.transientCallbackCount, lessThan(3));
     });
   });
+
+  testWidgets('a full garden keeps labels only where the player is needed', (
+    tester,
+  ) async {
+    await open(tester, gardenLate);
+    int tags() => find
+        .byWidgetPredicate((w) => w.key.toString().contains('bed-tag-'))
+        .evaluate()
+        .length;
+    expect(tags(), inInclusiveRange(1, 12));
+    final w = tester.getSize(find.byKey(const Key('screen'))).width;
+    for (final e
+        in find
+            .byWidgetPredicate((w) => w.key.toString().contains('bed-tag-'))
+            .evaluate()) {
+      final r = tester.getRect(find.byElementPredicate((x) => x == e));
+      expect(r.left, greaterThanOrEqualTo(0));
+      expect(r.right, lessThanOrEqualTo(w));
+    }
+  });
 }

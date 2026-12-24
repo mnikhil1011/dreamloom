@@ -3,6 +3,8 @@
 import 'package:dreamloom/config/islands.dart';
 import 'package:dreamloom/config/night_pass.dart';
 import 'package:dreamloom/config/packs.dart';
+import 'package:dreamloom/game/engine/engine.dart';
+import 'package:dreamloom/game/engine/launch.dart';
 import 'package:dreamloom/game/model/game_state.dart';
 import 'package:dreamloom/game/model/launch_state.dart';
 import 'package:dreamloom/services/billing_service.dart';
@@ -124,6 +126,8 @@ void main() {
     await h.settle(tester);
     expect(h.game.launch.pass.taken, {1, 2, 3});
     expect(h.game.launch.pass.midnightTaken, isEmpty);
+    await h.tap(tester, 'got-cards-ok');
+    await h.settle(tester);
     // The upgrade is a product of its own, for the difference.
     await h.tap(tester, 'buy-midnight_upgrade');
     await h.settle(tester);
@@ -353,5 +357,93 @@ void main() {
     final end = h.analytics.named('session_end').single.params;
     expect(end['screen'], 'shop');
     expect(end['seconds'], greaterThan(2));
+  });
+
+  testWidgets('Take all shows every card that came, the best first', (
+    tester,
+  ) async {
+    await tester.runAsync(loadFonts);
+    final h = AppHarness(
+      save: _with(
+        LaunchState(
+          pass: PassState(
+            season: 1,
+            startMs: _ms,
+            points: 10 * NightPass.stepPoints,
+            bought: true,
+            midnight: true,
+          ),
+        ),
+      ),
+    );
+    await h.pump(tester, width: 360, height: 760);
+    await h.tap(tester, 'goals-button');
+    await h.tap(tester, 'goal-pass-chip');
+    await h.settle(tester);
+    final before = h.game.cards;
+    await h.tap(tester, 'pass-claim-all');
+    await h.settle(tester, frames: 20);
+    expect(find.byKey(const Key('got-cards')), findsOneWidget);
+    final names = [
+      for (final e in find.byType(Container).evaluate())
+        if (e.widget.key case final ValueKey<String> k
+            when k.value.startsWith('got-'))
+          k.value,
+    ];
+    // Steps 5 and 10 of the lower row are epic cards, of the upper row rare.
+    expect(names.first, endsWith('-epic'));
+    expect(names.last, endsWith('-common'));
+    final got = {for (final n in names) n.substring(4, n.lastIndexOf('-'))};
+    expect(got, {
+      for (final e in h.game.cards.entries)
+        if (e.value != before[e.key]) e.key,
+    });
+    await shot(tester, 'pass_got_cards');
+    await h.tap(tester, 'got-cards-ok');
+    await h.settle(tester, frames: 20);
+    expect(find.byKey(const Key('got-cards')), findsNothing);
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('on a season’s last day no pass is sold', (tester) async {
+    await tester.runAsync(loadFonts);
+    const day = Duration.millisecondsPerDay;
+    PassState pass(int startMs) => PassState(
+      season: 1,
+      startMs: startMs,
+      points: 3 * NightPass.stepPoints,
+      bought: true,
+    );
+    final h = AppHarness(
+      save: _with(LaunchState(pass: pass(_ms - 29 * day - 1000))),
+    );
+    await h.pump(tester, width: 360, height: 760);
+    expect(PassRules.onSale(h.game, h.c.now), isFalse);
+    NightPassSheet.open(tester.element(find.byKey(const Key('goals-button'))));
+    await h.settle(tester, frames: 20);
+    expect(find.byKey(const Key('pass-last-day')), findsOneWidget);
+    expect(find.byKey(const Key('pass-offer')), findsNothing);
+    // What the pass reached can still be taken.
+    expect(find.byKey(const Key('pass-claim-all')), findsOneWidget);
+    await shot(tester, 'pass_last_day');
+    // Not even from a sheet that was left open.
+    for (final id in NightPass.products) {
+      await h.c.buyProduct(id);
+    }
+    expect(h.billing.bought, isEmpty);
+    expect(tester.takeException(), isNull);
+  });
+
+  test('on sale until exactly a day before the end', () {
+    const day = Duration.millisecondsPerDay;
+    final g = _with(LaunchState(pass: PassState(season: 1, startMs: _ms)));
+    DateTime at(int ms) => DateTime.fromMillisecondsSinceEpoch(_ms + ms);
+    expect(PassRules.onSale(g, at(0)), isTrue);
+    expect(PassRules.onSale(g, at(29 * day - 1)), isTrue);
+    expect(PassRules.onSale(g, at(29 * day)), isFalse);
+    expect(PassRules.onSale(_with(const LaunchState()), at(0)), isFalse);
+    // A cash payment that clears on the last day still counts.
+    final paid = Engine.grantPurchase(g, 'night_pass', 't', at(30 * day - 5));
+    expect(paid.launch.pass.bought, isTrue);
   });
 }
