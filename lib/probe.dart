@@ -1,7 +1,7 @@
 // Throwaway: three ways to tint a nightcap, side by side.
 import 'package:material_ui/material_ui.dart';
 import 'ui/islands/island_art.dart';
-import 'ui/widgets/common.dart' show islandPics;
+import 'ui/islands/scene/scene_data.g.dart';
 
 const tints = [Color(0xFFFF9FC8), Color(0xFF7FD6C2), Color(0xFFFFD45E), Color(0xFF9FB4FF)];
 
