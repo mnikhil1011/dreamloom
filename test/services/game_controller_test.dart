@@ -448,6 +448,34 @@ void main() {
       h.dispose();
     });
 
+    test('the keeper lesson is not told again after the first hire '
+        '(QA: "Hire your first keeper!" right after hiring one)', () async {
+      final h = Harness(
+        save:
+            GameState.initial(
+              DateTime(2027, 3, 10, 12).millisecondsSinceEpoch,
+            ).copyWith(
+              tutorialStep: 4,
+              dreamlight: 100,
+              unlocked: {'well', 'loom', 'post', 'loom_helper', 'well_keeper'},
+            ),
+      );
+      await h.start();
+      h.c.hireKeeper(StationId.well);
+      expect(h.game.tutorialStep, GameState.tutorialDone);
+      h.c.finishTutorial(skipped: false);
+      expect(h.game.seenLessons, contains('well_keeper'));
+      expect(Engine.lessonDue(h.game, h.clock.now())?.id, isNot('well_keeper'));
+
+      // Skipped before anyone was hired: Luma still explains keepers.
+      final skipped = Harness();
+      await skipped.start();
+      skipped.c.finishTutorial(skipped: true);
+      expect(skipped.game.seenLessons, isNot(contains('well_keeper')));
+      h.dispose();
+      skipped.dispose();
+    });
+
     test('tutorial steps and skip are logged', () async {
       final h = Harness();
       await h.start();

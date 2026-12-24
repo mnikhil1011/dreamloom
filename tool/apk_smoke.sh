@@ -203,7 +203,12 @@ for n in $(seq 2 "$LAUNCHES"); do
     # The Android 7 emulator's own graphics driver keeps its list of
     # textures without a lock, and falls over when two threads change it.
     # No phone has this library, so a rare one is reported, not failed.
-    case "$where" in */libEGL_emulation.so) driver=$((driver + 1)) ;; esac
+    # The Android 11 one falls the same way in its GL encoder, up to three
+    # frames down as its list is a template of another library.
+    if [[ "$where" == */libEGL_emulation.so ]] ||
+      grep -m3 -E "#0[0-2] pc " "$OUT/again.txt" | grep -qE "/(libOpenglCodecCommon|libGLESv2_enc)\.so"; then
+      driver=$((driver + 1))
+    fi
     cp "$OUT/again.txt" "$OUT/crash-$n.txt"
     grep -E " F DEBUG +:|FATAL|ANR in" "$OUT/again.txt" | head -"${TRACE:-34}"
   elif [ "$shown" = 0 ]; then
@@ -216,7 +221,7 @@ for n in $(seq 2 "$LAUNCHES"); do
 done
 [ "$LAUNCHES" -gt 1 ] && echo "Opened $opened more times, crashed $crashed, of those $driver in the emulator's graphics driver"
 if [ "$driver" -gt 0 ]; then
-  echo "::warning::$driver of $opened starts crashed in the emulator's own graphics driver (libEGL_emulation.so)"
+  echo "::warning::$driver of $opened starts crashed in the emulator's own graphics driver"
 fi
 if [ "$services" -gt 0 ]; then
   echo "::warning::$services of $opened starts were closed by Android because Google Play services restarted"

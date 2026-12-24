@@ -18,6 +18,17 @@ class PracticeSocial implements SocialService {
        friends = friends ?? {'df_minna', 'df_oru'},
        asking = asking ?? {'df_tilly'};
 
+  /// What the real server pays (functions/src/league.ts): the page names
+  /// these numbers too.
+  static const _pays = {
+    'missions': 10,
+    'orders': 8,
+    'dives': 8,
+    'trips': 4,
+    'harvests': 6,
+    'caravans': 8,
+  };
+
   bool online;
   static const String myCode = 'DREAM-ME42';
 
@@ -449,7 +460,8 @@ class PracticeSocial implements SocialService {
         final before = _deeds;
         if (before != null) {
           for (final k in now.keys) {
-            leaguePoints += ((now[k] as int) - (before[k] as int)) * 8;
+            leaguePoints +=
+                ((now[k] as int) - (before[k] as int)) * (_pays[k] ?? 0);
           }
         }
         _deeds = now;

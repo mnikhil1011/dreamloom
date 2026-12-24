@@ -98,7 +98,7 @@ void main() {
     await missions(9);
     expect(find.byKey(const Key('league-start')), findsNothing);
     expect(find.byKey(const Key('league-me')), findsOneWidget);
-    expect(find.text('40 more points to move up'), findsOneWidget);
+    expect(find.text('22 more points to move up'), findsOneWidget);
     expect(find.text('Dreamfolk'), findsWidgets);
     await missions(6);
     expect(find.text('You are moving up!'), findsOneWidget);
@@ -331,6 +331,49 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
+  testWidgets('the league reminder outlives a start without internet', (
+    tester,
+  ) async {
+    await tester.runAsync(loadFonts);
+    final server = PracticeSocial();
+    final base = islander();
+    final wants = base.copyWith(
+      settings: base.settings.copyWith(notifyFriends: true),
+    );
+    Future<(AppHarness, FakeNudges)> play(GameState save) async {
+      final phone = FakeNudges();
+      final h = AppHarness(save: save, social: server, nudges: phone);
+      server.now = () => h.c.now;
+      await h.pump(tester, width: 360, height: 760);
+      h.c.dismissChest();
+      await h.settle(tester, frames: 20);
+      return (h, phone);
+    }
+
+    final (h, phone) = await play(wants);
+    server.leaguePoints = 40;
+    await h.container.read(socialProvider.notifier).score(always: true);
+    await h.c.onPause();
+    expect(phone.scheduled.map((n) => n.kind), contains(NudgeKind.league));
+
+    // Later without internet, only for a look: leaving plans anew.
+    final saved = GameState.fromJson(h.game.toJson());
+    await tester.pumpWidget(const SizedBox());
+    server.online = false;
+    final (off, later) = await play(saved);
+    await off.c.onPause();
+    expect(later.scheduled.map((n) => n.kind), contains(NudgeKind.league));
+
+    // Deleting the account ends it.
+    server.online = true;
+    await off.container.read(socialProvider.notifier).deleteAccount();
+    await off.c.onPause();
+    expect(
+      later.scheduled.map((n) => n.kind),
+      isNot(contains(NudgeKind.league)),
+    );
+  });
+
   testWidgets('tabs switch and show where something waits', (tester) async {
     final h = await open(tester, SocialTab.friends);
     expect(model(h).friendsDot, isTrue, reason: 'Tilly asks');
@@ -344,6 +387,46 @@ void main() {
     await h.tap(tester, 'tab-friends');
     await h.settle(tester);
     expect(find.byKey(const Key('edit-me')), findsOneWidget);
+  });
+
+  testWidgets('a request already looked at has no dot after a restart', (
+    tester,
+  ) async {
+    final server = PracticeSocial();
+    await server.call('joinClan', {'id': server.clans.first['id']});
+    await server.call('openChest', {});
+    final h = await open(tester, SocialTab.friends, social: server);
+    expect(find.bySemanticsLabel('Clan, something waits'), findsOneWidget);
+    await h.tap(tester, 'tab-clan');
+    await h.settle(tester);
+    await h.tap(tester, 'tab-friends');
+    await h.settle(tester);
+    expect(find.bySemanticsLabel('Clan, something waits'), findsNothing);
+
+    // The game starts again from its save.
+    final saved = GameState.fromJson(h.game.toJson());
+    await tester.pumpWidget(const SizedBox());
+    final again = await open(
+      tester,
+      SocialTab.friends,
+      social: server,
+      save: saved,
+    );
+    expect(model(again).clan!.help, isNotEmpty);
+    expect(find.bySemanticsLabel('Clan, something waits'), findsNothing);
+
+    // A new request brings it back.
+    final help = (server.clan!['help']! as List).first as Map<String, Object?>;
+    server.clan = {
+      ...server.clan!,
+      'help': [
+        {...help, 'id': 'help-again'},
+      ],
+    };
+    await again.container.read(socialProvider.notifier).refreshClan();
+    await again.settle(tester);
+    expect(find.bySemanticsLabel('Clan, something waits'), findsOneWidget);
+    expect(tester.takeException(), isNull);
   });
 
   Future<void> agree(WidgetTester tester, AppHarness h, String year) async {

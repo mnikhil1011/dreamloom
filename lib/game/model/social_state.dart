@@ -11,11 +11,13 @@ class SocialState {
     this.avatar = '',
     this.bestFriend = false,
     this.clanLevel = 0,
+    this.leagueEnds = 0,
     this.rules = false,
     this.young = false,
     this.left = false,
     this.hideGlobal = false,
     this.hideClan = false,
+    this.helpSeen = const {},
   });
 
   /// Inbox items already paid out here but not yet struck off by the
@@ -40,6 +42,10 @@ class SocialState {
   /// Level of the player's clan as last heard; 0 without one.
   final int clanLevel;
 
+  /// End of the week's Dream League (ms) while they have points in it, for
+  /// the reminder; 0 without any.
+  final int leagueEnds;
+
   /// The community rules were read and accepted.
   final bool rules;
 
@@ -53,6 +59,9 @@ class SocialState {
   final bool hideGlobal;
   final bool hideClan;
 
+  /// Clanmates' requests already looked at: no dot for them any more.
+  final Set<String> helpSeen;
+
   SocialState copyWith({
     Set<String>? taken,
     int? rung,
@@ -61,11 +70,13 @@ class SocialState {
     String? avatar,
     bool? bestFriend,
     int? clanLevel,
+    int? leagueEnds,
     bool? rules,
     bool? young,
     bool? left,
     bool? hideGlobal,
     bool? hideClan,
+    Set<String>? helpSeen,
   }) => SocialState(
     taken: taken ?? this.taken,
     rung: rung ?? this.rung,
@@ -74,11 +85,13 @@ class SocialState {
     avatar: avatar ?? this.avatar,
     bestFriend: bestFriend ?? this.bestFriend,
     clanLevel: clanLevel ?? this.clanLevel,
+    leagueEnds: leagueEnds ?? this.leagueEnds,
     rules: rules ?? this.rules,
     young: young ?? this.young,
     left: left ?? this.left,
     hideGlobal: hideGlobal ?? this.hideGlobal,
     hideClan: hideClan ?? this.hideClan,
+    helpSeen: helpSeen ?? this.helpSeen,
   );
 
   Map<String, Object?> toJson() => {
@@ -89,21 +102,23 @@ class SocialState {
     'avatar': avatar,
     'bestFriend': bestFriend,
     'clanLevel': clanLevel,
+    'leagueEnds': leagueEnds,
     'rules': rules,
     'young': young,
     'left': left,
     'hideGlobal': hideGlobal,
     'hideClan': hideClan,
+    'helpSeen': helpSeen.toList(),
   };
 
   factory SocialState.fromJson(Map<String, Object?> json) {
-    final taken = json['taken'];
+    Set<String> texts(Object? list) => Set.unmodifiable({
+      if (list is List)
+        for (final v in list)
+          if (v is String) v,
+    });
     return SocialState(
-      taken: Set.unmodifiable({
-        if (taken is List)
-          for (final v in taken)
-            if (v is String) v,
-      }),
+      taken: texts(json['taken']),
       rung: readCount(json['rung']),
       lanterns: readCount(json['lanterns']),
       linkSent: readBool(json['linkSent']),
@@ -113,11 +128,13 @@ class SocialState {
       },
       bestFriend: readBool(json['bestFriend']),
       clanLevel: readIntIn(json['clanLevel'], 0, 5),
+      leagueEnds: readCount(json['leagueEnds']),
       rules: readBool(json['rules']),
       young: readBool(json['young']),
       left: readBool(json['left']),
       hideGlobal: readBool(json['hideGlobal']),
       hideClan: readBool(json['hideClan']),
+      helpSeen: texts(json['helpSeen']),
     );
   }
 }

@@ -1,3 +1,101 @@
+# Playtest: the 1.7.1 preview, and the first half hour as a new player (24 Dec 2026)
+
+**Verdict: 1.7.1 is stable, and no crash came from the game's own code. But a
+new player is lost: see the list below, which matters more than this page.**
+
+The published preview, played by script on emulators with Android 7, 11, 14,
+15, 16 and 17. Test builds have practice players and no Play Store.
+Smoothness, sound, payments and messages from the server need a phone.
+
+![reminder on 11, a stopped line, invite steps at larger text, the clan, faces that come late, the guide over the loading card](qa/playtest/sheet171.jpg)
+
+## The 1.7.1 preview
+- **Nightcaps:** the thin frame is gone on all six, on friends and on keepers
+  (the friend's own page on 17 was still without its picture).
+- **Stopped chat lines:** "No links, numbers or addresses here" and "You just
+  said that" appear on top of the page.
+- **Invite steps:** two by two, one by one with double-size text. All fits.
+- **Practice clans:** Quiet Owls has 12, and 13 once you join.
+- **Red dot on Clan:** comes with a request and goes once you look. It came
+  back after every restart: #77.
+- **"The Dream League ends soon":** came on 7, 11, 15, 16 and 17 in the morning
+  of the last day. On 14 it was planned, but had not come 40 seconds after its
+  time; Android may take up to an hour. Lost after a start without internet:
+  #78.
+- **"Tell me when the clan needs me"** can't show in a test build (no
+  messages from a server there). A test covers it.
+- **Practice league:** paid 8 for a mission, the page says 10. Only in test
+  builds: #81.
+- **Update from 1.6.7:** the town and its stars are kept on all six.
+- **5,000 random touches:** no game crash on any version. On 14 the emulator
+  itself hung the first time (Android's own screen stopped answering); the
+  second run passed.
+
+## Top 5 suggestions
+1. **Show what each keeper does, one lesson at a time, and the next step:**
+   points 1, 2 and 4 of the list below.
+2. **Load the friends' faces before the page opens.** On Android 14 to 17 the
+   first screenshot had empty places; on 17 a friend's page too.
+3. **Let the guide wait for the town.** Luma's finger points at the card
+   "Luma is lighting the lamps" while the town still loads.
+4. **Move the close button off Luma's text.** It covers the end of the line.
+5. **Mend the keepers' hats.** In the big picture a dark patch below the tip
+   looks like a hole.
+
+## New player confusion (1.7.1, for 1.8)
+
+**Verdict: the game explains a lot and shows too little. After 28 minutes I
+had earned 13,000 dreamlight and still couldn't point at my keepers.**
+
+Played from a fresh save for about 28 minutes of game time, by script on the
+game's real screens in a test, so without sound and not on a phone.
+
+![just hired one, what do they do, one of seven lessons, a loom I could buy, a goal without words](qa/playtest/newplayer171.jpg)
+
+Worst first:
+
+1. **You can't see what a keeper does.** After the first hire (about minute 7)
+   a tiny figure stands by the well and looks like the villagers. No name, and
+   the well looks much the same as before. The Keepers tab says
+   "Well-keeper, Moon Well" and "Pip, Flying Dreams Loom", not what they do;
+   tapping the picture does nothing. The one line that explains it is at the
+   bottom of the well's card. "Train" doesn't say what it gives. I couldn't
+   find Pip on the map. *Idea: face and name over the building, the job in
+   words ("Draws moonlight for you: +3 a second"), and the work visible.*
+2. **Seven lessons in a row** after that hire, each dimming the screen, a few
+   seconds apart: keepers, skills, helpers, missions, rare dreams, things that
+   pop up, the shop. *Idea: one lesson when it is needed.*
+3. **"Hire your first keeper!" right after hiring one**, with no Hire button
+   there. Bug, #79.
+4. **No clear next step.** From minute 13 the only goal was "Loomworks in
+   40m": not what it is or why to want it. It looks like waiting but is money:
+   it fell to 11m after a few upgrades, and "Lantern Workshop" went up from
+   19m to 21m. *Idea: "Earn 7,600 more: opens the Loomworks, dreams get worth
+   more", and a button to the best thing to buy now.*
+5. **A second loom for 75, and nobody says so.** With 890 saved there was only
+   a grey ghost house: no sign, price or arrow, and no entry in Upgrades.
+6. **The Postmaster can be hired, silently.** The goal jumps to the next one.
+7. **The chain can't be seen.** Moonlight, dreams and dreamlight are a tiny row
+   of symbols. Tapping the full well changes nothing. 385 dreams waited and no
+   pile was visible. After spinning, the big number still says 0.
+8. **Words before meaning:** loom, dreamlight, keeper, helper, carrier, storey,
+   Glimmerlings, moonstones, shards, Opening Night. "Get every window glowing
+   by dawn" from the intro never comes back. Jokes stand where the explanation
+   should be.
+9. **Too much, too early:** five tabs, stars, the Journal with a red 1, info,
+   settings and goals in the first minute. Dawn wants 29.9B, the Shop sells time
+   warps. The pins on the buildings have symbols only.
+10. **The cards read like a control panel:** "Draws 3.11 moonlight/s" (also when
+    nobody draws), "The Dream Post is the slowest step", x1, x10, Max. What you
+    get for your money is small and grey. The loom boost said x2 on the card and
+    x3 in Upgrades (it is x3): #80.
+
+Smaller things: Luma's close button covers the end of her text. Hints such as
+"You spun a dream!" come a minute late. The same goal is shown twice at once.
+"6 dreams sent" when there were 4.
+
+---
+
 # Playtest: Test build 1.6.5, 1.6.6 and the 1.7 preview (24 Dec 2026)
 
 **Verdict: 1.6.6 is good. 1.7 is good with the fixes #67 to #75, which came
