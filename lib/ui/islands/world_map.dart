@@ -94,19 +94,6 @@ class WorldMapPage extends ConsumerWidget {
                     ? () => go(IslandId.stargarden)
                     : null,
               ),
-              _Place(
-                view: v,
-                time: time,
-                spot: 'dunes',
-                width: places[IslandId.dunes]!.$2,
-                id: IslandId.dunes,
-                stage: stage(IslandId.dunes),
-                here: g.islands.place == IslandId.dunes,
-                status: PlaceStatus.of(g, IslandId.dunes, now),
-                onGo: IslandRules.canTravel(g, IslandId.dunes, now)
-                    ? () => go(IslandId.dunes)
-                    : null,
-              ),
               _Station(
                 view: v,
                 onReplay: g.islands.visited.isEmpty
@@ -138,6 +125,21 @@ class WorldMapPage extends ConsumerWidget {
                   for (final id in const [null, IslandId.sleepsea])
                     if (known(id)) _way(v, places[id]!.$1),
                 ],
+              ),
+              // After the station and the boat, whose tops reach its words on
+              // short screens.
+              _Place(
+                view: v,
+                time: time,
+                spot: 'dunes',
+                width: places[IslandId.dunes]!.$2,
+                id: IslandId.dunes,
+                stage: stage(IslandId.dunes),
+                here: g.islands.place == IslandId.dunes,
+                status: PlaceStatus.of(g, IslandId.dunes, now),
+                onGo: IslandRules.canTravel(g, IslandId.dunes, now)
+                    ? () => go(IslandId.dunes)
+                    : null,
               ),
               _Place(
                 view: v,
