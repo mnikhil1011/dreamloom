@@ -1,0 +1,37 @@
+=== [17:23:32] API 37
+Performing Streamed Install
+Success
+=== [17:24:22]   clock now Thu Jan 14 12:00:00 UTC 2027
+=== [17:24:41] N5. the league reminder
+=== [17:24:42]   clock now Thu Jan 14 12:00:00 UTC 2027
+=== [17:24:45]   clock now Thu Jan 14 12:00:00 UTC 2027
+=== [17:25:14]   process alive
+=== [17:26:18]   ('Friends' not read: tapping 770 1711)
+=== [17:26:18]   'Friends' at 770 1711
+=== [17:26:26]   tapped 'League' at 423 670
+=== [17:27:03]   tapped 'Stay' at 598 1353
+=== [17:27:29]   tapped 'Stay' at 598 1353
+=== [17:27:44]   (no Settings label)
+=== [17:27:52]   tapped 'Missions' at 794 776
+=== [17:28:05]   claim at 917 1342
+=== [17:28:46]   tapped 'Stay' at 598 1353
+=== [17:29:03]   ('Friends' not read: tapping 770 1711)
+=== [17:29:03]   'Friends' at 770 1711
+=== [17:29:10]   tapped 'League' at 423 670
+    RTC #40: Alarm{8b88984 type 1 origWhen 1800172800000 whenElapsed 244929989 com.dreamloom.idle}
+      tag=*alarm*:com.dreamloom.idle/.NudgeReceiver
+      type=RTC origWhen=2027-01-17 08:00:00.000 window=+1h0m0s0ms repeatInterval=0 count=0 flags=0x0
+    RTC #41: Alarm{bee5233 type 1 origWhen 1800183600000 whenElapsed 255729989 com.google.android.apps.wellbeing}
+      tag=*alarm*:com.google.android.apps.wellbeing.focusmode.growth.SCHEDULED_GROWTH_NOTIFICATION
+      type=RTC origWhen=2027-01-17 11:00:00.000 window=+1h0m0s0ms repeatInterval=0 count=0 flags=0x0
+          type=RTC tag=*alarm*:com.dreamloom.idle/.NudgeReceiver 
+=== [17:29:31]   clock now Sun Jan 17 07:59:00 UTC 2027
+=== [17:29:37]   before 8: []
+=== [17:29:37]   clock now Sun Jan 17 09:15:00 UTC 2027
+=== [17:30:17]   after 9: [                android.text=String (The week is over at 12:04. A few more points can still help.)
+                android.title=String (The Dream League ends soon)]
+=== [17:30:23]   clock now Sun Jan 17 14:00:00 UTC 2027
+=== [17:31:48]   process alive
+=== [17:31:50]   back in the game: []
+=== [17:32:13] summary
+1
