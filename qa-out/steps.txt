@@ -1,0 +1,18 @@
+=== [10:35:18] API 37
+=== [10:36:16]   clock now Thu Jan 14 12:00:00 UTC 2027
+=== [10:36:34] U1. a town from 1.6.6, then the preview installed over it
+=== [10:36:34]   clock now Thu Jan 14 12:00:00 UTC 2027
+=== [10:36:37]   clock now Thu Jan 14 12:00:00 UTC 2027
+=== [10:37:06]   process alive
+  save before moonstones 479509937317 stars 2264 used {} blessed 0 open [] pass {'season': 1, 'startMs': 1799841600000, 'points': 168, 'free': [], 'bought': False, 'midnight': False, 'midnightTaken': [], 'ahead': 0, 'aheadMidnight': 0, 'seen': 92, 'day': 20832, 'today': 20} opening 1799841600000 packs {'sleepsea': 1800072000000, 'stargarden': 1800072000000, 'dunes': 1800072000000} chest 20832 5 event opening_1799841600000
+Performing Streamed Install
+Success
+=== [10:39:52]   process alive
+  save updated moonstones 479509937317 stars 2264 used {} blessed 0 open [] pass {'season': 1, 'startMs': 1799841600000, 'points': 168, 'free': [], 'bought': False, 'midnight': False, 'midnightTaken': [], 'ahead': 0, 'aheadMidnight': 0, 'seen': 92, 'day': 20832, 'today': 20} opening 1799841600000 packs {'sleepsea': 1800072000000, 'stargarden': 1800072000000, 'dunes': 1800072000000} chest 20832 5 event opening_1799841600000
+=== [10:41:35] U2. a new player: Friends is in the Journal before the first Dawn
+=== [10:42:43]   (no 'Friends')
+=== [10:42:52]   (no 'Chat')
+=== [10:42:56]   (no 'Chat, something')
+=== [10:43:05]   process alive
+=== [10:43:06] summary
+0
