@@ -5,31 +5,38 @@ Paste these into Play Console > Grow users > Store presence > Main store listing
 | Field | Value |
 |---|---|
 | App name (max 30) | Dreamloom: Idle Dream Town |
-| Short description (max 80) | Spin dreams for a sleeping town. It keeps dreaming even while you’re away. |
+| Short description (max 80) | Spin dreams for a sleeping town, then dive, farm and trade on three islands |
 | Full description | contents of `store/description.txt` |
 | App icon | `store/icon_512.png` (512 x 512) |
 | Feature graphic | `store/feature_graphic.png` (1024 x 500) |
-| Phone screenshots | `store/screenshots/1_town.png` … `6_welcome_back.png` (1080 x 1920), in that order |
+| Phone screenshots | `store/screenshots/1_town.png` … `8_world_map.png` (1080 x 1920), in that order |
 | App category | Game > Simulation |
 | Tags | Idle, Casual, Relaxing, Single player, Offline |
 | Contact email | your support email (fill in) |
 | Website | your GitHub Pages address, for example `https://YOUR-GITHUB-NAME.github.io` |
 | Privacy policy | `https://YOUR-GITHUB-NAME.github.io/privacy.html` |
 
-## Screenshot captions
+The name still waits for Nikhil's OK.
 
-Play doesn't show captions on screenshots; use these if you add text to the
-images later or for a promo post.
+## Screenshots
 
-1. **1_town.png**: Spin dreams for a sleeping town
-2. **2_first_minutes.png**: Tap a loom to weave your first dream
-3. **3_helpers.png**: Hire sleepy helpers to keep the looms spinning
-4. **4_upgrades.png**: Upgrades that make every dream sweeter
-5. **5_dawn.png**: End the night with Dawn and grow stronger
-6. **6_welcome_back.png**: The town keeps dreaming while you're away
+All eight are taken from the running game with example progress, and carry
+their caption in the picture (under a fifth of it, as Google asks for games
+it features).
 
-To regenerate the screenshots after UI changes:
+| File | Shows | Caption |
+|---|---|---|
+| 1_town.png | the town, busy at night | Spin dreams for a sleeping town |
+| 2_sleepsea.png | a dive | Dive to the bottom of all dreams |
+| 3_stargarden.png | ripe stars | Grow wishing stars above the clouds |
+| 4_dunes.png | caravans on the road | Send caravans through the sleep sand |
+| 5_companions.png | the companions' nook | Take in companions of every kind |
+| 6_new_look.png | a building's looks | Watch every building grow up |
+| 7_welcome_back.png | what the night made | It keeps dreaming while you’re away |
+| 8_world_map.png | the map | One town, three islands, more in the mist |
+
+To make them again after a change:
 
 ```
-CAPTURE_SCREENSHOTS=1 flutter test test/screenshots
+CAPTURE_SCREENSHOTS=1 flutter test test/screenshots/store_screenshots_test.dart
 ```

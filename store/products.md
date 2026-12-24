@@ -9,13 +9,40 @@ them for other countries.
 | remove_ads | Remove ads | Ad rewards arrive instantly with no ad. | ₹299 | one-time (non-consumable) |
 | starter_pack | Starter pack | 150 stars and a 12-hour 2x boost. Offered for 72 hours after the tutorial. | ₹99 | one-time |
 | golden_loom | Golden loom | Permanent 2x income that survives every Dawn. | ₹399 | one-time |
+| stars_20 | 20 stars | A first handful of stars. | ₹19 | consumable |
 | stars_80 | 80 stars | A handful of stars. | ₹79 | consumable |
 | stars_300 | 300 stars | Best value. | ₹249 | consumable |
 | stars_1100 | 1,100 stars | A bag of stars. | ₹799 | consumable |
 | stars_3000 | 3,000 stars | A sky full of stars. | ₹1,999 | consumable |
 | dream_jar | Dream jar | Every star in your dream jar, plus 1 rare helper card. The odds are shown in the game. | ₹49 (suggested; not decided yet) | consumable |
+| pack_sleepsea | Moonsilver boat | Two hours of deepglow, a 4-hour 2x boost, and a moonsilver look for the boat and the diving bell. Offered for 48 hours after the first visit to the Sleepsea. | ₹149 | one-time |
+| pack_stargarden | Sunrise gondola | Two hours of stardust, a 4-hour 2x boost, and a sunrise look for Ondo's gondola. Offered for 48 hours after the first visit to the Stargarden. | ₹149 | one-time |
+| pack_dunes | Sunset caravan | Two hours of glimmer sand, a 4-hour 2x boost, and a sunset look for the caravans. Offered for 48 hours after the first visit to the Dunes. | ₹149 | one-time |
+
+That makes 12. A 13th, `night_pass` (₹249, consumable, one a season), is
+built but switched off (`NightPass.paidOn`) until its outfit, companion look
+and town theme are drawn. Don't create it yet.
 
 All are "managed products"; the app consumes the star packs itself after
 granting them, and acknowledges the one-time products. Before the closed
 test, add your own Google account as a licence tester (Play Console >
 Settings > Licence testing) so test purchases are free.
+
+# Rewarded ad units
+
+Create these in AdMob > Apps > Dreamloom > Ad units, format **Rewarded**,
+reward "1 reward". Each has its own unit so the earnings can be told apart.
+Put each ID in `config/release.env` (never in git).
+
+| Suggested name | Setting in release.env | Where the player finds it |
+|---|---|---|
+| Welcome back x2 | AD_UNIT_WELCOME_BACK | Doubles what the night made |
+| Boost | AD_UNIT_BOOST | 2x income for a while |
+| Shop stars | AD_UNIT_FREE_STARS | Stars in the Shop |
+| Nightmare | AD_UNIT_NIGHTMARE | Ten more minutes of income after chasing one off |
+| Dawn blessing | AD_UNIT_DAWN_BLESSING | A tenth more moonstones after a Dawn |
+| Second chest | AD_UNIT_DAILY_CHEST | Today's chest again |
+| Minigame play | AD_UNIT_MINIGAME_PLAY | One more try |
+| Island speed-up | AD_UNIT_ISLAND_SPEED | Half an hour off an island's timers |
+| Island harvest | AD_UNIT_ISLAND_HARVEST | The same harvest again |
+| Dream visitor | AD_UNIT_DREAM_VISITOR | The visitor's gift |

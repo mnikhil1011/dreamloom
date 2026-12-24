@@ -7,6 +7,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../core/i18n.dart';
 import '../services/music_service.dart';
+import '../ui/widgets/idle.dart';
 import '../ui/screens/home_screen.dart';
 import 'game_controller.dart';
 import 'theme.dart';
@@ -56,8 +57,9 @@ class _DreamloomAppState extends ConsumerState<DreamloomApp> {
       debugShowCheckedModeBanner: false,
       theme: buildTheme(),
       // Above the navigator, so sheets and pop-ups follow them too.
-      builder: (context, child) =>
-          LanguageHost(child: ComfortSettings(child: child!)),
+      builder: (context, child) => LanguageHost(
+        child: ComfortSettings(child: IdleWatch(child: child!)),
+      ),
       home: loaded
           ? HomeScreen(animateScene: widget.animateScene)
           : const LoadingScreen(),

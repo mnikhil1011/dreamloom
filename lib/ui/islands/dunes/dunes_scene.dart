@@ -12,6 +12,7 @@ import '../../../core/number_format.dart';
 import '../../../game/engine/dunes.dart';
 import '../../../game/engine/seeded.dart';
 import '../../../game/model/dunes_state.dart';
+import '../../widgets/idle.dart';
 import '../../widgets/common.dart';
 import '../../widgets/fly.dart';
 import '../../widgets/txt.dart';
@@ -150,9 +151,10 @@ class DunesScene extends ConsumerStatefulWidget {
 
 class DunesSceneState extends ConsumerState<DunesScene>
     with SingleTickerProviderStateMixin {
-  late final Ticker _ticker = createTicker(
-    (d) => _time.value = d.inMicroseconds / 1e6,
-  );
+  final _pace = IdlePace();
+  late final Ticker _ticker = createTicker((d) {
+    if (!_pace.skip(d)) _time.value = d.inMicroseconds / 1e6;
+  });
   final ValueNotifier<double> _time = ValueNotifier(0);
   final ScrollController _scroll = ScrollController();
   final List<String> _floats = [];

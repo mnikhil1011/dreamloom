@@ -99,7 +99,7 @@ void main() {
       expect(h.game.missions.daily[0].claimed, isTrue);
       expect(h.game.stars, stars + reward.stars);
       expect(h.game.shards, shards + reward.shards);
-      expect(h.audio.played, contains(Sfx.purchase));
+      expect(h.audio.played, contains(Sfx.claim));
       expect(h.analytics.named(ContentEvents.missionClaim), isNotEmpty);
       expect(h.saveService.saves, greaterThan(0));
     });

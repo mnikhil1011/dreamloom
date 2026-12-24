@@ -4,6 +4,7 @@ import 'dart:math' as math;
 import 'package:flutter/scheduler.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../widgets/idle.dart';
 import '../../../app/theme.dart';
 import '../island_art.dart';
 import 'scene_data.g.dart';
@@ -181,7 +182,10 @@ class SceneryStageState extends State<SceneryStage>
   SceneView? _view;
   Rect _room = Rect.zero;
 
+  final _pace = IdlePace();
+
   void _tick(Duration d) {
+    if (_pace.skip(d, busy: _speed != Offset.zero)) return;
     final t = d.inMicroseconds / 1e6;
     final dt = (t - _last).clamp(0.0, 0.05);
     _last = t;
