@@ -1,0 +1,22 @@
+=== [05:50:56] API 35
+Performing Streamed Install
+Success
+=== [05:51:36]   clock now Thu Jan 14 12:00:00 UTC 2027
+=== [05:51:56]   clock now Thu Jan 14 12:00:00 UTC 2027
+=== [05:51:58]   clock now Thu Jan 14 12:00:00 UTC 2027
+=== [05:52:28]   process alive
+=== [05:53:30]   tapped 'Wait' at 540 1359
+=== [05:53:58] 5. the journal, Night Pass and What's next
+=== [05:54:27]   (no Settings label)
+=== [05:54:42]   (no 'Night Pass')
+=== [05:54:51]   (no 'Take every')
+  save pass moonstones 479509937317 stars 2264 used {} blessed 0 open [] pass {'season': 1, 'startMs': 1799841600000, 'points': 168, 'free': [1], 'paid': [], 'bought': False, 'seen': 92, 'day': 20832, 'today': 20} opening 1799841600000 packs {'sleepsea': 1800072000000, 'stargarden': 1800072000000, 'dunes': 1800072000000} chest 20832 5 event opening_1799841600000
+=== [05:56:35]   tapped 'next' at 794 1191
+=== [05:57:44]   tapped 'Stay' at 598 1353
+=== [05:57:47] 6. the Shop
+=== [05:57:51]   ('Shop' not read: tapping 947 2232)
+=== [05:57:52]   'Shop' at 947 2232
+=== [06:00:35] 6a. a town without the pass
+=== [06:00:35]   clock now Thu Jan 14 12:00:00 UTC 2027
+=== [06:00:38]   clock now Thu Jan 14 12:00:00 UTC 2027
+=== [06:01:06]   process alive
