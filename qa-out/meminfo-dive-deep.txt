@@ -1,0 +1,74 @@
+Applications Memory Usage (in Kilobytes):
+Uptime: 514301 Realtime: 514301
+
+** MEMINFO in pid 4791 [com.dreamloom.idle] **
+                   Pss  Private  Private  SwapPss      Rss     Heap     Heap     Heap
+                 Total    Dirty    Clean    Dirty    Total     Size    Alloc     Free
+                ------   ------   ------   ------   ------   ------   ------   ------
+  Native Heap    46595    46576       12       30    47568    64584    53628     7402
+  Dalvik Heap    15472    10760     4680       18    17104    21639    10820    10819
+ Dalvik Other     2451     2176       28        0     3156                           
+        Stack     2492     2492        0        0     2504                           
+       Ashmem     1113      608        0        0     2480                           
+    Other dev       54        4       44        0      324                           
+     .so mmap     8616      488     3708       10    47268                           
+    .jar mmap     1629        0       68        0    42416                           
+    .apk mmap    40245      864    19964        0    79128                           
+    .ttf mmap      632        0        0        0     2612                           
+    .dex mmap     7479        0     7452        0     8388                           
+    .oat mmap      475        0        0        0    12740                           
+    .art mmap     4139     2224     1572       87    26712                           
+   Other mmap     2093        8     1068        0     5220                           
+      Unknown    44953    44940        8        0    45416                           
+        TOTAL   178583   111140    38604      145   343036    86223    64448    18221
+ 
+ App Summary
+                       Pss(KB)                        Rss(KB)
+                        ------                         ------
+           Java Heap:    14556                          43816
+         Native Heap:    46576                          47568
+                Code:    32552                         193052
+               Stack:     2492                           2504
+            Graphics:        0                              0
+       Private Other:    53568
+              System:    28839
+             Unknown:                                   56096
+ 
+           TOTAL PSS:   178583            TOTAL RSS:   343036       TOTAL SWAP PSS:      145
+ 
+ Objects
+               Views:       25         ViewRootImpl:        1
+         AppContexts:        7           Activities:        1
+              Assets:       26        AssetManagers:        0
+       Local Binders:       80        Proxy Binders:       99
+       Parcel memory:       30         Parcel count:      195
+    Death Recipients:        5             WebViews:        8
+ 
+ Native Allocations
+                         Count                       Total(kB)
+                        ------                         ------
+    Other (malloced):      473                             43
+ Other (nonmalloced):      218                            133
+   Bitmap (malloced):        7                              7
+ 
+ SQL
+         MEMORY_USED:      409
+  PAGECACHE_OVERFLOW:      134          MALLOC_SIZE:       46
+ 
+ DATABASES
+      pgsz     dbsz   Lookaside(b) cache hits cache misses cache size  Dbname
+PER CONNECTION STATS
+         4       56            123    56    65    17  /data/user/0/com.dreamloom.idle/databases/com.google.android.datatransport.events
+         4       96            123     7    42     9  /data/user/0/com.dreamloom.idle/no_backup/androidx.work.workdb
+         4        8                    0     0     0    (attached) temp
+         4       96             32     2    18     3  /data/user/0/com.dreamloom.idle/no_backup/androidx.work.workdb (2)
+POOL STATS
+     cache hits  cache misses    cache size  Dbname
+             56            66           122  /data/user/0/com.dreamloom.idle/databases/com.google.android.datatransport.events
+             11            81            92  /data/user/0/com.dreamloom.idle/no_backup/androidx.work.workdb
+ 
+ Asset Allocations
+    : 667K
+    : 24K
+    : 17K
+    : 21K
