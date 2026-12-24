@@ -1,0 +1,117 @@
+=== [11:40:26] API 37
+Performing Streamed Install
+Success
+=== [11:41:14]   clock now Thu Jan 14 12:00:00 UTC 2027
+=== [11:41:32]   clock now Thu Jan 14 12:00:00 UTC 2027
+=== [11:41:34]   clock now Thu Jan 14 12:00:00 UTC 2027
+=== [11:42:02]   process alive
+=== [11:44:04] K1. the room for everyone
+=== [11:44:26]   tapped 'Stay' at 598 1353
+=== [11:44:42]   ('Friends' not read: tapping 770 1907)
+=== [11:44:42]   'Friends' at 770 1907
+=== [11:44:49]   tapped 'Chat' at 932 670
+=== [11:44:56]   tapped 'Everyone' at 805 1791
+=== [11:45:08]   asks the age before the room is shown
+=== [11:45:11]   tapped 'Read the rules' at 542 2216
+=== [11:45:25]   tapped 'Month' at 445 1454
+=== [11:45:31]   tapped 'March' at 455 1706
+=== [11:45:37]   tapped 'Year' at 686 1454
+=== [11:46:25]   tapped '2000' at 696 2085
+=== [11:46:37]   tapped 'I agree' at 540 1670
+=== [11:47:14]   tapped 'Send' at 996 2295
+=== [11:47:43]   tapped 'Send' at 996 2295
+=== [11:47:58]   tapped 'Sticker: heart' at 483 2106
+=== [11:48:08] K2. report a line, block a writer
+=== [11:48:12]   tapped 'Dream Tree is glowing' at 542 1396
+=== [11:48:27]   tapped 'Report' at 454 1515
+=== [11:48:38]   tapped 'Rude' at 540 917
+=== [11:48:52]   tapped 'Good luck this week' at 542 1613
+=== [11:48:58]   (no 'Block')
+  save chat moonstones 479509937317 stars 2264 used {} blessed 0 open [] pass {'season': 1, 'startMs': 1799841600000, 'points': 168, 'free': [], 'bought': False, 'midnight': False, 'midnightTaken': [], 'ahead': 0, 'aheadMidnight': 0, 'seen': 92, 'day': 20832, 'today': 20} opening 1799841600000 packs {'sleepsea': 1800072000000, 'stargarden': 1800072000000, 'dunes': 1800072000000} chest 20832 5 event opening_1799841600000
+=== [11:49:26]   process alive
+=== [11:49:26] K3. home and back with the chat open, then a cold start
+=== [11:52:16]   process alive
+=== [11:52:16] K4. add by code: wrong, own, right
+=== [11:52:38]   tapped 'Stay' at 598 1353
+=== [11:52:53]   ('Friends' not read: tapping 770 1907)
+=== [11:52:53]   'Friends' at 770 1907
+=== [11:53:00]   tapped 'Friends' at 327 496
+=== [11:53:10]   tapped 'Add a friend' at 879 1460
+=== [11:53:35]   tapped 'Add' at 771 1658
+=== [11:54:18]   tapped 'Stay' at 598 1353
+=== [11:54:33]   ('Friends' not read: tapping 770 1907)
+=== [11:54:33]   'Friends' at 770 1907
+=== [11:54:41]   tapped 'Friends' at 327 496
+=== [11:54:52]   tapped 'Add a friend' at 879 1460
+=== [11:55:13]   tapped 'Add' at 771 1658
+=== [11:55:52]   tapped 'Stay' at 598 1353
+=== [11:56:07]   ('Friends' not read: tapping 770 1907)
+=== [11:56:07]   'Friends' at 770 1907
+=== [11:56:14]   tapped 'Friends' at 327 496
+=== [11:56:25]   tapped 'Add a friend' at 879 1460
+=== [11:56:45]   tapped 'Add' at 771 1658
+=== [11:56:55] K5. switches, delete the account, start anew
+=== [11:57:22]   tapped 'Stay' at 598 1353
+=== [11:57:57]   tapped 'Friends and chat' at 550 1980
+=== [11:58:11]   tapped 'Delete my account' at 550 2200
+=== [11:58:21]   tapped 'Delete' at 793 1408
+=== [11:59:06]   tapped 'Stay' at 598 1353
+=== [11:59:20]   ('Friends' not read: tapping 770 1907)
+=== [11:59:20]   'Friends' at 770 1907
+  save gone moonstones 479509937317 stars 2264 used {} blessed 0 open [] pass {'season': 1, 'startMs': 1799841600000, 'points': 168, 'free': [], 'bought': False, 'midnight': False, 'midnightTaken': [], 'ahead': 0, 'aheadMidnight': 0, 'seen': 92, 'day': 20832, 'today': 20} opening 1799841600000 packs {'sleepsea': 1800072000000, 'stargarden': 1800072000000, 'dunes': 1800072000000} chest 20832 5 event opening_1799841600000
+=== [12:00:10]   tapped 'Stay' at 598 1353
+=== [12:00:24]   ('Friends' not read: tapping 770 1907)
+=== [12:00:25]   'Friends' at 770 1907
+=== [12:00:31]   tapped 'Start anew' at 540 2169
+  save anew moonstones 479509937317 stars 2264 used {} blessed 0 open [] pass {'season': 1, 'startMs': 1799841600000, 'points': 168, 'free': [], 'bought': False, 'midnight': False, 'midnightTaken': [], 'ahead': 0, 'aheadMidnight': 0, 'seen': 92, 'day': 20832, 'today': 20} opening 1799841600000 packs {'sleepsea': 1800072000000, 'stargarden': 1800072000000, 'dunes': 1800072000000} chest 20832 5 event opening_1799841600000
+=== [12:00:54] K6. under 16
+=== [12:00:54]   clock now Thu Jan 14 12:00:00 UTC 2027
+=== [12:00:56]   clock now Thu Jan 14 12:00:00 UTC 2027
+=== [12:01:22]   process alive
+=== [12:03:41]   tapped 'Stay' at 598 1353
+=== [12:03:55]   ('Friends' not read: tapping 770 1907)
+=== [12:03:55]   'Friends' at 770 1907
+=== [12:04:03]   tapped 'Chat' at 932 670
+=== [12:04:10]   tapped 'Everyone' at 805 1791
+=== [12:04:21]   asks the age before the room is shown
+=== [12:04:24]   tapped 'Read the rules' at 542 2216
+=== [12:04:37]   tapped 'Month' at 445 1454
+=== [12:04:43]   tapped 'March' at 455 1706
+=== [12:04:48]   tapped 'Year' at 686 1454
+=== [12:05:12]   tapped '2014' at 696 2110
+=== [12:05:23]   tapped 'I agree' at 540 1670
+  save young moonstones 479509937317 stars 2264 used {} blessed 0 open [] pass {'season': 1, 'startMs': 1799841600000, 'points': 168, 'free': [], 'bought': False, 'midnight': False, 'midnightTaken': [], 'ahead': 0, 'aheadMidnight': 0, 'seen': 92, 'day': 20832, 'today': 20} opening 1799841600000 packs {'sleepsea': 1800072000000, 'stargarden': 1800072000000, 'dunes': 1800072000000} chest 20832 5 event opening_1799841600000
+=== [12:06:16]   tapped 'Stay' at 598 1353
+=== [12:06:31]   ('Friends' not read: tapping 770 1907)
+=== [12:06:31]   'Friends' at 770 1907
+=== [12:06:37]   tapped 'Clan' at 678 670
+=== [12:06:45]   tapped 'Join one now' at 373 1231
+=== [12:07:15]   tapped 'Stay' at 598 1353
+=== [12:07:30]   ('Friends' not read: tapping 770 1907)
+=== [12:07:31]   'Friends' at 770 1907
+=== [12:07:37]   tapped 'Chat' at 932 670
+=== [12:07:44]   tapped 'My clan' at 296 1702
+=== [12:07:57] K7. before the first Dawn
+=== [12:07:57]   clock now Thu Jan 14 12:00:00 UTC 2027
+=== [12:07:59]   clock now Thu Jan 14 12:00:00 UTC 2027
+=== [12:08:25]   process alive
+=== [12:11:06]   tapped 'Stay' at 598 1353
+=== [12:11:20]   (no Settings label)
+=== [12:11:45]   tapped 'Friends' at 285 2093
+=== [12:11:57]   tapped 'Chat' at 932 670
+=== [12:12:03]   tapped 'Everyone' at 805 1791
+=== [12:12:12]   process alive
+=== [12:12:12] K8. random touches in the chat
+=== [12:12:13]   clock now Thu Jan 14 12:00:00 UTC 2027
+=== [12:12:15]   clock now Thu Jan 14 12:00:00 UTC 2027
+=== [12:12:41]   process alive
+=== [12:15:04]   tapped 'Stay' at 598 1353
+=== [12:15:20]   ('Friends' not read: tapping 770 1907)
+=== [12:15:20]   'Friends' at 770 1907
+=== [12:15:27]   tapped 'Chat' at 932 670
+Events injected: 4000
+## Network stats: elapsed time=96497ms (0ms mobile, 0ms wifi, 96497ms not connected)
+=== [12:17:12]   process alive
+=== [12:19:31]   process alive
+=== [12:19:55] summary
+0
