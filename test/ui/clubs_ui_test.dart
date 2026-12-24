@@ -348,6 +348,38 @@ void main() {
     });
   }
 
+  for (final scale in [1.0, 2.0]) {
+    testWidgets('a line that is stopped says so on top of the chat, '
+        'text x$scale', (tester) async {
+      await tester.runAsync(loadFonts);
+      final h = AppHarness(save: islander(rules: true));
+      await h.pump(tester, width: 360, height: 760, textScale: scale);
+      h.c.dismissChest();
+      await h.settle(tester, frames: 20);
+      SocialSheet.open(
+        tester.element(find.byKey(const Key('goals-button'))),
+        tab: SocialTab.chat,
+      );
+      await h.settle(tester, frames: 20);
+      await tester.enterText(find.byKey(const Key('chat-text')), 'me@home');
+      await h.tap(tester, 'chat-send');
+      await tester.pump(const Duration(milliseconds: 400));
+      final why = find.text('That message wasn’t sent');
+      expect(why, findsOneWidget);
+      // Above the page, not dimmed behind it.
+      final hit = tester.hitTestOnBinding(tester.getCenter(why));
+      expect(hit.path.map((e) => e.target), contains(tester.renderObject(why)));
+      if (scale == 1) await shot(tester, 'social_answer');
+      // It leaves by itself, and what was typed stays to be changed.
+      for (var i = 0; i < 40; i++) {
+        await tester.pump(const Duration(milliseconds: 100));
+      }
+      expect(why, findsNothing);
+      expect(find.text('me@home'), findsOneWidget);
+      expect(tester.takeException(), isNull);
+    });
+  }
+
   testWidgets('under 16: phrases in the clan, no room for everyone', (
     tester,
   ) async {
