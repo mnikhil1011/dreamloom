@@ -171,10 +171,25 @@ abstract final class PassRules {
 
   static bool running(GameState s) => s.launch.pass.season > 0;
 
-  /// Not on the season's last day: the next one is about to start.
-  static bool onSale(GameState s, DateTime now) =>
+  /// The season's last days, when a payment counts for the next one.
+  static bool sellsNext(GameState s, DateTime now) =>
       running(s) &&
-      endMs(s.launch.pass) - now.millisecondsSinceEpoch > NightPass.lastSaleMs;
+      endMs(s.launch.pass) - now.millisecondsSinceEpoch <=
+          NightPass.lastDays * Duration.millisecondsPerDay;
+
+  /// The products to offer now, for the season they would count for.
+  static List<String> offers(GameState s, DateTime now) {
+    if (!running(s)) return const [];
+    final p = s.launch.pass;
+    final next = sellsNext(s, now);
+    final midnight = next ? p.aheadMidnight > 0 : p.midnight;
+    final night = next ? p.ahead > 0 : p.bought;
+    return midnight
+        ? const []
+        : night
+        ? const [NightPass.upgradeId]
+        : const [NightPass.productId, NightPass.midnightId];
+  }
 
   /// Steps reached so far (0 to 30).
   static int reached(PassState p) =>
@@ -302,13 +317,27 @@ abstract final class PassRules {
   }
 
   /// A payment for the first row, the second, or both. A row this season
-  /// already has counts for the next one: nobody pays for nothing.
+  /// already has counts for the next one: nobody pays for nothing. So does
+  /// any payment in the season's last days ([sellsNext]).
   static GameState buy(
-    GameState s, {
+    GameState s,
+    DateTime now, {
     bool night = true,
     bool midnight = false,
   }) {
     final p = s.launch.pass;
+    // The upgrade joins the Night Pass it was sold for, even when a cash
+    // payment clears late.
+    final late = !night && p.bought && !p.midnight && p.ahead == 0;
+    if (sellsNext(s, now) && !late) {
+      return _with(
+        s,
+        p.copyWith(
+          ahead: p.ahead + (night ? 1 : 0),
+          aheadMidnight: p.aheadMidnight + (midnight ? 1 : 0),
+        ),
+      );
+    }
     return _with(
       s,
       p.copyWith(

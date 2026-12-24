@@ -11,6 +11,7 @@ import '../../../config/islands.dart';
 import '../../../config/night_pass.dart';
 import '../../../config/packs.dart';
 import '../../../core/number_format.dart';
+import '../../../game/model/game_state.dart';
 import '../../../game/engine/economy.dart';
 import '../../../game/engine/engine.dart';
 import '../../../game/engine/launch.dart';
@@ -59,6 +60,38 @@ class _ShopTabState extends ConsumerState<ShopTab> {
   void dispose() {
     _wait?.cancel();
     super.dispose();
+  }
+
+  Widget _passTile(GameState g, String Function(String) price) {
+    final now = ref.read(gameProvider.notifier).now;
+    final offers = PassRules.offers(g, now);
+    final next = PassRules.sellsNext(g, now);
+    return PicTile(
+      key: const Key('product-night_pass'),
+      picture: const IslandPic('menu_pass', height: 92),
+      height: 92,
+      name: 'Night Pass',
+      line: next
+          ? 'For the next season'
+          : offers.contains(NightPass.productId)
+          ? '30 gifts in 30 days'
+          : 'Midnight: more gifts',
+      accent: const Color(0xFF8F7BFF),
+      button: offers.isEmpty
+          ? Txt(
+              next ? 'Paid' : 'Owned',
+              style: baloo(16, weight: 800, color: Palette.moonGold),
+            )
+          : PopButton(
+              key: const Key('see-night_pass'),
+              semanticLabel: tr('Look at {0}, {1}', [
+                tr('Night Pass'),
+                price(offers.first),
+              ]),
+              onPressed: () => NightPassSheet.open(context),
+              child: Txt(price(offers.first)),
+            ),
+    );
   }
 
   @override
@@ -328,48 +361,7 @@ class _ShopTabState extends ConsumerState<ShopTab> {
           children: [
             // Opens the pass itself: all its gifts are seen, and the odds of
             // its cards, before it is bought there.
-            if (PassRules.running(g))
-              PicTile(
-                key: const Key('product-night_pass'),
-                picture: const IslandPic('menu_pass', height: 92),
-                height: 92,
-                name: 'Night Pass',
-                line: g.launch.pass.bought
-                    ? 'Midnight: more gifts'
-                    : '30 gifts in 30 days',
-                accent: const Color(0xFF8F7BFF),
-                button: g.launch.pass.midnight
-                    ? Txt(
-                        'Owned',
-                        style: baloo(16, weight: 800, color: Palette.moonGold),
-                      )
-                    // The last day: only a look, no price.
-                    : !PassRules.onSale(g, ref.read(gameProvider.notifier).now)
-                    ? PopButton(
-                        key: const Key('see-night_pass'),
-                        onPressed: () => NightPassSheet.open(context),
-                        child: const Txt('Look'),
-                      )
-                    : PopButton(
-                        key: const Key('see-night_pass'),
-                        semanticLabel: tr('Look at {0}, {1}', [
-                          tr('Night Pass'),
-                          price(
-                            g.launch.pass.bought
-                                ? NightPass.upgradeId
-                                : NightPass.productId,
-                          ),
-                        ]),
-                        onPressed: () => NightPassSheet.open(context),
-                        child: Txt(
-                          price(
-                            g.launch.pass.bought
-                                ? NightPass.upgradeId
-                                : NightPass.productId,
-                          ),
-                        ),
-                      ),
-              ),
+            if (PassRules.running(g)) _passTile(g, price),
             product(
               'golden_loom',
               'Golden loom',

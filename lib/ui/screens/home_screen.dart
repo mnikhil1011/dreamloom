@@ -4,6 +4,10 @@ import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
+import 'night_pass_sheet.dart';
+import 'journal_sheet.dart';
+import '../islands/island_art.dart';
+
 import '../../app/game_controller.dart';
 import '../../app/theme.dart';
 import '../../game/engine/offers.dart';
@@ -247,6 +251,16 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
             extendBody: true,
             body: Stack(
               children: [
+                // The Journal and the pass open with their pictures there.
+                // Positioned: a plain child would size the whole Stack.
+                const Positioned(
+                  left: 0,
+                  top: 0,
+                  child: KeepPics([
+                    ...JournalSheet.pics,
+                    ...NightPassSheet.pics,
+                  ]),
+                ),
                 // The town keeps its state on other tabs but stops
                 // drawing and ticking.
                 Positioned.fill(

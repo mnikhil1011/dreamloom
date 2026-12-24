@@ -1,15 +1,17 @@
 // The launch's goals on screen: the Night Pass, What's next, island packs
 // and Opening Night (pictures with CAPTURE_SCREENSHOTS=1).
+import 'dart:async';
+
 import 'package:dreamloom/config/islands.dart';
 import 'package:dreamloom/config/night_pass.dart';
 import 'package:dreamloom/config/packs.dart';
-import 'package:dreamloom/game/engine/engine.dart';
-import 'package:dreamloom/game/engine/launch.dart';
 import 'package:dreamloom/game/model/game_state.dart';
 import 'package:dreamloom/game/model/launch_state.dart';
 import 'package:dreamloom/services/billing_service.dart';
+import 'package:dreamloom/ui/islands/island_art.dart';
 import 'package:dreamloom/ui/islands/pack_look.dart';
 import 'package:dreamloom/ui/screens/event_screen.dart';
+import 'package:dreamloom/ui/screens/journal_sheet.dart';
 import 'package:dreamloom/ui/screens/night_pass_sheet.dart';
 import 'package:dreamloom/ui/screens/whats_next_sheet.dart';
 import 'package:dreamloom/ui/widgets/common.dart';
@@ -405,45 +407,96 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
-  testWidgets('on a season’s last day no pass is sold', (tester) async {
-    await tester.runAsync(loadFonts);
-    const day = Duration.millisecondsPerDay;
-    PassState pass(int startMs) => PassState(
-      season: 1,
-      startMs: startMs,
-      points: 3 * NightPass.stepPoints,
-      bought: true,
-    );
-    final h = AppHarness(
-      save: _with(LaunchState(pass: pass(_ms - 29 * day - 1000))),
-    );
-    await h.pump(tester, width: 360, height: 760);
-    expect(PassRules.onSale(h.game, h.c.now), isFalse);
-    NightPassSheet.open(tester.element(find.byKey(const Key('goals-button'))));
-    await h.settle(tester, frames: 20);
-    expect(find.byKey(const Key('pass-last-day')), findsOneWidget);
-    expect(find.byKey(const Key('pass-offer')), findsNothing);
-    // What the pass reached can still be taken.
-    expect(find.byKey(const Key('pass-claim-all')), findsOneWidget);
-    await shot(tester, 'pass_last_day');
-    // Not even from a sheet that was left open.
-    for (final id in NightPass.products) {
-      await h.c.buyProduct(id);
-    }
-    expect(h.billing.bought, isEmpty);
-    expect(tester.takeException(), isNull);
-  });
+  testWidgets(
+    'in the last three days the next season is sold, and it says so',
+    (tester) async {
+      await tester.runAsync(loadFonts);
+      const day = Duration.millisecondsPerDay;
+      final h = AppHarness(
+        save: _with(
+          LaunchState(
+            pass: PassState(
+              season: 1,
+              startMs: _ms - 28 * day,
+              points: 3 * NightPass.stepPoints,
+              bought: true,
+            ),
+          ),
+        ),
+      );
+      await h.pump(tester, width: 360, height: 760);
+      unawaited(
+        NightPassSheet.open(
+          tester.element(find.byKey(const Key('goals-button'))),
+        ),
+      );
+      await h.settle(tester, frames: 20);
+      expect(find.byKey(const Key('pass-for-next')), findsOneWidget);
+      expect(find.textContaining('are yours at once'), findsNothing);
+      expect(find.byKey(const Key('buy-midnight_upgrade')), findsNothing);
+      await shot(tester, 'pass_next_season');
+      Future<void> paid(String id) async {
+        await h.tap(tester, 'buy-$id');
+        await h.settle(tester);
+      }
 
-  test('on sale until exactly a day before the end', () {
-    const day = Duration.millisecondsPerDay;
-    final g = _with(LaunchState(pass: PassState(season: 1, startMs: _ms)));
-    DateTime at(int ms) => DateTime.fromMillisecondsSinceEpoch(_ms + ms);
-    expect(PassRules.onSale(g, at(0)), isTrue);
-    expect(PassRules.onSale(g, at(29 * day - 1)), isTrue);
-    expect(PassRules.onSale(g, at(29 * day)), isFalse);
-    expect(PassRules.onSale(_with(const LaunchState()), at(0)), isFalse);
-    // A cash payment that clears on the last day still counts.
-    final paid = Engine.grantPurchase(g, 'night_pass', 't', at(30 * day - 5));
-    expect(paid.launch.pass.bought, isTrue);
+      await paid('night_pass');
+      expect(h.game.launch.pass.ahead, 1);
+      expect(find.byKey(const Key('buy-night_pass')), findsNothing);
+      // From a sheet that shows older offers: nothing is bought.
+      await h.c.buyProduct('night_pass');
+      expect(h.billing.bought, ['night_pass']);
+      await paid('midnight_upgrade');
+      expect(h.game.launch.pass.aheadMidnight, 1);
+      expect(find.byKey(const Key('pass-next-paid')), findsOneWidget);
+      // This season's gifts can still be taken.
+      await h.tap(tester, 'pass-claim-all');
+      expect(h.game.launch.pass.taken, {1, 2, 3});
+      expect(tester.takeException(), isNull);
+    },
+  );
+
+  testWidgets('the Journal and the pass find their pictures loaded', (
+    tester,
+  ) async {
+    imageCache
+      ..clear()
+      ..clearLiveImages();
+    final h = AppHarness(save: quietGame());
+    await h.pump(tester, width: 360, height: 760);
+    final dpr = tester.view.devicePixelRatio;
+    for (var i = 0; i < 40; i++) {
+      await settleReal(tester, ms: 50);
+    }
+    Future<bool> there((String, double) p) async {
+      final key = await tester.runAsync(
+        () => IslandPic.provider(
+          p.$1,
+          IslandPic.decodedHeight(p.$2, dpr),
+        ).obtainKey(ImageConfiguration.empty),
+      );
+      return imageCache.statusForKey(key!).live;
+    }
+
+    // Kept even when the phone asks for memory back.
+    imageCache.clear();
+    for (final p in [...JournalSheet.pics, ...NightPassSheet.pics]) {
+      expect(await there(p), isTrue, reason: '$p');
+    }
+    // And the lists name every picture those pages show.
+    const loaded = [...JournalSheet.pics, ...NightPassSheet.pics];
+    await h.tap(tester, 'journal');
+    await h.settle(tester, frames: 20);
+    for (final e
+        in find
+            .descendant(
+              of: find.byKey(const Key('journal-list')),
+              matching: find.byType(IslandPic),
+            )
+            .evaluate()) {
+      final pic = e.widget as IslandPic;
+      expect(loaded, contains((pic.name, pic.height)));
+    }
+    expect(tester.takeException(), isNull);
   });
 }

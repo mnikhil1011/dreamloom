@@ -842,8 +842,9 @@ The first two builds of 1.5 killed the Android 11 to 17 emulators seconds after 
 ### Icon
 - Luma, because a face with big eyes is the clearest of the three at 48 dp. The whale and the town are kept in store/ for a store test.
 
-### QA's five suggestions from the 1.6.2 playtest (1.6.5)
-- **No pass is sold on a season's last day** (its last 24 hours), neither row; gifts already reached can still be taken. A payment that clears on that day still counts for the season.
+### QA's suggestions from the 1.6.2 and 1.6.4 playtests (1.6.5, 1.6.6)
+- **In a season's last three days a pass payment counts for the next season** (1.6.6; in 1.6.5 the last day sold nothing). The page says so above the prices. The upgrade is offered only to those who paid the next Night Pass, so nobody gets both rows for its lower price. A cash payment that clears in those days counts for the next season too, except an upgrade, which joins the Night Pass it was sold for.
+- **The Journal's, the pass's and "Skip 30 minutes"'s pictures load right after the town**, one after the other, and stay loaded (about 5 MB), so the tiles are full at once.
 - **"Take all" shows every card it brought**, the best first. A single gift keeps its small pop-up.
 - **"The same again" waits until the haul is closed**, and its 45 seconds start then.
 - **A diver says "brings N% more" only above zero.**

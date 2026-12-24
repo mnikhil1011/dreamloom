@@ -296,6 +296,8 @@ class _StripState extends ConsumerState<_Strip> {
   }
 }
 
+const double _askPicture = 84;
+
 /// A question the player asked for by tapping a small button: what it
 /// gives, and Not now beside Watch ad.
 Future<bool> askOffer(
@@ -314,7 +316,7 @@ Future<bool> askOffer(
         content: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            IslandPic(picture, height: 84),
+            IslandPic(picture, height: _askPicture),
             const SizedBox(height: 8),
             Txt(
               text,
@@ -373,45 +375,48 @@ class SpeedButton extends ConsumerWidget {
       ),
     );
     if (left == 0) return const SizedBox.shrink();
-    return Semantics(
-      button: true,
-      label: tr('{0} minutes less to wait', [Offers.speedMinutes]),
-      excludeSemantics: true,
-      child: GestureDetector(
-        key: Key('speed-${island.name}'),
-        behavior: HitTestBehavior.opaque,
-        onTap: () async {
-          c.warmAd(AdPlacement.islandSpeed);
-          final yes = await askOffer(
-            context,
-            kind: AdPlacement.islandSpeed,
-            picture: _pictures[island]!,
-            title: 'Skip 30 minutes',
-            text: _what[island]!,
-          );
-          if (yes) await c.speedUpIsland(island);
-        },
-        child: Padding(
-          padding: const EdgeInsets.all(6),
-          child: ConstrainedBox(
-            constraints: const BoxConstraints(minHeight: 48, minWidth: 48),
-            child: Center(
-              widthFactor: 1,
-              heightFactor: 1,
-              child: MediaQuery.withClampedTextScaling(
-                maxScaleFactor: 1.4,
-                child: HudPill(
-                  padding: const EdgeInsets.fromLTRB(8, 4, 12, 4),
-                  child: Row(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      const GameIcon('cur_time', size: 24),
-                      const SizedBox(width: 5),
-                      Txt(
-                        '-30 min',
-                        style: baloo(15, weight: 800, height: 1.25),
-                      ),
-                    ],
+    return KeepPics(
+      [(_pictures[island]!, _askPicture)],
+      child: Semantics(
+        button: true,
+        label: tr('{0} minutes less to wait', [Offers.speedMinutes]),
+        excludeSemantics: true,
+        child: GestureDetector(
+          key: Key('speed-${island.name}'),
+          behavior: HitTestBehavior.opaque,
+          onTap: () async {
+            c.warmAd(AdPlacement.islandSpeed);
+            final yes = await askOffer(
+              context,
+              kind: AdPlacement.islandSpeed,
+              picture: _pictures[island]!,
+              title: 'Skip 30 minutes',
+              text: _what[island]!,
+            );
+            if (yes) await c.speedUpIsland(island);
+          },
+          child: Padding(
+            padding: const EdgeInsets.all(6),
+            child: ConstrainedBox(
+              constraints: const BoxConstraints(minHeight: 48, minWidth: 48),
+              child: Center(
+                widthFactor: 1,
+                heightFactor: 1,
+                child: MediaQuery.withClampedTextScaling(
+                  maxScaleFactor: 1.4,
+                  child: HudPill(
+                    padding: const EdgeInsets.fromLTRB(8, 4, 12, 4),
+                    child: Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        const GameIcon('cur_time', size: 24),
+                        const SizedBox(width: 5),
+                        Txt(
+                          '-30 min',
+                          style: baloo(15, weight: 800, height: 1.25),
+                        ),
+                      ],
+                    ),
                   ),
                 ),
               ),

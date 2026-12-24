@@ -15,7 +15,7 @@ So parallel sessions (e.g. QA) can avoid clashing edits. Updated as work moves.
   claims, chests, lanterns and skills, scenes that rest at 30 frames when
   nobody touches the screen, the store page.
 - **Merged from QA:** #56 to #60, #63 to #66.
-- **Now:** Test build 1.6.5 (QA's five suggestions from the 1.6.2 playtest, both passes paid), then QA. Not checked on a real phone yet.
+- **Now:** Test build 1.6.6 (late pass payments count for the next season; pictures loaded before the Journal, the pass and "Skip 30 minutes"), then a 1.7 preview with practice players. Not checked on a real phone yet.
 - QA fixes are welcome as PRs (qa/... branches); they get merged when CI is
   green.
 - In a test build, hold the version number in Settings to skip days and
