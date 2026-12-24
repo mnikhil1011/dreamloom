@@ -89,7 +89,9 @@ class _SocialSheetState extends ConsumerState<SocialSheet> {
                   style: baloo(14, color: Palette.textDim),
                 ),
         ),
-        _TabBar(_tab, _show, s),
+        // While somebody types in the chat, the room goes to the messages.
+        if (_tab != _Tab.chat || MediaQuery.viewInsetsOf(context).bottom == 0)
+          _TabBar(_tab, _show, s),
         const SizedBox(height: 8),
         if (_tab == _Tab.chat && s.me != null && !left)
           const Flexible(child: ChatTab())

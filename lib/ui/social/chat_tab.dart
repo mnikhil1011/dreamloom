@@ -203,7 +203,8 @@ class _ChatTabState extends ConsumerState<ChatTab> {
             const _Notice(
               'A message of yours was removed. Please keep to the rules.',
             ),
-          _Ready(busy: busy, say: _say),
+          if (MediaQuery.viewInsetsOf(context).bottom == 0)
+            _Ready(busy: busy, say: _say),
           if (v.mutedUntil == null && !v.young)
             Row(
               children: [

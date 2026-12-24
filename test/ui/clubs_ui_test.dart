@@ -300,6 +300,54 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
+  for (final (w, tall, keys, scale) in [
+    (360.0, 760.0, 300.0, 1.0),
+    (320.0, 568.0, 250.0, 1.0),
+    (360.0, 640.0, 280.0, 2.0),
+    (800.0, 1280.0, 400.0, 1.0), // zoomed
+  ]) {
+    testWidgets('the keyboard leaves the text box in sight, '
+        '${w.toInt()}x${tall.toInt()}, text x$scale', (tester) async {
+      await tester.runAsync(loadFonts);
+      final h = AppHarness(save: islander(rules: true));
+      await h.pump(tester, width: w, height: tall, textScale: scale);
+      h.c.dismissChest();
+      await h.settle(tester, frames: 20);
+      addTearDown(tester.view.resetViewInsets);
+      for (final (tab, field) in [
+        (SocialTab.chat, 'chat-text'),
+        (SocialTab.clan, 'clan-search'),
+      ]) {
+        SocialSheet.open(
+          tester.element(find.byKey(const Key('goals-button'))),
+          tab: tab,
+        );
+        await h.settle(tester, frames: 20);
+        await tester.ensureVisible(find.byKey(Key(field)));
+        await tester.showKeyboard(find.byKey(Key(field)));
+        tester.view.viewInsets = FakeViewPadding(
+          bottom: keys * tester.view.devicePixelRatio,
+        );
+        await h.settle(tester, frames: 20);
+        final box = tester.getRect(find.byKey(Key(field)));
+        expect(box.bottom, lessThanOrEqualTo(tall - keys), reason: field);
+        expect(box.top, greaterThan(0), reason: field);
+        if (tab == SocialTab.chat) {
+          await tester.enterText(find.byKey(Key(field)), 'Sweet dreams');
+          await h.tap(tester, 'chat-send');
+          await h.settle(tester);
+          expect(h.social.rooms['global']!.last['text'], 'Sweet dreams');
+          if (w == 360 && scale == 1) await shot(tester, 'social_keyboard');
+        }
+        expect(tester.takeException(), isNull);
+        tester.view.resetViewInsets();
+        await h.settle(tester);
+        Navigator.of(tester.element(find.byKey(Key(field)))).pop();
+        await h.settle(tester, frames: 20);
+      }
+    });
+  }
+
   testWidgets('under 16: phrases in the clan, no room for everyone', (
     tester,
   ) async {
