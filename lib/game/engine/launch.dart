@@ -203,7 +203,8 @@ abstract final class PassRules {
           seen: deeds(next),
           // Bought before the first season began (a payment that came
           // through on a new phone): it counts for this one.
-          bought: p.season == 0 && p.bought,
+          bought: (p.season == 0 && p.bought) || p.ahead > 0,
+          ahead: p.season == 0 && p.bought ? p.ahead : math.max(0, p.ahead - 1),
         ),
       );
     }
@@ -272,8 +273,12 @@ abstract final class PassRules {
     return Reward(stars: stars, shards: shards, cards: cards);
   }
 
-  static GameState buy(GameState s) =>
-      s.launch.pass.bought ? s : _with(s, s.launch.pass.copyWith(bought: true));
+  static GameState buy(GameState s) => _with(
+    s,
+    s.launch.pass.bought
+        ? s.launch.pass.copyWith(ahead: s.launch.pass.ahead + 1)
+        : s.launch.pass.copyWith(bought: true),
+  );
 }
 
 /// When to ask for a review on the store: after something lovely, a month

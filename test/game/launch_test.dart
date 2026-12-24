@@ -155,6 +155,19 @@ void main() {
       expect(again.launch.pass.bought, isTrue);
     });
 
+    test('a second payment in one season counts for the next one', () {
+      // Paid in cash, bought again another way, and then the cash clears.
+      var s = points(LaunchRules.tick(played(), t0), 45);
+      s = Engine.grantPurchase(s, 'night_pass', 'token-1', t0);
+      s = Engine.grantPurchase(s, 'night_pass', 'token-2', t0);
+      s = Engine.grantPurchase(s, 'night_pass', 'token-2', t0);
+      s = GameState.fromJson(s.toJson());
+      s = LaunchRules.tick(s, t0.add(_day * 30));
+      expect((s.launch.pass.season, s.launch.pass.bought), (2, true));
+      s = LaunchRules.tick(s, t0.add(_day * 60));
+      expect((s.launch.pass.season, s.launch.pass.bought), (3, false));
+    });
+
     test('a payment from before the first season is not lost', () {
       final s = PassRules.buy(played());
       expect(LaunchRules.tick(s, t0).launch.pass.bought, isTrue);

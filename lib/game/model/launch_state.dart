@@ -13,6 +13,7 @@ class PassState {
     this.points = 0,
     this.taken = const {},
     this.bought = false,
+    this.ahead = 0,
     this.seen = -1,
     this.day = -1,
     this.today = 0,
@@ -29,6 +30,9 @@ class PassState {
   /// The pass was bought for this season.
   final bool bought;
 
+  /// Passes paid for beyond this season's: one for each season to come.
+  final int ahead;
+
   /// Island deeds counted so far (all time; -1 = not looked yet), and how
   /// many points they gave on [day].
   final int seen;
@@ -41,6 +45,7 @@ class PassState {
     int? points,
     Set<int>? taken,
     bool? bought,
+    int? ahead,
     int? seen,
     int? day,
     int? today,
@@ -50,6 +55,7 @@ class PassState {
     points: points ?? this.points,
     taken: taken ?? this.taken,
     bought: bought ?? this.bought,
+    ahead: ahead ?? this.ahead,
     seen: seen ?? this.seen,
     day: day ?? this.day,
     today: today ?? this.today,
@@ -62,6 +68,7 @@ class PassState {
     // Its name from when the pass was free (up to 1.6.3).
     'free': taken.toList(),
     'bought': bought,
+    'ahead': ahead,
     'seen': seen,
     'day': day,
     'today': today,
@@ -79,6 +86,7 @@ class PassState {
     points: readIntIn(json['points'], 0, NightPass.points),
     taken: _steps(json['free']),
     bought: readBool(json['bought']),
+    ahead: readCount(json['ahead']),
     seen: readInt(json['seen'], -1),
     day: readInt(json['day'], -1),
     today: readIntIn(json['today'], 0, NightPass.islandADay),
