@@ -147,10 +147,23 @@ void main() {
       expect(h.game.looms[0].level, 1);
       expect(h.saveService.saves, greaterThanOrEqualTo(1));
       expect(h.consent.gathered, 1);
+      // The ads wait until the new player has seen the town a while.
+      expect(h.ads.initialised, isFalse);
+      for (var i = 0; i < GameController.adsWaitTicks; i++) {
+        h.c.advance();
+      }
+      await Future<void>.delayed(Duration.zero);
       expect(h.ads.initialised, isTrue);
       expect(h.model.products.length, 7);
       expect(h.billing.restores, 1);
       expect(h.game.invite.myCode, 'DREAM-ME42');
+      h.dispose();
+    });
+
+    test('a returning player has ads ready from the start', () async {
+      final h = Harness(save: readyGame(start));
+      await h.start();
+      expect(h.ads.initialised, isTrue);
       h.dispose();
     });
 

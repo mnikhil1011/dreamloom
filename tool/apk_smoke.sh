@@ -147,6 +147,7 @@ fi
 LAUNCHES="${LAUNCHES:-1}"
 crashed=0
 driver=0
+services=0
 opened=0
 for n in $(seq 2 "$LAUNCHES"); do
   timeout 15 "$ADB" get-state >/dev/null 2>&1 || {
@@ -172,10 +173,22 @@ for n in $(seq 2 "$LAUNCHES"); do
   done
   adb shell rm -f /sdcard/ui.xml
   # The pictures of the town go on loading: that is when it crashed.
-  sleep "${WATCH:-10}"
+  # Long enough for the ads library too: it starts after 20 s of play.
+  sleep "${WATCH:-25}"
   alive=$(adb shell pidof "$PKG" 2>/dev/null)
   adb logcat -d > "$OUT/again.txt" 2>/dev/null
   opened=$((opened + 1))
+  # Google Play services restarted itself (it does on a fresh emulator, and
+  # when it updates). Android then closes every app that is reading a font
+  # from it, as the ads library's browser does. Counted and reported, but
+  # not a crash of the game. Nothing else that ends the game passes here.
+  if grep -qE "Killing [0-9]+:$PKG/.*depends on provider com\.google\.android\.gms/.* in dying proc" "$OUT/again.txt" &&
+    ! our_crash "$OUT/again.txt"; then
+    services=$((services + 1))
+    echo "Start $n: closed by Android as Google Play services restarted"
+    who_ended "$OUT/again.txt"
+    continue
+  fi
   if [ -z "$alive" ] || our_crash "$OUT/again.txt"; then
     crashed=$((crashed + 1))
     restarts
@@ -205,6 +218,10 @@ done
 if [ "$driver" -gt 0 ]; then
   echo "::warning::$driver of $opened starts crashed in the emulator's own graphics driver (libEGL_emulation.so)"
 fi
+if [ "$services" -gt 0 ]; then
+  echo "::warning::$services of $opened starts were closed by Android because Google Play services restarted"
+fi
+[ "$services" -le $((1 + opened / 10)) ] || fail "$services of $opened starts closed with Google Play services, too many"
 [ "$driver" -le $((1 + opened / 10)) ] || fail "$driver of $opened starts crashed in the emulator's driver, too many"
 [ "$crashed" = "$driver" ] || fail "$crashed of $opened further starts crashed"
 echo "SMOKE OK"

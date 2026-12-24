@@ -403,7 +403,14 @@ class GameController extends Notifier<AppModel> {
       // Consent from an earlier launch may still allow ads.
       unawaited(_s.analytics.recordError(e, st, reason: 'consent'));
     }
-    await _initAds();
+    if (_disposed) return;
+    // A new player's first moments belong to the town: the ads SDK opens a
+    // browser and loads four videos, just while the pictures load.
+    if (game.tutorialStep < GameState.tutorialDone) {
+      _adsWait = adsWaitTicks;
+    } else {
+      await _initAds();
+    }
     try {
       if (await _s.billing.available) {
         final products = await _s.billing.loadProducts(Engine.allProducts);
@@ -418,6 +425,10 @@ class GameController extends Notifier<AppModel> {
   }
 
   bool _adsStarted = false;
+
+  /// Ticks (10 a second) of play before a new player's ads start.
+  static const int adsWaitTicks = 200;
+  int _adsWait = 0;
 
   /// Starts the ads SDK as soon as consent allows it: at launch, after the
   /// player changes their Privacy choices, or at the first ad if the
@@ -442,6 +453,7 @@ class GameController extends Notifier<AppModel> {
   /// suspended without a pause event) are credited as offline time.
   void advance() {
     if (_disposed || !state.loaded) return;
+    if (_adsWait > 0 && --_adsWait == 0) unawaited(_initAds());
     final now = _now;
     final last = _lastTick ?? now;
     _lastTick = now;
