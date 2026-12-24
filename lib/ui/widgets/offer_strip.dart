@@ -1,5 +1,7 @@
 import 'dart:async';
+import 'dart:math';
 
+import 'package:flutter/semantics.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -167,9 +169,28 @@ class OfferStrip extends ConsumerWidget {
     final behind = !(ModalRoute.isCurrentOf(context) ?? true);
     return AnimatedSwitcher(
       duration: Duration(milliseconds: still ? 0 : 260),
-      transitionBuilder: (child, a) => FadeTransition(
-        opacity: a,
-        child: SizeTransition(sizeFactor: a, child: child),
+      // With Android's animations off, Flutter runs them 20 times as fast.
+      reverseDuration: Duration(
+        milliseconds: SemanticsBinding.instance.disableAnimations ? 9000 : 450,
+      ),
+      transitionBuilder: (child, a) => AnimatedBuilder(
+        animation: a,
+        child: child,
+        builder: (context, child) {
+          // A leaving strip fades first and gives its room back after that,
+          // so one more quick tap doesn't open what lies behind it.
+          final leaving = a.status == AnimationStatus.reverse;
+          final fade = still ? 0.0 : (a.value - 0.5) / 0.5;
+          return ClipRect(
+            child: Align(
+              heightFactor: leaving ? min(1, a.value / 0.3) : a.value,
+              child: Opacity(
+                opacity: leaving ? max(0, fade) : a.value,
+                child: AbsorbPointer(absorbing: leaving, child: child),
+              ),
+            ),
+          );
+        },
       ),
       child:
           offer == null || (behind && offer.kind == AdPlacement.islandHarvest)

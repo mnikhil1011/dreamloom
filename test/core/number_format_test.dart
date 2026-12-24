@@ -100,6 +100,11 @@ void main() {
       expect(formatDuration(const Duration(seconds: 12)), '12s');
       expect(formatDuration(const Duration(minutes: 4, seconds: 30)), '4m 30s');
       expect(formatDuration(const Duration(hours: 1, minutes: 5)), '1h 05m');
+      expect(formatDuration(const Duration(hours: 47)), '47h 00m');
+      expect(
+        formatDuration(const Duration(hours: 959, minutes: 54)),
+        '39d 23h',
+      );
       expect(formatDuration(const Duration(seconds: -5)), '0s');
     });
   });
