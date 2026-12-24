@@ -1,0 +1,11 @@
+=== [05:59:52] API 35
+Performing Streamed Install
+Success
+=== [06:00:34]   clock now Thu Jan 14 12:00:00 UTC 2027
+=== [06:00:54] 12. a new player's first minutes
+=== [06:01:34]   process alive
+=== [06:01:34] 13. Opening Night, from the town's chip
+=== [06:01:34]   clock now Thu Jan 14 12:00:00 UTC 2027
+=== [06:01:37]   clock now Thu Jan 14 12:00:00 UTC 2027
+=== [06:02:07]   process alive
+=== [06:03:08]   'Opening Night' at 729 2067
