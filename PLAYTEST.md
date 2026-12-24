@@ -1,3 +1,70 @@
+# Playtest: Test build 1.6.4 (24 Dec 2026)
+
+**Verdict: good. The game did not crash or freeze in any run.**
+
+Played by script on emulators with Android 7, 11, 14, 15, 16 and 17, using
+the published APK and a late town (day 13). Test builds have no Play Store,
+so prices show as "–" and nothing could be bought: what a purchase gives was
+checked with saves that already own a pass, and with tests. Smoothness,
+sound, real prices and real payments still need a phone and the Play Store.
+
+![the pass without a purchase, both rows ready to take, What's next, the island packs, Opening Night, a free offer](qa/playtest/sheet164.jpg)
+
+## The paid passes
+The saves came out the same on all six versions.
+- **Night Pass on step 8:** "Take all" gave the 8 gifts of the upper row.
+- **Midnight Pass on step 8:** "Take all" gave the 16 gifts of both rows.
+- **Season over, next one already paid:** the 16 gifts not yet taken arrived
+  by themselves, and the new season began with its pass.
+- **No pass:** both passes are shown with what they hold, the gifts are
+  locked, and the town, sea, event and chest go on as before.
+- **Late buyer and payment order:** eight orders of payments were tried in
+  code; none was lost, and a late buyer gets every step already reached.
+- **Card odds:** they stood below the prices, so on a small screen with large
+  text they could be missed. Fixed in #64, which came after 1.6.4.
+
+## The rest
+- **Dawn blessing (#57, #60):** six quick taps with Remove ads paid once. "Not
+  now" and airplane mode paid nothing; in airplane mode the offer stayed open.
+- **Test ads:** one played and paid on Android 7 and 14. On 11, 15, 16 and 17
+  the slow emulator got no ad in time; the game said "No ad right now, try
+  later" and kept the offer.
+- **Clock (#58):** 400 days ahead and back again; season, packs and event
+  counted from the right day afterwards.
+- **Daily chest:** after two missed days the streak went on, on all six. The
+  day after that was only reached on Android 7 with 1.6.3 (40 stars, right);
+  in this round the "Welcome back" card covered it.
+- **Sea:** 30 minutes less took 30 minutes off, and "The same again" gave the
+  same pearls again. On Android 14 the first was missed this time (an emulator
+  pop-up was in the way); it worked there with 1.6.3.
+- **Opening Night, What's next, island packs, star pack:** opened and read.
+- **5,000 random touches** on each version, and 20 cold starts on Android 7
+  and on 17: no crash. With 1.6.3 Android 7 crashed once, inside the
+  emulator's own graphics driver.
+- **#59** (the Dawn chorus number) and **#61** (the Android build) were not
+  looked at apart: a test covers the first, and this APK is the second.
+
+## Bug found
+- **A quick extra tap on an offer opened Opening Night**, on all six versions.
+  The strip shrank at once, so the next tap hit the button behind it. Fix:
+  the pull request "Quick taps on an offer no longer open what lies behind".
+
+## Top 5 suggestions
+The first three are still open from the 1.6.2 round.
+1. **Don't sell a pass that is about to end.** In the last three days of a
+   season, let the payment count for the next one.
+2. **Show the cards from "Take all".** It is the best moment of the pass and
+   nothing is shown.
+3. **Wait with "The same again"** until the haul is closed. On all versions
+   the offer lies half hidden behind it.
+4. **Load the pictures before the page opens.** On the newer Androids the
+   Journal, the pass and "Skip 30 minutes" first opened with empty tiles.
+   Emulators are slow, so look at a cheap phone first.
+5. **Say long absences in days.** "Welcome back" said "959h 54m". "39 days"
+   reads better.
+
+---
+
 # Playtest: Test build 1.6.2 (24 Dec 2026)
 
 **Verdict: good. No crash and no freeze in any run.**
