@@ -8,6 +8,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../app/game_controller.dart';
 import '../../app/theme.dart';
+import '../../config/balance.dart';
 import '../../config/stations.dart';
 import '../../core/number_format.dart';
 import '../../game/engine/economy.dart';
@@ -452,7 +453,10 @@ class StationCard extends ConsumerWidget {
       if (upCost != null)
         _Row(
           title: tr('{0} boost {1}', [def.title, 'I' * (l.upgrades + 1)]),
-          subtitle: tr('Once a night: x2 {0}', [def.name.toLowerCase()]),
+          subtitle: tr('Once a night: x{0} {1}', [
+            Balance.loomUpgradeMultiplier.toInt(),
+            def.name.toLowerCase(),
+          ]),
           trailing: BuyButton(
             key: const Key('card-loom-upgrade'),
             label: 'Boost',
