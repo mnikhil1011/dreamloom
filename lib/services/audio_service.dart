@@ -38,7 +38,15 @@ enum Sfx {
   /// The Hourglass Dunes: a caravan's bells, and the Great Hourglass
   /// turning over.
   caravanBells('sfx/caravan_bells.ogg'),
-  sandFlip('sfx/sand_flip.ogg');
+  sandFlip('sfx/sand_flip.ogg'),
+
+  /// A reward taken, a chest, a lantern lit, a sheet opened, and a
+  /// keeper's skill (1.6 launch): these had borrowed other sounds.
+  claim('sfx/claim.ogg'),
+  chestOpen('sfx/chest_open.ogg'),
+  lantern('sfx/lantern.ogg'),
+  page('sfx/page.ogg'),
+  skill('sfx/skill.ogg');
 
   const Sfx(this.file);
   final String file;

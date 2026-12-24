@@ -99,7 +99,7 @@ workflow from the Actions tab and download the `.aab` artifact.
 4. App content: paste the answers from `store/play_console_forms.md`.
 5. Store listing: `store/listing.md`, `store/description.txt`, icon, feature graphic, screenshots.
 6. Internal testing: upload the `.aab`, add yourself, install, check a test ad and a licence-tester purchase.
-7. Create the 7 products from `store/products.md`.
+7. Create the 12 products and the 10 ad units from `store/products.md`.
 8. Closed test: 12+ testers opted in for 14 days in a row.
 9. Apply for production; then link the app in AdMob.
 10. Production: staged rollout 20%, watch crashes and reviews 2–3 days, then 100%.

@@ -801,7 +801,7 @@ class GameController extends Notifier<AppModel> {
     final done = answers.isNotEmpty;
     if (!_apply((g) => SurveyRules.done(g, day, answered: done))) return;
     if (done) {
-      _feedback(Sfx.purchase);
+      _feedback(Sfx.claim);
       for (final e in answers.entries) {
         unawaited(
           _s.analytics.logEvent(Events.surveyAnswer, {
@@ -1041,7 +1041,7 @@ class GameController extends Notifier<AppModel> {
 
   void buyMachine(Machine m) {
     if (!_apply((g) => Engine.buyMachine(g, m, _now))) return;
-    _feedback(Sfx.buy);
+    _feedback(Sfx.machineClunk);
     _logStation(StationEvents.machineBuy, {
       'machine': m.name,
       'level': game.station(StationId.works).track(m),
@@ -1067,13 +1067,13 @@ class GameController extends Notifier<AppModel> {
   /// Well surge, Loom rush or Post express.
   void useKeeperSkill(StationId id) {
     if (!_apply((g) => Engine.useKeeperSkill(g, id, _now))) return;
-    _feedback(Sfx.milestone, strong: true);
+    _feedback(Sfx.skill, strong: true);
     _logStation(StationEvents.keeperSkill, {'station': id.name});
   }
 
   void lightLantern(StationId id) {
     if (!_apply((g) => Engine.lightLantern(g, id, _now))) return;
-    _feedback(Sfx.collect);
+    _feedback(Sfx.lantern);
     _logStation(StationEvents.lanternLight, {'station': id.name});
   }
 
@@ -1088,7 +1088,7 @@ class GameController extends Notifier<AppModel> {
 
   void startResearch(String id) {
     if (!_apply((g) => Engine.startResearch(g, id, _now))) return;
-    _feedback(Sfx.buy);
+    _feedback(Sfx.telescopeTing);
     _logStation(StationEvents.researchStart, {'research_id': id});
     unawaited(_save());
   }
@@ -1819,7 +1819,7 @@ class GameController extends Notifier<AppModel> {
     if (Engine.freeStarAdsLeft(game, _now) <= 0) return;
     if (await _rewardedAd(AdPlacement.freeStars)) {
       _apply((g) => Engine.grantFreeStars(g, _now));
-      _feedback(Sfx.purchase);
+      _feedback(Sfx.claim);
     }
   }
 
@@ -1828,7 +1828,7 @@ class GameController extends Notifier<AppModel> {
     if (identical(r.state, game)) return;
     // One update, so listeners see the reward and the new count together.
     state = state.copyWith(game: r.state, lastNightmareReward: r.reward);
-    _feedback(Sfx.tap, strong: true);
+    _feedback(Sfx.mistPuff, strong: true);
   }
 
   // -------------------------------------------------------- 1.6 offers
@@ -1871,7 +1871,7 @@ class GameController extends Notifier<AppModel> {
     if (OfferRules.left(game, _now, kind, what) <= 0) return false;
     if (!await _rewardedAd(kind)) return false;
     if (_disposed || !_apply(pay)) return false;
-    _feedback(Sfx.purchase, strong: true);
+    _feedback(Sfx.claim, strong: true);
     _logOffer(Events.offerTaken, kind, what);
     await _save();
     return true;
@@ -1912,7 +1912,7 @@ class GameController extends Notifier<AppModel> {
     final before = game;
     if (_apply((g) => Engine.claimChest(g, _now))) {
       _revealCards(before, game, Engine.chestCards(status).cardRarity);
-      _feedback(Sfx.purchase);
+      _feedback(Sfx.chestOpen);
       unawaited(
         _s.analytics.logEvent(Events.dailyChestClaim, {'streak_day': day}),
       );
@@ -1925,7 +1925,7 @@ class GameController extends Notifier<AppModel> {
 
   void claimAchievement(String id) {
     if (_apply((g) => Engine.claimAchievement(g, id))) {
-      _feedback(Sfx.purchase);
+      _feedback(Sfx.claim);
       unawaited(
         _s.analytics.logEvent(ContentEvents.achievementClaim, {
           'achievement_id': id,
@@ -1943,7 +1943,7 @@ class GameController extends Notifier<AppModel> {
       if (_apply((g) => Engine.claimAchievement(g, id))) claimed++;
     }
     if (claimed > 0) {
-      _feedback(Sfx.purchase, strong: true);
+      _feedback(Sfx.claim, strong: true);
       unawaited(
         _s.analytics.logEvent(ContentEvents.achievementClaim, {
           'achievement_id': 'all',
@@ -2157,7 +2157,7 @@ class GameController extends Notifier<AppModel> {
       return;
     }
     _revealCards(before, game, reward.cardRarity);
-    _feedback(Sfx.purchase, strong: true);
+    _feedback(Sfx.claim, strong: true);
     unawaited(
       _s.analytics.logEvent(ContentEvents.missionClaim, {
         'mission_id': m.templateId,
@@ -2169,7 +2169,7 @@ class GameController extends Notifier<AppModel> {
 
   void claimDailyBonus() {
     if (!_apply(Engine.claimDailyBonus)) return;
-    _feedback(Sfx.purchase, strong: true);
+    _feedback(Sfx.claim, strong: true);
     unawaited(_save());
   }
 
@@ -2188,7 +2188,7 @@ class GameController extends Notifier<AppModel> {
       final r = paid ? NightPass.paid(step) : NightPass.free(step);
       if (r.cards > 0) _revealCards(before, game, r.cardRarity);
     }
-    _feedback(Sfx.purchase, strong: true);
+    _feedback(Sfx.claim, strong: true);
     unawaited(
       _s.analytics.logEvent(Events.passClaim, {
         'step': step ?? PassRules.reached(game.launch.pass),
@@ -2204,7 +2204,7 @@ class GameController extends Notifier<AppModel> {
     final before = game;
     if (!_apply(Engine.openWeeklyChest)) return;
     _revealCards(before, game, MissionPool.weeklyChest[k].reward.cardRarity);
-    _feedback(Sfx.purchase, strong: true);
+    _feedback(Sfx.chestOpen, strong: true);
     unawaited(_save());
   }
 
@@ -2244,7 +2244,7 @@ class GameController extends Notifier<AppModel> {
     final before = game;
     if (!_apply((g) => Engine.claimCommission(g, slot, _now))) return;
     _revealCards(before, game, c.reward.cardRarity);
-    _feedback(Sfx.purchase, strong: true);
+    _feedback(Sfx.claim, strong: true);
     unawaited(
       _s.analytics.logEvent(ContentEvents.commissionClaim, {
         'kind': c.kind.name,

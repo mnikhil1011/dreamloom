@@ -1,7 +1,12 @@
+import 'dart:async';
+
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../app/game_controller.dart';
 import '../../app/theme.dart';
+import '../../services/audio_service.dart';
 import '../guide/how_things_work.dart' show HowToButton;
 import '../../game/model/game_state.dart';
 import '../home/resources.dart';
@@ -640,6 +645,16 @@ class SheetTitle extends StatelessWidget {
 /// (also from inside a list that is already at its top) and Back.
 Future<T?> showGameSheet<T>(BuildContext context, WidgetBuilder builder) {
   final still = MediaQuery.maybeDisableAnimationsOf(context) ?? false;
+  try {
+    unawaited(
+      ProviderScope.containerOf(
+        context,
+        listen: false,
+      ).read(servicesProvider).audio.play(Sfx.page),
+    );
+  } on StateError {
+    // A sheet shown by itself in a test: no services, no sound.
+  }
   return showModalBottomSheet<T>(
     context: context,
     isScrollControlled: true,
