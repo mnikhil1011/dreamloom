@@ -1,0 +1,54 @@
+=== [09:46:01] API 24
+Performing Streamed Install
+Success
+=== [09:46:51]   clock now Thu Jan 14 12:00:00 UTC 2027
+=== [09:47:07] R1. big text and a small screen
+=== [09:47:07]   clock now Thu Jan 14 12:00:00 UTC 2027
+=== [09:47:09]   clock now Thu Jan 14 12:00:00 UTC 2027
+=== [09:47:35]   process alive
+=== [09:49:46]   tapped 'Stay' at 532 1531
+=== [09:49:59]   ('Friends' not read: tapping 770 1844)
+=== [09:49:59]   'Friends' at 770 1844
+=== [09:50:04]   tapped 'Friends' at 192 526
+=== [09:50:29]   tapped 'Stay' at 532 1531
+=== [09:50:42]   ('Friends' not read: tapping 770 1844)
+=== [09:50:42]   'Friends' at 770 1844
+=== [09:50:46]   tapped 'League' at 423 750
+=== [09:51:12]   tapped 'Stay' at 532 1531
+=== [09:51:25]   ('Friends' not read: tapping 770 1844)
+=== [09:51:26]   'Friends' at 770 1844
+=== [09:51:30]   tapped 'Clan' at 678 750
+=== [09:51:56]   tapped 'Stay' at 532 1531
+=== [09:52:09]   ('Friends' not read: tapping 770 1844)
+=== [09:52:09]   'Friends' at 770 1844
+=== [09:52:13]   tapped 'Chat' at 932 750
+=== [09:54:46]   tapped 'Stay' at 353 729
+=== [09:55:00]   ('Friends' not read: tapping 484 865)
+=== [09:55:00]   'Friends' at 484 865
+=== [09:55:04]   tapped 'Friends' at 249 297
+=== [09:55:29]   tapped 'Stay' at 353 729
+=== [09:55:42]   ('Friends' not read: tapping 484 865)
+=== [09:55:43]   'Friends' at 484 865
+=== [09:55:47]   tapped 'League' at 284 430
+=== [09:56:11]   tapped 'Stay' at 353 729
+=== [09:56:25]   ('Friends' not read: tapping 484 865)
+=== [09:56:25]   'Friends' at 484 865
+=== [09:56:29]   tapped 'Clan' at 452 430
+=== [09:56:54]   tapped 'Stay' at 353 729
+=== [09:57:07]   ('Friends' not read: tapping 484 865)
+=== [09:57:08]   'Friends' at 484 865
+=== [09:57:12]   tapped 'Chat' at 620 430
+=== [09:57:22] R2. no network
+=== [09:59:39]   ('Friends' not read: tapping 770 1844)
+=== [09:59:40]   'Friends' at 770 1844
+=== [09:59:47] R3. 5000 random touches in the social pages
+=== [10:00:07]   tapped 'Stay' at 598 1289
+=== [10:00:20]   ('Friends' not read: tapping 770 1844)
+=== [10:00:21]   'Friends' at 770 1844
+Events injected: 5000
+## Network stats: elapsed time=89401ms (0ms mobile, 0ms wifi, 89401ms not connected)
+=== [10:01:57]   process alive
+=== [10:02:15]   process alive
+=== [10:02:23]   memory rough:  TOTAL 278992 208276 63336 0 172458 141164 31293
+=== [10:02:24] summary
+0
