@@ -45,11 +45,11 @@ jobs:
       - name: Release bundle (test ad IDs, debug-signed)
         run: flutter build appbundle --release
       # The bundle holds every kind of phone, so a player downloads less.
-      - name: The bundle stays under 150 MB
+      - name: The bundle stays under 100 MB
         run: |
           size=$(stat -c %s build/app/outputs/bundle/release/app-release.aab)
           echo "$((size / 1000000)) MB"
-          test "$size" -lt 150000000
+          test "$size" -lt 100000000
       - uses: actions/upload-artifact@v5
         with:
           name: app-release-unsigned-test-ids

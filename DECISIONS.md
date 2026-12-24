@@ -811,3 +811,32 @@ The first two builds of 1.5 killed the Android 11 to 17 emulators seconds after 
 - The Android 7 emulator now and then crashes inside its own graphics driver (`libEGL_emulation.so`: its list of textures is changed by two threads at once). It did so in 1.5 (1 of 69 first starts) and 1.6 (3 of 69), always at the same place. Phones don't have that file, so `tool/apk_smoke.sh` reports it and only fails when it is more than about one start in ten, or when a crash is anywhere else.
 - The game handles every change of the phone itself (`configChanges`). On Android 14 the emulator closed and reopened the game's screen once, seconds after the first start, and in one run Android's WebView (opened by the ads library) crashed right after. The change was `assetsPaths` (0x80000000), which a new theme or wallpaper colour causes on phones; not the SIM, as first thought. The fix is in Test build 1.6.1, not in 1.6; QA forced the change on Android 14 and 16: 23 of 24 starts restarted without it, none of 24 with it. `tool/apk_smoke.sh` prints every such restart with what changed.
 - Test build 1.6.2's first check failed on Android 14: the game was gone seconds after a first start, with no crash. Android's own record says why: Google Play services restarted itself, and Android closes every app that is reading a font from it at that moment; the ads library's WebView does. 1.6.1 does it too (1 of 19 starts). It can happen on a phone while Play services updates; play is saved, and the game opens again. Two changes: the ads library now starts after 20 s of a new player's first game (it used to open a browser and load four videos just while the town's pictures load), and `tool/apk_smoke.sh` reports this one cause as a warning, at most 1 + 10 % of starts, and prints who ended the game for any other.
+
+## The launch plan and the earning plan (1.6.3)
+
+### Ads and purchases
+- Every ad is asked for by the player. The gift is named first, "Not now" is as big as "Watch", one offer shows at a time, none in the first 30 minutes, at most 20 a day. Only the Welcome back card opens by itself. With Remove ads the gift comes at once. No banners, no ads between screens, none at start.
+- What watching is worth, in the 180-day simulation: a player who takes every offer reaches the islands on the same days as one who takes none, is about 10 to 25% further in the town, and has 18% more stars on day 90. (Measured before QA's #60; since then the Dawn blessing's moonstones also stay after the next Dawn, about 10% more a Dawn.)
+- Island packs are only in the Shop, for 48 hours after the first arrival. They never open by themselves.
+- The Night Pass season is each player's own and starts on their first night with it, so nobody joins a pass that is nearly over. The paid row is built and off (`NightPass.paidOn`) until there is something nice to look at in it.
+- The daily chest waits when a day is missed; the streak is not lost.
+
+### Pacing
+- The Moon Tree is full on day 46 for a regular player and day 127 for a casual one (QA finding 52 asked why it took until day 141).
+- 25 of 26 weekly chests can be opened in 180 days, for both (finding 51).
+- The dream library opens at 6e7. At 2.2e7 the first night had a stretch of 12.5 minutes with nothing new; the check allows 10. That check moves by a minute or two with any small change to the first hour, so a small failure there is worth a second look before a big answer.
+- About a quarter of a regular player's sessions between days 2 and 60 (73 to 77 of 295, at five a day) bring nothing new. That is the number to watch in the closed test.
+
+### Safety nets
+- Remote values (store/remote_config.md) are clamped to a safe range in the game and start at the next launch, never in the middle of play.
+- The review window is asked for after the first island or the third Dawn, once the player has paused for 15 seconds, and at most every 30 days. Play decides whether it shows.
+- Surveys are five taps on days 3 and 10, from a chip the player can close. Answers are sent with the last tap.
+
+### Battery
+- A scene nobody has touched for ten seconds draws every other frame (`IdlePace`); a touch wakes it at once. Travel, camera moves and dives stay smooth.
+
+### Findings 51 to 57
+51 and 52 are answered above. The repo and QA's branches hold no text for 54 to 57 under those numbers; the five fixes QA asked for after 1.5 are in 1.6. If one is still open, QA is asked to name it again.
+
+### Icon
+- Luma, because a face with big eyes is the clearest of the three at 48 dp. The whale and the town are kept in store/ for a store test.
