@@ -250,6 +250,12 @@ abstract final class Economy {
         s.moonstones,
   );
 
+  /// Lifetime earnings (totalEarned) at which the next Dawn opens: what
+  /// [dawnGain] counts, the other way round.
+  static double earnedForDawn(GameState s) =>
+      earnedForMoonstones((s.moonstones + Balance.dawnMinGain).toDouble()) /
+      (Perks.value(s, PerkEffect.moonstoneYieldMult) * Tuning.moonstones.value);
+
   static bool canDawn(GameState s) => dawnGain(s) >= Balance.dawnMinGain;
 
   /// Offline cap in seconds for the player's cap level.
