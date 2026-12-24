@@ -1,0 +1,58 @@
+Applications Memory Usage (in Kilobytes):
+Uptime: 1132183 Realtime: 1132183
+
+** MEMINFO in pid 4612 [com.dreamloom.idle] **
+                   Pss  Private  Private  SwapPss     Heap     Heap     Heap
+                 Total    Dirty    Clean    Dirty     Size    Alloc     Free
+                ------   ------   ------   ------   ------   ------   ------
+  Native Heap   135330   135208        0        0   205312   165636    39675
+  Dalvik Heap     9399     9228        0        0    15147    11051     4096
+ Dalvik Other     2650     2648        0        0                           
+        Stack     1364     1364        0        0                           
+       Ashmem      383      224        0        0                           
+    Other dev       24        0       24        0                           
+     .so mmap     2522      172      356        0                           
+    .apk mmap    47333      540    46148        0                           
+    .ttf mmap      468        0        0        0                           
+    .dex mmap    14690       28    14620        0                           
+    .oat mmap     4244        0     1300        0                           
+    .art mmap     1923     1256        4        0                           
+   Other mmap     2656        4     2276        0                           
+      Unknown    66412    66408        0        0                           
+        TOTAL   289398   217080    64728        0   220459   176687    43771
+ 
+ App Summary
+                       Pss(KB)
+                        ------
+           Java Heap:    10488
+         Native Heap:   135208
+                Code:    63164
+               Stack:     1364
+            Graphics:        0
+       Private Other:    71584
+              System:     7590
+ 
+               TOTAL:   289398       TOTAL SWAP PSS:        0
+ 
+ Objects
+               Views:       27         ViewRootImpl:        1
+         AppContexts:        3           Activities:        1
+              Assets:        5        AssetManagers:        3
+       Local Binders:       55        Proxy Binders:       31
+       Parcel memory:       19         Parcel count:       83
+    Death Recipients:        1      OpenSSL Sockets:        0
+ 
+ SQL
+         MEMORY_USED:      480
+  PAGECACHE_OVERFLOW:      135          MALLOC_SIZE:       62
+ 
+ DATABASES
+      pgsz     dbsz   Lookaside(b)          cache  Dbname
+         4       96            120         4/29/6  /data/user/0/com.dreamloom.idle/no_backup/androidx.work.workdb
+         1        2                         0/0/0    (attached) temp
+         4       96             30         4/20/5  /data/user/0/com.dreamloom.idle/no_backup/androidx.work.workdb (1)
+         4       56            126       55/61/16  /data/user/0/com.dreamloom.idle/databases/com.google.android.datatransport.events
+ 
+ Asset Allocations
+    zip:/data/app/com.dreamloom.idle-1/base.apk:/assets/flutter_assets/assets/fonts/Baloo2.ttf: 667K
+    zip:/data/app/com.dreamloom.idle-1/base.apk:/assets/flutter_assets/fonts/MaterialIcons-Regular.otf: 27K
