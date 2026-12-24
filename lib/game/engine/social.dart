@@ -2,6 +2,7 @@ import 'dart:convert';
 import 'dart:math' as math;
 
 import '../../config/balance.dart';
+import '../../config/islands.dart';
 import '../model/game_state.dart';
 import 'engine.dart';
 
@@ -19,13 +20,17 @@ class InboxItem {
     this.minutes = 0,
     this.avatar = '',
     this.sticker = '',
+    this.item = '',
+    this.place = 0,
+    this.zone = '',
   });
 
   final String id;
 
   /// 'welcome' (a new player's step), 'invite' (their inviter's),
   /// 'ladder', 'gift', 'water' (a friend watered the tree), 'thanks' (for
-  /// watering theirs).
+  /// watering theirs), 'league' (a week is over), 'chest' (the clan's),
+  /// 'help' (a clanmate gave a material).
   final String kind;
   final String from;
   final int stars;
@@ -37,6 +42,13 @@ class InboxItem {
   final double minutes;
   final String avatar;
   final String sticker;
+
+  /// One island material from a clanmate (see [SocialRules.has]).
+  final String item;
+
+  /// How a week in the league ended.
+  final int place;
+  final String zone;
 
   /// Waits until the player opens it; the rest is paid as it comes.
   bool get isGift => kind == 'gift';
@@ -68,6 +80,9 @@ class InboxItem {
       minutes: n('minutes', 30),
       avatar: text('avatar'),
       sticker: text('sticker'),
+      item: text('item'),
+      place: n('place', 20).toInt(),
+      zone: text('zone'),
     );
   }
 
@@ -78,6 +93,9 @@ class InboxItem {
     'gift',
     'water',
     'thanks',
+    'league',
+    'chest',
+    'help',
   };
 }
 
@@ -104,6 +122,7 @@ abstract final class SocialRules {
         rung = math.max(rung, t.friends);
       }
       next = Engine.addEarnings(next, dust(next, i, now));
+      if (i.item.isNotEmpty) next = addMaterial(next, i.item, 1);
       next = next.copyWith(
         stars: next.stars + stars,
         // A gift: it may go past the usual limit on boosts.
@@ -120,6 +139,59 @@ abstract final class SocialRules {
     }
     return next;
   }
+
+  /// What clanmates can ask each other for, island by island.
+  static const List<String> materials = ['pearl', 'fruit', 'sand'];
+
+  /// How many of a material are in hand; null before its island opened.
+  static int? has(GameState s, String item) => switch (item) {
+    'pearl' when s.islands.visited.contains(IslandId.sleepsea) =>
+      s.islands.sea.pearls.first,
+    'fruit' when s.islands.visited.contains(IslandId.stargarden) =>
+      s.islands.garden.fruit,
+    'sand' when s.islands.visited.contains(IslandId.dunes) =>
+      s.islands.dunes.sleep,
+    _ => null,
+  };
+
+  /// Adds [n] (or takes, never below zero).
+  static GameState addMaterial(GameState s, String item, int n) {
+    final i = s.islands;
+    final next = switch (item) {
+      'pearl' => i.copyWith(
+        sea: i.sea.copyWith(
+          pearls: [
+            math.max(0, i.sea.pearls.first + n),
+            ...i.sea.pearls.skip(1),
+          ],
+        ),
+      ),
+      'fruit' => i.copyWith(
+        garden: i.garden.copyWith(fruit: math.max(0, i.garden.fruit + n)),
+      ),
+      'sand' => i.copyWith(
+        dunes: i.dunes.copyWith(sleep: math.max(0, i.dunes.sleep + n)),
+      ),
+      _ => i,
+    };
+    return s.copyWith(islands: next);
+  }
+
+  /// Everything done by hand so far that scores in the league (POINTS in
+  /// functions/src/league.ts).
+  static Map<String, int> deeds(GameState s) => {
+    'missions': s.stats.missionsDone,
+    'orders': s.stats.commissionsDone,
+    'dives': s.islands.sea.dives,
+    'trips': s.islands.sea.tripsDone,
+    'harvests': s.islands.garden.harvests,
+    'caravans': s.islands.dunes.handTrips,
+  };
+
+  static GameState clanLevel(GameState s, int level) =>
+      s.social.clanLevel == level
+      ? s
+      : s.copyWith(social: s.social.copyWith(clanLevel: level));
 
   /// What [i]'s dream dust is worth now.
   static double dust(GameState s, InboxItem i, DateTime now) =>

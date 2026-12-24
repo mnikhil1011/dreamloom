@@ -55,6 +55,41 @@ abstract final class Social {
   /// A new picture of the town goes to the server at most this often.
   static const Duration townEvery = Duration(minutes: 10);
 
+  // --------------------------------------------------------- the league
+
+  /// The leagues from the first to the last, with their colours.
+  static const List<(String, int)> tiers = [
+    ('Pillow League', 0xFFDCE3FF),
+    ('Lantern League', 0xFFFFB45E),
+    ('Moon League', 0xFFFFE7A3),
+    ('Star League', 0xFF7FC4FF),
+    ('Aurora League', 0xFF5DF2B4),
+    ('Dawn League', 0xFFFF9FC8),
+  ];
+
+  // ------------------------------------------------------------- clans
+
+  /// Clan level -> more earned while away.
+  static double clanAway(int level) => 0.02 * level.clamp(0, 5);
+  static const int clanMembers = 30;
+  static const int aboutMax = 80;
+
+  /// Stars in each tier of the clan chest, and for the three who brought
+  /// most (CHEST_STARS and TOP_STARS in functions/src/clans.ts).
+  static const List<int> chestStars = [10, 20, 40];
+
+  /// The colours an emblem is made of.
+  static const List<int> emblemColors = [
+    0xFFF4F1FF,
+    0xFF6FB8FF,
+    0xFF7FE0B8,
+    0xFF7A5CFF,
+    0xFFF6C75A,
+    0xFFFF7E67,
+    0xFF1F6F8B,
+    0xFFFF9FC8,
+  ];
+
   static const List<InviteStep> steps = [
     InviteStep(
       1,

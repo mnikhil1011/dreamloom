@@ -10,10 +10,20 @@ import '../widgets/txt.dart';
 /// A player's nightcapped head: the only picture of anybody (never a
 /// photo).
 class PlayerFace extends StatelessWidget {
-  const PlayerFace(this.avatar, {super.key, this.size = 60});
+  const PlayerFace(this.avatar, {super.key, this.size = 60, this.frame = 0});
 
   final String avatar;
   final double size;
+
+  /// Last week's place in the league, 1 to 3: a ring of gold, silver or
+  /// bronze.
+  final int frame;
+
+  static const List<Color> rings = [
+    Color(0xFFFFD45E),
+    Color(0xFFDDE4F5),
+    Color(0xFFE39A63),
+  ];
 
   static Color colorOf(String avatar) => Color(
     Social.avatars[avatar] ??
@@ -22,8 +32,18 @@ class PlayerFace extends StatelessWidget {
   );
 
   @override
-  Widget build(BuildContext context) =>
-      HelperPortrait(color: colorOf(avatar), size: size);
+  Widget build(BuildContext context) {
+    final face = HelperPortrait(color: colorOf(avatar), size: size);
+    if (frame < 1 || frame > 3) return face;
+    return DecoratedBox(
+      decoration: BoxDecoration(
+        shape: BoxShape.circle,
+        color: rings[frame - 1].withValues(alpha: 0.18),
+        border: Border.all(color: rings[frame - 1], width: size * 0.05),
+      ),
+      child: Padding(padding: EdgeInsets.all(size * 0.05), child: face),
+    );
+  }
 }
 
 /// How close a friend is: up to five hearts.

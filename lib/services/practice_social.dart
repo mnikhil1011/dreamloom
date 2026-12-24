@@ -50,6 +50,112 @@ class PracticeSocial implements SocialService {
   int kindness = 12;
   final Set<String> owned = {};
 
+  /// The clan the player is in, as [ClanInfo] reads it, and the others.
+  Map<String, Object?>? clan;
+  final List<Map<String, Object?>> clans = [
+    {
+      'id': 'quiet_owls',
+      'name': 'Quiet Owls',
+      'about': 'Early to bed, late to rise.',
+      'emblem': {'shape': 5, 'color': 4, 'back': 3},
+      'kind': 'open',
+      'minDawns': 0,
+      'official': false,
+      'count': 12,
+      'level': 2,
+    },
+    {
+      'id': 'tide_folk',
+      'name': 'Tide Folk',
+      'about': 'We dive every day.',
+      'emblem': {'shape': 1, 'color': 0, 'back': 6},
+      'kind': 'ask',
+      'minDawns': 5,
+      'official': false,
+      'count': 27,
+      'level': 4,
+    },
+    {
+      'id': 'house_moon',
+      'name': 'Moon Lodge',
+      'about': 'Luma keeps a warm place for everyone.',
+      'emblem': {'shape': 0, 'color': 4, 'back': 3},
+      'kind': 'open',
+      'minDawns': 0,
+      'official': true,
+      'count': 8,
+      'level': 1,
+    },
+  ];
+  int leaguePoints = 0;
+  int leagueTier = 1;
+  Map<Object?, Object?>? _deeds;
+
+  Map<String, Object?> _clanOf(Map<String, Object?> line, String role) => {
+    ...line,
+    'role': role,
+    'xp': 4,
+    'next': 9,
+    'members': <Map<String, Object?>>[
+      {'uid': 'me', 'name': name, 'role': role, 'points': 120},
+      if (role != 'leader' && line['official'] != true)
+        {..._json(people['df_oru']!), 'role': 'leader', 'points': 310},
+      if (role != 'leader')
+        {..._json(people['df_minna']!), 'role': 'member', 'points': 90},
+    ],
+    'asking': const <Object?>[],
+    'chest': {
+      'points': role == 'leader' ? 60 : 520,
+      'goals': role == 'leader' ? [50, 130, 260] : [150, 390, 780],
+      'tiers': role == 'leader' ? 1 : 2,
+      'mine': 120,
+      'taken': <Object?>[],
+      'top': ['df_oru', 'me', 'df_minna'],
+    },
+    'last': null,
+    'help': <Map<String, Object?>>[
+      if (role != 'leader')
+        {
+          'id': 'help-minna',
+          'uid': 'df_minna',
+          'name': 'Minna Moondust',
+          'item': 'pearl',
+          'need': 5,
+          'got': 2,
+          'gave': 0,
+        },
+    ],
+  };
+
+  Map<String, Object?> _league() {
+    final rows = <Map<String, Object?>>[
+      if (leaguePoints > 0)
+        {'name': name, 'points': leaguePoints, 'me': true, 'zone': 'stay'},
+      for (final (i, p) in people.values.indexed)
+        {
+          'name': p.name,
+          'avatar': p.avatar,
+          'points': 260 - i * 60,
+          'folk': true,
+          'zone': 'stay',
+        },
+    ]..sort((a, b) => (b['points']! as int).compareTo(a['points']! as int));
+    for (final r in rows) {
+      if (r['me'] == true && leaguePoints >= 112) r['zone'] = 'up';
+    }
+    return {
+      'tier': leagueTier,
+      'endsAt': DateTime.now()
+          .add(const Duration(days: 3))
+          .millisecondsSinceEpoch,
+      'rows': leaguePoints > 0 ? rows : const <Object?>[],
+      'points': leaguePoints,
+      'today': leaguePoints,
+      'dayCap': 240,
+      'toMoveUp': 112,
+    };
+  }
+
   /// Every action asked for, in order.
   final List<String> calls = [];
 
@@ -243,6 +349,102 @@ class PracticeSocial implements SocialService {
         points['$uid'] = (points[uid] ?? 0) + 1;
         inbox.add({'id': 'watered-$uid', 'kind': 'thanks', 'minutes': 2});
         return {'ok': true, 'level': 1};
+      case 'score':
+        final now = data['totals']! as Map;
+        final before = _deeds;
+        if (before != null) {
+          for (final k in now.keys) {
+            leaguePoints += ((now[k] as int) - (before[k] as int)) * 8;
+          }
+        }
+        _deeds = now;
+        return _league();
+      case 'clan':
+        return clan ?? const <String, Object?>{};
+      case 'clans':
+        final words = '${data['words'] ?? ''}'.trim().toLowerCase();
+        return [
+          for (final c in clans)
+            if ('${c['name']}'.toLowerCase().contains(words)) c,
+        ];
+      case 'joinClan' || 'quickJoin':
+        final line = action == 'quickJoin'
+            ? clans.first
+            : clans.where((c) => c['id'] == data['id']).firstOrNull;
+        if (line == null) return _no('gone');
+        if (line['kind'] == 'ask') return {'ok': true, 'joined': false};
+        clan = _clanOf(line, 'member');
+        return {'ok': true, 'joined': true};
+      case 'makeClan':
+        final wanted = '${data['name']}'.trim();
+        if (wanted.length < Social.nameMin) return _no('too-short');
+        if (clans.any((c) => c['name'] == wanted)) return _no('taken');
+        clan = _clanOf({
+          ...data,
+          'id': 'my_clan',
+          'name': wanted,
+          'official': false,
+          'level': 1,
+        }, 'leader');
+        return {'ok': true, 'id': 'my_clan'};
+      case 'editClan':
+        clan = {...clan!, ...data, 'name': clan!['name']};
+        return {'ok': true};
+      case 'leaveClan':
+        clan = null;
+        return {'ok': true};
+      case 'clanAnswer' || 'clanRemove' || 'clanRole':
+        final members = clan!['members']! as List<Map<String, Object?>>;
+        final asking = clan!['asking']! as List;
+        if (action == 'clanAnswer') {
+          final who = asking.firstWhere((a) => (a as Map)['uid'] == uid) as Map;
+          clan!['asking'] = [
+            for (final a in asking)
+              if (a != who) a,
+          ];
+          if (data['yes'] == true) {
+            members.add({...who.cast(), 'role': 'member', 'points': 0});
+          }
+        } else if (action == 'clanRemove') {
+          members.removeWhere((m) => m['uid'] == uid);
+        } else {
+          members.firstWhere((m) => m['uid'] == uid)['role'] = data['role'];
+        }
+        return {'ok': true};
+      case 'openChest':
+        final chest = clan!['chest']! as Map<String, Object?>;
+        final had = chest['taken']! as List<Object?>;
+        final fresh = [
+          for (var t = 1; t <= (chest['tiers']! as int); t++)
+            if (!had.contains(t)) t,
+        ];
+        if (fresh.isEmpty) return _no('nothing');
+        chest['taken'] = [...had, ...fresh];
+        final stars = fresh.fold(0, (a, t) => a + Social.chestStars[t - 1]);
+        inbox.add({
+          'id': 'chest-${fresh.join()}',
+          'kind': 'chest',
+          'stars': stars,
+        });
+        return {'ok': true, 'stars': stars};
+      case 'askHelp':
+        (clan!['help']! as List).add({
+          'id': 'help-me',
+          'uid': 'me',
+          'name': name,
+          'item': data['item'],
+          'need': 5,
+          'got': 0,
+          'gave': 0,
+        });
+        return {'ok': true};
+      case 'giveHelp':
+        final h = (clan!['help']! as List).firstWhere(
+          (h) => (h as Map)['id'] == data['id'],
+        ) as Map<String, Object?>;
+        h['got'] = (h['got']! as int) + 1;
+        h['gave'] = (h['gave']! as int) + 1;
+        return {'ok': true, 'item': h['item'], 'kindness': ++kindness};
       case 'visitors':
         return {'sparkles': 4, 'visitors': visitors};
     }

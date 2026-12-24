@@ -16,17 +16,26 @@ import '../widgets/common.dart';
 import '../widgets/fly.dart';
 import '../widgets/tiles.dart';
 import '../widgets/txt.dart';
+import 'clan_tab.dart';
+import 'league_tab.dart';
 import 'player_look.dart';
+import 'player_profile.dart';
 import 'qr_code.dart';
 import 'visit_screen.dart';
+
+enum SocialTab { friends, league, clan }
 
 /// Friends (1.7): your card, who asks, your friends, and the way to bring
 /// more.
 class SocialSheet extends ConsumerStatefulWidget {
-  const SocialSheet({super.key});
+  const SocialSheet({super.key, this.tab = SocialTab.friends});
 
-  static Future<void> open(BuildContext context) =>
-      showGameSheet<void>(context, (_) => const SocialSheet());
+  final SocialTab tab;
+
+  static Future<void> open(
+    BuildContext context, {
+    SocialTab tab = SocialTab.friends,
+  }) => showGameSheet<void>(context, (_) => SocialSheet(tab: tab));
 
   @override
   ConsumerState<SocialSheet> createState() => _SocialSheetState();
@@ -39,6 +48,18 @@ class _SocialSheetState extends ConsumerState<SocialSheet> {
     unawaited(Future.microtask(ref.read(socialProvider.notifier).sync));
   }
 
+  late _Tab _tab = widget.tab;
+
+  void _show(_Tab tab) {
+    setState(() => _tab = tab);
+    final c = ref.read(socialProvider.notifier);
+    unawaited(switch (tab) {
+      _Tab.friends => c.refresh(),
+      _Tab.league => c.score(always: true),
+      _Tab.clan => c.refreshClan(),
+    });
+  }
+
   @override
   Widget build(BuildContext context) {
     final s = ref.watch(socialProvider);
@@ -48,17 +69,24 @@ class _SocialSheetState extends ConsumerState<SocialSheet> {
       mainAxisSize: MainAxisSize.min,
       children: [
         SheetTitle(
-          'Friends',
+          switch (_tab) {
+            _Tab.friends => 'Friends',
+            _Tab.league => 'Dream League',
+            _Tab.clan => 'Clan',
+          },
           picture: const IslandPic('menu_friends', height: 64),
-          purse: s.me == null
+          purse: s.me == null || _tab != _Tab.friends
               ? null
               : Txt(
                   tr('{0} of {1}', [s.friends.length, Social.maxFriends]),
                   style: baloo(14, color: Palette.textDim),
                 ),
         ),
+        _TabBar(_tab, _show, s),
+        const SizedBox(height: 8),
         Flexible(
           child: SingleChildScrollView(
+            key: ValueKey(_tab),
             child: Padding(
               padding: const EdgeInsets.only(right: 8),
               child: Column(
@@ -78,39 +106,11 @@ class _SocialSheetState extends ConsumerState<SocialSheet> {
                         'Offline. Showing what was here last.',
                         key: Key('offline-note'),
                       ),
-                    _MyCard(s.me!, freeName: s.nameIsFree),
-                    if (s.gifts.isNotEmpty) _Gifts(s.gifts),
-                    for (final a in s.asking) _Asks(a),
-                    const SizedBox(height: 6),
-                    _Friends(s.friends),
-                    if (s.friends.where((f) => f.canGift).length > 1)
-                      Padding(
-                        padding: const EdgeInsets.only(top: 6),
-                        child: Center(
-                          child: PopButton(
-                            key: const Key('gift-all'),
-                            onPressed: s.busy.contains('gifts')
-                                ? null
-                                : c.sendGifts,
-                            child: const Txt('Send everyone a gift'),
-                          ),
-                        ),
-                      ),
-                    if (s.visitors.isNotEmpty) _Visitors(s),
-                    const SizedBox(height: 12),
-                    _InvitePath(s.invited),
-                    if (s.asked.isNotEmpty)
-                      Padding(
-                        padding: const EdgeInsets.only(top: 10),
-                        child: Txt(
-                          tr('Waiting for {0}', [
-                            s.asked.map((a) => a.name).join(', '),
-                          ]),
-                          key: const Key('asked'),
-                          style: baloo(14, color: Palette.textDim),
-                        ),
-                      ),
-                    if (s.blocked.isNotEmpty) _Blocked(s.blocked),
+                    ...switch (_tab) {
+                      _Tab.friends => _friends(s, c),
+                      _Tab.league => const [LeagueTab()],
+                      _Tab.clan => const [ClanTab()],
+                    },
                   ],
                 ],
               ),
@@ -120,6 +120,114 @@ class _SocialSheetState extends ConsumerState<SocialSheet> {
       ],
     );
   }
+
+  List<Widget> _friends(SocialModel s, SocialController c) => [
+    _MyCard(s.me!, freeName: s.nameIsFree),
+    if (s.gifts.isNotEmpty) _Gifts(s.gifts),
+    for (final a in s.asking) _Asks(a),
+    const SizedBox(height: 6),
+    _Friends(s.friends),
+    if (s.friends.where((f) => f.canGift).length > 1)
+      Padding(
+        padding: const EdgeInsets.only(top: 6),
+        child: Center(
+          child: PopButton(
+            key: const Key('gift-all'),
+            onPressed: s.busy.contains('gifts') ? null : c.sendGifts,
+            child: const Txt('Send everyone a gift'),
+          ),
+        ),
+      ),
+    if (s.visitors.isNotEmpty) _Visitors(s),
+    const SizedBox(height: 12),
+    _InvitePath(s.invited),
+    if (s.asked.isNotEmpty)
+      Padding(
+        padding: const EdgeInsets.only(top: 10),
+        child: Txt(
+          tr('Waiting for {0}', [s.asked.map((a) => a.name).join(', ')]),
+          key: const Key('asked'),
+          style: baloo(14, color: Palette.textDim),
+        ),
+      ),
+    if (s.blocked.isNotEmpty) _Blocked(s.blocked),
+  ];
+}
+
+typedef _Tab = SocialTab;
+
+/// Pictures to switch between the parts, a red dot where something waits.
+class _TabBar extends StatelessWidget {
+  const _TabBar(this.tab, this.pick, this.s);
+
+  final SocialTab tab;
+  final ValueChanged<SocialTab> pick;
+  final SocialModel s;
+
+  @override
+  Widget build(BuildContext context) => ShortWords(
+    max: 1.25,
+    child: Row(
+      children: [
+        for (final (t, name, icon, dot) in [
+          (_Tab.friends, 'Friends', Icons.group_rounded, s.friendsDot),
+          (_Tab.league, 'League', Icons.emoji_events_rounded, false),
+          (_Tab.clan, 'Clan', Icons.shield_rounded, s.clanDot),
+        ])
+          Expanded(
+            child: Semantics(
+              button: true,
+              selected: t == tab,
+              label: dot ? tr('{0}, something waits', [tr(name)]) : tr(name),
+              excludeSemantics: true,
+              child: InkWell(
+                key: Key('tab-${t.name}'),
+                borderRadius: BorderRadius.circular(16),
+                onTap: t == tab ? null : () => pick(t),
+                child: Container(
+                  constraints: const BoxConstraints(minHeight: 48),
+                  margin: const EdgeInsets.symmetric(horizontal: 3),
+                  padding: const EdgeInsets.symmetric(vertical: 5),
+                  decoration: BoxDecoration(
+                    borderRadius: BorderRadius.circular(16),
+                    color: t == tab
+                        ? Palette.moonGold
+                        : const Color(0x26FFFFFF),
+                  ),
+                  child: Column(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      Badge(
+                        isLabelVisible: dot,
+                        smallSize: 10,
+                        backgroundColor: Palette.danger,
+                        child: Icon(
+                          icon,
+                          size: 22,
+                          color: t == tab ? Palette.skyTop : Palette.text,
+                        ),
+                      ),
+                      Txt(
+                        name,
+                        maxLines: 1,
+                        overflow: TextOverflow.fade,
+                        softWrap: false,
+                        style: baloo(
+                          14,
+                          weight: 800,
+                          height: 1.2,
+                          color: t == tab ? Palette.skyTop : Palette.text,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+            ),
+          ),
+      ],
+    ),
+  );
 }
 
 class _Note extends StatelessWidget {
@@ -179,7 +287,7 @@ class _MyCard extends StatelessWidget {
     accent: PlayerFace.colorOf(me.avatar),
     child: Row(
       children: [
-        PlayerFace(me.avatar, size: 64),
+        PlayerFace(me.avatar, size: 64, frame: me.frame),
         const SizedBox(width: 10),
         Expanded(
           child: Column(
@@ -399,9 +507,9 @@ class _Friends extends StatelessWidget {
       for (final f in friends)
         PicTile(
           tapKey: Key('friend-${f.uid}'),
-          onTap: () => showGameDialog<void>(context, (_) => _Profile(f)),
+          onTap: () => showGameDialog<void>(context, (_) => PlayerProfile(f)),
           accent: PlayerFace.colorOf(f.avatar),
-          picture: PlayerFace(f.avatar, size: 62),
+          picture: PlayerFace(f.avatar, size: 62, frame: f.frame),
           height: 62,
           name: f.name,
           line: lastSeen(f),
@@ -423,132 +531,6 @@ class _Friends extends StatelessWidget {
       ),
     ],
   );
-}
-
-/// A friend up close.
-class _Profile extends ConsumerWidget {
-  const _Profile(this.who);
-
-  final PlayerCard who;
-
-  @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final c = ref.read(socialProvider.notifier);
-    final model = ref.watch(socialProvider);
-    // The latest word on them: gifts given while this is open.
-    final f = model.friends.where((f) => f.uid == who.uid).firstOrNull ?? who;
-    Future<void> sure(
-      String title,
-      String line,
-      String yes,
-      Future<void> Function(String) then,
-    ) async {
-      final ok = await showGameDialog<bool>(
-        context,
-        (context) => GameDialog(
-          title: title,
-          content: Txt(line, style: baloo(15)),
-          actions: [
-            TextButton(
-              onPressed: () => Navigator.pop(context, false),
-              child: const Txt('Cancel'),
-            ),
-            FilledButton(
-              key: const Key('sure'),
-              style: FilledButton.styleFrom(backgroundColor: Palette.danger),
-              onPressed: () => Navigator.pop(context, true),
-              child: Txt(yes),
-            ),
-          ],
-        ),
-      );
-      if (ok != true || !context.mounted) return;
-      Navigator.pop(context);
-      await then(who.uid);
-    }
-
-    return GameDialog(
-      title: who.name,
-      centreActions: true,
-      content: Column(
-        key: const Key('profile'),
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          PlayerFace(who.avatar, size: 100),
-          const SizedBox(height: 6),
-          Txt(lastSeen(who), style: baloo(14, color: Palette.textDim)),
-          const SizedBox(height: 8),
-          PlayerFacts(who),
-          const SizedBox(height: 8),
-          Hearts(f.points, size: 22),
-          const SizedBox(height: 10),
-          PopButton(
-            key: const Key('visit-friend'),
-            onPressed: () => VisitScreen.open(context, f),
-            child: const Txt('Visit their town'),
-          ),
-          const SizedBox(height: 12),
-          Txt(
-            f.canGift ? 'Send a gift with…' : 'Gift sent for today',
-            key: const Key('gift-line'),
-            style: baloo(14, weight: 700, color: Palette.moonGold),
-          ),
-          if (f.canGift)
-            Wrap(
-              alignment: WrapAlignment.center,
-              children: [
-                for (final sticker in Social.stickers)
-                  Semantics(
-                    button: true,
-                    label: tr('Send a gift: {0}', [tr(sticker)]),
-                    child: InkResponse(
-                      key: Key('sticker-$sticker'),
-                      radius: 26,
-                      onTap: model.busy.contains(f.uid)
-                          ? null
-                          : () async {
-                              final why = await c.sendGift(
-                                f.uid,
-                                sticker: sticker,
-                              );
-                              if (why != null) {
-                                ref.read(gameProvider.notifier).say(why);
-                              }
-                            },
-                      child: SizedBox.square(
-                        dimension: 48,
-                        child: Center(child: StickerPicture(sticker)),
-                      ),
-                    ),
-                  ),
-              ],
-            ),
-        ],
-      ),
-      actions: [
-        TextButton(
-          key: const Key('remove-friend'),
-          onPressed: () => sure(
-            tr('Part ways with {0}?', [who.name]),
-            'You can be friends again any time.',
-            'Remove',
-            c.removeFriend,
-          ),
-          child: const Txt('Remove'),
-        ),
-        TextButton(
-          key: const Key('block-player'),
-          onPressed: () => sure(
-            tr('Block {0}?', [who.name]),
-            'You won’t see each other anywhere in the game. They are not told.',
-            'Block',
-            c.block,
-          ),
-          child: Txt('Block', style: baloo(14, color: Palette.danger)),
-        ),
-      ],
-    );
-  }
 }
 
 class _EditMe extends ConsumerStatefulWidget {

@@ -125,6 +125,7 @@ GameState _rich() => gameWithLooms(level: 40, helpers: true).copyWith(
     linkSent: true,
     avatar: 'cap_plum',
     bestFriend: true,
+    clanLevel: 3,
   ),
   offers: const OffersState(
     day: 20000,

@@ -7,6 +7,7 @@ import '../../config/content.dart';
 import '../../config/events.dart';
 import '../../config/moon_tree.dart';
 import '../../config/night_pass.dart';
+import '../../config/social.dart';
 import '../../config/packs.dart';
 import '../../config/stations.dart';
 import '../../config/towns.dart';
@@ -668,7 +669,8 @@ abstract final class Engine {
     final earned = clampValue(
       weighted *
           Economy.globalMultiplier(s, boosted: false) *
-          Perks.value(s, PerkEffect.offlineMult),
+          Perks.value(s, PerkEffect.offlineMult) *
+          (1 + Social.clanAway(s.social.clanLevel)),
     );
     return OfflineReport(
       awaySeconds: away,

@@ -35,6 +35,7 @@ class PlayerCard {
     this.showcase = const [],
     this.badge = 0,
     this.away = 0,
+    this.frame = 0,
     this.code,
     this.points = 0,
     this.canGift = false,
@@ -54,6 +55,9 @@ class PlayerCard {
 
   /// Days since they last played (30 = a month or more).
   final int away;
+
+  /// Last week's place in the league, 1 to 3, for a week.
+  final int frame;
 
   /// Only on your own card.
   final String? code;
@@ -80,6 +84,7 @@ class PlayerCard {
       ],
       badge: _count(raw['badge']),
       away: _count(raw['away']),
+      frame: _count(raw['frame']),
       code: raw['code'] is String ? raw['code'] as String : null,
       points: _count(raw['points']),
       canGift: raw['gift'] == true,

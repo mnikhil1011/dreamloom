@@ -10,6 +10,7 @@ class SocialState {
     this.linkSent = false,
     this.avatar = '',
     this.bestFriend = false,
+    this.clanLevel = 0,
   });
 
   /// Inbox items already paid out here but not yet struck off by the
@@ -31,6 +32,9 @@ class SocialState {
   /// A friendship reached level 5: the bench for two stands in town.
   final bool bestFriend;
 
+  /// Level of the player's clan as last heard; 0 without one.
+  final int clanLevel;
+
   SocialState copyWith({
     Set<String>? taken,
     int? rung,
@@ -38,6 +42,7 @@ class SocialState {
     bool? linkSent,
     String? avatar,
     bool? bestFriend,
+    int? clanLevel,
   }) => SocialState(
     taken: taken ?? this.taken,
     rung: rung ?? this.rung,
@@ -45,6 +50,7 @@ class SocialState {
     linkSent: linkSent ?? this.linkSent,
     avatar: avatar ?? this.avatar,
     bestFriend: bestFriend ?? this.bestFriend,
+    clanLevel: clanLevel ?? this.clanLevel,
   );
 
   Map<String, Object?> toJson() => {
@@ -54,6 +60,7 @@ class SocialState {
     'linkSent': linkSent,
     'avatar': avatar,
     'bestFriend': bestFriend,
+    'clanLevel': clanLevel,
   };
 
   factory SocialState.fromJson(Map<String, Object?> json) {
@@ -72,6 +79,7 @@ class SocialState {
         _ => '',
       },
       bestFriend: readBool(json['bestFriend']),
+      clanLevel: readIntIn(json['clanLevel'], 0, 5),
     );
   }
 }

@@ -8,6 +8,7 @@ import '../core/i18n.dart';
 import '../game/engine/engine.dart';
 import '../game/engine/social.dart';
 import '../game/model/game_state.dart';
+import '../services/club_data.dart';
 import '../services/invite_service.dart';
 import '../services/practice_social.dart';
 import '../services/services.dart';
@@ -32,6 +33,9 @@ class SocialModel {
     this.sparkles = 0,
     this.kindness = 0,
     this.owned = const {},
+    this.league,
+    this.clan,
+    this.clanKnown = false,
     this.offline = false,
     this.busy = const {},
   });
@@ -56,12 +60,32 @@ class SocialModel {
   /// Nightcaps bought with Kindness.
   final Set<String> owned;
 
+  /// The week's league; null until the server answered once.
+  final LeagueInfo? league;
+
+  /// Null without one, or while not [clanKnown].
+  final ClanInfo? clan;
+  final bool clanKnown;
+
   /// The last call got no answer.
   final bool offline;
 
   /// Players (or 'name', 'code') with a call on its way: their buttons
   /// wait.
   final Set<String> busy;
+
+  /// Something in each tab waits for a tap.
+  bool get friendsDot => gifts.isNotEmpty || asking.isNotEmpty;
+  bool get clanDot {
+    final c = clan;
+    if (c == null) return false;
+    final id = me?.uid ?? '';
+    return c.asking.isNotEmpty ||
+        c.chest.canOpen(id) ||
+        (c.last?.canOpen(id, last: true) ?? false);
+  }
+
+  bool get anyDot => friendsDot || clanDot;
 
   SocialModel copyWith({
     PlayerCard? me,
@@ -76,6 +100,8 @@ class SocialModel {
     int? sparkles,
     int? kindness,
     Set<String>? owned,
+    LeagueInfo? league,
+    ClanInfo? Function()? clan,
     bool? offline,
     Set<String>? busy,
   }) => SocialModel(
@@ -91,6 +117,9 @@ class SocialModel {
     sparkles: sparkles ?? this.sparkles,
     kindness: kindness ?? this.kindness,
     owned: owned ?? this.owned,
+    league: league ?? this.league,
+    clan: clan == null ? this.clan : clan(),
+    clanKnown: clanKnown || clan != null,
     offline: offline ?? this.offline,
     busy: busy ?? this.busy,
   );
@@ -185,8 +214,10 @@ class SocialController extends Notifier<SocialModel> {
     if (code != null) _game.social((g) => SocialRules.myCode(g, code));
     await _handInInvite();
     await ping(always: true);
+    await score();
     await _sendTown();
     await refresh();
+    await refreshClan();
   }
 
   static String avatar(GameState g) =>
@@ -277,7 +308,160 @@ class SocialController extends Notifier<SocialModel> {
     if ((waiting is num && waiting > 0) || _save!.social.taken.isNotEmpty) {
       await collect();
     }
+    if (!always) await score();
   }
+
+  // -------------------------------------------------------------- league
+
+  Map<String, int>? _scored;
+
+  /// Reports what was done by hand; the server turns the news into points.
+  /// Quiet while nothing changed (the screen asks anew with [always]).
+  Future<void> score({bool always = false}) async {
+    if (!Social.on || _disposed || _save == null) return;
+    final deeds = SocialRules.deeds(_save!);
+    if (!always && state.league != null && mapEquals(deeds, _scored)) return;
+    final before = state.league?.points ?? 0;
+    final league = LeagueInfo.fromJson(await _ask('score', {'totals': deeds}));
+    if (league == null) return;
+    _scored = deeds;
+    state = state.copyWith(league: league);
+    if (league.points > before && state.clan != null) await refreshClan();
+  }
+
+  // --------------------------------------------------------------- clans
+
+  Future<void> refreshClan() async {
+    final raw = await _ask('clan');
+    if (raw == null) return;
+    final clan = ClanInfo.fromJson(raw);
+    state = state.copyWith(clan: () => clan);
+    await _game.social((g) => SocialRules.clanLevel(g, clan?.level ?? 0));
+  }
+
+  /// Clans to choose from; null without an answer.
+  Future<List<ClanLine>?> findClans([String words = '']) async {
+    final r = await _ask('clans', {'words': words, 'lang': _lang});
+    return r is List ? ClanLine.list(r) : null;
+  }
+
+  static String get _lang => I18n.language.split('_').first;
+
+  static String _joinWords(Object? reason) => switch (reason) {
+    'full' => 'This clan is full',
+    'closed' => 'This clan takes nobody in',
+    'dawns' => 'They want to see more Dawns first',
+    'asked' => 'You asked them already',
+    'in-clan' => 'You are in a clan already',
+    _ => 'This clan is gone',
+  };
+
+  Future<String?> joinClan(String id) => _join('joinClan', {'id': id});
+  Future<String?> quickJoin() => _join('quickJoin', {'lang': _lang});
+
+  Future<String?> _join(String action, Map<String, Object?> data) =>
+      _busy('clan', () async {
+        final r = await _ask(action, data);
+        if (r is! Map) return noServer;
+        if (r['ok'] != true) return _joinWords(r['reason']);
+        if (r['joined'] == true) {
+          await refreshClan();
+          final name = state.clan?.name;
+          if (name != null) _game.say(tr('Welcome to {0}!', [name]));
+        } else {
+          _game.say('You asked to join. They will answer soon.');
+        }
+        return null;
+      });
+
+  /// Makes a clan ([name] given), or changes the player's own.
+  Future<String?> saveClan({
+    String? name,
+    required String about,
+    required Emblem emblem,
+    required ClanKind kind,
+    required int minDawns,
+  }) => _busy('clan', () async {
+    final r = await _ask(name == null ? 'editClan' : 'makeClan', {
+      'name': ?name,
+      'about': about,
+      'emblem': emblem.toJson(),
+      'kind': kind.name,
+      'minDawns': minDawns,
+      'lang': _lang,
+    });
+    if (r is! Map) return noServer;
+    if (r['ok'] != true) {
+      return switch (r['reason']) {
+        'too-short' => tr('At least {0} letters', [Social.nameMin]),
+        'too-long' => tr('At most {0} letters', [Social.nameMax]),
+        'letters' => 'Letters and numbers only',
+        'taken' => 'Another clan has this name',
+        'dawn' => 'Reach your first Dawn to start a clan',
+        'about' => 'Please change the description',
+        'in-clan' => _joinWords('in-clan'),
+        'no' => 'Only the leader can do this',
+        _ => 'Please pick another name',
+      };
+    }
+    await refreshClan();
+    return null;
+  });
+
+  /// Everything a member or leader does to the clan, then a fresh look.
+  Future<void> _clan(String action, [Map<String, Object?> data = const {}]) =>
+      _busy('clan', () async {
+        final r = await _ask(action, data);
+        if (r == null) {
+          _game.say(noServer);
+          return null;
+        }
+        if (r is Map && r['ok'] != true) {
+          _game.say(switch (r['reason']) {
+            'full' => _joinWords('full'),
+            'enough' => 'Three co-leaders are the most',
+            'too-soon' => 'You asked not long ago',
+            'nothing' => 'The chest is still filling',
+            _ => 'That did not work. Look again.',
+          });
+        }
+        await refreshClan();
+        return null;
+      });
+
+  Future<void> leaveClan() => _clan('leaveClan');
+  Future<void> clanAnswer(String uid, {required bool yes}) =>
+      _clan('clanAnswer', {'uid': uid, 'yes': yes});
+  Future<void> clanRemove(String uid) => _clan('clanRemove', {'uid': uid});
+  Future<void> clanRole(String uid, ClanRole role) =>
+      _clan('clanRole', {'uid': uid, 'role': role.name});
+  Future<void> askHelp(String item) => _clan('askHelp', {'item': item});
+
+  Future<void> openChest({bool last = false}) async {
+    await _clan('openChest', {'last': last});
+    await collect();
+  }
+
+  /// Gives one of the player's own to a clanmate.
+  Future<void> giveHelp(ClanHelp h) => _busy('clan', () async {
+    if ((SocialRules.has(_save!, h.item) ?? 0) < 1) {
+      _game.say('You have none to give');
+      return null;
+    }
+    final r = await _ask('giveHelp', {'id': h.id});
+    if (r == null) {
+      _game.say(noServer);
+      return null;
+    }
+    if (r is Map && r['ok'] == true) {
+      await _game.social((g) => SocialRules.addMaterial(g, h.item, -1));
+      if (_disposed) return null;
+      state = state.copyWith(kindness: _int(r['kindness']));
+      _game.say('Given! You earned a Kindness token.');
+    }
+    await refreshClan();
+    return null;
+  });
 
   /// Pays what waits on the server: into the save first, struck off after,
   /// so a lost answer can't pay twice.
@@ -316,6 +500,18 @@ class SocialController extends Notifier<SocialModel> {
 
   static String _thanks(List<InboxItem> items) {
     final stars = items.fold(0, (sum, i) => sum + i.stars);
+    for (final i in items) {
+      if (i.kind == 'league') {
+        return i.zone == 'up'
+            ? tr('Dream League: you moved up! +{0} stars', [i.stars])
+            : tr('Dream League: place {0}, +{1} stars', [i.place, i.stars]);
+      }
+    }
+    if (items.any((i) => i.kind == 'chest')) {
+      return tr('The clan chest: +{0} stars', [stars]);
+    }
+    final helper = items.where((i) => i.kind == 'help').firstOrNull;
+    if (helper != null) return tr('{0} helped you!', [helper.from]);
     final from = {
       for (final i in items)
         if (i.kind == 'invite' && i.from.isNotEmpty) i.from,

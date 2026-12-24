@@ -1,5 +1,5 @@
 import { clanScore, readClanOf, type ClanDoc } from './clans';
-import { DAY_MS, dayOf, put, readInbox, readSocial, writeInbox } from './social';
+import { DAY_MS, dayOf, put, readInbox, readSocial, toCard, writeInbox, type Card } from './social';
 import type { Doc, Store, Tx } from './store';
 
 /**
@@ -55,6 +55,8 @@ export interface Row {
   /** Played by the game, not by a person. */
   folk: boolean;
   zone: 'up' | 'stay' | 'down';
+  /** Of a person. */
+  card?: Card;
 }
 
 export interface LeagueView {
@@ -121,7 +123,7 @@ export const toMoveUp = (tier: number): number => Math.round(PACE[tier] * 0.4);
  */
 export function standings(
   group: string, week: number, tier: number, seats: Seat[], me: string, now: number,
-  look: (uid: string) => { name: string; avatar: string },
+  look: (uid: string) => { name: string; avatar: string; card?: Card },
 ): Row[] {
   const people = seats.map((s): Row & { at: number } => ({
     uid: s.uid, ...look(s.uid), points: s.points, me: s.uid === me, folk: false, zone: 'stay', at: s.at,
@@ -243,12 +245,12 @@ export class League {
     };
     if (!group) return base;
     const social = await readSocial(tx, uid, now);
-    const looks = new Map<string, { name: string; avatar: string }>();
+    const looks = new Map<string, { name: string; avatar: string; card: Card }>();
     for (const s of seats) {
       const p = await tx.get('profiles', s.uid);
       const hidden = Object.prototype.hasOwnProperty.call(social.blocked, s.uid);
-      looks.set(s.uid, hidden
-        ? { name: '', avatar: '' } : { name: (p?.name as string) ?? '', avatar: (p?.avatar as string) ?? '' });
+      const card = toCard(s.uid, hidden || !p ? {} : p, now);
+      looks.set(s.uid, { name: card.name, avatar: card.avatar, card });
     }
     const rows = standings(group, week, tier, seats, uid, now, (id) => looks.get(id) ?? noLook());
     return { ...base, rows, points: rows.find((r) => r.me)?.points ?? 0 };

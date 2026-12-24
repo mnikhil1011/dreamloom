@@ -151,6 +151,54 @@ void main() {
     expect((big.stars, big.boostHours), (1000, 0));
   });
 
+  test('league, chest and help pay once; unknown things wait', () {
+    final now = DateTime(2027, 3, 9);
+    final g = quietGame();
+    final items = [
+      for (final raw in [
+        {'id': 'l', 'kind': 'league', 'stars': 30, 'place': 2, 'zone': 'up'},
+        {'id': 'c', 'kind': 'chest', 'stars': 10},
+        {'id': 'h1', 'kind': 'help', 'item': 'pearl', 'from': 'Oru'},
+        {'id': 'h2', 'kind': 'help', 'item': 'fruit', 'from': 'Oru'},
+        {'id': 'h3', 'kind': 'help', 'item': 'sand', 'from': 'Oru'},
+        {'id': 'h4', 'kind': 'help', 'item': 'gold bars', 'from': 'Oru'},
+      ])
+        InboxItem.fromJson(raw)!,
+    ];
+    var next = SocialRules.receive(g, items, now);
+    next = SocialRules.receive(next, items, now);
+    expect(next.stars, g.stars + 40);
+    expect(next.islands.sea.pearls.first, g.islands.sea.pearls.first + 1);
+    expect(next.islands.garden.fruit, g.islands.garden.fruit + 1);
+    expect(next.islands.dunes.sleep, g.islands.dunes.sleep + 1);
+    expect(InboxItem.fromJson({'id': 'x', 'kind': 'from the future'}), isNull);
+    for (final m in SocialRules.materials) {
+      final empty = SocialRules.addMaterial(g, m, -99);
+      expect(empty.islands.sea.pearls.first, greaterThanOrEqualTo(0));
+      expect(empty.islands.garden.fruit, greaterThanOrEqualTo(0));
+      expect(empty.islands.dunes.sleep, greaterThanOrEqualTo(0));
+    }
+  });
+
+  test('a clan earns more while away, by its level', () {
+    final g = quietGame();
+    final now = DateTime.fromMillisecondsSinceEpoch(g.lastSeenMs)
+        .add(const Duration(hours: 2));
+    final alone = Engine.computeOffline(g, now).earned;
+    final clan = Engine.computeOffline(SocialRules.clanLevel(g, 5), now).earned;
+    expect(clan, closeTo(alone * 1.1, alone * 1e-6 + 1e-9));
+  });
+
+  test('the league hears only about news', () async {
+    final server = PracticeSocial();
+    final (_, _, s) = await start(server);
+    await s.sync();
+    final n = server.calls.where((a) => a == 'score').length;
+    await s.score();
+    await s.score();
+    expect(server.calls.where((a) => a == 'score').length, n);
+  });
+
   test('the town picture shows the town and tells nothing else', () {
     final g = quietGame().copyWith(
       stars: 777,
