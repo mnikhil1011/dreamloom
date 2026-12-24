@@ -1,0 +1,10 @@
+01-14 12:00:00.458  5562  5595 E flutter : [ERROR:flutter/impeller/toolkit/egl/egl.cc(56)] EGL Error: Success (12288) in ../../../flutter/impeller/toolkit/egl/display.cc:161
+01-14 12:00:00.458  5562  5595 E flutter : [ERROR:flutter/impeller/toolkit/egl/egl.cc(56)] EGL Error: Success (12288) in ../../../flutter/impeller/toolkit/egl/display.cc:161
+01-14 12:00:00.435  6454  6483 E flutter : [ERROR:flutter/impeller/toolkit/egl/egl.cc(56)] EGL Error: Success (12288) in ../../../flutter/impeller/toolkit/egl/display.cc:161
+01-14 12:00:00.435  6454  6483 E flutter : [ERROR:flutter/impeller/toolkit/egl/egl.cc(56)] EGL Error: Success (12288) in ../../../flutter/impeller/toolkit/egl/display.cc:161
+01-14 12:01:28.496  6454  6454 I flutter : [31mAudioPlayers Exception: AudioPlayerException(
+01-14 12:01:28.496  6454  6454 I flutter : 	PlatformException(AndroidAudioError, MEDIA_ERROR_UNKNOWN {what:1}, MEDIA_ERROR_SYSTEM, null)[0m
+01-14 12:01:28.497  6454  6454 I flutter : [31mAudioPlayers Exception: AudioPlayerException(
+01-14 12:01:28.497  6454  6454 I flutter : 	PlatformException(AndroidAudioError, MEDIA_ERROR_UNKNOWN {what:1}, MEDIA_ERROR_UNKNOWN {extra:-38}, null)[0m
+01-14 12:10:43.541  9835  9866 E flutter : [ERROR:flutter/impeller/toolkit/egl/egl.cc(56)] EGL Error: Success (12288) in ../../../flutter/impeller/toolkit/egl/display.cc:161
+01-14 12:10:43.541  9835  9866 E flutter : [ERROR:flutter/impeller/toolkit/egl/egl.cc(56)] EGL Error: Success (12288) in ../../../flutter/impeller/toolkit/egl/display.cc:161
