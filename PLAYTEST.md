@@ -27,8 +27,9 @@ Smoothness, sound, payments and messages from the server need a phone.
 - **Practice league:** paid 8 for a mission, the page says 10. Only in test
   builds: #81.
 - **Update from 1.6.7:** the town and its stars are kept on all six.
-- **5,000 random touches:** no game crash on 7, 11, 15, 16 and 17. On 14 the
-  emulator itself hung (Android's own screen stopped answering); run again.
+- **5,000 random touches:** no game crash on any version. On 14 the emulator
+  itself hung the first time (Android's own screen stopped answering); the
+  second run passed.
 
 ## Top 5 suggestions
 1. **Show what each keeper does, one lesson at a time, and the next step:**
