@@ -124,6 +124,8 @@ tap "Dream Tree is glowing"; sleep 1; shot line; tap "Report" --exact; sleep 1; 
 tap "Good luck this week"; sleep 1; tap "Block" --exact; sleep 2; shot blocked; vals chat; alive
 log "K3. home and back with the chat open, then a cold start"
 adb shell input keyevent KEYCODE_HOME; sleep 20; launch 5; shot resumed; adb shell am force-stop $PKG; launch 14; answer; alive
+log "K3b. away with the keyboard open, three times"
+social Chat; tap "Everyone"; sleep 1; for i in 1 2 3; do edit; adb shell dumpsys input_method | grep -q "mInputShown=true" && log "  keyboard open"; adb shell input keyevent KEYCODE_HOME; sleep 6; launch 6; shot away-$i; done; edit; shot typing-again; nokb
 log "K4. add by code: wrong, own, right"
 for code in NOPE99 DREAM-ME42 DREAM-BRAM; do social Friends; find_scroll "Add a friend"; tap "Add a friend"; sleep 1; [ $code = NOPE99 ] && shot add; edit; type_in $code; nokb; tap "Add" --exact; sleep 1; shot code-$code; done
 log "K5. switches, delete the account, start anew"

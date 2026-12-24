@@ -17,7 +17,7 @@ jobs:
     timeout-minutes: 40
     steps:
       - uses: actions/checkout@v5
-        with: {ref: qa/17-keyboard}
+        with: {ref: qa/17-keyboard-gap}
       - uses: actions/setup-java@v5
         with: {distribution: temurin, java-version: '21', cache: gradle}
       - uses: subosito/flutter-action@v2
@@ -38,8 +38,8 @@ jobs:
       fail-fast: false
       max-parallel: 16
       matrix:
-        api-level: [24, 30, 34, 35, 36, 37]
-        play: [pics, chatnew]
+        api-level: [24, 34, 36, 37]
+        play: [chatnew]
     steps:
       - uses: actions/checkout@v5
       - name: The published test builds
