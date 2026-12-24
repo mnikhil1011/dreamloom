@@ -1,0 +1,74 @@
+=== [16:52:47] API 34
+Performing Streamed Install
+Success
+=== [16:53:29]   clock now Thu Jan 14 12:00:00 UTC 2027
+=== [16:53:47]   clock now Thu Jan 14 12:00:00 UTC 2027
+=== [16:53:49]   clock now Thu Jan 14 12:00:00 UTC 2027
+=== [16:54:16]   process alive
+=== [16:54:54] K1. the room for everyone
+=== [16:55:15]   ('Friends' not read: tapping 770 1711)
+=== [16:55:15]   'Friends' at 770 1711
+=== [16:55:22]   tapped 'Chat' at 932 670
+=== [16:55:29]   tapped 'Everyone' at 805 1791
+=== [16:55:39]   asks the age before the room is shown
+=== [16:55:43]   tapped 'Read the rules' at 542 2216
+=== [16:55:54]   tapped 'Month' at 445 1454
+=== [16:56:01]   tapped 'March' at 455 1706
+=== [16:56:07]   tapped 'Year' at 686 1454
+=== [16:57:13]   tapped '2000' at 696 2176
+=== [16:57:26]   tapped 'I agree' at 540 1670
+=== [16:58:02]   tapped 'Send' at 996 1412
+=== [16:58:30]   tapped 'Send' at 996 1412
+=== [16:58:46]   tapped 'Sticker: heart' at 483 2106
+=== [16:58:57] K2. report a line, block a writer
+=== [16:59:00]   tapped 'Dream Tree is glowing' at 542 1293
+=== [16:59:14]   tapped 'Report' at 454 1515
+=== [16:59:27]   tapped 'Rude' at 540 917
+=== [16:59:40]   tapped 'Good luck this week' at 542 754
+=== [16:59:46]   tapped 'Block' at 638 1515
+  save chat moonstones 479509937317 stars 2264 used {} blessed 0 open [] pass {'season': 1, 'startMs': 1799841600000, 'points': 168, 'free': [], 'bought': False, 'midnight': False, 'midnightTaken': [], 'ahead': 0, 'aheadMidnight': 0, 'seen': 92, 'day': 20832, 'today': 20} opening 1799841600000 packs {'sleepsea': 1800072000000, 'stargarden': 1800072000000, 'dunes': 1800072000000} chest 20832 5 event opening_1799841600000
+=== [17:00:12]   process alive
+=== [17:00:12] K3. home and back with the chat open, then a cold start
+=== [17:01:15]   process alive
+=== [17:01:15] K3b. away with the keyboard open, three times
+=== [17:01:22]   'Friends' at 770 1707
+=== [17:01:29]   tapped 'Chat' at 932 670
+=== [17:01:36]   tapped 'Everyone' at 805 1300
+=== [17:01:45]   keyboard open
+=== [17:02:14]   keyboard open
+=== [17:02:38]   keyboard open
+=== [17:03:12] K4. add by code: wrong, own, right
+=== [17:03:40]   tapped 'Stay' at 598 1353
+=== [17:03:54]   ('Friends' not read: tapping 770 1711)
+=== [17:03:55]   'Friends' at 770 1711
+=== [17:04:02]   tapped 'Friends' at 327 496
+=== [17:04:13]   tapped 'Add a friend' at 879 1408
+=== [17:04:37]   tapped 'Add' at 771 1658
+=== [17:05:15]   tapped 'Stay' at 598 1353
+=== [17:05:31]   ('Friends' not read: tapping 770 1711)
+=== [17:05:31]   'Friends' at 770 1711
+=== [17:05:37]   tapped 'Friends' at 327 496
+=== [17:05:47]   tapped 'Add a friend' at 879 1408
+=== [17:06:07]   tapped 'Add' at 771 1658
+=== [17:06:47]   tapped 'Stay' at 598 1353
+=== [17:07:03]   ('Friends' not read: tapping 770 1711)
+=== [17:07:03]   'Friends' at 770 1711
+=== [17:07:10]   tapped 'Friends' at 327 496
+=== [17:07:20]   tapped 'Add a friend' at 879 1408
+=== [17:07:39]   tapped 'Add' at 771 1658
+=== [17:07:47] K5. switches, delete the account, start anew
+=== [17:08:15]   tapped 'Stay' at 598 1353
+=== [17:08:55]   tapped 'Friends and chat' at 550 1980
+=== [17:09:08]   tapped 'Delete my account' at 550 2200
+=== [17:09:19]   tapped 'Delete' at 793 1408
+=== [17:10:00]   tapped 'Stay' at 598 1353
+=== [17:10:15]   ('Friends' not read: tapping 770 1711)
+=== [17:10:16]   'Friends' at 770 1711
+  save gone moonstones 479509937317 stars 2264 used {} blessed 0 open [] pass {'season': 1, 'startMs': 1799841600000, 'points': 168, 'free': [], 'bought': False, 'midnight': False, 'midnightTaken': [], 'ahead': 0, 'aheadMidnight': 0, 'seen': 92, 'day': 20832, 'today': 20} opening 1799841600000 packs {'sleepsea': 1800072000000, 'stargarden': 1800072000000, 'dunes': 1800072000000} chest 20832 5 event opening_1799841600000
+=== [17:11:08]   tapped 'Stay' at 598 1353
+=== [17:11:24]   ('Friends' not read: tapping 770 1711)
+=== [17:11:24]   'Friends' at 770 1711
+=== [17:11:30]   tapped 'Start anew' at 540 2169
+  save anew moonstones 479509937317 stars 2264 used {} blessed 0 open [] pass {'season': 1, 'startMs': 1799841600000, 'points': 168, 'free': [], 'bought': False, 'midnight': False, 'midnightTaken': [], 'ahead': 0, 'aheadMidnight': 0, 'seen': 92, 'day': 20832, 'today': 20} opening 1799841600000 packs {'sleepsea': 1800072000000, 'stargarden': 1800072000000, 'dunes': 1800072000000} chest 20832 5 event opening_1799841600000
+=== [17:11:54] summary
+0
