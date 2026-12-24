@@ -155,6 +155,19 @@ void main() {
       expect(again.launch.pass.bought, isTrue);
     });
 
+    test('a second payment in one season counts for the next one', () {
+      // Paid in cash, bought again another way, and then the cash clears.
+      var s = points(LaunchRules.tick(played(), t0), 45);
+      s = Engine.grantPurchase(s, 'night_pass', 'token-1', t0);
+      s = Engine.grantPurchase(s, 'night_pass', 'token-2', t0);
+      s = Engine.grantPurchase(s, 'night_pass', 'token-2', t0);
+      s = GameState.fromJson(s.toJson());
+      s = LaunchRules.tick(s, t0.add(_day * 30));
+      expect((s.launch.pass.season, s.launch.pass.bought), (2, true));
+      s = LaunchRules.tick(s, t0.add(_day * 60));
+      expect((s.launch.pass.season, s.launch.pass.bought), (3, false));
+    });
+
     test('a payment from before the first season is not lost', () {
       final s = PassRules.buy(played());
       expect(LaunchRules.tick(s, t0).launch.pass.bought, isTrue);
@@ -181,6 +194,36 @@ void main() {
       final next = LaunchRules.tick(all, t0.add(_day * 30)).launch.pass;
       expect((next.bought, next.midnight), (false, false));
       expect(next.midnightTaken, isEmpty);
+    });
+
+    test('a row paid for twice counts for the next season', () {
+      (bool, bool) has(GameState s) =>
+          (s.launch.pass.bought, s.launch.pass.midnight);
+      final start = LaunchRules.tick(played(), t0);
+      GameState pay(List<String> ids) {
+        var s = start;
+        for (final (i, id) in ids.indexed) {
+          s = Engine.grantPurchase(s, id, 'token-$i', t0);
+        }
+        return s;
+      }
+
+      GameState later(GameState s, int days) =>
+          LaunchRules.tick(s, t0.add(_day * days));
+
+      // The Night Pass, then the whole Midnight Pass: its first row waits.
+      var s = pay(['night_pass', 'midnight_pass']);
+      expect(has(s), (true, true));
+      expect(has(s = later(s, 30)), (true, false));
+      expect(has(later(s, 60)), (false, false));
+      // Both rows twice.
+      s = pay(['midnight_pass', 'midnight_pass']);
+      expect(has(s = later(s, 30)), (true, true));
+      expect(has(later(s, 60)), (false, false));
+      // The upgrade as it is meant leaves nothing over.
+      s = pay(['night_pass', 'midnight_upgrade']);
+      expect(has(s), (true, true));
+      expect(has(later(s, 30)), (false, false));
     });
 
     test('gifts taken while the pass was free stay taken', () {

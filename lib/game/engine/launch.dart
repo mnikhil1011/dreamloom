@@ -198,6 +198,7 @@ abstract final class PassRules {
     var next = s;
     final p = s.launch.pass;
     if (p.season == 0 || ms >= endMs(p)) {
+      final first = p.season == 0;
       // What a bought pass reached but did not take is never lost.
       next = claimAll(next);
       next = _with(
@@ -207,9 +208,17 @@ abstract final class PassRules {
           startMs: ms,
           seen: deeds(next),
           // Bought before the first season began (a payment that came
-          // through on a new phone): it counts for this one.
-          bought: p.season == 0 && p.bought,
-          midnight: p.season == 0 && p.midnight,
+          // through on a new phone), or paid for ahead: it counts now.
+          bought: first
+              ? p.bought || p.ahead > 0
+              : p.ahead + p.aheadMidnight > 0,
+          midnight: first
+              ? p.midnight || p.aheadMidnight > 0
+              : p.aheadMidnight > 0,
+          ahead: first && p.bought ? p.ahead : math.max(0, p.ahead - 1),
+          aheadMidnight: first && p.midnight
+              ? p.aheadMidnight
+              : math.max(0, p.aheadMidnight - 1),
         ),
       );
     }
@@ -287,12 +296,23 @@ abstract final class PassRules {
     return Reward(stars: stars, shards: shards, cards: cards);
   }
 
-  /// The season's Night Pass; with [midnight] the Midnight Pass, which
-  /// holds the Night Pass too.
-  static GameState buy(GameState s, {bool midnight = false}) {
+  /// A payment for the first row, the second, or both. A row this season
+  /// already has counts for the next one: nobody pays for nothing.
+  static GameState buy(
+    GameState s, {
+    bool night = true,
+    bool midnight = false,
+  }) {
     final p = s.launch.pass;
-    if (p.bought && (p.midnight || !midnight)) return s;
-    return _with(s, p.copyWith(bought: true, midnight: midnight || p.midnight));
+    return _with(
+      s,
+      p.copyWith(
+        bought: true,
+        midnight: p.midnight || midnight,
+        ahead: p.ahead + (night && p.bought ? 1 : 0),
+        aheadMidnight: p.aheadMidnight + (midnight && p.midnight ? 1 : 0),
+      ),
+    );
   }
 }
 
