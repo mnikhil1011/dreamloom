@@ -1707,11 +1707,16 @@ class GameController extends Notifier<AppModel> {
     if (skipped) {
       skipTutorial();
     }
-    // All four in one change: a listener that looks for a due lesson
+    // All in one change: a listener that looks for a due lesson
     // between them would otherwise start the loom's lesson again.
     _apply((g) {
       var next = g;
-      for (final id in const ['well', 'loom', 'post', 'upgrades']) {
+      for (final id in [
+        ...const ['well', 'loom', 'post', 'upgrades'],
+        // The last step hired the first one: "Hire your first keeper!"
+        // right after it made no sense. Skipped: Luma still tells it.
+        if (!skipped) 'well_keeper',
+      ]) {
         next = Engine.markLessonSeen(next, id);
       }
       return next;
