@@ -9,6 +9,7 @@ class SocialState {
     this.lanterns = 0,
     this.linkSent = false,
     this.avatar = '',
+    this.bestFriend = false,
   });
 
   /// Inbox items already paid out here but not yet struck off by the
@@ -27,18 +28,23 @@ class SocialState {
   /// The nightcap on the profile card; '' = the first.
   final String avatar;
 
+  /// A friendship reached level 5: the bench for two stands in town.
+  final bool bestFriend;
+
   SocialState copyWith({
     Set<String>? taken,
     int? rung,
     int? lanterns,
     bool? linkSent,
     String? avatar,
+    bool? bestFriend,
   }) => SocialState(
     taken: taken ?? this.taken,
     rung: rung ?? this.rung,
     lanterns: lanterns ?? this.lanterns,
     linkSent: linkSent ?? this.linkSent,
     avatar: avatar ?? this.avatar,
+    bestFriend: bestFriend ?? this.bestFriend,
   );
 
   Map<String, Object?> toJson() => {
@@ -47,6 +53,7 @@ class SocialState {
     'lanterns': lanterns,
     'linkSent': linkSent,
     'avatar': avatar,
+    'bestFriend': bestFriend,
   };
 
   factory SocialState.fromJson(Map<String, Object?> json) {
@@ -64,6 +71,7 @@ class SocialState {
         final String v => v,
         _ => '',
       },
+      bestFriend: readBool(json['bestFriend']),
     );
   }
 }

@@ -13,10 +13,12 @@ import '../../game/engine/social.dart';
 import '../../services/social_service.dart';
 import '../islands/island_art.dart';
 import '../widgets/common.dart';
+import '../widgets/fly.dart';
 import '../widgets/tiles.dart';
 import '../widgets/txt.dart';
 import 'player_look.dart';
 import 'qr_code.dart';
+import 'visit_screen.dart';
 
 /// Friends (1.7): your card, who asks, your friends, and the way to bring
 /// more.
@@ -77,9 +79,24 @@ class _SocialSheetState extends ConsumerState<SocialSheet> {
                         key: Key('offline-note'),
                       ),
                     _MyCard(s.me!, freeName: s.nameIsFree),
+                    if (s.gifts.isNotEmpty) _Gifts(s.gifts),
                     for (final a in s.asking) _Asks(a),
                     const SizedBox(height: 6),
                     _Friends(s.friends),
+                    if (s.friends.where((f) => f.canGift).length > 1)
+                      Padding(
+                        padding: const EdgeInsets.only(top: 6),
+                        child: Center(
+                          child: PopButton(
+                            key: const Key('gift-all'),
+                            onPressed: s.busy.contains('gifts')
+                                ? null
+                                : c.sendGifts,
+                            child: const Txt('Send everyone a gift'),
+                          ),
+                        ),
+                      ),
+                    if (s.visitors.isNotEmpty) _Visitors(s),
                     const SizedBox(height: 12),
                     _InvitePath(s.invited),
                     if (s.asked.isNotEmpty)
@@ -193,6 +210,129 @@ class _MyCard extends StatelessWidget {
   );
 }
 
+/// Gifts that wait: who sent them, with their stickers, one tap for all.
+class _Gifts extends ConsumerWidget {
+  const _Gifts(this.gifts);
+
+  final List<InboxItem> gifts;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) => Padding(
+    padding: const EdgeInsets.only(top: 8),
+    child: TileCard(
+      key: const Key('gifts'),
+      lit: true,
+      child: Row(
+        children: [
+          Expanded(
+            child: Wrap(
+              spacing: 6,
+              runSpacing: 4,
+              children: [
+                for (final g in gifts.take(6))
+                  Semantics(
+                    label: tr('A gift from {0}', [g.from]),
+                    child: SizedBox(
+                      width: 52,
+                      height: 48,
+                      child: Stack(
+                        children: [
+                          PlayerFace(g.avatar, size: 44),
+                          Positioned(
+                            right: 0,
+                            bottom: 0,
+                            child: StickerPicture(g.sticker, size: 20),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ),
+              ],
+            ),
+          ),
+          const SizedBox(width: 8),
+          PopButton(
+            key: const Key('open-gifts'),
+            onPressed: () async {
+              final got = await ref.read(socialProvider.notifier).openGifts();
+              if (!context.mounted || got <= 0) return;
+              flyToCounter(
+                context,
+                icon: 'cur_dreamlight',
+                from: MediaQuery.sizeOf(context).center(Offset.zero),
+                count: 10,
+              );
+            },
+            child: Txt(
+              gifts.length == 1
+                  ? 'Open it!'
+                  : tr('Open {0} gifts', [gifts.length]),
+            ),
+          ),
+        ],
+      ),
+    ),
+  );
+}
+
+/// Who came by, and all the sparkles so far.
+class _Visitors extends StatelessWidget {
+  const _Visitors(this.s);
+
+  final SocialModel s;
+
+  @override
+  Widget build(BuildContext context) => Padding(
+    padding: const EdgeInsets.only(top: 10),
+    child: TileCard(
+      key: const Key('visitors'),
+      accent: Palette.aurora[1],
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Row(
+            children: [
+              Expanded(
+                child: Txt('Who came by', style: baloo(15, weight: 800)),
+              ),
+              const Icon(
+                Icons.auto_awesome_rounded,
+                size: 18,
+                color: Palette.moonGold,
+              ),
+              Txt(' ${s.sparkles}', style: baloo(15, weight: 800)),
+            ],
+          ),
+          for (final v in s.visitors.take(3))
+            Row(
+              children: [
+                PlayerFace(v.avatar, size: 36),
+                const SizedBox(width: 8),
+                Expanded(
+                  child: Txt(
+                    v.watered
+                        ? tr('{0} watered your tree', [v.name])
+                        : tr('{0} left a sparkle', [v.name]),
+                    style: baloo(14, height: 1.2),
+                  ),
+                ),
+                if (s.friends.any((f) => f.uid == v.uid))
+                  TextButton(
+                    key: Key('visit-back-${v.uid}'),
+                    onPressed: () => VisitScreen.open(
+                      context,
+                      s.friends.firstWhere((f) => f.uid == v.uid),
+                    ),
+                    child: const Txt('Visit back'),
+                  ),
+              ],
+            ),
+        ],
+      ),
+    ),
+  );
+}
+
 /// Somebody wants to be friends.
 class _Asks extends ConsumerWidget {
   const _Asks(this.who);
@@ -265,6 +405,8 @@ class _Friends extends StatelessWidget {
           height: 62,
           name: f.name,
           line: lastSeen(f),
+          extra: [Center(child: Hearts(f.points))],
+          corner: f.canGift ? const IslandPic('menu_gift', height: 26) : null,
           lineColor: f.away == 0 ? Palette.aurora[1] : Palette.textDim,
         ),
       PicTile(
@@ -292,6 +434,9 @@ class _Profile extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final c = ref.read(socialProvider.notifier);
+    final model = ref.watch(socialProvider);
+    // The latest word on them: gifts given while this is open.
+    final f = model.friends.where((f) => f.uid == who.uid).firstOrNull ?? who;
     Future<void> sure(
       String title,
       String line,
@@ -329,11 +474,55 @@ class _Profile extends ConsumerWidget {
         key: const Key('profile'),
         mainAxisSize: MainAxisSize.min,
         children: [
-          PlayerFace(who.avatar, size: 110),
+          PlayerFace(who.avatar, size: 100),
           const SizedBox(height: 6),
           Txt(lastSeen(who), style: baloo(14, color: Palette.textDim)),
           const SizedBox(height: 8),
           PlayerFacts(who),
+          const SizedBox(height: 8),
+          Hearts(f.points, size: 22),
+          const SizedBox(height: 10),
+          PopButton(
+            key: const Key('visit-friend'),
+            onPressed: () => VisitScreen.open(context, f),
+            child: const Txt('Visit their town'),
+          ),
+          const SizedBox(height: 12),
+          Txt(
+            f.canGift ? 'Send a gift with…' : 'Gift sent for today',
+            key: const Key('gift-line'),
+            style: baloo(14, weight: 700, color: Palette.moonGold),
+          ),
+          if (f.canGift)
+            Wrap(
+              alignment: WrapAlignment.center,
+              children: [
+                for (final sticker in Social.stickers)
+                  Semantics(
+                    button: true,
+                    label: tr('Send a gift: {0}', [tr(sticker)]),
+                    child: InkResponse(
+                      key: Key('sticker-$sticker'),
+                      radius: 26,
+                      onTap: model.busy.contains(f.uid)
+                          ? null
+                          : () async {
+                              final why = await c.sendGift(
+                                f.uid,
+                                sticker: sticker,
+                              );
+                              if (why != null) {
+                                ref.read(gameProvider.notifier).say(why);
+                              }
+                            },
+                      child: SizedBox.square(
+                        dimension: 48,
+                        child: Center(child: StickerPicture(sticker)),
+                      ),
+                    ),
+                  ),
+              ],
+            ),
         ],
       ),
       actions: [
@@ -448,6 +637,14 @@ class _EditMeState extends ConsumerState<_EditMe> {
                 ),
             ],
           ),
+          _KindCaps(
+            chosen: _cap,
+            pick: (id) => setState(() {
+              _cap = id;
+              _problem = null;
+            }),
+            problem: (why) => setState(() => _problem = why),
+          ),
           TextField(
             key: const Key('name-field'),
             controller: _name,
@@ -484,6 +681,107 @@ class _EditMeState extends ConsumerState<_EditMe> {
                   ],
                 )
               : const Txt('Save'),
+        ),
+      ],
+    );
+  }
+}
+
+/// Nightcaps that Kindness buys: tap a dear one to buy it, an owned one to
+/// wear it.
+class _KindCaps extends ConsumerWidget {
+  const _KindCaps({
+    required this.chosen,
+    required this.pick,
+    required this.problem,
+  });
+
+  final String chosen;
+  final ValueChanged<String> pick;
+  final ValueChanged<String> problem;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final s = ref.watch(socialProvider);
+    final c = ref.read(socialProvider.notifier);
+    return Column(
+      children: [
+        Txt(
+          tr('Kindness: {0}', [s.kindness]),
+          key: const Key('kindness'),
+          style: baloo(14, weight: 800, color: const Color(0xFFFF9FC8)),
+        ),
+        Wrap(
+          alignment: WrapAlignment.center,
+          children: [
+            for (final e in Social.kindCaps.entries)
+              Semantics(
+                button: true,
+                selected: e.key == chosen,
+                label: s.owned.contains(e.key)
+                    ? tr('Special nightcap')
+                    : tr('Special nightcap for {0} Kindness', [e.value.$2]),
+                excludeSemantics: true,
+                child: InkResponse(
+                  key: Key('cap-${e.key}'),
+                  radius: 28,
+                  onTap: () async {
+                    if (!s.owned.contains(e.key)) {
+                      if (s.kindness < e.value.$2) {
+                        problem('Send gifts to earn more Kindness');
+                        return;
+                      }
+                      final why = await c.buyCap(e.key);
+                      if (why != null) {
+                        problem(why);
+                        return;
+                      }
+                    }
+                    pick(e.key);
+                  },
+                  child: Padding(
+                    padding: const EdgeInsets.all(3),
+                    child: Column(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        Container(
+                          padding: const EdgeInsets.all(2),
+                          decoration: BoxDecoration(
+                            shape: BoxShape.circle,
+                            border: Border.all(
+                              width: 2,
+                              color: e.key == chosen
+                                  ? Palette.text
+                                  : Colors.transparent,
+                            ),
+                          ),
+                          child: PlayerFace(e.key, size: 40),
+                        ),
+                        Row(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            if (s.owned.contains(e.key))
+                              const Icon(
+                                Icons.check_rounded,
+                                size: 18,
+                                color: Palette.moonGold,
+                              )
+                            else ...[
+                              const Icon(
+                                Icons.favorite_rounded,
+                                size: 14,
+                                color: Color(0xFFFF9FC8),
+                              ),
+                              Txt('${e.value.$2}', style: baloo(14)),
+                            ],
+                          ],
+                        ),
+                      ],
+                    ),
+                  ),
+                ),
+              ),
+          ],
         ),
       ],
     );

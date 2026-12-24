@@ -81,6 +81,12 @@ abstract final class TownMap {
   /// The first-nighters' lantern, on the square (1.6 launch).
   static const WorldPoint keepsake = WorldPoint(-0.4, 1.5);
 
+  /// The Kindred Lantern of friends brought to the game (1.7).
+  static const WorldPoint kindred = WorldPoint(1.9, 1.3);
+
+  /// The bench for two, once a friendship is as close as it gets.
+  static const WorldPoint bench = WorldPoint(0.9, 1.7);
+
   /// Where the camera starts: the well, a little up so the looms behind
   /// it are in view.
   static const WorldPoint home = WorldPoint(-0.9, -0.9);
@@ -421,6 +427,21 @@ class TownScene {
           scale: 0.95,
         ),
       );
+    }
+    if (g.social.lanterns > 0) {
+      // Brighter with every friend who came all the way.
+      wants.add(
+        _Want(
+          'kindred',
+          TownMap.kindred,
+          sprite: 'opening_lantern',
+          tint: const Color(0xFFFFB7DC),
+          scale: 0.6 + 0.03 * math.min(6, g.social.lanterns),
+        ),
+      );
+    }
+    if (g.social.bestFriend) {
+      wants.add(_Want('friends_bench', TownMap.bench, sprite: 'prop_bench'));
     }
     _scenery(g, open, wants, bay: bay);
     _moments(g, now, open, wants);

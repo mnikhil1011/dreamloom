@@ -36,6 +36,9 @@ class PlayerCard {
     this.badge = 0,
     this.away = 0,
     this.code,
+    this.points = 0,
+    this.canGift = false,
+    this.canWater = false,
   });
 
   final String uid;
@@ -55,6 +58,11 @@ class PlayerCard {
   /// Only on your own card.
   final String? code;
 
+  /// Only on friends: how close you are, and what can be given today.
+  final int points;
+  final bool canGift;
+  final bool canWater;
+
   static PlayerCard? fromJson(Object? raw) {
     if (raw is! Map || _text(raw['uid']).isEmpty) return null;
     final showcase = raw['showcase'];
@@ -73,6 +81,9 @@ class PlayerCard {
       badge: _count(raw['badge']),
       away: _count(raw['away']),
       code: raw['code'] is String ? raw['code'] as String : null,
+      points: _count(raw['points']),
+      canGift: raw['gift'] == true,
+      canWater: raw['water'] == true,
     );
   }
 
@@ -80,6 +91,67 @@ class PlayerCard {
     if (raw is List)
       for (final v in raw) ?fromJson(v),
   ];
+}
+
+/// Somebody who came by your town.
+class Visitor {
+  const Visitor({
+    required this.uid,
+    required this.name,
+    required this.avatar,
+    required this.watered,
+  });
+
+  final String uid;
+  final String name;
+  final String avatar;
+
+  /// They watered the tree; else they left a sparkle.
+  final bool watered;
+
+  static List<Visitor> list(Object? raw) => [
+    if (raw is List)
+      for (final v in raw)
+        if (v is Map && _text(v['uid']).isNotEmpty)
+          Visitor(
+            uid: _text(v['uid']),
+            name: _text(v['name']),
+            avatar: _text(v['avatar']),
+            watered: v['did'] == 'water',
+          ),
+  ];
+}
+
+/// A friend's town as it stands at the door.
+class TownVisit {
+  const TownVisit({
+    required this.card,
+    required this.town,
+    required this.sparkles,
+    required this.sparkled,
+    required this.watered,
+  });
+
+  final PlayerCard card;
+
+  /// Null when they have not sent a picture yet.
+  final String? town;
+  final int sparkles;
+  final bool sparkled;
+  final bool watered;
+
+  static TownVisit? fromJson(Object? raw) {
+    if (raw is! Map || raw['ok'] != true) return null;
+    final card = PlayerCard.fromJson(raw['card']);
+    if (card == null) return null;
+    return TownVisit(
+      card: card,
+      town: raw['town'] is String ? raw['town'] as String : null,
+      sparkles: _count(raw['sparkles']),
+      sparkled: raw['sparkled'] == true,
+      watered: raw['watered'] == true,
+    );
+  }
 }
 
 /// A friend who came through the player's link.

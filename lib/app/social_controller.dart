@@ -27,6 +27,11 @@ class SocialModel {
     this.asked = const [],
     this.blocked = const [],
     this.invited = const [],
+    this.gifts = const [],
+    this.visitors = const [],
+    this.sparkles = 0,
+    this.kindness = 0,
+    this.owned = const {},
     this.offline = false,
     this.busy = const {},
   });
@@ -39,6 +44,17 @@ class SocialModel {
   final List<PlayerCard> asked;
   final List<PlayerCard> blocked;
   final List<InvitedFriend> invited;
+
+  /// Gifts waiting to be opened.
+  final List<InboxItem> gifts;
+  final List<Visitor> visitors;
+
+  /// Likes the player's town got, all time.
+  final int sparkles;
+  final int kindness;
+
+  /// Nightcaps bought with Kindness.
+  final Set<String> owned;
 
   /// The last call got no answer.
   final bool offline;
@@ -55,6 +71,11 @@ class SocialModel {
     List<PlayerCard>? asked,
     List<PlayerCard>? blocked,
     List<InvitedFriend>? invited,
+    List<InboxItem>? gifts,
+    List<Visitor>? visitors,
+    int? sparkles,
+    int? kindness,
+    Set<String>? owned,
     bool? offline,
     Set<String>? busy,
   }) => SocialModel(
@@ -65,6 +86,11 @@ class SocialModel {
     asked: asked ?? this.asked,
     blocked: blocked ?? this.blocked,
     invited: invited ?? this.invited,
+    gifts: gifts ?? this.gifts,
+    visitors: visitors ?? this.visitors,
+    sparkles: sparkles ?? this.sparkles,
+    kindness: kindness ?? this.kindness,
+    owned: owned ?? this.owned,
     offline: offline ?? this.offline,
     busy: busy ?? this.busy,
   );
@@ -159,11 +185,13 @@ class SocialController extends Notifier<SocialModel> {
     if (code != null) _game.social((g) => SocialRules.myCode(g, code));
     await _handInInvite();
     await ping(always: true);
+    await _sendTown();
     await refresh();
   }
 
   static String avatar(GameState g) =>
-      Social.avatars.containsKey(g.social.avatar)
+      Social.avatars.containsKey(g.social.avatar) ||
+          Social.kindCaps.containsKey(g.social.avatar)
       ? g.social.avatar
       : Social.avatars.keys.first;
 
@@ -178,10 +206,22 @@ class SocialController extends Notifier<SocialModel> {
       asking: PlayerCard.list(r['asking']),
       asked: PlayerCard.list(r['asked']),
       blocked: PlayerCard.list(r['blocked']),
+      kindness: _int(r['kindness']),
+      owned: _names(r['owned']),
     );
+    if (state.friends.any((f) => Social.friendLevel(f.points) >= 5)) {
+      await _game.social(SocialRules.bestFriend);
+    }
     final invited = await _ask('invited');
     if (invited != null) {
       state = state.copyWith(invited: InvitedFriend.list(invited));
+    }
+    final came = await _ask('visitors');
+    if (came is Map) {
+      state = state.copyWith(
+        visitors: Visitor.list(came['visitors']),
+        sparkles: _int(came['sparkles']),
+      );
     }
   }
 
@@ -245,10 +285,17 @@ class SocialController extends Notifier<SocialModel> {
     final raw = await _ask('inbox');
     if (raw is! List) return;
     final items = [for (final v in raw) ?InboxItem.fromJson(v)];
+    final taken = _save!.social.taken;
     final fresh = [
       for (final i in items)
-        if (!_save!.social.taken.contains(i.id)) i,
+        if (!taken.contains(i.id) && !i.isGift) i,
     ];
+    state = state.copyWith(
+      gifts: [
+        for (final i in items)
+          if (!taken.contains(i.id) && i.isGift) i,
+      ],
+    );
     if (fresh.isNotEmpty) {
       await _game.social(
         (g) => SocialRules.receive(g, fresh, _game.now),
@@ -257,6 +304,10 @@ class SocialController extends Notifier<SocialModel> {
       if (_disposed) return;
       _game.say(_thanks(fresh));
     }
+    await _strikeOff();
+  }
+
+  Future<void> _strikeOff() async {
     final ids = _save!.social.taken;
     if (ids.isEmpty) return;
     if (await _ask('taken', {'ids': ids.toList()}) == null) return;
@@ -276,7 +327,118 @@ class SocialController extends Notifier<SocialModel> {
       return tr('{0} keeps dreaming with you: +{1} stars', [from.first, stars]);
     }
     if (stars > 0) return tr('Your friends bring you {0} stars', [stars]);
+    if (items.every((i) => i.kind == 'thanks')) {
+      return 'Dream dust for your kindness!';
+    }
+    final watered = [
+      for (final i in items)
+        if (i.kind == 'water') i.from,
+    ];
+    if (watered.isNotEmpty) {
+      return tr('{0} watered your Dream Tree!', [watered.first]);
+    }
     return 'A gift from your friends!';
+  }
+
+  /// Opens every gift that waits; returns the dreamlight they held.
+  Future<double> openGifts() async {
+    final gifts = state.gifts;
+    if (gifts.isEmpty) return 0;
+    state = state.copyWith(gifts: const []);
+    final before = _save!.dreamlight;
+    await _game.social(
+      (g) => SocialRules.receive(g, gifts, _game.now),
+      reward: true,
+    );
+    if (_disposed) return 0;
+    final got = _save!.dreamlight - before;
+    unawaited(_strikeOff());
+    return got;
+  }
+
+  // ------------------------------------------------------ gifts, visits
+
+  static int _int(Object? v) => v is num && v.isFinite ? v.toInt() : 0;
+  static Set<String> _names(Object? v) => {
+    if (v is List)
+      for (final x in v)
+        if (x is String) x,
+  };
+
+  DateTime? _townSent;
+  String _townText = '';
+
+  /// A new picture of the town, when it changed and some time has passed.
+  Future<void> _sendTown() async {
+    final last = _townSent;
+    final now = _game.now;
+    if (last != null && now.difference(last).abs() < Social.townEvery) return;
+    final text = SocialRules.townPicture(_save!);
+    if (text == _townText) return;
+    if (await _ask('putTown', {'town': text}) == null) return;
+    _townSent = now;
+    _townText = text;
+  }
+
+  Future<String?> sendGift(String uid, {String sticker = 'hug'}) =>
+      _busy(uid, () async {
+        final r = await _ask('sendGift', {'uid': uid, 'sticker': sticker});
+        if (r is! Map) return noServer;
+        if (r['ok'] == true) {
+          _game.say('Gift sent! You earned a Kindness token.');
+          await refresh();
+          return null;
+        }
+        return switch (r['reason']) {
+          'sent' => 'One gift a day: tomorrow again',
+          'enough' => 'That’s all the gifts for today',
+          'full' => 'Their gift box is full',
+          _ => 'You are not friends any more',
+        };
+      });
+
+  /// One tap for every friend who can get a gift today.
+  Future<void> sendGifts() async {
+    await _busy('gifts', () async {
+      var n = 0;
+      for (final f in state.friends) {
+        if (!f.canGift) continue;
+        final r = await _ask('sendGift', {'uid': f.uid, 'sticker': 'hug'});
+        if (r == null || (r is Map && r['reason'] == 'enough')) break;
+        if (r is Map && r['ok'] == true) n++;
+      }
+      if (_disposed) return null;
+      _game.say(n == 0 ? noServer : tr('Gifts sent: {0}', [n]));
+      await refresh();
+      return null;
+    });
+  }
+
+  Future<String?> buyCap(String id) => _busy('name', () async {
+    final r = await _ask('buyKind', {'item': id});
+    if (r is! Map) return noServer;
+    if (r['ok'] != true) return 'Send gifts to earn more Kindness';
+    state = state.copyWith(
+      kindness: _int(r['kindness']),
+      owned: _names(r['owned']),
+    );
+    return null;
+  });
+
+  Future<TownVisit?> visit(String uid) async =>
+      TownVisit.fromJson(await _ask('visit', {'uid': uid}));
+
+  Future<bool> sparkle(String uid) async {
+    final r = await _ask('sparkle', {'uid': uid});
+    return r is Map && r['ok'] == true;
+  }
+
+  Future<bool> water(String uid) async {
+    final r = await _ask('water', {'uid': uid});
+    if (r is! Map || r['ok'] != true) return false;
+    await collect();
+    await refresh();
+    return true;
   }
 
   // ------------------------------------------------------------- actions

@@ -854,3 +854,8 @@ The first two builds of 1.5 killed the Android 11 to 17 emulators seconds after 
 - Any phone's camera reads the friend QR code (it holds the invite link). A scanner inside the game would need the camera permission, so there is none.
 - "One phone counts once" is not checked yet: it needs Play Integrity's device recall, or an id that has to be declared. The limits (10 friends a day, 50 in all, days of real play) hold without it.
 - In a test build without a server a few Dreamfolk stand in as friends, and the screen says so.
+- Gifts hold dream dust (2 minutes of the town's income, 4 at weekends) instead of island materials: useful to everyone, and 30 a day stay below an hour of income.
+- A watered tree gives 6 minutes of income at once. That is what the planned "+10% for an hour" is worth, without a second kind of boost to explain.
+- Kindness buys nightcaps for the profile card. Looks only.
+- Visits are for friends. Clanmates and league rivals follow with those features.
+- The picture of a town holds buildings, looks, Dawns and islands reached; no stars, no purchases, no ids. A visit shares the pictures already loaded for the player's own town.

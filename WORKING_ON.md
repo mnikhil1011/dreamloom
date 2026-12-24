@@ -17,7 +17,7 @@ So parallel sessions (e.g. QA) can avoid clashing edits. Updated as work moves.
 - **Merged from QA:** #56 to #60.
 - **Now:** Test build 1.6.4 (both passes are paid), then QA. Not checked on a real phone yet.
 - **1.7 social** grows on branch `social-1.7`, switched off by default. Done
-  there: profiles, friends, blocking, staged invites. Next: gifts and visits.
+  there: profiles, friends, blocking, staged invites, gifts, visits. Next: the league.
   Fixes for 1.6 go to main.
 - QA fixes are welcome as PRs (qa/... branches); they get merged when CI is
   green.

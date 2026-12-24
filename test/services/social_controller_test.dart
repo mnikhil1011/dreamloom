@@ -6,6 +6,7 @@ import 'package:dreamloom/config/social.dart';
 import 'package:dreamloom/game/engine/engine.dart';
 import 'package:dreamloom/game/engine/social.dart';
 import 'package:dreamloom/game/model/game_state.dart';
+import 'package:dreamloom/game/model/social_state.dart';
 import 'package:dreamloom/services/invite_service.dart';
 import 'package:dreamloom/services/practice_social.dart';
 import 'package:dreamloom/services/save_service.dart';
@@ -148,6 +149,37 @@ void main() {
       'boostHours': double.nan,
     })!;
     expect((big.stars, big.boostHours), (1000, 0));
+  });
+
+  test('the town picture shows the town and tells nothing else', () {
+    final g = quietGame().copyWith(
+      stars: 777,
+      dawnCount: 3,
+      social: const SocialState(taken: {'secret'}, bestFriend: true),
+    );
+    final text = SocialRules.townPicture(g);
+    for (final private in ['stars', 'secret', 'invite', 'token', 'settings']) {
+      expect(text, isNot(contains(private)));
+    }
+    expect(text.length, lessThan(8000));
+    final back = SocialRules.townFrom(text)!;
+    expect(back.dawnCount, 3);
+    expect(back.social.bestFriend, isTrue);
+    expect(
+      [for (final l in back.looms) l.level],
+      [for (final l in g.looms) l.level],
+    );
+    for (final bad in [null, '', '[]', '{}', '{"schemaVersion":99}']) {
+      expect(SocialRules.townFrom(bad), isNull);
+    }
+  });
+
+  test('the town goes out now and then, only when it changed', () async {
+    final server = PracticeSocial();
+    final (_, _, s) = await start(server);
+    await s.sync();
+    await s.sync();
+    expect(server.calls.where((a) => a == 'putTown'), hasLength(1));
   });
 
   test('"still playing" is said only when somebody plays', () async {

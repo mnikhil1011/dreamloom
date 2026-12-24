@@ -1,7 +1,9 @@
+import 'dart:convert';
 import 'dart:math' as math;
 
 import '../../config/balance.dart';
 import '../model/game_state.dart';
+import 'engine.dart';
 
 /// One thing waiting on the server: a step of an invite, a rung of the
 /// ladder, later a gift.
@@ -14,17 +16,30 @@ class InboxItem {
     this.boostHours = 0,
     this.lantern = false,
     this.ladder = 0,
+    this.minutes = 0,
+    this.avatar = '',
+    this.sticker = '',
   });
 
   final String id;
 
-  /// 'welcome' (a new player's step), 'invite' (their inviter's), 'ladder'.
+  /// 'welcome' (a new player's step), 'invite' (their inviter's),
+  /// 'ladder', 'gift', 'water' (a friend watered the tree), 'thanks' (for
+  /// watering theirs).
   final String kind;
   final String from;
   final int stars;
   final double boostHours;
   final bool lantern;
   final int ladder;
+
+  /// Dream dust: minutes of the town's income.
+  final double minutes;
+  final String avatar;
+  final String sticker;
+
+  /// Waits until the player opens it; the rest is paid as it comes.
+  bool get isGift => kind == 'gift';
 
   /// Null for something this version doesn't know: it stays on the server
   /// until an update can pay it.
@@ -38,19 +53,32 @@ class InboxItem {
       final num v when v.isFinite => v.toDouble().clamp(0, max),
       _ => 0,
     };
-    final from = raw['from'];
+    String text(String key) => switch (raw[key]) {
+      final String v => v,
+      _ => '',
+    };
     return InboxItem(
       id: id,
       kind: kind as String,
-      from: from is String ? from : '',
+      from: text('from'),
       stars: n('stars', 1000).toInt(),
       boostHours: n('boostHours', 24),
       lantern: raw['lantern'] == true,
       ladder: n('ladder', 100).toInt(),
+      minutes: n('minutes', 30),
+      avatar: text('avatar'),
+      sticker: text('sticker'),
     );
   }
 
-  static const Set<String> kinds = {'welcome', 'invite', 'ladder'};
+  static const Set<String> kinds = {
+    'welcome',
+    'invite',
+    'ladder',
+    'gift',
+    'water',
+    'thanks',
+  };
 }
 
 /// The part of the social side that touches the save.
@@ -75,6 +103,7 @@ abstract final class SocialRules {
         hours += t.boostHours;
         rung = math.max(rung, t.friends);
       }
+      next = Engine.addEarnings(next, dust(next, i, now));
       next = next.copyWith(
         stars: next.stars + stars,
         // A gift: it may go past the usual limit on boosts.
@@ -91,6 +120,58 @@ abstract final class SocialRules {
     }
     return next;
   }
+
+  /// What [i]'s dream dust is worth now.
+  static double dust(GameState s, InboxItem i, DateTime now) =>
+      Engine.rewardIncome(s, now) * i.minutes * 60;
+
+  /// A picture of the town for visitors: its buildings and looks, nothing
+  /// about the player. Reads back with [townFrom].
+  static String townPicture(GameState s) {
+    final j = s.toJson();
+    final islands = j['islands']! as Map<String, Object?>;
+    final launch = j['launch']! as Map<String, Object?>;
+    return jsonEncode({
+      for (final k in const [
+        'schemaVersion',
+        'tutorialStep',
+        'dawnCount',
+        'town',
+        'looms',
+        'stations',
+        'unlocked',
+        'research',
+      ])
+        k: j[k],
+      'islands': {
+        'boatRepaired': islands['boatRepaired'],
+        'bottleRead': true,
+        'visited': islands['visited'],
+      },
+      'launch': {'packs': launch['packs'], 'keepsake': launch['keepsake']},
+      'social': {
+        'lanterns': s.social.lanterns,
+        'bestFriend': s.social.bestFriend,
+      },
+    });
+  }
+
+  /// Null when it can't be read (a newer game sent it).
+  static GameState? townFrom(String? text) {
+    if (text == null) return null;
+    try {
+      final j = jsonDecode(text);
+      if (j is! Map<String, Object?>) return null;
+      if (j['schemaVersion'] != currentSchemaVersion) return null;
+      return GameState.fromJson(j);
+    } catch (_) {
+      return null;
+    }
+  }
+
+  static GameState bestFriend(GameState s) => s.social.bestFriend
+      ? s
+      : s.copyWith(social: s.social.copyWith(bestFriend: true));
 
   /// The server struck these off: their ids need no keeping.
   static GameState settled(GameState s, Set<String> ids) => s.copyWith(

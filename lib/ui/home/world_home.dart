@@ -76,6 +76,10 @@ class _Pop {
 class WorldHomeState extends ConsumerState<WorldHome>
     with SingleTickerProviderStateMixin {
   SpriteBank? _bank;
+
+  /// The town's pictures while it is on screen: a visit to a friend's
+  /// town uses the same ones instead of loading them twice.
+  static SpriteBank? sharedBank;
   final town = TownScene();
   final budget = FrameBudget();
   final _pops = <_Pop>[];
@@ -152,6 +156,7 @@ class WorldHomeState extends ConsumerState<WorldHome>
       town.manifest = bank.manifest;
       final g = ref.read(gameProvider).game;
       if (g != null) town.sync(g, ref.read(gameProvider.notifier).now);
+      sharedBank = bank;
       setState(() => _bank = bank);
     } catch (e) {
       debugPrint('Sprite bank failed to load: $e');
@@ -184,6 +189,7 @@ class WorldHomeState extends ConsumerState<WorldHome>
     _fxTimer?.cancel();
     _fx.dispose();
     _fxFrame.dispose();
+    if (identical(sharedBank, _bank)) sharedBank = null;
     _bank?.dispose();
     super.dispose();
   }

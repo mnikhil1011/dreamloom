@@ -15,12 +15,44 @@ class PlayerFace extends StatelessWidget {
   final String avatar;
   final double size;
 
-  static Color colorOf(String avatar) =>
-      Color(Social.avatars[avatar] ?? Social.avatars.values.first);
+  static Color colorOf(String avatar) => Color(
+    Social.avatars[avatar] ??
+        Social.kindCaps[avatar]?.$1 ??
+        Social.avatars.values.first,
+  );
 
   @override
   Widget build(BuildContext context) =>
       HelperPortrait(color: colorOf(avatar), size: size);
+}
+
+/// How close a friend is: up to five hearts.
+class Hearts extends StatelessWidget {
+  const Hearts(this.points, {super.key, this.size = 14});
+
+  final int points;
+  final double size;
+
+  @override
+  Widget build(BuildContext context) {
+    final level = Social.friendLevel(points);
+    return Semantics(
+      label: tr('Friendship level {0}', [level]),
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          for (var i = 1; i <= Social.friendLevels.length; i++)
+            Icon(
+              i <= level
+                  ? Icons.favorite_rounded
+                  : Icons.favorite_border_rounded,
+              size: size,
+              color: i <= level ? const Color(0xFFFF9FC8) : Palette.textDim,
+            ),
+        ],
+      ),
+    );
+  }
 }
 
 /// "Here today", "2 days ago"... never an exact time.
@@ -81,6 +113,36 @@ class PlayerFacts extends StatelessWidget {
             '{0} friends brought to Dreamloom',
           ),
       ],
+    );
+  }
+}
+
+/// The sticker on a gift.
+class StickerPicture extends StatelessWidget {
+  const StickerPicture(this.sticker, {super.key, this.size = 34});
+
+  final String sticker;
+  final double size;
+
+  @override
+  Widget build(BuildContext context) {
+    final (icon, color) = switch (sticker) {
+      'moon' => (Icons.nightlight_round, const Color(0xFFFFE7A3)),
+      'star' => (Icons.star_rounded, Palette.moonGold),
+      'heart' => (Icons.favorite_rounded, const Color(0xFFFF7FB0)),
+      'sleep' => (Icons.bedtime_rounded, const Color(0xFF9FB4FF)),
+      'cake' => (Icons.cake_rounded, const Color(0xFFFFB08A)),
+      _ => (Icons.volunteer_activism_rounded, const Color(0xFFB99BFF)),
+    };
+    return Container(
+      width: size,
+      height: size,
+      decoration: BoxDecoration(
+        shape: BoxShape.circle,
+        color: const Color(0xFF17143E),
+        border: Border.all(color: color, width: size * 0.06),
+      ),
+      child: Icon(icon, size: size * 0.6, color: color),
     );
   }
 }

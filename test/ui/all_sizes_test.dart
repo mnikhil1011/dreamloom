@@ -25,6 +25,8 @@ import 'package:dreamloom/ui/screens/dialogs.dart';
 import 'package:dreamloom/ui/screens/event_screen.dart';
 import 'package:dreamloom/ui/screens/friends_sheet.dart';
 import 'package:dreamloom/ui/social/social_sheet.dart';
+import 'package:dreamloom/ui/social/visit_screen.dart';
+import 'package:dreamloom/services/practice_social.dart';
 import 'package:dreamloom/ui/screens/journal_sheet.dart';
 import 'package:dreamloom/ui/screens/missions_sheet.dart';
 import 'package:dreamloom/ui/screens/moon_tree_screen.dart';
@@ -131,6 +133,11 @@ void main() {
       Social.on = true;
       addTearDown(() => Social.on = false);
       sheet(c, const SocialSheet());
+    },
+    'visit': (c) {
+      Social.on = true;
+      addTearDown(() => Social.on = false);
+      unawaited(VisitScreen.open(c, PracticeSocial.dreamfolk()['df_oru']!));
     },
     'settings': (c) => sheet(c, const SettingsSheet()),
     'language': (c) => sheet(c, const LanguageSheet()),

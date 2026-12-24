@@ -32,6 +32,24 @@ class PracticeSocial implements SocialService {
   String? inviter;
   Map<String, Object?> hello = const {};
 
+  /// What each friend was given today, points, and the towns.
+  final Map<String, int> points = {'df_oru': 20, 'df_minna': 7};
+  final Set<String> gifted = {};
+  final Set<String> watered = {};
+  final Set<String> sparkled = {};
+  final Map<String, String> towns = {};
+  final List<Map<String, Object?>> visitors = [
+    {
+      'uid': 'df_minna',
+      'name': 'Minna Moondust',
+      'avatar': 'cap_rose',
+      'did': 'sparkle',
+    },
+  ];
+  String? myTown;
+  int kindness = 12;
+  final Set<String> owned = {};
+
   /// Every action asked for, in order.
   final List<String> calls = [];
 
@@ -123,7 +141,18 @@ class PracticeSocial implements SocialService {
         return {'ok': true, 'name': name, 'wasFree': renames++ == 0};
       case 'friends':
         return {
-          'friends': _cards(friends),
+          'friends': [
+            for (final id in friends)
+              if (people[id] case final c?)
+                {
+                  ..._json(c),
+                  'points': points[id] ?? 0,
+                  'gift': !gifted.contains(id),
+                  'water': !watered.contains(id),
+                },
+          ],
+          'kindness': kindness,
+          'owned': [...owned],
           'asking': _cards(asking),
           'asked': _cards(asked),
           'blocked': _cards(blocked),
@@ -171,6 +200,51 @@ class PracticeSocial implements SocialService {
         final ids = data['ids'];
         inbox.removeWhere((i) => ids is List && ids.contains(i['id']));
         return {'left': inbox.length};
+      case 'sendGift':
+        if (!friends.contains(uid)) return _no('not-friends');
+        if (!gifted.add('$uid')) return _no('sent');
+        points['$uid'] = (points[uid] ?? 0) + 1;
+        return {'ok': true, 'kindness': ++kindness, 'level': 1};
+      case 'buyKind':
+        final item = '${data['item']}';
+        final price = Social.kindCaps[item]?.$2;
+        if (price == null) return _no('unknown');
+        if (!owned.contains(item)) {
+          if (kindness < price) return _no('poor');
+          kindness -= price;
+          owned.add(item);
+        }
+        return {
+          'ok': true,
+          'kindness': kindness,
+          'owned': [...owned],
+        };
+      case 'putTown':
+        myTown = '${data['town']}';
+        return {'ok': true};
+      case 'visit':
+        final who = people[uid];
+        if (who == null || !friends.contains(uid)) return _no('closed');
+        return {
+          'ok': true,
+          'card': _json(who),
+          // A Dreamfolk's town is yours in a mirror.
+          'town': towns[uid] ?? myTown,
+          'sparkles': 12 + (sparkled.contains(uid) ? 1 : 0),
+          'sparkled': sparkled.contains(uid),
+          'watered': watered.contains(uid),
+          'friends': true,
+        };
+      case 'sparkle':
+        sparkled.add('$uid');
+        return {'ok': true, 'sparkles': 13};
+      case 'water':
+        if (!watered.add('$uid')) return _no('done');
+        points['$uid'] = (points[uid] ?? 0) + 1;
+        inbox.add({'id': 'watered-$uid', 'kind': 'thanks', 'minutes': 2});
+        return {'ok': true, 'level': 1};
+      case 'visitors':
+        return {'sparkles': 4, 'visitors': visitors};
     }
     throw const OfflineException();
   }

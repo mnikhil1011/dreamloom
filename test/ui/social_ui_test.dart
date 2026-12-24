@@ -3,6 +3,7 @@
 import 'package:dreamloom/app/social_controller.dart';
 import 'package:dreamloom/config/social.dart';
 import 'package:dreamloom/game/model/game_state.dart';
+import 'package:dreamloom/game/model/social_state.dart';
 import 'package:dreamloom/services/practice_social.dart';
 import 'package:dreamloom/ui/screens/friends_sheet.dart';
 import 'package:dreamloom/ui/social/social_sheet.dart';
@@ -10,6 +11,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../helpers/app_harness.dart';
+import '../home/home_test_utils.dart';
 import '../world/world_test_utils.dart';
 
 void main() {
@@ -30,10 +32,19 @@ void main() {
     WidgetTester tester, {
     PracticeSocial? social,
     GameState? save,
+    bool art = false,
   }) async {
     await tester.runAsync(loadFonts);
-    final h = AppHarness(save: save ?? quietGame(), social: social);
+    final bank = art ? testBank() : null;
+    if (bank != null) await preloadTown(tester, bank, save!);
+    final h = AppHarness(
+      save: save ?? quietGame(),
+      social: social,
+      sprites: bank == null ? null : () => bank,
+    );
     await h.pump(tester, width: 360, height: 760);
+    h.c.dismissChest();
+    await h.settle(tester, frames: 20);
     SocialSheet.open(tester.element(find.byKey(const Key('goals-button'))));
     await h.settle(tester, frames: 20);
     return h;
@@ -161,6 +172,109 @@ void main() {
     await h.settle(tester);
     expect(find.byKey(const Key('offline-note')), findsOneWidget);
     expect(find.byKey(const Key('friend-df_oru')), findsOneWidget);
+  });
+
+  testWidgets('gifts: one to a friend, one to everyone, and yours opened', (
+    tester,
+  ) async {
+    final social = PracticeSocial()
+      ..inbox.addAll([
+        for (final (i, who) in ['Minna Moondust', 'Oru the Owl'].indexed)
+          {
+            'id': 'gift-$i',
+            'kind': 'gift',
+            'from': who,
+            'avatar': i == 0 ? 'cap_rose' : 'cap_plum',
+            'sticker': i == 0 ? 'heart' : 'moon',
+            'minutes': 2,
+          },
+      ]);
+    final h = await open(
+      tester,
+      social: social,
+      save: playedFor(const Duration(minutes: 40)),
+    );
+    expect(find.byKey(const Key('gifts')), findsOneWidget);
+    expect(social.inbox, hasLength(2), reason: 'they wait to be opened');
+    await shot(tester, 'social_gifts');
+    final before = h.game.dreamlight;
+    await h.tap(tester, 'open-gifts');
+    await h.settle(tester);
+    expect(h.game.dreamlight, greaterThan(before));
+    expect(find.byKey(const Key('gifts')), findsNothing);
+    expect(social.inbox, isEmpty);
+    expect(h.game.social.taken, isEmpty);
+
+    await h.tap(tester, 'friend-df_oru');
+    await shot(tester, 'social_friend');
+    await h.tap(tester, 'sticker-heart');
+    await h.settle(tester);
+    expect(social.gifted, {'df_oru'});
+    expect(find.text('Gift sent for today'), findsOneWidget);
+    await tester.tap(find.byKey(const Key('dialog-close')));
+    await h.settle(tester);
+    // One friend left: no need for "everyone".
+    expect(find.byKey(const Key('gift-all')), findsNothing);
+    social.gifted.clear();
+    await h.container.read(socialProvider.notifier).refresh();
+    await h.settle(tester);
+    await h.tap(tester, 'gift-all');
+    await h.settle(tester);
+    expect(social.gifted, {'df_oru', 'df_minna'});
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('Kindness buys a nightcap to wear', (tester) async {
+    final social = PracticeSocial()..kindness = 25;
+    final h = await open(tester, social: social);
+    await h.tap(tester, 'edit-me');
+    await h.tap(tester, 'cap-cap_kind_frost');
+    expect(find.text('Send gifts to earn more Kindness'), findsOneWidget);
+    await h.tap(tester, 'cap-cap_kind_gold');
+    await h.settle(tester);
+    expect(social.owned, {'cap_kind_gold'});
+    expect(find.text('Kindness: 5'), findsOneWidget);
+    await shot(tester, 'social_kindness');
+    await h.tap(tester, 'save-me');
+    await h.settle(tester);
+    expect(h.game.social.avatar, 'cap_kind_gold');
+  });
+
+  testWidgets('a visit: look around, sparkle, water, go home', (tester) async {
+    final h = await open(
+      tester,
+      art: true,
+      save: playedFor(const Duration(hours: 3))
+          .copyWith(social: const SocialState(lanterns: 2, bestFriend: true)),
+    );
+    await h.tap(tester, 'friend-df_oru');
+    await h.tap(tester, 'visit-friend');
+    await h.settle(tester, frames: 20);
+    await shot(tester, 'social_visit');
+    expect(find.byKey(const Key('visit')), findsOneWidget);
+    expect(find.bySemanticsLabel('The town of Oru the Owl'), findsOneWidget);
+    await h.tap(tester, 'visit-sparkle');
+    await h.settle(tester);
+    expect(h.social.sparkled, {'df_oru'});
+    expect(find.text('Sparkled!'), findsOneWidget);
+    final before = h.game.dreamlight;
+    await h.tap(tester, 'visit-water');
+    await h.settle(tester);
+    expect(h.social.watered, {'df_oru'});
+    expect(h.game.dreamlight, greaterThan(before), reason: 'dust as thanks');
+    await h.tap(tester, 'visit-home');
+    await h.settle(tester, frames: 20);
+    expect(find.byKey(const Key('visit')), findsNothing);
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('a town that never sent a picture is asleep', (tester) async {
+    final social = PracticeSocial()..towns['df_oru'] = 'not a town';
+    final h = await open(tester, social: social);
+    await h.tap(tester, 'friend-df_oru');
+    await h.tap(tester, 'visit-friend');
+    await h.settle(tester, frames: 20);
+    expect(find.textContaining('still asleep'), findsOneWidget);
   });
 }
 

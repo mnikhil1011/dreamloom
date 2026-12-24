@@ -26,6 +26,35 @@ abstract final class Social {
     'cap_cloud': 0xFFDCE3FF,
   };
 
+  /// Nightcaps bought with Kindness, and their price (KIND_SHOP in
+  /// functions/src/kindness.ts).
+  static const Map<String, (int color, int price)> kindCaps = {
+    'cap_kind_gold': (0xFFFFE07A, 20),
+    'cap_kind_night': (0xFF5A4FD0, 30),
+    'cap_kind_blossom': (0xFFFF7FB0, 40),
+    'cap_kind_ember': (0xFFFF6B4A, 60),
+    'cap_kind_frost': (0xFFBFF3FF, 80),
+    'cap_kind_aurora': (0xFF5DF2B4, 120),
+  };
+
+  /// Points of friendship each level needs (LEVELS there).
+  static const List<int> friendLevels = [0, 6, 18, 36, 60];
+  static int friendLevel(int points) =>
+      friendLevels.where((p) => points >= p).length;
+
+  /// The stickers a gift can carry (STICKERS there).
+  static const List<String> stickers = [
+    'hug',
+    'moon',
+    'star',
+    'heart',
+    'sleep',
+    'cake',
+  ];
+
+  /// A new picture of the town goes to the server at most this often.
+  static const Duration townEvery = Duration(minutes: 10);
+
   static const List<InviteStep> steps = [
     InviteStep(
       1,
