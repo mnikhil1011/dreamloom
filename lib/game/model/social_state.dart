@@ -11,6 +11,7 @@ class SocialState {
     this.avatar = '',
     this.bestFriend = false,
     this.clanLevel = 0,
+    this.leagueEnds = 0,
     this.rules = false,
     this.young = false,
     this.left = false,
@@ -41,6 +42,10 @@ class SocialState {
   /// Level of the player's clan as last heard; 0 without one.
   final int clanLevel;
 
+  /// End of the week's Dream League (ms) while they have points in it, for
+  /// the reminder; 0 without any.
+  final int leagueEnds;
+
   /// The community rules were read and accepted.
   final bool rules;
 
@@ -65,6 +70,7 @@ class SocialState {
     String? avatar,
     bool? bestFriend,
     int? clanLevel,
+    int? leagueEnds,
     bool? rules,
     bool? young,
     bool? left,
@@ -79,6 +85,7 @@ class SocialState {
     avatar: avatar ?? this.avatar,
     bestFriend: bestFriend ?? this.bestFriend,
     clanLevel: clanLevel ?? this.clanLevel,
+    leagueEnds: leagueEnds ?? this.leagueEnds,
     rules: rules ?? this.rules,
     young: young ?? this.young,
     left: left ?? this.left,
@@ -95,6 +102,7 @@ class SocialState {
     'avatar': avatar,
     'bestFriend': bestFriend,
     'clanLevel': clanLevel,
+    'leagueEnds': leagueEnds,
     'rules': rules,
     'young': young,
     'left': left,
@@ -120,6 +128,7 @@ class SocialState {
       },
       bestFriend: readBool(json['bestFriend']),
       clanLevel: readIntIn(json['clanLevel'], 0, 5),
+      leagueEnds: readCount(json['leagueEnds']),
       rules: readBool(json['rules']),
       young: readBool(json['young']),
       left: readBool(json['left']),

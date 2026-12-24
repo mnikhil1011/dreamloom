@@ -331,6 +331,49 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
+  testWidgets('the league reminder outlives a start without internet', (
+    tester,
+  ) async {
+    await tester.runAsync(loadFonts);
+    final server = PracticeSocial();
+    final base = islander();
+    final wants = base.copyWith(
+      settings: base.settings.copyWith(notifyFriends: true),
+    );
+    Future<(AppHarness, FakeNudges)> play(GameState save) async {
+      final phone = FakeNudges();
+      final h = AppHarness(save: save, social: server, nudges: phone);
+      server.now = () => h.c.now;
+      await h.pump(tester, width: 360, height: 760);
+      h.c.dismissChest();
+      await h.settle(tester, frames: 20);
+      return (h, phone);
+    }
+
+    final (h, phone) = await play(wants);
+    server.leaguePoints = 40;
+    await h.container.read(socialProvider.notifier).score(always: true);
+    await h.c.onPause();
+    expect(phone.scheduled.map((n) => n.kind), contains(NudgeKind.league));
+
+    // Later without internet, only for a look: leaving plans anew.
+    final saved = GameState.fromJson(h.game.toJson());
+    await tester.pumpWidget(const SizedBox());
+    server.online = false;
+    final (off, later) = await play(saved);
+    await off.c.onPause();
+    expect(later.scheduled.map((n) => n.kind), contains(NudgeKind.league));
+
+    // Deleting the account ends it.
+    server.online = true;
+    await off.container.read(socialProvider.notifier).deleteAccount();
+    await off.c.onPause();
+    expect(
+      later.scheduled.map((n) => n.kind),
+      isNot(contains(NudgeKind.league)),
+    );
+  });
+
   testWidgets('tabs switch and show where something waits', (tester) async {
     final h = await open(tester, SocialTab.friends);
     expect(model(h).friendsDot, isTrue, reason: 'Tilly asks');

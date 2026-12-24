@@ -356,7 +356,12 @@ class SocialController extends Notifier<SocialModel> {
     if (league == null) return;
     _scored = deeds;
     state = state.copyWith(league: league);
-    _game.leagueEnds = league.points > 0 ? league.endsAt : null;
+    final ends = league.points > 0 ? league.endsAt.millisecondsSinceEpoch : 0;
+    if (ends != _save?.social.leagueEnds) {
+      await _game.social(
+        (g) => g.copyWith(social: g.social.copyWith(leagueEnds: ends)),
+      );
+    }
     if (league.points > before && state.clan != null) await refreshClan();
   }
 
@@ -692,7 +697,6 @@ class SocialController extends Notifier<SocialModel> {
     if (_disposed) return false;
     _pings?.cancel();
     _scored = null;
-    _game.leagueEnds = null;
     _townSent = null;
     _townText = '';
     state = const SocialModel();

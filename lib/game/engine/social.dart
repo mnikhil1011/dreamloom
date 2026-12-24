@@ -200,6 +200,7 @@ abstract final class SocialRules {
       taken: const {},
       clanLevel: 0,
       helpSeen: const {},
+      leagueEnds: 0,
     ),
     invite: s.invite.copyWith(clearMyCode: true),
   );
