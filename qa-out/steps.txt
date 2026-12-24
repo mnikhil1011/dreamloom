@@ -1,0 +1,59 @@
+=== [06:06:00] API 35
+Performing Streamed Install
+Success
+=== [06:06:39]   clock now Thu Jan 14 12:00:00 UTC 2027
+=== [06:06:57]   clock now Thu Jan 14 12:00:00 UTC 2027
+=== [06:07:00]   clock now Thu Jan 14 12:00:00 UTC 2027
+=== [06:07:28]   process alive
+=== [06:09:53] 5. no pass: the journal, the offers, and playing on
+=== [06:10:15]   tapped 'Stay' at 598 1353
+=== [06:10:31]   (no Settings label)
+=== [06:10:45]   tapped 'Night Pass' at 285 1212
+  save pass-none moonstones 479509937317 stars 2264 used {} blessed 0 open [] pass {'season': 1, 'startMs': 1799841600000, 'points': 168, 'free': [], 'bought': False, 'midnight': False, 'midnightTaken': [], 'ahead': 0, 'aheadMidnight': 0, 'seen': 92, 'day': 20832, 'today': 20} opening 1799841600000 packs {'sleepsea': 1800072000000, 'stargarden': 1800072000000, 'dunes': 1800072000000} chest 20832 5 event opening_1799841600000
+=== [06:11:42]   tapped 'Stay' at 598 1353
+=== [06:12:06]   tapped 'Stay' at 598 1353
+=== [06:12:21]   (no Settings label)
+=== [06:12:29]   tapped 'next' at 794 1191
+=== [06:13:24]   tapped 'Stay' at 598 1353
+=== [06:13:27] 5a. a Night Pass bought late: every step reached
+=== [06:13:27]   clock now Thu Jan 14 12:00:00 UTC 2027
+=== [06:13:29]   clock now Thu Jan 14 12:00:00 UTC 2027
+=== [06:13:57]   process alive
+=== [06:16:25]   tapped 'Stay' at 598 1353
+=== [06:16:40]   (no Settings label)
+=== [06:16:52]   tapped 'Night Pass' at 285 1212
+=== [06:17:10]   tapped 'Take every' at 550 2211
+  save night moonstones 479509937317 stars 2324 used {} blessed 0 open [] pass {'season': 1, 'startMs': 1799841600000, 'points': 168, 'free': [1, 2, 3, 4, 5, 6, 7, 8], 'bought': True, 'midnight': False, 'midnightTaken': [], 'ahead': 0, 'aheadMidnight': 0, 'seen': 92, 'day': 20832, 'today': 20} opening 1799841600000 packs {'sleepsea': 1800072000000} chest 20832 5 event opening_1799841600000
+=== [06:17:35] 5b. a Midnight Pass: both rows
+=== [06:17:35]   clock now Thu Jan 14 12:00:00 UTC 2027
+=== [06:17:37]   clock now Thu Jan 14 12:00:00 UTC 2027
+=== [06:18:05]   process alive
+=== [06:20:28]   tapped 'Stay' at 598 1353
+=== [06:20:44]   (no Settings label)
+=== [06:20:50]   tapped 'Night Pass' at 285 1212
+=== [06:21:00]   tapped 'Take every' at 550 2211
+  save midnight moonstones 479509937317 stars 2469 used {} blessed 0 open [] pass {'season': 1, 'startMs': 1799841600000, 'points': 168, 'free': [1, 2, 3, 4, 5, 6, 7, 8], 'bought': True, 'midnight': True, 'midnightTaken': [1, 2, 3, 4, 5, 6, 7, 8], 'ahead': 0, 'aheadMidnight': 0, 'seen': 92, 'day': 20832, 'today': 20} opening 1799841600000 packs {'sleepsea': 1800072000000} chest 20832 5 event opening_1799841600000
+=== [06:21:25] 5c. the season ends with gifts not taken, one pass paid ahead
+=== [06:21:25]   clock now Thu Jan 14 12:00:00 UTC 2027
+=== [06:21:27]   clock now Thu Jan 14 12:00:00 UTC 2027
+=== [06:21:55]   process alive
+  save ahead-before moonstones 479509937317 stars 2264 used {} blessed 0 open [] pass {'season': 1, 'startMs': 1799841600000, 'points': 168, 'free': [], 'bought': True, 'midnight': True, 'midnightTaken': [], 'ahead': 1, 'aheadMidnight': 0, 'seen': 92, 'day': 20832, 'today': 20} opening 1799841600000 packs {'sleepsea': 1800072000000} chest 20832 5 event opening_1799841600000
+=== [06:24:22]   clock now Mon Feb 15 12:00:00 UTC 2027
+  save ahead-after moonstones 479509937317 stars 2469 used {} blessed 0 open [] pass {'season': 2, 'startMs': 1802692801766, 'points': 0, 'free': [], 'bought': True, 'midnight': False, 'midnightTaken': [], 'ahead': 0, 'aheadMidnight': 0, 'seen': 92, 'day': -1, 'today': 0} opening 1799841600000 packs {'sleepsea': 1800072000000} chest 20832 5 event opening_1799841600000
+=== [06:26:53]   clock now Thu Jan 14 12:00:00 UTC 2027
+=== [06:26:55]   clock now Thu Jan 14 12:00:00 UTC 2027
+=== [06:27:23]   process alive
+=== [06:29:28] 6. the Shop
+=== [06:29:39]   ('Shop' not read: tapping 947 2232)
+=== [06:29:39]   'Shop' at 947 2232
+=== [06:30:59] 7. big text and a small screen
+=== [06:31:41]   tapped 'Stay' at 547 1554
+=== [06:31:57]   (no Settings label)
+=== [06:32:04]   tapped 'Night Pass' at 540 1795
+=== [06:32:21] 8. 40 days on, then back
+=== [06:32:31]   clock now Tue Feb 23 12:00:00 UTC 2027
+  save day40 moonstones 479509937317 stars 2264 used {} blessed 0 open [] pass {'season': 2, 'startMs': 1803384002421, 'points': 0, 'free': [], 'bought': False, 'midnight': False, 'midnightTaken': [], 'ahead': 0, 'aheadMidnight': 0, 'seen': 92, 'day': -1, 'today': 0} opening 1799841600000 packs {'sleepsea': 1800072000000, 'stargarden': 1800072000000, 'dunes': 1800072000000} chest 20832 5 event opening_1799841600000
+=== [06:35:23]   clock now Thu Jan 14 12:30:00 UTC 2027
+  save clock-back moonstones 479509937317 stars 2264 used {} blessed 0 open [] pass {'season': 2, 'startMs': 1799929801799, 'points': 0, 'free': [], 'bought': False, 'midnight': False, 'midnightTaken': [], 'ahead': 0, 'aheadMidnight': 0, 'seen': 92, 'day': -1, 'today': 0} opening 1799841600000 packs {'sleepsea': 1800072000000, 'stargarden': 1800072000000, 'dunes': 1800072000000} chest 20832 5 event opening_1799841600000
+=== [06:38:10] summary
+0
