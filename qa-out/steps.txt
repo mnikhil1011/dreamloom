@@ -1,0 +1,45 @@
+=== [08:51:07] API 24
+Performing Streamed Install
+Success
+=== [08:51:52]   clock now Thu Jan 14 12:00:00 UTC 2027
+=== [08:52:08] 12. a new player's first minutes
+=== [08:52:31]   process alive
+=== [08:52:31] 13. Opening Night, from the town's chip
+=== [08:52:31]   clock now Thu Jan 14 12:00:00 UTC 2027
+=== [08:52:32]   clock now Thu Jan 14 12:00:00 UTC 2027
+=== [08:52:59]   process alive
+=== [08:55:07]   ('Opening Night' not read: tapping 680 2004)
+=== [08:55:07]   'Opening Night' at 680 2004
+=== [08:55:36]   tapped 'Stay' at 598 1289
+=== [08:55:38] 14. What's next from the map's telescope, and every pack
+=== [08:55:49]   ('Islands' not read: tapping 964 1843)
+=== [08:55:49]   'Islands' at 964 1843
+=== [08:56:08]   tapped 'Stay' at 598 1289
+=== [08:56:21]   ('Shop' not read: tapping 947 2169)
+=== [08:56:21]   'Shop' at 947 2169
+=== [08:57:34]   ('Dawn' not read: tapping 743 2169)
+=== [08:57:35]   'Dawn' at 743 2169
+  save extras moonstones 479509937317 stars 2264 used {} blessed 0 open [] pass {'season': 1, 'startMs': 1799841600000, 'points': 168, 'free': [], 'bought': False, 'midnight': False, 'midnightTaken': [], 'ahead': 0, 'aheadMidnight': 0, 'seen': 92, 'day': 20832, 'today': 20} opening 1799841600000 packs {'sleepsea': 1800072000000, 'stargarden': 1800072000000, 'dunes': 1800072000000} chest 20832 5 event opening_1799841600000
+=== [08:58:01] 15. the clock 400 days ahead, then right again (#58)
+=== [08:58:01]   clock now Thu Jan 14 12:00:00 UTC 2027
+=== [08:58:03]   clock now Thu Jan 14 12:00:00 UTC 2027
+=== [08:58:29]   process alive
+  save before moonstones 479509937317 stars 2264 used {} blessed 0 open [] pass {'season': 1, 'startMs': 1799928000878, 'points': 0, 'free': [], 'bought': False, 'midnight': False, 'midnightTaken': [], 'ahead': 0, 'aheadMidnight': 0, 'seen': 92, 'day': -1, 'today': 0} opening 1799928000878 packs {'sleepsea': 1800100800878} chest 20832 5 event opening_1799928000878
+=== [09:00:39]   clock now Fri Feb 18 12:00:00 UTC 2028
+  save ahead moonstones 479509937317 stars 2264 used {} blessed 0 open [] pass {'season': 2, 'startMs': 1834488000507, 'points': 0, 'free': [], 'bought': False, 'midnight': False, 'midnightTaken': [], 'ahead': 0, 'aheadMidnight': 0, 'seen': 92, 'day': -1, 'today': 0} opening 1799928000878 packs {'sleepsea': 1800100800878} chest 20832 5 event opening_1799928000878
+=== [09:03:00]   clock now Thu Jan 14 12:20:00 UTC 2027
+  save right moonstones 479509937317 stars 2264 used {} blessed 0 open [] pass {'season': 2, 'startMs': 1799929200348, 'points': 0, 'free': [], 'bought': False, 'midnight': False, 'midnightTaken': [], 'ahead': 0, 'aheadMidnight': 0, 'seen': 92, 'day': -1, 'today': 0} opening 1799928000878 packs {'sleepsea': 1800100800878} chest 20832 5 event opening_1799928000878
+=== [09:05:22] 16. the daily chest after two missed days, then the next day
+=== [09:05:22]   clock now Thu Jan 14 12:00:00 UTC 2027
+=== [09:05:23]   clock now Thu Jan 14 12:00:00 UTC 2027
+=== [09:05:49]   process alive
+=== [09:06:25]   tapped 'Claim ' at 540 1775
+=== [09:06:58]   (no 'Claim ')
+  save chest moonstones 479509937317 stars 2279 used {} blessed 0 open ['dailyChest'] pass {'season': 1, 'startMs': 1799841600000, 'points': 168, 'free': [1], 'bought': True, 'midnight': False, 'midnightTaken': [], 'ahead': 0, 'aheadMidnight': 0, 'seen': 92, 'day': 20832, 'today': 20} opening 1799841600000 packs {'sleepsea': 1800072000000} chest 20832 6 event opening_1799841600000
+=== [09:07:24]   clock now Fri Jan 15 12:00:00 UTC 2027
+=== [09:07:55]   ('Collect' not read: tapping 303 1934)
+=== [09:07:56]   'Collect' at 303 1934
+=== [09:08:04]   'Claim ' at 540 1775
+  save chest-next moonstones 479509937317 stars 2319 used {} blessed 0 open ['dailyChest'] pass {'season': 1, 'startMs': 1799841600000, 'points': 170, 'free': [1], 'bought': True, 'midnight': False, 'midnightTaken': [], 'ahead': 0, 'aheadMidnight': 0, 'seen': 94, 'day': 20833, 'today': 2} opening 1799841600000 packs {'sleepsea': 1800072000000} chest 20833 7 event opening_1799841600000
+=== [09:08:24] summary
+0
