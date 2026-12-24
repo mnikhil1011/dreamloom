@@ -1137,6 +1137,8 @@ void main() {
       final inv = FakeInviteService(online: false);
       final h = Harness(invites: inv);
       await h.start();
+      h.c.tapWell();
+      h.play(const Duration(seconds: 5));
       h.c.tapLoom(0);
       h.play(const Duration(seconds: 2));
       expect(h.game.stats.woven, greaterThan(0));

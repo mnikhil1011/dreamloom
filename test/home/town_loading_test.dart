@@ -47,7 +47,6 @@ void main() {
   testWidgets('no "+1/s" before anything earns by itself', (tester) async {
     final h = AppHarness(save: freshGame());
     await h.pump(tester);
-    String line() => tester.widget<Text>(find.byKey(const Key('income'))).data!;
-    expect(line(), 'Tap to earn');
+    expect(find.byKey(const Key('income')), findsNothing);
   });
 }

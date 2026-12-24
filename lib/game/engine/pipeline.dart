@@ -554,7 +554,12 @@ abstract final class Pipeline {
     if (!wellSt.keeper && wellSt.running) {
       final p = wellSt.progress + dt;
       if (p >= Stations.wellCycleSeconds) {
-        stock = math.min(wCap, stock + wellNow * Stations.wellCycleSeconds);
+        // The very first draw fills the bucket: a tap worth making.
+        final first =
+            s.tutorialStep < GameState.tutorialDone && s.stats.wellDraws <= 1;
+        stock = first
+            ? wCap
+            : math.min(wCap, stock + wellNow * Stations.wellCycleSeconds);
         wellSt = wellSt.copyWith(progress: 0, running: false);
       } else {
         wellSt = wellSt.copyWith(progress: p);

@@ -57,7 +57,7 @@ void main() {
 
     testWidgets('town news shows for six seconds, then waits in the goals, '
         'also after a restart', (tester) async {
-      var h = AppHarness(save: quietGame());
+      var h = AppHarness(save: quietGame().copyWith(dawnCount: 1));
       await h.pump(tester);
       expect(key('murmur'), findsOneWidget);
       await tester.pump(MurmurTicker.showFor);
@@ -112,7 +112,7 @@ void main() {
     }
 
     testWidgets('a sheet that is one long list', (tester) async {
-      final h = AppHarness(save: quietGame());
+      final h = AppHarness(save: quietGame().copyWith(dawnCount: 1));
       await h.pump(tester);
       await closes(
         tester,

@@ -64,7 +64,7 @@ abstract final class TownMap {
   /// first four share the opening view with the well and the Post (1.8).
   static final List<WorldPoint> loomPlots = [
     hex(-1, -1),
-    const WorldPoint(1.3, -2.7),
+    const WorldPoint(1.15, -2.55),
     hex(-1, 2),
     hex(2, 0),
     hex(-2, 1),

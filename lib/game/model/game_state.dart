@@ -911,10 +911,9 @@ class GameState {
     lastDawnMs: nowMs,
     stations: Map.unmodifiable({
       ..._emptyStations,
-      StationId.well: const StationState(
-        level: 1,
-        stock: Stations.wellBaseRate * Stations.wellCapSeconds,
-      ),
+      // Empty: the player's first draw fills the bucket (1.8), so the
+      // first tap shows what the well is for.
+      StationId.well: const StationState(level: 1),
       StationId.looms: const StationState(level: 1),
     }),
     unlocked: const {'well', 'loom'},

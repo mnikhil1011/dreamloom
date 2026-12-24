@@ -97,7 +97,7 @@ void main() {
   });
 
   testWidgets('the flow strip', (tester) async {
-    final g = playedFor(const Duration(minutes: 4));
+    final g = playedFor(const Duration(minutes: 60));
     final h = await _open(tester, g);
     expect(find.byKey(const Key('flow-strip')), findsOneWidget);
     await h.settle(tester);
@@ -110,7 +110,7 @@ void main() {
     final w = _world(tester);
     w.tierUp('well', StationId.well, 2);
     await h.settle(tester, frames: 8);
-    expect(find.textContaining('Stone Well, x2 moonlight'), findsOneWidget);
+    expect(w.popTexts, contains('x2 moonlight!'));
     await capture(tester, _screen, 'tier_up');
   });
 

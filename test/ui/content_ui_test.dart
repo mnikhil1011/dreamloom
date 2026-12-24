@@ -655,7 +655,7 @@ void main() {
 
   group('Morning Murmur', () {
     testWidgets('shows the headline of the moment', (tester) async {
-      final h = AppHarness(save: quietGame());
+      final h = AppHarness(save: quietGame().copyWith(dawnCount: 1));
       await h.pump(tester);
       expect(key('murmur'), findsOneWidget);
       expect(find.text(Engine.murmur(h.game, h.c.now)), findsOneWidget);
@@ -665,7 +665,7 @@ void main() {
       tester,
     ) async {
       reducedMotion(tester);
-      final h = AppHarness(save: quietGame());
+      final h = AppHarness(save: quietGame().copyWith(dawnCount: 1));
       await h.pump(tester);
       final first = Engine.murmur(h.game, h.c.now);
       var t = h.c.now;

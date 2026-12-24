@@ -36,7 +36,7 @@ void main() {
     final text = tester.renderObject<RenderParagraph>(
       find.descendant(
         of: find.byKey(const Key('luma-wait')),
-        matching: find.textContaining('Helpers are coming'),
+        matching: find.textContaining('hire your first helper'),
       ),
     );
     final style = text.text.style!;

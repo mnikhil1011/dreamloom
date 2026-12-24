@@ -39,7 +39,9 @@ void main() {
   });
 
   testWidgets('it glows for a new currency until it is opened', (tester) async {
-    final h = AppHarness(save: quietGame().copyWith(moonstones: 3));
+    final h = AppHarness(
+      save: quietGame().copyWith(moonstones: 3, dawnCount: 1),
+    );
     await h.pump(tester);
     final ring = find.descendant(
       of: key('guide-button'),

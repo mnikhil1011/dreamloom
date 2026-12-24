@@ -140,7 +140,11 @@ class LumaGuideState extends ConsumerState<LumaGuide> {
   /// Steps 3 and 4 wait until the player can afford them: the map stays
   /// free to play meanwhile.
   static bool _canDo(GameState g, int step) => switch (step) {
-    2 => Pipeline.postOpen(g),
+    // Not before there is something to spin, or to send.
+    1 => !(g.well.running && g.well.stock <= 0),
+    2 =>
+      Pipeline.postOpen(g) &&
+          (g.porch > 0 || g.post.running || !g.looms.any((l) => l.running)),
     3 =>
       StationRules.canBuyLevel(g, StationId.well) ||
           StationRules.canBuyLevel(g, StationId.post) ||
@@ -589,6 +593,16 @@ class _WaitChip extends ConsumerWidget {
     final next = Engine.nextUnlock(g);
     // What to do now, how far it is, and what it brings.
     final (String text, double share, String picture) = switch (step) {
+      1 => (
+        'Drawing moonlight…',
+        g.well.progress / Stations.wellCycleSeconds,
+        'props/${Goods.moon}',
+      ),
+      2 when Pipeline.postOpen(g) => (
+        'Spinning a dream…',
+        g.looms[0].progress,
+        'props/${Goods.dream}',
+      ),
       2 => (
         'Spin more dreams: the Dream Post is coming!',
         next?.def.id == 'post' ? next!.fraction : 1.0,

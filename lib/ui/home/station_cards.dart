@@ -281,9 +281,9 @@ class StationCard extends ConsumerWidget {
         ],
       ),
       const SizedBox(height: 8),
-      GuideTarget(
-        kind: 'upgrade',
-        child: Center(
+      Center(
+        child: GuideTarget(
+          kind: 'upgrade',
           child: BuyButton(
             key: const Key('card-up-x1'),
             minWidth: 220,

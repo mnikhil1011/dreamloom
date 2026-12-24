@@ -881,6 +881,14 @@ The first two builds of 1.5 killed the Android 11 to 17 emulators seconds after 
 - **Practice clans have as many members as their line says**, and their chests hold what the members brought.
 - **The practice note stands on the Friends page only.**
 
+### Easy to understand (1.8)
+- **Everyone's work is visible.** Keepers, helpers and carriers walk rounds and hold what they make over their heads; it is dropped where it goes next. Piles by the well and the Post show stock, a small sign shows what a building makes.
+- **Nothing shows before it is of use** (`lib/ui/home/calm.dart`): the first minutes have the town, dreamlight and Luma. Upgrades and Keepers come after her five steps, Dawn, the Shop, news and stock numbers with the Loomworks. Anyone past a Dawn has everything.
+- **Looms 1 to 4, the well and the Post fit the opening view**, on a 360 x 640 phone too. Looms moved for that; saves are not affected.
+- **A new game starts with an empty bucket and the first draw fills it**, so the first tap shows what the well is for. Skipping the tutorial fills it too.
+- **Luma says one short line a step**, and the first cards show pictures (pail, arrow, dream), one Upgrade and one Hire.
+- **One text at a time over a place**, and "x2 moonlight!" over the building replaces the big tier-up banner.
+
 ### QA's suggestions from the 1.6.5 playtest (1.6.7)
 - **The map's own buttons (goal chip, Goals, Islands, Games) end 80 dp above the dock** once the tutorial is over (no offer comes before), so where an offer's buttons were there is only the map. They don't jump when an offer comes or goes.
 - **"Not now" is an outline**, as big as the yellow button beside it.

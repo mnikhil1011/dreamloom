@@ -115,7 +115,7 @@ void main() {
     // Step 1: the Moon Well.
     expect(guide.playing, 'tut-0');
     expect(_hole(tester)!.contains(_onScreen(tester, h, 'well')), isTrue);
-    await h.followLuma(tester);
+    await h.followLuma(tester, taps: 2);
     expect(h.game.tutorialStep, 1);
     // Step 2: the loom, once the bucket is up (the well until then).
     expect(guide.playing, startsWith('tut-1'));

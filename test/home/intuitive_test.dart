@@ -8,6 +8,8 @@ import 'package:dreamloom/ui/world/crew.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 
+import 'package:dreamloom/core/clock.dart';
+
 import '../helpers/app_harness.dart';
 import 'home_test_utils.dart';
 
@@ -172,5 +174,28 @@ void main() {
     await tester.pump();
     expect(h.game.looms[0].level, greaterThan(1));
     expect(h.game.station(StationId.well).level, 1);
+  });
+
+  test('the first draw fills the empty bucket; later ones add to it', () {
+    var g = _fresh();
+    expect(g.well.stock, 0);
+    GameState draw(GameState s) {
+      var t = appStart;
+      var n = Engine.tapWell(s, t);
+      for (var i = 0; i < 100; i++) {
+        t = t.add(const Duration(milliseconds: 100));
+        n = Engine.tick(n, 0.1, t, FixedRandomSource(0.5));
+      }
+      return n;
+    }
+
+    g = draw(g);
+    expect(g.well.stock, Pipeline.wellCap(g));
+    final low = draw(g.withStation(StationId.well, g.well.copyWith(stock: 0)));
+    expect(low.well.stock, greaterThan(0));
+    expect(low.well.stock, lessThan(Pipeline.wellCap(g)));
+    // Whoever skips the tutorial has the full bucket at once.
+    final skipped = Engine.skipTutorial(_fresh(), appStart);
+    expect(skipped.well.stock, Pipeline.wellCap(skipped));
   });
 }

@@ -390,22 +390,24 @@ void main() {
       }
     });
 
-    testWidgets('Luma explains moonlight the first time it is earned', (
+    testWidgets('Luma explains a new resource, not the ones the town shows', (
       tester,
     ) async {
       final g = quietGame();
       final h = AppHarness(
         save: g.copyWith(
-          hintsSeen: {...g.hintsSeen}..remove(Resource.moonlight.hint),
+          stars: 5,
+          hintsSeen: {...g.hintsSeen}
+            ..remove(Resource.moonlight.hint)
+            ..remove(Resource.stars.hint),
         ),
       );
       await h.pump(tester);
-      expect(h.game.hintsSeen, isNot(contains(Resource.moonlight.hint)));
       await h.tapMap(tester, 'well');
       await h.play(tester, const Duration(seconds: 5));
       expect(h.game.well.stock, greaterThan(0));
-      expect(h.game.hintsSeen, contains(Resource.moonlight.hint));
-      expect(find.textContaining('Luma:'), findsOneWidget);
+      expect(h.game.hintsSeen, contains(Resource.stars.hint));
+      expect(h.game.hintsSeen, isNot(contains(Resource.moonlight.hint)));
     });
 
     testWidgets('the cards say what they take and make', (tester) async {
@@ -499,7 +501,7 @@ void main() {
       }
     });
 
-    testWidgets('a tier-up plays its show and Luma says it once', (
+    testWidgets('a tier-up says what it brings, over the building', (
       tester,
     ) async {
       final g = quietGame();
@@ -512,10 +514,8 @@ void main() {
       );
       await tester.pump();
       await tester.pump(const Duration(milliseconds: 100));
-      expect(find.byKey(const Key('tier-up')), findsOneWidget);
-      expect(find.textContaining('Stone Well, x2 moonlight'), findsOneWidget);
-      await h.play(tester, const Duration(seconds: 8));
-      expect(h.game.hintsSeen, contains('tier_up'));
+      expect(_w(tester).popTexts, contains('x2 moonlight!'));
+      expect(find.byKey(const Key('tier-up')), findsNothing);
     });
   });
 

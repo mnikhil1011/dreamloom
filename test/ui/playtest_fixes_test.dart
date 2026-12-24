@@ -161,7 +161,12 @@ void main() {
 
   group('bold text', () {
     testWidgets('makes the game font heavier', (tester) async {
-      final h = AppHarness(save: quietGame());
+      final h = AppHarness(
+        save: quietGame().withLoom(
+          0,
+          const LoomState(level: 5, hasHelper: true),
+        ),
+      );
       await h.pump(tester, boldText: true);
       expect(BoldText.on, isTrue);
       final style = tester.widget<Text>(find.byKey(const Key('income'))).style!;
@@ -171,7 +176,12 @@ void main() {
     });
 
     testWidgets('normal weight without it', (tester) async {
-      final h = AppHarness(save: quietGame());
+      final h = AppHarness(
+        save: quietGame().withLoom(
+          0,
+          const LoomState(level: 5, hasHelper: true),
+        ),
+      );
       await h.pump(tester);
       expect(BoldText.on, isFalse);
       final style = tester.widget<Text>(find.byKey(const Key('income'))).style!;

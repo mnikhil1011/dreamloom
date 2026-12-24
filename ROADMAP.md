@@ -47,7 +47,7 @@ main ──●──●──●──●──●──●──●──●─
 |---|---|---|
 | **1.6** | Everything built so far: the town, three islands, the Night Pass, the optional ad offers | closed test, 12 or more testers for 14 days in a row |
 | **1.7** | Social features | closed test |
-| **1.8** | Co-op events | open test |
+| **1.8** | Easy to understand: the town shows how it works | open test |
 | **1.9** | What the open test asks for, no new systems | public launch |
 
 ### 1.6: closed test
@@ -68,10 +68,12 @@ and review, account deletion, notifications. It needs the server
 Left for later: chat rooms by language, a "family friendly" mark on clans,
 one phone counting once for invites, Play Games accounts.
 
-### 1.8: co-op events and the open test
-- Events that friends reach together, on the festival calendar that exists.
-- The open test starts with this version; store texts and pictures are
-  ready in `store/`.
+### 1.8: easy to understand, and the open test
+
+The only focus (Nikhil, after playing): a new player understands the game by
+looking at it. Keepers carry what they make, the first four looms, the well
+and the Post share one screen, and buttons come when they are of use.
+Co-op events, planned here before, wait for a later version.
 
 ### 1.9: public launch
 - Staged: 20%, then 100% after 2 to 3 quiet days.

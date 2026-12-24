@@ -15,7 +15,9 @@ void main() {
     (2, 'Wind Lift'),
   ]) {
     testWidgets('the post is the $name everywhere', (tester) async {
-      final h = AppHarness(save: quietGame().copyWith(town: town));
+      final h = AppHarness(
+        save: quietGame().copyWith(town: town, dawnCount: 1),
+      );
       await h.pump(tester);
       expect(stationName(h.game, const StationRef(StationId.post)), name);
       expect(

@@ -1421,7 +1421,14 @@ abstract final class Engine {
   static GameState skipTutorial(GameState s, DateTime now) {
     if (s.tutorialStep >= GameState.tutorialDone) return s;
     return _finishTutorialIfDone(
-      s.copyWith(tutorialStep: GameState.tutorialDone),
+      // Skipped before the first draw: the bucket that draw fills.
+      (s.stats.wellDraws == 0 && s.well.stock <= 0
+              ? s.withStation(
+                  StationId.well,
+                  s.well.copyWith(stock: Pipeline.wellCap(s)),
+                )
+              : s)
+          .copyWith(tutorialStep: GameState.tutorialDone),
       now,
     );
   }

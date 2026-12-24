@@ -278,7 +278,7 @@ class WorldHomeState extends ConsumerState<WorldHome>
       final plot = TownMap.loomPlots[i];
       if (l1.perfect && !l0.perfect) {
         pop(
-          'Perfect! +20%',
+          'Perfect! +20% dreams',
           WorldPoint(plot.x, plot.z, 2.3),
           color: Palette.moonGold,
         );
@@ -490,6 +490,9 @@ class WorldHomeState extends ConsumerState<WorldHome>
     );
   }
 
+  /// What floats over the town right now (tests).
+  Iterable<String> get popTexts => _pops.map((p) => p.text);
+
   /// Floats [text] up from [at]. One at a time over each place: a new one
   /// takes the old one's room, so they never pile up unreadably (1.8).
   void pop(
@@ -499,6 +502,13 @@ class WorldHomeState extends ConsumerState<WorldHome>
     bool big = false,
     bool toCounter = false,
   }) {
+    // Big news keeps its place a moment: "Level up!" doesn't hide "x2".
+    if (!big &&
+        _pops.any(
+          (p) => p.big && _now - p.born < 1.2 && p.at.distanceTo(at) < 0.9,
+        )) {
+      return;
+    }
     _pops
       ..removeWhere((p) => p.at.distanceTo(at) < 0.9)
       ..add(_Pop(text, at, color, _now, big: big, toCounter: toCounter));

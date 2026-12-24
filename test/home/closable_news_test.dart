@@ -14,7 +14,7 @@ void main() {
 
   testWidgets('the town news closes, stays closed, and Settings brings it '
       'back', (tester) async {
-    var h = AppHarness(save: quietGame());
+    var h = AppHarness(save: quietGame().copyWith(dawnCount: 1));
     await h.pump(tester);
     expect(tester.getSize(closeOf('murmur')).shortestSide, 48);
     await tester.tap(closeOf('murmur'));
@@ -37,7 +37,7 @@ void main() {
   });
 
   testWidgets('a swipe closes the town news', (tester) async {
-    final h = AppHarness(save: quietGame());
+    final h = AppHarness(save: quietGame().copyWith(dawnCount: 1));
     await h.pump(tester);
     await tester.fling(key('murmur'), const Offset(-300, 0), 1500);
     await h.settle(tester, frames: 20);
