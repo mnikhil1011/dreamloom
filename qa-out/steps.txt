@@ -1,0 +1,33 @@
+=== [05:38:50] API 30
+Performing Streamed Install
+Success
+=== [05:39:36]   clock now Thu Jan 14 12:00:00 UTC 2027
+=== [05:39:52] 12. a new player's first minutes
+=== [05:40:53]   process alive
+=== [05:40:53] 13. Opening Night, from the town's chip
+=== [05:40:54]   clock now Thu Jan 14 12:00:00 UTC 2027
+=== [05:40:56]   clock now Thu Jan 14 12:00:00 UTC 2027
+=== [05:41:22]   process alive
+=== [05:46:13]   ('Opening Night' not read: tapping 680 2004)
+=== [05:46:16]   'Opening Night' at 680 2004
+=== [05:47:19]   tapped 'Stay' at 598 1289
+=== [05:47:34]   tapped 'Stay' at 598 1289
+=== [05:47:48]   tapped 'Stay' at 598 1289
+=== [05:47:53] 14. What's next from the map's telescope, and every pack
+=== [05:47:58]   ('Islands' not read: tapping 964 1843)
+=== [05:48:00]   'Islands' at 964 1843
+=== [05:49:19]   tapped 'Stay' at 598 1289
+=== [05:49:35]   tapped 'Stay' at 598 1289
+=== [05:49:48]   tapped 'Stay' at 598 1289
+=== [05:50:03]   tapped 'Stay' at 598 1289
+=== [05:50:12]   ('Shop' not read: tapping 947 2169)
+=== [05:50:14]   'Shop' at 947 2169
+=== [05:54:13]   ('Dawn' not read: tapping 743 2169)
+=== [05:54:15]   'Dawn' at 743 2169
+  save extras moonstones 479509937317 stars 2264 used {} blessed 0 open [] pass {'season': 1, 'startMs': 1799841600000, 'points': 168, 'free': [1], 'paid': [], 'bought': False, 'seen': 92, 'day': 20832, 'today': 20} opening 1799841600000 packs {'sleepsea': 1800072000000, 'stargarden': 1800072000000, 'dunes': 1800072000000} chest 20832 5 event opening_1799841600000
+=== [05:54:56] 15. the clock 400 days ahead, then right again (#58)
+=== [05:54:56]   clock now Thu Jan 14 12:00:00 UTC 2027
+=== [05:54:58]   clock now Thu Jan 14 12:00:00 UTC 2027
+=== [05:55:24]   process alive
+  save before moonstones 479509937317 stars 2264 used {} blessed 0 open [] pass {'season': 1, 'startMs': 1799928001188, 'points': 0, 'free': [], 'paid': [], 'bought': False, 'seen': 92, 'day': -1, 'today': 0} opening 1799928001188 packs {'sleepsea': 1800100801188} chest 20832 5 event opening_1799928001188
+=== [05:59:23]   clock now Fri Feb 18 12:00:00 UTC 2028
