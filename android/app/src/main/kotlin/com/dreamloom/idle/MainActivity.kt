@@ -99,7 +99,7 @@ class MainActivity : FlutterActivity() {
 
     /** Play's review window. Play decides whether it shows; the answer is
      * the same either way. */
-    private fun askForReview(result: MethodChannel.Result) {
+    private fun askForReview(result: OnceResult) {
         try {
             val manager = ReviewManagerFactory.create(this)
             manager.requestReviewFlow().addOnCompleteListener { asked ->
