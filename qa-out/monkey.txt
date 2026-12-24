@@ -1,0 +1,105 @@
+  bash arg: -p
+  bash arg: com.dreamloom.idle
+  bash arg: --pct-touch
+  bash arg: 85
+  bash arg: --pct-motion
+  bash arg: 15
+  bash arg: --throttle
+  bash arg: 40
+  bash arg: -s
+  bash arg: 23
+  bash arg: 5000
+args: [-p, com.dreamloom.idle, --pct-touch, 85, --pct-motion, 15, --throttle, 40, -s, 23, 5000]
+ arg: "-p"
+ arg: "com.dreamloom.idle"
+ arg: "--pct-touch"
+ arg: "85"
+ arg: "--pct-motion"
+ arg: "15"
+ arg: "--throttle"
+ arg: "40"
+ arg: "-s"
+ arg: "23"
+ arg: "5000"
+data="com.dreamloom.idle"
+arg="--pct-touch" mCurArgData="null" mNextArg=3 argwas="--pct-touch" nextarg="85"
+data="85"
+arg="--pct-motion" mCurArgData="null" mNextArg=5 argwas="--pct-motion" nextarg="15"
+data="15"
+arg="--throttle" mCurArgData="null" mNextArg=7 argwas="--throttle" nextarg="40"
+data="40"
+data="23"
+    // Injection Failed
+    // Injection Failed
+    // Injection Failed
+    // Injection Failed
+    // Injection Failed
+    // Injection Failed
+// NOT RESPONDING: com.android.systemui (pid 11902)
+ANR in com.android.systemui
+PID: 837
+Reason: Input dispatching timed out ([Gesture Monitor] edge-swipe (server) is not responding. Waited 5000ms for MotionEvent(deviceId=-1, eventTime=831047000000, source=TOUCHSCREEN, displayId=0, action=DOWN, actionButton=0x00000000, flags=0x00000000, metaState=0x00000000, buttonState=0x00000000, classification=NONE, edgeFlags=0x00000000, xPrecision=1.0, yPrecision=1.0, xCursorPosition=nan, yCursorPosition=nan, pointers=[0: (1025.0, 1092.0)]), policyFlags=0x6b000000)
+ErrorId: 401fa42b-2a9f-4171-bebf-92e6e40045aa
+Frozen: false
+Load: 21.8 / 16.66 / 11.18
+----- Output from /proc/pressure/memory -----
+some avg10=6.95 avg60=6.95 avg300=4.28 total=48453422
+full avg10=0.00 avg60=0.00 avg300=0.00 total=2033525
+----- End output from /proc/pressure/memory -----
+----- Output from /proc/pressure/cpu -----
+some avg10=88.35 avg60=83.91 avg300=75.78 total=686626016
+full avg10=0.00 avg60=0.00 avg300=0.00 total=0
+----- End output from /proc/pressure/cpu -----
+----- Output from /proc/pressure/io -----
+some avg10=28.60 avg60=16.09 avg300=10.08 total=103824328
+full avg10=0.00 avg60=0.00 avg300=0.00 total=738226
+----- End output from /proc/pressure/io -----
+
+CPU usage from 39ms to 20821ms later (2027-01-14 12:12:04.785 to 2027-01-14 12:12:25.567):
+  36% 9977/com.dreamloom.idle: 5.6% user + 30% kernel / faults: 18961 minor 5 major
+  29% 387/android.hardware.graphics.composer3-service.ranchu: 0.1% user + 29% kernel
+  16% 11092/com.google.android.apps.messaging: 11% user + 4.3% kernel / faults: 105642 minor
+  12% 399/surfaceflinger: 0.6% user + 11% kernel / faults: 1324 minor 46 major
+  5.5% 467/mediaserver: 3.3% user + 2.2% kernel / faults: 1251 minor 6 major
+  5.4% 519/system_server: 3% user + 2.3% kernel / faults: 6873 minor 452 major
+  4.8% 11716/com.google.android.webview:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:2: 4% user + 0.7% kernel / faults: 21287 minor
+  3.8% 480/media.swcodec: 2.5% user + 1.3% kernel / faults: 186 minor 3 major
+  3.7% 344/android.hardware.graphics.allocator@3.0-service.ranchu: 0% user + 3.7% kernel
+  3.5% 346/android.hardware.media.c2@1.0-service-goldfish: 0.4% user + 3% kernel / faults: 25 minor
+99% TOTAL: 31% user + 66% kernel + 0.1% iowait + 2.2% softirq
+CPU usage from 79ms to 681ms later (2027-01-14 12:12:04.825 to 2027-01-14 12:12:05.428):
+  80% 9977/com.dreamloom.idle: 6.4% user + 73% kernel / faults: 1325 minor
+    57% 10034/1.raster: 0% user + 57% kernel
+    6.4% 10035/1.io: 0% user + 6.4% kernel
+    3.2% 9977/.dreamloom.idle: 0% user + 3.2% kernel
+    3.2% 11705/AdWorker(Defaul: 3.2% user + 0% kernel
+  14% 519/system_server: 7.3% user + 7.3% kernel / faults: 1105 minor 3 major
+    9.2% 11751/AnrAuxiliaryTas: 1.8% user + 7.3% kernel
+    5.5% 536/android.fg: 3.6% user + 1.8% kernel
+    1.8% 619/InputDispatcher: 0% user + 1.8% kernel
+  27% 11092/com.google.android.apps.messaging: 17% user + 10% kernel / faults: 850 minor
+    17% 11401/Blocking Thread: 10% user + 6.8% kernel
+    10% 11113/HeapTaskDaemon: 10% user + 0% kernel
+  7.4% 467/mediaserver: 5.5% user + 1.8% kernel / faults: 2 minor
+    1.8% 10250/NPDecoder-CL: 0% user + 1.8% kernel
+    1.8% 10259/NPDecoder-CL: 1.8% user + 0% kernel
+    1.8% 10268/NPDecoder-CL: 1.8% user + 0% kernel
+    1.8% 10272/NPDecoder-CL: 0% user + 1.8% kernel
+  7.5% 837/com.android.systemui: 5.6% user + 1.8% kernel / faults: 250 minor 33 major
+    7.5% 11674/HeapDumpThread: 5.6% user + 1.8% kernel
+  3.4% 188/jbd2/dm-40-8: 0% user + 3.4% kernel
+  3.6% 395/audioserver: 1.8% user + 1.8% kernel
+    3.6% 499/AudioOut_D: 1.8% user + 1.8% kernel
+  3.6% 480/media.swcodec: 1.8% user + 1.8% kernel / faults: 10 minor
+    1.8% 10253/.vorbis.decoder: 1.8% user + 0% kernel
+    1.8% 10260/.vorbis.decoder: 1.8% user + 0% kernel
+  1.6% 10/kworker/u4:1-ext4-rsv-conversion: 0% user + 1.6% kernel
+  1.6% 14/rcu_preempt: 0% user + 1.6% kernel
+  1.6% 23/ksoftirqd/1: 0% user + 1.6% kernel
+  1.7% 132/logd: 0% user + 1.7% kernel / faults: 3 minor
+  1.8% 457/logcat: 0% user + 1.8% kernel
+  2.8% 1810/com.google.android.googlequicksearchbox:search: 0% user + 2.8% kernel / faults: 335 minor
+  3.1% 8085/kworker/0:2H-kblockd: 0% user + 3.1% kernel
+100% TOTAL: 33% user + 62% kernel + 3.9% softirq
+
+procrank:
