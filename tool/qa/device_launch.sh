@@ -130,6 +130,22 @@ log "K4. add by code: wrong, own, right"
 for code in NOPE99 DREAM-ME42 DREAM-BRAM; do social Friends; find_scroll "Add a friend"; tap "Add a friend"; sleep 1; [ $code = NOPE99 ] && shot add; edit; type_in $code; nokb; tap "Add" --exact; shot code-$code; done
 log "K5. switches, delete the account, start anew"
 home; gear; find_scroll "Friends and chat"; tap "Friends and chat"; sleep 1; shot safety; tap "Delete my account"; sleep 1; shot delete; tap "Delete" --exact; sleep 2; shot deleted; home; at "Friends" 770 1711; sleep 1; shot gone; vals gone; home; at "Friends" 770 1711; tap "Start anew"; sleep 2; shot anew; vals anew
+elif [ "$PART" = new ]; then
+log "N1. nightcaps"
+start launch_extras; at "Friends" 770 1711; shot faces; tap "Oru the Owl"; sleep 1; shot face; home; at "Keepers" 540 2232; sleep 1; shot keepers; scroll; shot keepers-2
+log "N2. the invite steps, text 1, 1.3 and 2"
+for f in 1.0 1.3 2.0; do adb shell settings put system font_scale $f; sleep 4; home; at "Town" 130 2232; at "Friends" 770 1711; find_scroll "Invite a friend"; shot invite-$f; adb shell input swipe $((W/2)) $((H*50/100)) $((W/2)) $((H*70/100)) 500; sleep 1; shot invite-$f-up; done; adb shell settings put system font_scale 1.0; sleep 4
+log "N3. clans"
+social Clan; shot clans; tap "Join one now"; sleep 2; shot clan; dump; cp "$OUT/cur.xml" "$OUT/clan.xml"; tap "Open!"; sleep 2; shot chest-open; for i in 1 2 3 4; do scroll; shot clan-$i; done; tab Friends; sleep 1; shot dots
+log "N4. why a line is stopped"
+enter room; rules 2000
+i=0; for l in "me@home" "call%s98765%s43210" "www.dream.com" "Sweet%sdreams" "Sweet%sdreams"; do i=$((i+1)); home; social Chat; tap "Everyone"; sleep 1; edit; type_in "$l"; tap "Send" --exact; shot said-$i; nokb; done; alive
+log "N5. the league reminder"
+[ "$SDK" -ge 33 ] && adb shell pm grant $PKG android.permission.POST_NOTIFICATIONS
+start launch_league; social League; shot league-0; home; jour; tap "Missions"; sleep 1; shot missions; tap "Claim"; sleep 2; shot claimed; social League; sleep 2; shot league-1
+adb shell input keyevent KEYCODE_HOME; sleep 8; adb shell dumpsys alarm | grep -A6 "$PKG" | grep -E "when=|origWhen|tag=" | head -12 | tee -a "$OUT/steps.txt"
+clock 011707592027.00; sleep 5; log "  before 8: [$(notes)]"; clock 011709152027.00; sleep 40; log "  after 9: [$(notes)]"; adb shell cmd statusbar expand-notifications; sleep 3; shot notice; adb shell cmd statusbar collapse
+clock 011714002027.00; launch 8; answer; alive; sleep 2; log "  back in the game: [$(notes)]"; shot back
 elif [ "$PART" = pics ]; then
 log "P1. pictures in 1.6.5"; pics old
 adb shell am force-stop $PKG; adb install -r "$APK" | tee -a "$OUT/steps.txt"; sleep 20
@@ -182,7 +198,7 @@ log "R1. big text and a small screen"
 start launch_extras; adb shell settings put system font_scale 2.0; sleep 5
 for t in Friends League Clan Chat; do home; at "Friends" 770 1711; tab "$t"; sleep 2; shot font2-$t; done
 adb shell settings put system font_scale 1.0; adb shell wm size 720x1280; adb shell wm density 320; W=720; H=1280; sleep 5; adb shell am force-stop $PKG; launch 15; answer
-for t in Friends League Clan Chat; do home; at "Friends" 726 1740; tab "$t"; sleep 2; shot small-$t; done
+for t in Friends League Clan Chat; do home; at "Friends" 726 1462; tab "$t"; sleep 2; shot small-$t; done
 adb shell wm size reset; adb shell wm density reset; W=${size%x*}; H=${size#*x}; sleep 4
 log "R2. no network"
 adb shell am force-stop $PKG; plane 1; launch 15; answer; at "Friends" 770 1711; sleep 2; shot plane; plane 0
