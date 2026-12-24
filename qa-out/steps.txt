@@ -1,0 +1,35 @@
+=== [06:05:27] API 24
+Performing Streamed Install
+Success
+=== [06:06:03]   clock now Thu Jan 14 12:00:00 UTC 2027
+=== [06:06:19] 1. a Dawn blessing with no network
+=== [06:06:20]   clock now Thu Jan 14 12:00:00 UTC 2027
+=== [06:06:21]   clock now Thu Jan 14 12:00:00 UTC 2027
+=== [06:06:47]   process alive
+=== [06:08:56]   ('Watch ad' not read: tapping 792 1962)
+=== [06:08:56]   'Watch ad' at 792 1962
+=== [06:09:22]   process alive
+  save offline moonstones 479509937317 stars 2264 used {} blessed 0 open ['dawnBlessing'] pass {'season': 1, 'startMs': 1799841600000, 'points': 168, 'free': [1], 'bought': True, 'midnight': False, 'midnightTaken': [], 'ahead': 0, 'aheadMidnight': 0, 'seen': 92, 'day': 20832, 'today': 20} opening 1799841600000 packs {'sleepsea': 1800072000000} chest 20832 5 event opening_1799841600000
+=== [06:09:51] 2. the same with a network: a test ad
+=== [06:09:51]   clock now Thu Jan 14 12:00:00 UTC 2027
+=== [06:09:52]   clock now Thu Jan 14 12:00:00 UTC 2027
+=== [06:10:19]   process alive
+=== [06:12:27]   ('Watch ad' not read: tapping 792 1962)
+=== [06:12:27]   'Watch ad' at 792 1962
+=== [06:13:19]   tapped 'Close' at 1018 62
+=== [06:13:35]   process alive
+  save online moonstones 479509937329 stars 2264 used {'dawnBlessing': 1} blessed 12 open [] pass {'season': 1, 'startMs': 1799841600000, 'points': 168, 'free': [1], 'bought': True, 'midnight': False, 'midnightTaken': [], 'ahead': 0, 'aheadMidnight': 0, 'seen': 92, 'day': 20832, 'today': 20} opening 1799841600000 packs {'sleepsea': 1800072000000} chest 20832 5 event opening_1799841600000
+=== [06:13:48] 3. Remove ads: six quick taps are paid once
+=== [06:13:48]   clock now Thu Jan 14 12:00:00 UTC 2027
+=== [06:13:49]   clock now Thu Jan 14 12:00:00 UTC 2027
+=== [06:14:16]   process alive
+  save noads moonstones 479509937329 stars 2264 used {'dawnBlessing': 1} blessed 12 open [] pass {'season': 1, 'startMs': 1799841600000, 'points': 168, 'free': [1], 'bought': True, 'midnight': False, 'midnightTaken': [], 'ahead': 0, 'aheadMidnight': 0, 'seen': 92, 'day': 20832, 'today': 20} opening 1799841600000 packs {'sleepsea': 1800072000000} chest 20832 5 event opening_1799841600000
+=== [06:16:43] 4. Not now
+=== [06:16:43]   clock now Thu Jan 14 12:00:00 UTC 2027
+=== [06:16:44]   clock now Thu Jan 14 12:00:00 UTC 2027
+=== [06:17:11]   process alive
+=== [06:19:08]   ('Not now' not read: tapping 288 1962)
+=== [06:19:08]   'Not now' at 288 1962
+  save not-now moonstones 479509937317 stars 2264 used {} blessed 0 open [] pass {'season': 1, 'startMs': 1799841600000, 'points': 168, 'free': [1], 'bought': True, 'midnight': False, 'midnightTaken': [], 'ahead': 0, 'aheadMidnight': 0, 'seen': 92, 'day': 20832, 'today': 20} opening 1799841600000 packs {'sleepsea': 1800072000000} chest 20832 5 event opening_1799841600000
+=== [06:19:37] summary
+0
