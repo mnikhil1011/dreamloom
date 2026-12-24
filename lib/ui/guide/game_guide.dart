@@ -7,6 +7,7 @@ import '../../config/islands.dart';
 
 import '../../core/number_format.dart';
 import '../../game/model/game_state.dart';
+import '../home/calm.dart';
 import '../home/resources.dart';
 import '../widgets/common.dart';
 import '../widgets/pulse.dart';
@@ -24,8 +25,7 @@ class GuideButton extends ConsumerWidget {
   final GuidePage page;
 
   /// Currencies the player has but the button hasn't glowed for yet.
-  static Iterable<Resource> fresh(GameState g) =>
-      g.tutorialStep < GameState.tutorialDone
+  static Iterable<Resource> fresh(GameState g) => !Calm.news(g)
       ? const []
       : Resource.values.where(
           (r) => r.earned(g) && !g.hintsSeen.contains(r.glowHint),

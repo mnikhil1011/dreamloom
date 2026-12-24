@@ -661,31 +661,8 @@ class WorldPainter extends CustomPainter {
           );
         }
       case StationFxKind.post:
-        // Letters flying out of the slot towards the houses.
-        for (var i = 0; i < 3; i++) {
-          final k = (t * 0.6 + i / 3) % 1;
-          final side = i.isEven ? 1 : -1;
-          final p = Offset(
-            at.dx + side * r.width * 0.5 * k,
-            at.dy - r.height * 0.55 - math.sin(k * math.pi) * 40,
-          );
-          final env = Rect.fromCenter(center: p, width: 12, height: 8);
-          final a = 1 - k * k;
-          canvas.drawRect(
-            env,
-            Paint()..color = const Color(0xFFFFF4D6).withValues(alpha: a),
-          );
-          canvas.drawPath(
-            Path()
-              ..moveTo(env.left, env.top)
-              ..lineTo(env.center.dx, env.center.dy + 1)
-              ..lineTo(env.right, env.top),
-            Paint()
-              ..style = PaintingStyle.stroke
-              ..strokeWidth = 1
-              ..color = const Color(0xFFB0640A).withValues(alpha: a),
-          );
-        }
+        // The carriers take the letters out (1.8).
+        break;
     }
   }
 

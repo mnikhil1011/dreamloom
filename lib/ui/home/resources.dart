@@ -316,6 +316,12 @@ enum Resource {
 /// The first resource earned that Luma has not explained yet.
 Resource? resourceToExplain(GameState g) {
   for (final r in Resource.town) {
+    // The first three are the tutorial itself, seen with one's own eyes.
+    if (r == Resource.moonlight ||
+        r == Resource.dreams ||
+        r == Resource.dreamlight) {
+      continue;
+    }
     if (r.earned(g) && !g.hintsSeen.contains(r.hint)) return r;
   }
   return null;

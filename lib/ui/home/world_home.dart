@@ -353,21 +353,20 @@ class WorldHomeState extends ConsumerState<WorldHome>
   final _showTimers = <Timer>[];
 
   /// The tier-up show (1.4), about 2 s: scaffolding and dust, the new
-  /// look pops in with a bounce and sparkles, a banner names it and its
-  /// x2, and the camera leans in a little. Luma explains the first one.
+  /// look pops in with a bounce and sparkles, its x2 floats over it, and the
+  /// camera leans in a little.
   void tierUp(String sprite, StationId id, int tier) {
     final s = town.scene.byId(sprite);
     if (s == null) return;
     final view = _view;
     final reduce = MediaQuery.maybeDisableAnimationsOf(context) ?? false;
     final at = s.pos;
-    final g = ref.read(gameProvider).game!;
-    final name = stationName(g, StationRef.fromSprite(sprite)!);
-    final what = Tiers.doubles[id]!;
-    final text = tr('{0}: {1}, x2 {2}', [name, Tiers.name(id, tier), what]);
-    setState(() => _banner = ('tier-up', text, _now));
-    _runFx();
-    pop('New look!', WorldPoint(at.x, at.z, 1.9), big: true);
+    // What it brings, right over the building that grew.
+    pop(
+      tr('x2 {0}!', [Tiers.doubles[id]!]),
+      WorldPoint(at.x, at.z, 2.3),
+      big: true,
+    );
     final bank = _bank;
     if (bank != null) unawaited(bank.ensure(['prop_scaffold']));
     if (view != null && !reduce && home.animate) {
@@ -414,26 +413,6 @@ class WorldHomeState extends ConsumerState<WorldHome>
           }),
         );
     }
-    // The first one: Luma says what a new look means.
-    if (!g.hintsSeen.contains(tierHint)) {
-      ref.read(gameProvider.notifier).markHint(tierHint);
-      _showTimers.add(
-        Timer(const Duration(milliseconds: 2400), () {
-          if (!mounted) return;
-          setState(
-            () => _banner = (
-              'tier-luma',
-              tr(
-                'Luma: Every new look doubles what that building makes. The next one comes at level {0}!',
-                [_nextTierLevel(tier)],
-              ),
-              _now,
-            ),
-          );
-          _runFx();
-        }),
-      );
-    }
   }
 
   /// Luma names each resource the first time it is earned (1.4), one at
@@ -450,12 +429,6 @@ class WorldHomeState extends ConsumerState<WorldHome>
       setState(() {});
     });
   }
-
-  /// The hint id for Luma's first tier-up line.
-  static const tierHint = 'tier_up';
-
-  static String _nextTierLevel(int tier) =>
-      tier < Tiers.levels.length ? '${Tiers.levels[tier]}' : 'the top';
 
   String _spriteFor(String id) {
     if (id.startsWith('keeper_')) return id;
@@ -1462,6 +1435,11 @@ class _PopPainter extends CustomPainter {
         ),
         textDirection: TextDirection.ltr,
       )..layout();
+      // Whole words, also over a building at the edge of the screen.
+      final half = tp.width / 2 + 6;
+      if (half * 2 < size.width) {
+        at = Offset(at.dx.clamp(half, size.width - half), at.dy);
+      }
       canvas.save();
       canvas.translate(at.dx, at.dy);
       canvas.scale(scale * shrink);

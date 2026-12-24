@@ -18,7 +18,9 @@ import '../guide/how_things_work.dart';
 import '../widgets/commission_card.dart';
 import '../widgets/common.dart';
 import 'breakdown.dart';
+import '../world/crew.dart';
 import 'building_album.dart';
+import 'calm.dart';
 import 'minigame_entry.dart';
 import 'resources.dart';
 import '../../ui/widgets/txt.dart';
@@ -177,6 +179,11 @@ class StationCard extends ConsumerWidget {
       case StationId.gate:
         body.addAll(_gate(g, c));
     }
+    // While learning: what goes in, what comes out, better, help.
+    final brief =
+        Calm.learning(g) &&
+        flowStations.contains(r.station) &&
+        (r.station != StationId.looms || g.looms[r.loom].owned);
     return Column(
       key: Key('card-${r.spriteId}'),
       mainAxisSize: MainAxisSize.min,
@@ -205,7 +212,7 @@ class StationCard extends ConsumerWidget {
                 key: const Key('card-title'),
               ),
             ),
-            HowToButton(howToOfStation(r.station)),
+            if (!brief) HowToButton(howToOfStation(r.station)),
             IconButton(
               key: const Key('card-close'),
               tooltip: tr('Close'),
@@ -214,8 +221,8 @@ class StationCard extends ConsumerWidget {
             ),
           ],
         ),
-        ...body,
-        if (_boostKey(g, r) case final key?)
+        ...(brief ? _brief(context, g, c) : body),
+        if (brief ? null : _boostKey(g, r) case final key?)
           Align(
             alignment: Alignment.centerLeft,
             child: TextButton.icon(
@@ -231,6 +238,89 @@ class StationCard extends ConsumerWidget {
           ),
       ],
     );
+  }
+
+  /// The first minutes' card (1.8): pictures for what the building turns
+  /// into what, one Upgrade button, one Hire button.
+  List<Widget> _brief(BuildContext context, GameState g, GameController c) {
+    final id = selected.station;
+    final loom = selected.loom;
+    final (from, to) = switch (id) {
+      StationId.well => (null, Goods.moon),
+      StationId.looms => (Goods.moon, Goods.dream),
+      _ => (Goods.dream, Goods.light),
+    };
+    final looms = id == StationId.looms;
+    final VoidCallback? up = looms
+        ? (Engine.canBuy(g, loom, BuyMode.x1)
+              ? () => c.buyLoom(loom, mode: BuyMode.x1)
+              : null)
+        : (StationRules.canBuyLevel(g, id)
+              ? () => c.upgradeStationBy(id, BuyMode.x1)
+              : null);
+    final hiring = looms
+        ? UnlockRules.isOpen(g, 'loom_helper') && !g.looms[loom].hasHelper
+        : StationRules.keeperAvailable(g, id) && !g.station(id).keeper;
+    return [
+      Row(
+        key: const Key('card-goods'),
+        mainAxisAlignment: MainAxisAlignment.center,
+        children: [
+          if (from != null) ...[
+            IslandPic('props/$from', height: 46),
+            const Padding(
+              padding: EdgeInsets.symmetric(horizontal: 12),
+              child: Icon(
+                Icons.arrow_forward_rounded,
+                color: Palette.moonGold,
+                size: 26,
+              ),
+            ),
+          ],
+          IslandPic('props/$to', height: 46),
+        ],
+      ),
+      const SizedBox(height: 8),
+      GuideTarget(
+        kind: 'upgrade',
+        child: Center(
+          child: BuyButton(
+            key: const Key('card-up-x1'),
+            minWidth: 220,
+            maxWidth: 280,
+            label: 'Upgrade',
+            semanticLabel: tr('Upgrade {0}', ['x1']),
+            cost: looms
+                ? Engine.costFor(g, loom, BuyMode.x1)
+                : StationRules.levelCost(g, id) ?? 0,
+            have: g.dreamlight,
+            format: (v) => Economy.format(v, g),
+            onBuy: up,
+          ),
+        ),
+      ),
+      if (hiring && looms)
+        _Row(
+          title: Engine.loomDef(g, loom).helperName,
+          subtitle: 'Works without your taps',
+          trailing: GuideTarget(
+            kind: 'hire',
+            child: BuyButton(
+              key: const Key('card-hire'),
+              label: 'Hire',
+              semanticLabel: tr('Hire {0}', [
+                Engine.loomDef(g, loom).helperName,
+              ]),
+              cost: Economy.helperCostFor(g, loom),
+              have: g.dreamlight,
+              format: (v) => Economy.format(v, g),
+              onBuy: () => c.hireHelper(loom),
+            ),
+          ),
+        )
+      else if (hiring)
+        _keeperRow(g, c, id),
+    ];
   }
 
   /// The Upgrades-tab boosts that lift this station, if any are left.

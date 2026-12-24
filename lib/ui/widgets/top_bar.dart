@@ -9,6 +9,7 @@ import '../../game/engine/engine.dart';
 import '../islands/island_art.dart';
 import '../islands/island_parts.dart' show HudPill;
 import '../screens/journal_sheet.dart';
+import '../home/calm.dart';
 import '../home/breakdown.dart';
 import '../home/resources.dart';
 import '../screens/settings_sheet.dart';
@@ -32,6 +33,7 @@ class TopBar extends ConsumerWidget {
     final boosted = Engine.isBoosted(g, now);
     final income = Economy.automatedIncome(g, boosted: boosted);
     final claim = Claimables.of(g);
+    final learning = Calm.learning(g);
     String fmt(double v) => Economy.format(v, g);
     // The bar is a dense row of numbers and buttons: past 1.5x its text
     // stops growing, and numbers shrink to fit instead of turning into
@@ -89,26 +91,24 @@ class TopBar extends ConsumerWidget {
                                   ).tabular,
                                 ),
                               ),
-                              FittedBox(
-                                fit: BoxFit.scaleDown,
-                                alignment: Alignment.centerLeft,
-                                child: Txt(
-                                  // Before the keepers nothing earns by itself:
-                                  // a "+1/s" then was a promise the counter
-                                  // didn't keep (QA, 1.5 playtest).
-                                  '${income > 0 ? '+${fmt(income)}/s' : tr('Tap to earn')}'
-                                  '${boosted ? '  •  2x ${formatDuration(Engine.boostRemaining(g, now))}' : ''}',
-                                  key: const Key('income'),
-                                  style: baloo(
-                                    14,
-                                    weight: 600,
-                                    color: boosted
-                                        ? Palette.moonGold
-                                        : Palette.text,
+                              if (income > 0 || boosted)
+                                FittedBox(
+                                  fit: BoxFit.scaleDown,
+                                  alignment: Alignment.centerLeft,
+                                  child: Txt(
+                                    '${income > 0 ? '+${fmt(income)}/s' : ''}'
+                                    '${boosted ? '  •  2x ${formatDuration(Engine.boostRemaining(g, now))}' : ''}',
+                                    key: const Key('income'),
+                                    style: baloo(
+                                      14,
+                                      weight: 600,
+                                      color: boosted
+                                          ? Palette.moonGold
+                                          : Palette.text,
+                                    ),
+                                    maxLines: 1,
                                   ),
-                                  maxLines: 1,
                                 ),
-                              ),
                             ],
                           ),
                         ),
@@ -119,67 +119,72 @@ class TopBar extends ConsumerWidget {
               ),
             ),
             const SizedBox(width: 6),
-            InkWell(
-              key: const Key('info-stars'),
-              borderRadius: BorderRadius.circular(12),
-              onTap: () => ResourceSheet.open(context, Resource.stars),
-              child: ConstrainedBox(
-                constraints: const BoxConstraints(minHeight: 48, minWidth: 48),
-                child: Center(
-                  widthFactor: 1,
-                  child: HudPill(
-                    padding: const EdgeInsets.fromLTRB(5, 4, 8, 4),
-                    child: Row(
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        Counter(
-                          icon: 'cur_star',
-                          child: GameIcon(
-                            key: ref.watch(starCounterKeyProvider),
-                            'cur_star',
-                            size: 26,
-                          ),
-                        ),
-                        const SizedBox(width: 3),
-                        // Capped rather than Flexible: a Flexible took half the
-                        // spare width on wide screens and left it empty after
-                        // Settings.
-                        ConstrainedBox(
-                          constraints: const BoxConstraints(maxWidth: 72),
-                          child: FittedBox(
-                            fit: BoxFit.scaleDown,
-                            alignment: Alignment.centerLeft,
-                            child: Txt(
-                              formatNumber(g.stars.toDouble()),
-                              key: const Key('stars'),
-                              maxLines: 1,
-                              style: baloo(16, weight: 800),
+            if (!learning)
+              InkWell(
+                key: const Key('info-stars'),
+                borderRadius: BorderRadius.circular(12),
+                onTap: () => ResourceSheet.open(context, Resource.stars),
+                child: ConstrainedBox(
+                  constraints: const BoxConstraints(
+                    minHeight: 48,
+                    minWidth: 48,
+                  ),
+                  child: Center(
+                    widthFactor: 1,
+                    child: HudPill(
+                      padding: const EdgeInsets.fromLTRB(5, 4, 8, 4),
+                      child: Row(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          Counter(
+                            icon: 'cur_star',
+                            child: GameIcon(
+                              key: ref.watch(starCounterKeyProvider),
+                              'cur_star',
+                              size: 26,
                             ),
                           ),
-                        ),
-                      ],
+                          const SizedBox(width: 3),
+                          // Capped rather than Flexible: a Flexible took half the
+                          // spare width on wide screens and left it empty after
+                          // Settings.
+                          ConstrainedBox(
+                            constraints: const BoxConstraints(maxWidth: 72),
+                            child: FittedBox(
+                              fit: BoxFit.scaleDown,
+                              alignment: Alignment.centerLeft,
+                              child: Txt(
+                                formatNumber(g.stars.toDouble()),
+                                key: const Key('stars'),
+                                maxLines: 1,
+                                style: baloo(16, weight: 800),
+                              ),
+                            ),
+                          ),
+                        ],
+                      ),
                     ),
                   ),
                 ),
               ),
-            ),
-            IconButton(
-              key: const Key('journal'),
-              tooltip: tr('Journal'),
-              onPressed: () => JournalSheet.open(context),
-              // Pulses while an achievement waits to be claimed: in the
-              // playtest 22 piled up unseen and stars stayed at 0.
-              icon: PulseRing(
-                key: const Key('journal-pulse'),
-                active: claim.achievements > 0,
-                spread: 8,
-                child: CountBadge(
-                  count: claim.journal > 0 ? claim.journal : null,
-                  show: claim.journal > 0 || claim.skillReady,
-                  child: const IslandPic('menu_book', height: 34),
+            if (!learning)
+              IconButton(
+                key: const Key('journal'),
+                tooltip: tr('Journal'),
+                onPressed: () => JournalSheet.open(context),
+                // Pulses while an achievement waits to be claimed: in the
+                // playtest 22 piled up unseen and stars stayed at 0.
+                icon: PulseRing(
+                  key: const Key('journal-pulse'),
+                  active: claim.achievements > 0,
+                  spread: 8,
+                  child: CountBadge(
+                    count: claim.journal > 0 ? claim.journal : null,
+                    show: claim.journal > 0 || claim.skillReady,
+                    child: const IslandPic('menu_book', height: 34),
+                  ),
                 ),
               ),
-            ),
             IconButton(
               tooltip: tr('Settings'),
               onPressed: () =>

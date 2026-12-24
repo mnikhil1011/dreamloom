@@ -7,6 +7,7 @@ import '../../app/game_controller.dart';
 import '../../app/theme.dart';
 import '../../game/engine/engine.dart';
 import '../../game/model/game_state.dart';
+import '../home/calm.dart';
 import '../home/chip_dismissals.dart';
 import 'common.dart';
 import '../../ui/widgets/txt.dart';
@@ -23,7 +24,7 @@ class MurmurTicker extends ConsumerStatefulWidget {
   static const Duration showFor = Duration(seconds: 6);
 
   /// Whether the town has news yet: new players learn the looms first.
-  static bool ready(GameState g) => g.tutorialStep >= GameState.tutorialDone;
+  static bool ready(GameState g) => Calm.news(g);
 
   @override
   ConsumerState<MurmurTicker> createState() => _MurmurTickerState();

@@ -15,6 +15,7 @@ import '../screens/collections_sheet.dart';
 import '../screens/journal_sheet.dart';
 import 'common.dart';
 import 'star_flights.dart';
+import '../home/calm.dart';
 import '../home/home_controller.dart';
 import 'content_widgets.dart';
 import '../../ui/widgets/txt.dart';
@@ -544,7 +545,8 @@ class _AchievementToastState extends ConsumerState<AchievementToast> {
         if (!_known.contains(a.id)) a,
     ];
     _known = {for (final a in now) a.id};
-    if (fresh.isEmpty) return;
+    // At first they wait in the Journal: nothing talks over Luma.
+    if (fresh.isEmpty || !Calm.news(g)) return;
     _timer?.cancel();
     _timer = Timer(AchievementToast.showFor, () {
       if (mounted) setState(() => _fresh = const []);

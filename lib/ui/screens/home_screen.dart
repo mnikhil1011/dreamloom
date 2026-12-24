@@ -21,6 +21,7 @@ import '../guide/game_guide.dart';
 import '../islands/island_page.dart';
 import '../islands/travel.dart';
 import '../guide/luma_bubble.dart';
+import '../home/calm.dart';
 import '../home/home_controller.dart';
 import '../home/resources.dart';
 import '../home/luma_guide.dart';
@@ -251,6 +252,12 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
     // On an island its page covers the town, which stops drawing.
     final place = ref.watch(gameProvider.select((m) => m.game!.islands.place));
     final onTown = tab == 0 && place == null;
+    final numbers = ref.watch(
+      gameProvider.select((m) => Calm.numbers(m.game!)),
+    );
+    final learning = ref.watch(
+      gameProvider.select((m) => Calm.learning(m.game!)),
+    );
     // Back steps out one layer at a time (1.5): pop-ups and sheets are
     // their own routes; then Welcome back is collected, the station card
     // closes, another tab returns to the Town, and the Town asks before
@@ -386,15 +393,15 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                                 crossAxisAlignment: CrossAxisAlignment.start,
                                 children: [
                                   const TopBar(),
-                                  if (onTown)
-                                    const Row(
+                                  if (onTown && !learning)
+                                    Row(
                                       crossAxisAlignment:
                                           CrossAxisAlignment.start,
                                       children: [
-                                        FlowStrip(),
-                                        Spacer(),
-                                        GuideButton(),
-                                        SizedBox(width: 6),
+                                        if (numbers) const FlowStrip(),
+                                        const Spacer(),
+                                        const GuideButton(),
+                                        const SizedBox(width: 6),
                                       ],
                                     ),
                                 ],

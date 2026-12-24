@@ -1,5 +1,6 @@
 // The first fifteen minutes as pictures: what a brand-new player sees.
 import 'package:dreamloom/game/model/game_state.dart';
+import 'package:dreamloom/ui/home/world_home.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -44,13 +45,17 @@ void main() {
           780,
           890,
         ];
-        if (n < at.length && t >= at[n]) {
+        if (n < at.length &&
+            t >= at[n] &&
+            find.byType(WorldHome).evaluate().isNotEmpty) {
           await settleReal(tester, ms: 150);
           // The town's clock stands still in tests: walk everyone on.
           for (var k = 0; k < 28; k++) {
             h.world.town.scene.update(0.1);
           }
-          h.world.setState(() {});
+          final cam = h.world.widget.home.camera;
+          cam.flyTo(cam.home, zoom: 1, duration: Duration.zero);
+          cam.advance(1);
           await tester.pump();
           await capture(tester, const Key('screen'), 'eyes_${at[n]}');
           n++;

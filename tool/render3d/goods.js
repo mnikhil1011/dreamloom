@@ -5,14 +5,15 @@ import { T, P, M, G, add, grp, box, sph, cyl, tor, extrude, star, crescent, lath
 
 const TAU = Math.PI * 2;
 
-// A wooden pail brimming with moonlight.
+// A dark wooden pail full to the rim with blue moonlight.
 function moon() {
-  const g = new T.Group();
-  add(g, cyl(0.36, 0.27, 0.46, 24), M(P.woodLight), [0, 0.25, 0]);
-  for (const [y, r] of [[0.13, 0.305], [0.38, 0.355]]) add(g, tor(r, 0.026, 8, 28), M(P.gold), [0, y, 0], { rot: [Math.PI / 2, 0, 0] });
-  add(g, sph(0.34, 24, 14), M(0x0f6fe8, { em: 0x1c7cf0, ei: 0.3 }), [0, 0.47, 0], { scale: [1, 0.55, 1], glow: 0.9 });
-  add(g, extrude(crescent(0.13, 0.1, 0.06), 0.05, 0.012), M(0xffffff, { em: 0xffffff, ei: 0.3 }), [0, 0.74, 0.05], { glow: 1 });
-  add(g, tor(0.36, 0.022, 8, 28, Math.PI), M(P.ironLight), [0, 0.47, 0]);
+  const g = new T.Group(); const wood = M(0x6b3a1c);
+  add(g, cyl(0.38, 0.29, 0.56, 24), wood, [0, 0.29, 0]);
+  for (const [y, r] of [[0.14, 0.325], [0.42, 0.37]]) add(g, tor(r, 0.028, 8, 28), M(P.gold), [0, y, 0], { rot: [Math.PI / 2, 0, 0] });
+  add(g, tor(0.37, 0.045, 10, 32), wood, [0, 0.57, 0], { rot: [Math.PI / 2, 0, 0] });
+  add(g, cyl(0.34, 0.34, 0.05, 28), M(0x0a4ad8, { em: 0x0a50e8, ei: 0.25 }), [0, 0.57, 0], { glow: 0.5 });
+  add(g, extrude(crescent(0.15, 0.12, 0.07), 0.03, 0.01), M(0xcfeaff), [0, 0.61, 0], { rot: [-Math.PI / 2, 0, 0] });
+  add(g, tor(0.38, 0.03, 8, 28, Math.PI), M(P.gold), [0, 0.57, 0]);
   return g;
 }
 

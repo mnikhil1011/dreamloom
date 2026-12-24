@@ -15,6 +15,7 @@ import '../world/sprite_catalog.dart';
 import '../world/sprite_manifest.dart';
 import '../world/world_camera.dart';
 import '../world/world_scene.dart';
+import 'calm.dart';
 import 'station_cards.dart' show StationRef, stationName;
 import '../../ui/widgets/txt.dart';
 
@@ -59,13 +60,14 @@ abstract final class TownMap {
   static WorldPoint hex(double q, double r) =>
       WorldPoint(2 * q + r, math.sqrt(3) * r);
 
-  /// The eight loom workshops around the Moon Well, in loom order.
+  /// The eight loom workshops around the Moon Well, in loom order: the
+  /// first four share the opening view with the well and the Post (1.8).
   static final List<WorldPoint> loomPlots = [
     hex(-1, -1),
-    hex(2, -2),
-    hex(-2, 1),
-    hex(2, 0),
+    const WorldPoint(1.3, -2.7),
     hex(-1, 2),
+    hex(2, 0),
+    hex(-2, 1),
     hex(1, 1),
     hex(-2, 2),
     hex(3, -2),
@@ -1358,7 +1360,7 @@ class TownScene {
   /// The wreck, the bottle washed up beside it, or the lit pier. Returns
   /// whether the bay shows at all.
   bool _cove(GameState g, DateTime now, List<_Want> out) {
-    final wreck = IslandRules.wreckShows(g, now);
+    final wreck = IslandRules.wreckShows(g, now) && Calm.news(g);
     if (!wreck && !g.islands.boatRepaired) return false;
     out.add(
       _Want(
@@ -1372,7 +1374,7 @@ class TownScene {
             : 'The pier: the Dream Boat to the islands',
       ),
     );
-    if (IslandRules.bottleShows(g, now)) {
+    if (IslandRules.bottleShows(g, now) && Calm.news(g)) {
       out.add(
         _Want(
           'bottle',

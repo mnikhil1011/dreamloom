@@ -9614,11 +9614,11 @@
  },
  "goods_moon": {
   "file": "props/goods_moon.png",
-  "w": 136,
-  "h": 152,
+  "w": 146,
+  "h": 171,
   "anchor": [
-   68,
-   126
+   73,
+   142
   ],
   "ppu": 160,
   "glow": true,

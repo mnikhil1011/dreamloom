@@ -120,7 +120,7 @@ Future<FirstMinutesLog> playFirstMinutes(
 
     // Shopping, whenever Luma is not pointing at something (in the
     // guided steps 3 and 4 she waits while the player saves up).
-    if (!luma && (!guided || h.game.tutorialStep >= 3)) {
+    if (!luma && !guided) {
       // Keepers and helpers, from the Keepers tab. The guided hire is
       // worth saving for.
       final saveFor = guided && h.game.tutorialStep == 4

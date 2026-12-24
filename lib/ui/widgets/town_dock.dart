@@ -4,6 +4,7 @@ import 'package:material_ui/material_ui.dart';
 import '../../app/game_controller.dart';
 import '../../app/theme.dart';
 import '../../game/engine/economy.dart';
+import '../home/calm.dart';
 import '../home/home_controller.dart';
 import '../islands/island_art.dart';
 import '../islands/island_parts.dart';
@@ -24,6 +25,11 @@ class TownDock extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final c = ref.read(gameProvider.notifier);
+    final shown = ref.watch(
+      gameProvider.select((m) => Calm.dock(m.game!).length),
+    );
+    // Still learning: the town and Luma's finger are all there is.
+    if (shown == 0 && tab == 0) return const SizedBox.shrink();
     final claim = ref.watch(gameProvider.select((m) => Claimables.of(m.game!)));
     final dawn = ref.watch(
       gameProvider.select((m) => Economy.canDawn(m.game!)),
@@ -54,19 +60,20 @@ class TownDock extends ConsumerWidget {
                 child: Row(
                   children: [
                     for (final (i, (label, picture, count)) in places.indexed)
-                      Expanded(
-                        child: DockButton(
-                          key: home.navKeys[i],
-                          label: label,
-                          count: count,
-                          selected: i == tab,
-                          onTap: () {
-                            home.select(null);
-                            c.setTab(i);
-                          },
-                          picture: IslandPic(picture, height: 40),
+                      if (i < shown || i == 0 || i == tab)
+                        Expanded(
+                          child: DockButton(
+                            key: home.navKeys[i],
+                            label: label,
+                            count: count,
+                            selected: i == tab,
+                            onTap: () {
+                              home.select(null);
+                              c.setTab(i);
+                            },
+                            picture: IslandPic(picture, height: 40),
+                          ),
                         ),
-                      ),
                   ],
                 ),
               ),

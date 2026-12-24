@@ -24,6 +24,7 @@ import '../widgets/common.dart';
 import '../widgets/content_widgets.dart';
 import '../widgets/murmur_ticker.dart';
 import '../widgets/tiles.dart';
+import 'calm.dart';
 import 'chip_dismissals.dart';
 import 'home_controller.dart';
 import 'town_map.dart';
@@ -166,6 +167,8 @@ class HudChips extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final g = ref.watch(gameProvider.select((m) => m.game!));
     final closed = ref.watch(chipDismissalsProvider);
+    // Luma's own hint says it already.
+    if (Calm.learning(g)) return const SizedBox.shrink();
     final all = chips(context, ref, g, home);
     final chip = pick(all, closed, g.settings.goalChips);
     final dismissals = ref.read(chipDismissalsProvider.notifier);

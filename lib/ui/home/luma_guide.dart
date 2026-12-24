@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:math' as math;
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
@@ -12,8 +13,9 @@ import '../../game/model/game_state.dart';
 import '../guide/guide_overlay.dart';
 import '../guide/intro_story.dart';
 import '../guide/lesson_player.dart';
-import '../guide/luma_bubble.dart';
 import '../guide/luma_lessons.dart';
+import '../islands/island_art.dart';
+import '../world/crew.dart';
 import '../world/world_camera.dart';
 import '../world/world_scene.dart';
 import 'ask_luma.dart';
@@ -24,7 +26,6 @@ import 'home_controller.dart';
 import 'station_cards.dart';
 import 'town_map.dart';
 import 'world_home.dart';
-import '../widgets/town_dock.dart';
 import '../../ui/widgets/txt.dart';
 
 /// Luma over the whole home: the opening story (once), the five guided
@@ -153,34 +154,21 @@ class LumaGuideState extends ConsumerState<LumaGuide> {
 
   List<GuideStep> _tutorialSteps(GameState g, int step, {required bool again}) {
     if (!_canDo(g, step)) return _none;
-    final lesson = switch (step) {
-      0 => lessons['well']!,
-      1 => lessons['loom']!,
-      2 => lessons['post']!,
-      3 => lessons['upgrades']!,
-      _ => lessons['keepers']!,
-    };
     final target = _tutorialTarget(step);
     final doIt = switch (step) {
-      0 => lesson.doIt ?? 'Tap the well!',
-      1 => 'Give the loom a spin!',
-      2 => 'Send a delivery!',
-      3 => 'Tap the arrow badge, then Upgrade!',
-      _ => 'Tap the arrow badge, then Hire!',
+      0 => 'Tap the well!',
+      1 => 'Tap the loom!',
+      2 => 'Tap the Dream Post!',
+      3 => home.selected == null ? 'Tap the arrow!' : 'Tap Upgrade!',
+      _ => home.selected == null ? 'Tap the arrow!' : 'Tap Hire!',
     };
     if (again) {
       final line = switch (step) {
-        0 => 'Tap the Moon Well to draw some moonlight!',
-        1 => 'The loom needs moonlight from the well. Then give it a spin!',
-        2 => 'Dreams on the porches? Send them from the Dream Post!',
-        3 =>
-          home.selected == null
-              ? 'Tap the little arrow badge over a station to open its card.'
-              : 'Now press Upgrade! Watch it grow.',
-        _ =>
-          home.selected == null
-              ? 'Tap the arrow badge over the station to open its card.'
-              : 'Press Hire! They will work all night.',
+        0 => 'Tap the well!',
+        1 => 'First moonlight from the well, then tap the loom.',
+        2 => 'First spin a dream, then tap the Dream Post.',
+        3 => home.selected == null ? 'Tap the gold arrow.' : 'Now tap Upgrade!',
+        _ => home.selected == null ? 'Tap the gold arrow.' : 'Now tap Hire!',
       };
       return [
         GuideStep(
@@ -196,17 +184,22 @@ class LumaGuideState extends ConsumerState<LumaGuide> {
       GuideStep(
         id: 'tut-$step',
         targetResolver: target,
-        lines: step == 4
-            ? const [
-                LumaLine(
-                  'Helpers and keepers run a station for you, even while you sleep. Especially then.',
-                ),
-                LumaLine(
-                  'Open a card and hire one. They work for warm cocoa and a nice hat.',
-                  LumaMood.happy,
-                ),
-              ]
-            : lesson.lines,
+        // One short line each: the finger and the town say the rest.
+        lines: [
+          switch (step) {
+            0 => const LumaLine('Moonlight collects in this well.'),
+            1 => const LumaLine('A loom spins moonlight into dreams.'),
+            2 => const LumaLine(
+              'The Dream Post brings dreams to sleepers. They pay with light!',
+              LumaMood.happy,
+            ),
+            3 => const LumaLine('A gold arrow: you can make this better!'),
+            _ => const LumaLine(
+              'Tired of tapping? Hire someone who does it for you!',
+              LumaMood.happy,
+            ),
+          },
+        ],
         doIt: doIt,
         waitForTarget: true,
       ),
@@ -548,7 +541,7 @@ class LumaGuideState extends ConsumerState<LumaGuide> {
             left: 12,
             right: 12,
             // Above the dock and the goals row in the bottom right.
-            bottom: MediaQuery.paddingOf(context).bottom + TownDock.height + 76,
+            bottom: MediaQuery.paddingOf(context).bottom + 20,
             // Not over an open station card: it would hide the Upgrade
             // button. This sits outside the Scaffold, so it brings its own
             // Material (bare text gets a yellow underline).
@@ -594,19 +587,26 @@ class _WaitChip extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final g = ref.watch(gameProvider.select((m) => m.game!));
     final next = Engine.nextUnlock(g);
-    final text = switch (step) {
-      2 => tr('Keep spinning! The Dream Post opens soon{0}.', [
-        next?.def.id == 'post' ? tr(': {0}', [next!.text.toLowerCase()]) : '',
-      ]),
-      3 => 'Draw, spin, send! Save a little dreamlight for your first upgrade.',
-      _ =>
+    // What to do now, how far it is, and what it brings.
+    final (String text, double share, String picture) = switch (step) {
+      2 => (
+        'Spin more dreams: the Dream Post is coming!',
+        next?.def.id == 'post' ? next!.fraction : 1.0,
+        'props/${Goods.dream}',
+      ),
+      3 => (
+        'Send dreams, earn light!',
+        g.dreamlight /
+            math.max(1, StationRules.levelCost(g, StationId.well) ?? 1),
+        'props/${Goods.light}',
+      ),
+      _ => (
+        'Earn light to hire your first helper!',
         UnlockRules.isOpen(g, 'loom_helper')
-            ? tr('Nice! Keep delivering: a helper costs {0}.', [
-                Economy.format(Economy.helperCostFor(g, 0), g),
-              ])
-            : tr('Helpers are coming! Keep the dreams flowing{0}.', [
-                next != null ? tr(': {0}', [next.text.toLowerCase()]) : '',
-              ]),
+            ? g.dreamlight / math.max(1, Economy.helperCostFor(g, 0))
+            : (next?.fraction ?? 0),
+        'portraits/portrait_wellkeeper_l1',
+      ),
     };
     final dismissals = ref.watch(chipDismissalsProvider);
     final content = 'wait-$step-${next?.def.id}';
@@ -627,9 +627,26 @@ class _WaitChip extends ConsumerWidget {
         ),
         child: Row(
           children: [
-            const LumaPortrait(size: 44, mood: LumaMood.happy),
-            const SizedBox(width: 8),
-            Expanded(child: Txt(text, style: baloo(14, weight: 700))),
+            IslandPic(picture, height: 44),
+            const SizedBox(width: 10),
+            Expanded(
+              child: Padding(
+                padding: const EdgeInsets.symmetric(vertical: 8),
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Txt(text, style: baloo(15, weight: 700, height: 1.15)),
+                    const SizedBox(height: 5),
+                    SoftBar(
+                      key: const Key('luma-wait-bar'),
+                      value: share.clamp(0.0, 1.0),
+                      height: 8,
+                    ),
+                  ],
+                ),
+              ),
+            ),
             Semantics(
               button: true,
               label: tr('Close'),
