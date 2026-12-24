@@ -1,0 +1,117 @@
+#!/usr/bin/env bash
+# QA: the launch extras (offers, Night Pass, What's next, speed-ups) on an emulator.
+set -u
+PKG=com.dreamloom.idle; OUT=qa-out; mkdir -p "$OUT"; step=0
+APK=${APK:-build/app/outputs/flutter-apk/app-release.apk}
+log() { echo "=== [$(date +%T)] $*" | tee -a "$OUT/steps.txt"; }
+dump() { adb shell uiautomator dump /sdcard/ui.xml >/dev/null 2>&1; adb pull /sdcard/ui.xml "$OUT/cur.xml" >/dev/null 2>&1; }
+shot() { step=$((step+1)); local n; n=$(printf '%02d-%s' "$step" "$1"); adb exec-out screencap -p > "$OUT/$n.png" || true; dump; cp "$OUT/cur.xml" "$OUT/$n.xml" 2>/dev/null; }
+has() { grep -q "$1" "$OUT/cur.xml" 2>/dev/null; }
+tap() { dump; local xy; xy=$(python3 tool/qa/ui.py "$OUT/cur.xml" "$1" ${2:-}) || { log "  (no '$1')"; return 1; }; adb shell input tap $xy; log "  tapped '$1' at $xy"; sleep 1.5; }
+want() { dump; if has "$1"; then log "  ok: $2"; else log "  !!! missing: $2"; fi; }
+clock() { adb shell date "$1" >/dev/null 2>&1; log "  clock now $(adb shell date | tr -d '\r')"; }
+launch() { adb shell am start -W -n $PKG/.MainActivity >/dev/null 2>&1; sleep "${1:-10}"; }
+alive() { adb shell pidof $PKG >/dev/null && log "  process alive" || log "  !!! PROCESS NOT RUNNING"; }
+notes() { adb shell dumpsys notification --noredact | grep -A60 "pkg=$PKG" | grep -E "android.title|android.text=" | sort -u | tr -d '\r'; }
+clear_popups() { # chest, Welcome back, news, tiers: whatever is open
+  for _ in 1 2 3 4 5 6 7 8; do
+    dump
+    if has 'Want a nudge'; then return; fi
+    if has 'has stopped'; then log '  !!! the app has stopped'; adb shell input keyevent KEYCODE_BACK; sleep 1; launch 12; continue; fi
+    if has 'isn.t responding'; then tap "Wait" || true
+    elif has 'content-desc="Collect"'; then tap "Collect" --exact || true
+    elif has 'Claim [0-9]* stars'; then tap "Claim " || true
+    elif has 'Scrim' || has 'Dismiss'; then adb shell input keyevent KEYCODE_BACK; sleep 1.5
+    else return; fi
+  done; }
+scroll() { adb shell input swipe $((W/2)) $((H*75/100)) $((W/2)) $((H*35/100)) 500; sleep 1; }
+find_scroll() { for _ in 1 2 3 4 5 6 7 8; do dump; python3 tool/qa/ui.py "$OUT/cur.xml" "$1" >/dev/null && return 0; scroll; done; log "  !!! never found '$1'"; return 1; }
+# Android 9+ keeps a badged button's name out of the dump: left of Friends.
+journal() { dump; local xy; xy=$(python3 tool/qa/ui.py "$OUT/cur.xml" "Friends") || { log "  !!! no top bar"; return 1; }
+  adb shell input tap $((${xy% *} - W*117/1000)) ${xy#* }; sleep 2; }
+back() { adb shell input keyevent KEYCODE_BACK; sleep 1.5; }
+
+adb logcat -c -b all; adb logcat -G 16M; adb root >/dev/null 2>&1; sleep 3
+SDK=$(adb shell getprop ro.build.version.sdk | tr -d '\r'); log "API $SDK"
+size=$(adb shell wm size | grep -o '[0-9]*x[0-9]*' | tail -1); W=${size%x*}; H=${size#*x}
+DIR=/data/data/$PKG/app_flutter
+sea() { # what the save says of the sea
+  adb pull $DIR/save.json "$OUT/cur-save.json" >/dev/null 2>&1; cp "$OUT/cur-save.json" "$OUT/save-$1.json" 2>/dev/null
+  python3 - "$OUT/cur-save.json" "$1" <<'PY' | tee -a "$OUT/steps.txt"
+import json,sys
+try:
+    d=json.load(open(sys.argv[1])); d=d.get('game',d); i=d['islands']; s=i['sea']
+    print('  save', sys.argv[2], {k:i[k] for k in ('boatRepaired','bottleRead','visited','place')}, {k:s[k] for k in ('dives','reached','records','pearls','planted','deepglow','tank','air','tides','levels','goal','dreams','trips')}, 'dawns', d['dawnCount'], 'stars', d['stars'])
+except Exception as e: print('  !!! save not readable', e)
+PY
+}
+mem() { adb shell dumpsys meminfo $PKG > "$OUT/meminfo-$1.txt" 2>&1; log "  memory $1: $(grep -m1 -E 'TOTAL( PSS)?:?' "$OUT/meminfo-$1.txt" | tr -s ' ')"; }
+frames() { # $1 name; plays 6 s of taps
+  local layer; layer=$(adb shell dumpsys SurfaceFlinger --list | tr -d '\r' | grep "$PKG" | grep -i "SurfaceView\|BLAST" | tail -1)
+  layer=$(echo "$layer" | sed 's/^RequestedLayerState{//; s/ parentId.*//')
+  adb shell dumpsys SurfaceFlinger --latency-clear "'$layer'" >/dev/null 2>&1; sleep 4
+  adb shell dumpsys SurfaceFlinger --latency "'$layer'" > "$OUT/frames-$1.txt" 2>&1
+  python3 - "$OUT/frames-$1.txt" "$1" <<'PY' | tee -a "$OUT/steps.txt"
+import sys
+t=[int(l.split()[1]) for l in open(sys.argv[1]) if len(l.split())==3 and l.split()[1].isdigit()]
+t=[x for x in t if 0<x<2**62]; d=sorted((b-a)/1e6 for a,b in zip(t,t[1:]))
+print('  frames', sys.argv[2], len(t), 'median ms', d[len(d)//2] if d else None, 'p95', d[int(len(d)*.95)] if d else None)
+PY
+}
+put() { adb shell am force-stop $PKG; sleep 1; ID=$(adb shell stat -c %u /data/data/$PKG | tr -d '\r')
+  adb shell mkdir -p $DIR; adb shell rm -f "$DIR/save.json*"; adb push "$1" $DIR/save.json >/dev/null
+  adb shell chown -R $ID:$ID $DIR; adb shell restorecon -R $DIR; }
+answer() { for _ in 1 2 3 4 5 6; do rm -f "$OUT/cur.xml"; dump; has 'Tab 1 of 5' || has 'Rank ' || has 'content-desc="Collect"' && break; sleep 4; done; clear_popups; dump; has 'Want a nudge' && { tap "Not now" || tap "No" || back; sleep 1; clear_popups; }; }
+pic() { step=$((step+1)); adb exec-out screencap -p > "$OUT/$(printf '%02d-%s' $step "$1").png"; }
+play() { # $1 seconds: ping and grab all over the water
+  local end=$(( $(date +%s) + $1 )); while [ "$(date +%s)" -lt $end ]; do
+    for p in "50 40" "25 45" "75 45" "20 60" "50 62" "80 60" "35 72" "65 72"; do set -- $p; adb shell input tap $((W*$1/100)) $((H*$2/100)); done; done; }
+
+
+vals() { adb shell input keyevent KEYCODE_HOME; sleep 3; adb pull $DIR/save.json "$OUT/save-$1.json" >/dev/null 2>&1
+  python3 - "$OUT/save-$1.json" "$1" <<'PY' | tee -a "$OUT/steps.txt"
+import json,sys
+try:
+    d=json.load(open(sys.argv[1])); d=d.get('game',d); o=d.get('offers') or {}; l=d.get('launch') or {}
+    print('  save',sys.argv[2],'moonstones',d['moonstones'],'stars',d['stars'],'used',o.get('used'),'blessed',o.get('blessed'),'open',[x['kind'] for x in o.get('open',[])],'pass',l.get('pass'),'opening',l.get('openingMs'),'packs',l.get('packUntil'))
+except Exception as e: print('  !!! save not readable', e)
+PY
+  launch 4; }
+start() { clock 011412002027.00; put "tool/qa/$1.json"; clock 011412002027.00; launch 15; alive; answer; }
+adb shell settings put global auto_time 0; adb shell setprop persist.sys.timezone UTC
+adb install -r "$APK" | tee -a "$OUT/steps.txt"; sleep 30; clock 011412002027.00; launch 15
+if [ "$PART" = offers ]; then
+log "1. a Dawn blessing with no network"
+adb shell cmd connectivity airplane-mode enable; start launch_ads; shot offline-offer; tap "Watch ad"; sleep 12; shot offline-after; alive; vals offline
+adb shell cmd connectivity airplane-mode disable; sleep 15
+log "2. the same with a network: a test ad"
+start launch_ads; shot online-offer; tap "Watch ad"; for i in 1 2 3; do sleep 5; pic ad-$i; done; sleep 30; shot ad-end; tap "Close" || back; sleep 3; shot after-ad; alive; vals online
+log "3. Remove ads: six quick taps are paid once"
+start launch_noads; shot noads-offer; dump; xy=$(python3 tool/qa/ui.py "$OUT/cur.xml" "Take it") && adb shell "for i in 1 2 3 4 5 6; do input tap $xy; done"; sleep 3; shot noads-after; vals noads
+log "4. Not now"
+start launch_noads; tap "Not now"; sleep 2; shot not-now; vals not-now
+elif [ "$PART" = pass ]; then
+start launch_noads; tap "Not now"; shot town
+log "5. the journal, Night Pass and What's next"
+tap "Journal" || tap "journal"; shot journal; tap "Night Pass"; shot pass; tap "Take every"; sleep 3; shot pass-taken; for i in 1 2 3 4 5 6; do adb shell input tap $((W/2)) $((H/2)); sleep 1; done; shot pass-after; vals pass
+for _ in 1 2 3; do dump; has 'Tab 1 of 5' && ! has 'Scrim' && break; back; done
+tap "Journal" || tap "journal"; tap "next"; shot next; scroll; shot next-2; scroll; shot next-3; for _ in 1 2 3; do dump; has 'Tab 1 of 5' && ! has 'Scrim' && break; back; done
+log "6. the Shop"
+tap "Shop"; shot shop; for i in 2 3 4 5; do scroll; shot shop-$i; done; tap "Town"; shot town-again
+log "7. big text and a small screen"
+adb shell settings put system font_scale 2.0; sleep 6; tap "Journal" || tap "journal"; tap "Night Pass"; shot font2-pass; back; back; adb shell settings put system font_scale 1.0; sleep 5
+log "8. 40 days on, then back"
+adb shell input keyevent KEYCODE_HOME; clock 022312002027.00; launch 8; answer; shot day40; vals day40
+adb shell input keyevent KEYCODE_HOME; clock 011412302027.00; launch 8; answer; shot clock-back; vals clock-back
+else
+log "9. an island speed-up and an island offer"
+start launch_sea; shot sea; tap "Not now"; tap "30 minutes less"; shot speed; tap "Take it" || tap "Yes" || true; sleep 2; shot speed-after; vals speed
+log "10. a dive, and the offer after it"
+answer; tap "Dive: "; sleep 2; play 25; back; sleep 2; shot haul; tap "Plant the best" || tap "Lovely"; sleep 2; shot sea-offer; tap "Take it"; sleep 2; shot sea-offer-after; vals sea-offer
+log "11. 5000 random touches"
+start launch_noads; adb shell monkey -p $PKG --pct-touch 85 --pct-motion 15 --throttle 40 -s 17 5000 > "$OUT/monkey.txt" 2>&1; tail -3 "$OUT/monkey.txt" | tee -a "$OUT/steps.txt"; sleep 5; alive; shot after-monkey; adb shell am force-stop $PKG; launch 12; alive; answer; shot reopened
+fi
+adb logcat -d > "$OUT/logcat.txt"; adb logcat -d -b crash > "$OUT/logcat-crash.txt"
+grep -E "FATAL EXCEPTION|ANR in $PKG|E/flutter|flutter *: .*(rror|xception)" "$OUT/logcat.txt" > "$OUT/problems.txt"; true
+log "summary"; wc -l < "$OUT/problems.txt" | tee -a "$OUT/steps.txt"; head -20 "$OUT/problems.txt"
+exit 0
