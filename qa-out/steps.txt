@@ -1,0 +1,35 @@
+=== [05:38:24] API 24
+Performing Streamed Install
+Success
+=== [05:39:05]   clock now Thu Jan 14 12:00:00 UTC 2027
+=== [05:39:22] 1. a Dawn blessing with no network
+=== [05:39:23]   clock now Thu Jan 14 12:00:00 UTC 2027
+=== [05:39:24]   clock now Thu Jan 14 12:00:00 UTC 2027
+=== [05:39:51]   !!! PROCESS NOT RUNNING
+=== [05:40:24]   !!! the app has stopped
+=== [05:41:26]   'Watch ad' at 792 1962
+=== [05:41:43]   process alive
+  save offline moonstones 479509937317 stars 2264 used {} blessed 0 open ['dawnBlessing'] pass {'season': 1, 'startMs': 1799841600000, 'points': 168, 'free': [1], 'paid': [], 'bought': True, 'seen': 92, 'day': 20832, 'today': 20} opening 1799841600000 packs {'sleepsea': 1800072000000} chest 20832 5 event opening_1799841600000
+=== [05:42:07] 2. the same with a network: a test ad
+=== [05:42:07]   clock now Thu Jan 14 12:00:00 UTC 2027
+=== [05:42:08]   clock now Thu Jan 14 12:00:00 UTC 2027
+=== [05:42:35]   process alive
+=== [05:46:31]   ('Watch ad' not read: tapping 792 1962)
+=== [05:46:32]   'Watch ad' at 792 1962
+=== [05:47:24]   tapped 'Close' at 1018 62
+=== [05:47:51]   process alive
+  save online moonstones 479509937329 stars 2264 used {'dawnBlessing': 1} blessed 12 open [] pass {'season': 1, 'startMs': 1799841600000, 'points': 168, 'free': [1], 'paid': [], 'bought': True, 'seen': 92, 'day': 20832, 'today': 20} opening 1799841600000 packs {'sleepsea': 1800072000000} chest 20832 5 event opening_1799841600000
+=== [05:47:59] 3. Remove ads: six quick taps are paid once
+=== [05:47:59]   clock now Thu Jan 14 12:00:00 UTC 2027
+=== [05:48:01]   clock now Thu Jan 14 12:00:00 UTC 2027
+=== [05:48:28]   process alive
+  save noads moonstones 479509937329 stars 2264 used {'dawnBlessing': 1} blessed 12 open [] pass {'season': 1, 'startMs': 1799841600000, 'points': 168, 'free': [1], 'paid': [], 'bought': True, 'seen': 92, 'day': 20832, 'today': 20} opening 1799841600000 packs {'sleepsea': 1800072000000} chest 20832 5 event opening_1799841600000
+=== [05:52:38] 4. Not now
+=== [05:52:38]   clock now Thu Jan 14 12:00:00 UTC 2027
+=== [05:52:40]   clock now Thu Jan 14 12:00:00 UTC 2027
+=== [05:53:06]   process alive
+=== [05:56:41]   ('Not now' not read: tapping 288 1962)
+=== [05:56:41]   'Not now' at 288 1962
+  save not-now moonstones 479509937317 stars 2264 used {} blessed 0 open [] pass {'season': 1, 'startMs': 1799841600000, 'points': 168, 'free': [1], 'paid': [], 'bought': True, 'seen': 92, 'day': 20832, 'today': 20} opening 1799841600000 packs {'sleepsea': 1800072000000} chest 20832 5 event opening_1799841600000
+=== [05:57:16] summary
+0
