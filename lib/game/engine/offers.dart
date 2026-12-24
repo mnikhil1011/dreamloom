@@ -320,10 +320,14 @@ abstract final class OfferRules {
   static GameState tick(GameState s, DateTime now) {
     final ms = now.millisecondsSinceEpoch;
     var next = s;
-    if (s.offers.open.any((o) => o.untilMs <= ms)) {
+    // Run out, or opened while the clock was ahead.
+    bool gone(Offer o) =>
+        o.untilMs <= ms ||
+        o.untilMs > ms + (Offers.openSeconds[o.kind] ?? 0) * 1000;
+    if (s.offers.open.any(gone)) {
       next = s.copyWith(
         offers: s.offers.copyWith(
-          open: List.unmodifiable(s.offers.open.where((o) => o.untilMs > ms)),
+          open: List.unmodifiable(s.offers.open.where((o) => !gone(o))),
         ),
       );
     }
