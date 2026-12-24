@@ -180,6 +180,7 @@ class AppModel {
     this.buyMode = BuyMode.x1,
     this.message,
     this.messageId = 0,
+    this.messageAnswers = false,
     this.products = const {},
     this.storeDown = false,
     this.pendingProducts = const {},
@@ -203,6 +204,10 @@ class AppModel {
 
   /// Changes with every new message so the same text can show twice.
   final int messageId;
+
+  /// [message] answers something the player just did, so it shows on top of
+  /// an open page and not behind it.
+  final bool messageAnswers;
   final Map<String, ProductInfo> products;
 
   /// Google Play gave no prices when it was last asked.
@@ -231,6 +236,7 @@ class AppModel {
     BuyMode? buyMode,
     String? message,
     int? messageId,
+    bool? messageAnswers,
     Map<String, ProductInfo>? products,
     bool? storeDown,
     Set<String>? pendingProducts,
@@ -246,6 +252,7 @@ class AppModel {
     buyMode: buyMode ?? this.buyMode,
     message: message ?? this.message,
     messageId: messageId ?? this.messageId,
+    messageAnswers: messageAnswers ?? this.messageAnswers,
     products: products ?? this.products,
     storeDown: storeDown ?? this.storeDown,
     pendingProducts: pendingProducts ?? this.pendingProducts,
@@ -327,12 +334,15 @@ class GameController extends Notifier<AppModel> {
 
   void _set(GameState g) => state = state.copyWith(game: g);
 
-  void _say(String text) =>
-      state = state.copyWith(message: text, messageId: state.messageId + 1);
+  void _say(String text, {bool answers = false}) => state = state.copyWith(
+    message: text,
+    messageId: state.messageId + 1,
+    messageAnswers: answers,
+  );
 
   /// A line for the player from another controller (the social side).
   void say(String text) {
-    if (!_disposed && state.loaded) _say(text);
+    if (!_disposed && state.loaded) _say(text, answers: true);
   }
 
   /// A change the social side asks for, saved at once.
@@ -2527,10 +2537,11 @@ class GameController extends Notifier<AppModel> {
         _purchaseChanges == before
             ? Messages.nothingToRestore
             : Messages.restored,
+        answers: true,
       );
     } catch (e, st) {
       unawaited(_s.analytics.recordError(e, st, reason: 'restore'));
-      if (!_disposed) _say(Messages.billingUnavailable);
+      if (!_disposed) _say(Messages.billingUnavailable, answers: true);
     }
   }
 

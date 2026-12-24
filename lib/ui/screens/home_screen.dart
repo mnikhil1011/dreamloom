@@ -65,6 +65,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
 
   @override
   void dispose() {
+    _answering?.remove();
     home.dispose();
     super.dispose();
   }
@@ -139,6 +140,30 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
     );
   }
 
+  OverlayEntry? _answering;
+
+  /// An answer to something done on an open page goes on top of that page: a
+  /// message at the bottom of the town would be hidden behind it.
+  void _answer(String text) {
+    _answering?.remove();
+    late final OverlayEntry entry;
+    entry = OverlayEntry(
+      builder: (_) => UiZoom(
+        child: _Answer(
+          key: ObjectKey(entry),
+          text: text,
+          onDone: () {
+            if (_answering != entry) return;
+            entry.remove();
+            _answering = null;
+          },
+        ),
+      ),
+    );
+    _answering = entry;
+    Overlay.of(context, rootOverlay: true).insert(entry);
+  }
+
   int _toasts = 0;
 
   /// Messages wait their turn instead of cutting each other off; past two
@@ -179,7 +204,12 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
       if (next.message != null &&
           next.message!.isNotEmpty &&
           next.messageId != prev?.messageId) {
-        _toast(Txt(next.message!));
+        if (next.messageAnswers &&
+            !(ModalRoute.of(context)?.isCurrent ?? true)) {
+          _answer(next.message!);
+        } else {
+          _toast(Txt(next.message!));
+        }
       }
       // A chased nightmare's prize floats off it on the map ("Shoo!").
       final before = prev?.game?.dawnCount ?? 0;
@@ -532,4 +562,66 @@ class FadeInTab extends StatelessWidget {
       child: child,
     );
   }
+}
+
+/// A short line at the top of the screen, clear of the keyboard and of the
+/// text box somebody types in. It leaves by itself, or with a tap.
+class _Answer extends StatefulWidget {
+  const _Answer({super.key, required this.text, required this.onDone});
+
+  final String text;
+  final VoidCallback onDone;
+
+  @override
+  State<_Answer> createState() => _AnswerState();
+}
+
+class _AnswerState extends State<_Answer> {
+  late final Timer _leave;
+
+  @override
+  void initState() {
+    super.initState();
+    _leave = Timer(const Duration(milliseconds: 2800), widget.onDone);
+  }
+
+  @override
+  void dispose() {
+    _leave.cancel();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) => SafeArea(
+    child: Align(
+      alignment: Alignment.topCenter,
+      child: Padding(
+        padding: const EdgeInsets.fromLTRB(15, 8, 15, 8),
+        child: Semantics(
+          liveRegion: true,
+          child: Material(
+            color: Palette.cardHigh,
+            elevation: 6,
+            shape: RoundedRectangleBorder(
+              borderRadius: BorderRadius.circular(14),
+              side: const BorderSide(color: Palette.moonGold),
+            ),
+            child: InkWell(
+              onTap: widget.onDone,
+              customBorder: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(14),
+              ),
+              child: Padding(
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 16,
+                  vertical: 12,
+                ),
+                child: Txt(widget.text, style: baloo(14)),
+              ),
+            ),
+          ),
+        ),
+      ),
+    ),
+  );
 }
