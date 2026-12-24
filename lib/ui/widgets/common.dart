@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:math';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_svg/flutter_svg.dart';
@@ -676,19 +677,29 @@ Future<T?> showGameSheet<T>(BuildContext context, WidgetBuilder builder) {
     // Tablets zoom the sheet like the screen behind it.
     builder: (_) => UiZoom(
       child: Builder(
-        builder: (context) => SafeArea(
-          child: ConstrainedBox(
-            constraints: BoxConstraints(
-              maxHeight: MediaQuery.sizeOf(context).height * 0.8,
-            ),
-            child: PullToClose(
-              child: Padding(
-                padding: const EdgeInsets.fromLTRB(16, 8, 8, 16),
-                child: builder(context),
+        builder: (context) {
+          // The sheet stands on the keyboard, so a text box in it stays in
+          // sight while somebody types.
+          final keyboard = MediaQuery.viewInsetsOf(context).bottom;
+          final height = MediaQuery.sizeOf(context).height;
+          final top = MediaQuery.viewPaddingOf(context).top;
+          return Padding(
+            padding: EdgeInsets.only(bottom: keyboard),
+            child: SafeArea(
+              child: ConstrainedBox(
+                constraints: BoxConstraints(
+                  maxHeight: max(0, min(height * 0.8, height - keyboard - top)),
+                ),
+                child: PullToClose(
+                  child: Padding(
+                    padding: const EdgeInsets.fromLTRB(16, 8, 8, 16),
+                    child: builder(context),
+                  ),
+                ),
               ),
             ),
-          ),
-        ),
+          );
+        },
       ),
     ),
   );
