@@ -1,0 +1,22 @@
+01-14 12:00:11.785  5539  5539 I flutter : [31mAudioPlayers Exception: AudioPlayerException(
+01-14 12:00:11.785  5539  5539 I flutter : 	PlatformException(AndroidAudioError, MEDIA_ERROR_UNKNOWN {what:1}, MEDIA_ERROR_SYSTEM, null)[0m
+01-14 12:00:11.787  5539  5539 I flutter : [31mAudioPlayers Exception: AudioPlayerException(
+01-14 12:00:11.787  5539  5539 I flutter : 	PlatformException(AndroidAudioError, MEDIA_ERROR_UNKNOWN {what:1}, MEDIA_ERROR_UNKNOWN {extra:-38}, null)[0m
+01-14 12:00:11.834  5539  5539 I flutter : [31mAudioPlayers Exception: AudioPlayerException(
+01-14 12:00:11.834  5539  5539 I flutter : 	PlatformException(AndroidAudioError, MEDIA_ERROR_UNKNOWN {what:1}, MEDIA_ERROR_UNKNOWN {extra:-38}, null)[0m
+01-14 12:00:11.835  5539  5539 I flutter : [31mAudioPlayers Exception: AudioPlayerException(
+01-14 12:00:11.835  5539  5539 I flutter : 	PlatformException(AndroidAudioError, Failed to set source. For troubleshooting, see: https://github.com/bluefireteam/audioplayers/blob/main/troubleshooting.md, MEDIA_ERROR_UNKNOWN {what:1}, MEDIA_ERROR_SYSTEM, null)[0m
+01-14 12:00:11.835  5539  5539 I flutter : [31mAudioPlayers Exception: AudioPlayerException(
+01-14 12:00:11.835  5539  5539 I flutter : 	PlatformException(AndroidAudioError, Failed to set source. For troubleshooting, see: https://github.com/bluefireteam/audioplayers/blob/main/troubleshooting.md, MEDIA_ERROR_UNKNOWN {what:1}, MEDIA_ERROR_SYSTEM, null)[0m
+01-14 12:00:11.836  5539  5539 I flutter : [31mAudioPlayers Exception: AudioPlayerException(
+01-14 12:00:11.836  5539  5539 I flutter : 	PlatformException(AndroidAudioError, Failed to set source. For troubleshooting, see: https://github.com/bluefireteam/audioplayers/blob/main/troubleshooting.md, MEDIA_ERROR_UNKNOWN {what:1}, MEDIA_ERROR_SYSTEM, null)[0m
+01-14 12:00:11.836  5539  5539 I flutter : [31mAudioPlayers Exception: AudioPlayerException(
+01-14 12:00:11.836  5539  5539 I flutter : 	PlatformException(AndroidAudioError, Failed to set source. For troubleshooting, see: https://github.com/bluefireteam/audioplayers/blob/main/troubleshooting.md, MEDIA_ERROR_UNKNOWN {what:1}, MEDIA_ERROR_SYSTEM, null)[0m
+01-14 12:00:11.838  5539  5539 I flutter : [31mAudioPlayers Exception: AudioPlayerException(
+01-14 12:00:11.838  5539  5539 I flutter : 	PlatformException(AndroidAudioError, MEDIA_ERROR_UNKNOWN {what:1}, MEDIA_ERROR_UNKNOWN {extra:-38}, null)[0m
+01-14 12:00:00.342  6184  6214 E flutter : [ERROR:flutter/impeller/toolkit/egl/egl.cc(56)] EGL Error: Success (12288) in ../../../flutter/impeller/toolkit/egl/display.cc:161
+01-14 12:00:00.342  6184  6214 E flutter : [ERROR:flutter/impeller/toolkit/egl/egl.cc(56)] EGL Error: Success (12288) in ../../../flutter/impeller/toolkit/egl/display.cc:161
+01-14 12:17:30.858  9594  9626 E flutter : [ERROR:flutter/impeller/toolkit/egl/egl.cc(56)] EGL Error: Success (12288) in ../../../flutter/impeller/toolkit/egl/display.cc:161
+01-14 12:17:30.859  9594  9626 E flutter : [ERROR:flutter/impeller/toolkit/egl/egl.cc(56)] EGL Error: Success (12288) in ../../../flutter/impeller/toolkit/egl/display.cc:161
+01-14 12:26:17.958 11029 11056 E flutter : [ERROR:flutter/impeller/toolkit/egl/egl.cc(56)] EGL Error: Success (12288) in ../../../flutter/impeller/toolkit/egl/display.cc:161
+01-14 12:26:17.959 11029 11056 E flutter : [ERROR:flutter/impeller/toolkit/egl/egl.cc(56)] EGL Error: Success (12288) in ../../../flutter/impeller/toolkit/egl/display.cc:161
