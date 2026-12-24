@@ -1,0 +1,9 @@
+=== [09:23:55] API 24
+Performing Streamed Install
+Success
+=== [09:24:33]   clock now Thu Jan 14 12:00:00 UTC 2027
+=== [09:24:50] 17. twenty cold starts of a late town
+=== [09:30:21]   start 20: not running
+=== [09:30:21]   1 of 20 starts failed
+=== [09:30:22] summary
+0
