@@ -859,3 +859,11 @@ The first two builds of 1.5 killed the Android 11 to 17 emulators seconds after 
 - Kindness buys nightcaps for the profile card. Looks only.
 - Visits are for friends. Clanmates and league rivals follow with those features.
 - The picture of a town holds buildings, looks, Dawns and islands reached; no stars, no purchases, no ids. A visit shares the pictures already loaded for the player's own town.
+- League: points come from running totals the phone reports; the server pays only what they grew by, at most 90 an hour and 240 a day. Weeks settle when a player comes back, so nothing runs on a clock and it costs nothing.
+- Dreamfolk seats are worked out from the group's name and the hour. They are labelled on every row and are skipped when the five places that move up are given.
+- Clans: a goal grows when somebody joins, a tier once reached stays. Leaving means the next clan's chest starts next week.
+- Help: a clanmate gives one of their own (pearl, starfruit, sleep sand), at most two to a request.
+- Chat is kept in Firestore and read again every 7 seconds while open, not in the Realtime Database as planned: one path for every rule (block, mute, age), nothing readable by the phone. Move it when global chat gets busy (about 1,000 players a day), since each look is one function call.
+- Under 16: the birth month and year stay on the phone, only "under 16" is sent, and it can't be taken back by answering again.
+- The review page asks for the Firebase web settings once and keeps them in the browser, so no key goes into git. Who may review stands in Firestore, config/admins { emails: [...] }.
+- Deleting the account switches the social side off until the player taps "Start anew"; otherwise the next start would make a new account at once.

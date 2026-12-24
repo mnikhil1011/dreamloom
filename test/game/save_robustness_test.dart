@@ -126,6 +126,11 @@ GameState _rich() => gameWithLooms(level: 40, helpers: true).copyWith(
     avatar: 'cap_plum',
     bestFriend: true,
     clanLevel: 3,
+    rules: true,
+    young: true,
+    left: true,
+    hideGlobal: true,
+    hideClan: true,
   ),
   offers: const OffersState(
     day: 20000,

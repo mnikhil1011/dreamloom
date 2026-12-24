@@ -11,6 +11,9 @@ import type { Doc, Store, Tx } from './store';
  *   safety/{uid}               rules accepted, under 16, strikes, limits
  *   reports/{key}              one per message, player or clan reported
  *
+ * Rooms and reports carry expireAt: Firestore deletes them by itself then
+ * (the TTL rules in firestore.indexes.json), as the privacy policy says.
+ *
  * There are no private messages. Every typed line passes the filter before
  * anybody sees it.
  */
@@ -29,6 +32,7 @@ export const HOUR_MAX = 30;
 export const HIDE_AT = 3;
 export const REPORTS_A_DAY = 20;
 export const STRIKE_DAYS = 90;
+export const REPORT_KEEP_DAYS = 90;
 export const WHY = ['rude', 'sexual', 'threat', 'spam', 'private', 'other'];
 /** "For good", as a time. */
 export const FOREVER = 8.64e15;
@@ -80,7 +84,7 @@ const fresh = (s: Safety, now: number): Safety['strikes'] => s.strikes.filter((x
 
 /** Warning, 24 hours, 7 days, for good. */
 export function strike(s: Safety, what: string, now: number): Safety {
-  const strikes = [...fresh(s, now), { at: now, what: what.slice(0, 200) }];
+  const strikes = [...fresh(s, now), { at: now, what }];
   const mute = [0, 0, DAY_MS, 7 * DAY_MS][strikes.length];
   const until = mute === undefined ? FOREVER : mute === 0 ? 0 : now + mute;
   return { ...s, strikes, mutedUntil: Math.max(s.mutedUntil, until) };
@@ -180,7 +184,7 @@ export class Chat {
         id, uid, name: String(r.profile.name ?? ''), avatar: String(r.profile.avatar ?? ''), at: now,
         ...(typed ? { text } : phrase ? { phrase } : { sticker }),
       };
-      tx.set('rooms', r.id, { msgs: [...msgs, msg].slice(-KEEP[r.kind]) });
+      tx.set('rooms', r.id, { msgs: [...msgs, msg].slice(-KEEP[r.kind]), expireAt: new Date(now + KEEP_MS[r.kind]) });
       writeSafety(tx, uid, {
         ...safety, last: { ...safety.last, [r.kind]: now }, lastText: typed ? text.toLowerCase() : safety.lastText,
         hour, hourCount: count + (r.kind === 'global' ? 1 : 0),
@@ -213,7 +217,7 @@ export class Chat {
         const m = msgs[i];
         const by = [...new Set([...(m.by ?? []), uid])];
         msgs[i] = { ...m, by, hidden: m.hidden || by.length >= HIDE_AT };
-        hide = () => tx.set('rooms', r.id, { msgs });
+        hide = () => tx.update('rooms', r.id, { msgs });
         key = `msg-${m.id}`;
         about = {
           what: 'message', uid: m.uid, name: m.name, room: r.id, msg: m.id, text: m.text ?? m.phrase ?? m.sticker ?? '',
@@ -235,7 +239,9 @@ export class Chat {
       // Closed and reported again by someone new: back in the queue.
       const again = old?.state !== 'done' || !own((old.by as object) ?? {}, uid);
       hide?.();
-      tx.set('reports', key, { ...(old ?? {}), ...about, by, at: old?.state === 'open' ? old.at : now, state: again ? 'open' : 'done' });
+      tx.set('reports', key, { ...(old ?? {}), ...about, by, at: old?.state === 'open' ? old.at : now, state: again ? 'open' : 'done',
+        expireAt: new Date(now + REPORT_KEEP_DAYS * DAY_MS),
+      });
       writeSafety(tx, uid, { ...me, reportDay: day, reports: made + 1 });
       return { ok: true };
     });

@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Builds docs/privacy.html and docs/support.html from store/*.md (GitHub
+"""Builds docs/privacy.html, support.html and delete.html from store/*.md (GitHub
 Pages site).
 
 Usage: python3 tool/build_site.py [contact-email]
@@ -70,6 +70,7 @@ PAGE = '''<!DOCTYPE html>
 PAGES = [
     ('privacy', 'Dreamloom privacy policy'),
     ('support', 'Dreamloom help and feedback'),
+    ('delete', 'Delete your Dreamloom account'),
 ]
 
 

@@ -31,7 +31,7 @@ export class Review {
         const s = isUid(r.uid) ? await readSafety(tx, r.uid) : null;
         const why = Object.values(r.by as Record<string, string>);
         // Who reported stays on the server.
-        const { by: _by, ...rest } = r;
+        const { by: _by, expireAt: _expireAt, ...rest } = r;
         out.push({
           ...rest, why: [...new Set(why)], strikes: s?.strikes ?? [], muted: s ? Math.max(0, s.mutedUntil - now) > 0 : false,
         });
@@ -60,7 +60,7 @@ export class Review {
 
       if (room) {
         const msgs = room.msgs as Array<Doc & { id: string }>;
-        tx.set('rooms', r.room as string, {
+        tx.update('rooms', r.room as string, {
           msgs: what === 'dismiss'
             ? msgs.map((m) => (m.id === r.msg ? { ...m, hidden: false, by: [] } : m))
             : msgs.filter((m) => m.id !== r.msg),
@@ -68,7 +68,7 @@ export class Review {
       }
       if (what !== 'dismiss') {
         if (uid && safety) {
-          const next: Safety = strike(safety, `${String(r.what)}: ${String(r.text || r.name)}`, now);
+          const next: Safety = strike(safety, String(r.what), now);
           tx.set('safety', uid, { ...next, ...(what === 'ban' ? { mutedUntil: FOREVER } : {}) } as unknown as Doc);
           if (r.what === 'player') tx.update('profiles', uid, { name: dreamName(this.random) });
         }
@@ -112,7 +112,7 @@ export async function deletePlayer(store: Store, uid: string, now: number): Prom
       writeSocial(tx, o, d);
     }
     if (league) tx.set('leagues', group as string, { ...league, seats: (league.seats as Doc[]).filter((s) => s.uid !== uid) });
-    for (const { id, d } of rooms) if (d) tx.set('rooms', id, { msgs: (d.msgs as Doc[]).filter((m) => m.uid !== uid) });
+    for (const { id, d } of rooms) if (d) tx.update('rooms', id, { msgs: (d.msgs as Doc[]).filter((m) => m.uid !== uid) });
     for (const { o, d } of towns) {
       if (Array.isArray(d?.visitors)) tx.update('towns', o, { visitors: (d.visitors as Doc[]).filter((v) => v.uid !== uid) });
     }

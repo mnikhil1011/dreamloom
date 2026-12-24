@@ -9,6 +9,7 @@ import '../../services/social_service.dart';
 import '../widgets/common.dart';
 import '../widgets/txt.dart';
 import 'player_look.dart';
+import 'safety.dart';
 import 'visit_screen.dart';
 
 /// A player up close: a friend, a clanmate or someone from the league.
@@ -40,6 +41,11 @@ class PlayerProfile extends ConsumerWidget {
           title: title,
           content: Txt(line, style: baloo(15)),
           actions: [
+            TextButton(
+              key: const Key('report-player'),
+              onPressed: () => reportDialog(context, ref, {'uid': who.uid}),
+              child: const Txt('Report'),
+            ),
             TextButton(
               onPressed: () => Navigator.pop(context, false),
               child: const Txt('Cancel'),

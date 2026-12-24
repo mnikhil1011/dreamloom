@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Dreamloom review</title>
+<link rel="stylesheet" href="style.css">
+<style>
+.report { border: 1px solid #8884; border-radius: 14px; padding: 12px 14px; margin: 14px 0; }
+.said { font-size: 1.15em; font-weight: 700; margin: 6px 0; overflow-wrap: anywhere; }
+.small { opacity: .75; font-size: .92em; margin: 2px 0; overflow-wrap: anywhere; }
+button { font: inherit; padding: 10px 14px; margin: 8px 8px 0 0; border-radius: 12px; border: 0; cursor: pointer; }
+button.stop { background: #ff8a80; }
+textarea { width: 100%; min-height: 9em; font: 14px monospace; }
+</style>
+</head>
+<body>
+<main>
+<h1>Reports to review</h1>
+<p id="status" role="status"></p>
+<section id="setup" hidden>
+<p>Paste the web app settings from the Firebase console (Project settings, Your apps, Web app). They stay in this browser.</p>
+<textarea id="config" aria-label="Firebase web app settings" placeholder='{ "apiKey": "...", "authDomain": "...", "projectId": "...", "appId": "..." }'></textarea>
+<button id="save">Save</button>
+</section>
+<section id="login" hidden><button id="signin">Sign in with Google</button></section>
+<section id="queue"></section>
+<p class="back"><button id="reload" hidden>Look again</button></p>
+</main>
+<script type="module" src="review.js"></script>
+</body>
+</html>

@@ -127,7 +127,10 @@ void main() {
   });
 
   testWidgets('a new name: free once, then for stars', (tester) async {
-    final h = await open(tester, save: _old().copyWith(stars: 60));
+    final h = await open(
+      tester,
+      save: _old().copyWith(stars: 60, social: const SocialState(rules: true)),
+    );
     Future<void> rename(String to) async {
       await h.tap(tester, 'edit-me');
       await tester.enterText(find.byKey(const Key('name-field')), to);

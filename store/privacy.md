@@ -1,6 +1,6 @@
 # Dreamloom privacy policy
 
-_Last updated: 23 December 2026_
+_Last updated: 24 December 2026_
 
 Dreamloom ("the game") is an idle game for Android. This page explains what
 data the game uses, why, and the choices you have. The same text is
@@ -42,21 +42,37 @@ anonymously to Firebase. The server keeps a random player ID, your invite
 code, when you installed the game, who invited you (as a player ID), when
 you first reached Dawn, and how many invite rewards you received.
 
+**Friends, league, clans and chat (Firebase).** These work with the same
+anonymous sign-in. The server keeps:
+- your player name (made up by the game, or typed by you), nightcap, town level, number of Dawns, islands reached and best achievements: other players can see these;
+- your friends, requests, blocked players, gifts, clan, league points and who visited your town;
+- a picture of your town's buildings, for visitors;
+- how many minutes you played on each day, to reward invites;
+- messages you type in the clan room or the room for everyone. They are checked by an automatic filter, seen by the players in that room, and kept for up to 7 days (everyone) or 30 days (clan);
+- whether you said you are 16 or older. Your birth date itself never leaves your phone;
+- reports you make, and mutes or warnings you got. Reported messages are read by us and kept until reviewed, at most 90 days.
+
+There are no private messages. You can block or report any player, and
+switch each room off in Settings > Friends and chat.
+
 **Google Play billing.** Purchases are handled entirely by Google Play. The
 game receives only a purchase receipt; it never sees your payment details.
 
 ## What the game does not do
-The game does not ask for your name, email or phone number, does not read
-your contacts, photos, files or precise location, does not sell your data,
-and has no chat or user-generated content.
+The game does not ask for your real name, email or phone number, does not
+read your contacts, photos, files or precise location, and does not sell
+your data.
 
 ## Children
 The game is not directed at children under 13 and does not knowingly
-collect data from them.
+collect data from them. Players under 16 can't type in the chat or see the
+room for everyone.
 
 ## Keeping and deleting data
 Data on your phone stays until you delete the save or uninstall the game.
-Invite data on the server is deleted on request. Analytics data is kept by
+Settings > Friends and chat > Delete my account removes
+everything the server knows about you at once; without the game, see the
+page "Delete your account" on this website. Analytics data is kept by
 Google for up to 14 months, crash reports for up to 90 days. To ask for
 deletion or for any privacy question, email the address below and include
 your invite code (Friends screen) so we can find your record.

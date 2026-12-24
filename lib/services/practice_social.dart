@@ -156,6 +156,49 @@ class PracticeSocial implements SocialService {
     };
   }
 
+  final Map<String, List<Map<String, Object?>>> rooms = {
+    'global': [
+      {
+        'id': 'g1',
+        'uid': 'df_minna',
+        'name': 'Minna Moondust',
+        'avatar': 'cap_rose',
+        'text': 'My Dream Tree is glowing tonight!',
+      },
+      {
+        'id': 'g2',
+        'uid': 'df_bram',
+        'name': 'Bram Lampkeeper',
+        'avatar': 'cap_sun',
+        'phrase': 'luck',
+      },
+      {
+        'id': 'g3',
+        'uid': 'df_oru',
+        'name': 'Oru the Owl',
+        'avatar': 'cap_plum',
+        'sticker': 'moon',
+      },
+    ],
+    'clan': [
+      {
+        'id': 'c1',
+        'uid': 'df_oru',
+        'name': 'Oru the Owl',
+        'avatar': 'cap_plum',
+        'phrase': 'chest',
+      },
+    ],
+  };
+  bool rules = false;
+  bool young = false;
+  int mutedUntil = 0;
+  bool deleted = false;
+  final List<Map<String, Object?>> reports = [];
+
+  @override
+  Future<void> forget() async {}
+
   /// Every action asked for, in order.
   final List<String> calls = [];
 
@@ -445,6 +488,50 @@ class PracticeSocial implements SocialService {
         h['got'] = (h['got']! as int) + 1;
         h['gave'] = (h['gave']! as int) + 1;
         return {'ok': true, 'item': h['item'], 'kindness': ++kindness};
+      case 'chat':
+        final room = '${data['room']}';
+        if (room == 'clan' && clan == null) return {'reason': 'closed'};
+        if (room == 'global' && young) return {'reason': 'closed'};
+        return {
+          'msgs': [
+            for (final m in rooms[room]!)
+              if (!blocked.contains(m['uid'])) m,
+          ],
+          'rules': rules,
+          'young': young,
+          'mutedUntil': mutedUntil,
+          'warned': mutedUntil > 0,
+          'gap': 3000,
+        };
+      case 'chatRules':
+        rules = true;
+        young = data['young'] == true;
+        return {'ok': true};
+      case 'say':
+        final text = data['text'];
+        if (text != null && !rules) return _no('rules');
+        if (text is String && text.contains('@')) return _no('not-sent');
+        final room = rooms['${data['room']}']!;
+        room.add({
+          'id': 'mine-${room.length}',
+          'uid': 'me',
+          'name': name,
+          'me': true,
+          for (final k in const ['text', 'phrase', 'sticker'])
+            if (data[k] != null) k: data[k],
+        });
+        return {'ok': true};
+      case 'report':
+        reports.add(data);
+        for (final r in rooms.values) {
+          r.removeWhere((m) => m['id'] == data['id']);
+        }
+        return {'ok': true};
+      case 'deleteMe':
+        deleted = true;
+        clan = null;
+        friends.clear();
+        return {'ok': true};
       case 'visitors':
         return {'sparkles': 4, 'visitors': visitors};
     }

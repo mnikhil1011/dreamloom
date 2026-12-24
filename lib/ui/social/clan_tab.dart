@@ -17,6 +17,7 @@ import '../widgets/tiles.dart';
 import '../widgets/txt.dart';
 import 'player_look.dart';
 import 'player_profile.dart';
+import 'safety.dart';
 
 /// A clan's sign.
 class ClanEmblem extends StatelessWidget {
@@ -190,7 +191,27 @@ class _FindClanState extends ConsumerState<_FindClan> {
               accent: Color(Social.emblemColors[l.emblem.back]),
               child: Row(
                 children: [
-                  ClanEmblem(l.emblem, size: 48),
+                  Column(
+                    children: [
+                      ClanEmblem(l.emblem, size: 48),
+                      if (!l.official)
+                        IconButton(
+                          key: Key('report-${l.id}'),
+                          tooltip: tr('Report {0}', [l.name]),
+                          constraints: const BoxConstraints(
+                            minWidth: 48,
+                            minHeight: 48,
+                          ),
+                          onPressed: () =>
+                              reportDialog(context, ref, {'clan': l.id}),
+                          icon: const Icon(
+                            Icons.flag_rounded,
+                            size: 18,
+                            color: Palette.textDim,
+                          ),
+                        ),
+                    ],
+                  ),
                   const SizedBox(width: 10),
                   Expanded(
                     child: Column(
@@ -285,6 +306,7 @@ class _ClanFormState extends ConsumerState<_ClanForm> {
   }
 
   Future<void> _save() async {
+    if (!await readyToWrite(context, ref) || !mounted) return;
     setState(() {
       _saving = true;
       _problem = null;
@@ -768,6 +790,14 @@ class _Header extends ConsumerWidget {
                 onPressed: () =>
                     showGameDialog<void>(context, (_) => _ClanForm(clan)),
                 icon: const Icon(Icons.edit_rounded, color: Palette.windowGlow),
+              )
+            else if (!clan.official)
+              IconButton(
+                key: const Key('report-clan'),
+                tooltip: tr('Report {0}', [clan.name]),
+                constraints: const BoxConstraints(minWidth: 48, minHeight: 48),
+                onPressed: () => reportDialog(context, ref, {'clan': clan.id}),
+                icon: const Icon(Icons.flag_rounded, color: Palette.textDim),
               ),
             IconButton(
               key: const Key('leave-clan'),

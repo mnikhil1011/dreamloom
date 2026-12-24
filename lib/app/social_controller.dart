@@ -8,6 +8,7 @@ import '../core/i18n.dart';
 import '../game/engine/engine.dart';
 import '../game/engine/social.dart';
 import '../game/model/game_state.dart';
+import '../services/chat_data.dart';
 import '../services/club_data.dart';
 import '../services/invite_service.dart';
 import '../services/practice_social.dart';
@@ -192,7 +193,9 @@ class SocialController extends Notifier<SocialModel> {
   /// waits, and reads the lists. Safe any time; a second call joins the
   /// first.
   Future<void> sync() {
-    if (!Social.on || _disposed || _save == null) return Future.value();
+    if (!Social.on || _disposed || _save == null || _save!.social.left) {
+      return Future.value();
+    }
     return _sync ??= _doSync().whenComplete(() => _sync = null);
   }
 
@@ -294,7 +297,7 @@ class SocialController extends Notifier<SocialModel> {
 
   /// "Still playing": only when the screen was touched since the last one.
   Future<void> ping({bool always = false}) async {
-    if (!Social.on || _disposed || _save == null) return;
+    if (!Social.on || _disposed || _save == null || _save!.social.left) return;
     if (!always && IdleWatch.touches == _touches) return;
     _touches = IdleWatch.touches;
     final g = _save!;
@@ -318,7 +321,7 @@ class SocialController extends Notifier<SocialModel> {
   /// Reports what was done by hand; the server turns the news into points.
   /// Quiet while nothing changed (the screen asks anew with [always]).
   Future<void> score({bool always = false}) async {
-    if (!Social.on || _disposed || _save == null) return;
+    if (!Social.on || _disposed || _save == null || _save!.social.left) return;
     final deeds = SocialRules.deeds(_save!);
     if (!always && state.league != null && mapEquals(deeds, _scored)) return;
     final before = state.league?.points ?? 0;
@@ -550,6 +553,98 @@ class SocialController extends Notifier<SocialModel> {
     final got = _save!.dreamlight - before;
     unawaited(_strikeOff());
     return got;
+  }
+
+  // ---------------------------------------------------- chat, safety
+
+  Future<ChatView?> readRoom(ChatRoom room) async {
+    final v = ChatView.fromJson(await _ask('chat', {'room': room.name}));
+    final mine = _save?.social;
+    if (v == null || v.shut != null || v.rules || mine == null || !mine.rules) {
+      return v;
+    }
+    // Accepted on this save, but the server doesn't know (a new phone).
+    await acceptRules(young: mine.young);
+    return ChatView.fromJson(await _ask('chat', {'room': room.name}));
+  }
+
+  /// Says one thing; null when it is out, else what to tell the player.
+  Future<String?> say(
+    ChatRoom room, {
+    String? text,
+    String? phrase,
+    String? sticker,
+  }) => _busy('chat', () async {
+    final r = await _ask('say', {
+      'room': room.name,
+      'text': ?text,
+      'phrase': ?phrase,
+      'sticker': ?sticker,
+    });
+    if (r is! Map) return noServer;
+    if (r['ok'] == true) return null;
+    final wait = _int(r['wait']);
+    return switch (r['reason']) {
+      'too-soon' when wait > 60000 => 'That’s a lot of talking! Take a break.',
+      'too-soon' => tr('Again in {0} s', [(wait / 1000).ceil()]),
+      'muted' => 'You can’t type for now. Phrases still work.',
+      'too-long' => tr('At most {0} letters', [Social.textMax]),
+      'rules' => 'Please read the rules first',
+      'young' || 'closed' || 'new' => 'This room is closed for you',
+      'empty' => null,
+      _ => 'That message wasn’t sent',
+    };
+  });
+
+  /// The rules were accepted, and the age question answered.
+  Future<bool> acceptRules({required bool young}) async {
+    final r = await _ask('chatRules', {'young': young});
+    if (r is! Map || r['ok'] != true) {
+      _game.say(noServer);
+      return false;
+    }
+    await _game.social((g) => SocialRules.rules(g, young: young));
+    return true;
+  }
+
+  /// [about] is {room, id}, {uid} or {clan}.
+  Future<bool> report(Map<String, Object?> about, String why) async {
+    final r = await _ask('report', {...about, 'why': why});
+    if (_disposed) return false;
+    final ok = r is Map && r['ok'] == true;
+    _game.say(
+      ok
+          ? 'Thank you. We will look at it.'
+          : r is Map && r['reason'] == 'enough'
+          ? 'That’s enough reports for today'
+          : r is Map
+          ? 'It is gone already'
+          : noServer,
+    );
+    return ok;
+  }
+
+  /// Everything about the player leaves the server.
+  Future<bool> deleteAccount() async {
+    final r = await _ask('deleteMe');
+    if (r is! Map || r['ok'] != true) {
+      _game.say(noServer);
+      return false;
+    }
+    await _s.social.forget();
+    if (_disposed) return false;
+    _pings?.cancel();
+    _scored = null;
+    _townSent = null;
+    _townText = '';
+    state = const SocialModel();
+    await _game.social(SocialRules.left);
+    return true;
+  }
+
+  Future<void> startAnew() async {
+    await _game.social(SocialRules.startAnew);
+    onResume();
   }
 
   // ------------------------------------------------------ gifts, visits

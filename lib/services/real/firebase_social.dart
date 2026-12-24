@@ -10,6 +10,15 @@ import '../social_service.dart';
 class FirebaseSocial implements SocialService {
   FirebaseSocial();
 
+  @override
+  Future<void> forget() async {
+    try {
+      await FirebaseAuth.instance.signOut();
+    } catch (_) {
+      // The next call signs in anew.
+    }
+  }
+
   static const Duration patience = Duration(seconds: 15);
 
   @override

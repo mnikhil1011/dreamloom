@@ -11,6 +11,7 @@ import '../../app/theme.dart';
 import '../../game/engine/engine.dart';
 import '../../game/model/game_state.dart';
 import '../widgets/cloud_save_tile.dart';
+import '../social/safety.dart';
 import '../widgets/common.dart';
 import 'credits_screen.dart';
 import 'dialogs.dart';
@@ -354,6 +355,19 @@ class _SettingsSheetState extends ConsumerState<SettingsSheet> {
                 ),
               ],
               const Divider(),
+              if (Social.on)
+                ListTile(
+                  key: const Key('open-safety'),
+                  contentPadding: EdgeInsets.zero,
+                  leading: const Icon(Icons.shield_rounded),
+                  title: Txt('Friends and chat', style: baloo(15)),
+                  subtitle: Txt(
+                    'Chat rooms, the rules, delete my account',
+                    style: baloo(14, color: Palette.textDim),
+                  ),
+                  trailing: const Icon(Icons.chevron_right_rounded),
+                  onTap: () => SafetySheet.open(context),
+                ),
               ListTile(
                 key: const Key('delete-save'),
                 contentPadding: EdgeInsets.zero,

@@ -4,7 +4,10 @@ import 'package:dreamloom/app/social_controller.dart';
 import 'package:dreamloom/config/islands.dart';
 import 'package:dreamloom/config/social.dart';
 import 'package:dreamloom/game/model/game_state.dart';
+import 'package:dreamloom/game/engine/social.dart';
+import 'package:dreamloom/game/model/social_state.dart';
 import 'package:dreamloom/services/practice_social.dart';
+import 'package:dreamloom/ui/social/safety.dart';
 import 'package:dreamloom/ui/social/social_sheet.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
@@ -12,10 +15,11 @@ import 'package:material_ui/material_ui.dart';
 import '../helpers/app_harness.dart';
 import '../world/world_test_utils.dart';
 
-GameState islander({int pearls = 3, int missions = 5}) {
+GameState islander({int pearls = 3, int missions = 5, bool rules = false}) {
   final g = quietGame();
   return g.copyWith(
     dawnCount: 4,
+    social: SocialState(rules: rules),
     stats: g.stats.copyWith(missionsDone: missions),
     islands: g.islands.copyWith(
       boatRepaired: true,
@@ -150,7 +154,7 @@ void main() {
   });
 
   testWidgets('a clan of my own: made, changed, led, left', (tester) async {
-    final h = await open(tester, SocialTab.clan);
+    final h = await open(tester, SocialTab.clan, save: islander(rules: true));
     await h.tap(tester, 'make-clan');
     await tester.enterText(find.byKey(const Key('clan-name')), 'Tide Folk');
     await h.tap(tester, 'save-clan');
@@ -208,5 +212,150 @@ void main() {
     await h.tap(tester, 'tab-friends');
     await h.settle(tester);
     expect(find.byKey(const Key('edit-me')), findsOneWidget);
+  });
+
+  Future<void> agree(WidgetTester tester, AppHarness h, String year) async {
+    expect(find.byKey(const Key('rules')), findsOneWidget);
+    await h.tap(tester, 'birth-month');
+    await h.settle(tester);
+    await tester.tap(find.text('March').last);
+    await h.settle(tester);
+    await h.tap(tester, 'birth-year');
+    await h.settle(tester);
+    final item = find.text(year).last;
+    await tester.scrollUntilVisible(
+      find.text(year),
+      120,
+      scrollable: find.byType(Scrollable).last,
+    );
+    await tester.tap(item);
+    await h.settle(tester);
+    await h.tap(tester, 'rules-ok');
+    await h.settle(tester);
+  }
+
+  testWidgets('chat: phrases at once, typing after the rules', (tester) async {
+    final h = await open(tester, SocialTab.chat);
+    expect(find.text('My Dream Tree is glowing tonight!'), findsOneWidget);
+    expect(find.text('From the game'), findsOneWidget);
+    await h.tap(tester, 'say-heart');
+    await h.settle(tester);
+    expect(h.social.rooms['global']!.last['sticker'], 'heart');
+
+    await tester.enterText(find.byKey(const Key('chat-text')), 'Sweet dreams');
+    await h.tap(tester, 'chat-send');
+    await h.settle(tester);
+    await shot(tester, 'social_rules');
+    final year = h.c.now.year - 20;
+    await agree(tester, h, '$year');
+    expect(h.game.social.rules, isTrue);
+    expect(h.game.social.young, isFalse);
+    expect(h.social.rooms['global']!.last['text'], 'Sweet dreams');
+    await shot(tester, 'social_chat');
+
+    // Something the filter stops stays in the field.
+    await tester.enterText(find.byKey(const Key('chat-text')), 'me@home');
+    await h.tap(tester, 'chat-send');
+    await h.settle(tester);
+    expect(find.text('me@home'), findsOneWidget);
+    expect(h.social.rooms['global']!.last['text'], 'Sweet dreams');
+
+    await h.tap(tester, 'room-clan');
+    await h.settle(tester);
+    expect(find.byKey(const Key('room-shut')), findsOneWidget);
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('under 16: phrases in the clan, no room for everyone', (
+    tester,
+  ) async {
+    final h = await open(tester, SocialTab.chat);
+    await tester.enterText(find.byKey(const Key('chat-text')), 'Hi');
+    await h.tap(tester, 'chat-send');
+    await h.settle(tester);
+    await agree(tester, h, '${h.c.now.year - 13}');
+    expect(h.game.social.young, isTrue);
+    expect(find.byKey(const Key('room-shut')), findsOneWidget);
+    await h.container.read(socialProvider.notifier).quickJoin();
+    await h.tap(tester, 'room-clan');
+    await h.settle(tester);
+    expect(find.byKey(const Key('ready')), findsOneWidget);
+    expect(find.byKey(const Key('chat-text')), findsNothing);
+  });
+
+  testWidgets('a line can be reported, its writer blocked', (tester) async {
+    final h = await open(tester, SocialTab.chat);
+    await h.tap(tester, 'line-g1');
+    await h.tap(tester, 'line-report');
+    await h.tap(tester, 'why-rude');
+    await h.settle(tester);
+    expect(h.social.reports.single, {
+      'room': 'global',
+      'id': 'g1',
+      'why': 'rude',
+    });
+    expect(find.byKey(const Key('line-g1')), findsNothing);
+    await h.tap(tester, 'line-g3');
+    await h.tap(tester, 'line-block');
+    await h.settle(tester);
+    expect(h.social.blocked, {'df_oru'});
+    expect(find.byKey(const Key('line-g3')), findsNothing);
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('a new phone: the accepted rules are told again', (tester) async {
+    final h = await open(tester, SocialTab.chat, save: islander(rules: true));
+    expect(h.social.rules, isTrue);
+    expect(h.social.calls.where((c) => c == 'chatRules'), hasLength(1));
+  });
+
+  testWidgets('muted: it says so, phrases still work', (tester) async {
+    final social = PracticeSocial()
+      ..rules = true
+      ..mutedUntil = 8640000000000000;
+    final h = await open(tester, SocialTab.chat, social: social);
+    expect(find.byKey(const Key('chat-text')), findsNothing);
+    expect(find.textContaining('any more'), findsOneWidget);
+    await h.tap(tester, 'say-moon');
+    await h.settle(tester);
+    expect(h.social.rooms['global'], hasLength(4));
+  });
+
+  testWidgets('Settings: rooms off, the account deleted, started anew', (
+    tester,
+  ) async {
+    final h = await open(tester, SocialTab.friends);
+    SafetySheet.open(tester.element(find.byKey(const Key('social-sheet'))));
+    await h.settle(tester, frames: 20);
+    await h.tap(tester, 'show-global');
+    await h.settle(tester);
+    expect(h.game.social.hideGlobal, isTrue);
+    final town = h.game.dreamlight;
+    await h.tap(tester, 'delete-account');
+    await h.tap(tester, 'delete-account-yes');
+    await h.settle(tester);
+    expect(h.social.deleted, isTrue);
+    expect(h.game.social.left, isTrue);
+    expect(h.game.invite.myCode, isNull);
+    expect(h.game.dreamlight, greaterThanOrEqualTo(town));
+    final calls = h.social.calls.length;
+    await h.container.read(socialProvider.notifier).sync();
+    await h.container.read(socialProvider.notifier).ping(always: true);
+    await h.container.read(socialProvider.notifier).score(always: true);
+    expect(h.social.calls, hasLength(calls), reason: 'nothing by itself');
+    Navigator.of(tester.element(find.byKey(const Key('safety')))).pop();
+    await h.settle(tester, frames: 20);
+    await h.tap(tester, 'start-anew');
+    await h.settle(tester);
+    expect(h.game.social.left, isFalse);
+    expect(model(h).me, isNotNull);
+  });
+
+  test('16 is counted by month, the birth month not yet', () {
+    final now = DateTime(2027, 3, 10);
+    expect(SocialRules.isYoung(2011, 2, now), isFalse);
+    expect(SocialRules.isYoung(2011, 3, now), isTrue);
+    expect(SocialRules.isYoung(2027, 1, now), isTrue);
+    expect(SocialRules.isYoung(1980, 12, now), isFalse);
   });
 }

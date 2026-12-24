@@ -90,6 +90,31 @@ abstract final class Social {
     0xFFFF9FC8,
   ];
 
+  // -------------------------------------------------------------- chat
+
+  static const int textMax = 120;
+
+  /// While a room is open it is read again this often.
+  static const Duration chatEvery = Duration(seconds: 7);
+
+  /// Ready phrases (PHRASES in functions/src/chat.ts) and their words.
+  static const Map<String, String> phrases = {
+    'hello': 'Hello, dreamers!',
+    'thanks': 'Thank you!',
+    'luck': 'Good luck this week!',
+    'night': 'Good night!',
+    'welcome': 'Welcome!',
+    'congrats': 'Well done!',
+    'chest': 'Let’s fill the chest!',
+    'gifts': 'I sent gifts!',
+    'pearls': 'I need pearls',
+    'fruit': 'I need starfruit',
+    'sand': 'I need sleep sand',
+    'yes': 'Yes!',
+    'no': 'Not now',
+    'sorry': 'Sorry!',
+  };
+
   static const List<InviteStep> steps = [
     InviteStep(
       1,

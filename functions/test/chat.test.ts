@@ -124,6 +124,8 @@ for (const backend of backends) {
       }));
       await say('ann', 'new');
       const all = await lines('ben');
+      const kept = (await store.run((tx) => tx.get('rooms', 'global')))!.expireAt as Date | { toDate(): Date };
+      assert.equal(('toDate' in kept ? kept.toDate() : kept).getTime(), NOW + KEEP_MS.global);
       assert.deepEqual([all.length, all[0], all.at(-1)], [KEEP.global, '1', 'new']);
       assert.deepEqual(await lines('ben', NOW + KEEP_MS.global - 1), ['new']);
     });

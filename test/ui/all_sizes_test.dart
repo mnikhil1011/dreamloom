@@ -134,7 +134,7 @@ void main() {
       addTearDown(() => Social.on = false);
       sheet(c, const SocialSheet());
     },
-    for (final tab in [SocialTab.league, SocialTab.clan])
+    for (final tab in [SocialTab.league, SocialTab.clan, SocialTab.chat])
       'social ${tab.name}': (c) {
         Social.on = true;
         addTearDown(() => Social.on = false);

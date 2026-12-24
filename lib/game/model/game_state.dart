@@ -399,8 +399,9 @@ class InviteState {
     bool? codeConfirmed,
     bool? firstDawnReported,
     bool clearAppliedCode = false,
+    bool clearMyCode = false,
   }) => InviteState(
-    myCode: myCode ?? this.myCode,
+    myCode: clearMyCode ? null : myCode ?? this.myCode,
     appliedCode: clearAppliedCode ? null : appliedCode ?? this.appliedCode,
     friendsQualified: friendsQualified ?? this.friendsQualified,
     friendsRewarded: friendsRewarded ?? this.friendsRewarded,

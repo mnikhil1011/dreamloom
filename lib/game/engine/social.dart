@@ -188,6 +188,28 @@ abstract final class SocialRules {
     'caravans': s.islands.dunes.handTrips,
   };
 
+  static GameState rules(GameState s, {required bool young}) => s.copyWith(
+    social: s.social.copyWith(rules: true, young: s.social.young || young),
+  );
+
+  /// The account is gone from the server. What was earned stays.
+  static GameState left(GameState s) => s.copyWith(
+    social: s.social.copyWith(
+      left: true,
+      rules: false,
+      taken: const {},
+      clanLevel: 0,
+    ),
+    invite: s.invite.copyWith(clearMyCode: true),
+  );
+
+  static GameState startAnew(GameState s) =>
+      s.copyWith(social: s.social.copyWith(left: false));
+
+  /// 16 or older on [now]; the birth month itself counts as not yet.
+  static bool isYoung(int year, int month, DateTime now) =>
+      (now.year - year) * 12 + now.month - month <= 16 * 12;
+
   static GameState clanLevel(GameState s, int level) =>
       s.social.clanLevel == level
       ? s

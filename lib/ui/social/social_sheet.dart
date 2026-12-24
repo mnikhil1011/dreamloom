@@ -16,14 +16,16 @@ import '../widgets/common.dart';
 import '../widgets/fly.dart';
 import '../widgets/tiles.dart';
 import '../widgets/txt.dart';
+import 'chat_tab.dart';
 import 'clan_tab.dart';
 import 'league_tab.dart';
 import 'player_look.dart';
 import 'player_profile.dart';
 import 'qr_code.dart';
+import 'safety.dart';
 import 'visit_screen.dart';
 
-enum SocialTab { friends, league, clan }
+enum SocialTab { friends, league, clan, chat }
 
 /// Friends (1.7): your card, who asks, your friends, and the way to bring
 /// more.
@@ -57,6 +59,7 @@ class _SocialSheetState extends ConsumerState<SocialSheet> {
       _Tab.friends => c.refresh(),
       _Tab.league => c.score(always: true),
       _Tab.clan => c.refreshClan(),
+      _Tab.chat => Future<void>.value(),
     });
   }
 
@@ -64,6 +67,9 @@ class _SocialSheetState extends ConsumerState<SocialSheet> {
   Widget build(BuildContext context) {
     final s = ref.watch(socialProvider);
     final c = ref.read(socialProvider.notifier);
+    final left = ref.watch(
+      gameProvider.select((m) => m.game?.social.left ?? false),
+    );
     return Column(
       key: const Key('social-sheet'),
       mainAxisSize: MainAxisSize.min,
@@ -73,6 +79,7 @@ class _SocialSheetState extends ConsumerState<SocialSheet> {
             _Tab.friends => 'Friends',
             _Tab.league => 'Dream League',
             _Tab.clan => 'Clan',
+            _Tab.chat => 'Chat',
           },
           picture: const IslandPic('menu_friends', height: 64),
           purse: s.me == null || _tab != _Tab.friends
@@ -84,39 +91,45 @@ class _SocialSheetState extends ConsumerState<SocialSheet> {
         ),
         _TabBar(_tab, _show, s),
         const SizedBox(height: 8),
-        Flexible(
-          child: SingleChildScrollView(
-            key: ValueKey(_tab),
-            child: Padding(
-              padding: const EdgeInsets.only(right: 8),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  if (c.practice)
-                    const _Note(
-                      'Practice: these Dreamfolk stand in until the game’s server is ready.',
-                      key: Key('practice-note'),
-                    ),
-                  if (s.me == null)
-                    _NoAnswer(offline: s.offline, retry: c.sync)
-                  else ...[
-                    if (s.offline)
+        if (_tab == _Tab.chat && s.me != null && !left)
+          const Flexible(child: ChatTab())
+        else
+          Flexible(
+            child: SingleChildScrollView(
+              key: ValueKey(_tab),
+              child: Padding(
+                padding: const EdgeInsets.only(right: 8),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    if (c.practice)
                       const _Note(
-                        'Offline. Showing what was here last.',
-                        key: Key('offline-note'),
+                        'Practice: these Dreamfolk stand in until the game’s server is ready.',
+                        key: Key('practice-note'),
                       ),
-                    ...switch (_tab) {
-                      _Tab.friends => _friends(s, c),
-                      _Tab.league => const [LeagueTab()],
-                      _Tab.clan => const [ClanTab()],
-                    },
+                    if (left)
+                      const _StartAnew()
+                    else if (s.me == null)
+                      _NoAnswer(offline: s.offline, retry: c.sync)
+                    else ...[
+                      if (s.offline)
+                        const _Note(
+                          'Offline. Showing what was here last.',
+                          key: Key('offline-note'),
+                        ),
+                      ...switch (_tab) {
+                        _Tab.friends => _friends(s, c),
+                        _Tab.league => const [LeagueTab()],
+                        _Tab.clan => const [ClanTab()],
+                        _Tab.chat => const <Widget>[],
+                      },
+                    ],
                   ],
-                ],
+                ),
               ),
             ),
           ),
-        ),
       ],
     );
   }
@@ -173,6 +186,7 @@ class _TabBar extends StatelessWidget {
           (_Tab.friends, 'Friends', Icons.group_rounded, s.friendsDot),
           (_Tab.league, 'League', Icons.emoji_events_rounded, false),
           (_Tab.clan, 'Clan', Icons.shield_rounded, s.clanDot),
+          (_Tab.chat, 'Chat', Icons.forum_rounded, false),
         ])
           Expanded(
             child: Semantics(
@@ -225,6 +239,33 @@ class _TabBar extends StatelessWidget {
               ),
             ),
           ),
+      ],
+    ),
+  );
+}
+
+/// After the account was deleted: nothing happens by itself.
+class _StartAnew extends ConsumerWidget {
+  const _StartAnew();
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) => Padding(
+    padding: const EdgeInsets.symmetric(vertical: 24),
+    child: Column(
+      children: [
+        const IslandPic('menu_friends', height: 90, silhouette: true),
+        const SizedBox(height: 10),
+        Txt(
+          'Your account is deleted. Your town is still yours.',
+          textAlign: TextAlign.center,
+          style: baloo(15, weight: 700),
+        ),
+        const SizedBox(height: 10),
+        PopButton(
+          key: const Key('start-anew'),
+          onPressed: ref.read(socialProvider.notifier).startAnew,
+          child: const Txt('Start anew'),
+        ),
       ],
     ),
   );
@@ -557,6 +598,8 @@ class _EditMeState extends ConsumerState<_EditMe> {
   Future<void> _save() async {
     final c = ref.read(socialProvider.notifier);
     if (_name.text.trim() != widget.me.name) {
+      if (!await readyToWrite(context, ref)) return;
+      if (!mounted) return;
       final problem = await c.rename(_name.text);
       if (!mounted) return;
       if (problem != null) {

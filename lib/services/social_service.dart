@@ -7,6 +7,9 @@ export 'invite_service.dart' show OfflineException;
 /// answer came, whatever the cause; nothing is lost, the caller asks again.
 abstract interface class SocialService {
   Future<Object?> call(String action, [Map<String, Object?> data]);
+
+  /// Lets go of the sign-in after the account was deleted.
+  Future<void> forget();
 }
 
 /// Used while there is no server to talk to.
@@ -18,6 +21,9 @@ class OfflineSocial implements SocialService {
     String action, [
     Map<String, Object?> data = const {},
   ]) async => throw const OfflineException();
+
+  @override
+  Future<void> forget() async {}
 }
 
 String _text(Object? v) => v is String ? v : '';
