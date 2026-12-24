@@ -74,6 +74,11 @@ Mono one-shots, peak -4 dBFS like the existing effects, 8-17 KB each.
 | `whale_song.ogg` | 2.51 s | Ondo sets off |
 | `caravan_bells.ogg` | 1.50 s | a caravan sets off |
 | `sand_flip.ogg` | 1.90 s | the Great Hourglass turns over |
+| `claim.ogg` | 0.93 s | a reward taken: little coins, going up |
+| `chest_open.ogg` | 2.36 s | the daily and weekly chest |
+| `lantern.ogg` | 1.09 s | a lantern catches light |
+| `page.ogg` | 0.67 s | a sheet slides open |
+| `skill.ogg` | 1.55 s | a keeper's skill |
 
 Note: `pubspec.yaml` lists `assets/audio/`, which does **not** include
 subfolders. Add `assets/audio/music/`, `assets/audio/ambience/` and
