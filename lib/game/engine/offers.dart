@@ -150,6 +150,14 @@ abstract final class OfferRules {
     ),
   );
 
+  /// Whether [offer] is still there to be taken.
+  static bool isOpen(GameState s, Offer offer) => s.offers.open.any(
+    (o) =>
+        o.kind == offer.kind &&
+        o.island == offer.island &&
+        o.untilMs == offer.untilMs,
+  );
+
   /// Pays [offer] once: the strip may have run out while its ad played,
   /// the reward is still owed.
   static GameState take(GameState s, Offer offer, DateTime now) {

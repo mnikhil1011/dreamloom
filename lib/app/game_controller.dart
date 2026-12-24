@@ -1878,11 +1878,14 @@ class GameController extends Notifier<AppModel> {
   }
 
   /// Takes the strip's gift: an ad first, or at once with Remove ads.
-  Future<bool> takeOffer(Offer offer) => _offerFor(
-    offer.kind,
-    offer.island?.name,
-    (g) => OfferRules.take(g, offer, _now),
-  );
+  /// A strip still fading away after its tap has nothing more to give.
+  Future<bool> takeOffer(Offer offer) async =>
+      OfferRules.isOpen(game, offer) &&
+      await _offerFor(
+        offer.kind,
+        offer.island?.name,
+        (g) => OfferRules.take(g, offer, _now),
+      );
 
   /// Half an hour less on an island's timers.
   Future<bool> speedUpIsland(IslandId island) async =>

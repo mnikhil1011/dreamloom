@@ -98,6 +98,29 @@ void main() {
     expect(h.game.shards, shards + 2);
   });
 
+  for (final owned in [true, false]) {
+    testWidgets('quick taps are paid once, Remove ads $owned', (tester) async {
+      final h = AppHarness(
+        save: _with(
+          quietGame().copyWith(removeAds: owned),
+          AdPlacement.dawnBlessing,
+          const {'moonstones': 12},
+        ),
+      );
+      await h.pump(tester);
+      final had = h.game.moonstones;
+      final at = tester.getCenter(find.byKey(const Key('offer-yes')));
+      // The strip still takes taps while it fades away.
+      for (var i = 0; i < 4; i++) {
+        await tester.tapAt(at);
+        await tester.pump(const Duration(milliseconds: 60));
+      }
+      await h.settle(tester);
+      expect(h.game.moonstones, had + 12);
+      expect(h.ads.shown, hasLength(owned ? 0 : 1));
+    });
+  }
+
   testWidgets('on an island: the harvest again, and 30 minutes less', (
     tester,
   ) async {
