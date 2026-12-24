@@ -1,0 +1,36 @@
+=== [09:46:07] API 24
+Performing Streamed Install
+Success
+=== [09:46:57]   clock now Thu Jan 14 12:00:00 UTC 2027
+=== [09:47:14] 9. an island speed-up and an island offer
+=== [09:47:14]   clock now Thu Jan 14 12:00:00 UTC 2027
+=== [09:47:15]   clock now Thu Jan 14 12:00:00 UTC 2027
+=== [09:47:42]   process alive
+=== [09:47:52]   tapped '30 minutes less' at 931 1688
+=== [09:47:59]   tapped 'Take it' at 737 1426
+  save speed moonstones 479509937317 stars 2264 used {'islandSpeed:sleepsea': 1} blessed 0 open [] pass {'season': 1, 'startMs': 1799841600000, 'points': 168, 'free': [1], 'bought': True, 'midnight': False, 'midnightTaken': [], 'ahead': 0, 'aheadMidnight': 0, 'seen': 92, 'day': 20832, 'today': 20} opening 1799841600000 packs {'sleepsea': 1800072000000} chest 20832 5 event opening_1799841600000
+=== [09:48:19] 10. a dive, and the offer after it
+=== [09:48:26]   'Dive: ' at 464 1983
+=== [09:49:03]   tapped 'Plant the best' at 540 1409
+=== [09:49:11]   tapped 'Take it' at 792 1662
+  save sea-offer moonstones 479509937317 stars 2264 used {'islandSpeed:sleepsea': 1, 'islandHarvest:sleepsea': 1} blessed 0 open [] pass {'season': 1, 'startMs': 1799841600000, 'points': 168, 'free': [1], 'bought': True, 'midnight': False, 'midnightTaken': [], 'ahead': 0, 'aheadMidnight': 0, 'seen': 93, 'day': 20832, 'today': 20} opening 1799841600000 packs {'sleepsea': 1800072000000} chest 20832 5 event opening_1799841600000
+=== [09:49:32] 10a. the Station's divers (no 0% more)
+=== [09:49:32]   clock now Thu Jan 14 12:00:00 UTC 2027
+=== [09:49:34]   clock now Thu Jan 14 12:00:00 UTC 2027
+=== [09:50:00]   process alive
+=== [09:50:07]   'Station' at 123 493
+=== [09:50:14] 10b. a full Stargarden
+=== [09:50:14]   clock now Thu Jan 14 12:00:00 UTC 2027
+=== [09:50:15]   clock now Thu Jan 14 12:00:00 UTC 2027
+=== [09:50:42]   process alive
+=== [09:51:44]   process alive
+=== [09:51:44] 11. 5000 random touches
+=== [09:51:44]   clock now Thu Jan 14 12:00:00 UTC 2027
+=== [09:51:45]   clock now Thu Jan 14 12:00:00 UTC 2027
+=== [09:52:12]   process alive
+Events injected: 5000
+## Network stats: elapsed time=89360ms (0ms mobile, 0ms wifi, 89360ms not connected)
+=== [09:55:35]   process alive
+=== [09:55:52]   process alive
+=== [09:56:02] summary
+0
