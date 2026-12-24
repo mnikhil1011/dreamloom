@@ -1,0 +1,1 @@
+01-17 09:15:40.055 10001 10003 F libc    : Fatal signal 11 (SIGSEGV), code 1, fault addr 0x140 in tid 10003 (Binder:10001_1)
