@@ -1136,11 +1136,11 @@ abstract final class Engine {
       case DreamJar.productId:
         next = DreamJarRules.open(next, Seeded.ofString(token));
       case NightPass.productId:
-        next = PassRules.buy(next);
+        next = PassRules.buy(next, now);
       case NightPass.midnightId:
-        next = PassRules.buy(next, midnight: true);
+        next = PassRules.buy(next, now, midnight: true);
       case NightPass.upgradeId:
-        next = PassRules.buy(next, night: false, midnight: true);
+        next = PassRules.buy(next, now, night: false, midnight: true);
       default:
         final island = IslandPacks.of(productId);
         if (island != null) return LaunchRules.givePack(next, island, now);

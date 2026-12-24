@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:flutter/foundation.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../config/islands.dart';
@@ -32,13 +33,20 @@ class IslandPic extends StatelessWidget {
       ? '$spriteWebpRoot$name.webp'
       : '${spriteWebpRoot}islands/$name.webp';
 
+  static int decodedHeight(double height, double dpr) =>
+      (height * dpr).ceil().clamp(1, 1100);
+
+  /// The picture as it is kept in the cache: the same for [KeepPics].
+  static ImageProvider provider(String name, int decoded) =>
+      ResizeImage(AssetImage(asset(name)), height: decoded);
+
   /// The decoded sizes of each picture shown so far.
   static final Map<String, Set<int>> _sizes = {};
 
   /// Drops [name] from the picture cache, in every size it was shown.
   static void evict(String name) {
     for (final h in _sizes.remove(name) ?? const <int>{}) {
-      unawaited(ResizeImage(AssetImage(asset(name)), height: h).evict());
+      unawaited(provider(name, h).evict());
     }
   }
 
@@ -53,7 +61,7 @@ class IslandPic extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final dpr = MediaQuery.devicePixelRatioOf(context);
-    final decoded = (height * dpr).ceil().clamp(1, 1100);
+    final decoded = decodedHeight(height, dpr);
     (_sizes[name] ??= {}).add(decoded);
     final image = Image.asset(
       asset(name),
@@ -70,4 +78,85 @@ class IslandPic extends StatelessWidget {
     );
     return silhouette ? image : PackLook.wrap(name, image);
   }
+}
+
+/// Loads pictures before a page needs them and keeps them while it stands,
+/// so the page opens with its tiles full on a slow phone too (QA 1.6.4).
+/// One after the other: the screen around it goes first.
+class KeepPics extends StatefulWidget {
+  const KeepPics(this.pics, {super.key, this.child = const SizedBox.shrink()});
+
+  /// Each picture and the height it will be shown at.
+  final List<(String, double)> pics;
+  final Widget child;
+
+  @override
+  State<KeepPics> createState() => _KeepPicsState();
+}
+
+class _KeepPicsState extends State<KeepPics> {
+  final List<(ImageStream, ImageStreamListener)> _kept = [];
+  double? _dpr;
+
+  /// Bumped when the pictures are asked for anew; an older round stops.
+  int _round = 0;
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    final dpr = MediaQuery.devicePixelRatioOf(context);
+    if (dpr == _dpr) return;
+    _dpr = dpr;
+    _start();
+  }
+
+  @override
+  void didUpdateWidget(KeepPics old) {
+    super.didUpdateWidget(old);
+    if (!listEquals(old.pics, widget.pics)) _start();
+  }
+
+  void _start() {
+    final round = ++_round;
+    _release();
+    WidgetsBinding.instance.addPostFrameCallback((_) => _next(round, 0));
+  }
+
+  void _next(int round, int i) {
+    if (!mounted || round != _round || i >= widget.pics.length) return;
+    final (name, height) = widget.pics[i];
+    var went = false;
+    void on() {
+      if (went) return;
+      went = true;
+      _next(round, i + 1);
+    }
+
+    final stream = IslandPic.provider(
+      name,
+      IslandPic.decodedHeight(height, _dpr!),
+    ).resolve(createLocalImageConfiguration(context));
+    final listener = ImageStreamListener((info, _) {
+      info.dispose();
+      on();
+    }, onError: (_, _) => on());
+    _kept.add((stream, listener));
+    stream.addListener(listener);
+  }
+
+  void _release() {
+    for (final (stream, listener) in _kept) {
+      stream.removeListener(listener);
+    }
+    _kept.clear();
+  }
+
+  @override
+  void dispose() {
+    _release();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) => widget.child;
 }

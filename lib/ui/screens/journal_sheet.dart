@@ -32,6 +32,20 @@ import '../../ui/widgets/txt.dart';
 class JournalSheet extends ConsumerWidget {
   const JournalSheet({super.key});
 
+  /// Its tiles' pictures, loaded before it opens (home_screen.dart).
+  static const List<(String, double)> pics = [
+    ('menu_chest', _picture),
+    ('menu_missions', _picture),
+    ('menu_pass', _picture),
+    ('menu_next', _picture),
+    ('menu_trophy', _picture),
+    ('menu_rare', _picture),
+    ('menu_cards', _picture),
+    ('menu_tree', _picture),
+    ('menu_friends', _picture),
+  ];
+  static const double _picture = 80;
+
   static Future<void> open(BuildContext context) =>
       showGameSheet(context, (_) => const JournalSheet());
 
@@ -232,7 +246,11 @@ class _JournalTile extends StatelessWidget {
     onTap: onTap,
     accent: color,
     lit: badge > 0 || dot,
-    picture: IslandPic(picture, height: 80, silhouette: locked),
+    picture: IslandPic(
+      picture,
+      height: JournalSheet._picture,
+      silhouette: locked,
+    ),
     name: title,
     line: line,
     corner: Padding(

@@ -24,6 +24,17 @@ import '../widgets/txt.dart';
 class NightPassSheet extends ConsumerWidget {
   const NightPassSheet({super.key});
 
+  /// Its pictures, loaded before it opens (home_screen.dart).
+  static const List<(String, double)> pics = [
+    ('menu_pass', 64),
+    ('menu_cards', 64),
+    ('menu_stars_0', 64),
+    ('menu_stars_1', 64),
+    ('menu_missions', 26),
+    ('menu_chest', 26),
+    ('dream_boat', 26),
+  ];
+
   static Future<void> open(BuildContext context) =>
       showGameSheet<void>(context, (_) => const NightPassSheet());
 
@@ -107,10 +118,10 @@ class NightPassSheet extends ConsumerWidget {
                 const SizedBox(height: 10),
                 _Track(pass: p),
                 const SizedBox(height: 10),
-                if (!p.midnight)
-                  PassRules.onSale(g, c.now)
-                      ? _Offers(pass: p)
-                      : const _LastDay(),
+                if (PassRules.offers(g, c.now).isNotEmpty)
+                  _Offers(pass: p, left: left)
+                else if (PassRules.sellsNext(g, c.now))
+                  _NextPaid(left),
                 const Wrap(
                   alignment: WrapAlignment.center,
                   spacing: 14,
@@ -159,16 +170,19 @@ class NightPassSheet extends ConsumerWidget {
   }
 }
 
-/// The season's last day: nothing is sold for the few hours left.
-class _LastDay extends StatelessWidget {
-  const _LastDay();
+/// Paid ahead: when it begins.
+class _NextPaid extends StatelessWidget {
+  const _NextPaid(this.left);
+  final Duration left;
 
   @override
   Widget build(BuildContext context) => Padding(
     padding: const EdgeInsets.only(bottom: 12),
     child: Txt(
-      'A new season starts soon, and the passes come with it.',
-      key: const Key('pass-last-day'),
+      tr('Your next Midnight Pass is paid. It begins in {0}.', [
+        formatLongDuration(left),
+      ]),
+      key: const Key('pass-next-paid'),
       textAlign: TextAlign.center,
       style: baloo(15, weight: 700),
     ),
@@ -246,12 +260,17 @@ class _GotCards extends StatelessWidget {
 
 /// The passes that can still be bought, with all they hold.
 class _Offers extends ConsumerWidget {
-  const _Offers({required this.pass});
+  const _Offers({required this.pass, required this.left});
   final PassState pass;
+  final Duration left;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final g = ref.watch(gameProvider.select((m) => m.game!));
+    final now = ref.read(gameProvider.notifier).now;
+    final offers = PassRules.offers(g, now);
+    final next = PassRules.sellsNext(g, now);
+    final upgrade = offers.contains(NightPass.upgradeId);
     final reached = PassRules.reached(pass);
     final night = NightPass.all;
     final midnight = NightPass.allMidnight;
@@ -267,7 +286,24 @@ class _Offers extends ConsumerWidget {
           style: baloo(14, color: Palette.textDim),
         ),
         const SizedBox(height: 6),
-        if (!pass.bought)
+        // Said before the prices, too.
+        if (next)
+          Padding(
+            padding: const EdgeInsets.only(bottom: 6),
+            child: Txt(
+              upgrade
+                  ? tr('Your next Night Pass is paid. It begins in {0}.', [
+                      formatLongDuration(left),
+                    ])
+                  : tr('For the next season, which begins in {0}.', [
+                      formatLongDuration(left),
+                    ]),
+              key: const Key('pass-for-next'),
+              textAlign: TextAlign.center,
+              style: baloo(15, weight: 800, color: Palette.moonGold),
+            ),
+          ),
+        if (!upgrade)
           _PassCard(
             id: NightPass.productId,
             name: 'Night Pass',
@@ -276,10 +312,10 @@ class _Offers extends ConsumerWidget {
             color: _night,
           ),
         _PassCard(
-          id: pass.bought ? NightPass.upgradeId : NightPass.midnightId,
+          id: upgrade ? NightPass.upgradeId : NightPass.midnightId,
           name: 'Midnight Pass',
-          line: pass.bought ? 'Adds the lower row' : 'Both rows',
-          holds: pass.bought
+          line: upgrade ? 'Adds the lower row' : 'Both rows',
+          holds: upgrade
               ? midnight
               : Reward(
                   stars: night.stars + midnight.stars,
@@ -288,14 +324,16 @@ class _Offers extends ConsumerWidget {
                 ),
           color: _midnight,
         ),
-        if (reached > 0)
+        if (reached > 0 && !next)
           Txt(
             'Gifts of the steps you reached are yours at once.',
             textAlign: TextAlign.center,
             style: baloo(14, weight: 600),
           ),
         Txt(
-          'For this season only. One payment, it does not renew.',
+          next
+              ? 'For that season only. One payment, it does not renew.'
+              : 'For this season only. One payment, it does not renew.',
           textAlign: TextAlign.center,
           style: baloo(14, color: Palette.textDim),
         ),

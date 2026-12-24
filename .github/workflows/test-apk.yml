@@ -15,6 +15,10 @@ on:
       number:
         description: 'Test build number (the release is named "Test build N"), e.g. 3 or 1.1'
         required: true
+      social:
+        description: 'Preview with friends, clans and chat switched on (practice players, no server)'
+        type: boolean
+        default: false
 
 permissions:
   contents: read
@@ -78,8 +82,10 @@ jobs:
             echo "Signed with the committed public test key."
           fi
       - name: Build the APK (test key, test ads, Firebase off)
+        env:
+          SOCIAL: ${{ inputs.social }}
         run: |
-          flutter build apk --release --build-name "$BUILD_NAME" --build-number "$BUILD_CODE" --dart-define=TEST_TOOLS=true
+          flutter build apk --release --build-name "$BUILD_NAME" --build-number "$BUILD_CODE" --dart-define=TEST_TOOLS=true --dart-define=SOCIAL="$SOCIAL"
           tool/check_apk.sh build/app/outputs/flutter-apk/app-release.apk
       # Same certificate every time, or the build won't install over the last.
       - name: Signed with the fixed test key
@@ -113,12 +119,23 @@ jobs:
           GH_TOKEN: ${{ github.token }}
           GH_REPO: ${{ github.repository }}
           N: ${{ inputs.number }}
+          SOCIAL: ${{ inputs.social }}
         run: |
+          title="Test build $N"
+          first="Test build from commit $GITHUB_SHA, for trying the game on a phone. Not for the store."
+          if [ "$SOCIAL" = true ]; then
+            title="Preview $N: friends, clans and chat"
+            first="Preview of $N from commit $GITHUB_SHA. Not for the store, and not for the closed test.
+
+          - The friends, clans and chat in it are practice players on your own phone, marked as such. Nothing is sent to anyone.
+          - It installs over any 1.6 test build and keeps your progress. A phone with this preview can't go back to a 1.6 build without uninstalling, which deletes the progress on it.
+          - Friends: finish the first Dawn, then tap the Friends button on the town map (before that it is in the Journal)."
+          fi
           cp app-release.apk "dreamloom-test-$N.apk"
           gh release create "test-build-$N" "dreamloom-test-$N.apk" \
             --prerelease --target "$GITHUB_SHA" \
-            --title "Test build $N" \
-            --notes "Test build from commit $GITHUB_SHA, for trying the game on a phone. Not for the store.
+            --title "$title" \
+            --notes "$first
 
           Checked before publishing: this exact APK was installed and opened cold on Android 7, 11, 14, 15, 16 and 17 emulators (API 24, 30, 34, 35, 36, 37; the run summary says if a newer image stood in for one not yet available), and the town appeared with no crash.
 

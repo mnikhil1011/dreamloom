@@ -49,8 +49,6 @@ import '../core/i18n.dart';
 
 /// Short, player-facing messages.
 abstract final class Messages {
-  static const passSoon =
-      'This season is nearly over. The next Night Pass comes with the new one.';
   static const nudgesBlocked =
       'Android is blocking them. Turn on notifications for Dreamloom in your phone’s settings, then try again';
   static const noAd = 'No ad right now, try later';
@@ -2446,9 +2444,11 @@ class GameController extends Notifier<AppModel> {
 
   Future<void> buyProduct(String id) async {
     if (_buying) return;
-    // A sheet left open into the season's last day.
-    if (NightPass.products.contains(id) && !PassRules.onSale(game, _now)) {
-      _say(Messages.passSoon);
+    // The season moved on under an open sheet: its offers are drawn anew.
+    if (NightPass.products.contains(id) &&
+        PassRules.running(game) &&
+        !PassRules.offers(game, _now).contains(id)) {
+      state = state.copyWith();
       return;
     }
     _buying = true;

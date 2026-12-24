@@ -93,7 +93,7 @@ void main() {
     });
 
     test('a reached step pays once', () {
-      final s = PassRules.buy(points(LaunchRules.tick(played(), t0), 45));
+      final s = PassRules.buy(points(LaunchRules.tick(played(), t0), 45), t0);
       expect(PassRules.reached(s.launch.pass), 2);
       expect(PassRules.ready(s), 2);
       final a = PassRules.claim(s, 1);
@@ -105,7 +105,7 @@ void main() {
     });
 
     test('take all pays what the button says', () {
-      final s = PassRules.buy(points(LaunchRules.tick(played(), t0), 610));
+      final s = PassRules.buy(points(LaunchRules.tick(played(), t0), 610), t0);
       final r = PassRules.waiting(s);
       final a = PassRules.claimAll(s);
       expect(a.stars - s.stars, r.stars);
@@ -115,7 +115,7 @@ void main() {
     });
 
     test('after 30 days a new season; nothing reached is lost', () {
-      final s = PassRules.buy(points(LaunchRules.tick(played(), t0), 200));
+      final s = PassRules.buy(points(LaunchRules.tick(played(), t0), 200), t0);
       final still = LaunchRules.tick(
         s,
         t0.add(_day * 30 - const Duration(seconds: 1)),
@@ -149,7 +149,7 @@ void main() {
       final next = LaunchRules.tick(s, t0.add(_day * 30));
       expect(next.launch.pass.season, 2);
       expect(next.stars, s.stars);
-      final b = LaunchRules.tick(PassRules.buy(s), t0.add(_day * 30));
+      final b = LaunchRules.tick(PassRules.buy(s, t0), t0.add(_day * 30));
       expect(b.launch.pass.bought, isFalse);
       final again = Engine.grantPurchase(b, 'night_pass', 'token-2', t0);
       expect(again.launch.pass.bought, isTrue);
@@ -169,7 +169,7 @@ void main() {
     });
 
     test('a payment from before the first season is not lost', () {
-      final s = PassRules.buy(played());
+      final s = PassRules.buy(played(), t0);
       expect(LaunchRules.tick(s, t0).launch.pass.bought, isTrue);
     });
 
@@ -224,6 +224,66 @@ void main() {
       s = pay(['night_pass', 'midnight_upgrade']);
       expect(has(s), (true, true));
       expect(has(later(s, 30)), (false, false));
+    });
+
+    test('in the last three days a payment counts for the next season', () {
+      final start = points(LaunchRules.tick(played(), t0), 200);
+      final late = t0.add(_day * 27);
+      final before = late.subtract(const Duration(milliseconds: 1));
+      expect(PassRules.sellsNext(start, before), isFalse);
+      expect(PassRules.sellsNext(start, late), isTrue);
+      GameState pay(GameState s, String id, [DateTime? at]) =>
+          Engine.grantPurchase(s, id, 't-$id', at ?? late);
+      GameState nextSeason(GameState s) =>
+          LaunchRules.tick(GameState.fromJson(s.toJson()), t0.add(_day * 30));
+      (bool, bool) has(GameState s) =>
+          (s.launch.pass.bought, s.launch.pass.midnight);
+      const both = [NightPass.productId, NightPass.midnightId];
+
+      expect(PassRules.offers(start, before), both);
+      expect(has(pay(start, 'night_pass', before)), (true, false));
+
+      // Nothing now, everything in the season to come, and only in that one.
+      expect(PassRules.offers(start, late), both);
+      final night = pay(start, 'night_pass');
+      expect(has(night), (false, false));
+      expect(PassRules.ready(night), 0);
+      expect(has(nextSeason(night)), (true, false));
+      expect(has(LaunchRules.tick(nextSeason(night), t0.add(_day * 60))), (
+        false,
+        false,
+      ));
+
+      // The upgrade only follows a Night Pass for that same season.
+      expect(PassRules.offers(night, late), [NightPass.upgradeId]);
+      final up = pay(night, 'midnight_upgrade');
+      expect(PassRules.offers(up, late), isEmpty);
+      expect(has(nextSeason(up)), (true, true));
+      expect(has(LaunchRules.tick(nextSeason(up), t0.add(_day * 60))), (
+        false,
+        false,
+      ));
+      final midnight = pay(start, 'midnight_pass');
+      expect(PassRules.offers(midnight, late), isEmpty);
+      expect(has(nextSeason(midnight)), (true, true));
+
+      // Whoever has this season's pass keeps it, and buys the next one whole.
+      final owner = pay(start, 'midnight_pass', t0);
+      expect(PassRules.offers(owner, before), isEmpty);
+      expect(PassRules.offers(owner, late), both);
+      final again = pay(owner, 'night_pass');
+      expect(has(again), (true, true));
+      expect(PassRules.ready(again), PassRules.ready(owner));
+      expect(has(nextSeason(again)), (true, false));
+
+      // An upgrade bought for this season that clears late still joins it.
+      final slow = pay(pay(start, 'night_pass', t0), 'midnight_upgrade');
+      expect(has(slow), (true, true));
+      expect(has(nextSeason(slow)), (false, false));
+
+      // Cash that clears when the season is over, before the game noticed.
+      final after = pay(start, 'night_pass', t0.add(_day * 31));
+      expect(has(nextSeason(after)), (true, false));
     });
 
     test('gifts taken while the pass was free stay taken', () {
