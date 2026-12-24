@@ -1,0 +1,2 @@
+01-14 12:00:31.628  4397  4397 E AndroidRuntime: FATAL EXCEPTION: main
+01-14 12:00:59.925  4840  4840 E AndroidRuntime: FATAL EXCEPTION: main
