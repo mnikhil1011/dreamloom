@@ -142,7 +142,14 @@ enter room; rules 2000
 i=0; for l in "me@home" "call%s98765%s43210" "www.dream.com" "Sweet%sdreams" "Sweet%sdreams"; do i=$((i+1)); home; social Chat; tap "Everyone"; sleep 1; edit; type_in "$l"; tap "Send" --exact; shot said-$i; nokb; done; alive
 log "N5. the league reminder"
 [ "$SDK" -ge 33 ] && adb shell pm grant $PKG android.permission.POST_NOTIFICATIONS
-start launch_league; social League; shot league-0; home; jour; tap "Missions"; sleep 1; shot missions; tap "Claim"; sleep 2; shot claimed; social League; sleep 2; shot league-1
+start launch_league; social League; shot league-0; home; jour; tap "Missions"; sleep 1; shot missions; dump; xy=$(python3 tool/qa/ui.py "$OUT/cur.xml" "Claim"); set -- $xy; adb shell input tap $1 $(( $2 + 218 )); log "  claim at $1 $(( $2 + 218 ))"; sleep 2; shot claimed; social League; sleep 2; shot league-1
+adb shell input keyevent KEYCODE_HOME; sleep 8; adb shell dumpsys alarm | grep -A6 "$PKG" | grep -E "when=|origWhen|tag=" | head -12 | tee -a "$OUT/steps.txt"
+clock 011707592027.00; sleep 5; log "  before 8: [$(notes)]"; clock 011709152027.00; sleep 40; log "  after 9: [$(notes)]"; adb shell cmd statusbar expand-notifications; sleep 3; shot notice; adb shell cmd statusbar collapse
+clock 011714002027.00; launch 8; answer; alive; sleep 2; log "  back in the game: [$(notes)]"; shot back
+elif [ "$PART" = league ]; then
+log "N5. the league reminder"
+[ "$SDK" -ge 33 ] && adb shell pm grant $PKG android.permission.POST_NOTIFICATIONS
+start launch_league; social League; shot league-0; home; jour; tap "Missions"; sleep 1; shot missions; dump; xy=$(python3 tool/qa/ui.py "$OUT/cur.xml" "Claim"); set -- $xy; adb shell input tap $1 $(( $2 + 218 )); log "  claim at $1 $(( $2 + 218 ))"; sleep 2; shot claimed; social League; sleep 2; shot league-1
 adb shell input keyevent KEYCODE_HOME; sleep 8; adb shell dumpsys alarm | grep -A6 "$PKG" | grep -E "when=|origWhen|tag=" | head -12 | tee -a "$OUT/steps.txt"
 clock 011707592027.00; sleep 5; log "  before 8: [$(notes)]"; clock 011709152027.00; sleep 40; log "  after 9: [$(notes)]"; adb shell cmd statusbar expand-notifications; sleep 3; shot notice; adb shell cmd statusbar collapse
 clock 011714002027.00; launch 8; answer; alive; sleep 2; log "  back in the game: [$(notes)]"; shot back
