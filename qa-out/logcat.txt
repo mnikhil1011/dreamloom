@@ -1,0 +1,61 @@
+--------- beginning of system
+12-24 04:18:10.968   492   615 W ActivityManager: Slow operation: 481ms so far, now at attachApplicationLocked: before bindApplication
+12-24 04:18:10.989   492   615 W ActivityManager: Slow operation: 503ms so far, now at attachApplicationLocked: immediately before bindApplication
+12-24 04:18:10.990   492   615 W ActivityManager: Slow operation: 503ms so far, now at attachApplicationLocked: immediately after bindApplication
+12-24 04:18:10.990   492   615 W ActivityManager: Slow operation: 503ms so far, now at attachApplicationLocked: after updateLruProcessLocked
+12-24 04:18:10.990   492   615 W ActivityManager: Slow operation: 504ms so far, now at attachApplicationLocked: after mServices.attachApplicationLocked
+12-24 04:18:11.012   492   615 W ActivityManager: Slow operation: 525ms so far, now at attachApplicationLocked: after updateOomAdjLocked
+12-24 04:18:11.012   492   532 W ActivityManager: Slow operation: 870ms so far, now at startProcess: done updating battery stats
+12-24 04:18:11.012   492   532 W ActivityManager: Slow operation: 870ms so far, now at startProcess: building log message
+12-24 04:18:11.012   492   532 I ActivityManager: Start proc 1520:com.google.android.ext.services/u0a163 for on-hold
+12-24 04:18:11.012   492   532 W ActivityManager: Slow operation: 870ms so far, now at startProcess: starting to update pids map
+12-24 04:18:11.012   492   532 W ActivityManager: Slow operation: 870ms so far, now at startProcess: done updating pids map
+12-24 04:18:11.089   492  1518 W ActivityManager: Slow operation: 77ms so far, now at attachApplicationLocked: after mServices.attachApplicationLocked
+12-24 04:18:11.089  1379  1464 W ActivityThread: Failed to find provider info for com.google.android.gsf.gservices (user not unlocked)
+12-24 04:18:11.090  1158  1180 W ActivityThread: Failed to find provider info for com.google.android.gsf.gservices (user not unlocked)
+12-24 04:18:11.091  1379  1464 W ActivityThread: Failed to find provider info for com.google.android.gsf.gservices (user not unlocked)
+12-24 04:18:11.092  1379  1464 I chatty  : uid=10122(com.google.android.gms) identical 2 lines
+12-24 04:18:11.092  1379  1464 W ActivityThread: Failed to find provider info for com.google.android.gsf.gservices (user not unlocked)
+12-24 04:18:11.096  1158  1180 W ActivityThread: Failed to find provider info for com.google.android.gsf.gservices (user not unlocked)
+12-24 04:18:11.109  1379  1464 W ActivityThread: Failed to find provider info for com.google.android.gsf.gservices (user not unlocked)
+12-24 04:18:11.123  1379  1464 I chatty  : uid=10122(com.google.android.gms) identical 2 lines
+12-24 04:18:11.123  1379  1464 W ActivityThread: Failed to find provider info for com.google.android.gsf.gservices (user not unlocked)
+12-24 04:18:11.124  1379  1379 W ActivityThread: Failed to find provider info for com.google.android.gsf.gservices (user not unlocked)
+12-24 04:18:11.124  1379  1379 W ActivityThread: Failed to find provider info for com.google.android.gsf.gservices (user not unlocked)
+12-24 04:18:11.124  1158  1180 W ActivityThread: Failed to find provider info for com.google.android.gsf.gservices (user not unlocked)
+12-24 04:18:11.124  1158  1158 W ActivityThread: Failed to find provider info for com.google.android.gsf.gservices (user not unlocked)
+12-24 04:18:11.125  1158  1462 W ActivityThread: Failed to find provider info for com.google.android.gsf.gservices (user not unlocked)
+12-24 04:18:11.146  1158  1180 W ActivityThread: Failed to find provider info for com.google.android.gsf.gservices (user not unlocked)
+12-24 04:18:11.168   492  1055 I Telecom : PhoneAccountRegistrar: setUserSelectedOutgoingPhoneAccount: ComponentInfo{com.android.phone/com.android.services.telephony.TelephonyConnectionService}, ***, UserHandle{0}: TSI.sUSOPA@ADo
+12-24 04:18:11.177  1379  1379 W ActivityThread: Failed to find provider info for com.google.android.gsf.gservices (user not unlocked)
+12-24 04:18:11.256  1379  1379 I chatty  : uid=10122(com.google.android.gms) identical 31 lines
+12-24 04:18:11.256  1379  1379 W ActivityThread: Failed to find provider info for com.google.android.gsf.gservices (user not unlocked)
+12-24 04:18:11.262  1158  1180 W ActivityThread: Failed to find provider info for com.google.android.gsf.gservices (user not unlocked)
+12-24 04:18:11.262  1158  1462 W ActivityThread: Failed to find provider info for com.google.android.gsf.gservices (user not unlocked)
+12-24 04:18:11.263  1158  1462 I chatty  : uid=10122(com.google.android.gms) GoogleApiHandle identical 1 line
+12-24 04:18:11.263  1158  1462 W ActivityThread: Failed to find provider info for com.google.android.gsf.gservices (user not unlocked)
+12-24 04:18:11.267  1379  1379 W ActivityThread: Failed to find provider info for com.google.android.gsf.gservices (user not unlocked)
+12-24 04:18:11.327  1379  1379 W ActivityThread: Failed to find provider info for com.google.android.gsf.gservices (user not unlocked)
+12-24 04:18:11.355   492   492 W Looper  : Slow dispatch took 1218ms main h=android.app.ActivityThread$H c=android.app.-$$Lambda$LoadedApk$ReceiverDispatcher$Args$_BumDX2UKsnxLVrE6UJsJZkotuA@8659164 m=0
+12-24 04:18:11.355   492   492 W Looper  : Slow delivery took 1308ms main h=com.android.server.job.JobSchedulerService$JobHandler c=null m=4
+12-24 04:18:11.357   492   492 V NotificationAssistants: 0 notification assistant service connected: ComponentInfo{com.google.android.ext.services/android.ext.services.notification.Assistant}
+12-24 04:18:11.357   492   492 I ExplicitHealthCheckController: Explicit health check service is connected ComponentInfo{com.google.android.ext.services/android.ext.services.watchdog.ExplicitHealthCheckServiceImpl}
+12-24 04:18:11.357   492   492 I ExplicitHealthCheckController: Service initialized, syncing requests
+12-24 04:18:11.358   492   492 W Looper  : Drained
+12-24 04:18:11.358   492  1331 W UsageStatsService: Failed to query usage stats for locked user 0
+12-24 04:18:11.361   492   492 W NotificationHistory: Attempted to add notif for locked/gone/disabled user 0
+12-24 04:18:11.371   492   492 D PackageWatchdog: Getting all observed packages pending health checks
+12-24 04:18:11.371   492   492 I PackageWatchdog: Syncing health check requests for packages: {}
+12-24 04:18:11.371   492   492 D ExplicitHealthCheckController: Getting health check supported packages
+12-24 04:18:11.424  1158  1501 W ActivityThread: Failed to find provider info for com.google.android.gsf.gservices (user not unlocked)
+12-24 04:18:11.429  1158  1501 I chatty  : uid=10122(com.google.android.gms) Binder:1158_4 identical 6 lines
+12-24 04:18:11.429  1158  1501 W ActivityThread: Failed to find provider info for com.google.android.gsf.gservices (user not unlocked)
+12-24 04:18:11.434   492  1518 I ExplicitHealthCheckController: Explicit health check supported packages [PackageConfig{com.google.android.networkstack, 86400000}]
+12-24 04:18:11.434   492  1518 D PackageWatchdog: Received supported packages [PackageConfig{com.google.android.networkstack, 86400000}]
+12-24 04:18:11.434   492  1518 D ExplicitHealthCheckController: Getting health check requested packages
+12-24 04:18:11.446   492   519 I ExplicitHealthCheckController: Explicit health check requested packages []
+12-24 04:18:11.446   492   519 I ExplicitHealthCheckController: No more health check requests, unbinding...
+12-24 04:18:11.451   492   519 I ExplicitHealthCheckController: Explicit health check service is unbound
+12-24 04:18:11.583  1379  1560 W ActivityThread: Failed to find provider info for com.google.android.gsf.gservices (user not unlocked)
+12-24 04:18:11.803  1379  1379 W ActivityThread: Failed to find provider info for com.google.android.gsf.gservices (user not unlocked)
+12-24 04:18:11.812  1379  1379 I chatty  : uid=10122(com.google.android.gms) identical 1 line
