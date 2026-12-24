@@ -10,6 +10,7 @@ import 'package:dreamloom/ui/islands/pack_look.dart';
 import 'package:dreamloom/ui/screens/event_screen.dart';
 import 'package:dreamloom/ui/screens/night_pass_sheet.dart';
 import 'package:dreamloom/ui/screens/whats_next_sheet.dart';
+import 'package:dreamloom/ui/widgets/common.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -111,6 +112,23 @@ void main() {
     await h.settle(tester);
     for (final id in IslandId.values) {
       expect(find.byKey(Key('product-${IslandPacks.ids[id]}')), findsOneWidget);
+    }
+    // Each shows the money it pays (QA: the Dunes' showed sleep sand).
+    for (final (id, coin) in [
+      (IslandId.sleepsea, 'cur_deepglow'),
+      (IslandId.stargarden, 'cur_stardust'),
+      (IslandId.dunes, 'cur_glimmer'),
+    ]) {
+      expect(
+        find.descendant(
+          of: find.byKey(Key('product-${IslandPacks.ids[id]}')),
+          matching: find.byWidgetPredicate(
+            (w) => w is GameIcon && w.name == coin,
+          ),
+        ),
+        findsOneWidget,
+        reason: id.name,
+      );
     }
     await shot(tester, 'shop_packs');
     h.billing.autoResult = PurchaseStatus.purchased;

@@ -441,7 +441,7 @@ class _IslandPack extends StatelessWidget {
   static const _art = {
     IslandId.sleepsea: ('dream_boat', 'cur_deepglow'),
     IslandId.stargarden: ('ondo', 'cur_stardust'),
-    IslandId.dunes: ('dune_caravan', 'cur_sleep_sand'),
+    IslandId.dunes: ('dune_caravan', 'cur_glimmer'),
   };
 
   @override
