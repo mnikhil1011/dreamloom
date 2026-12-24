@@ -19,7 +19,7 @@ So parallel sessions (e.g. QA) can avoid clashing edits. Updated as work moves.
   the Friends button on the map, notifications. Next: QA on the branch, then a real server.
   Fixes for 1.6 go to main.
 - **Merged from QA:** #56 to #60, #63 to #66.
-- **Now:** 1.7.1, the second 1.7 preview (QA's #67 to #75, S10 and QA's top 5), built and checked but not published before Nikhil's yes. Test build 1.6.7 is out. Not checked on a real phone yet.
+- **Now:** 1.7.1, the second 1.7 preview (QA's #67 to #75, S10 and QA's top 5), and Test build 1.6.7 are out. Next: QA's round on 1.7.1. Not checked on a real phone yet.
 - QA fixes are welcome as PRs (qa/... branches); they get merged when CI is
   green.
 - In a test build, hold the version number in Settings to skip days and
