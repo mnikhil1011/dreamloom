@@ -249,10 +249,9 @@ abstract final class AchievementRules {
         n,
       ]),
       AchievementKind.woven => tr('Spin {0} dreams in total', [n]),
-      AchievementKind.chestRun => tr(
-        'Keep the daily chest going for {0} days in a row',
-        [n],
-      ),
+      AchievementKind.chestRun => tr('Open {0} chests of the seven-day round', [
+        n,
+      ]),
       AchievementKind.weeklyChests =>
         a.target == 1
             ? 'Open a whole weekly chest'

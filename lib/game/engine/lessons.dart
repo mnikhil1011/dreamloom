@@ -36,7 +36,7 @@ abstract final class LessonRules {
         LessonTrigger.missions => s.missions.daily.isNotEmpty,
         LessonTrigger.rareDreams => s.collection.isNotEmpty,
         LessonTrigger.events =>
-          EventRules.active(now) != null && UnlockRules.isOpen(s, 'gate'),
+          EventRules.active(now, s) != null && UnlockRules.isOpen(s, 'gate'),
         LessonTrigger.towns => TownRules.unlocked(s).length >= 2,
         LessonTrigger.shop => s.stars >= Lessons.shopStars,
       };

@@ -257,9 +257,9 @@ class ChestDialog extends ConsumerWidget {
           ),
           const SizedBox(height: 8),
           Txt(
-            status.graced
-                ? 'You missed a day, and your streak is safe. That works once a week.'
-                : 'One missed day a week is fine.',
+            status.waited
+                ? 'Welcome back! The chest waited for you.'
+                : 'Miss a day? The chest waits for you.',
             textAlign: TextAlign.center,
             style: baloo(14, color: Palette.textDim),
           ),

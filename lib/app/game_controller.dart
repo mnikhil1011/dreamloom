@@ -8,6 +8,8 @@ import '../config/balance.dart';
 import '../config/collections.dart';
 import '../config/minigames.dart';
 import '../config/content.dart';
+import '../game/engine/launch.dart';
+import '../config/night_pass.dart';
 import '../config/events.dart';
 import '../config/moon_tree.dart';
 import '../config/sleepsea.dart';
@@ -2060,6 +2062,32 @@ class GameController extends Notifier<AppModel> {
     unawaited(_save());
   }
 
+  /// Takes one reward of the Night Pass, or all that are reached.
+  void claimPass({int? step, bool paid = false}) {
+    final before = game;
+    final from = PassRules.ready(before);
+    if (!_apply(
+      (g) => step == null
+          ? PassRules.claimAll(g)
+          : PassRules.claim(g, step, paid: paid),
+    )) {
+      return;
+    }
+    if (step != null) {
+      final r = paid ? NightPass.paid(step) : NightPass.free(step);
+      if (r.cards > 0) _revealCards(before, game, r.cardRarity);
+    }
+    _feedback(Sfx.purchase, strong: true);
+    unawaited(
+      _s.analytics.logEvent(Events.passClaim, {
+        'step': step ?? PassRules.reached(game.launch.pass),
+        'count': from - PassRules.ready(game),
+        'season': game.launch.pass.season,
+      }),
+    );
+    unawaited(_save());
+  }
+
   void openWeeklyChest() {
     final k = game.missions.chestSteps;
     final before = game;
@@ -2164,7 +2192,7 @@ class GameController extends Notifier<AppModel> {
     if (on) {
       final now = _now;
       final e =
-          Engine.activeEvent(now) ??
+          Engine.activeEvent(now, game) ??
           EventRules.upcoming(now) ??
           GameEvents.all.last;
       _stashedEvent = game.event;

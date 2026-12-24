@@ -80,6 +80,7 @@ void main() {
 
   test('star packs match the product table', () {
     expect(Balance.starPacks, {
+      'stars_20': 20,
       'stars_80': 80,
       'stars_300': 300,
       'stars_1100': 1100,

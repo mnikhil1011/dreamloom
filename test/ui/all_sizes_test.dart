@@ -8,6 +8,7 @@ import 'package:dreamloom/config/moon_tree.dart';
 import 'package:dreamloom/config/towns.dart';
 import 'package:dreamloom/game/engine/engine.dart';
 import 'package:dreamloom/game/model/game_state.dart';
+import 'package:dreamloom/game/model/launch_state.dart';
 import 'package:dreamloom/ui/companions/companion_nook.dart';
 import 'package:dreamloom/ui/home/ask_luma.dart';
 import 'package:dreamloom/ui/home/home_controller.dart';
@@ -25,7 +26,9 @@ import 'package:dreamloom/ui/screens/friends_sheet.dart';
 import 'package:dreamloom/ui/screens/journal_sheet.dart';
 import 'package:dreamloom/ui/screens/missions_sheet.dart';
 import 'package:dreamloom/ui/screens/moon_tree_screen.dart';
+import 'package:dreamloom/ui/screens/night_pass_sheet.dart';
 import 'package:dreamloom/ui/screens/settings_sheet.dart';
+import 'package:dreamloom/ui/screens/whats_next_sheet.dart';
 import 'package:dreamloom/ui/widgets/common.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -85,6 +88,22 @@ void main() {
             ),
         ],
         islands: g.islands,
+        // Every pack on offer, the pass under way, the keepsake won.
+        launch: LaunchState(
+          pass: PassState(
+            season: 2,
+            startMs: now
+                .subtract(const Duration(days: 9))
+                .millisecondsSinceEpoch,
+            points: 294,
+            free: {for (var i = 1; i < 12; i++) i},
+          ),
+          packUntil: {
+            for (final id in IslandId.values)
+              id: now.add(const Duration(hours: 40)).millisecondsSinceEpoch,
+          },
+          keepsake: true,
+        ),
       ),
       now,
     );
@@ -97,6 +116,8 @@ void main() {
     'journal': JournalSheet.open,
     'missions': (c) => sheet(c, const MissionsSheet()),
     'achievements': (c) => sheet(c, const AchievementsSheet()),
+    'night-pass': NightPassSheet.open,
+    'next': (c) => sheet(c, const WhatsNextSheet()),
     'collections': (c) => sheet(c, const CollectionsSheet()),
     'cards': (c) => sheet(c, const CardsSheet()),
     'companions': (c) => sheet(c, const CompanionNookSheet()),

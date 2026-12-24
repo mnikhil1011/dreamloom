@@ -109,9 +109,36 @@ const MAKE = {
     add(p, sph(0.375, 32, 20, 0, TAU, 0, HALF / 2), M(0xffffff), [0, 0.1, 0]); add(p, tube([[0, 0.36, 0], [0.1, 0.52, 0], [0.28, 0.54, 0.04], [0.42, 0.34, 0.08]], 0.13, 24), M(0xffffff)); add(p, sph(0.2, 20, 14), M(0xffffff), [0.03, 0.42, 0]);
   },
   brim(p) { add(p, tor(0.4, 0.075, 12, 40), M(CREAM), [0, 0.06, 0], { rot: [HALF / 2, 0, 0] }); add(p, sph(0.12, 18, 14), M(CREAM), [0.52, 0.27, 0.1]); },
+  pass(p) { // the Night Pass: a ticket with a moon, its stub half torn
+    const q = grp(p, [0, 0, 0], [0, -0.2, 0.22]); add(q, box(0.74, 0.62, 0.07, 0.06), M(VIOLET), [-0.16, 0, 0]); add(q, box(0.3, 0.62, 0.07, 0.06), M(0x9a7ce6), [0.42, -0.02, 0.01], { rot: [0, 0, -0.1] });
+    add(q, box(0.64, 0.52, 0.06, 0.04), M(DEEP), [-0.16, 0, 0.014]); for (const y of [-0.24, -0.12, 0, 0.12, 0.24]) add(q, sph(0.024, 10, 8), M(CREAM), [0.24, y, 0.04]);
+    add(q, extrude(crescent(0.19, 0.8, 0.45), 0.06, 0.02), gold(0.45), [-0.2, 0.02, 0.05]); starPiece(q, 0.1, [0.43, 0, 0.07]); for (const [x, y] of [[0.05, 0.14], [0.02, -0.13]]) starPiece(q, 0.055, [x, y, 0.05], [0, 0, 0.3], CREAM); spark(p, -0.5, 0.42, 0.1, 0.12); spark(p, 0.5, -0.42, 0.1, 0.09);
+  },
+  next(p) { // what comes next: a spyglass that has found a star
+    const q = grp(p, [-0.06, 0.06, 0], [0, -0.5, 0.42]); add(q, cyl(0.15, 0.15, 0.34, 26), M(VIOLET), [-0.32, 0, 0], { rot: [0, 0, HALF / 2] }); add(q, cyl(0.18, 0.18, 0.36, 26), M(0x9a7ce6), [0, 0, 0], { rot: [0, 0, HALF / 2] }); add(q, cyl(0.24, 0.21, 0.3, 28), M(VIOLET), [0.32, 0, 0], { rot: [0, 0, HALF / 2] });
+    for (const [x, r] of [[-0.49, 0.16], [-0.16, 0.19], [0.17, 0.215], [0.47, 0.25]]) add(q, tor(r, 0.035, 8, 28), gold(), [x, 0, 0], { rot: [0, HALF / 2, 0] }); add(q, sph(0.21, 20, 14), G(0x9fdcff, 0.9), [0.45, 0, 0], { scale: [0.25, 1, 1], glow: 0.4 });
+    add(p, cyl(0.05, 0.07, 0.22, 14), gold(), [-0.04, -0.2, 0]); for (const a of [-0.5, 0.5]) add(p, cap(0.035, 0.42, 6, 10), M(0x9a5f3a), [-0.04 + Math.sin(a) * 0.3, -0.46, a * 0.2], { rot: [0, 0, a] }); starPiece(p, 0.15, [0.46, 0.5, 0.05], [0, 0, 0.2]); spark(p, 0.1, 0.56, 0, 0.08);
+  },
+  letter(p) { // a letter with a heart for a seal
+    const q = grp(p, [0, 0, 0], [0, -0.2, 0.08]); add(q, box(0.96, 0.64, 0.1, 0.05), M(CREAM), [0, -0.04, 0]); add(q, extrude(shape([[-0.45, 0.27], [0.45, 0.27], [0, -0.12]]), 0.05, 0.015), M(0xf5dcb0), [0, 0.0, 0.05]);
+    for (const s of [-1, 1]) add(q, sph(0.1, 18, 12), M(0xf0608a, { em: 0xf0608a, ei: 0.2 }), [s * 0.07, -0.03, 0.1], { scale: [1, 1, 0.5] }); add(q, extrude(shape([[-0.155, 0.02], [0.155, 0.02], [0, -0.18]]), 0.07, 0.03), M(0xf0608a, { em: 0xf0608a, ei: 0.2 }), [0, -0.07, 0.07]); spark(p, 0.46, 0.44, 0.1, 0.12);
+  },
   news(p) { // a horn
     const q = grp(p, [0, 0, 0], [0, -0.35, 0.2]); add(q, lathe([[0.1, 0], [0.13, 0.2], [0.24, 0.5], [0.42, 0.72], [0.38, 0.72], [0.2, 0.48], [0.08, 0.2]], 28), gold(), [-0.38, 0, 0], { rot: [0, 0, -HALF / 2] }); add(q, cyl(0.14, 0.14, 0.24, 20), M(0xf0608a), [-0.42, 0, 0], { rot: [0, 0, HALF / 2] }); add(q, box(0.09, 0.34, 0.1, 0.03), M(DEEP), [-0.26, -0.24, 0], { rot: [0, 0, 0.2] });
   },
 };
 function menu(opt) { const g = new T.Group(); MAKE[opt.k](front(g, 0.8, opt.tilt || 0), opt.n || 0); return g; }
-export const MENU = { menu };
+
+// The keepsake of Opening Night: a tall gold lantern with a star in it,
+// bunting on its post. Only first-nighters have one.
+function openingLantern() {
+  const g = new T.Group(); const gd = gold(0.3);
+  add(g, cyl(0.42, 0.5, 0.12, 28), M(DEEP), [0, 0.06, 0]); add(g, cyl(0.34, 0.38, 0.1, 28), gd, [0, 0.16, 0]);
+  add(g, cyl(0.055, 0.075, 1.3, 16), M(VIOLET), [0, 0.82, 0]); for (const y of [0.36, 0.9, 1.42]) add(g, tor(0.08, 0.03, 8, 20), gd, [0, y, 0], { rot: [HALF / 2, 0, 0] });
+  add(g, cyl(0.32, 0.2, 0.1, 8), gd, [0, 1.52, 0]); add(g, cyl(0.3, 0.3, 0.62, 8), G(0xffe39a, 0.9), [0, 1.86, 0], { glow: 0.5 }); for (let i = 0; i < 8; i++) { const a = (i + 0.5) / 8 * TAU; add(g, box(0.045, 0.68, 0.045, 0.01), gd, [Math.sin(a) * 0.3, 1.86, Math.cos(a) * 0.3], { rot: [0, a, 0] }); }
+  add(g, cone(0.44, 0.36, 8), M(VIOLET), [0, 2.36, 0]); add(g, cyl(0.38, 0.4, 0.07, 8), gd, [0, 2.2, 0]); const st = grp(g, [0, 2.7, 0], [0, deg(45), 0]); starPiece(st, 0.24, [0, 0, 0]);
+  const face = grp(g, [0, 1.86, 0], [0, deg(45), 0]); starPiece(face, 0.2, [0, 0, 0.34], [0, 0, 0], 0xff8fc0);
+  for (const s of [-1, 1]) { const w = grp(g, [0, 0, 0], [0, deg(45), 0]); add(w, tube([[0, 1.42, 0], [s * 0.4, 1.2, 0.06], [s * 0.78, 1.3, 0]], 0.014, 14), M(CREAM)); [[0.2, 1.25, PINK], [0.4, 1.16, BLUE], [0.6, 1.19, MINT]].forEach(([x, y, c]) => add(w, extrude(shape([[-0.08, 0], [0.08, 0], [0, -0.17]]), 0.02, 0.005), M(c), [s * x, y, 0.05])); }
+  return g;
+}
+export const MENU = { menu, openingLantern };

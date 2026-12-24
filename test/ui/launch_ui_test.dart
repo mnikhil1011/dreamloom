@@ -1,0 +1,149 @@
+// The launch's goals on screen: the Night Pass, What's next, island packs
+// and Opening Night (pictures with CAPTURE_SCREENSHOTS=1).
+import 'package:dreamloom/config/islands.dart';
+import 'package:dreamloom/config/night_pass.dart';
+import 'package:dreamloom/config/packs.dart';
+import 'package:dreamloom/game/model/game_state.dart';
+import 'package:dreamloom/game/model/launch_state.dart';
+import 'package:dreamloom/services/billing_service.dart';
+import 'package:dreamloom/ui/islands/pack_look.dart';
+import 'package:dreamloom/ui/screens/event_screen.dart';
+import 'package:dreamloom/ui/screens/night_pass_sheet.dart';
+import 'package:dreamloom/ui/screens/whats_next_sheet.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
+
+import '../helpers/app_harness.dart';
+import '../helpers/fixtures.dart';
+import '../home/home_test_utils.dart';
+import '../world/world_test_utils.dart';
+
+final int _ms = appStart.millisecondsSinceEpoch;
+
+GameState _with(LaunchState l) => quietGame().copyWith(launch: l);
+
+void main() {
+  Future<void> shot(WidgetTester tester, String name) async {
+    for (var i = 0; i < 3; i++) {
+      await settleReal(tester, ms: 250);
+      await tester.pump(const Duration(milliseconds: 30));
+    }
+    await capture(tester, const Key('screen'), name);
+  }
+
+  testWidgets('the Night Pass: take one, then all, then nothing', (
+    tester,
+  ) async {
+    await tester.runAsync(loadFonts);
+    final h = AppHarness(
+      save: _with(
+        LaunchState(
+          pass: PassState(
+            season: 1,
+            startMs: _ms,
+            points: 7 * NightPass.stepPoints + 8,
+            free: const {1, 2},
+          ),
+        ),
+      ),
+    );
+    await h.pump(tester, width: 360, height: 760);
+    await h.tap(tester, 'goals-button');
+    await h.tap(tester, 'goal-pass-chip');
+    await h.settle(tester);
+    expect(find.byType(NightPassSheet), findsOneWidget);
+    await shot(tester, 'night_pass');
+    await h.tap(tester, 'pass-3');
+    await h.settle(tester);
+    expect(h.game.launch.pass.free, {1, 2, 3});
+    final stars = h.game.stars;
+    await h.tap(tester, 'pass-claim-all');
+    await h.settle(tester);
+    expect(h.game.launch.pass.free, {for (var i = 1; i <= 7; i++) i});
+    expect(h.game.stars, greaterThan(stars));
+    expect(find.text('Nothing to take yet'), findsOneWidget);
+    expect(h.analytics.named('pass_claim'), hasLength(2));
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('What’s next opens from the Goals', (tester) async {
+    await tester.runAsync(loadFonts);
+    final h = AppHarness(save: quietGame());
+    await h.pump(tester, width: 360, height: 760);
+    await h.tap(tester, 'goals-button');
+    await h.settle(tester);
+    await h.tap(tester, 'goals-next');
+    await h.settle(tester);
+    expect(find.byType(WhatsNextSheet), findsOneWidget);
+    await shot(tester, 'whats_next');
+    expect(tester.takeException(), isNull);
+  });
+
+  test('What’s next has something at every point of the game', () {
+    var g = quietGame();
+    for (final day in [0, 5, 30, 90, 400]) {
+      final things = WhatsNext.of(g, appStart.add(Duration(days: day)));
+      expect(things.length, greaterThanOrEqualTo(3), reason: 'day $day');
+      for (final t in things) {
+        expect(t.value, inInclusiveRange(0, 1), reason: t.id);
+      }
+      expect({for (final t in things) t.id}, hasLength(things.length));
+      g = g.copyWith(dawnCount: g.dawnCount + 12);
+    }
+  });
+
+  testWidgets('a pack is in the Shop for two days, and dresses the boat', (
+    tester,
+  ) async {
+    await tester.runAsync(loadFonts);
+    final h = AppHarness(
+      save: _with(
+        LaunchState(
+          packUntil: {
+            for (final id in IslandId.values)
+              id: _ms + const Duration(hours: 40).inMilliseconds,
+          },
+        ),
+      ),
+    );
+    await h.pump(tester, width: 360, height: 760);
+    await h.openTab(tester, 'Shop');
+    await h.settle(tester);
+    for (final id in IslandId.values) {
+      expect(find.byKey(Key('product-${IslandPacks.ids[id]}')), findsOneWidget);
+    }
+    await shot(tester, 'shop_packs');
+    h.billing.autoResult = PurchaseStatus.purchased;
+    await h.tap(tester, 'buy-pack_sleepsea');
+    await h.settle(tester);
+    expect(h.game.launch.packs, {IslandId.sleepsea});
+    expect(find.byKey(const Key('product-pack_sleepsea')), findsNothing);
+    expect(PackLook.of('nautilus_bell_3'), IslandId.sleepsea);
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('Opening Night runs from its start, with its lantern', (
+    tester,
+  ) async {
+    await tester.runAsync(loadFonts);
+    final bank = testBank(decodeScale: 0.5);
+    final g = _with(LaunchState(openingMs: _ms - 1000, keepsake: true));
+    await preloadTown(tester, bank, withTown(g));
+    final h = AppHarness(save: g, sprites: () => bank);
+    await h.pump(tester, width: 360, height: 760);
+    await settleReal(tester, ms: 400);
+    await h.settle(tester, frames: 20);
+    await shot(tester, 'opening_town');
+    await h.tap(tester, 'event-chip');
+    await h.settle(tester);
+    expect(find.byType(EventScreen), findsOneWidget);
+    expect(find.text('Opening Night'), findsWidgets);
+    await tester.scrollUntilVisible(
+      find.byKey(const Key('event-keepsake')),
+      200,
+      scrollable: find.byType(Scrollable).first,
+    );
+    await shot(tester, 'opening_event');
+    expect(tester.takeException(), isNull);
+  });
+}

@@ -1,6 +1,7 @@
 // Usage: dart run tool/simulate_world.dart [days] [--check]
 // The whole game with its islands, for a regular and a casual player.
 // --saves=DIR writes each player's game on the last day (save fixtures).
+// --ads adds a player who takes every offer for an ad.
 // --check fails when the pacing misses its targets (DECISIONS.md).
 
 import 'dart:convert';
@@ -14,10 +15,21 @@ import 'world_sim.dart';
 void main(List<String> args) {
   final days = int.tryParse(args.firstOrNull ?? '') ?? 180;
   final wrong = <String>[];
-  for (final p in [PlayerProfile.active, PlayerProfile.casual]) {
+  for (final p in [
+    PlayerProfile.active,
+    PlayerProfile.casual,
+    if (args.contains('--ads')) PlayerProfile.watcher,
+  ]) {
     final sw = Stopwatch()..start();
-    final r = WorldSimulator(p).run(days: days);
+    final sim = WorldSimulator(p);
+    final r = sim.run(days: days);
     stdout.writeln('== ${p.name} (${sw.elapsed.inSeconds} s)');
+    if (p.ads) {
+      stdout.writeln(
+        'ads a day: ${(sim.watched / days).toStringAsFixed(1)}, '
+        'strips: ${sim.watchedKinds}',
+      );
+    }
     final dir = args
         .where((a) => a.startsWith('--saves='))
         .map((a) => a.substring(8))

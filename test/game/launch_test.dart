@@ -1,0 +1,284 @@
+import 'package:dreamloom/config/content.dart';
+import 'package:dreamloom/config/events.dart';
+import 'package:dreamloom/config/islands.dart';
+import 'package:dreamloom/config/night_pass.dart';
+import 'package:dreamloom/config/packs.dart';
+import 'package:dreamloom/core/clock.dart';
+import 'package:dreamloom/game/engine/engine.dart';
+import 'package:dreamloom/game/engine/launch.dart';
+import 'package:dreamloom/game/model/game_state.dart';
+import 'package:dreamloom/game/model/launch_state.dart';
+import 'package:flutter_test/flutter_test.dart';
+
+final t0 = DateTime(2027, 6, 1, 9);
+const _day = Duration(days: 1);
+
+GameState played({double seconds = 60}) {
+  final g = Engine.skipTutorial(
+    GameState.initial(t0.millisecondsSinceEpoch),
+    t0,
+  );
+  return g.copyWith(stats: g.stats.copyWith(playSeconds: seconds));
+}
+
+GameState points(GameState s, int n) => s.copyWith(
+  launch: s.launch.copyWith(pass: s.launch.pass.copyWith(points: n)),
+);
+
+GameState dives(GameState s, int n) => s.copyWith(
+  islands: s.islands.copyWith(sea: s.islands.sea.copyWith(dives: n)),
+);
+
+void main() {
+  group('the Night Pass', () {
+    test('starts after the tutorial, not before', () {
+      final fresh = GameState.initial(t0.millisecondsSinceEpoch);
+      expect(LaunchRules.tick(fresh, t0).launch.pass.season, 0);
+      final s = LaunchRules.tick(played(), t0);
+      expect(s.launch.pass.season, 1);
+      expect(s.launch.pass.startMs, t0.millisecondsSinceEpoch);
+      expect(identical(LaunchRules.tick(s, t0), s), isTrue);
+    });
+
+    test('30 free steps, every one with a reward', () {
+      for (var i = 1; i <= NightPass.steps; i++) {
+        expect(NightPass.free(i).isEmpty, isFalse, reason: '$i');
+        expect(NightPass.paid(i).isEmpty, isFalse, reason: '$i');
+      }
+      expect(NightPass.free(30).cardRarity, Rarity.epic);
+    });
+
+    test('daily missions alone finish it in 20 days of 30', () {
+      expect(3 * NightPass.perDaily * 20, NightPass.points);
+    });
+
+    test('a claimed mission gives points', () {
+      var s = LaunchRules.tick(played(), t0);
+      s = Engine.refreshMissions(s, t0);
+      final m = s.missions.daily.first;
+      s = s.copyWith(
+        missions: s.missions.copyWith(
+          daily: [
+            m.copyWith(progress: m.target),
+            ...s.missions.daily.skip(1),
+          ],
+        ),
+      );
+      s = Engine.claimMission(s, weekly: false, index: 0);
+      expect(s.launch.pass.points, NightPass.perDaily);
+      // Twice is once.
+      s = Engine.claimMission(s, weekly: false, index: 0);
+      expect(s.launch.pass.points, NightPass.perDaily);
+    });
+
+    test('islands give points too, up to a day’s worth', () {
+      // What was done before the pass doesn't count.
+      var s = LaunchRules.tick(dives(played(), 500), t0);
+      expect(s.launch.pass.points, 0);
+      s = LaunchRules.tick(dives(s, 503), t0);
+      expect(s.launch.pass.points, 3);
+      s = LaunchRules.tick(dives(s, 900), t0);
+      expect(s.launch.pass.points, NightPass.islandADay);
+      s = LaunchRules.tick(dives(s, 901), t0);
+      expect(s.launch.pass.points, NightPass.islandADay);
+      // A clock set back gives no second helping; a new day does.
+      s = LaunchRules.tick(dives(s, 902), t0.subtract(_day));
+      expect(s.launch.pass.points, NightPass.islandADay);
+      s = LaunchRules.tick(dives(s, 903), t0.add(_day));
+      expect(s.launch.pass.points, NightPass.islandADay + 1);
+    });
+
+    test('a reached step pays once', () {
+      final s = points(LaunchRules.tick(played(), t0), 45);
+      expect(PassRules.reached(s.launch.pass), 2);
+      expect(PassRules.ready(s), 2);
+      final a = PassRules.claim(s, 1);
+      expect(a.stars, s.stars + NightPass.free(1).stars);
+      expect(identical(PassRules.claim(a, 1), a), isTrue);
+      expect(identical(PassRules.claim(s, 3), s), isTrue);
+      expect(identical(PassRules.claim(s, 0), s), isTrue);
+      expect(identical(PassRules.claim(s, 31), s), isTrue);
+    });
+
+    test('take all pays what the button says', () {
+      final s = points(LaunchRules.tick(played(), t0), 610);
+      final r = PassRules.waiting(s);
+      final a = PassRules.claimAll(s);
+      expect(a.stars - s.stars, r.stars);
+      expect(a.shards - s.shards, r.shards);
+      expect(PassRules.ready(a), 0);
+      expect(a.launch.pass.free, hasLength(NightPass.steps));
+    });
+
+    test('after 30 days a new season; nothing reached is lost', () {
+      final s = points(LaunchRules.tick(played(), t0), 200);
+      final still = LaunchRules.tick(
+        s,
+        t0.add(_day * 30 - const Duration(seconds: 1)),
+      );
+      expect(still.launch.pass.season, 1);
+      final a = LaunchRules.tick(s, t0.add(_day * 30));
+      expect(a.launch.pass.season, 2);
+      expect(a.launch.pass.points, 0);
+      expect(a.launch.pass.free, isEmpty);
+      expect(a.stars - s.stars, PassRules.waiting(s).stars);
+      // Months away skip no more than one season.
+      expect(LaunchRules.tick(s, t0.add(_day * 200)).launch.pass.season, 2);
+      // A clock set back changes nothing.
+      expect(LaunchRules.tick(a, t0.subtract(_day * 9)).launch.pass.season, 2);
+    });
+
+    test('the paid row stays out of reach while it is off', () {
+      expect(NightPass.paidOn, isFalse, reason: 'its looks are not drawn yet');
+      final s = PassRules.buy(points(LaunchRules.tick(played(), t0), 100));
+      expect(PassRules.canClaim(s.launch.pass, 1, paid: true), isFalse);
+      expect(PassRules.ready(s), 5);
+    });
+  });
+
+  group('island packs', () {
+    GameState landed(IslandId id) => LaunchRules.tick(
+      played().copyWith(islands: played().islands.copyWith(visited: {id})),
+      t0,
+    );
+
+    test('offered for 48 hours after the first arrival, once', () {
+      expect(LaunchRules.tick(played(), t0).launch.packUntil, isEmpty);
+      for (final id in IslandId.values) {
+        final s = landed(id);
+        expect(LaunchRules.packOffered(s, id, t0), isTrue);
+        expect(
+          LaunchRules.packOffered(s, id, t0.add(const Duration(hours: 48))),
+          isFalse,
+        );
+        // It never opens again.
+        final later = LaunchRules.tick(s, t0.add(_day * 10));
+        expect(LaunchRules.packOffered(later, id, t0.add(_day * 10)), isFalse);
+      }
+    });
+
+    test('pays the island’s money, the look and four hours of 2x', () {
+      for (final id in IslandId.values) {
+        final s = landed(id);
+        final money = LaunchRules.packMoney(s, id);
+        expect(money, greaterThanOrEqualTo(IslandPacks.least[id]!));
+        double purse(GameState g) => switch (id) {
+          IslandId.sleepsea => g.islands.sea.deepglow,
+          IslandId.stargarden => g.islands.garden.dust,
+          IslandId.dunes => g.islands.dunes.sand,
+        };
+        final product = IslandPacks.ids[id]!;
+        final a = Engine.grantPurchase(s, product, 'token-1', t0);
+        expect(purse(a) - purse(s), closeTo(money, 0.001));
+        expect(a.launch.packs, {id});
+        expect(
+          a.boostEndMs - t0.millisecondsSinceEpoch,
+          4 * Duration.millisecondsPerHour,
+        );
+        expect(
+          identical(Engine.grantPurchase(a, product, 'token-1', t0), a),
+          isTrue,
+        );
+        // A second purchase of it can't pay twice.
+        expect(
+          purse(Engine.grantPurchase(a, product, 'token-2', t0)),
+          purse(a),
+        );
+      }
+    });
+
+    test('bought where the island was never seen, it pays in stars', () {
+      final a = Engine.grantPurchase(played(), 'pack_dunes', 'late', t0);
+      expect(a.stars, played().stars + IslandPacks.starsUnseen);
+      expect(a.islands.dunes.sand, 0);
+      expect(a.launch.packs, {IslandId.dunes});
+    });
+
+    test('a restore brings back the look, not the money', () {
+      final s = landed(IslandId.sleepsea);
+      final a = Engine.restoreOwned(s, ['pack_sleepsea']);
+      expect(a.launch.packs, {IslandId.sleepsea});
+      expect(a.islands.sea.deepglow, s.islands.sea.deepglow);
+    });
+  });
+
+  group('Opening Night', () {
+    tearDown(() => OpeningNight.untilMs = 0);
+
+    test('a week that begins ten minutes into the first day', () {
+      expect(LaunchRules.tick(played(seconds: 599), t0).launch.openingMs, 0);
+      final s = Engine.tick(
+        played(seconds: 600),
+        0.1,
+        t0,
+        FixedRandomSource(0.5),
+      );
+      expect(s.launch.openingMs, t0.millisecondsSinceEpoch);
+      final e = EventRules.active(t0, s)!;
+      expect(e.name, 'Opening Night');
+      expect(e.length, const Duration(days: 7));
+      expect(EventRules.active(t0.add(_day * 6), s), same(e));
+      expect(EventRules.active(t0.add(_day * 7), s)?.name, isNot(e.name));
+      expect(GameEvents.byId(e.id), same(e));
+    });
+
+    test('not for players who come after it closed', () {
+      OpeningNight.untilMs = t0.millisecondsSinceEpoch;
+      expect(LaunchRules.tick(played(seconds: 900), t0).launch.openingMs, 0);
+    });
+
+    test('goes before a festival, which can follow', () {
+      final fest = GameEvents.edition(3);
+      final at = DateTime.fromMillisecondsSinceEpoch(fest.startMs + 1000);
+      var s = LaunchRules.tick(played(seconds: 900), at);
+      expect(EventRules.active(at)!.id, fest.id);
+      expect(EventRules.active(at, s)!.name, 'Opening Night');
+      s = EventRules.tick(s, 0.1, at);
+      expect(s.event!.id, startsWith('opening_'));
+      // Someone in the middle of a festival plays it to the end first.
+      final busy = EventRules.tick(played(seconds: 900), 0.1, at);
+      expect(busy.event!.id, fest.id);
+      expect(LaunchRules.tick(busy, at).launch.openingMs, 0);
+    });
+
+    test('its seventh goal gives the keepsake', () {
+      var s = LaunchRules.tick(played(seconds: 900), t0);
+      s = EventRules.tick(s, 0, t0);
+      final e = EventRules.active(t0, s)!;
+      GameState earn(double v) => EventRules.tick(
+        s.copyWith(event: s.event!.copyWith(earned: v)),
+        1,
+        t0.add(const Duration(seconds: 1)),
+      );
+      expect(earn(e.goals[5].target).launch.keepsake, isFalse);
+      expect(earn(e.goals[6].target).launch.keepsake, isTrue);
+    });
+  });
+
+  test('damaged launch data can’t break the game', () {
+    for (final raw in <Object?>[
+      null,
+      5,
+      {'pass': 'x', 'packs': 3, 'surveys': 'no', 'packUntil': []},
+      {
+        'pass': {
+          'points': 1e300,
+          'free': [-1, 99, 'x', 3],
+          'today': -4,
+          'season': -2,
+        },
+        'packs': ['atlantis'],
+        'surveys': [-3, 1e30, 3],
+      },
+    ]) {
+      final l = LaunchState.fromJson(
+        raw is Map ? raw.cast<String, Object?>() : const {},
+      );
+      expect(l.pass.points, inInclusiveRange(0, NightPass.points));
+      expect(l.pass.free.difference({3}), isEmpty);
+      expect(l.packs, isEmpty);
+      final s = played(seconds: 900).copyWith(launch: l);
+      expect(() => LaunchRules.tick(s, t0), returnsNormally);
+    }
+  });
+}

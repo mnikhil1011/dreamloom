@@ -15,6 +15,7 @@ import 'package:dreamloom/game/engine/dunes.dart';
 import 'package:dreamloom/game/engine/stargarden.dart';
 import 'package:dreamloom/game/model/dunes_state.dart';
 import 'package:dreamloom/game/model/garden_state.dart';
+import 'package:dreamloom/game/model/launch_state.dart';
 import 'package:dreamloom/game/model/offers_state.dart';
 import 'package:dreamloom/game/model/islands_state.dart';
 import 'package:dreamloom/services/save_service.dart';
@@ -93,6 +94,26 @@ GameState _rich() => gameWithLooms(level: 40, helpers: true).copyWith(
     'nightmare_run': MinigameState(level: 2, plays: 1, rechargeMs: 5),
     'bottle': MinigameState(level: 1, startedMs: 3, best: 4),
   },
+  launch: const LaunchState(
+    pass: PassState(
+      season: 2,
+      startMs: 1700000000001,
+      points: 130,
+      free: {1, 2, 5},
+      paid: {1},
+      bought: true,
+      seen: 44,
+      day: 20001,
+      today: 7,
+    ),
+    packUntil: {IslandId.sleepsea: 1700000000002},
+    packs: {IslandId.dunes},
+    openingMs: 1700000000003,
+    keepsake: true,
+    reviewMs: 1700000000004,
+    reviewDue: true,
+    surveys: {3},
+  ),
   offers: const OffersState(
     day: 20000,
     used: {'dailyChest': 1, 'islandSpeed:dunes': 2},

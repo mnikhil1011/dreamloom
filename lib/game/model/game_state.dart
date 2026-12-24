@@ -7,6 +7,7 @@ import '../../config/test_tools.dart';
 import '../../config/towns.dart';
 import 'content_state.dart';
 import 'islands_state.dart';
+import 'launch_state.dart';
 import 'offers_state.dart';
 import 'extras_state.dart';
 import 'station_state.dart';
@@ -868,6 +869,7 @@ class GameState {
     this.companions = const CompanionsState(),
     this.islands = const IslandsState(),
     this.offers = const OffersState(),
+    this.launch = const LaunchState(),
     this.testSkipDays = 0,
   }) : minigames = minigames ?? const {},
        stations = stations ?? _emptyStations,
@@ -1047,6 +1049,9 @@ class GameState {
   /// Optional rewards for an ad: today's counts and what is open now.
   final OffersState offers;
 
+  /// The Night Pass, island packs, Opening Night (1.6 launch).
+  final LaunchState launch;
+
   /// Days a tester skipped ahead (TestTools); always 0 in the store build.
   final int testSkipDays;
 
@@ -1127,6 +1132,7 @@ class GameState {
     CompanionsState? companions,
     IslandsState? islands,
     OffersState? offers,
+    LaunchState? launch,
     int? testSkipDays,
   }) => GameState(
     schemaVersion: schemaVersion ?? this.schemaVersion,
@@ -1192,6 +1198,7 @@ class GameState {
     companions: companions ?? this.companions,
     islands: islands ?? this.islands,
     offers: offers ?? this.offers,
+    launch: launch ?? this.launch,
     testSkipDays: testSkipDays ?? this.testSkipDays,
   );
 
@@ -1274,6 +1281,7 @@ class GameState {
     'companions': companions.toJson(),
     'islands': islands.toJson(),
     'offers': offers.toJson(),
+    'launch': launch.toJson(),
     if (testSkipDays > 0) 'testSkipDays': testSkipDays,
   };
 
@@ -1394,6 +1402,7 @@ class GameState {
       companions: CompanionsState.fromJson(sub('companions')),
       islands: IslandsState.fromJson(sub('islands')),
       offers: OffersState.fromJson(sub('offers')),
+      launch: LaunchState.fromJson(sub('launch')),
       testSkipDays: TestTools.enabled
           ? readIntIn(json['testSkipDays'], 0, TestTools.maxSkipDays)
           : 0,

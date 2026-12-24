@@ -11,6 +11,7 @@ import '../../config/moon_tree.dart';
 import '../../config/islands.dart';
 import '../../core/number_format.dart';
 import '../../game/engine/engine.dart';
+import '../../game/engine/launch.dart';
 import '../../game/model/game_state.dart';
 import 'common.dart';
 import '../../ui/widgets/txt.dart';
@@ -171,6 +172,7 @@ class Claimables {
     required this.skillReady,
     required this.cardsReady,
     required this.commissions,
+    this.pass = 0,
   });
 
   factory Claimables.of(GameState g) => Claimables(
@@ -185,6 +187,7 @@ class Claimables {
         .where((id) => !Islands.isCrew(id) && Engine.canLevelUpCard(g, id))
         .length,
     commissions: g.commissions.where((c) => c.done).length,
+    pass: PassRules.ready(g),
   );
 
   final int missions;
@@ -195,8 +198,11 @@ class Claimables {
   final int cardsReady;
   final int commissions;
 
+  /// Steps of the Night Pass to take.
+  final int pass;
+
   /// What the Journal button counts.
-  int get journal => missions + achievements;
+  int get journal => missions + achievements + pass;
 
   static int missionsClaimable(GameState g) =>
       dailyClaimable(g) + weeklyClaimable(g);
@@ -218,11 +224,18 @@ class Claimables {
       other.achievements == achievements &&
       other.skillReady == skillReady &&
       other.cardsReady == cardsReady &&
-      other.commissions == commissions;
+      other.commissions == commissions &&
+      other.pass == pass;
 
   @override
-  int get hashCode =>
-      Object.hash(missions, achievements, skillReady, cardsReady, commissions);
+  int get hashCode => Object.hash(
+    missions,
+    achievements,
+    skillReady,
+    cardsReady,
+    commissions,
+    pass,
+  );
 }
 
 /// Time until the next local midnight (daily missions reset).

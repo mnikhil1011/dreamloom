@@ -10,6 +10,7 @@ import '../../../game/model/sea_state.dart';
 import '../../widgets/common.dart';
 import '../../widgets/txt.dart';
 import '../island_art.dart';
+import '../pack_look.dart';
 import '../island_parts.dart';
 
 /// Small pieces the Sleepsea's page, sheets and dives share.
@@ -27,7 +28,7 @@ class SeaPic extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final dpr = MediaQuery.devicePixelRatioOf(context);
-    return Image.asset(
+    final image = Image.asset(
       IslandPic.asset(name),
       width: width,
       cacheWidth: (width * dpr).ceil().clamp(1, 800),
@@ -38,6 +39,7 @@ class SeaPic extends StatelessWidget {
       excludeFromSemantics: true,
       errorBuilder: (_, _, _) => SizedBox(width: width),
     );
+    return PackLook.wrap(name, image);
   }
 }
 

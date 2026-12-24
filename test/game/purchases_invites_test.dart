@@ -78,12 +78,16 @@ void main() {
     });
 
     test('product id lists', () {
-      // Design change: the dream jar (a consumable) makes 8.
-      expect(Engine.allProducts.length, 8);
+      // The launch adds stars_20 and the three island packs.
+      expect(Engine.allProducts.length, 12);
+      expect(Engine.allProducts, isNot(contains('night_pass')));
       expect(Engine.oneTimeProducts, {
         'remove_ads',
         'starter_pack',
         'golden_loom',
+        'pack_sleepsea',
+        'pack_stargarden',
+        'pack_dunes',
       });
     });
   });

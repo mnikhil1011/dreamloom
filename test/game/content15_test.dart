@@ -202,7 +202,7 @@ void main() {
   });
 
   group('the long chest streak', () {
-    test('counts past 7, and starts again after a real gap', () {
+    test('counts past 7 and goes on after a gap (1.6)', () {
       var s = fresh();
       var now = DateTime(2027, 2, 1, 9);
       for (var i = 0; i < 16; i++) {
@@ -212,8 +212,8 @@ void main() {
       expect(s.stats.chestRun, 16);
       now = DateTime(now.year, now.month, now.day + 6, 9);
       s = Engine.claimChest(s, now);
-      expect(s.stats.chestRun, 1);
-      expect(s.stats.bestChestRun, 16);
+      expect(s.stats.chestRun, 17);
+      expect(s.stats.bestChestRun, 17);
     });
   });
 }

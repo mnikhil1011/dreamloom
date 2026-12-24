@@ -9559,5 +9559,57 @@
   "glow": true,
   "roof": false,
   "group": "islands"
+ },
+ "opening_lantern": {
+  "file": "islands/opening_lantern.png",
+  "w": 326,
+  "h": 583,
+  "anchor": [
+   163,
+   526
+  ],
+  "ppu": 200,
+  "glow": true,
+  "roof": false,
+  "group": "islands"
+ },
+ "menu_pass": {
+  "file": "islands/menu_pass.png",
+  "w": 260,
+  "h": 201,
+  "anchor": [
+   133,
+   232
+  ],
+  "ppu": 200,
+  "glow": true,
+  "roof": false,
+  "group": "islands"
+ },
+ "menu_next": {
+  "file": "islands/menu_next.png",
+  "w": 252,
+  "h": 256,
+  "anchor": [
+   123,
+   260
+  ],
+  "ppu": 200,
+  "glow": true,
+  "roof": false,
+  "group": "islands"
+ },
+ "menu_letter": {
+  "file": "islands/menu_letter.png",
+  "w": 231,
+  "h": 170,
+  "anchor": [
+   106,
+   236
+  ],
+  "ppu": 200,
+  "glow": true,
+  "roof": false,
+  "group": "islands"
  }
 }

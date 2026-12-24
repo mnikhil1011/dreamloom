@@ -12,6 +12,7 @@ import '../../app/game_controller.dart';
 import '../../app/theme.dart';
 import '../../config/islands.dart';
 import '../../game/engine/islands.dart';
+import '../screens/whats_next_sheet.dart';
 import '../guide/game_guide.dart';
 import '../widgets/common.dart';
 import '../widgets/content_widgets.dart';
@@ -180,6 +181,23 @@ class WorldMapPage extends ConsumerWidget {
                                 Shadow(color: Color(0xCC140F38), blurRadius: 8),
                               ],
                             ),
+                          ),
+                        ),
+                      ),
+                    ),
+                    Semantics(
+                      button: true,
+                      label: tr('What’s next'),
+                      excludeSemantics: true,
+                      child: InkResponse(
+                        key: const Key('map-next'),
+                        radius: 26,
+                        onTap: () => WhatsNextSheet.open(context, ref),
+                        child: const SizedBox(
+                          width: 48,
+                          height: 48,
+                          child: Center(
+                            child: IslandPic('menu_next', height: 40),
                           ),
                         ),
                       ),

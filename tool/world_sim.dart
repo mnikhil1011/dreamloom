@@ -9,6 +9,7 @@ import 'dart:math' as math;
 import 'package:dreamloom/config/islands.dart';
 import 'package:dreamloom/game/engine/dunes.dart';
 import 'package:dreamloom/game/engine/islands.dart';
+import 'package:dreamloom/game/engine/offers.dart';
 import 'package:dreamloom/game/engine/sleepsea.dart';
 import 'package:dreamloom/game/engine/stargarden.dart';
 import 'package:dreamloom/game/model/game_state.dart';
@@ -33,6 +34,16 @@ class WorldSimulator extends LongSimulator {
 
   @override
   (GameState, int) away(GameState s, DateTime now, int left) {
+    final r = _away(s, now, left);
+    if (!profile.ads) return r;
+    var next = r.$1;
+    for (final id in s.islands.visited) {
+      next = OfferRules.afterHarvest(s, next, id, now);
+    }
+    return (next, r.$2);
+  }
+
+  (GameState, int) _away(GameState s, DateTime now, int left) {
     s = IslandRules.readBottle(s, now);
     s = IslandRules.repairBoat(s, now);
     for (final id in IslandId.values) {

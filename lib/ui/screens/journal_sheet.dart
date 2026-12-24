@@ -6,8 +6,10 @@ import '../../app/game_controller.dart';
 import '../../app/theme.dart';
 import '../../config/collections.dart';
 import '../../config/moon_tree.dart';
+import '../../config/night_pass.dart';
 import '../../config/towns.dart';
 import '../../game/engine/engine.dart';
+import '../../game/engine/launch.dart';
 import '../islands/island_art.dart';
 import '../widgets/common.dart';
 import 'dialogs.dart';
@@ -18,6 +20,8 @@ import 'cards_sheet.dart';
 import 'collections_sheet.dart';
 import 'friends_sheet.dart';
 import 'missions_sheet.dart';
+import 'night_pass_sheet.dart';
+import 'whats_next_sheet.dart';
 import 'moon_tree_screen.dart';
 import '../../ui/widgets/txt.dart';
 
@@ -83,6 +87,25 @@ class JournalSheet extends ConsumerWidget {
                     of: daily.length,
                     badge: claim.missions,
                     onTap: () => sheet('missions', () => const MissionsSheet()),
+                  ),
+                  if (PassRules.running(g))
+                    _JournalTile(
+                      key: const Key('journal-pass'),
+                      picture: 'menu_pass',
+                      color: const Color(0xFF8F7BFF),
+                      title: 'Night Pass',
+                      done: PassRules.reached(g.launch.pass),
+                      of: NightPass.steps,
+                      badge: claim.pass,
+                      onTap: () => sheet('pass', () => const NightPassSheet()),
+                    ),
+                  _JournalTile(
+                    key: const Key('journal-next'),
+                    picture: 'menu_next',
+                    color: Palette.aurora[1],
+                    title: 'What’s next',
+                    line: 'Places, looks and events',
+                    onTap: () => sheet('next', () => const WhatsNextSheet()),
                   ),
                   _JournalTile(
                     key: const Key('journal-achievements'),

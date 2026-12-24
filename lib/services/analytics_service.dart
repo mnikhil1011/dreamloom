@@ -24,6 +24,7 @@ abstract final class Events {
   static const offerSeen = 'offer_seen';
   static const offerTaken = 'offer_taken';
   static const offerDeclined = 'offer_declined';
+  static const passClaim = 'pass_claim';
   static const purchaseStart = 'purchase_start';
   static const purchaseDone = 'purchase_done';
   static const purchaseFailed = 'purchase_failed';

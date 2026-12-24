@@ -6,6 +6,8 @@ import '../../config/collections.dart';
 import '../../config/content.dart';
 import '../../config/events.dart';
 import '../../config/moon_tree.dart';
+import '../../config/night_pass.dart';
+import '../../config/packs.dart';
 import '../../config/stations.dart';
 import '../../config/towns.dart';
 import '../../core/clock.dart';
@@ -27,6 +29,7 @@ import 'moments.dart';
 import 'moon_tree.dart';
 import 'morning_murmur.dart';
 import 'perks.dart';
+import 'launch.dart';
 import 'offers.dart';
 import 'pipeline.dart';
 import 'rare_dreams.dart';
@@ -152,7 +155,7 @@ class ChestStatus {
   const ChestStatus({
     required this.available,
     required this.day,
-    this.graced = false,
+    this.waited = false,
   });
 
   final bool available;
@@ -161,7 +164,7 @@ class ChestStatus {
   final int day;
 
   /// A missed day was forgiven to keep the streak.
-  final bool graced;
+  final bool waited;
 
   int get stars => Balance.dailyChestStars[day - 1];
 }
@@ -246,6 +249,7 @@ abstract final class Engine {
     next = EventRules.tick(next, dt, now);
     next = GardenRules.advance(SeaRules.tick(next, now), now);
     next = DunesRules.advance(DunesRules.play(next, dt), now);
+    next = LaunchRules.tick(next, now);
     next = OfferRules.tick(next, now);
     return _checkTutorial(next, now);
   }
@@ -1006,18 +1010,14 @@ abstract final class Engine {
       // Claimed today, or the clock went backwards: nothing until tomorrow.
       return ChestStatus(available: false, day: _clampDay(s.chestStreak));
     }
-    // One missed day a week is forgiven (1.5).
-    final graced =
-        today == s.chestLastDay + 2 &&
-        s.chestStreak > 0 &&
-        s.chestGraceWeek != MissionRules.weekOf(today);
-    final continues =
-        (today == s.chestLastDay + 1 || graced) &&
-        s.chestStreak < Balance.dailyChestStars.length;
+    // It never starts over (1.6): a missed day only makes it wait. After
+    // the seventh chest the next round begins.
     return ChestStatus(
       available: true,
-      day: continues ? s.chestStreak + 1 : 1,
-      graced: graced,
+      day: s.chestStreak < Balance.dailyChestStars.length
+          ? math.max(0, s.chestStreak) + 1
+          : 1,
+      waited: s.chestStreak > 0 && today > s.chestLastDay + 1,
     );
   }
 
@@ -1028,15 +1028,13 @@ abstract final class Engine {
     final status = chestStatus(s, now);
     if (!status.available) return s;
     final today = localDayIndex(now);
-    // The long streak doesn't wrap at day 7; a forgiven day keeps it.
-    final kept = today == s.chestLastDay + 1 || status.graced;
-    // Saves from before 1.5 start it at their 7-day streak.
-    final run = kept ? math.max(s.stats.chestRun, s.chestStreak) + 1 : 1;
+    // The long run doesn't wrap at day 7. Saves from before 1.5 start it
+    // at their 7-day streak.
+    final run = math.max(s.stats.chestRun, s.chestStreak) + 1;
     final next = s.copyWith(
       stars: s.stars + status.stars,
       chestLastDay: today,
       chestStreak: status.day,
-      chestGraceWeek: status.graced ? MissionRules.weekOf(today) : null,
       stats: s.stats.copyWith(
         bestChestStreak: math.max(s.stats.bestChestStreak, status.day),
         chestsClaimed: s.stats.chestsClaimed + 1,
@@ -1096,10 +1094,11 @@ abstract final class Engine {
   static const String removeAdsId = 'remove_ads';
   static const String starterPackId = 'starter_pack';
   static const String goldenLoomId = 'golden_loom';
-  static const Set<String> oneTimeProducts = {
+  static final Set<String> oneTimeProducts = {
     removeAdsId,
     starterPackId,
     goldenLoomId,
+    ...IslandPacks.ids.values,
   };
   static Set<String> get allProducts => {
     ...oneTimeProducts,
@@ -1133,7 +1132,11 @@ abstract final class Engine {
         );
       case DreamJar.productId:
         next = DreamJarRules.open(next, Seeded.ofString(token));
+      case NightPass.productId:
+        next = PassRules.buy(next);
       default:
+        final island = IslandPacks.of(productId);
+        if (island != null) return LaunchRules.givePack(next, island, now);
         final stars = Balance.starPacks[productId];
         if (stars == null) return s;
         next = next.copyWith(stars: next.stars + stars);
@@ -1153,7 +1156,10 @@ abstract final class Engine {
         case starterPackId when !next.starterPackBought:
           next = next.copyWith(starterPackBought: true);
         default:
-          break;
+          final island = IslandPacks.of(id);
+          if (island != null && !next.launch.packs.contains(island)) {
+            next = LaunchRules.ownPack(next, island);
+          }
       }
     }
     return next;
@@ -1356,7 +1362,8 @@ abstract final class Engine {
 
   // ----------------------------------------------------------------- events
 
-  static EventDef? activeEvent(DateTime now) => EventRules.active(now);
+  static EventDef? activeEvent(DateTime now, [GameState? s]) =>
+      EventRules.active(now, s);
 
   static GameState eventTapLoom(GameState s, int i, DateTime now) =>
       EventRules.tapLoom(s, i, now);

@@ -224,6 +224,7 @@ Set<String> get allReferencedSprites => {
 const islandSprites = [
   'cove_wreck',
   'cove_pier',
+  'opening_lantern',
   'dream_boat',
   'dream_boat_wreck',
   'drift_station',

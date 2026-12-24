@@ -3,6 +3,7 @@
 library;
 
 import 'achievement_list.dart';
+import 'night_pass.dart';
 
 /// One dream loom's static definition.
 class LoomDef {
@@ -385,10 +386,12 @@ abstract final class Balance {
   static Set<String> get consumableProducts => {
     ...starPacks.keys,
     dreamJarProductId,
+    if (NightPass.paidOn) NightPass.productId,
   };
 
   /// Stars granted per consumable product id.
   static const Map<String, int> starPacks = {
+    'stars_20': 20,
     'stars_80': 80,
     'stars_300': 300,
     'stars_1100': 1100,

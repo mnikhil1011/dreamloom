@@ -78,6 +78,9 @@ abstract final class TownMap {
   /// (1.6).
   static const WorldPoint cove = WorldPoint(2.4, 5.6);
 
+  /// The first-nighters' lantern, on the square (1.6 launch).
+  static const WorldPoint keepsake = WorldPoint(-0.4, 1.5);
+
   /// Where the camera starts: the well, a little up so the looms behind
   /// it are in view.
   static const WorldPoint home = WorldPoint(-0.9, -0.9);
@@ -409,6 +412,16 @@ class TownScene {
       }
     }
     final bay = _cove(g, now, wants);
+    if (g.launch.keepsake) {
+      wants.add(
+        _Want(
+          'keepsake',
+          TownMap.keepsake,
+          sprite: 'opening_lantern',
+          scale: 0.95,
+        ),
+      );
+    }
     _scenery(g, open, wants, bay: bay);
     _moments(g, now, open, wants);
     _apply(wants);

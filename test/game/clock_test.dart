@@ -59,7 +59,7 @@ void main() {
       s = Engine.tick(s, 1, later, _rng);
       expect(s.missions.day, localDayIndex(later));
       expect(Engine.chestStatus(s, later).available, isTrue);
-      expect(Engine.chestStatus(s, later).day, 1); // the streak was broken
+      expect(Engine.chestStatus(s, later).day, 1); // none opened yet
       expect(() => encodeSave(s), returnsNormally);
     });
 

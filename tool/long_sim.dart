@@ -15,7 +15,9 @@ import 'package:dreamloom/config/moon_tree.dart';
 import 'package:dreamloom/config/stations.dart';
 import 'package:dreamloom/core/clock.dart';
 import 'package:dreamloom/game/engine/economy.dart';
+import 'package:dreamloom/config/islands.dart';
 import 'package:dreamloom/game/engine/engine.dart';
+import 'package:dreamloom/game/engine/offers.dart';
 import 'package:dreamloom/game/model/game_state.dart';
 
 import 'simulator.dart';
@@ -30,6 +32,7 @@ class PlayerProfile {
     this.shortDayEvery = 0,
     this.moments = false,
     this.minigames = false,
+    this.ads = false,
   });
 
   /// Two kinds of player the pacing targets are written for.
@@ -40,6 +43,17 @@ class PlayerProfile {
     tapIntervalSeconds: 2,
     moments: true,
     minigames: true,
+  );
+
+  /// The active player who also takes every offer there is for an ad.
+  static const watcher = PlayerProfile(
+    name: 'watcher',
+    sessionHours: [7.5, 11, 14.5, 18, 21.5],
+    sessionMinutes: 30,
+    tapIntervalSeconds: 2,
+    moments: true,
+    minigames: true,
+    ads: true,
   );
 
   static const casual = PlayerProfile(
@@ -66,6 +80,9 @@ class PlayerProfile {
   /// Plays the limited minigames every day (silver average) and keeps
   /// companions.
   final bool minigames;
+
+  /// Watches an ad for everything that is offered.
+  final bool ads;
 
   List<double> hoursOn(int day) {
     if (shortDayEvery > 0 && day % shortDayEvery == shortDayEvery - 1) {
@@ -264,8 +281,43 @@ class LongSimulator {
     return _playEvent(s, now);
   }
 
+  /// Takes what is offered for an ad now.
+  GameState _watch(GameState s, DateTime now) {
+    // One when the last has run out, as a player would.
+    if (OfferRules.settled(s) && s.boostEndMs <= now.millisecondsSinceEpoch) {
+      s = Engine.addBoost(s, now, Balance.boostHours);
+      watched++;
+    }
+    if (OfferRules.settled(s) && Engine.freeStarAdsLeft(s, now) > 0) {
+      s = Engine.grantFreeStars(s, now);
+      watched++;
+    }
+    for (final place in [null, ...IslandId.values]) {
+      final offer = OfferRules.showing(s, place, now);
+      if (offer == null) continue;
+      s = OfferRules.take(s, offer, now);
+      watched++;
+      watchedKinds[offer.kind.name] = (watchedKinds[offer.kind.name] ?? 0) + 1;
+    }
+    for (final id in IslandId.values) {
+      if (!OfferRules.canSpeedUp(s, id, now)) continue;
+      s = OfferRules.speedUp(s, id, now);
+      watched++;
+    }
+    for (final def in Minigames.shipped) {
+      if (!def.limited || !OfferRules.canAddPlay(s, def.id, now)) continue;
+      s = OfferRules.addPlay(s, def.id, now);
+      watched++;
+    }
+    return s;
+  }
+
+  /// Ads watched in all.
+  int watched = 0;
+  final Map<String, int> watchedKinds = {};
+
   GameState _playEvent(GameState s, DateTime now) {
-    final e = Engine.activeEvent(now);
+    final e = Engine.activeEvent(now, s);
     if (e == null) return s;
     final p = EventRules.progressIn(s, e);
     if (p == null) return s;
@@ -331,6 +383,7 @@ class LongSimulator {
     for (var t = 0; t < seconds; t += dt) {
       if (t % 6 == 0) {
         s = _chores(s, now);
+        if (profile.ads) s = _watch(s, now);
         // The payback search is the slow part: every 18 s is enough.
         if (t % 18 == 0) s = _buy(s, now);
         final gain = Economy.dawnGain(s);

@@ -103,33 +103,17 @@ void main() {
       s = again;
     });
 
-    test('one missed day a week is forgiven; a second or longer is not', () {
-      // A Monday, so the days below share one week.
-      final mon = DateTime(2027, 3, 8, 12);
-      var s = Engine.claimChest(freshGame(at: mon), mon);
-      final wed = Engine.chestStatus(s, mon.add(day * 2));
-      expect((wed.day, wed.graced), (2, true));
-      s = Engine.claimChest(s, mon.add(day * 2));
-      expect(s.chestStreak, 2);
-      expect(Engine.chestStatus(s, mon.add(day * 4)).day, 1);
-      // Two days missed in a row are never forgiven.
-      expect(Engine.chestStatus(s, mon.add(day * 5)).day, 1);
-      // The next week forgives again: kept Thu to Sun, missed Mon.
-      for (final d in [3, 4, 5, 6]) {
-        s = Engine.claimChest(s, mon.add(day * d));
-      }
-      expect(Engine.chestStatus(s, mon.add(day * 8)).day, 7);
-    });
-
-    test('missing two days restarts at day 1', () {
+    test('missed days only make it wait (1.6)', () {
       var s = freshGame();
       s = Engine.claimChest(s, t0);
       s = Engine.claimChest(s, t0.add(day));
-      expect(s.chestStreak, 2);
-      final status = Engine.chestStatus(s, t0.add(day * 4));
-      expect(status.available, isTrue);
-      expect(status.day, 1);
-      expect(status.stars, 5);
+      for (final gap in [3, 9, 60]) {
+        final status = Engine.chestStatus(s, t0.add(day * gap));
+        expect(status.available, isTrue);
+        expect((status.day, status.waited), (3, true));
+        expect(status.stars, 10);
+      }
+      expect(Engine.chestStatus(s, t0.add(day * 2)).waited, isFalse);
     });
 
     test('a clock moved backwards gives no chest', () {

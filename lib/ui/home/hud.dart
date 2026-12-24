@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:math' as math;
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -10,12 +11,18 @@ import '../../config/stations.dart';
 import '../../core/number_format.dart';
 import '../../game/engine/economy.dart';
 import '../../game/engine/engine.dart';
+import '../../game/engine/launch.dart';
 import '../../game/model/game_state.dart';
 import '../screens/event_screen.dart';
+import '../islands/island_art.dart';
 import '../screens/missions_sheet.dart';
+import '../screens/night_pass_sheet.dart';
+import '../screens/whats_next_sheet.dart';
+import '../widgets/bounce.dart';
 import '../widgets/common.dart';
 import '../widgets/content_widgets.dart';
 import '../widgets/murmur_ticker.dart';
+import '../widgets/tiles.dart';
 import 'chip_dismissals.dart';
 import 'home_controller.dart';
 import 'town_map.dart';
@@ -75,7 +82,7 @@ class HudChips extends ConsumerWidget {
     final next = Engine.nextUnlock(g);
     final wish = tonightsWish(g);
     final event = g.tutorialStep >= GameState.tutorialDone
-        ? Engine.activeEvent(c.eventNow)
+        ? Engine.activeEvent(c.eventNow, g)
         : null;
     return [
       if (next != null)
@@ -115,6 +122,17 @@ class HudChips extends ConsumerWidget {
           color: const Color(0xFFFFC27A),
           text: event.name,
           onTap: () => EventScreen.open(context),
+        ),
+      if (PassRules.ready(g) > 0)
+        GoalChip(
+          id: 'pass-chip',
+          content:
+              '${g.launch.pass.season}-${PassRules.reached(g.launch.pass)}',
+          icon: Icons.confirmation_number_rounded,
+          color: const Color(0xFFB98CFF),
+          text: tr('Night Pass: {0} to take', [PassRules.ready(g)]),
+          claim: true,
+          onTap: () => NightPassSheet.open(context),
         ),
       if (wish != null)
         GoalChip(
@@ -280,6 +298,30 @@ class GoalsSheet extends ConsumerWidget {
       shrinkWrap: true,
       children: [
         const SheetTitle('Goals'),
+        Bounce(
+          key: const Key('goals-next'),
+          onTap: () {
+            // The sheet is gone by then: the next one opens on the screen.
+            final nav = Navigator.of(context);
+            nav.pop();
+            unawaited(WhatsNextSheet.open(nav.context, ref));
+          },
+          child: TileCard(
+            lit: true,
+            accent: Palette.aurora[1],
+            padding: const EdgeInsets.fromLTRB(12, 6, 12, 6),
+            child: Row(
+              children: [
+                const IslandPic('menu_next', height: 54),
+                const SizedBox(width: 12),
+                Expanded(
+                  child: Txt('What’s next', style: baloo(18, weight: 800)),
+                ),
+                const Icon(Icons.chevron_right_rounded, color: Palette.text),
+              ],
+            ),
+          ),
+        ),
         if (all.isEmpty)
           Txt(
             'Nothing waiting right now.',

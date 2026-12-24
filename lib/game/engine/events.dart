@@ -16,8 +16,17 @@ import 'stargarden.dart';
 /// event economy is self-contained (no moonstones, perks or boosts), so a
 /// new player and a veteran race on the same terms.
 abstract final class EventRules {
-  static EventDef? active(DateTime now) =>
-      GameEvents.activeAt(now.millisecondsSinceEpoch);
+  /// The event running at [now]; with [s], the player's own Opening Night
+  /// comes before the festivals.
+  static EventDef? active(DateTime now, [GameState? s]) {
+    final ms = now.millisecondsSinceEpoch;
+    final start = s?.launch.openingMs ?? 0;
+    if (start > 0) {
+      final e = GameEvents.opening(start);
+      if (e.activeAt(ms)) return e;
+    }
+    return GameEvents.activeAt(ms);
+  }
 
   /// The player's progress in [e], or null if they haven't joined it.
   static EventProgress? progressIn(GameState s, EventDef e) {
@@ -64,7 +73,7 @@ abstract final class EventRules {
     final ms = now.millisecondsSinceEpoch;
     var p = s.event;
     final e = p == null ? null : GameEvents.byId(p.id);
-    final running = active(now);
+    final running = active(now, s);
     // Settle an event that ended while the player was away (once), then
     // join the next one if it has started.
     if (p != null && e != null && ms >= e.endMs) {
@@ -193,6 +202,9 @@ abstract final class EventRules {
         Seeded.hash(Seeded.ofString(e.id), p.goalsReached),
       );
       next = _payHost(next, e);
+      if (e.keepsakeAt == p.goalsReached + 1) {
+        next = next.copyWith(launch: next.launch.copyWith(keepsake: true));
+      }
       p = p.copyWith(goalsReached: p.goalsReached + 1);
       next = next.copyWith(
         event: p,
@@ -203,7 +215,7 @@ abstract final class EventRules {
   }
 
   static EventProgress? _running(GameState s, DateTime now) {
-    final e = active(now);
+    final e = active(now, s);
     return e == null ? null : progressIn(s, e);
   }
 
@@ -221,7 +233,7 @@ abstract final class EventRules {
   /// Cost of [count] more levels of event loom [i] (infinite if not in
   /// an event).
   static double levelCost(GameState s, int i, int count, DateTime now) {
-    final e = active(now);
+    final e = active(now, s);
     final p = _running(s, now);
     if (e == null || p == null || i < 0 || i >= p.looms.length) {
       return double.infinity;
@@ -245,14 +257,14 @@ abstract final class EventRules {
 
   /// Levels of event loom [i] the currency can buy now.
   static int maxAffordable(GameState s, int i, DateTime now) {
-    final e = active(now);
+    final e = active(now, s);
     final p = _running(s, now);
     if (e == null || p == null || i < 0 || i >= p.looms.length) return 0;
     return Economy.maxAffordable(e.looms[i], p.looms[i].level, p.currency);
   }
 
   static GameState hireHelper(GameState s, int i, DateTime now) {
-    final e = active(now);
+    final e = active(now, s);
     final p = _running(s, now);
     if (e == null || p == null || i < 0 || i >= p.looms.length) return s;
     final l = p.looms[i];
@@ -266,8 +278,8 @@ abstract final class EventRules {
   }
 
   /// Time left in the running event.
-  static Duration timeLeft(DateTime now) {
-    final e = active(now);
+  static Duration timeLeft(DateTime now, [GameState? s]) {
+    final e = active(now, s);
     if (e == null) return Duration.zero;
     return Duration(milliseconds: e.endMs - now.millisecondsSinceEpoch);
   }

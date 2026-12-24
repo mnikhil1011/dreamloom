@@ -7,10 +7,14 @@ import '../../../app/game_controller.dart';
 import '../../../app/theme.dart';
 import '../../../config/balance.dart';
 import '../../../config/content.dart';
+import '../../../config/islands.dart';
+import '../../../config/packs.dart';
 import '../../../core/number_format.dart';
 import '../../../game/engine/economy.dart';
 import '../../../game/engine/engine.dart';
+import '../../../game/engine/launch.dart';
 import '../../islands/island_art.dart';
+import '../../islands/pack_look.dart';
 import '../../islands/island_parts.dart' show Purse;
 import '../../widgets/common.dart';
 import '../../widgets/tiles.dart';
@@ -198,6 +202,21 @@ class _ShopTabState extends ConsumerState<ShopTab> {
                 ? () => c.buyProduct('starter_pack')
                 : null,
           ),
+        for (final id in IslandId.values)
+          if (LaunchRules.packOffered(g, id, now))
+            _IslandPack(
+              id: id,
+              money: LaunchRules.packMoney(g, id),
+              price: price(IslandPacks.ids[id]!),
+              left: Duration(
+                milliseconds:
+                    g.launch.packUntil[id]! - now.millisecondsSinceEpoch,
+              ),
+              pending: pending.contains(IslandPacks.ids[id]),
+              onBuy: model.products.containsKey(IslandPacks.ids[id])
+                  ? () => c.buyProduct(IslandPacks.ids[id]!)
+                  : null,
+            ),
         const TileHeading('Free'),
         TileGrid(
           children: [
@@ -323,7 +342,7 @@ class _ShopTabState extends ConsumerState<ShopTab> {
               product(
                 e.key,
                 tr('{0} stars', [formatNumber(e.value.toDouble())]),
-                'menu_stars_${i.clamp(0, 3)}',
+                'menu_stars_${(i - 1).clamp(0, 3)}',
                 best: e.key == 'stars_300',
                 accent: const Color(0xFFB98CFF),
               ),
@@ -399,6 +418,111 @@ class _StarterPack extends StatelessWidget {
       ),
     ),
   );
+}
+
+/// What an island's pack holds, for the two days after the first arrival.
+class _IslandPack extends StatelessWidget {
+  const _IslandPack({
+    required this.id,
+    required this.money,
+    required this.price,
+    required this.left,
+    required this.pending,
+    required this.onBuy,
+  });
+
+  final IslandId id;
+  final double money;
+  final String price;
+  final Duration left;
+  final bool pending;
+  final VoidCallback? onBuy;
+
+  static const _art = {
+    IslandId.sleepsea: ('dream_boat', 'cur_deepglow'),
+    IslandId.stargarden: ('ondo', 'cur_stardust'),
+    IslandId.dunes: ('dune_caravan', 'cur_sleep_sand'),
+  };
+
+  @override
+  Widget build(BuildContext context) {
+    final (picture, coin) = _art[id]!;
+    final product = IslandPacks.ids[id]!;
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 8),
+      child: TileCard(
+        key: Key('product-$product'),
+        lit: true,
+        accent: Color(Islands.of(id).color),
+        child: ShortWords(
+          max: 1.25,
+          child: Row(
+            children: [
+              SizedBox(
+                width: 92,
+                height: 92,
+                child: FittedBox(
+                  child: PackLook.preview(id, IslandPic(picture, height: 92)),
+                ),
+              ),
+              const SizedBox(width: 10),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Txt(
+                      IslandPacks.names[id]!,
+                      style: baloo(18, weight: 800, height: 1.15),
+                    ),
+                    Row(
+                      children: [
+                        GameIcon(coin, size: 18),
+                        const SizedBox(width: 4),
+                        Expanded(
+                          child: Txt(
+                            tr('{0} + 2x for {1}\u00a0h', [
+                              formatNumber(money),
+                              IslandPacks.boostHours.toInt(),
+                            ]),
+                            style: baloo(
+                              15,
+                              weight: 700,
+                              color: Palette.moonGold,
+                            ),
+                          ),
+                        ),
+                      ],
+                    ),
+                    Txt(
+                      IslandPacks.looks[id]!,
+                      style: baloo(14, weight: 600, height: 1.2),
+                    ),
+                    Txt(
+                      tr('Ends in {0}', [formatDuration(left)]),
+                      style: baloo(14, color: Palette.textDim),
+                    ),
+                  ],
+                ),
+              ),
+              const SizedBox(width: 8),
+              if (pending)
+                Txt('Waiting…', style: baloo(14, color: Palette.textDim))
+              else
+                PopButton(
+                  key: Key('buy-$product'),
+                  semanticLabel: tr('Buy {0} for {1}', [
+                    tr(IslandPacks.names[id]!),
+                    price,
+                  ]),
+                  onPressed: onBuy,
+                  child: Txt(price),
+                ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
 }
 
 /// A price in stars: the amount and the star icon.

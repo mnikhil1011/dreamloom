@@ -4,12 +4,14 @@ import '../../config/balance.dart';
 import '../../config/content.dart';
 import '../../config/islands.dart';
 import '../../config/moon_tree.dart';
+import '../../config/night_pass.dart';
 import '../../config/towns.dart';
 import '../../core/clock.dart';
 import '../../core/number_format.dart';
 import '../model/game_state.dart';
 import 'economy.dart';
 import 'helper_cards.dart';
+import 'launch.dart';
 import 'minigames.dart';
 import 'perks.dart';
 import 'rewards.dart';
@@ -363,6 +365,10 @@ abstract final class MissionRules {
           : s.stats.copyWith(missionsDone: s.stats.missionsDone + 1),
     );
     next = Rewards.grant(next, reward(s, m), m.seed);
+    next = PassRules.add(
+      next,
+      weekly ? NightPass.perWeekly : NightPass.perDaily,
+    );
     return update(next);
   }
 

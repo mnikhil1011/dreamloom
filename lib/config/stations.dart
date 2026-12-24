@@ -552,7 +552,7 @@ abstract final class Unlocks {
       title: 'Stargazing Hill',
       blurb: 'The Observatory researches upgrades over real time.',
       need: UnlockNeed.earned,
-      amount: 4.5e7,
+      amount: 6e7,
       station: StationId.library,
       district: DistrictId.hill,
     ),

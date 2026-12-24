@@ -4,6 +4,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../config/islands.dart';
 import '../world/sprite_manifest.dart';
+import 'pack_look.dart';
 
 /// A picture from the islands' sprite set, outside the drawn map (the
 /// world map, journeys, cards). Decoded no bigger than it is shown.
@@ -13,6 +14,7 @@ class IslandPic extends StatelessWidget {
     super.key,
     required this.height,
     this.silhouette = false,
+    this.mist,
   });
 
   final String name;
@@ -20,6 +22,9 @@ class IslandPic extends StatelessWidget {
 
   /// A misty shape only: an island nobody has reached yet.
   final bool silhouette;
+
+  /// The shape's colour, where the usual dark one would not show.
+  final Color? mist;
 
   /// A name with a folder ("village/village_cottage_a") is a picture of
   /// that group; a bare one is of the islands' set.
@@ -50,7 +55,7 @@ class IslandPic extends StatelessWidget {
     final dpr = MediaQuery.devicePixelRatioOf(context);
     final decoded = (height * dpr).ceil().clamp(1, 1100);
     (_sizes[name] ??= {}).add(decoded);
-    return Image.asset(
+    final image = Image.asset(
       asset(name),
       height: height,
       cacheHeight: decoded,
@@ -58,10 +63,11 @@ class IslandPic extends StatelessWidget {
       filterQuality: FilterQuality.medium,
       gaplessPlayback: true,
       excludeFromSemantics: true,
-      color: silhouette ? const Color(0xFF3A3570) : null,
+      color: silhouette ? mist ?? const Color(0xFF3A3570) : null,
       colorBlendMode: silhouette ? BlendMode.srcIn : null,
       // A picture that can't be read leaves its room empty.
       errorBuilder: (_, _, _) => SizedBox(height: height),
     );
+    return silhouette ? image : PackLook.wrap(name, image);
   }
 }

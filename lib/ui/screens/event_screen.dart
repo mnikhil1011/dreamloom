@@ -11,6 +11,7 @@ import '../../game/engine/economy.dart';
 import '../../game/engine/engine.dart';
 import '../../game/model/game_state.dart';
 import '../islands/island_parts.dart' show HudPill;
+import '../islands/island_art.dart';
 import '../islands/scene/backdrop.dart';
 import '../widgets/common.dart';
 import '../widgets/tiles.dart';
@@ -32,7 +33,7 @@ class EventBanner extends ConsumerWidget {
     final c = ref.read(gameProvider.notifier);
     final now = c.eventNow;
     if (g.tutorialStep < GameState.tutorialDone) return const SizedBox.shrink();
-    final e = Engine.activeEvent(now);
+    final e = Engine.activeEvent(now, g);
     if (e == null) {
       final next = EventRules.upcoming(now);
       if (next == null) return const SizedBox.shrink();
@@ -101,7 +102,7 @@ class EventBanner extends ConsumerWidget {
                         tr('Goals {0}/{1} · ends in {2}', [
                           reached,
                           e.goals.length,
-                          formatLongDuration(EventRules.timeLeft(now)),
+                          formatLongDuration(EventRules.timeLeft(now, g)),
                         ]),
                         style: baloo(14, color: Palette.textDim),
                       ),
@@ -126,7 +127,10 @@ class FestivalButton extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     // Watched, so it comes and goes with the festival.
     ref.watch(gameProvider.select((m) => m.game!.lastSeenMs ~/ 60000));
-    final e = Engine.activeEvent(ref.read(gameProvider.notifier).eventNow);
+    final e = Engine.activeEvent(
+      ref.read(gameProvider.notifier).eventNow,
+      ref.read(gameProvider).game,
+    );
     if (e == null) return const SizedBox.shrink();
     return Semantics(
       button: true,
@@ -189,7 +193,7 @@ class _EventScreenState extends ConsumerState<EventScreen> {
     final g = ref.watch(gameProvider.select((m) => m.game!));
     final c = ref.read(gameProvider.notifier);
     final now = c.eventNow;
-    final e = Engine.activeEvent(now);
+    final e = Engine.activeEvent(now, g);
     if (e != null) _last = e;
     return Scaffold(
       key: const Key('event-screen'),
@@ -294,7 +298,7 @@ class _EventScreenState extends ConsumerState<EventScreen> {
                             ),
                             const SizedBox(width: 5),
                             Txt(
-                              formatLongDuration(EventRules.timeLeft(now)),
+                              formatLongDuration(EventRules.timeLeft(now, g)),
                               key: const Key('event-time-left'),
                               style: baloo(15, weight: 800),
                             ),
@@ -575,6 +579,20 @@ class _GoalRow extends StatelessWidget {
                   ],
                   const SizedBox(height: 4),
                   RewardChips(goal.reward, dim: reached),
+                  if (event.keepsakeAt == index + 1)
+                    Row(
+                      key: const Key('event-keepsake'),
+                      children: [
+                        const IslandPic('opening_lantern', height: 58),
+                        const SizedBox(width: 6),
+                        Expanded(
+                          child: Txt(
+                            'A lantern for your town square, for first-nighters only',
+                            style: baloo(14, weight: 700),
+                          ),
+                        ),
+                      ],
+                    ),
                 ],
               ),
             ),

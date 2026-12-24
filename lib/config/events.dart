@@ -35,6 +35,7 @@ class EventDef {
     this.helperCostFactor = 40,
     this.offlineCapHours = 8,
     this.host,
+    this.keepsakeAt = 0,
   });
 
   final String id;
@@ -76,6 +77,9 @@ class EventDef {
   /// play it; whoever has been there also earns that island's money.
   final IslandId? host;
 
+  /// The goal that also gives a keepsake for the town; 0 = none.
+  final int keepsakeAt;
+
   bool activeAt(int nowMs) => nowMs >= startMs && nowMs < endMs;
 
   Duration get length => Duration(milliseconds: endMs - startMs);
@@ -113,6 +117,15 @@ abstract final class GameEvents {
     'fair': caravanFair,
   };
 
+  static final Map<int, EventDef> _openings = {};
+
+  /// The Opening Night of a player whose week began at [startMs].
+  static EventDef opening(int startMs) => _openings[startMs] ??= _themed(
+    OpeningNight.theme,
+    '${OpeningNight.id}_$startMs',
+    startMs,
+  );
+
   static EventDef _at(String theme, int n) => _themed(
     themes[theme]!,
     '${theme}_r$n',
@@ -137,6 +150,7 @@ abstract final class GameEvents {
     helperCostFactor: theme.helperCostFactor,
     offlineCapHours: theme.offlineCapHours,
     host: theme.host,
+    keepsakeAt: theme.keepsakeAt,
   );
 
   static int _editionAt(int nowMs) =>
@@ -491,6 +505,8 @@ abstract final class GameEvents {
     for (final e in all) {
       if (e.id == id) return e;
     }
+    final own = RegExp('^${OpeningNight.id}_(\\d{1,15})\$').firstMatch(id);
+    if (own != null) return opening(int.parse(own[1]!));
     final m = RegExp(r'^(lantern|star|sea|fair)_r(-?\d{1,4})$').firstMatch(id);
     if (m == null) return null;
     final n = int.parse(m[2]!);
@@ -500,4 +516,49 @@ abstract final class GameEvents {
     // hold one of those.
     return id == '${n.isEven ? 'lantern' : 'star'}_r$n' ? _at(m[1]!, n) : null;
   }
+}
+
+/// The launch event (1.6): a week of its own for every player, from their
+/// first day, while the game is new.
+abstract final class OpeningNight {
+  static const String id = 'opening';
+  static const int days = 7;
+
+  /// It begins once the player knows the town.
+  static const double afterSeconds = 600;
+
+  /// Players who start after this don't get one: 60 days after the public
+  /// launch. 0 = no end yet (closed and open tests). Set by remote tuning.
+  static int untilMs = 0;
+
+  static bool openAt(int nowMs) => untilMs == 0 || nowMs < untilMs;
+
+  static final EventDef theme = EventDef(
+    id: 'opening_theme',
+    name: 'Opening Night',
+    currency: 'cheers',
+    startMs: 0,
+    endMs: days * Duration.millisecondsPerDay,
+    icon: 'event_lantern_sky',
+    verb: 'Win',
+    verbs: 'wins',
+    first: 'Open',
+    color: 0xFFFFD36E,
+    keepsakeAt: 7,
+    thanks:
+        'The curtain falls. Thank you for being there from the first night!',
+    blurb:
+        'The town puts on a show for its first dreamers. For seven nights, '
+        'win cheers for prizes and a lantern only first-nighters own.',
+    looms: GameEvents.lanternFestival.looms,
+    goals: [
+      ...GameEvents.lanternFestival.goals,
+      const EventGoal(2e12, Reward(shards: 25)),
+      const EventGoal(1e13, Reward(stars: 30, cards: 2)),
+      const EventGoal(
+        4e13,
+        Reward(stars: 50, shards: 30, cards: 1, cardRarity: Rarity.epic),
+      ),
+    ],
+  );
 }
