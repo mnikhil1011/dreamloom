@@ -109,6 +109,8 @@ log "5b. a Midnight Pass: both rows"
 start launch_midnight; jour; tap "Night Pass"; shot midnight-pass; tap "Take every"; sleep 3; shot midnight-taken; vals midnight
 log "5c. the season ends with gifts not taken, one pass paid ahead"
 start launch_ahead; vals ahead-before; adb shell input keyevent KEYCODE_HOME; sleep 9; clock 021512002027.00; launch 8; answer; sleep 3; vals ahead-after
+log "5d. the season's last day: no sale (1.6.5)"
+start launch_late; jour; tap "Night Pass"; shot late-pass; home; at "Shop" 947 2232; scroll; scroll; shot late-shop; scroll; shot late-shop-2; vals late
 start launch_extras
 log "6. the Shop"
 at "Shop" 947 2232; shot shop; for i in 2 3 4 5; do scroll; shot shop-$i; done
@@ -128,7 +130,7 @@ at "Shop" 947 2232; shot packs; scroll; shot packs-2; scroll; shot packs-3; scro
 log "15. the clock 400 days ahead, then right again (#58)"
 start launch_new; vals before; adb shell input keyevent KEYCODE_HOME; sleep 9; clock 021812002028.00; launch 8; answer; sleep 3; vals ahead; adb shell input keyevent KEYCODE_HOME; sleep 9; clock 011412202027.00; launch 8; answer; sleep 3; shot clock-right; vals right
 log "16. the daily chest after two missed days, then the next day"
-start launch_chest; tap "Claim " || true; sleep 3; vals chest; adb shell input keyevent KEYCODE_HOME; sleep 9; clock 011512002027.00; launch 8; shot chest-next-day; answer; vals chest-next
+start launch_chest; tap "Claim " || true; sleep 3; vals chest; adb shell input keyevent KEYCODE_HOME; sleep 9; clock 011512002027.00; launch 10; shot chest-next-welcome; at "Collect" 303 1997; sleep 3; shot chest-next-day; at "Claim " 540 1775; sleep 3; vals chest-next
 elif [ "$PART" = starts ]; then
 log "17. twenty cold starts of a late town"
 put tool/qa/launch_extras.json; bad=0; for i in $(seq 20); do adb shell am force-stop $PKG; sleep 1; launch 14; adb shell pidof $PKG >/dev/null || { bad=$((bad+1)); log "  start $i: not running"; }; done; log "  $bad of 20 starts failed"; shot last-start
@@ -137,6 +139,10 @@ log "9. an island speed-up and an island offer"
 start launch_sea; shot sea; tap "30 minutes less"; shot speed; tap "Take it" || tap "Yes" || true; sleep 2; shot speed-after; vals speed
 log "10. a dive, and the offer after it"
 answer; at "Dive: " 540 2050; play 25; back; sleep 2; shot haul; tap "Plant the best" || tap "Lovely"; sleep 2; shot sea-offer; tap "Take it"; sleep 2; shot sea-offer-after; vals sea-offer
+log "10a. the Station's divers (no 0% more)"
+start launch_sea; at "Station" 540 2170; sleep 2; shot station
+log "10b. a full Stargarden"
+start launch_garden; pic garden; sleep 20; pic garden-2; alive
 log "11. 5000 random touches"
 start launch_noads; adb shell monkey -p $PKG --pct-touch 85 --pct-motion 15 --throttle 40 -s 17 5000 > "$OUT/monkey.txt" 2>&1; tail -3 "$OUT/monkey.txt" | tee -a "$OUT/steps.txt"; sleep 5; alive; shot after-monkey; adb shell am force-stop $PKG; launch 12; alive; answer; shot reopened
 fi

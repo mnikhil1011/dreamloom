@@ -25,9 +25,9 @@ jobs:
           - {api-level: 37, play: starts}
     steps:
       - uses: actions/checkout@v5
-      - name: The published Test build 1.6.4
+      - name: The published Test build 1.6.5
         env: {GH_TOKEN: '${{ github.token }}'}
-        run: gh release download test-build-1.6.4 -R ${{ github.repository }} -p '*.apk' -D apk && mv apk/*.apk apk/app-release.apk && ls -l apk
+        run: gh release download test-build-1.6.5 -R ${{ github.repository }} -p '*.apk' -D apk && mv apk/*.apk apk/app-release.apk && ls -l apk
       - name: Free disk space for the emulator
         run: |
           sudo rm -rf /usr/share/dotnet /opt/ghc /usr/local/.ghcup /usr/share/swift \
