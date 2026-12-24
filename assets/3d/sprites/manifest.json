@@ -9611,5 +9611,96 @@
   "glow": true,
   "roof": false,
   "group": "islands"
+ },
+ "goods_moon": {
+  "file": "props/goods_moon.png",
+  "w": 136,
+  "h": 152,
+  "anchor": [
+   68,
+   126
+  ],
+  "ppu": 160,
+  "glow": true,
+  "roof": false,
+  "group": "prop"
+ },
+ "goods_dream": {
+  "file": "props/goods_dream.png",
+  "w": 177,
+  "h": 124,
+  "anchor": [
+   86,
+   105
+  ],
+  "ppu": 160,
+  "glow": true,
+  "roof": false,
+  "group": "prop"
+ },
+ "goods_letter": {
+  "file": "props/goods_letter.png",
+  "w": 147,
+  "h": 105,
+  "anchor": [
+   73,
+   96
+  ],
+  "ppu": 160,
+  "glow": true,
+  "roof": false,
+  "group": "prop"
+ },
+ "goods_light": {
+  "file": "props/goods_light.png",
+  "w": 136,
+  "h": 121,
+  "anchor": [
+   68,
+   113
+  ],
+  "ppu": 160,
+  "glow": true,
+  "roof": false,
+  "group": "prop"
+ },
+ "goods_jar": {
+  "file": "props/goods_jar.png",
+  "w": 106,
+  "h": 143,
+  "anchor": [
+   53,
+   117
+  ],
+  "ppu": 160,
+  "glow": true,
+  "roof": false,
+  "group": "prop"
+ },
+ "goods_star": {
+  "file": "props/goods_star.png",
+  "w": 161,
+  "h": 151,
+  "anchor": [
+   83,
+   137
+  ],
+  "ppu": 160,
+  "glow": true,
+  "roof": false,
+  "group": "prop"
+ },
+ "goods_essence": {
+  "file": "props/goods_essence.png",
+  "w": 116,
+  "h": 133,
+  "anchor": [
+   58,
+   116
+  ],
+  "ppu": 160,
+  "glow": true,
+  "roof": false,
+  "group": "prop"
  }
 }

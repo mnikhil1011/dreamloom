@@ -1,3 +1,4 @@
+import 'crew.dart';
 import 'sprite_manifest.dart';
 
 /// The places on the 1.3 map. Each loads its own sprites on demand.
@@ -89,6 +90,7 @@ abstract final class SpriteAnims {
 
 /// Shown everywhere: Luma, townsfolk, the shared props and the mist.
 final List<String> commonSprites = [
+  ...Goods.all,
   ...SpriteAnims.lumaHover,
   'luma_talk',
   'luma_point',

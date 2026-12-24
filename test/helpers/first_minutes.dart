@@ -45,6 +45,7 @@ Future<FirstMinutesLog> playFirstMinutes(
   AppHarness h, {
   int minutes = 10,
   int roundSeconds = 2,
+  Future<void> Function(double elapsed)? onRound,
 }) async {
   final log = FirstMinutesLog();
   final start = h.clock.now();
@@ -212,6 +213,7 @@ Future<FirstMinutesLog> playFirstMinutes(
     }
 
     await h.play(tester, Duration(seconds: roundSeconds));
+    await onRound?.call(elapsed());
     if (elapsed() >= nextMinute) {
       nextMinute += 60;
       log.minutes.add((

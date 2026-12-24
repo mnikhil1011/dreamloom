@@ -10,6 +10,7 @@ import '../../game/engine/economy.dart';
 import '../../game/engine/engine.dart';
 import '../../game/engine/islands.dart';
 import '../../game/model/game_state.dart';
+import '../world/crew.dart';
 import '../world/sprite_catalog.dart';
 import '../world/sprite_manifest.dart';
 import '../world/world_camera.dart';
@@ -86,6 +87,22 @@ abstract final class TownMap {
 
   /// The bench for two, once a friendship is as close as it gets.
   static const WorldPoint bench = WorldPoint(0.9, 1.7);
+
+  /// Where a worker stands at the building on [p]: just in front.
+  static WorldPoint door(WorldPoint p) => WorldPoint(p.x + 0.45, p.z + 1.0);
+
+  /// Where dreams are handed over at the Post, and the pile beside it.
+  static final WorldPoint porch = WorldPoint(post.x + 0.9, post.z + 0.7);
+  static final WorldPoint pile = WorldPoint(post.x + 1.35, post.z + 0.15);
+
+  /// The sleepers' cottages. The first is right behind the Post: what a
+  /// letter pays is seen where it was sent from.
+  static const homes = [
+    (WorldPoint(-5.4, -4.3), 'a'),
+    (WorldPoint(5.4, -1.0), 'b'),
+    (WorldPoint(-4.6, 4.0), 'b'),
+    (WorldPoint(4.4, 3.4), 'a'),
+  ];
 
   /// Where the camera starts: the well, a little up so the looms behind
   /// it are in view.
@@ -408,6 +425,7 @@ class TownScene {
 
     final wants = <_Want>[];
     final walkers = <_WalkerWant>[];
+    _crew.clear();
     _square(g, now, wants, walkers);
     for (final v in views) {
       if (v.def.id == DistrictId.square) continue;
@@ -447,6 +465,7 @@ class TownScene {
     _moments(g, now, open, wants);
     _apply(wants);
     _applyWalkers(walkers);
+    _applyCrew();
     _mists(views);
 
     // Tier changes (a workshop grew a storey) for the celebration.
@@ -569,21 +588,6 @@ class TownScene {
           fx: _loomFx(g, i)..turning = look.turning,
         ),
       );
-      if (l.hasHelper) {
-        final p = TownMap.loomPlots[i];
-        out.add(
-          _Want(
-            'helper_$i',
-            WorldPoint(p.x + 0.95, p.z + 0.75),
-            sprite: SpriteAnims.villagerIdle(
-              villagerPalettes[i % villagerPalettes.length],
-            ),
-            scale: 0.9,
-            glow: 0.6,
-            label: tr('{0}, spinning', [def.helperName]),
-          ),
-        );
-      }
     }
     if (Pipeline.postOpen(g)) {
       final level = StationRules.level(g, StationId.post);
@@ -678,54 +682,8 @@ class TownScene {
       props('post', TownMap.post, StationRules.level(g, StationId.post));
     }
 
-    // Keepers at the well and the Post.
-    for (final id in [StationId.well, StationId.post]) {
-      final st = g.station(id);
-      if (!st.keeper) continue;
-      final role = TownMap.roleOf(id)!;
-      final c = TownMap.stationPoint(id);
-      walkers.add(
-        _WalkerWant(
-          'keeper_${id.name}',
-          role: role,
-          level: st.keeperLevel,
-          path: [
-            WorldPoint(c.x + 0.9, c.z - 0.6),
-            WorldPoint(c.x + 1.3, c.z + 0.6),
-            WorldPoint(c.x + 0.2, c.z + 1.0),
-          ],
-          label: tr('{0}, level {1}', [
-            Stations.keeperName[id],
-            st.keeperLevel,
-          ]),
-        ),
-      );
-    }
-    // Carriers walk well -> looms -> Post and back.
-    final carriers = Pipeline.postOpen(g) ? Pipeline.carriers(g) : 0;
-    final owned = [
-      for (var i = 0; i < g.looms.length; i++)
-        if (g.looms[i].owned) TownMap.loomPlots[i],
-    ];
-    final route = <WorldPoint>[
-      const WorldPoint(0.9, 0.7),
-      for (final p in owned.take(4)) WorldPoint(p.x + 0.8, p.z + 0.9),
-      WorldPoint(TownMap.post.x + 1.0, TownMap.post.z + 0.9),
-    ];
-    for (var i = 0; i < math.min(carriers, 6); i++) {
-      walkers.add(
-        _WalkerWant(
-          'carrier_$i',
-          palette: villagerPalettes[i % villagerPalettes.length],
-          path: route.length >= 2
-              ? route
-              : [route.first, WorldPoint(route.first.x + 1, route.first.z)],
-          speed: 0.7 + 0.05 * math.min(g.post.speed, 8),
-          start: i * 3.7,
-          label: 'Carrier',
-        ),
-      );
-    }
+    _squareCrew(g);
+    _stores(g, out);
     // Townsfolk strolling round the well.
     final ring = [
       for (var i = 0; i < 8; i++)
@@ -790,6 +748,243 @@ class TownScene {
     );
   }
 
+  // --------------------------------------------------------------- crew
+
+  final _crew = <_CrewWant>[];
+
+  /// The square's workers (1.8). Each round shows the job: the
+  /// Well-keeper brings moonlight to the looms, helpers bring dreams to
+  /// the Post, the Postmaster makes letters of them, and carriers bring
+  /// those to sleepers, where the dreamlight comes from.
+  void _squareCrew(GameState g) {
+    final owned = [
+      for (var i = 0; i < g.looms.length; i++)
+        if (g.looms[i].owned) i,
+    ];
+    if (g.well.keeper) {
+      const by = WorldPoint(0.75, 1.15);
+      _crew.add(
+        _CrewWant.keeper(
+          StationId.well,
+          g.well.keeperLevel,
+          stops: [
+            for (final i in owned) ...[
+              const CrewStop(by, wait: 1.8, works: true, take: Goods.moon),
+              CrewStop(TownMap.door(TownMap.loomPlots[i]), into: 'loom_$i'),
+            ],
+          ],
+        ),
+      );
+    }
+    final post = Pipeline.postOpen(g);
+    for (final i in owned) {
+      if (!g.looms[i].hasHelper) continue;
+      _crew.add(
+        _CrewWant(
+          'helper_$i',
+          palette: villagerPalettes[i % villagerPalettes.length],
+          stops: [
+            CrewStop(
+              TownMap.door(TownMap.loomPlots[i]),
+              wait: 2.4,
+              works: true,
+              take: Goods.dream,
+            ),
+            CrewStop(TownMap.porch, into: post ? 'post' : null),
+          ],
+          start: i * 1.7,
+          label: tr('{0}, spinning', [Engine.loomDef(g, i).helperName]),
+        ),
+      );
+    }
+    if (!post) return;
+    final busy = g.post.running || (g.post.keeper && g.porch > 0);
+    if (g.post.keeper) {
+      final desk = WorldPoint(TownMap.post.x - 0.5, TownMap.post.z + 1.25);
+      _crew.add(
+        _CrewWant.keeper(
+          StationId.post,
+          g.post.keeperLevel,
+          stops: [
+            CrewStop(TownMap.porch, wait: 0.4, take: Goods.dream),
+            CrewStop(desk, wait: 1.6, works: true, into: 'post'),
+          ],
+        ),
+      );
+    }
+    final carriers = math.min(Pipeline.carriers(g), Stations.maxCarriers);
+    for (var i = 0; i < carriers; i++) {
+      _crew.add(
+        _CrewWant(
+          'carrier_$i',
+          palette: villagerPalettes[(i + 2) % villagerPalettes.length],
+          stops: [
+            CrewStop(
+              WorldPoint(
+                TownMap.post.x - 0.9 + 0.35 * (i % 3),
+                TownMap.post.z + 0.9 + 0.35 * (i ~/ 3),
+              ),
+              take: Goods.letter,
+            ),
+            CrewStop(
+              TownMap.door(TownMap.homes[i % TownMap.homes.length].$1),
+              wait: 0.8,
+              into: 'home_${i % TownMap.homes.length}',
+              pays: Goods.light,
+            ),
+          ],
+          speed: 1.5 + 0.08 * math.min(g.post.speed, 10),
+          active: busy,
+          start: i * 1.3,
+          label: 'Carrier',
+        ),
+      );
+    }
+  }
+
+  /// What waits in the open: pails of moonlight by the well, dreams on
+  /// the Post's porch. A big pile says who can't keep up.
+  void _stores(GameState g, List<_Want> out) {
+    void pile(String id, String goods, WorldPoint at, double have, double cap) {
+      if (have <= 0 || cap <= 0) return;
+      final n = (have / cap * storeSpots.length).ceil().clamp(1, 6);
+      for (var i = 0; i < n; i++) {
+        final (dx, dz, y) = storeSpots[i];
+        out.add(
+          _Want(
+            'store_${id}_$i',
+            WorldPoint(at.x + dx, at.z + dz, y),
+            sprite: goods,
+            scale: 0.5,
+            glow: 0,
+          ),
+        );
+      }
+    }
+
+    pile(
+      'moon',
+      Goods.moon,
+      const WorldPoint(-0.85, 0.95),
+      g.well.stock,
+      Pipeline.wellCap(g),
+    );
+    if (Pipeline.postOpen(g)) {
+      pile('dream', Goods.dream, TownMap.pile, g.porch, Pipeline.porchCap(g));
+    }
+  }
+
+  /// Three on the ground, two on those, one on top.
+  static const storeSpots = [
+    (0.0, 0.0, 0.0),
+    (0.27, -0.27, 0.0),
+    (-0.27, 0.27, 0.0),
+    (0.14, -0.13, 0.36),
+    (-0.13, 0.14, 0.36),
+    (0.01, 0.01, 0.7),
+  ];
+
+  /// The keeper of district [d] at the job.
+  void _districtCrew(GameState g, DistrictId d) {
+    WorldPoint at(double dx, double dz) => TownMap._at(d, dx, dz);
+    final station = Districts.byId(d).stations.firstOrNull;
+    if (station == null || TownMap.roleOf(station) == null) return;
+    final st = g.station(station);
+    if (!st.keeper) return;
+    final stops = switch (station) {
+      // Dreams off the belt, polished, bottled and ribboned, to the hall.
+      StationId.works => [
+        CrewStop(at(-0.6, 2.2), take: Goods.dream),
+        CrewStop(
+          at(1.1, 1.0),
+          wait: 1.6,
+          works: true,
+          into: 'works_polisher',
+          take: Goods.jar,
+        ),
+        CrewStop(at(-0.2, 0.2), into: 'works'),
+      ],
+      // Sleepwalkers follow the lantern home, and leave a tip.
+      StationId.boulevard => [
+        CrewStop(at(2.4, 1.2), wait: 1.2),
+        CrewStop(at(-1.4, -0.1), wait: 1, pays: Goods.light),
+      ],
+      // Dreams to the stall, sold for more.
+      StationId.market => [
+        CrewStop(at(1.0, 2.2), take: Goods.dream),
+        CrewStop(
+          at(-1.0, 0.4),
+          wait: 1.8,
+          works: true,
+          into: 'market',
+          pays: Goods.light,
+        ),
+      ],
+      // Stars from the telescope to the library.
+      StationId.library => [
+        CrewStop(at(1.5, 1.5), wait: 2.2, works: true, take: Goods.star),
+        CrewStop(at(0.4, 0.5), into: 'library'),
+      ],
+      // Nightmares caught at the wall, brought to the lab.
+      StationId.edge => [
+        CrewStop(at(0.2, -1.4), wait: 1.8, works: true, take: Goods.essence),
+        CrewStop(at(1.5, 0.9), into: 'lab'),
+      ],
+      _ => const <CrewStop>[],
+    };
+    if (stops.isEmpty) return;
+    _crew.add(_CrewWant.keeper(station, st.keeperLevel, stops: stops));
+    if (station != StationId.boulevard) return;
+    for (var i = 0; i < 2; i++) {
+      final back = 0.55 * (i + 1);
+      _crew.add(
+        _CrewWant(
+          'sleepwalker_$i',
+          palette: villagerPalettes[i],
+          scale: 1.6,
+          stops: [
+            for (final s in stops)
+              CrewStop(WorldPoint(s.at.x + back, s.at.z - back), wait: s.wait),
+          ],
+        ),
+      );
+    }
+  }
+
+  void _applyCrew() {
+    final byId = {for (final c in scene.crew) c.id: c};
+    final keep = <CrewMember>[];
+    for (final w in _crew) {
+      final old = byId[w.id];
+      if (old != null &&
+          old.idle == w.idle &&
+          old.stops.length == w.stops.length) {
+        keep.add(
+          old
+            ..speed = w.speed
+            ..active = w.active,
+        );
+        continue;
+      }
+      keep.add(
+        CrewMember(
+          id: w.id,
+          walk: w.walk,
+          idle: w.idle,
+          stops: w.stops,
+          speed: w.speed,
+          active: w.active,
+          scale: w.scale,
+          start: w.start,
+          semanticLabel: w.label,
+        ),
+      );
+    }
+    scene.crew
+      ..clear()
+      ..addAll(keep);
+  }
+
   // ------------------------------------------------------------ station fx
 
   /// The Moon Well's live layer: drawing, its bucket, and whether it wants
@@ -809,6 +1004,7 @@ class TownScene {
       ..skillReady =
           w.keeper && StationRules.canUseSkill(g, StationId.well, now)
       ..icon = Icons.water_drop_rounded.codePoint
+      ..makes = Goods.moon
       // Hiring counts too: Luma's hire step points at this arrow.
       ..offer(
         StationRules.canBuyLevel(g, StationId.well) ||
@@ -836,6 +1032,7 @@ class TownScene {
       ..keeper = l.hasHelper
       ..from = TownMap.well
       ..icon = Icons.autorenew_rounded.codePoint
+      ..makes = Goods.dream
       ..offer(Engine.canBuy(g, i, BuyMode.x1) || Engine.canHire(g, i));
     if (!l.hasHelper && !l.running && l.queued == 0) {
       if (g.well.stock > 0) {
@@ -864,6 +1061,7 @@ class TownScene {
       ..queued = p.keeper ? 0 : p.queued
       ..keeper = p.keeper
       ..icon = Icons.mail_rounded.codePoint
+      ..makes = Goods.letter
       ..offer(
         StationRules.canBuyLevel(g, StationId.post) ||
             StationRules.canHireKeeper(g, StationId.post) ||
@@ -1086,26 +1284,7 @@ class TownScene {
           ),
         );
     }
-    // The district's keeper walks its rounds.
-    final station = Districts.byId(d).stations.firstOrNull;
-    if (station != null) {
-      final role = TownMap.roleOf(station);
-      final st = g.station(station);
-      if (role != null && st.keeper) {
-        walkers.add(
-          _WalkerWant(
-            'keeper_${station.name}',
-            role: role,
-            level: st.keeperLevel,
-            path: [at(-1.2, 0.8), at(0.4, 0.4), at(1.0, 1.4), at(-0.6, 1.8)],
-            label: tr('{0}, level {1}', [
-              Stations.keeperName[station],
-              st.keeperLevel,
-            ]),
-          ),
-        );
-      }
-    }
+    _districtCrew(g, d);
     walkers.add(
       _WalkerWant(
         'folk_${d.name}',
@@ -1223,12 +1402,6 @@ class TownScene {
       out.add(_Want('scn_$i', items[i].$2, sprite: items[i].$1));
     }
     // Cottages of the town (their look changes with the town).
-    const homes = [
-      (WorldPoint(4.4, 3.4), 'a'),
-      (WorldPoint(-4.6, 4.0), 'b'),
-      (WorldPoint(5.4, -1.0), 'b'),
-      (WorldPoint(-3.4, -5.2), 'a'),
-    ];
     // Once hired, a keeper moves into one: it grows with their level (1.5).
     const owners = [
       StationId.well,
@@ -1236,8 +1409,8 @@ class TownScene {
       StationId.works,
       StationId.boulevard,
     ];
-    for (var i = 0; i < homes.length; i++) {
-      final (at, kind) = homes[i];
+    for (var i = 0; i < TownMap.homes.length; i++) {
+      final (at, kind) = TownMap.homes[i];
       final st = g.station(owners[i]);
       final look = st.keeper ? TownMap.tier3Keeper(st.keeperLevel) : 0;
       out.add(
@@ -1552,6 +1725,7 @@ class TownScene {
       ..queued = next.queued
       ..ready = next.ready
       ..icon = next.icon
+      ..makes = next.makes
       ..need = next.need
       ..needFrom = next.needFrom
       ..keeper = next.keeper
@@ -1647,5 +1821,39 @@ class _WalkerWant {
   final List<WorldPoint> path;
   final double speed;
   final double start;
+  final String? label;
+}
+
+class _CrewWant {
+  _CrewWant(
+    this.id, {
+    required String palette,
+    required this.stops,
+    this.speed = 1.25,
+    this.active = true,
+    this.start = 0,
+    this.scale = 1.8,
+    this.label,
+  }) : walk = SpriteAnims.villagerWalk(palette),
+       idle = SpriteAnims.villagerIdle(palette);
+
+  _CrewWant.keeper(StationId station, int level, {required this.stops})
+    : id = 'keeper_${station.name}',
+      speed = 1.25,
+      active = true,
+      start = 0,
+      scale = 2.1,
+      label = tr('{0}, level {1}', [Stations.keeperName[station], level]),
+      walk = SpriteAnims.keeperWalk(TownMap.roleOf(station)!, level),
+      idle = SpriteAnims.keeperIdle(TownMap.roleOf(station)!, level);
+
+  final String id;
+  final List<String> walk;
+  final String idle;
+  final List<CrewStop> stops;
+  final double speed;
+  final bool active;
+  final double start;
+  final double scale;
   final String? label;
 }

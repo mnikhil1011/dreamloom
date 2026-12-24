@@ -161,5 +161,6 @@ add({ name: 'mist_sign', dir: 'props', group: 'prop', palette: V, target: [0, 0.
 for (const s of require('./specs13.js').SPRITES) add({ palette: V, ...s });
 // The islands (1.6).
 for (const s of require('./specs16.js').SPRITES) add({ palette: V, ...s });
+for (const s of require('./specs18.js').SPRITES) add({ palette: V, ...s });
 
 module.exports = { SPRITES, PPU, STYLE, fixedRoof };

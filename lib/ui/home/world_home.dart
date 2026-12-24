@@ -16,6 +16,7 @@ import '../../game/model/game_state.dart';
 import '../world/frame_budget.dart';
 import '../world/sprite_bank.dart';
 import '../world/world_camera.dart';
+import '../world/crew.dart';
 import '../world/world_scene.dart';
 import '../world/world_painter.dart';
 import '../social/friends_button.dart';
@@ -262,8 +263,13 @@ class WorldHomeState extends ConsumerState<WorldHome>
         final at = TownMap.well;
         pop(
           tr('+{0} moonlight', [formatNumber(got)]),
-          WorldPoint(at.x, at.z, 1.5),
+          WorldPoint(at.x, at.z, 2.1),
           color: const Color(0xFFB8E8FF),
+        );
+        _fly(
+          Goods.moon,
+          WorldPoint(at.x, at.z, 0.4),
+          const WorldPoint(-0.85, 0.95),
         );
       }
     }
@@ -272,8 +278,8 @@ class WorldHomeState extends ConsumerState<WorldHome>
       final plot = TownMap.loomPlots[i];
       if (l1.perfect && !l0.perfect) {
         pop(
-          'Perfect! +20% dreams',
-          WorldPoint(plot.x, plot.z, 1.9),
+          'Perfect! +20%',
+          WorldPoint(plot.x, plot.z, 2.3),
           color: Palette.moonGold,
         );
       }
@@ -283,13 +289,8 @@ class WorldHomeState extends ConsumerState<WorldHome>
       }
       final made = b.stats.woven - a.stats.woven;
       final c = ref.read(gameProvider.notifier);
-      if (l1.luckyMs != l0.luckyMs) {
-        pop(
-          'Lucky spin! x5 dreams',
-          WorldPoint(plot.x, plot.z, 2.1),
-          color: Palette.moonGold,
-          big: true,
-        );
+      final lucky = l1.luckyMs != l0.luckyMs;
+      if (lucky) {
         _view?.sparks(
           WorldPoint(plot.x, plot.z, 0.8),
           count: 36,
@@ -300,17 +301,17 @@ class WorldHomeState extends ConsumerState<WorldHome>
         // After this build of the listeners: it changes nothing here.
         scheduleMicrotask(c.luckyFeedback);
       }
-      final at = TownMap.loomPlots[i];
+      final gain = made >= 1
+          ? tr('+{0} {1}', [formatNumber(made), made == 1 ? 'dream' : 'dreams'])
+          : tr('+dreams');
       pop(
-        made >= 1
-            ? tr('+{0} {1}', [
-                formatNumber(made),
-                made == 1 ? 'dream' : 'dreams',
-              ])
-            : '+dreams',
-        WorldPoint(at.x, at.z, 1.5),
-        color: Color(Engine.loomDef(b, i).color),
+        lucky ? tr('Lucky! {0}', [gain]) : gain,
+        WorldPoint(plot.x, plot.z, 2.3),
+        color: lucky ? Palette.moonGold : Color(Engine.loomDef(b, i).color),
+        big: lucky,
       );
+      // The dream hops over to the Post, where dreams go.
+      _fly(Goods.dream, plot, TownMap.pile, seconds: 0.8);
     }
     if (!b.post.keeper &&
         ended(
@@ -324,7 +325,7 @@ class WorldHomeState extends ConsumerState<WorldHome>
         final at = TownMap.post;
         pop(
           tr('+{0} dreamlight', [Economy.format(got, b)]),
-          WorldPoint(at.x, at.z, 1.6),
+          WorldPoint(at.x, at.z, 2.5),
           color: Palette.moonGold,
           big: true,
           toCounter: true,
@@ -508,7 +509,16 @@ class WorldHomeState extends ConsumerState<WorldHome>
     pop(tr('{0}!', [name]), WorldPoint(c.x, c.z, 2.4), big: true);
   }
 
-  /// Floats [text] up from [at].
+  /// Goods hopping from one place to the next, when a hand cycle ends.
+  void _fly(String goods, WorldPoint a, WorldPoint b, {double seconds = 0.5}) {
+    if (!home.animate) return;
+    town.scene.flights.add(
+      GoodsFlight(goods, WorldPoint(a.x, a.z, 0.7), b, seconds: seconds),
+    );
+  }
+
+  /// Floats [text] up from [at]. One at a time over each place: a new one
+  /// takes the old one's room, so they never pile up unreadably (1.8).
   void pop(
     String text,
     WorldPoint at, {
@@ -516,7 +526,9 @@ class WorldHomeState extends ConsumerState<WorldHome>
     bool big = false,
     bool toCounter = false,
   }) {
-    _pops.add(_Pop(text, at, color, _now, big: big, toCounter: toCounter));
+    _pops
+      ..removeWhere((p) => p.at.distanceTo(at) < 0.9)
+      ..add(_Pop(text, at, color, _now, big: big, toCounter: toCounter));
     if (_pops.length > 12) _pops.removeAt(0);
     _runFx();
   }
@@ -904,7 +916,6 @@ class WorldHomeState extends ConsumerState<WorldHome>
             color: const Color(0xFF8FD8FF),
             cap: budget.particleCap,
           );
-          pop('Drawing moonlight', lift, color: const Color(0xFFB8E8FF));
         }
       case StationId.looms:
         final l = g.looms[r.loom];
@@ -931,7 +942,6 @@ class WorldHomeState extends ConsumerState<WorldHome>
           pop(tr('Queued dream {0}/3', [after.looms[r.loom].queued]), lift);
         } else {
           _view?.sparks(at, count: 14, color: color, cap: budget.particleCap);
-          pop('Spinning a dream', lift, color: color);
         }
       case StationId.post:
         if (!Pipeline.postOpen(g) || g.post.keeper) return true;
@@ -953,11 +963,6 @@ class WorldHomeState extends ConsumerState<WorldHome>
             color: Palette.moonGold,
             cap: budget.particleCap,
             speed: 300,
-          );
-          pop(
-            tr('{0} dreams sent', [formatNumber(Pipeline.roundLoad(g))]),
-            lift,
-            color: Palette.moonGold,
           );
         }
       case StationId.works:

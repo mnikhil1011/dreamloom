@@ -5,6 +5,7 @@ import 'dart:ui' as ui;
 import 'package:flutter/rendering.dart';
 import 'package:material_ui/material_ui.dart' show Icons;
 
+import 'crew.dart';
 import 'frame_budget.dart';
 import 'sprite_atlas.dart';
 import 'sprite_bank.dart';
@@ -157,7 +158,7 @@ class WorldPainter extends CustomPainter {
     // Sprites, back to front, with their sharp glow straight after each.
     final walkers = scene.walkers.take(budget.walkerCap);
     st.walkers = walkers.length;
-    final all = depthSorted([...scene.sprites, ...walkers]);
+    final all = depthSorted([...scene.sprites, ...walkers, ...scene.crew]);
     final front = <WorldSprite>[];
     final glowing = <(SpriteFrame, Offset, double, bool, double)>[];
     for (final ws in all) {
@@ -166,6 +167,7 @@ class WorldPainter extends CustomPainter {
         continue;
       }
       _drawOne(canvas, batch, ws, view, st, glowing);
+      if (ws is CrewMember) _drawLoad(canvas, batch, ws, view);
     }
     batch.flush(canvas);
 
@@ -192,6 +194,7 @@ class WorldPainter extends CustomPainter {
     _paintParticles(canvas, batch);
     batch.flush(canvas);
     _paintStationFx(canvas, view);
+    _paintFlights(canvas, batch);
 
     for (final m in scene.mists) {
       _paintMist(canvas, m, view);
@@ -211,6 +214,66 @@ class WorldPainter extends CustomPainter {
       ..paintMs = sw.elapsedMicroseconds / 1000;
   }
 
+  /// A goods picture at screen point [c] (its middle), [scale] of its
+  /// size on the map.
+  void _goods(
+    Canvas canvas,
+    _Batch batch,
+    String sprite,
+    Offset c,
+    double scale, {
+    double opacity = 1,
+  }) {
+    final f = bank.frame(sprite);
+    if (f == null) return;
+    final s = camera.spriteScale(f.info.ppu) * scale;
+    final box = f.screenRect(Offset.zero, s);
+    final at = c - box.center;
+    final color = Color.fromRGBO(255, 255, 255, opacity);
+    _addRegion(canvas, batch, f.color, f, at, s, color);
+  }
+
+  /// What a worker carries, over their head.
+  void _drawLoad(Canvas canvas, _Batch batch, CrewMember c, Rect view) {
+    final load = c.carries;
+    if (load == null) return;
+    final sway = reducedMotion ? 0.0 : math.sin(time * 9 + c.phase) * 0.03;
+    final at = camera.toScreen(
+      WorldPoint(c.pos.x, c.pos.z, 0.56 * c.scale + 0.2 + sway),
+    );
+    if (!view.inflate(40).contains(at)) return;
+    _goods(canvas, batch, load, at, loadScale);
+  }
+
+  /// How big a carried load is drawn.
+  static const double loadScale = 0.72;
+
+  /// Goods hopping from hand to building, and dreamlight on its way up to
+  /// the counter.
+  void _paintFlights(Canvas canvas, _Batch batch) {
+    for (final f in scene.flights) {
+      final k = f.share;
+      final a = camera.toScreen(f.from);
+      final to = f.to;
+      if (to != null) {
+        final b = camera.toScreen(to);
+        final rise = math.sin(k * math.pi) * f.lift * camera.ppu;
+        final at = Offset.lerp(a, b, k)! - Offset(0, rise);
+        _goods(canvas, batch, f.sprite, at, f.scale * (1 - 0.45 * k * k));
+        continue;
+      }
+      // Up out of the chimney, a moment to be seen, then to the counter.
+      final top = a - Offset(0, 46 * math.min(1, k / 0.35));
+      final u = k < 0.5 ? 0.0 : math.pow((k - 0.5) * 2, 3).toDouble();
+      final at = Offset.lerp(top, counter, u)!;
+      _goods(canvas, batch, f.sprite, at, f.scale * (1 - 0.4 * u));
+    }
+    batch.flush(canvas);
+  }
+
+  /// Where the dreamlight counter is on the screen.
+  static Offset counter = const Offset(40, 40);
+
   void _drawOne(
     Canvas canvas,
     _Batch batch,
@@ -223,9 +286,8 @@ class WorldPainter extends CustomPainter {
     if (f == null) return;
     final s = camera.spriteScale(f.info.ppu) * ws.scale;
     final p = ws.pos;
-    final at = camera.toScreen(
-      ws.bob == 0 ? p : WorldPoint(p.x, p.z, p.y + ws.bobAt(time)),
-    );
+    final up = ws is CrewMember && !reducedMotion ? ws.hop : ws.bobAt(time);
+    final at = camera.toScreen(up == 0 ? p : WorldPoint(p.x, p.z, p.y + up));
     if (!f.screenRect(at, s).overlaps(view)) {
       st.culled++;
       return;
@@ -492,7 +554,11 @@ class WorldPainter extends CustomPainter {
         );
       }
       final top = StationFxLayout.bubble(r, at);
-      if (fx.ready != ReadyKind.none) _paintBubble(canvas, fx, top);
+      if (fx.ready != ReadyKind.none) {
+        _paintBubble(canvas, fx, top);
+      } else if (fx.makes != null) {
+        _paintSign(canvas, fx, top);
+      }
       if (fx.queued > 0) _paintPips(canvas, fx, top);
       if (fx.badge) _paintBadge(canvas, fx, StationFxLayout.badge(r));
     }
@@ -700,10 +766,18 @@ class WorldPainter extends CustomPainter {
           ..lineTo(5, 15),
         Paint()..color = fill,
       );
-      icon.paint(
-        canvas,
-        Offset(box.center.dx - icon.width / 2, box.center.dy - icon.height / 2),
-      );
+      final makes = fx.makes == null ? null : bank.frame(fx.makes!);
+      if (makes != null) {
+        _picture(canvas, makes, box.center, 27);
+      } else {
+        icon.paint(
+          canvas,
+          Offset(
+            box.center.dx - icon.width / 2,
+            box.center.dy - icon.height / 2,
+          ),
+        );
+      }
     } else {
       final label = _text(
         'need-${fx.need}',
@@ -746,6 +820,38 @@ class WorldPainter extends CustomPainter {
       }
     }
     canvas.restore();
+  }
+
+  /// [f] drawn [size] px across, centred on [c].
+  void _picture(Canvas canvas, SpriteFrame f, Offset c, double size) {
+    final k = size / math.max(f.info.width, f.info.height);
+    canvas.drawImageRect(
+      f.color.page,
+      f.color.rect,
+      Rect.fromCenter(
+        center: c,
+        width: f.info.width * k,
+        height: f.info.height * k,
+      ),
+      Paint()..filterQuality = FilterQuality.medium,
+    );
+  }
+
+  /// A busy or keeper-run station's sign: what it makes. Quieter than the
+  /// bubble that asks for a tap.
+  void _paintSign(Canvas canvas, StationFx fx, Offset c) {
+    final f = bank.frame(fx.makes!);
+    if (f == null) return;
+    canvas.drawCircle(c, 14, Paint()..color = const Color(0xD91B1842));
+    canvas.drawCircle(
+      c,
+      14,
+      Paint()
+        ..style = PaintingStyle.stroke
+        ..strokeWidth = 1.5
+        ..color = fx.color.withValues(alpha: 0.75),
+    );
+    _picture(canvas, f, c, 19);
   }
 
   void _paintPips(Canvas canvas, StationFx fx, Offset c) {

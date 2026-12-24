@@ -269,7 +269,9 @@ class WorldViewState extends State<WorldView>
     final reduce = MediaQuery.maybeDisableAnimationsOf(context) ?? false;
     _time += reduce ? dt * 0.35 : dt;
     camera.advance(dt);
-    widget.scene.update(reduce ? dt * 0.5 : dt);
+    widget.scene
+      ..time = _time
+      ..update(reduce ? dt * 0.5 : dt);
     particles.update(dt);
     _repaint.value++;
     if (reduce &&

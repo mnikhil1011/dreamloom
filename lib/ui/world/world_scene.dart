@@ -2,6 +2,7 @@ import 'dart:math' as math;
 import 'dart:ui';
 
 import 'sprite_catalog.dart';
+import 'crew.dart';
 import 'world_camera.dart';
 
 /// Something drawn in the world from the sprite bank: a building, a prop,
@@ -180,6 +181,10 @@ class StationFx {
   /// The ready bubble's icon (a Material icon code point).
   int icon = 0;
 
+  /// What it makes (a goods picture): on the bubble, or on a small sign
+  /// over the building.
+  String? makes;
+
   /// What a blocked station needs ("Needs moonlight") and where that
   /// comes from (the arrow).
   String? need;
@@ -350,18 +355,29 @@ class WorldScene {
     List<WorldSprite>? sprites,
     List<Walker>? walkers,
     List<MistZone>? mists,
+    List<CrewMember>? crew,
     this.bounds,
     this.home = const WorldPoint(0, 0),
     this.districts = const {WorldDistrict.lanternSquare},
     this.groundRadius = 14,
   }) : sprites = sprites ?? [],
        walkers = walkers ?? [],
+       crew = crew ?? [],
        mists = mists ?? [];
 
   final List<GroundPatch> grounds;
   final List<WorldSprite> sprites;
   final List<Walker> walkers;
   final List<MistZone> mists;
+
+  /// Everyone at work: always drawn, however slow the phone.
+  final List<CrewMember> crew;
+
+  /// Goods in the air.
+  final flights = <GoodsFlight>[];
+
+  /// Seconds the scene has lived (the clock of [WorldSprite.squashAt]).
+  double time = 0;
 
   /// Camera bounds in projected units (u = x − z, v = x + z).
   final Rect? bounds;
@@ -378,6 +394,10 @@ class WorldScene {
     for (final g in grounds) {
       yield g.sprite;
     }
+    for (final c in crew) {
+      yield* c.walk;
+      yield c.idle;
+    }
     for (final s in [...sprites, ...walkers]) {
       if (s.sprite != null) yield s.sprite!;
       if (s.frames != null) yield* s.frames!;
@@ -393,6 +413,28 @@ class WorldScene {
     }
     for (final m in mists) {
       m.update(dt);
+    }
+    for (final f in flights) {
+      f.age += dt;
+    }
+    flights.removeWhere((f) => f.age >= f.seconds);
+    for (final c in crew) {
+      final done = c.update(dt);
+      if (done == null) continue;
+      final (stop, load) = done;
+      final hands = WorldPoint(c.pos.x, c.pos.z, 1.1);
+      final into = stop.into == null ? null : byId(stop.into!);
+      flights.add(
+        GoodsFlight(
+          load,
+          hands,
+          WorldPoint(into?.pos.x ?? c.pos.x, into?.pos.z ?? c.pos.z, 0.5),
+        ),
+      );
+      into?.squashAt = time;
+      if (stop.pays != null) {
+        flights.add(GoodsFlight(stop.pays!, hands, null, seconds: 1.3));
+      }
     }
   }
 
@@ -423,6 +465,9 @@ class WorldScene {
       if (s.id == id) return s;
     }
     for (final s in walkers) {
+      if (s.id == id) return s;
+    }
+    for (final s in crew) {
       if (s.id == id) return s;
     }
     return null;
