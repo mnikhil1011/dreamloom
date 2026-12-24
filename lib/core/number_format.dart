@@ -73,7 +73,7 @@ double _truncate(double value, int decimals) {
   return (value * factor * (1 + 1e-12)).floorToDouble() / factor;
 }
 
-/// Formats a duration as 1h 05m, 4m 30s or 12s.
+/// Formats a duration as 39d 23h (from two days), 1h 05m, 4m 30s or 12s.
 String formatDuration(Duration d) {
   if (d.isNegative) return '0s';
   final h = d.inHours;
