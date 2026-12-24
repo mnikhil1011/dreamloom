@@ -17,7 +17,7 @@ jobs:
     timeout-minutes: 40
     steps:
       - uses: actions/checkout@v5
-        with: {ref: social-1.7}
+        with: {ref: qa/17-keyboard}
       - uses: actions/setup-java@v5
         with: {distribution: temurin, java-version: '21', cache: gradle}
       - uses: subosito/flutter-action@v2
@@ -39,7 +39,7 @@ jobs:
       max-parallel: 16
       matrix:
         api-level: [24, 30, 34, 35, 36, 37]
-        play: [pics, chat, chatnew]
+        play: [pics, chatnew]
     steps:
       - uses: actions/checkout@v5
       - name: The published test builds

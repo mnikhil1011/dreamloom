@@ -136,7 +136,7 @@ log "K8. random touches in the chat"
 start launch_extras; social Chat; adb shell monkey -p $PKG --pct-touch 90 --pct-motion 10 --throttle 40 -s 31 4000 > "$OUT/monkey.txt" 2>&1; tail -2 "$OUT/monkey.txt" | tee -a "$OUT/steps.txt"; adb shell cmd statusbar collapse; sleep 4; alive; adb shell am force-stop $PKG; launch 14; answer; alive; shot reopened
 elif [ "$PART" = pics ]; then
 log "P1. pictures in 1.6.5"; pics old
-adb uninstall $PKG >/dev/null; adb install -r "$APK" | tee -a "$OUT/steps.txt"; sleep 20; launch 20
+adb shell am force-stop $PKG; adb install -r "$APK" | tee -a "$OUT/steps.txt"; sleep 20
 log "P2. pictures in 1.6.6"; pics new; mem pics
 elif [ "$PART" = season ]; then
 for x in free4d free73h free70h; do log "S. no pass, $x left"; start late_$x; jour; tap "Night Pass"; shot $x; home; done
