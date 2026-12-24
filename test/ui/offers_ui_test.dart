@@ -121,6 +121,38 @@ void main() {
     });
   }
 
+  for (final button in ['offer-yes', 'offer-no']) {
+    for (final still in [false, true]) {
+      testWidgets('more quick taps on $button never reach what lies behind, '
+          'reduced motion $still', (tester) async {
+        tester.platformDispatcher.accessibilityFeaturesTestValue =
+            FakeAccessibilityFeatures(disableAnimations: still);
+        addTearDown(
+          tester.platformDispatcher.clearAccessibilityFeaturesTestValue,
+        );
+        final h = AppHarness(
+          save: _with(
+            quietGame().copyWith(removeAds: true),
+            AdPlacement.dawnBlessing,
+            const {'moonstones': 12},
+          ),
+        );
+        await h.pump(tester);
+        final at = tester.getCenter(find.byKey(Key(button)));
+        await tester.tapAt(at);
+        await tester.pump();
+        final strip = tester.renderObject(find.byType(OfferStrip));
+        for (var ms = 0; ms < 300; ms += 50) {
+          final hit = tester.hitTestOnBinding(at).path.map((e) => e.target);
+          expect(hit, contains(strip), reason: 'a tap after $ms ms');
+          await tester.pump(const Duration(milliseconds: 50));
+        }
+        await h.settle(tester, frames: 20);
+        expect(find.byType(OfferButtons), findsNothing);
+      });
+    }
+  }
+
   testWidgets('on an island: the harvest again, and 30 minutes less', (
     tester,
   ) async {
