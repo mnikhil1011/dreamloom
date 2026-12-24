@@ -87,6 +87,10 @@ Baseline (main @ 2c6173c): format, analyze and all 353 tests green.
 | 73 | Medium | Launch: Shop | The Dunes pack (real money) shows the sleep sand icon but pays glimmer sand. | Fixed, PR #56, merged |
 | 74 | Medium | Dawn tab | With the Dawn chorus perk, "Earn X more dreamlight first" asked for 1.5 times the lifetime earnings really needed. | Fixed, PR #59, merged |
 | 75 | Medium | Launch: Night Pass (paid) | A second payment in one season was taken and gave nothing. The game forgets a waiting payment after a restart, so a slow cash payment and a new purchase could both go through. Not tried against the real Play Store. | Fixed, PR #62, merged |
+| 76 | Medium | Night Pass (paid) | The odds of the cards stood below the prices, so with large text on a small screen, or on a tablet, a pass could be bought without seeing them. | Fixed, PR #64, merged |
+| 77 | Low | Offers | After taking an offer, one more quick tap went through the shrinking strip and opened Opening Night. Seen on Android 7, 11, 14, 15, 16 and 17. | Fixed, PR #65, open |
+| 78 | To watch | Android 7 emulator | One crash about 9 seconds after a cold start (Test build 1.6.3), in the emulator's own graphics driver (`libEGL_emulation`, deleting textures); same as row 53. None in 20 cold starts of 1.6.4. | Nothing to fix in the game |
+| 79 | To watch | Pictures | On slow emulators the Journal, the Night Pass and "Skip 30 minutes" open with empty tiles for a moment. Not checked on a phone. | Suggested in PLAYTEST.md |
 | 9 | Info | Cheats | Moving the clock forward (or back, then forward) credits up to the offline cap, and boosts end by wall-clock time. Usual for offline idle games; chest is protected against going backwards. | Accepted |
 
 ### Checked and fine
