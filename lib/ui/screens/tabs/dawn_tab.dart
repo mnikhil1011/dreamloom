@@ -3,7 +3,6 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../../app/game_controller.dart';
 import '../../../app/theme.dart';
-import '../../../config/balance.dart';
 import '../../../config/dawn_ranks.dart';
 import '../../../config/moon_tree.dart';
 import '../../../config/towns.dart';
@@ -55,8 +54,7 @@ class _DawnTabState extends ConsumerState<DawnTab> {
     final gain = Economy.dawnGain(g);
     final can = Economy.canDawn(g);
     final bonus = Economy.moonstoneBonus(g);
-    final nextNeeded = g.moonstones + Balance.dawnMinGain;
-    final needed = Economy.earnedForMoonstones(nextNeeded.toDouble());
+    final needed = Economy.earnedForDawn(g);
     final open = Engine.dawnTowns(g);
     var town = _picked ?? g.town;
     if (!open.contains(town)) town = open.isEmpty ? 0 : open.first;
