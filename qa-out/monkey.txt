@@ -1,0 +1,2 @@
+Events injected: 5000
+## Network stats: elapsed time=81510ms (0ms mobile, 0ms wifi, 81510ms not connected)
