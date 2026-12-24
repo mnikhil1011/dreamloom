@@ -51,7 +51,7 @@ class ChatView {
   final bool warned;
   final Duration gap;
 
-  /// 'new' or 'closed'.
+  /// 'new', 'closed' or 'rules' (the rules and the age come first).
   final String? shut;
 
   static ChatView? fromJson(Object? raw) {

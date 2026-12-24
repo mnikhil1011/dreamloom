@@ -495,6 +495,7 @@ class PracticeSocial implements SocialService {
         final room = '${data['room']}';
         if (room == 'clan' && clan == null) return {'reason': 'closed'};
         if (room == 'global' && young) return {'reason': 'closed'};
+        if (room == 'global' && !rules) return {'reason': 'rules'};
         return {
           'msgs': [
             for (final m in rooms[room]!)

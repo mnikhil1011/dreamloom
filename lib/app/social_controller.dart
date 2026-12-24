@@ -567,7 +567,8 @@ class SocialController extends Notifier<SocialModel> {
   Future<ChatView?> readRoom(ChatRoom room) async {
     final v = ChatView.fromJson(await _ask('chat', {'room': room.name}));
     final mine = _save?.social;
-    if (v == null || v.shut != null || v.rules || mine == null || !mine.rules) {
+    final known = v == null || v.rules || (v.shut != null && v.shut != 'rules');
+    if (known || mine == null || !mine.rules) {
       return v;
     }
     // Accepted on this save, but the server doesn't know (a new phone).
@@ -605,7 +606,9 @@ class SocialController extends Notifier<SocialModel> {
 
   /// The rules were accepted, and the age question answered.
   Future<bool> acceptRules({required bool young}) async {
-    final r = await _ask('chatRules', {'young': young});
+    // "Under 16" stays, also after the account was deleted and made anew.
+    final still = young || (_save?.social.young ?? false);
+    final r = await _ask('chatRules', {'young': still});
     if (r is! Map || r['ok'] != true) {
       _game.say(noServer);
       return false;

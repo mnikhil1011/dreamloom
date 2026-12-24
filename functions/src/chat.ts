@@ -122,6 +122,8 @@ export class Chat {
     const player = await tx.get('players', uid);
     const born = num(player?.installTime) || now;
     if (num(profile.dawns) < 1 || now - born < DAY_MS) return { reason: 'new' };
+    // The room is for 16 and over: the age question comes before the first look.
+    if (!safety.rulesAt) return { reason: 'rules' };
     return { kind, id: 'global', safety, profile };
   }
 

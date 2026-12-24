@@ -63,7 +63,8 @@ for (const backend of backends) {
       assert.deepEqual(await chat.view('young', 'global', NOW), { reason: 'closed' }, 'the first answer stays');
       await s.hello('norules', { dawns: 2 }, T0);
       assert.equal(await why(say('norules', 'hi')), 'rules');
-      assert.equal((await chat.send('norules', { room: 'global', phrase: 'hello' }, NOW)).ok, true);
+      assert.equal(await why(chat.send('norules', { room: 'global', phrase: 'hello' }, NOW)), 'rules');
+      assert.deepEqual(await chat.view('norules', 'global', NOW), { reason: 'rules' }, 'nor a look before the age question');
     });
 
     it('clan chat: members only; the young with phrases', async () => {
