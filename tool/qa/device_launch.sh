@@ -87,8 +87,83 @@ at() { # $1 label, else the place $2 $3 (of 1080x2400 with a gesture bar)
 jour() { home; dump; local xy; if xy=$(python3 tool/qa/ui.py "$OUT/cur.xml" "Settings" 2>/dev/null); then adb shell input tap $((${xy% *}-127*W/1080)) ${xy#* }; else log "  (no Settings label)"; adb shell input tap $((W*815/1000)) $((H*(SDK>30?875:600)/10000)); fi; sleep 3; }
 NAV=0; [ "$(adb shell settings get secure navigation_mode | tr -d "\r")" = 2 ] || NAV=63
 adb shell settings put global auto_time 0; adb shell setprop persist.sys.timezone UTC
-adb install -r "$APK" | tee -a "$OUT/steps.txt"; sleep 30; clock 011412002027.00; launch 15
-if [ "$PART" = offers ]; then
+[ -n "${FIRST:-}" ] && { adb install -r "$FIRST"; sleep 10; }
+[ -z "${FIRST:-}" ] && adb install -r "$APK" | tee -a "$OUT/steps.txt"; sleep 30; clock 011412002027.00; launch 15
+
+burst() { # $1 name, $2 $3 where to tap: pictures of the first moments after it
+  adb shell "input tap $2 $3; for i in 1 2 3 4; do screencap -p /sdcard/b\$i.png; done; sleep 2; screencap -p /sdcard/b5.png"
+  for i in 1 2 3 4 5; do adb pull /sdcard/b$i.png "$OUT/$1-$i.png" >/dev/null 2>&1; done; }
+xy() { dump; python3 tool/qa/ui.py "$OUT/cur.xml" "$1" $2 2>/dev/null; }
+jxy() { local p; if p=$(xy Settings); then echo $((${p% *}-127*W/1080)) ${p#* }; else echo $((W*815/1000)) $((H*(SDK>30?875:600)/10000)); fi; }
+pics() { # $1 build: cold start, the Journal at once, then the pass, then an island offer
+  start launch_extras; adb shell am force-stop $PKG; sleep 1; launch 14; answer; sleep 3
+  burst "$1-journal" $(jxy); local p; p=$(xy "Night Pass") && burst "$1-pass" $p; home
+  start launch_sea; sleep 2; p=$(xy "30 minutes less") && burst "$1-skip" $p || log "  !!! no speed-up on screen"; alive; }
+type_in() { adb shell input text "$1"; sleep 1.5; }
+tab() { tap "$1" --exact || tap "$1, something"; }
+rules() { # month and year of birth, then I agree
+  tap "Month"; sleep 1; tap "March" --exact || back; tap "Year"; sleep 1; for i in 1 2 3 4 5 6 7 8 9 10 11 12; do dump; python3 tool/qa/ui.py "$OUT/cur.xml" "$1" >/dev/null 2>&1 && break; adb shell input swipe $((W*62/100)) $((H*60/100)) $((W*62/100)) $((H*52/100)) 250; sleep 0.7; done
+  tap "$1" --exact; shot "rules-$1"; tap "I agree"; sleep 2; }
+
+if [ "$PART" = pics ]; then
+log "P1. pictures in 1.6.5"; pics old
+adb uninstall $PKG >/dev/null; adb install -r "$APK" | tee -a "$OUT/steps.txt"; sleep 20
+log "P2. pictures in 1.6.6"; pics new; mem pics
+elif [ "$PART" = season ]; then
+for x in free4d free73h free70h; do log "S. no pass, $x left"; start late_$x; jour; tap "Night Pass"; shot $x; home; done
+log "S4. no pass, the pass stays open over the moment the last three days begin"
+start late_free73h; jour; tap "Night Pass"; adb shell input keyevent KEYCODE_HOME; sleep 9; clock 011412302027.00; launch 6; shot crossed; alive
+log "S5. 20 hours left"; start launch_late; jour; tap "Night Pass"; shot late; home; at "Shop" 947 2232; shot late-shop; scroll; shot late-shop-2; vals late
+for x in night paid both; do log "S6. $x"; start late_$x; jour; tap "Night Pass"; shot $x; home; vals $x
+adb shell input keyevent KEYCODE_HOME; sleep 9; clock 011512002027.00; launch 8; answer; sleep 2; vals $x-next; jour; tap "Night Pass"; shot $x-next; done
+elif [ "$PART" = update ]; then
+log "U1. a town from 1.6.6, then the preview installed over it"
+start launch_extras; vals before; adb shell am force-stop $PKG; adb install -r "$APK" | tee -a "$OUT/steps.txt"; launch 20; alive; answer; shot updated; vals updated
+log "U2. a new player: Friends is in the Journal before the first Dawn"
+adb shell pm clear $PKG >/dev/null; launch 25; for i in 1 2 3 4 5 6 7 8; do adb shell input tap $((W/2)) $((H/2)); sleep 2; done; shot new-town; jour; shot new-journal; tap "Friends"; shot new-friends; tab "Chat"; sleep 2; shot new-chat; alive
+elif [ "$PART" = friends ]; then
+start launch_extras; shot town; at "Friends" 770 1907; sleep 2; shot friends; scroll; shot friends-2; scroll; shot friends-3; back
+log "F1. name and nightcap"
+at "Friends" 770 1907; tap "Change your name"; sleep 1; shot name; tap "Sleepy Otter" || at "Name" 540 1200; type_in "XY"; shot name-typing; back; tap "Save"; sleep 2; shot name-saved
+home; log "F2. a request, a gift to everyone, twice"
+at "Friends" 770 1907; tap "Be friends with" || tap "Yes!"; sleep 2; shot asked; find_scroll "Send everyone a gift"; tap "Send everyone a gift"; sleep 2; shot gifts-sent
+log "F3. add by code: wrong, own, right"
+for code in NOPE99 DREAM-ME42 DREAM-BRAM; do find_scroll "Their code" || find_scroll "Send my link"; tap "Their code" || tap "DREAM-NOPE" ; type_in $code; adb shell input keyevent KEYCODE_ENTER; sleep 2; shot code-$code; home; at "Friends" 770 1907; done
+log "F4. a profile, a visit, a sparkle, water, home"
+tap "Oru the Owl"; sleep 1; shot profile; tap "Visit their town"; sleep 6; shot visit; tap "Leave a sparkle"; sleep 1; tap "Water the tree"; sleep 2; shot visit-after; tap "Back home" || back; sleep 2; shot back-home; alive
+home; at "Friends" 770 1907; tap "Open"; sleep 2; shot gift-opened; home
+log "F5. the league"
+at "Friends" 770 1907; tab "League"; sleep 2; shot league; scroll; shot league-2; vals friends; mem friends
+elif [ "$PART" = clans ]; then
+start launch_extras; at "Friends" 770 1907; tab "Clan"; sleep 2; shot clans; scroll; shot clans-2; home
+at "Friends" 770 1907; tab "Clan"; tap "Start your own"; sleep 1; shot clan-form; tap "Name of the clan"; type_in "Moon%sOwls"; shot clan-typing; back; home
+at "Friends" 770 1907; tab "Clan"; tap "Join one now"; sleep 2; shot clan; scroll; shot clan-2; scroll; shot clan-3; vals clan
+home; at "Friends" 770 1907; tab "Clan"; tap "Open!"; sleep 2; shot chest
+log "C1. the chat for everyone: age, words, stickers, a bad line"
+home; at "Friends" 770 1907; tab "Chat"; sleep 2; tap "Everyone"; sleep 2; shot chat
+if has "Read the rules"; then tap "Read the rules"; else tap "Say something kind"; type_in "Sweet%sdreams"; shot keyboard; tap "Send" --exact; fi; sleep 1; shot rules; rules 2000; shot chat-open
+tap "Say something kind" || true; type_in "Hello%sagain"; tap "Send" --exact; sleep 2; shot chat-said; back; sleep 1; tap "Sticker: heart"; sleep 1; shot chat-sticker
+log "C2. report a line, block its writer"
+tap "Dream Tree is glowing"; sleep 1; shot line; tap "Report" --exact; sleep 1; shot why; tap "Rude"; sleep 2; shot reported; dump; tap "Oru the Owl"; sleep 1; tap "Block" --exact; sleep 2; shot blocked
+log "C3. closed and opened again, in the chat"
+adb shell input keyevent KEYCODE_HOME; sleep 20; launch 5; shot chat-resumed; alive; adb shell am force-stop $PKG; launch 12; answer; alive; vals chat
+log "C4. delete the account, start anew"
+at "Settings" 1000 100; sleep 1; find_scroll "Friends and chat"; tap "Friends and chat"; sleep 1; shot safety; tap "Delete my account"; sleep 1; shot delete; tap "Delete" --exact; sleep 2; shot deleted; home; at "Friends" 770 1907; sleep 1; shot anew; tap "Start anew"; sleep 2; shot started; vals anew
+log "C5. under 16"
+home; put tool/qa/launch_extras.json; launch 20; answer; at "Friends" 770 1907; tab "Chat"; sleep 2; tap "Everyone"; sleep 1
+if has "Read the rules"; then tap "Read the rules"; else tap "Say something kind"; type_in "Hi"; tap "Send" --exact; fi; sleep 1; rules 2014; shot young
+elif [ "$PART" = rough ]; then
+log "R1. big text and a small screen"
+start launch_extras; adb shell settings put system font_scale 2.0; sleep 5
+for t in Friends League Clan Chat; do home; at "Friends" 770 1907; tab "$t"; sleep 2; shot font2-$t; done
+adb shell settings put system font_scale 1.0; adb shell wm size 720x1280; adb shell wm density 320; W=720; H=1280; sleep 5; adb shell am force-stop $PKG; launch 15; answer
+for t in Friends League Clan Chat; do home; at "Friends" 726 1740; tab "$t"; sleep 2; shot small-$t; done
+adb shell wm size reset; adb shell wm density reset; W=${size%x*}; H=${size#*x}; sleep 4
+log "R2. no network"
+adb shell am force-stop $PKG; plane 1; launch 15; answer; at "Friends" 770 1907; sleep 2; shot plane; plane 0
+log "R3. 5000 random touches in the social pages"
+home; at "Friends" 770 1907; adb shell monkey -p $PKG --pct-touch 85 --pct-motion 15 --throttle 40 -s 23 5000 > "$OUT/monkey.txt" 2>&1; tail -3 "$OUT/monkey.txt" | tee -a "$OUT/steps.txt"; sleep 5; alive; shot after-monkey; adb shell am force-stop $PKG; launch 12; alive; answer; shot reopened; mem rough
+elif [ "$PART" = offers ]; then
 log "1. a Dawn blessing with no network"
 plane 1; start launch_ads; shot offline-offer; at "Watch ad" 792 2025; sleep 12; shot offline-after; alive; vals offline
 plane 0; sleep 15
