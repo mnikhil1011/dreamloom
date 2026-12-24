@@ -346,6 +346,46 @@ void main() {
     expect(find.byKey(const Key('edit-me')), findsOneWidget);
   });
 
+  testWidgets('a request already looked at has no dot after a restart', (
+    tester,
+  ) async {
+    final server = PracticeSocial();
+    await server.call('joinClan', {'id': server.clans.first['id']});
+    await server.call('openChest', {});
+    final h = await open(tester, SocialTab.friends, social: server);
+    expect(find.bySemanticsLabel('Clan, something waits'), findsOneWidget);
+    await h.tap(tester, 'tab-clan');
+    await h.settle(tester);
+    await h.tap(tester, 'tab-friends');
+    await h.settle(tester);
+    expect(find.bySemanticsLabel('Clan, something waits'), findsNothing);
+
+    // The game starts again from its save.
+    final saved = GameState.fromJson(h.game.toJson());
+    await tester.pumpWidget(const SizedBox());
+    final again = await open(
+      tester,
+      SocialTab.friends,
+      social: server,
+      save: saved,
+    );
+    expect(model(again).clan!.help, isNotEmpty);
+    expect(find.bySemanticsLabel('Clan, something waits'), findsNothing);
+
+    // A new request brings it back.
+    final help = (server.clan!['help']! as List).first as Map<String, Object?>;
+    server.clan = {
+      ...server.clan!,
+      'help': [
+        {...help, 'id': 'help-again'},
+      ],
+    };
+    await again.container.read(socialProvider.notifier).refreshClan();
+    await again.settle(tester);
+    expect(find.bySemanticsLabel('Clan, something waits'), findsOneWidget);
+    expect(tester.takeException(), isNull);
+  });
+
   Future<void> agree(WidgetTester tester, AppHarness h, String year) async {
     expect(find.byKey(const Key('rules')), findsOneWidget);
     await h.tap(tester, 'birth-month');

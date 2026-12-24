@@ -16,6 +16,7 @@ class SocialState {
     this.left = false,
     this.hideGlobal = false,
     this.hideClan = false,
+    this.helpSeen = const {},
   });
 
   /// Inbox items already paid out here but not yet struck off by the
@@ -53,6 +54,9 @@ class SocialState {
   final bool hideGlobal;
   final bool hideClan;
 
+  /// Clanmates' requests already looked at: no dot for them any more.
+  final Set<String> helpSeen;
+
   SocialState copyWith({
     Set<String>? taken,
     int? rung,
@@ -66,6 +70,7 @@ class SocialState {
     bool? left,
     bool? hideGlobal,
     bool? hideClan,
+    Set<String>? helpSeen,
   }) => SocialState(
     taken: taken ?? this.taken,
     rung: rung ?? this.rung,
@@ -79,6 +84,7 @@ class SocialState {
     left: left ?? this.left,
     hideGlobal: hideGlobal ?? this.hideGlobal,
     hideClan: hideClan ?? this.hideClan,
+    helpSeen: helpSeen ?? this.helpSeen,
   );
 
   Map<String, Object?> toJson() => {
@@ -94,16 +100,17 @@ class SocialState {
     'left': left,
     'hideGlobal': hideGlobal,
     'hideClan': hideClan,
+    'helpSeen': helpSeen.toList(),
   };
 
   factory SocialState.fromJson(Map<String, Object?> json) {
-    final taken = json['taken'];
+    Set<String> texts(Object? list) => Set.unmodifiable({
+      if (list is List)
+        for (final v in list)
+          if (v is String) v,
+    });
     return SocialState(
-      taken: Set.unmodifiable({
-        if (taken is List)
-          for (final v in taken)
-            if (v is String) v,
-      }),
+      taken: texts(json['taken']),
       rung: readCount(json['rung']),
       lanterns: readCount(json['lanterns']),
       linkSent: readBool(json['linkSent']),
@@ -118,6 +125,7 @@ class SocialState {
       left: readBool(json['left']),
       hideGlobal: readBool(json['hideGlobal']),
       hideClan: readBool(json['hideClan']),
+      helpSeen: texts(json['helpSeen']),
     );
   }
 }
