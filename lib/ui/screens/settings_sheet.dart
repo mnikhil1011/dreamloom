@@ -16,6 +16,7 @@ import 'credits_screen.dart';
 import 'dialogs.dart';
 import '../widgets/ui_zoom.dart';
 import '../../ui/widgets/txt.dart';
+import '../../config/social.dart';
 import '../../config/test_tools.dart';
 import '../testers/tester_sheet.dart';
 import '../../core/i18n.dart';
@@ -326,7 +327,7 @@ class _SettingsSheetState extends ConsumerState<SettingsSheet> {
                   ),
                 ),
               ),
-              if (canEnterCode) ...[
+              if (canEnterCode && !Social.on) ...[
                 const Divider(),
                 Txt('Got an invite code?', style: baloo(15, weight: 700)),
                 Row(

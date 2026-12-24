@@ -10,6 +10,7 @@ import '../services/music_service.dart';
 import '../ui/widgets/idle.dart';
 import '../ui/screens/home_screen.dart';
 import 'game_controller.dart';
+import 'social_controller.dart';
 import 'theme.dart';
 
 /// Root widget: starts the controller, saves on pause and credits time
@@ -32,11 +33,18 @@ class _DreamloomAppState extends ConsumerState<DreamloomApp> {
   void initState() {
     super.initState();
     final c = ref.read(gameProvider.notifier);
-    c.start();
+    final social = ref.read(socialProvider.notifier);
+    unawaited(c.start().then((_) => social.onResume()));
     _lifecycle = AppLifecycleListener(
-      onPause: c.onPause,
+      onPause: () {
+        social.onPause();
+        c.onPause();
+      },
       onHide: c.onPause,
-      onResume: c.onResume,
+      onResume: () {
+        c.onResume();
+        social.onResume();
+      },
     );
     // The music pauses in the background and comes back on resume.
     _music = MusicLifecycle(ref.read(servicesProvider).music)..attach();

@@ -36,6 +36,7 @@ import 'rare_dreams.dart';
 import 'rewards.dart';
 import 'seeded.dart';
 import 'sleepsea.dart';
+import 'social.dart';
 import 'stargarden.dart';
 import 'stations.dart';
 import 'town_rules.dart';
@@ -1222,21 +1223,21 @@ abstract final class Engine {
   static InviteTier? inviteTier(GameState s) {
     InviteTier? best;
     for (final t in Balance.inviteLadder) {
-      if (s.invite.friendsRewarded >= t.friends) best = t;
+      if (s.friendsWhoCount >= t.friends) best = t;
     }
     return best;
   }
 
   static bool hasGoldenNightcaps(GameState s) => Balance.inviteLadder.any(
-    (t) => t.goldenNightcaps && s.invite.friendsRewarded >= t.friends,
+    (t) => t.goldenNightcaps && s.friendsWhoCount >= t.friends,
   );
 
   static bool hasAurora(GameState s) => Balance.inviteLadder.any(
-    (t) => t.auroraTheme && s.invite.friendsRewarded >= t.friends,
+    (t) => t.auroraTheme && s.friendsWhoCount >= t.friends,
   );
 
   static bool isAmbassador(GameState s) => Balance.inviteLadder.any(
-    (t) => t.ambassadorTitle && s.invite.friendsRewarded >= t.friends,
+    (t) => t.ambassadorTitle && s.friendsWhoCount >= t.friends,
   );
 
   /// Whether a code may still be typed in (first 7 days, none applied yet).

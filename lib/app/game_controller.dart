@@ -15,6 +15,7 @@ import '../config/moon_tree.dart';
 import '../config/sleepsea.dart';
 import '../config/dunes.dart';
 import '../config/stargarden.dart';
+import '../config/social.dart';
 import '../config/stations.dart';
 import '../config/test_tools.dart';
 import '../config/towns.dart';
@@ -310,6 +311,24 @@ class GameController extends Notifier<AppModel> {
 
   void _say(String text) =>
       state = state.copyWith(message: text, messageId: state.messageId + 1);
+
+  /// A line for the player from another controller (the social side).
+  void say(String text) {
+    if (!_disposed && state.loaded) _say(text);
+  }
+
+  /// A change the social side asks for, saved at once.
+  Future<void> social(
+    GameState Function(GameState) change, {
+    bool reward = false,
+  }) async {
+    if (_disposed || !state.loaded) return;
+    final next = change(game);
+    if (identical(next, game)) return;
+    _set(next);
+    if (reward) _feedback(Sfx.claim, strong: true);
+    await _save();
+  }
 
   // ------------------------------------------------------------ lifecycle
 
@@ -2561,7 +2580,9 @@ class GameController extends Notifier<AppModel> {
           _set(game.copyWith(invite: game.invite.copyWith(myCode: code)));
         }
       }
+      // With 1.7 the social side hands codes in (staged rewards).
       if (firstLaunch &&
+          !Social.on &&
           game.invite.appliedCode == null &&
           Engine.canEnterInviteCode(game, _now)) {
         final ref = await inv.installReferrerCode();
@@ -2575,7 +2596,7 @@ class GameController extends Notifier<AppModel> {
         }
       }
       final pending = game.invite.appliedCode;
-      if (pending != null && !game.invite.codeConfirmed) {
+      if (!Social.on && pending != null && !game.invite.codeConfirmed) {
         final r = await inv.applyCode(pending, InviteSource.link);
         if (_disposed) return;
         _handleApplyResult(r, quiet: true);
@@ -2692,9 +2713,18 @@ class GameController extends Notifier<AppModel> {
     _say('Still no connection. Check your internet and try again.');
   }
 
+  /// The store page, carrying this player's code to whoever installs.
+  String inviteLink() => '${_s.storeUrl}&referrer=${game.invite.myCode ?? ''}';
+
   String inviteMessage() {
     final code = game.invite.myCode ?? '';
-    final url = '${_s.storeUrl}&referrer=$code';
+    final url = inviteLink();
+    if (Social.on) {
+      return tr(
+        'Come and dream with me in Dreamloom! My code is {0}. We’ll be friends in the game, and both get gifts as you play: {1}',
+        [code, url],
+      );
+    }
     return tr(
       'I’m spinning dreams for a sleeping town in Dreamloom. Join with my code {0} and we both get a gift when you reach your first Dawn: {1}',
       [code, url],

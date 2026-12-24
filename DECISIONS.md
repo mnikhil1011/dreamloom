@@ -841,3 +841,16 @@ The first two builds of 1.5 killed the Android 11 to 17 emulators seconds after 
 
 ### Icon
 - Luma, because a face with big eyes is the clearest of the three at 48 dp. The whale and the town are kept in store/ for a store test.
+
+## Social (1.7, on branch social-1.7)
+
+- Everything is behind `--dart-define=SOCIAL=true`. Without it the game is the 1.6 one: 1.6 invites, no call to the social server.
+- One callable function, `social`, serves every action (functions/src/api.ts). The phone never reads the database, so the rules stay "deny everything". The plan had phones read profiles and lists directly; one door is easier to keep safe, and blocks can't be read around.
+- Rewards wait in an inbox on the server. The game pays them into the save, saves, and only then has them struck off; it keeps their ids until the server confirms. A lost answer never pays twice.
+- 1.6 invites already on the server keep their 1.6 rewards. New ones follow the four steps. The ladder's perks count whichever number is higher.
+- Play time is measured by the server from the gaps between "still playing" calls (at most 7 minutes each). The first time zone a phone reports stays, so changing it makes no extra days.
+- A person who is refused or blocked is not told. Last seen is "today", "this week" and so on, never a time.
+- Avatars are nightcaps in eight colours: nothing to moderate.
+- Any phone's camera reads the friend QR code (it holds the invite link). A scanner inside the game would need the camera permission, so there is none.
+- "One phone counts once" is not checked yet: it needs Play Integrity's device recall, or an id that has to be declared. The limits (10 friends a day, 50 in all, days of real play) hold without it.
+- In a test build without a server a few Dreamfolk stand in as friends, and the screen says so.

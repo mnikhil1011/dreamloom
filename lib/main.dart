@@ -19,11 +19,14 @@ import 'services/analytics_service.dart';
 import 'services/device_services.dart';
 import 'services/frame_log.dart';
 import 'services/invite_service.dart';
+import 'services/practice_social.dart';
+import 'services/social_service.dart';
 import 'services/nudge_service.dart';
 import 'services/real/admob_ads.dart';
 import 'services/real/device_impls.dart';
 import 'services/real/firebase_analytics_service.dart';
 import 'services/real/firebase_invites.dart';
+import 'services/real/firebase_social.dart';
 import 'services/real/music_players.dart';
 import 'services/music_service.dart';
 import 'services/real/play_billing.dart';
@@ -129,6 +132,12 @@ Future<void> main() async {
     haptics: const SystemHaptics(),
     share: const SystemShare(),
     invites: firebase ? FirebaseInvites() : OfflineInvites(),
+    // Test builds have no server: Dreamfolk stand in, and say so.
+    social: firebase
+        ? FirebaseSocial()
+        : TestTools.enabled
+        ? PracticeSocial()
+        : const OfflineSocial(),
     music: MusicService(players: AudioplayersLoopPlayer.create),
   );
   final container = ProviderContainer(

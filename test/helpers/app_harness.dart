@@ -19,6 +19,7 @@ import 'package:dreamloom/services/device_services.dart';
 import 'package:dreamloom/services/invite_service.dart';
 import 'package:dreamloom/services/music_service.dart';
 import 'package:dreamloom/services/nudge_service.dart';
+import 'package:dreamloom/services/practice_social.dart';
 import 'package:dreamloom/services/review_service.dart';
 import 'package:dreamloom/services/save_service.dart';
 import 'package:dreamloom/services/services.dart';
@@ -91,6 +92,7 @@ class AppHarness {
     FakeInviteService? invites,
     FakeConsent? consent,
     FakeBilling? billing,
+    PracticeSocial? social,
     this.cloud = const NoCloudSave(),
     this.nudges = const NoNudges(),
     SpriteBank Function()? sprites,
@@ -107,13 +109,15 @@ class AppHarness {
          save == null ? null : encodeSave(asIs ? save : withTown(save)),
        ),
        invites = invites ?? FakeInviteService(),
-       consent = consent ?? FakeConsent();
+       consent = consent ?? FakeConsent(),
+       social = social ?? PracticeSocial();
 
   final AdOutcome adOutcome;
   final FakeClock clock;
   final MemorySaveService saveService;
   final FakeInviteService invites;
   final FakeConsent consent;
+  final PracticeSocial social;
   late final ads = FakeAds(outcome: adOutcome);
   final FakeBilling billing;
   final CloudSave cloud;
@@ -173,6 +177,7 @@ class AppHarness {
             invites: invites,
             consent: consent,
             cloud: cloud,
+            social: social,
             nudges: nudges,
             review: review,
             music: music,

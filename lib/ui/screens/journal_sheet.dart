@@ -18,6 +18,8 @@ import '../widgets/tiles.dart';
 import 'achievements_sheet.dart';
 import 'cards_sheet.dart';
 import 'collections_sheet.dart';
+import '../../config/social.dart';
+import '../social/social_sheet.dart';
 import 'friends_sheet.dart';
 import 'missions_sheet.dart';
 import 'night_pass_sheet.dart';
@@ -161,7 +163,12 @@ class JournalSheet extends ConsumerWidget {
                     line: 'Invite and earn',
                     onTap: () {
                       c.logInviteScreen();
-                      showGameSheet<void>(context, (_) => const FriendsSheet());
+                      showGameSheet<void>(
+                        context,
+                        (_) => Social.on
+                            ? const SocialSheet()
+                            : const FriendsSheet(),
+                      );
                     },
                   ),
                 ],

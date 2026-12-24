@@ -8,6 +8,7 @@ import '../../config/towns.dart';
 import 'content_state.dart';
 import 'islands_state.dart';
 import 'launch_state.dart';
+import 'social_state.dart';
 import 'offers_state.dart';
 import 'extras_state.dart';
 import 'station_state.dart';
@@ -870,6 +871,7 @@ class GameState {
     this.islands = const IslandsState(),
     this.offers = const OffersState(),
     this.launch = const LaunchState(),
+    this.social = const SocialState(),
     this.testSkipDays = 0,
   }) : minigames = minigames ?? const {},
        stations = stations ?? _emptyStations,
@@ -1052,6 +1054,9 @@ class GameState {
   /// The Night Pass, island packs, Opening Night (1.6 launch).
   final LaunchState launch;
 
+  /// Rewards from friends and invites (1.7).
+  final SocialState social;
+
   /// Days a tester skipped ahead (TestTools); always 0 in the store build.
   final int testSkipDays;
 
@@ -1133,6 +1138,7 @@ class GameState {
     IslandsState? islands,
     OffersState? offers,
     LaunchState? launch,
+    SocialState? social,
     int? testSkipDays,
   }) => GameState(
     schemaVersion: schemaVersion ?? this.schemaVersion,
@@ -1199,6 +1205,7 @@ class GameState {
     islands: islands ?? this.islands,
     offers: offers ?? this.offers,
     launch: launch ?? this.launch,
+    social: social ?? this.social,
     testSkipDays: testSkipDays ?? this.testSkipDays,
   );
 
@@ -1282,6 +1289,7 @@ class GameState {
     'islands': islands.toJson(),
     'offers': offers.toJson(),
     'launch': launch.toJson(),
+    'social': social.toJson(),
     if (testSkipDays > 0) 'testSkipDays': testSkipDays,
   };
 
@@ -1403,6 +1411,7 @@ class GameState {
       islands: IslandsState.fromJson(sub('islands')),
       offers: OffersState.fromJson(sub('offers')),
       launch: LaunchState.fromJson(sub('launch')),
+      social: SocialState.fromJson(sub('social')),
       testSkipDays: TestTools.enabled
           ? readIntIn(json['testSkipDays'], 0, TestTools.maxSkipDays)
           : 0,

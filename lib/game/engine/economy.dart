@@ -13,6 +13,7 @@ import 'sleepsea.dart';
 import 'stargarden.dart';
 import 'pipeline.dart';
 import 'town_rules.dart';
+import 'social.dart';
 
 /// Pure formulas from SPEC.md "Formulas". No state changes happen here.
 abstract final class Economy {
@@ -113,7 +114,7 @@ abstract final class Economy {
     var m = 1 + moonstoneBonus(s) * s.moonstones;
     m *= math.pow(Balance.globalUpgradeMultiplier, s.globalUpgrades);
     if (s.goldenLoom) m *= Balance.goldenLoomMultiplier;
-    m *= inviteMultiplier(s.invite.friendsRewarded);
+    m *= inviteMultiplier(s.friendsWhoCount);
     m *= Perks.value(s, PerkEffect.incomeMult);
     m *= Perks.value(s, PerkEffect.townIncomeMult, param: s.town);
     m *= SeaRules.townBonus(s) * GardenRules.townBonus(s);

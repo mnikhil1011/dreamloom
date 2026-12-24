@@ -12,6 +12,7 @@ import '../../game/engine/engine.dart';
 import '../../game/engine/sleepsea.dart';
 import '../../game/engine/dunes.dart';
 import '../../game/engine/stargarden.dart';
+import '../../game/engine/social.dart';
 import '../../game/model/game_state.dart';
 import '../widgets/common.dart';
 import 'resources.dart';
@@ -175,7 +176,7 @@ class Breakdown {
           _pow(Balance.globalUpgradeMultiplier, g.globalUpgrades),
         ),
         Factor('Golden loom', g.goldenLoom ? Balance.goldenLoomMultiplier : 1),
-        Factor('Friends', Economy.inviteMultiplier(g.invite.friendsRewarded)),
+        Factor('Friends', Economy.inviteMultiplier(g.friendsWhoCount)),
         Factor(
           'Moon Tree',
           perk(PerkEffect.incomeMult) *

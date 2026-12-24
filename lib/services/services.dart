@@ -11,6 +11,8 @@ import 'music_service.dart';
 import 'nudge_service.dart';
 import 'review_service.dart';
 import 'save_service.dart';
+import 'practice_social.dart';
+import 'social_service.dart';
 
 /// Every outside dependency of the game, injected once at start-up.
 /// main.dart builds the real set; tests build [Services.fake].
@@ -28,6 +30,7 @@ class Services {
     required this.share,
     required this.invites,
     this.cloud = const NoCloudSave(),
+    this.social = const OfflineSocial(),
     this.nudges = const NoNudges(),
     ReviewService? review,
     MusicService? music,
@@ -56,6 +59,7 @@ class Services {
     ShareService? share,
     InviteService? invites,
     CloudSave? cloud,
+    SocialService? social,
     NudgeService? nudges,
     ReviewService? review,
     MusicService? music,
@@ -73,6 +77,7 @@ class Services {
     share: share ?? FakeShare(),
     invites: invites ?? FakeInviteService(),
     cloud: cloud ?? const NoCloudSave(),
+    social: social ?? PracticeSocial(),
     nudges: nudges ?? const NoNudges(),
     review: review,
     music: music,
@@ -92,6 +97,9 @@ class Services {
   final HapticsService haptics;
   final ShareService share;
   final InviteService invites;
+
+  /// Friends and everything between players (1.7).
+  final SocialService social;
 
   /// Play Games saved games. The save service keeps it up to date; the
   /// settings screen uses it to sign in.

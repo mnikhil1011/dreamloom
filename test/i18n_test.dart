@@ -2,6 +2,7 @@ import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
 
+import 'package:dreamloom/config/social.dart';
 import 'package:dreamloom/config/collections.dart';
 import 'package:dreamloom/config/events.dart';
 import 'package:dreamloom/config/moon_tree.dart';
@@ -16,6 +17,7 @@ import 'package:dreamloom/ui/screens/achievements_sheet.dart';
 import 'package:dreamloom/ui/screens/cards_sheet.dart';
 import 'package:dreamloom/ui/screens/collections_sheet.dart';
 import 'package:dreamloom/ui/screens/friends_sheet.dart';
+import 'package:dreamloom/ui/social/social_sheet.dart';
 import 'package:dreamloom/ui/screens/journal_sheet.dart';
 import 'package:dreamloom/ui/screens/missions_sheet.dart';
 import 'package:dreamloom/ui/screens/moon_tree_screen.dart';
@@ -84,7 +86,7 @@ void main() {
 
     // Codes, links and the version are the same in every language.
     final same = RegExp(
-      r'DREAM-|https?://|^Dreamloom |^Lv \d|^[\d.,KMBTa-z/x+ ]*$',
+      r'DREAM-|^Sleepy Otter 214|https?://|^Dreamloom |^Lv \d|^[\d.,KMBTa-z/x+ ]*$',
     );
     final found = <String>{};
     tearDown(found.clear);
@@ -144,6 +146,8 @@ void main() {
       await h.pump(tester, width: 411, height: 2400);
       h.c.dismissChest();
       await h.settle(tester, frames: 20);
+      Social.on = true;
+      addTearDown(() => Social.on = false);
       I18n.use('xx', pseudo);
       await h.settle(tester);
       final context = tester.element(find.byType(WorldHome));
@@ -154,6 +158,7 @@ void main() {
         ('collections', const CollectionsSheet()),
         ('cards', const CardsSheet()),
         ('friends', const FriendsSheet()),
+        ('social', const SocialSheet()),
         ('ranks', const RankSheet()),
         ('explainer', const FlowExplainer()),
         for (final r in Resource.values) (r.name, ResourceSheet(resource: r)),
