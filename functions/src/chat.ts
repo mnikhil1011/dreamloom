@@ -1,5 +1,5 @@
 import { readClanOf } from './clans';
-import { isClean } from './filter';
+import { hasBadWord, hasContact } from './filter';
 import { STICKERS } from './kindness';
 import { DAY_MS, isUid, moreWords, readSocial } from './social';
 import type { Doc, Store, Tx } from './store';
@@ -93,7 +93,7 @@ export function strike(s: Safety, what: string, now: number): Safety {
 }
 
 export type SendReason =
-  | 'rules' | 'young' | 'muted' | 'too-soon' | 'not-sent' | 'too-long' | 'closed' | 'new' | 'empty';
+  | 'rules' | 'young' | 'muted' | 'too-soon' | 'contact' | 'words' | 'same' | 'too-long' | 'closed' | 'new' | 'empty';
 
 export interface RoomView {
   msgs: Array<Omit<Msg, 'by' | 'hidden'> & { me: boolean }>;
@@ -180,8 +180,10 @@ export class Chat {
       const hour = Math.floor(now / HOUR);
       const count = safety.hour === hour ? safety.hourCount : 0;
       if (r.kind === 'global' && count >= HOUR_MAX) return { ok: false, reason: 'too-soon', wait: (hour + 1) * HOUR - now };
-      if (typed && (!isClean(text, await moreWords(tx)) || text.toLowerCase() === safety.lastText)) {
-        return { ok: false, reason: 'not-sent' };
+      if (typed) {
+        if (hasContact(text)) return { ok: false, reason: 'contact' };
+        if (hasBadWord(text, await moreWords(tx))) return { ok: false, reason: 'words' };
+        if (text.toLowerCase() === safety.lastText) return { ok: false, reason: 'same' };
       }
       const id = `${now.toString(36)}-${uid.slice(0, 40)}`;
       const msg: Msg = {

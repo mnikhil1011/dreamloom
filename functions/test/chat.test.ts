@@ -84,12 +84,12 @@ for (const backend of backends) {
     });
 
     it('nothing bad gets through', async () => {
-      const bad = [
-        'you b1tch', 'f u c k', 'write me a@b.com', 'www.free-stars.com', 'call 98765 43210', 'add me on whatsapp', 'chutiya',
-        't.me/abc', 'insta @someone',
-      ];
-      for (const [i, text] of bad.entries()) {
-        assert.equal(await why(say('ann', text, NOW + i * HOUR)), 'not-sent', text);
+      const bad = {
+        words: ['you b1tch', 'f u c k', 'chutiya'],
+        contact: ['write me a@b.com', 'www.free-stars.com', 'call 98765 43210', 'add me on whatsapp', 't.me/abc', 'insta @someone'],
+      };
+      for (const [reason, lines] of Object.entries(bad)) {
+        for (const [i, text] of lines.entries()) assert.equal(await why(say('ann', text, NOW + i * HOUR)), reason, text);
       }
       assert.deepEqual(await lines('ben'), []);
       assert.equal(await why(say('ann', '   ')), 'empty');
@@ -102,7 +102,7 @@ for (const backend of backends) {
       assert.equal((await say('ann', 'one')).ok, true);
       const r = await say('ann', 'two', NOW + 4000);
       assert.deepEqual(r, { ok: false, reason: 'too-soon', wait: GAP_MS.global - 4000 });
-      assert.equal(await why(say('ann', 'ONE', NOW + GAP_MS.global)), 'not-sent');
+      assert.equal(await why(say('ann', 'ONE', NOW + GAP_MS.global)), 'same');
       let sent = 1;
       for (let i = 1; i < 40; i++) if ((await say('ann', `line ${i}`, NOW + i * 60_000)).ok) sent++;
       assert.equal(sent, HOUR_MAX);

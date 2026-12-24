@@ -180,12 +180,6 @@ class _ChatTabState extends ConsumerState<ChatTab> {
                   const _Middle('All quiet. Say the first hello!'),
                 for (final m in v.lines.reversed) _Line(m, () => _open(m)),
                 _News(_room),
-                if (ref.read(socialProvider.notifier).practice)
-                  Txt(
-                    'Practice: these Dreamfolk stand in until the game’s server is ready.',
-                    key: const Key('practice-note'),
-                    style: baloo(14, color: Palette.textDim),
-                  ),
               ],
             ],
           ),

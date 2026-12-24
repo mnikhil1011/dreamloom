@@ -6,7 +6,8 @@
 # same key from the optional TEST_KEYSTORE_B64 secret), never the Play key. The APK uses Google's test ad IDs, and has Firebase off (no dart-defines). It is
 # built in release mode so it runs as smoothly as the store version will.
 # Nothing is published unless that exact APK opens on Android 7, 11, 14, 15, 16 and 17
-# emulators (apk-smoke.yml).
+# emulators (apk-smoke.yml). With "publish" off it stops after that check;
+# "from_run" publishes that same APK later.
 name: Test APK
 
 on:
@@ -19,12 +20,20 @@ on:
         description: 'Preview with friends, clans and chat switched on (practice players, no server)'
         type: boolean
         default: false
+      publish:
+        description: 'Publish it once it passed the check. Off: build and check only'
+        type: boolean
+        default: true
+      from_run:
+        description: 'Publish the APK of this earlier "Test APK" run (its id), built and checked with the same number, without building again'
+        default: ''
 
 permissions:
   contents: read
 
 jobs:
   build:
+    if: inputs.from_run == ''
     runs-on: ubuntu-latest
     timeout-minutes: 40
     steps:
@@ -109,13 +118,43 @@ jobs:
 
   publish:
     needs: smoke
+    # With from_run the two jobs before are skipped, and that run's own
+    # result counts (below).
+    if: ${{ !cancelled() && inputs.publish && (needs.smoke.result == 'success' || (inputs.from_run != '' && needs.smoke.result == 'skipped')) }}
     runs-on: ubuntu-latest
     permissions:
       contents: write
+      actions: read
     steps:
+      # The commit it was built from, whatever the branch holds by now.
+      - name: Which run made the APK
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          RUN: ${{ inputs.from_run }}
+        run: |
+          case "$RUN" in *[!0-9]*) echo "from_run must be a run id"; exit 1;; esac
+          sha=$GITHUB_SHA
+          if [ -n "$RUN" ]; then
+            read -r name result sha <<< "$(gh run view "$RUN" --json workflowName,conclusion,headSha \
+              -q '"\(.workflowName | gsub(" "; "_")) \(.conclusion) \(.headSha)"')"
+            test "$name" = Test_APK || { echo "run $RUN is $name, not Test APK"; exit 1; }
+            test "$result" = success || { echo "run $RUN did not pass: $result"; exit 1; }
+          fi
+          echo "BUILT_SHA=$sha" >> "$GITHUB_ENV"
       - uses: actions/download-artifact@v5
         with:
           name: test-apk
+          run-id: ${{ inputs.from_run || github.run_id }}
+          github-token: ${{ github.token }}
+      # The number is part of the APK, so a wrong one is caught here.
+      - name: It is the build that was asked for
+        env:
+          N: ${{ inputs.number }}
+        run: |
+          aapt=$(ls "$ANDROID_HOME"/build-tools/*/aapt | sort -V | tail -1)
+          "$aapt" dump badging app-release.apk | grep -m1 ^package | tee badge
+          grep -q "versionName='$N'" badge || { echo "that APK is not $N"; exit 1; }
       - name: Publish as a pre-release
         env:
           GH_TOKEN: ${{ github.token }}
@@ -124,10 +163,10 @@ jobs:
           SOCIAL: ${{ inputs.social }}
         run: |
           title="Test build $N"
-          first="Test build from commit $GITHUB_SHA, for trying the game on a phone. Not for the store."
+          first="Test build from commit $BUILT_SHA, for trying the game on a phone. Not for the store."
           if [ "$SOCIAL" = true ]; then
             title="Preview $N: friends, clans and chat"
-            first="Preview of $N from commit $GITHUB_SHA. Not for the store, and not for the closed test.
+            first="Preview of $N from commit $BUILT_SHA. Not for the store, and not for the closed test.
 
           - The friends, clans and chat in it are practice players on your own phone, marked as such. Nothing is sent to anyone.
           - It installs over any 1.6 test build and keeps your progress. A phone with this preview can't go back to a 1.6 build without uninstalling, which deletes the progress on it.
@@ -135,7 +174,7 @@ jobs:
           fi
           cp app-release.apk "dreamloom-test-$N.apk"
           gh release create "test-build-$N" "dreamloom-test-$N.apk" \
-            --prerelease --target "$GITHUB_SHA" \
+            --prerelease --target "$BUILT_SHA" \
             --title "$title" \
             --notes "$first
 

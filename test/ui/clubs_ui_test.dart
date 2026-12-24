@@ -239,6 +239,52 @@ void main() {
     expect(h.game.islands.sea.pearls.first, 0);
   });
 
+  testWidgets('practice clans have the members their line promises', (
+    tester,
+  ) async {
+    for (final id in ['quiet_owls', 'house_moon']) {
+      final h = await open(tester, SocialTab.clan);
+      final line = h.social.clans.firstWhere((c) => c['id'] == id);
+      await h.tap(tester, 'join-$id');
+      await h.settle(tester);
+      final clan = model(h).clan!;
+      expect(clan.members, hasLength((line['count']! as int) + 1));
+      expect(
+        {for (final m in clan.members) m.card.uid}.length,
+        clan.members.length,
+      );
+      expect(
+        clan.chest.points,
+        clan.members.fold(0, (sum, m) => sum + m.points),
+      );
+      expect(clan.chest.tiers, 2);
+      if (id == 'quiet_owls') {
+        await tester.drag(find.byType(SocialSheet), const Offset(0, -520));
+        await h.settle(tester, frames: 20);
+        await shot(tester, 'social_members');
+      }
+      // Nobody in it is a dead end.
+      await h.tap(tester, 'member-df_crowd_0');
+      await h.settle(tester);
+      expect(find.byKey(const Key('profile')), findsOneWidget);
+      expect(tester.takeException(), isNull);
+      await tester.pumpWidget(const SizedBox());
+    }
+  });
+
+  testWidgets('the practice note stands on the Friends page only', (
+    tester,
+  ) async {
+    final h = await open(tester, SocialTab.friends);
+    const note = Key('practice-note');
+    expect(find.byKey(note), findsOneWidget);
+    for (final t in ['league', 'clan', 'chat']) {
+      await h.tap(tester, 'tab-$t');
+      await h.settle(tester);
+      expect(find.byKey(note), findsNothing, reason: t);
+    }
+  });
+
   testWidgets('a clan of my own: made, changed, led, left', (tester) async {
     final h = await open(tester, SocialTab.clan, save: islander(rules: true));
     await h.tap(tester, 'make-clan');
@@ -479,7 +525,7 @@ void main() {
       await tester.enterText(find.byKey(const Key('chat-text')), 'me@home');
       await h.tap(tester, 'chat-send');
       await tester.pump(const Duration(milliseconds: 400));
-      final why = find.text('That message wasn’t sent');
+      final why = find.text('No links, numbers or addresses here');
       expect(why, findsOneWidget);
       // Above the page, not dimmed behind it.
       final hit = tester.hitTestOnBinding(tester.getCenter(why));

@@ -81,6 +81,14 @@ void main() {
     expect(find.byKey(const Key('friend-df_tilly')), findsOneWidget);
     await tester.drag(find.byType(SocialSheet), const Offset(0, -420));
     await h.settle(tester, frames: 20);
+    // The four steps stand two by two.
+    final steps = [
+      for (final s in Social.steps) tester.getCenter(find.text(s.label)),
+    ];
+    expect(steps[0].dy, moreOrLessEquals(steps[1].dy, epsilon: 20));
+    expect(steps[2].dy, moreOrLessEquals(steps[3].dy, epsilon: 20));
+    expect(steps[2].dy, greaterThan(steps[0].dy + 40));
+    expect(steps[2].dx, moreOrLessEquals(steps[0].dx, epsilon: 1));
     await shot(tester, 'social_invites');
     expect(tester.takeException(), isNull);
   });

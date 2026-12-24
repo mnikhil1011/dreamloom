@@ -875,6 +875,12 @@ The first two builds of 1.5 killed the Android 11 to 17 emulators seconds after 
 - They go to the Firebase installation ID (`fid`), not the older token, which Firebase is phasing out.
 - The Friends button comes onto the map after the first Dawn; before it, the Journal has the same page, so the first minutes stay calm.
 
+### QA's top 5 from the 1.7 preview
+- **Nightcaps are tinted with a colour matrix.** `BlendMode.modulate` left a thin line around the cap on Android 11 to 17. Seen side by side on Android 7, 14 and 16 emulators: old way framed on 14 and 16, matrix clean on all three.
+- **A stopped line says why** in three plain kinds: links, numbers and addresses; unkind words; the same line twice. Never which word.
+- **Practice clans have as many members as their line says**, and their chests hold what the members brought.
+- **The practice note stands on the Friends page only.**
+
 ### QA's suggestions from the 1.6.5 playtest (1.6.7)
 - **The map's own buttons (goal chip, Goals, Islands, Games) end 80 dp above the dock** once the tutorial is over (no offer comes before), so where an offer's buttons were there is only the map. They don't jump when an offer comes or goes.
 - **"Not now" is an outline**, as big as the yellow button beside it.

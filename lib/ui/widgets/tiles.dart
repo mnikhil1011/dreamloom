@@ -10,12 +10,20 @@ import 'txt.dart';
 /// Lays cards side by side, two or more to a row when they fit, all of a
 /// row as high as its highest.
 class TileGrid extends StatelessWidget {
-  const TileGrid({super.key, required this.children, this.tile = 150});
+  const TileGrid({
+    super.key,
+    required this.children,
+    this.tile = 150,
+    this.most = 4,
+  });
 
   final List<Widget> children;
 
   /// The least width of a card, at the normal text size.
   final double tile;
+
+  /// At most so many side by side.
+  final int most;
 
   static const double gap = 8;
 
@@ -25,7 +33,7 @@ class TileGrid extends StatelessWidget {
     return LayoutBuilder(
       builder: (context, box) {
         final least = tile * (text > 1 ? text : 1);
-        final n = ((box.maxWidth + gap) / (least + gap)).floor().clamp(1, 4);
+        final n = ((box.maxWidth + gap) / (least + gap)).floor().clamp(1, most);
         return Column(
           children: [
             for (var i = 0; i < children.length; i += n)

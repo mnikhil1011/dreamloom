@@ -111,9 +111,9 @@ class _SocialSheetState extends ConsumerState<SocialSheet> {
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   mainAxisSize: MainAxisSize.min,
                   children: [
-                    if (c.practice)
+                    if (c.practice && _tab == _Tab.friends)
                       const _Note(
-                        'Practice: these Dreamfolk stand in until the game’s server is ready.',
+                        'Practice: Dreamfolk play the others here.',
                         key: Key('practice-note'),
                       ),
                     if (left)
@@ -957,6 +957,8 @@ class _InvitePath extends ConsumerWidget {
           const SizedBox(height: 4),
           TileGrid(
             tile: 104,
+            // Four steps: two by two.
+            most: 2,
             children: [
               for (final s in Social.steps)
                 PicTile(
@@ -1054,7 +1056,12 @@ class _StepGifts extends StatelessWidget {
       children: [
         line('You:', stars(step.stars)),
         line('They:', [
-          TextSpan(text: tr('2x for {0} h', [step.friendBoostHours.toInt()])),
+          // "12 h" stays together.
+          TextSpan(
+            text: tr('2x for {0} h', [
+              step.friendBoostHours.toInt(),
+            ]).replaceAll(' h', '\u00a0h'),
+          ),
         ]),
       ],
     );

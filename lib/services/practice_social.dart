@@ -94,41 +94,84 @@ class PracticeSocial implements SocialService {
   int leagueTier = 1;
   Map<Object?, Object?>? _deeds;
 
-  Map<String, Object?> _clanOf(Map<String, Object?> line, String role) => {
-    ...line,
-    'role': role,
-    'xp': 4,
-    'next': 9,
-    'members': <Map<String, Object?>>[
-      {'uid': 'me', 'name': name, 'role': role, 'points': 120},
-      if (role != 'leader' && line['official'] != true)
-        {..._json(people['df_oru']!), 'role': 'leader', 'points': 310},
-      if (role != 'leader')
-        {..._json(people['df_minna']!), 'role': 'member', 'points': 90},
-    ],
-    'asking': const <Object?>[],
-    'chest': {
-      'points': role == 'leader' ? 60 : 520,
-      'goals': role == 'leader' ? [50, 130, 260] : [150, 390, 780],
-      'tiers': role == 'leader' ? 1 : 2,
-      'mine': 120,
-      'taken': <Object?>[],
-      'top': ['df_oru', 'me', 'df_minna'],
-    },
-    'last': null,
-    'help': <Map<String, Object?>>[
-      if (role != 'leader')
-        {
-          'id': 'help-minna',
-          'uid': 'df_minna',
-          'name': 'Minna Moondust',
-          'item': 'pearl',
-          'need': 5,
-          'got': 2,
-          'gave': 0,
-        },
-    ],
+  /// More Dreamfolk, so that a clan has as many members as the list says.
+  static const List<(String, int)> _crowd = [
+    ('Nell Nightingale', 240),
+    ('Koto Cloud', 205),
+    ('Wendel Woolly', 180),
+    ('Ila Inkwell', 160),
+    ('Dov Drowsy', 140),
+    ('Mira Mothwing', 120),
+    ('Juno Jarlight', 95),
+    ('Tamsin Teacup', 70),
+    ('Ollo Otterby', 45),
+    ('Fenna Featherbed', 15),
+  ];
+
+  static final Map<String, PlayerCard> _crowdCards = {
+    for (final (i, (name, _)) in _crowd.indexed)
+      'df_crowd_$i': PlayerCard(
+        uid: 'df_crowd_$i',
+        name: name,
+        avatar: Social.avatars.keys.elementAt(i % Social.avatars.length),
+        town: 900 - i * 80,
+        dawns: 24 - i * 2,
+        islands: i < 3 ? 2 : 1,
+        away: i ~/ 3,
+      ),
   };
+
+  PlayerCard? _who(Object? uid) => people[uid] ?? _crowdCards[uid];
+
+  Map<String, Object?> _clanOf(Map<String, Object?> line, String role) {
+    final others = role == 'leader' ? 0 : line['count']! as int;
+    final members = <Map<String, Object?>>[
+      if (others > 0 && line['official'] != true)
+        {..._json(people['df_oru']!), 'role': 'leader', 'points': 310},
+      if (others > 0)
+        {..._json(people['df_minna']!), 'role': 'member', 'points': 90},
+    ];
+    for (final (i, card) in _crowdCards.values.indexed) {
+      if (members.length >= others) break;
+      members.add({..._json(card), 'role': 'member', 'points': _crowd[i].$2});
+    }
+    members
+      ..add({'uid': 'me', 'name': name, 'role': role, 'points': 120})
+      ..sort((a, b) => (b['points']! as int).compareTo(a['points']! as int));
+    final points = members.fold(0, (sum, m) => sum + (m['points']! as int));
+    final goals = [
+      for (final g in const [50, 130, 260]) g * members.length,
+    ];
+    return {
+      ...line,
+      'role': role,
+      'xp': line['level'] == 1 ? 2 : 4,
+      'next': line['level'] == 1 ? 3 : 9,
+      'members': members,
+      'asking': const <Object?>[],
+      'chest': {
+        'points': points,
+        'goals': goals,
+        'tiers': goals.where((g) => points >= g).length,
+        'mine': 120,
+        'taken': <Object?>[],
+        'top': [for (final m in members.take(3)) m['uid']],
+      },
+      'last': null,
+      'help': <Map<String, Object?>>[
+        if (role != 'leader')
+          {
+            'id': 'help-minna',
+            'uid': 'df_minna',
+            'name': 'Minna Moondust',
+            'item': 'pearl',
+            'need': 5,
+            'got': 2,
+            'gave': 0,
+          },
+      ],
+    };
+  }
 
   Map<String, Object?> _league() {
     final rows = <Map<String, Object?>>[
@@ -264,8 +307,13 @@ class PracticeSocial implements SocialService {
 
   List<Object?> _cards(Set<String> ids) => [
     for (final id in ids)
-      if (people[id] case final c?) _json(c),
+      if (_who(id) case final c?) _json(c),
   ];
+
+  static final _contact = RegExp(
+    r'@|https?:|www\.|\.(com|net|org|in|io|gg)\b|(\d[ -]?){7,}',
+    caseSensitive: false,
+  );
 
   Map<String, Object?> _no(String reason) => {'ok': false, 'reason': reason};
 
@@ -296,7 +344,7 @@ class PracticeSocial implements SocialService {
         return {
           'friends': [
             for (final id in friends)
-              if (people[id] case final c?)
+              if (_who(id) case final c?)
                 {
                   ..._json(c),
                   'points': points[id] ?? 0,
@@ -317,7 +365,7 @@ class PracticeSocial implements SocialService {
         }
         return _no('invalid');
       case 'addPlayer':
-        return people.containsKey(uid) ? _ask('$uid') : _no('invalid');
+        return _who(uid) != null ? _ask('$uid') : _no('invalid');
       case 'answer':
         if (!asking.remove(uid)) return _no('gone');
         if (data['yes'] == true) friends.add('$uid');
@@ -376,7 +424,7 @@ class PracticeSocial implements SocialService {
         myTown = '${data['town']}';
         return {'ok': true};
       case 'visit':
-        final who = people[uid];
+        final who = _who(uid);
         if (who == null || !friends.contains(uid)) return _no('closed');
         return {
           'ok': true,
@@ -515,8 +563,12 @@ class PracticeSocial implements SocialService {
       case 'say':
         final text = data['text'];
         if (text != null && !rules) return _no('rules');
-        if (text is String && text.contains('@')) return _no('not-sent');
         final room = rooms['${data['room']}']!;
+        if (text is String) {
+          if (_contact.hasMatch(text)) return _no('contact');
+          final said = room.where((m) => m['me'] == true && m['text'] != null);
+          if (said.lastOrNull?['text'] == text) return _no('same');
+        }
         room.add({
           'id': 'mine-${room.length}',
           'uid': 'me',

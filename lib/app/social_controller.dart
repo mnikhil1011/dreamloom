@@ -632,6 +632,9 @@ class SocialController extends Notifier<SocialModel> {
       'too-long' => tr('At most {0} letters', [Social.textMax]),
       'rules' => 'Please read the rules first',
       'young' || 'closed' || 'new' => 'This room is closed for you',
+      'contact' => 'No links, numbers or addresses here',
+      'words' => 'Please keep it kind',
+      'same' => 'You just said that',
       'empty' => null,
       _ => 'That message wasn’t sent',
     };

@@ -142,6 +142,8 @@ Actions tab > "Test APK" > Run workflow, with a build number. It runs the
 tests, builds a release-mode APK signed with the debug key (test ads,
 Firebase off, no secrets) and attaches it to a pre-release named
 "Test build N". Open that release page on the phone to download and install.
+With "publish" switched off it stops after the check on the emulators; run it
+again with that run's id in "from_run" to publish the very same APK.
 
 ## Cloud save (Google Play Games)
 Cloud save is off until the build has a Play Games project id:

@@ -94,6 +94,22 @@ class HelperPortrait extends StatelessWidget {
   /// Nobody met yet: only the shape.
   final bool silhouette;
 
+  // Matrices, not blend modes: from Android 11 on (Impeller) a blended
+  // picture gets a thin line in the colour all around its edge.
+  static ColorFilter _tinted(Color c) => ColorFilter.matrix([
+    ...[c.r, 0, 0, 0, 0],
+    ...[0, c.g, 0, 0, 0],
+    ...[0, 0, c.b, 0, 0],
+    ...[0, 0, 0, 1, 0],
+  ]);
+
+  static ColorFilter _flat(Color c) => ColorFilter.matrix([
+    ...[0, 0, 0, 0, c.r * 255],
+    ...[0, 0, 0, 0, c.g * 255],
+    ...[0, 0, 0, 0, c.b * 255],
+    ...[0, 0, 0, 1, 0],
+  ]);
+
   @override
   Widget build(BuildContext context) {
     // Three pictures laid over each other by their foot points.
@@ -106,16 +122,24 @@ class HelperPortrait extends StatelessWidget {
         top: size * 0.985 - y * unit,
         width: w * unit,
         height: h * unit,
-        child: Image.asset(
-          IslandPic.asset(name),
-          fit: BoxFit.fill,
-          cacheHeight: (h * unit * dpr).ceil().clamp(1, 400),
-          filterQuality: FilterQuality.medium,
-          gaplessPlayback: true,
-          excludeFromSemantics: true,
-          color: silhouette ? const Color(0xFF4A4488) : tint,
-          colorBlendMode: silhouette ? BlendMode.srcIn : BlendMode.modulate,
-          errorBuilder: (_, _, _) => const SizedBox.shrink(),
+        child: DecoratedBox(
+          decoration: BoxDecoration(
+            image: DecorationImage(
+              image: ResizeImage(
+                AssetImage(IslandPic.asset(name)),
+                height: (h * unit * dpr).ceil().clamp(1, 400),
+              ),
+              fit: BoxFit.fill,
+              filterQuality: FilterQuality.medium,
+              colorFilter: silhouette
+                  ? _flat(const Color(0xFF4A4488))
+                  : tint == null
+                  ? null
+                  : _tinted(tint),
+              // Without its picture a layer is just not there.
+              onError: (_, _) {},
+            ),
+          ),
         ),
       );
     }
