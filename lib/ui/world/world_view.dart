@@ -10,6 +10,7 @@ import 'world_camera.dart';
 import 'world_effects.dart';
 import 'world_painter.dart';
 import 'world_scene.dart';
+import '../widgets/idle.dart';
 import '../../ui/widgets/txt.dart';
 
 /// What a tap on the world hit.
@@ -252,10 +253,12 @@ class WorldViewState extends State<WorldView>
     }
   }
 
+  final _pace = IdlePace();
+
   void _tick(Duration now) {
-    // Battery saver: every other frame at 60 Hz. The slack keeps a 33 ms
-    // step from slipping to 50 ms on timer noise.
-    if (widget.halfRate && now - _last < const Duration(milliseconds: 30)) {
+    // Every other frame with the battery saver, or while nobody touches the
+    // screen and the camera rests.
+    if (_pace.skip(now, saver: widget.halfRate, busy: camera.isAnimating)) {
       return;
     }
     var dt = (now - _last).inMicroseconds / 1e6;
