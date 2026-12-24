@@ -348,6 +348,35 @@ void main() {
     });
   }
 
+  testWidgets('away and back while typing: no gap where the keyboard was, '
+      'also when Android forgets to say it closed', (tester) async {
+    final h = await open(tester, SocialTab.chat, save: islander(rules: true));
+    addTearDown(tester.view.resetViewInsets);
+    const field = Key('chat-text');
+    await tester.showKeyboard(find.byKey(field));
+    await tester.enterText(find.byKey(field), 'Sweet dre');
+    tester.view.viewInsets = FakeViewPadding(
+      bottom: 300 * tester.view.devicePixelRatio,
+    );
+    await h.settle(tester);
+    expect(tester.getRect(find.byKey(field)).bottom, lessThan(460));
+    for (final s in [
+      AppLifecycleState.inactive,
+      AppLifecycleState.hidden,
+      AppLifecycleState.paused,
+      AppLifecycleState.hidden,
+      AppLifecycleState.inactive,
+      AppLifecycleState.resumed,
+    ]) {
+      tester.binding.handleAppLifecycleStateChanged(s);
+    }
+    await h.settle(tester);
+    expect(tester.getRect(find.byKey(field)).bottom, greaterThan(700));
+    expect(find.byKey(const Key('ready')), findsOneWidget);
+    expect(find.text('Sweet dre'), findsOneWidget);
+    expect(tester.takeException(), isNull);
+  });
+
   testWidgets('under 16: phrases in the clan, no room for everyone', (
     tester,
   ) async {
