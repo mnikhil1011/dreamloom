@@ -86,7 +86,7 @@ at() { # $1 label, else the place $2 $3 (of 1080x2400 with a gesture bar)
   adb shell input tap $xy; log "  '$1' at $xy"; sleep 2; }
 jour() { home; dump; local xy; if xy=$(python3 tool/qa/ui.py "$OUT/cur.xml" "Settings" 2>/dev/null); then adb shell input tap $((${xy% *}-127*W/1080)) ${xy#* }; else log "  (no Settings label)"; adb shell input tap $((W*815/1000)) $((H*(SDK>30?875:600)/10000)); fi; sleep 3; }
 NAV=0; [ "$(adb shell settings get secure navigation_mode | tr -d "\r")" = 2 ] || NAV=63
-adb shell settings put global auto_time 0; adb shell setprop persist.sys.timezone UTC
+adb shell settings put global hide_error_dialogs 1; adb shell settings put global auto_time 0; adb shell setprop persist.sys.timezone UTC
 [ -n "${FIRST:-}" ] && { adb install -r "$FIRST"; sleep 10; }
 [ -z "${FIRST:-}" ] && adb install -r "$APK" | tee -a "$OUT/steps.txt"; sleep 30; clock 011412002027.00; launch 15
 
@@ -98,16 +98,45 @@ jxy() { local p; if p=$(xy Settings); then echo $((${p% *}-127*W/1080)) ${p#* };
 pics() { # $1 build: cold start, the Journal at once, then the pass, then an island offer
   start launch_extras; adb shell am force-stop $PKG; sleep 1; launch 14; answer; sleep 3
   burst "$1-journal" $(jxy); local p; p=$(xy "Night Pass") && burst "$1-pass" $p; home
-  start launch_sea; sleep 2; p=$(xy "30 minutes less") && burst "$1-skip" $p || log "  !!! no speed-up on screen"; alive; }
+  start launch_sea; sleep 2; p=$(xy "30 minutes less") || p="$((W*960/1080)) $((H*1749/2400-NAV))"; burst "$1-skip" $p; alive; }
 type_in() { adb shell input text "$1"; sleep 1.5; }
 tab() { tap "$1" --exact || tap "$1, something"; }
+edit() { dump; local p; p=$(python3 tool/qa/ui.py "$OUT/cur.xml" x --edit) || { log "  !!! no text box"; return 1; }; adb shell input tap $p; sleep 1.5; }
+nokb() { adb shell dumpsys input_method | grep -q "mInputShown=true" && back; return 0; }
+gear() { local p; p=$(jxy); adb shell input tap $((${p% *}+127*W/1080)) ${p#* }; sleep 2; }
 rules() { # month and year of birth, then I agree
-  tap "Month"; sleep 1; tap "March" --exact || back; tap "Year"; sleep 1; for i in 1 2 3 4 5 6 7 8 9 10 11 12; do dump; python3 tool/qa/ui.py "$OUT/cur.xml" "$1" >/dev/null 2>&1 && break; adb shell input swipe $((W*62/100)) $((H*60/100)) $((W*62/100)) $((H*52/100)) 250; sleep 0.7; done
+  tap "Month"; sleep 1; tap "March" --exact || back; tap "Year"; sleep 1
+  for i in $(seq 30); do dump; python3 tool/qa/ui.py "$OUT/cur.xml" "$1" --exact >/dev/null 2>&1 && break; adb shell input swipe $((W*66/100)) $((H*70/100)) $((W*66/100)) $((H*56/100)) 500; sleep 0.5; done
   tap "$1" --exact; shot "rules-$1"; tap "I agree"; sleep 2; }
+social() { home; at "Friends" 770 1907; sleep 1; tab "$1"; sleep 2; }
+enter() { # the room for everyone, by its button (new) or by typing (preview)
+  social Chat; tap "Everyone"; sleep 2; shot "$1"
+  if has "Read the rules"; then log "  asks the age before the room is shown"; tap "Read the rules"; else edit; type_in "Sweet%sdreams"; shot "$1-keyboard"; tap "Send" --exact; fi; sleep 1; shot "$1-ask"; }
 
-if [ "$PART" = pics ]; then
+if [ "$PART" = chat ] || [ "$PART" = chatnew ]; then
+start launch_extras; log "K1. the room for everyone"
+enter room; rules 2000; shot open
+edit; type_in "Hello%sagain"; shot keyboard; tap "Send" --exact; sleep 2; nokb; shot said
+edit; type_in "me@home"; tap "Send" --exact; sleep 2; nokb; shot stopped
+tap "Sticker: heart"; sleep 2; shot sticker
+log "K2. report a line, block a writer"
+tap "Dream Tree is glowing"; sleep 1; shot line; tap "Report" --exact; sleep 1; shot why; tap "Rude"; sleep 2; shot reported
+tap "Good luck this week"; sleep 1; tap "Block" --exact; sleep 2; shot blocked; vals chat; alive
+log "K3. home and back with the chat open, then a cold start"
+adb shell input keyevent KEYCODE_HOME; sleep 20; launch 5; shot resumed; adb shell am force-stop $PKG; launch 14; answer; alive
+log "K4. add by code: wrong, own, right"
+for code in NOPE99 DREAM-ME42 DREAM-BRAM; do social Friends; find_scroll "Add a friend"; tap "Add a friend"; sleep 1; [ $code = NOPE99 ] && shot add; edit; type_in $code; nokb; tap "Add" --exact; sleep 1; shot code-$code; done
+log "K5. switches, delete the account, start anew"
+home; gear; find_scroll "Friends and chat"; tap "Friends and chat"; sleep 1; shot safety; tap "Delete my account"; sleep 1; shot delete; tap "Delete" --exact; sleep 2; shot deleted; home; at "Friends" 770 1907; sleep 1; shot gone; vals gone; home; at "Friends" 770 1907; tap "Start anew"; sleep 2; shot anew; vals anew
+log "K6. under 16"
+start launch_extras; enter kid; rules 2014; shot young; vals young; social Clan; tap "Join one now"; sleep 2; social Chat; tap "My clan"; sleep 2; shot young-clan
+log "K7. before the first Dawn"
+start early; shot early-town; jour; find_scroll "Friends"; shot early-journal; tap "Friends"; sleep 2; shot early-friends; tab Chat; tap "Everyone"; sleep 2; shot early-chat; alive
+log "K8. random touches in the chat"
+start launch_extras; social Chat; adb shell monkey -p $PKG --pct-touch 90 --pct-motion 10 --throttle 40 -s 31 4000 > "$OUT/monkey.txt" 2>&1; tail -2 "$OUT/monkey.txt" | tee -a "$OUT/steps.txt"; adb shell cmd statusbar collapse; sleep 4; alive; adb shell am force-stop $PKG; launch 14; answer; alive; shot reopened
+elif [ "$PART" = pics ]; then
 log "P1. pictures in 1.6.5"; pics old
-adb uninstall $PKG >/dev/null; adb install -r "$APK" | tee -a "$OUT/steps.txt"; sleep 20
+adb uninstall $PKG >/dev/null; adb install -r "$APK" | tee -a "$OUT/steps.txt"; sleep 20; launch 20
 log "P2. pictures in 1.6.6"; pics new; mem pics
 elif [ "$PART" = season ]; then
 for x in free4d free73h free70h; do log "S. no pass, $x left"; start late_$x; jour; tap "Night Pass"; shot $x; home; done

@@ -15,6 +15,13 @@ right = '--right' in sys.argv
 root = ET.parse(path).getroot()
 found = False
 for node in root.iter('node'):
+    if '--edit' in sys.argv:  # the first text box
+        if 'EditText' in (node.get('class') or ''):
+            x1, y1, x2, y2 = map(int, re.findall(r'\d+', node.get('bounds')))
+            print((x1 + x2) // 2, (y1 + y2) // 2)
+            found = True
+            break
+        continue
     label = (node.get('text') or '') + ' ' + (node.get('content-desc') or '')
     if show_all:
         if label.strip():
