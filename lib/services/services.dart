@@ -9,6 +9,7 @@ import 'device_services.dart';
 import 'invite_service.dart';
 import 'music_service.dart';
 import 'nudge_service.dart';
+import 'push_service.dart';
 import 'review_service.dart';
 import 'save_service.dart';
 import 'practice_social.dart';
@@ -32,6 +33,7 @@ class Services {
     this.cloud = const NoCloudSave(),
     this.social = const OfflineSocial(),
     this.nudges = const NoNudges(),
+    this.push = const NoPush(),
     ReviewService? review,
     MusicService? music,
     this.storeUrl = defaultStoreUrl,
@@ -61,6 +63,7 @@ class Services {
     CloudSave? cloud,
     SocialService? social,
     NudgeService? nudges,
+    PushService? push,
     ReviewService? review,
     MusicService? music,
     bool autoTick = false,
@@ -79,6 +82,7 @@ class Services {
     cloud: cloud ?? const NoCloudSave(),
     social: social ?? PracticeSocial(),
     nudges: nudges ?? const NoNudges(),
+    push: push ?? const NoPush(),
     review: review,
     music: music,
     autoTick: autoTick,
@@ -86,6 +90,9 @@ class Services {
 
   final Clock clock;
   final NudgeService nudges;
+
+  /// What the server may send, once the player wants it.
+  final PushService push;
   final ReviewService review;
   final RandomSource random;
   final SaveService save;

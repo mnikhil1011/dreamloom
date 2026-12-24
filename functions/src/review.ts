@@ -118,7 +118,7 @@ export async function deletePlayer(store: Store, uid: string, now: number): Prom
     }
     for (const b of brought) tx.delete('referrals', b.id);
     if (typeof player?.code === 'string') tx.delete('codes', player.code);
-    for (const c of ['players', 'profiles', 'social', 'inbox', 'towns', 'rank', 'referrals', 'activity', 'safety']) tx.delete(c, uid);
+    for (const c of ['players', 'profiles', 'social', 'inbox', 'towns', 'rank', 'referrals', 'activity', 'safety', 'push']) tx.delete(c, uid);
     return { ok: true as const };
   });
 }

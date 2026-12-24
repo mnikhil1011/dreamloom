@@ -18,6 +18,7 @@ import '../world/sprite_bank.dart';
 import '../world/world_camera.dart';
 import '../world/world_scene.dart';
 import '../world/world_painter.dart';
+import '../social/friends_button.dart';
 import '../widgets/town_backdrop.dart';
 import '../islands/cove_sheet.dart';
 import '../islands/world_map.dart';
@@ -1203,7 +1204,14 @@ class WorldHomeState extends ConsumerState<WorldHome>
                       ),
                     const Padding(
                       padding: EdgeInsets.only(right: 10, top: 4),
-                      child: IslandsButton(),
+                      child: Row(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          FriendsButton(),
+                          SizedBox(width: 6),
+                          IslandsButton(),
+                        ],
+                      ),
                     ),
                   ],
                   Padding(

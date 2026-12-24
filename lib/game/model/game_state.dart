@@ -186,6 +186,7 @@ class Settings {
     this.notifyStorage = false,
     this.notifyTries = false,
     this.notifyEvents = false,
+    this.notifyFriends = false,
   });
 
   final bool sound;
@@ -226,6 +227,9 @@ class Settings {
   final bool notifyTries;
   final bool notifyEvents;
 
+  /// Friend requests and gifts, sent by the server (1.7).
+  final bool notifyFriends;
+
   bool get anyNotifications => notifyStorage || notifyTries || notifyEvents;
 
   Settings copyWith({
@@ -246,6 +250,7 @@ class Settings {
     bool? notifyStorage,
     bool? notifyTries,
     bool? notifyEvents,
+    bool? notifyFriends,
   }) => Settings(
     sound: sound ?? this.sound,
     music: music ?? this.music,
@@ -264,6 +269,7 @@ class Settings {
     notifyStorage: notifyStorage ?? this.notifyStorage,
     notifyTries: notifyTries ?? this.notifyTries,
     notifyEvents: notifyEvents ?? this.notifyEvents,
+    notifyFriends: notifyFriends ?? this.notifyFriends,
   );
 
   Map<String, Object?> toJson() => {
@@ -284,6 +290,7 @@ class Settings {
     'notifyStorage': notifyStorage,
     'notifyTries': notifyTries,
     'notifyEvents': notifyEvents,
+    'notifyFriends': notifyFriends,
   };
 
   static double _volume(Object? v) =>
@@ -316,6 +323,7 @@ class Settings {
     notifyStorage: _b(json['notifyStorage']),
     notifyTries: _b(json['notifyTries']),
     notifyEvents: _b(json['notifyEvents']),
+    notifyFriends: _b(json['notifyFriends']),
   );
 
   /// Everything but the chips, for comparing.
@@ -336,6 +344,7 @@ class Settings {
     notifyStorage,
     notifyTries,
     notifyEvents,
+    notifyFriends,
   ];
 
   @override

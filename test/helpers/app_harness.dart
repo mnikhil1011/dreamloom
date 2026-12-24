@@ -19,6 +19,7 @@ import 'package:dreamloom/services/device_services.dart';
 import 'package:dreamloom/services/invite_service.dart';
 import 'package:dreamloom/services/music_service.dart';
 import 'package:dreamloom/services/nudge_service.dart';
+import 'package:dreamloom/services/push_service.dart';
 import 'package:dreamloom/services/practice_social.dart';
 import 'package:dreamloom/services/review_service.dart';
 import 'package:dreamloom/services/save_service.dart';
@@ -95,6 +96,7 @@ class AppHarness {
     PracticeSocial? social,
     this.cloud = const NoCloudSave(),
     this.nudges = const NoNudges(),
+    this.push = const NoPush(),
     SpriteBank Function()? sprites,
     this.music,
 
@@ -122,6 +124,7 @@ class AppHarness {
   final FakeBilling billing;
   final CloudSave cloud;
   final NudgeService nudges;
+  final PushService push;
 
   /// Builds the world's sprite bank (see [slowSpriteBank]).
   final SpriteBank Function() sprites;
@@ -179,6 +182,7 @@ class AppHarness {
             cloud: cloud,
             social: social,
             nudges: nudges,
+            push: push,
             review: review,
             music: music,
           ),

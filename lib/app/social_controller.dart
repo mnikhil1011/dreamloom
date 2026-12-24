@@ -76,7 +76,8 @@ class SocialModel {
   final Set<String> busy;
 
   /// Something in each tab waits for a tap.
-  bool get friendsDot => gifts.isNotEmpty || asking.isNotEmpty;
+  int get friendsCount => gifts.length + asking.length;
+  bool get friendsDot => friendsCount > 0;
   bool get clanDot {
     final c = clan;
     if (c == null) return false;
@@ -219,6 +220,7 @@ class SocialController extends Notifier<SocialModel> {
     await ping(always: true);
     await score();
     await _sendTown();
+    await _sendAddress();
     await refresh();
     await refreshClan();
   }
@@ -631,6 +633,8 @@ class SocialController extends Notifier<SocialModel> {
       _game.say(noServer);
       return false;
     }
+    if (_save?.settings.notifyFriends ?? false) await _s.push.forget();
+    _addressSent = null;
     await _s.social.forget();
     if (_disposed) return false;
     _pings?.cancel();
@@ -645,6 +649,34 @@ class SocialController extends Notifier<SocialModel> {
   Future<void> startAnew() async {
     await _game.social(SocialRules.startAnew);
     onResume();
+  }
+
+  // ------------------------------------------------------ notifications
+
+  String? _addressSent;
+
+  bool get canNotify => _s.push.supported && _s.nudges.supported;
+
+  /// Friend requests and gifts as notifications. Android is asked first.
+  Future<void> setNotify(bool on) async {
+    await _game.setNudges((s) => s.copyWith(notifyFriends: on));
+    if (_disposed || _save?.settings.notifyFriends != on) return;
+    if (on) return _sendAddress();
+    _addressSent = null;
+    await _ask('pushTo', {'fid': null});
+    await _s.push.forget();
+  }
+
+  /// Once after each start: addresses change now and then.
+  Future<void> _sendAddress() async {
+    if (!(_save?.settings.notifyFriends ?? false) || _save!.social.left) return;
+    final address = await _s.push.address();
+    if (_disposed || address == null || address == _addressSent) return;
+    final r = await _ask('pushTo', {
+      'fid': address,
+      'offset': _game.now.timeZoneOffset.inMinutes,
+    });
+    if (r is Map && r['ok'] == true) _addressSent = address;
   }
 
   // ------------------------------------------------------ gifts, visits

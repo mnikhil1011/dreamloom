@@ -1,11 +1,13 @@
 import { initializeApp } from 'firebase-admin/app';
 import { getAuth } from 'firebase-admin/auth';
 import { getFirestore } from 'firebase-admin/firestore';
+import { getMessaging } from 'firebase-admin/messaging';
 import { HttpsError, onCall, type CallableRequest } from 'firebase-functions/v2/https';
 import { setGlobalOptions } from 'firebase-functions/v2';
 import { actionOf, socialActions } from './api';
 import { FirestoreStore } from './firestore_store';
 import { Invites } from './invites';
+import { Push } from './push';
 import { Review } from './review';
 
 initializeApp();
@@ -15,6 +17,7 @@ const store = new FirestoreStore(getFirestore());
 const invites = new Invites(store);
 const actions = socialActions(store);
 const review = new Review(store);
+const push = new Push(store);
 
 // Only the real app on a real phone may call: App Check with Play
 // Integrity (enforced), plus an anonymous Firebase sign-in.
@@ -51,12 +54,34 @@ export const claimReward = onCall(options, async (req) =>
   invites.claimReward(uidOf(req), field(req, 'upTo')),
 );
 
+/** Tells the other player, if they want to know. Never spoils the call. */
+async function tell(uid: string, data: Record<string, unknown>, result: unknown): Promise<void> {
+  try {
+    const note = await push.note(uid, data.do, data, result, Date.now());
+    if (!note) return;
+    try {
+      await getMessaging().send({
+        fid: note.fid, notification: { title: note.title, body: note.body },
+        android: { ttl: 12 * 3600 * 1000, collapseKey: 'friends', notification: { channelId: 'nudges', tag: 'friends' } },
+      });
+    } catch (e) {
+      const code = (e as { code?: string }).code ?? '';
+      if (code.includes('not-registered')) await push.gone(note.uid, note.fid);
+      else console.warn('push not sent', code);
+    }
+  } catch (e) {
+    console.warn('push failed', e);
+  }
+}
+
 /** Friends, invites and everything social in 1.7: { do: 'addByCode', ... }. */
 export const social = onCall(options, async (req) => {
   const uid = uidOf(req);
   const action = actionOf(actions, field(req, 'do'));
   if (!action) throw new HttpsError('invalid-argument', 'Unknown action.');
-  const result = await action(uid, req.data as Record<string, unknown>, Date.now());
+  const data = req.data as Record<string, unknown>;
+  const result = await action(uid, data, Date.now());
+  await tell(uid, data, result);
   // The anonymous sign-in goes with everything else.
   if (field(req, 'do') === 'deleteMe') await getAuth().deleteUser(uid);
   return { result };

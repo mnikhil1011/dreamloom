@@ -257,7 +257,7 @@ for (const backend of backends) {
       const code = (await s.hello('ann', {}, NOW)).me.code!;
       assert.deepEqual(await deletePlayer(store, 'ann', NOW), { ok: true });
 
-      for (const col of ['players', 'profiles', 'social', 'inbox', 'towns', 'rank', 'referrals', 'activity', 'safety']) {
+      for (const col of ['players', 'profiles', 'social', 'inbox', 'towns', 'rank', 'referrals', 'activity', 'safety', 'push']) {
         assert.equal(await store.run((tx) => tx.get(col, 'ann')), null, col);
       }
       assert.equal(await store.run((tx) => tx.get('codes', code)), null);

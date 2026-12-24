@@ -108,6 +108,8 @@ abstract final class Nudges {
       }
     }
 
+    // The server may send one about friends: two a day in all.
+    final most = st.notifyFriends ? perDay - 1 : perDay;
     final out = <Nudge>[];
     for (final n in wanted) {
       final sent = s.nudgeTimes
@@ -115,7 +117,7 @@ abstract final class Nudges {
           .where((t) => !t.isAfter(now) && _sameDay(t, n.at))
           .length;
       final planned = out.where((o) => _sameDay(o.at, n.at)).length;
-      if (sent + planned < perDay) out.add(n);
+      if (sent + planned < most) out.add(n);
     }
     out.sort((a, b) => a.at.compareTo(b.at));
     return out;

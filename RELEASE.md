@@ -49,8 +49,27 @@ In the Firebase console:
 Deploy the invite server and the locked-down rules:
 ```
 cd functions && npm ci && npm test && cd ..
-firebase deploy --only functions,firestore:rules
+firebase deploy --only functions,firestore
 ```
+This also sets the rules that delete old chat rooms and reports by themselves.
+
+### Switching on the social features (1.7)
+Everything between players is off unless the build has `SOCIAL=true` in
+`config/release.env`. Before that:
+1. Deploy the server (above). Notifications need nothing more: Cloud
+   Messaging is on in every Firebase project.
+2. Moderation: enable **Google** under Authentication > Sign-in method, and
+   add the website's address under Settings > Authorised domains. In
+   Firestore create the document `config/admins` with a field `emails`
+   (array of strings) holding the Google address that may review. Never put
+   that address into this repo.
+3. In Project settings add a **Web app**, open `review.html` on the website
+   and paste its settings once. Look at the reports every day.
+4. More words for the filter: document `config/filter`, field `words`.
+5. Publish the new `privacy.html` and `delete.html`, and give the answers of
+   `store/play_console_forms.md` in Play Console (content rating, Data
+   safety, account deletion, user-generated content) before the first build
+   with chat goes out.
 
 ## 3. Release settings
 ```
@@ -64,7 +83,7 @@ AdMob reads `app-ads.txt` only from the **root** of the developer website,
 so publish `docs/` as a GitHub *user* site:
 1. Create a public repo named `YOUR-GITHUB-NAME.github.io`.
 2. Run `python3 tool/build_site.py your-support@email` to put your contact
-   email into `docs/privacy.html` and `docs/support.html`.
+   email into `docs/privacy.html`, `docs/support.html` and `docs/delete.html`.
 3. Put your AdMob publisher ID (`pub-...`) into `docs/app-ads.txt`.
 4. Copy the contents of `docs/` into that repo and push. Pages serves it at
    `https://YOUR-GITHUB-NAME.github.io`.
@@ -109,7 +128,7 @@ workflow from the Actions tab and download the `.aab` artifact.
 - [ ] `version:` raised in pubspec.yaml
 - [ ] `config/release.env` has real ad unit IDs and Firebase values; `key.properties` has the real AdMob app ID
 - [ ] Bundle built with `--dart-define-from-file=config/release.env`
-- [ ] Invite server deployed (`firebase deploy --only functions,firestore:rules`)
+- [ ] Invite server deployed (`firebase deploy --only functions,firestore`)
 - [ ] Manual checks on a phone (SPEC.md "Manual checklist on real phones"):
       airplane mode, kill mid-purchase, pending payment, clock changes,
       reinstall restore, consent form with `--dart-define=CONSENT_DEBUG_EEA=true`,

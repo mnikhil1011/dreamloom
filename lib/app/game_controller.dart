@@ -667,7 +667,8 @@ class GameController extends Notifier<AppModel> {
     final turnsOn =
         (next.notifyStorage && !had.notifyStorage) ||
         (next.notifyTries && !had.notifyTries) ||
-        (next.notifyEvents && !had.notifyEvents);
+        (next.notifyEvents && !had.notifyEvents) ||
+        (next.notifyFriends && !had.notifyFriends);
     if (turnsOn && !await _s.nudges.requestPermission()) {
       if (!_disposed) _say(Messages.nudgesBlocked);
       return;

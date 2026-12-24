@@ -6,6 +6,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../app/game_controller.dart';
+import '../../app/social_controller.dart';
 import '../../app/links.dart';
 import '../../app/theme.dart';
 import '../../game/engine/engine.dart';
@@ -198,6 +199,13 @@ class _SettingsSheetState extends ConsumerState<SettingsSheet> {
                   st.notifyEvents,
                   (v) => c.setNudges((s) => s.copyWith(notifyEvents: v)),
                 ),
+                if (Social.on && ref.read(socialProvider.notifier).canNotify)
+                  toggle(
+                    'set-nudge-friends',
+                    'Friend requests and gifts',
+                    st.notifyFriends,
+                    ref.read(socialProvider.notifier).setNotify,
+                  ),
                 Txt(
                   'At most 2 a day, never between 22:00 and 08:00.',
                   style: baloo(14, color: Palette.textDim),

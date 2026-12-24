@@ -17,7 +17,8 @@ So parallel sessions (e.g. QA) can avoid clashing edits. Updated as work moves.
 - **Merged from QA:** #56 to #60.
 - **Now:** Test build 1.6.4 (both passes are paid), then QA. Not checked on a real phone yet.
 - **1.7 social** grows on branch `social-1.7`, switched off by default. Done
-  there: profiles, friends, blocking, staged invites, gifts, visits, league, clans, chat, safety, account deletion. Next: the Friends button on the main screen and opt-in push.
+  there: profiles, friends, blocking, staged invites, gifts, visits, league, clans, chat, safety, account deletion,
+  the Friends button on the map, notifications. Next: QA on the branch, then a real server.
   Fixes for 1.6 go to main.
 - QA fixes are welcome as PRs (qa/... branches); they get merged when CI is
   green.

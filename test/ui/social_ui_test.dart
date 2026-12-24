@@ -4,7 +4,9 @@ import 'package:dreamloom/app/social_controller.dart';
 import 'package:dreamloom/config/social.dart';
 import 'package:dreamloom/game/model/game_state.dart';
 import 'package:dreamloom/game/model/social_state.dart';
+import 'package:dreamloom/services/nudge_service.dart';
 import 'package:dreamloom/services/practice_social.dart';
+import 'package:dreamloom/services/push_service.dart';
 import 'package:dreamloom/ui/screens/friends_sheet.dart';
 import 'package:dreamloom/ui/social/social_sheet.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -33,6 +35,8 @@ void main() {
     PracticeSocial? social,
     GameState? save,
     bool art = false,
+    NudgeService nudges = const NoNudges(),
+    PushService push = const NoPush(),
   }) async {
     await tester.runAsync(loadFonts);
     final bank = art ? testBank() : null;
@@ -40,6 +44,8 @@ void main() {
     final h = AppHarness(
       save: save ?? quietGame(),
       social: social,
+      nudges: nudges,
+      push: push,
       sprites: bank == null ? null : () => bank,
     );
     await h.pump(tester, width: 360, height: 760);
@@ -278,6 +284,92 @@ void main() {
     await h.tap(tester, 'visit-friend');
     await h.settle(tester, frames: 20);
     expect(find.textContaining('still asleep'), findsOneWidget);
+  });
+
+  testWidgets('the town map: Friends, with what waits', (tester) async {
+    final server = PracticeSocial()
+      ..inbox.add({'id': 'g', 'kind': 'gift', 'from': 'Oru', 'minutes': 2});
+    final h = AppHarness(save: _old().copyWith(dawnCount: 2), social: server);
+    await h.pump(tester);
+    await h.container.read(socialProvider.notifier).sync();
+    h.c.dismissChest();
+    await h.settle(tester);
+    expect(find.byKey(const Key('friends-button')), findsOneWidget);
+    await shot(tester, 'social_map');
+    await h.tap(tester, 'friends-button');
+    await h.settle(tester, frames: 20);
+    expect(find.byKey(const Key('social-sheet')), findsOneWidget);
+  });
+
+  testWidgets('the Friends button fits small phones and large text', (
+    tester,
+  ) async {
+    for (final (w, h, text) in const [
+      (320.0, 568.0, 1.0),
+      (320.0, 640.0, 2.0),
+      (360.0, 640.0, 1.3),
+    ]) {
+      final g = _old();
+      final a = AppHarness(
+        save: g.copyWith(
+          dawnCount: 2,
+          islands: g.islands.copyWith(boatRepaired: true),
+        ),
+      );
+      await a.pump(tester, width: w, height: h, textScale: text);
+      a.c.dismissChest();
+      await a.settle(tester);
+      final friends = tester.getRect(find.byKey(const Key('friends-button')));
+      final islands = tester.getRect(find.byKey(const Key('islands-button')));
+      expect(friends.overlaps(islands), isFalse);
+      expect(friends.left, greaterThanOrEqualTo(0));
+      expect(friends.top, greaterThan(112));
+      expect(tester.takeException(), isNull);
+      await tester.pumpWidget(const SizedBox());
+    }
+  });
+
+  testWidgets('no Friends button before the first Dawn or in 1.6', (
+    tester,
+  ) async {
+    final h = AppHarness(save: _old().copyWith(dawnCount: 0));
+    await h.pump(tester);
+    expect(find.byKey(const Key('friends-button')), findsNothing);
+    Social.on = false;
+    final old = AppHarness(save: _old().copyWith(dawnCount: 2));
+    await old.pump(tester);
+    expect(find.byKey(const Key('friends-button')), findsNothing);
+  });
+
+  testWidgets('notifications: only after a tap and Android’s yes', (
+    tester,
+  ) async {
+    final phone = FakeNudges()..allow = false;
+    final push = FakePush();
+    final server = PracticeSocial();
+    final h = await open(tester, social: server, nudges: phone, push: push);
+    expect(server.pushTo, isNull);
+    await h.tap(tester, 'notify-me');
+    await h.settle(tester);
+    expect(h.game.settings.notifyFriends, isFalse);
+    expect(server.pushTo, isNull);
+
+    phone.allow = true;
+    await h.tap(tester, 'notify-me');
+    await h.settle(tester);
+    expect(server.pushTo, push.token);
+    expect(find.byKey(const Key('notify-me')), findsNothing);
+
+    // A new address is told with the next look; off means off.
+    push.token = 'another-address-of-phone';
+    final c = h.container.read(socialProvider.notifier);
+    await c.sync();
+    expect(server.pushTo, 'another-address-of-phone');
+    await c.setNotify(false);
+    expect(server.pushTo, isNull);
+    expect(push.forgotten, 1);
+    await c.sync();
+    expect(server.pushTo, isNull);
   });
 }
 

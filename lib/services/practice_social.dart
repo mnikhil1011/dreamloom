@@ -194,6 +194,9 @@ class PracticeSocial implements SocialService {
   bool young = false;
   int mutedUntil = 0;
   bool deleted = false;
+
+  /// Where notifications would go.
+  String? pushTo;
   final List<Map<String, Object?>> reports = [];
 
   @override
@@ -527,6 +530,9 @@ class PracticeSocial implements SocialService {
           r.removeWhere((m) => m['id'] == data['id']);
         }
         return {'ok': true};
+      case 'pushTo':
+        pushTo = data['fid'] as String?;
+        return {'ok': true, 'on': pushTo != null};
       case 'deleteMe':
         deleted = true;
         clan = null;

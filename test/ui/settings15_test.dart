@@ -25,6 +25,7 @@ void main() {
       notifyStorage: true,
       notifyTries: true,
       notifyEvents: true,
+      notifyFriends: true,
     );
     final g = GameState.fromJson(quietGame().copyWith(settings: st).toJson());
     expect(g.settings.toJson(), st.toJson());

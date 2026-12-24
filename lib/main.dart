@@ -12,6 +12,7 @@ import 'package:path_provider/path_provider.dart';
 
 import 'app/app.dart';
 import 'app/game_controller.dart';
+import 'config/social.dart';
 import 'config/balance.dart';
 import 'config/test_tools.dart';
 import 'core/clock.dart';
@@ -26,6 +27,8 @@ import 'services/real/admob_ads.dart';
 import 'services/real/device_impls.dart';
 import 'services/real/firebase_analytics_service.dart';
 import 'services/real/firebase_invites.dart';
+import 'services/push_service.dart';
+import 'services/real/firebase_push.dart';
 import 'services/real/firebase_social.dart';
 import 'services/real/music_players.dart';
 import 'services/music_service.dart';
@@ -138,6 +141,7 @@ Future<void> main() async {
         : TestTools.enabled
         ? PracticeSocial()
         : const OfflineSocial(),
+    push: firebase && Social.on ? const FirebasePush() : const NoPush(),
     music: MusicService(players: AudioplayersLoopPlayer.create),
   );
   final container = ProviderContainer(

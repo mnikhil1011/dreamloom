@@ -152,6 +152,20 @@ class _SocialSheetState extends ConsumerState<SocialSheet> {
         ),
       ),
     if (s.visitors.isNotEmpty) _Visitors(s),
+    if (c.canNotify && s.friends.isNotEmpty)
+      Consumer(
+        builder: (context, ref, _) =>
+            ref.watch(
+              gameProvider.select((m) => m.game!.settings.notifyFriends),
+            )
+            ? const SizedBox.shrink()
+            : TextButton.icon(
+                key: const Key('notify-me'),
+                onPressed: () => c.setNotify(true),
+                icon: const Icon(Icons.notifications_rounded),
+                label: const Txt('Tell me about gifts and requests'),
+              ),
+      ),
     const SizedBox(height: 12),
     _InvitePath(s.invited),
     if (s.asked.isNotEmpty)

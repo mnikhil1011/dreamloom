@@ -60,8 +60,13 @@ main ──●──●──●──●──●──●──●──●─
   before anything in 1.7.**
 
 ### 1.7: social features
-The design is in the social features document. It needs the server
-(`functions/`), so Firebase must be set up first.
+Built on branch `social-1.7`, behind the switch `SOCIAL`: friends, staged
+invites, gifts, visits, the weekly league, clans, chat with filter, reports
+and review, account deletion, notifications. It needs the server
+(`functions/`), so Firebase must be set up first (RELEASE.md).
+
+Left for later: chat rooms by language, a "family friendly" mark on clans,
+one phone counting once for invites, Play Games accounts.
 
 ### 1.8: co-op events and the open test
 - Events that friends reach together, on the festival calendar that exists.

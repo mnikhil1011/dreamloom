@@ -44,6 +44,24 @@ void main() {
     expect(Nudges.plan(gameWithLooms(level: 10, helpers: true), now), isEmpty);
   });
 
+  test('with news from friends switched on, the phone keeps a place free', () {
+    final now = DateTime(2027, 3, 10, 9);
+    int most(GameState g) {
+      final days = <int, int>{};
+      for (final n in Nudges.plan(g, now)) {
+        days[n.at.day] = (days[n.at.day] ?? 0) + 1;
+      }
+      return days.values.fold(0, (a, b) => a > b ? a : b);
+    }
+
+    final g = noTries(town(events: false), now);
+    expect(most(g), 2);
+    expect(
+      most(g.copyWith(settings: g.settings.copyWith(notifyFriends: true))),
+      1,
+    );
+  });
+
   test('storage: when the keepers stop, and only with keepers', () {
     final now = DateTime(2027, 3, 10, 9);
     final g = town(tries: false, events: false);

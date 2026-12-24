@@ -52,6 +52,9 @@ anonymous sign-in. The server keeps:
 - whether you said you are 16 or older. Your birth date itself never leaves your phone;
 - reports you make, and mutes or warnings you got. Reported messages are read by us and kept until reviewed, at most 90 days.
 
+If you switch on notifications about friends, the server also keeps your
+phone's Firebase installation ID until you switch them off.
+
 There are no private messages. You can block or report any player, and
 switch each room off in Settings > Friends and chat.
 

@@ -3,6 +3,7 @@ import { Chat } from './chat';
 import { Clans } from './clans';
 import { Kindness } from './kindness';
 import { League } from './league';
+import { Push } from './push';
 import { deletePlayer } from './review';
 import { Social } from './social';
 
@@ -18,6 +19,7 @@ export function socialActions(store: Store): Record<string, Action> {
   const l = new League(store);
   const c = new Clans(store);
   const chat = new Chat(store);
+  const push = new Push(store);
   return {
     hello: (u, d, now) => s.hello(u, d, now),
     setName: (u, d, now) => s.setName(u, d.name, now),
@@ -58,6 +60,7 @@ export function socialActions(store: Store): Record<string, Action> {
     chatRules: (u, d, now) => chat.accept(u, d.young, now),
     say: (u, d, now) => chat.send(u, d, now),
     report: (u, d, now) => chat.report(u, d, now),
+    pushTo: (u, d) => push.set(u, d),
     deleteMe: (u, _, now) => deletePlayer(store, u, now),
   };
 }

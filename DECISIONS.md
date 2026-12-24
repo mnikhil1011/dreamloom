@@ -867,3 +867,6 @@ The first two builds of 1.5 killed the Android 11 to 17 emulators seconds after 
 - Under 16: the birth month and year stay on the phone, only "under 16" is sent, and it can't be taken back by answering again.
 - The review page asks for the Firebase web settings once and keeps them in the browser, so no key goes into git. Who may review stands in Firestore, config/admins { emails: [...] }.
 - Deleting the account switches the social side off until the player taps "Start anew"; otherwise the next start would make a new account at once.
+- Notifications about friends: opt-in, at most one a day from the server, and the phone's own plan then keeps to one, so two a day in all. Quiet from 22:00 to 08:00 and while playing; a missed one isn't sent later, the gift waits in the game anyway.
+- They go to the Firebase installation ID (`fid`), not the older token, which Firebase is phasing out.
+- The Friends button comes onto the map after the first Dawn; before it, the Journal has the same page, so the first minutes stay calm.
