@@ -1,0 +1,37 @@
+=== [17:23:07] API 24
+Performing Streamed Install
+Success
+=== [17:23:58]   clock now Thu Jan 14 12:00:00 UTC 2027
+=== [17:24:15] N5. the league reminder
+=== [17:24:15]   clock now Thu Jan 14 12:00:00 UTC 2027
+=== [17:24:16]   clock now Thu Jan 14 12:00:00 UTC 2027
+=== [17:24:43]   process alive
+=== [17:26:48]   tapped 'Stay' at 598 1289
+=== [17:27:01]   ('Friends' not read: tapping 770 1648)
+=== [17:27:02]   'Friends' at 770 1648
+=== [17:27:07]   tapped 'League' at 423 708
+=== [17:27:32]   tapped 'Stay' at 598 1289
+=== [17:27:51]   tapped 'Stay' at 598 1289
+=== [17:28:04]   (no Settings label)
+=== [17:28:10]   tapped 'Missions' at 794 814
+=== [17:28:17]   claim at 917 1279
+=== [17:28:44]   tapped 'Stay' at 598 1289
+=== [17:28:57]   ('Friends' not read: tapping 770 1648)
+=== [17:28:58]   'Friends' at 770 1648
+=== [17:29:03]   tapped 'League' at 423 708
+      tag=*alarm*:com.dreamloom.idle/.NudgeReceiver
+      type=1 whenElapsed=+2d19h54m56s857ms when=2027-01-17 08:00:00
+      tag=*walarm*:com.google.android.gms.reminders.notification.ACTION_REFRESH_ALIAS_LOCATION_REMINDERS
+      type=0 whenElapsed=+9d5h18m13s874ms when=2027-01-23 17:23:17
+=== [17:29:19]   clock now Sun Jan 17 07:59:00 UTC 2027
+=== [17:29:24]   before 8: []
+=== [17:29:24]   clock now Sun Jan 17 09:15:00 UTC 2027
+=== [17:30:04]   after 9: [        android.text=String (Tap to disable USB debugging.)
+        android.text=String (The week is over at 12:04. A few more points can still help.)
+        android.title=String (The Dream League ends soon)
+        android.title=String (USB debugging connected)]
+=== [17:30:09]   clock now Sun Jan 17 14:00:00 UTC 2027
+=== [17:31:17]   process alive
+=== [17:31:19]   back in the game: []
+=== [17:31:31] summary
+0
