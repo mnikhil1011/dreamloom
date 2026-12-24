@@ -52,11 +52,19 @@ export class Review {
       if (what !== 'dismiss' && what !== 'remove' && what !== 'ban') return { ok: false };
       const r = await tx.get('reports', id);
       if (!r) return { ok: false };
+      // A second press, or a second open page: one report, one strike.
+      if (r.state === 'done') return { ok: true };
       const room = typeof r.room === 'string' ? await tx.get('rooms', r.room) : null;
       const clan = typeof r.clan === 'string' ? await tx.get('clans', r.clan) : null;
       const list = clan ? await tx.get('clanlist', 'all') : null;
-      const uid = isUid(r.uid) ? r.uid : null;
+      // Whoever deleted their account since then stays deleted.
+      const profile = isUid(r.uid) ? await tx.get('profiles', r.uid) : null;
+      const uid = isUid(r.uid) && profile ? r.uid : null;
       const safety = uid ? await readSafety(tx, uid) : null;
+      // A bad name also stands over the lines that were said with it.
+      const rename = uid && r.what === 'player' && what !== 'dismiss' ? dreamName(this.random) : null;
+      const said = rename === null ? [] : await Promise.all(['global', ...(typeof profile?.clan === 'string' ? [`clan_${profile.clan}`] : [])]
+        .map(async (room) => ({ room, msgs: ((await tx.get('rooms', room))?.msgs as Doc[] | undefined) ?? [] })));
 
       if (room) {
         const msgs = room.msgs as Array<Doc & { id: string }>;
@@ -70,7 +78,12 @@ export class Review {
         if (uid && safety) {
           const next: Safety = strike(safety, String(r.what), now);
           tx.set('safety', uid, { ...next, ...(what === 'ban' ? { mutedUntil: FOREVER } : {}) } as unknown as Doc);
-          if (r.what === 'player') tx.update('profiles', uid, { name: dreamName(this.random) });
+          if (rename !== null) {
+            tx.update('profiles', uid, { name: rename });
+            for (const { room: id, msgs } of said) {
+              if (msgs.some((m) => m.uid === uid)) tx.update('rooms', id, { msgs: msgs.map((m) => (m.uid === uid ? { ...m, name: rename } : m)) });
+            }
+          }
         }
         if (clan) {
           const name = `Clan ${1000 + Math.floor(this.random() * 9000)}`;
