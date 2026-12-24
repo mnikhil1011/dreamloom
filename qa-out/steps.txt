@@ -1,0 +1,40 @@
+=== [05:39:06] API 30
+Performing Streamed Install
+Success
+=== [05:39:55]   clock now Thu Jan 14 12:00:00 UTC 2027
+=== [05:40:12]   clock now Thu Jan 14 12:00:00 UTC 2027
+=== [05:40:13]   clock now Thu Jan 14 12:00:00 UTC 2027
+=== [05:40:40]   process alive
+=== [05:44:38] 5. the journal, Night Pass and What's next
+=== [05:45:11]   tapped 'Stay' at 598 1289
+=== [05:45:23]   tapped 'Stay' at 598 1289
+=== [05:45:33]   tapped 'Stay' at 598 1289
+=== [05:45:40]   (no Settings label)
+=== [05:46:33]   (no 'Night Pass')
+=== [05:47:22]   (no 'Take every')
+  save pass moonstones 479509937317 stars 2264 used {} blessed 0 open [] pass {'season': 1, 'startMs': 1799841600000, 'points': 168, 'free': [1], 'paid': [], 'bought': False, 'seen': 92, 'day': 20832, 'today': 20} opening 1799841600000 packs {'sleepsea': 1800072000000, 'stargarden': 1800072000000, 'dunes': 1800072000000} chest 20832 5 event opening_1799841600000
+=== [05:49:13]   tapped 'Stay' at 598 1289
+=== [05:49:23]   tapped 'Stay' at 598 1289
+=== [05:49:34]   tapped 'Stay' at 598 1289
+=== [05:49:44]   tapped 'Stay' at 598 1289
+=== [05:49:54]   tapped 'Stay' at 598 1289
+=== [05:50:04]   tapped 'Stay' at 598 1289
+=== [05:50:14]   tapped 'Stay' at 598 1289
+=== [05:50:21]   (no Settings label)
+=== [05:50:48]   (no 'next')
+=== [05:52:46]   tapped 'Stay' at 598 1289
+=== [05:52:56]   tapped 'Stay' at 598 1289
+=== [05:53:06]   tapped 'Stay' at 598 1289
+=== [05:53:10] 6. the Shop
+=== [05:53:13]   ('Shop' not read: tapping 947 2169)
+=== [05:53:14]   'Shop' at 947 2169
+=== [05:55:40] 6a. a town without the pass
+=== [05:55:41]   clock now Thu Jan 14 12:00:00 UTC 2027
+=== [05:55:42]   clock now Thu Jan 14 12:00:00 UTC 2027
+=== [05:56:09]   process alive
+=== [06:00:38]   tapped 'Stay' at 598 1289
+=== [06:00:49]   tapped 'Stay' at 598 1289
+=== [06:00:59]   tapped 'Stay' at 598 1289
+=== [06:01:06]   (no Settings label)
+=== [06:02:01]   (no 'Night Pass')
+=== [06:03:28]   tapped 'Stay' at 598 1289
