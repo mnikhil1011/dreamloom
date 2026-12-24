@@ -1,0 +1,68 @@
+=== [04:51:55] API 30
+Performing Streamed Install
+Success
+=== [04:52:46]   clock now Thu Jan 14 12:00:00 UTC 2027
+=== [04:53:03] 1. a Dawn blessing with no network
+=== [04:53:05]   clock now Thu Jan 14 12:00:00 UTC 2027
+=== [04:53:07]   clock now Thu Jan 14 12:00:00 UTC 2027
+=== [04:53:24]   process alive
+=== [04:54:23]   tapped 'Claim ' at 540 1775
+=== [04:54:51]   tapped 'Claim ' at 540 1775
+=== [04:55:21]   tapped 'Claim ' at 540 1775
+=== [04:55:49]   tapped 'Claim ' at 540 1775
+=== [04:56:17]   tapped 'Claim ' at 540 1775
+=== [04:56:44]   tapped 'Claim ' at 540 1775
+=== [04:57:13]   tapped 'Claim ' at 540 1775
+=== [04:57:43]   tapped 'Claim ' at 540 1775
+=== [05:00:10]   tapped 'Claim ' at 540 1775
+=== [05:00:45]   (no 'Watch ad')
+=== [05:01:17]   process alive
+  save offline moonstones 479509937317 stars 2279 used {} blessed 0 open [] pass {'season': 1, 'startMs': 1799841600000, 'points': 168, 'free': [1], 'bought': True, 'ahead': 0, 'seen': 92, 'day': 20832, 'today': 20} opening 1799841600000 packs {'sleepsea': 1800072000000}
+=== [05:01:42] 2. the same with a network: a test ad
+=== [05:01:43]   clock now Thu Jan 14 12:00:00 UTC 2027
+=== [05:01:45]   clock now Thu Jan 14 12:00:00 UTC 2027
+=== [05:02:02]   process alive
+=== [05:03:06]   tapped 'Claim ' at 540 1775
+=== [05:03:34]   tapped 'Claim ' at 540 1775
+=== [05:04:04]   tapped 'Claim ' at 540 1775
+=== [05:04:33]   tapped 'Claim ' at 540 1775
+=== [05:05:02]   tapped 'Claim ' at 540 1775
+=== [05:05:29]   tapped 'Claim ' at 540 1775
+=== [05:05:59]   tapped 'Claim ' at 540 1775
+=== [05:06:29]   tapped 'Claim ' at 540 1775
+=== [05:08:59]   tapped 'Claim ' at 540 1775
+=== [05:09:31]   (no 'Watch ad')
+=== [05:11:32]   (no 'Close')
+=== [05:12:09]   process alive
+  save online moonstones 479509937317 stars 2279 used {} blessed 0 open [] pass {'season': 1, 'startMs': 1799841600000, 'points': 168, 'free': [1], 'bought': True, 'ahead': 0, 'seen': 92, 'day': 20832, 'today': 20} opening 1799841600000 packs {'sleepsea': 1800072000000}
+=== [05:12:18] 3. Remove ads: six quick taps are paid once
+=== [05:12:19]   clock now Thu Jan 14 12:00:00 UTC 2027
+=== [05:12:21]   clock now Thu Jan 14 12:00:00 UTC 2027
+=== [05:12:38]   process alive
+=== [05:13:37]   tapped 'Claim ' at 540 1775
+=== [05:14:06]   tapped 'Claim ' at 540 1775
+=== [05:14:36]   tapped 'Claim ' at 540 1775
+=== [05:15:06]   tapped 'Claim ' at 540 1775
+=== [05:15:35]   tapped 'Claim ' at 540 1775
+=== [05:16:03]   tapped 'Claim ' at 540 1775
+=== [05:16:32]   tapped 'Claim ' at 540 1775
+=== [05:17:02]   tapped 'Claim ' at 540 1775
+=== [05:19:28]   tapped 'Claim ' at 540 1775
+  save noads moonstones 479509937317 stars 2279 used {} blessed 0 open [] pass {'season': 1, 'startMs': 1799841600000, 'points': 168, 'free': [1], 'bought': True, 'ahead': 0, 'seen': 92, 'day': 20832, 'today': 20} opening 1799841600000 packs {'sleepsea': 1800072000000}
+=== [05:20:36] 4. Not now
+=== [05:20:36]   clock now Thu Jan 14 12:00:00 UTC 2027
+=== [05:20:38]   clock now Thu Jan 14 12:00:00 UTC 2027
+=== [05:20:55]   process alive
+=== [05:21:57]   tapped 'Claim ' at 540 1775
+=== [05:22:28]   tapped 'Claim ' at 540 1775
+=== [05:22:56]   tapped 'Claim ' at 540 1775
+=== [05:23:26]   tapped 'Claim ' at 540 1775
+=== [05:23:56]   tapped 'Claim ' at 540 1775
+=== [05:24:26]   tapped 'Claim ' at 540 1775
+=== [05:24:54]   tapped 'Claim ' at 540 1775
+=== [05:25:22]   tapped 'Claim ' at 540 1775
+=== [05:27:50]   tapped 'Claim ' at 540 1775
+=== [05:28:03]   (no 'Not now')
+  save not-now moonstones 479509937317 stars 2279 used {} blessed 0 open [] pass {'season': 1, 'startMs': 1799841600000, 'points': 168, 'free': [1], 'bought': True, 'ahead': 0, 'seen': 92, 'day': 20832, 'today': 20} opening 1799841600000 packs {'sleepsea': 1800072000000}
+=== [05:29:11] summary
+4
