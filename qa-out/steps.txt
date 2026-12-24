@@ -1,0 +1,78 @@
+=== [04:51:43] API 36
+Performing Streamed Install
+Success
+=== [04:52:28]   clock now Thu Jan 14 12:00:00 UTC 2027
+=== [04:52:48]   clock now Thu Jan 14 12:00:00 UTC 2027
+=== [04:52:50]   clock now Thu Jan 14 12:00:00 UTC 2027
+=== [04:53:09]   process alive
+=== [04:54:23]   tapped 'Claim ' at 540 1839
+=== [04:54:52]   tapped 'Claim ' at 540 1839
+=== [04:55:11]   (no 'Claim ')
+=== [04:57:54]   tapped 'Not now' at 288 2025
+=== [04:58:15] 5. the journal, Night Pass and What's next
+=== [04:58:36]   tapped 'Stay' at 598 1353
+=== [04:58:46]   tapped 'Stay' at 598 1353
+=== [04:58:57]   tapped 'Stay' at 598 1353
+=== [04:59:49]   (no 'Night Pass')
+=== [05:00:19]   (no 'Take every')
+  save pass moonstones 479509937317 stars 2279 used {} blessed 0 open [] pass {'season': 1, 'startMs': 1799841600000, 'points': 168, 'free': [1], 'bought': True, 'ahead': 0, 'seen': 92, 'day': 20832, 'today': 20} opening 1799841600000 packs {'sleepsea': 1800072000000}
+=== [05:01:37]   tapped 'Stay' at 598 1353
+=== [05:01:46]   tapped 'Stay' at 598 1353
+=== [05:01:57]   tapped 'Stay' at 598 1353
+=== [05:02:08]   tapped 'Stay' at 598 1353
+=== [05:02:18]   tapped 'Stay' at 598 1353
+=== [05:02:28]   tapped 'Stay' at 598 1353
+=== [05:02:39]   tapped 'Stay' at 598 1353
+=== [05:02:49]   tapped 'Stay' at 598 1353
+=== [05:03:21]   (no 'next')
+=== [05:04:44]   tapped 'Stay' at 598 1353
+=== [05:05:14]   tapped 'Stay' at 598 1353
+=== [05:05:42]   tapped 'Stay' at 598 1353
+=== [05:06:10]   tapped 'Stay' at 598 1353
+=== [05:06:13] 6. the Shop
+=== [05:06:25]   (no 'Shop')
+=== [05:07:53] 6a. a town without the pass
+=== [05:07:54]   clock now Thu Jan 14 12:00:00 UTC 2027
+=== [05:07:55]   clock now Thu Jan 14 12:00:00 UTC 2027
+=== [05:08:13]   process alive
+=== [05:09:04]   tapped 'Claim ' at 540 1839
+=== [05:09:30]   tapped 'Claim ' at 540 1839
+=== [05:09:56]   tapped 'Claim ' at 540 1839
+=== [05:10:23]   tapped 'Claim ' at 540 1839
+=== [05:10:49]   tapped 'Claim ' at 540 1839
+=== [05:11:16]   tapped 'Claim ' at 540 1839
+=== [05:11:43]   tapped 'Claim ' at 540 1839
+=== [05:12:10]   tapped 'Claim ' at 540 1839
+=== [05:14:32]   tapped 'Claim ' at 540 1839
+=== [05:14:58]   tapped 'Claim ' at 540 1839
+=== [05:15:25]   tapped 'Claim ' at 540 1839
+=== [05:15:51]   tapped 'Claim ' at 540 1839
+=== [05:16:18]   tapped 'Claim ' at 540 1839
+=== [05:16:46]   tapped 'Claim ' at 540 1839
+=== [05:17:12]   tapped 'Claim ' at 540 1839
+=== [05:17:40]   tapped 'Claim ' at 540 1839
+=== [05:18:08]   (no 'Not now')
+=== [05:18:49]   tapped 'Stay' at 598 1353
+=== [05:19:00]   tapped 'Stay' at 598 1353
+=== [05:19:09]   tapped 'Stay' at 598 1353
+=== [05:19:58]   (no 'Night Pass')
+=== [05:21:00]   tapped 'Stay' at 598 1353
+=== [05:21:29]   tapped 'Stay' at 598 1353
+=== [05:21:57]   tapped 'Stay' at 598 1353
+=== [05:22:27]   tapped 'Stay' at 598 1353
+=== [05:22:30] 7. big text and a small screen
+=== [05:23:02]   tapped 'Stay' at 598 1353
+=== [05:23:29]   tapped 'Stay' at 598 1353
+=== [05:23:57]   tapped 'Stay' at 598 1353
+=== [05:24:26]   tapped 'Stay' at 598 1353
+=== [05:24:40]   tapped 'Night Pass' at 540 1795
+=== [05:24:55] 8. 40 days on, then back
+=== [05:24:56]   clock now Tue Feb 23 12:00:00 UTC 2027
+=== [05:27:02]   tapped 'Claim ' at 540 1839
+=== [05:27:13]   (no 'Not now')
+=== [05:27:17]   tapped 'No' at 376 1436
+  save day40 moonstones 479509937317 stars 2319 used {} blessed 0 open ['dailyChest'] pass {'season': 2, 'startMs': 1803384000226, 'points': 2, 'free': [], 'bought': False, 'ahead': 0, 'seen': 94, 'day': 20872, 'today': 2} opening 1799841600000 packs {'sleepsea': 1800072000000}
+=== [05:27:42]   clock now Thu Jan 14 12:30:00 UTC 2027
+  save clock-back moonstones 479509937317 stars 2319 used {} blessed 0 open [] pass {'season': 2, 'startMs': 1799929800142, 'points': 2, 'free': [], 'bought': False, 'ahead': 0, 'seen': 94, 'day': 20872, 'today': 2} opening 1799841600000 packs {'sleepsea': 1800072000000}
+=== [05:28:59] summary
+0
