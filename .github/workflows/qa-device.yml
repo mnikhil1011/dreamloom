@@ -16,15 +16,18 @@ jobs:
     timeout-minutes: 60
     strategy:
       fail-fast: false
-      max-parallel: 12
+      max-parallel: 14
       matrix:
         api-level: [24, 30, 34, 35, 36, 37]
         play: [offers, pass, sea, extras]
+        include:
+          - {api-level: 24, play: starts}
+          - {api-level: 37, play: starts}
     steps:
       - uses: actions/checkout@v5
-      - name: The published Test build 1.6.3
+      - name: The published Test build 1.6.4
         env: {GH_TOKEN: '${{ github.token }}'}
-        run: gh release download test-build-1.6.3 -R ${{ github.repository }} -p '*.apk' -D apk && mv apk/*.apk apk/app-release.apk && ls -l apk
+        run: gh release download test-build-1.6.4 -R ${{ github.repository }} -p '*.apk' -D apk && mv apk/*.apk apk/app-release.apk && ls -l apk
       - name: Free disk space for the emulator
         run: |
           sudo rm -rf /usr/share/dotnet /opt/ghc /usr/local/.ghcup /usr/share/swift \

@@ -5,7 +5,7 @@ PKG=com.dreamloom.idle; OUT=qa-out; mkdir -p "$OUT"; step=0
 APK=${APK:-build/app/outputs/flutter-apk/app-release.apk}
 log() { echo "=== [$(date +%T)] $*" | tee -a "$OUT/steps.txt"; }
 # The town never stands still, so a dump can fail: never keep an old one.
-dump() { rm -f "$OUT/cur.xml"; adb shell rm -f /sdcard/ui.xml; for _ in 1 2; do adb shell uiautomator dump /sdcard/ui.xml >/dev/null 2>&1; adb pull /sdcard/ui.xml "$OUT/cur.xml" >/dev/null 2>&1 && return 0; done; return 0; }
+dump() { rm -f "$OUT/cur.xml"; adb shell rm -f /sdcard/ui.xml; for _ in 1; do adb shell uiautomator dump /sdcard/ui.xml >/dev/null 2>&1; adb pull /sdcard/ui.xml "$OUT/cur.xml" >/dev/null 2>&1 && return 0; done; return 0; }
 shot() { step=$((step+1)); local n; n=$(printf '%02d-%s' "$step" "$1"); adb exec-out screencap -p > "$OUT/$n.png" || true; dump; cp "$OUT/cur.xml" "$OUT/$n.xml" 2>/dev/null; }
 has() { grep -q "$1" "$OUT/cur.xml" 2>/dev/null; }
 tap() { dump; local xy; xy=$(python3 tool/qa/ui.py "$OUT/cur.xml" "$1" ${2:-}) || { log "  (no '$1')"; return 1; }; adb shell input tap $xy; log "  tapped '$1' at $xy"; sleep 1.5; }
@@ -69,7 +69,7 @@ play() { # $1 seconds: ping and grab all over the water
     for p in "50 40" "25 45" "75 45" "20 60" "50 62" "80 60" "35 72" "65 72"; do set -- $p; adb shell input tap $((W*$1/100)) $((H*$2/100)); done; done; }
 
 
-vals() { adb shell input keyevent KEYCODE_HOME; sleep 3; adb pull $DIR/save.json "$OUT/save-$1.json" >/dev/null 2>&1
+vals() { adb shell input keyevent KEYCODE_HOME; sleep 9; adb pull $DIR/save.json "$OUT/save-$1.json" >/dev/null 2>&1
   python3 - "$OUT/save-$1.json" "$1" <<'PY' | tee -a "$OUT/steps.txt"
 import json,sys
 try:
@@ -80,7 +80,7 @@ PY
   launch 4; }
 start() { clock 011412002027.00; put "tool/qa/$1.json"; clock 011412002027.00; launch 25; alive; answer; }
 plane() { if [ "$SDK" -ge 30 ]; then adb shell cmd connectivity airplane-mode $([ $1 = 1 ] && echo enable || echo disable); else adb shell settings put global airplane_mode_on $1; adb shell am broadcast -a android.intent.action.AIRPLANE_MODE --ez state $([ $1 = 1 ] && echo true || echo false) >/dev/null; fi; }
-home() { for _ in 1 2 3 4; do dump; if has "Leave Dreamloom"; then tap "Stay" --exact; fi; has "Town map" && ! has "Scrim" && ! has "Leave Dreamloom" && return; back; done; }
+home() { for _ in 1 2 3 4; do dump; if has "Leave Dreamloom"; then tap "Stay" --exact; sleep 1; return; fi; has "Town map" && ! has "Scrim" && ! has "Leave Dreamloom" && return; back; done; }
 at() { # $1 label, else the place $2 $3 (of 1080x2400 with a gesture bar)
   dump; local xy; xy=$(python3 tool/qa/ui.py "$OUT/cur.xml" "$1" 2>/dev/null) || { xy="$((W*$2/1080)) $((H*$3/2400-NAV))"; log "  ('$1' not read: tapping $xy)"; }
   adb shell input tap $xy; log "  '$1' at $xy"; sleep 2; }
@@ -100,19 +100,23 @@ log "4. Not now"
 start launch_noads; at "Not now" 288 2025; sleep 2; shot not-now; vals not-now
 elif [ "$PART" = pass ]; then
 start launch_extras; shot town
-log "5. the journal, Night Pass and What's next"
-jour; shot journal; tap "Night Pass"; shot pass; tap "Take every"; sleep 3; shot pass-taken; for i in 1 2 3 4 5 6; do adb shell input tap $((W/2)) $((H/2)); sleep 1; done; shot pass-after; vals pass
-home
+log "5. no pass: the journal, the offers, and playing on"
+jour; shot journal; tap "Night Pass"; shot pass; scroll; shot pass-odds; vals pass-none; home
 jour; tap "next"; shot next; scroll; shot next-2; scroll; shot next-3; home
+log "5a. a Night Pass bought late: every step reached"
+start launch_night; jour; shot night-journal; tap "Night Pass"; shot night-pass; scroll; shot night-upgrade; tap "Take every"; sleep 3; shot night-taken; vals night
+log "5b. a Midnight Pass: both rows"
+start launch_midnight; jour; tap "Night Pass"; shot midnight-pass; tap "Take every"; sleep 3; shot midnight-taken; vals midnight
+log "5c. the season ends with gifts not taken, one pass paid ahead"
+start launch_ahead; vals ahead-before; adb shell input keyevent KEYCODE_HOME; sleep 9; clock 021512002027.00; launch 8; answer; sleep 3; vals ahead-after
+start launch_extras
 log "6. the Shop"
 at "Shop" 947 2232; shot shop; for i in 2 3 4 5; do scroll; shot shop-$i; done
-log "6a. a town without the pass"
-start launch_nopass; shot nopass-town; jour; shot nopass-journal; tap "Night Pass"; shot nopass-pass; scroll; shot nopass-pass-2; home
 log "7. big text and a small screen"
 adb shell settings put system font_scale 2.0; sleep 6; jour; tap "Night Pass"; shot font2-pass; back; back; adb shell settings put system font_scale 1.0; sleep 5
 log "8. 40 days on, then back"
-adb shell input keyevent KEYCODE_HOME; clock 022312002027.00; launch 8; answer; shot day40; vals day40
-adb shell input keyevent KEYCODE_HOME; clock 011412302027.00; launch 8; answer; shot clock-back; vals clock-back
+adb shell input keyevent KEYCODE_HOME; sleep 9; clock 022312002027.00; launch 8; answer; shot day40; vals day40
+adb shell input keyevent KEYCODE_HOME; sleep 9; clock 011412302027.00; launch 8; answer; shot clock-back; vals clock-back
 elif [ "$PART" = extras ]; then
 log "12. a new player's first minutes"
 shot first; for i in 1 2 3 4 5 6 7 8; do adb shell input tap $((W/2)) $((H/2)); sleep 2; done; shot first-2; alive
@@ -122,9 +126,12 @@ log "14. What's next from the map's telescope, and every pack"
 at "Islands" 964 1906; sleep 3; shot map; adb shell input tap $((W*83/100)) $((H*8/100)); sleep 2; shot telescope; back; back; home
 at "Shop" 947 2232; shot packs; scroll; shot packs-2; scroll; shot packs-3; scroll; shot packs-4; scroll; shot packs-5; at "Dawn" 743 2232; shot dawn; vals extras
 log "15. the clock 400 days ahead, then right again (#58)"
-start launch_new; vals before; adb shell input keyevent KEYCODE_HOME; clock 021812002028.00; launch 8; answer; sleep 3; vals ahead; adb shell input keyevent KEYCODE_HOME; clock 011412202027.00; launch 8; answer; sleep 3; shot clock-right; vals right
+start launch_new; vals before; adb shell input keyevent KEYCODE_HOME; sleep 9; clock 021812002028.00; launch 8; answer; sleep 3; vals ahead; adb shell input keyevent KEYCODE_HOME; sleep 9; clock 011412202027.00; launch 8; answer; sleep 3; shot clock-right; vals right
 log "16. the daily chest after two missed days, then the next day"
-start launch_chest; tap "Claim " || true; sleep 3; vals chest; adb shell input keyevent KEYCODE_HOME; clock 011512002027.00; launch 8; shot chest-next-day; answer; vals chest-next
+start launch_chest; tap "Claim " || true; sleep 3; vals chest; adb shell input keyevent KEYCODE_HOME; sleep 9; clock 011512002027.00; launch 8; shot chest-next-day; answer; vals chest-next
+elif [ "$PART" = starts ]; then
+log "17. twenty cold starts of a late town"
+put tool/qa/launch_extras.json; bad=0; for i in $(seq 20); do adb shell am force-stop $PKG; sleep 1; launch 14; adb shell pidof $PKG >/dev/null || { bad=$((bad+1)); log "  start $i: not running"; }; done; log "  $bad of 20 starts failed"; shot last-start
 else
 log "9. an island speed-up and an island offer"
 start launch_sea; shot sea; tap "30 minutes less"; shot speed; tap "Take it" || tap "Yes" || true; sleep 2; shot speed-after; vals speed
