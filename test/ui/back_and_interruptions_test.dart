@@ -1,6 +1,5 @@
 import 'package:dreamloom/game/engine/engine.dart';
 import 'package:dreamloom/app/game_controller.dart';
-import 'package:dreamloom/config/balance.dart';
 import 'package:dreamloom/game/model/game_state.dart';
 import 'package:dreamloom/ui/screens/missions_sheet.dart';
 import 'package:dreamloom/ui/screens/settings_sheet.dart';
@@ -166,23 +165,22 @@ void main() {
       expect(find.byKey(const Key('chest')), findsNothing);
     });
 
-    testWidgets('on the nightmare bonus declines it', (tester) async {
+    testWidgets('the nightmare bonus is a strip: Not now takes it away', (
+      tester,
+    ) async {
       final g = veteran().copyWith(
         nightmareLeft: 10,
-        nightmareCount: Balance.nightmareAdEvery,
-        // Past the first ten minutes (no ad offers before, 1.4).
-        installMs: appStart
-            .subtract(const Duration(hours: 1))
-            .millisecondsSinceEpoch,
+        // Past the first half hour (no offers before).
+        stats: const Stats(playSeconds: 3600),
       );
       final h = AppHarness(save: g);
       await h.pump(tester);
       await h.tapMap(tester, 'moment_${MomentView.nightmareSeq}');
       await h.settle(tester);
-      expect(find.byKey(const Key('nightmare-ad')), findsOneWidget);
-      expect(await back(tester, h), isFalse);
+      expect(find.byKey(const Key('offer-nightmare')), findsOneWidget);
+      await tester.tap(find.byKey(const Key('offer-no')));
       await h.settle(tester);
-      expect(find.byKey(const Key('nightmare-ad')), findsNothing);
+      expect(find.byKey(const Key('offer-nightmare')), findsNothing);
       expect(h.ads.shown, isEmpty);
     });
   });

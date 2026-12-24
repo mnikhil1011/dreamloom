@@ -544,14 +544,15 @@ abstract final class Unlocks {
       title: 'The Request Board',
       blurb: 'Townsfolk ask for dreams and pay in shards, stars and cards.',
       need: UnlockNeed.earned,
-      amount: 3e7,
+      // Was 3e7: without an ad's bonus it left six quiet minutes.
+      amount: 2.2e7,
     ),
     UnlockDef(
       id: 'library',
       title: 'Stargazing Hill',
       blurb: 'The Observatory researches upgrades over real time.',
       need: UnlockNeed.earned,
-      amount: 6e7,
+      amount: 4.5e7,
       station: StationId.library,
       district: DistrictId.hill,
     ),

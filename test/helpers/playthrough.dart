@@ -1,4 +1,4 @@
-import 'package:dreamloom/app/game_controller.dart';
+import 'package:dreamloom/game/engine/offers.dart';
 import 'package:dreamloom/config/balance.dart';
 import 'package:dreamloom/config/minigames.dart';
 import 'package:dreamloom/config/stations.dart';
@@ -71,9 +71,9 @@ Future<Duration> runPlaythrough(
     }
     // Chase nightmares like a player would.
     if (h.game.nightmareVisible) h.c.tapNightmare();
-    if (h.container.read(gameProvider).nightmareAdOffer) {
-      await h.c.watchNightmareAd();
-    }
+    // Takes the nightmare's bonus, as before; the other offers are extra.
+    final offer = OfferRules.showing(h.game, null, h.c.now);
+    if (offer?.kind == AdPlacement.nightmare) await h.c.takeOffer(offer!);
     switch (shopper) {
       case Shopper.payback:
         // What a player does on the map between purchases (keeper

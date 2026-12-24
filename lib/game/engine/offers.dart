@@ -1,0 +1,406 @@
+import 'dart:math' as math;
+
+import '../../config/balance.dart';
+import '../../config/content.dart';
+import '../../config/islands.dart';
+import '../../config/offers.dart';
+import '../../core/clock.dart';
+import '../model/game_state.dart';
+import '../model/offers_state.dart';
+import 'dunes.dart';
+import 'engine.dart';
+import 'seeded.dart';
+import 'stargarden.dart';
+
+/// The optional rewarded offers: which are open, their limits, and what
+/// they pay. The reward is granted only after the ad was earned (or at
+/// once with Remove ads), by the controller.
+abstract final class OfferRules {
+  static OffersState _today(GameState s, DateTime now) {
+    final today = localDayIndex(now);
+    final o = s.offers;
+    // A clock set back keeps the counts, like the other daily limits.
+    return today <= o.day
+        ? o
+        : o.copyWith(day: today, used: const {}, total: 0);
+  }
+
+  static String key(AdPlacement kind, [String? what]) =>
+      what == null ? kind.name : '${kind.name}:$what';
+
+  /// Nothing is offered in the first half hour of play.
+  static bool settled(GameState s) =>
+      s.tutorialStep >= GameState.tutorialDone &&
+      s.stats.playSeconds >= Offers.quietSeconds;
+
+  /// How often this can still be taken today.
+  static int left(GameState s, DateTime now, AdPlacement kind, [String? what]) {
+    if (!settled(s)) return 0;
+    if (kind == AdPlacement.nightmare) {
+      return math.max(
+        0,
+        Balance.nightmareAdsPerDay - Engine.rollAdDay(s, now).nightmareAdsToday,
+      );
+    }
+    final o = _today(s, now);
+    if (o.total >= Offers.dailyCeiling) return 0;
+    return math.max(
+      0,
+      math.min(
+        Offers.dailyCeiling - o.total,
+        (Offers.perDay[kind] ?? 0) - (o.used[key(kind, what)] ?? 0),
+      ),
+    );
+  }
+
+  static GameState _count(
+    GameState s,
+    DateTime now,
+    AdPlacement kind,
+    String? what, {
+    int by = 1,
+    bool ceiling = true,
+  }) {
+    if (kind == AdPlacement.nightmare) {
+      final rolled = Engine.rollAdDay(s, now);
+      return rolled.copyWith(nightmareAdsToday: rolled.nightmareAdsToday + by);
+    }
+    final o = _today(s, now);
+    final k = key(kind, what);
+    return s.copyWith(
+      offers: o.copyWith(
+        used: Map.unmodifiable({
+          ...o.used,
+          k: math.min(99, (o.used[k] ?? 0) + by),
+        }),
+        total: ceiling ? o.total + 1 : null,
+      ),
+    );
+  }
+
+  // --------------------------------------------------------- open strips
+
+  static GameState _open(GameState s, Offer offer) => s.copyWith(
+    offers: s.offers.copyWith(
+      open: List.unmodifiable([
+        for (final o in s.offers.open)
+          if (o.kind != offer.kind || o.island != offer.island) o,
+        offer,
+      ]),
+    ),
+  );
+
+  static GameState _offer(
+    GameState s,
+    DateTime now,
+    AdPlacement kind,
+    Map<String, double> gift, [
+    IslandId? island,
+  ]) {
+    if (gift.isEmpty || left(s, now, kind, island?.name) <= 0) return s;
+    return _open(
+      s,
+      Offer(
+        kind: kind,
+        island: island,
+        untilMs: now.millisecondsSinceEpoch + Offers.openSeconds[kind]! * 1000,
+        gift: Map.unmodifiable(gift),
+      ),
+    );
+  }
+
+  /// The one offer to show in [place] now (null is the town): never two
+  /// at once.
+  static Offer? showing(GameState s, IslandId? place, DateTime now) {
+    final ms = now.millisecondsSinceEpoch;
+    Offer? best;
+    for (final o in s.offers.open) {
+      if (o.island != place || o.untilMs <= ms) continue;
+      if (left(s, now, o.kind, o.island?.name) <= 0) continue;
+      if (best == null || _rank(o.kind) < _rank(best.kind)) best = o;
+    }
+    return best;
+  }
+
+  static int _rank(AdPlacement kind) => switch (kind) {
+    AdPlacement.dawnBlessing => 0,
+    AdPlacement.dreamVisitor => 1,
+    AdPlacement.nightmare => 2,
+    _ => 3,
+  };
+
+  /// "Not now". A harvest isn't asked about again that day.
+  static GameState decline(GameState s, Offer offer, DateTime now) {
+    final next = _close(s, offer);
+    return offer.kind == AdPlacement.islandHarvest
+        ? _count(next, now, offer.kind, offer.island?.name, ceiling: false)
+        : next;
+  }
+
+  static GameState _close(GameState s, Offer offer) => s.copyWith(
+    offers: s.offers.copyWith(
+      open: List.unmodifiable([
+        for (final o in s.offers.open)
+          if (o.kind != offer.kind ||
+              o.island != offer.island ||
+              o.untilMs != offer.untilMs)
+            o,
+      ]),
+    ),
+  );
+
+  /// Pays [offer] once: the strip may have run out while its ad played,
+  /// the reward is still owed.
+  static GameState take(GameState s, Offer offer, DateTime now) {
+    if (left(s, now, offer.kind, offer.island?.name) <= 0) return s;
+    final next = _count(_close(s, offer), now, offer.kind, offer.island?.name);
+    return give(next, offer.gift, now);
+  }
+
+  /// Grants a gift by reward id.
+  static GameState give(GameState s, Map<String, double> gift, DateTime now) {
+    var next = s;
+    final seed = Seeded.hash(
+      s.offers.visits,
+      s.offers.total,
+      localDayIndex(now),
+    );
+    for (final MapEntry(key: id, value: v) in gift.entries) {
+      final n = v.round();
+      final sea = next.islands.sea;
+      final garden = next.islands.garden;
+      final dunes = next.islands.dunes;
+      next = switch (id) {
+        'moonstones' => next.copyWith(moonstones: next.moonstones + n),
+        'stars' => next.copyWith(stars: next.stars + n),
+        'shards' => Rewards.addShards(next, n),
+        'cards' => Rewards.grant(next, Reward(cards: n), seed),
+        'rare' => Rewards.grant(
+          next,
+          Reward(cards: n, cardRarity: Rarity.rare),
+          seed,
+        ),
+        'minutes' => Engine.addEarnings(next, income(next, v, now)),
+        'glow' => next.copyWith(
+          islands: next.islands.copyWith(
+            sea: sea.copyWith(
+              deepglow: sea.deepglow + v,
+              lifetimeGlow: sea.lifetimeGlow + v,
+            ),
+          ),
+        ),
+        'dust' => next.copyWith(
+          islands: next.islands.copyWith(
+            garden: garden.copyWith(
+              dust: garden.dust + v,
+              lifetimeDust: garden.lifetimeDust + v,
+            ),
+          ),
+        ),
+        'fruit' => next.copyWith(
+          islands: next.islands.copyWith(
+            garden: garden.copyWith(fruit: garden.fruit + n),
+          ),
+        ),
+        'sand' => next.copyWith(
+          islands: next.islands.copyWith(
+            dunes: dunes.copyWith(
+              sand: dunes.sand + v,
+              lifetimeSand: dunes.lifetimeSand + v,
+            ),
+          ),
+        ),
+        _ when id.startsWith('pearl') => next.copyWith(
+          islands: next.islands.copyWith(
+            sea: sea.copyWith(
+              pearls: List.unmodifiable([
+                for (final (g, have) in sea.pearls.indexed)
+                  id == 'pearl$g' ? have + n : have,
+              ]),
+            ),
+          ),
+        ),
+        _ => next,
+      };
+    }
+    return next;
+  }
+
+  /// [minutes] of the town's income.
+  static double income(GameState s, double minutes, DateTime now) =>
+      Engine.rewardIncome(s, now) * minutes * 60;
+
+  // ---------------------------------------------------- what opens them
+
+  /// After a Dawn that paid [gain] moonstones.
+  static GameState afterDawn(GameState s, int gain, DateTime now) =>
+      _offer(s, now, AdPlacement.dawnBlessing, {
+        'moonstones': math
+            .max(1, (gain * Offers.blessingShare).round())
+            .toDouble(),
+      });
+
+  /// After the daily chest: the same again.
+  static GameState afterChest(GameState s, ChestStatus chest, DateTime now) {
+    final cards = Engine.chestCards(chest);
+    return _offer(s, now, AdPlacement.dailyChest, {
+      'stars': chest.stars.toDouble(),
+      if (cards.cards > 0)
+        (cards.cardRarity == Rarity.rare ? 'rare' : 'cards'): cards.cards
+            .toDouble(),
+    });
+  }
+
+  /// After chasing a nightmare off by hand.
+  static GameState afterNightmare(GameState s, DateTime now) => _offer(
+    s,
+    now,
+    AdPlacement.nightmare,
+    {'minutes': Balance.nightmareAdRewardSeconds / 60},
+  );
+
+  /// After a harvest on [island]: what it brought, once more.
+  static GameState afterHarvest(
+    GameState before,
+    GameState after,
+    IslandId island,
+    DateTime now,
+  ) {
+    final gift = harvestOf(before, after, island);
+    return gift.isEmpty
+        ? after
+        : _offer(after, now, AdPlacement.islandHarvest, gift, island);
+  }
+
+  static Map<String, double> harvestOf(
+    GameState before,
+    GameState after,
+    IslandId island,
+  ) {
+    final a = before.islands;
+    final b = after.islands;
+    switch (island) {
+      case IslandId.sleepsea:
+        final gain = [
+          for (var g = 0; g < b.sea.pearls.length; g++)
+            math.max(0, b.sea.pearls[g] - a.sea.pearls[g]),
+        ];
+        if (gain.fold(0, (n, v) => n + v) < Offers.harvestMin) return const {};
+        return {
+          for (final (g, n) in gain.indexed)
+            if (n > 0) 'pearl$g': n.toDouble(),
+        };
+      case IslandId.stargarden:
+        if (b.garden.harvests - a.garden.harvests < Offers.harvestMin) {
+          return const {};
+        }
+        return {
+          'dust': b.garden.lifetimeDust - a.garden.lifetimeDust,
+          if (b.garden.fruit > a.garden.fruit)
+            'fruit': (b.garden.fruit - a.garden.fruit).toDouble(),
+        };
+      case IslandId.dunes:
+        if (b.dunes.loads - a.dunes.loads < 2) return const {};
+        return {'sand': b.dunes.lifetimeSand - a.dunes.lifetimeSand};
+    }
+  }
+
+  // ------------------------------------------------------------ visitor
+
+  static double _visitGap(GameState s) {
+    final roll = Seeded.unit(s.installMs & 0x7FFFFFFF, s.offers.visits, 31);
+    return 60 *
+        (Offers.visitorMinMinutes +
+            roll * (Offers.visitorMaxMinutes - Offers.visitorMinMinutes));
+  }
+
+  /// Drops what has run out and sends the next visitor.
+  static GameState tick(GameState s, DateTime now) {
+    final ms = now.millisecondsSinceEpoch;
+    var next = s;
+    if (s.offers.open.any((o) => o.untilMs <= ms)) {
+      next = s.copyWith(
+        offers: s.offers.copyWith(
+          open: List.unmodifiable(s.offers.open.where((o) => o.untilMs > ms)),
+        ),
+      );
+    }
+    if (!settled(next)) return next;
+    final play = next.stats.playSeconds;
+    final o = next.offers;
+    if (o.nextVisit == 0) {
+      return next.copyWith(
+        offers: o.copyWith(nextVisit: play + _visitGap(next)),
+      );
+    }
+    // Only in the town, and never while something else is offered there.
+    if (play < o.nextVisit ||
+        next.islands.place != null ||
+        showing(next, null, now) != null ||
+        left(next, now, AdPlacement.dreamVisitor) <= 0) {
+      return next;
+    }
+    final gift = Offers.visitorGifts[o.visits % Offers.visitorGifts.length];
+    next = _offer(next, now, AdPlacement.dreamVisitor, gift);
+    next = next.copyWith(
+      offers: next.offers.copyWith(visits: next.offers.visits + 1),
+    );
+    return next.copyWith(
+      offers: next.offers.copyWith(nextVisit: play + _visitGap(next)),
+    );
+  }
+
+  // ------------------------------------------------- buttons, not strips
+
+  /// Whether half an hour less would bring something sooner on [island].
+  static bool speedHelps(GameState s, IslandId island, DateTime now) {
+    final ms = now.millisecondsSinceEpoch;
+    final g = s.islands.garden;
+    return switch (island) {
+      IslandId.sleepsea => s.islands.sea.trips.any(
+        (t) => t != null && t.endMs > ms,
+      ),
+      IslandId.stargarden =>
+        (g.run?.endMs ?? 0) > ms ||
+            g.crosses.any((c) => c != null && c.endMs > ms) ||
+            [
+              for (var i = 0; i < g.plots.length; i++)
+                GardenRules.left(g, i, now) > Duration.zero,
+            ].any((v) => v),
+      IslandId.dunes => s.islands.dunes.caravans.any(
+        (c) => c.out && c.endMs > ms,
+      ),
+    };
+  }
+
+  static bool canSpeedUp(GameState s, IslandId island, DateTime now) =>
+      s.islands.visited.contains(island) &&
+      left(s, now, AdPlacement.islandSpeed, island.name) > 0 &&
+      speedHelps(s, island, now);
+
+  static GameState speedUp(GameState s, IslandId island, DateTime now) {
+    if (left(s, now, AdPlacement.islandSpeed, island.name) <= 0) return s;
+    return DunesRules.passTime(
+      _count(s, now, AdPlacement.islandSpeed, island.name),
+      island,
+      Offers.speedMinutes * 60000,
+      now,
+    );
+  }
+
+  /// One more play of a limited minigame with none left.
+  static bool canAddPlay(GameState s, String id, DateTime now) =>
+      left(s, now, AdPlacement.minigamePlay, id) > 0 &&
+      s.minigame(id).built &&
+      MinigameRules.playsLeft(s, id, now) == 0 &&
+      !MinigameRules.inProgress(s, id, now);
+
+  static GameState addPlay(GameState s, String id, DateTime now) {
+    if (left(s, now, AdPlacement.minigamePlay, id) <= 0) return s;
+    return MinigameRules.addPlay(
+      _count(s, now, AdPlacement.minigamePlay, id),
+      id,
+      now,
+    );
+  }
+}

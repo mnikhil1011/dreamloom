@@ -56,7 +56,19 @@ class LoomDef {
 }
 
 /// What a daily-limited ad reward gives.
-enum AdPlacement { welcomeBack, boost, freeStars, nightmare }
+enum AdPlacement {
+  welcomeBack,
+  boost,
+  freeStars,
+  nightmare,
+  // 1.6 launch (see offers.dart).
+  dawnBlessing,
+  dailyChest,
+  minigamePlay,
+  islandSpeed,
+  islandHarvest,
+  dreamVisitor,
+}
 
 /// Kinds of achievement goals; the engine knows how to measure each.
 enum AchievementKind {
@@ -344,7 +356,6 @@ abstract final class Balance {
   static const double nightmareRewardSeconds = 30;
 
   /// Every Nth nightmare offers a rewarded ad instead of a plain bonus.
-  static const int nightmareAdEvery = 5;
   static const double nightmareAdRewardSeconds = 600;
   static const int nightmareAdsPerDay = 3;
 

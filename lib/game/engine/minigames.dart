@@ -120,6 +120,21 @@ abstract final class MinigameRules {
     return next;
   }
 
+  /// One extra play of a limited game (an offer's reward). It comes on top
+  /// of the recharge, which goes on as it was.
+  static GameState addPlay(GameState s, String id, DateTime now) {
+    final def = Minigames.byId[id];
+    if (def == null || !def.limited || !s.minigame(id).built) return s;
+    final next = refresh(s, def, now);
+    final st = next.minigame(id);
+    return next.copyWith(
+      minigames: Map.unmodifiable({
+        ...next.minigames,
+        id: st.copyWith(plays: st.plays + 1),
+      }),
+    );
+  }
+
   /// Plays left now (null: unlimited).
   static int? playsLeft(GameState s, String id, DateTime now) {
     final def = Minigames.byId[id];

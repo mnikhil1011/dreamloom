@@ -29,6 +29,31 @@ abstract final class AdUnitIds {
     defaultValue: _test,
   );
 
+  static const dawnBlessing = String.fromEnvironment(
+    'AD_UNIT_DAWN_BLESSING',
+    defaultValue: _test,
+  );
+  static const dailyChest = String.fromEnvironment(
+    'AD_UNIT_DAILY_CHEST',
+    defaultValue: _test,
+  );
+  static const minigamePlay = String.fromEnvironment(
+    'AD_UNIT_MINIGAME_PLAY',
+    defaultValue: _test,
+  );
+  static const islandSpeed = String.fromEnvironment(
+    'AD_UNIT_ISLAND_SPEED',
+    defaultValue: _test,
+  );
+  static const islandHarvest = String.fromEnvironment(
+    'AD_UNIT_ISLAND_HARVEST',
+    defaultValue: _test,
+  );
+  static const dreamVisitor = String.fromEnvironment(
+    'AD_UNIT_DREAM_VISITOR',
+    defaultValue: _test,
+  );
+
   /// Debug and profile builds always use the test unit, whatever was
   /// passed in, so live ads only ever appear in release builds.
   static String forPlacement(AdPlacement p, {bool release = kReleaseMode}) =>
@@ -39,10 +64,16 @@ abstract final class AdUnitIds {
     AdPlacement.boost => boost,
     AdPlacement.freeStars => freeStars,
     AdPlacement.nightmare => nightmare,
+    AdPlacement.dawnBlessing => dawnBlessing,
+    AdPlacement.dailyChest => dailyChest,
+    AdPlacement.minigamePlay => minigamePlay,
+    AdPlacement.islandSpeed => islandSpeed,
+    AdPlacement.islandHarvest => islandHarvest,
+    AdPlacement.dreamVisitor => dreamVisitor,
   };
 
   static bool get usingTestIds =>
-      [welcomeBack, boost, freeStars, nightmare].every((id) => id == _test);
+      AdPlacement.values.every((p) => _configured(p) == _test);
 }
 
 /// AdMob rewarded ads. One ad is kept loaded per placement and the next
@@ -81,9 +112,15 @@ class AdMobAds implements AdsService {
     if (_started) return;
     _started = true;
     await gma.MobileAds.instance.initialize();
-    for (final p in AdPlacement.values) {
-      _load(p);
-    }
+    // The two everyone meets first; the others load when their button or
+    // strip appears, so a start never opens ten videos at once.
+    _load(AdPlacement.welcomeBack);
+    _load(AdPlacement.boost);
+  }
+
+  @override
+  void warm(AdPlacement placement) {
+    if (_started && !_ready.containsKey(placement)) unawaited(_load(placement));
   }
 
   @override

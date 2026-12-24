@@ -946,23 +946,12 @@ abstract final class DunesRules {
 
   static bool canFlip(GameState g) => open(g) && of(g).bank >= Dunes.flipMin;
 
-  /// Turns the glass over: all the saved time passes at once in [place]
-  /// (null is the town), and nowhere else.
-  static FlipResult flip(GameState g, IslandId? place, DateTime now) {
-    if (!canFlip(g)) return FlipResult(g, 0);
-    if (place != null && !g.islands.visited.contains(place)) {
-      return FlipResult(g, 0);
-    }
-    final minutes = of(g).bank.floor();
-    final ms = minutes * 60000;
-    var light = 0.0;
-    var next = g;
+  /// Lets [ms] pass at once on [place], and nowhere else.
+  static GameState passTime(GameState g, IslandId place, int ms, DateTime now) {
     switch (place) {
-      case null:
-        light = Economy.potentialIncome(g, boosted: false) * minutes * 60;
       case IslandId.sleepsea:
         final s = SeaRules.of(SeaRules.advance(g, now));
-        next = SeaRules.advance(
+        return SeaRules.advance(
           g.copyWith(
             islands: g.islands.copyWith(
               sea: s.copyWith(
@@ -977,7 +966,7 @@ abstract final class DunesRules {
         );
       case IslandId.stargarden:
         final s = GardenRules.of(GardenRules.advance(g, now));
-        next = GardenRules.advance(
+        return GardenRules.advance(
           g.copyWith(
             islands: g.islands.copyWith(
               garden: s.copyWith(
@@ -1011,7 +1000,7 @@ abstract final class DunesRules {
         );
       case IslandId.dunes:
         final s = of(advance(g, now));
-        next = advance(
+        return advance(
           _with(
             g,
             s.copyWith(
@@ -1028,6 +1017,21 @@ abstract final class DunesRules {
           now,
         );
     }
+  }
+
+  /// Turns the glass over: all the saved time passes at once in [place]
+  /// (null is the town), and nowhere else.
+  static FlipResult flip(GameState g, IslandId? place, DateTime now) {
+    if (!canFlip(g)) return FlipResult(g, 0);
+    if (place != null && !g.islands.visited.contains(place)) {
+      return FlipResult(g, 0);
+    }
+    final minutes = of(g).bank.floor();
+    final ms = minutes * 60000;
+    final light = place == null
+        ? Economy.potentialIncome(g, boosted: false) * minutes * 60
+        : 0.0;
+    final next = place == null ? g : passTime(g, place, ms, now);
     final s = of(next);
     return FlipResult(
       _with(next, s.copyWith(bank: s.bank - minutes, flips: s.flips + 1)),

@@ -147,7 +147,8 @@ void main() {
     expect(h.game.nightmareVisible, isFalse);
     // Level 10 is the loom's first new look (x2), so the prize doubles.
     expect(h.game.dreamlight, closeTo(600, 0.01));
-    expect(find.textContaining('Nightmare chased away'), findsOneWidget);
+    // The prize floats off it; a message would cover the offer's buttons.
+    expect(find.textContaining('Nightmare chased'), findsNothing);
   });
 
   testWidgets('Dawn needs confirmation', (tester) async {

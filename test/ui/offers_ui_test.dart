@@ -1,0 +1,137 @@
+// The optional offers on screen (pictures with CAPTURE_SCREENSHOTS=1).
+import 'dart:io';
+
+import 'package:dreamloom/config/balance.dart';
+import 'package:dreamloom/config/islands.dart';
+import 'package:dreamloom/config/offers.dart';
+import 'package:dreamloom/game/engine/offers.dart';
+import 'package:dreamloom/game/model/game_state.dart';
+import 'package:dreamloom/game/model/offers_state.dart';
+import 'package:dreamloom/ui/islands/island_art.dart';
+import 'package:dreamloom/ui/widgets/offer_strip.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
+
+import '../helpers/app_harness.dart';
+import '../islands/sea_test_utils.dart';
+import '../world/world_test_utils.dart';
+
+final _until = appStart.add(const Duration(seconds: 60)).millisecondsSinceEpoch;
+
+GameState _with(
+  GameState g,
+  AdPlacement kind,
+  Map<String, double> gift, [
+  IslandId? island,
+]) => g.copyWith(
+  stats: g.stats.copyWith(playSeconds: 7200),
+  offers: OffersState(
+    nextVisit: 1e9,
+    open: [Offer(kind: kind, island: island, untilMs: _until, gift: gift)],
+  ),
+);
+
+void main() {
+  Future<void> shot(WidgetTester tester, String name) async {
+    for (var i = 0; i < 3; i++) {
+      await settleReal(tester, ms: 250);
+      await tester.pump(const Duration(milliseconds: 30));
+    }
+    await capture(tester, const Key('screen'), name);
+  }
+
+  final town = {
+    AdPlacement.dreamVisitor: Offers.visitorGifts[0],
+    AdPlacement.dawnBlessing: const {'moonstones': 12.0},
+    AdPlacement.dailyChest: const {'stars': 20.0, 'rare': 1.0},
+    AdPlacement.nightmare: const {'minutes': 10.0},
+  };
+
+  for (final MapEntry(key: kind, value: gift) in town.entries) {
+    testWidgets('${kind.name} in the town', (tester) async {
+      await tester.runAsync(loadFonts);
+      final h = AppHarness(save: _with(quietGame(), kind, gift));
+      await h.pump(tester, width: 360, height: 760);
+      expect(find.byKey(Key('offer-${kind.name}')), findsOneWidget);
+      await shot(tester, 'offer_${kind.name}');
+      final no = tester.getSize(find.byKey(const Key('offer-no')));
+      final yes = tester.getSize(find.byKey(const Key('offer-yes')));
+      expect(no, yes, reason: 'Not now is as big as Watch');
+      await h.tap(tester, 'offer-yes');
+      await h.settle(tester);
+      expect(h.ads.shown, [kind]);
+      expect(find.byKey(Key('offer-${kind.name}')), findsNothing);
+      expect(h.analytics.named('offer_seen'), hasLength(1));
+      expect(h.analytics.named('offer_taken'), hasLength(1));
+      expect(tester.takeException(), isNull);
+    });
+  }
+
+  testWidgets('Not now closes it without an ad', (tester) async {
+    final h = AppHarness(
+      save: _with(quietGame(), AdPlacement.dreamVisitor, const {'shards': 2}),
+    );
+    await h.pump(tester, width: 320, height: 568, textScale: 2);
+    expect(tester.takeException(), isNull);
+    final shards = h.game.shards;
+    await h.tap(tester, 'offer-no');
+    await h.settle(tester);
+    expect(find.byType(OfferButtons), findsNothing);
+    expect(h.ads.shown, isEmpty);
+    expect(h.game.shards, shards);
+  });
+
+  testWidgets('with Remove ads the gift comes at once', (tester) async {
+    final h = AppHarness(
+      save: _with(
+        quietGame().copyWith(removeAds: true),
+        AdPlacement.dreamVisitor,
+        const {'shards': 2},
+      ),
+    );
+    await h.pump(tester);
+    expect(find.text('Take it'), findsOneWidget);
+    final shards = h.game.shards;
+    await h.tap(tester, 'offer-yes');
+    await h.settle(tester);
+    expect(h.ads.shown, isEmpty);
+    expect(h.game.shards, shards + 2);
+  });
+
+  testWidgets('on an island: the harvest again, and 30 minutes less', (
+    tester,
+  ) async {
+    await tester.runAsync(loadFonts);
+    final h = AppHarness(
+      save: _with(atSea(seaMid), AdPlacement.islandHarvest, const {
+        'pearl0': 3,
+        'pearl1': 2,
+      }, IslandId.sleepsea),
+      asIs: true,
+    );
+    await h.pump(tester, width: 360, height: 760);
+    expect(find.byKey(const Key('offer-islandHarvest')), findsOneWidget);
+    await shot(tester, 'offer_sea');
+    await h.tap(tester, 'offer-yes');
+    await h.settle(tester, frames: 20);
+    if (OfferRules.speedHelps(h.game, IslandId.sleepsea, h.c.now)) {
+      await h.tap(tester, 'speed-sleepsea');
+      await h.settle(tester, frames: 15);
+      await shot(tester, 'offer_speed');
+      await h.tap(tester, 'ask-yes');
+      await h.settle(tester, frames: 15);
+      expect(h.ads.shown.last, AdPlacement.islandSpeed);
+    }
+    expect(tester.takeException(), isNull);
+  });
+
+  test('every offer has a picture', () {
+    for (final k in AdPlacement.values) {
+      for (final i in [null, ...IslandId.values]) {
+        final o = Offer(kind: k, island: i, untilMs: 1, gift: const {});
+        final file = IslandPic.asset(OfferText.picture(o));
+        expect(File(file).existsSync(), isTrue, reason: file);
+      }
+    }
+  });
+}

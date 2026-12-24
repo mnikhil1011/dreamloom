@@ -7,6 +7,7 @@ import '../../config/test_tools.dart';
 import '../../config/towns.dart';
 import 'content_state.dart';
 import 'islands_state.dart';
+import 'offers_state.dart';
 import 'extras_state.dart';
 import 'station_state.dart';
 
@@ -866,6 +867,7 @@ class GameState {
     Map<String, MinigameState>? minigames,
     this.companions = const CompanionsState(),
     this.islands = const IslandsState(),
+    this.offers = const OffersState(),
     this.testSkipDays = 0,
   }) : minigames = minigames ?? const {},
        stations = stations ?? _emptyStations,
@@ -1042,6 +1044,9 @@ class GameState {
   /// The islands beyond the town (1.6); Dawn leaves them alone.
   final IslandsState islands;
 
+  /// Optional rewards for an ad: today's counts and what is open now.
+  final OffersState offers;
+
   /// Days a tester skipped ahead (TestTools); always 0 in the store build.
   final int testSkipDays;
 
@@ -1121,6 +1126,7 @@ class GameState {
     Map<String, MinigameState>? minigames,
     CompanionsState? companions,
     IslandsState? islands,
+    OffersState? offers,
     int? testSkipDays,
   }) => GameState(
     schemaVersion: schemaVersion ?? this.schemaVersion,
@@ -1185,6 +1191,7 @@ class GameState {
     minigames: minigames ?? this.minigames,
     companions: companions ?? this.companions,
     islands: islands ?? this.islands,
+    offers: offers ?? this.offers,
     testSkipDays: testSkipDays ?? this.testSkipDays,
   );
 
@@ -1266,6 +1273,7 @@ class GameState {
     'minigames': {for (final e in minigames.entries) e.key: e.value.toJson()},
     'companions': companions.toJson(),
     'islands': islands.toJson(),
+    'offers': offers.toJson(),
     if (testSkipDays > 0) 'testSkipDays': testSkipDays,
   };
 
@@ -1385,6 +1393,7 @@ class GameState {
       minigames: readMinigames(json['minigames']),
       companions: CompanionsState.fromJson(sub('companions')),
       islands: IslandsState.fromJson(sub('islands')),
+      offers: OffersState.fromJson(sub('offers')),
       testSkipDays: TestTools.enabled
           ? readIntIn(json['testSkipDays'], 0, TestTools.maxSkipDays)
           : 0,

@@ -1,4 +1,3 @@
-import 'package:dreamloom/config/balance.dart';
 import 'package:dreamloom/config/collections.dart';
 import 'package:dreamloom/config/content.dart';
 import 'package:dreamloom/config/towns.dart';
@@ -233,19 +232,16 @@ void main() {
   testWidgets('nightmare bonus pop-up at 2x on a small phone', (tester) async {
     final g = huge().copyWith(
       nightmareLeft: 10,
-      nightmareCount: Balance.nightmareAdEvery,
-      // Past the first ten minutes (no ad offers before, 1.4).
-      installMs: appStart
-          .subtract(const Duration(hours: 1))
-          .millisecondsSinceEpoch,
+      // Past the first half hour (no offers before).
+      stats: const Stats(playSeconds: 3600),
     );
     final h = AppHarness(save: g);
     await h.pump(tester, width: 320, height: 568, textScale: 2);
     await h.tapMap(tester, 'moment_${MomentView.nightmareSeq}');
     await h.settle(tester);
-    expect(find.byKey(const Key('nightmare-ad')), findsOneWidget);
+    expect(find.byKey(const Key('offer-nightmare')), findsOneWidget);
     expect(tester.takeException(), isNull);
-    expect(find.byKey(const Key('nightmare-ad-watch')).hitTestable(), findsOne);
+    expect(find.byKey(const Key('offer-yes')).hitTestable(), findsOne);
   });
 
   testWidgets('a new player at 2x on a small phone', (tester) async {

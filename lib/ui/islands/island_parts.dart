@@ -14,6 +14,7 @@ import '../widgets/bubble.dart';
 import '../widgets/common.dart';
 import '../widgets/content_widgets.dart';
 import '../widgets/fly.dart';
+import '../widgets/offer_strip.dart';
 import '../widgets/pulse.dart';
 import '../widgets/tiles.dart';
 import '../widgets/txt.dart';
@@ -489,9 +490,14 @@ class IslandFrame extends StatelessWidget {
             // The keeper's story line floats over the scene.
             Expanded(
               child: ReadableWidth(
-                child: Align(
-                  alignment: Alignment.topLeft,
-                  child: KeeperLine(id),
+                child: Stack(
+                  children: [
+                    Align(alignment: Alignment.topLeft, child: KeeperLine(id)),
+                    Align(
+                      alignment: Alignment.bottomRight,
+                      child: SpeedButton(id),
+                    ),
+                  ],
                 ),
               ),
             ),
@@ -503,7 +509,10 @@ class IslandFrame extends StatelessWidget {
                   padding: const EdgeInsets.fromLTRB(8, 0, 8, 8),
                   child: Column(
                     mainAxisSize: MainAxisSize.min,
-                    children: bottom,
+                    children: [
+                      OfferStrip(place: id),
+                      ...bottom,
+                    ],
                   ),
                 ),
               ),

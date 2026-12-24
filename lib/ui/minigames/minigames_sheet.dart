@@ -5,10 +5,13 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../app/game_controller.dart';
 import '../../app/theme.dart';
+import '../../config/balance.dart';
 import '../../config/minigames.dart';
 import '../../config/stations.dart';
 import '../../core/number_format.dart';
 import '../../game/engine/engine.dart';
+import '../../game/engine/offers.dart';
+import '../widgets/offer_strip.dart';
 import '../../game/model/game_state.dart';
 import '../guide/luma_bubble.dart';
 import '../guide/luma_lessons.dart' show LumaMood;
@@ -252,6 +255,31 @@ class _GameCardState extends ConsumerState<_GameCard> {
                 style: baloo(14, weight: 700),
               ),
             ),
+          ),
+        );
+      }
+      if (OfferRules.canAddPlay(g, id, now)) {
+        actions.add(
+          OutlinedButton.icon(
+            key: Key('mg-extra-$id'),
+            onPressed: () async {
+              c.warmAd(AdPlacement.minigamePlay);
+              final yes = await askOffer(
+                context,
+                kind: AdPlacement.minigamePlay,
+                picture: 'menu_games',
+                title: 'One more play',
+                text: tr('+1 play of {0} today.', [tr(def.name)]),
+              );
+              if (yes) await c.extraPlay(id);
+            },
+            style: OutlinedButton.styleFrom(
+              foregroundColor: Palette.text,
+              minimumSize: const Size(48, 48),
+              side: const BorderSide(color: Palette.moonGold),
+            ),
+            icon: const Icon(Icons.play_circle_fill_rounded, size: 20),
+            label: Txt('+1 play', style: baloo(14, weight: 700)),
           ),
         );
       }

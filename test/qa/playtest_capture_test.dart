@@ -140,6 +140,7 @@ void main() {
       prev = e.value.$1;
     }
     log.add('longest gap with nothing new in the first 30 min: ${t(gap)}');
+    File('qa-playtest-log.txt').writeAsStringSync('${log.join('\n')}\n');
     expect(seen.containsKey('first Dawn'), isTrue);
     // Finding 32: the first loom helper came at 11:14 and the longest
     // quiet stretch was 6:30 (targets about 2:30, and 5:00 or less).
@@ -152,7 +153,6 @@ void main() {
       lessThanOrEqualTo(const Duration(minutes: 4)),
     );
     expect(gap, lessThanOrEqualTo(const Duration(minutes: 5)));
-    File('qa-playtest-log.txt').writeAsStringSync('${log.join('\n')}\n');
     // ignore: avoid_print
     print(log.join('\n'));
   }, timeout: const Timeout(Duration(minutes: 10)));

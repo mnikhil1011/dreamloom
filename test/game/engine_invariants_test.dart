@@ -1,5 +1,6 @@
 import 'dart:math' as math;
 
+import 'package:dreamloom/game/engine/offers.dart';
 import 'package:dreamloom/config/balance.dart';
 import 'package:dreamloom/core/clock.dart';
 import 'package:dreamloom/game/engine/economy.dart';
@@ -101,7 +102,9 @@ void main() {
           case 10:
             name = 'nightmare';
             g = Engine.tapNightmare(g, now).state;
-            g = Engine.grantNightmareAd(g, now);
+            for (final o in g.offers.open.toList()) {
+              g = OfferRules.take(g, o, now);
+            }
           case 11:
             name = 'boost/warp';
             g = Engine.buyBoostWithStars(g, now);

@@ -21,6 +21,9 @@ abstract interface class AdsService {
 
   bool get isReady;
 
+  /// Loads an ad for [placement] ahead of time: its offer just appeared.
+  void warm(AdPlacement placement);
+
   /// Shows a rewarded ad, waiting up to [timeout] for one to load.
   Future<AdOutcome> showRewarded(
     AdPlacement placement, {
@@ -38,6 +41,11 @@ class FakeAds implements AdsService {
 
   @override
   Future<void> init() async => initialised = true;
+
+  final warmed = <AdPlacement>[];
+
+  @override
+  void warm(AdPlacement placement) => warmed.add(placement);
 
   @override
   bool get isReady => outcome != AdOutcome.unavailable;

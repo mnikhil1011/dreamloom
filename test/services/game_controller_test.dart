@@ -1,6 +1,7 @@
 import 'dart:async';
 import 'dart:io';
 
+import 'package:dreamloom/game/engine/offers.dart';
 import 'package:dreamloom/app/game_controller.dart';
 import 'package:dreamloom/config/balance.dart';
 import 'package:dreamloom/config/collections.dart';
@@ -116,6 +117,9 @@ class SlowAds implements AdsService {
 
   @override
   Future<void> init() async {}
+
+  @override
+  void warm(AdPlacement placement) {}
 
   @override
   bool get isReady => true;
@@ -612,13 +616,10 @@ void main() {
       h.dispose();
     });
 
-    test('nightmare tap, every 5th offers an ad', () async {
+    test('a chased nightmare offers its bonus on a strip', () async {
       final g = readyGame(start).copyWith(
-        installMs: start
-            .subtract(const Duration(hours: 1))
-            .millisecondsSinceEpoch,
+        stats: const Stats(playSeconds: 3600),
         nightmareLeft: 10,
-        nightmareCount: 5,
         looms: [
           const LoomState(level: 1, hasHelper: true),
           for (var i = 1; i < 8; i++) const LoomState(),
@@ -627,10 +628,11 @@ void main() {
       final h = Harness(save: g);
       await h.start();
       h.c.tapNightmare();
-      expect(h.model.nightmareAdOffer, isTrue);
+      final offer = OfferRules.showing(h.game, null, h.now)!;
+      expect(offer.kind, AdPlacement.nightmare);
       expect(h.model.lastNightmareReward, 30);
-      await h.c.watchNightmareAd();
-      expect(h.model.nightmareAdOffer, isFalse);
+      expect(await h.c.takeOffer(offer), isTrue);
+      expect(OfferRules.showing(h.game, null, h.now), isNull);
       expect(h.game.dreamlight, closeTo(30 + 600, 0.01));
       h.dispose();
     });

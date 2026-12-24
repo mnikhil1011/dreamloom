@@ -27,6 +27,7 @@ import 'moments.dart';
 import 'moon_tree.dart';
 import 'morning_murmur.dart';
 import 'perks.dart';
+import 'offers.dart';
 import 'pipeline.dart';
 import 'rare_dreams.dart';
 import 'rewards.dart';
@@ -245,6 +246,7 @@ abstract final class Engine {
     next = EventRules.tick(next, dt, now);
     next = GardenRules.advance(SeaRules.tick(next, now), now);
     next = DunesRules.advance(DunesRules.play(next, dt), now);
+    next = OfferRules.tick(next, now);
     return _checkTutorial(next, now);
   }
 
@@ -603,7 +605,11 @@ abstract final class Engine {
     final boost = Perks.value(next, PerkEffect.startBoostMinutes);
     if (boost > 0) next = addBoost(next, now, boost / 60);
     final nightStart = s.lastDawnMs > 0 ? s.lastDawnMs : s.installMs;
-    return SeaRules.dawnTide(next, (nowMs - nightStart) / 1000, now);
+    return OfferRules.afterDawn(
+      SeaRules.dawnTide(next, (nowMs - nightStart) / 1000, now),
+      Economy.dawnGain(s),
+      now,
+    );
   }
 
   static List<int> _bumped(List<int> list, int i) => List.unmodifiable([
@@ -946,9 +952,6 @@ abstract final class Engine {
 
   // ------------------------------------------------------------ nightmares
 
-  /// No ad is offered this soon after install.
-  static const int noAdsFirstMs = 10 * 60 * 1000;
-
   static NightmareResult tapNightmare(GameState s, DateTime now) {
     if (!s.nightmareVisible) return NightmareResult(s, 0, offerAd: false);
     final reward =
@@ -960,26 +963,14 @@ abstract final class Engine {
       stats: s.stats.copyWith(nightmaresChased: s.stats.nightmaresChased + 1),
     );
     next = DreamJarRules.addPoints(next, DreamJar.pointsPerNightmare);
-    next = rollAdDay(next, now);
-    // No ad offers in the tutorial or the first ten minutes (1.4).
-    final settled =
-        s.tutorialStep >= GameState.tutorialDone &&
-        now.millisecondsSinceEpoch - s.installMs >= noAdsFirstMs;
-    final offer =
-        settled &&
-        s.nightmareCount % Balance.nightmareAdEvery == 0 &&
-        next.nightmareAdsToday < Balance.nightmareAdsPerDay;
-    return NightmareResult(next, reward, offerAd: offer);
-  }
-
-  static double nightmareAdReward(GameState s, DateTime now) =>
-      rewardIncome(s, now) * Balance.nightmareAdRewardSeconds;
-
-  static GameState grantNightmareAd(GameState s, DateTime now) {
-    var next = rollAdDay(s, now);
-    if (next.nightmareAdsToday >= Balance.nightmareAdsPerDay) return s;
-    next = addEarnings(next, nightmareAdReward(s, now));
-    return next.copyWith(nightmareAdsToday: next.nightmareAdsToday + 1);
+    // The bonus is offered on a strip, on the nightmare just chased.
+    next = OfferRules.afterNightmare(next, now);
+    return NightmareResult(
+      next,
+      reward,
+      offerAd:
+          OfferRules.showing(next, null, now)?.kind == AdPlacement.nightmare,
+    );
   }
 
   // ------------------------------------------------------- ad day limits
@@ -1053,7 +1044,11 @@ abstract final class Engine {
         bestChestRun: math.max(s.stats.bestChestRun, run),
       ),
     );
-    return Rewards.grant(next, chestCards(status), Seeded.hash(today, 55));
+    return OfferRules.afterChest(
+      Rewards.grant(next, chestCards(status), Seeded.hash(today, 55)),
+      status,
+      now,
+    );
   }
 
   /// The helper cards in a chest: one, rare on the seventh day.

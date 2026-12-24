@@ -1,4 +1,3 @@
-import 'package:dreamloom/config/balance.dart';
 import 'package:dreamloom/game/engine/engine.dart';
 import 'package:dreamloom/game/model/game_state.dart';
 import 'package:flutter/widgets.dart';
@@ -120,17 +119,14 @@ void main() {
   testWidgets('nightmare bonus pop-up fits at 360 dp and 1.5x', (tester) async {
     final g = quietGame().copyWith(
       nightmareLeft: 10,
-      nightmareCount: Balance.nightmareAdEvery,
-      // Past the first ten minutes (no ad offers before, 1.4).
-      installMs: appStart
-          .subtract(const Duration(hours: 1))
-          .millisecondsSinceEpoch,
+      // Past the first half hour (no offers before).
+      stats: const Stats(playSeconds: 3600),
     );
     final h = AppHarness(save: g);
     await h.pump(tester, width: 360, textScale: 1.5);
     await h.tapMap(tester, 'moment_${MomentView.nightmareSeq}');
     await h.settle(tester);
-    expect(find.byKey(const Key('nightmare-ad')), findsOneWidget);
+    expect(find.byKey(const Key('offer-nightmare')), findsOneWidget);
     expect(tester.takeException(), isNull);
   });
 }

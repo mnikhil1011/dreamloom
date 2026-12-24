@@ -18,6 +18,7 @@ import 'star_flights.dart';
 import '../home/home_controller.dart';
 import 'content_widgets.dart';
 import '../../ui/widgets/txt.dart';
+import 'offer_strip.dart';
 
 /// Layers drawn over the town (never inside it): the lucid bubble, the
 /// lucid chip, Harbour's tide gauge and the reveal pop-ups. On the other
@@ -70,6 +71,20 @@ class HomeOverlay extends ConsumerWidget {
               listenable: home,
               builder: (_, _) => home.selected == null
                   ? const TideGauge()
+                  : const SizedBox.shrink(),
+            ),
+          ),
+        // What can be taken for an ad, just above the dock; never over an
+        // open station card.
+        if (town)
+          Positioned(
+            left: 8,
+            right: 8,
+            bottom: 4 + dock,
+            child: ListenableBuilder(
+              listenable: home,
+              builder: (_, _) => home.selected == null
+                  ? const OfferStrip()
                   : const SizedBox.shrink(),
             ),
           ),

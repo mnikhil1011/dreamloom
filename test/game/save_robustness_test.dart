@@ -15,6 +15,7 @@ import 'package:dreamloom/game/engine/dunes.dart';
 import 'package:dreamloom/game/engine/stargarden.dart';
 import 'package:dreamloom/game/model/dunes_state.dart';
 import 'package:dreamloom/game/model/garden_state.dart';
+import 'package:dreamloom/game/model/offers_state.dart';
 import 'package:dreamloom/game/model/islands_state.dart';
 import 'package:dreamloom/services/save_service.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -92,6 +93,21 @@ GameState _rich() => gameWithLooms(level: 40, helpers: true).copyWith(
     'nightmare_run': MinigameState(level: 2, plays: 1, rechargeMs: 5),
     'bottle': MinigameState(level: 1, startedMs: 3, best: 4),
   },
+  offers: const OffersState(
+    day: 20000,
+    used: {'dailyChest': 1, 'islandSpeed:dunes': 2},
+    total: 3,
+    nextVisit: 5400,
+    visits: 2,
+    open: [
+      Offer(
+        kind: AdPlacement.islandHarvest,
+        island: IslandId.sleepsea,
+        untilMs: 1700000000000,
+        gift: {'pearl0': 3, 'pearl2': 1},
+      ),
+    ],
+  ),
   islands: const IslandsState(
     boatRepaired: true,
     bottleRead: true,

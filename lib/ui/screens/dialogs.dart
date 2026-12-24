@@ -388,51 +388,6 @@ class NudgeDialog extends ConsumerWidget {
   }
 }
 
-/// Offered on every 5th nightmare.
-class NightmareAdDialog extends ConsumerWidget {
-  const NightmareAdDialog({super.key, required this.now});
-
-  final DateTime now;
-
-  @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final g = ref.watch(gameProvider.select((m) => m.game!));
-    final c = ref.read(gameProvider.notifier);
-    return GameDialog(
-      key: const Key('nightmare-ad'),
-      title: 'A big nightmare!',
-      onClose: c.dismissNightmareAd,
-      centreActions: true,
-      content: Column(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          const GameIcon('nightmare', size: 64),
-          const SizedBox(height: 8),
-          Txt(
-            tr('Chase it all the way off for {0} minutes of income: {1}', [
-              (Balance.nightmareAdRewardSeconds / 60).round(),
-              Economy.format(Engine.nightmareAdReward(g, now), g),
-            ]),
-            textAlign: TextAlign.center,
-            style: baloo(14),
-          ),
-        ],
-      ),
-      actions: [
-        TextButton(
-          onPressed: c.dismissNightmareAd,
-          child: const Txt('No thanks'),
-        ),
-        FilledButton(
-          key: const Key('nightmare-ad-watch'),
-          onPressed: c.watchNightmareAd,
-          child: Txt(g.removeAds ? 'Claim' : 'Watch ad'),
-        ),
-      ],
-    );
-  }
-}
-
 /// Delete save needs the word DELETE typed in.
 Future<void> confirmDeleteSave(BuildContext context, WidgetRef ref) async {
   final ok = await showGameDialog<bool>(

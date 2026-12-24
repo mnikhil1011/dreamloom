@@ -1,3 +1,4 @@
+import 'package:dreamloom/game/engine/offers.dart';
 import 'package:dreamloom/config/balance.dart';
 import 'package:dreamloom/core/clock.dart';
 import 'package:dreamloom/game/engine/engine.dart';
@@ -193,18 +194,16 @@ void main() {
         gameWithOneLoom(0, level: 1, helper: true).copyWith(
           nightmareLeft: 10,
           nightmareCount: count,
-          // Settled in: past the tutorial and the first ten minutes.
+          // Settled in: past the tutorial and the first half hour.
           tutorialStep: GameState.tutorialDone,
-          installMs: t0
-              .subtract(const Duration(hours: 1))
-              .millisecondsSinceEpoch,
+          stats: const Stats(playSeconds: 3600),
         );
 
-    test('no ad offer in the tutorial or the first ten minutes (1.4)', () {
+    test('no ad offer in the tutorial or the first half hour', () {
       final s = withNightmare(count: 5);
       expect(
         Engine.tapNightmare(
-          s.copyWith(installMs: t0.millisecondsSinceEpoch),
+          s.copyWith(stats: const Stats(playSeconds: 1799)),
           t0,
         ).offerAd,
         isFalse,
@@ -222,7 +221,6 @@ void main() {
       expect(r.state.dreamlight, 30);
       expect(r.state.nightmareVisible, isFalse);
       expect(r.state.stats.nightmaresChased, 1);
-      expect(r.offerAd, isFalse);
     });
 
     test('nothing happens without a visible nightmare', () {
@@ -232,26 +230,24 @@ void main() {
       expect(r.reward, 0);
     });
 
-    test('every 5th nightmare offers an ad, 3 per day', () {
-      expect(Engine.tapNightmare(withNightmare(count: 4), t0).offerAd, isFalse);
-      expect(Engine.tapNightmare(withNightmare(count: 5), t0).offerAd, isTrue);
-      expect(Engine.tapNightmare(withNightmare(count: 10), t0).offerAd, isTrue);
-      var s = withNightmare(count: 5);
+    test('a chased nightmare offers its bonus, 3 a day', () {
+      var s = withNightmare();
       for (var i = 0; i < 3; i++) {
-        s = Engine.grantNightmareAd(s, t0);
+        final r = Engine.tapNightmare(s.copyWith(nightmareLeft: 5), t0);
+        expect(r.offerAd, isTrue);
+        s = OfferRules.take(r.state, r.state.offers.open.single, t0);
       }
       expect(s.nightmareAdsToday, 3);
-      expect(identical(Engine.grantNightmareAd(s, t0), s), isTrue);
       expect(
         Engine.tapNightmare(s.copyWith(nightmareLeft: 5), t0).offerAd,
         isFalse,
       );
     });
 
-    test('the nightmare ad gives 10 minutes of income', () {
-      final s = withNightmare(count: 5);
-      final after = Engine.grantNightmareAd(s, t0);
-      expect(after.dreamlight, 600);
+    test('the nightmare bonus gives 10 minutes of income', () {
+      final s = Engine.tapNightmare(withNightmare(), t0).state;
+      final after = OfferRules.take(s, s.offers.open.single, t0);
+      expect(after.dreamlight, 30 + 600);
     });
 
     test('rewards use the boost when active', () {

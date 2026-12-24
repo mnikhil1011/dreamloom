@@ -3,6 +3,7 @@ import 'dart:ui';
 
 import 'package:material_ui/material_ui.dart' show Icons;
 
+import '../../config/balance.dart';
 import '../../config/stations.dart';
 import '../../config/towns.dart';
 import '../../game/engine/economy.dart';
@@ -722,6 +723,23 @@ class TownScene {
           start: 1.2,
         ),
       );
+    // The dream visitor strolls in along the boulevard with a gift.
+    if (g.offers.open.any((o) => o.kind == AdPlacement.dreamVisitor)) {
+      walkers.add(
+        _WalkerWant(
+          'visitor',
+          palette: 'blue',
+          path: const [
+            WorldPoint(-3.4, 3.2),
+            WorldPoint(-0.4, 3.4),
+            WorldPoint(1.8, 2.4),
+            WorldPoint(-0.4, 2.8),
+          ],
+          speed: 0.45,
+          label: 'A dream visitor',
+        ),
+      );
+    }
     // Luma hovers by the well. During the tutorial she sits inside the
     // circle round the well, so she takes no taps then: they reach the
     // well (a tap on her opens Ask Luma, which would steal the first step).

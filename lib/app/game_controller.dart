@@ -21,6 +21,7 @@ import '../game/engine/dive.dart';
 import '../game/engine/economy.dart';
 import '../game/engine/garden_goals.dart';
 import '../game/engine/sea_goals.dart';
+import '../game/engine/offers.dart';
 import '../game/engine/sea_haul.dart';
 import '../game/engine/sleepsea.dart';
 import '../game/engine/dune_goals.dart';
@@ -31,6 +32,7 @@ import '../game/engine/islands.dart';
 import '../game/engine/engine.dart';
 import '../game/engine/nudges.dart';
 import '../game/model/game_state.dart';
+import '../game/model/offers_state.dart';
 import '../services/ads_service.dart';
 import '../services/analytics_service.dart';
 import '../services/audio_service.dart';
@@ -165,7 +167,6 @@ class AppModel {
     this.messageId = 0,
     this.products = const {},
     this.pendingProducts = const {},
-    this.nightmareAdOffer = false,
     this.tab = 0,
     this.lastNightmareReward = 0,
     this.reveals = const [],
@@ -190,7 +191,6 @@ class AppModel {
 
   /// Purchases waiting for payment (e.g. UPI).
   final Set<String> pendingProducts;
-  final bool nightmareAdOffer;
   final int tab;
   final double lastNightmareReward;
 
@@ -214,7 +214,6 @@ class AppModel {
     int? messageId,
     Map<String, ProductInfo>? products,
     Set<String>? pendingProducts,
-    bool? nightmareAdOffer,
     int? tab,
     double? lastNightmareReward,
     List<Reveal>? reveals,
@@ -229,7 +228,6 @@ class AppModel {
     messageId: messageId ?? this.messageId,
     products: products ?? this.products,
     pendingProducts: pendingProducts ?? this.pendingProducts,
-    nightmareAdOffer: nightmareAdOffer ?? this.nightmareAdOffer,
     tab: tab ?? this.tab,
     lastNightmareReward: lastNightmareReward ?? this.lastNightmareReward,
     reveals: reveals ?? this.reveals,
@@ -1234,13 +1232,19 @@ class GameController extends Notifier<AppModel> {
     return _dive = DiveRun(SeaRules.setup(game, layer));
   }
 
+  /// A good harvest may be offered once more (one strip a day an island).
+  GameState _harvested(GameState before, GameState after, IslandId island) =>
+      identical(before, after)
+      ? after
+      : OfferRules.afterHarvest(before, after, island, _now);
+
   /// Brings the dive home; null when there is none.
   SeaHaul? endDive() {
     final run = _dive;
     if (run == null) return null;
     _dive = null;
     final before = game;
-    _sea((g) => SeaRules.land(g, run, _now));
+    _sea((g) => _harvested(g, SeaRules.land(g, run, _now), IslandId.sleepsea));
     _feedback(Sfx.collect);
     final s = SeaRules.of(game);
     unawaited(
@@ -1286,7 +1290,12 @@ class GameController extends Notifier<AppModel> {
   /// Unpacks a diver's haul; null when they aren't back.
   SeaHaul? unpackDiver(int berth) {
     final before = game;
-    if (!_sea((g) => SeaRules.unpack(g, berth, _now), Sfx.collect)) return null;
+    if (!_sea(
+      (g) => _harvested(g, SeaRules.unpack(g, berth, _now), IslandId.sleepsea),
+      Sfx.collect,
+    )) {
+      return null;
+    }
     return SeaHaul.between(before, game);
   }
 
@@ -1320,8 +1329,10 @@ class GameController extends Notifier<AppModel> {
   /// Stardust earned by each, for the "+12 stardust" that floats up.
   double harvestStar(int plot) =>
       _dust((g) => GardenRules.harvest(g, plot, _now), Sfx.starPluck);
-  double harvestAllStars() =>
-      _dust((g) => GardenRules.harvestAll(g, _now), Sfx.starPluck);
+  double harvestAllStars() => _dust(
+    (g) => _harvested(g, GardenRules.harvestAll(g, _now), IslandId.stargarden),
+    Sfx.starPluck,
+  );
   double greetVisitor() =>
       _dust((g) => GardenRules.greet(g, _now), Sfx.telescopeTing);
 
@@ -1448,7 +1459,10 @@ class GameController extends Notifier<AppModel> {
     _apply((g) => DunesRules.advance(g, _now));
     final load = DunesRules.waitingLoad(DunesRules.of(game), _now);
     if (load.loads == 0) return null;
-    _garden((g) => DunesRules.sellAll(g, _now), Sfx.collect);
+    _garden(
+      (g) => _harvested(g, DunesRules.sellAll(g, _now), IslandId.dunes),
+      Sfx.collect,
+    );
     return load;
   }
 
@@ -1703,23 +1717,79 @@ class GameController extends Notifier<AppModel> {
     final r = Engine.tapNightmare(game, _now);
     if (identical(r.state, game)) return;
     // One update, so listeners see the reward and the new count together.
-    state = state.copyWith(
-      game: r.state,
-      nightmareAdOffer: r.offerAd,
-      lastNightmareReward: r.reward,
-    );
+    state = state.copyWith(game: r.state, lastNightmareReward: r.reward);
     _feedback(Sfx.tap, strong: true);
   }
 
-  Future<void> watchNightmareAd() async {
-    state = state.copyWith(nightmareAdOffer: false);
-    if (await _rewardedAd(AdPlacement.nightmare)) {
-      _apply((g) => Engine.grantNightmareAd(g, _now));
-      _feedback(Sfx.purchase);
+  // -------------------------------------------------------- 1.6 offers
+
+  /// What the offer strips said they saw, so each counts once.
+  Offer? _seen;
+
+  /// An offer's strip is on screen: count it, and load its ad.
+  void offerSeen(Offer offer) {
+    if (_seen?.untilMs == offer.untilMs && _seen?.kind == offer.kind) return;
+    _seen = offer;
+    warmAd(offer.kind);
+    _logOffer(Events.offerSeen, offer.kind, offer.island?.name);
+  }
+
+  /// Loads an ad ahead of time for a button that just appeared.
+  void warmAd(AdPlacement placement) {
+    if (_adsStarted && !game.removeAds) _s.ads.warm(placement);
+  }
+
+  void _logOffer(String event, AdPlacement kind, [String? what]) => unawaited(
+    _s.analytics.logEvent(event, {
+      'placement': kind.name,
+      'for': ?what,
+      'day': IslandRules.day(game, _now),
+    }),
+  );
+
+  void declineOffer(Offer offer) {
+    if (_apply((g) => OfferRules.decline(g, offer, _now))) {
+      _logOffer(Events.offerDeclined, offer.kind, offer.island?.name);
     }
   }
 
-  void dismissNightmareAd() => state = state.copyWith(nightmareAdOffer: false);
+  Future<bool> _offerFor(
+    AdPlacement kind,
+    String? what,
+    GameState Function(GameState) pay,
+  ) async {
+    if (OfferRules.left(game, _now, kind, what) <= 0) return false;
+    if (!await _rewardedAd(kind)) return false;
+    if (_disposed || !_apply(pay)) return false;
+    _feedback(Sfx.purchase, strong: true);
+    _logOffer(Events.offerTaken, kind, what);
+    await _save();
+    return true;
+  }
+
+  /// Takes the strip's gift: an ad first, or at once with Remove ads.
+  Future<bool> takeOffer(Offer offer) => _offerFor(
+    offer.kind,
+    offer.island?.name,
+    (g) => OfferRules.take(g, offer, _now),
+  );
+
+  /// Half an hour less on an island's timers.
+  Future<bool> speedUpIsland(IslandId island) async =>
+      OfferRules.canSpeedUp(game, island, _now) &&
+      await _offerFor(
+        AdPlacement.islandSpeed,
+        island.name,
+        (g) => OfferRules.speedUp(g, island, _now),
+      );
+
+  Future<bool> extraPlay(String minigame) async =>
+      OfferRules.canAddPlay(game, minigame, _now) &&
+      await _offerFor(
+        AdPlacement.minigamePlay,
+        minigame,
+        (g) => OfferRules.addPlay(g, minigame, _now),
+      );
 
   // ------------------------------------------------------- chest and goals
 

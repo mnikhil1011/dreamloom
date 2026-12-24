@@ -1,3 +1,4 @@
+import 'package:dreamloom/game/engine/offers.dart';
 import 'package:dreamloom/config/balance.dart';
 import 'package:dreamloom/config/moon_tree.dart';
 import 'package:dreamloom/config/towns.dart';
@@ -110,7 +111,7 @@ void main() {
           stars: 60,
         );
         g = Engine.tapNightmare(g.copyWith(nightmareLeft: 5), later).state;
-        g = Engine.grantNightmareAd(g, later);
+        g = OfferRules.give(g, const {'minutes': 10}, later);
         expect(_ok(g.dreamlight), isTrue, reason: 'town $t');
         for (final c in g.commissions) {
           expect(c.target.isFinite && c.progress.isFinite, isTrue);

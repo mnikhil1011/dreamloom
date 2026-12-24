@@ -6,7 +6,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../app/game_controller.dart';
 import '../../app/theme.dart';
-import '../../game/engine/economy.dart';
+import '../../game/engine/offers.dart';
 import '../widgets/town_backdrop.dart';
 import '../widgets/common.dart';
 import '../widgets/home_overlay.dart';
@@ -66,7 +66,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
   }
 
   /// Shows whichever pop-up the model asks for, one at a time: the daily
-  /// chest, then the nightmare bonus. (Welcome back plays on the map.)
+  /// chest, then the question about notifications. (Welcome back plays on the map.)
   void _maybeShowDialog() {
     if (_dialogOpen || !mounted) return;
     // Not over a dive, a minigame or an open sheet: it waits for the way back.
@@ -79,8 +79,6 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
     if (m.welcomeBack != null) return;
     if (m.showChest) {
       dialog = ChestDialog(now: now);
-    } else if (m.nightmareAdOffer) {
-      dialog = NightmareAdDialog(now: now);
     } else if (m.askNudges) {
       dialog = const NudgeDialog();
     }
@@ -94,24 +92,21 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
         child: PopScope(
           // Back answers the pop-up instead of just hiding it (it would come
           // straight back, as the model still wants it): the chest waits
-          // for later, the nightmare offer is declined.
+          // for later, the notifications stay off.
           canPop: false,
           onPopInvokedWithResult: (didPop, _) {
             if (didPop) return;
             switch (shown) {
               case ChestDialog():
                 c.dismissChest();
-              case NudgeDialog():
-                unawaited(c.answerNudges(yes: false));
               default:
-                c.dismissNightmareAd();
+                unawaited(c.answerNudges(yes: false));
             }
           },
           child: _AutoClose(
             stillWanted: (m) => switch (shown) {
               ChestDialog() => m.showChest,
-              NudgeDialog() => m.askNudges,
-              _ => m.nightmareAdOffer,
+              _ => m.askNudges,
             },
             child: shown,
           ),
@@ -134,11 +129,23 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
       _toasts = 0;
     }
     _toasts++;
+    // Clear of an open offer: its buttons sit where messages come in.
+    final model = ref.read(gameProvider);
+    final offer =
+        model.tab == 0 &&
+        model.game != null &&
+        OfferRules.showing(
+              model.game!,
+              null,
+              ref.read(gameProvider.notifier).now,
+            ) !=
+            null;
     m
         .showSnackBar(
           SnackBar(
             duration: Duration(milliseconds: _toasts > 1 ? 1800 : 2800),
             content: content,
+            margin: EdgeInsets.fromLTRB(15, 5, 15, offer ? 200 : 10),
           ),
         )
         .closed
@@ -153,18 +160,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
           next.messageId != prev?.messageId) {
         _toast(Txt(next.message!));
       }
-      if (prev?.lastNightmareReward != next.lastNightmareReward &&
-          next.lastNightmareReward > 0 &&
-          next.game!.stats.nightmaresChased !=
-              prev?.game?.stats.nightmaresChased) {
-        _toast(
-          Txt(
-            tr('Nightmare chased away! +{0} dreamlight', [
-              Economy.format(next.lastNightmareReward, next.game!),
-            ]),
-          ),
-        );
-      }
+      // A chased nightmare's prize floats off it on the map ("Shoo!").
       final before = prev?.game?.dawnCount ?? 0;
       if (prev?.game != null && (next.game?.dawnCount ?? 0) > before) {
         // A new night: back to the town for the sunrise.
