@@ -1,0 +1,24 @@
+--------- beginning of crash
+01-14 12:17:19.586  1194  1194 E AndroidRuntime: FATAL EXCEPTION: main
+01-14 12:17:19.586  1194  1194 E AndroidRuntime: Process: com.google.android.apps.nexuslauncher, PID: 1194
+01-14 12:17:19.586  1194  1194 E AndroidRuntime: java.lang.NullPointerException: Attempt to invoke virtual method 'android.view.SurfaceControl android.view.ViewRootImpl.getSurfaceControl()' on a null object reference
+01-14 12:17:19.586  1194  1194 E AndroidRuntime: 	at com.android.internal.jank.FrameTracker$ViewRootWrapper.getSurfaceControl(FrameTracker.java:772)
+01-14 12:17:19.586  1194  1194 E AndroidRuntime: 	at com.android.internal.jank.FrameTracker.<init>(FrameTracker.java:234)
+01-14 12:17:19.586  1194  1194 E AndroidRuntime: 	at com.android.internal.jank.InteractionJankMonitor.createFrameTracker(InteractionJankMonitor.java:275)
+01-14 12:17:19.586  1194  1194 E AndroidRuntime: 	at com.android.internal.jank.InteractionJankMonitor.lambda$beginInternal$4(InteractionJankMonitor.java:361)
+01-14 12:17:19.586  1194  1194 E AndroidRuntime: 	at com.android.internal.jank.InteractionJankMonitor.$r8$lambda$2OwsMSNHWzY8kGI7JUtxMziIFyQ(Unknown Source:0)
+01-14 12:17:19.586  1194  1194 E AndroidRuntime: 	at com.android.internal.jank.InteractionJankMonitor$$ExternalSyntheticLambda4.get(D8$$SyntheticClass:0)
+01-14 12:17:19.586  1194  1194 E AndroidRuntime: 	at com.android.internal.jank.InteractionJankMonitor.putTrackerIfNoCurrent(InteractionJankMonitor.java:483)
+01-14 12:17:19.586  1194  1194 E AndroidRuntime: 	at com.android.internal.jank.InteractionJankMonitor.beginInternal(InteractionJankMonitor.java:359)
+01-14 12:17:19.586  1194  1194 E AndroidRuntime: 	at com.android.internal.jank.InteractionJankMonitor.lambda$begin$2(InteractionJankMonitor.java:340)
+01-14 12:17:19.586  1194  1194 E AndroidRuntime: 	at com.android.internal.jank.InteractionJankMonitor.$r8$lambda$1H-AjAXc0amUzxB-nS7LQgEmepk(Unknown Source:0)
+01-14 12:17:19.586  1194  1194 E AndroidRuntime: 	at com.android.internal.jank.InteractionJankMonitor$$ExternalSyntheticLambda3.run(D8$$SyntheticClass:0)
+01-14 12:17:19.586  1194  1194 E AndroidRuntime: 	at android.os.Handler$BlockingRunnable.run(Handler.java:985)
+01-14 12:17:19.586  1194  1194 E AndroidRuntime: 	at android.os.Handler.handleCallback(Handler.java:959)
+01-14 12:17:19.586  1194  1194 E AndroidRuntime: 	at android.os.Handler.dispatchMessage(Handler.java:100)
+01-14 12:17:19.586  1194  1194 E AndroidRuntime: 	at android.os.Looper.loopOnce(Looper.java:232)
+01-14 12:17:19.586  1194  1194 E AndroidRuntime: 	at android.os.Looper.loop(Looper.java:317)
+01-14 12:17:19.586  1194  1194 E AndroidRuntime: 	at android.app.ActivityThread.main(ActivityThread.java:8705)
+01-14 12:17:19.586  1194  1194 E AndroidRuntime: 	at java.lang.reflect.Method.invoke(Native Method)
+01-14 12:17:19.586  1194  1194 E AndroidRuntime: 	at com.android.internal.os.RuntimeInit$MethodAndArgsCaller.run(RuntimeInit.java:580)
+01-14 12:17:19.586  1194  1194 E AndroidRuntime: 	at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:886)
