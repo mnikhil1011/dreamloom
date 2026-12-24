@@ -689,10 +689,8 @@ Future<T?> showGameSheet<T>(BuildContext context, WidgetBuilder builder) {
     ),
     // Tablets zoom the sheet like the screen behind it.
     builder: (_) => UiZoom(
-      child: Builder(
+      child: _OnKeyboard(
         builder: (context) {
-          // The sheet stands on the keyboard, so a text box in it stays in
-          // sight while somebody types.
           final keyboard = MediaQuery.viewInsetsOf(context).bottom;
           final height = MediaQuery.sizeOf(context).height;
           final top = MediaQuery.viewPaddingOf(context).top;
@@ -716,6 +714,61 @@ Future<T?> showGameSheet<T>(BuildContext context, WidgetBuilder builder) {
       ),
     ),
   );
+}
+
+/// Lets a sheet stand on the keyboard, so a text box in it stays in sight
+/// while somebody types. The keyboard counts only while a text box has the
+/// focus: a game that went away with it open is not always told it closed
+/// (seen on Android 17), which left an empty gap.
+class _OnKeyboard extends StatefulWidget {
+  const _OnKeyboard({required this.builder});
+
+  final WidgetBuilder builder;
+
+  @override
+  State<_OnKeyboard> createState() => _OnKeyboardState();
+}
+
+class _OnKeyboardState extends State<_OnKeyboard> {
+  late final AppLifecycleListener _life;
+  bool _typing = false;
+
+  static bool get _inTextBox =>
+      FocusManager.instance.primaryFocus?.context
+          ?.findAncestorStateOfType<EditableTextState>() !=
+      null;
+
+  @override
+  void initState() {
+    super.initState();
+    _typing = _inTextBox;
+    FocusManager.instance.addListener(_look);
+    _life = AppLifecycleListener(
+      onHide: () {
+        if (_inTextBox) FocusManager.instance.primaryFocus?.unfocus();
+      },
+    );
+  }
+
+  void _look() {
+    if (mounted && _typing != _inTextBox) setState(() => _typing = !_typing);
+  }
+
+  @override
+  void dispose() {
+    FocusManager.instance.removeListener(_look);
+    _life.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final mq = MediaQuery.of(context);
+    return MediaQuery(
+      data: _typing ? mq : mq.copyWith(viewInsets: EdgeInsets.zero),
+      child: Builder(builder: widget.builder),
+    );
+  }
 }
 
 /// Closes its route when a list inside is pulled down past its top.
