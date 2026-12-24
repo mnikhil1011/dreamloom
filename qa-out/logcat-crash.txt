@@ -1,0 +1,23 @@
+12-24 09:45:54.021  3104  3104 E AndroidRuntime: FATAL EXCEPTION: AsyncTask #2
+12-24 09:45:54.021  3104  3104 E AndroidRuntime: Process: com.google.android.apps.messaging, PID: 3104
+12-24 09:45:54.021  3104  3104 E AndroidRuntime: java.lang.RuntimeException: An error occurred while executing doInBackground()
+12-24 09:45:54.021  3104  3104 E AndroidRuntime: 	at android.os.AsyncTask$3.done(AsyncTask.java:318)
+12-24 09:45:54.021  3104  3104 E AndroidRuntime: 	at java.util.concurrent.FutureTask.finishCompletion(FutureTask.java:354)
+12-24 09:45:54.021  3104  3104 E AndroidRuntime: 	at java.util.concurrent.FutureTask.setException(FutureTask.java:223)
+12-24 09:45:54.021  3104  3104 E AndroidRuntime: 	at java.util.concurrent.FutureTask.run(FutureTask.java:242)
+12-24 09:45:54.021  3104  3104 E AndroidRuntime: 	at android.os.AsyncTask$SerialExecutor$1.run(AsyncTask.java:243)
+12-24 09:45:54.021  3104  3104 E AndroidRuntime: 	at java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1133)
+12-24 09:45:54.021  3104  3104 E AndroidRuntime: 	at java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:607)
+12-24 09:45:54.021  3104  3104 E AndroidRuntime: 	at java.lang.Thread.run(Thread.java:761)
+12-24 09:45:54.021  3104  3104 E AndroidRuntime: Caused by: java.util.concurrent.RejectedExecutionException: Task com.google.android.apps.messaging.shared.sms.G@c212b1a rejected from java.util.concurrent.ThreadPoolExecutor@55d764b[Running, pool size = 1, active threads = 1, queued tasks = 2, completed tasks = 0]
+12-24 09:45:54.021  3104  3104 E AndroidRuntime: 	at java.util.concurrent.ThreadPoolExecutor$AbortPolicy.rejectedExecution(ThreadPoolExecutor.java:2049)
+12-24 09:45:54.021  3104  3104 E AndroidRuntime: 	at java.util.concurrent.ThreadPoolExecutor.reject(ThreadPoolExecutor.java:814)
+12-24 09:45:54.021  3104  3104 E AndroidRuntime: 	at java.util.concurrent.ThreadPoolExecutor.execute(ThreadPoolExecutor.java:1360)
+12-24 09:45:54.021  3104  3104 E AndroidRuntime: 	at com.google.android.apps.messaging.shared.sms.D.run(SourceFile:92)
+12-24 09:45:54.021  3104  3104 E AndroidRuntime: 	at com.google.android.apps.messaging.shared.util.a.n.aiQ(SourceFile:90)
+12-24 09:45:54.021  3104  3104 E AndroidRuntime: 	at com.google.android.apps.messaging.shared.util.a.n.aiS(SourceFile)
+12-24 09:45:54.021  3104  3104 E AndroidRuntime: 	at com.google.android.apps.messaging.shared.util.a.q.doInBackground(SourceFile:52)
+12-24 09:45:54.021  3104  3104 E AndroidRuntime: 	at com.google.android.apps.messaging.shared.util.a.q.doInBackground(SourceFile:51)
+12-24 09:45:54.021  3104  3104 E AndroidRuntime: 	at android.os.AsyncTask$2.call(AsyncTask.java:304)
+12-24 09:45:54.021  3104  3104 E AndroidRuntime: 	at java.util.concurrent.FutureTask.run(FutureTask.java:237)
+12-24 09:45:54.021  3104  3104 E AndroidRuntime: 	... 4 more
