@@ -1,0 +1,21 @@
+=== [09:47:10] API 30
+Performing Streamed Install
+Success
+=== [09:48:05]   clock now Thu Jan 14 12:00:00 UTC 2027
+=== [09:48:22]   clock now Thu Jan 14 12:00:00 UTC 2027
+=== [09:48:25]   clock now Thu Jan 14 12:00:00 UTC 2027
+=== [09:48:52]   process alive
+=== [09:51:25]   (Take it not read)
+  save noads-1 moonstones 479509937317 stars 2264 used {} blessed 0 open ['dawnBlessing'] pass {'season': 1, 'startMs': 1799841600000, 'points': 168, 'free': [1], 'bought': True, 'midnight': False, 'midnightTaken': [], 'ahead': 0, 'aheadMidnight': 0, 'seen': 92, 'day': 20832, 'today': 20} opening 1799841600000 packs {'sleepsea': 1800072000000} chest 20832 5 event opening_1799841600000
+=== [09:52:59]   clock now Thu Jan 14 12:00:00 UTC 2027
+=== [09:53:02]   clock now Thu Jan 14 12:00:00 UTC 2027
+=== [09:53:29]   process alive
+=== [09:54:19]   (Take it not read)
+  save noads-2 moonstones 479509937317 stars 2264 used {} blessed 0 open ['dawnBlessing'] pass {'season': 1, 'startMs': 1799841600000, 'points': 168, 'free': [1], 'bought': True, 'midnight': False, 'midnightTaken': [], 'ahead': 0, 'aheadMidnight': 0, 'seen': 92, 'day': 20832, 'today': 20} opening 1799841600000 packs {'sleepsea': 1800072000000} chest 20832 5 event opening_1799841600000
+=== [09:55:55]   clock now Thu Jan 14 12:00:00 UTC 2027
+=== [09:55:58]   clock now Thu Jan 14 12:00:00 UTC 2027
+=== [09:56:24]   process alive
+=== [09:58:49]   (Take it not read)
+  save noads-3 moonstones 479509937317 stars 2264 used {} blessed 0 open ['dawnBlessing'] pass {'season': 1, 'startMs': 1799841600000, 'points': 168, 'free': [1], 'bought': True, 'midnight': False, 'midnightTaken': [], 'ahead': 0, 'aheadMidnight': 0, 'seen': 92, 'day': 20832, 'today': 20} opening 1799841600000 packs {'sleepsea': 1800072000000} chest 20832 5 event opening_1799841600000
+=== [10:01:18] summary
+8
