@@ -1,5 +1,7 @@
 import type { Doc, Store } from './store';
+import { Clans } from './clans';
 import { Kindness } from './kindness';
+import { League } from './league';
 import { Social } from './social';
 
 /**
@@ -11,6 +13,8 @@ export type Action = (uid: string, data: Doc, now: number) => Promise<unknown>;
 export function socialActions(store: Store): Record<string, Action> {
   const s = new Social(store);
   const k = new Kindness(store);
+  const l = new League(store);
+  const c = new Clans(store);
   return {
     hello: (u, d, now) => s.hello(u, d, now),
     setName: (u, d, now) => s.setName(u, d.name, now),
@@ -33,6 +37,20 @@ export function socialActions(store: Store): Record<string, Action> {
     sparkle: (u, d, now) => k.sparkle(u, d.uid, now),
     water: (u, d, now) => k.water(u, d.uid, now),
     visitors: (u, _, now) => k.visitors(u, now),
+    score: (u, d, now) => l.score(u, d.totals, now),
+    clans: (u, d) => c.find(u, d),
+    makeClan: (u, d, now) => c.create(u, d, now),
+    joinClan: (u, d, now) => c.join(u, d.id, now),
+    quickJoin: (u, d, now) => c.quickJoin(u, d, now),
+    clan: (u, _, now) => c.view(u, now),
+    leaveClan: (u, _, now) => c.leave(u, now),
+    clanAnswer: (u, d, now) => c.answer(u, d.uid, d.yes, now),
+    clanRemove: (u, d, now) => c.remove(u, d.uid, now),
+    clanRole: (u, d) => c.setRole(u, d.uid, d.role),
+    editClan: (u, d) => c.edit(u, d),
+    openChest: (u, d, now) => c.openChest(u, d.last, now),
+    askHelp: (u, d, now) => c.askHelp(u, d.item, now),
+    giveHelp: (u, d, now) => c.giveHelp(u, d.id, now),
   };
 }
 

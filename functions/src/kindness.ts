@@ -194,9 +194,16 @@ export class Kindness {
     if (!isUid(other) || other === uid) return null;
     const mine = await readSocial(tx, uid, now);
     const theirs = await readSocial(tx, other, now);
-    if (isApart(mine, uid, theirs, other) || !mine.friends[other]) return null;
+    if (isApart(mine, uid, theirs, other)) return null;
     const profile = await tx.get('profiles', other);
     if (!profile) return null;
+    // Friends, clanmates, and whoever plays in the same league group.
+    if (!mine.friends[other]) {
+      const me = await tx.get('profiles', uid);
+      const mates = typeof me?.clan === 'string' && me.clan === profile.clan;
+      const group = mates ? null : (await tx.get('rank', uid))?.group;
+      if (!mates && (typeof group !== 'string' || (await tx.get('rank', other))?.group !== group)) return null;
+    }
     return { other, mine, theirs, profile, town: (await tx.get('towns', other)) ?? {} };
   }
 }

@@ -48,6 +48,9 @@ export interface Card {
   /** Days since they last played, 0 = today; capped at 30. */
   away: number;
   code?: string;
+  /** Last week's place in the league, 1 to 3, shown for a week. */
+  frame: number;
+  clan?: string;
 }
 
 /** One friendship as one side keeps it (see kindness.ts). */
@@ -82,6 +85,11 @@ export interface InboxItem {
   minutes?: number;
   avatar?: string;
   sticker?: string;
+  tier?: number;
+  place?: number;
+  zone?: string;
+  /** One island material from a clanmate. */
+  item?: string;
 }
 
 export type AddReason =
@@ -187,7 +195,7 @@ export class Social {
         seen: now,
       };
       tx.update('profiles', uid, profile);
-      return { me: { ...toCard(uid, profile, now), code }, nameIsFree: num(player.names) === 0 };
+      return { me: { ...toCard(uid, { ...(before ?? {}), ...profile }, now), code }, nameIsFree: num(player.names) === 0 };
     });
   }
 
@@ -554,6 +562,7 @@ export function befriend(a: string, sa: SocialDoc, b: string, sb: SocialDoc, now
 }
 
 export function toCard(uid: string, d: Doc, now: number): Card {
+  const frame = d.frame as { week: number; place: number } | undefined;
   return {
     uid,
     name: (d.name as string) ?? '',
@@ -564,5 +573,7 @@ export function toCard(uid: string, d: Doc, now: number): Card {
     showcase: (d.showcase as string[]) ?? [],
     badge: num(d.badge),
     away: Math.max(0, Math.min(30, dayOf(now) - dayOf(num(d.seen)))),
+    frame: frame?.week === Math.floor((dayOf(now) + 3) / 7) ? num(frame.place) : 0,
+    ...(typeof d.clan === 'string' ? { clan: d.clan } : {}),
   };
 }
