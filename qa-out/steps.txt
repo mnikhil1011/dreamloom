@@ -1,0 +1,23 @@
+=== [11:27:43] API 30
+=== [11:28:34]   clock now Thu Jan 14 12:00:00 UTC 2027
+=== [11:28:50] P1. pictures in 1.6.5
+=== [11:28:50]   clock now Thu Jan 14 12:00:00 UTC 2027
+=== [11:28:52]   clock now Thu Jan 14 12:00:00 UTC 2027
+=== [11:29:18]   process alive
+=== [11:33:18]   clock now Thu Jan 14 12:00:00 UTC 2027
+=== [11:33:19]   clock now Thu Jan 14 12:00:00 UTC 2027
+=== [11:33:46]   process alive
+=== [11:34:27]   process alive
+Performing Streamed Install
+Success
+=== [11:35:09] P2. pictures in 1.6.6
+=== [11:35:10]   clock now Thu Jan 14 12:00:00 UTC 2027
+=== [11:35:12]   clock now Thu Jan 14 12:00:00 UTC 2027
+=== [11:35:38]   process alive
+=== [11:39:46]   clock now Thu Jan 14 12:00:00 UTC 2027
+=== [11:39:48]   clock now Thu Jan 14 12:00:00 UTC 2027
+=== [11:40:14]   process alive
+=== [11:40:59]   process alive
+=== [11:40:59]   memory pics:  TOTAL 181011 96104 71516 0 181011 77453 62041 11376
+=== [11:42:23] summary
+14

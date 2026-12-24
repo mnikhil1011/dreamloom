@@ -1,0 +1,53 @@
+--------- beginning of crash
+01-14 12:00:03.053  5453  5487 F libc    : Fatal signal 11 (SIGSEGV), code 1 (SEGV_MAPERR), fault addr 0x10 in tid 5487 (1.raster), pid 5453 (.dreamloom.idle)
+01-14 12:00:03.882  6062  6062 F DEBUG   : *** *** *** *** *** *** *** *** *** *** *** *** *** *** *** ***
+01-14 12:00:03.882  6062  6062 F DEBUG   : Build fingerprint: 'google/sdk_gphone_x86_64/generic_x86_64_arm64:11/RSR1.240422.006/12134477:userdebug/dev-keys'
+01-14 12:00:03.882  6062  6062 F DEBUG   : Revision: '0'
+01-14 12:00:03.882  6062  6062 F DEBUG   : ABI: 'x86_64'
+01-14 12:00:03.882  6062  6062 F DEBUG   : Timestamp: 2027-01-14 12:00:03+0000
+01-14 12:00:03.882  6062  6062 F DEBUG   : pid: 5453, tid: 5487, name: 1.raster  >>> com.dreamloom.idle <<<
+01-14 12:00:03.882  6062  6062 F DEBUG   : uid: 10167
+01-14 12:00:03.882  6062  6062 F DEBUG   : signal 11 (SIGSEGV), code 1 (SEGV_MAPERR), fault addr 0x10
+01-14 12:00:03.882  6062  6062 F DEBUG   : Cause: null pointer dereference
+01-14 12:00:03.882  6062  6062 F DEBUG   :     rax 0000000000000000  rbx 0000749301addb10  rcx 0000749301addc10  rdx 0000749301addb10
+01-14 12:00:03.882  6062  6062 F DEBUG   :     r8  0000000000000000  r9  0000000000000001  r10 0000000000000000  r11 0000749371abaed0
+01-14 12:00:03.882  6062  6062 F DEBUG   :     r12 00007492736bd4f0  r13 00007492736bd4f4  r14 0000749451a8c6c0  r15 0000749301addad0
+01-14 12:00:03.882  6062  6062 F DEBUG   :     rdi 0000749301addc10  rsi 0000749301addb10
+01-14 12:00:03.882  6062  6062 F DEBUG   :     rbp 0000000000000000  rsp 00007492736bd470  rip 00007492ba3afac0
+01-14 12:00:03.963  6062  6062 F DEBUG   : backtrace:
+01-14 12:00:03.963  6062  6062 F DEBUG   :       #00 pc 0000000000017ac0  /apex/com.android.vndk.v30/lib64/android.hardware.graphics.mapper@3.0.so (void std::__1::__tree_remove<std::__1::__tree_node_base<void*>*>(std::__1::__tree_node_base<void*>*, std::__1::__tree_node_base<void*>*)+224) (BuildId: e963a5b7ae68a117e34af00ef0e9b544)
+01-14 12:00:03.963  6062  6062 F DEBUG   :       #01 pc 0000000000011138  /vendor/lib64/libOpenglCodecCommon.so (GLClientState::deleteTextures(int, unsigned int const*)+360) (BuildId: ca1a7f59d6c91b54f4450902354cce86)
+01-14 12:00:03.963  6062  6062 F DEBUG   :       #02 pc 00000000000310a7  /vendor/lib64/libGLESv2_enc.so (GL2Encoder::s_glDeleteTextures(void*, int, unsigned int const*)+23) (BuildId: 2ed55cef0b8d41699a4fddd03d4ca830)
+01-14 12:00:03.963  6062  6062 F DEBUG   :       #03 pc 00000000008d440a  /data/app/~~VW0kjL8UE8cyJN8aRCCOsA==/com.dreamloom.idle-7uvOvQdmkAyb7XQ1Z5BGAA==/base.apk!libflutter.so (offset 0x35f8000) (BuildId: 82e4371b35c5d9db164bca379f0e5bc8256393c4)
+01-14 12:00:03.963  6062  6062 F DEBUG   :       #04 pc 00000000008d57ef  /data/app/~~VW0kjL8UE8cyJN8aRCCOsA==/com.dreamloom.idle-7uvOvQdmkAyb7XQ1Z5BGAA==/base.apk!libflutter.so (offset 0x35f8000) (BuildId: 82e4371b35c5d9db164bca379f0e5bc8256393c4)
+01-14 12:00:03.963  6062  6062 F DEBUG   :       #05 pc 00000000008d4da0  /data/app/~~VW0kjL8UE8cyJN8aRCCOsA==/com.dreamloom.idle-7uvOvQdmkAyb7XQ1Z5BGAA==/base.apk!libflutter.so (offset 0x35f8000) (BuildId: 82e4371b35c5d9db164bca379f0e5bc8256393c4)
+01-14 12:00:03.963  6062  6062 F DEBUG   :       #06 pc 00000000008cc6bc  /data/app/~~VW0kjL8UE8cyJN8aRCCOsA==/com.dreamloom.idle-7uvOvQdmkAyb7XQ1Z5BGAA==/base.apk!libflutter.so (offset 0x35f8000) (BuildId: 82e4371b35c5d9db164bca379f0e5bc8256393c4)
+01-14 12:00:03.963  6062  6062 F DEBUG   :       #07 pc 00000000008cbacc  /data/app/~~VW0kjL8UE8cyJN8aRCCOsA==/com.dreamloom.idle-7uvOvQdmkAyb7XQ1Z5BGAA==/base.apk!libflutter.so (offset 0x35f8000) (BuildId: 82e4371b35c5d9db164bca379f0e5bc8256393c4)
+01-14 12:00:03.963  6062  6062 F DEBUG   :       #08 pc 00000000007ed23f  /data/app/~~VW0kjL8UE8cyJN8aRCCOsA==/com.dreamloom.idle-7uvOvQdmkAyb7XQ1Z5BGAA==/base.apk!libflutter.so (offset 0x35f8000) (BuildId: 82e4371b35c5d9db164bca379f0e5bc8256393c4)
+01-14 12:00:03.963  6062  6062 F DEBUG   :       #09 pc 000000000089dfe9  /data/app/~~VW0kjL8UE8cyJN8aRCCOsA==/com.dreamloom.idle-7uvOvQdmkAyb7XQ1Z5BGAA==/base.apk!libflutter.so (offset 0x35f8000) (BuildId: 82e4371b35c5d9db164bca379f0e5bc8256393c4)
+01-14 12:00:03.963  6062  6062 F DEBUG   :       #10 pc 0000000000882de1  /data/app/~~VW0kjL8UE8cyJN8aRCCOsA==/com.dreamloom.idle-7uvOvQdmkAyb7XQ1Z5BGAA==/base.apk!libflutter.so (offset 0x35f8000) (BuildId: 82e4371b35c5d9db164bca379f0e5bc8256393c4)
+01-14 12:00:03.963  6062  6062 F DEBUG   :       #11 pc 000000000087115a  /data/app/~~VW0kjL8UE8cyJN8aRCCOsA==/com.dreamloom.idle-7uvOvQdmkAyb7XQ1Z5BGAA==/base.apk!libflutter.so (offset 0x35f8000) (BuildId: 82e4371b35c5d9db164bca379f0e5bc8256393c4)
+01-14 12:00:03.963  6062  6062 F DEBUG   :       #12 pc 000000000087a4f5  /data/app/~~VW0kjL8UE8cyJN8aRCCOsA==/com.dreamloom.idle-7uvOvQdmkAyb7XQ1Z5BGAA==/base.apk!libflutter.so (offset 0x35f8000) (BuildId: 82e4371b35c5d9db164bca379f0e5bc8256393c4)
+01-14 12:00:03.963  6062  6062 F DEBUG   :       #13 pc 0000000000515791  /data/app/~~VW0kjL8UE8cyJN8aRCCOsA==/com.dreamloom.idle-7uvOvQdmkAyb7XQ1Z5BGAA==/base.apk!libflutter.so (offset 0x35f8000) (BuildId: 82e4371b35c5d9db164bca379f0e5bc8256393c4)
+01-14 12:00:03.963  6062  6062 F DEBUG   :       #14 pc 0000000000515e7a  /data/app/~~VW0kjL8UE8cyJN8aRCCOsA==/com.dreamloom.idle-7uvOvQdmkAyb7XQ1Z5BGAA==/base.apk!libflutter.so (offset 0x35f8000) (BuildId: 82e4371b35c5d9db164bca379f0e5bc8256393c4)
+01-14 12:00:03.963  6062  6062 F DEBUG   :       #15 pc 000000000087a846  /data/app/~~VW0kjL8UE8cyJN8aRCCOsA==/com.dreamloom.idle-7uvOvQdmkAyb7XQ1Z5BGAA==/base.apk!libflutter.so (offset 0x35f8000) (BuildId: 82e4371b35c5d9db164bca379f0e5bc8256393c4)
+01-14 12:00:03.963  6062  6062 F DEBUG   :       #16 pc 0000000000515538  /data/app/~~VW0kjL8UE8cyJN8aRCCOsA==/com.dreamloom.idle-7uvOvQdmkAyb7XQ1Z5BGAA==/base.apk!libflutter.so (offset 0x35f8000) (BuildId: 82e4371b35c5d9db164bca379f0e5bc8256393c4)
+01-14 12:00:03.963  6062  6062 F DEBUG   :       #17 pc 000000000051523f  /data/app/~~VW0kjL8UE8cyJN8aRCCOsA==/com.dreamloom.idle-7uvOvQdmkAyb7XQ1Z5BGAA==/base.apk!libflutter.so (offset 0x35f8000) (BuildId: 82e4371b35c5d9db164bca379f0e5bc8256393c4)
+01-14 12:00:03.963  6062  6062 F DEBUG   :       #18 pc 000000000087ef25  /data/app/~~VW0kjL8UE8cyJN8aRCCOsA==/com.dreamloom.idle-7uvOvQdmkAyb7XQ1Z5BGAA==/base.apk!libflutter.so (offset 0x35f8000) (BuildId: 82e4371b35c5d9db164bca379f0e5bc8256393c4)
+01-14 12:00:03.963  6062  6062 F DEBUG   :       #19 pc 00000000009cbf5f  /data/app/~~VW0kjL8UE8cyJN8aRCCOsA==/com.dreamloom.idle-7uvOvQdmkAyb7XQ1Z5BGAA==/base.apk!libflutter.so (offset 0x35f8000) (BuildId: 82e4371b35c5d9db164bca379f0e5bc8256393c4)
+01-14 12:00:03.963  6062  6062 F DEBUG   :       #20 pc 00000000007da7b2  /data/app/~~VW0kjL8UE8cyJN8aRCCOsA==/com.dreamloom.idle-7uvOvQdmkAyb7XQ1Z5BGAA==/base.apk!libflutter.so (offset 0x35f8000) (BuildId: 82e4371b35c5d9db164bca379f0e5bc8256393c4)
+01-14 12:00:03.963  6062  6062 F DEBUG   :       #21 pc 0000000000921bd0  /data/app/~~VW0kjL8UE8cyJN8aRCCOsA==/com.dreamloom.idle-7uvOvQdmkAyb7XQ1Z5BGAA==/base.apk!libflutter.so (offset 0x35f8000) (BuildId: 82e4371b35c5d9db164bca379f0e5bc8256393c4)
+01-14 12:00:03.963  6062  6062 F DEBUG   :       #22 pc 0000000000921457  /data/app/~~VW0kjL8UE8cyJN8aRCCOsA==/com.dreamloom.idle-7uvOvQdmkAyb7XQ1Z5BGAA==/base.apk!libflutter.so (offset 0x35f8000) (BuildId: 82e4371b35c5d9db164bca379f0e5bc8256393c4)
+01-14 12:00:03.963  6062  6062 F DEBUG   :       #23 pc 0000000000922c5b  /data/app/~~VW0kjL8UE8cyJN8aRCCOsA==/com.dreamloom.idle-7uvOvQdmkAyb7XQ1Z5BGAA==/base.apk!libflutter.so (offset 0x35f8000) (BuildId: 82e4371b35c5d9db164bca379f0e5bc8256393c4)
+01-14 12:00:03.963  6062  6062 F DEBUG   :       #24 pc 0000000000922679  /data/app/~~VW0kjL8UE8cyJN8aRCCOsA==/com.dreamloom.idle-7uvOvQdmkAyb7XQ1Z5BGAA==/base.apk!libflutter.so (offset 0x35f8000) (BuildId: 82e4371b35c5d9db164bca379f0e5bc8256393c4)
+01-14 12:00:03.963  6062  6062 F DEBUG   :       #25 pc 000000000093316f  /data/app/~~VW0kjL8UE8cyJN8aRCCOsA==/com.dreamloom.idle-7uvOvQdmkAyb7XQ1Z5BGAA==/base.apk!libflutter.so (offset 0x35f8000) (BuildId: 82e4371b35c5d9db164bca379f0e5bc8256393c4)
+01-14 12:00:03.963  6062  6062 F DEBUG   :       #26 pc 00000000004bad94  /data/app/~~VW0kjL8UE8cyJN8aRCCOsA==/com.dreamloom.idle-7uvOvQdmkAyb7XQ1Z5BGAA==/base.apk!libflutter.so (offset 0x35f8000) (BuildId: 82e4371b35c5d9db164bca379f0e5bc8256393c4)
+01-14 12:00:03.963  6062  6062 F DEBUG   :       #27 pc 00000000004bfa57  /data/app/~~VW0kjL8UE8cyJN8aRCCOsA==/com.dreamloom.idle-7uvOvQdmkAyb7XQ1Z5BGAA==/base.apk!libflutter.so (offset 0x35f8000) (BuildId: 82e4371b35c5d9db164bca379f0e5bc8256393c4)
+01-14 12:00:03.963  6062  6062 F DEBUG   :       #28 pc 000000000001a915  /system/lib64/libutils.so (android::Looper::pollInner(int)+1013) (BuildId: 658bede56204d492a28682a718f6f501)
+01-14 12:00:03.963  6062  6062 F DEBUG   :       #29 pc 000000000001a4be  /system/lib64/libutils.so (android::Looper::pollOnce(int, int*, int*, void**)+126) (BuildId: 658bede56204d492a28682a718f6f501)
+01-14 12:00:03.963  6062  6062 F DEBUG   :       #30 pc 0000000000014e3f  /system/lib64/libandroid.so (ALooper_pollOnce+95) (BuildId: 172712252424beba249e1b3214d20ea0)
+01-14 12:00:03.963  6062  6062 F DEBUG   :       #31 pc 00000000004bfb69  /data/app/~~VW0kjL8UE8cyJN8aRCCOsA==/com.dreamloom.idle-7uvOvQdmkAyb7XQ1Z5BGAA==/base.apk!libflutter.so (offset 0x35f8000) (BuildId: 82e4371b35c5d9db164bca379f0e5bc8256393c4)
+01-14 12:00:03.963  6062  6062 F DEBUG   :       #32 pc 00000000004bd37b  /data/app/~~VW0kjL8UE8cyJN8aRCCOsA==/com.dreamloom.idle-7uvOvQdmkAyb7XQ1Z5BGAA==/base.apk!libflutter.so (offset 0x35f8000) (BuildId: 82e4371b35c5d9db164bca379f0e5bc8256393c4)
+01-14 12:00:03.963  6062  6062 F DEBUG   :       #33 pc 00000000004bd154  /data/app/~~VW0kjL8UE8cyJN8aRCCOsA==/com.dreamloom.idle-7uvOvQdmkAyb7XQ1Z5BGAA==/base.apk!libflutter.so (offset 0x35f8000) (BuildId: 82e4371b35c5d9db164bca379f0e5bc8256393c4)
+01-14 12:00:03.963  6062  6062 F DEBUG   :       #34 pc 00000000000c7d1a  /apex/com.android.runtime/lib64/bionic/libc.so (__pthread_start(void*)+58) (BuildId: edf0af8d613e7bdf6a416ec8f4edeb0d)
+01-14 12:00:03.963  6062  6062 F DEBUG   :       #35 pc 000000000005f0b7  /apex/com.android.runtime/lib64/bionic/libc.so (__start_thread+55) (BuildId: edf0af8d613e7bdf6a416ec8f4edeb0d)
