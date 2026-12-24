@@ -1,0 +1,65 @@
+=== [10:01:37] API 34
+Performing Streamed Install
+Success
+=== [10:02:16]   clock now Thu Jan 14 12:00:00 UTC 2027
+=== [10:02:33]   clock now Thu Jan 14 12:00:00 UTC 2027
+=== [10:02:36]   clock now Thu Jan 14 12:00:00 UTC 2027
+=== [10:03:03]   process alive
+=== [10:03:59]   tapped 'Wait' at 540 1359
+=== [10:04:21]   ('Friends' not read: tapping 770 1907)
+=== [10:04:21]   'Friends' at 770 1907
+=== [10:04:50] F1. name and nightcap
+=== [10:04:54]   ('Friends' not read: tapping 770 1907)
+=== [10:04:54]   'Friends' at 770 1907
+=== [10:05:00]   (no 'Change your name')
+=== [10:05:09]   (no 'Sleepy Otter')
+=== [10:05:13]   ('Name' not read: tapping 540 1200)
+=== [10:05:13]   'Name' at 540 1200
+=== [10:05:44]   tapped 'Save' at 540 1198
+=== [10:06:09]   tapped 'Stay' at 598 1353
+=== [10:06:11] F2. a request, a gift to everyone, twice
+=== [10:06:23]   ('Friends' not read: tapping 770 1907)
+=== [10:06:24]   'Friends' at 770 1907
+=== [10:06:30]   tapped 'Be friends with' at 938 1212
+=== [10:06:51]   tapped 'Send everyone a gift' at 540 1916
+=== [10:07:03] F3. add by code: wrong, own, right
+=== [10:07:48]   !!! never found 'Their code'
+=== [10:08:31]   !!! never found 'Send my link'
+=== [10:08:35]   (no 'Their code')
+=== [10:08:40]   (no 'DREAM-NOPE')
+=== [10:09:16]   ('Friends' not read: tapping 770 1907)
+=== [10:09:16]   'Friends' at 770 1907
+=== [10:10:03]   !!! never found 'Their code'
+=== [10:10:48]   !!! never found 'Send my link'
+=== [10:10:53]   (no 'Their code')
+=== [10:10:56]   (no 'DREAM-NOPE')
+=== [10:11:31]   tapped 'Stay' at 598 1353
+=== [10:11:46]   ('Friends' not read: tapping 770 1907)
+=== [10:11:46]   'Friends' at 770 1907
+=== [10:12:31]   !!! never found 'Their code'
+=== [10:13:13]   !!! never found 'Send my link'
+=== [10:13:16]   (no 'Their code')
+=== [10:13:21]   (no 'DREAM-NOPE')
+=== [10:13:57]   tapped 'Stay' at 598 1353
+=== [10:14:11]   ('Friends' not read: tapping 770 1907)
+=== [10:14:12]   'Friends' at 770 1907
+=== [10:14:14] F4. a profile, a visit, a sparkle, water, home
+=== [10:14:17]   tapped 'Oru the Owl' at 540 1301
+=== [10:14:30]   tapped 'Visit their town' at 540 1414
+=== [10:14:43]   tapped 'Leave a sparkle' at 356 2237
+=== [10:14:47]   tapped 'Water the tree' at 671 2237
+=== [10:14:57]   tapped 'Back home' at 972 230
+=== [10:15:06]   process alive
+=== [10:15:38]   tapped 'Stay' at 598 1353
+=== [10:15:53]   ('Friends' not read: tapping 770 1907)
+=== [10:15:53]   'Friends' at 770 1907
+=== [10:16:00]   (no 'Open')
+=== [10:16:33]   tapped 'Stay' at 598 1353
+=== [10:16:36] F5. the league
+=== [10:16:49]   ('Friends' not read: tapping 770 1907)
+=== [10:16:49]   'Friends' at 770 1907
+=== [10:16:54]   tapped 'League' at 423 670
+  save friends moonstones 479509937317 stars 2264 used {} blessed 0 open [] pass {'season': 1, 'startMs': 1799841600000, 'points': 168, 'free': [], 'bought': False, 'midnight': False, 'midnightTaken': [], 'ahead': 0, 'aheadMidnight': 0, 'seen': 92, 'day': 20832, 'today': 20} opening 1799841600000 packs {'sleepsea': 1800072000000, 'stargarden': 1800072000000, 'dunes': 1800072000000} chest 20832 5 event opening_1799841600000
+=== [10:17:30]   memory friends:  TOTAL 199215 121928 43312 339 353768 80594 55354 21120
+=== [10:17:31] summary
+0
