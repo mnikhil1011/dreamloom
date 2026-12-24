@@ -67,6 +67,8 @@ export interface Safety {
   hourCount: number;
   reportDay: number;
   reports: number;
+  /** Rooms with lines of theirs, and since when: to find them all again. */
+  rooms?: Record<string, number>;
 }
 
 export async function readSafety(tx: Tx, uid: string): Promise<Safety> {
@@ -188,6 +190,9 @@ export class Chat {
       writeSafety(tx, uid, {
         ...safety, last: { ...safety.last, [r.kind]: now }, lastText: typed ? text.toLowerCase() : safety.lastText,
         hour, hourCount: count + (r.kind === 'global' ? 1 : 0),
+        rooms: {
+          ...Object.fromEntries(Object.entries(safety.rooms ?? {}).filter(([, at]) => now - at < KEEP_MS.clan)), [r.id]: now,
+        },
       });
       return { ok: true, id };
     });
