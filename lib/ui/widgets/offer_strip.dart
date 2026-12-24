@@ -163,13 +163,16 @@ class OfferStrip extends ConsumerWidget {
       ),
     );
     final still = MediaQuery.maybeDisableAnimationsOf(context) ?? false;
+    // "The same again" waits until the haul on top of it is closed.
+    final behind = !(ModalRoute.isCurrentOf(context) ?? true);
     return AnimatedSwitcher(
       duration: Duration(milliseconds: still ? 0 : 260),
       transitionBuilder: (child, a) => FadeTransition(
         opacity: a,
         child: SizeTransition(sizeFactor: a, child: child),
       ),
-      child: offer == null
+      child:
+          offer == null || (behind && offer.kind == AdPlacement.islandHarvest)
           ? const SizedBox(width: double.infinity)
           : _Strip(
               key: ValueKey('${offer.kind.name}-${offer.untilMs}'),

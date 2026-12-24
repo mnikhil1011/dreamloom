@@ -171,6 +171,11 @@ abstract final class PassRules {
 
   static bool running(GameState s) => s.launch.pass.season > 0;
 
+  /// Not on the season's last day: the next one is about to start.
+  static bool onSale(GameState s, DateTime now) =>
+      running(s) &&
+      endMs(s.launch.pass) - now.millisecondsSinceEpoch > NightPass.lastSaleMs;
+
   /// Steps reached so far (0 to 30).
   static int reached(PassState p) =>
       math.min(NightPass.steps, p.points ~/ NightPass.stepPoints);

@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -5,6 +7,7 @@ import '../../app/game_controller.dart';
 import '../../app/theme.dart';
 import '../../config/content.dart';
 import '../../config/night_pass.dart';
+import '../../config/towns.dart';
 import '../../game/engine/launch.dart';
 import '../../game/model/launch_state.dart';
 import '../islands/island_art.dart';
@@ -104,7 +107,10 @@ class NightPassSheet extends ConsumerWidget {
                 const SizedBox(height: 10),
                 _Track(pass: p),
                 const SizedBox(height: 10),
-                if (!p.midnight) _Offers(pass: p),
+                if (!p.midnight)
+                  PassRules.onSale(g, c.now)
+                      ? _Offers(pass: p)
+                      : const _LastDay(),
                 const Wrap(
                   alignment: WrapAlignment.center,
                   spacing: 14,
@@ -134,7 +140,15 @@ class NightPassSheet extends ConsumerWidget {
             semanticLabel: 'Take every reward you have reached',
             stars: waiting.stars,
             shards: waiting.shards,
-            onPressed: PassRules.ready(g) == 0 ? null : c.claimPass,
+            onPressed: PassRules.ready(g) == 0
+                ? null
+                : () {
+                    final got = c.claimPass();
+                    if (got.isEmpty) return;
+                    unawaited(
+                      showGameDialog<void>(context, (_) => _GotCards(got)),
+                    );
+                  },
             child: Txt(
               PassRules.ready(g) == 0 ? 'Nothing to take yet' : 'Take all',
             ),
@@ -143,6 +157,91 @@ class NightPassSheet extends ConsumerWidget {
       ],
     );
   }
+}
+
+/// The season's last day: nothing is sold for the few hours left.
+class _LastDay extends StatelessWidget {
+  const _LastDay();
+
+  @override
+  Widget build(BuildContext context) => Padding(
+    padding: const EdgeInsets.only(bottom: 12),
+    child: Txt(
+      'A new season starts soon, and the passes come with it.',
+      key: const Key('pass-last-day'),
+      textAlign: TextAlign.center,
+      style: baloo(15, weight: 700),
+    ),
+  );
+}
+
+/// Every card "Take all" brought, the best first.
+class _GotCards extends StatelessWidget {
+  const _GotCards(this.cards);
+  final List<GotCard> cards;
+
+  @override
+  Widget build(BuildContext context) => GameDialog(
+    key: const Key('got-cards'),
+    title: 'Your new cards',
+    centreActions: true,
+    content: Wrap(
+      alignment: WrapAlignment.center,
+      spacing: 8,
+      runSpacing: 8,
+      children: [
+        for (final got in cards)
+          if (Towns.loomById[got.id] case final def?)
+            Container(
+              key: Key('got-${got.id}-${got.rarity.name}'),
+              width: 104,
+              padding: const EdgeInsets.all(8),
+              decoration: BoxDecoration(
+                color: Palette.cardHigh,
+                borderRadius: BorderRadius.circular(14),
+                border: Border.all(color: rarityColor(got.rarity), width: 2),
+              ),
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  HelperPortrait(color: Color(def.color), size: 60),
+                  Txt(
+                    def.helperName,
+                    textAlign: TextAlign.center,
+                    style: baloo(15, weight: 800, height: 1.2),
+                  ),
+                  Txt(
+                    got.count > 1
+                        ? tr('{0} x{1}', [
+                            tr(rarityName(got.rarity)),
+                            got.count,
+                          ])
+                        : rarityName(got.rarity),
+                    textAlign: TextAlign.center,
+                    style: baloo(
+                      14,
+                      weight: 700,
+                      color: rarityColor(got.rarity),
+                    ),
+                  ),
+                  if (got.fresh)
+                    Txt(
+                      'New!',
+                      style: baloo(14, weight: 800, color: Palette.moonGold),
+                    ),
+                ],
+              ),
+            ),
+      ],
+    ),
+    actions: [
+      PopButton(
+        key: const Key('got-cards-ok'),
+        onPressed: () => Navigator.of(context).pop(),
+        child: const Txt('Lovely!'),
+      ),
+    ],
+  );
 }
 
 /// The passes that can still be bought, with all they hold.

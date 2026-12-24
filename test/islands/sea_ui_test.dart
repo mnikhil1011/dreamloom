@@ -248,6 +248,15 @@ void main() {
     expect(sea(h).inlay, 700 + 9 * 4);
   });
 
+  testWidgets('a new diver brings no “0% more”', (tester) async {
+    final h = await open(tester, seaMid);
+    await h.tap(tester, 'sea-nav-station');
+    await h.settle(tester);
+    expect(SeaRules.crewBonus(h.game, 0), 1);
+    expect(find.text('Common'), findsWidgets);
+    expect(find.textContaining('brings 0%'), findsNothing);
+  });
+
   testWidgets('the station: unpack, send, polish', (tester) async {
     final h = await open(tester, seaMid);
     await h.tap(tester, 'sea-nav-station');

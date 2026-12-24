@@ -14,12 +14,12 @@ So parallel sessions (e.g. QA) can avoid clashing edits. Updated as work moves.
   tuning, new-player milestones, surveys, the review prompt, own sounds for
   claims, chests, lanterns and skills, scenes that rest at 30 frames when
   nobody touches the screen, the store page.
-- **Merged from QA:** #56 to #60.
-- **Now:** Test build 1.6.4 (both passes are paid), then QA. Not checked on a real phone yet.
 - **1.7 social** grows on branch `social-1.7`, switched off by default. Done
   there: profiles, friends, blocking, staged invites, gifts, visits, league, clans, chat, safety, account deletion,
   the Friends button on the map, notifications. Next: QA on the branch, then a real server.
   Fixes for 1.6 go to main.
+- **Merged from QA:** #56 to #60, #63, #64.
+- **Now:** Test build 1.6.5 (QA's five suggestions from the 1.6.2 playtest, both passes paid), then QA. Not checked on a real phone yet.
 - QA fixes are welcome as PRs (qa/... branches); they get merged when CI is
   green.
 - In a test build, hold the version number in Settings to skip days and

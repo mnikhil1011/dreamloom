@@ -110,6 +110,16 @@ abstract final class OfferRules {
     );
   }
 
+  /// Its time starts again (it waited behind the haul).
+  static GameState renewHarvest(GameState s, IslandId island, DateTime now) {
+    for (final o in s.offers.open) {
+      if (o.kind == AdPlacement.islandHarvest && o.island == island) {
+        return _offer(s, now, o.kind, o.gift, island);
+      }
+    }
+    return s;
+  }
+
   /// The one offer to show in [place] now (null is the town): never two
   /// at once.
   static Offer? showing(GameState s, IslandId? place, DateTime now) {

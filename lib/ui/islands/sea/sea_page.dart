@@ -59,6 +59,7 @@ class _SeaPageState extends ConsumerState<SeaPage> {
           ? 'The Bell bobbed up on its own. A few pearls slipped away.'
           : null,
     );
+    if (mounted) c.renewHarvestOffer(IslandId.sleepsea);
   }
 
   Future<void> _pickLayer(int now) async {
@@ -83,7 +84,9 @@ class _SeaPageState extends ConsumerState<SeaPage> {
             context,
             haul,
             title: tr('{0} is back', [Sleepsea.crew[berth].name]),
-          ),
+          ).then((_) {
+            if (mounted) c.renewHarvestOffer(IslandId.sleepsea);
+          }),
         );
       }
       return;

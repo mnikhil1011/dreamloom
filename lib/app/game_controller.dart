@@ -49,6 +49,8 @@ import '../core/i18n.dart';
 
 /// Short, player-facing messages.
 abstract final class Messages {
+  static const passSoon =
+      'This season is nearly over. The next Night Pass comes with the new one.';
   static const nudgesBlocked =
       'Android is blocking them. Turn on notifications for Dreamloom in your phone’s settings, then try again';
   static const noAd = 'No ad right now, try later';
@@ -133,6 +135,18 @@ abstract final class StationEvents {
 }
 
 enum RevealKind { card, dream, duplicate, goal }
+
+/// Helper cards just won: [count] of [rarity] for the helper of loom [id].
+class GotCard {
+  const GotCard(this.id, this.rarity, this.count, {this.fresh = false});
+
+  final String id;
+  final Rarity rarity;
+  final int count;
+
+  /// The first card of this helper.
+  final bool fresh;
+}
 
 /// A small pop-up that celebrates something the player just got: a helper
 /// card, a rare dream, a festival goal.
@@ -1877,6 +1891,11 @@ class GameController extends Notifier<AppModel> {
     }),
   );
 
+  /// The haul was read: the offer to take it again shows now, with all of
+  /// its time.
+  void renewHarvestOffer(IslandId island) =>
+      _apply((g) => OfferRules.renewHarvest(g, island, _now));
+
   void declineOffer(Offer offer) {
     if (_apply((g) => OfferRules.decline(g, offer, _now))) {
       _logOffer(Events.offerDeclined, offer.kind, offer.island?.name);
@@ -2000,9 +2019,30 @@ class GameController extends Notifier<AppModel> {
 
   /// Queues a pop-up for every helper whose cards grew between [before]
   /// and [after]. [rarity] is the rarity of the cards that were granted.
-  void _revealCards(GameState before, GameState after, Rarity rarity) {
+  void _revealCards(GameState before, GameState after, Rarity rarity) =>
+      _reveal([
+        for (final (id, n, fresh) in _cardsGained(before, after, rarity))
+          if (Towns.loomById[id] case final def?)
+            Reveal(
+              RevealKind.card,
+              tr('{0} card{1}', [rarityName(rarity), n > 1 ? ' x$n' : '']),
+              fresh
+                  ? tr('{0} joins your card album!', [def.helperName])
+                  : tr('{0}, {1}', [def.helperName, def.name.toLowerCase()]),
+              serial: ++_revealSerial,
+              rarity: rarity,
+              color: def.color,
+              icon: def.icon,
+            ),
+      ]);
+
+  /// Helper, how many cards of [rarity], and whether they are new.
+  static Iterable<(String, int, bool)> _cardsGained(
+    GameState before,
+    GameState after,
+    Rarity rarity,
+  ) sync* {
     if (identical(before.cards, after.cards)) return;
-    final out = <Reveal>[];
     for (final e in after.cards.entries) {
       final was = before.cards[e.key] ?? const CardState();
       final card = e.value;
@@ -2014,23 +2054,8 @@ class GameController extends Notifier<AppModel> {
         1,
         (gained / Cards.copiesPerCard[rarity.index]).round(),
       );
-      final def = Towns.loomById[e.key];
-      if (def == null) continue;
-      out.add(
-        Reveal(
-          RevealKind.card,
-          tr('{0} card{1}', [rarityName(rarity), n > 1 ? ' x$n' : '']),
-          was.level == 0
-              ? tr('{0} joins your card album!', [def.helperName])
-              : tr('{0}, {1}', [def.helperName, def.name.toLowerCase()]),
-          serial: ++_revealSerial,
-          rarity: rarity,
-          color: def.color,
-          icon: def.icon,
-        ),
-      );
+      yield (e.key, n, was.level == 0);
     }
-    _reveal(out);
   }
 
   /// Rare dreams and festival goals reached during a tick.
@@ -2193,8 +2218,9 @@ class GameController extends Notifier<AppModel> {
     unawaited(_save());
   }
 
-  /// Takes one reward of the Night Pass, or all that are reached.
-  void claimPass({int? step, bool midnight = false}) {
+  /// Takes one reward of the Night Pass, or all that are reached; then it
+  /// answers with every card that came, best first, for the sheet to show.
+  List<GotCard> claimPass({int? step, bool midnight = false}) {
     final before = game;
     final from = PassRules.ready(before);
     if (!_apply(
@@ -2202,7 +2228,7 @@ class GameController extends Notifier<AppModel> {
           ? PassRules.claimAll(g)
           : PassRules.claim(g, step, midnight: midnight),
     )) {
-      return;
+      return const [];
     }
     if (step != null) {
       final r = NightPass.gift(step, midnight: midnight);
@@ -2217,6 +2243,28 @@ class GameController extends Notifier<AppModel> {
       }),
     );
     unawaited(_save());
+    return step == null ? _passCards(before) : const [];
+  }
+
+  /// The same steps once more, one at a time, to tell the cards apart.
+  static List<GotCard> _passCards(GameState before) {
+    final sum = <(String, Rarity), (int, bool)>{};
+    var g = before;
+    for (var i = 1; i <= PassRules.reached(before.launch.pass); i++) {
+      for (final midnight in [false, true]) {
+        final next = PassRules.claim(g, i, midnight: midnight);
+        final rarity = NightPass.gift(i, midnight: midnight).cardRarity;
+        for (final (id, n, fresh) in _cardsGained(g, next, rarity)) {
+          final was = sum[(id, rarity)] ?? (0, false);
+          sum[(id, rarity)] = (was.$1 + n, was.$2 || fresh);
+        }
+        g = next;
+      }
+    }
+    return [
+      for (final MapEntry(key: (id, rarity), value: (n, fresh)) in sum.entries)
+        GotCard(id, rarity, n, fresh: fresh),
+    ]..sort((a, b) => b.rarity.index - a.rarity.index);
   }
 
   void openWeeklyChest() {
@@ -2398,6 +2446,11 @@ class GameController extends Notifier<AppModel> {
 
   Future<void> buyProduct(String id) async {
     if (_buying) return;
+    // A sheet left open into the season's last day.
+    if (NightPass.products.contains(id) && !PassRules.onSale(game, _now)) {
+      _say(Messages.passSoon);
+      return;
+    }
     _buying = true;
     unawaited(_s.analytics.logEvent(Events.purchaseStart, {'product_id': id}));
     bool started;

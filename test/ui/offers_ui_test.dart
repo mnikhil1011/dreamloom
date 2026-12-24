@@ -1,13 +1,16 @@
 // The optional offers on screen (pictures with CAPTURE_SCREENSHOTS=1).
+import 'dart:async';
 import 'dart:io';
 
 import 'package:dreamloom/config/balance.dart';
 import 'package:dreamloom/config/islands.dart';
 import 'package:dreamloom/config/offers.dart';
 import 'package:dreamloom/game/engine/offers.dart';
+import 'package:dreamloom/game/engine/sea_haul.dart';
 import 'package:dreamloom/game/model/game_state.dart';
 import 'package:dreamloom/game/model/offers_state.dart';
 import 'package:dreamloom/ui/islands/island_art.dart';
+import 'package:dreamloom/ui/islands/sea/haul_view.dart';
 import 'package:dreamloom/ui/widgets/offer_strip.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
@@ -156,5 +159,39 @@ void main() {
         expect(File(file).existsSync(), isTrue, reason: file);
       }
     }
+  });
+
+  testWidgets('the same again waits until the haul is closed', (tester) async {
+    await tester.runAsync(loadFonts);
+    final h = AppHarness(
+      save: _with(atSea(seaMid), AdPlacement.islandHarvest, const {
+        'pearl0': 3,
+      }, IslandId.sleepsea),
+      asIs: true,
+    );
+    await h.pump(tester, width: 360, height: 760);
+    final strip = find.byKey(const Key('offer-islandHarvest'));
+    expect(strip, findsOneWidget);
+    unawaited(
+      showHaul(
+        tester.element(strip),
+        SeaHaul.between(h.game, h.game),
+        title: 'Back at the station',
+      ),
+    );
+    await h.settle(tester, frames: 20);
+    expect(find.byKey(const Key('haul')), findsOneWidget);
+    expect(strip, findsNothing);
+    h.clock.advance(const Duration(seconds: 40));
+    h.c.renewHarvestOffer(IslandId.sleepsea);
+    expect(
+      h.game.offers.open.single.untilMs - h.c.now.millisecondsSinceEpoch,
+      Offers.openSeconds[AdPlacement.islandHarvest]! * 1000,
+      reason: 'all of its time, however long the haul was read',
+    );
+    Navigator.of(tester.element(find.byKey(const Key('haul')))).pop();
+    await h.settle(tester, frames: 20);
+    expect(strip, findsOneWidget);
+    expect(tester.takeException(), isNull);
   });
 }

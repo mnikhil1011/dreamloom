@@ -870,3 +870,10 @@ The first two builds of 1.5 killed the Android 11 to 17 emulators seconds after 
 - Notifications about friends: opt-in, at most one a day from the server, and the phone's own plan then keeps to one, so two a day in all. Quiet from 22:00 to 08:00 and while playing; a missed one isn't sent later, the gift waits in the game anyway.
 - They go to the Firebase installation ID (`fid`), not the older token, which Firebase is phasing out.
 - The Friends button comes onto the map after the first Dawn; before it, the Journal has the same page, so the first minutes stay calm.
+
+### QA's five suggestions from the 1.6.2 playtest (1.6.5)
+- **No pass is sold on a season's last day** (its last 24 hours), neither row; gifts already reached can still be taken. A payment that clears on that day still counts for the season.
+- **"Take all" shows every card it brought**, the best first. A single gift keeps its small pop-up.
+- **"The same again" waits until the haul is closed**, and its 45 seconds start then.
+- **A diver says "brings N% more" only above zero.**
+- **With more than 14 stars planted, a bed keeps its label only if the player is needed**: its barn is full, or it is dry. The glow and the harvest button show the rest. No label hangs over the screen's edge.
