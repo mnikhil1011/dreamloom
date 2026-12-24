@@ -1,5 +1,6 @@
 import { checkName, dreamName, type NameProblem } from './filter';
 import { Invites, normaliseCode, type Random } from './invites';
+import { giftsFor } from './kindness';
 import type { Doc, Store, Tx } from './store';
 
 /**
@@ -49,8 +50,13 @@ export interface Card {
   code?: string;
 }
 
+/** One friendship as one side keeps it (see kindness.ts). */
 export interface Friend {
   since: number;
+  points?: number;
+  sentDay?: number;
+  sent?: number;
+  waterDay?: number;
 }
 
 export interface SocialDoc {
@@ -58,6 +64,8 @@ export interface SocialDoc {
   in: Record<string, number>;
   out: Record<string, number>;
   blocked: Record<string, number>;
+  kindness?: number;
+  owned?: string[];
 }
 
 /** What an inbox item gives. The phone turns it into game rewards. */
@@ -70,6 +78,10 @@ export interface InboxItem {
   boostHours?: number;
   lantern?: boolean;
   ladder?: number;
+  /** Dream dust: minutes of the town's income. */
+  minutes?: number;
+  avatar?: string;
+  sticker?: string;
 }
 
 export type AddReason =
@@ -101,7 +113,10 @@ export async function readSocial(tx: Tx, uid: string, now: number): Promise<Soci
   const d = (await tx.get('social', uid)) as Partial<SocialDoc> | null;
   const fresh = (m: Record<string, number> = {}): Record<string, number> =>
     Object.fromEntries(Object.entries(m).filter(([, at]) => now - at < REQUEST_DAYS * DAY_MS));
-  return { friends: d?.friends ?? {}, in: fresh(d?.in), out: fresh(d?.out), blocked: d?.blocked ?? {} };
+  return {
+    friends: d?.friends ?? {}, in: fresh(d?.in), out: fresh(d?.out), blocked: d?.blocked ?? {},
+    kindness: d?.kindness ?? 0, owned: d?.owned ?? [],
+  };
 }
 
 export const writeSocial = (tx: Tx, uid: string, d: SocialDoc): void =>
@@ -153,7 +168,10 @@ export class Social {
     return this.store.run(async (tx) => {
       const player = (await tx.get('players', uid)) ?? {};
       const before = await tx.get('profiles', uid);
+      const owned = data.avatar && String(data.avatar).startsWith('cap_kind_')
+        ? (await readSocial(tx, uid, now)).owned ?? [] : null;
       const avatar = typeof data.avatar === 'string' && /^[a-z0-9_]{1,32}$/.test(data.avatar)
+        && (owned === null || owned.includes(data.avatar))
         ? data.avatar : ((before?.avatar as string | undefined) ?? 'luma');
       const showcase = Array.isArray(data.showcase)
         ? data.showcase.filter((x): x is string => typeof x === 'string' && /^[a-z0-9_]{1,40}$/.test(x)).slice(0, 3)
@@ -194,7 +212,8 @@ export class Social {
 
   /** Your friends, requests both ways, and who you blocked. */
   list(uid: string, now: number): Promise<{
-    friends: Array<Card & { since: number }>; asking: Card[]; asked: Card[]; blocked: Card[];
+    friends: Array<Card & { since: number; points: number; gift: boolean; water: boolean }>;
+    asking: Card[]; asked: Card[]; blocked: Card[]; kindness: number; owned: string[];
   }> {
     return this.store.run(async (tx) => {
       const s = await readSocial(tx, uid, now);
@@ -204,7 +223,20 @@ export class Social {
       };
       const friends = await cards(Object.keys(s.friends));
       return {
-        friends: friends.map((c) => ({ ...c, since: s.friends[c.uid].since })),
+        // gift and water: whether they can be given today.
+        friends: friends.map((c) => {
+          const f = s.friends[c.uid];
+          const today = dayOf(now);
+          return {
+            ...c,
+            since: f.since,
+            points: f.points ?? 0,
+            gift: f.sentDay !== today || (f.sent ?? 0) < giftsFor(f.points ?? 0),
+            water: f.waterDay !== today,
+          };
+        }),
+        kindness: s.kindness ?? 0,
+        owned: s.owned ?? [],
         asking: await cards(Object.keys(s.in)),
         asked: await cards(Object.keys(s.out)),
         blocked: await cards(Object.keys(s.blocked)),

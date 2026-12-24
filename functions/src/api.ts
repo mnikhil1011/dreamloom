@@ -1,4 +1,5 @@
 import type { Doc, Store } from './store';
+import { Kindness } from './kindness';
 import { Social } from './social';
 
 /**
@@ -9,6 +10,7 @@ export type Action = (uid: string, data: Doc, now: number) => Promise<unknown>;
 
 export function socialActions(store: Store): Record<string, Action> {
   const s = new Social(store);
+  const k = new Kindness(store);
   return {
     hello: (u, d, now) => s.hello(u, d, now),
     setName: (u, d, now) => s.setName(u, d.name, now),
@@ -24,6 +26,13 @@ export function socialActions(store: Store): Record<string, Action> {
     invited: (u, _, now) => s.invited(u, now),
     inbox: (u) => s.inbox(u),
     taken: (u, d) => s.taken(u, d.ids),
+    sendGift: (u, d, now) => k.sendGift(u, d.uid, d.sticker, now),
+    buyKind: (u, d, now) => k.buy(u, d.item, now),
+    putTown: (u, d, now) => k.putTown(u, d.town, now),
+    visit: (u, d, now) => k.visit(u, d.uid, now),
+    sparkle: (u, d, now) => k.sparkle(u, d.uid, now),
+    water: (u, d, now) => k.water(u, d.uid, now),
+    visitors: (u, _, now) => k.visitors(u, now),
   };
 }
 
