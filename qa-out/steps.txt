@@ -1,0 +1,27 @@
+=== [05:38:24] API 30
+Performing Streamed Install
+Success
+=== [05:39:09]   clock now Thu Jan 14 12:00:00 UTC 2027
+=== [05:39:25] 9. an island speed-up and an island offer
+=== [05:39:26]   clock now Thu Jan 14 12:00:00 UTC 2027
+=== [05:39:27]   clock now Thu Jan 14 12:00:00 UTC 2027
+=== [05:39:53]   process alive
+=== [05:40:13]   tapped '30 minutes less' at 931 1688
+=== [05:40:23]   tapped 'Take it' at 737 1426
+  save speed moonstones 479509937317 stars 2264 used {'islandSpeed:sleepsea': 1} blessed 0 open [] pass {'season': 1, 'startMs': 1799841600000, 'points': 168, 'free': [1], 'paid': [], 'bought': True, 'seen': 92, 'day': 20832, 'today': 20} opening 1799841600000 packs {'sleepsea': 1800072000000} chest 20832 5 event opening_1799841600000
+=== [05:40:41] 10. a dive, and the offer after it
+=== [05:40:52]   'Dive: ' at 464 1983
+=== [05:41:34]   tapped 'Plant the best' at 540 1340
+=== [05:41:46]   tapped 'Take it' at 792 1662
+  save sea-offer moonstones 479509937317 stars 2264 used {'islandSpeed:sleepsea': 1, 'islandHarvest:sleepsea': 1} blessed 0 open [] pass {'season': 1, 'startMs': 1799841600000, 'points': 168, 'free': [1], 'paid': [], 'bought': True, 'seen': 93, 'day': 20832, 'today': 20} opening 1799841600000 packs {'sleepsea': 1800072000000} chest 20832 5 event opening_1799841600000
+=== [05:42:03] 11. 5000 random touches
+=== [05:42:03]   clock now Thu Jan 14 12:00:00 UTC 2027
+=== [05:42:05]   clock now Thu Jan 14 12:00:00 UTC 2027
+=== [05:42:31]   process alive
+    // Injection Failed
+Events injected: 5000
+## Network stats: elapsed time=109411ms (0ms mobile, 0ms wifi, 109411ms not connected)
+=== [05:47:50]   process alive
+=== [05:48:06]   process alive
+=== [05:48:26] summary
+8
