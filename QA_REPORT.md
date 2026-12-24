@@ -88,9 +88,20 @@ Baseline (main @ 2c6173c): format, analyze and all 353 tests green.
 | 74 | Medium | Dawn tab | With the Dawn chorus perk, "Earn X more dreamlight first" asked for 1.5 times the lifetime earnings really needed. | Fixed, PR #59, merged |
 | 75 | Medium | Launch: Night Pass (paid) | A second payment in one season was taken and gave nothing. The game forgets a waiting payment after a restart, so a slow cash payment and a new purchase could both go through. Not tried against the real Play Store. | Fixed, PR #62, merged |
 | 76 | Medium | Night Pass (paid) | The odds of the cards stood below the prices, so with large text on a small screen, or on a tablet, a pass could be bought without seeing them. | Fixed, PR #64, merged |
-| 77 | Low | Offers | After taking an offer, one more quick tap went through the shrinking strip and opened Opening Night. Seen on Android 7, 11, 14, 15, 16 and 17. | Fixed, PR #65, open |
+| 77 | Low | Offers | After taking an offer, one more quick tap went through the shrinking strip and opened Opening Night. Seen on Android 7, 11, 14, 15, 16 and 17. | Fixed, PR #65, merged |
 | 78 | To watch | Android 7 emulator | One crash about 9 seconds after a cold start (Test build 1.6.3), in the emulator's own graphics driver (`libEGL_emulation`, deleting textures); same as row 53. None in 20 cold starts of 1.6.4. | Nothing to fix in the game |
 | 79 | To watch | Pictures | On slow emulators the Journal, the Night Pass and "Skip 30 minutes" open with empty tiles for a moment. Not checked on a phone. | Suggested in PLAYTEST.md |
+| 80 | High | 1.7: chat filter | Bad words with a sign after them, a star or a hidden sign inside, and "foo dot com" passed the filter. | Fixed, PR #67, merged |
+| 81 | Medium | 1.7: reports | A message the owner had found fine was hidden for everybody when the same three reported it again. | Fixed, PR #68, merged |
+| 82 | Medium | 1.7: strikes and names | "Remove" pressed twice gave two strikes; a replaced name stayed on old lines; a deleted player got a new profile. | Fixed, PR #69, merged |
+| 83 | Medium | 1.7: deleting the account | Lines in old clan rooms, visitor names and some player IDs stayed on the server. | Fixed, PR #70, merged |
+| 84 | Medium | 1.7: deleting the account | A sync still running could make a new account right after the deletion. | Fixed, PR #71, merged |
+| 85 | Medium | 1.7: age question | The room for everyone could be read before the age was asked. The owner chose to ask first. | Fixed, PR #72, merged |
+| 86 | High | 1.7: chat, clan search | The keyboard covered the text box and the send button on all six Android versions. | Fixed, PR #73, merged |
+| 87 | Low | 1.7: chat | An empty gap stayed where the keyboard was after leaving and coming back (once, Android 17). | Fixed, PR #74, merged |
+| 88 | Medium | 1.7: friends, clans, chat; Restore purchases | Answers such as "That message wasn't sent" appeared behind the open page. | Fixed, PR #75, merged |
+| 89 | Low | Portraits | A thin frame in the cap's colour around every nightcap, Android 11 to 17. The picture is clean; the tint draws it. | Open, for the build session (PLAYTEST.md) |
+| 90 | To watch | Android 11 emulator | One crash about 3 seconds after a cold start (1.6.5), in the emulator's own graphics driver; like rows 53 and 78. | Nothing to fix in the game |
 | 9 | Info | Cheats | Moving the clock forward (or back, then forward) credits up to the offline cap, and boosts end by wall-clock time. Usual for offline idle games; chest is protected against going backwards. | Accepted |
 
 ### Checked and fine
