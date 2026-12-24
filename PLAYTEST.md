@@ -1,3 +1,58 @@
+# Playtest: Test build 1.6.2 (24 Dec 2026)
+
+**Verdict: good. No crash and no freeze in any run.**
+
+Played by script on Pixel 6 emulators with Android 11 and 16, using the
+published APK: a real 1.5 town (day 13) that repairs the boat and sails for
+the first time, and a late town with every layer open. The Stargarden, the
+Dunes and the picture-card menus were looked at in rendered screenshots, not
+played on a device. Emulators can't show smoothness, sound or touch feel, so
+those still need a real phone.
+
+![three dives, the Reef and the world map](qa/playtest/sheet162.jpg)
+
+## What was tried
+- **Painted dive:** all six layers, from the Shallows to the Sleeping Heart.
+  Closing the game in the middle of a dive keeps what was found. A new day in
+  the middle of a dive is fine.
+- **Reef, Bell, Station, Finds:** opened and scrolled; the reef's gifts and
+  prices are readable.
+- **World map:** opened five times, and five trips between town and sea.
+- **Rough use:** clock a month back with divers out, sideways, double-size
+  text, a small screen, airplane mode, low memory, 5,000 random touches.
+  Memory stayed under 200 MB.
+
+## What felt great
+- Each layer of the dive has its own light and its own creatures, and the
+  Sleeping Heart is a real reward at the bottom.
+- The world map shows at a glance what is ready, and "Go to what's ready"
+  saves the search.
+- The three islands look like three different places.
+
+## Bugs found in the launch work on main
+All fixed and merged: #56 wrong coin on the Dunes pack, #57 offers paid more
+than once by quick taps, #58 seasons and offers stuck after a wrong clock,
+#59 "more to go" too high with the Dawn chorus perk, #60 the Dawn blessing was
+taken back at the next Dawn, #61 the Android build, #62 a second Night Pass
+payment gave nothing. Details are in QA_REPORT.md, rows 69 to 75.
+
+## Top 5 suggestions
+1. **Don't sell a pass that is about to end.** The Night Pass can be bought
+   on the last day of its season, for a few hours. In the last three days,
+   let the payment count for the next season; since #62 the save can hold that.
+2. **Show the cards from "Take all".** One gift taken by itself shows its
+   card; "Take all" on the Night Pass shows nothing, so the best moment of
+   the pass passes unseen.
+3. **Wait with "The same again".** After a dive the offer already lies behind
+   the haul, half covered. Show it when the haul is closed.
+4. **Say something better than "brings 0% more".** Every new diver at the
+   Station says it. Leave the line out until it is more than zero.
+5. **Give the late Stargarden more air.** With every plot full, the small
+   labels ("x13", "6h") lie on each other, on the flowers and off the screen
+   edge. Show a label only on plots that are ripe or dry.
+
+---
+
 # Playtest: build 9823f8c (main, 22 Dec 2026)
 
 Played as a first-time player: new install, tutorial, first night to the
