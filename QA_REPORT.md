@@ -100,8 +100,14 @@ Baseline (main @ 2c6173c): format, analyze and all 353 tests green.
 | 86 | High | 1.7: chat, clan search | The keyboard covered the text box and the send button on all six Android versions. | Fixed, PR #73, merged |
 | 87 | Low | 1.7: chat | An empty gap stayed where the keyboard was after leaving and coming back (once, Android 17). | Fixed, PR #74, merged |
 | 88 | Medium | 1.7: friends, clans, chat; Restore purchases | Answers such as "That message wasn't sent" appeared behind the open page. | Fixed, PR #75, merged |
-| 89 | Low | Portraits | A thin frame in the cap's colour around every nightcap, Android 11 to 17. The picture is clean; the tint draws it. | Open, for the build session (PLAYTEST.md) |
+| 89 | Low | Portraits | A thin frame in the cap's colour around every nightcap, Android 11 to 17. The picture is clean; the tint draws it. | Fixed in 1.7.1, checked on six versions |
 | 90 | To watch | Android 11 emulator | One crash about 3 seconds after a cold start (1.6.5), in the emulator's own graphics driver; like rows 53 and 78. | Nothing to fix in the game |
+| 91 | Medium | 1.7.1: Clan tab | The red dot for a request already seen came back after every restart. | PR #77 |
+| 92 | Medium | 1.7.1: league reminder | A start without internet dropped the planned "The Dream League ends soon". | PR #78 |
+| 93 | Medium | 1.7.1: guide | "Hire your first keeper!" was told again right after hiring one, with no Hire button there. | PR #79 |
+| 94 | Low | 1.7.1: loom card | The boost said x2 on the card and x3 in Upgrades; it is x3. | PR #80 |
+| 95 | Low | 1.7.1: test builds | The practice league paid 8 points for a mission, the page says 10. The real server is right. | PR #81 |
+| 96 | High | First half hour | A new player can't see what keepers do, gets seven lessons in a row and has no clear next step. | Open, for 1.8 (PLAYTEST.md, "New player confusion") |
 | 9 | Info | Cheats | Moving the clock forward (or back, then forward) credits up to the offline cap, and boosts end by wall-clock time. Usual for offline idle games; chest is protected against going backwards. | Accepted |
 
 ### Checked and fine
