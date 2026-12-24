@@ -8,6 +8,8 @@ import '../../config/towns.dart';
 import 'content_state.dart';
 import 'islands_state.dart';
 import 'launch_state.dart';
+import 'venues_state.dart';
+import '../../config/venues.dart';
 import 'social_state.dart';
 import 'offers_state.dart';
 import 'extras_state.dart';
@@ -881,6 +883,7 @@ class GameState {
     this.islands = const IslandsState(),
     this.offers = const OffersState(),
     this.launch = const LaunchState(),
+    this.venues = const VenuesState(),
     this.social = const SocialState(),
     this.testSkipDays = 0,
   }) : minigames = minigames ?? const {},
@@ -1063,6 +1066,9 @@ class GameState {
   /// The Night Pass, island packs, Opening Night (1.6 launch).
   final LaunchState launch;
 
+  /// The mission chain and the places people visit (1.8).
+  final VenuesState venues;
+
   /// Rewards from friends and invites (1.7).
   final SocialState social;
 
@@ -1147,6 +1153,7 @@ class GameState {
     IslandsState? islands,
     OffersState? offers,
     LaunchState? launch,
+    VenuesState? venues,
     SocialState? social,
     int? testSkipDays,
   }) => GameState(
@@ -1214,6 +1221,7 @@ class GameState {
     islands: islands ?? this.islands,
     offers: offers ?? this.offers,
     launch: launch ?? this.launch,
+    venues: venues ?? this.venues,
     social: social ?? this.social,
     testSkipDays: testSkipDays ?? this.testSkipDays,
   );
@@ -1298,6 +1306,7 @@ class GameState {
     'islands': islands.toJson(),
     'offers': offers.toJson(),
     'launch': launch.toJson(),
+    'venues': venues.toJson(),
     'social': social.toJson(),
     if (testSkipDays > 0) 'testSkipDays': testSkipDays,
   };
@@ -1420,6 +1429,7 @@ class GameState {
       islands: IslandsState.fromJson(sub('islands')),
       offers: OffersState.fromJson(sub('offers')),
       launch: LaunchState.fromJson(sub('launch')),
+      venues: VenuesState.fromJson(sub('venues'), Venues.byId.containsKey),
       social: SocialState.fromJson(sub('social')),
       testSkipDays: TestTools.enabled
           ? readIntIn(json['testSkipDays'], 0, TestTools.maxSkipDays)

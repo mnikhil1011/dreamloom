@@ -42,6 +42,7 @@ import 'stargarden.dart';
 import 'stations.dart';
 import 'town_rules.dart';
 import 'unlocks.dart';
+import 'venues.dart';
 
 export 'achievements.dart' show AchievementRules;
 export 'commissions.dart' show CommissionRules;
@@ -62,6 +63,7 @@ export 'rare_dreams.dart' show RareDreams;
 export 'rewards.dart' show Rewards;
 export 'stations.dart' show StationRules, WorkerView;
 export 'town_rules.dart' show TownRules;
+export 'venues.dart' show VenueRules, GoalRules, GoalView;
 export 'unlocks.dart' show UnlockRules, UnlockProgress, DistrictView;
 
 /// How many levels a Buy button buys.
@@ -253,6 +255,7 @@ abstract final class Engine {
     next = DunesRules.advance(DunesRules.play(next, dt), now);
     next = LaunchRules.tick(next, now);
     next = OfferRules.tick(next, now);
+    next = GoalRules.tick(next);
     return _checkTutorial(next, now);
   }
 

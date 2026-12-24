@@ -118,6 +118,12 @@ class CrewMember extends WorldSprite {
   bool _moving = false;
   double _hop = 0;
 
+  double _cheer = 0;
+
+  /// Someone cheered them on: they jump for joy and hurry a while.
+  void cheer() => _cheer = 2.5;
+  bool get cheered => _cheer > 0;
+
   /// What is in their hands now.
   String? carries;
 
@@ -127,13 +133,19 @@ class CrewMember extends WorldSprite {
   int get stop => _at;
 
   /// How high they hop right now, in world units.
-  double get hop => _moving || !stops[_at].works || (_at == 0 && !active)
+  double get hop => _cheer > 1.7
+      ? 0.45 * math.sin((_cheer - 1.7) / 0.8 * math.pi * 2).abs()
+      : _moving || !stops[_at].works || (_at == 0 && !active)
       ? 0
       : 0.1 * math.sin(_hop * math.pi * 3).abs();
 
   /// Moves on by [dt]; returns the stop just reached and what was dropped
   /// there, if any.
   (CrewStop, String)? update(double dt) {
+    if (_cheer > 0) {
+      _cheer -= dt;
+      dt *= 2;
+    }
     if (!_moving) {
       if (_at == 0 && !active) {
         _hop = 0;

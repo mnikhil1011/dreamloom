@@ -3,6 +3,8 @@ import 'dart:ui';
 
 import 'package:material_ui/material_ui.dart' show Icons;
 
+import '../../config/goals.dart';
+import '../../config/venues.dart';
 import '../../config/balance.dart';
 import '../../config/stations.dart';
 import '../../config/towns.dart';
@@ -103,8 +105,21 @@ abstract final class TownMap {
     (WorldPoint(-5.4, -4.3), 'a'),
     (WorldPoint(5.4, -1.0), 'b'),
     (WorldPoint(-4.6, 4.0), 'b'),
-    (WorldPoint(4.4, 3.4), 'a'),
+    (WorldPoint(7.0, 1.6), 'a'),
   ];
+
+  /// Where the places people visit stand (1.8), by venue id.
+  static const venues = {'theater': WorldPoint(4.7, 3.7)};
+
+  /// A venue's art: its look for its level, with what is on (null = shut).
+  static String venueSprite(VenueDef d, int level, int? show) => level <= 0
+      ? 'venue_plot'
+      : '${d.id}_${level >= 6
+                ? 3
+                : level >= 3
+                ? 2
+                : 1}_'
+            '${show == null ? 'closed' : 'show$show'}';
 
   /// Where the camera starts: the well, a little up so the looms behind
   /// it are in view.
@@ -464,7 +479,9 @@ class TownScene {
       wants.add(_Want('friends_bench', TownMap.bench, sprite: 'prop_bench'));
     }
     _scenery(g, open, wants, bay: bay);
+    _venues(g, now, wants);
     _moments(g, now, open, wants);
+    _pointOut(g, now, wants);
     _apply(wants);
     _applyWalkers(walkers);
     _applyCrew();
@@ -494,6 +511,97 @@ class TownScene {
     _namesHash = hash;
     _first = false;
     return ev;
+  }
+
+  // -------------------------------------------------------------- venues
+
+  /// The places people visit: a plot, then the building with its show on
+  /// and a crowd before it while one plays.
+  void _venues(GameState g, DateTime now, List<_Want> out) {
+    for (final d in Venues.all) {
+      if (!VenueRules.seen(g, d)) continue;
+      final at = TownMap.venues[d.id]!;
+      final v = g.venues.venue(d.id);
+      final built = v.level > 0;
+      final ready = VenueRules.ready(g, d, now);
+      final total = math.max(1, v.endMs - v.startMs);
+      final fx = StationFx(StationFxKind.venue)
+        ..working = v.playing && !ready
+        ..progress = v.playing
+            ? (1 - VenueRules.left(g, d, now).inMilliseconds / total).clamp(
+                0.0,
+                1.0,
+              )
+            : 0
+        ..color = const Color(0xFFFF9AC8)
+        ..icon = Icons.play_arrow_rounded.codePoint
+        ..makes = ready
+            ? Goods.light
+            : built
+            ? d.shows[v.playing ? v.show : _bestShow(d, v.level)].icon
+            : null
+        ..ready = ready || built && !v.playing
+            ? ReadyKind.ready
+            : ReadyKind.none
+        ..offer(VenueRules.canBuild(g, d));
+      out.add(
+        _Want(
+          'venue_${d.id}',
+          at,
+          sprite: TownMap.venueSprite(d, v.level, v.playing ? v.show : null),
+          scale: built ? 1.05 : 0.9,
+          glow: v.playing ? 1 : 0.6,
+          tappable: true,
+          label: built
+              ? tr('{0}, level {1}', [d.name, v.level])
+              : tr('Empty plot: build the {0}', [d.name]),
+          fx: fx,
+        ),
+      );
+      if (!v.playing) continue;
+      // The crowd before the stage, a few more with every level.
+      final n = math.min(7, 3 + v.level ~/ 2);
+      for (var i = 0; i < n; i++) {
+        final side = (i - (n - 1) / 2) * 0.42;
+        final deep = 1.25 + (i.isOdd ? 0.35 : 0);
+        out.add(
+          _Want(
+            'guest_${d.id}_$i',
+            WorldPoint(at.x + deep + side, at.z + deep - side),
+            sprite: SpriteAnims.villagerIdle(
+              villagerPalettes[i % villagerPalettes.length],
+            ),
+            scale: 1.5,
+            bob: ready ? 0.16 : 0.07,
+          ),
+        );
+      }
+    }
+  }
+
+  static int _bestShow(VenueDef d, int level) =>
+      d.shows.lastIndexWhere((s) => level >= s.level).clamp(0, 99);
+
+  /// One building stands out: what is worth buying now, or where the
+  /// mission is (1.8).
+  void _pointOut(GameState g, DateTime now, List<_Want> wants) {
+    final best = GoalRules.bestBuy(g, now);
+    final goal = GoalRules.current(g);
+    final place = goal == null || goal.done || !GoalRules.canAct(g)
+        ? null
+        : GoalRules.place(g);
+    for (final w in wants) {
+      final fx = w.fx;
+      if (fx == null) continue;
+      if (w.id == best) {
+        fx
+          ..offer(true)
+          ..best = true;
+      } else if (w.id == place && fx.ready != ReadyKind.none ||
+          w.id == place && goal!.def.kind == GoalKind.cheer) {
+        fx.point = true;
+      }
+    }
   }
 
   // ----------------------------------------------------------- the square
@@ -562,6 +670,9 @@ class TownScene {
                 ).scale,
             tappable: true,
             label: tr('Empty plot: build the {0}', [def.title]),
+            fx: StationFx(StationFxKind.loom)
+              ..color = Color(def.color)
+              ..offer(Engine.canBuy(g, i, BuyMode.x1)),
           ),
         );
         continue;
@@ -1733,6 +1844,8 @@ class TownScene {
       ..keeper = next.keeper
       ..skillReady = next.skillReady
       ..badge = next.badge
+      ..best = next.best
+      ..point = next.point
       ..badgeGold = next.badgeGold
       ..from = next.from
       ..turning = next.turning;

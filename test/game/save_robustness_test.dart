@@ -8,6 +8,7 @@ import 'package:dreamloom/config/stations.dart';
 import 'package:dreamloom/core/clock.dart';
 import 'package:dreamloom/game/engine/engine.dart';
 import 'package:dreamloom/config/islands.dart';
+import 'package:dreamloom/game/model/venues_state.dart';
 import 'package:dreamloom/game/model/game_state.dart';
 import 'package:dreamloom/config/dunes.dart';
 import 'package:dreamloom/config/stargarden.dart';
@@ -95,6 +96,14 @@ GameState _rich() => gameWithLooms(level: 40, helpers: true).copyWith(
     'nightmare_run': MinigameState(level: 2, plays: 1, rechargeMs: 5),
     'bottle': MinigameState(level: 1, startedMs: 3, best: 4),
   },
+  venues: const VenuesState(
+    goal: 7,
+    mark: 3,
+    cheers: 9,
+    cheerMs: 1700000000005,
+    shows: 2,
+    venues: {'theater': VenueState(level: 3, show: 1, startMs: 5, endMs: 9)},
+  ),
   launch: const LaunchState(
     pass: PassState(
       season: 2,

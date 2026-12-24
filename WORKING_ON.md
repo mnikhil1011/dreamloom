@@ -19,7 +19,7 @@ So parallel sessions (e.g. QA) can avoid clashing edits. Updated as work moves.
   the Friends button on the map, notifications. Next: QA on the branch, then a real server.
   Fixes for 1.6 go to main.
 - **Merged from QA:** #56 to #60, #63 to #66.
-- **1.8 (easy to understand)** grows on branch `intuitive-1.8`, from `social-1.7`. Done: visible work, a calm start, one screen for the first looms. Next: a check build, then the research plan.
+- **1.8 (easy to understand)** grows on branch `intuitive-1.8`, from `social-1.7`. Done: visible work, a calm start, one screen for the first looms, missions, best buy, cheering, the Dream Theater, a faster start. Next: more places (the research plan), then a check build.
 - **Now:** 1.7.1, the second 1.7 preview (QA's #67 to #75, S10 and QA's top 5), and Test build 1.6.7 are out. Next: QA's round on 1.7.1. Not checked on a real phone yet.
 - QA fixes are welcome as PRs (qa/... branches); they get merged when CI is
   green.

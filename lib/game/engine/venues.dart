@@ -1,0 +1,295 @@
+import 'dart:math' as math;
+
+import '../../config/goals.dart';
+import '../../config/stations.dart';
+import '../../config/venues.dart';
+import '../../core/number_format.dart';
+import '../model/game_state.dart';
+import '../model/venues_state.dart';
+import 'economy.dart';
+import 'engine.dart';
+
+/// The town's income a second as rewards count it, hands included.
+double _income(GameState s, DateTime now) => Engine.stationRates(s, now).income;
+
+GameState _with(GameState s, VenuesState v) => s.copyWith(venues: v);
+
+/// The places people visit: build, put a show on, take what it earned.
+abstract final class VenueRules {
+  /// Whether [d]'s plot shows on the map.
+  static bool seen(GameState s, VenueDef d) =>
+      s.venues.venue(d.id).level > 0 ||
+      s.tutorialStep >= GameState.tutorialDone &&
+          (s.totalEarned >= d.earned || s.dawnCount > 0);
+
+  static double? cost(GameState s, VenueDef d) {
+    final level = s.venues.venue(d.id).level;
+    return level >= VenueState.maxLevel
+        ? null
+        : clampValue(d.cost * math.pow(d.growth, level));
+  }
+
+  static bool canBuild(GameState s, VenueDef d) {
+    final c = cost(s, d);
+    return c != null && seen(s, d) && s.dreamlight >= c;
+  }
+
+  /// Builds it, or adds a level.
+  static GameState build(GameState s, VenueDef d) {
+    if (!canBuild(s, d)) return s;
+    final v = s.venues.venue(d.id);
+    return s.copyWith(
+      dreamlight: s.dreamlight - cost(s, d)!,
+      venues: s.venues.withVenue(d.id, v.copyWith(level: v.level + 1)),
+    );
+  }
+
+  static GameState start(GameState s, VenueDef d, int show, DateTime now) {
+    final v = s.venues.venue(d.id);
+    if (v.level <= 0 || v.playing || show < 0 || show >= d.shows.length) {
+      return s;
+    }
+    final def = d.shows[show];
+    if (v.level < def.level) return s;
+    final ms = now.millisecondsSinceEpoch;
+    return _with(
+      s,
+      s.venues.withVenue(
+        d.id,
+        v.copyWith(show: show, startMs: ms, endMs: ms + def.seconds * 1000),
+      ),
+    );
+  }
+
+  /// The show is over (a clock set back ends it too, never blocks it).
+  static bool ready(GameState s, VenueDef d, DateTime now) {
+    final v = s.venues.venue(d.id);
+    final ms = now.millisecondsSinceEpoch;
+    return v.playing && (ms >= v.endMs || ms < v.startMs - 60000);
+  }
+
+  static Duration left(GameState s, VenueDef d, DateTime now) => Duration(
+    milliseconds: math.max(
+      0,
+      s.venues.venue(d.id).endMs - now.millisecondsSinceEpoch,
+    ),
+  );
+
+  /// What show [i] would earn now.
+  static double pay(GameState s, VenueDef d, int i, DateTime now) {
+    final level = math.max(1, s.venues.venue(d.id).level);
+    final bonus = 1 + Venues.levelBonus * (level - 1);
+    return clampValue(math.max(20.0, _income(s, now) * d.shows[i].pays) * bonus)
+        .roundToDouble();
+  }
+
+  static GameState collect(GameState s, VenueDef d, DateTime now) {
+    if (!ready(s, d, now)) return s;
+    final v = s.venues.venue(d.id);
+    final paid = Engine.addEarnings(s, pay(s, d, v.show, now));
+    return _with(
+      paid,
+      paid.venues
+          .withVenue(d.id, VenueState(level: v.level, show: v.show))
+          .copyWith(shows: paid.venues.shows + 1),
+    );
+  }
+
+  /// A tap on someone at work: they hurry a little.
+  static GameState cheer(GameState s, DateTime now) {
+    final v = s.venues;
+    final ms = now.millisecondsSinceEpoch;
+    if ((ms - v.cheerMs).abs() < Venues.cheerGapMs) return s;
+    final paid = Engine.addEarnings(s, cheerPay(s, now));
+    return _with(paid, v.copyWith(cheers: v.cheers + 1, cheerMs: ms));
+  }
+
+  static double cheerPay(GameState s, DateTime now) =>
+      math.max(1, _income(s, now) * Venues.cheerSeconds).roundToDouble();
+}
+
+/// The mission on screen, with how far it is.
+class GoalView {
+  const GoalView(this.def, this.number, this.have, this.need);
+
+  final GoalDef def;
+
+  /// Counted from 0.
+  final int number;
+  final double have;
+  final double need;
+
+  bool get done => have >= need;
+  double get fraction => need <= 0 ? 1 : (have / need).clamp(0.0, 1.0);
+}
+
+abstract final class GoalRules {
+  static GoalDef defOf(int i) => i < Goals.chain.length
+      ? Goals.chain[i]
+      : Goals.endless[(i - Goals.chain.length) % Goals.endless.length];
+
+  static bool _isEndless(int i) => i >= Goals.chain.length;
+
+  /// Where mission [d] stands. Endless ones count what was ever done.
+  static double _count(GameState s, GoalDef d, {required bool endless}) {
+    if (endless && d.kind == GoalKind.station) {
+      return (s.stats.levelsBought + s.stats.stationLevels).toDouble();
+    }
+    return switch (d.kind) {
+      GoalKind.loom => s.looms[d.index].level.toDouble(),
+      GoalKind.station => StationRules.level(s, d.station!).toDouble(),
+      GoalKind.helper => s.looms[d.index].hasHelper ? 1 : 0,
+      GoalKind.keeper => s.station(d.station!).keeper ? 1 : 0,
+      GoalKind.cheer => s.venues.cheers.toDouble(),
+      GoalKind.venue => s.venues.venue(d.id!).level.toDouble(),
+      GoalKind.shows => s.venues.shows.toDouble(),
+      GoalKind.unlock => UnlockRules.isOpen(s, d.id!) ? 1 : 0,
+      GoalKind.machine =>
+        s.station(StationId.works).track(Machine.polisher).toDouble(),
+      GoalKind.lantern => s.stats.lanternsLit.toDouble(),
+      GoalKind.dawn => s.dawnCount.toDouble(),
+    };
+  }
+
+  static bool _met(GameState s, int i) {
+    final d = defOf(i);
+    return !_isEndless(i) && _count(s, d, endless: false) >= d.amount;
+  }
+
+  /// The mission now; none before the tutorial is done.
+  static GoalView? current(GameState s) {
+    final i = s.venues.goal;
+    if (i < 0 || s.tutorialStep < GameState.tutorialDone) return null;
+    final d = defOf(i);
+    if (d.kind == GoalKind.unlock) {
+      // Its bar is the light still to earn.
+      final u = Unlocks.byId[d.id]!;
+      final (have, need) = UnlockRules.measure(s, u);
+      return GoalView(d, i, UnlockRules.isOpen(s, u.id) ? need : have, need);
+    }
+    final count = _count(s, d, endless: _isEndless(i));
+    return GoalView(
+      d,
+      i,
+      _isEndless(i) ? math.max(0, count - s.venues.mark) : count,
+      d.amount,
+    );
+  }
+
+  /// Finds a player's place in the chain the first time: what they did
+  /// before is not asked for again.
+  static GameState tick(GameState s) {
+    if (s.venues.goal >= 0 || s.tutorialStep < GameState.tutorialDone) {
+      return s;
+    }
+    var i = 0;
+    if (s.dawnCount > 0 || s.town > 0) {
+      i = Goals.chain.length;
+    } else {
+      while (i < Goals.chain.length && _met(s, i)) {
+        i++;
+      }
+    }
+    return _goTo(s, i);
+  }
+
+  static GameState _goTo(GameState s, int i) => _with(
+    s,
+    s.venues.copyWith(
+      goal: i,
+      mark: _isEndless(i) ? _count(s, defOf(i), endless: true) : 0,
+    ),
+  );
+
+  static double reward(GameState s, DateTime now) {
+    final i = s.venues.goal;
+    return clampValue(
+      math.max(
+        Goals.least(math.min(i, Goals.chain.length)),
+        _income(s, now) * Goals.paySeconds,
+      ),
+    ).roundToDouble();
+  }
+
+  static GameState claim(GameState s, DateTime now) {
+    final g = current(s);
+    if (g == null || !g.done) return s;
+    final paid = Engine.addEarnings(s, reward(s, now));
+    return _goTo(paid.copyWith(stars: paid.stars + g.def.stars), g.number + 1);
+  }
+
+  /// What the next step costs, when it is something to buy.
+  static double? cost(GameState s) {
+    final g = current(s);
+    if (g == null || g.done || _isEndless(g.number)) return null;
+    final d = g.def;
+    return switch (d.kind) {
+      GoalKind.loom => Engine.costFor(s, d.index, BuyMode.x1),
+      GoalKind.station => StationRules.levelCost(s, d.station!),
+      GoalKind.helper => Economy.helperCostFor(s, d.index),
+      GoalKind.keeper => StationRules.keeperCost(s, d.station!),
+      GoalKind.venue => VenueRules.cost(s, Venues.byId[d.id]!),
+      GoalKind.machine => StationRules.machineCost(s, Machine.polisher),
+      _ => null,
+    };
+  }
+
+  /// Whether the next step can be taken right now.
+  static bool canAct(GameState s) {
+    final c = cost(s);
+    if (c != null) return s.dreamlight >= c;
+    return switch (current(s)?.def.kind) {
+      GoalKind.cheer ||
+      GoalKind.shows ||
+      GoalKind.lantern ||
+      GoalKind.dawn => true,
+      _ => false,
+    };
+  }
+
+  /// The one thing worth buying now, as its map sprite; none while it is
+  /// better to save up. The mission first, then whatever holds the flow
+  /// up, if that hardly delays the mission.
+  static String? bestBuy(GameState s, DateTime now) {
+    if (s.tutorialStep < GameState.tutorialDone) return null;
+    final want = cost(s);
+    if (want != null && s.dreamlight >= want) return place(s);
+    if (!Pipeline.postOpen(s)) return null;
+    final slow = Engine.stationRates(s, now).bottleneck;
+    var at = slow.name;
+    double? price;
+    if (slow == StationId.looms) {
+      for (var i = 0; i < s.looms.length; i++) {
+        if (!s.looms[i].owned) continue;
+        final c = Engine.costFor(s, i, BuyMode.x1);
+        if (price == null || c < price) {
+          price = c;
+          at = 'loom_$i';
+        }
+      }
+    } else {
+      price = StationRules.levelCost(s, slow);
+    }
+    if (price == null || s.dreamlight < price) return null;
+    return want != null && price > want * 0.35 ? null : at;
+  }
+
+  /// The map sprite the mission is about.
+  static String? place(GameState s) {
+    final g = current(s);
+    if (g == null) return null;
+    final d = g.def;
+    String station(StationId id) => id == StationId.looms ? 'loom_0' : id.name;
+    if (_isEndless(g.number) && d.kind == GoalKind.station) return null;
+    return switch (d.kind) {
+      GoalKind.loom || GoalKind.helper => 'loom_${d.index}',
+      GoalKind.station || GoalKind.keeper => station(d.station!),
+      GoalKind.cheer => s.looms[0].hasHelper ? 'loom_0' : 'well',
+      GoalKind.venue => 'venue_${d.id}',
+      GoalKind.shows => 'venue_theater',
+      GoalKind.machine => 'works',
+      GoalKind.lantern => 'lantern',
+      GoalKind.unlock || GoalKind.dawn => null,
+    };
+  }
+}

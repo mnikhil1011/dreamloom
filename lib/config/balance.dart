@@ -210,6 +210,7 @@ abstract final class Balance {
       color: 0xFFFFA8D2,
       icon: 'loom_sweet',
       helperName: 'Mallow',
+      helperFactor: 8,
     ),
     LoomDef(
       id: 'ocean',
@@ -221,6 +222,7 @@ abstract final class Balance {
       color: 0xFF7FE3D4,
       icon: 'loom_ocean',
       helperName: 'Marin',
+      helperFactor: 5,
     ),
     LoomDef(
       id: 'friends',
@@ -232,6 +234,7 @@ abstract final class Balance {
       color: 0xFFFFC59E,
       icon: 'loom_friends',
       helperName: 'Bram',
+      helperFactor: 12,
     ),
     LoomDef(
       id: 'adventure',
@@ -243,6 +246,7 @@ abstract final class Balance {
       color: 0xFFA8E6A1,
       icon: 'loom_adventure',
       helperName: 'Rook',
+      helperFactor: 20,
     ),
     LoomDef(
       id: 'music',
@@ -254,6 +258,7 @@ abstract final class Balance {
       color: 0xFFD3B5FF,
       icon: 'loom_music',
       helperName: 'Lyra',
+      helperFactor: 30,
     ),
     LoomDef(
       id: 'space',
@@ -265,6 +270,7 @@ abstract final class Balance {
       color: 0xFFA99BFF,
       icon: 'loom_space',
       helperName: 'Nova',
+      helperFactor: 40,
     ),
     LoomDef(
       id: 'time',
@@ -276,15 +282,18 @@ abstract final class Balance {
       color: 0xFFFFD27A,
       icon: 'loom_time',
       helperName: 'Tock',
+      helperFactor: 50,
     ),
   ];
 
-  /// Helper cost = factor x the loom's base cost.
+  /// Helper cost = factor x the loom's base cost; each loom has its own
+  /// since 1.8 (cheap at first: nobody waits long for the next hire). This
+  /// one is for looms without.
   static const double helperCostFactor = 200;
 
   /// The first loom's helper is the guided first hire, so it is cheap
   /// enough for about 2:30 into a new game (1.4 pacing).
-  static const double firstHelperCostFactor = 18;
+  static const double firstHelperCostFactor = 12;
 
   /// The first loom starts at this level so the tutorial's first tap works.
   static const int startingFirstLoomLevel = 1;

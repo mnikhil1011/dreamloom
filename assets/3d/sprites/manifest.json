@@ -9702,5 +9702,213 @@
   "glow": true,
   "roof": false,
   "group": "prop"
+ },
+ "theater_1_closed": {
+  "file": "venues/theater_1_closed.png",
+  "w": 714,
+  "h": 649,
+  "anchor": [
+   264,
+   541
+  ],
+  "ppu": 240,
+  "glow": true,
+  "roof": false,
+  "group": "district"
+ },
+ "theater_1_show0": {
+  "file": "venues/theater_1_show0.png",
+  "w": 714,
+  "h": 649,
+  "anchor": [
+   264,
+   541
+  ],
+  "ppu": 240,
+  "glow": true,
+  "roof": false,
+  "group": "district"
+ },
+ "theater_1_show1": {
+  "file": "venues/theater_1_show1.png",
+  "w": 714,
+  "h": 649,
+  "anchor": [
+   264,
+   541
+  ],
+  "ppu": 240,
+  "glow": true,
+  "roof": false,
+  "group": "district"
+ },
+ "theater_1_show2": {
+  "file": "venues/theater_1_show2.png",
+  "w": 714,
+  "h": 649,
+  "anchor": [
+   264,
+   541
+  ],
+  "ppu": 240,
+  "glow": true,
+  "roof": false,
+  "group": "district"
+ },
+ "theater_2_closed": {
+  "file": "venues/theater_2_closed.png",
+  "w": 744,
+  "h": 702,
+  "anchor": [
+   294,
+   593
+  ],
+  "ppu": 240,
+  "glow": true,
+  "roof": false,
+  "group": "district"
+ },
+ "theater_2_show0": {
+  "file": "venues/theater_2_show0.png",
+  "w": 744,
+  "h": 702,
+  "anchor": [
+   294,
+   593
+  ],
+  "ppu": 240,
+  "glow": true,
+  "roof": false,
+  "group": "district"
+ },
+ "theater_2_show1": {
+  "file": "venues/theater_2_show1.png",
+  "w": 744,
+  "h": 702,
+  "anchor": [
+   294,
+   593
+  ],
+  "ppu": 240,
+  "glow": true,
+  "roof": false,
+  "group": "district"
+ },
+ "theater_2_show2": {
+  "file": "venues/theater_2_show2.png",
+  "w": 744,
+  "h": 702,
+  "anchor": [
+   294,
+   593
+  ],
+  "ppu": 240,
+  "glow": true,
+  "roof": false,
+  "group": "district"
+ },
+ "theater_3_closed": {
+  "file": "venues/theater_3_closed.png",
+  "w": 848,
+  "h": 754,
+  "anchor": [
+   398,
+   645
+  ],
+  "ppu": 240,
+  "glow": true,
+  "roof": false,
+  "group": "district"
+ },
+ "theater_3_show0": {
+  "file": "venues/theater_3_show0.png",
+  "w": 848,
+  "h": 754,
+  "anchor": [
+   398,
+   645
+  ],
+  "ppu": 240,
+  "glow": true,
+  "roof": false,
+  "group": "district"
+ },
+ "theater_3_show1": {
+  "file": "venues/theater_3_show1.png",
+  "w": 848,
+  "h": 754,
+  "anchor": [
+   398,
+   645
+  ],
+  "ppu": 240,
+  "glow": true,
+  "roof": false,
+  "group": "district"
+ },
+ "theater_3_show2": {
+  "file": "venues/theater_3_show2.png",
+  "w": 848,
+  "h": 754,
+  "anchor": [
+   398,
+   645
+  ],
+  "ppu": 240,
+  "glow": true,
+  "roof": false,
+  "group": "district"
+ },
+ "venue_plot": {
+  "file": "venues/venue_plot.png",
+  "w": 562,
+  "h": 285,
+  "anchor": [
+   239,
+   206
+  ],
+  "ppu": 240,
+  "glow": true,
+  "roof": false,
+  "group": "district"
+ },
+ "show_puppet": {
+  "file": "props/show_puppet.png",
+  "w": 178,
+  "h": 169,
+  "anchor": [
+   89,
+   146
+  ],
+  "ppu": 160,
+  "glow": true,
+  "roof": false,
+  "group": "prop"
+ },
+ "show_nightmare": {
+  "file": "props/show_nightmare.png",
+  "w": 189,
+  "h": 141,
+  "anchor": [
+   111,
+   116
+  ],
+  "ppu": 160,
+  "glow": true,
+  "roof": false,
+  "group": "prop"
+ },
+ "show_opera": {
+  "file": "props/show_opera.png",
+  "w": 189,
+  "h": 200,
+  "anchor": [
+   94,
+   166
+  ],
+  "ppu": 160,
+  "glow": true,
+  "roof": false,
+  "group": "prop"
  }
 }

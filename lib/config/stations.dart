@@ -488,7 +488,7 @@ abstract final class Unlocks {
       title: 'Loom helpers',
       blurb: 'Helpers spin a loom on their own.',
       need: UnlockNeed.earned,
-      amount: 130,
+      amount: 70,
     ),
     UnlockDef(
       id: 'well_keeper',

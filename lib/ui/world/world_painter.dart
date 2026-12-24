@@ -561,6 +561,11 @@ class WorldPainter extends CustomPainter {
       }
       if (fx.queued > 0) _paintPips(canvas, fx, top);
       if (fx.badge) _paintBadge(canvas, fx, StationFxLayout.badge(r));
+      if (fx.best && fx.badge) {
+        _paintHand(canvas, StationFxLayout.badge(r) + const Offset(6, 12));
+      } else if (fx.point) {
+        _paintHand(canvas, Offset(at.dx + 8, r.center.dy + 10));
+      }
     }
   }
 
@@ -662,6 +667,9 @@ class WorldPainter extends CustomPainter {
         }
       case StationFxKind.post:
         // The carriers take the letters out (1.8).
+        break;
+      case StationFxKind.venue:
+        // Its show is in the picture.
         break;
     }
   }
@@ -843,15 +851,19 @@ class WorldPainter extends CustomPainter {
 
   void _paintBadge(Canvas canvas, StationFx fx, Offset c) {
     final gold = fx.badgeGold;
-    final pulse = gold && !reducedMotion ? 1 + 0.08 * math.sin(time * 5) : 1.0;
+    // One big arrow, the rest small: what to buy is never a question.
+    final size = fx.best ? 19.0 : 10.0;
+    final pulse = fx.best && !reducedMotion
+        ? 1 + 0.12 * math.sin(time * 5)
+        : 1.0;
     canvas.drawCircle(
       c,
-      14 * pulse,
+      size * pulse,
       Paint()..color = gold ? const Color(0xFFF6C75A) : const Color(0xCC2A2660),
     );
     canvas.drawCircle(
       c,
-      14 * pulse,
+      size * pulse,
       Paint()
         ..style = PaintingStyle.stroke
         ..strokeWidth = 1.5
@@ -859,10 +871,28 @@ class WorldPainter extends CustomPainter {
     );
     final icon = _icon(
       Icons.arrow_upward_rounded.codePoint,
-      18,
+      fx.best ? 26 : 14,
       gold ? const Color(0xFF3A2A12) : const Color(0xCCE4DCFF),
     );
     icon.paint(canvas, c - Offset(icon.width / 2, icon.height / 2));
+  }
+
+  /// A hand tapping at [tip]: "this one".
+  void _paintHand(Canvas canvas, Offset tip) {
+    final dy = reducedMotion ? 0.0 : 5 * math.sin(time * 6);
+    final edge = _icon(
+      Icons.touch_app_rounded.codePoint,
+      36,
+      const Color(0xFF2A1F4E),
+    );
+    final hand = _icon(
+      Icons.touch_app_rounded.codePoint,
+      32,
+      const Color(0xFFFFFFFF),
+    );
+    final at = tip + Offset(0, dy + 12);
+    edge.paint(canvas, at - Offset(edge.width / 2, edge.height / 2));
+    hand.paint(canvas, at - Offset(hand.width / 2, hand.height / 2));
   }
 
   static final _stars = () {

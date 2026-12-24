@@ -8,6 +8,8 @@ import 'package:material_ui/material_ui.dart';
 import '../../ui/guide/luma_lessons.dart';
 import '../../app/game_controller.dart';
 import '../../app/theme.dart';
+import '../../config/goals.dart';
+import '../../config/venues.dart';
 import '../../config/stations.dart';
 import '../../core/number_format.dart';
 import '../../game/engine/economy.dart';
@@ -37,6 +39,7 @@ import 'resources.dart';
 import 'sprite_source.dart';
 import 'station_cards.dart';
 import 'town_map.dart';
+import 'venue_sheet.dart';
 import 'welcome_show.dart';
 import '../widgets/town_dock.dart';
 import '../../ui/widgets/txt.dart';
@@ -562,6 +565,109 @@ class WorldHomeState extends ConsumerState<WorldHome>
     return null;
   }
 
+  /// A venue's tap (1.8): build it, start its show, take what it earned.
+  void tapVenue(VenueDef d, {bool sheet = false}) {
+    final c = ref.read(gameProvider.notifier);
+    final g = ref.read(gameProvider).game!;
+    final v = g.venues.venue(d.id);
+    final at = TownMap.venues[d.id]!;
+    if (VenueRules.ready(g, d, c.now)) {
+      final before = g.dreamlight;
+      if (!c.collectShow(d)) return;
+      final after = ref.read(gameProvider).game!;
+      pop(
+        tr('Bravo! +{0} dreamlight', [
+          Economy.format(after.dreamlight - before, after),
+        ]),
+        WorldPoint(at.x, at.z, 2.6),
+        color: Palette.moonGold,
+        big: true,
+        toCounter: true,
+      );
+      _view?.sparks(
+        at,
+        count: 40,
+        color: Palette.moonGold,
+        cap: budget.particleCap,
+        speed: 340,
+      );
+      return;
+    }
+    if (v.level > 0 && !v.playing && !sheet && v.level < d.shows[1].level) {
+      // Only one show yet: nothing to choose, the curtain opens.
+      if (c.startShow(d, 0)) {
+        pop('Curtain up!', WorldPoint(at.x, at.z, 2.6), big: true);
+      }
+      return;
+    }
+    if (v.playing && !sheet) {
+      pop(
+        tr('{0}: {1} left', [
+          tr(d.shows[v.show].name),
+          formatDuration(VenueRules.left(g, d, c.now)),
+        ]),
+        WorldPoint(at.x, at.z, 2.6),
+      );
+      return;
+    }
+    unawaited(VenueSheet.open(context, d));
+  }
+
+  /// Someone at work is cheered on (1.8): a hop, a hurry and a few coins.
+  void _cheer(String crew, WorldPoint at) {
+    final c = ref.read(gameProvider.notifier);
+    final before = ref.read(gameProvider).game!.dreamlight;
+    for (final m in town.scene.crew) {
+      if (m.id == crew) m.cheer();
+    }
+    if (!c.cheer()) return;
+    final g = ref.read(gameProvider).game!;
+    pop(
+      tr('+{0} dreamlight', [Economy.format(g.dreamlight - before, g)]),
+      WorldPoint(at.x, at.z, 1.6),
+      color: Palette.moonGold,
+      toCounter: true,
+    );
+    _view?.sparks(
+      WorldPoint(at.x, at.z, 0.6),
+      count: 10,
+      color: Palette.moonGold,
+      cap: budget.particleCap,
+    );
+  }
+
+  /// Takes the player to the mission [g] is on.
+  void showGoal(GoalView goal) {
+    final c = ref.read(gameProvider.notifier);
+    final g = ref.read(gameProvider).game!;
+    final d = goal.def;
+    final id = GoalRules.place(g);
+    switch (d.kind) {
+      case GoalKind.dawn:
+        return c.setTab(HomeTabs.dawn);
+      case GoalKind.unlock:
+        final u = Unlocks.byId[d.id]!;
+        final to = u.district != null
+            ? TownMap.centreOf(u.district!)
+            : TownMap.stationPoint(u.station!);
+        return home.flyTo(to, zoom: 0.9);
+      default:
+        break;
+    }
+    if (id == null) return c.setTab(HomeTabs.upgrades);
+    if (id.startsWith('venue_')) {
+      final v = Venues.byId[id.substring(6)]!;
+      home.flyTo(TownMap.venues[v.id]!, zoom: 1.15);
+      _view?.poke(id, count: 18);
+      if (d.kind == GoalKind.venue) unawaited(VenueSheet.open(context, v));
+      return;
+    }
+    final r = StationRef.fromSprite(id)!;
+    if (d.kind == GoalKind.cheer) return showStation(r);
+    openCard(id);
+    _view?.poke(id, count: 18);
+  }
+
   void _onTap(WorldHit hit) {
     switch (hit) {
       case BadgeHit(:final sprite):
@@ -748,6 +854,11 @@ class WorldHomeState extends ConsumerState<WorldHome>
   /// Opens the card of the station drawn as map sprite [id] (its upgrade
   /// badge, a long press). Returns whether there was one.
   bool openCard(String id) {
+    if (id.startsWith('venue_')) {
+      tapVenue(Venues.byId[id.substring(6)]!, sheet: true);
+      return true;
+    }
+
     final r = id.startsWith('keeper_')
         ? StationRef(
             StationId.values.firstWhere(
@@ -820,6 +931,9 @@ class WorldHomeState extends ConsumerState<WorldHome>
       }
       return _open(StationRef(station));
     }
+    if (id.startsWith('venue_')) {
+      return tapVenue(Venues.byId[id.substring(6)]!);
+    }
     if (id.startsWith('sign_')) {
       final zone = town.scene.mists.where((m) => 'sign_${m.id}' == id);
       if (zone.isNotEmpty) _mistInfo(zone.first);
@@ -878,7 +992,7 @@ class WorldHomeState extends ConsumerState<WorldHome>
     switch (r.station) {
       case StationId.well:
         if (g.well.keeper) {
-          pop('The keeper draws moonlight', lift);
+          _cheer('keeper_well', at);
           return true;
         }
         final before = c.game;
@@ -905,10 +1019,7 @@ class WorldHomeState extends ConsumerState<WorldHome>
         // An empty plot has no job yet: its card (Build) opens.
         if (!l.owned) return false;
         if (l.hasHelper) {
-          pop(
-            tr('{0} spins dreams', [Engine.loomDef(g, r.loom).helperName]),
-            lift,
-          );
+          _cheer('helper_${r.loom}', at);
           return true;
         }
         final color = Color(Engine.loomDef(g, r.loom).color);
@@ -927,7 +1038,11 @@ class WorldHomeState extends ConsumerState<WorldHome>
           _view?.sparks(at, count: 14, color: color, cap: budget.particleCap);
         }
       case StationId.post:
-        if (!Pipeline.postOpen(g) || g.post.keeper) return true;
+        if (!Pipeline.postOpen(g)) return true;
+        if (g.post.keeper) {
+          _cheer('keeper_post', at);
+          return true;
+        }
         final before = c.game;
         c.tapPost();
         final after = c.game;

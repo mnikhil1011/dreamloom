@@ -293,6 +293,7 @@ import { CREATURES } from './creatures.js';
 import { ISLANDS } from './islands.js';
 import { SEA } from './sea.js';
 import { GOODS } from './goods.js';
+import { VENUES } from './venues.js';
 import { GARDEN } from './garden.js';
 import { DUNES } from './dunes.js';
 import { MENU } from './menu.js';
@@ -323,6 +324,7 @@ export function buildProc(name, opt, T) {
   if (CREATURES[name]) return CREATURES[name](opt);
   if (ISLANDS[name]) return ISLANDS[name](opt);
   if (GOODS[name]) return GOODS[name](opt);
+  if (VENUES[name]) return VENUES[name](opt);
   if (SEA[name]) return SEA[name](opt);
   if (GARDEN[name]) return GARDEN[name](opt);
   if (DUNES[name]) return DUNES[name](opt);

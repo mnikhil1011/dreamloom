@@ -154,7 +154,7 @@ enum ReadyKind {
 }
 
 /// Which working animation a station plays.
-enum StationFxKind { well, loom, post }
+enum StationFxKind { well, loom, post, venue }
 
 /// The live layer over a station (1.4): what it is doing and whether it
 /// wants the player. Set by the town sync; the bubble's start time is
@@ -198,6 +198,13 @@ class StationFx {
   /// Since 1.5 it shows only then ([offer]), to keep the map calm.
   bool badge = false;
   bool badgeGold = false;
+
+  /// The one worth buying now (1.8): big, with a hand on it. The others
+  /// are small.
+  bool best = false;
+
+  /// The mission is here: a hand points at the building.
+  bool point = false;
 
   void offer(bool affordable) => badge = badgeGold = affordable;
 

@@ -33,6 +33,9 @@ abstract final class Events {
   static const nudgesAnswer = 'nudges_answer';
   static const guideOpen = 'guide_open';
   static const surveyAnswer = 'survey_answer';
+  static const goalClaimed = 'goal_claimed';
+  static const venueLevel = 'venue_level';
+  static const showDone = 'show_done';
   static const surveyDeclined = 'survey_declined';
   static const reviewAsked = 'review_asked';
   static const purchaseStart = 'purchase_start';

@@ -17,6 +17,17 @@ void main() {
       final h = AppHarness();
       await h.pump(tester, width: width, textScale: scale);
       final log = await playFirstMinutes(tester, h, minutes: 15);
+      // 1.8: missions lead the way, and never leave the player waiting:
+      // at least 15 rewards, the third loom by five minutes.
+      expect(log.goals, greaterThanOrEqualTo(15));
+      expect(log.shows, greaterThanOrEqualTo(10));
+      for (var i = 1; i < 12; i++) {
+        expect(
+          log.goalTimes[i] - log.goalTimes[i - 1],
+          lessThanOrEqualTo(150),
+          reason: 'mission $i at ${log.goalTimes}',
+        );
+      }
 
       // Pacing for a player who only taps what the screen shows (1.4
       // plan: first upgrade by 1:00, first keeper by 3:00). Measured:
@@ -28,11 +39,11 @@ void main() {
       expect(log.tutorialDoneAt, isNotNull, reason: 'tutorial finished');
       expect(log.tutorialDoneAt!, lessThanOrEqualTo(4 * 60));
       expect(log.thirdLoomAt, isNotNull);
-      expect(log.thirdLoomAt!, lessThan(9 * 60));
+      expect(log.thirdLoomAt!, lessThan(5 * 60));
       expect(log.firstHelperAt, isNotNull);
       expect(log.firstHelperAt!, lessThanOrEqualTo(3 * 60));
       // Something to buy at least every two and a half minutes.
-      expect(log.longestWait, lessThanOrEqualTo(150));
+      expect(log.longestWait, lessThanOrEqualTo(100));
       // Progress grows every minute: never fewer looms than the minute
       // before, and the tutorial only moves forward.
       for (var i = 1; i < log.minutes.length; i++) {

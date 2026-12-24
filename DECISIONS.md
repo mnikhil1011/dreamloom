@@ -887,6 +887,11 @@ The first two builds of 1.5 killed the Android 11 to 17 emulators seconds after 
 - **Looms 1 to 4, the well and the Post fit the opening view**, on a 360 x 640 phone too. Looms moved for that; saves are not affected.
 - **A new game starts with an empty bucket and the first draw fills it**, so the first tap shows what the well is for. Skipping the tutorial fills it too.
 - **Luma says one short line a step**, and the first cards show pictures (pail, arrow, dream), one Upgrade and one Hire.
+- **Missions** (`lib/config/goals.dart`, `GoalRules`): one at a time on the town, with a picture, a bar and a reward; a tap goes there, or takes the reward. 37 in a chain for the first night, then three kinds for ever. The save keeps a position: only add at the end. A player from an older version starts at the first thing not done yet; past a Dawn, at the endless ones. The card keeps one place and never moves for an ad offer.
+- **One big arrow with a hand** marks what to buy now (`GoalRules.bestBuy`): the mission, else what slows the flow if it costs under a third of the mission. Other arrows are small. The same thing is first in Upgrades, "Best buy now!".
+- **Tapping someone at work cheers them on**: they jump, hurry and pay 0.2 seconds of income, at most three times a second.
+- **Venues** (`lib/config/venues.dart`, `VenueRules`): places with something to do, kept through Dawn. First the Dream Theater: a tap starts the puppet show, a crowd comes, a tap takes the money. The nightmare play comes at level 3, the opera at 6. The next kind of place is one entry, its art and its spot in `TownMap.venues`.
+- **The start is faster.** Helpers cost 12, 8, 5, 12, 20, 30, 40 and 50 times their loom (was 18, then 200 for all), the first after 70 dreamlight earned. Measured for a player who follows the screen: first helper 1:04 (was 1:44), third loom under 5:00 (was 7:22), 15 or more missions in 15 minutes. The simulator's first night stays 60 to 90 minutes; it does not count missions, shows and cheers, so a real first night is shorter.
 - **One text at a time over a place**, and "x2 moonlight!" over the building replaces the big tier-up banner.
 
 ### QA's suggestions from the 1.6.5 playtest (1.6.7)

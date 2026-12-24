@@ -26,6 +26,7 @@ import '../widgets/murmur_ticker.dart';
 import '../widgets/tiles.dart';
 import 'calm.dart';
 import 'chip_dismissals.dart';
+import 'goal_card.dart';
 import 'home_controller.dart';
 import 'town_map.dart';
 import '../../ui/widgets/txt.dart';
@@ -170,35 +171,49 @@ class HudChips extends ConsumerWidget {
     // Luma's own hint says it already.
     if (Calm.learning(g)) return const SizedBox.shrink();
     final all = chips(context, ref, g, home);
-    final chip = pick(all, closed, g.settings.goalChips);
+    final goal = GoalRules.current(g);
+    // The mission says what to do; a chip joins it only with real news.
+    final settled = Calm.news(g);
+    final shown = goal == null || settled
+        ? pick(all, closed, g.settings.goalChips)
+        : null;
+    final chip = goal != null && shown?.news != true ? null : shown;
     final dismissals = ref.read(chipDismissalsProvider.notifier);
     final waiting = all.length - (chip == null ? 0 : 1);
+    Widget chipRow(GoalChip chip) => _Chip(
+      key: Key(chip.id),
+      icon: chip.icon,
+      color: chip.color,
+      text: chip.text,
+      progress: chip.progress,
+      onTap: chip.onTap,
+      onClose: () => dismissals.dismiss(chip.id, chip.content),
+    );
+    final row = Row(
+      mainAxisSize: MainAxisSize.min,
+      mainAxisAlignment: MainAxisAlignment.end,
+      children: [
+        if (goal != null)
+          Expanded(
+            child: GoalCard(home: home, goal: goal),
+          ),
+        if (goal == null && chip != null) Flexible(child: chipRow(chip)),
+        if ((goal == null || settled) &&
+            (all.isNotEmpty || MurmurTicker.ready(g)))
+          GoalsButton(
+            count: waiting,
+            claims: all.where((c) => c != chip && c.claim).length,
+            onTap: () =>
+                showGameSheet<void>(context, (_) => GoalsSheet(home: home)),
+          ),
+      ],
+    );
     return MediaQuery.withClampedTextScaling(
       maxScaleFactor: 1.3,
-      child: Row(
+      child: Column(
         mainAxisSize: MainAxisSize.min,
-        mainAxisAlignment: MainAxisAlignment.end,
-        children: [
-          if (chip != null)
-            Flexible(
-              child: _Chip(
-                key: Key(chip.id),
-                icon: chip.icon,
-                color: chip.color,
-                text: chip.text,
-                progress: chip.progress,
-                onTap: chip.onTap,
-                onClose: () => dismissals.dismiss(chip.id, chip.content),
-              ),
-            ),
-          if (all.isNotEmpty || MurmurTicker.ready(g))
-            GoalsButton(
-              count: waiting,
-              claims: all.where((c) => c != chip && c.claim).length,
-              onTap: () =>
-                  showGameSheet<void>(context, (_) => GoalsSheet(home: home)),
-            ),
-        ],
+        crossAxisAlignment: CrossAxisAlignment.end,
+        children: [if (goal != null && chip != null) chipRow(chip), row],
       ),
     );
   }

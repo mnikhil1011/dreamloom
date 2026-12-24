@@ -4,6 +4,7 @@ import 'dart:math' as math;
 import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../config/venues.dart';
 import '../config/balance.dart';
 import '../config/collections.dart';
 import '../config/minigames.dart';
@@ -1010,6 +1011,50 @@ class GameController extends Notifier<AppModel> {
     if (_apply((g) => Engine.tapPost(g, _now))) {
       _feedback(wasRunning ? Sfx.tap : Sfx.postSend);
     }
+  }
+
+  /// Takes the finished mission's reward; the next one follows.
+  bool claimGoal() {
+    final n = game.venues.goal;
+    if (!_apply((g) => GoalRules.claim(g, _now))) return false;
+    _feedback(Sfx.claim, strong: true);
+    unawaited(_s.analytics.logEvent(Events.goalClaimed, {'number': n}));
+    return true;
+  }
+
+  /// Cheers a worker on. False when tapped faster than they can hurry.
+  bool cheer() {
+    if (!_apply((g) => VenueRules.cheer(g, _now))) return false;
+    _feedback(Sfx.tap);
+    return true;
+  }
+
+  bool buildVenue(VenueDef d) {
+    if (!_apply((g) => VenueRules.build(g, d))) return false;
+    _feedback(Sfx.buy, strong: true);
+    unawaited(
+      _s.analytics.logEvent(Events.venueLevel, {
+        'venue': d.id,
+        'level': game.venues.venue(d.id).level,
+      }),
+    );
+    return true;
+  }
+
+  bool startShow(VenueDef d, int show) {
+    if (!_apply((g) => VenueRules.start(g, d, show, _now))) return false;
+    _feedback(Sfx.skill);
+    return true;
+  }
+
+  bool collectShow(VenueDef d) {
+    final show = game.venues.venue(d.id).show;
+    if (!_apply((g) => VenueRules.collect(g, d, _now))) return false;
+    _feedback(Sfx.claim, strong: true);
+    unawaited(
+      _s.analytics.logEvent(Events.showDone, {'venue': d.id, 'show': show}),
+    );
+    return true;
   }
 
   /// Runs the Loomworks line by hand for a while.

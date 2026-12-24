@@ -42,6 +42,22 @@ GameState _early({double dreamlight = 0}) {
   );
 }
 
+/// Close to the Boulevard: news enough for a chip next to the
+/// mission (1.8).
+GameState _nearly() => _early().copyWith(
+  totalEarned: 2.8e5,
+  unlocked: {
+    'well',
+    'loom',
+    'post',
+    'loom_helper',
+    'well_keeper',
+    'postmaster',
+    'works',
+    'lantern',
+  },
+);
+
 void main() {
   group('M1: a tap does the job, the card opens on purpose', () {
     testWidgets('a station tap draws moonlight and opens no card', (
@@ -285,7 +301,7 @@ void main() {
     testWidgets('X folds a chip into the goals button; it comes back', (
       tester,
     ) async {
-      final h = AppHarness(save: _early());
+      final h = AppHarness(save: _nearly());
       await h.pump(tester);
       expect(find.byKey(const Key('next-unlock')), findsOneWidget);
       final close = find.descendant(
@@ -304,7 +320,7 @@ void main() {
     });
 
     testWidgets('a swipe closes a chip too', (tester) async {
-      final h = AppHarness(save: _early());
+      final h = AppHarness(save: _nearly());
       await h.pump(tester);
       await tester.fling(
         find.byKey(const Key('next-unlock')),
@@ -316,7 +332,7 @@ void main() {
     });
 
     testWidgets('a closed chip returns when its goal changes', (tester) async {
-      final h = AppHarness(save: _early());
+      final h = AppHarness(save: _nearly());
       await h.pump(tester);
       final before = Engine.nextUnlock(h.game)!.def.id;
       await tester.tap(
@@ -327,14 +343,19 @@ void main() {
       );
       await h.settle(tester);
       expect(find.byKey(const Key('next-unlock')), findsNothing);
-      h.c.debugSetGame(h.game.copyWith(unlocked: {...h.game.unlocked, before}));
+      h.c.debugSetGame(
+        h.game.copyWith(
+          totalEarned: 2.9e6,
+          unlocked: {...h.game.unlocked, before},
+        ),
+      );
       await h.settle(tester);
       expect(Engine.nextUnlock(h.game)!.def.id, isNot(before));
       expect(find.byKey(const Key('next-unlock')), findsOneWidget);
     });
 
     testWidgets('the settings switch hides the chips', (tester) async {
-      final h = AppHarness(save: _early());
+      final h = AppHarness(save: _nearly());
       await h.pump(tester);
       h.c.updateSettings((s) => s.copyWith(goalChips: false));
       await h.settle(tester);

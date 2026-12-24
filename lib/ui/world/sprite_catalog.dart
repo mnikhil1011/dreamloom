@@ -219,7 +219,28 @@ Set<String> get allReferencedSprites => {
   'luma_portrait_happy',
   for (final s in storyFrames) s,
   ...islandSprites,
+  ...venueSprites,
 };
+
+/// The places people visit (1.8), and what is on.
+const venueSprites = [
+  'venue_plot',
+  'theater_1_closed',
+  'theater_1_show0',
+  'theater_1_show1',
+  'theater_1_show2',
+  'theater_2_closed',
+  'theater_2_show0',
+  'theater_2_show1',
+  'theater_2_show2',
+  'theater_3_closed',
+  'theater_3_show0',
+  'theater_3_show1',
+  'theater_3_show2',
+  'show_puppet',
+  'show_nightmare',
+  'show_opera',
+];
 
 /// The islands' set (1.6): the bay in the town, the journeys and the
 /// world map.

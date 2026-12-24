@@ -38,7 +38,7 @@ abstract final class SimTargets {
   /// (a window: not before [early] x the target, not after [late] x it).
   static const Map<String, double> unlockMinutes = {
     'post': 0.5,
-    'loom_helper': 2.5,
+    'loom_helper': 1.2,
     'well_keeper': 3,
     'postmaster': 4,
     'works': 6,

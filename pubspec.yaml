@@ -74,6 +74,7 @@ flutter:
     - assets/3d/webp/props/
     - assets/3d/webp/showpieces/
     - assets/3d/webp/story/
+    - assets/3d/webp/venues/
     - assets/3d/webp/village/
     - CREDITS.md
   fonts:

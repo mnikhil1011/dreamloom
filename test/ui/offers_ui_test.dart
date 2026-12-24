@@ -255,6 +255,7 @@ void main() {
       final behind = [
         for (final f in [
           find.byType(GoalsButton),
+          find.byKey(const Key('goal-card')),
           find.byType(IslandsButton),
           find.byKey(const Key('open-minigames')),
           find.byWidgetPredicate(

@@ -1,6 +1,8 @@
 import 'package:dreamloom/app/game_controller.dart';
 import 'package:dreamloom/config/balance.dart';
+import 'package:dreamloom/config/goals.dart';
 import 'package:dreamloom/config/stations.dart';
+import 'package:dreamloom/config/venues.dart';
 import 'package:dreamloom/game/engine/economy.dart';
 import 'package:dreamloom/game/engine/engine.dart';
 import 'package:dreamloom/game/model/game_state.dart';
@@ -19,6 +21,11 @@ class FirstMinutesLog {
   final minutes = <({int looms, int helpers, int step, double dreamlight})>[];
 
   int nightmaresTapped = 0;
+  int goals = 0;
+
+  /// When each mission's reward was taken.
+  final goalTimes = <double>[];
+  int shows = 0;
   double? tutorialDoneAt;
   double? thirdLoomAt;
   double? firstHelperAt;
@@ -110,12 +117,59 @@ Future<FirstMinutesLog> playFirstMinutes(
           h.game.porch > 0) {
         await h.tapMap(tester, 'post');
       }
+      // The mission's reward, and the theater's show.
+      if (GoalRules.current(h.game)?.done ?? false) {
+        await tapIfShown('goal-card');
+        log.goals++;
+        log.goalTimes.add(elapsed());
+      }
+      final t = Venues.theater;
+      final v = h.game.venues.venue(t.id);
+      if (v.level > 0 &&
+          (!v.playing || VenueRules.ready(h.game, t, h.clock.now()))) {
+        final wasOn = v.playing;
+        await h.tapMap(tester, 'venue_theater');
+        if (wasOn) log.shows++;
+      } else if (v.level == 0 && VenueRules.canBuild(h.game, t)) {
+        h.world.openCard('venue_theater');
+        await h.settle(tester);
+        await tapIfShown('venue-buy');
+        await h.settle(tester);
+      }
       // A nightmare? Chase it.
       if (h.game.nightmareVisible &&
           await h.tapMap(tester, 'moment_${MomentView.nightmareSeq}')) {
         log.nightmaresTapped++;
       }
       await closeCard();
+    }
+
+    // The mission, like a player who only does what the game says.
+    if (!luma && !guided) {
+      final goal = GoalRules.current(h.game);
+      final price = GoalRules.cost(h.game);
+      if (goal != null &&
+          price != null &&
+          h.game.dreamlight >= price &&
+          goal.def.kind != GoalKind.venue) {
+        if (await tapIfShown('goal-card')) {
+          await h.settle(tester);
+          for (final key in switch (goal.def.kind) {
+            GoalKind.helper || GoalKind.keeper => ['card-hire'],
+            GoalKind.loom when goal.have == 0 => ['card-build'],
+            GoalKind.machine => ['card-machine-polisher'],
+            _ => ['card-up-x1'],
+          }) {
+            await tapIfShown(key);
+          }
+          await closeCard();
+        }
+      } else if (goal?.def.kind == GoalKind.cheer && !goal!.done) {
+        for (var k = 0; k < 3; k++) {
+          await h.tapMap(tester, GoalRules.place(h.game)!);
+          await h.play(tester, const Duration(milliseconds: 400));
+        }
+      }
     }
 
     // Shopping, whenever Luma is not pointing at something (in the

@@ -157,6 +157,16 @@ class UpgradesTab extends ConsumerWidget {
       ])
         if (StationRules.isOpen(g, id)) id,
     ];
+    final best = GoalRules.bestBuy(g, c.now);
+    final all = [
+      for (final id in stations) StationRef(id),
+      for (var i = 0; i < g.looms.length; i++)
+        if (g.looms[i].owned) StationRef.loom(i),
+    ];
+    final places = [
+      ...all.where((r) => r.spriteId == best),
+      ...all.where((r) => r.spriteId != best),
+    ];
     return ListView(
       key: const Key('upgrades-list'),
       padding: tabPadding(context),
@@ -177,9 +187,13 @@ class UpgradesTab extends ConsumerWidget {
         const TileHeading('Buildings'),
         TileGrid(
           children: [
-            for (final id in stations) StationTile(station: StationRef(id)),
-            for (var i = 0; i < g.looms.length; i++)
-              if (g.looms[i].owned) StationTile(station: StationRef.loom(i)),
+            // What is worth buying now comes first (1.8).
+            for (final r in places)
+              StationTile(
+                key: ValueKey('tile-${r.spriteId}'),
+                station: r,
+                best: r.spriteId == best,
+              ),
           ],
         ),
         const TileHeading('Boosts'),
@@ -200,7 +214,10 @@ class UpgradesTab extends ConsumerWidget {
 /// One station: its building as it looks now, its level and the price of
 /// the next one. The picture opens its card.
 class StationTile extends ConsumerWidget {
-  const StationTile({super.key, required this.station});
+  const StationTile({super.key, required this.station, this.best = false});
+
+  /// Worth buying now, before the others.
+  final bool best;
 
   final StationRef station;
 
@@ -249,8 +266,12 @@ class StationTile extends ConsumerWidget {
           ? Color(Engine.loomDef(g, r.loom).color)
           : Palette.moonGold,
       lit: buy.state == BuyState.ready,
-      line: bottleneck ? 'Slowing the flow' : null,
-      lineColor: const Color(0xFFFFB454),
+      line: best
+          ? 'Best buy now!'
+          : bottleneck
+          ? 'Slowing the flow'
+          : null,
+      lineColor: best ? Palette.moonGold : const Color(0xFFFFB454),
       extra: [
         if (NewTag.show(g, r.spriteId, level)) const Center(child: NewTag()),
       ],
