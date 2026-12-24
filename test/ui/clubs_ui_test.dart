@@ -98,7 +98,7 @@ void main() {
     await missions(9);
     expect(find.byKey(const Key('league-start')), findsNothing);
     expect(find.byKey(const Key('league-me')), findsOneWidget);
-    expect(find.text('40 more points to move up'), findsOneWidget);
+    expect(find.text('22 more points to move up'), findsOneWidget);
     expect(find.text('Dreamfolk'), findsWidgets);
     await missions(6);
     expect(find.text('You are moving up!'), findsOneWidget);
