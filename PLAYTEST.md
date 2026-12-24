@@ -1,4 +1,45 @@
-# Playtest: the first half hour as a new player, 1.7.1 (24 Dec 2026)
+# Playtest: the 1.7.1 preview, and the first half hour as a new player (24 Dec 2026)
+
+**Verdict: 1.7.1 is stable, and no crash came from the game's own code. But a
+new player is lost: see the list below, which matters more than this page.**
+
+The published preview, played by script on emulators with Android 7, 11, 14,
+15, 16 and 17. Test builds have practice players and no Play Store.
+Smoothness, sound, payments and messages from the server need a phone.
+
+![reminder on 11, a stopped line, invite steps at larger text, the clan, faces that come late, the guide over the loading card](qa/playtest/sheet171.jpg)
+
+## The 1.7.1 preview
+- **Nightcaps:** the thin frame is gone on all six, on friends and on keepers
+  (the friend's own page on 17 was still without its picture).
+- **Stopped chat lines:** "No links, numbers or addresses here" and "You just
+  said that" appear on top of the page.
+- **Invite steps:** two by two, one by one with double-size text. All fits.
+- **Practice clans:** Quiet Owls has 12, and 13 once you join.
+- **Red dot on Clan:** comes with a request and goes once you look. It came
+  back after every restart: #77.
+- **"The Dream League ends soon":** came on 7, 11, 15, 16 and 17 in the morning
+  of the last day. On 14 it was planned, but had not come 40 seconds after its
+  time; Android may take up to an hour. Lost after a start without internet:
+  #78.
+- **"Tell me when the clan needs me"** can't show in a test build (no
+  messages from a server there). A test covers it.
+- **Practice league:** paid 8 for a mission, the page says 10. Only in test
+  builds: #81.
+- **Update from 1.6.7:** the town and its stars are kept on all six.
+- **5,000 random touches:** no game crash on 7, 11, 15, 16 and 17. On 14 the
+  emulator itself hung (Android's own screen stopped answering); run again.
+
+## Top 5 suggestions
+1. **Show what each keeper does, one lesson at a time, and the next step:**
+   points 1, 2 and 4 of the list below.
+2. **Load the friends' faces before the page opens.** On Android 14 to 17 the
+   first screenshot had empty places; on 17 a friend's page too.
+3. **Let the guide wait for the town.** Luma's finger points at the card
+   "Luma is lighting the lamps" while the town still loads.
+4. **Move the close button off Luma's text.** It covers the end of the line.
+5. **Mend the keepers' hats.** In the big picture a dark patch below the tip
+   looks like a hole.
 
 ## New player confusion (1.7.1, for 1.8)
 
