@@ -1,0 +1,49 @@
+=== [05:39:08] API 34
+Performing Streamed Install
+Success
+=== [05:39:48]   clock now Thu Jan 14 12:00:00 UTC 2027
+=== [05:40:07]   clock now Thu Jan 14 12:00:00 UTC 2027
+=== [05:40:09]   clock now Thu Jan 14 12:00:00 UTC 2027
+=== [05:40:37]   process alive
+=== [05:41:33]   tapped 'Wait' at 540 1359
+=== [05:41:59] 5. the journal, Night Pass and What's next
+=== [05:42:28]   (no Settings label)
+=== [05:42:44]   (no 'Night Pass')
+=== [05:43:00]   (no 'Take every')
+  save pass moonstones 479509937317 stars 2264 used {} blessed 0 open [] pass {'season': 1, 'startMs': 1799841600000, 'points': 168, 'free': [1], 'paid': [], 'bought': False, 'seen': 92, 'day': 20832, 'today': 20} opening 1799841600000 packs {'sleepsea': 1800072000000, 'stargarden': 1800072000000, 'dunes': 1800072000000} chest 20832 5 event opening_1799841600000
+=== [05:44:29]   tapped 'Stay' at 598 1353
+=== [05:44:41]   tapped 'Stay' at 598 1353
+=== [05:44:52]   tapped 'Stay' at 598 1353
+=== [05:45:05]   tapped 'Stay' at 598 1353
+=== [05:45:18]   tapped 'Stay' at 598 1353
+=== [05:45:30]   tapped 'Stay' at 598 1353
+=== [05:45:43]   tapped 'Stay' at 598 1353
+=== [05:45:50]   (no Settings label)
+=== [05:46:20]   (no 'next')
+=== [05:48:37]   tapped 'Stay' at 598 1353
+=== [05:48:47]   tapped 'Stay' at 598 1353
+=== [05:48:59]   tapped 'Stay' at 598 1353
+=== [05:49:02] 6. the Shop
+=== [05:49:07]   ('Shop' not read: tapping 947 2232)
+=== [05:49:08]   'Shop' at 947 2232
+=== [05:51:49] 6a. a town without the pass
+=== [05:51:50]   clock now Thu Jan 14 12:00:00 UTC 2027
+=== [05:51:53]   clock now Thu Jan 14 12:00:00 UTC 2027
+=== [05:52:21]   process alive
+=== [05:57:05]   tapped 'Stay' at 598 1353
+=== [05:57:17]   tapped 'Stay' at 598 1353
+=== [05:57:27]   tapped 'Stay' at 598 1353
+=== [05:57:34]   (no Settings label)
+=== [05:58:33]   (no 'Night Pass')
+=== [06:00:13]   tapped 'Stay' at 598 1353
+=== [06:00:24]   tapped 'Stay' at 598 1353
+=== [06:00:37]   tapped 'Stay' at 598 1353
+=== [06:00:40] 7. big text and a small screen
+=== [06:00:55]   tapped 'Stay' at 547 1554
+=== [06:01:07]   tapped 'Stay' at 547 1554
+=== [06:01:18]   tapped 'Stay' at 547 1554
+=== [06:01:29]   tapped 'Stay' at 547 1554
+=== [06:01:36]   (no Settings label)
+=== [06:02:06]   (no 'Night Pass')
+=== [06:02:45] 8. 40 days on, then back
+=== [06:02:45]   clock now Tue Feb 23 12:00:00 UTC 2027
