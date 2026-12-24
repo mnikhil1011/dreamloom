@@ -25,7 +25,40 @@ abstract final class LaunchRules {
 
   static GameState tick(GameState s, DateTime now) {
     if (s.tutorialStep < GameState.tutorialDone) return s;
-    return _opening(_packs(PassRules.tick(s, now), now), now);
+    return _opening(_packs(PassRules.tick(_clockBack(s, now), now), now), now);
+  }
+
+  /// The phone's clock ran ahead and was put right: what began on that far
+  /// day begins now, with everything earned in it kept.
+  static GameState _clockBack(GameState s, DateTime now) {
+    final ms = now.millisecondsSinceEpoch;
+    final l = s.launch;
+    final packEnd = ms + IslandPacks.hours * Duration.millisecondsPerHour;
+    final packs = l.packUntil.values.any((v) => v > packEnd);
+    if (l.pass.startMs <= ms &&
+        l.openingMs <= ms &&
+        l.reviewMs <= ms &&
+        !packs) {
+      return s;
+    }
+    var event = s.event;
+    if (l.openingMs > ms && event?.id == GameEvents.opening(l.openingMs).id) {
+      event = event!.movedTo(GameEvents.opening(ms).id, ms);
+    }
+    return s.copyWith(
+      event: event,
+      launch: l.copyWith(
+        pass: l.pass.copyWith(startMs: math.min(l.pass.startMs, ms)),
+        openingMs: math.min(l.openingMs, ms),
+        reviewMs: math.min(l.reviewMs, ms),
+        packUntil: packs
+            ? Map.unmodifiable({
+                for (final e in l.packUntil.entries)
+                  e.key: math.min(e.value, packEnd),
+              })
+            : null,
+      ),
+    );
   }
 
   // ------------------------------------------------------ Opening Night
