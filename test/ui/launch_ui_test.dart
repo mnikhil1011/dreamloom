@@ -102,7 +102,7 @@ void main() {
     await h.settle(tester);
     expect(h.billing.bought, isEmpty, reason: 'looking is not buying');
     expect(find.byKey(const Key('pass-odds')), findsOneWidget);
-    expect(find.text('Get the pass, ₹49'), findsOneWidget);
+    expect(find.text('₹149').hitTestable(), findsOneWidget);
     await shot(tester, 'night_pass_offer');
     await h.tap(tester, 'pass-1');
     expect(h.game.launch.pass.taken, isEmpty);
@@ -118,10 +118,29 @@ void main() {
     );
     await h.settle(tester);
     expect(h.game.launch.pass.bought, isTrue);
-    expect(find.byKey(const Key('pass-offer')), findsNothing);
+    expect(find.byKey(const Key('offer-night_pass')), findsNothing);
+    await shot(tester, 'night_pass_owned');
     await h.tap(tester, 'pass-claim-all');
     await h.settle(tester);
     expect(h.game.launch.pass.taken, {1, 2, 3});
+    expect(h.game.launch.pass.midnightTaken, isEmpty);
+    // The upgrade is a product of its own, for the difference.
+    await h.tap(tester, 'buy-midnight_upgrade');
+    await h.settle(tester);
+    expect(h.billing.bought, ['night_pass', 'midnight_upgrade']);
+    h.billing.emit(
+      const PurchaseEvent(
+        productId: 'midnight_upgrade',
+        status: PurchaseStatus.purchased,
+        token: 'upgrade-token',
+      ),
+    );
+    await h.settle(tester);
+    expect(find.byKey(const Key('pass-offer')), findsNothing);
+    await shot(tester, 'midnight_pass');
+    await h.tap(tester, 'pass-claim-all');
+    await h.settle(tester);
+    expect(h.game.launch.pass.midnightTaken, {1, 2, 3});
     expect(tester.takeException(), isNull);
   });
 

@@ -175,8 +175,12 @@ abstract final class PassRules {
   static int reached(PassState p) =>
       math.min(NightPass.steps, p.points ~/ NightPass.stepPoints);
 
-  static bool canClaim(PassState p, int step) =>
-      p.bought && step >= 1 && step <= reached(p) && !p.taken.contains(step);
+  static bool canClaim(PassState p, int step, {bool midnight = false}) =>
+      step >= 1 &&
+      step <= reached(p) &&
+      (midnight
+          ? p.midnight && !p.midnightTaken.contains(step)
+          : p.bought && !p.taken.contains(step));
 
   /// Rewards waiting to be taken; none without the pass.
   static int ready(GameState s) {
@@ -184,6 +188,7 @@ abstract final class PassRules {
     var n = 0;
     for (var i = 1; i <= reached(p); i++) {
       if (canClaim(p, i)) n++;
+      if (canClaim(p, i, midnight: true)) n++;
     }
     return n;
   }
@@ -204,6 +209,7 @@ abstract final class PassRules {
           // Bought before the first season began (a payment that came
           // through on a new phone): it counts for this one.
           bought: p.season == 0 && p.bought,
+          midnight: p.season == 0 && p.midnight,
         ),
       );
     }
@@ -240,20 +246,27 @@ abstract final class PassRules {
     );
   }
 
-  static GameState claim(GameState s, int step) {
+  static GameState claim(GameState s, int step, {bool midnight = false}) {
     final p = s.launch.pass;
-    if (!canClaim(p, step)) return s;
+    if (!canClaim(p, step, midnight: midnight)) return s;
     return Rewards.grant(
-      _with(s, p.copyWith(taken: Set.unmodifiable({...p.taken, step}))),
-      NightPass.gift(step),
-      Seeded.hash(p.season, step, 606),
+      _with(
+        s,
+        midnight
+            ? p.copyWith(
+                midnightTaken: Set.unmodifiable({...p.midnightTaken, step}),
+              )
+            : p.copyWith(taken: Set.unmodifiable({...p.taken, step})),
+      ),
+      NightPass.gift(step, midnight: midnight),
+      Seeded.hash(p.season, step, midnight ? 607 : 606),
     );
   }
 
   static GameState claimAll(GameState s) {
     var next = s;
     for (var i = 1; i <= reached(s.launch.pass); i++) {
-      next = claim(next, i);
+      next = claim(claim(next, i), i, midnight: true);
     }
     return next;
   }
@@ -263,17 +276,24 @@ abstract final class PassRules {
     final p = s.launch.pass;
     var stars = 0, shards = 0, cards = 0;
     for (var i = 1; i <= reached(p); i++) {
-      if (!canClaim(p, i)) continue;
-      final r = NightPass.gift(i);
-      stars += r.stars;
-      shards += r.shards;
-      cards += r.cards;
+      for (final midnight in [false, true]) {
+        if (!canClaim(p, i, midnight: midnight)) continue;
+        final r = NightPass.gift(i, midnight: midnight);
+        stars += r.stars;
+        shards += r.shards;
+        cards += r.cards;
+      }
     }
     return Reward(stars: stars, shards: shards, cards: cards);
   }
 
-  static GameState buy(GameState s) =>
-      s.launch.pass.bought ? s : _with(s, s.launch.pass.copyWith(bought: true));
+  /// The season's Night Pass; with [midnight] the Midnight Pass, which
+  /// holds the Night Pass too.
+  static GameState buy(GameState s, {bool midnight = false}) {
+    final p = s.launch.pass;
+    if (p.bought && (p.midnight || !midnight)) return s;
+    return _with(s, p.copyWith(bought: true, midnight: midnight || p.midnight));
+  }
 }
 
 /// When to ask for a review on the store: after something lovely, a month

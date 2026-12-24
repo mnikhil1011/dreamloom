@@ -386,7 +386,7 @@ abstract final class Balance {
   static Set<String> get consumableProducts => {
     ...starPacks.keys,
     dreamJarProductId,
-    NightPass.productId,
+    ...NightPass.products,
   };
 
   /// Stars granted per consumable product id.

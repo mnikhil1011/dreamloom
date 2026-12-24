@@ -16,8 +16,8 @@ import '../widgets/tiles.dart';
 import '../widgets/txt.dart';
 
 /// The Night Pass: a path of 30 rewards to walk along, one tap to take
-/// everything reached. Everybody walks it; the gifts are for those who
-/// bought the season's pass.
+/// everything reached. Everybody walks it; the first row of gifts is for
+/// the season's Night Pass, the second for the Midnight Pass.
 class NightPassSheet extends ConsumerWidget {
   const NightPassSheet({super.key});
 
@@ -45,8 +45,6 @@ class NightPassSheet extends ConsumerWidget {
       milliseconds: PassRules.endMs(p) - c.now.millisecondsSinceEpoch,
     );
     final waiting = PassRules.waiting(g);
-    final model = ref.watch(gameProvider);
-    final price = model.products[NightPass.productId]?.price;
     return Column(
       key: const Key('pass-sheet'),
       mainAxisSize: MainAxisSize.min,
@@ -106,6 +104,7 @@ class NightPassSheet extends ConsumerWidget {
                 const SizedBox(height: 10),
                 _Track(pass: p),
                 const SizedBox(height: 10),
+                if (!p.midnight) _Offers(pass: p),
                 const Wrap(
                   alignment: WrapAlignment.center,
                   spacing: 14,
@@ -125,32 +124,11 @@ class NightPassSheet extends ConsumerWidget {
                   ],
                 ),
                 const SizedBox(height: 10),
-                if (!p.bought) _Offer(reached: reached),
               ],
             ),
           ),
         ),
-        if (!p.bought)
-          model.pendingProducts.contains(NightPass.productId)
-              ? Txt('Waiting…', style: baloo(15, color: Palette.textDim))
-              : PopButton(
-                  key: const Key('buy-night_pass'),
-                  minWidth: 220,
-                  semanticLabel: tr('Buy {0} for {1}', [
-                    tr('Night Pass'),
-                    price ?? '…',
-                  ]),
-                  // No price from Play yet: the button waits.
-                  onPressed: price == null
-                      ? null
-                      : () => c.buyProduct(NightPass.productId),
-                  child: Txt(
-                    price == null
-                        ? 'Store unavailable'
-                        : tr('Get the pass, {0}', [price]),
-                  ),
-                )
-        else
+        if (p.bought)
           ClaimButton(
             key: const Key('pass-claim-all'),
             semanticLabel: 'Take every reward you have reached',
@@ -167,51 +145,49 @@ class NightPassSheet extends ConsumerWidget {
   }
 }
 
-/// What the season's pass holds, before it is bought.
-class _Offer extends ConsumerWidget {
-  const _Offer({required this.reached});
-  final int reached;
+/// The passes that can still be bought, with all they hold.
+class _Offers extends ConsumerWidget {
+  const _Offers({required this.pass});
+  final PassState pass;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final g = ref.watch(gameProvider.select((m) => m.game!));
-    final all = NightPass.all;
+    final reached = PassRules.reached(pass);
+    final night = NightPass.all;
+    final midnight = NightPass.allMidnight;
     return Column(
       key: const Key('pass-offer'),
       children: [
-        Wrap(
-          alignment: WrapAlignment.center,
-          crossAxisAlignment: WrapCrossAlignment.center,
-          spacing: 14,
-          runSpacing: 4,
-          children: [
-            for (final (icon, n) in [
-              (const GameIcon('cur_star', size: 20), all.stars),
-              (const GameIcon('cur_shard', size: 20), all.shards),
-              (const Icon(Icons.style_rounded, size: 20), all.cards),
-            ])
-              Row(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  icon,
-                  const SizedBox(width: 4),
-                  Txt('$n', style: baloo(18, weight: 800)),
-                ],
-              ),
-          ],
+        if (!pass.bought)
+          _PassCard(
+            id: NightPass.productId,
+            name: 'Night Pass',
+            line: 'The upper row',
+            holds: night,
+            color: _night,
+          ),
+        _PassCard(
+          id: pass.bought ? NightPass.upgradeId : NightPass.midnightId,
+          name: 'Midnight Pass',
+          line: pass.bought ? 'Adds the lower row' : 'Both rows',
+          holds: pass.bought
+              ? midnight
+              : Reward(
+                  stars: night.stars + midnight.stars,
+                  shards: night.shards + midnight.shards,
+                  cards: night.cards + midnight.cards,
+                ),
+          color: _midnight,
         ),
-        const SizedBox(height: 4),
+        if (reached > 0)
+          Txt(
+            'Gifts of the steps you reached are yours at once.',
+            textAlign: TextAlign.center,
+            style: baloo(14, weight: 600),
+          ),
         Txt(
-          reached > 0
-              ? tr('All 30 gifts for this season. {0} are yours at once.', [
-                  reached,
-                ])
-              : 'All 30 gifts for this season, one with every step.',
-          textAlign: TextAlign.center,
-          style: baloo(15, weight: 600),
-        ),
-        Txt(
-          'One payment. It does not renew.',
+          'For this season only. One payment, it does not renew.',
           textAlign: TextAlign.center,
           style: baloo(14, color: Palette.textDim),
         ),
@@ -223,6 +199,94 @@ class _Offer extends ConsumerWidget {
         ),
         const SizedBox(height: 10),
       ],
+    );
+  }
+}
+
+const _night = Color(0xFF8F7BFF);
+const _midnight = Color(0xFFFF9FD0);
+
+class _PassCard extends ConsumerWidget {
+  const _PassCard({
+    required this.id,
+    required this.name,
+    required this.line,
+    required this.holds,
+    required this.color,
+  });
+
+  final String id;
+  final String name;
+  final String line;
+  final Reward holds;
+  final Color color;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final model = ref.watch(gameProvider);
+    final price = model.products[id]?.price;
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 8),
+      child: TileCard(
+        key: Key('offer-$id'),
+        lit: true,
+        accent: color,
+        child: ShortWords(
+          max: 1.25,
+          child: Row(
+            children: [
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Txt(name, style: baloo(18, weight: 800, height: 1.15)),
+                    Txt(line, style: baloo(14, color: Palette.textDim)),
+                    const SizedBox(height: 2),
+                    Wrap(
+                      spacing: 10,
+                      children: [
+                        for (final (icon, n) in [
+                          (const GameIcon('cur_star', size: 18), holds.stars),
+                          (const GameIcon('cur_shard', size: 18), holds.shards),
+                          (
+                            const Icon(Icons.style_rounded, size: 18),
+                            holds.cards,
+                          ),
+                        ])
+                          Row(
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              icon,
+                              const SizedBox(width: 3),
+                              Txt('$n', style: baloo(16, weight: 800)),
+                            ],
+                          ),
+                      ],
+                    ),
+                  ],
+                ),
+              ),
+              const SizedBox(width: 8),
+              if (model.pendingProducts.contains(id))
+                Txt('Waiting…', style: baloo(14, color: Palette.textDim))
+              else
+                PopButton(
+                  key: Key('buy-$id'),
+                  semanticLabel: tr('Buy {0} for {1}', [
+                    tr(name),
+                    price ?? '—',
+                  ]),
+                  // No price from Play yet: the button waits, so the price
+                  // always shows before a purchase.
+                  onPressed: price == null
+                      ? null
+                      : () => ref.read(gameProvider.notifier).buyProduct(id),
+                  child: Txt(price ?? '—'),
+                ),
+            ],
+          ),
+        ),
+      ),
     );
   }
 }
@@ -273,7 +337,11 @@ class _TrackState extends State<_Track> {
   /// The first step not taken yet, seen with the one before it.
   int _first() {
     for (var i = 1; i <= NightPass.steps; i++) {
-      if (!widget.pass.taken.contains(i)) return i - 1;
+      final p = widget.pass;
+      if (!p.taken.contains(i) ||
+          (p.midnight && !p.midnightTaken.contains(i))) {
+        return i - 1;
+      }
     }
     return NightPass.steps;
   }
@@ -288,7 +356,7 @@ class _TrackState extends State<_Track> {
   Widget build(BuildContext context) => MediaQuery.withClampedTextScaling(
     maxScaleFactor: 1.3,
     child: SizedBox(
-      height: 178,
+      height: 250,
       child: ListView.builder(
         key: const Key('pass-track'),
         controller: _scroll,
@@ -298,9 +366,14 @@ class _TrackState extends State<_Track> {
         itemBuilder: (_, i) => Column(
           children: [
             _Post(step: i + 1, pass: widget.pass),
-            Expanded(
-              child: _Gift(step: i + 1, pass: widget.pass),
-            ),
+            for (final midnight in [false, true])
+              Expanded(
+                child: _Gift(
+                  step: i + 1,
+                  pass: widget.pass,
+                  midnight: midnight,
+                ),
+              ),
           ],
         ),
       ),
@@ -357,7 +430,8 @@ class _Post extends StatelessWidget {
 }
 
 class _Gift extends ConsumerWidget {
-  const _Gift({required this.step, required this.pass});
+  const _Gift({required this.step, required this.pass, required this.midnight});
+  final bool midnight;
   final int step;
   final PassState pass;
 
@@ -371,9 +445,9 @@ class _Gift extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final r = NightPass.gift(step);
-    final taken = pass.taken.contains(step);
-    final ready = PassRules.canClaim(pass, step);
+    final r = NightPass.gift(step, midnight: midnight);
+    final taken = (midnight ? pass.midnightTaken : pass.taken).contains(step);
+    final ready = PassRules.canClaim(pass, step, midnight: midnight);
     final big = step % 5 == 0;
     final parts = [
       if (r.stars > 0) ('cur_star', '${r.stars}'),
@@ -384,13 +458,15 @@ class _Gift extends ConsumerWidget {
       container: true,
       label: tr('Step {0}', [step]),
       child: GestureDetector(
-        key: Key('pass-$step'),
+        key: Key(midnight ? 'pass-midnight-$step' : 'pass-$step'),
         behavior: HitTestBehavior.opaque,
         onTap: !ready
             ? null
             : () {
                 flyReward(context, stars: r.stars, shards: r.shards);
-                ref.read(gameProvider.notifier).claimPass(step: step);
+                ref
+                    .read(gameProvider.notifier)
+                    .claimPass(step: step, midnight: midnight);
               },
         child: Padding(
           padding: const EdgeInsets.fromLTRB(4, 6, 4, 2),
@@ -398,7 +474,11 @@ class _Gift extends ConsumerWidget {
             opacity: taken ? 0.55 : 1,
             child: TileCard(
               lit: ready,
-              accent: big ? Palette.moonGold : const Color(0xFF8F7BFF),
+              accent: big
+                  ? Palette.moonGold
+                  : midnight
+                  ? _midnight
+                  : _night,
               padding: const EdgeInsets.fromLTRB(3, 6, 3, 4),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -413,7 +493,7 @@ class _Gift extends ConsumerWidget {
                               : IslandPic(_picture(r), height: 64),
                         ),
                         if (taken) const DoneTick(),
-                        if (!pass.bought && !taken)
+                        if (!(midnight ? pass.midnight : pass.bought) && !taken)
                           const Align(
                             alignment: Alignment.topRight,
                             child: Icon(

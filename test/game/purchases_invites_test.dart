@@ -1,3 +1,4 @@
+import 'package:dreamloom/config/night_pass.dart';
 import 'package:dreamloom/config/balance.dart';
 import 'package:dreamloom/config/stations.dart';
 import 'package:dreamloom/core/clock.dart';
@@ -79,8 +80,8 @@ void main() {
 
     test('product id lists', () {
       // The launch adds stars_20, the Night Pass and three island packs.
-      expect(Engine.allProducts.length, 13);
-      expect(Engine.allProducts, contains('night_pass'));
+      expect(Engine.allProducts.length, 15);
+      expect(Engine.allProducts, containsAll(NightPass.products));
       expect(Engine.oneTimeProducts, {
         'remove_ads',
         'starter_pack',

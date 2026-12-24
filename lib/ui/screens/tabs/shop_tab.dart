@@ -8,6 +8,7 @@ import '../../../app/theme.dart';
 import '../../../config/balance.dart';
 import '../../../config/content.dart';
 import '../../../config/islands.dart';
+import '../../../config/night_pass.dart';
 import '../../../config/packs.dart';
 import '../../../core/number_format.dart';
 import '../../../game/engine/economy.dart';
@@ -333,9 +334,11 @@ class _ShopTabState extends ConsumerState<ShopTab> {
                 picture: const IslandPic('menu_pass', height: 92),
                 height: 92,
                 name: 'Night Pass',
-                line: '30 gifts in 30 days',
+                line: g.launch.pass.bought
+                    ? 'Midnight: more gifts'
+                    : '30 gifts in 30 days',
                 accent: const Color(0xFF8F7BFF),
-                button: g.launch.pass.bought
+                button: g.launch.pass.midnight
                     ? Txt(
                         'Owned',
                         style: baloo(16, weight: 800, color: Palette.moonGold),
@@ -344,10 +347,20 @@ class _ShopTabState extends ConsumerState<ShopTab> {
                         key: const Key('see-night_pass'),
                         semanticLabel: tr('Look at {0}, {1}', [
                           tr('Night Pass'),
-                          price('night_pass'),
+                          price(
+                            g.launch.pass.bought
+                                ? NightPass.upgradeId
+                                : NightPass.productId,
+                          ),
                         ]),
                         onPressed: () => NightPassSheet.open(context),
-                        child: Txt(price('night_pass')),
+                        child: Txt(
+                          price(
+                            g.launch.pass.bought
+                                ? NightPass.upgradeId
+                                : NightPass.productId,
+                          ),
+                        ),
                       ),
               ),
             product(

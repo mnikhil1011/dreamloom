@@ -27,7 +27,21 @@ abstract final class NightPass {
   /// buying late still pays every step reached.
   static const String productId = 'night_pass';
 
-  static Reward gift(int step) {
+  /// The Midnight Pass: the Night Pass and a second, richer row. Whoever
+  /// has the Night Pass pays only the difference.
+  static const String midnightId = 'midnight_pass';
+  static const String upgradeId = 'midnight_upgrade';
+  static const Set<String> products = {productId, midnightId, upgradeId};
+
+  static Reward gift(int step, {bool midnight = false}) {
+    if (midnight) {
+      if (step == steps) {
+        return const Reward(stars: 80, cards: 1, cardRarity: Rarity.legendary);
+      }
+      return step % 5 == 0
+          ? const Reward(stars: 40, cards: 1, cardRarity: Rarity.epic)
+          : const Reward(stars: 15, shards: 5);
+    }
     if (step == steps) {
       return const Reward(stars: 60, cards: 1, cardRarity: Rarity.epic);
     }
@@ -40,8 +54,11 @@ abstract final class NightPass {
     };
   }
 
-  /// Everything a season holds, for the offer.
+  /// Everything a season's row holds, for the offer.
   static final Reward all = _sum([for (var i = 1; i <= steps; i++) gift(i)]);
+  static final Reward allMidnight = _sum([
+    for (var i = 1; i <= steps; i++) gift(i, midnight: true),
+  ]);
 
   static Reward _sum(List<Reward> gifts) {
     var stars = 0, shards = 0, cards = 0;

@@ -158,7 +158,7 @@ void main() {
       }
       await Future<void>.delayed(Duration.zero);
       expect(h.ads.initialised, isTrue);
-      expect(h.model.products.length, 12);
+      expect(h.model.products.length, 14);
       expect(h.billing.restores, 1);
       expect(h.game.invite.myCode, 'DREAM-ME42');
       h.dispose();
@@ -741,12 +741,12 @@ void main() {
       final second = h.c.reloadProducts();
       await Future.wait([first, second]);
       expect(store.loads, 1, reason: 'one load for the double tap');
-      expect(h.model.products.length, 12);
+      expect(h.model.products.length, 14);
       // A store that is still down leaves the shop as it was.
       store.up = false;
       await h.c.reloadProducts();
       expect(store.loads, 1);
-      expect(h.model.products.length, 12);
+      expect(h.model.products.length, 14);
       h.dispose();
     });
 

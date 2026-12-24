@@ -160,6 +160,29 @@ void main() {
       expect(LaunchRules.tick(s, t0).launch.pass.bought, isTrue);
     });
 
+    test('the Midnight Pass adds a row; the upgrade adds only that', () {
+      for (var i = 1; i <= NightPass.steps; i++) {
+        expect(NightPass.gift(i, midnight: true).isEmpty, isFalse);
+      }
+      final s = points(LaunchRules.tick(played(), t0), 100);
+      final both = Engine.grantPurchase(s, 'midnight_pass', 'm1', t0);
+      expect(PassRules.ready(both), 10);
+      final night = Engine.grantPurchase(s, 'night_pass', 'n1', t0);
+      expect(PassRules.canClaim(night.launch.pass, 1, midnight: true), isFalse);
+      final took = PassRules.claimAll(night);
+      final up = Engine.grantPurchase(took, 'midnight_upgrade', 'u1', t0);
+      expect(PassRules.ready(up), 5, reason: 'the first row stays taken');
+      final all = PassRules.claimAll(up);
+      expect(all.stars, PassRules.claimAll(both).stars);
+      expect(all.stars, greaterThan(took.stars));
+      expect(all.shards, PassRules.claimAll(both).shards);
+      expect(PassRules.ready(all), 0);
+      // The next season starts without either.
+      final next = LaunchRules.tick(all, t0.add(_day * 30)).launch.pass;
+      expect((next.bought, next.midnight), (false, false));
+      expect(next.midnightTaken, isEmpty);
+    });
+
     test('gifts taken while the pass was free stay taken', () {
       final p = PassState.fromJson(const {
         'season': 1,

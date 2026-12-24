@@ -101,6 +101,8 @@ GameState _rich() => gameWithLooms(level: 40, helpers: true).copyWith(
       points: 130,
       taken: {1, 2, 5},
       bought: true,
+      midnight: true,
+      midnightTaken: {1},
       seen: 44,
       day: 20001,
       today: 7,

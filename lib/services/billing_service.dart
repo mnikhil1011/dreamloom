@@ -71,6 +71,8 @@ class FakeBilling implements BillingService {
             'golden_loom': '₹399',
             'stars_20': '₹19',
             'night_pass': '₹49',
+            'midnight_pass': '₹149',
+            'midnight_upgrade': '₹99',
             'pack_sleepsea': '₹149',
             'pack_stargarden': '₹149',
             'pack_dunes': '₹149',

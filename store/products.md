@@ -16,11 +16,13 @@ them for other countries.
 | stars_3000 | 3,000 stars | A sky full of stars. | ₹1,999 | consumable |
 | dream_jar | Dream jar | Every star in your dream jar, plus 1 rare helper card. The odds are shown in the game. | ₹49 (suggested; not decided yet) | consumable |
 | night_pass | Night Pass | All 30 gifts of one 30-day season: 335 stars, 60 shards and 18 helper cards. One payment, does not renew. The card odds are shown in the game. | ₹49 | consumable |
+| midnight_pass | Midnight Pass | Both rows of one 30-day season, 60 gifts: 975 stars, 180 shards and 24 helper cards. One payment, does not renew. | ₹149 | consumable |
+| midnight_upgrade | Midnight Pass upgrade | For owners of this season's Night Pass: adds the Midnight row, 30 gifts with 640 stars, 120 shards and 6 rarer cards. | ₹99 | consumable |
 | pack_sleepsea | Moonsilver boat | Two hours of deepglow, a 4-hour 2x boost, and a moonsilver look for the boat and the diving bell. Offered for 48 hours after the first visit to the Sleepsea. | ₹149 | one-time |
 | pack_stargarden | Sunrise gondola | Two hours of stardust, a 4-hour 2x boost, and a sunrise look for Ondo's gondola. Offered for 48 hours after the first visit to the Stargarden. | ₹149 | one-time |
 | pack_dunes | Sunset caravan | Two hours of glimmer sand, a 4-hour 2x boost, and a sunset look for the caravans. Offered for 48 hours after the first visit to the Dunes. | ₹149 | one-time |
 
-That makes 13.
+That makes 15.
 
 All are "managed products"; the app consumes the star packs itself after
 granting them, and acknowledges the one-time products. Before the closed
