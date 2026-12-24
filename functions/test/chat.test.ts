@@ -246,6 +246,38 @@ for (const backend of backends) {
       }
     });
 
+    it('one report is one strike, however often the button is pressed', async () => {
+      const r = await say('ann', 'something mean');
+      assert.ok(r.ok);
+      await chat.report('ben', { room: 'global', id: r.id }, NOW);
+      for (let i = 0; i < 4; i++) assert.deepEqual(await review.act(`msg-${r.id}`, 'remove', NOW), { ok: true });
+      const v = await see('ann');
+      assert.deepEqual([v.warned, v.mutedUntil], [true, 0], 'a warning, no mute');
+    });
+
+    it('a replaced name is gone from the lines said with it too', async () => {
+      await s.setName('eve', 'Grumpy Eve', NOW);
+      await clans.create('eve', { name: 'Moon Owls' }, NOW);
+      await say('eve', 'hello all');
+      await say('eve', 'hello clan', NOW, 'clan');
+      await say('ann', 'hi eve');
+      await chat.report('ann', { uid: 'eve' }, NOW);
+      await review.act('player-eve', 'remove', NOW);
+      for (const [u, room] of [['ben', 'global'], ['eve', 'clan']]) {
+        const v = await see(u, NOW, room);
+        assert.equal(JSON.stringify(v).includes('Grumpy'), false, room);
+      }
+      assert.equal((await see('ben')).msgs.length, 2);
+    });
+
+    it('acting on a report about a deleted player makes no new record of them', async () => {
+      await chat.report('ann', { uid: 'eve' }, NOW);
+      await deletePlayer(store, 'eve', NOW);
+      assert.deepEqual(await review.act('player-eve', 'ban', NOW), { ok: true });
+      for (const col of ['profiles', 'safety']) assert.equal(await store.run((tx) => tx.get(col, 'eve')), null, col);
+      assert.deepEqual(await review.queue(NOW), []);
+    });
+
     it('only addresses on the list may review', async () => {
       assert.equal(await review.isAdmin('owner@example.com'), false);
       await store.run(async (tx) => tx.set('config', 'admins', { emails: ['Owner@example.com'] }));
