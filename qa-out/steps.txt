@@ -1,0 +1,48 @@
+=== [04:18:13] API 36
+Performing Streamed Install
+Success
+=== [04:18:57]   clock now Thu Jan 14 12:00:00 UTC 2027
+=== [04:19:16] 1. a Dawn blessing with no network
+=== [04:19:16]   clock now Thu Jan 14 12:00:00 UTC 2027
+=== [04:19:19]   clock now Thu Jan 14 12:00:00 UTC 2027
+=== [04:19:39]   process alive
+=== [04:22:14]   (no 'Watch ad')
+=== [04:22:42]   process alive
+  save offline moonstones 479509937317 stars 2264 used {} blessed 0 open ['dawnBlessing'] pass {'season': 1, 'startMs': 1799841600000, 'points': 168, 'free': [1], 'paid': [], 'bought': False, 'seen': 92, 'day': 20832, 'today': 20} opening 1799841600000 packs {'sleepsea': 1800072000000}
+=== [04:23:05] 2. the same with a network: a test ad
+=== [04:23:05]   clock now Thu Jan 14 12:00:00 UTC 2027
+=== [04:23:06]   clock now Thu Jan 14 12:00:00 UTC 2027
+=== [04:23:24]   process alive
+=== [04:25:44]   (no 'Watch ad')
+=== [04:27:03]   (no 'Close')
+=== [04:27:14]   process alive
+  save online moonstones 479509937317 stars 2264 used {} blessed 0 open ['dawnBlessing'] pass {'season': 1, 'startMs': 1799841600000, 'points': 168, 'free': [1], 'paid': [], 'bought': False, 'seen': 92, 'day': 20832, 'today': 20} opening 1799841600000 packs {'sleepsea': 1800072000000}
+=== [04:27:22] 3. Remove ads: six quick taps are paid once
+=== [04:27:22]   clock now Thu Jan 14 12:00:00 UTC 2027
+=== [04:27:24]   clock now Thu Jan 14 12:00:00 UTC 2027
+=== [04:27:41]   process alive
+=== [04:29:40]   tapped 'Claim ' at 540 1839
+=== [04:30:06]   tapped 'Claim ' at 540 1839
+=== [04:30:32]   tapped 'Claim ' at 540 1839
+=== [04:30:58]   tapped 'Claim ' at 540 1839
+=== [04:31:23]   tapped 'Claim ' at 540 1839
+=== [04:31:48]   tapped 'Claim ' at 540 1839
+=== [04:32:13]   tapped 'Claim ' at 540 1839
+=== [04:32:39]   tapped 'Claim ' at 540 1839
+  save noads moonstones 479509937317 stars 2264 used {} blessed 0 open [] pass {'season': 1, 'startMs': 1799841600000, 'points': 168, 'free': [1], 'paid': [], 'bought': False, 'seen': 92, 'day': 20832, 'today': 20} opening 1799841600000 packs {'sleepsea': 1800072000000}
+=== [04:33:46] 4. Not now
+=== [04:33:46]   clock now Thu Jan 14 12:00:00 UTC 2027
+=== [04:33:48]   clock now Thu Jan 14 12:00:00 UTC 2027
+=== [04:34:05]   process alive
+=== [04:36:05]   tapped 'Claim ' at 540 1839
+=== [04:36:31]   tapped 'Claim ' at 540 1839
+=== [04:36:56]   tapped 'Claim ' at 540 1839
+=== [04:37:22]   tapped 'Claim ' at 540 1839
+=== [04:37:48]   tapped 'Claim ' at 540 1839
+=== [04:38:13]   tapped 'Claim ' at 540 1839
+=== [04:38:38]   tapped 'Claim ' at 540 1839
+=== [04:39:03]   tapped 'Claim ' at 540 1839
+=== [04:39:29]   (no 'Not now')
+  save not-now moonstones 479509937317 stars 2264 used {} blessed 0 open [] pass {'season': 1, 'startMs': 1799841600000, 'points': 168, 'free': [1], 'paid': [], 'bought': False, 'seen': 92, 'day': 20832, 'today': 20} opening 1799841600000 packs {'sleepsea': 1800072000000}
+=== [04:39:57] summary
+0
