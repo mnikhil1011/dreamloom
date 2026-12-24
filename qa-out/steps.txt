@@ -1,0 +1,45 @@
+=== [04:51:45] API 36
+Performing Streamed Install
+Success
+=== [04:52:27]   clock now Thu Jan 14 12:00:00 UTC 2027
+=== [04:52:46] 9. an island speed-up and an island offer
+=== [04:52:47]   clock now Thu Jan 14 12:00:00 UTC 2027
+=== [04:52:48]   clock now Thu Jan 14 12:00:00 UTC 2027
+=== [04:53:06]   process alive
+=== [04:54:00]   tapped 'Claim ' at 540 1839
+=== [04:54:40]   (no 'Not now')
+=== [04:54:45]   tapped '30 minutes less' at 931 1751
+=== [04:54:58]   tapped 'Take it' at 737 1490
+  save speed moonstones 479509937317 stars 2279 used {'islandSpeed:sleepsea': 1} blessed 0 open ['dailyChest'] pass {'season': 1, 'startMs': 1799841600000, 'points': 168, 'free': [1], 'bought': True, 'ahead': 0, 'seen': 92, 'day': 20832, 'today': 20} opening 1799841600000 packs {'sleepsea': 1800072000000}
+=== [04:55:17] 10. a dive, and the offer after it
+=== [04:55:30]   tapped 'Dive: ' at 464 2046
+=== [04:56:10]   tapped 'Plant the best' at 540 1473
+=== [04:56:22]   tapped 'Take it' at 792 1725
+  save sea-offer moonstones 479509937317 stars 2279 used {'islandSpeed:sleepsea': 1, 'islandHarvest:sleepsea': 1} blessed 0 open [] pass {'season': 1, 'startMs': 1799841600000, 'points': 168, 'free': [1], 'bought': True, 'ahead': 0, 'seen': 93, 'day': 20832, 'today': 20} opening 1799841600000 packs {'sleepsea': 1800072000000}
+=== [04:56:39] 11. 5000 random touches
+=== [04:56:39]   clock now Thu Jan 14 12:00:00 UTC 2027
+=== [04:56:40]   clock now Thu Jan 14 12:00:00 UTC 2027
+=== [04:56:57]   process alive
+=== [04:57:43]   tapped 'Claim ' at 540 1839
+=== [04:58:09]   tapped 'Claim ' at 540 1839
+=== [04:58:35]   tapped 'Claim ' at 540 1839
+=== [04:59:00]   tapped 'Claim ' at 540 1839
+=== [04:59:27]   tapped 'Claim ' at 540 1839
+=== [04:59:53]   tapped 'Claim ' at 540 1839
+=== [05:00:18]   tapped 'Claim ' at 540 1839
+=== [05:00:43]   tapped 'Claim ' at 540 1839
+=== [05:03:03]   tapped 'Claim ' at 540 1839
+=== [05:03:28]   tapped 'Claim ' at 540 1839
+=== [05:03:55]   tapped 'Claim ' at 540 1839
+=== [05:04:21]   tapped 'Claim ' at 540 1839
+=== [05:04:47]   tapped 'Claim ' at 540 1839
+=== [05:05:12]   tapped 'Claim ' at 540 1839
+=== [05:05:37]   tapped 'Claim ' at 540 1839
+=== [05:06:03]   tapped 'Claim ' at 540 1839
+data="17"
+Events injected: 5000
+## Network stats: elapsed time=113442ms (0ms mobile, 0ms wifi, 113442ms not connected)
+=== [05:08:15]   process alive
+=== [05:08:38]   process alive
+=== [05:08:57] summary
+0
