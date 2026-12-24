@@ -1,0 +1,35 @@
+=== [05:39:15] API 34
+Performing Streamed Install
+Success
+=== [05:39:53]   clock now Thu Jan 14 12:00:00 UTC 2027
+=== [05:40:10] 12. a new player's first minutes
+=== [05:40:49]   process alive
+=== [05:40:49] 13. Opening Night, from the town's chip
+=== [05:40:49]   clock now Thu Jan 14 12:00:00 UTC 2027
+=== [05:40:51]   clock now Thu Jan 14 12:00:00 UTC 2027
+=== [05:41:19]   process alive
+=== [05:44:44]   ('Opening Night' not read: tapping 680 2067)
+=== [05:44:45]   'Opening Night' at 680 2067
+=== [05:45:35]   tapped 'Stay' at 598 1353
+=== [05:45:45]   tapped 'Stay' at 598 1353
+=== [05:45:55]   tapped 'Stay' at 598 1353
+=== [05:45:58] 14. What's next from the map's telescope, and every pack
+=== [05:46:01]   ('Islands' not read: tapping 964 1906)
+=== [05:46:01]   'Islands' at 964 1906
+=== [05:46:51]   tapped 'Stay' at 598 1353
+=== [05:47:02]   tapped 'Stay' at 598 1353
+=== [05:47:12]   tapped 'Stay' at 598 1353
+=== [05:47:23]   tapped 'Stay' at 598 1353
+=== [05:47:30]   ('Shop' not read: tapping 947 2232)
+=== [05:47:30]   'Shop' at 947 2232
+=== [05:50:28]   ('Dawn' not read: tapping 743 2232)
+=== [05:50:28]   'Dawn' at 743 2232
+  save extras moonstones 479509937317 stars 2264 used {} blessed 0 open [] pass {'season': 1, 'startMs': 1799841600000, 'points': 168, 'free': [1], 'paid': [], 'bought': False, 'seen': 92, 'day': 20832, 'today': 20} opening 1799841600000 packs {'sleepsea': 1800072000000, 'stargarden': 1800072000000, 'dunes': 1800072000000} chest 20832 5 event opening_1799841600000
+=== [05:51:02] 15. the clock 400 days ahead, then right again (#58)
+=== [05:51:02]   clock now Thu Jan 14 12:00:00 UTC 2027
+=== [05:51:04]   clock now Thu Jan 14 12:00:00 UTC 2027
+=== [05:51:31]   process alive
+  save before moonstones 479509937317 stars 2264 used {} blessed 0 open [] pass {'season': 1, 'startMs': 1799928001732, 'points': 0, 'free': [], 'paid': [], 'bought': False, 'seen': 92, 'day': -1, 'today': 0} opening 1799928001732 packs {'sleepsea': 1800100801732} chest 20832 5 event opening_1799928001732
+=== [05:55:18]   clock now Fri Feb 18 12:00:00 UTC 2028
+  save ahead moonstones 479509937317 stars 2264 used {} blessed 0 open [] pass {'season': 2, 'startMs': 1834488000473, 'points': 0, 'free': [], 'paid': [], 'bought': False, 'seen': 92, 'day': -1, 'today': 0} opening 1799928001732 packs {'sleepsea': 1800100801732} chest 20832 5 event opening_1799928001732
+=== [05:59:15]   clock now Thu Jan 14 12:20:00 UTC 2027
