@@ -1,4 +1,5 @@
 import 'balance.dart';
+import 'tuning.dart';
 
 /// Rules of the optional rewarded offers (1.6 launch, the earning plan).
 /// Every one is a button or a small strip the player can ignore; only
@@ -17,10 +18,10 @@ abstract final class Offers {
   };
 
   /// All the new offers together; past it they hide until tomorrow.
-  static const int dailyCeiling = 20;
+  static int get dailyCeiling => Tuning.offersADay.value.round();
 
   /// None of them in a new player's first half hour of play.
-  static const double quietSeconds = 30 * 60;
+  static double get quietSeconds => Tuning.offersAfter.value * 60;
 
   /// The Dawn blessing: a share of the Dawn's moonstones, at least one.
   static const double blessingShare = 0.1;

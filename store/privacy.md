@@ -33,6 +33,9 @@ reset or delete your advertising ID in your phone's settings.
 played and to fix crashes, the game sends anonymous usage events (for
 example "reached Dawn" or "bought a loom"), device information, a Firebase
 installation ID and crash reports. No name, email or contacts are sent.
+The same installation ID is used to fetch balance settings (Firebase Remote
+Config). If you answer the game's optional questions, the answers you tapped
+are sent as usage events too.
 
 **Invite a friend (Firebase).** To run invite codes, the game signs in
 anonymously to Firebase. The server keeps a random player ID, your invite

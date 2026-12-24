@@ -25,6 +25,16 @@ abstract final class Events {
   static const offerTaken = 'offer_taken';
   static const offerDeclined = 'offer_declined';
   static const passClaim = 'pass_claim';
+
+  /// The first time a player gets somewhere (Funnel.steps), how long a
+  /// stay was and what was last on screen, and the answers to questions.
+  static const milestone = 'milestone';
+  static const sessionEnd = 'session_end';
+  static const nudgesAnswer = 'nudges_answer';
+  static const guideOpen = 'guide_open';
+  static const surveyAnswer = 'survey_answer';
+  static const surveyDeclined = 'survey_declined';
+  static const reviewAsked = 'review_asked';
   static const purchaseStart = 'purchase_start';
   static const purchaseDone = 'purchase_done';
   static const purchaseFailed = 'purchase_failed';

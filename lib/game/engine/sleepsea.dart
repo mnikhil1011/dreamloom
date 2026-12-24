@@ -1,5 +1,6 @@
 import 'dart:math' as math;
 
+import '../../config/tuning.dart';
 import '../../config/balance.dart';
 import '../../config/content.dart';
 import '../../config/islands.dart';
@@ -41,7 +42,8 @@ abstract final class SeaRules {
   static double reefBonus(SeaState s) =>
       (1 + Sleepsea.dreamSetStep * dreamSets(s)) *
       (1 + 0.1 * s.records) *
-      s.boost;
+      s.boost *
+      Tuning.sea.value;
 
   /// Deepglow a second.
   static double glowRate(SeaState s) {

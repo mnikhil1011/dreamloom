@@ -19,6 +19,7 @@ import 'package:dreamloom/services/device_services.dart';
 import 'package:dreamloom/services/invite_service.dart';
 import 'package:dreamloom/services/music_service.dart';
 import 'package:dreamloom/services/nudge_service.dart';
+import 'package:dreamloom/services/review_service.dart';
 import 'package:dreamloom/services/save_service.dart';
 import 'package:dreamloom/services/services.dart';
 import 'package:flutter/services.dart';
@@ -124,6 +125,7 @@ class AppHarness {
   final analytics = FakeAnalytics();
   final audio = FakeAudio();
   final share = FakeShare();
+  final review = FakeReview();
   late ProviderContainer container;
 
   GameController get c => container.read(gameProvider.notifier);
@@ -172,6 +174,7 @@ class AppHarness {
             consent: consent,
             cloud: cloud,
             nudges: nudges,
+            review: review,
             music: music,
           ),
         ),

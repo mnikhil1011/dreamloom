@@ -5,12 +5,15 @@ import '../../config/events.dart';
 import '../../config/islands.dart';
 import '../../config/night_pass.dart';
 import '../../config/packs.dart';
+import '../../config/surveys.dart';
+import '../../config/tuning.dart';
 import '../../core/clock.dart';
 import '../../core/number_format.dart';
 import '../model/game_state.dart';
 import '../model/launch_state.dart';
 import 'dunes.dart';
 import 'engine.dart';
+import 'islands.dart';
 import 'seeded.dart';
 import 'sleepsea.dart';
 import 'stargarden.dart';
@@ -243,4 +246,84 @@ abstract final class PassRules {
 
   static GameState buy(GameState s) =>
       s.launch.pass.bought ? s : _with(s, s.launch.pass.copyWith(bought: true));
+}
+
+/// When to ask for a review on the store: after something lovely, a month
+/// apart at least, and never for a reward.
+abstract final class ReviewRules {
+  static const int everyDays = 30;
+
+  /// The first island, or the third Dawn: it may be asked soon.
+  static GameState happy(GameState before, GameState s, DateTime now) {
+    final arrived =
+        before.islands.visited.isEmpty && s.islands.visited.isNotEmpty;
+    final third = before.dawnCount < 3 && s.dawnCount >= 3;
+    if (!arrived && !third) return s;
+    final l = s.launch;
+    final since = now.millisecondsSinceEpoch - l.reviewMs;
+    if (l.reviewDue ||
+        (l.reviewMs > 0 && since < everyDays * Duration.millisecondsPerDay)) {
+      return s;
+    }
+    return s.copyWith(launch: l.copyWith(reviewDue: true));
+  }
+
+  static bool due(GameState s) =>
+      s.launch.reviewDue && Tuning.review.value >= 1;
+
+  static GameState asked(GameState s, DateTime now) => s.copyWith(
+    launch: s.launch.copyWith(
+      reviewDue: false,
+      reviewMs: now.millisecondsSinceEpoch,
+    ),
+  );
+}
+
+/// The day 3 and day 10 questions.
+abstract final class SurveyRules {
+  /// The survey to offer now, if any: only the latest one due.
+  static int? due(GameState s, DateTime now) {
+    if (Tuning.surveys.value < 1 || s.tutorialStep < GameState.tutorialDone) {
+      return null;
+    }
+    final day = IslandRules.day(s, now);
+    for (final d in Surveys.days.reversed) {
+      if (day >= d) return s.launch.surveys.contains(d) ? null : d;
+    }
+    return null;
+  }
+
+  static GameState done(GameState s, int day, {required bool answered}) {
+    if (!Surveys.days.contains(day) || s.launch.surveys.contains(day)) return s;
+    return s.copyWith(
+      stars: s.stars + (answered ? Surveys.stars : 0),
+      launch: s.launch.copyWith(
+        surveys: Set.unmodifiable({...s.launch.surveys, day}),
+      ),
+    );
+  }
+}
+
+/// The steps every new player should come to, in the order they usually
+/// do: where the numbers say people stop (1.6 launch).
+abstract final class Funnel {
+  static final Map<String, bool Function(GameState)> steps = {
+    'tutorial_done': (s) => s.tutorialStep >= GameState.tutorialDone,
+    'first_helper': (s) => s.looms.any((l) => l.hasHelper),
+    'loomworks': (s) => UnlockRules.isOpen(s, 'works'),
+    'play_30_min': (s) => s.stats.playSeconds >= 1800,
+    'dawn_1': (s) => s.dawnCount >= 1,
+    'dawn_3': (s) => s.dawnCount >= 3,
+    'sleepsea': (s) => s.islands.visited.contains(IslandId.sleepsea),
+    'first_dive': (s) => s.islands.sea.dives >= 1,
+    'pass_step_5': (s) => PassRules.reached(s.launch.pass) >= 5,
+    'dawn_10': (s) => s.dawnCount >= 10,
+    'stargarden': (s) => s.islands.visited.contains(IslandId.stargarden),
+    'dunes': (s) => s.islands.visited.contains(IslandId.dunes),
+  };
+
+  static Set<String> reached(GameState s) => {
+    for (final e in steps.entries)
+      if (e.value(s)) e.key,
+  };
 }

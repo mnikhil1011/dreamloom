@@ -2,8 +2,12 @@ import 'package:dreamloom/config/content.dart';
 import 'package:dreamloom/config/events.dart';
 import 'package:dreamloom/config/islands.dart';
 import 'package:dreamloom/config/night_pass.dart';
+import 'package:dreamloom/config/offers.dart';
 import 'package:dreamloom/config/packs.dart';
+import 'package:dreamloom/config/surveys.dart';
+import 'package:dreamloom/config/tuning.dart';
 import 'package:dreamloom/core/clock.dart';
+import 'package:dreamloom/game/engine/economy.dart';
 import 'package:dreamloom/game/engine/engine.dart';
 import 'package:dreamloom/game/engine/launch.dart';
 import 'package:dreamloom/game/model/game_state.dart';
@@ -203,7 +207,7 @@ void main() {
   });
 
   group('Opening Night', () {
-    tearDown(() => OpeningNight.untilMs = 0);
+    tearDown(Tuning.reset);
 
     test('a week that begins ten minutes into the first day', () {
       expect(LaunchRules.tick(played(seconds: 599), t0).launch.openingMs, 0);
@@ -223,7 +227,11 @@ void main() {
     });
 
     test('not for players who come after it closed', () {
-      OpeningNight.untilMs = t0.millisecondsSinceEpoch;
+      Tuning.apply({
+        'opening_until_day':
+            (t0.millisecondsSinceEpoch ~/ Duration.millisecondsPerDay)
+                .toDouble(),
+      });
       expect(LaunchRules.tick(played(seconds: 900), t0).launch.openingMs, 0);
     });
 
@@ -280,5 +288,99 @@ void main() {
       final s = played(seconds: 900).copyWith(launch: l);
       expect(() => LaunchRules.tick(s, t0), returnsNormally);
     }
+  });
+
+  group('the review prompt', () {
+    GameState dawns(int n) => played().copyWith(dawnCount: n);
+
+    test('comes after the third Dawn or the first island only', () {
+      expect(ReviewRules.due(ReviewRules.happy(dawns(1), dawns(2), t0)), false);
+      expect(ReviewRules.due(ReviewRules.happy(dawns(2), dawns(3), t0)), true);
+      expect(ReviewRules.due(ReviewRules.happy(dawns(3), dawns(4), t0)), false);
+      final arrived = played().copyWith(
+        islands: played().islands.copyWith(visited: {IslandId.sleepsea}),
+      );
+      expect(ReviewRules.due(ReviewRules.happy(played(), arrived, t0)), true);
+    });
+
+    test('once in 30 days at most, and it can be turned off', () {
+      final asked = ReviewRules.asked(dawns(2), t0);
+      GameState third(int day) => ReviewRules.happy(
+        asked,
+        asked.copyWith(dawnCount: 3),
+        t0.add(_day * day),
+      );
+      expect(ReviewRules.due(third(29)), isFalse);
+      expect(ReviewRules.due(third(30)), isTrue);
+      Tuning.apply({'review_on': 0});
+      addTearDown(Tuning.reset);
+      expect(ReviewRules.due(third(30)), isFalse);
+    });
+  });
+
+  group('the questions', () {
+    test('five on day 3 and five on day 10, each once', () {
+      final s = played();
+      DateTime day(int n) => t0.add(_day * (n - 1));
+      expect(SurveyRules.due(s, day(2)), isNull);
+      expect(SurveyRules.due(s, day(3)), 3);
+      expect(SurveyRules.due(s, day(10)), 10);
+      final one = SurveyRules.done(s, 3, answered: true);
+      expect(one.stars, s.stars + Surveys.stars);
+      expect(SurveyRules.due(one, day(9)), isNull);
+      expect(SurveyRules.due(one, day(10)), 10);
+      expect(SurveyRules.done(one, 3, answered: true).stars, one.stars);
+      expect(SurveyRules.done(s, 3, answered: false).stars, s.stars);
+      for (final d in Surveys.days) {
+        expect(Surveys.questions[d], hasLength(5));
+      }
+    });
+  });
+
+  group('remote values', () {
+    tearDown(Tuning.reset);
+
+    test('only sensible ones are taken', () {
+      Tuning.apply({
+        'income': 50,
+        'sea_income': double.nan,
+        'garden_income': 1.5,
+        'made_up': 3,
+      });
+      expect(Tuning.income.value, 1);
+      expect(Tuning.sea.value, 1);
+      expect(Tuning.garden.value, 1.5);
+      Tuning.apply(const {});
+      expect(Tuning.garden.value, 1, reason: 'gone on the server: gone here');
+    });
+
+    test('every knob does something', () {
+      final s = played(seconds: 40 * 60);
+      final fest = GameEvents.edition(3).startMs;
+      final income = Economy.globalMultiplier(s, boosted: false);
+      Tuning.apply({
+        'income': 1.5,
+        'offers_a_day': 0,
+        'offers_after_minutes': 60,
+        'festival_shift_days': 2,
+      });
+      expect(Economy.globalMultiplier(s, boosted: false), income * 1.5);
+      expect(Offers.dailyCeiling, 0);
+      expect(Offers.quietSeconds, 3600);
+      expect(
+        GameEvents.edition(3).startMs - fest,
+        2 * Duration.millisecondsPerDay,
+      );
+      expect(
+        GameEvents.nextAfter(fest)!.startMs,
+        GameEvents.edition(3).startMs,
+      );
+    });
+  });
+
+  test('the milestones start empty and only grow', () {
+    expect(Funnel.reached(GameState.initial(0)), isEmpty);
+    expect(Funnel.reached(played()), {'tutorial_done'});
+    expect(Funnel.steps.keys, contains('dawn_1'));
   });
 }

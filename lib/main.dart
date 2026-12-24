@@ -29,6 +29,8 @@ import 'services/music_service.dart';
 import 'services/real/play_billing.dart';
 import 'services/real/ump_consent.dart';
 import 'services/cloud_save.dart';
+import 'services/real/remote_tuning.dart';
+import 'services/review_service.dart';
 import 'services/save_service.dart';
 import 'services/services.dart';
 
@@ -97,6 +99,7 @@ Future<void> main() async {
   // (forced from Android 15 anyway); screens pad with the safe area.
   await SystemChrome.setEnabledSystemUIMode(SystemUiMode.edgeToEdge);
   final firebase = await _startFirebase();
+  if (firebase) await RemoteTuning.start();
   final AnalyticsService analytics = firebase
       ? FirebaseAnalyticsService()
       : const DebugAnalytics();
@@ -113,6 +116,7 @@ Future<void> main() async {
     ),
     cloud: cloud,
     nudges: const AndroidNudges(),
+    review: const PlayReview(),
     analytics: analytics,
     ads: AdMobAds(),
     consent: UmpConsent(

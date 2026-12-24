@@ -1,5 +1,6 @@
 import 'dart:math' as math;
 
+import '../../config/tuning.dart';
 import '../../config/balance.dart';
 import '../../config/content.dart';
 import '../../config/dunes.dart';
@@ -275,7 +276,7 @@ abstract final class DunesRules {
       m *= _card(g, Dunes.keepers[k].id);
     }
     if (s.awake) m *= 1 + Dunes.awakeBonus;
-    return m * (1 + Dunes.wishStep * s.wishes);
+    return m * (1 + Dunes.wishStep * s.wishes) * Tuning.dunes.value;
   }
 
   static int refillMs(DunesState s, int o) =>

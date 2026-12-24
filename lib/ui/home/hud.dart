@@ -18,6 +18,7 @@ import '../islands/island_art.dart';
 import '../screens/missions_sheet.dart';
 import '../screens/night_pass_sheet.dart';
 import '../screens/whats_next_sheet.dart';
+import '../survey/survey_sheet.dart';
 import '../widgets/bounce.dart';
 import '../widgets/common.dart';
 import '../widgets/content_widgets.dart';
@@ -122,6 +123,15 @@ class HudChips extends ConsumerWidget {
           color: const Color(0xFFFFC27A),
           text: event.name,
           onTap: () => EventScreen.open(context),
+        ),
+      if (SurveyRules.due(g, now) case final day?)
+        GoalChip(
+          id: 'survey-chip',
+          content: '$day',
+          icon: Icons.mail_rounded,
+          color: Palette.aurora[1],
+          text: 'Five quick taps for Luma?',
+          onTap: () => SurveySheet.open(context, day),
         ),
       if (PassRules.ready(g) > 0)
         GoalChip(

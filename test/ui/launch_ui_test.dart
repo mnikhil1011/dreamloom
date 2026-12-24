@@ -146,4 +146,78 @@ void main() {
     await shot(tester, 'opening_event');
     expect(tester.takeException(), isNull);
   });
+
+  testWidgets('five taps for Luma, then her thanks', (tester) async {
+    await tester.runAsync(loadFonts);
+    final h = AppHarness(
+      save: quietGame().copyWith(
+        installMs: _ms - const Duration(days: 3).inMilliseconds,
+      ),
+    );
+    await h.pump(tester, width: 360, height: 760);
+    await h.tap(tester, 'goals-button');
+    await h.tap(tester, 'goal-survey-chip');
+    await h.settle(tester);
+    await shot(tester, 'survey');
+    final stars = h.game.stars;
+    for (var q = 0; q < 5; q++) {
+      await h.tap(tester, 'survey-$q-1');
+    }
+    await shot(tester, 'survey_done');
+    await h.tap(tester, 'survey-claim');
+    await h.settle(tester);
+    expect(h.game.stars, stars + 10);
+    expect(h.analytics.named('survey_answer'), hasLength(5));
+    expect(h.game.launch.surveys, {3});
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('the review waits for a quiet town', (tester) async {
+    final h = AppHarness(save: _with(const LaunchState(reviewDue: true)));
+    await h.pump(tester);
+    Future<void> wait(int seconds) async {
+      for (var i = 0; i < seconds; i++) {
+        h.clock.advance(const Duration(seconds: 1));
+        h.c.advance();
+        await tester.pump(const Duration(milliseconds: 20));
+      }
+    }
+
+    h.c.setTab(1);
+    await wait(40);
+    expect(h.review.asked, 0, reason: 'not over the upgrades');
+    h.c.setTab(0);
+    await wait(10);
+    expect(h.review.asked, 0);
+    await wait(10);
+    expect(h.review.asked, 1);
+    await wait(60);
+    expect(h.review.asked, 1);
+    expect(h.game.launch.reviewDue, isFalse);
+  });
+
+  testWidgets('milestones and the length of a stay are logged once', (
+    tester,
+  ) async {
+    final h = AppHarness(save: quietGame());
+    await h.pump(tester);
+    for (var i = 0; i < 12; i++) {
+      h.clock.advance(const Duration(milliseconds: 100));
+      h.c.advance();
+    }
+    expect(h.analytics.named('milestone'), isEmpty);
+    final g = h.game;
+    h.c.debugSetGame(g.copyWith(dawnCount: 1));
+    for (var i = 0; i < 25; i++) {
+      h.clock.advance(const Duration(milliseconds: 100));
+      h.c.advance();
+    }
+    expect(h.analytics.named('milestone').single.params['step'], 'dawn_1');
+    h.c.setTab(4);
+    await h.c.onPause();
+    await h.c.onPause();
+    final end = h.analytics.named('session_end').single.params;
+    expect(end['screen'], 'shop');
+    expect(end['seconds'], greaterThan(2));
+  });
 }

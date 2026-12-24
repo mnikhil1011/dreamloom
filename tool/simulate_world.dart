@@ -2,18 +2,25 @@
 // The whole game with its islands, for a regular and a casual player.
 // --saves=DIR writes each player's game on the last day (save fixtures).
 // --ads adds a player who takes every offer for an ad.
+// --tune=income:1.2,sea_income:0.9 tries remote values (Tuning).
 // --check fails when the pacing misses its targets (DECISIONS.md).
 
 import 'dart:convert';
 import 'dart:io';
 
 import 'package:dreamloom/config/islands.dart';
+import 'package:dreamloom/config/tuning.dart';
 
 import 'long_sim.dart';
 import 'world_sim.dart';
 
 void main(List<String> args) {
   final days = int.tryParse(args.firstOrNull ?? '') ?? 180;
+  Tuning.apply({
+    for (final a in args.where((a) => a.startsWith('--tune=')))
+      for (final [k, v] in a.substring(7).split(',').map((p) => p.split(':')))
+        k: double.parse(v),
+  });
   final wrong = <String>[];
   for (final p in [
     PlayerProfile.active,

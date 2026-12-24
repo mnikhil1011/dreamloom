@@ -350,7 +350,10 @@ class GameController extends Notifier<AppModel> {
     _purchases = _s.billing.events.listen(_onPurchase);
     unawaited(_startMusic());
     unawaited(_startServices());
-    if (!_inBackground) _startTicker();
+    if (!_inBackground) {
+      _stayStart = _now;
+      _startTicker();
+    }
   }
 
   /// The lullaby layers the town has earned: one, plus the Loomworks,
@@ -481,6 +484,7 @@ class GameController extends Notifier<AppModel> {
       if (after.tutorialStep != before.tutorialStep) {
         _logTutorial(after, before.tutorialStep);
       }
+      _tickFunnel(after, now);
       _revealTick(before, after);
       if (SeaRules.open(after)) _sayRank(SeaRules.rank(SeaRules.of(before)));
       if (!identical(after.unlocked, before.unlocked)) {
@@ -521,6 +525,7 @@ class GameController extends Notifier<AppModel> {
     _inBackground = true;
     if (_disposed || !state.loaded) return;
     _stopTicker();
+    _logStay();
     _set(Engine.touch(game, _now));
     final plan = Nudges.plan(_gameToSave, _now);
     _set(game.copyWith(nudgeTimes: Nudges.remember(game, _now, plan)));
@@ -545,6 +550,7 @@ class GameController extends Notifier<AppModel> {
     _inBackground = false;
     if (_disposed || !state.loaded) return;
     final now = _now;
+    _stayStart ??= now;
     _clearNudges();
     _returnFromAway(now);
     _refreshMissionsQuietly(now);
@@ -623,6 +629,7 @@ class GameController extends Notifier<AppModel> {
   Future<void> answerNudges({required bool yes}) async {
     state = state.copyWith(askNudges: false);
     updateSettings((s) => s.copyWith(notifyAsked: true));
+    unawaited(_s.analytics.logEvent(Events.nudgesAnswer, {'yes': yes ? 1 : 0}));
     if (!yes) return;
     await setNudges(
       (s) => s.copyWith(
@@ -715,7 +722,100 @@ class GameController extends Notifier<AppModel> {
 
   // ------------------------------------------------------------------- UI
 
-  void setTab(int tab) => state = state.copyWith(tab: tab);
+  static const _tabNames = ['town', 'upgrades', 'keepers', 'dawn', 'shop'];
+
+  void setTab(int tab) {
+    _screen = _tabNames.elementAtOrNull(tab) ?? 'town';
+    state = state.copyWith(tab: tab);
+  }
+
+  // ------------------------------------------------- how players get on
+
+  /// The place, tab or page opened last, for the end of a stay.
+  String _screen = 'town';
+  DateTime? _stayStart;
+
+  /// Milestones reached; null until the save is loaded.
+  Set<String>? _funnel;
+  int _funnelWait = 0;
+
+  void _tickFunnel(GameState g, DateTime now) {
+    if (++_funnelWait < Balance.ticksPerSecond && _funnel != null) return;
+    _funnelWait = 0;
+    final reached = Funnel.reached(g);
+    final had = _funnel;
+    _funnel = reached;
+    if (had == null) return;
+    for (final id in reached.difference(had)) {
+      unawaited(
+        _s.analytics.logEvent(Events.milestone, {
+          'step': id,
+          'day': IslandRules.day(g, now),
+          'minutes_played': g.stats.playSeconds ~/ 60,
+        }),
+      );
+    }
+  }
+
+  void _logStay() {
+    final from = _stayStart;
+    _stayStart = null;
+    if (from == null) return;
+    unawaited(
+      _s.analytics.logEvent(Events.sessionEnd, {
+        'seconds': math.max(0, _now.difference(from).inSeconds),
+        'screen': game.islands.place?.name ?? _screen,
+        'day': IslandRules.day(game, _now),
+      }),
+    );
+  }
+
+  void logGuide(String page) {
+    _screen = 'guide';
+    unawaited(_s.analytics.logEvent(Events.guideOpen, {'page': page}));
+  }
+
+  DateTime? _quietSince;
+
+  /// The town is on screen with nothing over it. After a while of that a
+  /// happy player may be asked for a review.
+  void quietMoment(bool quiet) {
+    final now = _now;
+    if (!quiet || !state.loaded || !ReviewRules.due(game)) {
+      _quietSince = null;
+      return;
+    }
+    final since = _quietSince ??= now;
+    if (now.difference(since) < reviewQuiet) return;
+    _quietSince = null;
+    _set(ReviewRules.asked(game, now));
+    unawaited(_s.review.ask());
+    unawaited(_s.analytics.logEvent(Events.reviewAsked));
+    unawaited(_save());
+  }
+
+  static const Duration reviewQuiet = Duration(seconds: 15);
+
+  /// The answers by question id; none means "No, thanks".
+  void answerSurvey(int day, Map<String, int> answers) {
+    final done = answers.isNotEmpty;
+    if (!_apply((g) => SurveyRules.done(g, day, answered: done))) return;
+    if (done) {
+      _feedback(Sfx.purchase);
+      for (final e in answers.entries) {
+        unawaited(
+          _s.analytics.logEvent(Events.surveyAnswer, {
+            'day': day,
+            'question': e.key,
+            'answer': e.value,
+          }),
+        );
+      }
+    } else {
+      unawaited(_s.analytics.logEvent(Events.surveyDeclined, {'day': day}));
+    }
+    unawaited(_save());
+  }
 
   void setBuyMode(BuyMode mode) => state = state.copyWith(buyMode: mode);
 
@@ -1183,8 +1283,12 @@ class GameController extends Notifier<AppModel> {
     // The first seeds and the first caravan are there on arrival, not a
     // tick later.
     if (!_apply(
-      (g) => DunesRules.start(
-        GardenRules.start(IslandRules.travel(g, id, _now), _now),
+      (g) => ReviewRules.happy(
+        g,
+        DunesRules.start(
+          GardenRules.start(IslandRules.travel(g, id, _now), _now),
+          _now,
+        ),
         _now,
       ),
     )) {
@@ -1563,7 +1667,11 @@ class GameController extends Notifier<AppModel> {
     final gain = Economy.dawnGain(before);
     final now = _now;
     final shards = Engine.shardsForDawn(before, now);
-    if (!_apply((g) => Engine.dawn(g, now, town: town))) return;
+    if (!_apply(
+      (g) => ReviewRules.happy(g, Engine.dawn(g, now, town: town), now),
+    )) {
+      return;
+    }
     _feedback(Sfx.dawn, strong: true);
     // The music dips under the dawn jingle; a new town may bring the sea.
     _s.music.duck();
@@ -2233,9 +2341,12 @@ class GameController extends Notifier<AppModel> {
     }
   }
 
-  void logJournal(String section) => unawaited(
-    _s.analytics.logEvent(ContentEvents.journalOpen, {'section': section}),
-  );
+  void logJournal(String section) {
+    _screen = section;
+    unawaited(
+      _s.analytics.logEvent(ContentEvents.journalOpen, {'section': section}),
+    );
+  }
 
   // ------------------------------------------------------------ purchases
 

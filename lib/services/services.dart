@@ -9,6 +9,7 @@ import 'device_services.dart';
 import 'invite_service.dart';
 import 'music_service.dart';
 import 'nudge_service.dart';
+import 'review_service.dart';
 import 'save_service.dart';
 
 /// Every outside dependency of the game, injected once at start-up.
@@ -28,10 +29,12 @@ class Services {
     required this.invites,
     this.cloud = const NoCloudSave(),
     this.nudges = const NoNudges(),
+    ReviewService? review,
     MusicService? music,
     this.storeUrl = defaultStoreUrl,
     this.autoTick = true,
-  }) : music = music ?? silentMusic();
+  }) : music = music ?? silentMusic(),
+       review = review ?? FakeReview();
 
   /// Music that plays nothing (tests, and anywhere no player is set).
   static MusicService silentMusic() =>
@@ -54,6 +57,7 @@ class Services {
     InviteService? invites,
     CloudSave? cloud,
     NudgeService? nudges,
+    ReviewService? review,
     MusicService? music,
     bool autoTick = false,
   }) => Services(
@@ -70,12 +74,14 @@ class Services {
     invites: invites ?? FakeInviteService(),
     cloud: cloud ?? const NoCloudSave(),
     nudges: nudges ?? const NoNudges(),
+    review: review,
     music: music,
     autoTick: autoTick,
   );
 
   final Clock clock;
   final NudgeService nudges;
+  final ReviewService review;
   final RandomSource random;
   final SaveService save;
   final AnalyticsService analytics;

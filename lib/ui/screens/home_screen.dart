@@ -69,6 +69,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
   /// chest, then the question about notifications. (Welcome back plays on the map.)
   void _maybeShowDialog() {
     if (_dialogOpen || !mounted) return;
+    _quiet();
     // Not over a dive, a minigame or an open sheet: it waits for the way back.
     if (ModalRoute.of(context)?.isCurrent == false) return;
     // Always read the current model: a captured snapshot could be stale
@@ -116,6 +117,22 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
       _dialogOpen = false;
       if (mounted) _maybeShowDialog();
     });
+  }
+
+  /// Tells the controller whether the town is there with nothing over it.
+  void _quiet() {
+    final m = ref.read(gameProvider);
+    final c = ref.read(gameProvider.notifier);
+    c.quietMoment(
+      ModalRoute.of(context)?.isCurrent != false &&
+          m.tab == 0 &&
+          m.game?.islands.place == null &&
+          m.welcomeBack == null &&
+          !m.showChest &&
+          !m.askNudges &&
+          home.selected == null &&
+          (m.game == null || OfferRules.showing(m.game!, null, c.now) == null),
+    );
   }
 
   int _toasts = 0;

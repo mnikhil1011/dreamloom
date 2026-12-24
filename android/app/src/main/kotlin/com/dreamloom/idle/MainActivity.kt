@@ -8,6 +8,7 @@ import android.net.Uri
 import android.os.Build
 import com.android.installreferrer.api.InstallReferrerClient
 import com.android.installreferrer.api.InstallReferrerStateListener
+import com.google.android.play.core.review.ReviewManagerFactory
 import io.flutter.embedding.android.FlutterActivity
 import io.flutter.embedding.engine.FlutterEngine
 import io.flutter.plugin.common.MethodChannel
@@ -55,6 +56,15 @@ class MainActivity : FlutterActivity() {
         }
 
         CloudSaveBridge(this, messenger)
+
+        MethodChannel(messenger, "com.dreamloom.idle/review").setMethodCallHandler { call, result ->
+            if (call.method != "ask") {
+                result.notImplemented()
+                return@setMethodCallHandler
+            }
+            askForReview(OnceResult(result))
+        }
+
         nudges = NudgeBridge(this, messenger)
 
         MethodChannel(messenger, "com.dreamloom.idle/device").setMethodCallHandler { call, result ->
@@ -84,6 +94,28 @@ class MainActivity : FlutterActivity() {
                 return@setMethodCallHandler
             }
             readReferrer(result)
+        }
+    }
+
+    /** Play's review window. Play decides whether it shows; the answer is
+     * the same either way. */
+    private fun askForReview(result: MethodChannel.Result) {
+        try {
+            val manager = ReviewManagerFactory.create(this)
+            manager.requestReviewFlow().addOnCompleteListener { asked ->
+                if (!asked.isSuccessful || isFinishing || isDestroyed) {
+                    result.success(null)
+                    return@addOnCompleteListener
+                }
+                try {
+                    manager.launchReviewFlow(this, asked.result)
+                        .addOnCompleteListener { result.success(null) }
+                } catch (_: Exception) {
+                    result.success(null)
+                }
+            }
+        } catch (_: Exception) {
+            result.success(null)
         }
     }
 

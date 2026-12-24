@@ -29,6 +29,7 @@ import 'package:dreamloom/ui/screens/moon_tree_screen.dart';
 import 'package:dreamloom/ui/screens/night_pass_sheet.dart';
 import 'package:dreamloom/ui/screens/settings_sheet.dart';
 import 'package:dreamloom/ui/screens/whats_next_sheet.dart';
+import 'package:dreamloom/ui/survey/survey_sheet.dart';
 import 'package:dreamloom/ui/widgets/common.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -117,6 +118,7 @@ void main() {
     'missions': (c) => sheet(c, const MissionsSheet()),
     'achievements': (c) => sheet(c, const AchievementsSheet()),
     'night-pass': NightPassSheet.open,
+    'survey': (c) => unawaited(SurveySheet.open(c, 10)),
     'next': (c) => sheet(c, const WhatsNextSheet()),
     'collections': (c) => sheet(c, const CollectionsSheet()),
     'cards': (c) => sheet(c, const CardsSheet()),

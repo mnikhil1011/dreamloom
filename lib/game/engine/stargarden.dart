@@ -1,5 +1,6 @@
 import 'dart:math' as math;
 
+import '../../config/tuning.dart';
 import '../../config/balance.dart';
 import '../../config/content.dart';
 import '../../config/dunes.dart';
@@ -273,7 +274,8 @@ abstract final class GardenRules {
   static double dustBonus(GardenState s) =>
       Stargarden.soilAt(s.level(GardenUpgrade.soil)) *
       _sky(s, SkyGift.garden) *
-      (1 + Stargarden.mothlingStep * friendLevel(s, 0));
+      (1 + Stargarden.mothlingStep * friendLevel(s, 0)) *
+      Tuning.garden.value;
 
   static double dustOf(GameState g, int plot, int kind) =>
       Stargarden.dustOf(kind) * dustBonus(of(g)) * gardenerBonus(g, plot);

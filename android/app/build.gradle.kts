@@ -110,6 +110,8 @@ kotlin {
 dependencies {
     implementation("com.android.installreferrer:installreferrer:2.2")
     implementation("com.google.android.gms:play-services-games-v2:20.1.2")
+    // The store's own review window (review_service.dart).
+    implementation("com.google.android.play:review:2.0.2")
 }
 
 flutter {

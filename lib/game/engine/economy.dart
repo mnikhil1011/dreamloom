@@ -1,5 +1,6 @@
 import 'dart:math' as math;
 
+import '../../config/tuning.dart';
 import '../../config/balance.dart';
 import '../../config/moon_tree.dart';
 import '../../core/number_format.dart';
@@ -118,7 +119,7 @@ abstract final class Economy {
     m *= SeaRules.townBonus(s) * GardenRules.townBonus(s);
     m *= DunesRules.townBonus(s);
     if (boosted) m *= Balance.boostMultiplier;
-    return m;
+    return m * Tuning.income.value;
   }
 
   /// Multipliers that change with time: Harbour tides and a running lucid
@@ -241,7 +242,9 @@ abstract final class Economy {
     0,
     totalMoonstonesFor(
           clampValue(
-            s.totalEarned * Perks.value(s, PerkEffect.moonstoneYieldMult),
+            s.totalEarned *
+                Perks.value(s, PerkEffect.moonstoneYieldMult) *
+                Tuning.moonstones.value,
           ),
         ) -
         s.moonstones,

@@ -3,6 +3,7 @@ import 'dart:math' as math;
 import '../../config/balance.dart';
 import '../../config/content.dart';
 import '../../config/islands.dart';
+import '../../config/tuning.dart';
 import '../../config/offers.dart';
 import '../../core/clock.dart';
 import '../model/game_state.dart';
@@ -310,6 +311,7 @@ abstract final class OfferRules {
   static double _visitGap(GameState s) {
     final roll = Seeded.unit(s.installMs & 0x7FFFFFFF, s.offers.visits, 31);
     return 60 *
+        Tuning.visitorPace.value *
         (Offers.visitorMinMinutes +
             roll * (Offers.visitorMaxMinutes - Offers.visitorMinMinutes));
   }

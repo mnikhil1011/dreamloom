@@ -4,6 +4,7 @@
 /// to schedule another one; windows must not overlap.
 library;
 
+import 'tuning.dart';
 import 'balance.dart';
 import 'content.dart';
 import 'islands.dart';
@@ -100,13 +101,14 @@ abstract final class GameEvents {
   /// (its id is in players' saves).
   static final List<EventDef> all = [lanternFestival];
 
-  static final Map<int, EventDef> _editions = {};
+  /// By number and shift, so a changed shift gives new dates.
+  static final Map<(int, int), EventDef> _editions = {};
 
   /// The rotation's edition [n].
   static EventDef edition(int n) {
     if (n == 0) return lanternFestival;
     final theme = n < 0 ? 'star' : themes.keys.elementAt(n % themes.length);
-    return _editions[n] ??= _at(theme, n);
+    return _editions[(n, _shift)] ??= _at(theme, n);
   }
 
   /// The town and the islands take turns (1.6).
@@ -129,7 +131,7 @@ abstract final class GameEvents {
   static EventDef _at(String theme, int n) => _themed(
     themes[theme]!,
     '${theme}_r$n',
-    lanternFestival.startMs + n * everyDays * _day,
+    lanternFestival.startMs + (n * everyDays + _shift) * _day,
   );
 
   static EventDef _themed(EventDef theme, String id, int startMs) => EventDef(
@@ -154,7 +156,10 @@ abstract final class GameEvents {
   );
 
   static int _editionAt(int nowMs) =>
-      ((nowMs - lanternFestival.startMs) / (everyDays * _day)).floor();
+      ((nowMs - lanternFestival.startMs - _shift * _day) / (everyDays * _day))
+          .floor();
+
+  static int get _shift => Tuning.festivalShift.value.round();
 
   static bool _inRotation(int n) => n >= firstEdition && n <= lastEdition;
 
@@ -529,7 +534,8 @@ abstract final class OpeningNight {
 
   /// Players who start after this don't get one: 60 days after the public
   /// launch. 0 = no end yet (closed and open tests). Set by remote tuning.
-  static int untilMs = 0;
+  static int get untilMs =>
+      Tuning.openingUntil.value.round() * Duration.millisecondsPerDay;
 
   static bool openAt(int nowMs) => untilMs == 0 || nowMs < untilMs;
 

@@ -83,6 +83,7 @@ class _GameGuideState extends ConsumerState<GameGuide> {
     // The button has done its glowing.
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (!mounted) return;
+      ref.read(gameProvider.notifier).logGuide(widget.page.name);
       final g = ref.read(gameProvider).game!;
       final c = ref.read(gameProvider.notifier);
       for (final r in GuideButton.fresh(g).toList()) {
