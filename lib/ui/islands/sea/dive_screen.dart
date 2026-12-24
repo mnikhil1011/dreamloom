@@ -726,6 +726,7 @@ class DivePainter extends CustomPainter {
           colors: [top, Color.lerp(top, Palette.skyTop, 0.6)!],
         ).createShader(rect),
     );
+    _descent(canvas, size, top);
     // Darkness from Twilight down, with the lamp's round light in it.
     final dark = (run.layer * 0.17 + (run.inked ? 0.3 : 0)).clamp(0.0, 0.85);
     final light = run.sight * view.width;
@@ -797,6 +798,164 @@ class DivePainter extends CustomPainter {
           ..strokeCap = StrokeCap.round
           ..color = const Color(0xFFD9B45A),
       );
+    }
+  }
+
+  /// The canyon the Bell sinks through: shafts of light near the surface,
+  /// drowned towers far off, then two walls of rock on each side that pass
+  /// at their own pace, with things that glow on them further down. Plain
+  /// fills only, so cheap phones keep up.
+  void _descent(Canvas canvas, Size size, Color water) {
+    final w = view.width, h = size.height;
+    final cx = size.width / 2;
+    final t = still ? 0.0 : time;
+    final p = Paint();
+    // Light from above, gone by Midnight.
+    final sun = (0.20 - run.layer * 0.07).clamp(0.0, 1.0);
+    if (sun > 0) {
+      for (var i = 0; i < 5; i++) {
+        final x = size.width * (0.08 + 0.21 * i) + math.sin(t * 0.25 + i) * 14;
+        final wide = w * (0.05 + 0.05 * Seeded.unit(91, i, 1));
+        final path = Path()
+          ..moveTo(x, -10)
+          ..lineTo(x + wide, -10)
+          ..lineTo(x + wide * 2.6 - w * 0.22, h * 0.9)
+          ..lineTo(x - wide - w * 0.22, h * 0.9)
+          ..close();
+        final glow = sun * (0.65 + 0.35 * math.sin(t * 0.5 + i * 1.7));
+        canvas.drawPath(
+          path,
+          Paint()
+            ..shader = LinearGradient(
+              begin: Alignment.topCenter,
+              end: Alignment.bottomCenter,
+              colors: [
+                Colors.white.withValues(alpha: glow),
+                Colors.white.withValues(alpha: 0),
+              ],
+            ).createShader(Rect.fromLTWH(0, 0, size.width, h * 0.9)),
+        );
+      }
+    }
+    // Drowned towers, far away, now left, now right.
+    const every = 1.35;
+    final far = run.depth * 0.22;
+    // Dark against bright water, pale against the deep.
+    final stone = run.layer < 2
+        ? Color.lerp(water, Palette.skyTop, 0.34)!
+        : Color.lerp(water, const Color(0xFF9FB4FF), 0.24)!;
+    for (var i = 0; i < 60; i++) {
+      final y = (0.95 + i * every - far) * w;
+      if (y > h + w) break;
+      if (y < -w * 0.2) continue;
+      final side = i.isEven ? -1.0 : 1.0;
+      final x = cx + side * w * (0.20 + 0.10 * Seeded.unit(92, i, 1));
+      final bw = w * (0.12 + 0.05 * Seeded.unit(92, i, 2));
+      // A tower with its spire and a lower turret beside it, fading out
+      // of sight below.
+      void tower(double x, double y, double bw, double roof) {
+        final body = Rect.fromLTWH(x - bw / 2, y, bw, w * 0.95);
+        canvas.drawRect(
+          body,
+          Paint()
+            ..shader = LinearGradient(
+              begin: Alignment.topCenter,
+              end: Alignment.bottomCenter,
+              colors: [stone, stone.withValues(alpha: 0)],
+            ).createShader(body),
+        );
+        p.color = stone;
+        canvas.drawPath(
+          Path()
+            ..moveTo(x - bw * 0.56, y + 1)
+            ..quadraticBezierTo(x - bw * 0.14, y - roof * 0.35, x, y - roof)
+            ..quadraticBezierTo(
+              x + bw * 0.14,
+              y - roof * 0.35,
+              x + bw * 0.56,
+              y + 1,
+            )
+            ..close(),
+          p,
+        );
+        canvas.drawCircle(Offset(x, y - roof), bw * 0.07, p);
+      }
+
+      tower(x, y, bw, bw * 1.5);
+      tower(x - side * bw * 0.72, y + bw * 1.5, bw * 0.55, bw * 0.75);
+      // Someone still has a lamp on.
+      for (var k = 0; k < 3; k++) {
+        if (Seeded.unit(93, i, k) < 0.35) continue;
+        final at = Offset(
+          x + bw * (k.isEven ? -0.18 : 0.18),
+          y + bw * (0.55 + k * 0.75),
+        );
+        canvas.drawCircle(
+          at,
+          bw * 0.34,
+          p..color = Palette.windowGlow.withValues(alpha: 0.10),
+        );
+        canvas.drawRRect(
+          RRect.fromRectAndRadius(
+            Rect.fromCenter(center: at, width: bw * 0.18, height: bw * 0.28),
+            Radius.circular(bw * 0.09),
+          ),
+          p..color = Palette.windowGlow.withValues(alpha: 0.75),
+        );
+      }
+    }
+    // The walls: the further one paler and slower.
+    for (final (pace, reach, seed, shade) in const [
+      (0.55, 0.17, 3.0, 0.42),
+      (1.0, 0.085, 11.0, 0.66),
+    ]) {
+      final rock = Color.lerp(water, Palette.skyTop, shade)!;
+      for (final side in const [-1.0, 1.0]) {
+        double wall(double y) {
+          final d = y / w + run.depth * pace + seed + side * 5;
+          final bump =
+              0.5 +
+              0.30 * math.sin(d * 2.3) +
+              0.16 * math.sin(d * 5.1 + seed) +
+              0.08 * math.sin(d * 11.7);
+          return cx + side * (w * 0.5 - w * reach * (0.35 + bump));
+        }
+
+        final edge = side < 0 ? 0.0 : size.width;
+        final path = Path()..moveTo(edge, -4);
+        const step = 14.0;
+        for (var y = -4.0; y <= h + step; y += step) {
+          path.lineTo(wall(y), y);
+        }
+        path
+          ..lineTo(edge, h + step)
+          ..close();
+        canvas.drawPath(path, p..color = rock);
+        // Small lights that live on the rock, more of them deeper down.
+        final life = 0.25 + run.layer * 0.14;
+        final first = (run.depth * pace / 0.23).floor() - 1;
+        for (var i = first; i < first + h / w / 0.23 + 3; i++) {
+          if (Seeded.unit(94, i, seed.toInt() + side.toInt()) > life) continue;
+          final y = (i * 0.23 - run.depth * pace) * w;
+          final at = Offset(wall(y) + side * w * 0.018, y);
+          final c = const [
+            Color(0xFF7DF0E0),
+            Color(0xFFFF9FD0),
+            Color(0xFFFFE08A),
+          ][(Seeded.unit(95, i, 2) * 3).floor() % 3];
+          final beat = 0.7 + 0.3 * math.sin(t * 1.6 + i);
+          canvas.drawCircle(
+            at,
+            w * 0.028 * beat,
+            p..color = c.withValues(alpha: 0.13),
+          );
+          canvas.drawCircle(
+            at,
+            w * 0.010,
+            p..color = c.withValues(alpha: 0.55 + 0.35 * beat),
+          );
+        }
+      }
     }
   }
 

@@ -69,6 +69,16 @@ our_crash() {
   grep -qE "ANR in $PKG|>>> $PKG(:[^ ]*)? <<<" "$1"
 }
 
+# Who ended the game, when nothing in the log says it crashed: what the
+# system did with its process and window, and the reason Android keeps.
+who_ended() {
+  echo "---- what the system did with the game ----"
+  grep -E " (ActivityManager|ActivityTaskManager|WindowManager|Process|Zygote|PackageManager|lowmemorykiller|WebViewUpdat[^ ]*) *:" "$1" |
+    grep -E "$PKG|WebView|lowmemory|has exited|signal" | cut -c1-300 | head -40
+  adb shell dumpsys activity exit-info "$PKG" 2>/dev/null |
+    grep -E "timestamp=|reason=|description=" | head -9
+}
+
 adb uninstall "$PKG" >/dev/null 2>&1 || true
 adb install -r "$APK" || fail "install failed"
 adb logcat -c
@@ -176,11 +186,7 @@ for n in $(seq 2 "$LAUNCHES"); do
     else
       echo "Start $n: the process is gone, with no crash in the log. Still gone a moment later: $([ -z "$(adb shell pidof "$PKG" 2>/dev/null)" ] && echo yes || echo no)"
     fi
-    # Who ended it: Android names the reason (memory, another package's
-    # update, a signal) beside the process.
-    grep -E "(Killing|has died|died:|exited|Scheduling restart|Force stopping|Force removing|signal|lowmemorykiller|lmkd|am_kill|am_proc_died|deletePackage|installPackage|WebViewUpdate|webview_service).*" "$OUT/again.txt" |
-      grep -iE "$PKG|lmkd|lowmemory|webview" | cut -c1-260 | tail -20
-    adb shell dumpsys activity exit-info "$PKG" 2>/dev/null | grep -E "reason=|description=|timestamp=|pss=" | head -8
+    who_ended "$OUT/again.txt"
     # The Android 7 emulator's own graphics driver keeps its list of
     # textures without a lock, and falls over when two threads change it.
     # No phone has this library, so a rare one is reported, not failed.
@@ -191,6 +197,7 @@ for n in $(seq 2 "$LAUNCHES"); do
     adb shell uiautomator dump /sdcard/ui.xml >/dev/null 2>&1 || true
     adb pull /sdcard/ui.xml "$OUT/ui.xml" >/dev/null 2>&1
     cp "$OUT/again.txt" "$OUT/logcat.txt"
+    who_ended "$OUT/again.txt"
     fail "start $n never showed the town"
   fi
 done
