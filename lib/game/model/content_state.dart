@@ -480,6 +480,16 @@ class EventProgress {
   /// When event looms last ran (offline time is credited from here).
   final int lastMs;
 
+  /// The same progress in the event [id], from [nowMs] on.
+  EventProgress movedTo(String id, int nowMs) => EventProgress(
+    id: id,
+    currency: currency,
+    earned: earned,
+    looms: looms,
+    goalsReached: goalsReached,
+    lastMs: nowMs,
+  );
+
   EventProgress copyWith({
     double? currency,
     double? earned,

@@ -10,6 +10,7 @@ import 'package:dreamloom/core/clock.dart';
 import 'package:dreamloom/game/engine/economy.dart';
 import 'package:dreamloom/game/engine/engine.dart';
 import 'package:dreamloom/game/engine/launch.dart';
+import 'package:dreamloom/game/engine/offers.dart';
 import 'package:dreamloom/game/model/game_state.dart';
 import 'package:dreamloom/game/model/launch_state.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -260,6 +261,70 @@ void main() {
       );
       expect(earn(e.goals[5].target).launch.keepsake, isFalse);
       expect(earn(e.goals[6].target).launch.keepsake, isTrue);
+    });
+  });
+
+  group('a clock that ran ahead and was put right', () {
+    final far = t0.add(const Duration(days: 400));
+
+    test('the Night Pass ends 30 days from now, its points kept', () {
+      var s = LaunchRules.tick(played(), far);
+      s = LaunchRules.tick(points(s, 70), t0);
+      final p = s.launch.pass;
+      expect(PassRules.endMs(p), t0.add(_day * 30).millisecondsSinceEpoch);
+      expect((p.season, p.points), (1, 70));
+    });
+
+    test('Opening Night runs now, with its goals kept', () {
+      var s = LaunchRules.tick(played(seconds: 700), far);
+      s = EventRules.tick(s, 0.1, far);
+      s = s.copyWith(event: s.event!.copyWith(goalsReached: 3));
+      s = LaunchRules.tick(s, t0);
+      final e = Engine.activeEvent(t0, s)!;
+      expect(e.name, 'Opening Night');
+      expect(EventRules.timeLeft(t0, s), const Duration(days: 7));
+      s = EventRules.tick(s, 0.1, t0);
+      expect(s.event!.id, e.id);
+      expect(s.event!.goalsReached, 3, reason: 'no goal is paid twice');
+    });
+
+    test('a pack is offered for two days, not for a year', () {
+      final been = played();
+      var s = LaunchRules.tick(
+        been.copyWith(
+          islands: been.islands.copyWith(visited: {IslandId.sleepsea}),
+        ),
+        far,
+      );
+      s = LaunchRules.tick(s, t0);
+      expect(LaunchRules.packOffered(s, IslandId.sleepsea, t0), isTrue);
+      final later = t0.add(const Duration(hours: IslandPacks.hours));
+      expect(LaunchRules.packOffered(s, IslandId.sleepsea, later), isFalse);
+    });
+
+    test('an ad offer leaves in seconds, not in a year', () {
+      var s = OfferRules.afterNightmare(played(seconds: 7200), far);
+      expect(s.offers.open, isNotEmpty);
+      s = OfferRules.tick(s, t0);
+      final soon = t0.add(const Duration(minutes: 1));
+      expect(OfferRules.showing(s, null, soon), isNull);
+    });
+
+    test('the review can be asked for again', () {
+      final before = played();
+      var s = ReviewRules.asked(before, far);
+      s = LaunchRules.tick(s, t0);
+      s = ReviewRules.happy(
+        before,
+        s.copyWith(dawnCount: 3),
+        t0.add(_day * 31),
+      );
+      expect(s.launch.reviewDue, isTrue);
+    });
+
+    test('a right clock changes nothing', () {
+      final s = LaunchRules.tick(played(seconds: 700), t0);
+      expect(identical(LaunchRules.tick(s, t0), s), isTrue);
     });
   });
 
