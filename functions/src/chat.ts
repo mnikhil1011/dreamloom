@@ -216,9 +216,13 @@ export class Chat {
         if (i < 0 || msgs[i].uid === uid) return { ok: false, reason: 'gone' };
         const m = msgs[i];
         const by = [...new Set([...(m.by ?? []), uid])];
-        msgs[i] = { ...m, by, hidden: m.hidden || by.length >= HIDE_AT };
-        hide = () => tx.update('rooms', r.id, { msgs });
         key = `msg-${m.id}`;
+        // The owner looked and found nothing wrong: those who reported it
+        // before can hide it for themselves, but not for everybody again.
+        const seen = await tx.get('reports', key);
+        const judged = seen?.state === 'done' ? ((seen.by as object | undefined) ?? {}) : {};
+        msgs[i] = { ...m, by, hidden: m.hidden || by.filter((u) => !own(judged, u)).length >= HIDE_AT };
+        hide = () => tx.update('rooms', r.id, { msgs });
         about = {
           what: 'message', uid: m.uid, name: m.name, room: r.id, msg: m.id, text: m.text ?? m.phrase ?? m.sticker ?? '',
           around: msgs.slice(Math.max(0, i - 4), i + 3).map((x) => ({ name: x.name, text: x.text ?? x.phrase ?? x.sticker ?? '' })),
