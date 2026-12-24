@@ -1,0 +1,35 @@
+=== [17:23:10] API 30
+Performing Streamed Install
+Success
+=== [17:23:56]   clock now Thu Jan 14 12:00:00 UTC 2027
+=== [17:24:13] N5. the league reminder
+=== [17:24:13]   clock now Thu Jan 14 12:00:00 UTC 2027
+=== [17:24:15]   clock now Thu Jan 14 12:00:00 UTC 2027
+=== [17:24:42]   process alive
+=== [17:27:25]   tapped 'Stay' at 598 1289
+=== [17:27:41]   ('Friends' not read: tapping 770 1648)
+=== [17:27:42]   'Friends' at 770 1648
+=== [17:27:50]   tapped 'League' at 423 607
+=== [17:28:44]   tapped 'Stay' at 598 1289
+=== [17:29:13]   tapped 'Stay' at 598 1289
+=== [17:29:29]   (no Settings label)
+=== [17:29:40]   tapped 'Missions' at 794 713
+=== [17:29:56]   claim at 917 1279
+=== [17:30:45]   tapped 'Stay' at 598 1289
+=== [17:31:01]   ('Friends' not read: tapping 770 1648)
+=== [17:31:02]   'Friends' at 770 1648
+=== [17:31:12]   tapped 'League' at 423 607
+      tag=*alarm*:com.dreamloom.idle/.NudgeReceiver
+      type=1 expectedWhenElapsed=+2d19h52m36s880ms expectedMaxWhenElapsed=+4d22h47m8s761ms whenElapsed=+2d19h52m36s880ms maxWhenElapsed=+4d22h47m8s761ms when=2027-01-17 08:00:00.000
+      tag=*walarm*:com.google.android.gms.matchstick.register_intent_action
+      type=2 expectedWhenElapsed=+1d22h26m46s692ms expectedMaxWhenElapsed=+3d9h23m8s95ms whenElapsed=+1d22h26m46s692ms maxWhenElapsed=+3d9h23m8s95ms when=+1d22h26m46s692ms
+=== [17:31:38]   clock now Sun Jan 17 07:59:00 UTC 2027
+=== [17:31:43]   before 8: []
+=== [17:31:43]   clock now Sun Jan 17 09:15:00 UTC 2027
+=== [17:32:23]   after 9: [          android.text=String (The week is over at 12:06. A few more points can still help.)
+          android.title=String (The Dream League ends soon)]
+=== [17:32:28]   clock now Sun Jan 17 14:00:00 UTC 2027
+=== [17:34:01]   process alive
+=== [17:34:03]   back in the game: []
+=== [17:34:59] summary
+4
