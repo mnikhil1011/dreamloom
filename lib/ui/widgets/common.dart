@@ -174,6 +174,7 @@ class PopButton extends StatefulWidget {
     this.onLongPress,
     this.minWidth = 88,
     this.maxWidth = 128,
+    this.outline = false,
   });
 
   final VoidCallback? onPressed;
@@ -185,6 +186,9 @@ class PopButton extends StatefulWidget {
   final VoidCallback? onLongPress;
   final double minWidth;
   final double maxWidth;
+
+  /// Only its edge, as big as a full one: the calmer of two answers.
+  final bool outline;
 
   @override
   State<PopButton> createState() => _PopButtonState();
@@ -267,7 +271,12 @@ class _PopButtonState extends State<PopButton>
                 begin: Alignment.topCenter,
                 end: Alignment.bottomCenter,
                 stops: const [0, 0.5, 0.5, 1],
-                colors: !enabled
+                colors: widget.outline && enabled
+                    ? List.filled(
+                        4,
+                        _down ? Palette.cardHigh : const Color(0xFF231F57),
+                      )
+                    : !enabled
                     ? const [
                         Palette.cardHigh,
                         Palette.cardHigh,
@@ -287,11 +296,13 @@ class _PopButtonState extends State<PopButton>
                       ],
               ),
               borderRadius: BorderRadius.circular(16),
-              border: enabled
+              border: widget.outline && enabled
+                  ? Border.all(color: widget.color, width: 1.5)
+                  : enabled
                   ? null
                   : Border.all(color: const Color(0x66F4F1FF)),
               boxShadow: [
-                if (enabled) ...[
+                if (enabled && !widget.outline) ...[
                   BoxShadow(
                     color: Color.lerp(widget.color, Colors.black, 0.45)!,
                     offset: Offset(0, _down ? 1 : 4),
@@ -308,7 +319,9 @@ class _PopButtonState extends State<PopButton>
               style: baloo(
                 14,
                 weight: 700,
-                color: enabled ? Palette.skyTop : Palette.text,
+                color: enabled && !widget.outline
+                    ? Palette.skyTop
+                    : Palette.text,
               ),
               textAlign: TextAlign.center,
               // Long prices shrink rather than overflow at large fonts.

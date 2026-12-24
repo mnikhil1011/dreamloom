@@ -23,6 +23,7 @@ import '../widgets/town_backdrop.dart';
 import '../islands/cove_sheet.dart';
 import '../islands/world_map.dart';
 import '../widgets/common.dart';
+import '../widgets/offer_strip.dart';
 import '../world/world_view.dart';
 import '../../config/minigames.dart';
 import '../companions/active_companion_overlay.dart';
@@ -1060,6 +1061,13 @@ class WorldHomeState extends ConsumerState<WorldHome>
     final bank = _bank;
     final size = MediaQuery.sizeOf(context);
     final card = home.panelSize;
+    // No offer comes before the tutorial is over; until then Luma's hints
+    // and hands need the room.
+    final offers = ref.watch(
+      gameProvider.select(
+        (m) => m.game!.tutorialStep >= GameState.tutorialDone,
+      ),
+    );
     // Back closes the open card: HomeScreen owns the whole Back order.
     return Stack(
       key: const Key('world-home'),
@@ -1215,7 +1223,15 @@ class WorldHomeState extends ConsumerState<WorldHome>
                     ),
                   ],
                   Padding(
-                    padding: const EdgeInsets.fromLTRB(10, 4, 6, 4),
+                    // Above where an offer's buttons were a moment ago.
+                    padding: EdgeInsets.fromLTRB(
+                      10,
+                      4,
+                      6,
+                      card == PanelSize.closed && offers
+                          ? OfferButtons.reach
+                          : 4,
+                    ),
                     child: HudChips(home: home),
                   ),
                   StationPanel(home: home),

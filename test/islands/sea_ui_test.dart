@@ -313,6 +313,7 @@ void main() {
     );
     await h.pump(tester);
     expect(key('welcome-back'), findsOneWidget);
+    await h.tap(tester, 'welcome-more');
     expect(find.text('The reef'), findsOneWidget);
     expect(find.text('Divers'), findsOneWidget);
     final glow = sea(h).deepglow;

@@ -7,6 +7,7 @@ import '../../../app/game_controller.dart';
 import '../../../app/theme.dart';
 import '../../../config/stargarden.dart';
 import '../../../core/number_format.dart';
+import '../../../game/model/garden_state.dart';
 import '../../../game/engine/seeded.dart';
 import '../../../game/engine/stargarden.dart';
 import '../../widgets/fly.dart';
@@ -248,12 +249,18 @@ class GardenSceneState extends ConsumerState<GardenScene> {
     final order = [
       for (var i = 0; i < plots; i++) i,
     ]..sort((a, b) => v.spots('plots')[a].$2.compareTo(v.spots('plots')[b].$2));
+    // The middle of what the bars leave free: labels are read there first.
+    final middle = Offset(v.size.width / 2, v.size.height * 0.62);
+    double far(int i) => (bedBox(v, i, plots).center - middle).distance;
+    final near = [for (var i = 0; i < plots; i++) i]
+      ..sort((a, b) => far(a).compareTo(far(b)));
     return [
       for (final i in order)
         Positioned.fromRect(
           rect: bedBox(v, i, plots),
           child: _Bed(
             plot: i,
+            near: near,
             hangs: _hangs(v, bedBox(v, i, plots)),
             time: time,
             onTap: (at) => _tapBed(i, at),
@@ -360,6 +367,7 @@ class _OndoTag extends ConsumerWidget {
 class _Bed extends ConsumerWidget {
   const _Bed({
     required this.plot,
+    required this.near,
     required this.hangs,
     required this.time,
     required this.onTap,
@@ -367,14 +375,30 @@ class _Bed extends ConsumerWidget {
   });
 
   /// More planted beds than this, and only those that need the player keep
-  /// their label: 24 of them covered the stars.
+  /// their label: 24 of them covered the stars. Of the ripe ones, one bed
+  /// speaks for its family: the fullest, nearest the middle.
   static const int roomy = 14;
 
   final int plot;
+
+  /// Every plot, the middle of the garden first.
+  final List<int> near;
   final (double, double) hangs;
   final ValueNotifier<double> time;
   final ValueChanged<Offset> onTap;
   final VoidCallback onHold;
+
+  int? _speaker(GardenState s, int family, DateTime now) {
+    int? best;
+    for (final i in near) {
+      if (i >= s.plots.length) continue;
+      final kind = s.plots[i].kind;
+      if (kind == null || Stargarden.familyOf(kind) != family) continue;
+      if (!GardenRules.ripe(s, i, now)) continue;
+      if (best == null || s.plots[i].stored > s.plots[best].stored) best = i;
+    }
+    return best;
+  }
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -384,13 +408,18 @@ class _Bed extends ConsumerWidget {
         final s = GardenRules.of(m.game!);
         if (plot >= s.plots.length) return null;
         final p = s.plots[plot];
+        final crowded = s.plots.where((p) => p.kind != null).length > roomy;
         return (
           kind: p.kind,
           part: (GardenRules.progress(s, plot, c.now) * 50).floor() / 50,
           left: shortLeft(GardenRules.left(s, plot, c.now)),
           stored: p.stored,
           wet: p.misted || GardenRules.rained(s, plot),
-          crowded: s.plots.where((p) => p.kind != null).length > roomy,
+          speaks:
+              crowded &&
+              p.kind != null &&
+              _speaker(s, Stargarden.familyOf(p.kind!), c.now) == plot,
+          crowded: crowded,
         );
       }),
     );
@@ -475,7 +504,7 @@ class _Bed extends ConsumerWidget {
                 // Ripe means it waits for the player: a gardener would have
                 // put it in the barn if there was room.
                 if (kind != null &&
-                    (!v.crowded || ripe || (ready == 0 && !v.wet)))
+                    (!v.crowded || (ripe ? v.speaks : ready == 0 && !v.wet)))
                   Positioned(
                     key: Key('bed-tag-$plot'),
                     left: 2 + hangs.$1,

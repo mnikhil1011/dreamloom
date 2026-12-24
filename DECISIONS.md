@@ -872,6 +872,13 @@ The first two builds of 1.5 killed the Android 11 to 17 emulators seconds after 
 - They go to the Firebase installation ID (`fid`), not the older token, which Firebase is phasing out.
 - The Friends button comes onto the map after the first Dawn; before it, the Journal has the same page, so the first minutes stay calm.
 
+### QA's suggestions from the 1.6.5 playtest (1.6.7)
+- **The map's own buttons (goal chip, Goals, Islands, Games) end 80 dp above the dock** once the tutorial is over (no offer comes before), so where an offer's buttons were there is only the map. They don't jump when an offer comes or goes.
+- **"Not now" is an outline**, as big as the yellow button beside it.
+- **A garden with more than 14 planted beds shows one ripe label for each star family**, on its fullest bed nearest the middle. A tap still takes that bed only; the button below has the total.
+- **When Google Play sends no prices the Shop says so at once**, again beside the paid items further down, and in the Night Pass. The 8 seconds are only for a store that never answers.
+- **Welcome back** shows the total and how long the keepers can work; more than three lines about who made what are folded behind "Who made what".
+
 ### QA's suggestions from the 1.6.2 and 1.6.4 playtests (1.6.5, 1.6.6)
 - **In a season's last three days a pass payment counts for the next season** (1.6.6; in 1.6.5 the last day sold nothing). The page says so above the prices. The upgrade is offered only to those who paid the next Night Pass, so nobody gets both rows for its lower price. A cash payment that clears in those days counts for the next season too, except an upgrade, which joins the Night Pass it was sold for.
 - **The Journal's, the pass's and "Skip 30 minutes"'s pictures load right after the town**, one after the other, and stay loaded (about 5 MB), so the tiles are full at once.

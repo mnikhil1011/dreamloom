@@ -16,6 +16,7 @@ import '../widgets/common.dart';
 import '../widgets/content_widgets.dart';
 import '../widgets/fly.dart';
 import '../widgets/tiles.dart';
+import '../widgets/prices_note.dart';
 import '../widgets/txt.dart';
 
 /// The Night Pass: a path of 30 rewards to walk along, one tap to take
@@ -303,6 +304,10 @@ class _Offers extends ConsumerWidget {
               style: baloo(15, weight: 800, color: Palette.moonGold),
             ),
           ),
+        if (ref.watch(
+          gameProvider.select((m) => m.storeDown && m.products.isEmpty),
+        ))
+          const PricesNote(),
         if (!upgrade)
           _PassCard(
             id: NightPass.productId,

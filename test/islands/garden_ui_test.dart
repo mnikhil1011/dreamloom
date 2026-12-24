@@ -13,6 +13,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../helpers/app_harness.dart';
+import '../world/world_test_utils.dart';
 import 'garden_test_utils.dart';
 
 void main() {
@@ -237,6 +238,9 @@ void main() {
     await h.pump(tester);
     await h.settle(tester);
     expect(key('welcome-back'), findsOneWidget);
+    if (find.byKey(const Key('welcome-more')).evaluate().isNotEmpty) {
+      await h.tap(tester, 'welcome-more');
+    }
     expect(find.text('The Stargarden'), findsOneWidget);
     await h.tap(tester, 'collect');
     await h.settle(tester);
@@ -418,5 +422,39 @@ void main() {
       expect(r.left, greaterThanOrEqualTo(0));
       expect(r.right, lessThanOrEqualTo(w));
     }
+  });
+
+  testWidgets('a full barn: one ripe label for each family of stars', (
+    tester,
+  ) async {
+    // As QA saw it: every bed ripe, thirteen in each.
+    final late = gardenLate;
+    final h = await open(
+      tester,
+      late.copyWith(
+        plots: [
+          for (final (i, p) in late.plots.indexed)
+            GardenPlot(
+              kind: Stargarden.kind(5 + i % 3, i ~/ 3),
+              stored: 12,
+              startMs: 1,
+              misted: p.misted,
+            ),
+        ],
+      ),
+    );
+    final tags = find.byWidgetPredicate(
+      (w) => w.key.toString().contains('bed-tag-'),
+    );
+    expect(tags, findsNWidgets(3));
+    expect(find.text('x13'), findsNWidgets(3));
+    await capture(tester, const Key('screen'), 'garden_full_barn');
+    // A label is about its own bed: a tap takes those, and the next speaks.
+    final first = tester.widget(tags.first).key.toString();
+    final plot = RegExp(r'\d+').firstMatch(first)!.group(0);
+    await tester.tap(find.byKey(Key('plot-$plot')));
+    await h.settle(tester, frames: 6);
+    expect(tags, findsNWidgets(3));
+    expect(find.byKey(Key('bed-tag-$plot')), findsNothing);
   });
 }

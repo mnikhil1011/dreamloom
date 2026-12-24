@@ -118,11 +118,13 @@ void main() {
     h.c.onResume();
     await h.settle(tester);
     expect(key('welcome-back'), findsOneWidget);
+    // Three lines are few enough to stand open.
+    expect(key('welcome-more'), findsNothing);
     expect(find.text('Well-keeper'), findsOneWidget);
     expect(find.text('Postmaster'), findsOneWidget);
     expect(find.text(g.townDef.looms[0].helperName), findsOneWidget);
     expect(
-      find.textContaining(RegExp(r'worked .* of your 9h.* away')),
+      find.textContaining(RegExp(r'worked .*, the longest they can')),
       findsOneWidget,
     );
   });
