@@ -1,0 +1,31 @@
+--------- beginning of crash
+01-14 12:00:36.773   378  7592 F DEBUG   : *** *** *** *** *** *** *** *** *** *** *** *** *** *** *** ***
+01-14 12:00:36.773   378  7592 F DEBUG   : Build fingerprint: 'google/sdk_gphone64_x86_64/emu64xa:15/AE3A.240806.043/12960925:userdebug/dev-keys'
+01-14 12:00:36.773   378  7592 F DEBUG   : Revision: '0'
+01-14 12:00:36.773   378  7592 F DEBUG   : ABI: 'x86_64'
+01-14 12:00:36.773   378  7592 F DEBUG   : Timestamp: 2027-01-14 12:00:36.598112217+0000
+01-14 12:00:36.773   378  7592 F DEBUG   : Process uptime: 439s
+01-14 12:00:36.773   378  7592 F DEBUG   : Cmdline: /vendor/bin/hw/android.hardware.media.c2@1.0-service-goldfish
+01-14 12:00:36.773   378  7592 F DEBUG   : pid: 378, tid: 7592, name: ish.vp9.decoder  >>> /vendor/bin/hw/android.hardware.media.c2@1.0-service-goldfish <<<
+01-14 12:00:36.773   378  7592 F DEBUG   : uid: 1013
+01-14 12:00:36.773   378  7592 F DEBUG   : signal 11 (SIGSEGV), code 1 (SEGV_MAPERR), fault addr --------
+01-14 12:00:36.773   378  7592 F DEBUG   : Cause: null pointer dereference
+01-14 12:00:36.773   378  7592 F DEBUG   :     rax 0000000000000016  rbx 00007fbde43930f0  rcx 0000000000000016  rdx 0000000000000002
+01-14 12:00:36.773   378  7592 F DEBUG   :     r8  0000000000000010  r9  0000000000010001  r10 f419000000010001  r11 0000000000000216
+01-14 12:00:36.773   378  7592 F DEBUG   :     r12 0000000000002711  r13 00007fbdb439b450  r14 00007fbfd4eec228  r15 00007fbd2a5169d0
+01-14 12:00:36.773   378  7592 F DEBUG   :     rdi 0000000000000000  rsi 000000000000000f
+01-14 12:00:36.773   378  7592 F DEBUG   :     rbp 00007fbdb439b450  rsp 00007fbd2a516750  rip 00007fbfd0cd4354
+01-14 12:00:36.773   378  7592 F DEBUG   : 12 total frames
+01-14 12:00:36.773   378  7592 F DEBUG   : backtrace:
+01-14 12:00:36.773   378  7592 F DEBUG   :       #00 pc 000000000005e354  /vendor/lib64/libcodec2_vndk.so (C2Block2D::handle() const+4) (BuildId: 56d9244f67d4a7d28dbe089c74b51661)
+01-14 12:00:36.773   378  7592 F DEBUG   :       #01 pc 0000000000023d68  /vendor/lib64/libcodec2_goldfish_common.so (ColorBufferUtilsGlobalState::getClientUsage(std::__1::shared_ptr<C2BlockPool> const&)+88) (BuildId: 405183c921d513547f67d6a12b636473)
+01-14 12:00:36.773   378  7592 F DEBUG   :       #02 pc 0000000000008b06  /vendor/lib64/libcodec2_goldfish_vp9dec.so (android::C2GoldfishVpxDec::checkContext(std::__1::shared_ptr<C2BlockPool> const&)+150) (BuildId: 96b660c807b0feb2f4ae16c5297a3796)
+01-14 12:00:36.773   378  7592 F DEBUG   :       #03 pc 00000000000096be  /vendor/lib64/libcodec2_goldfish_vp9dec.so (android::C2GoldfishVpxDec::process(std::__1::unique_ptr<C2Work, std::__1::default_delete<C2Work>> const&, std::__1::shared_ptr<C2BlockPool> const&)+846) (BuildId: 96b660c807b0feb2f4ae16c5297a3796)
+01-14 12:00:36.773   378  7592 F DEBUG   :       #04 pc 000000000000d9d1  /vendor/lib64/libcodec2_goldfish_common.so (android::SimpleC2Component::processQueue()+2225) (BuildId: 405183c921d513547f67d6a12b636473)
+01-14 12:00:36.773   378  7592 F DEBUG   :       #05 pc 000000000000cbf4  /vendor/lib64/libcodec2_goldfish_common.so (android::SimpleC2Component::WorkHandler::onMessageReceived(android::sp<android::AMessage> const&)+180) (BuildId: 405183c921d513547f67d6a12b636473)
+01-14 12:00:36.773   378  7592 F DEBUG   :       #06 pc 000000000001c308  /vendor/lib64/libstagefright_foundation.so (android::AHandler::deliverMessage(android::sp<android::AMessage> const&)+168) (BuildId: 71d669769377853e572628b3d8a9e06e)
+01-14 12:00:36.773   378  7592 F DEBUG   :       #07 pc 0000000000022f4a  /vendor/lib64/libstagefright_foundation.so (android::AMessage::deliver()+186) (BuildId: 71d669769377853e572628b3d8a9e06e)
+01-14 12:00:36.773   378  7592 F DEBUG   :       #08 pc 000000000001d8db  /vendor/lib64/libstagefright_foundation.so (android::ALooper::loop()+811) (BuildId: 71d669769377853e572628b3d8a9e06e)
+01-14 12:00:36.773   378  7592 F DEBUG   :       #09 pc 0000000000016936  /vendor/lib64/libutils.so (android::Thread::_threadLoop(void*)+166) (BuildId: d7f257d42f83264b02e9e99bd973f389)
+01-14 12:00:36.773   378  7592 F DEBUG   :       #10 pc 000000000006d62a  /apex/com.android.runtime/lib64/bionic/libc.so (__pthread_start(void*)+58) (BuildId: eb58b4d427279994f00c0e1818477e4f)
+01-14 12:00:36.773   378  7592 F DEBUG   :       #11 pc 0000000000060348  /apex/com.android.runtime/lib64/bionic/libc.so (__start_thread+56) (BuildId: eb58b4d427279994f00c0e1818477e4f)
