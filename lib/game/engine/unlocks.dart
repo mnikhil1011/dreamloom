@@ -69,7 +69,7 @@ abstract final class UnlockRules {
                   Perks.value(s, PerkEffect.moonstoneYieldMult) /
                   Balance.moonstoneDivisor,
             ),
-      (Balance.dawnMinGain + s.moonstones).toDouble(),
+      (Balance.dawnMinGain + Economy.moonstonesFromDawns(s)).toDouble(),
     ),
   };
 

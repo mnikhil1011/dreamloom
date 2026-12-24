@@ -180,7 +180,10 @@ abstract final class OfferRules {
       final garden = next.islands.garden;
       final dunes = next.islands.dunes;
       next = switch (id) {
-        'moonstones' => next.copyWith(moonstones: next.moonstones + n),
+        'moonstones' => next.copyWith(
+          moonstones: next.moonstones + n,
+          offers: next.offers.copyWith(blessed: next.offers.blessed + n),
+        ),
         'stars' => next.copyWith(stars: next.stars + n),
         'shards' => Rewards.addShards(next, n),
         'cards' => Rewards.grant(next, Reward(cards: n), seed),

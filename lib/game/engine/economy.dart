@@ -247,8 +247,21 @@ abstract final class Economy {
                 Tuning.moonstones.value,
           ),
         ) -
-        s.moonstones,
+        moonstonesFromDawns(s),
   );
+
+  /// Lifetime earnings (totalEarned) at which the next Dawn opens: what
+  /// [dawnGain] counts, the other way round.
+  static double earnedForDawn(GameState s) =>
+      earnedForMoonstones(
+        (moonstonesFromDawns(s) + Balance.dawnMinGain).toDouble(),
+      ) /
+      (Perks.value(s, PerkEffect.moonstoneYieldMult) * Tuning.moonstones.value);
+
+  /// The player's moonstones without the Dawn blessings' extra ones, which
+  /// a Dawn must not take back.
+  static int moonstonesFromDawns(GameState s) =>
+      math.max(0, s.moonstones - s.offers.blessed);
 
   static bool canDawn(GameState s) => dawnGain(s) >= Balance.dawnMinGain;
 
