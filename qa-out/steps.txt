@@ -1,0 +1,33 @@
+=== [04:18:04] API 36
+Performing Streamed Install
+Success
+=== [04:18:45]   clock now Thu Jan 14 12:00:00 UTC 2027
+=== [04:19:03]   clock now Thu Jan 14 12:00:00 UTC 2027
+=== [04:19:05]   clock now Thu Jan 14 12:00:00 UTC 2027
+=== [04:19:21]   process alive
+=== [04:21:36]   (no 'Not now')
+=== [04:21:51] 5. the journal, Night Pass and What's next
+=== [04:22:03]   (no 'Journal')
+=== [04:22:15]   (no 'journal')
+=== [04:22:42]   (no 'Night Pass')
+=== [04:23:10]   (no 'Take every')
+  save pass moonstones 479509937317 stars 2264 used {} blessed 0 open ['dawnBlessing'] pass {'season': 1, 'startMs': 1799841600000, 'points': 168, 'free': [1], 'paid': [], 'bought': False, 'seen': 92, 'day': 20832, 'today': 20} opening 1799841600000 packs {'sleepsea': 1800072000000}
+=== [04:24:24]   (no 'Journal')
+=== [04:24:27]   (no 'journal')
+=== [04:24:30]   (no 'next')
+=== [04:25:10] 6. the Shop
+=== [04:25:13]   (no 'Shop')
+=== [04:25:56]   tapped 'Town' at 540 1166
+=== [04:26:04] 7. big text and a small screen
+=== [04:26:13]   (no 'Journal')
+=== [04:26:16]   (no 'journal')
+=== [04:26:19]   (no 'Night Pass')
+=== [04:26:34] 8. 40 days on, then back
+=== [04:26:35]   clock now Tue Feb 23 12:00:00 UTC 2027
+=== [04:27:37]   tapped 'Collect' at 307 2001
+=== [04:27:45]   tapped 'Claim ' at 540 1806
+  save day40 moonstones 479509937317 stars 2329 used {} blessed 0 open ['dailyChest'] pass {'season': 2, 'startMs': 1803384000622, 'points': 0, 'free': [], 'paid': [], 'bought': False, 'seen': 92, 'day': -1, 'today': 0} opening 1799841600000 packs {'sleepsea': 1800072000000}
+=== [04:28:06]   clock now Thu Jan 14 12:30:00 UTC 2027
+  save clock-back moonstones 479509937317 stars 2329 used {} blessed 0 open [] pass {'season': 2, 'startMs': 1799929800170, 'points': 0, 'free': [], 'paid': [], 'bought': False, 'seen': 92, 'day': -1, 'today': 0} opening 1799841600000 packs {'sleepsea': 1800072000000}
+=== [04:29:18] summary
+0
