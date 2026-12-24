@@ -1,0 +1,35 @@
+=== [08:51:03] API 30
+Performing Streamed Install
+Success
+=== [08:51:50]   clock now Thu Jan 14 12:00:00 UTC 2027
+=== [08:52:06] 9. an island speed-up and an island offer
+=== [08:52:07]   clock now Thu Jan 14 12:00:00 UTC 2027
+=== [08:52:09]   clock now Thu Jan 14 12:00:00 UTC 2027
+=== [08:52:36]   process alive
+=== [08:53:23]   tapped '30 minutes less' at 931 1688
+=== [08:53:47]   tapped 'Take it' at 737 1426
+  save speed moonstones 479509937317 stars 2264 used {'islandSpeed:sleepsea': 1} blessed 0 open [] pass {'season': 1, 'startMs': 1799841600000, 'points': 168, 'free': [1], 'bought': True, 'midnight': False, 'midnightTaken': [], 'ahead': 0, 'aheadMidnight': 0, 'seen': 92, 'day': 20832, 'today': 20} opening 1799841600000 packs {'sleepsea': 1800072000000} chest 20832 5 event opening_1799841600000
+=== [08:54:27] 10. a dive, and the offer after it
+=== [08:54:47]   'Dive: ' at 464 1983
+=== [08:55:44]   tapped 'Plant the best' at 540 1340
+=== [08:56:13]   tapped 'Take it' at 792 1662
+  save sea-offer moonstones 479509937317 stars 2264 used {'islandSpeed:sleepsea': 1, 'islandHarvest:sleepsea': 1} blessed 0 open [] pass {'season': 1, 'startMs': 1799841600000, 'points': 168, 'free': [1], 'bought': True, 'midnight': False, 'midnightTaken': [], 'ahead': 0, 'aheadMidnight': 0, 'seen': 93, 'day': 20832, 'today': 20} opening 1799841600000 packs {'sleepsea': 1800072000000} chest 20832 5 event opening_1799841600000
+=== [08:56:54] 10a. the Station's divers (no 0% more)
+=== [08:56:54]   clock now Thu Jan 14 12:00:00 UTC 2027
+=== [08:56:57]   clock now Thu Jan 14 12:00:00 UTC 2027
+=== [08:57:23]   process alive
+=== [08:57:42]   'Station' at 115 521
+=== [08:58:02] 10b. a full Stargarden
+=== [08:58:03]   clock now Thu Jan 14 12:00:00 UTC 2027
+=== [08:58:04]   clock now Thu Jan 14 12:00:00 UTC 2027
+=== [08:58:31]   process alive
+=== [09:00:22]   process alive
+=== [09:00:22] 11. 5000 random touches
+=== [09:00:22]   clock now Thu Jan 14 12:00:00 UTC 2027
+=== [09:00:24]   clock now Thu Jan 14 12:00:00 UTC 2027
+=== [09:00:51]   process alive
+    // Injection Failed
+    // Injection Failed
+    // Injection Failed
+=== [09:05:24]   !!! PROCESS NOT RUNNING
+=== [09:05:36]   !!! PROCESS NOT RUNNING
