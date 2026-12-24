@@ -108,7 +108,7 @@ rules() { # month and year of birth, then I agree
   tap "Month"; sleep 1; tap "March" --exact || back; tap "Year"; sleep 1
   for i in $(seq 30); do dump; python3 tool/qa/ui.py "$OUT/cur.xml" "$1" --exact >/dev/null 2>&1 && break; adb shell input swipe $((W*66/100)) $((H*70/100)) $((W*66/100)) $((H*56/100)) 500; sleep 0.5; done
   tap "$1" --exact; shot "rules-$1"; tap "I agree"; sleep 2; }
-social() { home; at "Friends" 770 1907; sleep 1; tab "$1"; sleep 2; }
+social() { home; at "Friends" 770 1711; sleep 1; tab "$1"; sleep 2; }
 enter() { # the room for everyone, by its button (new) or by typing (preview)
   social Chat; tap "Everyone"; sleep 2; shot "$1"
   if has "Read the rules"; then log "  asks the age before the room is shown"; tap "Read the rules"; else edit; type_in "Sweet%sdreams"; shot "$1-keyboard"; tap "Send" --exact; fi; sleep 1; shot "$1-ask"; }
@@ -117,7 +117,7 @@ if [ "$PART" = chat ] || [ "$PART" = chatnew ]; then
 start launch_extras; log "K1. the room for everyone"
 enter room; rules 2000; shot open
 edit; type_in "Hello%sagain"; shot keyboard; tap "Send" --exact; sleep 2; nokb; shot said
-edit; type_in "me@home"; tap "Send" --exact; sleep 2; nokb; shot stopped
+edit; type_in "me@home"; tap "Send" --exact; shot stopped; nokb; sleep 2
 tap "Sticker: heart"; sleep 2; shot sticker
 log "K2. report a line, block a writer"
 tap "Dream Tree is glowing"; sleep 1; shot line; tap "Report" --exact; sleep 1; shot why; tap "Rude"; sleep 2; shot reported
@@ -127,15 +127,9 @@ adb shell input keyevent KEYCODE_HOME; sleep 20; launch 5; shot resumed; adb she
 log "K3b. away with the keyboard open, three times"
 social Chat; tap "Everyone"; sleep 1; for i in 1 2 3; do edit; adb shell dumpsys input_method | grep -q "mInputShown=true" && log "  keyboard open"; adb shell input keyevent KEYCODE_HOME; sleep 6; launch 6; shot away-$i; done; edit; shot typing-again; nokb
 log "K4. add by code: wrong, own, right"
-for code in NOPE99 DREAM-ME42 DREAM-BRAM; do social Friends; find_scroll "Add a friend"; tap "Add a friend"; sleep 1; [ $code = NOPE99 ] && shot add; edit; type_in $code; nokb; tap "Add" --exact; sleep 1; shot code-$code; done
+for code in NOPE99 DREAM-ME42 DREAM-BRAM; do social Friends; find_scroll "Add a friend"; tap "Add a friend"; sleep 1; [ $code = NOPE99 ] && shot add; edit; type_in $code; nokb; tap "Add" --exact; shot code-$code; done
 log "K5. switches, delete the account, start anew"
-home; gear; find_scroll "Friends and chat"; tap "Friends and chat"; sleep 1; shot safety; tap "Delete my account"; sleep 1; shot delete; tap "Delete" --exact; sleep 2; shot deleted; home; at "Friends" 770 1907; sleep 1; shot gone; vals gone; home; at "Friends" 770 1907; tap "Start anew"; sleep 2; shot anew; vals anew
-log "K6. under 16"
-start launch_extras; enter kid; rules 2014; shot young; vals young; social Clan; tap "Join one now"; sleep 2; social Chat; tap "My clan"; sleep 2; shot young-clan
-log "K7. before the first Dawn"
-start early; shot early-town; jour; find_scroll "Friends"; shot early-journal; tap "Friends"; sleep 2; shot early-friends; tab Chat; tap "Everyone"; sleep 2; shot early-chat; alive
-log "K8. random touches in the chat"
-start launch_extras; social Chat; adb shell monkey -p $PKG --pct-touch 90 --pct-motion 10 --throttle 40 -s 31 4000 > "$OUT/monkey.txt" 2>&1; tail -2 "$OUT/monkey.txt" | tee -a "$OUT/steps.txt"; adb shell cmd statusbar collapse; sleep 4; alive; adb shell am force-stop $PKG; launch 14; answer; alive; shot reopened
+home; gear; find_scroll "Friends and chat"; tap "Friends and chat"; sleep 1; shot safety; tap "Delete my account"; sleep 1; shot delete; tap "Delete" --exact; sleep 2; shot deleted; home; at "Friends" 770 1711; sleep 1; shot gone; vals gone; home; at "Friends" 770 1711; tap "Start anew"; sleep 2; shot anew; vals anew
 elif [ "$PART" = pics ]; then
 log "P1. pictures in 1.6.5"; pics old
 adb shell am force-stop $PKG; adb install -r "$APK" | tee -a "$OUT/steps.txt"; sleep 20
@@ -153,25 +147,25 @@ start launch_extras; vals before; adb shell am force-stop $PKG; adb install -r "
 log "U2. a new player: Friends is in the Journal before the first Dawn"
 adb shell pm clear $PKG >/dev/null; launch 25; for i in 1 2 3 4 5 6 7 8; do adb shell input tap $((W/2)) $((H/2)); sleep 2; done; shot new-town; jour; shot new-journal; tap "Friends"; shot new-friends; tab "Chat"; sleep 2; shot new-chat; alive
 elif [ "$PART" = friends ]; then
-start launch_extras; shot town; at "Friends" 770 1907; sleep 2; shot friends; scroll; shot friends-2; scroll; shot friends-3; back
+start launch_extras; shot town; at "Friends" 770 1711; sleep 2; shot friends; scroll; shot friends-2; scroll; shot friends-3; back
 log "F1. name and nightcap"
-at "Friends" 770 1907; tap "Change your name"; sleep 1; shot name; tap "Sleepy Otter" || at "Name" 540 1200; type_in "XY"; shot name-typing; back; tap "Save"; sleep 2; shot name-saved
+at "Friends" 770 1711; tap "Change your name"; sleep 1; shot name; tap "Sleepy Otter" || at "Name" 540 1200; type_in "XY"; shot name-typing; back; tap "Save"; sleep 2; shot name-saved
 home; log "F2. a request, a gift to everyone, twice"
-at "Friends" 770 1907; tap "Be friends with" || tap "Yes!"; sleep 2; shot asked; find_scroll "Send everyone a gift"; tap "Send everyone a gift"; sleep 2; shot gifts-sent
+at "Friends" 770 1711; tap "Be friends with" || tap "Yes!"; sleep 2; shot asked; find_scroll "Send everyone a gift"; tap "Send everyone a gift"; sleep 2; shot gifts-sent
 log "F3. add by code: wrong, own, right"
-for code in NOPE99 DREAM-ME42 DREAM-BRAM; do find_scroll "Their code" || find_scroll "Send my link"; tap "Their code" || tap "DREAM-NOPE" ; type_in $code; adb shell input keyevent KEYCODE_ENTER; sleep 2; shot code-$code; home; at "Friends" 770 1907; done
+for code in NOPE99 DREAM-ME42 DREAM-BRAM; do find_scroll "Their code" || find_scroll "Send my link"; tap "Their code" || tap "DREAM-NOPE" ; type_in $code; adb shell input keyevent KEYCODE_ENTER; sleep 2; shot code-$code; home; at "Friends" 770 1711; done
 log "F4. a profile, a visit, a sparkle, water, home"
 tap "Oru the Owl"; sleep 1; shot profile; tap "Visit their town"; sleep 6; shot visit; tap "Leave a sparkle"; sleep 1; tap "Water the tree"; sleep 2; shot visit-after; tap "Back home" || back; sleep 2; shot back-home; alive
-home; at "Friends" 770 1907; tap "Open"; sleep 2; shot gift-opened; home
+home; at "Friends" 770 1711; tap "Open"; sleep 2; shot gift-opened; home
 log "F5. the league"
-at "Friends" 770 1907; tab "League"; sleep 2; shot league; scroll; shot league-2; vals friends; mem friends
+at "Friends" 770 1711; tab "League"; sleep 2; shot league; scroll; shot league-2; vals friends; mem friends
 elif [ "$PART" = clans ]; then
-start launch_extras; at "Friends" 770 1907; tab "Clan"; sleep 2; shot clans; scroll; shot clans-2; home
-at "Friends" 770 1907; tab "Clan"; tap "Start your own"; sleep 1; shot clan-form; tap "Name of the clan"; type_in "Moon%sOwls"; shot clan-typing; back; home
-at "Friends" 770 1907; tab "Clan"; tap "Join one now"; sleep 2; shot clan; scroll; shot clan-2; scroll; shot clan-3; vals clan
-home; at "Friends" 770 1907; tab "Clan"; tap "Open!"; sleep 2; shot chest
+start launch_extras; at "Friends" 770 1711; tab "Clan"; sleep 2; shot clans; scroll; shot clans-2; home
+at "Friends" 770 1711; tab "Clan"; tap "Start your own"; sleep 1; shot clan-form; tap "Name of the clan"; type_in "Moon%sOwls"; shot clan-typing; back; home
+at "Friends" 770 1711; tab "Clan"; tap "Join one now"; sleep 2; shot clan; scroll; shot clan-2; scroll; shot clan-3; vals clan
+home; at "Friends" 770 1711; tab "Clan"; tap "Open!"; sleep 2; shot chest
 log "C1. the chat for everyone: age, words, stickers, a bad line"
-home; at "Friends" 770 1907; tab "Chat"; sleep 2; tap "Everyone"; sleep 2; shot chat
+home; at "Friends" 770 1711; tab "Chat"; sleep 2; tap "Everyone"; sleep 2; shot chat
 if has "Read the rules"; then tap "Read the rules"; else tap "Say something kind"; type_in "Sweet%sdreams"; shot keyboard; tap "Send" --exact; fi; sleep 1; shot rules; rules 2000; shot chat-open
 tap "Say something kind" || true; type_in "Hello%sagain"; tap "Send" --exact; sleep 2; shot chat-said; back; sleep 1; tap "Sticker: heart"; sleep 1; shot chat-sticker
 log "C2. report a line, block its writer"
@@ -179,21 +173,21 @@ tap "Dream Tree is glowing"; sleep 1; shot line; tap "Report" --exact; sleep 1; 
 log "C3. closed and opened again, in the chat"
 adb shell input keyevent KEYCODE_HOME; sleep 20; launch 5; shot chat-resumed; alive; adb shell am force-stop $PKG; launch 12; answer; alive; vals chat
 log "C4. delete the account, start anew"
-at "Settings" 1000 100; sleep 1; find_scroll "Friends and chat"; tap "Friends and chat"; sleep 1; shot safety; tap "Delete my account"; sleep 1; shot delete; tap "Delete" --exact; sleep 2; shot deleted; home; at "Friends" 770 1907; sleep 1; shot anew; tap "Start anew"; sleep 2; shot started; vals anew
+at "Settings" 1000 100; sleep 1; find_scroll "Friends and chat"; tap "Friends and chat"; sleep 1; shot safety; tap "Delete my account"; sleep 1; shot delete; tap "Delete" --exact; sleep 2; shot deleted; home; at "Friends" 770 1711; sleep 1; shot anew; tap "Start anew"; sleep 2; shot started; vals anew
 log "C5. under 16"
-home; put tool/qa/launch_extras.json; launch 20; answer; at "Friends" 770 1907; tab "Chat"; sleep 2; tap "Everyone"; sleep 1
+home; put tool/qa/launch_extras.json; launch 20; answer; at "Friends" 770 1711; tab "Chat"; sleep 2; tap "Everyone"; sleep 1
 if has "Read the rules"; then tap "Read the rules"; else tap "Say something kind"; type_in "Hi"; tap "Send" --exact; fi; sleep 1; rules 2014; shot young
 elif [ "$PART" = rough ]; then
 log "R1. big text and a small screen"
 start launch_extras; adb shell settings put system font_scale 2.0; sleep 5
-for t in Friends League Clan Chat; do home; at "Friends" 770 1907; tab "$t"; sleep 2; shot font2-$t; done
+for t in Friends League Clan Chat; do home; at "Friends" 770 1711; tab "$t"; sleep 2; shot font2-$t; done
 adb shell settings put system font_scale 1.0; adb shell wm size 720x1280; adb shell wm density 320; W=720; H=1280; sleep 5; adb shell am force-stop $PKG; launch 15; answer
 for t in Friends League Clan Chat; do home; at "Friends" 726 1740; tab "$t"; sleep 2; shot small-$t; done
 adb shell wm size reset; adb shell wm density reset; W=${size%x*}; H=${size#*x}; sleep 4
 log "R2. no network"
-adb shell am force-stop $PKG; plane 1; launch 15; answer; at "Friends" 770 1907; sleep 2; shot plane; plane 0
+adb shell am force-stop $PKG; plane 1; launch 15; answer; at "Friends" 770 1711; sleep 2; shot plane; plane 0
 log "R3. 5000 random touches in the social pages"
-home; at "Friends" 770 1907; adb shell monkey -p $PKG --pct-touch 85 --pct-motion 15 --throttle 40 -s 23 5000 > "$OUT/monkey.txt" 2>&1; tail -3 "$OUT/monkey.txt" | tee -a "$OUT/steps.txt"; sleep 5; alive; shot after-monkey; adb shell am force-stop $PKG; launch 12; alive; answer; shot reopened; mem rough
+home; at "Friends" 770 1711; adb shell monkey -p $PKG --pct-touch 85 --pct-motion 15 --throttle 40 -s 23 5000 > "$OUT/monkey.txt" 2>&1; tail -3 "$OUT/monkey.txt" | tee -a "$OUT/steps.txt"; sleep 5; alive; shot after-monkey; adb shell am force-stop $PKG; launch 12; alive; answer; shot reopened; mem rough
 elif [ "$PART" = offers ]; then
 log "1. a Dawn blessing with no network"
 plane 1; start launch_ads; shot offline-offer; at "Watch ad" 792 2025; sleep 12; shot offline-after; alive; vals offline
