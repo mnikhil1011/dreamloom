@@ -1,0 +1,110 @@
+=== [17:14:59] API 37
+Performing Streamed Install
+Success
+=== [17:15:52]   clock now Thu Jan 14 12:00:00 UTC 2027
+=== [17:16:10] N1. nightcaps
+=== [17:16:10]   clock now Thu Jan 14 12:00:00 UTC 2027
+=== [17:16:12]   clock now Thu Jan 14 12:00:00 UTC 2027
+=== [17:16:41]   process alive
+=== [17:17:23]   'Friends' at 770 1707
+=== [17:17:36]   tapped 'Oru the Owl' at 540 1448
+=== [17:18:16]   tapped 'Stay' at 598 1353
+=== [17:18:31]   ('Keepers' not read: tapping 540 2232)
+=== [17:18:32]   'Keepers' at 540 2232
+=== [17:19:04] N2. the invite steps, text 1, 1.3 and 2
+=== [17:19:46]   tapped 'Stay' at 598 1353
+=== [17:20:01]   ('Town' not read: tapping 130 2232)
+=== [17:20:02]   'Town' at 130 2232
+=== [17:20:16]   ('Friends' not read: tapping 770 1711)
+=== [17:20:16]   'Friends' at 770 1711
+=== [17:21:16]   tapped 'Stay' at 578 1407
+=== [17:21:31]   ('Town' not read: tapping 130 2232)
+=== [17:21:32]   'Town' at 130 2232
+=== [17:21:47]   ('Friends' not read: tapping 770 1711)
+=== [17:21:48]   'Friends' at 770 1711
+=== [17:22:54]   tapped 'Stay' at 547 1554
+=== [17:23:09]   ('Town' not read: tapping 130 2232)
+=== [17:23:09]   'Town' at 130 2232
+=== [17:23:24]   ('Friends' not read: tapping 770 1711)
+=== [17:23:24]   'Friends' at 770 1711
+=== [17:24:13] N3. clans
+=== [17:24:42]   ('Friends' not read: tapping 770 1711)
+=== [17:24:42]   'Friends' at 770 1711
+=== [17:24:48]   tapped 'Clan' at 678 670
+=== [17:25:03]   tapped 'Join one now' at 373 1130
+=== [17:25:24]   tapped 'Open!' at 931 1170
+=== [17:26:13]   (no 'Friends')
+=== [17:26:17]   tapped 'Friends, something' at 169 670
+=== [17:26:26] N4. why a line is stopped
+=== [17:26:51]   tapped 'Stay' at 598 1353
+=== [17:27:06]   ('Friends' not read: tapping 770 1711)
+=== [17:27:07]   'Friends' at 770 1711
+=== [17:27:15]   tapped 'Chat' at 932 670
+=== [17:27:21]   tapped 'Everyone' at 805 1681
+=== [17:27:31]   asks the age before the room is shown
+=== [17:27:35]   tapped 'Read the rules' at 542 2216
+=== [17:27:48]   tapped 'Month' at 445 1454
+=== [17:27:54]   tapped 'March' at 455 1706
+=== [17:27:59]   tapped 'Year' at 686 1454
+=== [17:28:51]   tapped '2000' at 696 2158
+=== [17:29:05]   tapped 'I agree' at 540 1670
+=== [17:29:34]   tapped 'Stay' at 598 1353
+=== [17:30:01]   tapped 'Stay' at 598 1353
+=== [17:30:16]   ('Friends' not read: tapping 770 1711)
+=== [17:30:16]   'Friends' at 770 1711
+=== [17:30:24]   tapped 'Chat' at 932 670
+=== [17:30:31]   tapped 'Everyone' at 805 1681
+=== [17:30:51]   tapped 'Send' at 996 1412
+=== [17:31:26]   tapped 'Stay' at 598 1353
+=== [17:31:47]   ('Friends' not read: tapping 770 1711)
+=== [17:31:47]   'Friends' at 770 1711
+=== [17:31:54]   tapped 'Chat' at 932 670
+=== [17:32:02]   tapped 'Everyone' at 805 1681
+=== [17:32:17]   tapped 'Send' at 996 1412
+=== [17:33:00]   tapped 'Stay' at 598 1353
+=== [17:33:23]   tapped 'Stay' at 598 1353
+=== [17:33:38]   ('Friends' not read: tapping 770 1711)
+=== [17:33:38]   'Friends' at 770 1711
+=== [17:33:47]   tapped 'Chat' at 932 670
+=== [17:33:56]   tapped 'Everyone' at 805 1681
+=== [17:34:13]   tapped 'Send' at 996 1412
+=== [17:34:55]   tapped 'Stay' at 598 1353
+=== [17:35:19]   tapped 'Stay' at 598 1353
+=== [17:35:34]   ('Friends' not read: tapping 770 1711)
+=== [17:35:34]   'Friends' at 770 1711
+=== [17:35:41]   tapped 'Chat' at 932 670
+=== [17:35:49]   tapped 'Everyone' at 805 1681
+=== [17:36:04]   tapped 'Send' at 996 1412
+=== [17:36:42]   tapped 'Stay' at 598 1353
+=== [17:37:09]   tapped 'Stay' at 598 1353
+=== [17:37:24]   ('Friends' not read: tapping 770 1711)
+=== [17:37:24]   'Friends' at 770 1711
+=== [17:37:30]   tapped 'Chat' at 932 670
+=== [17:37:38]   tapped 'Everyone' at 805 1681
+=== [17:37:58]   tapped 'Send' at 996 1412
+=== [17:38:07]   process alive
+=== [17:38:07] N5. the league reminder
+=== [17:38:08]   clock now Thu Jan 14 12:00:00 UTC 2027
+=== [17:38:10]   clock now Thu Jan 14 12:00:00 UTC 2027
+=== [17:38:37]   process alive
+=== [17:41:01]   tapped 'Stay' at 598 1353
+=== [17:41:16]   ('Friends' not read: tapping 770 1711)
+=== [17:41:17]   'Friends' at 770 1711
+=== [17:41:23]   tapped 'League' at 423 670
+=== [17:42:01]   tapped 'Stay' at 598 1353
+=== [17:42:27]   tapped 'Stay' at 598 1353
+=== [17:42:46]   tapped 'Missions' at 794 776
+=== [17:42:59]   tapped 'Claim' at 917 1124
+=== [17:43:45]   tapped 'Stay' at 598 1353
+=== [17:43:59]   ('Friends' not read: tapping 770 1711)
+=== [17:44:00]   'Friends' at 770 1711
+=== [17:44:07]   tapped 'League' at 423 670
+=== [17:44:27]   clock now Sun Jan 17 07:59:00 UTC 2027
+=== [17:44:32]   before 8: []
+=== [17:44:32]   clock now Sun Jan 17 09:15:00 UTC 2027
+=== [17:45:12]   after 9: []
+=== [17:45:18]   clock now Sun Jan 17 14:00:00 UTC 2027
+=== [17:46:42]   process alive
+=== [17:46:45]   back in the game: []
+=== [17:47:08] summary
+0
