@@ -1,6 +1,7 @@
 import 'package:dreamloom/config/balance.dart';
 import 'package:dreamloom/config/islands.dart';
 import 'package:dreamloom/config/offers.dart';
+import 'package:dreamloom/game/engine/economy.dart';
 import 'package:dreamloom/game/engine/engine.dart';
 import 'package:dreamloom/game/engine/offers.dart';
 import 'package:dreamloom/game/model/game_state.dart';
@@ -81,6 +82,26 @@ void main() {
         final o = OfferRules.afterDawn(settled(), gain, t0).offers.open.single;
         expect(o.gift, {'moonstones': want});
       }
+    });
+
+    test('comes on top: the next Dawn pays as much as without it', () {
+      GameState night(GameState g, double total) =>
+          g.copyWith(totalEarned: total, runEarned: total);
+      final first = Engine.dawn(night(settled(), 1e13), t0);
+      final blessed = OfferRules.take(first, first.offers.open.single, t0);
+      final extra = blessed.moonstones - first.moonstones;
+      expect(extra, greaterThan(0));
+      final next = t0.add(const Duration(days: 1));
+      expect(
+        Engine.dawn(night(blessed, 5e13), next).moonstones,
+        Engine.dawn(night(first, 5e13), next).moonstones + extra,
+      );
+      // And it is still so after the game was closed.
+      final again = GameState.fromJson(blessed.toJson());
+      expect(
+        Economy.dawnGain(night(again, 5e13)),
+        Economy.dawnGain(night(first, 5e13)),
+      );
     });
 
     test('is paid once, and still after its strip ran out', () {
