@@ -78,9 +78,9 @@ void main() {
     });
 
     test('product id lists', () {
-      // The launch adds stars_20 and the three island packs.
-      expect(Engine.allProducts.length, 12);
-      expect(Engine.allProducts, isNot(contains('night_pass')));
+      // The launch adds stars_20, the Night Pass and three island packs.
+      expect(Engine.allProducts.length, 13);
+      expect(Engine.allProducts, contains('night_pass'));
       expect(Engine.oneTimeProducts, {
         'remove_ads',
         'starter_pack',

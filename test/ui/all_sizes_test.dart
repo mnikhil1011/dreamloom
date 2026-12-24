@@ -97,7 +97,7 @@ void main() {
                 .subtract(const Duration(days: 9))
                 .millisecondsSinceEpoch,
             points: 294,
-            free: {for (var i = 1; i < 12; i++) i},
+            taken: {for (var i = 1; i < 12; i++) i},
           ),
           packUntil: {
             for (final id in IslandId.values)

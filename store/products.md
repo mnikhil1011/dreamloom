@@ -15,13 +15,12 @@ them for other countries.
 | stars_1100 | 1,100 stars | A bag of stars. | ₹799 | consumable |
 | stars_3000 | 3,000 stars | A sky full of stars. | ₹1,999 | consumable |
 | dream_jar | Dream jar | Every star in your dream jar, plus 1 rare helper card. The odds are shown in the game. | ₹49 (suggested; not decided yet) | consumable |
+| night_pass | Night Pass | All 30 gifts of one 30-day season: 335 stars, 60 shards and 18 helper cards. One payment, does not renew. The card odds are shown in the game. | ₹49 | consumable |
 | pack_sleepsea | Moonsilver boat | Two hours of deepglow, a 4-hour 2x boost, and a moonsilver look for the boat and the diving bell. Offered for 48 hours after the first visit to the Sleepsea. | ₹149 | one-time |
 | pack_stargarden | Sunrise gondola | Two hours of stardust, a 4-hour 2x boost, and a sunrise look for Ondo's gondola. Offered for 48 hours after the first visit to the Stargarden. | ₹149 | one-time |
 | pack_dunes | Sunset caravan | Two hours of glimmer sand, a 4-hour 2x boost, and a sunset look for the caravans. Offered for 48 hours after the first visit to the Dunes. | ₹149 | one-time |
 
-That makes 12. A 13th, `night_pass` (₹249, consumable, one a season), is
-built but switched off (`NightPass.paidOn`) until its outfit, companion look
-and town theme are drawn. Don't create it yet.
+That makes 13.
 
 All are "managed products"; the app consumes the star packs itself after
 granting them, and acknowledges the one-time products. Before the closed

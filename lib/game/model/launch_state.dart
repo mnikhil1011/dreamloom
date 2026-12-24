@@ -11,8 +11,7 @@ class PassState {
     this.season = 0,
     this.startMs = 0,
     this.points = 0,
-    this.free = const {},
-    this.paid = const {},
+    this.taken = const {},
     this.bought = false,
     this.seen = -1,
     this.day = -1,
@@ -24,11 +23,10 @@ class PassState {
   final int startMs;
   final int points;
 
-  /// Steps (1 to 30) whose reward was taken, in each row.
-  final Set<int> free;
-  final Set<int> paid;
+  /// Steps (1 to 30) whose reward was taken.
+  final Set<int> taken;
 
-  /// The paid row is this season's own.
+  /// The pass was bought for this season.
   final bool bought;
 
   /// Island deeds counted so far (all time; -1 = not looked yet), and how
@@ -41,8 +39,7 @@ class PassState {
     int? season,
     int? startMs,
     int? points,
-    Set<int>? free,
-    Set<int>? paid,
+    Set<int>? taken,
     bool? bought,
     int? seen,
     int? day,
@@ -51,8 +48,7 @@ class PassState {
     season: season ?? this.season,
     startMs: startMs ?? this.startMs,
     points: points ?? this.points,
-    free: free ?? this.free,
-    paid: paid ?? this.paid,
+    taken: taken ?? this.taken,
     bought: bought ?? this.bought,
     seen: seen ?? this.seen,
     day: day ?? this.day,
@@ -63,8 +59,8 @@ class PassState {
     'season': season,
     'startMs': startMs,
     'points': points,
-    'free': free.toList(),
-    'paid': paid.toList(),
+    // Its name from when the pass was free (up to 1.6.3).
+    'free': taken.toList(),
     'bought': bought,
     'seen': seen,
     'day': day,
@@ -81,8 +77,7 @@ class PassState {
     season: readCount(json['season']),
     startMs: readCount(json['startMs']),
     points: readIntIn(json['points'], 0, NightPass.points),
-    free: _steps(json['free']),
-    paid: _steps(json['paid']),
+    taken: _steps(json['free']),
     bought: readBool(json['bought']),
     seen: readInt(json['seen'], -1),
     day: readInt(json['day'], -1),

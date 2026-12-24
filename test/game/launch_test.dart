@@ -47,10 +47,9 @@ void main() {
 
     test('30 free steps, every one with a reward', () {
       for (var i = 1; i <= NightPass.steps; i++) {
-        expect(NightPass.free(i).isEmpty, isFalse, reason: '$i');
-        expect(NightPass.paid(i).isEmpty, isFalse, reason: '$i');
+        expect(NightPass.gift(i).isEmpty, isFalse, reason: '$i');
       }
-      expect(NightPass.free(30).cardRarity, Rarity.epic);
+      expect(NightPass.gift(30).cardRarity, Rarity.epic);
     });
 
     test('daily missions alone finish it in 20 days of 30', () {
@@ -94,11 +93,11 @@ void main() {
     });
 
     test('a reached step pays once', () {
-      final s = points(LaunchRules.tick(played(), t0), 45);
+      final s = PassRules.buy(points(LaunchRules.tick(played(), t0), 45));
       expect(PassRules.reached(s.launch.pass), 2);
       expect(PassRules.ready(s), 2);
       final a = PassRules.claim(s, 1);
-      expect(a.stars, s.stars + NightPass.free(1).stars);
+      expect(a.stars, s.stars + NightPass.gift(1).stars);
       expect(identical(PassRules.claim(a, 1), a), isTrue);
       expect(identical(PassRules.claim(s, 3), s), isTrue);
       expect(identical(PassRules.claim(s, 0), s), isTrue);
@@ -106,17 +105,17 @@ void main() {
     });
 
     test('take all pays what the button says', () {
-      final s = points(LaunchRules.tick(played(), t0), 610);
+      final s = PassRules.buy(points(LaunchRules.tick(played(), t0), 610));
       final r = PassRules.waiting(s);
       final a = PassRules.claimAll(s);
       expect(a.stars - s.stars, r.stars);
       expect(a.shards - s.shards, r.shards);
       expect(PassRules.ready(a), 0);
-      expect(a.launch.pass.free, hasLength(NightPass.steps));
+      expect(a.launch.pass.taken, hasLength(NightPass.steps));
     });
 
     test('after 30 days a new season; nothing reached is lost', () {
-      final s = points(LaunchRules.tick(played(), t0), 200);
+      final s = PassRules.buy(points(LaunchRules.tick(played(), t0), 200));
       final still = LaunchRules.tick(
         s,
         t0.add(_day * 30 - const Duration(seconds: 1)),
@@ -125,7 +124,7 @@ void main() {
       final a = LaunchRules.tick(s, t0.add(_day * 30));
       expect(a.launch.pass.season, 2);
       expect(a.launch.pass.points, 0);
-      expect(a.launch.pass.free, isEmpty);
+      expect(a.launch.pass.taken, isEmpty);
       expect(a.stars - s.stars, PassRules.waiting(s).stars);
       // Months away skip no more than one season.
       expect(LaunchRules.tick(s, t0.add(_day * 200)).launch.pass.season, 2);
@@ -133,11 +132,46 @@ void main() {
       expect(LaunchRules.tick(a, t0.subtract(_day * 9)).launch.pass.season, 2);
     });
 
-    test('the paid row stays out of reach while it is off', () {
-      expect(NightPass.paidOn, isFalse, reason: 'its looks are not drawn yet');
-      final s = PassRules.buy(points(LaunchRules.tick(played(), t0), 100));
-      expect(PassRules.canClaim(s.launch.pass, 1, paid: true), isFalse);
-      expect(PassRules.ready(s), 5);
+    test('no gift without the pass; bought late, every step reached pays', () {
+      final s = points(LaunchRules.tick(played(), t0), 100);
+      expect(PassRules.reached(s.launch.pass), 5);
+      expect(PassRules.ready(s), 0);
+      expect(PassRules.waiting(s).isEmpty, isTrue);
+      expect(identical(PassRules.claim(s, 1), s), isTrue);
+      expect(identical(PassRules.claimAll(s), s), isTrue);
+      final a = Engine.grantPurchase(s, 'night_pass', 'token-1', t0);
+      expect(PassRules.ready(a), 5);
+      expect(PassRules.claimAll(a).stars, greaterThan(s.stars));
+    });
+
+    test('it is for one season; an unbought season pays nothing', () {
+      final s = points(LaunchRules.tick(played(), t0), 200);
+      final next = LaunchRules.tick(s, t0.add(_day * 30));
+      expect(next.launch.pass.season, 2);
+      expect(next.stars, s.stars);
+      final b = LaunchRules.tick(PassRules.buy(s), t0.add(_day * 30));
+      expect(b.launch.pass.bought, isFalse);
+      final again = Engine.grantPurchase(b, 'night_pass', 'token-2', t0);
+      expect(again.launch.pass.bought, isTrue);
+    });
+
+    test('a payment from before the first season is not lost', () {
+      final s = PassRules.buy(played());
+      expect(LaunchRules.tick(s, t0).launch.pass.bought, isTrue);
+    });
+
+    test('gifts taken while the pass was free stay taken', () {
+      final p = PassState.fromJson(const {
+        'season': 1,
+        'points': 60,
+        'free': [1, 2],
+        'paid': <int>[],
+        'bought': false,
+      });
+      expect(p.taken, {1, 2});
+      expect(PassRules.canClaim(p, 3), isFalse);
+      expect(PassRules.canClaim(p.copyWith(bought: true), 1), isFalse);
+      expect(PassRules.canClaim(p.copyWith(bought: true), 3), isTrue);
     });
   });
 
@@ -348,7 +382,7 @@ void main() {
         raw is Map ? raw.cast<String, Object?>() : const {},
       );
       expect(l.pass.points, inInclusiveRange(0, NightPass.points));
-      expect(l.pass.free.difference({3}), isEmpty);
+      expect(l.pass.taken.difference({3}), isEmpty);
       expect(l.packs, isEmpty);
       final s = played(seconds: 900).copyWith(launch: l);
       expect(() => LaunchRules.tick(s, t0), returnsNormally);

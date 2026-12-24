@@ -16,10 +16,12 @@ import '../../../game/engine/launch.dart';
 import '../../islands/island_art.dart';
 import '../../islands/pack_look.dart';
 import '../../islands/island_parts.dart' show Purse;
+import '../../widgets/card_odds.dart';
 import '../../widgets/common.dart';
 import '../../widgets/tiles.dart';
 import '../../widgets/txt.dart';
 import '../dialogs.dart';
+import '../night_pass_sheet.dart';
 import 'upgrades_tab.dart' show tabPadding;
 
 class ShopTab extends ConsumerStatefulWidget {
@@ -323,6 +325,31 @@ class _ShopTabState extends ConsumerState<ShopTab> {
         ),
         TileGrid(
           children: [
+            // Opens the pass itself: all its gifts are seen, and the odds of
+            // its cards, before it is bought there.
+            if (PassRules.running(g))
+              PicTile(
+                key: const Key('product-night_pass'),
+                picture: const IslandPic('menu_pass', height: 92),
+                height: 92,
+                name: 'Night Pass',
+                line: '30 gifts in 30 days',
+                accent: const Color(0xFF8F7BFF),
+                button: g.launch.pass.bought
+                    ? Txt(
+                        'Owned',
+                        style: baloo(16, weight: 800, color: Palette.moonGold),
+                      )
+                    : PopButton(
+                        key: const Key('see-night_pass'),
+                        semanticLabel: tr('Look at {0}, {1}', [
+                          tr('Night Pass'),
+                          price('night_pass'),
+                        ]),
+                        onPressed: () => NightPassSheet.open(context),
+                        child: Txt(price('night_pass')),
+                      ),
+              ),
             product(
               'golden_loom',
               'Golden loom',
@@ -556,16 +583,7 @@ class _DreamJarCard extends ConsumerWidget {
     final fill = cap <= 0 ? 0.0 : (g.jarStars / cap).clamp(0.0, 1.0);
     final full = g.jarStars >= cap;
     // The odds of the random card, before the purchase.
-    final helpers = DreamJarRules.cardHelpers(g);
-    final percent = 100 / helpers.length;
-    final odds = helpers.length == 1
-        ? tr('The card is always for {0}.', [helpers.single])
-        : tr('Card odds: {0}% each for {1}.', [
-            percent == percent.roundToDouble()
-                ? percent.round()
-                : percent.toStringAsFixed(1),
-            helpers.map(tr).join(', '),
-          ]);
+    final odds = cardOdds(g);
     return GlowCard(
       key: const Key('dream-jar'),
       glow: canOpen ? Palette.moonGold : null,

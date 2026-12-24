@@ -22,13 +22,12 @@ abstract final class NightPass {
   static const int perIsland = 1;
   static const int islandADay = 20;
 
-  /// The paid second row. Off until its looks (weaver outfit, companion
-  /// look, town theme) are drawn; nothing of it shows and it can't be
-  /// bought while this is false.
-  static const bool paidOn = false;
+  /// Bought for one season at a time, at a small price (Nikhil, December
+  /// 2026: cheap, not free). Steps count from the season's first day, so
+  /// buying late still pays every step reached.
   static const String productId = 'night_pass';
 
-  static Reward free(int step) {
+  static Reward gift(int step) {
     if (step == steps) {
       return const Reward(stars: 60, cards: 1, cardRarity: Rarity.epic);
     }
@@ -41,12 +40,16 @@ abstract final class NightPass {
     };
   }
 
-  static Reward paid(int step) {
-    if (step == steps) {
-      return const Reward(stars: 80, cards: 1, cardRarity: Rarity.legendary);
+  /// Everything a season holds, for the offer.
+  static final Reward all = _sum([for (var i = 1; i <= steps; i++) gift(i)]);
+
+  static Reward _sum(List<Reward> gifts) {
+    var stars = 0, shards = 0, cards = 0;
+    for (final r in gifts) {
+      stars += r.stars;
+      shards += r.shards;
+      cards += r.cards;
     }
-    return step % 5 == 0
-        ? const Reward(stars: 40, cards: 1, cardRarity: Rarity.epic)
-        : const Reward(stars: 15, shards: 5);
+    return Reward(stars: stars, shards: shards, cards: cards);
   }
 }

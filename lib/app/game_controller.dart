@@ -2174,18 +2174,16 @@ class GameController extends Notifier<AppModel> {
   }
 
   /// Takes one reward of the Night Pass, or all that are reached.
-  void claimPass({int? step, bool paid = false}) {
+  void claimPass({int? step}) {
     final before = game;
     final from = PassRules.ready(before);
     if (!_apply(
-      (g) => step == null
-          ? PassRules.claimAll(g)
-          : PassRules.claim(g, step, paid: paid),
+      (g) => step == null ? PassRules.claimAll(g) : PassRules.claim(g, step),
     )) {
       return;
     }
     if (step != null) {
-      final r = paid ? NightPass.paid(step) : NightPass.free(step);
+      final r = NightPass.gift(step);
       if (r.cards > 0) _revealCards(before, game, r.cardRarity);
     }
     _feedback(Sfx.claim, strong: true);

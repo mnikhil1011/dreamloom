@@ -818,14 +818,14 @@ The first two builds of 1.5 killed the Android 11 to 17 emulators seconds after 
 - Every ad is asked for by the player. The gift is named first, "Not now" is as big as "Watch", one offer shows at a time, none in the first 30 minutes, at most 20 a day. Only the Welcome back card opens by itself. With Remove ads the gift comes at once. No banners, no ads between screens, none at start.
 - What watching is worth, in the 180-day simulation: a player who takes every offer reaches the islands on the same days as one who takes none, is about 10 to 25% further in the town, and has 18% more stars on day 90. (Measured before QA's #60; since then the Dawn blessing's moonstones also stay after the next Dawn, about 10% more a Dawn.)
 - Island packs are only in the Shop, for 48 hours after the first arrival. They never open by themselves.
-- The Night Pass season is each player's own and starts on their first night with it, so nobody joins a pass that is nearly over. The paid row is built and off (`NightPass.paidOn`) until there is something nice to look at in it.
+- The Night Pass costs ₹49 for a season of 30 days (Nikhil: a cheap offer, not free). One row of 30 gifts, the same ones the free row had in 1.6.3; the unfinished second row is gone. Steps count for everyone from the season's first day, so buying late pays every step reached at once. The game never pushes it: a tile in the Shop and in the Journal, no chip and no badge until it is bought. A season is each player's own, so nobody joins one that is nearly over. Gifts taken in 1.6.3 stay taken.
 - The daily chest waits when a day is missed; the streak is not lost.
 
 ### Pacing
-- The Moon Tree is full on day 46 for a regular player and day 127 for a casual one (QA finding 52 asked why it took until day 141).
-- 25 of 26 weekly chests can be opened in 180 days, for both (finding 51).
+- These are for players without the Night Pass. The Moon Tree is full on day 46 for a regular player and day 134 for a casual one (QA finding 52 asked why it took until day 141).
+- 23 of 26 weekly chests are opened in 180 days, 24 by a casual player (finding 51); 28 quiet days for both. With the pass's gifts it was 25 of 26 and 22 to 26 quiet days.
 - The dream library opens at 6e7. At 2.2e7 the first night had a stretch of 12.5 minutes with nothing new; the check allows 10. That check moves by a minute or two with any small change to the first hour, so a small failure there is worth a second look before a big answer.
-- About a quarter of a regular player's sessions between days 2 and 60 (73 to 77 of 295, at five a day) bring nothing new. That is the number to watch in the closed test.
+- About a quarter of a regular player's sessions between days 2 and 60 (78 of 295, at five a day) bring nothing new. That is the number to watch in the closed test.
 
 ### Safety nets
 - Remote values (store/remote_config.md) are clamped to a safe range in the game and start at the next launch, never in the middle of play.

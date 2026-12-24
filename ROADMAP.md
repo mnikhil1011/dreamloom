@@ -74,8 +74,6 @@ The design is in the social features document. It needs the server
   last day is a remote value (`opening_until_day`).
 
 ## Left out of 1.6 on purpose
-- The paid row of the Night Pass: built, switched off until its outfit,
-  companion look and town theme are drawn.
 - Looks 7 and 8 of the buildings, two more minigames and
   the Tide Turn.
 - Hindi, a two-column tablet layout, a photo mode, companions that grow up.

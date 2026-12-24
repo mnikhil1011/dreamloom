@@ -178,7 +178,7 @@ abstract final class WhatsNext {
   static NextThing? _pass(GameState g) {
     final p = g.launch.pass;
     final reached = PassRules.reached(p);
-    if (p.season == 0 || reached >= NightPass.steps) return null;
+    if (!p.bought || p.season == 0 || reached >= NightPass.steps) return null;
     return NextThing(
       id: 'pass',
       picture: 'menu_pass',

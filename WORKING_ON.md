@@ -9,7 +9,7 @@ So parallel sessions (e.g. QA) can avoid clashing edits. Updated as work moves.
   islands and the world map, menus as pictures, keepers' story lines, a
   sound of its own for each island. Before and after in docs/rework/.
 - **Done for the launch plan and the earning plan (1.6.3):** ten optional ad
-  offers, three island packs, a small star pack, the Night Pass (free row),
+  offers, three island packs, a small star pack, the Night Pass (₹49 a season from 1.6.4),
   Opening Night, the What's next page, a daily chest that waits, remote
   tuning, new-player milestones, surveys, the review prompt, own sounds for
   claims, chests, lanterns and skills, scenes that rest at 30 frames when

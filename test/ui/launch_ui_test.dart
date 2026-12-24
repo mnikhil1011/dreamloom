@@ -43,7 +43,8 @@ void main() {
             season: 1,
             startMs: _ms,
             points: 7 * NightPass.stepPoints + 8,
-            free: const {1, 2},
+            taken: const {1, 2},
+            bought: true,
           ),
         ),
       ),
@@ -56,14 +57,71 @@ void main() {
     await shot(tester, 'night_pass');
     await h.tap(tester, 'pass-3');
     await h.settle(tester);
-    expect(h.game.launch.pass.free, {1, 2, 3});
+    expect(h.game.launch.pass.taken, {1, 2, 3});
     final stars = h.game.stars;
     await h.tap(tester, 'pass-claim-all');
     await h.settle(tester);
-    expect(h.game.launch.pass.free, {for (var i = 1; i <= 7; i++) i});
+    expect(h.game.launch.pass.taken, {for (var i = 1; i <= 7; i++) i});
     expect(h.game.stars, greaterThan(stars));
     expect(find.text('Nothing to take yet'), findsOneWidget);
     expect(h.analytics.named('pass_claim'), hasLength(2));
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('the Night Pass is bought from the Shop, once seen', (
+    tester,
+  ) async {
+    await tester.runAsync(loadFonts);
+    final h = AppHarness(
+      save: _with(
+        LaunchState(
+          pass: PassState(
+            season: 1,
+            startMs: _ms,
+            points: 3 * NightPass.stepPoints,
+          ),
+        ),
+      ),
+    );
+    await h.pump(tester, width: 360, height: 760);
+    // Nobody is told about gifts they can't take.
+    expect(find.byKey(const Key('pass-chip')), findsNothing);
+    await h.openTab(tester, 'Shop');
+    await tester.scrollUntilVisible(
+      find.byKey(const Key('see-night_pass')),
+      200,
+      scrollable: find
+          .descendant(
+            of: find.byKey(const Key('shop-list')),
+            matching: find.byType(Scrollable),
+          )
+          .first,
+    );
+    await h.settle(tester);
+    await h.tap(tester, 'see-night_pass');
+    await h.settle(tester);
+    expect(h.billing.bought, isEmpty, reason: 'looking is not buying');
+    expect(find.byKey(const Key('pass-odds')), findsOneWidget);
+    expect(find.text('Get the pass, ₹49'), findsOneWidget);
+    await shot(tester, 'night_pass_offer');
+    await h.tap(tester, 'pass-1');
+    expect(h.game.launch.pass.taken, isEmpty);
+    await h.tap(tester, 'buy-night_pass');
+    await h.settle(tester);
+    expect(h.billing.bought, ['night_pass']);
+    h.billing.emit(
+      const PurchaseEvent(
+        productId: 'night_pass',
+        status: PurchaseStatus.purchased,
+        token: 'pass-token',
+      ),
+    );
+    await h.settle(tester);
+    expect(h.game.launch.pass.bought, isTrue);
+    expect(find.byKey(const Key('pass-offer')), findsNothing);
+    await h.tap(tester, 'pass-claim-all');
+    await h.settle(tester);
+    expect(h.game.launch.pass.taken, {1, 2, 3});
     expect(tester.takeException(), isNull);
   });
 
