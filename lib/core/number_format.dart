@@ -79,6 +79,7 @@ String formatDuration(Duration d) {
   final h = d.inHours;
   final m = d.inMinutes % 60;
   final s = d.inSeconds % 60;
+  if (h >= 48) return '${d.inDays}d ${h % 24}h';
   if (h > 0) return '${h}h ${m.toString().padLeft(2, '0')}m';
   if (m > 0) return '${m}m ${s.toString().padLeft(2, '0')}s';
   return '${s}s';
