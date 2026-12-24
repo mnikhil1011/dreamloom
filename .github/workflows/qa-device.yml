@@ -11,33 +11,20 @@ on:
   workflow_dispatch:
 
 jobs:
-  build:
-    runs-on: ubuntu-latest
-    timeout-minutes: 40
-    steps:
-      - uses: actions/checkout@v5
-      - uses: actions/setup-java@v5
-        with: {distribution: temurin, java-version: '21'}
-      - uses: subosito/flutter-action@v2
-        with: {channel: stable, flutter-version: '3.50.3', cache: true}
-      - run: flutter pub get
-      - run: flutter build apk --release
-      - uses: actions/upload-artifact@v5
-        with: {name: qa-apk, path: build/app/outputs/flutter-apk/app-release.apk, retention-days: 3}
-
   device:
-    needs: build
     runs-on: ubuntu-latest
     timeout-minutes: 60
     strategy:
       fail-fast: false
+      max-parallel: 12
       matrix:
-        api-level: [36, 30]
-        play: [offers, pass, sea]
+        api-level: [24, 30, 34, 35, 36, 37]
+        play: [offers, pass, sea, extras]
     steps:
       - uses: actions/checkout@v5
-      - uses: actions/download-artifact@v5
-        with: {name: qa-apk, path: apk}
+      - name: The published Test build 1.6.3
+        env: {GH_TOKEN: '${{ github.token }}'}
+        run: gh release download test-build-1.6.3 -R ${{ github.repository }} -p '*.apk' -D apk && mv apk/*.apk apk/app-release.apk && ls -l apk
       - name: Free disk space for the emulator
         run: |
           sudo rm -rf /usr/share/dotnet /opt/ghc /usr/local/.ghcup /usr/share/swift \
@@ -47,12 +34,41 @@ jobs:
           echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
           sudo udevadm control --reload-rules
           sudo udevadm trigger --name-match=kvm
+      - name: Pick the emulator image
+        id: img
+        run: |
+          want=${{ matrix.api-level }}
+          sdk="$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager"
+          list=$("$sdk" --list 2>/dev/null \
+            | grep -oE 'system-images;android-[0-9.]+;(google_apis|google_apis_playstore|default);x86_64' \
+            | sort -u)
+          pick() {
+            for v in "$1" "$1.0"; do
+              for t in google_apis google_apis_playstore default; do
+                if echo "$list" | grep -qx "system-images;android-$v;$t;x86_64"; then
+                  echo "$v $t"; return 0
+                fi
+              done
+            done
+            return 1
+          }
+          if found=$(pick "$want"); then
+            set -- $found
+          else
+            newest=$(echo "$list" | sed -E 's/.*android-([0-9.]+);.*/\1/' | sort -V | tail -1)
+            set -- $(pick "$newest")
+            echo "::warning::No Android API $want emulator image yet; checked API $1 instead"
+            echo "No Android API $want emulator image yet; checked API $1 ($2) instead." >> "$GITHUB_STEP_SUMMARY"
+          fi
+          echo "Using system-images;android-$1;$2;x86_64"
+          echo "api=$1" >> "$GITHUB_OUTPUT"
+          echo "target=$2" >> "$GITHUB_OUTPUT"
       - name: Bug hunt on the emulator
         uses: reactivecircus/android-emulator-runner@v2
         with:
-          api-level: ${{ matrix.api-level }}
+          api-level: ${{ steps.img.outputs.api }}
           arch: x86_64
-          target: google_apis
+          target: ${{ steps.img.outputs.target }}
           ram-size: 3072M
           disk-size: 4096M
           profile: pixel_6
