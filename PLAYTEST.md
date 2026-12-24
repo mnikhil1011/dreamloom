@@ -1,3 +1,70 @@
+# Playtest: Test build 1.6.5, 1.6.6 and the 1.7 preview (24 Dec 2026)
+
+**Verdict: 1.6.6 is good. 1.7 is good with the fixes #67 to #75, which came
+after the preview was published. No crash came from the game's own code.**
+
+Played by script on emulators with Android 7, 11, 14, 15, 16 and 17, using
+the published APKs and a late town. The 1.7 fixes were played in a build made
+from the 1.7 branch. Test builds have no Play Store, so nothing could be
+bought, and friends, clans and chat had practice players instead of the
+server. Smoothness, sound, prices and payments still need a phone.
+
+![the pass in its last days, the Journal in 1.6.5 and 1.6.6, the chat before and after the keyboard fix](qa/playtest/sheet166.jpg)
+
+## 1.6.6
+- **Last three days of the pass:** right on all six. With 3 days or more left
+  the pass is for this season. Below that the page says "For the next season,
+  which begins in …" above the prices, also when it stayed open in the
+  background over that moment. A pass paid ahead is named, only what can still
+  be bought is offered, and the next season began with the right passes.
+- **Pictures:** in 1.6.5 the Journal opened with empty tiles on Android 11 and
+  15, and "Skip 30 minutes" without its picture on 17. In 1.6.6 they were
+  there in the first screenshot of the open page. The Journal on Android 16
+  could not be compared: the tap missed in both builds. The pass opened with
+  its pictures on five; on 15 a launcher message covered it.
+- **Quick taps on an offer (#65):** quick taps no longer open Opening Night.
+- **5,000 random touches:** no game crash on any version.
+
+## 1.7
+- **Update:** a 1.6.6 town keeps its progress.
+- **Friends, gifts, visits, league, clans, chat:** work, also with double-size
+  text, on a small screen and in airplane mode.
+- **Safety (#67 to #72):** the age question comes before the room for everyone;
+  under 16 that room stays shut and the clan has phrases and stickers only;
+  report, block, delete the account and start anew work.
+- **4,000 to 5,000 random touches** in the chat and friends pages: the game
+  was still running on all six. One Android 14 emulator died in its first run
+  and passed the second.
+
+## Bugs found on the emulators, fixed and checked again on all six
+- **The keyboard hid the chat's text box** and its send button. #73
+- **An empty gap where the keyboard was** after leaving and coming back, seen
+  once on Android 17. #74
+- **Answers stood behind the open page:** "That message wasn't sent", "Friend
+  request sent" and others were never seen. #75
+
+## Seen, not the game's own code
+- **Crash soon after a cold start** in the emulator's graphics driver: again
+  on Android 7, and for the first time on Android 11 (1.6.5). Watch the crash
+  reports from real phones.
+
+## Top 5 suggestions
+1. **Remove the thin frame around the nightcaps.** On Android 11 to 17 a fine
+   line in the cap's colour runs around the hat, even across the face. The
+   picture is clean; it comes from the tint in `HelperPortrait`. Try a colour
+   matrix or tinted pictures. The keepers use the same portrait. Look at a
+   real phone too.
+2. **Say why a line was stopped.** "That message wasn't sent" leaves people
+   guessing. "No links or addresses here" helps without teaching tricks.
+3. **Tidy the invite steps.** The fourth stands alone under three; two by two
+   fits. "They: 2x for 12 h" breaks before the "h".
+4. **Make the practice clans add up.** The list says "12 of 30", and the
+   clan then shows 3 members. Testers will take it for a bug.
+5. **Shorten the practice note.** It takes two lines on every page; once, on
+   the Friends page, is enough.
+
+---
+
 # Playtest: Test build 1.6.4 (24 Dec 2026)
 
 **Verdict: good. The game did not crash or freeze in any run.**
