@@ -5,7 +5,6 @@ import 'package:dreamloom/config/goals.dart';
 import 'package:dreamloom/config/stations.dart';
 import 'package:dreamloom/config/venues.dart';
 import 'package:dreamloom/game/engine/engine.dart';
-import 'package:dreamloom/game/engine/step_up.dart';
 import 'package:dreamloom/game/model/game_state.dart';
 import 'package:flutter_test/flutter_test.dart';
 
