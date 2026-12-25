@@ -642,9 +642,12 @@ class _WaitChip extends ConsumerWidget {
       ),
       _ => (
         'Earn light to hire your first helper!',
-        UnlockRules.isOpen(g, 'loom_helper')
-            ? g.dreamlight / math.max(1, Economy.helperCostFor(g, 0))
-            : (next?.fraction ?? 0),
+        // Both earned and in hand: the bar never jumps back when the
+        // helper is there and the light went into upgrades (1.8).
+        math.min(
+          UnlockRules.isOpen(g, 'loom_helper') ? 1 : (next?.fraction ?? 0),
+          g.dreamlight / math.max(1, Economy.helperCostFor(g, 0)),
+        ),
         'portraits/portrait_wellkeeper_l1',
       ),
     };
