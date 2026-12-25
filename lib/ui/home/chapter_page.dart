@@ -43,15 +43,15 @@ class ChapterPage extends StatelessWidget {
           child: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
-              Row(
-                mainAxisAlignment: MainAxisAlignment.center,
+              Wrap(
+                alignment: WrapAlignment.center,
                 children: [
                   for (var i = 0; i < Goals.chapters.length; i++)
                     Icon(
                       i <= number
                           ? Icons.star_rounded
                           : Icons.star_border_rounded,
-                      size: 22,
+                      size: 20,
                       color: const Color(0xFFC79A4B),
                     ),
                 ],

@@ -22,7 +22,7 @@ void main() {
       tester,
     ) async {
       await tester.runAsync(loadFonts);
-      final app = AppHarness(save: playedFor(const Duration(hours: 60)));
+      final app = AppHarness(save: playedFor(const Duration(hours: 3)));
       app.clock.advance(const Duration(hours: 60));
       await app.pump(tester, width: w, height: h, textScale: text);
       app.c.dismissChest();

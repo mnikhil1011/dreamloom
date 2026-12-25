@@ -13,6 +13,9 @@ import '../../game/engine/sleepsea.dart';
 import '../../game/engine/dunes.dart';
 import '../../game/engine/stargarden.dart';
 import '../../game/model/game_state.dart';
+import '../../config/stations.dart';
+import '../islands/island_art.dart';
+import 'station_pictures.dart';
 import '../widgets/common.dart';
 import '../world/world_camera.dart';
 import 'home_controller.dart';
@@ -145,6 +148,101 @@ class _WelcomeShowHostState extends ConsumerState<WelcomeShowHost> {
   }
 }
 
+/// Everyone who worked meanwhile hops in, one after the other (1.8): the
+/// morning is about them, not about numbers.
+class HelperParade extends StatelessWidget {
+  const HelperParade({super.key, required this.game});
+
+  final GameState game;
+
+  static List<String> who(GameState g) => [
+    for (final id in StationId.values)
+      if (g.station(id).keeper) keeperPicture(id, g.station(id).keeperLevel),
+    for (final (i, l) in g.looms.indexed)
+      if (l.hasHelper) _folk[i % _folk.length],
+  ];
+
+  static const _folk = [
+    'folk/villager_mint_idle',
+    'folk/villager_pink_idle',
+    'folk/villager_lavender_idle',
+    'folk/villager_blue_idle',
+  ];
+
+  @override
+  Widget build(BuildContext context) {
+    final all = who(game);
+    if (all.isEmpty) return const SizedBox.shrink();
+    final still = MediaQuery.disableAnimationsOf(context);
+    return ExcludeSemantics(
+      child: LayoutBuilder(
+        builder: (context, box) {
+          final n = all.length.clamp(1, 8);
+          final w = (box.maxWidth / n).clamp(0.0, 46.0);
+          return Row(
+            key: const Key('welcome-parade'),
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [
+              for (var i = 0; i < n; i++)
+                TweenAnimationBuilder<double>(
+                  tween: Tween(begin: still ? 1 : 0, end: 1),
+                  duration: Duration(milliseconds: still ? 0 : 500 + 160 * i),
+                  builder: (context, t, child) {
+                    // Each waits for their turn, then hops in.
+                    final own = still
+                        ? 1.0
+                        : ((t * (500 + 160 * i) - 160 * i) / 500).clamp(
+                            0.0,
+                            1.0,
+                          );
+                    return Transform.translate(
+                      offset: Offset(0, -26 * math.sin(own * math.pi)),
+                      child: Opacity(opacity: own, child: child),
+                    );
+                  },
+                  child: SizedBox(
+                    width: w,
+                    height: 52,
+                    child: IslandPic(all[i], height: 48),
+                  ),
+                ),
+            ],
+          );
+        },
+      ),
+    );
+  }
+}
+
+/// A number that counts up from nothing, for good news.
+class CountUp extends StatelessWidget {
+  const CountUp(
+    this.value, {
+    super.key,
+    required this.format,
+    required this.style,
+  });
+
+  final double value;
+  final String Function(double) format;
+  final TextStyle style;
+
+  @override
+  Widget build(BuildContext context) {
+    final still = MediaQuery.disableAnimationsOf(context);
+    return TweenAnimationBuilder<double>(
+      tween: Tween(begin: still ? 1 : 0, end: 1),
+      duration: Duration(milliseconds: still ? 0 : 1500),
+      curve: Curves.easeOutCubic,
+      builder: (context, t, _) => Semantics(
+        label: format(value),
+        excludeSemantics: true,
+        child: Txt(format(t >= 1 ? value : value * t), style: style),
+      ),
+    );
+  }
+}
+
 /// The card: how long, how much, and Collect / Collect x2.
 class WelcomeBackCard extends ConsumerStatefulWidget {
   const WelcomeBackCard({super.key, required this.report});
@@ -238,9 +336,26 @@ class _WelcomeBackCardState extends ConsumerState<WelcomeBackCard> {
                     child: Column(
                       mainAxisSize: MainAxisSize.min,
                       children: [
-                        Txt('Welcome back!', style: baloo(24, weight: 800)),
+                        // Clear of the X, on one line at any text size.
+                        Padding(
+                          padding: const EdgeInsets.symmetric(horizontal: 34),
+                          child: FittedBox(
+                            fit: BoxFit.scaleDown,
+                            child: Txt(
+                              report.awaySeconds >= 4 * 3600 &&
+                                      c.now.hour >= 4 &&
+                                      c.now.hour < 12
+                                  ? 'Good morning!'
+                                  : 'Welcome back!',
+                              style: baloo(24, weight: 800),
+                            ),
+                          ),
+                        ),
+                        HelperParade(game: g),
                         Txt(
-                          tr('You were away for {0}.', [formatDuration(away)]),
+                          tr('Made while you were away for {0}', [
+                            formatDuration(away),
+                          ]),
                           textAlign: TextAlign.center,
                           style: baloo(14, color: Palette.textDim),
                         ),
@@ -251,8 +366,9 @@ class _WelcomeBackCardState extends ConsumerState<WelcomeBackCard> {
                             const GameIcon('cur_dreamlight', size: 34),
                             const SizedBox(width: 6),
                             Flexible(
-                              child: Txt(
-                                Economy.format(report.earned, g),
+                              child: CountUp(
+                                report.earned,
+                                format: (v) => Economy.format(v, g),
                                 key: const Key('welcome-amount'),
                                 style: baloo(
                                   30,
@@ -264,13 +380,14 @@ class _WelcomeBackCardState extends ConsumerState<WelcomeBackCard> {
                           ],
                         ),
                         const SizedBox(height: 6),
-                        SoftBar(
-                          key: const Key('welcome-cap'),
-                          value: report.awaySeconds <= 0
-                              ? 1
-                              : report.creditedSeconds / report.awaySeconds,
-                          height: 10,
-                        ),
+                        if (capped)
+                          SoftBar(
+                            key: const Key('welcome-cap'),
+                            value: report.awaySeconds <= 0
+                                ? 1
+                                : report.creditedSeconds / report.awaySeconds,
+                            height: 10,
+                          ),
                         const SizedBox(height: 4),
                         Txt(
                           capped

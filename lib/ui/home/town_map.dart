@@ -769,7 +769,6 @@ class TownScene {
     List<_Want> out,
     List<_WalkerWant> walkers,
   ) {
-    _rates = Engine.stationRates(g, now);
     final wellLevel = StationRules.level(g, StationId.well);
     final village = g.townDef.twist == TownTwist.hearth;
     final wellLook = TownMap.tierLook(
@@ -1288,10 +1287,6 @@ class TownScene {
 
   // ------------------------------------------------------------ station fx
 
-  late StationRates _rates;
-
-  static String _perSecond(double v) => '${formatRate(v)}/s';
-
   /// Someone who could work here (1.8): a dreaming shape of them stands
   /// where they would work, and wakes when the money is there.
   void _toHire(GameState g, List<_Want> out) {
@@ -1370,7 +1365,7 @@ class TownScene {
           w.keeper && StationRules.canUseSkill(g, StationId.well, now)
       ..icon = Icons.water_drop_rounded.codePoint
       ..makes = Goods.moon
-      ..rate = w.keeper ? _perSecond(_rates.well) : null
+      ..rate = null
       // Hiring counts too: Luma's hire step points at this arrow.
       ..offer(
         StationRules.canBuyLevel(g, StationId.well) ||
@@ -1399,9 +1394,7 @@ class TownScene {
       ..from = TownMap.well
       ..icon = Icons.autorenew_rounded.codePoint
       ..makes = Goods.dream
-      ..rate = l.hasHelper && i < _rates.looms.length
-          ? _perSecond(_rates.looms[i])
-          : null
+      ..rate = null
       ..offer(Engine.canBuy(g, i, BuyMode.x1) || Engine.canHire(g, i));
     if (!l.hasHelper && !l.running && l.queued == 0) {
       if (g.well.stock > 0) {
@@ -1431,7 +1424,7 @@ class TownScene {
       ..keeper = p.keeper
       ..icon = Icons.mail_rounded.codePoint
       ..makes = Goods.letter
-      ..rate = p.keeper ? _perSecond(_rates.post) : null
+      ..rate = null
       ..offer(
         StationRules.canBuyLevel(g, StationId.post) ||
             StationRules.canHireKeeper(g, StationId.post) ||

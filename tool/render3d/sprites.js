@@ -163,4 +163,9 @@ for (const s of require('./specs13.js').SPRITES) add({ palette: V, ...s });
 for (const s of require('./specs16.js').SPRITES) add({ palette: V, ...s });
 for (const s of require('./specs18.js').SPRITES) add({ palette: V, ...s });
 
+// Long moon shadows fall to the right: room for them (1.8), or they end in
+// a straight edge on the ground.
+const WIDE = /^(venues|edge|harbour)\/(theater|bakery|bandstand|clock|watchtower|harbour_lighthouse)|^loomworks\/machine_bottler|^props\/mist_sign|^boulevard\/lamp_post/;
+for (const s of SPRITES) if (WIDE.test(`${s.dir}/${s.name}`)) s.canvas = [Math.round(s.canvas[0] * (s.name === 'clock_3_on' ? 2.4 : 1.8)), Math.round(s.canvas[1] * 1.15)];
+
 module.exports = { SPRITES, PPU, STYLE, fixedRoof };

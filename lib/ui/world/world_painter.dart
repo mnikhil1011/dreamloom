@@ -21,14 +21,91 @@ abstract final class StationFxLayout {
   static Offset bubble(Rect r, Offset at) =>
       Offset(at.dx, r.top + r.height * 0.18 - 14);
 
-  static Offset badge(Rect r) =>
-      Offset(r.right - r.width * 0.18, r.top + r.height * 0.32);
+  /// Half the building's width: its left side, as the moon shadow makes
+  /// the picture wider on the right.
+  static double half(Rect r, Offset at) =>
+      math.max(r.width * 0.2, math.min(at.dx - r.left, r.width / 2));
+
+  static Offset badge(Rect r, Offset at) =>
+      Offset(at.dx + half(r, at) * 0.86, r.top + r.height * 0.32);
 
   /// Taps this close to the badge's centre hit it (a 48 dp target).
   static const double badgeHitRadius = 24;
 
   /// Taps this close to the bubble's centre count as a tap on the station.
   static const double bubbleHitRadius = 24;
+}
+
+/// A soft patch of colour on the meadow.
+class _Patch {
+  _Patch(this.at, this.radius, Color color)
+    : paint = Paint()
+        ..shader = ui.Gradient.radial(
+          Offset.zero,
+          1,
+          [
+            color,
+            color.withValues(alpha: color.a * 0.55),
+            color.withValues(alpha: 0),
+          ],
+          const [0, 0.55, 1],
+        );
+
+  final WorldPoint at;
+  final double radius;
+  final Paint paint;
+}
+
+/// What grows on the meadow: the same on every phone.
+abstract final class _MeadowLife {
+  static final List<_Patch> patches = () {
+    final r = math.Random(18);
+    const colors = [
+      Color(0x8C3E9C8C), // moss
+      Color(0x7A7466C8), // lavender
+      Color(0x736FB4DE), // moonlight
+      Color(0x802C5C8C), // shade
+      Color(0x6652B59A), // moss in the light
+    ];
+    return [
+      for (var i = 0; i < 90; i++)
+        () {
+          final a = r.nextDouble() * math.pi * 2;
+          final d = math.sqrt(r.nextDouble()) * 21;
+          return _Patch(
+            WorldPoint(math.cos(a) * d, math.sin(a) * d),
+            1.3 + r.nextDouble() * 2.4,
+            colors[i % colors.length],
+          );
+        }(),
+    ];
+  }();
+
+  static const sizes = [0.12, 0.1, 0.1, 0.07];
+  static const colors = [
+    Color(0xD9E9E4FF),
+    Color(0xD9E3B4F0),
+    Color(0xCCFFE6A0),
+    Color(0x8C7FD6BE),
+  ];
+  static final flowerPaint = Paint()..strokeCap = StrokeCap.round;
+
+  /// Little clumps, by colour, in flattened ground units.
+  static final List<List<Offset>> flowers = () {
+    final r = math.Random(81);
+    final out = [for (final _ in colors) <Offset>[]];
+    for (var i = 0; i < 260; i++) {
+      final a = r.nextDouble() * math.pi * 2;
+      final d = 2.6 + math.sqrt(r.nextDouble()) * 18;
+      final c = Offset(math.cos(a) * d, math.sin(a) * d);
+      final kind = i % 3;
+      for (var k = 0; k < 7; k++) {
+        final o = Offset(r.nextDouble() - 0.5, r.nextDouble() - 0.5) * 0.9;
+        out[k < 3 ? 3 : kind].add(c + o);
+      }
+    }
+    return out;
+  }();
 }
 
 /// The colour locked districts are drawn in under the mist.
@@ -533,7 +610,7 @@ class WorldPainter extends CustomPainter {
         _paintScaffold(canvas, r, at, time - up);
       }
       if (fx.working) _paintWork(canvas, ws, fx, at, r);
-      final rx = math.max(18.0, r.width * 0.34);
+      final rx = math.max(18.0, StationFxLayout.half(r, at) * 0.8);
       final base = Rect.fromCenter(center: at, width: rx * 2, height: rx * 0.9);
       if (fx.working && !fx.keeper && fx.progress > 0) {
         canvas.drawOval(
@@ -576,9 +653,9 @@ class WorldPainter extends CustomPainter {
         _paintSign(canvas, fx, top);
       }
       if (fx.queued > 0) _paintPips(canvas, fx, top);
-      if (fx.badge) _paintBadge(canvas, fx, StationFxLayout.badge(r));
+      if (fx.badge) _paintBadge(canvas, fx, StationFxLayout.badge(r, at));
       if (fx.best && fx.badge) {
-        _paintHand(canvas, StationFxLayout.badge(r) + const Offset(6, 12));
+        _paintHand(canvas, StationFxLayout.badge(r, at) + const Offset(6, 12));
       } else if (fx.point) {
         _paintHand(canvas, Offset(at.dx + 8, r.center.dy + 10));
       }
@@ -1026,8 +1103,46 @@ class WorldPainter extends CustomPainter {
           const [0, 0.35, 0.75, 0.97, 1],
         ),
     );
+    _paintMeadowLife(canvas);
     canvas.restore();
   }
+
+  /// The meadow is not one flat blue (1.8): soft patches of moss, lavender
+  /// and moonlight, and wildflowers between them. All in ground space, so
+  /// it lies flat; nothing here is allocated per frame.
+  void _paintMeadowLife(Canvas canvas) {
+    final view = canvas.getLocalClipBounds();
+    final ppu = camera.ppu;
+    for (final p in _MeadowLife.patches) {
+      final c = _flat(p.at) * ppu;
+      final r = p.radius * ppu;
+      if (!view.overlaps(Rect.fromCircle(center: c, radius: r))) continue;
+      canvas.save();
+      canvas.translate(c.dx, c.dy);
+      canvas.scale(r);
+      canvas.drawCircle(Offset.zero, 1, p.paint);
+      canvas.restore();
+    }
+    for (final (i, points) in _MeadowLife.flowers.indexed) {
+      final shown = <Offset>[];
+      for (final p in points) {
+        final at = p * ppu;
+        if (view.contains(at)) shown.add(at);
+      }
+      if (shown.isEmpty) continue;
+      canvas.drawPoints(
+        ui.PointMode.points,
+        shown,
+        _MeadowLife.flowerPaint
+          ..strokeWidth = ppu * _MeadowLife.sizes[i]
+          ..color = _MeadowLife.colors[i],
+      );
+    }
+  }
+
+  /// A ground point one unit big, before the picture is flattened.
+  static Offset _flat(WorldPoint p) =>
+      Offset((p.x - p.z) * math.sqrt1_2, (p.x + p.z) * math.sqrt1_2);
 
   void _paintFireflies(Canvas canvas, _Batch batch) {
     final dot = GlowDot.shared;

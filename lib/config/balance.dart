@@ -246,7 +246,7 @@ abstract final class Balance {
       color: 0xFFA8E6A1,
       icon: 'loom_adventure',
       helperName: 'Rook',
-      helperFactor: 20,
+      helperFactor: 5,
     ),
     LoomDef(
       id: 'music',
@@ -258,7 +258,7 @@ abstract final class Balance {
       color: 0xFFD3B5FF,
       icon: 'loom_music',
       helperName: 'Lyra',
-      helperFactor: 30,
+      helperFactor: 4,
     ),
     LoomDef(
       id: 'space',
@@ -270,19 +270,19 @@ abstract final class Balance {
       color: 0xFFA99BFF,
       icon: 'loom_space',
       helperName: 'Nova',
-      helperFactor: 40,
+      helperFactor: 4,
     ),
     LoomDef(
       id: 'time',
       name: 'Time-travel dreams',
-      baseCost: 180e6,
+      baseCost: 160e6,
       output: 75e6,
       cycleSeconds: 600,
       growth: 1.09,
       color: 0xFFFFD27A,
       icon: 'loom_time',
       helperName: 'Tock',
-      helperFactor: 50,
+      helperFactor: 5,
     ),
   ];
 

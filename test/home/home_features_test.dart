@@ -1,3 +1,4 @@
+import 'package:dreamloom/config/goals.dart';
 import 'package:dreamloom/app/game_controller.dart';
 import 'package:dreamloom/config/stations.dart';
 import 'package:dreamloom/game/engine/engine.dart';
@@ -65,6 +66,9 @@ Rect? _hole(WidgetTester tester) {
 Offset _onScreen(WidgetTester tester, AppHarness h, String id) =>
     tester.getTopLeft(find.byKey(const Key('world-home'))) +
     h.world.screenOf(id)!;
+
+/// A mission to save up for, so nothing is there to do right now.
+final _saving = Goals.chain.indexWhere((d) => d.text == 'Build the last loom');
 
 void main() {
   test('sprite quality follows the phone', () {
@@ -160,6 +164,8 @@ void main() {
     final g = quietGame(dreamlight: 10).copyWith(
       seenLessons: {for (final l in Lessons.all) l.id}..remove('works'),
       unlocked: {...quietGame().unlocked, 'works'},
+      // A mission to save up for: nothing to do right now.
+      venues: quietGame().venues.copyWith(goal: _saving),
     );
     final h = AppHarness(save: g);
     await h.pump(tester);

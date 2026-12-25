@@ -318,7 +318,7 @@ abstract final class GoalRules {
     return GoalView(
       d,
       i,
-      _isEndless(i) ? math.max(0, count - s.venues.mark) : count,
+      _isEndless(i) || d.fresh ? math.max(0, count - s.venues.mark) : count,
       d.amount,
     );
   }
@@ -352,7 +352,9 @@ abstract final class GoalRules {
     s,
     s.venues.copyWith(
       goal: i,
-      mark: _isEndless(i) ? _count(s, defOf(i), endless: true) : 0,
+      mark: _isEndless(i) || defOf(i).fresh
+          ? _count(s, defOf(i), endless: _isEndless(i))
+          : 0,
     ),
   );
 
@@ -397,6 +399,27 @@ abstract final class GoalRules {
       _ => null,
     };
   }
+
+  /// How long until the next step can be paid for with what the helpers
+  /// make by themselves; null when it is not a matter of waiting.
+  static double? waitSeconds(GameState s, DateTime now) {
+    final g = current(s);
+    if (g == null || g.done) return null;
+    final price = cost(s);
+    final left = price != null
+        ? price - s.dreamlight
+        : g.def.kind == GoalKind.unlock &&
+              Unlocks.byId[g.def.id]!.need == UnlockNeed.earned
+        ? g.need - g.have
+        : null;
+    if (left == null) return null;
+    if (left <= 0) return 0;
+    final rate = Engine.stationRates(s, now, automatedOnly: true).income;
+    return rate <= 0 ? null : left / rate;
+  }
+
+  /// A wait this long is a good moment to put the phone down (1.8).
+  static const double restSeconds = 300;
 
   /// Whether the next step can be taken right now.
   static bool canAct(GameState s) {

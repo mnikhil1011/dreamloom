@@ -79,6 +79,15 @@ class GoalCard extends ConsumerWidget {
         ? '${Economy.format(g.dreamlight.clamp(0, price).toDouble(), g)}/'
               '${Economy.format(price, g)}'
         : null;
+    // A wait says how long, not two big numbers (1.8).
+    final wait = done || many ? null : GoalRules.waitSeconds(g, c.now);
+    final soon = wait != null && wait >= 60 && wait < 24 * 3600
+        ? tr('in {0}', [
+            wait < 3600
+                ? tr('{0} min', [(wait / 60).ceil()])
+                : tr('{0} h', [(wait / 3600).ceil()]),
+          ])
+        : count;
     void take() {
       final overlay = Navigator.of(context, rootNavigator: true).context;
       final box = context.findRenderObject()! as RenderBox;
@@ -120,7 +129,7 @@ class GoalCard extends ConsumerWidget {
           [
             tr('Mission: {0}', [tr(goal.def.text)]),
             if (done) tr('Done! Tap to collect'),
-            ?count,
+            ?soon,
             if (goal.gift) tr('Reward: {0} dreamlight', [reward]),
           ].join(', '),
         ),
@@ -191,20 +200,21 @@ class GoalCard extends ConsumerWidget {
                           color: done ? const Color(0xFF5C4520) : Palette.text,
                         ),
                       ),
-                      if (!done && (count != null || goal.fraction > 0)) ...[
+                      if (!done && (soon != null || goal.fraction > 0)) ...[
                         const SizedBox(height: 4),
                         Row(
                           children: [
                             Expanded(
                               child: SoftBar(value: fraction, height: 8),
                             ),
-                            if (count != null) ...[
+                            if (soon != null) ...[
                               const SizedBox(width: 6),
                               Flexible(
                                 child: FittedBox(
                                   fit: BoxFit.scaleDown,
                                   child: Txt(
-                                    count,
+                                    soon,
+                                    key: const Key('goal-count'),
                                     style: baloo(14, weight: 700),
                                   ),
                                 ),

@@ -935,4 +935,11 @@ Nikhil's wish: a zero-brain game, always something to do, with missions, places 
 - **One word for everyone who works: helper.** "Keeper" stays only in job names (Well-keeper, Stallkeeper).
 - **A worker tapped directly is cheered on**, even with Luma or a star beside them; only a map moment goes first.
 - **Luma stops the game only for new places**, with one sentence. Fourteen of her 28 lessons (upgrades, carriers, skills, lanterns, requests, research, cards, stars...) no longer come up: the town shows those things. All can be read in full under "Ask Luma".
-- **The last loom costs 180M** (was 230M): between minute 24 and 30 there was nothing but saving.
+- **The last loom costs 160M** (was 230M): between minute 24 and 30 there was nothing but saving.
+- **Every wait is short, all the first night** (QA's zero-brain player waited 4 to 8 minutes, then 20): 28 more missions in 13 chapters, cheaper loom helpers, and a third of a mission's price as a head start. `follow_the_hand_test` plays someone who only does the mission and what the hand points at: never over 230 s up to the clock tower, never over six minutes to Nightmare Edge.
+- **No mission waits on a show**: with the 20-minute opera on, "put on two shows" stopped everything. Cheering can always be done.
+- **A wait says "in 3 min"**, not two big numbers. When it is five minutes or more, the game says once per visit that all is cosy and to rest well. Never a nudge to come back.
+- **Coming back is about the helpers**: they hop in one by one, one number counts up. A limit is only mentioned when it was reached.
+- **No rates over the buildings**: a picture of what each makes is enough; the number is on its card.
+- **The meadow has colour**: patches of moss, lavender and moonlight, wildflowers. Pictures are wide enough for their shadows; arrows and rings follow the building, not its shadow.
+- **A red badge over nine is a dot**: "78" reads as a chore.

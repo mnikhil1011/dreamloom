@@ -92,6 +92,22 @@ void main() {
     }
   });
 
+  test('and it never leaves you waiting long, up to the clock tower', () {
+    final done = followTheHand(minutes: 62);
+    var tower = false;
+    for (var i = 1; i < done.length; i++) {
+      final (t, what) = done[i];
+      // Under four minutes up to the clock tower, then never over six.
+      expect(
+        t - done[i - 1].$1,
+        lessThanOrEqualTo(tower ? 360 : 230),
+        reason: what,
+      );
+      if (what == 'Raise the Clock Tower') tower = true;
+    }
+    expect([for (final d in done) d.$2], contains('Hire the Warden'));
+  });
+
   test('the hand rests when the mission is seconds away', () {
     final now = DateTime(2026, 1, 5, 20);
     var g = Engine.skipTutorial(

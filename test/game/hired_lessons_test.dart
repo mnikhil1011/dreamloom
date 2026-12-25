@@ -2,7 +2,6 @@
 // now!") the screen dimmed again for "Helpers spin a loom on their own".
 import 'package:dreamloom/config/stations.dart';
 import 'package:dreamloom/game/engine/engine.dart';
-import 'package:dreamloom/game/engine/lessons.dart';
 import 'package:dreamloom/game/model/game_state.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -34,13 +33,13 @@ void main() {
 
   test('nobody is explained once they work here', () {
     var g = game();
-    expect(due(g), ['well_keeper', 'loom_helper', 'postmaster']);
+    expect(due(g), ['well_keeper', 'loom_helper']);
     g = g.withStation(StationId.well, g.well.copyWith(keeper: true));
-    expect(due(g), ['loom_helper', 'postmaster']);
+    expect(due(g), ['loom_helper']);
     g = g.copyWith(
       looms: [g.looms[0].copyWith(hasHelper: true), ...g.looms.skip(1)],
     );
-    expect(due(g), ['postmaster']);
+    expect(due(g), isEmpty);
     g = g.withStation(StationId.post, g.post.copyWith(keeper: true));
     expect(due(g), isEmpty);
     expect(Engine.lessonDue(g, now), isNull);

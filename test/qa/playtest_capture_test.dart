@@ -102,6 +102,10 @@ void main() {
         final tier = Tiers.of(g.looms[n].level);
         if (tier > 1) mark('loom $n, look $tier', g);
       }
+      // Missions of the story, each with its reward (1.8).
+      for (var n = 0; n < g.venues.goal && n < Goals.chain.length; n++) {
+        mark('mission: ${Goals.chain[n].text}', g);
+      }
       // Places on Dream Street and chapters of the story (1.8).
       for (final e in g.venues.venues.entries) {
         if (e.value.level > 0) mark('built ${e.key}', g);

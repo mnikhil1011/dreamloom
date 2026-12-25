@@ -1,3 +1,5 @@
+import 'package:dreamloom/config/goals.dart';
+
 // The 1.4 changes from the owner's feedback: a tap does the station's
 // job (the card opens from its badge or a long press, in three sizes),
 // queued taps and ready bubbles, edge arrows, closable chips, the
@@ -41,6 +43,9 @@ GameState _early({double dreamlight = 0}) {
     looms: [for (final l in g.looms) l.copyWith(hasHelper: false)],
   );
 }
+
+/// A mission to save up for, so nothing is there to do right now.
+final _saving = Goals.chain.indexWhere((d) => d.kind == GoalKind.dawn);
 
 void main() {
   group('M1: a tap does the job, the card opens on purpose', () {
@@ -456,6 +461,7 @@ void main() {
       final played = playedFor(const Duration(minutes: 15), end: away);
       final g = played.copyWith(
         seenLessons: {...played.seenLessons}..remove('works'),
+        venues: played.venues.copyWith(goal: _saving),
       );
       final h = AppHarness(save: g, asIs: true);
       await h.pump(tester);

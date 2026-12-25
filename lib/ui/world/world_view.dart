@@ -108,7 +108,7 @@ WorldHit hitTestWorld({
     final at = camera.toScreen(ws.pos);
     final r = f.screenRect(at, s);
     if (fx.badge &&
-        (p - StationFxLayout.badge(r)).distance <=
+        (p - StationFxLayout.badge(r, at)).distance <=
             StationFxLayout.badgeHitRadius) {
       return BadgeHit(ws, camera.toWorld(p), p);
     }

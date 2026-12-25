@@ -143,7 +143,8 @@ class RewardChips extends StatelessWidget {
   }
 }
 
-/// A round badge with a number, or a dot when [count] is null.
+/// A round badge with a number, or a dot when [count] is null or over
+/// nine: "78" in red is a chore, not a gift (1.8).
 class CountBadge extends StatelessWidget {
   const CountBadge({super.key, required this.child, this.count, this.show});
 
@@ -157,8 +158,8 @@ class CountBadge extends StatelessWidget {
     return Badge(
       isLabelVisible: visible,
       backgroundColor: Palette.danger,
-      smallSize: 9,
-      label: count == null || count == 0 ? null : Txt('$count'),
+      smallSize: 12,
+      label: count == null || count == 0 || count! > 9 ? null : Txt('$count'),
       child: child,
     );
   }

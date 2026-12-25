@@ -135,7 +135,7 @@ abstract final class Venues {
   static const bandstand = VenueDef(
     id: 'bandstand',
     name: 'Lullaby Bandstand',
-    cost: 120000,
+    cost: 85000,
     growth: 6,
     line: 'Its music helps the whole town, always.',
     kind: VenueKind.music,
@@ -145,7 +145,7 @@ abstract final class Venues {
   static const clock = VenueDef(
     id: 'clock',
     name: 'Moon Clock Tower',
-    cost: 3e7,
+    cost: 2e7,
     growth: 6,
     line: 'It wakes the helpers on time. More light while you are away!',
     kind: VenueKind.away,

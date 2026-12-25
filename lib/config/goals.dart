@@ -55,6 +55,7 @@ class GoalDef {
     this.id,
     this.amount = 1,
     this.stars = 0,
+    this.fresh = false,
   });
 
   final GoalKind kind;
@@ -70,6 +71,9 @@ class GoalDef {
 
   /// Stars on top of the dreamlight.
   final int stars;
+
+  /// Counted from when the mission comes, not from the first ever.
+  final bool fresh;
 }
 
 /// A chapter of the first nights: a handful of missions. The last one
@@ -133,11 +137,47 @@ abstract final class Goals {
       picture: 'folk/villager_mint_idle',
     ),
     ChapterDef(
-      4,
+      6,
+      title: 'Buns and slippers',
+      line: 'Even the moon stops by for a bun. The merchants smell it too.',
+      picture: 'venues/bakery_1_on',
+    ),
+    ChapterDef(
+      5,
+      title: 'Market day',
+      line: 'Dreams in every colour, sold by lantern light.',
+      picture: 'market/market_stall_2',
+    ),
+    ChapterDef(
+      5,
       title: 'Lights over the roofs',
       line: 'The old clock tower stirs. Its moon wants to shine again.',
       picture: 'venues/clock_1_on',
       venue: 'clock',
+    ),
+    ChapterDef(
+      6,
+      title: 'Closer to the stars',
+      line: 'From the hill you can see every sleeping window glow.',
+      picture: 'hill/observatory_open',
+    ),
+    ChapterDef(
+      6,
+      title: 'Eight looms humming',
+      line: 'Eight looms, one lullaby. The town has never dreamed so well.',
+      picture: 'showpieces/loom_workshop_t2',
+    ),
+    ChapterDef(
+      7,
+      title: 'Brave little lanterns',
+      line: 'Every window has a lantern now. The dark does not mind.',
+      picture: 'venues/theater_1_show0',
+    ),
+    ChapterDef(
+      7,
+      title: 'The edge of the night',
+      line: 'The nightmares are only shy. One of them waves.',
+      picture: 'edge/watchtower_2',
     ),
     ChapterDef(
       5,
@@ -264,14 +304,36 @@ abstract final class Goals {
       'Hire the Night Usher',
       station: StationId.boulevard,
     ),
-    GoalDef(GoalKind.loom, 'Build a sixth loom', index: 5),
+    GoalDef(GoalKind.loom, 'Grow the fourth loom', index: 3, amount: 10),
+    GoalDef(GoalKind.cheer, 'Cheer on your helpers', amount: 10, fresh: true),
+    GoalDef(GoalKind.venue, 'Make the bakery bigger', id: 'bakery', amount: 2),
+    GoalDef(GoalKind.loom, 'Grow the fifth loom', index: 4, amount: 5),
+    GoalDef(GoalKind.helper, 'Hire a helper for loom five', index: 4),
     GoalDef(GoalKind.loom, 'Grow the third loom', index: 2, amount: 25),
+    GoalDef(GoalKind.loom, 'Build a sixth loom', index: 5),
     GoalDef(
       GoalKind.unlock,
       'Earn light for Market Square',
       id: 'market',
       stars: 5,
     ),
+    GoalDef(GoalKind.keeper, 'Hire the Stallkeeper', station: StationId.market),
+    GoalDef(
+      GoalKind.venue,
+      'Make the bandstand bigger',
+      id: 'bandstand',
+      amount: 2,
+    ),
+    GoalDef(GoalKind.loom, 'Grow the fourth loom more', index: 3, amount: 25),
+    GoalDef(GoalKind.helper, 'Hire a helper for loom six', index: 5),
+    GoalDef(
+      GoalKind.station,
+      'Make the Post zoom',
+      station: StationId.post,
+      amount: 35,
+    ),
+    GoalDef(GoalKind.loom, 'Grow the sixth loom', index: 5, amount: 4),
+    GoalDef(GoalKind.drops, 'Catch five little stars', amount: 5, fresh: true),
     GoalDef(GoalKind.loom, 'Build a seventh loom', index: 6),
     GoalDef(
       GoalKind.venue,
@@ -285,12 +347,98 @@ abstract final class Goals {
       id: 'library',
       stars: 5,
     ),
+    GoalDef(GoalKind.keeper, 'Hire the Astronomer', station: StationId.library),
+    GoalDef(
+      GoalKind.station,
+      'Make the well a wonder',
+      station: StationId.well,
+      amount: 40,
+    ),
+    GoalDef(GoalKind.loom, 'Grow the fifth loom more', index: 4, amount: 15),
+    GoalDef(GoalKind.helper, 'Hire a helper for loom seven', index: 6),
+    GoalDef(GoalKind.venue, 'Make the theater grand', id: 'theater', amount: 6),
+    GoalDef(GoalKind.loom, 'Grow the seventh loom', index: 6, amount: 3),
+    GoalDef(GoalKind.loom, 'Grow the sixth loom more', index: 5, amount: 10),
+    GoalDef(GoalKind.cheer, 'Cheer everyone on', amount: 20, fresh: true),
     GoalDef(GoalKind.loom, 'Build the last loom', index: 7),
     GoalDef(
       GoalKind.venue,
       'Raise the Clock Tower',
       id: 'clock',
+      amount: 2,
+      stars: 5,
+    ),
+    GoalDef(
+      GoalKind.venue,
+      'Make the fountain bigger',
+      id: 'fountain',
       amount: 3,
+    ),
+    GoalDef(GoalKind.drops, 'Catch ten little stars', amount: 10, fresh: true),
+    GoalDef(GoalKind.loom, 'Grow the seventh loom more', index: 6, amount: 10),
+    GoalDef(
+      GoalKind.loom,
+      'Grow the sixth loom to a tower',
+      index: 5,
+      amount: 25,
+    ),
+    GoalDef(GoalKind.loom, 'Grow the last loom', index: 7, amount: 3),
+    GoalDef(GoalKind.helper, 'Hire a helper for the last loom', index: 7),
+    GoalDef(GoalKind.venue, 'Make the bakery grand', id: 'bakery', amount: 3),
+    GoalDef(GoalKind.loom, 'Grow the last loom more', index: 7, amount: 10),
+    GoalDef(
+      GoalKind.station,
+      'Make the Post a wonder',
+      station: StationId.post,
+      amount: 60,
+    ),
+    GoalDef(
+      GoalKind.venue,
+      'Give the theater a new look',
+      id: 'theater',
+      amount: 9,
+    ),
+    GoalDef(
+      GoalKind.venue,
+      'Make the bandstand grand',
+      id: 'bandstand',
+      amount: 3,
+    ),
+    GoalDef(
+      GoalKind.loom,
+      'Grow the seventh loom to a tower',
+      index: 6,
+      amount: 25,
+    ),
+    GoalDef(
+      GoalKind.unlock,
+      'Earn light for Nightmare Edge',
+      id: 'edge',
+      stars: 5,
+    ),
+    GoalDef(GoalKind.keeper, 'Hire the Warden', station: StationId.edge),
+    GoalDef(
+      GoalKind.venue,
+      'Make the fountain sparkle',
+      id: 'fountain',
+      amount: 6,
+    ),
+    GoalDef(
+      GoalKind.venue,
+      'Make the clock tower shine',
+      id: 'clock',
+      amount: 3,
+    ),
+    GoalDef(
+      GoalKind.loom,
+      'Grow the last loom even more',
+      index: 7,
+      amount: 15,
+    ),
+    GoalDef(
+      GoalKind.unlock,
+      'Earn light for the Moon Gate',
+      id: 'gate',
       stars: 5,
     ),
     GoalDef(GoalKind.dawn, 'Greet your first Dawn', stars: 10),
@@ -320,8 +468,8 @@ abstract final class Goals {
   /// After the chain: these, one after the other, for ever. Counted from
   /// when each begins.
   static const endless = <GoalDef>[
-    GoalDef(GoalKind.shows, 'Put on shows', amount: 3, stars: 1),
-    GoalDef(GoalKind.cheer, 'Cheer on your workers', amount: 25, stars: 1),
+    GoalDef(GoalKind.shows, 'Put on shows', amount: 2, stars: 1),
+    GoalDef(GoalKind.cheer, 'Cheer on your helpers', amount: 25, stars: 1),
     GoalDef(GoalKind.drops, 'Catch the little stars', amount: 20, stars: 1),
     GoalDef(
       GoalKind.station,
@@ -333,8 +481,8 @@ abstract final class Goals {
 
   /// A mission pays this many seconds of the town's income, or more.
   /// The share of the next mission's price a story reward pays at least:
-  /// plenty while the town is small, a nudge from the fifth chapter on.
-  static double headStart(int i) => chapterOf(i) < 4 ? 0.4 : 0.1;
+  /// plenty while the town is small, less from the fifth chapter on.
+  static double headStart(int i) => chapterOf(i) < 4 ? 0.4 : 0.25;
 
   static const double paySeconds = 30;
 

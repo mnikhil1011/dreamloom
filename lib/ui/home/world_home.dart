@@ -32,6 +32,7 @@ import '../../config/minigames.dart';
 import '../companions/active_companion_overlay.dart';
 import '../guide/luma_bubble.dart';
 import 'ask_luma.dart';
+import 'calm.dart';
 import 'home_controller.dart';
 import 'minigame_entry.dart';
 import 'resources.dart';
@@ -110,7 +111,7 @@ class WorldHomeState extends ConsumerState<WorldHome>
   void _expire() {
     _pops.removeWhere((p) => _now - p.born > (p.big ? 2.2 : 1.4));
     final b = _banner;
-    if (b != null && _now - b.$3 >= 3.2) _banner = null;
+    if (b != null && _now - b.$3 >= _bannerLife(b.$1)) _banner = null;
   }
 
   /// Runs the effects: animated, or with reduced motion held still and
@@ -133,6 +134,34 @@ class WorldHomeState extends ConsumerState<WorldHome>
 
   Map<String, int> _levels = {};
   (String, String, double)? _banner;
+
+  static double _bannerLife(String id) => id == 'rest-well' ? 6 : 3.2;
+
+  /// Said once a visit: the next thing is a while away, so it is a good
+  /// moment to put the phone down (1.8). Never a nudge to come back.
+  bool _saidRest = false;
+  DateTime? _here;
+
+  void _restWell(GameState g) {
+    if (_saidRest || _banner != null || !Calm.numbers(g)) return;
+    final c = ref.read(gameProvider.notifier);
+    _here ??= c.now;
+    if (c.now.difference(_here!) < const Duration(minutes: 3)) return;
+    final wait = GoalRules.waitSeconds(g, c.now);
+    if (wait == null || wait < GoalRules.restSeconds) return;
+    if (ref.read(gameProvider).welcomeBack != null) return;
+    _saidRest = true;
+    _banner = (
+      'rest-well',
+      tr('All cosy! Your helpers have it from here. Rest well.'),
+      _now,
+    );
+    _runFx();
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted) setState(() {});
+    });
+  }
+
   bool _loadFailed = false;
 
   HomeController get home => widget.home;
@@ -237,6 +266,7 @@ class WorldHomeState extends ConsumerState<WorldHome>
     }
     if (prev != null) _tierUps(prev, g);
     _explainResource(g);
+    _restWell(g);
     final levels = _fingerprint(g);
     levels.forEach((id, v) {
       final before = _levels[id] ?? 0;
@@ -576,7 +606,7 @@ class WorldHomeState extends ConsumerState<WorldHome>
   Offset? badgeOf(String id) {
     final s = town.scene.byId(id);
     if (s == null || s.fx?.badge != true || s.silhouette) return null;
-    return StationFxLayout.badge(_screenRect(s));
+    return StationFxLayout.badge(_screenRect(s), home.camera.toScreen(s.pos));
   }
 
   /// Sprite [s]'s box on screen; before its art arrives, a box of about
@@ -602,7 +632,10 @@ class WorldHomeState extends ConsumerState<WorldHome>
     for (final s in town.scene.sprites) {
       if (s.fx?.badge != true || !s.tappable || s.silhouette) continue;
       if (_bank?.frame(s.nameAt(0)) != null) continue;
-      final b = StationFxLayout.badge(_screenRect(s));
+      final b = StationFxLayout.badge(
+        _screenRect(s),
+        home.camera.toScreen(s.pos),
+      );
       if ((b - p).distance <= StationFxLayout.badgeHitRadius) return s;
     }
     return null;
@@ -1463,7 +1496,7 @@ class WorldHomeState extends ConsumerState<WorldHome>
         // Below the HUD chips (1.4: they had covered the tier-up line).
         if (_pill != null && card == PanelSize.closed)
           Positioned.fill(child: _openCardPill(_pill!)),
-        if (_banner != null && _now - _banner!.$3 < 3.2)
+        if (_banner != null && _now - _banner!.$3 < _bannerLife(_banner!.$1))
           Positioned(
             left: 24,
             right: 24,
