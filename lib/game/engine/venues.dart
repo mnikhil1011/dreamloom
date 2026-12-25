@@ -20,7 +20,18 @@ abstract final class VenueRules {
   static bool seen(GameState s, VenueDef d) =>
       s.venues.venue(d.id).level > 0 ||
       s.tutorialStep >= GameState.tutorialDone &&
-          (s.dawnCount > 0 || GoalRules.chapter(s) > opens(d));
+          (s.dawnCount > 0 || s.town > 0
+              ? _earlierBuilt(s, d)
+              : GoalRules.chapter(s) > opens(d));
+
+  /// Someone past a Dawn gets the plots one after the other.
+  static bool _earlierBuilt(GameState s, VenueDef d) {
+    for (final e in Venues.all) {
+      if (e.id == d.id) return true;
+      if (s.venues.venue(e.id).level <= 0) return false;
+    }
+    return true;
+  }
 
   /// The chapter whose end opens [d]'s plot.
   static int opens(VenueDef d) =>
@@ -50,7 +61,11 @@ abstract final class VenueRules {
 
   static GameState start(GameState s, VenueDef d, int show, DateTime now) {
     final v = s.venues.venue(d.id);
-    if (v.level <= 0 || v.playing || show < 0 || show >= d.shows.length) {
+    if (d.kind != VenueKind.show ||
+        v.level <= 0 ||
+        v.playing ||
+        show < 0 ||
+        show >= d.shows.length) {
       return s;
     }
     final def = d.shows[show];
@@ -65,10 +80,13 @@ abstract final class VenueRules {
     );
   }
 
-  /// The show is over (a clock set back ends it too, never blocks it).
+  /// The show is over, or the wish or the tray is ready (a clock set back
+  /// ends the wait too, never blocks it).
   static bool ready(GameState s, VenueDef d, DateTime now) {
     final v = s.venues.venue(d.id);
     final ms = now.millisecondsSinceEpoch;
+    if (d.kind.steady) return false;
+    if (d.kind != VenueKind.show && v.level > 0 && !v.playing) return true;
     return v.playing && (ms >= v.endMs || ms < v.startMs - 60000);
   }
 
@@ -78,6 +96,14 @@ abstract final class VenueRules {
       s.venues.venue(d.id).endMs - now.millisecondsSinceEpoch,
     ),
   );
+
+  /// What a wish pays now.
+  static double wishPay(GameState s, VenueDef d, DateTime now) {
+    final level = math.max(1, s.venues.venue(d.id).level);
+    final bonus = 1 + Venues.levelBonus * (level - 1);
+    return clampValue(math.max(20.0, _income(s, now) * d.pays) * bonus)
+        .roundToDouble();
+  }
 
   /// What show [i] would earn now.
   static double pay(GameState s, VenueDef d, int i, DateTime now) {
@@ -90,6 +116,24 @@ abstract final class VenueRules {
   static GameState collect(GameState s, VenueDef d, DateTime now) {
     if (!ready(s, d, now)) return s;
     final v = s.venues.venue(d.id);
+    final ms = now.millisecondsSinceEpoch;
+    if (d.kind != VenueKind.show) {
+      final next = v.copyWith(
+        startMs: ms,
+        endMs: ms + d.everySeconds * 1000,
+        times: v.times + 1,
+      );
+      if (d.kind == VenueKind.treat) {
+        return _with(
+          s,
+          s.venues
+              .withVenue(d.id, next)
+              .copyWith(hurryMs: ms + hurrySeconds(v.level) * 1000),
+        );
+      }
+      final paid = Engine.addEarnings(s, wishPay(s, d, now));
+      return _with(paid, paid.venues.withVenue(d.id, next));
+    }
     final paid = Engine.addEarnings(s, pay(s, d, v.show, now));
     return _with(
       paid,
@@ -98,6 +142,31 @@ abstract final class VenueRules {
           .copyWith(shows: paid.venues.shows + 1),
     );
   }
+
+  static int hurrySeconds(int level) => math.min(
+    Venues.hurryMaxSeconds,
+    Venues.hurrySeconds + Venues.hurryPerLevel * (level - 1),
+  );
+
+  /// The buns still work (a clock set back never makes them last).
+  static bool hurrying(GameState s, int nowMs) =>
+      nowMs < s.venues.hurryMs &&
+      s.venues.hurryMs - nowMs <= Venues.hurryMaxSeconds * 1000;
+
+  static double hurryAt(GameState s, int nowMs) =>
+      hurrying(s, nowMs) ? Venues.hurry : 1;
+
+  /// The bandstand's share of all the town makes.
+  static double music(GameState s) =>
+      1 + Venues.musicBonus * s.venues.venue(Venues.bandstand.id).level;
+
+  /// The clock tower's share of what comes in while the player is away.
+  static double away(GameState s) =>
+      1 + Venues.awayBonus * s.venues.venue(Venues.clock.id).level;
+
+  /// What a place that works by itself adds, in percent.
+  static int percent(GameState s, VenueDef d) =>
+      (((d.kind == VenueKind.away ? away(s) : music(s)) - 1) * 100).round();
 
   /// A tap on someone at work: they hurry a little.
   static GameState cheer(GameState s, DateTime now) {
@@ -114,7 +183,13 @@ abstract final class VenueRules {
 
 /// The mission on screen, with how far it is.
 class GoalView {
-  const GoalView(this.def, this.number, this.have, this.need);
+  const GoalView(
+    this.def,
+    this.number,
+    this.have,
+    this.need, {
+    this.gift = true,
+  });
 
   final GoalDef def;
 
@@ -122,6 +197,9 @@ class GoalView {
   final int number;
   final double have;
   final double need;
+
+  /// Comes with a reward; a new place to build is one itself.
+  final bool gift;
 
   bool get done => have >= need;
   double get fraction => need <= 0 ? 1 : (have / need).clamp(0.0, 1.0);
@@ -151,6 +229,7 @@ abstract final class GoalRules {
       GoalKind.cheer => s.venues.cheers.toDouble(),
       GoalKind.venue => s.venues.venue(d.id!).level.toDouble(),
       GoalKind.shows => s.venues.shows.toDouble(),
+      GoalKind.treat => s.venues.venue(d.id!).times.toDouble(),
       GoalKind.unlock => UnlockRules.isOpen(s, d.id!) ? 1 : 0,
       GoalKind.machine =>
         s.station(StationId.works).track(Machine.polisher).toDouble(),
@@ -168,6 +247,11 @@ abstract final class GoalRules {
   static GoalView? current(GameState s) {
     final i = s.venues.goal;
     if (i < 0 || s.tutorialStep < GameState.tutorialDone) return null;
+    if (_isEndless(i)) {
+      // The story is told: a new plot is always the next thing.
+      final plot = _plot(s);
+      if (plot != null) return GoalView(plot, i, 0, 1, gift: false);
+    }
     final d = defOf(i);
     if (d.kind == GoalKind.unlock) {
       // Its bar is the light still to earn.
@@ -182,6 +266,14 @@ abstract final class GoalRules {
       _isEndless(i) ? math.max(0, count - s.venues.mark) : count,
       d.amount,
     );
+  }
+
+  static GoalDef? _plot(GameState s) {
+    for (final d in Venues.all) {
+      if (s.venues.venue(d.id).level > 0) continue;
+      return VenueRules.seen(s, d) ? Goals.plots[d.id] : null;
+    }
+    return null;
   }
 
   /// Finds a player's place in the chain the first time: what they did
@@ -209,12 +301,20 @@ abstract final class GoalRules {
     ),
   );
 
+  /// In the story a reward pays part of the next mission, so its bar never
+  /// starts empty and nobody waits long for the next good thing.
+  static double _headStart(GameState s) {
+    final next = s.venues.goal + 1;
+    if (next >= Goals.chain.length) return 0;
+    return (cost(_goTo(s, next)) ?? 0) * Goals.headStart(next);
+  }
+
   static double reward(GameState s, DateTime now) {
     final i = s.venues.goal;
     return clampValue(
       math.max(
         Goals.least(math.min(i, Goals.chain.length)),
-        _income(s, now) * Goals.paySeconds,
+        math.max(_income(s, now) * Goals.paySeconds, _headStart(s)),
       ),
     ).roundToDouble();
   }
@@ -229,7 +329,8 @@ abstract final class GoalRules {
   /// What the next step costs, when it is something to buy.
   static double? cost(GameState s) {
     final g = current(s);
-    if (g == null || g.done || _isEndless(g.number)) return null;
+    if (g == null || g.done) return null;
+    if (_isEndless(g.number) && g.gift) return null;
     final d = g.def;
     return switch (d.kind) {
       GoalKind.loom => Engine.costFor(s, d.index, BuyMode.x1),
@@ -249,6 +350,7 @@ abstract final class GoalRules {
     return switch (current(s)?.def.kind) {
       GoalKind.cheer ||
       GoalKind.shows ||
+      GoalKind.treat ||
       GoalKind.lantern ||
       GoalKind.dawn => true,
       _ => false,
@@ -295,6 +397,7 @@ abstract final class GoalRules {
       GoalKind.cheer => s.looms[0].hasHelper ? 'loom_0' : 'well',
       GoalKind.venue => 'venue_${d.id}',
       GoalKind.shows => 'venue_theater',
+      GoalKind.treat => 'venue_${d.id}',
       GoalKind.machine => 'works',
       GoalKind.lantern => 'lantern',
       GoalKind.unlock || GoalKind.dawn => null,

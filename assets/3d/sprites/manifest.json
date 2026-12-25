@@ -9910,5 +9910,317 @@
   "glow": true,
   "roof": false,
   "group": "prop"
+ },
+ "fountain_1_idle": {
+  "file": "venues/fountain_1_idle.png",
+  "w": 603,
+  "h": 449,
+  "anchor": [
+   246,
+   322
+  ],
+  "ppu": 240,
+  "glow": true,
+  "roof": false,
+  "group": "district"
+ },
+ "fountain_1_on": {
+  "file": "venues/fountain_1_on.png",
+  "w": 607,
+  "h": 449,
+  "anchor": [
+   246,
+   322
+  ],
+  "ppu": 240,
+  "glow": true,
+  "roof": false,
+  "group": "district"
+ },
+ "fountain_2_idle": {
+  "file": "venues/fountain_2_idle.png",
+  "w": 680,
+  "h": 505,
+  "anchor": [
+   296,
+   364
+  ],
+  "ppu": 240,
+  "glow": true,
+  "roof": false,
+  "group": "district"
+ },
+ "fountain_2_on": {
+  "file": "venues/fountain_2_on.png",
+  "w": 657,
+  "h": 505,
+  "anchor": [
+   296,
+   364
+  ],
+  "ppu": 240,
+  "glow": true,
+  "roof": false,
+  "group": "district"
+ },
+ "fountain_3_idle": {
+  "file": "venues/fountain_3_idle.png",
+  "w": 735,
+  "h": 617,
+  "anchor": [
+   320,
+   464
+  ],
+  "ppu": 240,
+  "glow": true,
+  "roof": false,
+  "group": "district"
+ },
+ "fountain_3_on": {
+  "file": "venues/fountain_3_on.png",
+  "w": 735,
+  "h": 617,
+  "anchor": [
+   320,
+   464
+  ],
+  "ppu": 240,
+  "glow": true,
+  "roof": false,
+  "group": "district"
+ },
+ "bandstand_1_on": {
+  "file": "venues/bandstand_1_on.png",
+  "w": 740,
+  "h": 681,
+  "anchor": [
+   260,
+   544
+  ],
+  "ppu": 240,
+  "glow": true,
+  "roof": false,
+  "group": "district"
+ },
+ "bandstand_2_on": {
+  "file": "venues/bandstand_2_on.png",
+  "w": 769,
+  "h": 732,
+  "anchor": [
+   289,
+   580
+  ],
+  "ppu": 240,
+  "glow": true,
+  "roof": false,
+  "group": "district"
+ },
+ "bandstand_3_on": {
+  "file": "venues/bandstand_3_on.png",
+  "w": 849,
+  "h": 785,
+  "anchor": [
+   369,
+   619
+  ],
+  "ppu": 240,
+  "glow": true,
+  "roof": false,
+  "group": "district"
+ },
+ "bakery_1_idle": {
+  "file": "venues/bakery_1_idle.png",
+  "w": 740,
+  "h": 705,
+  "anchor": [
+   260,
+   597
+  ],
+  "ppu": 240,
+  "glow": true,
+  "roof": false,
+  "group": "district"
+ },
+ "bakery_1_on": {
+  "file": "venues/bakery_1_on.png",
+  "w": 740,
+  "h": 794,
+  "anchor": [
+   260,
+   686
+  ],
+  "ppu": 240,
+  "glow": true,
+  "roof": false,
+  "group": "district"
+ },
+ "bakery_2_idle": {
+  "file": "venues/bakery_2_idle.png",
+  "w": 771,
+  "h": 726,
+  "anchor": [
+   291,
+   618
+  ],
+  "ppu": 240,
+  "glow": true,
+  "roof": false,
+  "group": "district"
+ },
+ "bakery_2_on": {
+  "file": "venues/bakery_2_on.png",
+  "w": 771,
+  "h": 815,
+  "anchor": [
+   291,
+   707
+  ],
+  "ppu": 240,
+  "glow": true,
+  "roof": false,
+  "group": "district"
+ },
+ "bakery_3_idle": {
+  "file": "venues/bakery_3_idle.png",
+  "w": 808,
+  "h": 747,
+  "anchor": [
+   328,
+   639
+  ],
+  "ppu": 240,
+  "glow": true,
+  "roof": false,
+  "group": "district"
+ },
+ "bakery_3_on": {
+  "file": "venues/bakery_3_on.png",
+  "w": 808,
+  "h": 836,
+  "anchor": [
+   328,
+   728
+  ],
+  "ppu": 240,
+  "glow": true,
+  "roof": false,
+  "group": "district"
+ },
+ "street_plot": {
+  "file": "venues/street_plot.png",
+  "w": 562,
+  "h": 285,
+  "anchor": [
+   239,
+   206
+  ],
+  "ppu": 240,
+  "glow": true,
+  "roof": false,
+  "group": "district"
+ },
+ "street_bun": {
+  "file": "props/street_bun.png",
+  "w": 170,
+  "h": 122,
+  "anchor": [
+   85,
+   116
+  ],
+  "ppu": 160,
+  "glow": true,
+  "roof": false,
+  "group": "prop"
+ },
+ "street_wish": {
+  "file": "props/street_wish.png",
+  "w": 136,
+  "h": 127,
+  "anchor": [
+   68,
+   121
+  ],
+  "ppu": 160,
+  "glow": true,
+  "roof": false,
+  "group": "prop"
+ },
+ "street_lullaby": {
+  "file": "props/street_lullaby.png",
+  "w": 146,
+  "h": 128,
+  "anchor": [
+   65,
+   127
+  ],
+  "ppu": 160,
+  "glow": true,
+  "roof": false,
+  "group": "prop"
+ },
+ "street_frog": {
+  "file": "props/street_frog.png",
+  "w": 140,
+  "h": 144,
+  "anchor": [
+   70,
+   131
+  ],
+  "ppu": 160,
+  "glow": true,
+  "roof": false,
+  "group": "prop"
+ },
+ "clock_1_on": {
+  "file": "venues/clock_1_on.png",
+  "w": 667,
+  "h": 870,
+  "anchor": [
+   237,
+   751
+  ],
+  "ppu": 240,
+  "glow": true,
+  "roof": false,
+  "group": "district"
+ },
+ "clock_2_on": {
+  "file": "venues/clock_2_on.png",
+  "w": 667,
+  "h": 984,
+  "anchor": [
+   237,
+   865
+  ],
+  "ppu": 240,
+  "glow": true,
+  "roof": false,
+  "group": "district"
+ },
+ "clock_3_on": {
+  "file": "venues/clock_3_on.png",
+  "w": 667,
+  "h": 1074,
+  "anchor": [
+   237,
+   979
+  ],
+  "ppu": 240,
+  "glow": true,
+  "roof": false,
+  "group": "district"
+ },
+ "street_clock": {
+  "file": "props/street_clock.png",
+  "w": 140,
+  "h": 132,
+  "anchor": [
+   70,
+   124
+  ],
+  "ppu": 160,
+  "glow": true,
+  "roof": false,
+  "group": "prop"
  }
 }

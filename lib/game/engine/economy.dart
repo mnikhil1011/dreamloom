@@ -14,6 +14,7 @@ import 'stargarden.dart';
 import 'pipeline.dart';
 import 'town_rules.dart';
 import 'social.dart';
+import 'venues.dart';
 
 /// Pure formulas from SPEC.md "Formulas". No state changes happen here.
 abstract final class Economy {
@@ -118,7 +119,7 @@ abstract final class Economy {
     m *= Perks.value(s, PerkEffect.incomeMult);
     m *= Perks.value(s, PerkEffect.townIncomeMult, param: s.town);
     m *= SeaRules.townBonus(s) * GardenRules.townBonus(s);
-    m *= DunesRules.townBonus(s);
+    m *= DunesRules.townBonus(s) * VenueRules.music(s);
     if (boosted) m *= Balance.boostMultiplier;
     return m * Tuning.income.value;
   }
@@ -128,7 +129,9 @@ abstract final class Economy {
   /// per-cycle figures shown on loom cards.
   static double timeMultiplier(GameState s, DateTime now) {
     final ms = now.millisecondsSinceEpoch;
-    return TownRules.timeMultiplier(s, ms) * LucidMoments.multiplierAt(s, ms);
+    return TownRules.timeMultiplier(s, ms) *
+        LucidMoments.multiplierAt(s, ms) *
+        VenueRules.hurryAt(s, ms);
   }
 
   /// Multipliers specific to loom [index]: its helper card level, Isle

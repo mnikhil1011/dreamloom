@@ -114,7 +114,7 @@ void main() {
         .withStation(StationId.post, g.post.copyWith(level: 1, keeper: true));
     h.c.debugSetGame(g);
     await h.c.onPause();
-    h.clock.advance(const Duration(hours: 9));
+    h.clock.advance(const Duration(hours: 40));
     h.c.onResume();
     await h.settle(tester);
     expect(key('welcome-back'), findsOneWidget);
@@ -124,7 +124,7 @@ void main() {
     expect(find.text('Postmaster'), findsOneWidget);
     expect(find.text(g.townDef.looms[0].helperName), findsOneWidget);
     expect(
-      find.textContaining(RegExp(r'worked .*, the longest they can')),
+      find.textContaining(RegExp(r'worked .*, a full shift')),
       findsOneWidget,
     );
   });

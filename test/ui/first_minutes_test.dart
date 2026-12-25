@@ -18,10 +18,10 @@ void main() {
       await h.pump(tester, width: width, textScale: scale);
       final log = await playFirstMinutes(tester, h, minutes: 15);
       // 1.8: missions lead the way, and never leave the player waiting:
-      // at least 15 rewards, the third loom by five minutes.
-      expect(log.goals, greaterThanOrEqualTo(15));
+      // at least 25 rewards, the third loom by five minutes.
+      expect(log.goals, greaterThanOrEqualTo(25));
       expect(log.shows, greaterThanOrEqualTo(10));
-      for (var i = 1; i < 12; i++) {
+      for (var i = 1; i < log.goals; i++) {
         expect(
           log.goalTimes[i] - log.goalTimes[i - 1],
           lessThanOrEqualTo(150),

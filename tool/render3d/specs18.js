@@ -5,4 +5,9 @@ const V = (name, part, target, canvas) => SPRITES.push({ name, dir: 'venues', gr
 for (let t = 1; t <= 3; t++) for (const [n, show] of [['closed', -1], ['show0', 0], ['show1', 1], ['show2', 2]]) V(`theater_${t}_${n}`, { proc: 'theater', tier: t, show }, [0, 1.0 + t * 0.1, 0], [900, 860]);
 V('venue_plot', { proc: 'venuePlot' }, [0, 0.5, 0], [720, 560]);
 ['puppet', 'nightmare', 'opera'].forEach((n, k) => SPRITES.push({ name: `show_${n}`, dir: 'props', group: 'prop', parts: [{ proc: 'showIcon', k }], target: [0, 0.5, 0], canvas: [600, 600], ppu: 160, shadowCatcher: false }));
+// Dream Street, round B: three looks each, waiting and ready (or playing).
+for (let t = 1; t <= 3; t++) V(`clock_${t}_on`, { proc: 'clock', tier: t }, [0, 1.35 + t * 0.28, 0], [860, 1100]);
+for (const b of ['fountain', 'bandstand', 'bakery']) for (let t = 1; t <= 3; t++) for (const [n, on] of [['idle', 0], ['on', 1]]) if (on || b !== 'bandstand') V(`${b}_${t}_${n}`, { proc: b, tier: t, on }, [0, 1.05 + t * 0.12, 0], [960, 960]);
+V('street_plot', { proc: 'streetPlot' }, [0, 0.5, 0], [720, 560]);
+['bun', 'wish', 'lullaby', 'clock', 'frog'].forEach((k) => SPRITES.push({ name: `street_${k}`, dir: 'props', group: 'prop', parts: [{ proc: 'streetIcon', k }], target: [0, 0.42, 0], canvas: [600, 600], ppu: 160, shadowCatcher: false }));
 module.exports = { SPRITES };

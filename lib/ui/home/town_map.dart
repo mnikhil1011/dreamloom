@@ -110,17 +110,36 @@ abstract final class TownMap {
   ];
 
   /// Where the places people visit stand (1.8), by venue id.
-  static const venues = {'theater': WorldPoint(4.7, 3.7)};
+  static final venues = {
+    'theater': const WorldPoint(4.7, 3.7),
+    'fountain': uv(4.4, 10.4),
+    'bakery': uv(-2.7, 13),
+    'bandstand': uv(2.7, 14.6),
+    'clock': uv(-6.6, 13.4),
+  };
 
   /// A venue's art: its look for its level, with what is on (null = shut).
-  static String venueSprite(VenueDef d, int level, int? show) => level <= 0
-      ? 'venue_plot'
+  static String venueSprite(
+    VenueDef d,
+    int level,
+    int? show, {
+    bool on = false,
+  }) => level <= 0
+      ? d.kind == VenueKind.show
+            ? 'venue_plot'
+            : 'street_plot'
       : '${d.id}_${level >= 6
                 ? 3
                 : level >= 3
                 ? 2
                 : 1}_'
-            '${show == null ? 'closed' : 'show$show'}';
+            '${d.kind != VenueKind.show
+                ? on || d.kind.steady
+                      ? 'on'
+                      : 'idle'
+                : show == null
+                ? 'closed'
+                : 'show$show'}';
 
   /// Where the camera starts: the well, a little up so the looms behind
   /// it are in view.
@@ -480,6 +499,7 @@ class TownScene {
       wants.add(_Want('friends_bench', TownMap.bench, sprite: 'prop_bench'));
     }
     _scenery(g, open, wants, bay: bay);
+    _hurry = VenueRules.hurrying(g, now.millisecondsSinceEpoch);
     _venues(g, now, wants);
     if (g.tutorialStep >= GameState.tutorialDone) _toHire(g, wants);
     _moments(g, now, open, wants);
@@ -529,6 +549,10 @@ class TownScene {
       final v = g.venues.venue(d.id);
       final built = v.level > 0;
       final ready = VenueRules.ready(g, d, now);
+      if (d.kind != VenueKind.show) {
+        _place(g, now, d, at, out);
+        continue;
+      }
       final total = math.max(1, v.endMs - v.startMs);
       final fx = StationFx(StationFxKind.venue)
         ..working = v.playing && !ready
@@ -581,6 +605,76 @@ class TownScene {
           ),
         );
       }
+    }
+  }
+
+  /// The places without shows: a wish or a tray gets ready, or the band
+  /// plays all night.
+  void _place(
+    GameState g,
+    DateTime now,
+    VenueDef d,
+    WorldPoint at,
+    List<_Want> out,
+  ) {
+    final v = g.venues.venue(d.id);
+    final built = v.level > 0;
+    final steady = d.kind.steady;
+    // The day's chest waits in the fountain too.
+    final ready =
+        VenueRules.ready(g, d, now) ||
+        built &&
+            d.kind == VenueKind.wish &&
+            Engine.chestStatus(g, now).available;
+    final busy = built && !ready && !steady;
+    final total = math.max(1, v.endMs - v.startMs);
+    out.add(
+      _Want(
+        'venue_${d.id}',
+        at,
+        sprite: TownMap.venueSprite(d, v.level, null, on: ready || steady),
+        scale: built ? 1.05 : 0.9,
+        glow: ready || steady ? 1 : 0.6,
+        tappable: true,
+        label: built
+            ? tr('{0}, level {1}', [d.name, v.level])
+            : tr('Empty plot: build the {0}', [d.name]),
+        fx: StationFx(StationFxKind.venue)
+          ..working = busy
+          ..progress = busy
+              ? (1 - VenueRules.left(g, d, now).inMilliseconds / total).clamp(
+                  0.0,
+                  1.0,
+                )
+              : 0
+          ..color = switch (d.kind) {
+            VenueKind.wish => const Color(0xFF7AD0FF),
+            VenueKind.treat => const Color(0xFFFFB45A),
+            _ => const Color(0xFFFFE070),
+          }
+          ..makes = built && (ready || steady) ? d.icon : null
+          ..rate = steady && built ? '+${VenueRules.percent(g, d)}%' : null
+          ..ready = ready ? ReadyKind.ready : ReadyKind.none
+          ..offer(VenueRules.canBuild(g, d)),
+      ),
+    );
+    // Townsfolk sway to the music.
+    if (d.kind != VenueKind.music || !built) return;
+    final n = math.min(6, 3 + v.level ~/ 2);
+    for (var i = 0; i < n; i++) {
+      final side = (i - (n - 1) / 2) * 0.5;
+      final deep = 1.1 + (i.isOdd ? 0.35 : 0);
+      out.add(
+        _Want(
+          'guest_${d.id}_$i',
+          WorldPoint(at.x + deep + side, at.z + deep - side),
+          sprite: SpriteAnims.villagerIdle(
+            villagerPalettes[(i + 2) % villagerPalettes.length],
+          ),
+          scale: 1.5,
+          bob: 0.12,
+        ),
+      );
     }
   }
 
@@ -1102,6 +1196,9 @@ class TownScene {
     }
   }
 
+  /// The bakery's buns are at work.
+  bool _hurry = false;
+
   void _applyCrew() {
     final byId = {for (final c in scene.crew) c.id: c};
     final keep = <CrewMember>[];
@@ -1113,6 +1210,7 @@ class TownScene {
         keep.add(
           old
             ..speed = w.speed
+            ..hurry = _hurry
             ..active = w.active,
         );
         continue;
@@ -1726,6 +1824,14 @@ class TownScene {
       final p = WorldPoint(math.cos(a) * rr, math.sin(a) * rr);
       if (clear(p, 0.5)) out.add((i.isEven ? 'rock' : 'crates', p));
     }
+    // Nothing grows on Dream Street, nor just in front of its places.
+    out.removeWhere(
+      (o) => TownMap.venues.values.any((v) {
+        final dx = o.$2.x - v.x, dz = o.$2.z - v.z;
+        final side = (dx - dz).abs(), front = dx + dz;
+        return side < 3.4 && front > -2 && front < 5.5;
+      }),
+    );
     // Roads: stepping stones and friendly lamps to each district.
     for (final e in centres.entries) {
       if (e.key == DistrictId.square) continue;

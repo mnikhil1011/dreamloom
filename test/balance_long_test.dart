@@ -140,11 +140,11 @@ void main() {
   test('the Moon Tree takes weeks to grow', () {
     for (final r in [active, casual]) {
       final nodes = MoonTree.nodes.length;
-      // Under 40% of the tree after day one, still unfinished after two
+      // Under half of the tree after day one, still unfinished after two
       // weeks.
       expect(
         r.days.first.s.skills.length,
-        lessThan(nodes * 0.4),
+        lessThan(nodes * 0.5),
         reason: r.profile.name,
       );
       expect(

@@ -182,6 +182,7 @@ class Breakdown {
           perk(PerkEffect.incomeMult) *
               perk(PerkEffect.townIncomeMult, param: g.town),
         ),
+        Factor('Lullaby Bandstand', VenueRules.music(g)),
         Factor('The Sleepsea', SeaRules.townBonus(g)),
         Factor('The Stargarden', GardenRules.townBonus(g)),
         Factor('The Hourglass Dunes', DunesRules.townBonus(g)),

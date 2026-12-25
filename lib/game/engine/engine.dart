@@ -677,6 +677,7 @@ abstract final class Engine {
       weighted *
           Economy.globalMultiplier(s, boosted: false) *
           Perks.value(s, PerkEffect.offlineMult) *
+          VenueRules.away(s) *
           (1 + Social.clanAway(s.social.clanLevel)),
     );
     return OfflineReport(

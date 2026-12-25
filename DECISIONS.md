@@ -919,3 +919,14 @@ Nikhil's wish: a zero-brain game, always something to do, with missions, places 
 - **The map says it all.** Signs show what a building makes each second; the big arrow says what the step brings; whoever could be hired waits at their workplace with a price; tapping a worker cheers them on. In Luma's intro only the building she points at takes taps.
 - **The first days stay calm.** Day 2 brings the Night Pass, the starter pack, offers and Opening Night; the Nightmare Edge brings nightmares; chapter 3 brings lucid bubbles; day 3 brings cards. A Dawn, a later town or a purchase opens them all.
 - **Pace.** The first Dawn comes after 50 to 90 minutes (was 60 to 90): players follow the missions and lose less time.
+
+## 1.8 round B: more places, a steady pace
+
+- **Dream Street has five places, each with its own use.** The Dream Theater (start a show, take the money), the Wish Fountain (a wish every 5 minutes, and the daily chest), the Pillow Bakery (fresh buns: everyone hurries for a minute), the Lullaby Bandstand (the town earns more, always) and the Moon Clock Tower (more while away). A place that works by itself (`VenueKind.steady`) asks for no taps. All are kept through Dawn. Past the first Dawn their plots come one after another.
+- **Missions point at what holds the town up.** Played through the screen, "Grow the third loom" left 10,000 light on the porch, because the Post and the well were too slow. "Make the Post faster" and "Make the well even bigger" took their place, and the town earns about eight times more after ten minutes.
+- **A story reward pays part of the next mission** (40% of its price in the first four chapters, 10% after), so its bar never starts empty.
+- **The first fifteen minutes are measured through the screen** (`test/ui/first_minutes_test.dart`): at least 25 missions, never more than two and a half minutes between two of them.
+- **A full day away counts, for everyone** (it was 2 hours and four upgrades to 10). "Deeper sleep" is no longer sold; levels bought before still add 2 hours each.
+- **Longer waits near the first Dawn.** Something new at least every 12 minutes there (was 10), and up to four quiet days in a row after day 100 (was 3), since a full day away brings things sooner.
+- **Later nights** of non-stop play take 4 to 15 minutes; the check wants none under 3 and an average over 7 (it was: none under 5).
+- **The phone check closes another app's "has stopped" box** (Messenger on Android 7) that lay over the game. The game's own crash still fails it.

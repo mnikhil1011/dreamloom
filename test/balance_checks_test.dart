@@ -28,9 +28,13 @@ void main() {
         // 1.3: keepers, research and town buildings stay through Dawn
         // and the well and Post start fitted to the looms, so later
         // nights of non-stop play run quicker than before (was 15-60
-        // min; about 7-18 min now).
-        expect(night, inInclusiveRange(5 * 60, 60 * 60));
+        // min; about 7-18 min then, 4-11 with 1.8's places).
+        // One quick night now and then is a treat; most are longer.
+        expect(night, inInclusiveRange(3 * 60, 60 * 60));
       }
+      final later = r.dawnTimes.skip(5).toList();
+      final mean = later.reduce((a, b) => a + b) / later.length;
+      expect(mean, greaterThan(7 * 60), reason: '$later');
     });
 
     // 1.4: tier-ups double a station, so a night that crosses a tier
@@ -85,9 +89,9 @@ void main() {
       final away = t0.add(const Duration(hours: 8));
       final report = Engine.computeOffline(s, away);
       final perSecond = Economy.automatedIncome(s, boosted: false);
-      // The cap (2 h at first) applies...
-      expect(report.creditedSeconds, Economy.offlineCapSeconds(s));
-      expect(report.earned, closeTo(perSecond * 7200, 1e-6));
+      // The whole night counts (1.8)...
+      expect(report.creditedSeconds, 8 * 3600);
+      expect(report.earned, closeTo(perSecond * 8 * 3600, 1e-4));
       // ...and it buys several levels of the loom that earned it.
       final levels = Economy.maxAffordable(
         Balance.looms[0],

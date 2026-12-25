@@ -234,7 +234,7 @@ abstract final class Balance {
       color: 0xFFFFC59E,
       icon: 'loom_friends',
       helperName: 'Bram',
-      helperFactor: 12,
+      helperFactor: 5,
     ),
     LoomDef(
       id: 'adventure',
@@ -319,18 +319,19 @@ abstract final class Balance {
   static const List<double> globalUpgradeCosts = [1e14, 1e20];
   static const double globalUpgradeMultiplier = 3;
 
-  /// Offline cap: base hours plus [offlineCapStepHours] per upgrade.
-  static const double offlineBaseCapHours = 2;
+  /// Offline cap: a full day for everyone (1.8; it was 2 hours and four
+  /// upgrades), plus [offlineCapStepHours] for each upgrade bought before.
+  static const double offlineBaseCapHours = 24;
   static const double offlineCapStepHours = 2;
   static const List<double> offlineCapUpgradeCosts = [5e4, 5e6, 5e8, 5e10];
 
   // ------------------------------------------------------------ prestige
   /// Total moonstones = floor(sqrt(E / divisor)).
-  /// Tuned by tool/simulate.dart for the 1.4 pacing: with 3e8 and +10% per
-  /// moonstone the first five nights last about 75, 27, 20, 18 and 16
-  /// minutes, and the first Dawn pays about 10 moonstones. See DECISIONS.md
-  /// ("1.4 pacing").
-  static const double moonstoneDivisor = 3e8;
+  /// Tuned by tool/simulate.dart: with 1e9 (3e8 before 1.8, whose places
+  /// and missions pay on top) and +10% per moonstone the first five nights
+  /// last about 60, 22, 16, 9 and 10 minutes, and the first Dawn pays about
+  /// 10 moonstones.
+  static const double moonstoneDivisor = 1e9;
   static const double moonstoneBonus = 0.1;
 
   /// Moonstones never go past this (far beyond any real save; keeps the

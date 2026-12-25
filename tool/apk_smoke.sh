@@ -79,6 +79,22 @@ who_ended() {
     grep -E "timestamp=|reason=|description=" | head -9
 }
 
+# Another app's "has stopped" box lies over the game on some emulators
+# (Messenger on Android 7): close it. Ours is never closed here: a crash of
+# the game is in the log, which every check reads first.
+close_other_box() {
+  local at
+  grep -qE "has stopped|keeps stopping|isn.t responding" "$1" 2>/dev/null ||
+    return 0
+  grep -qE 'text="[^"]*Dreamloom[^"]*(stopp|respond)' "$1" && return 0
+  at=$(grep -oE 'text="Close app"[^>]*bounds="\[[0-9]+,[0-9]+\]\[[0-9]+,[0-9]+\]"' "$1" |
+    head -1 | grep -oE '\[[0-9,]+\]\[[0-9,]+\]' | tr -c '0-9\n' ' ' |
+    awk '{ print int(($1 + $3) / 2), int(($2 + $4) / 2) }')
+  [ -n "$at" ] || return 0
+  echo "Closing another app's error box"
+  adb shell input tap $at || true
+}
+
 adb uninstall "$PKG" >/dev/null 2>&1 || true
 adb install -r "$APK" || fail "install failed"
 adb logcat -c
@@ -110,6 +126,7 @@ for i in $(seq 1 45); do
     echo "First screen up after about $((i * 2)) s"
     break
   fi
+  close_other_box "$OUT/ui.xml"
 done
 [ "$ready" = 1 ] || fail "the first screen never appeared"
 

@@ -388,7 +388,7 @@ class GameController extends Notifier<AppModel> {
     _refreshMissionsQuietly(now);
     _lastTick = now;
     _lastSave = now;
-    state = state.copyWith(showChest: _chestReady());
+    state = state.copyWith(showChest: _chestPops());
     // Sent to the background while loading: that pause found nothing to
     // save, so save now, and leave the ticker off until the app returns.
     if (result.state == null || _inBackground) await _save();
@@ -618,7 +618,7 @@ class GameController extends Notifier<AppModel> {
     _refreshMissionsQuietly(now);
     _lastTick = now;
     _startTicker();
-    if (_chestReady()) state = state.copyWith(showChest: true);
+    if (_chestPops()) state = state.copyWith(showChest: true);
     unawaited(syncInvites());
   }
 
@@ -883,6 +883,10 @@ class GameController extends Notifier<AppModel> {
   void setBuyMode(BuyMode mode) => state = state.copyWith(buyMode: mode);
 
   void clearMessage() => state = state.copyWith(message: '');
+
+  /// Once the Wish Fountain stands the day's chest waits there instead.
+  bool _chestPops() =>
+      _chestReady() && game.venues.venue(Venues.fountain.id).level <= 0;
 
   bool _chestReady() =>
       state.loaded &&

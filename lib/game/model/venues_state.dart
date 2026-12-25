@@ -11,6 +11,7 @@ class VenueState {
     this.show = 0,
     this.startMs = 0,
     this.endMs = 0,
+    this.times = 0,
   });
 
   /// 0 = not built.
@@ -23,21 +24,31 @@ class VenueState {
   /// When the show ends; 0 = nothing on. It stays until collected.
   final int endMs;
 
+  /// Wishes made or trays shared here, ever.
+  final int times;
+
   bool get playing => endMs > 0;
 
-  VenueState copyWith({int? level, int? show, int? startMs, int? endMs}) =>
-      VenueState(
-        level: level ?? this.level,
-        show: show ?? this.show,
-        startMs: startMs ?? this.startMs,
-        endMs: endMs ?? this.endMs,
-      );
+  VenueState copyWith({
+    int? level,
+    int? show,
+    int? startMs,
+    int? endMs,
+    int? times,
+  }) => VenueState(
+    level: level ?? this.level,
+    show: show ?? this.show,
+    startMs: startMs ?? this.startMs,
+    endMs: endMs ?? this.endMs,
+    times: times ?? this.times,
+  );
 
   Map<String, Object?> toJson() => {
     'level': level,
     'show': show,
     'startMs': startMs,
     'endMs': endMs,
+    'times': times,
   };
 
   factory VenueState.fromJson(Map<String, Object?> json) => VenueState(
@@ -45,6 +56,7 @@ class VenueState {
     show: readIntIn(json['show'], 0, 2),
     startMs: readCount(json['startMs']),
     endMs: readCount(json['endMs']),
+    times: readCount(json['times']),
   );
 
   static const int maxLevel = 100;
@@ -57,6 +69,7 @@ class VenuesState {
     this.cheers = 0,
     this.cheerMs = 0,
     this.shows = 0,
+    this.hurryMs = 0,
     this.venues = const {},
   });
 
@@ -73,6 +86,9 @@ class VenuesState {
   /// Shows seen to the end, all places.
   final int shows;
 
+  /// Until when the bakery's buns make everyone hurry.
+  final int hurryMs;
+
   /// By venue id; missing = not built.
   final Map<String, VenueState> venues;
 
@@ -87,6 +103,7 @@ class VenuesState {
     int? cheers,
     int? cheerMs,
     int? shows,
+    int? hurryMs,
     Map<String, VenueState>? venues,
   }) => VenuesState(
     goal: goal ?? this.goal,
@@ -94,6 +111,7 @@ class VenuesState {
     cheers: cheers ?? this.cheers,
     cheerMs: cheerMs ?? this.cheerMs,
     shows: shows ?? this.shows,
+    hurryMs: hurryMs ?? this.hurryMs,
     venues: venues ?? this.venues,
   );
 
@@ -103,6 +121,7 @@ class VenuesState {
     'cheers': cheers,
     'cheerMs': cheerMs,
     'shows': shows,
+    'hurryMs': hurryMs,
     'venues': {for (final e in venues.entries) e.key: e.value.toJson()},
   };
 
@@ -119,6 +138,7 @@ class VenuesState {
       cheers: readCount(json['cheers']),
       cheerMs: readCount(json['cheerMs']),
       shows: readCount(json['shows']),
+      hurryMs: readCount(json['hurryMs']),
       venues: Map.unmodifiable({
         if (raw is Map)
           for (final e in raw.entries)

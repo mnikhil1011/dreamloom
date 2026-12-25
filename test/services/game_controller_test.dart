@@ -414,9 +414,9 @@ void main() {
       expect(h.saveService.saves, saves + 1);
       h.clock.advance(const Duration(hours: 3));
       h.c.onResume();
-      expect(h.model.welcomeBack!.creditedSeconds, 7200);
+      expect(h.model.welcomeBack!.creditedSeconds, 10800);
       await h.c.collectWelcomeBack(doubled: false);
-      expect(h.game.dreamlight, closeTo(7200, 1));
+      expect(h.game.dreamlight, closeTo(10800, 1));
       expect(h.model.welcomeBack, isNull);
       h.dispose();
     });

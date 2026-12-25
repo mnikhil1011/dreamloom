@@ -27,6 +27,9 @@ enum GoalKind {
   /// Shows seen to the end, ever.
   shows,
 
+  /// Wishes made or trays shared at place [GoalDef.id], ever.
+  treat,
+
   /// An unlock (Unlocks.schedule) reached.
   unlock,
 
@@ -102,20 +105,23 @@ abstract final class Goals {
     ChapterDef(
       5,
       title: 'Curtain up',
-      line: 'The whole square claps along. More sleepers find their way here.',
-      picture: 'luma/luma_happy',
-    ),
-    ChapterDef(
-      6,
-      title: 'Wheels in the dark',
-      line: 'The old Loomworks hums again. Every loom spins twice as fine.',
-      picture: 'loomworks/loomworks_hall_1',
+      line: 'The whole square claps along. A sleepy frog wants to hear a wish.',
+      picture: 'venues/fountain_1_on',
+      venue: 'fountain',
     ),
     ChapterDef(
       7,
+      title: 'Wheels in the dark',
+      line: 'The old Loomworks hums again. Smell that? Baker Bun is back!',
+      picture: 'venues/bakery_1_on',
+      venue: 'bakery',
+    ),
+    ChapterDef(
+      10,
       title: 'Gears and ribbons',
-      line: 'Every dream gets a polish and a bow. Now the roofs want lanterns!',
-      picture: 'loomworks/machine_polisher_1',
+      line: 'Every dream gets a polish and a bow. Now a firefly band wants to play!',
+      picture: 'venues/bandstand_1_on',
+      venue: 'bandstand',
     ),
     ChapterDef(
       6,
@@ -124,7 +130,14 @@ abstract final class Goals {
       picture: 'folk/villager_mint_idle',
     ),
     ChapterDef(
-      7,
+      4,
+      title: 'Lights over the roofs',
+      line: 'The old clock tower stirs. Its moon wants to shine again.',
+      picture: 'venues/clock_1_on',
+      venue: 'clock',
+    ),
+    ChapterDef(
+      5,
       title: 'The first Dawn',
       line: 'The sun comes up, and the town keeps what it loves.',
       picture: 'menu_dawn',
@@ -179,6 +192,8 @@ abstract final class Goals {
       station: StationId.post,
       amount: 5,
     ),
+    GoalDef(GoalKind.venue, 'Build the Wish Fountain', id: 'fountain'),
+    GoalDef(GoalKind.treat, 'Make a wish', id: 'fountain'),
     GoalDef(GoalKind.loom, 'Build a third loom', index: 2),
     GoalDef(
       GoalKind.station,
@@ -187,7 +202,6 @@ abstract final class Goals {
       amount: 10,
       stars: 5,
     ),
-    GoalDef(GoalKind.shows, 'Put on more shows', amount: 4),
     GoalDef(GoalKind.loom, 'Grow the second loom', index: 1, amount: 10),
     GoalDef(GoalKind.helper, 'Hire a helper for loom three', index: 2),
     GoalDef(GoalKind.unlock, 'Earn light to open the Loomworks', id: 'works'),
@@ -198,23 +212,41 @@ abstract final class Goals {
       station: StationId.post,
       amount: 10,
     ),
+    GoalDef(GoalKind.venue, 'Build the Pillow Bakery', id: 'bakery', stars: 5),
+    GoalDef(GoalKind.treat, 'Share the fresh buns', id: 'bakery'),
+    GoalDef(
+      GoalKind.station,
+      'Make the Post faster',
+      station: StationId.post,
+      amount: 25,
+    ),
     GoalDef(GoalKind.loom, 'Build a fourth loom', index: 3, stars: 5),
-    GoalDef(GoalKind.keeper, 'Hire the Foreman', station: StationId.works),
-    GoalDef(GoalKind.helper, 'Hire a helper for loom four', index: 3),
     GoalDef(
       GoalKind.venue,
       'Upgrade the Dream Theater',
       id: 'theater',
       amount: 3,
     ),
-    GoalDef(GoalKind.loom, 'Grow the third loom', index: 2, amount: 10),
+    GoalDef(GoalKind.keeper, 'Hire the Foreman', station: StationId.works),
+    GoalDef(
+      GoalKind.station,
+      'Make the well even bigger',
+      station: StationId.well,
+      amount: 25,
+    ),
+    GoalDef(GoalKind.helper, 'Hire a helper for loom four', index: 3),
+    GoalDef(
+      GoalKind.venue,
+      'Build the Lullaby Bandstand',
+      id: 'bandstand',
+      stars: 5,
+    ),
     GoalDef(
       GoalKind.unlock,
       'Earn light for the Lantern Workshop',
       id: 'lantern',
       stars: 5,
     ),
-    GoalDef(GoalKind.lantern, 'Light a lantern'),
     GoalDef(GoalKind.loom, 'Build a fifth loom', index: 4),
     GoalDef(GoalKind.loom, 'Make the first loom even bigger', amount: 25),
     GoalDef(
@@ -229,12 +261,7 @@ abstract final class Goals {
       station: StationId.boulevard,
     ),
     GoalDef(GoalKind.loom, 'Build a sixth loom', index: 5),
-    GoalDef(
-      GoalKind.station,
-      'Make the well even bigger',
-      station: StationId.well,
-      amount: 25,
-    ),
+    GoalDef(GoalKind.loom, 'Grow the third loom', index: 2, amount: 25),
     GoalDef(
       GoalKind.unlock,
       'Earn light for Market Square',
@@ -243,14 +270,48 @@ abstract final class Goals {
     ),
     GoalDef(GoalKind.loom, 'Build a seventh loom', index: 6),
     GoalDef(
+      GoalKind.venue,
+      'Build the Moon Clock Tower',
+      id: 'clock',
+      stars: 5,
+    ),
+    GoalDef(
       GoalKind.unlock,
       'Earn light for Stargazing Hill',
       id: 'library',
       stars: 5,
     ),
     GoalDef(GoalKind.loom, 'Build the last loom', index: 7),
+    GoalDef(
+      GoalKind.venue,
+      'Raise the Clock Tower',
+      id: 'clock',
+      amount: 3,
+      stars: 5,
+    ),
     GoalDef(GoalKind.dawn, 'Greet your first Dawn', stars: 10),
   ];
+
+  /// Past the story a new plot is the next mission, by venue id.
+  static const plots = {
+    'theater': GoalDef(
+      GoalKind.venue,
+      'Build the Dream Theater',
+      id: 'theater',
+    ),
+    'fountain': GoalDef(
+      GoalKind.venue,
+      'Build the Wish Fountain',
+      id: 'fountain',
+    ),
+    'bakery': GoalDef(GoalKind.venue, 'Build the Pillow Bakery', id: 'bakery'),
+    'bandstand': GoalDef(
+      GoalKind.venue,
+      'Build the Lullaby Bandstand',
+      id: 'bandstand',
+    ),
+    'clock': GoalDef(GoalKind.venue, 'Build the Moon Clock Tower', id: 'clock'),
+  };
 
   /// After the chain: these, one after the other, for ever. Counted from
   /// when each begins.
@@ -266,6 +327,10 @@ abstract final class Goals {
   ];
 
   /// A mission pays this many seconds of the town's income, or more.
+  /// The share of the next mission's price a story reward pays at least:
+  /// plenty while the town is small, a nudge from the fifth chapter on.
+  static double headStart(int i) => chapterOf(i) < 4 ? 0.4 : 0.1;
+
   static const double paySeconds = 30;
 
   /// The least it pays, growing along the chain.

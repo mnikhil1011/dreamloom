@@ -157,13 +157,13 @@ void main() {
   });
 
   group('offline cap upgrades', () {
-    test('four upgrades take the cap from 2 h to 10 h', () {
+    test('four upgrades add 8 h to the day', () {
       var s = freshGame().copyWith(dreamlight: 1e15);
       for (var i = 0; i < 4; i++) {
         s = Engine.buyOfflineCapUpgrade(s);
       }
       expect(s.offlineCapLevel, 4);
-      expect(Economy.offlineCapSeconds(s), 10 * 3600);
+      expect(Economy.offlineCapSeconds(s), 32 * 3600);
       expect(Engine.offlineCapUpgradeCost(s), isNull);
       expect(identical(Engine.buyOfflineCapUpgrade(s), s), isTrue);
     });

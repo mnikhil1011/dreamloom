@@ -36,13 +36,13 @@ class VenueSheet extends ConsumerWidget {
         children: [
           SheetTitle(venue.name),
           IslandPic(
-            'venues/${TownMap.venueSprite(venue, built ? v.level : 1, built ? null : 0)}',
+            'venues/${TownMap.venueSprite(venue, built ? v.level : 1, built ? null : 0, on: true)}',
             height: built ? 120 : 170,
           ),
           const SizedBox(height: 6),
-          if (!built)
+          if (!built || venue.kind != VenueKind.show)
             Txt(
-              'Put on shows. Sleepers pay in dreamlight!',
+              venue.line,
               textAlign: TextAlign.center,
               style: baloo(16, weight: 700),
             )
@@ -52,12 +52,24 @@ class VenueSheet extends ConsumerWidget {
                 padding: const EdgeInsets.only(top: 8),
                 child: _ShowRow(venue: venue, index: i, show: s),
               ),
+          if (built && venue.kind != VenueKind.show) ...[
+            const SizedBox(height: 12),
+            _Gives(venue: venue),
+          ],
           const SizedBox(height: 14),
           BuyButton(
             key: const Key('venue-buy'),
             minWidth: 200,
             maxWidth: 280,
-            label: built ? tr('Upgrade: shows pay +10%') : 'Build',
+            label: built
+                ? switch (venue.kind) {
+                    VenueKind.show => 'Upgrade: shows pay +10%',
+                    VenueKind.wish => 'Upgrade: wishes pay +10%',
+                    VenueKind.treat => 'Upgrade: buns last longer',
+                    VenueKind.music => 'Upgrade: town makes +3% more',
+                    VenueKind.away => 'Upgrade: +5% while away',
+                  }
+                : 'Build',
             cost: VenueRules.cost(g, venue),
             have: g.dreamlight,
             format: (x) => Economy.format(x, g),
@@ -70,6 +82,47 @@ class VenueSheet extends ConsumerWidget {
           const SizedBox(height: 8),
         ],
       ),
+    );
+  }
+}
+
+/// What the place gives, as a picture and a number.
+class _Gives extends ConsumerWidget {
+  const _Gives({required this.venue});
+
+  final VenueDef venue;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final g = ref.watch(gameProvider.select((m) => m.game!));
+    final now = ref.read(gameProvider.notifier).now;
+    final level = g.venues.venue(venue.id).level;
+    final text = switch (venue.kind) {
+      VenueKind.wish =>
+        '+${Economy.format(VenueRules.wishPay(g, venue, now), g)}',
+      VenueKind.treat => tr('x{0} for {1}', [
+        Venues.hurry,
+        formatDuration(Duration(seconds: VenueRules.hurrySeconds(level))),
+      ]),
+      _ => '+${VenueRules.percent(g, venue)}%',
+    };
+    return Row(
+      key: const Key('venue-gives'),
+      mainAxisAlignment: MainAxisAlignment.center,
+      children: [
+        IslandPic('props/${venue.icon}', height: 46),
+        const SizedBox(width: 10),
+        if (venue.kind == VenueKind.wish) ...[
+          const GameIcon('cur_dreamlight', size: 22),
+          const SizedBox(width: 4),
+        ],
+        Flexible(
+          child: Txt(
+            text,
+            style: baloo(22, weight: 800, color: Palette.moonGold),
+          ),
+        ),
+      ],
     );
   }
 }
@@ -116,20 +169,23 @@ class _ShowRow extends ConsumerWidget {
                     spacing: 10,
                     crossAxisAlignment: WrapCrossAlignment.center,
                     children: [
-                      Row(
-                        mainAxisSize: MainAxisSize.min,
-                        children: [
-                          const GameIcon('cur_dreamlight', size: 16),
-                          const SizedBox(width: 3),
-                          Txt(
-                            '+${Economy.format(VenueRules.pay(g, venue, index, c.now), g)}',
-                            style: baloo(
-                              15,
-                              weight: 800,
-                              color: Palette.moonGold,
+                      FittedBox(
+                        fit: BoxFit.scaleDown,
+                        child: Row(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            const GameIcon('cur_dreamlight', size: 16),
+                            const SizedBox(width: 3),
+                            Txt(
+                              '+${Economy.format(VenueRules.pay(g, venue, index, c.now), g)}',
+                              style: baloo(
+                                15,
+                                weight: 800,
+                                color: Palette.moonGold,
+                              ),
                             ),
-                          ),
-                        ],
+                          ],
+                        ),
                       ),
                       Txt(
                         formatDuration(Duration(seconds: show.seconds)),

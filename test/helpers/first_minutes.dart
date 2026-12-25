@@ -27,6 +27,7 @@ class FirstMinutesLog {
 
   /// When each mission's reward was taken.
   final goalTimes = <double>[];
+  final goalNames = <String>[];
   int shows = 0;
   double? tutorialDoneAt;
   double? thirdLoomAt;
@@ -121,22 +122,27 @@ Future<FirstMinutesLog> playFirstMinutes(
       }
       // The mission's reward, and the theater's show.
       if (GoalRules.current(h.game)?.done ?? false) {
+        log.goalNames.add(GoalRules.current(h.game)!.def.text);
         await tapIfShown('goal-card');
         log.goals++;
         log.goalTimes.add(elapsed());
       }
-      final t = Venues.theater;
-      final v = h.game.venues.venue(t.id);
-      if (v.level > 0 &&
-          (!v.playing || VenueRules.ready(h.game, t, h.clock.now()))) {
-        final wasOn = v.playing;
-        await h.tapMap(tester, 'venue_theater');
-        if (wasOn) log.shows++;
-      } else if (v.level == 0 && VenueRules.canBuild(h.game, t)) {
-        h.world.openCard('venue_theater');
-        await h.settle(tester);
-        await tapIfShown('venue-buy');
-        await h.settle(tester);
+      for (final t in Venues.all) {
+        final v = h.game.venues.venue(t.id);
+        if (v.level > 0 && !t.kind.steady) {
+          final show = t.kind == VenueKind.show;
+          if (VenueRules.ready(h.game, t, h.clock.now()) ||
+              (show && !v.playing)) {
+            final wasOn = v.playing;
+            await h.tapMap(tester, 'venue_${t.id}');
+            if (show && wasOn) log.shows++;
+          }
+        } else if (v.level == 0 && VenueRules.canBuild(h.game, t)) {
+          h.world.openCard('venue_${t.id}');
+          await h.settle(tester);
+          await tapIfShown('venue-buy');
+          await h.settle(tester);
+        }
       }
       // A nightmare? Chase it.
       if (h.game.nightmareVisible &&
@@ -153,13 +159,14 @@ Future<FirstMinutesLog> playFirstMinutes(
       if (goal != null &&
           price != null &&
           h.game.dreamlight >= price &&
-          goal.def.kind != GoalKind.venue) {
+          (goal.def.kind != GoalKind.venue || goal.have > 0)) {
         if (await tapIfShown('goal-card')) {
           await h.settle(tester);
           for (final key in switch (goal.def.kind) {
             GoalKind.helper || GoalKind.keeper => ['card-hire'],
             GoalKind.loom when goal.have == 0 => ['card-build'],
             GoalKind.machine => ['card-machine-polisher'],
+            GoalKind.venue => ['venue-buy'],
             _ => ['card-up-x1'],
           }) {
             await tapIfShown(key);
@@ -290,12 +297,16 @@ Future<FirstMinutesLog> playFirstMinutes(
   return log;
 }
 
-/// After the tutorial, a new loom within reach (a third of its price in
-/// hand) is worth saving for, like the screen's "next loom" goal shows.
+/// After the tutorial, the mission on top or a new loom within reach (a
+/// third of its price in hand) is worth saving for, like the bar that fills
+/// on the card shows.
 double _nextLoomSaving(GameState g) {
   if (g.tutorialStep < GameState.tutorialDone) return 0;
+  bool near(double cost) => g.dreamlight * 3 >= cost;
+  final mission = GoalRules.cost(g);
+  if (mission != null && near(mission)) return mission;
   final next = g.looms.indexWhere((l) => !l.owned);
   if (next < 0) return 0;
   final cost = Engine.costFor(g, next, BuyMode.x1);
-  return g.dreamlight * 3 >= cost ? cost : 0;
+  return near(cost) ? cost : 0;
 }

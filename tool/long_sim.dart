@@ -167,10 +167,6 @@ class LongSimulator {
   /// Buys the best-payback option repeatedly while affordable.
   GameState _buy(GameState s, DateTime now) {
     s = _player.buyBest(s, now);
-    final cap = Engine.offlineCapUpgradeCost(s);
-    if (cap != null && cap < s.dreamlight * 0.2) {
-      s = Engine.buyOfflineCapUpgrade(s);
-    }
     return s;
   }
 

@@ -1,5 +1,10 @@
+import 'dart:io';
+
+import 'package:dreamloom/config/goals.dart';
+import 'package:dreamloom/ui/home/town_map.dart';
 import 'package:dreamloom/app/game_controller.dart';
 import 'package:dreamloom/config/venues.dart';
+import 'package:dreamloom/game/engine/venues.dart';
 import 'package:dreamloom/game/model/game_state.dart';
 import 'package:dreamloom/game/model/venues_state.dart';
 import 'package:dreamloom/ui/home/goal_card.dart';
@@ -101,6 +106,114 @@ void main() {
     expect(find.text('Nightmare play'), findsOneWidget);
     expect(find.text('At level 3'), findsOneWidget);
     expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('fountain, bakery, bandstand, clock tower: build and use', (
+    tester,
+  ) async {
+    final all = beginner(light: 1e12).copyWith(dawnCount: 2);
+    for (final d in Venues.all.skip(1)) {
+      await tester.pumpWidget(const SizedBox());
+      // The plots come one after another.
+      final earlier = Venues.all.takeWhile((v) => v != d);
+      final h = AppHarness(
+        save: all.copyWith(
+          venues: VenuesState(
+            venues: {for (final v in earlier) v.id: const VenueState(level: 1)},
+          ),
+        ),
+        asIs: true,
+      );
+      await h.pump(tester, width: 360, height: 800);
+      h.world.openCard('venue_${d.id}');
+      await h.settle(tester);
+      expect(find.byType(VenueSheet), findsOneWidget, reason: d.id);
+      await tester.tap(find.byKey(const Key('venue-buy')));
+      await h.settle(tester);
+      expect(h.game.venues.venue(d.id).level, 1, reason: d.id);
+      if (d.kind.steady) {
+        // Nothing to tap for: a tap opens its card.
+        await h.tapMap(tester, 'venue_${d.id}');
+        await h.settle(tester);
+        expect(find.byType(VenueSheet), findsOneWidget, reason: d.id);
+        expect(tester.takeException(), isNull, reason: d.id);
+        continue;
+      }
+      // Ready the moment it stands; then it takes its time.
+      final before = h.game;
+      await h.tapMap(tester, 'venue_${d.id}');
+      expect(h.game.venues.venue(d.id).times, 1, reason: d.id);
+      expect(VenueRules.ready(h.game, d, h.clock.now()), isFalse);
+      if (d.kind == VenueKind.treat) {
+        expect(
+          VenueRules.hurrying(h.game, h.clock.now().millisecondsSinceEpoch),
+          isTrue,
+        );
+      } else {
+        expect(h.game.dreamlight, greaterThan(before.dreamlight));
+      }
+      expect(tester.takeException(), isNull, reason: d.id);
+    }
+  });
+
+  for (final (width, height, scale) in [
+    (320.0, 568.0, 2.0),
+    (360.0, 800.0, 1.0),
+    (800.0, 1280.0, 1.0),
+  ]) {
+    testWidgets('every place card fits, $width dp x$scale', (tester) async {
+      for (final level in [0, 1, 30]) {
+        await tester.pumpWidget(const SizedBox());
+        final h = AppHarness(
+          save: beginner(light: 1e9).copyWith(
+            dawnCount: 2,
+            venues: VenuesState(
+              venues: {
+                for (final d in Venues.all)
+                  if (level > 0) d.id: VenueState(level: level),
+              },
+            ),
+          ),
+          asIs: true,
+        );
+        await h.pump(tester, width: width, height: height, textScale: scale);
+        for (final d in Venues.all) {
+          // Not yet to be seen: its plot comes after the ones before.
+          if (!VenueRules.seen(h.game, d)) continue;
+          h.world.openCard('venue_${d.id}');
+          await h.settle(tester);
+          expect(find.byType(VenueSheet), findsOneWidget, reason: d.id);
+          expect(tester.takeException(), isNull, reason: '${d.id} $level');
+          Navigator.of(tester.element(find.byType(VenueSheet))).pop();
+          await h.settle(tester);
+        }
+      }
+    });
+  }
+
+  test('every look of every place is a real picture', () {
+    for (final d in Venues.all) {
+      for (final level in [0, 1, 3, 6]) {
+        for (final on in [false, true]) {
+          final name = TownMap.venueSprite(d, level, null, on: on);
+          expect(
+            File('assets/3d/webp/venues/$name.webp').existsSync(),
+            isTrue,
+            reason: name,
+          );
+        }
+      }
+      expect(File('assets/3d/webp/props/${d.icon}.webp').existsSync(), isTrue);
+    }
+    for (final c in Goals.chapters) {
+      expect(
+        Directory('assets/3d/webp')
+            .listSync(recursive: true)
+            .any((f) => f.path.endsWith('/${c.picture.split('/').last}.webp')),
+        isTrue,
+        reason: c.picture,
+      );
+    }
   });
 
   testWidgets('someone at work is cheered on; their building opens its card', (

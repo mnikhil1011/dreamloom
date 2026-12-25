@@ -102,7 +102,10 @@ GameState _rich() => gameWithLooms(level: 40, helpers: true).copyWith(
     cheers: 9,
     cheerMs: 1700000000005,
     shows: 2,
-    venues: {'theater': VenueState(level: 3, show: 1, startMs: 5, endMs: 9)},
+    hurryMs: 1700000000006,
+    venues: {
+      'theater': VenueState(level: 3, show: 1, startMs: 5, endMs: 9, times: 4),
+    },
   ),
   launch: const LaunchState(
     pass: PassState(

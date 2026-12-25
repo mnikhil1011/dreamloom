@@ -96,24 +96,6 @@ class UpgradesTab extends ConsumerWidget {
         ),
       );
     }
-    final capCost = Engine.offlineCapUpgradeCost(g);
-    if (capCost != null) {
-      final hours = Economy.offlineCapSeconds(g) / 3600;
-      items.add(
-        _UpgradeItem(
-          key: 'up-offline',
-          title: 'Deeper sleep',
-          effect: tr('{0} h → {1} h away', [
-            hours.toInt(),
-            (hours + Balance.offlineCapStepHours).toInt(),
-          ]),
-          cost: capCost,
-          affordable: g.dreamlight >= capCost,
-          onBuy: c.buyOfflineCapUpgrade,
-          picture: const IslandPic('hill/luma_perch', height: 78),
-        ),
-      );
-    }
     // Affordable first, then the rest by cost, locked last.
     int rank(_UpgradeItem u) => u.locked ? 2 : (u.affordable ? 0 : 1);
     items.sort((a, b) {

@@ -93,7 +93,7 @@ The player earns dreamlight from sleeping houses, spends it on dream looms, auto
 - **Automate:** hire a helper for each loom so it runs without tapping.
 - **Expand:** light up the next street, then the next neighbourhood.
 - **Prestige (Dawn):** when progress slows, end the night. Looms reset, and you earn moonstones that raise all earnings for good. Every few dawns a new town opens (village, harbour city, floating islands).
-- **Offline earnings:** the town keeps dreaming while the player is away, capped at 2 hours at first and upgradeable to about 12. On return, a screen shows what they earned, with an option to double it by watching an ad.
+- **Offline earnings:** the town keeps dreaming while the player is away, for a full day (24 hours, since 1.8). On return, a screen shows what they earned, with an option to double it by watching an ad.
 - **Nightmares:** a nightmare drifts in every few minutes. Tapping it away gives a burst of dreamlight; ignoring it costs nothing, so it never feels like a punishment.
 - **Numbers:** each level costs about 7% to 15% more than the last. Store values as doubles and show them as K, M, B, then aa, ab. Balance the curves in a spreadsheet before coding them.
 - **First-day targets:** three looms within 10 minutes, first helper within 20, first Dawn after about 1 to 2 hours of play.
@@ -196,7 +196,7 @@ Income per second of one loom, where o is base output, L the level, t the cycle 
 $$ \text{rate} = \frac{o \cdot L \cdot M \cdot U \cdot (1 + 0.02\,S) \cdot B}{t} $$
 - **Milestones:** at levels 25, 50, 100, 200, 300 and 400, the loom’s cycle time halves (down to a floor of 0.25 s); after that floor, each milestone doubles output instead.
 - **Upgrades:** three per loom, each x3 output, costing 2,500, 250,000 and 25,000,000 times the loom’s base cost. Two global upgrades give x3 to all looms, unlocked when all 8 looms reach level 100 and 200.
-- **Offline cap upgrades:** +2 hours each, four in all (2 h to 10 h), bought with dreamlight.
+- **Offline cap:** 24 hours for everyone since 1.8. The four old upgrades (+2 hours each) are no longer sold; bought ones still count.
 
 ### Dawn (prestige)
 Total moonstones depend on all dreamlight earned since install (E):

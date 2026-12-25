@@ -19,7 +19,7 @@ So parallel sessions (e.g. QA) can avoid clashing edits. Updated as work moves.
   the Friends button on the map, notifications. Next: QA on the branch, then a real server.
   Fixes for 1.6 go to main.
 - **Merged from QA:** #56 to #60, #63 to #66.
-- **1.8 (easy to understand)** grows on branch `intuitive-1.8`, from `social-1.7`. Round A (see it, know what's next) is done: the mission card with chapters, one Upgrade button, signs with rates, hire figures, the Dream Theater, a calm first day. Next: round B (simple choices, steady pace, three more places), round C (eight more places, helpers with character). A check build after each round.
+- **1.8 (easy to understand)** grows on branch `intuitive-1.8`, from `social-1.7`. Round A (see it, know what's next) is done: the mission card with chapters, one Upgrade button, signs with rates, hire figures, the Dream Theater, a calm first day. Round B is half done: Wish Fountain, Pillow Bakery, Lullaby Bandstand, Moon Clock Tower, missions that point at what holds the town up, a full day away; still to come: dream drops, two numbers on top, fewer lessons, a morning show, one word "helper". Then round C (seven more places, helpers with character). A check build after each round.
 - **Now:** 1.7.1, the second 1.7 preview (QA's #67 to #75, S10 and QA's top 5), and Test build 1.6.7 are out. Next: QA's round on 1.7.1. Not checked on a real phone yet.
 - QA fixes are welcome as PRs (qa/... branches); they get merged when CI is
   green.

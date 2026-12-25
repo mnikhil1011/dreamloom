@@ -120,6 +120,9 @@ class CrewMember extends WorldSprite {
 
   double _cheer = 0;
 
+  /// Fresh buns from the bakery: twice as quick on their feet.
+  bool hurry = false;
+
   /// Someone cheered them on: they jump for joy and hurry a while.
   void cheer() => _cheer = 2.5;
   bool get cheered => _cheer > 0;
@@ -147,6 +150,8 @@ class CrewMember extends WorldSprite {
   (CrewStop, String)? update(double dt) {
     if (_cheer > 0) {
       _cheer -= dt;
+      dt *= 2;
+    } else if (hurry) {
       dt *= 2;
     }
     if (!_moving) {

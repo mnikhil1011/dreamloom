@@ -5,6 +5,7 @@ import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 
+import 'package:dreamloom/config/goals.dart';
 import 'package:dreamloom/app/game_controller.dart';
 import 'package:dreamloom/config/stations.dart';
 import 'package:dreamloom/game/model/game_state.dart';
@@ -96,6 +97,12 @@ void main() {
       for (var n = 2; n <= owned; n++) {
         mark('$n looms', g);
       }
+      // Places on Dream Street and chapters of the story (1.8).
+      for (final e in g.venues.venues.entries) {
+        if (e.value.level > 0) mark('built ${e.key}', g);
+      }
+      final chapter = Goals.chapterOf(g.venues.goal);
+      if (chapter > 0) mark('chapter $chapter done', g);
       if (g.moonstones > 0) mark('first Dawn', g);
     });
     addTearDown(sub.close);

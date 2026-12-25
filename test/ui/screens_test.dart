@@ -127,9 +127,9 @@ void main() {
       await h.scrollTo(tester, find.byKey(const Key('up-0-buy')));
       expect(button(tester, 'up-0-buy').onPressed, isNotNull);
       // The flat global upgrades became Dream Library research (schema
-      // 3), so none is offered here any more.
-      await h.scrollTo(tester, find.byKey(const Key('up-offline')));
-      expect(text('Deeper sleep'), findsOneWidget);
+      // 3), and a full day away counts for everyone (1.8), so neither is
+      // offered here any more.
+      expect(text('Deeper sleep'), findsNothing);
     });
 
     testWidgets('buying an upgrade moves to the next tier', (tester) async {

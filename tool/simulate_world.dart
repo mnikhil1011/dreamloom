@@ -134,10 +134,11 @@ void main(List<String> args) {
     }
     check(longest <= 2, 'at most two quiet days in a row, was $longest');
     // By then most is found; wishes, records, sleepers and star looms go
-    // on, but this count leaves those small steps out.
+    // on, but this count leaves those small steps out. Four since a full
+    // day away counts (1.8): more is found sooner.
     check(
-      longestLate <= 3,
-      'at most three quiet days in a row after day 100, was $longestLate',
+      longestLate <= 4,
+      'at most four quiet days in a row after day 100, was $longestLate',
     );
     check(
       quietDays.where((d) => d <= 100).length <= 10,

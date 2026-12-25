@@ -21,6 +21,7 @@ import 'chapter_page.dart';
 import 'home_controller.dart';
 import 'station_cards.dart';
 import 'station_pictures.dart';
+import 'town_map.dart';
 
 /// The mission, always on the town (1.8): a picture, a few words, a bar
 /// and the reward. A tap goes there; once done, a tap takes the reward
@@ -48,7 +49,9 @@ class GoalCard extends ConsumerWidget {
     ),
     GoalKind.keeper => stationPicture(g, StationRef(d.station!)),
     GoalKind.cheer => stationPicture(g, const StationRef.loom(0)),
-    GoalKind.venue => 'venues/theater_1_closed',
+    GoalKind.venue =>
+      'venues/${TownMap.venueSprite(Venues.byId[d.id]!, 1, null)}',
+    GoalKind.treat => 'props/${Venues.byId[d.id]!.icon}',
     GoalKind.shows => 'props/${Venues.theater.shows.first.icon}',
     GoalKind.machine => stationPicture(g, const StationRef(StationId.works)),
     GoalKind.lantern => stationPicture(g, const StationRef(StationId.lantern)),
@@ -116,7 +119,7 @@ class GoalCard extends ConsumerWidget {
           [
             tr('Mission: {0}', [tr(goal.def.text)]),
             ?count,
-            tr('Reward: {0} dreamlight', [reward]),
+            if (goal.gift) tr('Reward: {0} dreamlight', [reward]),
           ].join(', '),
         ),
         excludeSemantics: true,
@@ -220,7 +223,7 @@ class GoalCard extends ConsumerWidget {
                     ),
                     child: _Reward(text: reward, stars: goal.def.stars),
                   )
-                else
+                else if (goal.gift)
                   _Reward(text: reward, stars: goal.def.stars),
               ],
             ),

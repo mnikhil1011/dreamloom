@@ -257,11 +257,11 @@ void main() {
     });
   });
 
-  test('offline cap grows 2 h per upgrade from 2 h to 10 h', () {
-    expect(Economy.offlineCapSeconds(freshGame()), 2 * 3600);
+  test('a full day away counts for everyone; old upgrades still add', () {
+    expect(Economy.offlineCapSeconds(freshGame()), 24 * 3600);
     expect(
       Economy.offlineCapSeconds(freshGame().copyWith(offlineCapLevel: 4)),
-      10 * 3600,
+      32 * 3600,
     );
   });
 

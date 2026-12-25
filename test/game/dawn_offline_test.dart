@@ -121,10 +121,10 @@ void main() {
       final now = t0.add(const Duration(hours: 30));
       final r = Engine.computeOffline(automated(), now);
       expect(r.awaySeconds, 30 * 3600);
-      expect(r.creditedSeconds, 2 * 3600);
-      expect(r.earned, closeTo(7200 * rate, 1e-6));
+      expect(r.creditedSeconds, 24 * 3600);
+      expect(r.earned, closeTo(24 * 3600 * rate, 1e-4));
       final upgraded = automated().copyWith(offlineCapLevel: 4);
-      expect(Engine.computeOffline(upgraded, now).creditedSeconds, 10 * 3600);
+      expect(Engine.computeOffline(upgraded, now).creditedSeconds, 30 * 3600);
     });
 
     test('a clock moved backwards gives nothing and resets last-seen', () {

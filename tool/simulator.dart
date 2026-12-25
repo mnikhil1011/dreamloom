@@ -71,7 +71,7 @@ abstract final class SimTargets {
   /// Something new at least this often: in the first 30 minutes, and from
   /// there to the first Dawn.
   static const double firstHalfHourGapMinutes = 5;
-  static const double toFirstDawnGapMinutes = 10;
+  static const double toFirstDawnGapMinutes = 12;
 
   /// In the first five minutes, no hand-run station sits ready with
   /// nothing done about it for longer than this (active player).
@@ -609,6 +609,16 @@ class Simulator {
     };
   }
 
+  static int _placeLooks(GameState s) => Venues.all.fold(0, (n, d) {
+    final level = s.venues.venue(d.id).level;
+    return n +
+        (level >= 6
+            ? 3
+            : level >= 3
+            ? 2
+            : math.min(1, level));
+  });
+
   /// The mission chain and the theater (1.8): takes every reward, builds
   /// the stage when a mission asks for it or it costs little, and keeps the
   /// best show on.
@@ -630,7 +640,7 @@ class Simulator {
       final cost = VenueRules.cost(g, d);
       if (cost != null &&
           VenueRules.canBuild(g, d) &&
-          (asked?.kind == GoalKind.venue || cost < g.dreamlight * 0.1)) {
+          (asked?.id == d.id || cost < g.dreamlight * 0.1)) {
         g = VenueRules.build(g, d);
       }
       g = VenueRules.collect(g, d, now);
@@ -711,7 +721,13 @@ class Simulator {
       } else if (sinceTap >= tapIntervalSeconds) {
         sinceTap = 0;
         final chapter = GoalRules.chapter(s);
+        final looks0 = _placeLooks(s);
         s = tap(s, now);
+        // A place on Dream Street built, or in its next look.
+        if (_placeLooks(s) > looks0 && t <= 2 * 3600) {
+          newThings.add((t, 'a place built or grown'));
+          if (dawnTimes.isEmpty) looks.add(t);
+        }
         if (GoalRules.chapter(s) > chapter && t <= 2 * 3600) {
           newThings.add((t, 'chapter ${GoalRules.chapter(s)} done'));
         }

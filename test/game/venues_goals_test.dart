@@ -1,6 +1,7 @@
 import 'package:dreamloom/config/goals.dart';
 import 'package:dreamloom/config/stations.dart';
 import 'package:dreamloom/config/venues.dart';
+import 'package:dreamloom/game/engine/economy.dart';
 import 'package:dreamloom/game/engine/engine.dart';
 import 'package:dreamloom/game/model/game_state.dart';
 import 'package:dreamloom/game/model/venues_state.dart';
@@ -71,11 +72,33 @@ void main() {
       }
     });
 
+    test('past the story a new plot is the next mission, one at a time', () {
+      var g = fresh(light: 1e11).copyWith(dawnCount: 1);
+      g = g.copyWith(venues: g.venues.copyWith(goal: Goals.chain.length));
+      for (final d in Venues.all) {
+        final v = GoalRules.current(g)!;
+        expect((v.def.kind, v.def.id), (GoalKind.venue, d.id));
+        expect(v.gift, isFalse);
+        expect(GoalRules.place(g), 'venue_${d.id}');
+        expect(GoalRules.bestBuy(g, now), 'venue_${d.id}');
+        expect(identical(GoalRules.claim(g, now), g), isTrue);
+        expect(Venues.all.where((e) => VenueRules.seen(g, e)).last.id, d.id);
+        g = VenueRules.build(g, d);
+      }
+      expect(GoalRules.current(g)!.gift, isTrue);
+    });
+
     test('endless ones count from when they begin', () {
       var g = fresh();
       g = g.copyWith(
         dawnCount: 1,
-        venues: g.venues.copyWith(goal: Goals.chain.length, shows: 3),
+        venues: g.venues.copyWith(
+          goal: Goals.chain.length,
+          shows: 3,
+          venues: {
+            for (final d in Venues.all) d.id: const VenueState(level: 1),
+          },
+        ),
       );
       expect(GoalRules.current(g)!.done, isTrue);
       g = GoalRules.claim(g, now); // now: cheers
@@ -124,6 +147,67 @@ void main() {
         g = g.copyWith(venues: g.venues.copyWith(goal: build));
         expect(VenueRules.seen(g, d), isTrue);
       }
+    });
+  });
+
+  group('Dream Street', () {
+    GameState street(VenueDef d, {int level = 1}) {
+      final g = fresh(light: 1e6);
+      return g.copyWith(
+        venues: g.venues.withVenue(d.id, VenueState(level: level)),
+      );
+    }
+
+    DateTime at(int s) => now.add(Duration(seconds: s));
+
+    test('a wish is ready at once, then every few minutes, and pays', () {
+      const d = Venues.fountain;
+      var g = street(d);
+      expect(VenueRules.ready(g, d, now), isTrue);
+      final before = g.dreamlight;
+      final pay = VenueRules.wishPay(g, d, now);
+      g = VenueRules.collect(g, d, now);
+      expect(g.dreamlight, before + pay);
+      expect(g.venues.venue(d.id).times, 1);
+      expect(identical(VenueRules.collect(g, d, now), g), isTrue);
+      expect(VenueRules.ready(g, d, at(d.everySeconds - 1)), isFalse);
+      expect(VenueRules.ready(g, d, at(d.everySeconds)), isTrue);
+      // It waits for days, and a clock set back never blocks it.
+      expect(VenueRules.ready(g, d, at(86400 * 9)), isTrue);
+      expect(VenueRules.ready(g, d, at(-3600)), isTrue);
+      expect(identical(VenueRules.start(g, d, 0, now), g), isTrue);
+    });
+
+    test('the buns make everything earn more for a while', () {
+      const d = Venues.bakery;
+      var g = street(d);
+      final base = Economy.timeMultiplier(g, now);
+      g = VenueRules.collect(g, d, now);
+      expect(Economy.timeMultiplier(g, now), base * Venues.hurry);
+      expect(
+        Economy.timeMultiplier(g, at(Venues.hurrySeconds - 1)),
+        base * Venues.hurry,
+      );
+      expect(Economy.timeMultiplier(g, at(Venues.hurrySeconds)), base);
+      // Never lasting after the clock is put back a day.
+      expect(Economy.timeMultiplier(g, at(-86400)), base);
+      expect(VenueRules.hurrySeconds(99), Venues.hurryMaxSeconds);
+    });
+
+    test('the bandstand helps for ever, and needs no tap', () {
+      const d = Venues.bandstand;
+      final g = street(d, level: 4);
+      expect(VenueRules.music(g), closeTo(1 + 4 * Venues.musicBonus, 1e-9));
+      expect(
+        Economy.globalMultiplier(g, boosted: false),
+        closeTo(
+          Economy.globalMultiplier(fresh(), boosted: false) *
+              VenueRules.music(g),
+          1e-9,
+        ),
+      );
+      expect(VenueRules.ready(g, d, now), isFalse);
+      expect(identical(VenueRules.collect(g, d, now), g), isTrue);
     });
   });
 

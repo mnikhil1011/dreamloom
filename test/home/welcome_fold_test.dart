@@ -23,13 +23,13 @@ void main() {
     ) async {
       await tester.runAsync(loadFonts);
       final app = AppHarness(save: playedFor(const Duration(hours: 60)));
-      app.clock.advance(const Duration(hours: 24));
+      app.clock.advance(const Duration(hours: 60));
       await app.pump(tester, width: w, height: h, textScale: text);
       app.c.dismissChest();
       await app.settle(tester, frames: 20);
       expect(app.c.state.welcomeBack, isNotNull);
       expect(find.byKey(const Key('welcome-amount')), findsOneWidget);
-      expect(find.textContaining('the longest they can'), findsOneWidget);
+      expect(find.textContaining('a full shift'), findsOneWidget);
       expect(more, findsOneWidget);
       expect(first, findsNothing);
       await capture(tester, const Key('screen'), 'welcome_fold_${w.round()}');

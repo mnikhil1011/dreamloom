@@ -275,7 +275,7 @@ class _WelcomeBackCardState extends ConsumerState<WelcomeBackCard> {
                         Txt(
                           capped
                               ? tr(
-                                  'Your keepers worked {0}, the longest they can. “Deeper sleep” upgrades let them work longer.',
+                                  'Your helpers worked {0}, a full shift. Now they yawn and wait for you.',
                                   [
                                     formatDuration(
                                       Duration(

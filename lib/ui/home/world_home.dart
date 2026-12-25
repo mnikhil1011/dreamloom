@@ -38,6 +38,7 @@ import 'resources.dart';
 import 'sprite_source.dart';
 import 'station_cards.dart';
 import 'town_map.dart';
+import '../screens/dialogs.dart' show ChestDialog;
 import 'venue_sheet.dart';
 import 'welcome_show.dart';
 import '../widgets/town_dock.dart';
@@ -613,6 +614,7 @@ class WorldHomeState extends ConsumerState<WorldHome>
     final g = ref.read(gameProvider).game!;
     final v = g.venues.venue(d.id);
     final at = TownMap.venues[d.id]!;
+    if (d.kind != VenueKind.show) return _tapPlace(d, sheet: sheet);
     if (VenueRules.ready(g, d, c.now)) {
       final before = g.dreamlight;
       if (!c.collectShow(d)) return;
@@ -651,6 +653,65 @@ class WorldHomeState extends ConsumerState<WorldHome>
         WorldPoint(at.x, at.z, 2.6),
       );
       return;
+    }
+    unawaited(VenueSheet.open(context, d));
+  }
+
+  /// The fountain, the bakery and the bandstand: one tap takes what is
+  /// ready; else, or from the badge, the card opens.
+  void _tapPlace(VenueDef d, {required bool sheet}) {
+    final c = ref.read(gameProvider.notifier);
+    final g = ref.read(gameProvider).game!;
+    final v = g.venues.venue(d.id);
+    final at = TownMap.venues[d.id]!;
+    final top = WorldPoint(at.x, at.z, 2.2);
+    if (v.level > 0 && !sheet) {
+      final chest =
+          d.kind == VenueKind.wish && Engine.chestStatus(g, c.now).available;
+      if (VenueRules.ready(g, d, c.now) && c.collectShow(d)) {
+        final after = ref.read(gameProvider).game!;
+        pop(
+          d.kind == VenueKind.wish
+              ? tr('Wish granted! +{0} dreamlight', [
+                  Economy.format(after.dreamlight - g.dreamlight, after),
+                ])
+              : tr('Fresh buns! Everyone hurries', const []),
+          top,
+          color: Palette.moonGold,
+          big: true,
+          toCounter: d.kind == VenueKind.wish,
+        );
+        _view?.sparks(
+          at,
+          count: 40,
+          color: Palette.moonGold,
+          cap: budget.particleCap,
+          speed: 340,
+        );
+        if (d.kind == VenueKind.treat) {
+          // Everyone gets one, and jumps for joy.
+          for (final m in town.scene.crew) {
+            m.cheer();
+            _view?.sparks(
+              WorldPoint(m.pos.x, m.pos.z, 0.6),
+              count: 5,
+              color: const Color(0xFFFFC880),
+              cap: budget.particleCap,
+            );
+          }
+        }
+        if (!chest) return;
+      }
+      if (chest) {
+        unawaited(ChestDialog.open(context, c.now));
+        return;
+      }
+      if (d.kind == VenueKind.music) {
+        // They dance to it.
+        for (final m in town.scene.crew) {
+          m.cheer();
+        }
+      }
     }
     unawaited(VenueSheet.open(context, d));
   }
