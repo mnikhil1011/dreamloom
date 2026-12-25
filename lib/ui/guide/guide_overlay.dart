@@ -395,6 +395,7 @@ class GuideOverlayState extends State<GuideOverlay>
         Flexible(
           child: SpeechBubble(
             tailLeft: true,
+            closable: true,
             child: Column(
               mainAxisSize: MainAxisSize.min,
               crossAxisAlignment: CrossAxisAlignment.start,
