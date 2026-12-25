@@ -119,6 +119,7 @@ class GoalCard extends ConsumerWidget {
         label: trn(
           [
             tr('Mission: {0}', [tr(goal.def.text)]),
+            if (done) tr('Done! Tap to collect'),
             ?count,
             if (goal.gift) tr('Reward: {0} dreamlight', [reward]),
           ].join(', '),
@@ -167,14 +168,27 @@ class GoalCard extends ConsumerWidget {
                     mainAxisSize: MainAxisSize.min,
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
+                      // Done is said first: the gold card still read
+                      // "Upgrade the loom" (QA on 1.8).
+                      if (done)
+                        Txt(
+                          'Done! Tap to collect',
+                          key: const Key('goal-done'),
+                          style: baloo(
+                            16,
+                            weight: 800,
+                            height: 1.12,
+                            color: const Color(0xFF3A2A12),
+                          ),
+                        ),
                       Txt(
                         goal.def.text,
                         key: const Key('goal-text'),
                         style: baloo(
-                          15,
-                          weight: 800,
+                          done ? 14 : 15,
+                          weight: done ? 600 : 800,
                           height: 1.12,
-                          color: done ? const Color(0xFF3A2A12) : Palette.text,
+                          color: done ? const Color(0xFF5C4520) : Palette.text,
                         ),
                       ),
                       if (!done && (count != null || goal.fraction > 0)) ...[

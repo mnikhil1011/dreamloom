@@ -13,6 +13,7 @@ import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import '../helpers/app_harness.dart';
+import '../world/world_test_utils.dart';
 
 GameState beginner({double light = 0, int goal = 0}) {
   final g = quietGame();
@@ -62,6 +63,7 @@ void main() {
         );
     await h.settle(tester);
     expect(find.byKey(const Key('goal-take')), findsOneWidget);
+    expect(find.text('Done! Tap to collect'), findsOneWidget);
     final before = h.game.dreamlight;
     await tester.tap(find.byKey(const Key('goal-card')));
     await h.settle(tester);
@@ -241,4 +243,30 @@ void main() {
     expect(find.byKey(const Key('station-panel')), findsOneWidget);
     expect(h.game.venues.cheers, 1);
   });
+
+  for (final (width, scale) in [(411.0, 1.0), (360.0, 1.0), (320.0, 2.0)]) {
+    testWidgets('a done mission fits at $width dp x$scale', (tester) async {
+      await tester.runAsync(loadFonts);
+      final g = beginner(goal: 9);
+      final h = AppHarness(
+        save: g.copyWith(
+          looms: [
+            g.looms[0],
+            g.looms[1].copyWith(level: 1, hasHelper: true),
+            ...g.looms.skip(2),
+          ],
+        ),
+        asIs: true,
+      );
+      await h.pump(tester, width: width, height: 800, textScale: scale);
+      expect(tester.takeException(), isNull);
+      final card = tester.getRect(find.byType(GoalCard).first);
+      for (final k in ['goal-done', 'goal-text', 'goal-take']) {
+        final r = tester.getRect(find.byKey(Key(k)));
+        expect(card.inflate(0.5).contains(r.topLeft), isTrue, reason: k);
+        expect(card.inflate(0.5).contains(r.bottomRight), isTrue, reason: k);
+      }
+      expect(card.height, lessThan(130));
+    });
+  }
 }
