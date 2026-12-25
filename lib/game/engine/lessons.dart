@@ -69,7 +69,6 @@ abstract final class LessonRules {
   static bool _learned(GameState s, String id) => switch (id) {
     'loom_helper' => s.looms.any((l) => l.hasHelper),
     'well_keeper' => s.well.keeper,
-    'postmaster' => s.post.keeper,
     _ => false,
   };
 

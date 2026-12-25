@@ -40,13 +40,10 @@ void main() {
       looms: [g.looms[0].copyWith(hasHelper: true), ...g.looms.skip(1)],
     );
     expect(due(g), isEmpty);
-    g = g.withStation(StationId.post, g.post.copyWith(keeper: true));
-    expect(due(g), isEmpty);
     expect(Engine.lessonDue(g, now), isNull);
     // Ask Luma still has all three to hear.
     expect([
-      for (final l in LessonRules.replayable(g, DateTime(2027, 3, 10, 12)))
-        l.id,
+      for (final l in LessonRules.replayable(g, now)) l.id,
     ], containsAll(['well_keeper', 'loom_helper', 'postmaster']));
   });
 }
