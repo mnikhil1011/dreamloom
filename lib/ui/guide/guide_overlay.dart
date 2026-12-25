@@ -399,14 +399,23 @@ class GuideOverlayState extends State<GuideOverlay>
               mainAxisSize: MainAxisSize.min,
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Typewriter(
-                  line.text,
-                  key: ValueKey('${step.id}-$_line-${line.text}'),
-                  controller: _typer,
-                  style: baloo(16, weight: 600, color: bubbleInk, height: 1.25),
-                  onDone: () {
-                    if (mounted) setState(() => _typed = true);
-                  },
+                Padding(
+                  // The close button's corner.
+                  padding: const EdgeInsets.only(right: 14),
+                  child: Typewriter(
+                    line.text,
+                    key: ValueKey('${step.id}-$_line-${line.text}'),
+                    controller: _typer,
+                    style: baloo(
+                      16,
+                      weight: 600,
+                      color: bubbleInk,
+                      height: 1.25,
+                    ),
+                    onDone: () {
+                      if (mounted) setState(() => _typed = true);
+                    },
+                  ),
                 ),
                 if (hint.isNotEmpty) ...[
                   const SizedBox(height: 6),

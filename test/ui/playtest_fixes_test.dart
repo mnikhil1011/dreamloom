@@ -51,47 +51,22 @@ void main() {
         .withLoom(0, const LoomState(level: 5, hasHelper: true))
         .copyWith(rareNextAt: 50, rareMeter: 49.9);
 
-    testWidgets('folds into a chip that opens on tap', (tester) async {
-      final h = AppHarness(save: aboutToDrop());
-      await h.pump(tester);
-      await h.play(tester, const Duration(seconds: 1));
-      await h.settle(tester, frames: 4);
-      expect(key('reveal-dream'), findsOneWidget);
-      expect(key('reveal-chip'), findsNothing);
-      await tester.pump(RevealToast.showFor);
-      await h.settle(tester, frames: 4);
-      // The pop-up no longer covers the town: a small chip instead.
-      expect(key('reveal-dream'), findsNothing);
-      expect(key('reveal-chip'), findsOneWidget);
-      // Half the screen at most (readable 14 sp text since 1.5).
-      expect(tester.getSize(key('reveal-chip')).width, lessThan(411 * 0.55));
-      await tester.tap(key('reveal-chip'));
-      await h.settle(tester, frames: 2);
-      expect(key('reveal-dream'), findsOneWidget);
-      // Folds again by itself, or on a tap.
-      await tester.tap(key('reveal-chip-open'));
-      await h.settle(tester, frames: 2);
-      expect(key('reveal-chip'), findsOneWidget);
-      await tester.tap(key('reveal-chip'));
-      await tester.pump(RevealToast.showFor);
-      await h.settle(tester, frames: 2);
-      expect(key('reveal-chip'), findsOneWidget);
-      // And goes after a while.
-      await tester.pump(RevealToast.chipFor);
-      await h.settle(tester, frames: 2);
-      expect(key('reveal-chip'), findsNothing);
-    });
-
-    testWidgets('with reduced motion too', (tester) async {
-      final h = AppHarness(save: aboutToDrop());
-      await h.pump(tester, reduceMotion: true);
-      await h.play(tester, const Duration(seconds: 1));
-      expect(key('reveal-dream'), findsOneWidget);
-      await tester.pump(RevealToast.showFor);
-      await h.settle(tester, frames: 2);
-      expect(key('reveal-chip'), findsOneWidget);
-      await expectStill(tester, 'rare dream chip');
-    });
+    for (final still in [false, true]) {
+      testWidgets('shows for a moment, then leaves the town free '
+          '(reduced motion: $still)', (tester) async {
+        final h = AppHarness(save: aboutToDrop());
+        await h.pump(tester, reduceMotion: still);
+        await h.play(tester, const Duration(seconds: 1));
+        await h.settle(tester, frames: 4);
+        expect(key('reveal-dream'), findsOneWidget);
+        expect(find.textContaining('New in your collection'), findsOneWidget);
+        await tester.pump(RevealToast.showFor);
+        await h.settle(tester, frames: 4);
+        expect(key('reveal-dream'), findsNothing);
+        expect(key('reveal-chip'), findsNothing);
+        if (still) await expectStill(tester, 'after a rare dream');
+      });
+    }
   });
 
   group('achievements', () {

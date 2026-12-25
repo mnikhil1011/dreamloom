@@ -103,7 +103,7 @@ class GoalCard extends ConsumerWidget {
           ChapterPage.open(overlay, from0).then((_) {
             final venue = Goals.chapters[from0].venue;
             if (venue != null) {
-              home.worldHomeKey.currentState?.showPlace('venue_$venue');
+              home.worldHomeKey.currentState?.showChapter('venue_$venue');
             }
           }),
         );

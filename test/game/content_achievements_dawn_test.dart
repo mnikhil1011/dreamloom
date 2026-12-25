@@ -238,7 +238,8 @@ void main() {
     });
 
     test('the chest gives a helper card, rare on day seven', () {
-      final s = gameWithLooms(level: 3);
+      final s = gameWithLooms(level: 3)
+          .copyWith(installMs: ms(t0.subtract(const Duration(days: 2))));
       final c = Engine.claimChest(s, t0);
       expect(c.stats.chestsClaimed, 1);
       expect(c.cards.values.fold<int>(0, (a, x) => a + x.level + x.copies), 1);

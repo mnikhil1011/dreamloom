@@ -267,7 +267,7 @@ abstract final class OfferRules {
     final cards = Engine.chestCards(chest);
     return _offer(s, now, AdPlacement.dailyChest, {
       'stars': chest.stars.toDouble(),
-      if (cards.cards > 0)
+      if (cards.cards > 0 && Engine.chestHasCards(s, now))
         (cards.cardRarity == Rarity.rare ? 'rare' : 'cards'): cards.cards
             .toDouble(),
     });

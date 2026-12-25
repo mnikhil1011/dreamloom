@@ -2065,7 +2065,9 @@ class GameController extends Notifier<AppModel> {
     final day = status.day;
     final before = game;
     if (_apply((g) => Engine.claimChest(g, _now))) {
-      _revealCards(before, game, Engine.chestCards(status).cardRarity);
+      if (Engine.chestHasCards(before, _now)) {
+        _revealCards(before, game, Engine.chestCards(status).cardRarity);
+      }
       _feedback(Sfx.chestOpen);
       unawaited(
         _s.analytics.logEvent(Events.dailyChestClaim, {'streak_day': day}),
@@ -2196,8 +2198,7 @@ class GameController extends Notifier<AppModel> {
           Reveal(
             RevealKind.dream,
             tr('Rare dream: {0}', [dream.name]),
-            tr('{0}, {1} of {2}', [
-              set.name,
+            tr('New in your collection: {0} of {1}', [
               set.dreams.where((d) => after.collection.contains(d.id)).length,
               set.dreams.length,
             ]),

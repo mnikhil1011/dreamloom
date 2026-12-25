@@ -1054,11 +1054,17 @@ abstract final class Engine {
       ),
     );
     return OfferRules.afterChest(
-      Rewards.grant(next, chestCards(status), Seeded.hash(today, 55)),
+      chestHasCards(s, now)
+          ? Rewards.grant(next, chestCards(status), Seeded.hash(today, 55))
+          : next,
       status,
       now,
     );
   }
+
+  /// Helper cards come into the game on day 3, and so into the chest.
+  static bool chestHasCards(GameState s, DateTime now) =>
+      FirstDays.day(s, now, 3);
 
   /// The helper cards in a chest: one, rare on the seventh day.
   static Reward chestCards(ChestStatus status) => Reward(
