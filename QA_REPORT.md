@@ -102,12 +102,12 @@ Baseline (main @ 2c6173c): format, analyze and all 353 tests green.
 | 88 | Medium | 1.7: friends, clans, chat; Restore purchases | Answers such as "That message wasn't sent" appeared behind the open page. | Fixed, PR #75, merged |
 | 89 | Low | Portraits | A thin frame in the cap's colour around every nightcap, Android 11 to 17. The picture is clean; the tint draws it. | Fixed in 1.7.1, checked on six versions |
 | 90 | To watch | Android 11 emulator | One crash about 3 seconds after a cold start (1.6.5), in the emulator's own graphics driver; like rows 53 and 78. | Nothing to fix in the game |
-| 91 | Medium | 1.7.1: Clan tab | The red dot for a request already seen came back after every restart. | PR #77 |
-| 92 | Medium | 1.7.1: league reminder | A start without internet dropped the planned "The Dream League ends soon". | PR #78 |
-| 93 | Medium | 1.7.1: guide | "Hire your first keeper!" was told again right after hiring one, with no Hire button there. | PR #79 |
-| 94 | Low | 1.7.1: loom card | The boost said x2 on the card and x3 in Upgrades; it is x3. | PR #80 |
-| 95 | Low | 1.7.1: test builds | The practice league paid 8 points for a mission, the page says 10. The real server is right. | PR #81 |
-| 96 | High | First half hour | A new player can't see what keepers do, gets seven lessons in a row and has no clear next step. | Open, for 1.8 (PLAYTEST.md, "New player confusion") |
+| 91 | Medium | 1.7.1: Clan tab | The red dot for a request already seen came back after every restart. | Fixed in #77, merged |
+| 92 | Medium | 1.7.1: league reminder | A start without internet dropped the planned "The Dream League ends soon". | Fixed in #78, merged |
+| 93 | Medium | 1.7.1: guide | "Hire your first keeper!" was told again right after hiring one, with no Hire button there. | Fixed in #79, merged |
+| 94 | Low | 1.7.1: loom card | The boost said x2 on the card and x3 in Upgrades; it is x3. | Fixed in #80, merged |
+| 95 | Low | 1.7.1: test builds | The practice league paid 8 points for a mission, the page says 10. The real server is right. | Fixed in #81, merged |
+| 96 | High | First half hour | A new player can't see what keepers do, gets seven lessons in a row and has no clear next step. | Solved on the 1.8 branch, with rows 97 to 108 |
 | 9 | Info | Cheats | Moving the clock forward (or back, then forward) credits up to the offline cap, and boosts end by wall-clock time. Usual for offline idle games; chest is protected against going backwards. | Accepted |
 
 ### Checked and fine
@@ -242,3 +242,16 @@ The Test APK check at 5021965 failed on Android 14: the app died two seconds aft
 
 - DECISIONS.md says QA found that clipping to the wavy water line was half of the emulator crash (66). That is not proven: the run behind it never reached the map. Valid runs show that it survives with no page change animation and with the whole water painter off, and still crashes without the rays, sand, silhouettes or sway. The rectangle clip looks harmless; only the reason is unsupported. Please also check that "all eight emulator runs" counts only runs that reached the map.
 - Dunes pacing: 545f52b loosened "at most two quiet days in a row" from day 150 to day 100. In QA's 180-day runs, 80 sleepers with the old price growth of 1.13 met the day 150 rule. 80 at 1.145 was not run, and 80 at 1.13 has not been put through the "still wanted after two months" test.
+| 97 | High | 1.8: hand | The hand said to buy while the mission said to save; its bar ran backwards. | PR #83 |
+| 98 | Medium | 1.8: helpers | "Tap a helper to use it" only cheered them. | PR #84 |
+| 99 | Medium | 1.8: lessons | Six in a row over a mission that could be done. | PR #85 |
+| 100 | Medium | 1.8: map | A tap on the well-keeper beside Luma opened Ask Luma (3 of 8). | PR #86 |
+| 101 | High | 1.8: mission card | A finished mission didn't say that it was done. | PR #87 |
+| 102 | High | 1.8: hand | For "Tap a worker" and "Catch the stars" the hand sat on an upgrade. | PR #88 |
+| 103 | High | 1.8: helpers | The cards didn't say what each one does or what training gives. | PR #89 |
+| 104 | Medium | 1.8: mission card | Missions about a helper showed a house. | PR #90 |
+| 105 | Low | 1.8: lessons | A helper was explained right after being hired. | PR #91 |
+| 106 | Medium | 1.8: Ask Luma | Named another next step than the mission. | PR #92 |
+| 107 | High | 1.8: tutorial | "Send dreams" with none to send, and nothing pointing at the loom. | PR #93 |
+| 108 | Medium | 1.8: tutorial | Luma's first finger pointed at the loading card. | PR #94 |
+| 109 | Medium | 1.8: balance | Minutes 11 to 29: waits of 4 to 8 minutes for the sixth and seventh loom and the clock tower. | For the builder (prices) |
