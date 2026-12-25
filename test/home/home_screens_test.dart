@@ -83,6 +83,11 @@ void main() {
   testWidgets('tutorial step 1', (tester) async {
     final h = await _open(tester, _fresh());
     final guide = tester.state<LumaGuideState>(find.byType(LumaGuide));
+    // Once the town's pictures are in.
+    for (var i = 0; i < 20 && guide.playing.isEmpty; i++) {
+      await settleReal(tester, ms: 100);
+      await h.play(tester, const Duration(milliseconds: 500));
+    }
     expect(guide.playing, 'tut-0');
     await tester.pump(const Duration(seconds: 4));
     await h.settle(tester);
