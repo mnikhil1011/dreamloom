@@ -115,7 +115,7 @@ class AskLumaSheet extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final g = ref.watch(gameProvider.select((m) => m.game!));
-    final seen = LessonRules.replayable(g);
+    final seen = LessonRules.replayable(g, ref.read(gameProvider.notifier).now);
     final next = Engine.nextUnlock(g);
     return ListView(
       key: const Key('ask-luma'),

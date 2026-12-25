@@ -928,9 +928,11 @@ Nikhil's wish: a zero-brain game, always something to do, with missions, places 
 - **The first fifteen minutes are measured through the screen** (`test/ui/first_minutes_test.dart`): at least 25 missions, never more than two and a half minutes between two of them.
 - **A full day away counts, for everyone** (it was 2 hours and four upgrades to 10). "Deeper sleep" is no longer sold; levels bought before still add 2 hours each.
 - **Longer waits near the first Dawn.** Something new at least every 12 minutes there (was 10), and up to four quiet days in a row after day 100 (was 3), since a full day away brings things sooner.
-- **Later nights** of non-stop play take 4 to 15 minutes; the check wants none under 4 and an average over 7 (it was: none under 5).
+- **Later nights** of non-stop play take 4 to 15 minutes; the check wants none under 3½ and an average over 7 (it was: none under 5).
 - **The phone check closes another app's "has stopped" box** (Messenger on Android 7) that lay over the game. The game's own crash still fails it.
 - **Little stars** (`VenueRules.drop`): five places on the square each have a small winged star that waits for a tap, back 45 seconds after it was caught. One pays 1.5 seconds of income; the fifth, and then every fifteenth, is golden and pays 25. They never run away, so there is always something to do and nothing to miss.
 - **A lucid moment no longer multiplies shows, missions, wishes and stars**, and a place's level adds 5% (was 10%), the opera pays 240 seconds (was 360). A level 22 theater paid 20 minutes of income for one show, and a lucid moment on top made one night 42 seconds long. Later nights now take 5 to 26 minutes, whether the player taps every second or every four.
 - **One word for everyone who works: helper.** "Keeper" stays only in job names (Well-keeper, Stallkeeper).
 - **A worker tapped directly is cheered on**, even with Luma or a star beside them; only a map moment goes first.
+- **Luma stops the game only for new places**, with one sentence. Fourteen of her 28 lessons (upgrades, carriers, skills, lanterns, requests, research, cards, stars...) no longer come up: the town shows those things. All can be read in full under "Ask Luma".
+- **The last loom costs 180M** (was 230M): between minute 24 and 30 there was nothing but saving.
