@@ -34,22 +34,21 @@ void main() {
     });
 
     // 1.4: tier-ups double a station, so a night that crosses a tier
-    // level runs quicker than its neighbours (was 25%). Late nights last
-    // 8-14 min, where one tier more or less is a few minutes either way:
-    // those may also grow by up to 4 minutes.
-    test('no night is more than 30% longer than the one before', () {
-      // The rest of the missions (1.8) hurry the second night along, so the
-      // third is held against the first.
-      expect(r.dawnTimes[2], lessThan(r.dawnTimes[0] * 0.5));
-      for (var i = 1; i < r.dawnTimes.length; i++) {
-        if (i == 2) continue;
-        final prev = r.dawnTimes[i - 1];
+    // level runs quicker than its neighbours, and 1.8's missions hurry the
+    // second along. One quick night must not make the next look slow, so
+    // each is held against the longer of the two before it.
+    test('no night is more than 30% longer than those before', () {
+      final n = r.dawnTimes;
+      expect(n[2], lessThan(n[0] * 0.5), reason: 'night 3');
+      for (var i = 3; i < n.length; i++) {
+        final before = math.max(n[i - 1], n[i - 2]);
         expect(
-          r.dawnTimes[i],
-          lessThanOrEqualTo(math.max(prev * 1.3, prev + 240)),
+          n[i],
+          lessThanOrEqualTo(math.max(before * 1.3, before + 240)),
           reason: 'night ${i + 1}',
         );
       }
+      expect(n[1], lessThan(n[0]), reason: 'night 2');
     });
 
     test('there is always something to buy', () {
