@@ -113,6 +113,7 @@ class AppHarness {
     bool asIs = false,
   }) : showAll = showAll ?? save != null,
        sprites = sprites ?? slowSpriteBank,
+       waitForTown = sprites != null,
        clock = FakeClock(appStart),
        billing = billing ?? FakeBilling(),
        // Saves written by tests get the stations their looms need (see
@@ -138,6 +139,10 @@ class AppHarness {
 
   /// Builds the world's sprite bank (see [slowSpriteBank]).
   final SpriteBank Function() sprites;
+
+  /// Luma waits for the pictures (only when a test brings some: the slow
+  /// bank's never come).
+  final bool waitForTown;
   final MusicService? music;
   final bool cardMore;
   final bool showAll;
@@ -204,6 +209,8 @@ class AppHarness {
       ],
     );
     addTearDown(container.dispose);
+    WorldHomeState.debugArrived = !waitForTown;
+    addTearDown(() => WorldHomeState.debugArrived = false);
     Calm.debugAll = showAll;
     addTearDown(() => Calm.debugAll = false);
     await tester.pumpWidget(
