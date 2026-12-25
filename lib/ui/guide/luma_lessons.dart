@@ -134,38 +134,38 @@ const lessons = <String, Lesson>{
   ),
   'keepers': Lesson(
     id: 'keepers',
-    title: 'Keepers',
+    title: 'Helpers',
     target: 'button:hire',
     lines: [
       LumaLine(
-        'Keepers run a station for you, even while you sleep. Especially then.',
+        'Helpers run a building for you, even while you sleep. Especially then.',
       ),
       LumaLine(
         'Hire one with dreamlight. They work for warm cocoa and a nice hat.',
       ),
     ],
-    doIt: 'Hire your first keeper!',
+    doIt: 'Hire your first helper!',
   ),
   'keeper_skills': Lesson(
     id: 'keeper_skills',
-    title: 'Keeper skills',
+    title: 'Helper skills',
     target: 'station:wellkeeper',
     lines: [
-      LumaLine('Every keeper has a special move. Tap a keeper to use it.'),
+      LumaLine('Every helper has a special move. Tap a helper to use it.'),
       LumaLine(
         'The Well surge triples moonlight for 30 seconds. Then they need a little sit.',
         LumaMood.happy,
       ),
     ],
-    doIt: 'Tap the keeper!',
+    doIt: 'Tap the helper!',
   ),
   'keeper_levels': Lesson(
     id: 'keeper_levels',
-    title: 'Keeper levels',
+    title: 'Helper levels',
     target: 'none',
     lines: [
       LumaLine(
-        'Keepers level up with their cards. Level 5: a hat. Level 10: a tool.',
+        'Helpers level up with their cards. Level 5: a hat. Level 10: a tool.',
       ),
       LumaLine(
         'Level 25: a glowing trim. Fashion and function. Mostly fashion.',
@@ -551,7 +551,7 @@ const lessons = <String, Lesson>{
         "Helper cards are your workers' portraits. Rarity shows as a scarf colour.",
       ),
       LumaLine(
-        'Cards boost keeper skills. Collect duplicates to level them up.',
+        'Cards boost helper skills. Collect duplicates to level them up.',
       ),
     ],
   ),
@@ -648,7 +648,7 @@ const lessons = <String, Lesson>{
     target: 'none',
     lines: [
       LumaLine(
-        "You're back! The keepers kept going. Look at all those porches!",
+        "You're back! The helpers kept going. Look at all those porches!",
         LumaMood.happy,
       ),
       LumaLine(

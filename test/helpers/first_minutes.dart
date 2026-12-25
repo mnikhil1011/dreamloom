@@ -204,14 +204,14 @@ Future<FirstMinutesLog> playFirstMinutes(
         if (cost != null &&
             StationRules.canHireKeeper(h.game, id) &&
             h.game.dreamlight - cost >= saveFor) {
-          if (!keepers) await h.openTab(tester, 'Keepers');
+          if (!keepers) await h.openTab(tester, 'Helpers');
           keepers = true;
           await tapIfShown('keeper-hire-${id.name}');
         }
       }
       for (var i = 0; i < Balance.looms.length; i++) {
         if (Engine.canHire(h.game, i)) {
-          if (!keepers) await h.openTab(tester, 'Keepers');
+          if (!keepers) await h.openTab(tester, 'Helpers');
           keepers = true;
           await tapIfShown('hire-$i');
         }

@@ -42,7 +42,7 @@ String duneEffect(DuneUpgrade u, int level) => switch (u) {
   DuneUpgrade.wells => tr('{0} less time', [percent(1 - Dunes.wellsAt(level))]),
   DuneUpgrade.sails => tr('{0} less time', [percent(1 - Dunes.sailsAt(level))]),
   DuneUpgrade.stalls => tr('x{0}', [formatRate(Dunes.stallsAt(level))]),
-  DuneUpgrade.keepers => tr('{0} of {1} keepers', [
+  DuneUpgrade.keepers => tr('{0} of {1} helpers', [
     level,
     Dunes.keepers.length,
   ]),

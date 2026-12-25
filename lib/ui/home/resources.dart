@@ -47,7 +47,7 @@ enum Resource {
     icon: 'cur_dreamlight',
     what: 'The town\'s money: the glow of a delivered dream.',
     how: 'The Dream Post delivers dreams. Each one pays dreamlight.',
-    use: 'Levels, new looms, keepers, machines: almost everything.',
+    use: 'Levels, new looms, helpers, machines: almost everything.',
     luma:
         'Dreamlight! That is what deliveries pay. Spend it on upgrades and '
         'helpers.',
@@ -134,7 +134,7 @@ enum Resource {
     place: IslandId.stargarden,
     what: 'A sweet fruit that slow stars leave behind.',
     how: 'Harvest stars that take 30 minutes or more, or send Ondo out.',
-    use: 'Star looms for the town, the Bell\'s starlight, keepers, research.',
+    use: 'Star looms for the town, the Bell\'s starlight, helpers, research.',
     luma: 'Starfruit! Ondo trades it for things that help everywhere.',
   ),
   starSeeds(

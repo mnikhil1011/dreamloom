@@ -289,7 +289,7 @@ class AppHarness {
 
   Future<void> openTab(WidgetTester tester, String label) async {
     // A place the dock doesn't show yet (Calm.dock) opens all the same.
-    const places = ['Town', 'Upgrades', 'Keepers', 'Dawn', 'Shop'];
+    const places = ['Town', 'Upgrades', 'Helpers', 'Dawn', 'Shop'];
     final i = places.indexOf(label);
     final bar = find.byKey(const Key('nav'));
     if (i >= 0 &&

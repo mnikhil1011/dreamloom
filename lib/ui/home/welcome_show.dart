@@ -284,7 +284,7 @@ class _WelcomeBackCardState extends ConsumerState<WelcomeBackCard> {
                                     ),
                                   ],
                                 )
-                              : 'Your keepers worked the whole time.',
+                              : 'Your helpers worked the whole time.',
                           key: const Key('welcome-cap-text'),
                           textAlign: TextAlign.center,
                           style: baloo(14, color: Palette.textDim),

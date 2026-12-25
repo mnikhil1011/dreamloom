@@ -612,7 +612,7 @@ class StationCard extends ConsumerWidget {
 
   Widget _keeperRow(GameState g, GameController c, StationId id) {
     final st = g.station(id);
-    final name = Stations.keeperName[id] ?? 'Keeper';
+    final name = Stations.keeperName[id] ?? 'Helper';
     if (st.keeper) {
       final train = StationRules.trainCost(g, id);
       return _Row(

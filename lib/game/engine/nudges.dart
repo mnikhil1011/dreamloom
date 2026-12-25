@@ -113,7 +113,7 @@ abstract final class Nudges {
         want(
           NudgeKind.storage,
           full,
-          'Your keepers’ storage is full',
+          'Your helpers’ storage is full',
           DunesRules.open(s)
               ? 'Collect the dreamlight, and see what the caravans brought.'
               : GardenRules.open(s)

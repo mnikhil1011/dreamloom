@@ -1784,7 +1784,7 @@ class GameController extends Notifier<AppModel> {
       var next = g;
       for (final id in [
         ...const ['well', 'loom', 'post', 'upgrades'],
-        // The last step hired the first one: "Hire your first keeper!"
+        // The last step hired the first one: "Hire your first helper!"
         // right after it made no sense. Skipped: Luma still tells it.
         if (!skipped) 'well_keeper',
       ]) {

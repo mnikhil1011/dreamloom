@@ -59,7 +59,7 @@ abstract final class DuneGoals {
     DuneGoal('Reach the Humming Dunes', (s) => _ring(s, 1), stars: 5),
     DuneGoal('Set up a market stall', (s) => s.level(DuneUpgrade.stalls) >= 1),
     DuneGoal(
-      'Hire an oasis keeper',
+      'Hire an oasis helper',
       (s) => s.level(DuneUpgrade.keepers) >= 1,
       stars: 10,
     ),

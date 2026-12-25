@@ -76,7 +76,7 @@ class HelpersTab extends ConsumerWidget {
               ),
             ),
           ),
-        const TileHeading('Keepers'),
+        const TileHeading('Helpers'),
         TileGrid(
           children: [
             for (final id in keeperStations)
@@ -189,7 +189,7 @@ class KeeperTile extends ConsumerWidget {
     final c = ref.read(gameProvider.notifier);
     final id = station;
     final st = g.station(id);
-    final name = Stations.keeperName[id] ?? 'Keeper';
+    final name = Stations.keeperName[id] ?? 'Helper';
     final where = stationName(g, StationRef(id));
     final cost = st.keeper
         ? StationRules.trainCost(g, id)

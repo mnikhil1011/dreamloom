@@ -112,7 +112,7 @@ void main() {
       I18n.use('xx', pseudo);
       await h.settle(tester, frames: 20);
       check(tester, 'town');
-      for (final tab in ['Upgrades', 'Keepers', 'Shop', 'Dawn']) {
+      for (final tab in ['Upgrades', 'Helpers', 'Shop', 'Dawn']) {
         await h.openTab(tester, '⟦$tab⟧');
         await h.settle(tester, frames: 10);
         check(tester, tab);

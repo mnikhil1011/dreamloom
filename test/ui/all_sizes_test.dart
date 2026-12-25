@@ -239,7 +239,7 @@ void main() {
           ).popUntil((r) => r.isFirst);
           await h.settle(tester, frames: 20);
         }
-        for (final tab in ['Upgrades', 'Keepers', 'Dawn', 'Shop']) {
+        for (final tab in ['Upgrades', 'Helpers', 'Dawn', 'Shop']) {
           await h.openTab(tester, tab);
           await look(tab);
           await shot(tab.toLowerCase());

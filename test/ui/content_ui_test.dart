@@ -240,7 +240,7 @@ void main() {
     ) async {
       final h = AppHarness(save: carded(copies: 1));
       await h.pump(tester);
-      await h.openTab(tester, 'Keepers');
+      await h.openTab(tester, 'Helpers');
       expect(find.text('COMMON'), findsOneWidget);
       expect(tester.widget<Text>(key('card-level-0')).data, 'Lv 1');
       expect(
@@ -257,7 +257,7 @@ void main() {
         find.descendant(of: key('nav'), matching: find.text('1')),
         findsOneWidget,
       );
-      await h.openTab(tester, 'Keepers');
+      await h.openTab(tester, 'Helpers');
       await h.tap(tester, 'card-up-0');
       final card = h.game.cards['flying']!;
       expect(card.level, 2);
@@ -271,7 +271,7 @@ void main() {
         save: carded(level: Cards.maxLevel[0], copies: Cards.promoteCopies[0]),
       );
       await h.pump(tester);
-      await h.openTab(tester, 'Keepers');
+      await h.openTab(tester, 'Helpers');
       expect(find.text('Promote'), findsOneWidget);
       await h.tap(tester, 'card-up-0');
       expect(h.game.cards['flying']!.rarity, Rarity.rare.index);
@@ -281,7 +281,7 @@ void main() {
     testWidgets('the card album lists every town', (tester) async {
       final h = AppHarness(save: carded(copies: 5));
       await h.pump(tester);
-      await h.openTab(tester, 'Keepers');
+      await h.openTab(tester, 'Helpers');
       await h.tap(tester, 'open-album');
       expect(find.text('1/${Towns.allLooms.length}'), findsWidgets);
       expect(key('card-flying'), findsOneWidget);
@@ -354,7 +354,7 @@ void main() {
         find.textContaining(Towns.all[1].looms[0].title, findRichText: true),
         findsWidgets,
       );
-      await h.openTab(tester, 'Keepers');
+      await h.openTab(tester, 'Helpers');
       await h.scrollTo(tester, find.text(Towns.all[1].looms[0].helperName));
       expect(find.text(Towns.all[1].looms[0].helperName), findsOneWidget);
     });

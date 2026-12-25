@@ -63,7 +63,7 @@ Future<void> confirmDawn(
             items: [
               ('cur_dreamlight', null, 'Dreamlight'),
               (null, Icons.house_rounded, 'Looms and buildings'),
-              (null, Icons.bedtime_rounded, 'Helpers and keepers'),
+              (null, Icons.bedtime_rounded, 'Helpers'),
               (null, Icons.upgrade_rounded, 'Upgrades'),
             ],
           ),
@@ -140,7 +140,7 @@ Future<bool> confirmLeave(BuildContext context) async =>
         key: const Key('leave-dialog'),
         title: 'Leave Dreamloom?',
         content: Txt(
-          'Your town is saved. Keepers and helpers go on working while '
+          'Your town is saved. Your helpers go on working while '
           'you are away.',
           style: baloo(15),
         ),
@@ -367,7 +367,7 @@ class NudgeDialog extends ConsumerWidget {
       onClose: () => c.answerNudges(yes: false),
       centreActions: true,
       content: Txt(
-        'Dreamloom can tell you when your keepers’ storage is full, a game try is ready or an event starts. '
+        'Dreamloom can tell you when your helpers’ storage is full, a game try is ready or an event starts. '
         'At most 2 a day and never at night. You can change it in Settings.',
         textAlign: TextAlign.center,
         style: baloo(15),

@@ -183,7 +183,7 @@ class _SettingsSheetState extends ConsumerState<SettingsSheet> {
                 head('Notifications'),
                 toggle(
                   'set-nudge-storage',
-                  'Keepers’ storage is full',
+                  'Helpers’ storage is full',
                   st.notifyStorage,
                   (v) => c.setNudges((s) => s.copyWith(notifyStorage: v)),
                 ),

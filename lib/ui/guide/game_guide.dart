@@ -168,7 +168,7 @@ class _GameGuideState extends ConsumerState<GameGuide> {
     FlowDrawing(howTo('flow').draw),
     const SizedBox(height: 6),
     Txt(
-      'Spend dreamlight on upgrades and keepers. Dawn turns a good night '
+      'Spend dreamlight on upgrades and helpers. Dawn turns a good night '
       'into moonstones.',
       style: baloo(14, color: Palette.textDim),
     ),
@@ -290,7 +290,7 @@ const List<(String, String, String, IslandId?, IslandId?)> _links = [
   (
     'cur_starfruit',
     'Stargarden → Dream town',
-    'Star looms, awake keepers and quicker research.',
+    'Star looms, awake helpers and quicker research.',
     IslandId.stargarden,
     null,
   ),

@@ -84,7 +84,7 @@ class Breakdown {
           Factor('A new well', base, start: true),
           Factor(tr('Level {0}', [level]), atLevel),
           Factor('Building look', Pipeline.tierMultiplier(level)),
-          Factor('Keeper training', Pipeline.keeperMultiplier(g.well)),
+          Factor('Helper training', Pipeline.keeperMultiplier(g.well)),
           Factor('Moon Tree', Perks.value(g, PerkEffect.wellRateMult)),
           ..._now(g, StationId.well, ms),
           Factor('Mist', Pipeline.slowFactor(g, ms, id: StationId.well)),
@@ -135,7 +135,7 @@ class Breakdown {
           Factor('One new carrier', one, start: true),
           Factor(tr('Level {0} and the Moon Tree', [level]), per / one / rest),
           Factor('Building look', Pipeline.tierMultiplier(level)),
-          Factor('Keeper training', Pipeline.keeperMultiplier(g.post)),
+          Factor('Helper training', Pipeline.keeperMultiplier(g.post)),
           Factor(
             tr('{0} carriers', [Pipeline.carriers(g)]),
             Pipeline.carriers(g).toDouble(),

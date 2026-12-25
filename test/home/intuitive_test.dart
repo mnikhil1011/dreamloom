@@ -45,7 +45,7 @@ void main() {
     ) async {
       final h = AppHarness(save: quietGame().copyWith(dawnCount: 2));
       await h.pump(tester);
-      for (final t in ['Town', 'Upgrades', 'Keepers', 'Dawn', 'Shop']) {
+      for (final t in ['Town', 'Upgrades', 'Helpers', 'Dawn', 'Shop']) {
         expect(find.text(t), findsWidgets, reason: t);
       }
       expect(find.byKey(const Key('journal')), findsOneWidget);

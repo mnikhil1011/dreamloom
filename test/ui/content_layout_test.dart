@@ -91,7 +91,7 @@ void main() {
         expect(find.byKey(const Key('lucid-chip')), findsOneWidget);
         expect(find.byKey(const Key('tide-gauge')), findsOneWidget);
         await scrollAll(tester, h);
-        for (final tab in ['Upgrades', 'Keepers', 'Dawn', 'Shop']) {
+        for (final tab in ['Upgrades', 'Helpers', 'Dawn', 'Shop']) {
           await h.openTab(tester, tab);
           if (tab == 'Upgrades') {
             expect(find.byKey(const Key('commission-0')), findsOneWidget);

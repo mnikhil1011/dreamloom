@@ -107,7 +107,7 @@ abstract final class Companions {
       id: 'starwing',
       name: 'Starwing',
       family: CompanionFamily.guardian,
-      description: 'Keeper skills recharge faster',
+      description: 'Helper skills recharge faster',
       perks: [(PerkEffect.skillCooldownMult, -0.05)],
     ),
     CompanionDef(

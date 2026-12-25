@@ -449,7 +449,7 @@ void main() {
     });
 
     test('the keeper lesson is not told again after the first hire '
-        '(QA: "Hire your first keeper!" right after hiring one)', () async {
+        '(QA: "Hire your first helper!" right after hiring one)', () async {
       final h = Harness(
         save:
             GameState.initial(

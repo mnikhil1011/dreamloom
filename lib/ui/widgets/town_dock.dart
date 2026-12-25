@@ -38,7 +38,7 @@ class TownDock extends ConsumerWidget {
       ('Town', 'map_town', 0),
       // Town orders live at the top of Upgrades.
       ('Upgrades', 'menu_upgrade', claim.commissions),
-      ('Keepers', 'portraits/portrait_wellkeeper_l1', claim.cardsReady),
+      ('Helpers', 'portraits/portrait_wellkeeper_l1', claim.cardsReady),
       ('Dawn', 'menu_dawn', dawn ? 1 : 0),
       ('Shop', 'menu_shop', 0),
     ];

@@ -53,7 +53,7 @@ void main() {
     final h = AppHarness(save: veteran());
     await h.pump(tester);
     await check(tester, 'Town');
-    for (final tab in ['Upgrades', 'Keepers', 'Dawn', 'Shop']) {
+    for (final tab in ['Upgrades', 'Helpers', 'Dawn', 'Shop']) {
       await h.openTab(tester, tab);
       await check(tester, tab);
     }

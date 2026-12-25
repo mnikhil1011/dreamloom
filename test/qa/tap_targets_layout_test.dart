@@ -53,7 +53,7 @@ void main() {
 
   const screen = Rect.fromLTWH(0, 0, 411, 860);
 
-  for (final tab in ['Town', 'Upgrades', 'Keepers', 'Dawn', 'Shop']) {
+  for (final tab in ['Town', 'Upgrades', 'Helpers', 'Dawn', 'Shop']) {
     testWidgets('tap targets on $tab: at least 48 dp, none overlapping', (
       tester,
     ) async {
@@ -157,7 +157,7 @@ void main() {
       final h = AppHarness(save: midGame());
       await h.pump(tester, width: w, height: hgt);
       expect(tester.takeException(), isNull, reason: 'Town');
-      for (final tab in ['Upgrades', 'Keepers', 'Dawn', 'Shop', 'Town']) {
+      for (final tab in ['Upgrades', 'Helpers', 'Dawn', 'Shop', 'Town']) {
         await h.openTab(tester, tab);
         final list = find.byType(Scrollable);
         if (list.evaluate().isNotEmpty) {

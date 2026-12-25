@@ -65,7 +65,7 @@ void main() {
           }
           expect(tester.takeException(), isNull, reason: id);
         }
-        for (final tab in ['Upgrades', 'Keepers', 'Dawn', 'Shop']) {
+        for (final tab in ['Upgrades', 'Helpers', 'Dawn', 'Shop']) {
           await h.openTab(tester, tab);
           final list = find.byType(Scrollable);
           if (list.evaluate().isNotEmpty) {

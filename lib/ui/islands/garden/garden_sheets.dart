@@ -431,8 +431,8 @@ class OndoSheet extends ConsumerWidget {
         use(
           key: 'skills',
           icon: Icons.bolt_rounded,
-          name: 'Wake the keepers',
-          what: 'Every keeper’s skill is ready again.',
+          name: 'Wake the helpers',
+          what: 'Every helper’s skill is ready again.',
           cost: Stargarden.skillFruit,
           locked: GardenRules.tiredKeepers(g, c.now).isEmpty
               ? 'All awake'

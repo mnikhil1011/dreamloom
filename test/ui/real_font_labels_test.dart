@@ -44,7 +44,7 @@ void main() {
             p.getFullHeightForCaret(const TextPosition(offset: 0));
       }
 
-      for (final label in ['Town', 'Upgrades', 'Keepers', 'Dawn', 'Shop']) {
+      for (final label in ['Town', 'Upgrades', 'Helpers', 'Dawn', 'Shop']) {
         expect(lines(label), lessThan(1.5), reason: label);
       }
       // The x1 / x10 / Max buttons on a station card.

@@ -151,7 +151,7 @@ void main() {
         save: midGame(dreamlight: Balance.looms[1].helperCost),
       );
       await h.pump(tester);
-      await h.openTab(tester, 'Keepers');
+      await h.openTab(tester, 'Helpers');
       await h.scrollTo(tester, find.byKey(const Key('helper-1')));
       expect(find.text(Balance.looms[0].helperName), findsOneWidget);
       expect(find.byKey(const Key('hire-0')), findsNothing, reason: 'hired');

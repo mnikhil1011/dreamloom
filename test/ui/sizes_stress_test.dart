@@ -110,7 +110,7 @@ void main() {
         );
         expect(tester.takeException(), isNull, reason: 'home');
         await scrollAll(tester, h);
-        for (final tab in ['Upgrades', 'Keepers', 'Dawn', 'Shop', 'Town']) {
+        for (final tab in ['Upgrades', 'Helpers', 'Dawn', 'Shop', 'Town']) {
           await h.openTab(tester, tab);
           await scrollAll(tester, h);
           expect(tester.takeException(), isNull, reason: tab);
@@ -216,7 +216,7 @@ void main() {
         textScale: s,
         boldText: true,
       );
-      for (final tab in ['Upgrades', 'Keepers', 'Dawn', 'Shop']) {
+      for (final tab in ['Upgrades', 'Helpers', 'Dawn', 'Shop']) {
         await h.openTab(tester, tab);
         await scrollAll(tester, h);
         expect(tester.takeException(), isNull, reason: tab);

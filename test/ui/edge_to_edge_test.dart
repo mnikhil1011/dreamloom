@@ -71,7 +71,7 @@ void main() {
         inside(tester, find.byTooltip(tip), tip);
       }
       inside(tester, find.byKey(const Key('dreamlight')), 'dreamlight');
-      for (final name in ['Town', 'Upgrades', 'Keepers', 'Dawn', 'Shop']) {
+      for (final name in ['Town', 'Upgrades', 'Helpers', 'Dawn', 'Shop']) {
         inside(
           tester,
           find.descendant(

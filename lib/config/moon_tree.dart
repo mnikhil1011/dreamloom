@@ -287,7 +287,7 @@ abstract final class MoonTree {
       branch: SkillBranch.automation,
       tier: 2,
       perk: Perk(PerkEffect.helperCostMult, 0.5),
-      description: 'Helpers and keepers cost half as much',
+      description: 'Helpers cost half as much',
       requires: ['auto_shift'],
     ),
     SkillNode(
@@ -379,7 +379,7 @@ abstract final class MoonTree {
       branch: SkillBranch.lucid,
       tier: 5,
       perk: Perk(PerkEffect.skillCooldownMult, 0.7),
-      description: 'Keeper skills recharge 30% faster',
+      description: 'Helper skills recharge 30% faster',
       requires: ['luc_long'],
     ),
     SkillNode(

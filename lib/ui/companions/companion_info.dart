@@ -52,7 +52,7 @@ String perkText(PerkEffect effect, double value) {
     PerkEffect.wardSecondsMult => tr('+{0}% ward time on the Edge', [pct]),
     PerkEffect.incomeMult => tr('+{0}% dreams', [pct]),
     PerkEffect.essenceMult => tr('+{0}% nightmare essence', [pct]),
-    PerkEffect.skillCooldownMult => tr('Keeper skills recharge {0}% faster', [
+    PerkEffect.skillCooldownMult => tr('Helper skills recharge {0}% faster', [
       -pct,
     ]),
     PerkEffect.shardDawnMult => tr('+{0}% shards at Dawn', [pct]),

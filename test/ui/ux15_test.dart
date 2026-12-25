@@ -227,7 +227,7 @@ void main() {
       expect(h.world.town.scene.byId('loom_0')!.semanticLabel, contains(name));
       await h.openTab(tester, 'Upgrades');
       expect(find.textContaining(name), findsWidgets);
-      await h.openTab(tester, 'Keepers');
+      await h.openTab(tester, 'Helpers');
       await h.scrollTo(tester, key('helper-0'));
       expect(find.textContaining(name), findsWidgets);
     });

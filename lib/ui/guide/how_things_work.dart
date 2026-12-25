@@ -102,8 +102,8 @@ final List<HowTo> howThingsWork = [
   ),
   HowTo(
     'keepers',
-    'Keepers and carriers',
-    'A keeper runs a station for you, even while you are away; tap them to '
+    'Helpers and carriers',
+    'A helper runs a building for you, even while you are away. Tap them to '
         'use their skill. Carriers walk dreams to the Post.',
     Icons.person_rounded,
     known: _open('loom_helper'),
@@ -111,7 +111,7 @@ final List<HowTo> howThingsWork = [
   HowTo(
     'offline',
     'While you are away',
-    'Keepers keep working while you are away, until their storage is full.',
+    'Helpers keep working while you are away, until their storage is full.',
     Icons.bedtime_rounded,
     draw: const [
       DrawStep('You leave', Icons.logout_rounded, _violet),
