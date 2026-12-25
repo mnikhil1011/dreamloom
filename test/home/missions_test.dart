@@ -4,7 +4,8 @@ import 'package:dreamloom/config/goals.dart';
 import 'package:dreamloom/ui/home/town_map.dart';
 import 'package:dreamloom/app/game_controller.dart';
 import 'package:dreamloom/config/venues.dart';
-import 'package:dreamloom/game/engine/venues.dart';
+import 'package:dreamloom/game/engine/engine.dart';
+import 'package:dreamloom/config/stations.dart';
 import 'package:dreamloom/game/model/game_state.dart';
 import 'package:dreamloom/game/model/venues_state.dart';
 import 'package:dreamloom/ui/home/goal_card.dart';
@@ -240,5 +241,34 @@ void main() {
     await h.settle(tester);
     expect(find.byKey(const Key('station-panel')), findsOneWidget);
     expect(h.game.venues.cheers, 1);
+  });
+
+  testWidgets('a tap on a rested helper is their special move too', (
+    tester,
+  ) async {
+    // Luma's lesson says "Tap a helper to use it"; since taps cheer (1.8)
+    // nothing came of it.
+    final g = beginner(goal: 5);
+    final h = AppHarness(
+      save: g.withStation(StationId.well, g.well.copyWith(keeper: true)),
+      asIs: true,
+    );
+    await h.pump(tester, width: 360, height: 800);
+    await h.play(tester, const Duration(seconds: 1));
+    final can = StationRules.canUseSkill(h.game, StationId.well, h.clock.now());
+    expect(can, isTrue);
+    h.world.cheer('keeper_well');
+    await tester.pump(const Duration(milliseconds: 50));
+    expect(
+      h.game.well.skillEndMs,
+      greaterThan(h.clock.now().millisecondsSinceEpoch),
+    );
+    expect(h.world.popTexts, contains('Well surge!'));
+    expect(h.game.venues.cheers, 1);
+    // Tired: only a cheer.
+    final ends = h.game.well.skillEndMs;
+    await h.play(tester, const Duration(seconds: 2));
+    h.world.cheer('keeper_well');
+    expect(h.game.well.skillEndMs, ends);
   });
 }
