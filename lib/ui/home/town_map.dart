@@ -8,6 +8,7 @@ import '../../config/venues.dart';
 import '../../config/balance.dart';
 import '../../config/stations.dart';
 import '../../config/towns.dart';
+import '../../core/number_format.dart';
 import '../../game/engine/economy.dart';
 import '../../game/engine/engine.dart';
 import '../../game/engine/islands.dart';
@@ -480,7 +481,11 @@ class TownScene {
     }
     _scenery(g, open, wants, bay: bay);
     _venues(g, now, wants);
+    if (g.tutorialStep >= GameState.tutorialDone) _toHire(g, wants);
     _moments(g, now, open, wants);
+    final learning = g.tutorialStep < GameState.tutorialDone;
+    scene.crewTaps = !learning;
+    _pointAt = const {};
     _pointOut(g, now, wants);
     _apply(wants);
     _applyWalkers(walkers);
@@ -596,12 +601,44 @@ class TownScene {
       if (w.id == best) {
         fx
           ..offer(true)
-          ..best = true;
-      } else if (w.id == place && fx.ready != ReadyKind.none ||
-          w.id == place && goal!.def.kind == GoalKind.cheer) {
-        fx.point = true;
+          ..best = true
+          ..gain = _gain(g, now, w.id, goal);
+      } else if (w.id == place && fx.ready != ReadyKind.none) {
+        fx.point = goal!.def.kind != GoalKind.cheer;
       }
     }
+    // The mission to cheer: a hand over someone at work.
+    if (goal?.def.kind == GoalKind.cheer && !goal!.done && best == null) {
+      _pointAt = const {'helper_0', 'keeper_well', 'keeper_post'};
+    }
+  }
+
+  /// The workers a hand may point at; the first one there gets it.
+  Set<String> _pointAt = const {};
+
+  /// What the big arrow over [id] brings: a word for something new, the
+  /// light a second it adds for the rest.
+  static String? _gain(GameState g, DateTime now, String id, GoalView? goal) {
+    final what = goal != null && GoalRules.place(g) == id
+        ? goal.def.kind
+        : null;
+    if (what == GoalKind.helper || what == GoalKind.keeper) return tr('Hire!');
+    if (id.startsWith('venue_')) {
+      final built = g.venues.venue(id.substring(6)).level > 0;
+      return built ? null : tr('Build!');
+    }
+    final r = StationRef.fromSprite(id);
+    if (r == null || !flowStations.contains(r.station)) return null;
+    if (r.station == StationId.looms && !g.looms[r.loom].owned) {
+      return tr('Build!');
+    }
+    final step = StepUps.next(g, r.station, now, loom: r.loom);
+    if (step == null) return null;
+    // More light; or, while another step holds the light back, more of
+    // what it makes.
+    final light = StepUps.income(g, step, now);
+    final more = light > 0 ? light : step.after - step.before;
+    return more <= 0 ? null : '+${formatRate(more)}/s';
   }
 
   // ----------------------------------------------------------- the square
@@ -612,6 +649,7 @@ class TownScene {
     List<_Want> out,
     List<_WalkerWant> walkers,
   ) {
+    _rates = Engine.stationRates(g, now);
     final wellLevel = StationRules.level(g, StationId.well);
     final village = g.townDef.twist == TownTwist.hearth;
     final wellLook = TownMap.tierLook(
@@ -1096,9 +1134,78 @@ class TownScene {
     scene.crew
       ..clear()
       ..addAll(keep);
+    var pointed = false;
+    for (final c in keep) {
+      c.point = !pointed && _pointAt.contains(c.id);
+      pointed |= c.point;
+    }
   }
 
   // ------------------------------------------------------------ station fx
+
+  late StationRates _rates;
+
+  static String _perSecond(double v) => '${formatRate(v)}/s';
+
+  /// Someone who could work here (1.8): a dreaming shape of them stands
+  /// where they would work, and wakes when the money is there.
+  void _toHire(GameState g, List<_Want> out) {
+    void one(
+      String id,
+      WorldPoint at,
+      String sprite,
+      String name, {
+      required bool ready,
+      required double cost,
+      double scale = 1.8,
+    }) => out.add(
+      _Want(
+        'hire_$id',
+        at,
+        sprite: sprite,
+        scale: scale,
+        opacity: ready ? 1 : 0.6,
+        glow: 0,
+        bob: ready ? 0.12 : 0,
+        tappable: true,
+        label: tr('Hire {0}', [name]),
+        fx: StationFx(StationFxKind.venue)
+          ..color = ready ? const Color(0xFF8FE3B0) : const Color(0xFF9A96C8)
+          ..makes = Goods.light
+          ..rate = ready ? tr('Hire!') : Economy.format(cost, g),
+      ),
+    );
+
+    for (final id in const [StationId.well, StationId.post]) {
+      if (g.station(id).keeper || !StationRules.keeperAvailable(g, id)) {
+        continue;
+      }
+      one(
+        id.name,
+        id == StationId.well
+            ? const WorldPoint(0.75, 1.15)
+            : WorldPoint(TownMap.post.x - 0.5, TownMap.post.z + 1.25),
+        SpriteAnims.keeperIdle(TownMap.roleOf(id)!, 1),
+        Stations.keeperName[id]!,
+        ready: StationRules.canHireKeeper(g, id),
+        cost: StationRules.keeperCost(g, id) ?? 0,
+        scale: 2.1,
+      );
+    }
+    if (!UnlockRules.isOpen(g, 'loom_helper')) return;
+    for (var i = 0; i < g.looms.length; i++) {
+      final l = g.looms[i];
+      if (!l.owned || l.hasHelper) continue;
+      one(
+        'loom_$i',
+        TownMap.door(TownMap.loomPlots[i]),
+        SpriteAnims.villagerIdle(villagerPalettes[i % villagerPalettes.length]),
+        Engine.loomDef(g, i).helperName,
+        ready: Engine.canHire(g, i),
+        cost: Economy.helperCostFor(g, i),
+      );
+    }
+  }
 
   /// The Moon Well's live layer: drawing, its bucket, and whether it wants
   /// a tap.
@@ -1118,6 +1225,7 @@ class TownScene {
           w.keeper && StationRules.canUseSkill(g, StationId.well, now)
       ..icon = Icons.water_drop_rounded.codePoint
       ..makes = Goods.moon
+      ..rate = w.keeper ? _perSecond(_rates.well) : null
       // Hiring counts too: Luma's hire step points at this arrow.
       ..offer(
         StationRules.canBuyLevel(g, StationId.well) ||
@@ -1146,6 +1254,9 @@ class TownScene {
       ..from = TownMap.well
       ..icon = Icons.autorenew_rounded.codePoint
       ..makes = Goods.dream
+      ..rate = l.hasHelper && i < _rates.looms.length
+          ? _perSecond(_rates.looms[i])
+          : null
       ..offer(Engine.canBuy(g, i, BuyMode.x1) || Engine.canHire(g, i));
     if (!l.hasHelper && !l.running && l.queued == 0) {
       if (g.well.stock > 0) {
@@ -1175,6 +1286,7 @@ class TownScene {
       ..keeper = p.keeper
       ..icon = Icons.mail_rounded.codePoint
       ..makes = Goods.letter
+      ..rate = p.keeper ? _perSecond(_rates.post) : null
       ..offer(
         StationRules.canBuyLevel(g, StationId.post) ||
             StationRules.canHireKeeper(g, StationId.post) ||
@@ -1839,6 +1951,8 @@ class TownScene {
       ..ready = next.ready
       ..icon = next.icon
       ..makes = next.makes
+      ..rate = next.rate
+      ..gain = next.gain
       ..need = next.need
       ..needFrom = next.needFrom
       ..keeper = next.keeper

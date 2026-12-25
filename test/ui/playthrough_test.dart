@@ -13,12 +13,12 @@ void main() {
     final h = AppHarness();
     await h.pump(tester);
     final night = await runPlaythrough(tester, h);
-    // 1.4 plan: the first Dawn after 60 to 90 minutes of play, and the
+    // 1.8 plan: the first Dawn after 50 to 90 minutes of play, and the
     // simulator's playtest-like player within 25% of this run (measured:
-    // 72.4 min here, 76.6 in the simulator; 1.3's QA run took 155 min
+    // 53 min here, 57 in the simulator; 1.3's QA run took 155 min
     // while the simulator said 85).
     final minutes = night.inSeconds / 60;
-    expect(minutes, inInclusiveRange(60, 90));
+    expect(minutes, inInclusiveRange(50, 90));
     final sim = Simulator.playtest().run(dawns: 1).dawnTimes.single / 60;
     expect((sim - minutes).abs() / minutes, lessThanOrEqualTo(0.25));
     expect(h.analytics.named(Events.dawn).length, 1);

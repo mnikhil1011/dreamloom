@@ -130,8 +130,11 @@ void main() {
   });
 
   group('starter pack', () {
-    test('offered for 72 hours after the tutorial', () {
-      final s = Engine.skipTutorial(GameState.initial(ms(t0)), t0);
+    test('offered for 72 hours from the second day', () {
+      final s = Engine.skipTutorial(
+        GameState.initial(ms(t0.subtract(const Duration(days: 1)))),
+        t0,
+      );
       expect(Engine.starterPackOffered(s, t0), isTrue);
       expect(
         Engine.starterPackOffered(s, t0.add(const Duration(hours: 71))),

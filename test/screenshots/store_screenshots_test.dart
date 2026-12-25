@@ -13,7 +13,6 @@ import 'package:dreamloom/ui/islands/island_art.dart';
 import 'package:dreamloom/ui/islands/sea/dive_screen.dart';
 import 'package:dreamloom/ui/minigames/mini_art.dart';
 import 'package:dreamloom/ui/widgets/common.dart';
-import 'package:dreamloom/ui/widgets/murmur_ticker.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
@@ -42,18 +41,15 @@ void main() {
     await tester.runAsync(loadFonts);
     final bank = testBank();
     await preloadTown(tester, bank, save);
-    final h = AppHarness(save: save, asIs: true, sprites: () => bank);
+    final h = AppHarness(
+      save: save,
+      asIs: true,
+      cardMore: true,
+      sprites: () => bank,
+    );
     await h.pump(tester, width: screen.width, height: screen.height);
     h.c.dismissChest();
     h.c.clearMessage();
-    // The news line is closed, as a player would.
-    final news = find.descendant(
-      of: find.byType(MurmurTicker),
-      matching: find.byIcon(Icons.close_rounded),
-    );
-    if (news.evaluate().isNotEmpty) {
-      await tester.tap(news.first, warnIfMissed: false);
-    }
     await settleReal(tester, ms: 500);
     await h.settle(tester, frames: 20);
     return h;

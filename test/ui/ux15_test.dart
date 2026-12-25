@@ -9,10 +9,8 @@ import 'package:dreamloom/config/stations.dart';
 import 'package:dreamloom/game/engine/engine.dart';
 import 'package:dreamloom/game/model/game_state.dart';
 import 'package:dreamloom/ui/home/breakdown.dart';
-import 'package:dreamloom/ui/home/resources.dart';
 import 'package:dreamloom/ui/home/station_cards.dart';
 import 'package:dreamloom/ui/widgets/common.dart';
-import 'package:dreamloom/ui/widgets/murmur_ticker.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -37,40 +35,15 @@ void main() {
       // 1080x2400 at 3x.
       final h = AppHarness(save: twelveMinutes());
       await h.pump(tester, width: 360, height: 800);
-      await tester.pump(MurmurTicker.showFor);
-      await h.settle(tester);
-      expect(key('murmur'), findsNothing);
       double area(Finder f) => f.evaluate().isEmpty
           ? 0
           : tester.getSize(f.first).width * tester.getSize(f.first).height;
       final covered =
-          // The top bar with its flow strip, across the whole width.
-          360 * (tester.getRect(key('flow-strip')).bottom) +
+          // The top bar with the mission, across the whole width.
+          360 * (tester.getRect(key('goal-card')).bottom) +
           area(key('nav')) +
-          area(key('next-unlock')) +
-          area(key('goals-button')) +
           area(key('open-minigames'));
       expect(1 - covered / (360 * 800), greaterThanOrEqualTo(0.7));
-      // One goal chip at most.
-      expect(key('chip-close').evaluate().length, lessThanOrEqualTo(1));
-    });
-
-    testWidgets('town news shows for six seconds, then waits in the goals, '
-        'also after a restart', (tester) async {
-      var h = AppHarness(save: quietGame().copyWith(dawnCount: 1));
-      await h.pump(tester);
-      expect(key('murmur'), findsOneWidget);
-      await tester.pump(MurmurTicker.showFor);
-      await h.settle(tester);
-      expect(key('murmur'), findsNothing);
-      await h.tap(tester, 'goals-button');
-      expect(key('goals-news'), findsOneWidget);
-
-      final saved = h.game;
-      await tester.pumpWidget(const SizedBox());
-      h = AppHarness(save: saved, asIs: true);
-      await h.pump(tester);
-      expect(key('murmur'), findsNothing);
     });
 
     testWidgets('an upgrade arrow shows only when you can pay', (tester) async {
@@ -110,18 +83,6 @@ void main() {
         expect(shown, findsNothing, reason: how);
       }
     }
-
-    testWidgets('a sheet that is one long list', (tester) async {
-      final h = AppHarness(save: quietGame().copyWith(dawnCount: 1));
-      await h.pump(tester);
-      await closes(
-        tester,
-        h,
-        () => tester.tap(key('flow-strip')),
-        find.byType(FlowExplainer),
-        find.byTooltip('Close'),
-      );
-    });
 
     testWidgets('the settings sheet', (tester) async {
       final h = AppHarness(save: quietGame());
@@ -194,7 +155,7 @@ void main() {
     testWidgets('a price out of reach names the gap in readable text', (
       tester,
     ) async {
-      final h = AppHarness(save: quietGame(dreamlight: 0));
+      final h = AppHarness(save: quietGame(dreamlight: 0), cardMore: true);
       await h.pump(tester);
       h.world.openCard('well');
       await h.settle(tester);
@@ -206,7 +167,7 @@ void main() {
     });
 
     testWidgets('Max names the level it reaches', (tester) async {
-      final h = AppHarness(save: quietGame(dreamlight: 1e5));
+      final h = AppHarness(save: quietGame(dreamlight: 1e5), cardMore: true);
       await h.pump(tester);
       h.world.openCard('well');
       await h.settle(tester);
@@ -284,7 +245,7 @@ void main() {
     });
 
     testWidgets('a loom card links to its boost', (tester) async {
-      final h = AppHarness(save: quietGame());
+      final h = AppHarness(save: quietGame(), cardMore: true);
       await h.pump(tester);
       h.world.openCard('loom_0');
       await h.settle(tester);
@@ -322,7 +283,7 @@ void main() {
     testWidgets('a stat opens its breakdown; a held price its currency', (
       tester,
     ) async {
-      final h = AppHarness(save: quietGame());
+      final h = AppHarness(save: quietGame(), cardMore: true);
       await h.pump(tester);
       h.world.openCard('well');
       await h.settle(tester);
@@ -341,12 +302,9 @@ void main() {
     });
   });
 
-  testWidgets('U6: goals and Center sit in the lower right', (tester) async {
+  testWidgets('U6: Center sits in the lower right', (tester) async {
     final h = AppHarness(save: quietGame());
     await h.pump(tester);
-    final goals = tester.getCenter(key('goals-button'));
-    expect(goals.dy, greaterThan(860 * 0.6));
-    expect(goals.dx, greaterThan(411 * 0.6));
     expect(key('center-map'), findsNothing);
     h.world.widget.home.camera.panBy(const Offset(-900, -700));
     await tester.pump();

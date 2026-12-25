@@ -229,7 +229,11 @@ void main() {
       expect(s.starterPackDeadlineMs, isNull);
       s = Engine.hireHelper(s, 0, t0);
       expect(s.tutorialStep, GameState.tutorialDone);
-      expect(s.starterPackDeadlineMs, ms(t0) + 72 * 3600000);
+      // The offer waits for the second day (1.8).
+      expect(s.starterPackDeadlineMs, isNull);
+      final next = t0.add(const Duration(days: 1));
+      s = Engine.tick(s, 0.1, next, const FixedRandomSource(0.5));
+      expect(s.starterPackDeadlineMs, ms(next) + 72 * 3600000);
     });
 
     test('steps done early are skipped over', () {
@@ -243,10 +247,10 @@ void main() {
       expect(s.tutorialStep, 2, reason: 'the Post is still to come');
     });
 
-    test('skip finishes it and starts the starter pack offer', () {
+    test('skip finishes it; the starter pack comes on the second day', () {
       final s = Engine.skipTutorial(GameState.initial(ms(t0)), t0);
       expect(s.tutorialStep, GameState.tutorialDone);
-      expect(s.starterPackDeadlineMs, isNotNull);
+      expect(s.starterPackDeadlineMs, isNull);
       expect(identical(Engine.skipTutorial(s, t0), s), isTrue);
     });
 

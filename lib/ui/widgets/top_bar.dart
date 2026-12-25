@@ -119,7 +119,7 @@ class TopBar extends ConsumerWidget {
               ),
             ),
             const SizedBox(width: 6),
-            if (!learning)
+            if (!learning && (g.stars > 0 || Calm.numbers(g)))
               InkWell(
                 key: const Key('info-stars'),
                 borderRadius: BorderRadius.circular(12),
@@ -167,7 +167,7 @@ class TopBar extends ConsumerWidget {
                   ),
                 ),
               ),
-            if (!learning)
+            if (Calm.journal(g))
               IconButton(
                 key: const Key('journal'),
                 tooltip: tr('Journal'),

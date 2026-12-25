@@ -31,9 +31,10 @@ import 'package:dreamloom/ui/home/resources.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import 'package:dreamloom/ui/guide/guide_overlay.dart';
+import 'package:dreamloom/ui/home/simple_card.dart';
 import 'package:dreamloom/ui/home/sprite_source.dart';
-import 'package:dreamloom/ui/home/hud.dart';
 import 'package:dreamloom/ui/home/world_home.dart';
+import 'package:dreamloom/ui/home/calm.dart';
 import 'package:dreamloom/ui/world/sprite_bank.dart';
 import 'package:dreamloom/ui/world/sprite_manifest.dart';
 
@@ -49,7 +50,8 @@ GameState quietGame({double dreamlight = 0, DateTime? now}) {
   final g = Engine.skipTutorial(GameState.initial(t.millisecondsSinceEpoch), t);
   // The chest is claimed only to keep its pop-up away; its helper card
   // (content depth) is dropped so loom output stays at the base numbers.
-  return Engine.claimChest(g, t).copyWith(
+  // With its place in the missions, as after the first tick (1.8).
+  return GoalRules.tick(Engine.claimChest(g, t)).copyWith(
     dreamlight: dreamlight,
     stars: 0,
     cards: const {},
@@ -100,9 +102,17 @@ class AppHarness {
     SpriteBank Function()? sprites,
     this.music,
 
+    /// Building cards show every number and button ("More").
+    this.cardMore = false,
+
+    /// The Journal and the card album show, however new the save; by
+    /// default for every save a test brings.
+    bool? showAll,
+
     /// Keep [save] exactly (no [withTown] fitting).
     bool asIs = false,
-  }) : sprites = sprites ?? slowSpriteBank,
+  }) : showAll = showAll ?? save != null,
+       sprites = sprites ?? slowSpriteBank,
        clock = FakeClock(appStart),
        billing = billing ?? FakeBilling(),
        // Saves written by tests get the stations their looms need (see
@@ -129,6 +139,8 @@ class AppHarness {
   /// Builds the world's sprite bank (see [slowSpriteBank]).
   final SpriteBank Function() sprites;
   final MusicService? music;
+  final bool cardMore;
+  final bool showAll;
   final analytics = FakeAnalytics();
   final audio = FakeAudio();
   final share = FakeShare();
@@ -188,9 +200,12 @@ class AppHarness {
           ),
         ),
         spriteBankLoaderProvider.overrideWithValue(() async => sprites()),
+        cardMoreProvider.overrideWith(() => CardMore(cardMore)),
       ],
     );
     addTearDown(container.dispose);
+    Calm.debugAll = showAll;
+    addTearDown(() => Calm.debugAll = false);
     await tester.pumpWidget(
       RepaintBoundary(
         key: const Key('screen'),
@@ -224,13 +239,16 @@ class AppHarness {
   /// Taps a widget by key after scrolling it into view.
   /// A goal chip that is not the one on the map is tapped in the goals
   /// sheet instead.
+  /// The running event, through the Journal.
+  Future<void> openEvent(WidgetTester tester) async {
+    await tap(tester, 'journal');
+    await settle(tester, frames: 16);
+    await tap(tester, 'journal-event');
+    await settle(tester, frames: 16);
+  }
+
   Future<void> tap(WidgetTester tester, String key) async {
     final finder = find.byKey(Key(key));
-    if (finder.evaluate().isEmpty &&
-        const {'event-chip', 'wish-chip', 'next-unlock'}.contains(key)) {
-      await tap(tester, 'goals-button');
-      return tap(tester, 'goal-$key');
-    }
     await scrollTo(tester, finder);
     await _centre(tester, finder.first);
     await tester.tap(finder.first);
@@ -319,7 +337,15 @@ class AppHarness {
     final topLeft = tester.getTopLeft(find.byType(WorldHome));
     // The clear band of map: below the top bar and HUD chips, above an
     // open station card.
-    final top = view.height * 0.3;
+    var top = view.height * 0.3;
+    // Below the mission.
+    final mission = find.byKey(const Key('goal-card'));
+    if (mission.evaluate().isNotEmpty) {
+      top = math.max(
+        top,
+        tester.getRect(mission.last).bottom - topLeft.dy + 24,
+      );
+    }
     var bottom = view.height * 0.55;
     final panel = find.byKey(const Key('station-panel'));
     if (panel.evaluate().isNotEmpty) {
@@ -327,11 +353,6 @@ class AppHarness {
         bottom,
         tester.getRect(panel.last).top - topLeft.dy - 36,
       );
-    }
-    // The goal chip and button sit above the card, at the right.
-    final hud = find.byType(HudChips);
-    if (hud.evaluate().isNotEmpty) {
-      bottom = math.min(bottom, tester.getRect(hud).top - topLeft.dy - 30);
     }
     if (bottom < top + 24) bottom = top + 24;
     final safe =
@@ -366,7 +387,15 @@ class AppHarness {
     final topLeft = tester.getTopLeft(find.byType(WorldHome));
     // The badge in the clear band of map: below the HUD, above an open
     // card.
-    final top = view.height * 0.25;
+    var top = view.height * 0.25;
+    // Below the mission.
+    final mission = find.byKey(const Key('goal-card'));
+    if (mission.evaluate().isNotEmpty) {
+      top = math.max(
+        top,
+        tester.getRect(mission.last).bottom - topLeft.dy + 24,
+      );
+    }
     var bottom = view.height * 0.6;
     final panel = find.byKey(const Key('station-panel'));
     if (panel.evaluate().isNotEmpty) {
@@ -374,11 +403,6 @@ class AppHarness {
         bottom,
         tester.getRect(panel.last).top - topLeft.dy - 30,
       );
-    }
-    // The goal chip and button sit above the card, at the right.
-    final hud = find.byType(HudChips);
-    if (hud.evaluate().isNotEmpty) {
-      bottom = math.min(bottom, tester.getRect(hud).top - topLeft.dy - 30);
     }
     if (bottom < top + 24) bottom = top + 24;
     final at = w.badgeOf(id) ?? w.screenOf(id);

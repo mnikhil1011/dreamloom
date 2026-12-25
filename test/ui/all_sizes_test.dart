@@ -12,10 +12,8 @@ import 'package:dreamloom/game/model/game_state.dart';
 import 'package:dreamloom/game/model/launch_state.dart';
 import 'package:dreamloom/ui/companions/companion_nook.dart';
 import 'package:dreamloom/ui/home/ask_luma.dart';
-import 'package:dreamloom/ui/home/home_controller.dart';
-import 'package:dreamloom/ui/home/hud.dart';
+import 'package:dreamloom/ui/home/chapter_page.dart';
 import 'package:dreamloom/ui/home/resources.dart';
-import 'package:dreamloom/ui/home/world_home.dart';
 import 'package:dreamloom/ui/minigames/minigames_sheet.dart';
 import 'package:dreamloom/ui/screens/achievements_sheet.dart';
 import 'package:dreamloom/ui/screens/cards_sheet.dart';
@@ -147,16 +145,8 @@ void main() {
     },
     'settings': (c) => sheet(c, const SettingsSheet()),
     'language': (c) => sheet(c, const LanguageSheet()),
-    'goals': (c) => sheet(
-      c,
-      GoalsSheet(
-        home:
-            c.findAncestorWidgetOfExactType<WorldHome>()?.home ??
-            HomeController(),
-      ),
-    ),
     'ask-luma': AskLumaSheet.open,
-    'flow': FlowExplainer.open,
+    'chapter': (c) => unawaited(ChapterPage.open(c, 0)),
     'festival': EventScreen.open,
     'moon-tree': MoonTreeScreen.open,
     'ranks': (c) => sheet(c, const RankSheet()),

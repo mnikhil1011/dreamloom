@@ -78,7 +78,12 @@ void main() {
     await tester.runAsync(loadFonts);
     final bank = testBank(decodeScale: 0.5);
     await preloadTown(tester, bank, g);
-    final h = AppHarness(save: g, asIs: true, sprites: () => bank);
+    final h = AppHarness(
+      save: g,
+      asIs: true,
+      cardMore: true,
+      sprites: () => bank,
+    );
     await h.pump(tester, width: 360, height: 800);
     await settleReal(tester, ms: 400);
     await h.settle(tester, frames: 20);

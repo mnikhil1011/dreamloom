@@ -68,7 +68,7 @@ void main() {
     final at = DateTime.fromMillisecondsSinceEpoch(e.startMs + 3600000);
     final h = AppHarness(save: quietGame(now: at))..clock.set(at);
     await h.pump(tester);
-    await h.tap(tester, 'event-chip');
+    await h.openEvent(tester);
     final p = h.game.event!;
     expect(p, isA<EventProgress>());
     expect(find.textContaining(RegExp(r'^Need .* more$')), findsWidgets);

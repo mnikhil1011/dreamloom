@@ -232,8 +232,12 @@ void main() {
     testWidgets('a store that never answers is called after a while', (
       tester,
     ) async {
-      final h = AppHarness(save: quietGame(), billing: _SilentStore());
+      final h = AppHarness(
+        save: quietGame().copyWith(dawnCount: 1),
+        billing: _SilentStore(),
+      );
       await h.pump(tester);
+      await h.play(tester, const Duration(seconds: 1));
       await h.openTab(tester, 'Shop');
       expect(find.text('…'), findsWidgets);
       expect(key('store-unavailable'), findsNothing);

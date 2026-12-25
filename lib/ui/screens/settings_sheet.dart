@@ -1,6 +1,6 @@
 import '../widgets/calm_route.dart';
 import '../home/ask_luma.dart';
-import '../home/chip_dismissals.dart';
+import '../guide/game_guide.dart';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
@@ -243,18 +243,6 @@ class _SettingsSheetState extends ConsumerState<SettingsSheet> {
                 st.scientific,
                 (v) => c.updateSettings((s) => s.copyWith(scientific: v)),
               ),
-              toggle(
-                'set-goal-chips',
-                'Show goal chips on the map',
-                st.goalChips,
-                (v) => c.updateSettings((s) => s.copyWith(goalChips: v)),
-              ),
-              toggle(
-                'set-town-news',
-                'Town news',
-                !st.closedChips.containsKey(ChipDismissals.news),
-                (v) => ref.read(chipDismissalsProvider.notifier).showNews(v),
-              ),
               ListTile(
                 key: const Key('set-language'),
                 contentPadding: EdgeInsets.zero,
@@ -295,6 +283,14 @@ class _SettingsSheetState extends ConsumerState<SettingsSheet> {
                 ),
                 trailing: const Icon(Icons.chevron_right_rounded),
                 onTap: () => AskLumaSheet.open(context),
+              ),
+              ListTile(
+                key: const Key('open-guide'),
+                contentPadding: EdgeInsets.zero,
+                leading: const Icon(Icons.info_rounded),
+                title: Txt('What is what?', style: baloo(15)),
+                trailing: const Icon(Icons.chevron_right_rounded),
+                onTap: () => GameGuide.open(context, page: GuidePage.town),
               ),
               if (c.privacyOptionsRequired)
                 ListTile(

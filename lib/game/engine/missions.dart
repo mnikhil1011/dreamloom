@@ -9,6 +9,7 @@ import '../../config/towns.dart';
 import '../../core/clock.dart';
 import '../../core/number_format.dart';
 import '../model/game_state.dart';
+import 'first_days.dart';
 import 'economy.dart';
 import 'helper_cards.dart';
 import 'launch.dart';
@@ -177,6 +178,9 @@ abstract final class MissionRules {
       if (out.length >= count) break;
       final t = pool[i];
       if (not.contains(t.id)) continue;
+      if (t.metric == MissionMetric.nightmares && !FirstDays.nightmares(s)) {
+        continue;
+      }
       final counter = isCounter(t.metric);
       var target = targetFor(s, t);
       final now = metric(s, t.metric);

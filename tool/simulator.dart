@@ -7,8 +7,10 @@
 import 'dart:math' as math;
 
 import 'package:dreamloom/config/balance.dart';
+import 'package:dreamloom/config/goals.dart';
 import 'package:dreamloom/config/minigames.dart';
 import 'package:dreamloom/config/stations.dart';
+import 'package:dreamloom/config/venues.dart';
 import 'package:dreamloom/core/clock.dart';
 import 'package:dreamloom/game/engine/economy.dart';
 import 'package:dreamloom/game/engine/engine.dart';
@@ -20,7 +22,7 @@ abstract final class SimTargets {
   static const double threeLoomsMinutes = 10;
   static const double firstHelperMinutes = 3;
   static const double firstUpgradeMinutes = 1;
-  static const double firstDawnMinMinutes = 60;
+  static const double firstDawnMinMinutes = 50;
   static const double firstDawnMaxMinutes = 90;
   static const double maxIdleGapMinutes = 15;
   static const int dawnsToCheck = 5;
@@ -54,7 +56,17 @@ abstract final class SimTargets {
   static const double late = 1.6;
 
   /// Unlocks with no lower bound: the sooner the better.
-  static const Set<String> asSoonAsPossible = {'post'};
+  /// (1.8: the first minutes are quick on purpose.)
+  static const Set<String> asSoonAsPossible = {
+    'post',
+    'well_keeper',
+    'postmaster',
+    'loom_helper',
+    'works',
+    'lantern',
+    'boulevard',
+    'market',
+  };
 
   /// Something new at least this often: in the first 30 minutes, and from
   /// there to the first Dawn.
@@ -171,13 +183,15 @@ class SimResult {
     if (dawnTimes.length < SimTargets.dawnsToCheck) {
       f.add('only ${dawnTimes.length} Dawns reached');
     }
+    // The rest of the missions (1.8) hurry the second night along, so the
+    // nights are held against the first, and the last against the second.
     for (var i = 1; i < dawnTimes.length; i++) {
-      if (dawnTimes[i] >= dawnTimes[i - 1]) {
-        f.add(
-          'Dawn ${i + 1} (${_m(dawnTimes[i])}) not faster than Dawn $i '
-          '(${_m(dawnTimes[i - 1])})',
-        );
+      if (dawnTimes[i] > dawnTimes.first * 0.5) {
+        f.add('Dawn ${i + 1} (${_m(dawnTimes[i])}) over half the first night');
       }
+    }
+    if (dawnTimes.length > 2 && dawnTimes.last > dawnTimes[1]) {
+      f.add('the last night (${_m(dawnTimes.last)}) longer than the second');
     }
     if (maxGapSeconds > SimTargets.maxIdleGapMinutes * 60) {
       f.add(
@@ -197,7 +211,7 @@ class SimResult {
           ? 0.0
           : e.value * SimTargets.early * 60;
       final hi = SimTargets.asSoonAsPossible.contains(e.key)
-          ? e.value * 60
+          ? e.value * (e.key == 'post' ? 1 : SimTargets.late) * 60
           : e.value * SimTargets.late * 60;
       if (at == null || at < lo || at > hi) {
         f.add(
@@ -547,6 +561,7 @@ class Simulator {
     g = Engine.tapPost(g, now);
     if (Pipeline.worksOpen(g)) g = Engine.runLine(g, now);
     if (!moments) return g;
+    g = story(g, now);
     for (final id in flowStations) {
       g = Engine.useKeeperSkill(g, id, now);
     }
@@ -571,6 +586,61 @@ class Simulator {
       } else {
         g = Engine.tapMoment(g, m.seq, now);
       }
+    }
+    return g;
+  }
+
+  /// Buys what the mission asks for, once it costs under a minute's light:
+  /// the hand on the map points at it.
+  GameState _mission(GameState s, GoalDef d, DateTime now) {
+    final cost = GoalRules.cost(s);
+    if (cost == null ||
+        cost > s.dreamlight ||
+        cost > effectiveIncome(s) * 60 + 200) {
+      return s;
+    }
+    return switch (d.kind) {
+      GoalKind.loom => Engine.buyLevels(s, d.index, BuyMode.x1, now),
+      GoalKind.helper => Engine.hireHelper(s, d.index, now),
+      GoalKind.keeper => Engine.hireKeeper(s, d.station!, now),
+      GoalKind.station => Engine.buyStationLevel(s, d.station!, now),
+      GoalKind.machine => Engine.buyMachine(s, Machine.polisher, now),
+      _ => s,
+    };
+  }
+
+  /// The mission chain and the theater (1.8): takes every reward, builds
+  /// the stage when a mission asks for it or it costs little, and keeps the
+  /// best show on.
+  GameState story(GameState s, DateTime now) {
+    var g = s;
+    for (var i = 0; i < 5; i++) {
+      final goal = GoalRules.current(g);
+      if (goal == null) break;
+      if (goal.def.kind == GoalKind.cheer && !goal.done) {
+        g = VenueRules.cheer(g, now);
+      }
+      if (!goal.done) g = _mission(g, goal.def, now);
+      final next = GoalRules.claim(g, now);
+      if (identical(next, g)) break;
+      g = next;
+    }
+    final asked = GoalRules.current(g)?.def;
+    for (final d in Venues.all) {
+      final cost = VenueRules.cost(g, d);
+      if (cost != null &&
+          VenueRules.canBuild(g, d) &&
+          (asked?.kind == GoalKind.venue || cost < g.dreamlight * 0.1)) {
+        g = VenueRules.build(g, d);
+      }
+      g = VenueRules.collect(g, d, now);
+      final level = g.venues.venue(d.id).level;
+      g = VenueRules.start(
+        g,
+        d,
+        d.shows.lastIndexWhere((x) => x.level <= level),
+        now,
+      );
     }
     return g;
   }
@@ -640,7 +710,11 @@ class Simulator {
         readLeft -= dt;
       } else if (sinceTap >= tapIntervalSeconds) {
         sinceTap = 0;
+        final chapter = GoalRules.chapter(s);
         s = tap(s, now);
+        if (GoalRules.chapter(s) > chapter && t <= 2 * 3600) {
+          newThings.add((t, 'chapter ${GoalRules.chapter(s)} done'));
+        }
       }
       if (dawnTimes.isEmpty && t <= 5 * 60) {
         for (final (id, ready) in _readyStations(s)) {

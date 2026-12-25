@@ -1,7 +1,6 @@
 import 'package:dreamloom/game/model/game_state.dart';
 import 'package:dreamloom/ui/screens/home_screen.dart';
 import 'package:dreamloom/ui/home/world_home.dart';
-import 'package:dreamloom/ui/widgets/murmur_ticker.dart';
 import 'package:dreamloom/ui/widgets/top_bar.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -9,8 +8,7 @@ import 'package:flutter_test/flutter_test.dart';
 import '../helpers/app_harness.dart';
 
 /// The game ticks 10 times a second. The numbers that change should
-/// rebuild; the home screen, the tabs' lists and the news line should
-/// not.
+/// rebuild; the home screen and the tabs' lists should not.
 void main() {
   testWidgets('ten seconds of ticks rebuild only what changed', (tester) async {
     // Districts already open (1.4's earlier unlocks would otherwise open
@@ -41,6 +39,5 @@ void main() {
     // 100 ticks, a frame each: the screen itself rebuilds rarely.
     expect(counts[HomeScreen] ?? 0, lessThan(5), reason: '$counts');
     expect(counts[WorldHome] ?? 0, lessThan(5), reason: '$counts');
-    expect(counts[MurmurTicker] ?? 0, lessThan(5), reason: '$counts');
   });
 }

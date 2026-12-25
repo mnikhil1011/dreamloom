@@ -160,7 +160,6 @@ void main() {
         ('friends', const FriendsSheet()),
         ('social', const SocialSheet()),
         ('ranks', const RankSheet()),
-        ('explainer', const FlowExplainer()),
         for (final r in Resource.values) (r.name, ResourceSheet(resource: r)),
         ('ask Luma', const AskLumaSheet()),
         ('skill', SkillDetailSheet(node: MoonTree.nodes.last)),
@@ -183,7 +182,7 @@ void main() {
       final h = AppHarness(save: quietGame(now: at))..clock.set(at);
       await h.pump(tester, width: 411, height: 2400);
       I18n.use('xx', pseudo);
-      await h.tap(tester, 'event-chip');
+      await h.openEvent(tester);
       await h.settle(tester, frames: 20);
       check(tester, 'event');
     });

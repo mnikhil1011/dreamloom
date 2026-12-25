@@ -33,7 +33,6 @@ import '../companions/active_companion_overlay.dart';
 import '../guide/luma_bubble.dart';
 import 'ask_luma.dart';
 import 'home_controller.dart';
-import 'hud.dart';
 import 'minigame_entry.dart';
 import 'resources.dart';
 import 'sprite_source.dart';
@@ -443,16 +442,21 @@ class WorldHomeState extends ConsumerState<WorldHome>
   }
 
   void _celebrate(String id, GameState g, {bool grew = false}) {
+    final first =
+        id.startsWith('helper_') ||
+        id.startsWith('keeper_') &&
+            g.station(StationId.values.byName(id.substring(7))).keeperLevel ==
+                1;
+    if (first) {
+      final at = id.startsWith('helper_')
+          ? 'loom_${id.substring(7)}'
+          : id.substring(7);
+      return hired(id, at);
+    }
     final sprite = _spriteFor(id);
     final s = town.scene.byId(sprite);
     if (s == null) return;
-    final text = id.startsWith('keeper_')
-        ? 'Hired!'
-        : id.startsWith('helper_')
-        ? 'Helper hired!'
-        : grew
-        ? 'New storey!'
-        : 'Level up!';
+    final text = grew ? 'New storey!' : 'Level up!';
     _view?.poke(sprite, count: grew ? 28 : 14);
     if (grew) {
       _view?.sparks(
@@ -464,6 +468,44 @@ class WorldHomeState extends ConsumerState<WorldHome>
       );
     }
     pop(text, WorldPoint(s.pos.x, s.pos.z, 1.6), big: grew);
+  }
+
+  /// Someone just started (1.8): the card makes way, the camera leans in,
+  /// they jump for joy, and it says what that means.
+  void hired(String crew, String building) {
+    final who = town.scene.crew.where((m) => m.id == crew).firstOrNull;
+    final s = town.scene.byId(building);
+    if (who == null || s == null) return;
+    who.cheer();
+    home.select(null);
+    pop(
+      'Works by itself now!',
+      WorldPoint(s.pos.x, s.pos.z, 2.3),
+      color: const Color(0xFFB8F5C8),
+      big: true,
+    );
+    _view?.sparks(
+      WorldPoint(who.pos.x, who.pos.z, 0.7),
+      count: 40,
+      color: const Color(0xFF8FE3B0),
+      cap: budget.particleCap,
+      speed: 340,
+    );
+    if (!home.animate || home.camera.zoom > 1.3) return;
+    if (MediaQuery.maybeDisableAnimationsOf(context) ?? false) return;
+    final zoom = home.camera.zoom;
+    home.flyTo(
+      who.pos,
+      zoom: math.min(1.5, zoom * 1.3),
+      duration: const Duration(milliseconds: 500),
+    );
+    _showTimers.add(
+      Timer(const Duration(milliseconds: 2400), () {
+        if (mounted && home.selected == null) {
+          home.flyTo(home.camera.home, zoom: 1);
+        }
+      }),
+    );
   }
 
   /// A district just opened: roll the mist back, fly there, cheer.
@@ -614,12 +656,13 @@ class WorldHomeState extends ConsumerState<WorldHome>
   }
 
   /// Someone at work is cheered on (1.8): a hop, a hurry and a few coins.
-  void _cheer(String crew, WorldPoint at) {
+  void cheer(String crew) {
     final c = ref.read(gameProvider.notifier);
     final before = ref.read(gameProvider).game!.dreamlight;
-    for (final m in town.scene.crew) {
-      if (m.id == crew) m.cheer();
-    }
+    final who = town.scene.crew.where((m) => m.id == crew).firstOrNull;
+    if (who == null) return;
+    who.cheer();
+    final at = who.pos;
     if (!c.cheer()) return;
     final g = ref.read(gameProvider).game!;
     pop(
@@ -663,7 +706,11 @@ class WorldHomeState extends ConsumerState<WorldHome>
       return;
     }
     final r = StationRef.fromSprite(id)!;
-    if (d.kind == GoalKind.cheer) return showStation(r);
+    if (d.kind == GoalKind.cheer) {
+      final who = town.scene.crew.where((m) => m.point).firstOrNull;
+      if (who == null) return showStation(r);
+      return home.flyTo(who.pos, zoom: math.max(1.15, home.camera.zoom));
+    }
     openCard(id);
     _view?.poke(id, count: 18);
   }
@@ -672,6 +719,17 @@ class WorldHomeState extends ConsumerState<WorldHome>
     switch (hit) {
       case BadgeHit(:final sprite):
         openCard(sprite.id);
+      case CrewHit(:final member, :final screen):
+        // What is alive, and the badges, go first; the view knows only
+        // those whose art is here.
+        final near = _nearest(screen);
+        if (near != null && near.fx == null) return tapSprite(near.id);
+        final badge = _badgeNear(screen);
+        if (badge != null) {
+          openCard(badge.id);
+          return;
+        }
+        cheer(member.id);
       case SpriteHit(:final sprite):
         tapSprite(sprite.id);
       case MistHit(:final zone):
@@ -826,6 +884,8 @@ class WorldHomeState extends ConsumerState<WorldHome>
     switch (hit) {
       case BadgeHit(:final sprite):
         openCard(sprite.id);
+      case CrewHit(:final member):
+        cheer(member.id);
       case SpriteHit(:final sprite):
         _holdOn(sprite.id);
       case GroundHit(:final screen):
@@ -837,6 +897,15 @@ class WorldHomeState extends ConsumerState<WorldHome>
   }
 
   /// Glides to [r]'s building and makes it hop ("Show on map").
+  /// Flies to a building by its map sprite and makes it twinkle.
+  void showPlace(String id) {
+    final s = town.scene.byId(id);
+    if (s == null) return;
+    home.select(null);
+    home.flyTo(s.pos, zoom: math.max(1.15, home.camera.zoom));
+    _view?.poke(id, count: 24);
+  }
+
   void showStation(StationRef r) {
     final p = r.station == StationId.looms
         ? TownMap.loomPlots[r.loom]
@@ -859,6 +928,7 @@ class WorldHomeState extends ConsumerState<WorldHome>
       return true;
     }
 
+    if (id.startsWith('hire_')) return openCard(id.substring(5));
     final r = id.startsWith('keeper_')
         ? StationRef(
             StationId.values.firstWhere(
@@ -934,6 +1004,10 @@ class WorldHomeState extends ConsumerState<WorldHome>
     if (id.startsWith('venue_')) {
       return tapVenue(Venues.byId[id.substring(6)]!);
     }
+    if (id.startsWith('hire_')) {
+      openCard(id.substring(5));
+      return;
+    }
     if (id.startsWith('sign_')) {
       final zone = town.scene.mists.where((m) => 'sign_${m.id}' == id);
       if (zone.isNotEmpty) _mistInfo(zone.first);
@@ -968,9 +1042,8 @@ class WorldHomeState extends ConsumerState<WorldHome>
     }
     final r = StationRef.fromSprite(id);
     if (r == null) return;
-    // 1.4: a tap only does the station's job; its card opens from the
-    // upgrade badge or a long press. Stations with no job of their own
-    // (the Boulevard, the Market ...) still open their card on a tap.
+    // Worked by hand, a tap does its job; once someone works there (or it
+    // has no job), a tap opens its card (1.8).
     if (!_act(r, g, at)) _open(r);
   }
 
@@ -991,10 +1064,7 @@ class WorldHomeState extends ConsumerState<WorldHome>
     final lift = WorldPoint(at.x, at.z, 1.3);
     switch (r.station) {
       case StationId.well:
-        if (g.well.keeper) {
-          _cheer('keeper_well', at);
-          return true;
-        }
+        if (g.well.keeper) return false;
         final before = c.game;
         c.tapWell();
         final after = c.game;
@@ -1018,10 +1088,8 @@ class WorldHomeState extends ConsumerState<WorldHome>
         final l = g.looms[r.loom];
         // An empty plot has no job yet: its card (Build) opens.
         if (!l.owned) return false;
-        if (l.hasHelper) {
-          _cheer('helper_${r.loom}', at);
-          return true;
-        }
+        // Someone works here: its card opens.
+        if (l.hasHelper) return false;
         final color = Color(Engine.loomDef(g, r.loom).color);
         final before = c.game;
         c.tapLoom(r.loom);
@@ -1039,10 +1107,7 @@ class WorldHomeState extends ConsumerState<WorldHome>
         }
       case StationId.post:
         if (!Pipeline.postOpen(g)) return true;
-        if (g.post.keeper) {
-          _cheer('keeper_post', at);
-          return true;
-        }
+        if (g.post.keeper) return false;
         final before = c.game;
         c.tapPost();
         final after = c.game;
@@ -1213,6 +1278,13 @@ class WorldHomeState extends ConsumerState<WorldHome>
                   openCard(badge.id);
                   return;
                 }
+                final asks =
+                    near != null &&
+                    town.scene.byId(near)?.fx?.ready == ReadyKind.ready;
+                final who = asks || alive
+                    ? null
+                    : crewAt(town.scene, home.camera, d.localPosition);
+                if (who != null) return cheer(who.id);
                 near != null ? tapSprite(near) : _groundTap(d.localPosition);
               },
               onLongPressStart: (d) {
@@ -1290,7 +1362,7 @@ class WorldHomeState extends ConsumerState<WorldHome>
             child: ConstrainedBox(
               constraints: const BoxConstraints(maxWidth: 640),
               // Everything a thumb needs sits at the bottom right, just
-              // above the card (1.5): Center, Games, the goals.
+              // above the card (1.5): Center, Games, friends.
               child: Column(
                 mainAxisSize: MainAxisSize.min,
                 crossAxisAlignment: CrossAxisAlignment.end,
@@ -1325,17 +1397,11 @@ class WorldHomeState extends ConsumerState<WorldHome>
                       ),
                     ),
                   ],
-                  Padding(
-                    // Above where an offer's buttons were a moment ago.
-                    padding: EdgeInsets.fromLTRB(
-                      10,
-                      4,
-                      6,
-                      card == PanelSize.closed && offers
-                          ? OfferButtons.reach
-                          : 4,
-                    ),
-                    child: HudChips(home: home),
+                  // Above where an offer's buttons were a moment ago.
+                  SizedBox(
+                    height: card == PanelSize.closed && offers
+                        ? OfferButtons.reach
+                        : 4,
                   ),
                   StationPanel(home: home),
                 ],
@@ -1355,7 +1421,7 @@ class WorldHomeState extends ConsumerState<WorldHome>
     String? best;
     var bestD = 48.0;
     for (final s in town.scene.sprites) {
-      if (!s.tappable) continue;
+      if (!s.tappable || s.id.startsWith('hire_')) continue;
       final at = home.camera.toScreen(
         WorldPoint(s.pos.x, s.pos.z, s.pos.y + 0.45),
       );

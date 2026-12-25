@@ -9,7 +9,6 @@ import 'package:dreamloom/game/engine/offers.dart';
 import 'package:dreamloom/game/engine/sea_haul.dart';
 import 'package:dreamloom/game/model/game_state.dart';
 import 'package:dreamloom/game/model/offers_state.dart';
-import 'package:dreamloom/ui/home/hud.dart';
 import 'package:dreamloom/ui/islands/world_map.dart';
 import 'package:dreamloom/ui/islands/island_art.dart';
 import 'package:dreamloom/ui/islands/sea/haul_view.dart';
@@ -254,20 +253,9 @@ void main() {
       expect(find.byType(OfferButtons), findsNothing);
       final behind = [
         for (final f in [
-          find.byType(GoalsButton),
           find.byKey(const Key('goal-card')),
           find.byType(IslandsButton),
           find.byKey(const Key('open-minigames')),
-          find.byWidgetPredicate(
-            (w) =>
-                w.key is ValueKey<String> &&
-                const {
-                  'next-unlock',
-                  'event-chip',
-                  'pass-chip',
-                  'wish-chip',
-                }.contains((w.key! as ValueKey<String>).value),
-          ),
         ])
           for (final e in f.evaluate())
             tester.getRect(find.byElementPredicate((x) => x == e)),

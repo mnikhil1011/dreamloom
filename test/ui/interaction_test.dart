@@ -63,7 +63,7 @@ void main() {
     }
   });
 
-  testWidgets('skip ends the tutorial and starts the starter pack offer', (
+  testWidgets('skip ends the tutorial; the starter pack comes the next day', (
     tester,
   ) async {
     final h = AppHarness();
@@ -71,12 +71,30 @@ void main() {
     await h.skipIntro(tester);
     await h.tap(tester, 'guide-skip');
     expect(h.game.tutorialStep, GameState.tutorialDone);
+    // Dawn and the Shop come with the Loomworks.
+    h.c.debugSetGame(h.game.copyWith(unlocked: {...h.game.unlocked, 'works'}));
+    await h.settle(tester);
     await h.openTab(tester, 'Shop');
-    expect(find.byKey(const Key('product-starter_pack')), findsOneWidget);
+    expect(find.byKey(const Key('product-starter_pack')), findsNothing);
+    h.clock.advance(const Duration(days: 1));
+    await h.play(tester, const Duration(seconds: 2));
+    // The new day's chest first.
+    h.c.dismissChest();
+    await h.settle(tester);
+    // The Loomworks' own show still plays on the map.
+    h.c.setTab(4);
+    await h.settle(tester);
+    expect(Engine.starterPackOffered(h.game, h.clock.now()), isTrue);
+    // Below the Night Pass, which begins the same day.
+    await tester.dragUntilVisible(
+      find.byKey(const Key('product-starter_pack')),
+      AppHarness.pageList.last,
+      const Offset(0, -200),
+    );
   });
 
   testWidgets('x10 and Max on a card buy many levels at once', (tester) async {
-    final h = AppHarness(save: quietGame(dreamlight: 1e6));
+    final h = AppHarness(save: quietGame(dreamlight: 1e6), cardMore: true);
     await h.pump(tester);
     await h.openCard(tester, 'loom_0');
     await h.tap(tester, 'card-up-x10');

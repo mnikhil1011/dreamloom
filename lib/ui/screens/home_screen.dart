@@ -14,16 +14,14 @@ import '../../game/engine/offers.dart';
 import '../widgets/town_backdrop.dart';
 import '../widgets/common.dart';
 import '../widgets/home_overlay.dart';
-import '../widgets/murmur_ticker.dart';
+import '../home/hud.dart';
 import '../widgets/top_bar.dart';
 import '../widgets/ui_zoom.dart';
-import '../guide/game_guide.dart';
 import '../islands/island_page.dart';
 import '../islands/travel.dart';
 import '../guide/luma_bubble.dart';
 import '../home/calm.dart';
 import '../home/home_controller.dart';
-import '../home/resources.dart';
 import '../home/luma_guide.dart';
 import '../home/station_cards.dart';
 import '../home/world_home.dart';
@@ -252,9 +250,6 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
     // On an island its page covers the town, which stops drawing.
     final place = ref.watch(gameProvider.select((m) => m.game!.islands.place));
     final onTown = tab == 0 && place == null;
-    final numbers = ref.watch(
-      gameProvider.select((m) => Calm.numbers(m.game!)),
-    );
     final learning = ref.watch(
       gameProvider.select((m) => Calm.learning(m.game!)),
     );
@@ -394,27 +389,11 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                                 children: [
                                   const TopBar(),
                                   if (onTown && !learning)
-                                    Row(
-                                      crossAxisAlignment:
-                                          CrossAxisAlignment.start,
-                                      children: [
-                                        if (numbers) const FlowStrip(),
-                                        const Spacer(),
-                                        const GuideButton(),
-                                        const SizedBox(width: 6),
-                                      ],
-                                    ),
+                                    MissionBar(home: home),
                                 ],
                               ),
                             ),
                           ),
-                          // Town news: a few seconds per headline, then it
-                          // folds into the goals button. Small phones skip
-                          // straight to the fold.
-                          if (onTown &&
-                              MediaQuery.sizeOf(context).height >=
-                                  MurmurTicker.minScreenHeight)
-                            const ReadableWidth(child: MurmurTicker()),
                         ],
                       ),
                     ),

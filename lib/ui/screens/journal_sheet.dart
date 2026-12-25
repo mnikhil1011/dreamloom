@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
@@ -24,6 +26,10 @@ import '../social/social_sheet.dart';
 import 'friends_sheet.dart';
 import 'missions_sheet.dart';
 import 'night_pass_sheet.dart';
+import '../../config/surveys.dart';
+import '../home/calm.dart';
+import '../survey/survey_sheet.dart';
+import 'event_screen.dart';
 import 'whats_next_sheet.dart';
 import 'moon_tree_screen.dart';
 import '../../ui/widgets/txt.dart';
@@ -60,6 +66,8 @@ class JournalSheet extends ConsumerWidget {
         Social.on &&
         ref.watch(socialDotsProvider.select((d) => d.friends > 0 || d.clan));
     final chest = Engine.chestStatus(g, c.now);
+    final event = Engine.activeEvent(c.eventNow, g);
+    final survey = SurveyRules.due(g, c.now);
     final treeOpen = SkillRules.treeOpen(g);
     final daily = g.missions.daily;
     final carded = Towns.allLooms
@@ -119,6 +127,28 @@ class JournalSheet extends ConsumerWidget {
                       badge: claim.pass,
                       onTap: () => sheet('pass', () => const NightPassSheet()),
                     ),
+                  if (event != null)
+                    _JournalTile(
+                      key: const Key('journal-event'),
+                      picture: 'moments/${event.icon}',
+                      color: Color(event.color),
+                      title: event.name,
+                      line: 'On now',
+                      dot: false,
+                      onTap: () {
+                        c.logJournal('event');
+                        unawaited(EventScreen.open(context));
+                      },
+                    ),
+                  if (survey != null)
+                    _JournalTile(
+                      key: const Key('journal-survey'),
+                      picture: 'luma/luma_happy',
+                      color: Palette.aurora[1],
+                      title: 'Five quick taps',
+                      line: tr('+{0} stars', [Surveys.stars]),
+                      onTap: () => SurveySheet.open(context, survey),
+                    ),
                   _JournalTile(
                     key: const Key('journal-next'),
                     picture: 'menu_next',
@@ -148,16 +178,17 @@ class JournalSheet extends ConsumerWidget {
                     onTap: () =>
                         sheet('collections', () => const CollectionsSheet()),
                   ),
-                  _JournalTile(
-                    key: const Key('journal-cards'),
-                    picture: 'menu_cards',
-                    color: const Color(0xFFFF9FC8),
-                    title: 'Card album',
-                    done: carded,
-                    of: Towns.allLooms.length,
-                    badge: claim.cardsReady,
-                    onTap: () => sheet('cards', () => const CardsSheet()),
-                  ),
+                  if (Calm.cards(g, c.now))
+                    _JournalTile(
+                      key: const Key('journal-cards'),
+                      picture: 'menu_cards',
+                      color: const Color(0xFFFF9FC8),
+                      title: 'Card album',
+                      done: carded,
+                      of: Towns.allLooms.length,
+                      badge: claim.cardsReady,
+                      onTap: () => sheet('cards', () => const CardsSheet()),
+                    ),
                   _JournalTile(
                     key: const Key('journal-tree'),
                     picture: 'menu_tree',

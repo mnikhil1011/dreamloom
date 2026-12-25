@@ -67,7 +67,7 @@ void main() {
     h.c.dismissChest();
     await h.settle(tester, frames: 20);
     SocialSheet.open(
-      tester.element(find.byKey(const Key('goals-button'))),
+      tester.element(find.byKey(const Key('journal'))),
       tab: tab,
     );
     await h.settle(tester, frames: 20);
@@ -534,7 +534,7 @@ void main() {
         (SocialTab.clan, 'clan-search'),
       ]) {
         SocialSheet.open(
-          tester.element(find.byKey(const Key('goals-button'))),
+          tester.element(find.byKey(const Key('journal'))),
           tab: tab,
         );
         await h.settle(tester, frames: 20);
@@ -601,7 +601,7 @@ void main() {
       h.c.dismissChest();
       await h.settle(tester, frames: 20);
       SocialSheet.open(
-        tester.element(find.byKey(const Key('goals-button'))),
+        tester.element(find.byKey(const Key('journal'))),
         tab: SocialTab.chat,
       );
       await h.settle(tester, frames: 20);

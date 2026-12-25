@@ -132,7 +132,7 @@ void main() {
       final h = await pump(tester);
       h.c.setEventPreview(true);
       await h.settle(tester);
-      await h.tap(tester, 'event-chip');
+      await h.openEvent(tester);
       final last = find.byKey(const Key('event-goal-6'));
       await h.scrollTo(tester, last);
       await tester.drag(

@@ -27,7 +27,7 @@ void main() {
     testWidgets('labels stay whole at 2x text, $width dp wide', (tester) async {
       // No ellipsis on the dreamlight count, no "Upgrade/s" in the nav
       // bar, no "x10/0" in the buy toggle.
-      final h = AppHarness(save: huge());
+      final h = AppHarness(save: huge(), cardMore: true);
       await h.pump(tester, width: width, height: 640, textScale: 2);
       RenderParagraph para(Finder f) => tester.renderObject<RenderParagraph>(
         find.descendant(of: f, matching: find.byType(RichText)).first,

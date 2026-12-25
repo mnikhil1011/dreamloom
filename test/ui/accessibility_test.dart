@@ -107,7 +107,7 @@ void main() {
     await h.pump(tester);
     h.c.setEventPreview(true);
     await h.settle(tester);
-    await h.tap(tester, 'event-chip');
+    await h.openEvent(tester);
     await check(tester, 'event');
     // A lit festival loom is tapped to launch: it says so.
     h.c.eventBuyLevels(0, 1);

@@ -96,14 +96,6 @@ void main() {
     w.widget.home.setPanelSize(PanelSize.full);
   });
 
-  testWidgets('the flow strip', (tester) async {
-    final g = playedFor(const Duration(minutes: 60));
-    final h = await _open(tester, g);
-    expect(find.byKey(const Key('flow-strip')), findsOneWidget);
-    await h.settle(tester);
-    await capture(tester, _screen, 'flow_strip');
-  });
-
   testWidgets('a tier-up', (tester) async {
     final g = playedFor(const Duration(minutes: 6));
     final h = await _open(tester, g);
@@ -112,29 +104,6 @@ void main() {
     await h.settle(tester, frames: 8);
     expect(w.popTexts, contains('x2 moonlight!'));
     await capture(tester, _screen, 'tier_up');
-  });
-
-  testWidgets('chips with a close button, and the goals button', (
-    tester,
-  ) async {
-    final g = playedFor(const Duration(minutes: 12));
-    final h = await _open(tester, g);
-    final closes = find.byKey(const Key('chip-close'));
-    expect(closes, findsWidgets);
-    // Close the last chip: it folds into the goals button.
-    await tester.tap(closes.last);
-    await h.settle(tester);
-    expect(find.byKey(const Key('goals-button')), findsOneWidget);
-    await capture(tester, _screen, 'chips_close_goals');
-  });
-
-  testWidgets('the currency explainer', (tester) async {
-    final g = playedFor(const Duration(minutes: 6));
-    final h = await _open(tester, g);
-    await tester.tap(find.byKey(const Key('flow-strip')));
-    await h.settle(tester, frames: 20);
-    expect(find.byKey(const Key('flow-explainer')), findsOneWidget);
-    await capture(tester, _screen, 'currency_explainer');
   });
 
   testWidgets('the Moon Well, all five looks', (tester) async {

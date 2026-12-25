@@ -617,7 +617,7 @@ void main() {
       expect(h.game.event?.id, GameEvents.edition(4).id);
       await tester.tap(find.byTooltip('Close').last);
       await h.settle(tester);
-      await h.tap(tester, 'event-chip');
+      await h.openEvent(tester);
       expect(key('event-screen'), findsOneWidget);
       expect(find.textContaining('lanterns'), findsWidgets);
       expect(key('event-time-left'), findsOneWidget);
@@ -650,40 +650,6 @@ void main() {
       expect(saved.event, isNull);
       h.c.setEventPreview(false);
       expect(h.game.event, isNull);
-    });
-  });
-
-  group('Morning Murmur', () {
-    testWidgets('shows the headline of the moment', (tester) async {
-      final h = AppHarness(save: quietGame().copyWith(dawnCount: 1));
-      await h.pump(tester);
-      expect(key('murmur'), findsOneWidget);
-      expect(find.text(Engine.murmur(h.game, h.c.now)), findsOneWidget);
-    });
-
-    testWidgets('changes with the clock, instantly under reduced motion', (
-      tester,
-    ) async {
-      reducedMotion(tester);
-      final h = AppHarness(save: quietGame().copyWith(dawnCount: 1));
-      await h.pump(tester);
-      final first = Engine.murmur(h.game, h.c.now);
-      var t = h.c.now;
-      // Find the next slot with a different headline.
-      while (Engine.murmur(h.game, t) == first) {
-        t = t.add(const Duration(hours: 3));
-      }
-      h.clock.set(t);
-      h.c.debugSetGame(Engine.touch(h.game, t));
-      await tester.pump();
-      expect(find.text(Engine.murmur(h.game, t)), findsOneWidget);
-      expect(find.text(first), findsNothing);
-    });
-
-    testWidgets('hidden during the tutorial', (tester) async {
-      final h = AppHarness();
-      await h.pump(tester);
-      expect(key('murmur'), findsNothing);
     });
   });
 

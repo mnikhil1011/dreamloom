@@ -46,8 +46,8 @@ void main() {
       _fresh(),
       appStart,
     ).copyWith(seenLessons: {for (final l in Lessons.all) l.id});
-    await _open(tester, g);
-    expect(find.byKey(const Key('next-unlock')), findsOneWidget);
+    await _open(tester, GoalRules.tick(g));
+    expect(find.byKey(const Key('goal-card')), findsOneWidget);
     await capture(tester, _screen, 'home_start');
   });
 

@@ -187,8 +187,20 @@ void main() {
   });
 
   group('nightmares', () {
+    // They come from the Nightmare Edge (1.8).
+    GameState open() {
+      final g = freshGame();
+      return g.copyWith(unlocked: {...g.unlocked, 'edge'});
+    }
+
+    test('none before the Nightmare Edge', () {
+      final s = Engine.tick(freshGame(), 600, t0, rng);
+      expect(s.nightmareVisible, isFalse);
+      expect(s.nightmareCount, 0);
+    });
+
     test('appear after the timer and fade after 20 s', () {
-      var s = freshGame().copyWith(nightmareTimer: 1);
+      var s = open().copyWith(nightmareTimer: 1);
       s = Engine.tick(s, 0.5, t0, rng);
       expect(s.nightmareVisible, isFalse);
       s = Engine.tick(s, 0.6, t0, rng);
@@ -214,7 +226,7 @@ void main() {
     });
 
     test('the timer does not run while a nightmare is visible', () {
-      var s = freshGame().copyWith(nightmareTimer: 0.05);
+      var s = open().copyWith(nightmareTimer: 0.05);
       s = Engine.tick(s, 0.1, t0, rng);
       final timer = s.nightmareTimer;
       s = Engine.tick(s, 5, t0, rng);
@@ -230,7 +242,7 @@ void main() {
     test('a long session sees one every 90 to 180 s', () {
       // The clock stands still here, so the scripted first star (which
       // nightmares wait for) would never leave.
-      var s = Engine.markHint(freshGame(), MomentRules.firstStarHint);
+      var s = Engine.markHint(open(), MomentRules.firstStarHint);
       final r = DartRandomSource(3);
       for (var i = 0; i < 36000; i++) {
         s = Engine.tick(s, 0.1, t0, r);

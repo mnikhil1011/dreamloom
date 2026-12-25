@@ -33,9 +33,9 @@ void main() {
   });
 
   test('a playtest-like player (slower taps, reading cards) still makes '
-      'the first Dawn in 60-90 min', () {
+      'the first Dawn in 50-90 min', () {
     final r = Simulator.playtest().run(dawns: 1);
-    expect(r.dawnTimes.single, inInclusiveRange(60 * 60, 90 * 60));
+    expect(r.dawnTimes.single, inInclusiveRange(50 * 60, 90 * 60));
     expect(r.firstUpgradeAt, lessThanOrEqualTo(60));
   });
 
@@ -59,6 +59,6 @@ void main() {
     final r = Simulator().run(dawns: 1);
     expect(r.threeLoomsAt, lessThanOrEqualTo(10 * 60));
     expect(r.firstHelperAt, lessThanOrEqualTo(3 * 60));
-    expect(r.dawnTimes.single, inInclusiveRange(60 * 60, 90 * 60));
+    expect(r.dawnTimes.single, inInclusiveRange(50 * 60, 90 * 60));
   });
 }

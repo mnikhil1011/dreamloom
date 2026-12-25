@@ -10,7 +10,7 @@ import '../helpers/app_harness.dart';
 /// first upgrades did nothing.
 void main() {
   testWidgets('a first upgrade never promises +0', (tester) async {
-    final h = AppHarness(save: quietGame());
+    final h = AppHarness(save: quietGame(), cardMore: true);
     await h.pump(tester);
     h.c.debugSetGame(
       Engine.skipTutorial(

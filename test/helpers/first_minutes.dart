@@ -6,6 +6,8 @@ import 'package:dreamloom/config/venues.dart';
 import 'package:dreamloom/game/engine/economy.dart';
 import 'package:dreamloom/game/engine/engine.dart';
 import 'package:dreamloom/game/model/game_state.dart';
+import 'package:dreamloom/ui/home/world_home.dart';
+import 'package:dreamloom/ui/world/world_camera.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -166,7 +168,14 @@ Future<FirstMinutesLog> playFirstMinutes(
         }
       } else if (goal?.def.kind == GoalKind.cheer && !goal!.done) {
         for (var k = 0; k < 3; k++) {
-          await h.tapMap(tester, GoalRules.place(h.game)!);
+          final who = h.world.town.scene.crew.where((m) => m.point).firstOrNull;
+          if (who == null) break;
+          final view = tester.getTopLeft(find.byType(WorldHome));
+          final cam = h.world.widget.home.camera;
+          await tester.tapAt(
+            view + cam.toScreen(WorldPoint(who.pos.x, who.pos.z, 0.45)),
+          );
+          await tester.pump();
           await h.play(tester, const Duration(milliseconds: 400));
         }
       }

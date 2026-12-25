@@ -206,6 +206,12 @@ class StationFx {
   /// The mission is here: a hand points at the building.
   bool point = false;
 
+  /// What it makes a second, beside its sign ("3.1/s").
+  String? rate;
+
+  /// What the best buy adds, beside its arrow ("+2.4/s").
+  String? gain;
+
   void offer(bool affordable) => badge = badgeGold = affordable;
 
   /// Where the thread to a loom starts (the Moon Well).
@@ -379,6 +385,10 @@ class WorldScene {
 
   /// Everyone at work: always drawn, however slow the phone.
   final List<CrewMember> crew;
+
+  /// Whether a tap finds the workers (not while Luma shows the ropes: her
+  /// finger is on the buildings).
+  bool crewTaps = true;
 
   /// Goods in the air.
   final flights = <GoodsFlight>[];

@@ -87,7 +87,7 @@ void main() {
       testWidgets('home overlay and tabs, $label', (tester) async {
         final h = AppHarness(save: rich());
         await h.pump(tester, width: w, textScale: s);
-        expect(find.byKey(const Key('murmur')), findsOneWidget);
+        expect(find.byKey(const Key('goal-card')), findsOneWidget);
         expect(find.byKey(const Key('lucid-chip')), findsOneWidget);
         expect(find.byKey(const Key('tide-gauge')), findsOneWidget);
         await scrollAll(tester, h);
@@ -135,7 +135,7 @@ void main() {
         await h.pump(tester, width: w, textScale: s);
         h.c.setEventPreview(true);
         await h.settle(tester);
-        await h.tap(tester, 'event-chip');
+        await h.openEvent(tester);
         expect(find.byKey(const Key('event-screen')), findsOneWidget);
         await scrollAll(tester, h);
         expect(tester.takeException(), isNull);

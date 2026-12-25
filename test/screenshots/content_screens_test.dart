@@ -154,7 +154,7 @@ void main() {
     await journal(tester, h, 'event-preview');
     await tester.tap(find.byTooltip('Close').last);
     await h.settle(tester);
-    await h.tap(tester, 'event-chip');
+    await h.openEvent(tester);
     await shoot(tester, 'c9_event');
   });
 

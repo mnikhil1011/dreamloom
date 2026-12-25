@@ -51,7 +51,7 @@ void main() {
     await h.pump(tester, width: 360, height: 760);
     h.c.dismissChest();
     await h.settle(tester, frames: 20);
-    SocialSheet.open(tester.element(find.byKey(const Key('goals-button'))));
+    SocialSheet.open(tester.element(find.byKey(const Key('journal'))));
     await h.settle(tester, frames: 20);
     return h;
   }

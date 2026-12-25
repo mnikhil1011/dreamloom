@@ -5,6 +5,7 @@ import 'package:dreamloom/game/model/islands_state.dart';
 import 'package:dreamloom/ui/guide/how_things_work.dart';
 import 'package:dreamloom/ui/home/home_controller.dart';
 import 'package:dreamloom/ui/home/town_map.dart';
+import 'package:dreamloom/ui/home/world_home.dart';
 import 'package:dreamloom/ui/islands/boat_journey.dart';
 import 'package:dreamloom/ui/islands/island_art.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -35,7 +36,7 @@ void main() {
     final h = AppHarness(save: save, asIs: true, sprites: () => bank);
     await h.pump(tester, width: 360, height: 800);
     await tester.runAsync(() async {
-      final ctx = tester.element(find.byKey(const Key('guide-button')).first);
+      final ctx = tester.element(find.byType(WorldHome));
       for (final n in const [
         'dream_boat',
         'dream_boat_wreck',
@@ -132,7 +133,9 @@ void main() {
     await shot(tester, 'world_map');
     await tester.binding.handlePopRoute();
     await h.settle(tester, frames: 20);
-    await h.tap(tester, 'guide-button');
+    await tester.tap(find.byTooltip('Settings'));
+    await h.settle(tester, frames: 16);
+    await h.tap(tester, 'open-guide');
     await h.settle(tester, frames: 20);
     await shot(tester, 'guide_currencies');
     await h.tap(tester, 'guide-tab-how');

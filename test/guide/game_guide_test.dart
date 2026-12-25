@@ -10,6 +10,13 @@ import '../helpers/app_harness.dart';
 import '../home/home_test_utils.dart';
 
 /// 1.6: the "i" beside the currency row explains everything, any time.
+/// Settings, "What is what?".
+Future<void> openGuide(WidgetTester tester, AppHarness h) async {
+  await tester.tap(find.byTooltip('Settings'));
+  await h.settle(tester, frames: 16);
+  await h.tap(tester, 'open-guide');
+}
+
 void main() {
   Finder key(String k) => find.byKey(Key(k));
 
@@ -19,7 +26,7 @@ void main() {
     await h.pump(tester);
     h.c.dismissChest();
     await h.settle(tester, frames: 10);
-    await h.tap(tester, 'guide-button');
+    await openGuide(tester, h);
     await h.settle(tester, frames: 20);
     expect(key('game-guide'), findsOneWidget);
     expect(
@@ -38,27 +45,10 @@ void main() {
     expect(key('resource-moonlight'), findsNothing);
   });
 
-  testWidgets('it glows for a new currency until it is opened', (tester) async {
-    final h = AppHarness(
-      save: quietGame().copyWith(moonstones: 3, dawnCount: 1),
-    );
-    await h.pump(tester);
-    final ring = find.descendant(
-      of: key('guide-button'),
-      matching: key('pulse-ring'),
-    );
-    expect(ring, findsOneWidget);
-    await h.tap(tester, 'guide-button');
-    await h.settle(tester, frames: 20);
-    await tester.tapAt(const Offset(10, 10));
-    await h.settle(tester, frames: 20);
-    expect(ring, findsNothing);
-  });
-
   testWidgets('how things work: only what the player has met', (tester) async {
     final h = AppHarness(save: quietGame());
     await h.pump(tester);
-    await h.tap(tester, 'guide-button');
+    await openGuide(tester, h);
     await h.settle(tester, frames: 20);
     await h.tap(tester, 'guide-tab-how');
     await h.settle(tester, frames: 20);
@@ -72,7 +62,10 @@ void main() {
   });
 
   testWidgets('the ? on a station card says its line again', (tester) async {
-    final h = AppHarness(save: playedFor(const Duration(minutes: 40)));
+    final h = AppHarness(
+      save: playedFor(const Duration(minutes: 40)),
+      cardMore: true,
+    );
     await h.pump(tester);
     h.c.dismissChest();
     h.world.openCard('well');
@@ -95,7 +88,7 @@ void main() {
       await h.pump(tester, width: w, height: ht, textScale: scale);
       h.c.dismissChest();
       await h.settle(tester, frames: 10);
-      await h.tap(tester, 'guide-button');
+      await openGuide(tester, h);
       await h.settle(tester, frames: 20);
       expect(tester.takeException(), isNull);
       await h.tap(tester, 'guide-tab-how');

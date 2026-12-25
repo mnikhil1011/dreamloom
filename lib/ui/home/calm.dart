@@ -1,3 +1,5 @@
+import 'package:flutter/foundation.dart';
+
 import '../../game/engine/engine.dart';
 import '../../game/model/game_state.dart';
 
@@ -23,6 +25,20 @@ abstract final class Calm {
   /// The stock numbers in a row under the counter: the piles in the town
   /// tell a beginner the same.
   static bool numbers(GameState g) => !learning(g) && _settled(g);
+
+  /// "More" on a building's card.
+  static bool cardMore(GameState g) => debugAll || numbers(g);
+
+  /// The Journal: once the town has grown, or something in it was opened.
+  static bool journal(GameState g) => debugAll || numbers(g);
+
+  /// Tests of the menus' insides show their buttons on any save.
+  @visibleForTesting
+  static bool debugAll = false;
+
+  /// Helper cards: from day 3, when the helpers themselves are friends.
+  static bool cards(GameState g, DateTime now) =>
+      debugAll || FirstDays.day(g, now, 3);
 
   /// Town news, achievements, and the wreck on the shore: a second story, for when the
   /// first one is understood.

@@ -94,9 +94,65 @@ void main() {
     });
   });
 
+  group('chapters', () {
+    test('cover the whole chain, in order', () {
+      final total = Goals.chapters.fold(0, (n, c) => n + c.goals);
+      expect(total, Goals.chain.length);
+      expect(Goals.chapterOf(0), 0);
+      expect(Goals.chapterOf(total - 1), Goals.chapters.length - 1);
+      expect(Goals.chapterOf(total), Goals.chapters.length);
+      for (var i = 1; i < total; i++) {
+        expect(
+          Goals.chapterOf(i) - Goals.chapterOf(i - 1),
+          inInclusiveRange(0, 1),
+        );
+      }
+    });
+
+    test('a place opens at the end of its chapter, right before the mission '
+        'to build it', () {
+      for (final d in Venues.all) {
+        final n = VenueRules.opens(d);
+        expect(n, greaterThanOrEqualTo(0), reason: d.id);
+        final build = Goals.chain.indexWhere(
+          (g) => g.kind == GoalKind.venue && g.id == d.id,
+        );
+        expect(Goals.chapterOf(build), n + 1, reason: d.id);
+        var g = fresh();
+        g = g.copyWith(venues: g.venues.copyWith(goal: build - 1));
+        expect(VenueRules.seen(g, d), Goals.chapterOf(build - 1) > n);
+        g = g.copyWith(venues: g.venues.copyWith(goal: build));
+        expect(VenueRules.seen(g, d), isTrue);
+      }
+    });
+  });
+
+  group('one Upgrade button', () {
+    test('always has a next step that makes more, until all is bought', () {
+      var g = fresh(light: 1e12).copyWith(
+        unlocked: {'well', 'loom', 'post', 'loom_helper', 'well_keeper'},
+      );
+      for (final id in [StationId.well, StationId.looms, StationId.post]) {
+        for (var i = 0; i < 30; i++) {
+          final step = StepUps.next(g, id, now);
+          if (step == null) break;
+          expect(step.after, greaterThanOrEqualTo(step.before), reason: '$id');
+          expect(step.cost, greaterThan(0));
+          g = step.next.copyWith(dreamlight: 1e12);
+        }
+      }
+      expect(g.looms[0].level, greaterThan(10));
+      expect(g.well.level, greaterThan(10));
+    });
+
+    test('nothing to step up where nothing stands', () {
+      expect(StepUps.next(fresh(), StationId.looms, now, loom: 3), isNull);
+    });
+  });
+
   group('the theater', () {
     test('is built, plays, waits to be collected and pays once', () {
-      var g = fresh(light: 1000).copyWith(totalEarned: 5000);
+      var g = fresh(light: 1000).copyWith(dawnCount: 1);
       expect(VenueRules.seen(g, theater), isTrue);
       g = VenueRules.build(g, theater);
       expect(g.dreamlight, 1000 - theater.cost);
@@ -115,14 +171,14 @@ void main() {
     });
 
     test('a clock set back never locks a show', () {
-      var g = fresh(light: 1e6).copyWith(totalEarned: 5000);
+      var g = fresh(light: 1e6).copyWith(dawnCount: 1);
       g = VenueRules.start(VenueRules.build(g, theater), theater, 0, now);
       final back = now.subtract(const Duration(days: 3));
       expect(VenueRules.ready(g, theater, back), isTrue);
     });
 
     test('stands on through a Dawn', () {
-      var g = fresh(light: 1e6).copyWith(totalEarned: 5000);
+      var g = fresh(light: 1e6).copyWith(dawnCount: 1);
       g = VenueRules.build(g, theater);
       expect(g.copyWith(dawnCount: 1).venues.venue('theater').level, 1);
     });

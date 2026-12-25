@@ -4,6 +4,7 @@ import '../../config/content.dart';
 import '../../config/moon_tree.dart';
 import '../../core/clock.dart';
 import '../model/game_state.dart';
+import 'first_days.dart';
 import 'perks.dart';
 
 /// Lucid moments: a rare tappable sparkle. Tapping it multiplies all
@@ -44,6 +45,7 @@ abstract final class LucidMoments {
   /// Schedules, shows and hides lucid moments. Same state when nothing
   /// changes.
   static GameState tick(GameState s, DateTime now, RandomSource rng) {
+    if (s.lucid.nextMs == 0 && !FirstDays.lucid(s)) return s;
     final ms = now.millisecondsSinceEpoch;
     final l = s.lucid;
     final maxGapMs = (maxGapSeconds(s) * 1000).round();

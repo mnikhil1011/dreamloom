@@ -15,6 +15,7 @@ import '../../widgets/common.dart';
 import '../../widgets/content_widgets.dart';
 import '../../widgets/tiles.dart';
 import '../../widgets/txt.dart';
+import '../../home/calm.dart';
 import '../cards_sheet.dart';
 import 'upgrades_tab.dart' show tabPadding;
 
@@ -34,46 +35,47 @@ class HelpersTab extends ConsumerWidget {
       padding: tabPadding(context),
       children: [
         // The album lies on top.
-        Semantics(
-          button: true,
-          child: Bounce(
-            key: const Key('open-album'),
-            onTap: () {
-              c.logJournal('cards');
-              showGameSheet<void>(context, (_) => const CardsSheet());
-            },
-            child: TileCard(
-              accent: const Color(0xFFFF9FC8),
-              child: ShortWords(
-                child: Row(
-                  children: [
-                    const IslandPic('menu_cards', height: 56),
-                    const SizedBox(width: 12),
-                    Expanded(
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Txt('Card album', style: baloo(17, weight: 800)),
-                          const SizedBox(height: 4),
-                          SoftBar(
-                            value: found / Towns.allLooms.length,
-                            color: const Color(0xFFFF9FC8),
-                            height: 8,
-                          ),
-                        ],
+        if (Calm.cards(g, c.now))
+          Semantics(
+            button: true,
+            child: Bounce(
+              key: const Key('open-album'),
+              onTap: () {
+                c.logJournal('cards');
+                showGameSheet<void>(context, (_) => const CardsSheet());
+              },
+              child: TileCard(
+                accent: const Color(0xFFFF9FC8),
+                child: ShortWords(
+                  child: Row(
+                    children: [
+                      const IslandPic('menu_cards', height: 56),
+                      const SizedBox(width: 12),
+                      Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Txt('Card album', style: baloo(17, weight: 800)),
+                            const SizedBox(height: 4),
+                            SoftBar(
+                              value: found / Towns.allLooms.length,
+                              color: const Color(0xFFFF9FC8),
+                              height: 8,
+                            ),
+                          ],
+                        ),
                       ),
-                    ),
-                    const SizedBox(width: 10),
-                    Txt(
-                      '$found/${Towns.allLooms.length}',
-                      style: baloo(16, weight: 800).tabular,
-                    ),
-                  ],
+                      const SizedBox(width: 10),
+                      Txt(
+                        '$found/${Towns.allLooms.length}',
+                        style: baloo(16, weight: 800).tabular,
+                      ),
+                    ],
+                  ),
                 ),
               ),
             ),
           ),
-        ),
         const TileHeading('Keepers'),
         TileGrid(
           children: [

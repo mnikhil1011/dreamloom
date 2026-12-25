@@ -102,7 +102,8 @@ void main() {
     await h.pump(tester, reduceMotion: true);
     await h.openCard(tester, 'loom_0');
     await h.tap(tester, 'card-up-x1');
-    expect(h.game.looms[0].level, 31);
+    // The best next step: tonight's boost or a level.
+    expect(h.game.looms[0].level + h.game.looms[0].upgrades, 31);
     await expectStill(tester, 'after a purchase');
     await h.openTab(tester, 'Dawn');
     await h.tap(tester, 'open-tree');

@@ -502,6 +502,13 @@ class WorldPainter extends CustomPainter {
   /// bubbles and upgrade badges over the stations (cheap vector shapes,
   /// a handful per station).
   void _paintStationFx(Canvas canvas, Rect view) {
+    for (final m in scene.crew) {
+      if (!m.point) continue;
+      _paintHand(
+        canvas,
+        camera.toScreen(WorldPoint(m.pos.x, m.pos.z, 0.3)) + const Offset(8, 4),
+      );
+    }
     for (final ws in scene.sprites) {
       final fx = ws.fx;
       if (fx == null || ws.silhouette) continue;
@@ -827,16 +834,47 @@ class WorldPainter extends CustomPainter {
   void _paintSign(Canvas canvas, StationFx fx, Offset c) {
     final f = bank.frame(fx.makes!);
     if (f == null) return;
-    canvas.drawCircle(c, 14, Paint()..color = const Color(0xD91B1842));
-    canvas.drawCircle(
-      c,
-      14,
+    final rate = fx.rate == null ? null : _label(fx.rate!, 14);
+    final w = rate == null ? 28.0 : 28.0 + rate.width + 6;
+    final box = RRect.fromRectAndRadius(
+      Rect.fromCenter(center: c, width: w, height: 28),
+      const Radius.circular(14),
+    );
+    canvas.drawRRect(box, Paint()..color = const Color(0xD91B1842));
+    canvas.drawRRect(
+      box,
       Paint()
         ..style = PaintingStyle.stroke
         ..strokeWidth = 1.5
         ..color = fx.color.withValues(alpha: 0.75),
     );
-    _picture(canvas, f, c, 19);
+    final left = box.left + 14;
+    _picture(canvas, f, Offset(left, c.dy), 19);
+    rate?.paint(canvas, Offset(left + 13, c.dy - rate.height / 2));
+  }
+
+  /// A short number on the map; the cache is emptied when it grows, as the
+  /// numbers keep changing.
+  static TextPainter _label(
+    String text,
+    double size, [
+    Color color = const Color(0xFFF4F1FF),
+  ]) {
+    if (_textCache.length > 400) _textCache.clear();
+    return _text(
+      'l$text-$size-${color.toARGB32()}',
+      () => TextSpan(
+        text: text,
+        style: TextStyle(
+          fontFamily: 'Baloo2',
+          fontSize: size,
+          fontWeight: FontWeight.w800,
+          fontVariations: const [FontVariation.weight(800)],
+          color: color,
+          height: 1,
+        ),
+      ),
+    );
   }
 
   void _paintPips(Canvas canvas, StationFx fx, Offset c) {
@@ -875,6 +913,20 @@ class WorldPainter extends CustomPainter {
       gold ? const Color(0xFF3A2A12) : const Color(0xCCE4DCFF),
     );
     icon.paint(canvas, c - Offset(icon.width / 2, icon.height / 2));
+    final gain = fx.gain;
+    if (!fx.best || gain == null) return;
+    // What it brings, right on the arrow.
+    final text = _label(gain, 15, const Color(0xFF3A2A12));
+    final box = RRect.fromRectAndRadius(
+      Rect.fromCenter(
+        center: c - const Offset(0, 32),
+        width: text.width + 16,
+        height: 24,
+      ),
+      const Radius.circular(12),
+    );
+    canvas.drawRRect(box, Paint()..color = const Color(0xFFFFE9A8));
+    text.paint(canvas, box.center - Offset(text.width / 2, text.height / 2));
   }
 
   /// A hand tapping at [tip]: "this one".

@@ -979,6 +979,27 @@ class GameController extends Notifier<AppModel> {
     );
   }
 
+  /// Takes the next step at a building of the flow, whatever it is.
+  bool stepUp(StationId id, {int loom = 0}) {
+    final step = StepUps.next(game, id, _now, loom: loom);
+    if (step == null || step.cost > game.dreamlight) return false;
+    switch (step.kind) {
+      case StepKind.level:
+        id == StationId.looms
+            ? buyLoom(loom, mode: BuyMode.x1)
+            : upgradeStationBy(id, BuyMode.x1);
+      case StepKind.boost:
+        buyLoomUpgrade(loom);
+      case StepKind.train:
+        trainKeeper(id);
+      case StepKind.carrier:
+        buyCarrier();
+      case StepKind.slippers:
+        buyCarrierSpeed();
+    }
+    return true;
+  }
+
   void buyLoomUpgrade(int i) {
     final n = game.looms[i].upgrades + 1;
     if (!_apply((g) => Engine.buyLoomUpgrade(g, i, _now))) return;

@@ -66,7 +66,92 @@ class GoalDef {
   final int stars;
 }
 
+/// A chapter of the first nights: a handful of missions. The last one
+/// turns a page of the storybook (one picture, one line) and opens what
+/// comes next.
+class ChapterDef {
+  const ChapterDef(
+    this.goals, {
+    required this.title,
+    required this.line,
+    required this.picture,
+    this.venue,
+  });
+
+  /// How many missions it takes.
+  final int goals;
+  final String title;
+  final String line;
+
+  /// Its page's big picture (a sprite name).
+  final String picture;
+
+  /// The place on Dream Street that opens at its end.
+  final String? venue;
+}
+
 abstract final class Goals {
+  static const chapters = <ChapterDef>[
+    ChapterDef(
+      6,
+      title: 'The town wakes',
+      line: 'Word spreads: dreams are back! Puppeteers want a stage.',
+      picture: 'venues/theater_1_show0',
+      venue: 'theater',
+    ),
+    ChapterDef(
+      5,
+      title: 'Curtain up',
+      line: 'The whole square claps along. More sleepers find their way here.',
+      picture: 'luma/luma_happy',
+    ),
+    ChapterDef(
+      6,
+      title: 'Wheels in the dark',
+      line: 'The old Loomworks hums again. Every loom spins twice as fine.',
+      picture: 'loomworks/loomworks_hall_1',
+    ),
+    ChapterDef(
+      7,
+      title: 'Gears and ribbons',
+      line: 'Every dream gets a polish and a bow. Now the roofs want lanterns!',
+      picture: 'loomworks/machine_polisher_1',
+    ),
+    ChapterDef(
+      6,
+      title: 'The sleepwalkers',
+      line: 'They walk in their slippers, smiling, all the way to the square.',
+      picture: 'folk/villager_mint_idle',
+    ),
+    ChapterDef(
+      7,
+      title: 'The first Dawn',
+      line: 'The sun comes up, and the town keeps what it loves.',
+      picture: 'menu_dawn',
+    ),
+  ];
+
+  /// The chapter mission [i] is in, counted from 0; [chapters]' length
+  /// once the story is told.
+  static int chapterOf(int i) {
+    var left = i;
+    for (final (n, c) in chapters.indexed) {
+      if (left < c.goals) return n;
+      left -= c.goals;
+    }
+    return chapters.length;
+  }
+
+  /// Where mission [i] stands in its chapter: how many are behind it.
+  static int stepOf(int i) {
+    var left = i;
+    for (final c in chapters) {
+      if (left < c.goals) return left;
+      left -= c.goals;
+    }
+    return 0;
+  }
+
   static const chain = <GoalDef>[
     GoalDef(GoalKind.loom, 'Upgrade the loom', amount: 5),
     GoalDef(

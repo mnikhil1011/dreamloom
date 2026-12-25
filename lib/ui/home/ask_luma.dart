@@ -138,6 +138,14 @@ class AskLumaSheet extends ConsumerWidget {
             ),
           ],
         ),
+        const SizedBox(height: 8),
+        // What the town dreams tonight: only for the fun of it.
+        Txt(
+          Engine.murmur(g, ref.read(gameProvider.notifier).now),
+          key: const Key('luma-murmur'),
+          textAlign: TextAlign.center,
+          style: baloo(14, color: Palette.textDim),
+        ),
         const SizedBox(height: 10),
         if (seen.isEmpty)
           Txt(

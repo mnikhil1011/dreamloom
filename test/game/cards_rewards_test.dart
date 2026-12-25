@@ -222,9 +222,16 @@ void main() {
   });
 
   group('lucid moments', () {
-    final base = gameWithLooms(level: 10, helpers: true);
+    // The third chapter brings them (1.8).
+    final plain = gameWithLooms(level: 10, helpers: true);
+    final base = plain.copyWith(venues: plain.venues.copyWith(goal: 12));
     final now = t0;
     int at(int seconds) => ms(now) + seconds * 1000;
+
+    test('none before the third chapter', () {
+      final s = LucidMoments.tick(plain, now, const FixedRandomSource(0));
+      expect(s.lucid.nextMs, 0);
+    });
 
     test('the first tick schedules one 6 to 12 minutes away', () {
       final s = LucidMoments.tick(base, now, const FixedRandomSource(0));

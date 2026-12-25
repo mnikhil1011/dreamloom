@@ -124,6 +124,9 @@ class CrewMember extends WorldSprite {
   void cheer() => _cheer = 2.5;
   bool get cheered => _cheer > 0;
 
+  /// The mission is about them: a hand points here.
+  bool point = false;
+
   /// What is in their hands now.
   String? carries;
 

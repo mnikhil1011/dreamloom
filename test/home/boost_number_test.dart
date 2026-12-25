@@ -9,7 +9,7 @@ void main() {
   testWidgets('a loom card names the boost the loom really gets', (
     tester,
   ) async {
-    final h = AppHarness(save: quietGame());
+    final h = AppHarness(save: quietGame(), cardMore: true);
     await h.pump(tester);
     await h.openCard(tester, 'loom_0');
     final times = Balance.loomUpgradeMultiplier.toInt();

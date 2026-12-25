@@ -19,8 +19,9 @@ final t0 = DateTime(2027, 6, 1, 9);
 const _day = Duration(days: 1);
 
 GameState played({double seconds = 60}) {
+  // Installed yesterday: the extras begin on the second day (1.8).
   final g = Engine.skipTutorial(
-    GameState.initial(t0.millisecondsSinceEpoch),
+    GameState.initial(t0.subtract(_day).millisecondsSinceEpoch),
     t0,
   );
   return g.copyWith(stats: g.stats.copyWith(playSeconds: seconds));
@@ -43,6 +44,25 @@ void main() {
       expect(s.launch.pass.season, 1);
       expect(s.launch.pass.startMs, t0.millisecondsSinceEpoch);
       expect(identical(LaunchRules.tick(s, t0), s), isTrue);
+    });
+
+    test('waits for the second day, unless it was paid for', () {
+      final first = Engine.skipTutorial(
+        GameState.initial(t0.millisecondsSinceEpoch),
+        t0,
+      );
+      expect(LaunchRules.tick(first, t0).launch.pass.season, 0);
+      expect(LaunchRules.tick(first, t0.add(_day)).launch.pass.season, 1);
+      final paid = first.copyWith(
+        launch: first.launch.copyWith(
+          pass: first.launch.pass.copyWith(bought: true),
+        ),
+      );
+      expect(LaunchRules.tick(paid, t0).launch.pass.season, 1);
+      expect(
+        LaunchRules.tick(first.copyWith(dawnCount: 1), t0).launch.pass.season,
+        1,
+      );
     });
 
     test('30 free steps, every one with a reward', () {
@@ -399,7 +419,11 @@ void main() {
     test('goes before a festival, which can follow', () {
       final fest = GameEvents.edition(3);
       final at = DateTime.fromMillisecondsSinceEpoch(fest.startMs + 1000);
-      var s = LaunchRules.tick(played(seconds: 900), at);
+      final before = at.subtract(_day).millisecondsSinceEpoch;
+      var s = LaunchRules.tick(
+        played(seconds: 900).copyWith(installMs: before),
+        at,
+      );
       expect(EventRules.active(at)!.id, fest.id);
       expect(EventRules.active(at, s)!.name, 'Opening Night');
       s = EventRules.tick(s, 0.1, at);
@@ -546,7 +570,8 @@ void main() {
   group('the questions', () {
     test('five on day 3 and five on day 10, each once', () {
       final s = played();
-      DateTime day(int n) => t0.add(_day * (n - 1));
+      // Installed the day before t0.
+      DateTime day(int n) => t0.add(_day * (n - 2));
       expect(SurveyRules.due(s, day(2)), isNull);
       expect(SurveyRules.due(s, day(3)), 3);
       expect(SurveyRules.due(s, day(10)), 10);

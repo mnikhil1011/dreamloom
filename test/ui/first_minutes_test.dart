@@ -58,8 +58,8 @@ void main() {
       }
       expect(log.minutes.length, 15);
 
-      // A nightmare showed up after the tutorial and was chased.
-      expect(log.nightmaresTapped, greaterThanOrEqualTo(1));
+      // Nightmares wait for the Nightmare Edge (1.8).
+      expect(log.nightmaresTapped, 0);
 
       // Feedback fired for taps and purchases.
       expect(h.audio.played.where((s) => s == Sfx.tap), isNotEmpty);

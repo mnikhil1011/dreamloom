@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -15,6 +17,7 @@ import '../widgets/common.dart';
 import '../widgets/fly.dart';
 import '../widgets/bounce.dart';
 import '../widgets/txt.dart';
+import 'chapter_page.dart';
 import 'home_controller.dart';
 import 'station_cards.dart';
 import 'station_pictures.dart';
@@ -27,6 +30,14 @@ class GoalCard extends ConsumerWidget {
 
   final HomeController home;
   final GoalView goal;
+
+  /// A narrow phone, or large text on a common one: no moons, a smaller
+  /// picture and reward, so that the words keep the room.
+  static bool slim(BuildContext context) {
+    final w = MediaQuery.sizeOf(context).width;
+    return w < 350 ||
+        (w < 400 && MediaQuery.textScalerOf(context).scale(10) > 11.5);
+  }
 
   static String picture(GameState g, GoalDef d) => switch (d.kind) {
     GoalKind.loom ||
@@ -73,9 +84,22 @@ class GoalCard extends ConsumerWidget {
       if (goal.def.stars > 0) {
         flyToCounter(overlay, icon: 'cur_star', from: from);
       }
+      final from0 = Goals.chapterOf(goal.number);
+      if (Goals.chapterOf(goal.number + 1) != from0) {
+        unawaited(
+          ChapterPage.open(overlay, from0).then((_) {
+            final venue = Goals.chapters[from0].venue;
+            if (venue != null) {
+              home.worldHomeKey.currentState?.showPlace('venue_$venue');
+            }
+          }),
+        );
+      }
     }
 
+    final chapter = Goals.chapterOf(goal.number);
     final still = MediaQuery.disableAnimationsOf(context);
+    final slim = GoalCard.slim(context);
     return AnimatedSwitcher(
       duration: Duration(milliseconds: still ? 0 : 350),
       transitionBuilder: (child, a) => SlideTransition(
@@ -127,8 +151,11 @@ class GoalCard extends ConsumerWidget {
             child: Row(
               children: [
                 SizedBox(
-                  width: 48,
-                  child: IslandPic(picture(g, goal.def), height: 44),
+                  width: slim ? 38 : 48,
+                  child: IslandPic(
+                    picture(g, goal.def),
+                    height: slim ? 36 : 44,
+                  ),
                 ),
                 const SizedBox(width: 8),
                 Expanded(
@@ -172,12 +199,19 @@ class GoalCard extends ConsumerWidget {
                   ),
                 ),
                 const SizedBox(width: 8),
+                if (chapter < Goals.chapters.length && !done && !slim) ...[
+                  _Pips(
+                    at: Goals.stepOf(goal.number),
+                    of: Goals.chapters[chapter].goals,
+                  ),
+                  const SizedBox(width: 8),
+                ],
                 if (done)
                   Container(
                     key: const Key('goal-take'),
                     constraints: const BoxConstraints(minHeight: 44),
                     padding: const EdgeInsets.symmetric(
-                      horizontal: 14,
+                      horizontal: 12,
                       vertical: 4,
                     ),
                     decoration: BoxDecoration(
@@ -197,6 +231,37 @@ class GoalCard extends ConsumerWidget {
   }
 }
 
+/// How far the chapter is: a little moon per mission, two columns.
+class _Pips extends StatelessWidget {
+  const _Pips({required this.at, required this.of});
+
+  final int at;
+  final int of;
+
+  @override
+  Widget build(BuildContext context) => SizedBox(
+    key: const Key('goal-pips'),
+    width: 22,
+    child: Wrap(
+      spacing: 4,
+      runSpacing: 4,
+      children: [
+        for (var i = 0; i < of; i++)
+          Container(
+            width: 9,
+            height: 9,
+            decoration: BoxDecoration(
+              shape: BoxShape.circle,
+              color: i < at
+                  ? Palette.moonGold
+                  : Colors.white.withValues(alpha: i == at ? 0.45 : 0.16),
+            ),
+          ),
+      ],
+    ),
+  );
+}
+
 class _Reward extends StatelessWidget {
   const _Reward({required this.text, required this.stars});
 
@@ -204,7 +269,12 @@ class _Reward extends StatelessWidget {
   final int stars;
 
   @override
-  Widget build(BuildContext context) => Column(
+  Widget build(BuildContext context) => ConstrainedBox(
+    constraints: const BoxConstraints(maxWidth: 88),
+    child: FittedBox(fit: BoxFit.scaleDown, child: _rows()),
+  );
+
+  Widget _rows() => Column(
     mainAxisSize: MainAxisSize.min,
     crossAxisAlignment: CrossAxisAlignment.end,
     children: [

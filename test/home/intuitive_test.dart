@@ -34,15 +34,7 @@ void main() {
       final h = AppHarness();
       await h.pump(tester);
       await h.skipIntro(tester);
-      for (final k in [
-        'nav',
-        'journal',
-        'info-stars',
-        'flow-strip',
-        'guide-button',
-        'goals-button',
-        'income',
-      ]) {
+      for (final k in ['nav', 'journal', 'info-stars', 'goal-card', 'income']) {
         expect(find.byKey(Key(k)), findsNothing, reason: k);
       }
       expect(find.byKey(const Key('dreamlight')), findsOneWidget);
@@ -57,7 +49,7 @@ void main() {
         expect(find.text(t), findsWidgets, reason: t);
       }
       expect(find.byKey(const Key('journal')), findsOneWidget);
-      expect(find.byKey(const Key('flow-strip')), findsOneWidget);
+      expect(find.byKey(const Key('goal-card')), findsOneWidget);
     });
   });
 

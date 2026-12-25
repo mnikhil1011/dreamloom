@@ -6,6 +6,7 @@ import 'package:flutter/widgets.dart';
 
 import 'frame_budget.dart';
 import 'sprite_bank.dart';
+import 'crew.dart';
 import 'world_camera.dart';
 import 'world_effects.dart';
 import 'world_painter.dart';
@@ -31,6 +32,12 @@ class BadgeHit extends WorldHit {
   final WorldSprite sprite;
 }
 
+/// A tap on someone at work (cheers them on).
+class CrewHit extends WorldHit {
+  const CrewHit(this.member, super.world, super.screen);
+  final CrewMember member;
+}
+
 class MistHit extends WorldHit {
   const MistHit(this.zone, super.world, super.screen);
   final MistZone zone;
@@ -38,6 +45,22 @@ class MistHit extends WorldHit {
 
 class GroundHit extends WorldHit {
   const GroundHit(super.world, super.screen);
+}
+
+/// The worker nearest to screen point [p], within a fingertip.
+CrewMember? crewAt(WorldScene scene, WorldCamera camera, Offset p) {
+  if (!scene.crewTaps) return null;
+  CrewMember? who;
+  var nearest = 24.0;
+  for (final m in scene.crew) {
+    final d =
+        (camera.toScreen(WorldPoint(m.pos.x, m.pos.z, 0.45)) - p).distance;
+    if (d < nearest) {
+      nearest = d;
+      who = m;
+    }
+  }
+  return who;
 }
 
 /// Finds the front-most tappable sprite under [p] (alpha mask with a
@@ -95,6 +118,12 @@ WorldHit hitTestWorld({
       return SpriteHit(ws, camera.toWorld(p), p);
     }
   }
+  // Workers next: small and on the move, so near is near enough. They
+  // stand before the buildings. A building that waits for a tap goes
+  // first.
+  final asks = under?.fx?.ready == ReadyKind.ready;
+  final who = asks ? null : crewAt(scene, camera, p);
+  if (who != null) return CrewHit(who, camera.toWorld(p), p);
   if (under != null) return SpriteHit(under, camera.toWorld(p), p);
   final g = camera.toWorld(p);
   for (final m in scene.mists) {

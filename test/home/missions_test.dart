@@ -103,7 +103,9 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
-  testWidgets('a tap on someone at work cheers them on', (tester) async {
+  testWidgets('someone at work is cheered on; their building opens its card', (
+    tester,
+  ) async {
     final g = beginner(goal: 3);
     final h = AppHarness(
       save: g.copyWith(
@@ -117,9 +119,13 @@ void main() {
     await h.pump(tester, width: 360, height: 800);
     await h.play(tester, const Duration(seconds: 1));
     final before = h.game.dreamlight;
-    await h.tapMap(tester, 'loom_0');
+    h.world.cheer('helper_0');
     expect(h.game.venues.cheers, 1);
     expect(h.game.dreamlight, greaterThan(before));
     expect(h.world.town.scene.crew.any((c) => c.cheered), isTrue);
+    await h.tapMap(tester, 'loom_0');
+    await h.settle(tester);
+    expect(find.byKey(const Key('station-panel')), findsOneWidget);
+    expect(h.game.venues.cheers, 1);
   });
 }

@@ -104,7 +104,7 @@ Future<Duration> runPlaythrough(
             g = MinigameRules.simulatePlay(g, def.id, now);
           }
         }
-        g = sim.buyBest(g, now);
+        g = sim.buyBest(sim.story(g, now), now);
         if (!identical(g, h.game)) h.c.debugSetGame(g);
       case Shopper.casual:
         _greedy(h);

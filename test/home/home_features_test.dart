@@ -134,7 +134,7 @@ void main() {
   });
 
   testWidgets('each station opens its card and buys there', (tester) async {
-    final h = AppHarness(save: quietGame(dreamlight: 1e6));
+    final h = AppHarness(save: quietGame(dreamlight: 1e6), cardMore: true);
     await h.pump(tester);
     for (final (id, level) in [
       ('well', () => h.game.well.level),

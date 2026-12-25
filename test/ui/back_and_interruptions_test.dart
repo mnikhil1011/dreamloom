@@ -77,7 +77,7 @@ void main() {
       await h.pump(tester);
       h.c.setEventPreview(true);
       await h.settle(tester);
-      await h.tap(tester, 'event-chip');
+      await h.openEvent(tester);
       expect(await back(tester, h), isFalse);
       expect(find.byKey(const Key('event-screen')), findsNothing);
       expect(find.byKey(const Key('world-home')), findsOneWidget);
@@ -233,10 +233,14 @@ void main() {
       await h.pump(tester);
       h.c.setEventPreview(true);
       await h.settle(tester);
-      await doubleTap(tester, find.byKey(const Key('event-chip')));
+      await h.tap(tester, 'journal');
+      await h.settle(tester, frames: 16);
+      await doubleTap(tester, find.byKey(const Key('journal-event')));
       expect(find.byKey(const Key('event-screen')), findsOneWidget);
       await back(tester, h);
       expect(find.byKey(const Key('event-screen')), findsNothing);
+      // The Journal it came from.
+      await back(tester, h);
       await h.openTab(tester, 'Dawn');
       await h.scrollTo(tester, find.byKey(const Key('dawn-button')));
       await doubleTap(tester, find.byKey(const Key('dawn-button')));
@@ -277,12 +281,14 @@ void main() {
       await h.pump(tester);
       h.c.setEventPreview(true);
       await h.settle(tester);
-      await h.tap(tester, 'event-chip');
+      await h.openEvent(tester);
       await away(tester, h);
       expect(find.byKey(const Key('event-screen')), findsOneWidget);
       expect(tester.takeException(), isNull);
       await back(tester, h);
       expect(find.byKey(const Key('event-screen')), findsNothing);
+      // The Journal it came from.
+      await back(tester, h);
       await tester.tap(find.byKey(const Key('collect')));
       await h.settle(tester);
       expect(find.byKey(const Key('welcome-back')), findsNothing);

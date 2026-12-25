@@ -54,8 +54,9 @@ void main() {
       ),
     );
     await h.pump(tester, width: 360, height: 760);
-    await h.tap(tester, 'goals-button');
-    await h.tap(tester, 'goal-pass-chip');
+    await h.tap(tester, 'journal');
+    await h.settle(tester, frames: 16);
+    await h.tap(tester, 'journal-pass');
     await h.settle(tester);
     expect(find.byType(NightPassSheet), findsOneWidget);
     await shot(tester, 'night_pass');
@@ -150,13 +151,13 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
-  testWidgets('What’s next opens from the Goals', (tester) async {
+  testWidgets('What’s next opens from the Journal', (tester) async {
     await tester.runAsync(loadFonts);
     final h = AppHarness(save: quietGame());
     await h.pump(tester, width: 360, height: 760);
-    await h.tap(tester, 'goals-button');
-    await h.settle(tester);
-    await h.tap(tester, 'goals-next');
+    await h.tap(tester, 'journal');
+    await h.settle(tester, frames: 16);
+    await h.tap(tester, 'journal-next');
     await h.settle(tester);
     expect(find.byType(WhatsNextSheet), findsOneWidget);
     await shot(tester, 'whats_next');
@@ -274,7 +275,7 @@ void main() {
     await settleReal(tester, ms: 400);
     await h.settle(tester, frames: 20);
     await shot(tester, 'opening_town');
-    await h.tap(tester, 'event-chip');
+    await h.openEvent(tester);
     await h.settle(tester);
     expect(find.byType(EventScreen), findsOneWidget);
     expect(find.text('Opening Night'), findsWidgets);
@@ -295,8 +296,9 @@ void main() {
       ),
     );
     await h.pump(tester, width: 360, height: 760);
-    await h.tap(tester, 'goals-button');
-    await h.tap(tester, 'goal-survey-chip');
+    await h.tap(tester, 'journal');
+    await h.settle(tester, frames: 16);
+    await h.tap(tester, 'journal-survey');
     await h.settle(tester);
     await shot(tester, 'survey');
     final stars = h.game.stars;
@@ -379,8 +381,9 @@ void main() {
       ),
     );
     await h.pump(tester, width: 360, height: 760);
-    await h.tap(tester, 'goals-button');
-    await h.tap(tester, 'goal-pass-chip');
+    await h.tap(tester, 'journal');
+    await h.settle(tester, frames: 16);
+    await h.tap(tester, 'journal-pass');
     await h.settle(tester);
     final before = h.game.cards;
     await h.tap(tester, 'pass-claim-all');
@@ -426,9 +429,7 @@ void main() {
       );
       await h.pump(tester, width: 360, height: 760);
       unawaited(
-        NightPassSheet.open(
-          tester.element(find.byKey(const Key('goals-button'))),
-        ),
+        NightPassSheet.open(tester.element(find.byKey(const Key('journal')))),
       );
       await h.settle(tester, frames: 20);
       expect(find.byKey(const Key('pass-for-next')), findsOneWidget);

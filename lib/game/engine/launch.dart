@@ -25,7 +25,18 @@ abstract final class LaunchRules {
 
   static GameState tick(GameState s, DateTime now) {
     if (s.tutorialStep < GameState.tutorialDone) return s;
-    return _opening(_packs(PassRules.tick(_clockBack(s, now), now), now), now);
+    final next = _clockBack(s, now);
+    final pass = next.launch.pass;
+    // The first evening is the town's own (1.8). A pass that was paid for
+    // is always there.
+    if (pass.season == 0 &&
+        !pass.bought &&
+        !pass.midnight &&
+        pass.ahead + pass.aheadMidnight == 0 &&
+        !FirstDays.extras(next, now)) {
+      return next;
+    }
+    return _opening(_packs(PassRules.tick(next, now), now), now);
   }
 
   /// The phone's clock ran ahead and was put right: what began on that far
@@ -67,7 +78,8 @@ abstract final class LaunchRules {
     final ms = now.millisecondsSinceEpoch;
     if (s.launch.openingMs > 0 ||
         !OpeningNight.openAt(ms) ||
-        s.stats.playSeconds < OpeningNight.afterSeconds) {
+        s.stats.playSeconds < OpeningNight.afterSeconds ||
+        !FirstDays.extras(s, now)) {
       return s;
     }
     // A festival the player is in runs out first.

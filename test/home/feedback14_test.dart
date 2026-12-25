@@ -42,22 +42,6 @@ GameState _early({double dreamlight = 0}) {
   );
 }
 
-/// Close to the Boulevard: news enough for a chip next to the
-/// mission (1.8).
-GameState _nearly() => _early().copyWith(
-  totalEarned: 2.8e5,
-  unlocked: {
-    'well',
-    'loom',
-    'post',
-    'loom_helper',
-    'well_keeper',
-    'postmaster',
-    'works',
-    'lantern',
-  },
-);
-
 void main() {
   group('M1: a tap does the job, the card opens on purpose', () {
     testWidgets('a station tap draws moonlight and opens no card', (
@@ -297,72 +281,7 @@ void main() {
     });
   });
 
-  group('M5: chips close', () {
-    testWidgets('X folds a chip into the goals button; it comes back', (
-      tester,
-    ) async {
-      final h = AppHarness(save: _nearly());
-      await h.pump(tester);
-      expect(find.byKey(const Key('next-unlock')), findsOneWidget);
-      final close = find.descendant(
-        of: find.byKey(const Key('next-unlock')),
-        matching: find.byKey(const Key('chip-close')),
-      );
-      expect(tester.getSize(close).shortestSide, greaterThanOrEqualTo(48));
-      await tester.tap(close);
-      await h.settle(tester);
-      expect(find.byKey(const Key('next-unlock')), findsNothing);
-      expect(find.byKey(const Key('goals-button')), findsOneWidget);
-      await h.tap(tester, 'goals-button');
-      expect(find.byKey(const Key('goals-sheet')), findsOneWidget);
-      await h.tap(tester, 'goals-restore');
-      expect(find.byKey(const Key('next-unlock')), findsOneWidget);
-    });
-
-    testWidgets('a swipe closes a chip too', (tester) async {
-      final h = AppHarness(save: _nearly());
-      await h.pump(tester);
-      await tester.fling(
-        find.byKey(const Key('next-unlock')),
-        const Offset(-400, 0),
-        1500,
-      );
-      await h.settle(tester, frames: 30);
-      expect(find.byKey(const Key('next-unlock')), findsNothing);
-    });
-
-    testWidgets('a closed chip returns when its goal changes', (tester) async {
-      final h = AppHarness(save: _nearly());
-      await h.pump(tester);
-      final before = Engine.nextUnlock(h.game)!.def.id;
-      await tester.tap(
-        find.descendant(
-          of: find.byKey(const Key('next-unlock')),
-          matching: find.byKey(const Key('chip-close')),
-        ),
-      );
-      await h.settle(tester);
-      expect(find.byKey(const Key('next-unlock')), findsNothing);
-      h.c.debugSetGame(
-        h.game.copyWith(
-          totalEarned: 2.9e6,
-          unlocked: {...h.game.unlocked, before},
-        ),
-      );
-      await h.settle(tester);
-      expect(Engine.nextUnlock(h.game)!.def.id, isNot(before));
-      expect(find.byKey(const Key('next-unlock')), findsOneWidget);
-    });
-
-    testWidgets('the settings switch hides the chips', (tester) async {
-      final h = AppHarness(save: _nearly());
-      await h.pump(tester);
-      h.c.updateSettings((s) => s.copyWith(goalChips: false));
-      await h.settle(tester);
-      expect(find.byKey(const Key('next-unlock')), findsNothing);
-      expect(find.byKey(const Key('goals-button')), findsOneWidget);
-    });
-
+  group('M5: hints close', () {
     testWidgets("Luma's bubble closes in the tutorial; her finger stays", (
       tester,
     ) async {
@@ -382,15 +301,6 @@ void main() {
   });
 
   group('M6: resources explained', () {
-    testWidgets('the flow strip opens the explainer', (tester) async {
-      final h = AppHarness(save: _early());
-      await h.pump(tester);
-      expect(find.byKey(const Key('flow-strip')), findsOneWidget);
-      await h.tap(tester, 'flow-strip');
-      expect(find.byKey(const Key('flow-explainer')), findsOneWidget);
-      expect(find.byKey(const Key('spin-a-house')), findsOneWidget);
-    });
-
     testWidgets('the top bar opens the dreamlight and star sheets', (
       tester,
     ) async {
@@ -432,7 +342,7 @@ void main() {
     });
 
     testWidgets('the cards say what they take and make', (tester) async {
-      final h = AppHarness(save: _early());
+      final h = AppHarness(save: _early(), cardMore: true);
       await h.pump(tester);
       for (final id in ['well', 'loom_0', 'post']) {
         _w(tester).openCard(id);
@@ -567,8 +477,8 @@ void main() {
       await h.settle(tester);
       await h.tap(tester, 'guide-settings');
       expect(find.byKey(const Key('set-sound')), findsOneWidget);
-      await h.scrollTo(tester, find.byKey(const Key('set-goal-chips')));
-      expect(find.byKey(const Key('set-goal-chips')), findsOneWidget);
+      await h.scrollTo(tester, find.byKey(const Key('open-guide')));
+      expect(find.byKey(const Key('open-guide')), findsOneWidget);
     });
 
     testWidgets('no ad offer before ten minutes', (tester) async {
@@ -598,7 +508,7 @@ void main() {
           textScale: scale,
           reduceMotion: reduce,
         );
-        expect(find.byKey(const Key('flow-strip')), findsOneWidget);
+        expect(find.byKey(const Key('goal-card')), findsOneWidget);
         // A spin, its ring and the bubbles.
         await h.tapMap(tester, 'well');
         await h.play(tester, const Duration(seconds: 2));
@@ -613,9 +523,6 @@ void main() {
         // A tier-up show.
         _w(tester).tierUp('well', StationId.well, 2);
         await h.play(tester, const Duration(seconds: 3));
-        // The explainer.
-        await h.tap(tester, 'flow-strip');
-        expect(find.byKey(const Key('flow-explainer')), findsOneWidget);
         expect(tester.takeException(), isNull);
       });
     }

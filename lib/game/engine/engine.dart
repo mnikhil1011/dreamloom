@@ -38,6 +38,7 @@ import 'rewards.dart';
 import 'seeded.dart';
 import 'sleepsea.dart';
 import 'social.dart';
+import 'first_days.dart';
 import 'stargarden.dart';
 import 'stations.dart';
 import 'town_rules.dart';
@@ -61,7 +62,9 @@ export 'perks.dart' show Perks;
 export 'pipeline.dart' show Pipeline, StationRates, FlowRun;
 export 'rare_dreams.dart' show RareDreams;
 export 'rewards.dart' show Rewards;
+export 'first_days.dart' show FirstDays;
 export 'stations.dart' show StationRules, WorkerView;
+export 'step_up.dart' show StepKind, StepUp, StepUps;
 export 'town_rules.dart' show TownRules;
 export 'venues.dart' show VenueRules, GoalRules, GoalView;
 export 'unlocks.dart' show UnlockRules, UnlockProgress, DistrictView;
@@ -253,7 +256,7 @@ abstract final class Engine {
     next = EventRules.tick(next, dt, now);
     next = GardenRules.advance(SeaRules.tick(next, now), now);
     next = DunesRules.advance(DunesRules.play(next, dt), now);
-    next = LaunchRules.tick(next, now);
+    next = LaunchRules.tick(_finishTutorialIfDone(next, now), now);
     next = OfferRules.tick(next, now);
     next = GoalRules.tick(next);
     return _checkTutorial(next, now);
@@ -355,6 +358,7 @@ abstract final class Engine {
 
   static GameState _tickNightmares(GameState s, double dt, RandomSource rng) {
     if (s.tutorialStep < GameState.tutorialDone) return s;
+    if (!s.nightmareVisible && !FirstDays.nightmares(s)) return s;
     if (s.nightmareVisible) {
       final left = s.nightmareLeft - dt;
       return s.copyWith(nightmareLeft: left > 0 ? left : 0);
@@ -1438,7 +1442,8 @@ abstract final class Engine {
 
   static GameState _finishTutorialIfDone(GameState s, DateTime now) {
     if (s.tutorialStep < GameState.tutorialDone ||
-        s.starterPackDeadlineMs != null) {
+        s.starterPackDeadlineMs != null ||
+        !FirstDays.extras(s, now)) {
       return s;
     }
     final hours = (Balance.starterPackOfferHours * 3600000).round();

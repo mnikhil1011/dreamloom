@@ -908,3 +908,14 @@ The first two builds of 1.5 killed the Android 11 to 17 emulators seconds after 
 - **"The same again" waits until the haul is closed**, and its 45 seconds start then.
 - **A diver says "brings N% more" only above zero.**
 - **With more than 14 stars planted, a bed keeps its label only if the player is needed**: its barn is full, or it is dry. The glow and the harvest button show the rest. No label hangs over the screen's edge.
+
+## 1.8 round A: see it, and know what's next
+
+Nikhil's wish: a zero-brain game, always something to do, with missions, places and character. What was decided:
+
+- **One mission, always on top.** One card, not a list of three: a picture, a few words, a bar, the reward. It replaces the goal chips, the goals button, the news ticker, the flow strip and the info button. Narrow phones and large text get a slimmer card, so that the town stays in view.
+- **Missions are chapters.** 37 missions in six chapters. The end of a chapter opens a storybook page, and one chapter opens one place on Dream Street (chapter 1: the Dream Theater). Places the player can't build yet are not shown.
+- **One Upgrade button.** A station's card shows what goes in, what comes out and the next best step (a level, a keeper, a carrier or the night's boost). The old, full card waits behind "More", once the Loomworks stands.
+- **The map says it all.** Signs show what a building makes each second; the big arrow says what the step brings; whoever could be hired waits at their workplace with a price; tapping a worker cheers them on. In Luma's intro only the building she points at takes taps.
+- **The first days stay calm.** Day 2 brings the Night Pass, the starter pack, offers and Opening Night; the Nightmare Edge brings nightmares; chapter 3 brings lucid bubbles; day 3 brings cards. A Dawn, a later town or a purchase opens them all.
+- **Pace.** The first Dawn comes after 50 to 90 minutes (was 60 to 90): players follow the missions and lose less time.

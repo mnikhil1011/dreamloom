@@ -20,7 +20,11 @@ abstract final class VenueRules {
   static bool seen(GameState s, VenueDef d) =>
       s.venues.venue(d.id).level > 0 ||
       s.tutorialStep >= GameState.tutorialDone &&
-          (s.totalEarned >= d.earned || s.dawnCount > 0);
+          (s.dawnCount > 0 || GoalRules.chapter(s) > opens(d));
+
+  /// The chapter whose end opens [d]'s plot.
+  static int opens(VenueDef d) =>
+      Goals.chapters.indexWhere((c) => c.venue == d.id);
 
   static double? cost(GameState s, VenueDef d) {
     final level = s.venues.venue(d.id).level;
@@ -127,6 +131,10 @@ abstract final class GoalRules {
   static GoalDef defOf(int i) => i < Goals.chain.length
       ? Goals.chain[i]
       : Goals.endless[(i - Goals.chain.length) % Goals.endless.length];
+
+  /// The chapter being played, counted from 0.
+  static int chapter(GameState s) =>
+      Goals.chapterOf(math.max(0, s.venues.goal));
 
   static bool _isEndless(int i) => i >= Goals.chain.length;
 
@@ -268,7 +276,7 @@ abstract final class GoalRules {
         }
       }
     } else {
-      price = StationRules.levelCost(s, slow);
+      price = StepUps.next(s, slow, now)?.cost;
     }
     if (price == null || s.dreamlight < price) return null;
     return want != null && price > want * 0.35 ? null : at;

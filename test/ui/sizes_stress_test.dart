@@ -190,11 +190,13 @@ void main() {
         );
         h.c.setEventPreview(true);
         await h.settle(tester);
-        await h.tap(tester, 'event-chip');
+        await h.openEvent(tester);
         expect(find.byKey(const Key('event-screen')), findsOneWidget);
         await scrollAll(tester, h);
         expect(tester.takeException(), isNull, reason: 'event');
         await tester.pageBack();
+        await h.settle(tester);
+        await tester.binding.handlePopRoute();
         await h.settle(tester);
         await h.openTab(tester, 'Dawn');
         await h.tap(tester, 'dawn-button');
@@ -239,6 +241,9 @@ void main() {
     await h.pump(tester, width: 320, height: 568, textScale: 2);
     await h.tapMap(tester, 'moment_${MomentView.nightmareSeq}');
     await h.settle(tester);
+    // The mission leaves the town in view.
+    final card = tester.getSize(find.byKey(const Key('goal-card')));
+    expect(card.height, lessThan(568 * 0.3));
     expect(find.byKey(const Key('offer-nightmare')), findsOneWidget);
     expect(tester.takeException(), isNull);
     expect(find.byKey(const Key('offer-yes')).hitTestable(), findsOne);

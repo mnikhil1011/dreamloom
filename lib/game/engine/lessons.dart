@@ -2,6 +2,7 @@ import '../../config/stations.dart';
 import '../model/game_state.dart';
 import 'economy.dart';
 import 'events.dart';
+import 'first_days.dart';
 import 'moments.dart';
 import 'pipeline.dart';
 import 'stations.dart';
@@ -41,16 +42,33 @@ abstract final class LessonRules {
         LessonTrigger.shop => s.stars >= Lessons.shopStars,
       };
 
+  /// What the town shows by itself (1.8): the building cards have one
+  /// Upgrade button and the mission is always on screen.
+  static const shownAnyway = {'upgrades', 'carriers', 'missions'};
+
+  /// The first minutes' only lessons: Luma talks less, the town shows more.
+  static const _first = {'well', 'loom', 'post', 'well_keeper', 'loom_helper'};
+
+  static bool _wanted(GameState s, LessonDef l, DateTime now) {
+    if (shownAnyway.contains(l.id) || s.seenLessons.contains(l.id)) {
+      return false;
+    }
+    if (l.id == 'cards' && !FirstDays.day(s, now, 3)) return false;
+    final settled =
+        s.dawnCount > 0 || s.town > 0 || UnlockRules.isOpen(s, 'works');
+    return settled || _first.contains(l.id);
+  }
+
   /// Every lesson due and not yet seen, in priority order.
   static List<LessonDef> dueAll(GameState s, DateTime now) => [
     for (final l in Lessons.all)
-      if (!s.seenLessons.contains(l.id) && triggered(s, l, now)) l,
+      if (_wanted(s, l, now) && triggered(s, l, now)) l,
   ];
 
   /// The lesson to show now, or null.
   static LessonDef? due(GameState s, DateTime now) {
     for (final l in Lessons.all) {
-      if (!s.seenLessons.contains(l.id) && triggered(s, l, now)) return l;
+      if (_wanted(s, l, now) && triggered(s, l, now)) return l;
     }
     return null;
   }
