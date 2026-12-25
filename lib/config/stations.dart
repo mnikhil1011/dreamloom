@@ -156,6 +156,19 @@ abstract final class Stations {
     StationId.edge: 'Warden',
   };
 
+  /// What each one does all day, in a few words (1.8): the same line
+  /// before and after hiring, wherever they are shown.
+  static const Map<StationId, String> keeperWork = {
+    StationId.well: 'Draws moonlight for you',
+    StationId.looms: 'Spins dreams for you',
+    StationId.post: 'Sends out dreams for you',
+    StationId.works: 'Runs the belt for you',
+    StationId.boulevard: 'Guides sleepwalkers home',
+    StationId.market: 'Sells dreams for you',
+    StationId.library: 'Starts research for you',
+    StationId.edge: 'Keeps the ward-lanterns lit',
+  };
+
   /// Keeper training: level 2 costs [keeperTrainBaseCost] (x the station's
   /// hire cost), each later level [keeperTrainGrowth] times more. Each
   /// level multiplies the station's rate by [keeperLevelBonus]. Keepers and
