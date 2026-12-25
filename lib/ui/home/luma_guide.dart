@@ -60,6 +60,11 @@ class LumaGuideState extends ConsumerState<LumaGuide> {
   /// Time to play between two lessons.
   static const lessonGap = Duration(seconds: 45);
 
+  /// So long a lesson waits for the mission at most: with plenty of light
+  /// there is always one within reach, and a new place wants its word.
+  static const lessonHold = Duration(minutes: 1);
+  DateTime? _heldSince;
+
   HomeController get home => widget.home;
   GameController get _c => ref.read(gameProvider.notifier);
   GameState get _g => ref.read(gameProvider).game!;
@@ -128,10 +133,18 @@ class LumaGuideState extends ConsumerState<LumaGuide> {
     // One at a time, and never between the player and what they can do
     // now: a reward to take or the mission within reach comes first (1.8).
     if (_c.now.difference(_lastLessonEnd) < lessonGap) return;
-    if (GoalRules.current(g)?.done ?? false) return;
-    if (GoalRules.cost(g) != null && GoalRules.canAct(g)) return;
     final due = Engine.lessonDue(g, _c.now);
-    if (due != null) _startLesson(due.id);
+    if (due == null) {
+      _heldSince = null;
+      return;
+    }
+    final busy =
+        (GoalRules.current(g)?.done ?? false) ||
+        GoalRules.cost(g) != null && GoalRules.canAct(g);
+    final held = _c.now.difference(_heldSince ??= _c.now).abs();
+    if (busy && held < lessonHold) return;
+    _heldSince = null;
+    _startLesson(due.id);
   }
 
   void _play(String tag, List<GuideStep> steps) {

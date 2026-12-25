@@ -101,6 +101,7 @@ void main() {
     );
     final h = await _open(tester, g);
     final guide = tester.state<LumaGuideState>(find.byType(LumaGuide));
+    await h.play(tester, LumaGuideState.lessonHold);
     expect(guide.playing, 'lesson-works');
     await tester.pump(const Duration(seconds: 5));
     await h.settle(tester);

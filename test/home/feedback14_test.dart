@@ -471,6 +471,8 @@ void main() {
       await h.tap(tester, 'collect');
       await tester.pump(const Duration(seconds: 2));
       await h.settle(tester);
+      // After the mission within reach had its time (1.8).
+      await h.play(tester, LumaGuideState.lessonHold);
       expect(guide.playing, 'lesson-works');
     });
 

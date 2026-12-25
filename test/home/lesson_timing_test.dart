@@ -13,8 +13,8 @@ GameState _game({required double dreamlight}) {
   final g = quietGame(dreamlight: dreamlight);
   return g.copyWith(
     seenLessons: {for (final l in Lessons.all) l.id}
-      ..removeAll(['works', 'market']),
-    unlocked: {...g.unlocked, 'works', 'market'},
+      ..removeAll(['works', 'boulevard']),
+    unlocked: {...g.unlocked, 'works', 'boulevard'},
     venues: g.venues.copyWith(
       goal: Goals.chain.indexWhere((d) => d.kind == GoalKind.machine),
     ),
@@ -36,6 +36,17 @@ void main() {
     expect(guide.playing, 'lesson-works');
   });
 
+  testWidgets('with a mission always within reach it still comes, a minute '
+      'later', (tester) async {
+    final h = AppHarness(save: _game(dreamlight: 1e9));
+    await h.pump(tester);
+    final guide = tester.state<LumaGuideState>(find.byType(LumaGuide));
+    await h.play(tester, const Duration(seconds: 40));
+    expect(guide.playing, isEmpty);
+    await h.play(tester, const Duration(seconds: 30));
+    expect(guide.playing, 'lesson-works');
+  });
+
   testWidgets('two lessons leave time to play in between', (tester) async {
     final h = AppHarness(save: _game(dreamlight: 10));
     await h.pump(tester);
@@ -48,6 +59,6 @@ void main() {
     expect(guide.playing, isEmpty, reason: 'twenty seconds later');
     h.c.debugSetGame(h.game.copyWith(dreamlight: 0));
     await h.play(tester, const Duration(seconds: 30));
-    expect(guide.playing, 'lesson-market', reason: 'later it does come');
+    expect(guide.playing, 'lesson-boulevard', reason: 'later it does come');
   });
 }
