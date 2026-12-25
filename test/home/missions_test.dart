@@ -10,10 +10,16 @@ import 'package:dreamloom/game/model/game_state.dart';
 import 'package:dreamloom/game/model/venues_state.dart';
 import 'package:dreamloom/ui/home/goal_card.dart';
 import 'package:dreamloom/ui/home/venue_sheet.dart';
+import 'package:dreamloom/ui/home/world_home.dart';
+import 'package:dreamloom/ui/world/world_camera.dart';
+import 'package:dreamloom/config/stations.dart';
+import 'package:dreamloom/game/engine/engine.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import '../helpers/app_harness.dart';
+import '../world/world_test_utils.dart';
+import 'home_test_utils.dart';
 
 GameState beginner({double light = 0, int goal = 0}) {
   final g = quietGame();
@@ -270,5 +276,36 @@ void main() {
     await h.play(tester, const Duration(seconds: 2));
     h.world.cheer('keeper_well');
     expect(h.game.well.skillEndMs, ends);
+  });
+
+  testWidgets('a tap on the well-keeper beside Luma cheers, not Ask Luma', (
+    tester,
+  ) async {
+    final g = beginner(goal: 3);
+    final save = g.withStation(StationId.well, g.well.copyWith(keeper: true));
+    // Real pictures: a tap on Luma's own shape is what took it.
+    final bank = testBank(decodeScale: 0.5);
+    await preloadTown(tester, bank, save);
+    final h = AppHarness(save: save, asIs: true, sprites: () => bank);
+    await h.pump(tester, width: 360, height: 800);
+    await h.play(tester, const Duration(seconds: 1));
+    final scene = h.world.town.scene;
+    final luma = scene.byId('luma')!;
+    final cam = h.world.widget.home.camera;
+    final who = scene.crew.firstWhere((m) => m.id == 'keeper_well');
+    // Their round brings them right past her.
+    for (var i = 0; i < 400; i++) {
+      final a = cam.toScreen(WorldPoint(who.pos.x, who.pos.z, 0.45));
+      final b = cam.toScreen(
+        WorldPoint(luma.pos.x, luma.pos.z, luma.pos.y + 0.45),
+      );
+      if ((a - b).distance < 11) break;
+      scene.update(0.05);
+    }
+    final at = cam.toScreen(WorldPoint(who.pos.x, who.pos.z, 0.45));
+    await tester.tapAt(tester.getTopLeft(find.byType(WorldHome)) + at);
+    await h.settle(tester);
+    expect(find.byKey(const Key('ask-luma')), findsNothing);
+    expect(h.game.venues.cheers, 1);
   });
 }
