@@ -13,8 +13,8 @@ GameState _game({required double dreamlight}) {
   final g = quietGame(dreamlight: dreamlight);
   return g.copyWith(
     seenLessons: {for (final l in Lessons.all) l.id}
-      ..removeAll(['works', 'lantern']),
-    unlocked: {...g.unlocked, 'works', 'lantern'},
+      ..removeAll(['works', 'market']),
+    unlocked: {...g.unlocked, 'works', 'market'},
     venues: g.venues.copyWith(
       goal: Goals.chain.indexWhere((d) => d.kind == GoalKind.machine),
     ),
@@ -48,6 +48,6 @@ void main() {
     expect(guide.playing, isEmpty, reason: 'twenty seconds later');
     h.c.debugSetGame(h.game.copyWith(dreamlight: 0));
     await h.play(tester, const Duration(seconds: 30));
-    expect(guide.playing, 'lesson-lantern', reason: 'later it does come');
+    expect(guide.playing, 'lesson-market', reason: 'later it does come');
   });
 }

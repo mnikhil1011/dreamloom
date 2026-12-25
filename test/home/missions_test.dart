@@ -336,7 +336,6 @@ void main() {
       expect(card.height, lessThan(130));
     });
   }
-  });
 
   testWidgets('the hand is where the mission wants a tap', (tester) async {
     // Rich enough that there is always something to buy as well.
