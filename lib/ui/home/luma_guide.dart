@@ -102,7 +102,7 @@ class LumaGuideState extends ConsumerState<LumaGuide> {
       if (!_tag.startsWith('tut-$step')) {
         _again = 0;
         _play(_tutTag(g, step), _tutorialSteps(g, step, again: false));
-      } else if (_tag.endsWith('-wait') && _canDo(g, step)) {
+      } else if (_tag.endsWith('-wait') && canDo(g, step)) {
         _play(_tutTag(g, step), _tutorialSteps(g, step, again: false));
       }
       return;
@@ -140,13 +140,13 @@ class LumaGuideState extends ConsumerState<LumaGuide> {
   // ------------------------------------------------------------ the tutorial
 
   static String _tutTag(GameState g, int step) =>
-      _canDo(g, step) ? 'tut-$step' : 'tut-$step-wait';
+      canDo(g, step) ? 'tut-$step' : 'tut-$step-wait';
 
   /// Whether step [step]'s target exists yet (the Post is built, someone
   /// can be hired).
   /// Steps 3 and 4 wait until the player can afford them: the map stays
   /// free to play meanwhile.
-  static bool _canDo(GameState g, int step) => switch (step) {
+  static bool canDo(GameState g, int step) => switch (step) {
     // Not before there is something to spin, or to send.
     1 => !(g.well.running && g.well.stock <= 0),
     2 =>
@@ -164,7 +164,7 @@ class LumaGuideState extends ConsumerState<LumaGuide> {
   };
 
   List<GuideStep> _tutorialSteps(GameState g, int step, {required bool again}) {
-    if (!_canDo(g, step)) return _none;
+    if (!canDo(g, step)) return _none;
     final target = _tutorialTarget(step);
     final doIt = switch (step) {
       0 => 'Tap the well!',

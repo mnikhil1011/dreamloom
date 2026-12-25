@@ -13,6 +13,7 @@ import '../../game/engine/economy.dart';
 import '../../game/engine/engine.dart';
 import '../../game/engine/islands.dart';
 import '../../game/model/game_state.dart';
+import 'luma_guide.dart' show LumaGuideState;
 import '../world/crew.dart';
 import '../world/sprite_catalog.dart';
 import '../world/sprite_manifest.dart';
@@ -694,6 +695,18 @@ class TownScene {
   /// One building stands out: what is worth buying now, or where the
   /// mission is (1.8).
   void _pointOut(GameState g, DateTime now, List<_Want> wants) {
+    if (g.tutorialStep < GameState.tutorialDone) {
+      // Luma waits for light ("Send dreams, earn light!"): a hand shows
+      // which building wants the next tap. Else her own finger points.
+      if (LumaGuideState.canDo(g, g.tutorialStep)) return;
+      for (final id in const ['post', 'loom_0', 'well']) {
+        final fx = wants.where((w) => w.id == id).firstOrNull?.fx;
+        if (fx?.ready != ReadyKind.ready) continue;
+        fx!.point = true;
+        return;
+      }
+      return;
+    }
     final best = GoalRules.bestBuy(g, now);
     final goal = GoalRules.current(g);
     final place = goal == null || goal.done || !GoalRules.canAct(g)
