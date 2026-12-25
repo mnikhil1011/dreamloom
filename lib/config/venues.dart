@@ -135,7 +135,7 @@ abstract final class Venues {
   static const bandstand = VenueDef(
     id: 'bandstand',
     name: 'Lullaby Bandstand',
-    cost: 120000,
+    cost: 102000,
     growth: 6,
     line: 'Its music helps the whole town, always.',
     kind: VenueKind.music,
