@@ -103,6 +103,9 @@ GameState _rich() => gameWithLooms(level: 40, helpers: true).copyWith(
     cheerMs: 1700000000005,
     shows: 2,
     hurryMs: 1700000000006,
+    drops: 12,
+    dropMs: [1, 2, 3, 4, 5],
+    golden: 2,
     venues: {
       'theater': VenueState(level: 3, show: 1, startMs: 5, endMs: 9, times: 4),
     },

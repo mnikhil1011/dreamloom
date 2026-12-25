@@ -47,8 +47,8 @@ abstract final class SimTargets {
     'lantern': 9,
     'boulevard': 12,
     'market': 18,
-    'board': 24,
-    'library': 30,
+    'board': 18,
+    'library': 22,
     'edge': 45,
     'gate': 75,
   };
@@ -624,6 +624,12 @@ class Simulator {
   /// best show on.
   GameState story(GameState s, DateTime now) {
     var g = s;
+    // One little star a round.
+    for (var i = 0; i < Venues.dropSlots; i++) {
+      if (!VenueRules.drop(g, i, now)) continue;
+      g = VenueRules.catchDrop(g, i, now);
+      break;
+    }
     for (var i = 0; i < 5; i++) {
       final goal = GoalRules.current(g);
       if (goal == null) break;

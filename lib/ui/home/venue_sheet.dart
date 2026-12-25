@@ -63,8 +63,8 @@ class VenueSheet extends ConsumerWidget {
             maxWidth: 280,
             label: built
                 ? switch (venue.kind) {
-                    VenueKind.show => 'Upgrade: shows pay +10%',
-                    VenueKind.wish => 'Upgrade: wishes pay +10%',
+                    VenueKind.show => 'Upgrade: shows pay +5%',
+                    VenueKind.wish => 'Upgrade: wishes pay +5%',
                     VenueKind.treat => 'Upgrade: buns last longer',
                     VenueKind.music => 'Upgrade: town makes +3% more',
                     VenueKind.away => 'Upgrade: +5% while away',

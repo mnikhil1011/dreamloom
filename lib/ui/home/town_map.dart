@@ -93,6 +93,16 @@ abstract final class TownMap {
   /// The bench for two, once a friendship is as close as it gets.
   static const WorldPoint bench = WorldPoint(0.9, 1.7);
 
+  /// Where dream drops float: open ground between the buildings, all in
+  /// the opening view.
+  static final drops = [
+    uv(-1.6, 3.2, 0.7),
+    uv(2.1, 3.4, 0.8),
+    uv(-4.1, -5.6, 0.8),
+    uv(-1.3, 6.6, 0.7),
+    uv(4.3, -5.6, 0.8),
+  ];
+
   /// Where a worker stands at the building on [p]: just in front.
   static WorldPoint door(WorldPoint p) => WorldPoint(p.x + 0.45, p.z + 1.0);
 
@@ -769,6 +779,27 @@ class TownScene {
         fx: _wellFx(g, now)..turning = wellLook.turning,
       ),
     );
+    // Small dreams that got away wait for a tap.
+    for (var i = 0; i < TownMap.drops.length; i++) {
+      if (!VenueRules.drop(g, i, now)) continue;
+      final gold = VenueRules.golden(g, i);
+      out.add(
+        _Want(
+          'drop_$i',
+          TownMap.drops[i],
+          frames: gold
+              ? const ['gold_star_0', 'gold_star_1']
+              : const ['drop_star_0', 'drop_star_1'],
+          fps: 3,
+          scale: gold ? 0.95 : 0.62,
+          bob: 0.18,
+          glow: gold ? 0.6 : 0.25,
+          pulse: gold ? 0.4 : 0.2,
+          tappable: true,
+          label: gold ? 'A golden star: tap it!' : 'A little star: tap it',
+        ),
+      );
+    }
     // Owned looms at their tier, and the next one as a ghostly plot.
     var shownPlot = false;
     for (var i = 0; i < g.looms.length; i++) {

@@ -81,7 +81,7 @@ void main() {
   });
 
   testWidgets('the theater: build, curtain up, wait, collect', (tester) async {
-    final h = AppHarness(save: beginner(light: 5000, goal: 6), asIs: true);
+    final h = AppHarness(save: beginner(light: 5000, goal: 7), asIs: true);
     await h.pump(tester, width: 360, height: 800);
     await tester.tap(find.byKey(const Key('goal-card')));
     await h.settle(tester);

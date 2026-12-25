@@ -144,6 +144,12 @@ Future<FirstMinutesLog> playFirstMinutes(
           await h.settle(tester);
         }
       }
+      // The small dreams over the square, two a round.
+      for (var i = 0, n = 0; i < Venues.dropSlots && n < 2; i++) {
+        if (!VenueRules.drop(h.game, i, h.clock.now())) continue;
+        await h.tapMap(tester, 'drop_$i');
+        n++;
+      }
       // A nightmare? Chase it.
       if (h.game.nightmareVisible &&
           await h.tapMap(tester, 'moment_${MomentView.nightmareSeq}')) {

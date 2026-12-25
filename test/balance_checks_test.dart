@@ -30,7 +30,7 @@ void main() {
         // nights of non-stop play run quicker than before (was 15-60
         // min; about 7-18 min then, 4-11 with 1.8's places).
         // One quick night now and then is a treat; most are longer.
-        expect(night, inInclusiveRange(3 * 60, 60 * 60));
+        expect(night, inInclusiveRange(4 * 60, 60 * 60));
       }
       final later = r.dawnTimes.skip(5).toList();
       final mean = later.reduce((a, b) => a + b) / later.length;

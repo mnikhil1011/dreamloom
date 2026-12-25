@@ -740,6 +740,31 @@ class WorldHomeState extends ConsumerState<WorldHome>
     );
   }
 
+  void _catchDrop(int slot) {
+    final c = ref.read(gameProvider.notifier);
+    final before = ref.read(gameProvider).game!;
+    final gold = VenueRules.golden(before, slot);
+    if (!c.catchDrop(slot)) return;
+    final g = ref.read(gameProvider).game!;
+    final at = TownMap.drops[slot];
+    pop(
+      tr('+{0} dreamlight', [
+        Economy.format(g.dreamlight - before.dreamlight, g),
+      ]),
+      WorldPoint(at.x, at.z, at.y + 0.6),
+      color: Palette.moonGold,
+      big: gold,
+      toCounter: true,
+    );
+    _view?.sparks(
+      at,
+      count: gold ? 44 : 14,
+      color: gold ? Palette.moonGold : const Color(0xFFD8C6FF),
+      cap: budget.particleCap,
+      speed: gold ? 340 : 200,
+    );
+  }
+
   /// Takes the player to the mission [g] is on.
   void showGoal(GoalView goal) {
     final c = ref.read(gameProvider.notifier);
@@ -755,6 +780,12 @@ class WorldHomeState extends ConsumerState<WorldHome>
             ? TownMap.centreOf(u.district!)
             : TownMap.stationPoint(u.station!);
         return home.flyTo(to, zoom: 0.9);
+      case GoalKind.drops:
+        home.flyTo(home.camera.home, zoom: 1);
+        for (var i = 0; i < TownMap.drops.length; i++) {
+          _view?.poke('drop_$i', count: 10);
+        }
+        return;
       default:
         break;
     }
@@ -781,10 +812,12 @@ class WorldHomeState extends ConsumerState<WorldHome>
       case BadgeHit(:final sprite):
         openCard(sprite.id);
       case CrewHit(:final member, :final screen):
-        // What is alive, and the badges, go first; the view knows only
-        // those whose art is here.
+        // A moment that won't wait, and the badges, go first; Luma, a
+        // little star or a companion beside them can wait.
         final near = _nearest(screen);
-        if (near != null && near.fx == null) return tapSprite(near.id);
+        if (near != null && TownScene.momentSeq(near.id) != null) {
+          return tapSprite(near.id);
+        }
         final badge = _badgeNear(screen);
         if (badge != null) {
           openCard(badge.id);
@@ -1014,7 +1047,8 @@ class WorldHomeState extends ConsumerState<WorldHome>
       final at = home.camera.toScreen(
         WorldPoint(s.pos.x, s.pos.z, s.pos.y + 0.45),
       );
-      final d = (at - p).distance;
+      // A little star never takes a tap meant for what it floats by.
+      final d = (at - p).distance * (s.id.startsWith('drop_') ? 3 : 1);
       if (d < bestD) {
         bestD = d;
         best = s;
@@ -1045,6 +1079,7 @@ class WorldHomeState extends ConsumerState<WorldHome>
     final at = s?.pos ?? TownMap.home;
     final seq = TownScene.momentSeq(id);
     if (seq != null) return _tapMoment(seq, at);
+    if (id.startsWith('drop_')) return _catchDrop(int.parse(id.substring(5)));
     if (id.startsWith('keeper_')) {
       final station = StationId.values.firstWhere(
         (x) => x.name == id.substring(7),
@@ -1486,7 +1521,7 @@ class WorldHomeState extends ConsumerState<WorldHome>
       final at = home.camera.toScreen(
         WorldPoint(s.pos.x, s.pos.z, s.pos.y + 0.45),
       );
-      final d = (at - p).distance;
+      final d = (at - p).distance * (s.id.startsWith('drop_') ? 3 : 1);
       if (d < bestD) {
         bestD = d;
         best = s.id;

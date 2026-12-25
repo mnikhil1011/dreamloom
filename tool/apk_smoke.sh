@@ -96,7 +96,17 @@ close_other_box() {
 }
 
 adb uninstall "$PKG" >/dev/null 2>&1 || true
-adb install -r "$APK" || fail "install failed"
+# A fresh Android 7 emulator sometimes refuses the first try, saying nothing.
+installed=0
+for try in 1 2 3; do
+  if adb install -r "$APK"; then
+    installed=1
+    break
+  fi
+  echo "Install try $try failed"
+  sleep 15
+done
+[ "$installed" = 1 ] || fail "install failed"
 adb logcat -c
 # Saved live, so the log survives the emulator itself dying.
 "$ADB" logcat > "$OUT/logcat.txt" 2>/dev/null &

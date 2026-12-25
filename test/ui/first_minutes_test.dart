@@ -25,7 +25,7 @@ void main() {
         expect(
           log.goalTimes[i] - log.goalTimes[i - 1],
           lessThanOrEqualTo(150),
-          reason: 'mission $i at ${log.goalTimes}',
+          reason: 'mission $i (${log.goalNames[i]}) at ${log.goalTimes}',
         );
       }
 

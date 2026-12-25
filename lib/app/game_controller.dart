@@ -1055,6 +1055,14 @@ class GameController extends Notifier<AppModel> {
     return true;
   }
 
+  /// Catches the dream drop at [slot] of the square.
+  bool catchDrop(int slot) {
+    final gold = VenueRules.golden(game, slot);
+    if (!_apply((g) => VenueRules.catchDrop(g, slot, _now))) return false;
+    _feedback(gold ? Sfx.claim : Sfx.tap, strong: gold);
+    return true;
+  }
+
   bool buildVenue(VenueDef d) {
     if (!_apply((g) => VenueRules.build(g, d))) return false;
     _feedback(Sfx.buy, strong: true);

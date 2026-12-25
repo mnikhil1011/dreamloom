@@ -70,6 +70,9 @@ class VenuesState {
     this.cheerMs = 0,
     this.shows = 0,
     this.hurryMs = 0,
+    this.drops = 0,
+    this.dropMs = const [],
+    this.golden = -1,
     this.venues = const {},
   });
 
@@ -89,6 +92,15 @@ class VenuesState {
   /// Until when the bakery's buns make everyone hurry.
   final int hurryMs;
 
+  /// Dream drops caught, all in all.
+  final int drops;
+
+  /// From when each place of the square has a drop again; missing = now.
+  final List<int> dropMs;
+
+  /// The place whose next drop is golden; -1 = none.
+  final int golden;
+
   /// By venue id; missing = not built.
   final Map<String, VenueState> venues;
 
@@ -104,6 +116,9 @@ class VenuesState {
     int? cheerMs,
     int? shows,
     int? hurryMs,
+    int? drops,
+    List<int>? dropMs,
+    int? golden,
     Map<String, VenueState>? venues,
   }) => VenuesState(
     goal: goal ?? this.goal,
@@ -112,6 +127,9 @@ class VenuesState {
     cheerMs: cheerMs ?? this.cheerMs,
     shows: shows ?? this.shows,
     hurryMs: hurryMs ?? this.hurryMs,
+    drops: drops ?? this.drops,
+    dropMs: dropMs ?? this.dropMs,
+    golden: golden ?? this.golden,
     venues: venues ?? this.venues,
   );
 
@@ -122,6 +140,9 @@ class VenuesState {
     'cheerMs': cheerMs,
     'shows': shows,
     'hurryMs': hurryMs,
+    'drops': drops,
+    'dropMs': dropMs,
+    'golden': golden,
     'venues': {for (final e in venues.entries) e.key: e.value.toJson()},
   };
 
@@ -139,6 +160,12 @@ class VenuesState {
       cheerMs: readCount(json['cheerMs']),
       shows: readCount(json['shows']),
       hurryMs: readCount(json['hurryMs']),
+      drops: readCount(json['drops']),
+      dropMs: List.unmodifiable([
+        if (json['dropMs'] case final List<Object?> l)
+          for (final v in l.take(64)) readCount(v),
+      ]),
+      golden: readIntIn(json['golden'] ?? -1, -1, 63),
       venues: Map.unmodifiable({
         if (raw is Map)
           for (final e in raw.entries)

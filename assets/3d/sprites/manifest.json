@@ -10222,5 +10222,57 @@
   "glow": true,
   "roof": false,
   "group": "prop"
+ },
+ "drop_star_0": {
+  "file": "props/drop_star_0.png",
+  "w": 202,
+  "h": 129,
+  "anchor": [
+   101,
+   128
+  ],
+  "ppu": 160,
+  "glow": true,
+  "roof": false,
+  "group": "prop"
+ },
+ "drop_star_1": {
+  "file": "props/drop_star_1.png",
+  "w": 194,
+  "h": 129,
+  "anchor": [
+   97,
+   128
+  ],
+  "ppu": 160,
+  "glow": true,
+  "roof": false,
+  "group": "prop"
+ },
+ "gold_star_0": {
+  "file": "props/gold_star_0.png",
+  "w": 202,
+  "h": 129,
+  "anchor": [
+   101,
+   128
+  ],
+  "ppu": 160,
+  "glow": true,
+  "roof": false,
+  "group": "prop"
+ },
+ "gold_star_1": {
+  "file": "props/gold_star_1.png",
+  "w": 194,
+  "h": 129,
+  "anchor": [
+   97,
+   128
+  ],
+  "ppu": 160,
+  "glow": true,
+  "roof": false,
+  "group": "prop"
  }
 }

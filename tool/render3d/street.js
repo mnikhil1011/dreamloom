@@ -182,6 +182,18 @@ function streetIcon(opt) {
   if (k === 'wish') { add(g, cyl(0.38, 0.38, 0.1, 32), G(0xffc93a, 0.3), [0, 0.42, 0], { rot: [Math.PI / 2, 0, 0] }); add(g, tor(0.35, 0.035, 8, 36), M(P.gold), [0, 0.42, 0.05]); add(g, extrude(star(0.22, 0.1), 0.06, 0.015), G(0xfff0a0, 1), [0, 0.42, 0.04], { glow: 0.6 }); }
   if (k === 'lullaby') { note(g, -0.18, 0.2, 0, 2.6, 0xffe070); note(g, 0.2, 0.42, 0, 2.0, 0xff9ac8); }
   if (k === 'clock') { add(g, cyl(0.4, 0.4, 0.1, 40), M(P.gold), [0, 0.42, 0], { rot: [Math.PI / 2, 0, 0] }); add(g, cyl(0.34, 0.34, 0.12, 40), G(0xfff0b8, 0.8), [0, 0.42, 0.01], { rot: [Math.PI / 2, 0, 0], glow: 0.5 }); add(g, box(0.045, 0.22, 0.03, 0.01), M(0x3a2c78), [0, 0.51, 0.1]); add(g, box(0.045, 0.17, 0.03, 0.01), M(0x3a2c78), [0.07, 0.42, 0.1], { rot: [0, 0, Math.PI / 2] }); }
+  // A little star that got away: sleepy face, two wings, flapping.
+  if (k === 'drop' || k === 'gold') {
+    const gold = k === 'gold', up = opt.f ? 0.55 : 0.1, c = gold ? 0xffc021 : 0x7fe3ff;
+    for (const s of [-1, 1]) {
+      add(g, sph(0.2, 16, 12), M(0xffffff), [s * 0.36, 0.48 + up * 0.18, -0.08], { rot: [0, 0, s * up], scale: [1.15, 0.6, 0.3] });
+      add(g, sph(0.13, 14, 10), M(gold ? 0xffedb0 : 0xd8f4ff), [s * 0.33, 0.34 + up * 0.12, -0.07], { rot: [0, 0, s * (up - 0.4)], scale: [1.1, 0.6, 0.3] });
+    }
+    add(g, extrude(star(0.34, 0.2), 0.16, 0.05), G(c, gold ? 0.5 : 0.35), [0, 0.42, 0], { glow: gold ? 0.5 : 0.25 });
+    eyes(g, 0.09, 0.43, 0.15, 0.032, false);
+    add(g, tor(0.04, 0.011, 5, 12, Math.PI), M(P.ink), [0, 0.37, 0.15], { rot: [0, 0, Math.PI] });
+    for (const e of [-1, 1]) add(g, sph(0.035, 10, 8), M(0xff9ab8), [e * 0.15, 0.375, 0.13], { scale: [1, 0.7, 0.3] });
+  }
   if (k === 'frog') frog(g, [0, 0.02, 0], true, 1.45);
   return root;
 }

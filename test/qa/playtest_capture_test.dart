@@ -97,6 +97,11 @@ void main() {
       for (var n = 2; n <= owned; n++) {
         mark('$n looms', g);
       }
+      // A building in its next look, as the simulator counts it.
+      for (var n = 0; n < g.looms.length; n++) {
+        final tier = Tiers.of(g.looms[n].level);
+        if (tier > 1) mark('loom $n, look $tier', g);
+      }
       // Places on Dream Street and chapters of the story (1.8).
       for (final e in g.venues.venues.entries) {
         if (e.value.level > 0) mark('built ${e.key}', g);

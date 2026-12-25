@@ -54,6 +54,7 @@ class GoalCard extends ConsumerWidget {
     GoalKind.treat => 'props/${Venues.byId[d.id]!.icon}',
     GoalKind.shows => 'props/${Venues.theater.shows.first.icon}',
     GoalKind.machine => stationPicture(g, const StationRef(StationId.works)),
+    GoalKind.drops => 'props/drop_star_0',
     GoalKind.lantern => stationPicture(g, const StationRef(StationId.lantern)),
     GoalKind.unlock => 'menu_next',
     GoalKind.dawn => 'menu_next',

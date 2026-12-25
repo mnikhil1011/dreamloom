@@ -10,4 +10,5 @@ for (let t = 1; t <= 3; t++) V(`clock_${t}_on`, { proc: 'clock', tier: t }, [0, 
 for (const b of ['fountain', 'bandstand', 'bakery']) for (let t = 1; t <= 3; t++) for (const [n, on] of [['idle', 0], ['on', 1]]) if (on || b !== 'bandstand') V(`${b}_${t}_${n}`, { proc: b, tier: t, on }, [0, 1.05 + t * 0.12, 0], [960, 960]);
 V('street_plot', { proc: 'streetPlot' }, [0, 0.5, 0], [720, 560]);
 ['bun', 'wish', 'lullaby', 'clock', 'frog'].forEach((k) => SPRITES.push({ name: `street_${k}`, dir: 'props', group: 'prop', parts: [{ proc: 'streetIcon', k }], target: [0, 0.42, 0], canvas: [600, 600], ppu: 160, shadowCatcher: false }));
+for (const k of ['drop', 'gold']) for (const f of [0, 1]) SPRITES.push({ name: `${k}_star_${f}`, dir: 'props', group: 'prop', parts: [{ proc: 'streetIcon', k, f }], target: [0, 0.42, 0], canvas: [600, 600], ppu: 160, shadowCatcher: false });
 module.exports = { SPRITES };

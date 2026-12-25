@@ -103,7 +103,7 @@ abstract final class Venues {
         name: 'Dream opera',
         icon: 'show_opera',
         seconds: 1200,
-        pays: 360,
+        pays: 240,
         level: 6,
       ),
     ],
@@ -135,7 +135,7 @@ abstract final class Venues {
   static const bandstand = VenueDef(
     id: 'bandstand',
     name: 'Lullaby Bandstand',
-    cost: 250000,
+    cost: 120000,
     growth: 6,
     line: 'Its music helps the whole town, always.',
     kind: VenueKind.music,
@@ -145,8 +145,8 @@ abstract final class Venues {
   static const clock = VenueDef(
     id: 'clock',
     name: 'Moon Clock Tower',
-    cost: 1e8,
-    growth: 4,
+    cost: 3e7,
+    growth: 6,
     line: 'It wakes the helpers on time. More light while you are away!',
     kind: VenueKind.away,
     icon: 'street_clock',
@@ -158,7 +158,7 @@ abstract final class Venues {
   static final Map<String, VenueDef> byId = {for (final v in all) v.id: v};
 
   /// Each level adds this share to what shows earn.
-  static const double levelBonus = 0.1;
+  static const double levelBonus = 0.05;
 
   /// While the buns last everything earns this much more, for
   /// [hurrySeconds] and a little longer with every level.
@@ -180,4 +180,18 @@ abstract final class Venues {
   /// town's income, at most once every [cheerGapMs].
   static const double cheerSeconds = 0.2;
   static const int cheerGapMs = 330;
+
+  // ---------------------------------------------------------- dream drops
+
+  /// Small dreams that got away float over the square and wait for a tap,
+  /// for as long as it takes: each of the [dropSlots] places has a new one
+  /// [dropSeconds] after the last was caught.
+  static const int dropSlots = 5;
+  static const int dropSeconds = 45;
+
+  /// What one is worth, in seconds of the town's income; a golden one is
+  /// every [goldenEvery]th.
+  static const double dropPaySeconds = 1.5;
+  static const double goldenPaySeconds = 25;
+  static const int goldenEvery = 15;
 }

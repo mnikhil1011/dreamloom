@@ -9,8 +9,11 @@ import '../model/venues_state.dart';
 import 'economy.dart';
 import 'engine.dart';
 
-/// The town's income a second as rewards count it, hands included.
-double _income(GameState s, DateTime now) => Engine.stationRates(s, now).income;
+/// The town's income a second as rewards count it, hands included. A lucid
+/// moment is left out: a show or a mission saved for one would pay the
+/// better part of a night.
+double _income(GameState s, DateTime now) =>
+    Engine.stationRates(s.copyWith(lucid: const LucidState()), now).income;
 
 GameState _with(GameState s, VenuesState v) => s.copyWith(venues: v);
 
@@ -179,6 +182,57 @@ abstract final class VenueRules {
 
   static double cheerPay(GameState s, DateTime now) =>
       math.max(1, _income(s, now) * Venues.cheerSeconds).roundToDouble();
+
+  // ---------------------------------------------------------- dream drops
+
+  /// Whether a drop floats at [slot]. They come once Luma is done, and
+  /// wait. A clock set back never keeps one away for longer than usual.
+  static bool drop(GameState s, int slot, DateTime now) {
+    if (s.tutorialStep < GameState.tutorialDone) return false;
+    if (slot < 0 || slot >= Venues.dropSlots) return false;
+    final at = s.venues.dropMs.elementAtOrNull(slot) ?? 0;
+    final left = at - now.millisecondsSinceEpoch;
+    return left <= 0 || left > Venues.dropSeconds * 1000;
+  }
+
+  static bool golden(GameState s, int slot) => s.venues.golden == slot;
+
+  static double dropPay(GameState s, int slot, DateTime now) {
+    final gold = golden(s, slot);
+    return clampValue(
+      math.max(
+        gold ? 40 : 2,
+        _income(s, now) *
+            (gold ? Venues.goldenPaySeconds : Venues.dropPaySeconds),
+      ),
+    ).roundToDouble();
+  }
+
+  static GameState catchDrop(GameState s, int slot, DateTime now) {
+    if (!drop(s, slot, now)) return s;
+    final paid = Engine.addEarnings(s, dropPay(s, slot, now));
+    final v = paid.venues;
+    final caught = v.drops + 1;
+    return _with(
+      paid,
+      v.copyWith(
+        drops: caught,
+        dropMs: List.unmodifiable([
+          for (var i = 0; i < Venues.dropSlots; i++)
+            i == slot
+                ? now.millisecondsSinceEpoch + Venues.dropSeconds * 1000
+                : v.dropMs.elementAtOrNull(i) ?? 0,
+        ]),
+        // The next golden one grows where this one was; it is the fifth
+        // first, so that a new player meets one soon.
+        golden: caught % Venues.goldenEvery == 4
+            ? slot
+            : v.golden == slot
+            ? -1
+            : null,
+      ),
+    );
+  }
 }
 
 /// The mission on screen, with how far it is.
@@ -234,6 +288,7 @@ abstract final class GoalRules {
       GoalKind.machine =>
         s.station(StationId.works).track(Machine.polisher).toDouble(),
       GoalKind.lantern => s.stats.lanternsLit.toDouble(),
+      GoalKind.drops => s.venues.drops.toDouble(),
       GoalKind.dawn => s.dawnCount.toDouble(),
     };
   }
@@ -352,6 +407,7 @@ abstract final class GoalRules {
       GoalKind.shows ||
       GoalKind.treat ||
       GoalKind.lantern ||
+      GoalKind.drops ||
       GoalKind.dawn => true,
       _ => false,
     };
@@ -400,7 +456,7 @@ abstract final class GoalRules {
       GoalKind.treat => 'venue_${d.id}',
       GoalKind.machine => 'works',
       GoalKind.lantern => 'lantern',
-      GoalKind.unlock || GoalKind.dawn => null,
+      GoalKind.unlock || GoalKind.drops || GoalKind.dawn => null,
     };
   }
 }

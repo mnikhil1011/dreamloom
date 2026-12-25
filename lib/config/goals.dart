@@ -39,6 +39,9 @@ enum GoalKind {
   /// Lanterns lit, ever.
   lantern,
 
+  /// Dream drops caught.
+  drops,
+
   /// The first Dawn greeted.
   dawn,
 }
@@ -96,7 +99,7 @@ class ChapterDef {
 abstract final class Goals {
   static const chapters = <ChapterDef>[
     ChapterDef(
-      6,
+      7,
       title: 'The town wakes',
       line: 'Word spreads: dreams are back! Puppeteers want a stage.',
       picture: 'venues/theater_1_show0',
@@ -182,6 +185,7 @@ abstract final class Goals {
     ),
     GoalDef(GoalKind.loom, 'Build a second loom', index: 1),
     GoalDef(GoalKind.keeper, 'Hire the Postmaster', station: StationId.post),
+    GoalDef(GoalKind.drops, 'Catch the little stars', amount: 3),
     GoalDef(GoalKind.venue, 'Build the Dream Theater', id: 'theater', stars: 5),
     GoalDef(GoalKind.shows, 'Put on a puppet show'),
     GoalDef(GoalKind.helper, 'Hire a helper for the new loom', index: 1),
@@ -318,6 +322,7 @@ abstract final class Goals {
   static const endless = <GoalDef>[
     GoalDef(GoalKind.shows, 'Put on shows', amount: 3, stars: 1),
     GoalDef(GoalKind.cheer, 'Cheer on your workers', amount: 25, stars: 1),
+    GoalDef(GoalKind.drops, 'Catch the little stars', amount: 20, stars: 1),
     GoalDef(
       GoalKind.station,
       'Buy any building upgrades',
