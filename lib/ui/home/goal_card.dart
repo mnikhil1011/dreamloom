@@ -41,14 +41,14 @@ class GoalCard extends ConsumerWidget {
   }
 
   static String picture(GameState g, GoalDef d) => switch (d.kind) {
-    GoalKind.loom ||
-    GoalKind.helper => stationPicture(g, StationRef.loom(d.index)),
+    GoalKind.loom => stationPicture(g, StationRef.loom(d.index)),
+    // About someone: them, not their building (1.8).
+    GoalKind.helper || GoalKind.cheer => 'folk/villager_mint_idle',
     GoalKind.station => stationPicture(
       g,
       StationRef(d.station ?? StationId.well),
     ),
-    GoalKind.keeper => stationPicture(g, StationRef(d.station!)),
-    GoalKind.cheer => stationPicture(g, const StationRef.loom(0)),
+    GoalKind.keeper => keeperPicture(d.station!, 1),
     GoalKind.venue =>
       'venues/${TownMap.venueSprite(Venues.byId[d.id]!, 1, null)}',
     GoalKind.treat => 'props/${Venues.byId[d.id]!.icon}',

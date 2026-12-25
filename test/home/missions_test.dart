@@ -336,4 +336,22 @@ void main() {
       expect(card.height, lessThan(130));
     });
   }
+  });
+
+  test('a mission about someone shows them, not a building', () {
+    final g = quietGame();
+    for (final d in [...Goals.chain, ...Goals.endless]) {
+      final someone = switch (d.kind) {
+        GoalKind.helper || GoalKind.keeper || GoalKind.cheer => true,
+        _ => false,
+      };
+      expect(
+        GoalCard.picture(g, d),
+        someone
+            ? anyOf(startsWith('folk/'), startsWith('portraits/'))
+            : isNot(anyOf(startsWith('folk/'), startsWith('portraits/'))),
+        reason: d.text,
+      );
+    }
+  });
 }
