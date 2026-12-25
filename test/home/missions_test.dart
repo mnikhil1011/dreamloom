@@ -309,7 +309,6 @@ void main() {
     expect(find.byKey(const Key('ask-luma')), findsNothing);
     expect(h.game.venues.cheers, 1);
   });
-  });
 
   for (final (width, scale) in [(411.0, 1.0), (360.0, 1.0), (320.0, 2.0)]) {
     testWidgets('a done mission fits at $width dp x$scale', (tester) async {
@@ -336,7 +335,6 @@ void main() {
       expect(card.height, lessThan(130));
     });
   }
-  });
 
   test('a mission about someone shows them, not a building', () {
     final g = quietGame();
