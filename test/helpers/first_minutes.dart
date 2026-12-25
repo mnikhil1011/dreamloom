@@ -171,7 +171,7 @@ Future<FirstMinutesLog> playFirstMinutes(
           for (final key in switch (goal.def.kind) {
             GoalKind.helper || GoalKind.keeper => ['card-hire'],
             GoalKind.loom when goal.have == 0 => ['card-build'],
-            GoalKind.machine => ['card-machine-polisher'],
+            GoalKind.machine => ['card-up-x1'],
             GoalKind.venue => ['venue-buy'],
             _ => ['card-up-x1'],
           }) {

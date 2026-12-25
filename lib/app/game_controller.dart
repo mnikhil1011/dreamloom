@@ -1000,6 +1000,10 @@ class GameController extends Notifier<AppModel> {
         buyCarrier();
       case StepKind.slippers:
         buyCarrierSpeed();
+      case StepKind.polisher:
+        buyMachine(Machine.polisher);
+      case StepKind.bottler:
+        buyMachine(Machine.bottler);
     }
     return true;
   }

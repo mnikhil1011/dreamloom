@@ -286,7 +286,9 @@ abstract final class GoalRules {
       GoalKind.treat => s.venues.venue(d.id!).times.toDouble(),
       GoalKind.unlock => UnlockRules.isOpen(s, d.id!) ? 1 : 0,
       GoalKind.machine =>
-        s.station(StationId.works).track(Machine.polisher).toDouble(),
+        (s.station(StationId.works).track(Machine.polisher) +
+                s.station(StationId.works).track(Machine.bottler))
+            .toDouble(),
       GoalKind.lantern => s.stats.lanternsLit.toDouble(),
       GoalKind.drops => s.venues.drops.toDouble(),
       GoalKind.dawn => s.dawnCount.toDouble(),
@@ -395,7 +397,10 @@ abstract final class GoalRules {
       GoalKind.helper => Economy.helperCostFor(s, d.index),
       GoalKind.keeper => StationRules.keeperCost(s, d.station!),
       GoalKind.venue => VenueRules.cost(s, Venues.byId[d.id]!),
-      GoalKind.machine => StationRules.machineCost(s, Machine.polisher),
+      GoalKind.machine => switch (StationRules.nextMachine(s)) {
+        final m? => StationRules.machineCost(s, m),
+        null => null,
+      },
       _ => null,
     };
   }

@@ -44,6 +44,7 @@ class SimpleCard extends ConsumerWidget {
   static (String?, String) goods(StationId id) => switch (id) {
     StationId.well => (null, Goods.moon),
     StationId.looms => (Goods.moon, Goods.dream),
+    StationId.works => (Goods.dream, Goods.jar),
     _ => (Goods.dream, Goods.light),
   };
 
@@ -90,7 +91,9 @@ class SimpleCard extends ConsumerWidget {
             const SizedBox(width: 8),
             Flexible(
               child: Txt(
-                '${formatRate(makes)}/s',
+                station == StationId.works
+                    ? 'x${makes.toStringAsFixed(2)}'
+                    : '${formatRate(makes)}/s',
                 key: const Key('card-makes'),
                 style: baloo(19, weight: 800).tabular,
               ),
@@ -248,6 +251,8 @@ class _BigUpgradeState extends State<_BigUpgrade> {
     ]),
     StepKind.carrier => tr('One more carrier'),
     StepKind.slippers => tr('Faster carriers'),
+    StepKind.polisher => tr('Shinier dreams'),
+    StepKind.bottler => tr('Bigger bottles'),
     StepKind.boost => tr('x{0} for tonight', [
       Balance.loomUpgradeMultiplier.toInt(),
     ]),
@@ -258,7 +263,9 @@ class _BigUpgradeState extends State<_BigUpgrade> {
     final s = widget.step;
     final short = s.cost > widget.have;
     final ink = short ? Palette.text : Palette.skyTop;
-    final change = '${formatRate(s.before)}/s → ${formatRate(s.after)}/s';
+    final change = s.station == StationId.works
+        ? 'x${s.before.toStringAsFixed(2)} → x${s.after.toStringAsFixed(2)}'
+        : '${formatRate(s.before)}/s → ${formatRate(s.after)}/s';
     final price = short
         ? tr('Need {0} more', [
             widget.format((s.cost - widget.have).ceilToDouble()),

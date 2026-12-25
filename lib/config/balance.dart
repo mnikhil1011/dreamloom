@@ -246,7 +246,7 @@ abstract final class Balance {
       color: 0xFFA8E6A1,
       icon: 'loom_adventure',
       helperName: 'Rook',
-      helperFactor: 5,
+      helperFactor: 4,
     ),
     LoomDef(
       id: 'music',

@@ -137,7 +137,7 @@ abstract final class Goals {
       picture: 'folk/villager_mint_idle',
     ),
     ChapterDef(
-      6,
+      7,
       title: 'Buns and slippers',
       line: 'Even the moon stops by for a bun. The merchants smell it too.',
       picture: 'venues/bakery_1_on',
@@ -149,7 +149,7 @@ abstract final class Goals {
       picture: 'market/market_stall_2',
     ),
     ChapterDef(
-      5,
+      4,
       title: 'Lights over the roofs',
       line: 'The old clock tower stirs. Its moon wants to shine again.',
       picture: 'venues/clock_1_on',
@@ -249,7 +249,7 @@ abstract final class Goals {
     GoalDef(GoalKind.loom, 'Grow the second loom', index: 1, amount: 10),
     GoalDef(GoalKind.helper, 'Hire a helper for loom three', index: 2),
     GoalDef(GoalKind.unlock, 'Earn light to open the Loomworks', id: 'works'),
-    GoalDef(GoalKind.machine, 'Upgrade the Polisher', amount: 2),
+    GoalDef(GoalKind.machine, 'Upgrade the Loomworks', amount: 2),
     GoalDef(
       GoalKind.station,
       'Grow the Post',
@@ -308,6 +308,7 @@ abstract final class Goals {
     GoalDef(GoalKind.cheer, 'Cheer on your helpers', amount: 10, fresh: true),
     GoalDef(GoalKind.venue, 'Make the bakery bigger', id: 'bakery', amount: 2),
     GoalDef(GoalKind.loom, 'Grow the fifth loom', index: 4, amount: 5),
+    GoalDef(GoalKind.drops, 'Catch five little stars', amount: 5, fresh: true),
     GoalDef(GoalKind.helper, 'Hire a helper for loom five', index: 4),
     GoalDef(GoalKind.loom, 'Grow the third loom', index: 2, amount: 25),
     GoalDef(GoalKind.loom, 'Build a sixth loom', index: 5),
@@ -333,7 +334,6 @@ abstract final class Goals {
       amount: 35,
     ),
     GoalDef(GoalKind.loom, 'Grow the sixth loom', index: 5, amount: 4),
-    GoalDef(GoalKind.drops, 'Catch five little stars', amount: 5, fresh: true),
     GoalDef(GoalKind.loom, 'Build a seventh loom', index: 6),
     GoalDef(
       GoalKind.venue,

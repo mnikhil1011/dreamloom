@@ -604,7 +604,11 @@ class Simulator {
       GoalKind.helper => Engine.hireHelper(s, d.index, now),
       GoalKind.keeper => Engine.hireKeeper(s, d.station!, now),
       GoalKind.station => Engine.buyStationLevel(s, d.station!, now),
-      GoalKind.machine => Engine.buyMachine(s, Machine.polisher, now),
+      GoalKind.machine => Engine.buyMachine(
+        s,
+        StationRules.nextMachine(s)!,
+        now,
+      ),
       _ => s,
     };
   }

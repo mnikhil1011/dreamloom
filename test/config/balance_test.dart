@@ -28,7 +28,7 @@ void main() {
   });
 
   test('helpers are cheap at first and dearer loom by loom (1.8)', () {
-    const helperCosts = [60, 600, 4500, 55000, 650000, 6.4e6, 76e6, 8e8];
+    const helperCosts = [60, 600, 4500, 55000, 520000, 6.4e6, 76e6, 8e8];
     for (var i = 0; i < 8; i++) {
       expect(Balance.looms[i].helperCost, helperCosts[i]);
     }

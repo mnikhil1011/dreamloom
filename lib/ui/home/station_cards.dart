@@ -183,7 +183,8 @@ class StationCard extends ConsumerWidget {
     // What goes in, what comes out, better, help. "More" has the rest,
     // once the town has grown.
     final simple =
-        flowStations.contains(r.station) &&
+        (flowStations.contains(r.station) ||
+            r.station == StationId.works && Pipeline.worksOpen(g)) &&
         !r.board &&
         (r.station != StationId.looms || g.looms[r.loom].owned) &&
         (r.station != StationId.post || Pipeline.postOpen(g));

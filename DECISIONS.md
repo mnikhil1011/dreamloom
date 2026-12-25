@@ -943,3 +943,4 @@ Nikhil's wish: a zero-brain game, always something to do, with missions, places 
 - **No rates over the buildings**: a picture of what each makes is enough; the number is on its card.
 - **The meadow has colour**: patches of moss, lavender and moonlight, wildflowers. Pictures are wide enough for their shadows; arrows and rings follow the building, not its shadow.
 - **A red badge over nine is a dot**: "78" reads as a chore.
+- **The Loomworks has one Upgrade button** like every building: it betters the cheaper of the Polisher and the Bottler. The Ribboner stays under "More".

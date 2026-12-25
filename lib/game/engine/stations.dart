@@ -250,6 +250,18 @@ abstract final class StationRules {
     );
   }
 
+  /// The machine to better next: the cheaper of the two that make the
+  /// town earn more (1.8: the player just upgrades the Loomworks).
+  static Machine? nextMachine(GameState s) {
+    Machine? best;
+    for (final m in const [Machine.polisher, Machine.bottler]) {
+      final cost = machineCost(s, m);
+      if (cost == null) continue;
+      if (best == null || cost < machineCost(s, best)!) best = m;
+    }
+    return best;
+  }
+
   static GameState buyMachine(GameState s, Machine m, DateTime now) {
     final cost = machineCost(s, m);
     if (cost == null || cost > s.dreamlight) return s;
