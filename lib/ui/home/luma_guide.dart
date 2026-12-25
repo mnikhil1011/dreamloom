@@ -57,6 +57,9 @@ class LumaGuideState extends ConsumerState<LumaGuide> {
   DateTime _lastLessonEnd = DateTime.fromMillisecondsSinceEpoch(0);
   bool _finishing = false;
 
+  /// Time to play between two lessons.
+  static const lessonGap = Duration(seconds: 45);
+
   HomeController get home => widget.home;
   GameController get _c => ref.read(gameProvider.notifier);
   GameState get _g => ref.read(gameProvider).game!;
@@ -117,7 +120,11 @@ class LumaGuideState extends ConsumerState<LumaGuide> {
     }
     if (_away(m) || m.welcomeBack != null) return;
     if (ModalRoute.of(context)?.isCurrent == false) return;
-    if (_c.now.difference(_lastLessonEnd) < const Duration(seconds: 4)) return;
+    // One at a time, and never between the player and what they can do
+    // now: a reward to take or the mission within reach comes first (1.8).
+    if (_c.now.difference(_lastLessonEnd) < lessonGap) return;
+    if (GoalRules.current(g)?.done ?? false) return;
+    if (GoalRules.cost(g) != null && GoalRules.canAct(g)) return;
     final due = Engine.lessonDue(g, _c.now);
     if (due != null) _startLesson(due.id);
   }
