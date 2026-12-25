@@ -390,6 +390,10 @@ class WorldScene {
   /// finger is on the buildings).
   bool crewTaps = true;
 
+  /// The sprite without station effects a hand points at (1.8), like a
+  /// little star the mission asks to catch.
+  String? handOn;
+
   /// Goods in the air.
   final flights = <GoodsFlight>[];
 

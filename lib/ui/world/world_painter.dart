@@ -510,6 +510,15 @@ class WorldPainter extends CustomPainter {
       );
     }
     for (final ws in scene.sprites) {
+      if (ws.id == scene.handOn) {
+        _paintHand(
+          canvas,
+          camera.toScreen(
+                WorldPoint(ws.pos.x, ws.pos.z, ws.pos.y + ws.bobAt(time)),
+              ) +
+              const Offset(8, 2),
+        );
+      }
       final fx = ws.fx;
       if (fx == null || ws.silhouette) continue;
       final f = bank.frame(ws.nameAt(time));
