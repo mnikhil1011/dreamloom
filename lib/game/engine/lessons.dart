@@ -49,8 +49,19 @@ abstract final class LessonRules {
   /// The first minutes' only lessons: Luma talks less, the town shows more.
   static const _first = {'well', 'loom', 'post', 'well_keeper', 'loom_helper'};
 
+  /// Lessons about someone who already works here: hiring them taught it
+  /// ("Works by itself now!"), so Luma does not explain it afterwards.
+  static bool _learned(GameState s, String id) => switch (id) {
+    'loom_helper' => s.looms.any((l) => l.hasHelper),
+    'well_keeper' => s.well.keeper,
+    'postmaster' => s.post.keeper,
+    _ => false,
+  };
+
   static bool _wanted(GameState s, LessonDef l, DateTime now) {
-    if (shownAnyway.contains(l.id) || s.seenLessons.contains(l.id)) {
+    if (shownAnyway.contains(l.id) ||
+        s.seenLessons.contains(l.id) ||
+        _learned(s, l.id)) {
       return false;
     }
     if (l.id == 'cards' && !FirstDays.day(s, now, 3)) return false;
@@ -73,10 +84,11 @@ abstract final class LessonRules {
     return null;
   }
 
-  /// Lessons that can be replayed from "Ask Luma": every one seen.
+  /// Lessons that can be replayed from "Ask Luma": every one seen, or
+  /// learned by doing.
   static List<LessonDef> replayable(GameState s) => [
     for (final l in Lessons.all)
-      if (s.seenLessons.contains(l.id)) l,
+      if (s.seenLessons.contains(l.id) || _learned(s, l.id)) l,
   ];
 
   /// Marks lesson [id] seen (same state if unknown or already seen).
