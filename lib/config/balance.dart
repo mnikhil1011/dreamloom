@@ -275,7 +275,7 @@ abstract final class Balance {
     LoomDef(
       id: 'time',
       name: 'Time-travel dreams',
-      baseCost: 230e6,
+      baseCost: 180e6,
       output: 75e6,
       cycleSeconds: 600,
       growth: 1.09,

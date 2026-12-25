@@ -2,7 +2,6 @@ import '../../config/stations.dart';
 import '../model/game_state.dart';
 import 'economy.dart';
 import 'events.dart';
-import 'first_days.dart';
 import 'moments.dart';
 import 'pipeline.dart';
 import 'stations.dart';
@@ -42,9 +41,25 @@ abstract final class LessonRules {
         LessonTrigger.shop => s.stars >= Lessons.shopStars,
       };
 
-  /// What the town shows by itself (1.8): the building cards have one
-  /// Upgrade button and the mission is always on screen.
-  static const shownAnyway = {'upgrades', 'carriers', 'missions'};
+  /// What the town shows by itself (1.8), so Luma never stops the game for
+  /// it: a card with one button, the mission on top, a thing to tap. It can
+  /// still be read under "Ask Luma". She introduces new places only.
+  static const shownAnyway = {
+    'upgrades',
+    'carriers',
+    'missions',
+    'keeper_skill',
+    'postmaster',
+    'moments',
+    'lantern',
+    'board',
+    'commissions',
+    'research',
+    'cards',
+    'rare_dreams',
+    'events',
+    'shop',
+  };
 
   /// The first minutes' only lessons: Luma talks less, the town shows more.
   static const _first = {'well', 'loom', 'post', 'well_keeper', 'loom_helper'};
@@ -54,7 +69,6 @@ abstract final class LessonRules {
   static bool _learned(GameState s, String id) => switch (id) {
     'loom_helper' => s.looms.any((l) => l.hasHelper),
     'well_keeper' => s.well.keeper,
-    'postmaster' => s.post.keeper,
     _ => false,
   };
 
@@ -64,7 +78,6 @@ abstract final class LessonRules {
         _learned(s, l.id)) {
       return false;
     }
-    if (l.id == 'cards' && !FirstDays.day(s, now, 3)) return false;
     final settled =
         s.dawnCount > 0 || s.town > 0 || UnlockRules.isOpen(s, 'works');
     return settled || _first.contains(l.id);
@@ -84,11 +97,14 @@ abstract final class LessonRules {
     return null;
   }
 
-  /// Lessons that can be replayed from "Ask Luma": every one seen, or
-  /// learned by doing.
-  static List<LessonDef> replayable(GameState s) => [
+  /// Lessons that can be read under "Ask Luma": every one seen or learned
+  /// by doing, and what the town showed by itself once it is there.
+  static List<LessonDef> replayable(GameState s, DateTime now) => [
     for (final l in Lessons.all)
-      if (s.seenLessons.contains(l.id) || _learned(s, l.id)) l,
+      if (s.seenLessons.contains(l.id) ||
+          _learned(s, l.id) ||
+          shownAnyway.contains(l.id) && triggered(s, l, now))
+        l,
   ];
 
   /// Marks lesson [id] seen (same state if unknown or already seen).

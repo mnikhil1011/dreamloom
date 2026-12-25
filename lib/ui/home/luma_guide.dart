@@ -382,7 +382,8 @@ class LumaGuideState extends ConsumerState<LumaGuide> {
     }
     _play(
       '${replay ? 'replay' : 'lesson'}-$engineId',
-      lessonSteps(lesson, _lessonTarget(lesson.target)),
+      // One sentence when she speaks up; all of it when asked (1.8).
+      lessonSteps(lesson, _lessonTarget(lesson.target), short: !replay),
     );
   }
 
