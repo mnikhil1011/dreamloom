@@ -716,6 +716,11 @@ class WorldHomeState extends ConsumerState<WorldHome>
     unawaited(VenueSheet.open(context, d));
   }
 
+  /// The building of the flow that worker [crew] has a special move for.
+  static StationId? _worksAt(String crew) => crew.startsWith('helper_')
+      ? StationId.looms
+      : StationId.values.where((id) => crew == 'keeper_${id.name}').firstOrNull;
+
   /// Someone at work is cheered on (1.8): a hop, a hurry and a few coins.
   void cheer(String crew) {
     final c = ref.read(gameProvider.notifier);
@@ -724,6 +729,24 @@ class WorldHomeState extends ConsumerState<WorldHome>
     if (who == null) return;
     who.cheer();
     final at = who.pos;
+    // Rested? Then the tap is also their special move, as Luma says.
+    final station = _worksAt(crew);
+    final special =
+        station != null &&
+        StationRules.canUseSkill(ref.read(gameProvider).game!, station, c.now);
+    if (special) {
+      c.useKeeperSkill(station);
+      pop(
+        tr('{0}!', [skillName(station)]),
+        WorldPoint(at.x, at.z, 2.3),
+        big: true,
+      );
+      _view?.sparks(
+        WorldPoint(at.x, at.z, 0.6),
+        count: 20,
+        color: Palette.aurora[0],
+      );
+    }
     if (!c.cheer()) return;
     final g = ref.read(gameProvider).game!;
     pop(
