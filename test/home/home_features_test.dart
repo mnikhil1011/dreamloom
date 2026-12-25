@@ -164,6 +164,8 @@ void main() {
     final h = AppHarness(save: g);
     await h.pump(tester);
     final guide = tester.state<LumaGuideState>(find.byType(LumaGuide));
+    // After the mission within reach had its time (1.8).
+    await h.play(tester, LumaGuideState.lessonHold);
     expect(guide.playing, 'lesson-works');
     expect(Engine.lessonDue(h.game, h.clock.now())?.id, 'works');
     expect(_hole(tester), isNotNull);
