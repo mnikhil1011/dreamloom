@@ -40,6 +40,22 @@ class IslandPic extends StatelessWidget {
   static ImageProvider provider(String name, int decoded) =>
       ResizeImage(AssetImage(asset(name)), height: decoded);
 
+  /// The town's sprite sheet facts, once it is loaded.
+  static SpriteManifest? shapes;
+
+  /// How much of a building's picture is the building (and as much sky on
+  /// the other side): the moon shadow makes it wider on the right, which
+  /// pushed the building to the left of its card (1.8). Null: all of it.
+  static (SpriteInfo, double)? building(String name) {
+    if (!name.startsWith('venues/') && !name.startsWith('showpieces/')) {
+      return null;
+    }
+    final i = shapes?[name.split('/').last];
+    if (i == null || i.anchor.dx <= 0) return null;
+    final share = 2 * i.anchor.dx * 1.1 / i.width;
+    return share >= 1 ? null : (i, share);
+  }
+
   /// The decoded sizes of each picture shown so far.
   static final Map<String, Set<int>> _sizes = {};
 
@@ -63,9 +79,11 @@ class IslandPic extends StatelessWidget {
     final dpr = MediaQuery.devicePixelRatioOf(context);
     final decoded = decodedHeight(height, dpr);
     (_sizes[name] ??= {}).add(decoded);
+    final body = building(name);
     final image = Image.asset(
       asset(name),
       height: height,
+      width: body == null ? null : height * body.$1.width / body.$1.height,
       cacheHeight: decoded,
       fit: BoxFit.contain,
       filterQuality: FilterQuality.medium,
@@ -76,7 +94,27 @@ class IslandPic extends StatelessWidget {
       // A picture that can't be read leaves its room empty.
       errorBuilder: (_, _, _) => SizedBox(height: height),
     );
-    return silhouette ? image : PackLook.wrap(name, image);
+    final shown = body == null
+        ? image
+        : FittedBox(
+            fit: BoxFit.scaleDown,
+            // The shadow fades out where the picture is cut.
+            child: ShaderMask(
+              blendMode: BlendMode.dstIn,
+              shaderCallback: const LinearGradient(
+                stops: [0.94, 1],
+                colors: [Color(0xFFFFFFFF), Color(0x00FFFFFF)],
+              ).createShader,
+              child: ClipRect(
+                child: Align(
+                  alignment: Alignment.centerLeft,
+                  widthFactor: body.$2,
+                  child: image,
+                ),
+              ),
+            ),
+          );
+    return silhouette ? shown : PackLook.wrap(name, shown);
   }
 }
 
