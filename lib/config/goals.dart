@@ -219,7 +219,7 @@ abstract final class Goals {
     GoalDef(GoalKind.keeper, 'Hire a Well-keeper', station: StationId.well),
     GoalDef(
       GoalKind.cheer,
-      'Tap a worker to cheer them on',
+      'Tap a helper to cheer them on',
       amount: 5,
       stars: 5,
     ),

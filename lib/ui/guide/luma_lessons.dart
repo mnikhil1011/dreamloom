@@ -548,7 +548,7 @@ const lessons = <String, Lesson>{
     target: 'tab:cards',
     lines: [
       LumaLine(
-        "Helper cards are your workers' portraits. Rarity shows as a scarf colour.",
+        "Helper cards are your helpers' portraits. Rarity shows as a scarf colour.",
       ),
       LumaLine(
         'Cards boost helper skills. Collect duplicates to level them up.',
