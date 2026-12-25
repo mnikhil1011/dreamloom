@@ -117,6 +117,9 @@ class AskLumaSheet extends ConsumerWidget {
     final g = ref.watch(gameProvider.select((m) => m.game!));
     final seen = LessonRules.replayable(g, ref.read(gameProvider.notifier).now);
     final next = Engine.nextUnlock(g);
+    // The one thing to do now, in the words of the mission on top of the
+    // map (1.8): she used to name another one here.
+    final goal = GoalRules.current(g);
     return ListView(
       key: const Key('ask-luma'),
       shrinkWrap: true,
@@ -129,7 +132,11 @@ class AskLumaSheet extends ConsumerWidget {
             const SizedBox(width: 10),
             Expanded(
               child: Txt(
-                next == null
+                goal != null
+                    ? goal.done
+                          ? 'Mission done! Tap the gold card on the map.'
+                          : tr('Do this now: {0}', [tr(goal.def.text)])
+                    : next == null
                     ? 'Everything in town is open. You are a dream legend!'
                     : tr('Next up: {0}. {1}.', [next.def.title, next.text]),
                 key: const Key('ask-luma-next'),
