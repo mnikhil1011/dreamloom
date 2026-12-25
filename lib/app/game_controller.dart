@@ -798,6 +798,9 @@ class GameController extends Notifier<AppModel> {
   String _screen = 'town';
   DateTime? _stayStart;
 
+  /// When the player opened the game or came back to it.
+  DateTime? get stayStart => _stayStart;
+
   /// Milestones reached; null until the save is loaded.
   Set<String>? _funnel;
   int _funnelWait = 0;
