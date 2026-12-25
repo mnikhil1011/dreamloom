@@ -106,11 +106,12 @@ List<GuideStep> lessonSteps(
   Lesson lesson,
   GuideTargetResolver target, {
   bool allowTapThrough = true,
+  bool short = false,
 }) => [
   GuideStep(
     id: lesson.id,
     targetResolver: target,
-    lines: lesson.lines,
+    lines: short ? lesson.lines.take(1).toList() : lesson.lines,
     allowTapThrough: allowTapThrough,
     doIt: lesson.doIt,
   ),

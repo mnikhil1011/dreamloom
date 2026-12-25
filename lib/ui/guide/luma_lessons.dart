@@ -291,7 +291,7 @@ const lessons = <String, Lesson>{
     target: 'district:boulevard',
     lines: [
       LumaLine(
-        'Sleepwalk Boulevard: where the town goes for a stroll without waking up.',
+        'Sleepwalk Boulevard! The more sleepwalkers stroll by, the more you earn.',
       ),
       LumaLine(
         'Tap a sleepwalker, then their house, to guide them home for a tip.',
@@ -403,7 +403,7 @@ const lessons = <String, Lesson>{
     target: 'district:edge',
     lines: [
       LumaLine(
-        'This is Nightmare Edge. Mist creatures creep in from out there.',
+        'Nightmare Edge! Little nightmares creep in from here. Tap them away.',
       ),
       LumaLine(
         'Tap to light ward-lanterns and shoo them off, for shards and stars.',
