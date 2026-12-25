@@ -807,6 +807,22 @@ class WorldHomeState extends ConsumerState<WorldHome>
     _view?.poke(id, count: 18);
   }
 
+  /// Luma sits right where the well-keeper passes: a tap that hits [id],
+  /// Luma, but is nearer to someone at work is meant for them. While the
+  /// mission is to cheer, anyone within reach of the finger is.
+  CrewMember? _besideLuma(String id, Offset p) {
+    if (id != 'luma') return null;
+    final luma = town.scene.byId(id);
+    final who = crewAt(town.scene, home.camera, p);
+    if (luma == null || who == null) return null;
+    double away(WorldPoint at) =>
+        (home.camera.toScreen(WorldPoint(at.x, at.z, at.y + 0.45)) - p)
+            .distance;
+    final goal = GoalRules.current(ref.read(gameProvider).game!);
+    final asked = goal?.def.kind == GoalKind.cheer && !goal!.done;
+    return asked || away(who.pos) < away(luma.pos) ? who : null;
+  }
+
   void _onTap(WorldHit hit) {
     switch (hit) {
       case BadgeHit(:final sprite):
@@ -824,7 +840,9 @@ class WorldHomeState extends ConsumerState<WorldHome>
           return;
         }
         cheer(member.id);
-      case SpriteHit(:final sprite):
+      case SpriteHit(:final sprite, :final screen):
+        final who = _besideLuma(sprite.id, screen);
+        if (who != null) return cheer(who.id);
         tapSprite(sprite.id);
       case MistHit(:final zone):
         _mistInfo(zone);
@@ -1378,7 +1396,7 @@ class WorldHomeState extends ConsumerState<WorldHome>
                     near != null &&
                     town.scene.byId(near)?.fx?.ready == ReadyKind.ready;
                 final who = asks || alive
-                    ? null
+                    ? _besideLuma(near, d.localPosition)
                     : crewAt(town.scene, home.camera, d.localPosition);
                 if (who != null) return cheer(who.id);
                 near != null ? tapSprite(near) : _groundTap(d.localPosition);
