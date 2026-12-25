@@ -31,6 +31,7 @@ import '../world/world_view.dart';
 import '../../config/minigames.dart';
 import '../companions/active_companion_overlay.dart';
 import '../guide/luma_bubble.dart';
+import '../islands/island_art.dart';
 import 'ask_luma.dart';
 import 'calm.dart';
 import 'home_controller.dart';
@@ -192,6 +193,7 @@ class WorldHomeState extends ConsumerState<WorldHome>
       final g = ref.read(gameProvider).game;
       if (g != null) town.sync(g, ref.read(gameProvider.notifier).now);
       sharedBank = bank;
+      IslandPic.shapes = bank.manifest;
       setState(() => _bank = bank);
     } catch (e) {
       debugPrint('Sprite bank failed to load: $e');
