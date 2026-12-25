@@ -15,6 +15,7 @@ import 'package:dreamloom/ui/home/luma_guide.dart';
 import 'package:dreamloom/ui/home/resources.dart';
 import 'package:dreamloom/ui/home/station_cards.dart';
 import 'package:dreamloom/ui/home/town_map.dart';
+import 'package:dreamloom/ui/guide/luma_bubble.dart';
 import 'package:dreamloom/ui/home/world_home.dart';
 import 'package:dreamloom/ui/world/world_scene.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -302,6 +303,30 @@ void main() {
       expect(find.byKey(const Key('guide-finger')), findsOneWidget);
       await h.tap(tester, 'guide-bubble-open');
       expect(find.byKey(const Key('guide-bubble-close')), findsOneWidget);
+    });
+  });
+
+  group("Luma's words stay readable", () {
+    testWidgets('her close button does not lie on them', (tester) async {
+      final g = GameState.initial(appStart.millisecondsSinceEpoch)
+          .copyWith(hintsSeen: {'intro'});
+      final h = AppHarness(save: g);
+      await h.pump(tester);
+      await tester.pump(const Duration(seconds: 3));
+      await h.settle(tester);
+      final close = tester.getRect(
+        find.descendant(
+          of: find.byKey(const Key('guide-bubble-close')),
+          matching: find.byType(Container),
+        ),
+      );
+      final words = tester.getRect(find.byType(Typewriter));
+      expect(words.width, greaterThan(100));
+      expect(
+        words.right,
+        lessThanOrEqualTo(close.left),
+        reason: 'a full line would end under the cross',
+      );
     });
   });
 

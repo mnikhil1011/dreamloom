@@ -202,18 +202,23 @@ class SpeechBubble extends StatelessWidget {
     required this.child,
     this.tailLeft = true,
     this.tailUp = false,
+    this.closable = false,
   });
 
   final Widget child;
   final bool tailLeft;
   final bool tailUp;
 
+  /// Room for a close button on the top right corner, so it never lies on
+  /// the words.
+  final bool closable;
+
   @override
   Widget build(BuildContext context) {
     return CustomPaint(
       painter: _BubblePainter(tailLeft: tailLeft, tailUp: tailUp),
       child: Padding(
-        padding: const EdgeInsets.fromLTRB(16, 12, 16, 12),
+        padding: EdgeInsets.fromLTRB(16, 12, closable ? 34 : 16, 12),
         child: child,
       ),
     );
