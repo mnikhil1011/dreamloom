@@ -197,7 +197,12 @@ class KeeperTile extends ConsumerWidget {
     final available = st.keeper || StationRules.keeperAvailable(g, id);
     final buy = BuyButton(
       key: Key('keeper-${st.keeper ? 'train' : 'hire'}-${id.name}'),
-      label: st.keeper ? 'Train' : 'Hire',
+      // Training makes the well and the Post faster: say by how much.
+      label: !st.keeper
+          ? 'Hire'
+          : cost != null && (id == StationId.well || id == StationId.post)
+          ? tr('Train: x{0}', [Stations.keeperLevelBonus])
+          : 'Train',
       semanticLabel: tr('{0} the {1}', [st.keeper ? 'Train' : 'Hire', name]),
       cost: st.keeper ? cost : cost ?? 0,
       have: g.dreamlight,
@@ -216,7 +221,9 @@ class KeeperTile extends ConsumerWidget {
       accent: st.keeper ? Palette.aurora[0] : Palette.moonGold,
       lit: buy.state == BuyState.ready,
       name: name,
-      line: where,
+      // What they do; the map button in the corner shows where.
+      line: Stations.keeperWork[id] ?? where,
+      lineKey: Key('keeper-work-${id.name}'),
       tag: st.keeper ? tr('Lv {0}', [st.keeperLevel]) : null,
       corner: ShowOnMap(station: StationRef(id)),
       button: buy,
