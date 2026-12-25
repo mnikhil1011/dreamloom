@@ -99,6 +99,11 @@ class LumaGuideState extends ConsumerState<LumaGuide> {
     if (g.tutorialStep < GameState.tutorialDone) {
       if (_away(m)) return _play('', _none);
       final step = g.tutorialStep;
+      // Her first words wait for the town: the finger used to point at the
+      // well through "Luma is lighting the lamps" (QA on 1.7.1 and 1.8).
+      if (_tag.isEmpty && (home.worldHomeKey.currentState?.arriving ?? false)) {
+        return;
+      }
       if (!_tag.startsWith('tut-$step')) {
         _again = 0;
         _play(_tutTag(g, step), _tutorialSteps(g, step, again: false));

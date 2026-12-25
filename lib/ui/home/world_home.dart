@@ -879,6 +879,27 @@ class WorldHomeState extends ConsumerState<WorldHome>
     return asked || away(who.pos) < away(luma.pos) ? who : null;
   }
 
+  /// Widget tests with pictures that never come: nobody waits for them.
+  static bool debugArrived = false;
+
+  /// Luma waits this long for the pictures at most: one that hangs must
+  /// not keep the tutorial from starting.
+  static const arriveLimit = Duration(seconds: 20);
+
+  bool _arrived = false;
+  DateTime? _arrivingSince;
+
+  /// The town's first pictures are still on their way (its loading card is
+  /// up). Once they are here it never says so again.
+  bool get arriving {
+    if (_arrived || debugArrived || _loadFailed) return false;
+    final now = ref.read(gameProvider.notifier).now;
+    final since = _arrivingSince ??= now;
+    final share = _bank?.share(town.scene.spriteNames) ?? 0;
+    _arrived = share >= 1 || now.difference(since).abs() >= arriveLimit;
+    return !_arrived;
+  }
+
   void _onTap(WorldHit hit) {
     switch (hit) {
       case BadgeHit(:final sprite):

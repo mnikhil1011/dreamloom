@@ -1,6 +1,9 @@
 import 'dart:async';
 import 'dart:typed_data';
 
+import 'package:dreamloom/app/game_controller.dart';
+import 'package:dreamloom/game/model/game_state.dart';
+import 'package:dreamloom/ui/home/luma_guide.dart';
 import 'package:dreamloom/ui/home/world_home.dart';
 import 'package:dreamloom/ui/widgets/common.dart';
 import 'package:dreamloom/ui/world/sprite_bank.dart';
@@ -42,6 +45,52 @@ void main() {
     );
     await tester.pump();
     expect(find.byKey(const Key('town-loading')), findsNothing);
+  });
+
+  group('Luma points at the well, not at the loading card', () {
+    GameState first() =>
+        GameState.initial(appStart.millisecondsSinceEpoch)
+            .copyWith(hintsSeen: {GameController.introHint});
+    LumaGuideState guide(WidgetTester tester) =>
+        tester.state<LumaGuideState>(find.byType(LumaGuide));
+
+    testWidgets('she starts once the pictures are here', (tester) async {
+      final gate = Completer<void>();
+      final h = AppHarness(
+        save: first(),
+        asIs: true,
+        sprites: () => SpriteBank(
+          manifest: loadManifest(),
+          loader: (asset) async {
+            await gate.future;
+            return Uint8List(0); // cannot be decoded: it still counts as in
+          },
+        ),
+      );
+      await h.pump(tester);
+      await h.play(tester, const Duration(seconds: 2));
+      expect(h.game.tutorialStep, 0);
+      expect(find.byKey(const Key('town-loading')), findsOneWidget);
+      expect(guide(tester).playing, isEmpty);
+      gate.complete();
+      for (var i = 0; i < 40 && guide(tester).playing.isEmpty; i++) {
+        await tester.runAsync(
+          () => Future<void>.delayed(const Duration(milliseconds: 20)),
+        );
+        await h.play(tester, const Duration(milliseconds: 500));
+      }
+      expect(find.byKey(const Key('town-loading')), findsNothing);
+      expect(guide(tester).playing, 'tut-0');
+    });
+
+    testWidgets('pictures that hang do not stop her', (tester) async {
+      final h = AppHarness(save: first(), asIs: true, sprites: slowSpriteBank);
+      await h.pump(tester);
+      await h.play(tester, const Duration(seconds: 5));
+      expect(guide(tester).playing, isEmpty);
+      await h.play(tester, WorldHomeState.arriveLimit);
+      expect(guide(tester).playing, 'tut-0');
+    });
   });
 
   testWidgets('no "+1/s" before anything earns by itself', (tester) async {
