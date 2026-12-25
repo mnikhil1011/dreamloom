@@ -48,6 +48,7 @@ void main() {
               StationId.well,
               g.well.copyWith(keeper: true, keeperLevel: 1),
             ),
+        asIs: true,
       );
       await h.pump(tester, width: width, textScale: scale);
       await h.openTab(tester, 'Helpers');
