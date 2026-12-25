@@ -165,7 +165,8 @@ class SimpleCard extends ConsumerWidget {
                   children: [
                     Txt(name, style: baloo(16, weight: 800)),
                     Txt(
-                      'Works without your taps',
+                      Stations.keeperWork[station] ?? 'Works without your taps',
+                      key: const Key('card-work'),
                       style: baloo(14, color: Palette.textDim),
                     ),
                   ],
