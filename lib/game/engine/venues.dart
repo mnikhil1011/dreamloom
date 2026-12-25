@@ -413,6 +413,9 @@ abstract final class GoalRules {
     };
   }
 
+  /// With this little left to wait for the mission, the hand rests.
+  static const double nearSeconds = 15;
+
   /// The one thing worth buying now, as its map sprite; none while it is
   /// better to save up. The mission first, then whatever holds the flow
   /// up, if that hardly delays the mission.
@@ -421,7 +424,12 @@ abstract final class GoalRules {
     final want = cost(s);
     if (want != null && s.dreamlight >= want) return place(s);
     if (!Pipeline.postOpen(s)) return null;
-    final slow = Engine.stationRates(s, now).bottleneck;
+    final rates = Engine.stationRates(s, now);
+    // Nearly there: spending now would only send the mission's bar back.
+    if (want != null && want - s.dreamlight <= rates.income * nearSeconds) {
+      return null;
+    }
+    final slow = rates.bottleneck;
     var at = slow.name;
     double? price;
     if (slow == StationId.looms) {
