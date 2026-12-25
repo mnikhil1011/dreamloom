@@ -516,6 +516,7 @@ class TownScene {
     final learning = g.tutorialStep < GameState.tutorialDone;
     scene.crewTaps = !learning;
     _pointAt = const {};
+    scene.handOn = null;
     _pointOut(g, now, wants);
     _apply(wants);
     _applyWalkers(walkers);
@@ -691,14 +692,33 @@ class TownScene {
   static int _bestShow(VenueDef d, int level) =>
       d.shows.lastIndexWhere((s) => level >= s.level).clamp(0, 99);
 
-  /// One building stands out: what is worth buying now, or where the
-  /// mission is (1.8).
+  /// One thing stands out: what the mission wants a tap on (1.8), else
+  /// what is worth buying now. Never both: the hand used to sit on an
+  /// upgrade while the mission said "Tap a worker".
   void _pointOut(GameState g, DateTime now, List<_Want> wants) {
-    final best = GoalRules.bestBuy(g, now);
     final goal = GoalRules.current(g);
-    final place = goal == null || goal.done || !GoalRules.canAct(g)
+    final kind = goal == null || goal.done ? null : goal.def.kind;
+    final place = kind == null || !GoalRules.canAct(g)
         ? null
         : GoalRules.place(g);
+    var tapNow = false;
+    if (kind == GoalKind.cheer) {
+      const who = {'helper_0', 'keeper_well', 'keeper_post'};
+      tapNow = _crew.any((c) => who.contains(c.id));
+      if (tapNow) _pointAt = who;
+    } else if (kind == GoalKind.drops) {
+      scene.handOn = wants
+          .where((w) => w.id.startsWith('drop_'))
+          .firstOrNull
+          ?.id;
+      tapNow = scene.handOn != null;
+    } else if (kind == GoalKind.shows || kind == GoalKind.treat) {
+      tapNow = wants.any(
+        (w) =>
+            w.id == place && (w.fx?.ready ?? ReadyKind.none) != ReadyKind.none,
+      );
+    }
+    final best = tapNow ? null : GoalRules.bestBuy(g, now);
     for (final w in wants) {
       final fx = w.fx;
       if (fx == null) continue;
@@ -708,12 +728,8 @@ class TownScene {
           ..best = true
           ..gain = _gain(g, now, w.id, goal);
       } else if (w.id == place && fx.ready != ReadyKind.none) {
-        fx.point = goal!.def.kind != GoalKind.cheer;
+        fx.point = kind != GoalKind.cheer;
       }
-    }
-    // The mission to cheer: a hand over someone at work.
-    if (goal?.def.kind == GoalKind.cheer && !goal!.done && best == null) {
-      _pointAt = const {'helper_0', 'keeper_well', 'keeper_post'};
     }
   }
 

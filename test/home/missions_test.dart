@@ -4,7 +4,8 @@ import 'package:dreamloom/config/goals.dart';
 import 'package:dreamloom/ui/home/town_map.dart';
 import 'package:dreamloom/app/game_controller.dart';
 import 'package:dreamloom/config/venues.dart';
-import 'package:dreamloom/game/engine/venues.dart';
+import 'package:dreamloom/config/stations.dart';
+import 'package:dreamloom/game/engine/engine.dart';
 import 'package:dreamloom/game/model/game_state.dart';
 import 'package:dreamloom/game/model/venues_state.dart';
 import 'package:dreamloom/ui/home/goal_card.dart';
@@ -240,5 +241,53 @@ void main() {
     await h.settle(tester);
     expect(find.byKey(const Key('station-panel')), findsOneWidget);
     expect(h.game.venues.cheers, 1);
+  });
+
+  testWidgets('the hand is where the mission wants a tap', (tester) async {
+    // Rich enough that there is always something to buy as well.
+    final g = beginner(light: 104, goal: 3);
+    final h = AppHarness(
+      save: g
+          .copyWith(
+            looms: [
+              g.looms[0].copyWith(level: 5, hasHelper: true),
+              ...g.looms.skip(1),
+            ],
+            unlocked: {...g.unlocked, 'post'},
+          )
+          .withStation(StationId.well, g.well.copyWith(level: 3, keeper: true)),
+      asIs: true,
+    );
+    await h.pump(tester, width: 411, height: 860);
+    void at(int goal) => h.container
+        .read(gameProvider.notifier)
+        .debugSetGame(
+          h.game.copyWith(venues: h.game.venues.copyWith(goal: goal)),
+        );
+    Set<String> hands() {
+      final scene = h.world.town.scene;
+      return {
+        for (final c in scene.crew)
+          if (c.point) c.id,
+        for (final s in scene.sprites)
+          if ((s.fx?.best ?? false) || (s.fx?.point ?? false)) s.id,
+        ?scene.handOn,
+      };
+    }
+
+    await h.play(tester, const Duration(seconds: 1));
+    expect(GoalRules.bestBuy(h.game, h.clock.now()), isNotNull);
+    expect(hands(), hasLength(1));
+    expect(hands().single, anyOf('helper_0', 'keeper_well'));
+
+    at(Goals.chain.indexWhere((d) => d.kind == GoalKind.drops));
+    await h.play(tester, const Duration(seconds: 1));
+    expect(hands().single, startsWith('drop_'));
+
+    // A buying mission: the arrow and its hand, as before.
+    at(1);
+    await h.play(tester, const Duration(seconds: 1));
+    expect(hands(), hasLength(1));
+    expect(h.world.town.scene.handOn, isNull);
   });
 }
