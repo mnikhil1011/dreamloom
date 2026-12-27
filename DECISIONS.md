@@ -997,3 +997,4 @@ Nikhil's wish: a zero-brain game, always something to do, with missions, places 
 - **Moon Tree and town rank** moved from Build to Upgrades, under "Whole town".
 - **Pacing**: the puppets' twenty-second show made the first evening quicker, so the tables were calibrated again. The first ten levels are set by hand: the calibrator plays by the minute and made the start too dear for someone who only follows the hand.
 - **The new places are drawn in Blender** (`tool/blender/town.py`, `icons.py`, exported by `sprites.py`) in the Paper lanterns look. The old ones follow in round 4.
+- **A request that sits unfinished for 20 minutes gets easier by itself.** Without Give up, a late "reach level N" could hold the only slot for over an hour. After 20 minutes it turns, quietly, into two minutes of dreams from the best loom: same person, same present, nothing lost. A level that can be bought right now is left alone, and dreams already spun still count.
