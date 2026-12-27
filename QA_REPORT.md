@@ -226,6 +226,22 @@ Reviewed `MinigameRules` (build and upgrade, plays and recharge, clock moved bac
 - **Not tested:** a real phone, frame rate, sound, the Dunes and the Stargarden on a device.
 - **Small, not fixed:** while filling the sail on the first ride, quick taps carry on into the Sleepsea and can open the reef page.
 
+### 1.9 round 1 (27 Dec, town-1.9 @ 5c6c71b)
+
+Played as a new player from the first tap through the first evening and the
+next morning (screen by screen in a scripted player with the real pictures),
+and as a 1.8 save opened in 1.9. Read the whole change. Findings: rows 128 to
+133. The full test suite is green on the build and with the five fixes merged.
+
+Works as planned: the story after the first dream, one pop-up at a time, Go on
+missions and requests, a request that starts by itself and pays out, at most
+three arrows, taps that hurry a building, the dream mote (x3 for 30 s), the 3x
+rush for an ad, the free 2x hour after 20 minutes, the night jar, limited
+plays, old saves with a request under way.
+
+Not checked: the APK on the emulator was only started by CI (Android 24 and
+37), not played. Sound in silent mode, smoothness and real ads need a phone.
+
 ### Test coverage added
 - #6: randomized engine invariants (5 seeds × 3,000 random actions incl.
   clock jumps both ways; state sanity and exact save round trips).
@@ -273,3 +289,9 @@ The Test APK check at 5021965 failed on Android 14: the app died two seconds aft
 | 125 | Medium | 1.8: Dream Street | The Tea House goes on selling "taps earn +10%" after level 10, where its bonus is full, for six times the light each time. The Pier, the Mender (24) and the Bakery (19) too. | PR #110 |
 | 126 | Low | 1.8: Bandstand | Its button says "+3% more", a level gives 2 %. | PR #110 |
 | 127 | - | 1.8: Dream Diary | Reviewed: one page per day, never on the first day, a missed day loses nothing; its page fits 360 dp and scrolls at 320 dp with 1.5x text. | OK |
+| 128 | Medium | 1.9 round 1: small games | After the update from 1.8, Bottle the Nightmare (it was unlimited) starts with 0 or 1 of its 4 plays. | PR #111 |
+| 129 | Medium | 1.9 round 1: ads | After the last ad of a sitting (8), "Collect x2" still shows and pays x1; two shop tiles still say "Watch ad" and do nothing. | PR #112 |
+| 130 | Low | 1.9 round 1: words | The guide, Library and Moon Tree still explain the clock on requests, helper skills, the big arrow and "commissions". | PR #113 |
+| 131 | Medium | 1.9 round 1: first minutes | The mission "Hire a Well-keeper" and a hand with "Hire!" come before the Well-keeper can be hired: the card has no Hire button until 180 light was earned. The Postmaster (350) too. | PR #114 |
+| 132 | Medium | 1.9 round 1: missions | One of the five little stars floats behind the Dream Theater. "Catch the little stars" points at it, and the tap opens the shows. | PR #115 |
+| 133 | - | 1.9 round 1: requests | No Give up and no clock: a "reach level N" request late in a night can hold the only slot for over an hour (80 min in the simulator for +3 levels). | Note for the builder |
