@@ -433,6 +433,7 @@ class GameController extends Notifier<AppModel> {
     if (_disposed) return;
 
     _clearNudges();
+    unawaited(_followNudge());
     _purchases = _s.billing.events.listen(_onPurchase);
     unawaited(_startMusic());
     unawaited(_startServices());
@@ -653,6 +654,7 @@ class GameController extends Notifier<AppModel> {
                   n.title,
                   n.body,
                   until: n.until?.subtract(skip),
+                  place: n.place,
                 ),
       ]),
     );
@@ -670,6 +672,7 @@ class GameController extends Notifier<AppModel> {
     _stayStart ??= now;
     _clearNudges();
     _returnFromAway(now);
+    unawaited(_followNudge());
     _refreshMissionsQuietly(now);
     _lastTick = now;
     _startTicker();
@@ -743,8 +746,22 @@ class GameController extends Notifier<AppModel> {
         notifyStorage: true,
         notifyTries: true,
         notifyEvents: true,
+        notifyTown: true,
+        notifyIslands: true,
       ),
     );
+  }
+
+  /// A tap on a notification leads to the place it spoke of.
+  Future<void> _followNudge() async {
+    final place = await _s.nudges.opened();
+    if (place == null || _disposed || !state.loaded) return;
+    unawaited(_s.analytics.logEvent('nudge_open', {'place': place}));
+    final id = IslandId.values.asNameMap()[place];
+    if (id == null && place != Nudge.town) return;
+    // First visits have their own ride.
+    if (id != null && !game.islands.visited.contains(id)) return;
+    if (id != game.islands.place) travel(id);
   }
 
   /// Changes the notification switches. Turning one on asks Android first;
@@ -756,6 +773,8 @@ class GameController extends Notifier<AppModel> {
         (next.notifyStorage && !had.notifyStorage) ||
         (next.notifyTries && !had.notifyTries) ||
         (next.notifyEvents && !had.notifyEvents) ||
+        (next.notifyTown && !had.notifyTown) ||
+        (next.notifyIslands && !had.notifyIslands) ||
         (next.notifyFriends && !had.notifyFriends);
     if (turnsOn && !await _s.nudges.requestPermission()) {
       if (!_disposed) _say(Messages.nudgesBlocked);
@@ -1102,6 +1121,9 @@ class GameController extends Notifier<AppModel> {
       state = state.copyWith(askNudges: true);
     }
   }
+
+  @visibleForTesting
+  void debugAskNudges() => _askNudges();
 
   /// Finishes the work at [id] now, for gems (free in its last minute).
   bool finishBuild(String id) {

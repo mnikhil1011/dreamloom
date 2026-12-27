@@ -36,6 +36,7 @@ class NudgeBridge(private val activity: Activity, messenger: BinaryMessenger) {
                         schedule(call.arguments as? List<*> ?: emptyList<Any>())
                         result.success(null)
                     }
+                    "opened" -> result.success(opened())
                     else -> raw.notImplemented()
                 }
             } catch (e: Exception) {
@@ -43,6 +44,18 @@ class NudgeBridge(private val activity: Activity, messenger: BinaryMessenger) {
                 result.error("failed", e.message)
             }
         }
+    }
+
+    /**
+     * Where the notification that opened the game leads. Told once; an
+     * old one brought back from the recent apps doesn't count.
+     */
+    private fun opened(): String? {
+        val intent = activity.intent ?: return null
+        val place = intent.getStringExtra(PLACE) ?: return null
+        intent.removeExtra(PLACE)
+        val old = intent.flags and Intent.FLAG_ACTIVITY_LAUNCHED_FROM_HISTORY != 0
+        return if (old) null else place
     }
 
     private fun manager(): NotificationManager =
@@ -99,6 +112,7 @@ class NudgeBridge(private val activity: Activity, messenger: BinaryMessenger) {
                 .putExtra("id", id)
                 .putExtra("title", nudge["title"] as? String ?: "")
                 .putExtra("body", nudge["body"] as? String ?: "")
+                .putExtra(PLACE, nudge["place"] as? String)
                 .putExtra("until", (nudge["until"] as? Number)?.toLong() ?: Long.MAX_VALUE)
             pending(id, intent, PendingIntent.FLAG_UPDATE_CURRENT)?.let {
                 alarms.set(AlarmManager.RTC, at, it)
@@ -109,7 +123,8 @@ class NudgeBridge(private val activity: Activity, messenger: BinaryMessenger) {
     companion object {
         private const val TAG = "DreamloomNudges"
         private const val REQUEST = 4107
-        private const val KINDS = 4
+        private const val KINDS = 7
+        const val PLACE = "place"
     }
 }
 
@@ -173,6 +188,7 @@ class NudgeReceiver : BroadcastReceiver() {
             context,
             100 + id,
             Intent(context, MainActivity::class.java)
+                .putExtra(NudgeBridge.PLACE, intent.getStringExtra(NudgeBridge.PLACE))
                 .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_SINGLE_TOP),
             PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE,
         )

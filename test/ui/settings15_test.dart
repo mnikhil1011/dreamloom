@@ -26,6 +26,8 @@ void main() {
       notifyTries: true,
       notifyEvents: true,
       notifyFriends: true,
+      notifyTown: true,
+      notifyIslands: true,
     );
     final g = GameState.fromJson(quietGame().copyWith(settings: st).toJson());
     expect(g.settings.toJson(), st.toJson());

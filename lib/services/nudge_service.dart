@@ -15,6 +15,10 @@ abstract interface class NudgeService {
 
   /// Replaces everything scheduled with [nudges].
   Future<void> schedule(List<Nudge> nudges);
+
+  /// Where the notification that opened the game leads ([Nudge.place]);
+  /// told once, null when the player came by themselves.
+  Future<String?> opened();
 }
 
 class NoNudges implements NudgeService {
@@ -28,6 +32,9 @@ class NoNudges implements NudgeService {
 
   @override
   Future<void> schedule(List<Nudge> nudges) async {}
+
+  @override
+  Future<String?> opened() async => null;
 }
 
 class FakeNudges implements NudgeService {
@@ -46,6 +53,16 @@ class FakeNudges implements NudgeService {
 
   @override
   Future<void> schedule(List<Nudge> nudges) async => scheduled = nudges;
+
+  /// The next answer of [opened].
+  String? tapped;
+
+  @override
+  Future<String?> opened() async {
+    final t = tapped;
+    tapped = null;
+    return t;
+  }
 }
 
 /// Android, through NudgeBridge.kt. A phone that refuses anything here
@@ -81,10 +98,21 @@ class AndroidNudges implements NudgeService {
             'title': tr(n.title),
             'body': tr(n.body),
             'until': ?n.until?.millisecondsSinceEpoch,
+            'place': ?n.place,
           },
       ]);
     } catch (e) {
       debugPrint('Notifications: $e');
+    }
+  }
+
+  @override
+  Future<String?> opened() async {
+    try {
+      return await _channel.invokeMethod<String>('opened');
+    } catch (e) {
+      debugPrint('Notifications: $e');
+      return null;
     }
   }
 }

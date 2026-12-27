@@ -177,6 +177,8 @@ class Settings {
     this.notifyTries = false,
     this.notifyEvents = false,
     this.notifyFriends = false,
+    this.notifyTown = false,
+    this.notifyIslands = false,
   });
 
   final bool sound;
@@ -220,7 +222,16 @@ class Settings {
   /// Friend requests and gifts, sent by the server (1.7).
   final bool notifyFriends;
 
-  bool get anyNotifications => notifyStorage || notifyTries || notifyEvents;
+  /// Finished buildings, and news from the islands and their folk (1.9).
+  final bool notifyTown;
+  final bool notifyIslands;
+
+  bool get anyNotifications =>
+      notifyStorage ||
+      notifyTries ||
+      notifyEvents ||
+      notifyTown ||
+      notifyIslands;
 
   Settings copyWith({
     bool? sound,
@@ -241,6 +252,8 @@ class Settings {
     bool? notifyTries,
     bool? notifyEvents,
     bool? notifyFriends,
+    bool? notifyTown,
+    bool? notifyIslands,
   }) => Settings(
     sound: sound ?? this.sound,
     music: music ?? this.music,
@@ -260,6 +273,8 @@ class Settings {
     notifyTries: notifyTries ?? this.notifyTries,
     notifyEvents: notifyEvents ?? this.notifyEvents,
     notifyFriends: notifyFriends ?? this.notifyFriends,
+    notifyTown: notifyTown ?? this.notifyTown,
+    notifyIslands: notifyIslands ?? this.notifyIslands,
   );
 
   Map<String, Object?> toJson() => {
@@ -281,6 +296,8 @@ class Settings {
     'notifyTries': notifyTries,
     'notifyEvents': notifyEvents,
     'notifyFriends': notifyFriends,
+    'notifyTown': notifyTown,
+    'notifyIslands': notifyIslands,
   };
 
   static double _volume(Object? v) =>
@@ -314,6 +331,8 @@ class Settings {
     notifyTries: _b(json['notifyTries']),
     notifyEvents: _b(json['notifyEvents']),
     notifyFriends: _b(json['notifyFriends']),
+    notifyTown: _b(json['notifyTown']),
+    notifyIslands: _b(json['notifyIslands']),
   );
 
   /// Everything but the chips, for comparing.
@@ -335,6 +354,8 @@ class Settings {
     notifyTries,
     notifyEvents,
     notifyFriends,
+    notifyTown,
+    notifyIslands,
   ];
 
   @override

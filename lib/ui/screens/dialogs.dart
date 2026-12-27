@@ -7,6 +7,7 @@ import '../../app/game_controller.dart';
 import '../../app/theme.dart';
 import '../../config/balance.dart';
 import '../../game/engine/engine.dart';
+import '../guide/luma_bubble.dart';
 import '../islands/island_art.dart';
 import '../widgets/common.dart';
 import '../widgets/fly.dart';
@@ -295,8 +296,8 @@ class _WaitingChestState extends State<_WaitingChest>
   );
 }
 
-/// Once, after the first Welcome back: offers notifications. Android's own
-/// prompt comes only after a yes.
+/// Once, when something first takes its time: offers notifications, with
+/// one to look at. Android's own prompt comes only after a yes.
 class NudgeDialog extends ConsumerWidget {
   const NudgeDialog({super.key});
 
@@ -308,11 +309,23 @@ class NudgeDialog extends ConsumerWidget {
       title: 'Want a nudge?',
       onClose: () => c.answerNudges(yes: false),
       centreActions: true,
-      content: Txt(
-        'Luma can tell you when the night jar is full, a game is ready again or an event starts. '
-        'At most 2 a day and never at night. You can change it in Settings.',
-        textAlign: TextAlign.center,
-        style: baloo(15),
+      content: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          const _SampleNudge(),
+          const SizedBox(height: 12),
+          Txt(
+            'We’ll tell you when a building is done or a friend needs you.',
+            textAlign: TextAlign.center,
+            style: baloo(16, weight: 700),
+          ),
+          const SizedBox(height: 4),
+          Txt(
+            'At most 2 a day, never at night. You can change it in Settings.',
+            textAlign: TextAlign.center,
+            style: baloo(14, color: Palette.textDim),
+          ),
+        ],
       ),
       actions: [
         TextButton(
@@ -328,6 +341,51 @@ class NudgeDialog extends ConsumerWidget {
       ],
     );
   }
+}
+
+/// What one looks like on the phone.
+class _SampleNudge extends StatelessWidget {
+  const _SampleNudge();
+
+  @override
+  Widget build(BuildContext context) => Container(
+    padding: const EdgeInsets.fromLTRB(10, 8, 14, 8),
+    decoration: BoxDecoration(
+      color: const Color(0xFFF7F1FF),
+      borderRadius: BorderRadius.circular(20),
+    ),
+    child: Row(
+      children: [
+        const LumaPortrait(size: 46),
+        const SizedBox(width: 10),
+        Expanded(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Txt(
+                'Luma',
+                style: baloo(
+                  15,
+                  weight: 800,
+                  height: 1.2,
+                  color: const Color(0xFF35276E),
+                ),
+              ),
+              Txt(
+                'The builders are done. Come and see!',
+                style: baloo(
+                  14,
+                  weight: 600,
+                  height: 1.2,
+                  color: const Color(0xFF5A4C8E),
+                ),
+              ),
+            ],
+          ),
+        ),
+      ],
+    ),
+  );
 }
 
 /// Delete save needs the word DELETE typed in.
