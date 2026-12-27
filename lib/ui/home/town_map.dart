@@ -345,7 +345,7 @@ abstract final class TownMap {
     StationId.looms: 540,
     StationId.post: 580,
   };
-  static const double tierGrowth = 0.12;
+  static const double tierGrowth = 0.07;
 
   /// The look of flow station [id] at [level]: `<base>_t<tier>` when the
   /// art is in [manifest] (Village only; other towns keep their own
