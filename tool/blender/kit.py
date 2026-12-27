@@ -136,3 +136,9 @@ def render(path,res=1100,samples=96,scale=5.0,mid=1.05):
     o.location=t+d*20; o.rotation_euler=(-d).to_track_quat('-Z','Y').to_euler(); sc.camera=o
     light('SUN',(-6,-5,8),3.0,0xFFD9A8,6,target=(0,0,0)); light('AREA',(5,6,5),380,0xB79CFF,4,target=(0,0,1)); light('AREA',(5,-7,3),110,0xE58FA8,5,target=(0,0,1))
     sc.render.filepath=path; bpy.ops.render.render(write_still=True)
+def tint(col,em=.35,emc=None):
+    "a panel that takes the building's own colour in the game"
+    m=M(col,.76,em,emc or col); m['tint']=1; return m
+def turn(loc,sc=1,az=26):
+    "what the game spins: made in x,z, facing the viewer"
+    o=empty(loc,(-30,0,az),sc=sc); o.name='TURN'; return o
