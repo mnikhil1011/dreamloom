@@ -11,6 +11,7 @@ import 'package:dreamloom/game/engine/economy.dart';
 import 'package:dreamloom/game/engine/engine.dart';
 import 'package:dreamloom/game/model/game_state.dart';
 import 'package:dreamloom/game/model/landmark_state.dart';
+import 'package:dreamloom/services/save_service.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 final t0 = DateTime.utc(2027, 1, 10, 20);
@@ -297,6 +298,21 @@ void main() {
     );
     expect(c.target, lessThan(could * 60 * Commissions.produceRateFactor));
     expect(c.target, greaterThan(0));
+  });
+
+  test('a town with a landmark loads as it was saved', () {
+    for (final d in Landmarks.all) {
+      final whole = decodeSave(encodeSave(finished(d.level)));
+      final g = merged(whole, d);
+      final back = decodeSave(encodeSave(g));
+      // The first loom's empty plot is no damaged save: nothing is put on it.
+      expect(
+        [for (final l in back.looms) l.level],
+        [for (final l in g.looms) l.level],
+        reason: d.id,
+      );
+      expect(encodeSave(back), encodeSave(g), reason: d.id);
+    }
   });
 }
 
