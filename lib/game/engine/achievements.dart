@@ -230,9 +230,7 @@ abstract final class AchievementRules {
       AchievementKind.shardsEarned => tr('Earn {0} dream shards', [n]),
       AchievementKind.skillNodes => tr('Grow {0} Moon Tree branches', [n]),
       AchievementKind.missionsDone => tr('Complete {0} daily missions', [n]),
-      AchievementKind.commissionsDone => tr('Finish {0} dream commissions', [
-        n,
-      ]),
+      AchievementKind.commissionsDone => tr('Finish {0} dream requests', [n]),
       AchievementKind.cardLevels => tr(
         'Reach {0} helper card levels in total',
         [n],

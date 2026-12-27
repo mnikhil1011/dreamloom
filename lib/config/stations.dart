@@ -962,7 +962,7 @@ abstract final class Research {
     ResearchDef(
       id: 'res_drills',
       name: 'Helper drills',
-      description: 'Helper skills last 50% longer',
+      description: 'Rushes last 50% longer',
       perk: Perk(PerkEffect.skillDurationMult, 1.5),
       minutes: 45,
       level: 22,
@@ -1016,7 +1016,7 @@ abstract final class Research {
     ResearchDef(
       id: 'res_express',
       name: 'Express whistles',
-      description: 'Helper skills recharge 25% faster',
+      description: 'Rushes are back 25% sooner',
       perk: Perk(PerkEffect.skillCooldownMult, 0.75),
       minutes: 480,
       level: 46,
