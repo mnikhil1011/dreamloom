@@ -41,9 +41,22 @@ abstract final class VenueRules {
   static int opens(VenueDef d) =>
       Goals.chapters.indexWhere((c) => c.venue == d.id);
 
+  /// The level from which another one would change nothing: never sold.
+  static int topLevel(VenueDef d) => switch (d.kind) {
+    VenueKind.treat =>
+      1 +
+          ((Venues.hurryMaxSeconds - Venues.hurrySeconds) /
+                  Venues.hurryPerLevel)
+              .ceil(),
+    VenueKind.tea => ((Venues.teaMax - 1) / Venues.teaBonus).ceil(),
+    VenueKind.stars || VenueKind.shards =>
+      1 + (math.log(Venues.quickest) / math.log(Venues.quicker)).ceil(),
+    _ => VenueState.maxLevel,
+  };
+
   static double? cost(GameState s, VenueDef d) {
     final level = s.venues.venue(d.id).level;
-    return level >= VenueState.maxLevel
+    return level >= topLevel(d)
         ? null
         : clampValue(d.cost * math.pow(d.growth, level));
   }

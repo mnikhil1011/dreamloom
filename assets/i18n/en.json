@@ -3008,7 +3008,7 @@
   "Upgrade: shows pay +5%": "Upgrade: shows pay +5%",
   "Upgrade: stars bite sooner": "Upgrade: stars bite sooner",
   "Upgrade: taps earn +10%": "Upgrade: taps earn +10%",
-  "Upgrade: town makes +3% more": "Upgrade: town makes +3% more",
+  "Upgrade: town makes +{0}% more": "Upgrade: town makes +{0}% more",
   "Upgrade: wishes pay +5%": "Upgrade: wishes pay +5%",
   "Upgrades": "Upgrades",
   "Upgrades and new looks": "Upgrades and new looks",

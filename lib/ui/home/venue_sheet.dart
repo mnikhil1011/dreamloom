@@ -78,12 +78,17 @@ class VenueSheet extends ConsumerWidget {
             key: const Key('venue-buy'),
             minWidth: 200,
             maxWidth: 280,
-            label: built
+            // Full: only the tick and "Max", no promise.
+            label: built && VenueRules.cost(g, venue) == null
+                ? ''
+                : built
                 ? switch (venue.kind) {
                     VenueKind.show => 'Upgrade: shows pay +5%',
                     VenueKind.wish => 'Upgrade: wishes pay +5%',
                     VenueKind.treat => 'Upgrade: buns last longer',
-                    VenueKind.music => 'Upgrade: town makes +3% more',
+                    VenueKind.music => tr('Upgrade: town makes +{0}% more', [
+                      (Venues.musicBonus * 100).round(),
+                    ]),
                     VenueKind.away => 'Upgrade: more while away',
                     VenueKind.tea => 'Upgrade: taps earn +10%',
                     VenueKind.guests => 'Upgrade: gifts pay +5%',
