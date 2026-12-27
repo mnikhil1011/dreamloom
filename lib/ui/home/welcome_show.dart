@@ -316,7 +316,7 @@ class _WelcomeBackCardState extends ConsumerState<WelcomeBackCard> {
     final made = _made(g, c.now);
     final folds = made.length > WelcomeBackCard.fewLines;
     final away = Duration(seconds: report.awaySeconds.round());
-    final capped = report.creditedSeconds < report.awaySeconds;
+    final capped = report.awaySeconds >= Economy.offlineCapSeconds(g);
     return Container(
       key: const Key('welcome-back'),
       decoration: BoxDecoration(
@@ -410,19 +410,28 @@ class _WelcomeBackCardState extends ConsumerState<WelcomeBackCard> {
                           ],
                         ),
                         const SizedBox(height: 4),
-                        Txt(
-                          capped
-                              ? tr('The night jar holds {0} hours.', [
-                                  Balance.offlineHours.round(),
-                                ])
-                              : tr(
-                                  'Made in {0} away. Playing earns much more!',
-                                  [formatDuration(away)],
-                                ),
-                          key: const Key('welcome-cap-text'),
-                          textAlign: TextAlign.center,
-                          style: baloo(14, color: Palette.textDim),
-                        ),
+                        if (capped)
+                          // One line at any text size: a second one would
+                          // hide behind the buttons on a small phone.
+                          FittedBox(
+                            fit: BoxFit.scaleDown,
+                            child: Txt(
+                              tr('The night jar holds {0} hours.', [
+                                Balance.offlineHours.round(),
+                              ]),
+                              key: const Key('welcome-cap-text'),
+                              style: baloo(14, color: Palette.textDim),
+                            ),
+                          )
+                        else
+                          Txt(
+                            tr('Made in {0} away. Playing earns much more!', [
+                              formatDuration(away),
+                            ]),
+                            key: const Key('welcome-cap-text'),
+                            textAlign: TextAlign.center,
+                            style: baloo(14, color: Palette.textDim),
+                          ),
                         const SizedBox(height: 8),
                         if (folds)
                           TextButton.icon(
