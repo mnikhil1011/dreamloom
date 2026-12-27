@@ -43,13 +43,11 @@ class IslandPic extends StatelessWidget {
   /// The town's sprite sheet facts, once it is loaded.
   static SpriteManifest? shapes;
 
-  /// How much of a building's picture is the building (and as much sky on
-  /// the other side): the moon shadow makes it wider on the right, which
-  /// pushed the building to the left of its card (1.8). Null: all of it.
-  static (SpriteInfo, double)? building(String name) {
-    if (!name.startsWith('venues/') && !name.startsWith('showpieces/')) {
-      return null;
-    }
+  /// How much of a town picture is the building or person itself, with as
+  /// much sky on both sides: the moon shadow makes it wider on the right,
+  /// which pushed them to the left of their card (1.8). Null: all of it.
+  static (SpriteInfo, double)? townPic(String name) {
+    if (!name.contains('/')) return null;
     final i = shapes?[name.split('/').last];
     if (i == null || i.anchor.dx <= 0) return null;
     final share = 2 * i.anchor.dx * 1.1 / i.width;
@@ -79,7 +77,7 @@ class IslandPic extends StatelessWidget {
     final dpr = MediaQuery.devicePixelRatioOf(context);
     final decoded = decodedHeight(height, dpr);
     (_sizes[name] ??= {}).add(decoded);
-    final body = building(name);
+    final body = townPic(name);
     final image = Image.asset(
       asset(name),
       height: height,
@@ -102,7 +100,7 @@ class IslandPic extends StatelessWidget {
             child: ShaderMask(
               blendMode: BlendMode.dstIn,
               shaderCallback: const LinearGradient(
-                stops: [0.94, 1],
+                stops: [0.96, 1],
                 colors: [Color(0xFFFFFFFF), Color(0x00FFFFFF)],
               ).createShader,
               child: ClipRect(

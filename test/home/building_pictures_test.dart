@@ -14,13 +14,15 @@ void main() {
   setUp(() => IslandPic.shapes = loadManifest());
   tearDown(() => IslandPic.shapes = null);
 
-  testWidgets('a building stands in the middle of its picture', (tester) async {
+  testWidgets('buildings and people stand in the middle of their pictures', (
+    tester,
+  ) async {
     final g = quietGame();
     final names = {
       for (final c in Goals.chapters) c.picture,
       for (final d in Goals.chain) GoalCard.picture(g, d),
-    }.where((n) => n.startsWith('venues/') || n.startsWith('showpieces/'));
-    expect(names.length, greaterThan(5));
+    }.where((n) => n.contains('/') && !n.startsWith('p'));
+    expect(names.length, greaterThan(10));
     for (final n in names) {
       await tester.pumpWidget(
         MaterialApp(home: Center(child: IslandPic(n, height: 160))),
