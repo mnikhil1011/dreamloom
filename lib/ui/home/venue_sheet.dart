@@ -55,6 +55,7 @@ class VenueSheet extends ConsumerWidget {
           if (built && venue.kind != VenueKind.show) ...[
             const SizedBox(height: 12),
             _Gives(venue: venue),
+            if (!venue.kind.steady) _NextIn(venue: venue),
           ],
           const SizedBox(height: 14),
           BuyButton(
@@ -123,6 +124,34 @@ class _Gives extends ConsumerWidget {
           ),
         ),
       ],
+    );
+  }
+}
+
+/// When the next wish or fresh buns are there to take.
+class _NextIn extends ConsumerWidget {
+  const _NextIn({required this.venue});
+
+  final VenueDef venue;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final g = ref.watch(gameProvider.select((m) => m.game!));
+    final now = ref.read(gameProvider.notifier).now;
+    final left = g.venues.venue(venue.id).endMs - now.millisecondsSinceEpoch;
+    final text = VenueRules.ready(g, venue, now)
+        ? 'Ready! Tap it in town.'
+        : tr('Next in {0}', [
+            formatDuration(Duration(seconds: (left / 1000).ceil())),
+          ]);
+    return Padding(
+      padding: const EdgeInsets.only(top: 6),
+      child: Txt(
+        text,
+        key: const Key('venue-next'),
+        textAlign: TextAlign.center,
+        style: baloo(16, weight: 700).tabular,
+      ),
     );
   }
 }
