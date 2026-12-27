@@ -968,5 +968,5 @@ Nikhil's wish: a zero-brain game, always something to do, with missions, places 
 - **No clock on what opens by itself.** "In 3 min" stays for things to buy.
 - **First things first.** The well, then the loom, then the story. Cards after a break come one at a time, each after two things done. The question about notifications comes with the first show. Eight ads in a sitting, then none until a break of 30 minutes.
 - **An hour of 2x after twenty minutes of play**, once. With it and the taps the first Dawn comes at 28 to 35 minutes in the simulator (it was about 50). Left so on purpose: round 2 takes the Dawn reset out and sets the pace anew.
-- **Art**: three looks for the Moon Well and the Dream Theater (`docs/concepts/look_1.9.jpg`, `tool/blender`). Nikhil picks one before anything is remodelled.
+- **Art**: three looks for the Moon Well and the Dream Theater (`docs/concepts/look_1.9.jpg`, `tool/blender`). Nikhil picked B, Paper lanterns, on 27 December; round 4 builds the town in it.
 - **Later in 1.9**: a 2x ad of one hour with four banked, the reward when no ad comes within five seconds, extra plays for gems, a Recommended row.
