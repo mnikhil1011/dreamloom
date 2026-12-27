@@ -268,5 +268,5 @@ The Test APK check at 5021965 failed on Android 14: the app died two seconds aft
 | 120 | High | 1.8: top bar | "+N/s" leaves out the Loomworks, the Market and fresh buns: +149M/s shown, 443M/s made. Upgrading the Loomworks seems to change nothing. | PR #108 |
 | 121 | Low | 1.8: away earnings | After the night jar (74698d8) the clock tower and the Moon Tree still promise the old, bigger bonus. | PR #107 |
 | 122 | - | 1.8: away earnings | The night jar, reviewed and tested: 8 h and 20 h away pay the same, a night pays 16 to 42 % of the same hours played, a clock set back pays nothing, "Full!" shows. | OK |
-| 123 | Low | 1.8: welcome back | On a 320 dp phone at 1.5x text the line "The night jar holds 8 hours" is cut after "8". | For the builder |
+| 123 | Low | 1.8: welcome back | On a 320 dp phone at 1.5x text the line "The night jar holds 8 hours" is cut after "8". | PR #109 |
 | 124 | - | 1.8: clock tower | Its face is a picture, not the real time. | Not there yet |
