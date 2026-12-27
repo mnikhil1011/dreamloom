@@ -58,6 +58,35 @@ void main() {
     });
   });
 
+  test('a visit every four days still gets to the last reward', () {
+    var s = town();
+    var paid = 0;
+    for (var d = 0; d <= 24 && paid < Homecoming.length; d += 4) {
+      s = HomecomingRules.back(s, const Duration(days: 4), day(d));
+      s = HomecomingRules.tick(HomecomingRules.open(s, day(d)), day(d));
+      expect(s.homecoming.taken, paid, reason: 'day $d');
+      expect(HomecomingRules.mission(s), isNotNull, reason: 'day $d');
+      s = HomecomingRules.take(done(s), day(d), pick: paid == 4 ? 0 : null);
+      paid++;
+    }
+    expect(paid, Homecoming.length);
+    expect(s.homecoming.taken, Homecoming.length);
+  });
+
+  test('a clock set back: the next mission still comes tomorrow', () {
+    var s = HomecomingRules.back(town(), days3, day(400));
+    s = HomecomingRules.open(s, day(400));
+    s = HomecomingRules.take(done(s), day(400));
+    // Set right again: a day's wait, not four hundred, and no free one.
+    s = HomecomingRules.tick(s, day(0));
+    expect(HomecomingRules.mission(s), isNull);
+    s = HomecomingRules.tick(s, day(1));
+    expect(HomecomingRules.mission(s), isNotNull);
+    // And the next way home is two weeks off, as ever.
+    expect(HomecomingRules.back(s, days3, day(13)).homecoming.waiting, isFalse);
+    expect(HomecomingRules.back(s, days3, day(14)).homecoming.waiting, isTrue);
+  });
+
   test('the kept dream pays once', () {
     final s = town();
     final h = home(s);
