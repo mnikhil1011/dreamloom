@@ -299,7 +299,7 @@ def map_dunes():
 
 def jobs(job):
     def add(n, fn, w, ppu, h=5.6, mid=1.3, **k):
-        job(n, folder='islands', group='district', size=(k.pop('wide', 5.0), h), mid=mid, mppu=ppu, pool=0, shadow=k.pop('shadow', .6),
+        job(n, folder='islands', group='islands', size=(k.pop('wide', 5.0), h), mid=mid, mppu=ppu, pool=0, shadow=k.pop('shadow', .6),
             **({} if 'like' in k else dict(width=w)), **k)(fn)
     for k in range(4):
         add(f'greenhouse_{k}', lambda k=k: greenhouse(k), 320 if k < 3 else 340, 170)
