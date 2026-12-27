@@ -199,6 +199,7 @@ class AppModel {
     this.lastNightmareReward = 0,
     this.reveals = const [],
     this.eventPreview = false,
+    this.followed = 0,
   });
 
   /// Null while the save is loading.
@@ -239,6 +240,10 @@ class AppModel {
   /// dates so it can be tried before the event starts.
   final bool eventPreview;
 
+  /// Changes with every notification followed: what lies over the place it
+  /// spoke of makes room.
+  final int followed;
+
   bool get loaded => game != null;
 
   AppModel copyWith({
@@ -259,6 +264,7 @@ class AppModel {
     double? lastNightmareReward,
     List<Reveal>? reveals,
     bool? eventPreview,
+    int? followed,
   }) => AppModel(
     game: game ?? this.game,
     welcomeBack: clearWelcomeBack ? null : welcomeBack ?? this.welcomeBack,
@@ -276,6 +282,7 @@ class AppModel {
     lastNightmareReward: lastNightmareReward ?? this.lastNightmareReward,
     reveals: reveals ?? this.reveals,
     eventPreview: eventPreview ?? this.eventPreview,
+    followed: followed ?? this.followed,
   );
 }
 
@@ -765,6 +772,8 @@ class GameController extends Notifier<AppModel> {
     // First visits have their own ride.
     if (id != null && !game.islands.visited.contains(id)) return;
     if (id != game.islands.place) travel(id);
+    setTab(0);
+    state = state.copyWith(followed: state.followed + 1);
   }
 
   /// Changes the notification switches. Turning one on asks Android first;
