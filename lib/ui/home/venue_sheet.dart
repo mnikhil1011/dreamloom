@@ -88,6 +88,11 @@ class VenueSheet extends ConsumerWidget {
                 ? ''
                 : built
                 ? switch (venue.kind) {
+                    // Its own pay is at its best: a level still helps all.
+                    VenueKind.show || VenueKind.wish || VenueKind.guests
+                        when g.venues.venue(venue.id).level >
+                            Venues.levelBonusMost =>
+                      'Upgrade: the town earns more',
                     VenueKind.show => 'Upgrade: shows pay +5%',
                     VenueKind.wish => 'Upgrade: it pays +5%',
                     VenueKind.treat => 'Upgrade: buns last longer',
