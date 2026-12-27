@@ -147,7 +147,7 @@ def well_crank(t):
 
 
 for _t in range(1, 8):
-    job(f'moon_well_t{_t}', folder='showpieces', group='showpiece', width=560 * (1 + .12 * (_t - 1)),
+    job(f'moon_well_t{_t}', folder='showpieces', group='showpiece', width=560 * (1 + .07 * (_t - 1)),
         size=(4.6, 5.2), mid=1.7, pool_at=[(0, -.2, 1.75 + .04 * _t)], pool_col=(150, 190, 255))(lambda t=_t: well(t))
     job(f'moon_well_t{_t}_crank', folder='showpieces', group='showpiece', like=f'moon_well_t{_t}',
         size=(4.6, 5.2), mid=1.7, pool=0, shadow=0, pivot=well_crank_at(_t), glow=.3)(lambda t=_t: well_crank(t))
@@ -290,7 +290,7 @@ def loom_wheel(t):
 
 
 for _t in range(1, 8):
-    job(f'loom_workshop_t{_t}', folder='showpieces', group='showpiece', width=540 * (1 + .12 * (_t - 1)), roof=True,
+    job(f'loom_workshop_t{_t}', folder='showpieces', group='showpiece', width=540 * (1 + .07 * (_t - 1)), roof=True,
         size=(4.6, 6.6), mid=2.35, pool_at=[(0, -.5, 1.8 + .05 * _t)])(lambda t=_t: loom(t))
     job(f'loom_workshop_t{_t}_wheel', folder='showpieces', group='showpiece', like=f'loom_workshop_t{_t}',
         size=(4.6, 6.6), mid=2.35, pool=0, shadow=0, pivot=loom_wheel_at(_t), glow=.35)(lambda t=_t: loom_wheel(t))
@@ -387,7 +387,7 @@ def post(t):
 
 
 for _t in range(1, 8):
-    job(f'dream_post_t{_t}', folder='showpieces', group='showpiece', width=580 * (1 + .12 * (_t - 1)),
+    job(f'dream_post_t{_t}', folder='showpieces', group='showpiece', width=580 * (1 + .07 * (_t - 1)),
         size=(4.8, 7), mid=2.5, pool_at=[(0, -.4, 1.85 + .05 * _t)])(lambda t=_t: post(t))
 
 
