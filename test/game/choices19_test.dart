@@ -114,6 +114,21 @@ void main() {
       expect(after.venues.shows, on.venues.shows + 1);
     });
 
+    test('a show that nobody collected is paid when the plot changes', () {
+      final pick = Choices.of('venue_theater').last.id;
+      final base = town(12, places: {'theater': 6});
+      var g = GrowthRules.swap(base, 'venue_theater', pick, now);
+      expect(g.growth.jobs, hasLength(1));
+      g = VenueRules.start(g, Venues.theater, 0, now);
+      expect(g.venues.venue('theater').playing, isTrue);
+      final before = g.dreamlight;
+      g = GrowthRules.tick(g, now.add(const Duration(hours: 9)));
+      expect(VenueRules.face(g, Venues.theater).pick, pick);
+      expect(g.dreamlight, greaterThan(before));
+      expect(g.venues.shows, base.venues.shows + 1);
+      expect(g.venues.venue('theater').playing, isFalse);
+    });
+
     test(
       'a rebuild keeps the level, works on meanwhile, one a day is free',
       () {

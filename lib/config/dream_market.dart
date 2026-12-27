@@ -46,7 +46,7 @@ abstract final class DreamMarket {
     pearls,
     fruit,
     sand,
-    MarketStall('shards', '3 moonstones', 'menu_tree', 12, {'shards': 3}),
+    MarketStall('shards', '3 moon shards', 'menu_tree', 12, {'shards': 3}),
     MarketStall('rare', 'Rare card', 'menu_rare', 20, {'rare': 1}),
   ];
 

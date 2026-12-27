@@ -152,6 +152,12 @@ abstract final class LandmarkRules {
       nextMs: ms,
     );
     var next = s;
+    final now = DateTime.fromMillisecondsSinceEpoch(ms);
+    for (final id in ids) {
+      if (Roster.venueOf(id) case final v?) {
+        next = VenueRules.settle(next, v, now);
+      }
+    }
     final again = Map.of(s.growth.again);
     for (final id in ids) {
       final loom = Roster.loomOf(id);
