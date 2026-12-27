@@ -14,6 +14,7 @@ from paper import *
 import sprite
 
 JOBS = {}
+DONE = set()
 
 
 def job(name, **k):
@@ -468,6 +469,12 @@ def theirs(mod, skip=()):
 if __name__ == '__main__':
     square.jobs(job)
     ground.jobs(job)
+    import landmarks
+    landmarks.jobs(job)
+    import late
+    late.jobs(job)
+    import districts
+    districts.jobs(job, sys.modules[__name__])
     import places
     theirs(places)
     pre = sys.argv[2] if len(sys.argv) > 2 else None
@@ -476,4 +483,7 @@ if __name__ == '__main__':
             like = JOBS[n][1].get('like')
             if like and like not in SCALES and pre in (None, 'draft'):
                 run(like, pre)
-            run(n, pre)
+                if re.fullmatch(sys.argv[1], like):
+                    DONE.add(like)
+            if n not in DONE:
+                run(n, pre)
