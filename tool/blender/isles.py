@@ -306,12 +306,14 @@ def jobs(job):
     add('star_barn', barn, 290, 170)
     for k in (1, 2, 3):
         add(f'nautilus_bell_{k}', lambda k=k: bell(k), 330, 240, shadow=0)
-    add('drift_station', station, 640, 240, 7.4, 2.2, shadow=0)
+    add('drift_station', station, 640, 240, 7.4, 2.2, shadow=0, extra=dict(anchor=[327, 799]))
     for k in range(5):
         add(f'great_glass_{k}', lambda k=k: glass(k), 400, 180, 6.6, 2.1, **({'like': 'great_glass_0'} if k else {}))
     add('dune_market', night_market, 450, 170)
     add('sand_train', sand_train, 460, 170, 4, .7, az=-78)
     add('map_town', map_town, 262, 100, shadow=0, mid=.7)
-    add('map_sleepsea', map_sea, 254, 100, shadow=0, mid=.6)
+    # These stand where the map's words leave room for them: a name must
+    # not cover the pier.
+    add('map_sleepsea', map_sea, 254, 100, shadow=0, mid=.6, extra=dict(anchor=[127, 123]))
     add('map_stargarden', map_garden, 280, 100, shadow=0, mid=.6)
-    add('map_dunes', map_dunes, 262, 100, shadow=0, mid=.7)
+    add('map_dunes', map_dunes, 262, 100, shadow=0, mid=.7, extra=dict(anchor=[123, 155]))
