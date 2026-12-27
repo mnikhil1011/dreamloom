@@ -89,6 +89,8 @@ class _BuildSheetState extends ConsumerState<BuildSheet> {
                   ? 'A new look, and twice the work done!'
                   : swap
                   ? 'Something new for this plot. It works on until then!'
+                  : job != null && Roster.venueOf(id) != null
+                  ? VenueRules.face(g, Roster.venueOf(id)!).line
                   : def.line,
               textAlign: TextAlign.center,
               style: baloo(16, weight: 700),
