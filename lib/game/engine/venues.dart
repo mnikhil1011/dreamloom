@@ -474,11 +474,17 @@ abstract final class GoalRules {
     final g = current(s);
     if (g == null || g.done) return null;
     final price = cost(s);
+    final need = g.def.kind == GoalKind.unlock
+        ? Unlocks.byId[g.def.id]!.need
+        : null;
     final left = price != null
         ? price - s.dreamlight
-        : g.def.kind == GoalKind.unlock &&
-              Unlocks.byId[g.def.id]!.need == UnlockNeed.earned
+        : need == UnlockNeed.earned
         ? g.need - g.have
+        // Moonstones grow with the root of the light earned: twice as many
+        // take four times the light.
+        : need == UnlockNeed.firstDawn && g.have > 0
+        ? s.totalEarned * (math.pow(g.need / g.have, 2) - 1)
         : null;
     if (left == null) return null;
     if (left <= 0) return 0;
