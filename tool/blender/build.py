@@ -468,6 +468,12 @@ def theirs(mod, skip=()):
 if __name__ == '__main__':
     square.jobs(job)
     ground.jobs(job)
+    import landmarks
+    landmarks.jobs(job)
+    import late
+    late.jobs(job)
+    import districts
+    districts.jobs(job, sys.modules[__name__])
     import places
     theirs(places)
     pre = sys.argv[2] if len(sys.argv) > 2 else None
