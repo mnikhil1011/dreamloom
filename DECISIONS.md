@@ -997,3 +997,11 @@ Nikhil's wish: a zero-brain game, always something to do, with missions, places 
 - **Moon Tree and town rank** moved from Build to Upgrades, under "Whole town".
 - **Pacing**: the puppets' twenty-second show made the first evening quicker, so the tables were calibrated again. The first ten levels are set by hand: the calibrator plays by the minute and made the start too dear for someone who only follows the hand.
 - **The new places are drawn in Blender** (`tool/blender/town.py`, `icons.py`, exported by `sprites.py`) in the Paper lanterns look. The old ones follow in round 4.
+
+## 1.9 round 7: events
+
+- **The real moon, worked out on the phone** (`config/moon.dart`): within minutes of the published times, no internet, no list to keep. A full moon brings rare dreams three times as often from noon to noon; a new moon brings Nightmare Night, twice as many.
+- **A night is a look, a bonus and six treats**, nothing to learn: a light comes by the town every 10 to 20 seconds, tap it. Treats wait at 0, 3, 8, 15, 25 and 40 lights, so the first is a present and all of them are about ten minutes of play. No currency, no shop, no missed streak.
+- **Festivals of the year** (`config/nights.dart`, 2027 and 2028 built in): lights, flowers, food and colours, never gods, prayer or religious symbols. Where calendars differ by a day, the festival lasts long enough for both. New dates can come through Remote Config (`event_calendar`, see `store/remote_config.md`) without an update.
+- **Two ads, both asked for**: ten lights at once (twice a day), and the last treat once more. They count towards the 20 a day and 8 a sitting. Every treat is reached without them.
+- **Never on the first day**, nor while the hand is teaching. A festival goes before a moon night on the same date, so there is one thing at a time.

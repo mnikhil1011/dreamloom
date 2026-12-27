@@ -2190,6 +2190,49 @@ class GameController extends Notifier<AppModel> {
         (g) => OfferRules.addPlay(g, minigame, _now),
       );
 
+  // ------------------------------------------------------ special nights
+
+  /// Catches a light over the town; false when none was there.
+  bool catchLight() {
+    if (!_apply((g) => NightRules.catchLight(g, _now))) return false;
+    _feedback(Sfx.starPluck);
+    return true;
+  }
+
+  void takeNightTreat() {
+    final night = NightRules.running(game, _now);
+    if (!_apply((g) => NightRules.take(g, _now))) return;
+    _feedback(Sfx.chestOpen, strong: true);
+    unawaited(
+      _s.analytics.logEvent(Events.nightTreat, {
+        'night': night!.def.id,
+        'step': game.nights.taken,
+      }),
+    );
+    unawaited(_save());
+  }
+
+  /// Ten lights at once, for an ad.
+  Future<bool> nightShower() async =>
+      NightRules.canShower(game, _now) &&
+      await _offerFor(
+        AdPlacement.nightShower,
+        null,
+        (g) => NightRules.shower(g, _now),
+      );
+
+  /// The last treat of tonight once more, for an ad.
+  Future<bool> nightTwice() async {
+    final night = NightRules.running(game, _now);
+    return night != null &&
+        NightRules.canTwice(game, _now) &&
+        await _offerFor(
+          AdPlacement.nightTreat,
+          null,
+          (g) => NightRules.twice(g, night.def, _now),
+        );
+  }
+
   // ------------------------------------------------------- chest and goals
 
   void claimChest() {
