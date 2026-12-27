@@ -33,6 +33,7 @@ import '../game/engine/offers.dart';
 import '../game/engine/sea_haul.dart';
 import '../game/engine/sleepsea.dart';
 import '../game/engine/folk.dart';
+import '../game/engine/saga.dart';
 import '../game/engine/trade.dart';
 import '../game/engine/dune_goals.dart';
 import '../game/engine/dunes.dart';
@@ -1606,6 +1607,20 @@ class GameController extends Notifier<AppModel> {
     );
     unawaited(_save());
     return true;
+  }
+
+  /// A scene of the story was heard to its end, or skipped.
+  void hearStory({required bool skipped}) {
+    final scene = SagaRules.waiting(game);
+    if (scene == null || !_apply(SagaRules.hear)) return;
+    _feedback(SagaRules.over(game) ? Sfx.milestone : Sfx.claim);
+    unawaited(
+      _s.analytics.logEvent('story_scene', {
+        'scene': scene.id,
+        'skipped': skipped ? 1 : 0,
+      }),
+    );
+    unawaited(_save());
   }
 
   /// Hears somebody's thanks for a favour done.

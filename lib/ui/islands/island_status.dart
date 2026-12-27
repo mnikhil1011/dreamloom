@@ -1,9 +1,12 @@
+import '../../config/folk.dart';
 import '../../config/islands.dart';
 import '../../config/trade.dart';
 import '../../core/i18n.dart';
 import '../../core/number_format.dart';
 import '../../game/engine/engine.dart';
+import '../../game/engine/folk.dart';
 import '../../game/engine/islands.dart';
+import '../../game/engine/saga.dart';
 import '../../game/engine/sleepsea.dart';
 import '../../game/engine/dunes.dart';
 import '../../game/engine/stargarden.dart';
@@ -20,7 +23,35 @@ class PlaceStatus {
   final int ready;
 
   /// The dream town for a null [id].
-  static PlaceStatus of(GameState g, IslandId? id, DateTime now) {
+  static PlaceStatus of(GameState g, IslandId? id, DateTime now) =>
+      _people(g, id, now, _of(g, id, now));
+
+  /// Somebody there who has a story or wants to say thanks comes first.
+  static PlaceStatus _people(
+    GameState g,
+    IslandId? id,
+    DateTime now,
+    PlaceStatus s,
+  ) {
+    final story = SagaRules.waitsAt(g, id);
+    final ms = now.millisecondsSinceEpoch;
+    final thanks = [
+      for (final f in Folk.values)
+        if (FolkBook.of(f).home == id && FolkRules.mood(g, f, ms) == Mood.ready)
+          f,
+    ];
+    if (!story && thanks.isEmpty) return s;
+    return PlaceStatus(
+      story
+          ? tr('{0} has a story for you', [
+              tr(FolkBook.of(SagaRules.waiting(g)!.teller!).name),
+            ])
+          : tr('{0} wants to thank you', [tr(FolkBook.of(thanks.first).name)]),
+      ready: s.ready + thanks.length + (story ? 1 : 0),
+    );
+  }
+
+  static PlaceStatus _of(GameState g, IslandId? id, DateTime now) {
     if (id == null) {
       final claims = Claimables.of(g).journal;
       if (claims > 0) {
@@ -127,7 +158,7 @@ class PlaceStatus {
       .where((id) => id != g.islands.place)
       .fold(
         // The Great Loom is on the map itself.
-        TradeRules.waiting(g, null),
+        TradeRules.waiting(g, null) + (SagaRules.tells(g, null) ? 1 : 0),
         (a, id) => a + of(g, id, now).ready,
       );
 

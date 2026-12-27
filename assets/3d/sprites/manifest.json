@@ -12315,5 +12315,31 @@
   "glow": true,
   "roof": false,
   "group": "islands"
+ },
+ "nib": {
+  "file": "islands/nib.png",
+  "w": 396,
+  "h": 357,
+  "anchor": [
+   168,
+   263
+  ],
+  "ppu": 170,
+  "glow": true,
+  "roof": false,
+  "group": "islands"
+ },
+ "nib_happy": {
+  "file": "islands/nib_happy.png",
+  "w": 398,
+  "h": 335,
+  "anchor": [
+   168,
+   264
+  ],
+  "ppu": 170,
+  "glow": true,
+  "roof": false,
+  "group": "islands"
  }
 }

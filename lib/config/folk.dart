@@ -140,13 +140,8 @@ abstract final class FolkBook {
   /// are hired.
   static const int townFrom = 9;
 
-  static const Reward reward = Reward(shards: 3);
-  static const Reward chapterReward = Reward(
-    stars: 5,
-    shards: 8,
-    cards: 1,
-    cardRarity: Rarity.rare,
-  );
+  static const Reward reward = Reward(shards: 2);
+  static const Reward chapterReward = Reward(stars: 5, shards: 5);
 
   static FolkDef of(Folk f) => all[f.index];
 

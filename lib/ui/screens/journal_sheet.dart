@@ -12,6 +12,7 @@ import '../../config/collections.dart';
 import '../../config/moon_tree.dart';
 import '../../config/night_pass.dart';
 import '../../config/towns.dart';
+import '../../game/engine/saga.dart';
 import '../../game/engine/engine.dart';
 import '../../game/engine/launch.dart';
 import '../islands/island_art.dart';
@@ -180,7 +181,7 @@ class JournalSheet extends ConsumerWidget {
                     onTap: () =>
                         sheet('collections', () => const CollectionsSheet()),
                   ),
-                  if (DiaryRules.pages(g) > 0)
+                  if (DiaryRules.pages(g) > 0 || SagaRules.heard(g) > 0)
                     _JournalTile(
                       key: const Key('journal-diary'),
                       picture: 'menu_book',

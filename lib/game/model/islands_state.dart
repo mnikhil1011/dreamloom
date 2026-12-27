@@ -21,6 +21,7 @@ class IslandsState {
     this.dunes = const DunesState(),
     this.trade = const TradeState(),
     this.folk = _nobody,
+    this.saga = 0,
   });
 
   /// The wrecked Dream Boat on the town's shore is seaworthy again.
@@ -50,6 +51,9 @@ class IslandsState {
   /// The folk and their favours (1.9), in the order of [Folk].
   final List<FolkState> folk;
 
+  /// Scenes of the season's story heard (1.9).
+  final int saga;
+
   static const List<FolkState> _nobody = [
     FolkState(),
     FolkState(),
@@ -69,6 +73,7 @@ class IslandsState {
     DunesState? dunes,
     TradeState? trade,
     List<FolkState>? folk,
+    int? saga,
   }) => IslandsState(
     boatRepaired: boatRepaired ?? this.boatRepaired,
     bottleRead: bottleRead ?? this.bottleRead,
@@ -79,6 +84,7 @@ class IslandsState {
     dunes: dunes ?? this.dunes,
     trade: trade ?? this.trade,
     folk: folk ?? this.folk,
+    saga: saga ?? this.saga,
   );
 
   Map<String, Object?> toJson() => {
@@ -94,6 +100,7 @@ class IslandsState {
     'dunes': dunes.toJson(),
     'trade': trade.toJson(),
     'folk': FolkState.writeAll(folk),
+    'saga': saga,
   };
 
   factory IslandsState.fromJson(Map<String, Object?> json) {
@@ -116,6 +123,7 @@ class IslandsState {
       dunes: DunesState.fromJson(readMap(json['dunes'])),
       trade: TradeState.fromJson(readMap(json['trade'])),
       folk: FolkState.readAll(json['folk']),
+      saga: readCount(json['saga']),
     );
   }
 
@@ -129,6 +137,7 @@ class IslandsState {
       other.garden == garden &&
       other.dunes == dunes &&
       other.trade == trade &&
+      other.saga == saga &&
       _sameFolk(other.folk, folk) &&
       other.visited.length == visited.length &&
       other.visited.containsAll(visited);
@@ -151,6 +160,7 @@ class IslandsState {
     dunes,
     trade,
     Object.hashAll(folk),
+    saga,
     Object.hashAllUnordered(visited),
   );
 }

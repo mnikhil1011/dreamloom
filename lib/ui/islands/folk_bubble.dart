@@ -10,6 +10,7 @@ import '../../config/folk.dart';
 import '../../config/islands.dart';
 import '../../config/trade.dart';
 import '../../game/engine/folk.dart';
+import '../../game/engine/saga.dart';
 import '../home/go_to.dart';
 import '../home/home_controller.dart';
 import '../home/station_cards.dart';
@@ -22,6 +23,7 @@ import '../widgets/txt.dart';
 import '../world/world_camera.dart';
 import 'island_art.dart';
 import 'island_parts.dart';
+import 'saga_scene.dart';
 import 'travel.dart';
 import 'world_map.dart';
 
@@ -93,14 +95,25 @@ class FolkBubble extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final now = ref.read(gameProvider.notifier).now.millisecondsSinceEpoch;
-    final (mood, favour) = ref.watch(
+    final (mood, favour, story) = ref.watch(
       gameProvider.select((m) {
         final g = m.game!;
-        return (FolkRules.mood(g, who, now), FolkRules.favour(g, who));
+        return (
+          FolkRules.mood(g, who, now),
+          FolkRules.favour(g, who),
+          SagaRules.tells(g, who),
+        );
       }),
     );
-    if (mood == Mood.away) return const SizedBox.shrink();
     final name = tr(FolkBook.of(who).name);
+    if (story) {
+      return StoryBalloon(
+        key: Key('story-${who.name}'),
+        label: tr('{0} has a story for you', [name]),
+        onTap: () => unawaited(SagaPage.playWaiting(context, ref)),
+      );
+    }
+    if (mood == Mood.away) return const SizedBox.shrink();
     return Semantics(
       button: true,
       label: switch (mood) {
@@ -150,6 +163,41 @@ class FolkBubble extends ConsumerWidget {
       ),
     );
   }
+}
+
+/// The season's story waits here: a golden balloon with a book in it.
+class StoryBalloon extends StatelessWidget {
+  const StoryBalloon({super.key, required this.label, required this.onTap});
+
+  final String label;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) => Semantics(
+    button: true,
+    label: label,
+    excludeSemantics: true,
+    child: GestureDetector(
+      behavior: HitTestBehavior.opaque,
+      onTap: onTap,
+      child: const SizedBox.square(
+        dimension: FolkBubble.size,
+        child: Center(
+          child: _Hop(
+            on: true,
+            child: _Balloon(
+              width: 50,
+              color: Palette.moonGold,
+              child: SizedBox.square(
+                dimension: 38,
+                child: FittedBox(child: IslandPic('menu_book', height: 38)),
+              ),
+            ),
+          ),
+        ),
+      ),
+    ),
+  );
 }
 
 /// A round speech balloon with a tail.
@@ -525,7 +573,8 @@ class TownFolk extends ConsumerWidget {
         final g = m.game!;
         return [
           for (final f in spots.keys)
-            if (FolkRules.mood(g, f, now) != Mood.away) f.name,
+            if (FolkRules.mood(g, f, now) != Mood.away || SagaRules.tells(g, f))
+              f.name,
         ].join(',');
       }),
     );

@@ -1010,3 +1010,6 @@ Nikhil's wish: a zero-brain game, always something to do, with missions, places 
 - **Favours cross places** (Grain's tea needs water from the Sleepsea), so each one is a reason to sail. One that needs a place nobody has seen waits quietly, without a bubble.
 - **A chapter leaves something in the world for good**: ten keepsakes in Blender (`tool/blender/keepsakes.py`), in the scene of whoever asked. Five hours of rest between favours, eighteen between the small ones.
 - **Rewards are small on purpose** (3 shards; at a chapter's end 5 gems, 8 shards and a rare card): the thing in the scene is the reward.
+- **The season's story**: fourteen scenes of two to four lines, told in order by whoever saw it. A golden balloon with a book waits over the teller's head, so nothing ever interrupts play. Skip and Back end a scene; the Dream Diary tells it again. Each pays 3 gems, the last 20.
+- **Scenes open with the Town Level, a first visit or a landmark's level**, so lighting the landmarks is what moves the story on. The last one comes with the Great Loom at level 20.
+- **Nib** is the nightmare who only wanted to be dreamt about (`tool/blender/nib.py`). Until the Sandman says the name, Nib is only a dark shape. The end asks for a stage: the Nightmare Theater of round 6.
