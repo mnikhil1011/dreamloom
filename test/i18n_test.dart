@@ -37,6 +37,15 @@ void main() {
 
   tearDown(() => I18n.use('en', const {}));
 
+  test('the little people have one name: helpers (1.8)', () {
+    expect(
+      english.keys.where(
+        (k) => RegExp(r'\bworkers?\b', caseSensitive: false).hasMatch(k),
+      ),
+      isEmpty,
+    );
+  });
+
   test('en.json lists every text (run: dart run tool/i18n.dart)', () {
     expect(File(englishFile).readAsStringSync(), englishJson());
   });
