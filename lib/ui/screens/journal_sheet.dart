@@ -33,6 +33,8 @@ import '../../config/surveys.dart';
 import '../home/calm.dart';
 import '../survey/survey_sheet.dart';
 import '../../config/moon.dart';
+import '../../config/homecoming.dart';
+import '../homecoming/homecoming_ui.dart';
 import '../nights/night_sheet.dart';
 import 'event_screen.dart';
 import 'whats_next_sheet.dart';
@@ -144,6 +146,19 @@ class JournalSheet extends ConsumerWidget {
                         c.logJournal('event');
                         unawaited(EventScreen.open(context));
                       },
+                    ),
+                  if (g.homecoming.under)
+                    _JournalTile(
+                      key: const Key('journal-home'),
+                      picture: 'moments/moment_falling_star',
+                      color: Palette.moonGold,
+                      title: 'Welcome home',
+                      line: tr('Day {0} of {1}', [
+                        g.homecoming.taken + 1,
+                        Homecoming.length,
+                      ]),
+                      badge: HomecomingRules.ready(g) ? 1 : 0,
+                      onTap: () => sheet('home', () => const HomecomingSheet()),
                     ),
                   if (NightRules.open(g, c.now))
                     _JournalTile(

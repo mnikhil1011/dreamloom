@@ -23,6 +23,7 @@ import '../config/stations.dart';
 import '../config/test_tools.dart';
 import '../config/towns.dart';
 import '../config/growth.dart';
+import '../config/homecoming.dart';
 import '../config/islands.dart';
 import '../config/dream_market.dart';
 import '../config/landmarks.dart';
@@ -788,12 +789,10 @@ class GameController extends Notifier<AppModel> {
   }
 
   void _returnFromAway(DateTime now) {
-    _set(
-      OfferRules.sitDown(
-        game,
-        Duration(milliseconds: now.millisecondsSinceEpoch - game.lastSeenMs),
-      ),
+    final away = Duration(
+      milliseconds: now.millisecondsSinceEpoch - game.lastSeenMs,
     );
+    _set(HomecomingRules.back(OfferRules.sitDown(game, away), away, now));
     final report = Engine.computeOffline(game, now);
     if (report.worthShowing) {
       // Credited when the player taps Collect or Collect x2. A report
@@ -2361,6 +2360,32 @@ class GameController extends Notifier<AppModel> {
           null,
           (g) => NightRules.twice(g, night.def, _now),
         );
+  }
+
+  // ------------------------------------------------------- the way home
+
+  /// Opens the dream that was kept for a player who was away for days.
+  void openHomecoming() {
+    final before = game;
+    if (!_apply((g) => HomecomingRules.open(g, _now))) return;
+    _revealCards(before, game, Rarity.common);
+    _feedback(Sfx.chestOpen, strong: true);
+    unawaited(_s.analytics.logEvent(Events.homecoming, {'step': 0}));
+    unawaited(_save());
+  }
+
+  /// The reward of today's homecoming mission; the last pays [pick].
+  void takeHomeMission([int? pick]) {
+    final before = game;
+    if (!_apply((g) => HomecomingRules.take(g, _now, pick: pick))) return;
+    final n = game.homecoming.taken;
+    final reward = pick != null
+        ? Homecoming.choice[pick]
+        : Homecoming.rewards[n - 1];
+    if (reward.cards > 0) _revealCards(before, game, reward.cardRarity);
+    _feedback(Sfx.claim, strong: true);
+    unawaited(_s.analytics.logEvent(Events.homecoming, {'step': n}));
+    unawaited(_save());
   }
 
   // ------------------------------------------------------- chest and goals

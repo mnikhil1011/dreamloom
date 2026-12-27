@@ -28,6 +28,7 @@ abstract final class Events {
   static const offerDeclined = 'offer_declined';
   static const passClaim = 'pass_claim';
   static const nightTreat = 'night_treat';
+  static const homecoming = 'homecoming';
 
   /// The first time a player gets somewhere (Funnel.steps), how long a
   /// stay was and what was last on screen, and the answers to questions.

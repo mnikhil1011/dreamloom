@@ -1028,6 +1028,10 @@ Nikhil's wish: a zero-brain game, always something to do, with missions, places 
 - **Dream Theater Night** is the fifth theme: sock puppets, shadow plays, moonlight bands and the grand show, for roses. Like the lanterns it comes once in sixteen weeks.
 - **Half an hour of a festival for an ad**, three times a day, once a helper works there. Every goal is still reached without it.
 - **Notifications**, under the switch for events: a special night at 19:00 on its evening, and "ends soon" for a festival with goals left. Still two a day at most, never at night.
+- **Homecoming** (`config/homecoming.dart`): after three days away, a dream was kept for them. It pays once in 14 days at most, so staying away never pays. Time away still earns what it did.
+- **The 30-minute glow** pays online dreamlight a second time in the tick, and never while away, so it can't be wasted by closing the game. It isn't the 2x boost: both count.
+- **Five missions, one a day**, with a Go button. A day not played is no day lost, nothing runs out. What can't be done here (no Request Board yet, nothing left to buy) becomes "Earn N dreamlight", which always can.
+- **On the fifth day one of three**: 15 gems, 25 moon shards or an epic helper card.
 
 ## 1.9 round 6: Grand Works, a full town, the Dream Market
 
