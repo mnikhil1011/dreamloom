@@ -413,7 +413,7 @@ abstract final class MoonTree {
       branch: SkillBranch.helpers,
       tier: 1,
       perk: Perk(PerkEffect.cardDropAdd, 1),
-      description: 'An extra helper card from every commission and mission',
+      description: 'An extra helper card from every request and mission',
     ),
     SkillNode(
       id: 'help_words',
@@ -430,7 +430,7 @@ abstract final class MoonTree {
       branch: SkillBranch.helpers,
       tier: 3,
       perk: Perk(PerkEffect.commissionSlotAdd, 1),
-      description: 'A second commission slot',
+      description: 'Two requests at a time',
       requires: ['help_words'],
     ),
     SkillNode(
@@ -448,7 +448,7 @@ abstract final class MoonTree {
       branch: SkillBranch.helpers,
       tier: 5,
       perk: Perk(PerkEffect.commissionRewardMult, 1.5),
-      description: 'Commission shards and stars +50%',
+      description: 'Requests pay 50% more shards and stars',
       requires: ['help_eye'],
     ),
     SkillNode(
@@ -457,7 +457,7 @@ abstract final class MoonTree {
       branch: SkillBranch.helpers,
       tier: 6,
       perk: Perk(PerkEffect.commissionSlotAdd, 1),
-      description: 'A third commission slot',
+      description: 'Three requests at a time',
       requires: ['help_patron'],
     ),
     SkillNode(

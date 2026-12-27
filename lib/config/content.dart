@@ -308,7 +308,7 @@ abstract final class MissionPool {
       MissionMetric.commissionsDone,
       1,
       _d,
-      text: 'Finish a dream commission',
+      text: 'Finish a dream request',
     ),
     MissionTemplate(
       'd_chest',
@@ -477,7 +477,7 @@ abstract final class MissionPool {
       MissionMetric.commissionsDone,
       8,
       _wc,
-      text: 'Finish {n} dream commissions',
+      text: 'Finish {n} dream requests',
     ),
     MissionTemplate(
       'w_lucid',

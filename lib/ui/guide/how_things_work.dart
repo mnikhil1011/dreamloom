@@ -72,7 +72,7 @@ final List<HowTo> howThingsWork = [
     'flow',
     'Well, looms and Post',
     'Moonlight from the Well becomes dreams at the looms, and the Post '
-        'delivers them for dreamlight. Follow the big arrow: it is always the best upgrade.',
+        'delivers them for dreamlight. Follow the bouncing arrow: it is the best upgrade.',
     Icons.sync_alt_rounded,
     draw: [
       DrawStep('Moon Well', Icons.water_drop_rounded, _blue),
@@ -103,8 +103,8 @@ final List<HowTo> howThingsWork = [
   HowTo(
     'keepers',
     'Helpers and carriers',
-    'A helper runs a building for you, even while you are away. Tap them to '
-        'use their skill. Carriers walk dreams to the Post.',
+    'A helper runs a building for you, even while you are away. Tap '
+        'their building and they hurry. Carriers walk dreams to the Post.',
     Icons.person_rounded,
     known: _open('loom_helper'),
   ),
@@ -205,8 +205,8 @@ final List<HowTo> howThingsWork = [
   HowTo(
     'board',
     'The Request Board',
-    'A townsperson wants certain dreams before a time runs out. Deliver them '
-        'for shards, stars and cards.',
+    'A townsperson asks for certain dreams. Take your time: a request waits '
+        'until it is done, and pays shards, stars and cards.',
     Icons.assignment_rounded,
     known: _open('board'),
   ),

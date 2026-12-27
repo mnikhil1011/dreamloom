@@ -753,7 +753,7 @@ class SkillDetailSheet extends ConsumerWidget {
       NodeState.owned => 'Grown. This perk is yours for good.',
       NodeState.available => 'Ready to grow.',
       NodeState.tooExpensive => tr(
-        'You need {0} more shards. Dawns, missions and commissions give shards.',
+        'You need {0} more shards. Dawns, missions and requests give shards.',
         [node.cost - g.shards],
       ),
       NodeState.locked =>
