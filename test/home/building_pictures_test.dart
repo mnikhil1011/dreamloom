@@ -28,9 +28,12 @@ void main() {
         MaterialApp(home: Center(child: IslandPic(n, height: 160))),
       );
       final i = IslandPic.shapes![n.split('/').last]!;
-      final box = tester.getSize(find.byType(IslandPic));
+      // Short shadows: the whole picture shows (it has no size in a test).
+      final width = IslandPic.townPic(n) == null
+          ? 160 * i.width / i.height
+          : tester.getSize(find.byType(IslandPic)).width;
       final foot = i.anchor.dx * 160 / i.height;
-      expect(foot / box.width, closeTo(0.5, 0.06), reason: n);
+      expect(foot / width, closeTo(0.5, 0.06), reason: n);
     }
   });
 
