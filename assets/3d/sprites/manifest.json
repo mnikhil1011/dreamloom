@@ -9692,11 +9692,11 @@
  },
  "theater_1_show2": {
   "file": "venues/theater_1_show2.png",
-  "w": 796,
-  "h": 649,
+  "w": 840,
+  "h": 744,
   "anchor": [
-   264,
-   541
+   335,
+   564
   ],
   "ppu": 240,
   "glow": true,
@@ -9744,11 +9744,11 @@
  },
  "theater_2_show2": {
   "file": "venues/theater_2_show2.png",
-  "w": 882,
-  "h": 701,
+  "w": 900,
+  "h": 906,
   "anchor": [
-   294,
-   593
+   359,
+   714
   ],
   "ppu": 240,
   "glow": true,
