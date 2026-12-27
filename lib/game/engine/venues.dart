@@ -231,6 +231,17 @@ abstract final class VenueRules {
     );
   }
 
+  /// Before [venue] changes or goes into a landmark: what waits there is
+  /// collected, and a show that still runs is paid too, so nothing is lost.
+  static GameState settle(GameState s, VenueDef venue, DateTime now) {
+    final v = s.venues.venue(venue.id);
+    if (!v.playing) return s;
+    final ms = now.millisecondsSinceEpoch;
+    if (face(s, venue).kind != VenueKind.show) return collect(s, venue, now);
+    final over = v.copyWith(endMs: math.min(v.endMs, ms));
+    return collect(_with(s, s.venues.withVenue(venue.id, over)), venue, now);
+  }
+
   static int hurrySeconds(int level) => math.min(
     Venues.hurryMaxSeconds,
     Venues.hurrySeconds + Venues.hurryPerLevel * (level - 1),

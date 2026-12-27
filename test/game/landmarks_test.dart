@@ -312,6 +312,30 @@ void main() {
       expect(encodeSave(back), encodeSave(g), reason: d.id);
     }
   });
+
+  test('a show that is over or still on is paid when its place merges', () {
+    final d = Landmarks.byId['carnival']!;
+    final whole = finished(d.level).copyWith(dreamlight: 0);
+    final ms = t0.millisecondsSinceEpoch;
+    for (final left in [-5000, 60000]) {
+      final on = whole.copyWith(
+        venues: whole.venues.withVenue(
+          'theater',
+          whole.venues
+              .venue('theater')
+              .copyWith(startMs: ms - 1000000, endMs: ms + left),
+        ),
+      );
+      final g = merged(on, d);
+      expect(g.dreamlight, greaterThan(0), reason: '$left');
+      expect(g.venues.shows, whole.venues.shows + 1);
+      // The plot is free for a new one, with nothing on.
+      expect(g.venues.venue('theater').level, 0);
+      expect(g.venues.venue('theater').playing, isFalse);
+    }
+    // Nothing on, nothing paid.
+    expect(merged(whole, d).venues.shows, whole.venues.shows);
+  });
 }
 
 int? _flow(String id) => id == 'well' || id == 'post' ? 1 : null;
