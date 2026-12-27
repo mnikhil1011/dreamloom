@@ -1047,3 +1047,4 @@ Nikhil's wish: a zero-brain game, always something to do, with missions, places 
 - **No ad came within five seconds?** The reward is given anyway, three times a day. The last ad of a sitting pays its gift too (it used to pay nothing on the offer strips).
 - **One more play for gems** (10, then 20) once the day's ad play is used.
 - **CI measures one phone's download** (70 MB at most), not the bundle with all three processors in it.
+- **Two start-up crashes on CI's emulators, neither in the game's code**: once in the Android 7 emulator's own graphics library (`libEGL_emulation.so`, which no phone has), once in Android 14's WebView, opened by Google's consent check. The consent check stays at launch, as asking comes first. If the WebView one comes again, look at `webview`/`ads` library updates before anything else.

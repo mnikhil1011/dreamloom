@@ -260,6 +260,7 @@ abstract final class Nights {
     FestivalDate(holi, CalendarDay(2028, 3, 10), 3),
     FestivalDate(sleepDay, CalendarDay(2028, 3, 17), 3),
     FestivalDate(spring, CalendarDay(2028, 3, 26), 2),
+    FestivalDate(onam, CalendarDay(2028, 8, 31), 3),
     FestivalDate(diwali, CalendarDay(2028, 10, 16), 3),
   ];
 
