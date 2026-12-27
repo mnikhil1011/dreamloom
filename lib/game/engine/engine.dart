@@ -524,10 +524,12 @@ abstract final class Engine {
   static GameState hireHelper(GameState s, int index, DateTime now) {
     if (!canHire(s, index)) return s;
     final loom = s.looms[index];
-    final next = GrowthRules.pay(s, Economy.helperCostFor(s, index))
+    // Paying can bring a new Town Level, with presents that are counted.
+    final paid = GrowthRules.pay(s, Economy.helperCostFor(s, index));
+    final next = paid
         .withLoom(index, loom.copyWith(hasHelper: true, running: true))
         .copyWith(
-          stats: s.stats.copyWith(helpersHired: s.stats.helpersHired + 1),
+          stats: paid.stats.copyWith(helpersHired: paid.stats.helpersHired + 1),
         );
     return _checkTutorial(next, now);
   }
