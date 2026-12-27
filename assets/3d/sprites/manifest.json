@@ -14,11 +14,11 @@
  },
  "village_workshop_t2": {
   "file": "village/village_workshop_t2.png",
-  "w": 566,
-  "h": 430,
+  "w": 672,
+  "h": 610,
   "anchor": [
-   210,
-   308
+   344,
+   424
   ],
   "ppu": 240,
   "glow": true,
@@ -27,11 +27,11 @@
  },
  "village_workshop_t3": {
   "file": "village/village_workshop_t3.png",
-  "w": 611,
-  "h": 486,
+  "w": 769,
+  "h": 802,
   "anchor": [
-   260,
-   292
+   380,
+   610
   ],
   "ppu": 240,
   "glow": true,
@@ -40,11 +40,11 @@
  },
  "village_workshop_t4": {
   "file": "village/village_workshop_t4.png",
-  "w": 802,
-  "h": 645,
+  "w": 905,
+  "h": 849,
   "anchor": [
-   293,
-   371
+   416,
+   650
   ],
   "ppu": 240,
   "glow": true,
@@ -157,11 +157,11 @@
  },
  "village_cottage_a": {
   "file": "village/village_cottage_a.png",
-  "w": 425,
-  "h": 312,
+  "w": 622,
+  "h": 586,
   "anchor": [
-   166,
-   242
+   273,
+   431
   ],
   "ppu": 240,
   "glow": true,
@@ -170,11 +170,11 @@
  },
  "village_cottage_b": {
   "file": "village/village_cottage_b.png",
-  "w": 444,
-  "h": 397,
+  "w": 699,
+  "h": 651,
   "anchor": [
-   157,
-   332
+   289,
+   496
   ],
   "ppu": 240,
   "glow": true,
@@ -5283,11 +5283,11 @@
  },
  "request_board": {
   "file": "market/request_board.png",
-  "w": 448,
-  "h": 391,
+  "w": 622,
+  "h": 510,
   "anchor": [
-   104,
-   337
+   294,
+   371
   ],
   "ppu": 240,
   "glow": true,
@@ -5608,81 +5608,81 @@
  },
  "ground_meadow": {
   "file": "ground/ground_meadow.png",
-  "w": 1038,
-  "h": 614,
+  "w": 1604,
+  "h": 701,
   "anchor": [
-   519,
-   262
+   795,
+   354
   ],
-  "ppu": 160,
-  "glow": false,
+  "ppu": 130,
+  "glow": true,
   "roof": false,
-  "group": "ground"
+  "group": "plaza"
  },
  "ground_loomworks": {
   "file": "ground/ground_loomworks.png",
-  "w": 1038,
-  "h": 650,
+  "w": 827,
+  "h": 410,
   "anchor": [
-   519,
-   298
+   410,
+   206
   ],
-  "ppu": 160,
-  "glow": false,
+  "ppu": 130,
+  "glow": true,
   "roof": false,
-  "group": "ground"
+  "group": "plaza"
  },
  "ground_boulevard": {
   "file": "ground/ground_boulevard.png",
-  "w": 1038,
-  "h": 614,
+  "w": 861,
+  "h": 435,
   "anchor": [
-   519,
-   262
+   423,
+   228
   ],
-  "ppu": 160,
-  "glow": false,
+  "ppu": 130,
+  "glow": true,
   "roof": false,
-  "group": "ground"
+  "group": "plaza"
  },
  "ground_market": {
   "file": "ground/ground_market.png",
-  "w": 1066,
-  "h": 614,
+  "w": 842,
+  "h": 430,
   "anchor": [
-   524,
-   262
+   417,
+   224
   ],
-  "ppu": 160,
-  "glow": false,
+  "ppu": 130,
+  "glow": true,
   "roof": false,
-  "group": "ground"
+  "group": "plaza"
  },
  "ground_hill": {
   "file": "ground/ground_hill.png",
-  "w": 1038,
-  "h": 614,
+  "w": 833,
+  "h": 431,
   "anchor": [
-   519,
-   262
+   408,
+   221
   ],
-  "ppu": 160,
-  "glow": false,
+  "ppu": 130,
+  "glow": true,
   "roof": false,
-  "group": "ground"
+  "group": "plaza"
  },
  "ground_edge": {
   "file": "ground/ground_edge.png",
-  "w": 1038,
-  "h": 614,
+  "w": 825,
+  "h": 422,
   "anchor": [
-   519,
-   262
+   403,
+   209
   ],
-  "ppu": 160,
-  "glow": false,
+  "ppu": 130,
+  "glow": true,
   "roof": false,
-  "group": "ground"
+  "group": "plaza"
  },
  "moment_falling_star": {
   "file": "moments/moment_falling_star.png",
@@ -5882,11 +5882,11 @@
  },
  "moon_well_t1": {
   "file": "showpieces/moon_well_t1.png",
-  "w": 378,
-  "h": 286,
+  "w": 560,
+  "h": 498,
   "anchor": [
-   146,
-   216
+   254,
+   361
   ],
   "ppu": 240,
   "glow": true,
@@ -5895,28 +5895,28 @@
  },
  "moon_well_t1_crank": {
   "file": "showpieces/moon_well_t1_crank.png",
-  "w": 64,
-  "h": 64,
+  "w": 130,
+  "h": 130,
   "anchor": [
-   -50,
-   119
+   256,
+   137
   ],
   "ppu": 240,
   "glow": true,
   "roof": false,
   "group": "showpiece",
   "pivot": [
-   32.1,
-   31.9
+   65,
+   65
   ]
  },
  "loom_workshop_t1": {
   "file": "showpieces/loom_workshop_t1.png",
-  "w": 408,
-  "h": 318,
+  "w": 540,
+  "h": 524,
   "anchor": [
-   146,
-   244
+   271,
+   364
   ],
   "ppu": 240,
   "glow": true,
@@ -5925,28 +5925,28 @@
  },
  "loom_workshop_t1_wheel": {
   "file": "showpieces/loom_workshop_t1_wheel.png",
-  "w": 82,
-  "h": 81,
+  "w": 137,
+  "h": 137,
   "anchor": [
-   -24,
-   47
+   -70,
+   76
   ],
   "ppu": 240,
   "glow": true,
   "roof": false,
   "group": "showpiece",
   "pivot": [
-   41.1,
-   40.7
+   69,
+   69
   ]
  },
  "dream_post_t1": {
   "file": "showpieces/dream_post_t1.png",
-  "w": 342,
-  "h": 275,
+  "w": 580,
+  "h": 620,
   "anchor": [
-   121,
-   207
+   297,
+   450
   ],
   "ppu": 240,
   "glow": true,
@@ -5955,11 +5955,11 @@
  },
  "moon_well_t2": {
   "file": "showpieces/moon_well_t2.png",
-  "w": 465,
-  "h": 357,
+  "w": 627,
+  "h": 584,
   "anchor": [
-   181,
-   263
+   274,
+   436
   ],
   "ppu": 240,
   "glow": true,
@@ -5968,28 +5968,28 @@
  },
  "moon_well_t2_crank": {
   "file": "showpieces/moon_well_t2_crank.png",
-  "w": 88,
-  "h": 88,
+  "w": 149,
+  "h": 149,
   "anchor": [
-   -58,
-   153
+   294,
+   161
   ],
   "ppu": 240,
   "glow": true,
   "roof": false,
   "group": "showpiece",
   "pivot": [
-   44.3,
-   44.3
+   75,
+   74
   ]
  },
  "loom_workshop_t2": {
   "file": "showpieces/loom_workshop_t2.png",
-  "w": 575,
-  "h": 474,
+  "w": 605,
+  "h": 689,
   "anchor": [
-   181,
-   396
+   291,
+   517
   ],
   "ppu": 240,
   "glow": true,
@@ -5998,28 +5998,28 @@
  },
  "loom_workshop_t2_wheel": {
   "file": "showpieces/loom_workshop_t2_wheel.png",
-  "w": 115,
-  "h": 114,
+  "w": 161,
+  "h": 161,
   "anchor": [
-   -18,
-   82
+   -68,
+   91
   ],
   "ppu": 240,
   "glow": true,
   "roof": false,
   "group": "showpiece",
   "pivot": [
-   57.4,
-   57
+   81,
+   81
   ]
  },
  "dream_post_t2": {
   "file": "showpieces/dream_post_t2.png",
-  "w": 466,
-  "h": 451,
+  "w": 650,
+  "h": 775,
   "anchor": [
-   162,
-   358
+   312,
+   597
   ],
   "ppu": 240,
   "glow": true,
@@ -6028,11 +6028,11 @@
  },
  "moon_well_t3": {
   "file": "showpieces/moon_well_t3.png",
-  "w": 630,
-  "h": 498,
+  "w": 694,
+  "h": 656,
   "anchor": [
-   230,
-   380
+   289,
+   499
   ],
   "ppu": 240,
   "glow": true,
@@ -6041,28 +6041,28 @@
  },
  "moon_well_t3_crank": {
   "file": "showpieces/moon_well_t3_crank.png",
-  "w": 107,
-  "h": 107,
+  "w": 167,
+  "h": 167,
   "anchor": [
-   -60,
-   194
+   322,
+   182
   ],
   "ppu": 240,
   "glow": true,
   "roof": false,
   "group": "showpiece",
   "pivot": [
-   53.7,
-   53.1
+   83,
+   83
   ]
  },
  "loom_workshop_t3": {
   "file": "showpieces/loom_workshop_t3.png",
-  "w": 699,
-  "h": 580,
+  "w": 670,
+  "h": 769,
   "anchor": [
-   247,
-   469
+   319,
+   581
   ],
   "ppu": 240,
   "glow": true,
@@ -6071,28 +6071,28 @@
  },
  "loom_workshop_t3_wheel": {
   "file": "showpieces/loom_workshop_t3_wheel.png",
-  "w": 190,
-  "h": 189,
+  "w": 188,
+  "h": 190,
   "anchor": [
-   -8,
-   123
+   -76,
+   105
   ],
   "ppu": 240,
   "glow": true,
   "roof": false,
   "group": "showpiece",
   "pivot": [
-   94.9,
-   94.4
+   94,
+   95
   ]
  },
  "dream_post_t3": {
   "file": "showpieces/dream_post_t3.png",
-  "w": 671,
-  "h": 800,
+  "w": 719,
+  "h": 772,
   "anchor": [
-   225,
-   609
+   307,
+   597
   ],
   "ppu": 240,
   "glow": true,
@@ -6101,11 +6101,11 @@
  },
  "moon_well_t4": {
   "file": "showpieces/moon_well_t4.png",
-  "w": 828,
-  "h": 756,
+  "w": 762,
+  "h": 737,
   "anchor": [
-   286,
-   609
+   351,
+   570
   ],
   "ppu": 240,
   "glow": true,
@@ -6114,28 +6114,28 @@
  },
  "moon_well_t4_crank": {
   "file": "showpieces/moon_well_t4_crank.png",
-  "w": 128,
-  "h": 128,
+  "w": 179,
+  "h": 179,
   "anchor": [
-   -61,
-   258
+   345,
+   200
   ],
   "ppu": 240,
   "glow": true,
   "roof": false,
   "group": "showpiece",
   "pivot": [
-   64.1,
-   63.6
+   89,
+   89
   ]
  },
  "loom_workshop_t4": {
   "file": "showpieces/loom_workshop_t4.png",
-  "w": 1051,
-  "h": 1006,
+  "w": 734,
+  "h": 939,
   "anchor": [
-   278,
-   878
+   333,
+   745
   ],
   "ppu": 240,
   "glow": true,
@@ -6144,28 +6144,28 @@
  },
  "loom_workshop_t4_wheel": {
   "file": "showpieces/loom_workshop_t4_wheel.png",
-  "w": 226,
-  "h": 227,
+  "w": 211,
+  "h": 211,
   "anchor": [
-   -4,
-   157
+   -76,
+   117
   ],
   "ppu": 240,
   "glow": true,
   "roof": false,
   "group": "showpiece",
   "pivot": [
-   112.9,
-   113.5
+   105,
+   105
   ]
  },
  "dream_post_t4": {
   "file": "showpieces/dream_post_t4.png",
-  "w": 1017,
-  "h": 1205,
+  "w": 789,
+  "h": 995,
   "anchor": [
-   257,
-   992
+   341,
+   801
   ],
   "ppu": 240,
   "glow": true,
@@ -6174,11 +6174,11 @@
  },
  "moon_well_t5": {
   "file": "showpieces/moon_well_t5.png",
-  "w": 985,
-  "h": 952,
+  "w": 829,
+  "h": 851,
   "anchor": [
-   296,
-   801
+   389,
+   666
   ],
   "ppu": 240,
   "glow": true,
@@ -6187,19 +6187,19 @@
  },
  "moon_well_t5_crank": {
   "file": "showpieces/moon_well_t5_crank.png",
-  "w": 152,
-  "h": 152,
+  "w": 204,
+  "h": 203,
   "anchor": [
-   -62,
-   315
+   386,
+   230
   ],
   "ppu": 240,
   "glow": true,
   "roof": false,
   "group": "showpiece",
   "pivot": [
-   75.6,
-   75.6
+   102,
+   102
   ]
  },
  "loom_workshop_t5": {
@@ -9809,11 +9809,11 @@
  },
  "venue_plot": {
   "file": "venues/venue_plot.png",
-  "w": 562,
-  "h": 285,
+  "w": 681,
+  "h": 453,
   "anchor": [
-   239,
-   206
+   312,
+   309
   ],
   "ppu": 240,
   "glow": true,

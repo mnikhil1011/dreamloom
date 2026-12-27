@@ -77,11 +77,11 @@ abstract final class _MeadowLife {
   static final List<_Patch> patches = () {
     final r = math.Random(18);
     const colors = [
-      Color(0x8C3E9C8C), // moss
-      Color(0x7A7466C8), // lavender
-      Color(0x736FB4DE), // moonlight
-      Color(0x802C5C8C), // shade
-      Color(0x6652B59A), // moss in the light
+      Color(0x7A5FB08F), // moss in the light
+      Color(0x667A62B8), // lavender
+      Color(0x5C7FC4D0), // moonlight
+      Color(0x73254A63), // shade
+      Color(0x4DD58FA0), // the last rose of dusk
     ];
     return [
       for (var i = 0; i < 90; i++)
@@ -1181,7 +1181,7 @@ class WorldPainter extends CustomPainter {
         ..shader = ui.Gradient.linear(
           Offset.zero,
           Offset(0, size.height),
-          const [Color(0xFF0E0C2A), Color(0xFF1B1846), Color(0xFF120F34)],
+          const [Color(0xFF1B1840), Color(0xFF4B3A8C), Color(0xFF8A5C9C)],
           const [0, 0.5, 1],
         ),
     );
@@ -1217,8 +1217,7 @@ class WorldPainter extends CustomPainter {
           const [0, 0.97, 1],
         ),
     );
-    // …then the moonlit meadow, matching the district discs' colour and
-    // darkening towards the rim.
+    // …then the meadow at dusk, moss teal, darkening towards the rim.
     canvas.drawCircle(
       Offset.zero,
       rx,
@@ -1227,11 +1226,11 @@ class WorldPainter extends CustomPainter {
           Offset.zero,
           rx,
           const [
-            Color(0xFF3F74A0),
-            Color(0xFF3A6B96),
-            Color(0xFF2B5079),
-            Color(0xFF1E3A5E),
-            Color(0x001E3A5E),
+            Color(0xFF468884),
+            Color(0xFF3E7A7A),
+            Color(0xFF315F6C),
+            Color(0xFF24495A),
+            Color(0x0024495A),
           ],
           const [0, 0.35, 0.75, 0.97, 1],
         ),
