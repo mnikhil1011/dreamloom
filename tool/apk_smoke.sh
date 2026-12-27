@@ -29,7 +29,29 @@ restarts() {
     grep -E "(wm|am)_relaunch.*$PKG" | sed 's/^/Restarted by Android: /' | head -5
 }
 
+# Whether the log in $1 shows the emulator's own graphics driver crashing.
+# The Android 7 one keeps its list of textures without a lock, and falls
+# over when two threads change it. No phone has this library. The Android 11
+# one falls the same way in its GL encoder, up to three frames down as its
+# list is a template of another library.
+driver_crash() {
+  local top
+  top=$(grep -m3 -E " F DEBUG +: +#0[0-2] pc " "$1")
+  head -1 <<<"$top" | grep -qE "#00 pc .*/libEGL_emulation\.so" && return 0
+  grep -qE "/(libOpenglCodecCommon|libGLESv2_enc)\.so" <<<"$top"
+}
+
 fail() {
+  # The first start may meet the emulator's bug too: once more, once only.
+  # The crash report comes a moment after the process is gone.
+  [ -n "${FIRST:-}" ] && sleep 3
+  if [ -n "${FIRST:-}" ] && [ -z "${AGAIN:-}" ] && driver_crash "$OUT/logcat.txt"; then
+    echo "::warning::The first start crashed in the emulator's own graphics driver; trying once more"
+    grep -E " F DEBUG +: +#0[0-5] pc " "$OUT/logcat.txt" | head -6
+    [ -n "$LOGPID" ] && kill "$LOGPID" 2>/dev/null
+    cp "$OUT/logcat.txt" "$OUT/crash-1.txt"
+    AGAIN=1 exec bash "$0" "$APK" "$OUT"
+  fi
   echo "SMOKE FAIL: $*"
   local state
   state=$(timeout 15 "$ADB" get-state 2>&1)
@@ -117,6 +139,7 @@ adb shell am start -W -n "$PKG/.MainActivity" \
   -a android.intent.action.MAIN -c android.intent.category.LAUNCHER \
   || fail "could not start the activity"
 
+FIRST=1
 ready=0
 for i in $(seq 1 45); do
   sleep 2
@@ -148,6 +171,7 @@ kill "$LOGPID" 2>/dev/null
 if our_crash "$OUT/logcat.txt"; then
   fail "crash or ANR in logcat"
 fi
+FIRST=
 adb exec-out screencap -p > "$OUT/screen.png"
 restarts
 
@@ -227,13 +251,8 @@ for n in $(seq 2 "$LAUNCHES"); do
       echo "Start $n: the process is gone, with no crash in the log. Still gone a moment later: $([ -z "$(adb shell pidof "$PKG" 2>/dev/null)" ] && echo yes || echo no)"
     fi
     who_ended "$OUT/again.txt"
-    # The Android 7 emulator's own graphics driver keeps its list of
-    # textures without a lock, and falls over when two threads change it.
-    # No phone has this library, so a rare one is reported, not failed.
-    # The Android 11 one falls the same way in its GL encoder, up to three
-    # frames down as its list is a template of another library.
-    if [[ "$where" == */libEGL_emulation.so ]] ||
-      grep -m3 -E "#0[0-2] pc " "$OUT/again.txt" | grep -qE "/(libOpenglCodecCommon|libGLESv2_enc)\.so"; then
+    # A rare one in the emulator's own driver is reported, not failed.
+    if driver_crash "$OUT/again.txt"; then
       driver=$((driver + 1))
     fi
     cp "$OUT/again.txt" "$OUT/crash-$n.txt"
