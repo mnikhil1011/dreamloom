@@ -220,8 +220,8 @@ Set<String> get allReferencedSprites => {
   for (final s in storyFrames) s,
   ...islandSprites,
   ...venueSprites,
-  ...lateSprites,
   ...landmarkSprites,
+  ...lateSprites,
 };
 
 /// The late town's buildings (1.9), from tool/blender/late.py: every look

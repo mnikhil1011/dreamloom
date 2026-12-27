@@ -18,6 +18,7 @@ scripts (not in git).
 `build.py` runs everything through one light and one glow (`sprite.py`):
 its own Moon Well, looms and Dream Post in seven looks, the rest of the
 first island (`square.py`, `ground.py`), and the places people visit
-(`places.py`). `paper.py` is the shared kit. `THREADS=1` lets several run
+(`places.py`), the landmarks (`landmarks.py`), the late buildings (`late.py`)
+and the other districts (`districts.py`). `paper.py` is the shared kit. `THREADS=1` lets several run
 at once. `test/screenshots/town_look_test.dart` shoots the whole town at
 five ages with `CAPTURE_SCREENSHOTS=1`.

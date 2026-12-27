@@ -12488,19 +12488,6 @@
   "roof": false,
   "group": "islands"
  },
- "landmark_spring_1": {
-  "file": "landmarks/landmark_spring_1.png",
-  "w": 820,
-  "h": 895,
-  "anchor": [
-   403,
-   667
-  ],
-  "ppu": 324,
-  "glow": true,
-  "roof": false,
-  "group": "district"
- },
  "landmark_hall_1_1": {
   "file": "landmarks/landmark_hall_1_1.png",
   "w": 840,
@@ -12508,58 +12495,6 @@
   "anchor": [
    393,
    580
-  ],
-  "ppu": 324,
-  "glow": true,
-  "roof": false,
-  "group": "district"
- },
- "landmark_hall_2_1": {
-  "file": "landmarks/landmark_hall_2_1.png",
-  "w": 880,
-  "h": 990,
-  "anchor": [
-   435,
-   762
-  ],
-  "ppu": 324,
-  "glow": true,
-  "roof": false,
-  "group": "district"
- },
- "landmark_tower_1": {
-  "file": "landmarks/landmark_tower_1.png",
-  "w": 780,
-  "h": 906,
-  "anchor": [
-   335,
-   716
-  ],
-  "ppu": 324,
-  "glow": true,
-  "roof": false,
-  "group": "district"
- },
- "landmark_carnival_1": {
-  "file": "landmarks/landmark_carnival_1.png",
-  "w": 940,
-  "h": 840,
-  "anchor": [
-   404,
-   611
-  ],
-  "ppu": 324,
-  "glow": true,
-  "roof": false,
-  "group": "district"
- },
- "landmark_hall_3_1": {
-  "file": "landmarks/landmark_hall_3_1.png",
-  "w": 920,
-  "h": 1004,
-  "anchor": [
-   455,
-   782
   ],
   "ppu": 324,
   "glow": true,
@@ -12579,52 +12514,26 @@
   "roof": false,
   "group": "district"
  },
- "landmark_great_1": {
-  "file": "landmarks/landmark_great_1.png",
-  "w": 1040,
-  "h": 1154,
+ "landmark_hall_1_3": {
+  "file": "landmarks/landmark_hall_1_3.png",
+  "w": 840,
+  "h": 895,
   "anchor": [
-   475,
-   915
+   381,
+   682
   ],
   "ppu": 324,
   "glow": true,
   "roof": false,
   "group": "district"
  },
- "landmark_spring_2": {
-  "file": "landmarks/landmark_spring_2.png",
-  "w": 820,
-  "h": 945,
+ "landmark_hall_2_1": {
+  "file": "landmarks/landmark_hall_2_1.png",
+  "w": 880,
+  "h": 990,
   "anchor": [
-   369,
-   736
-  ],
-  "ppu": 324,
-  "glow": true,
-  "roof": false,
-  "group": "district"
- },
- "landmark_tower_2": {
-  "file": "landmarks/landmark_tower_2.png",
-  "w": 780,
-  "h": 1008,
-  "anchor": [
-   335,
-   818
-  ],
-  "ppu": 324,
-  "glow": true,
-  "roof": false,
-  "group": "district"
- },
- "landmark_carnival_2": {
-  "file": "landmarks/landmark_carnival_2.png",
-  "w": 940,
-  "h": 872,
-  "anchor": [
-   403,
-   644
+   435,
+   762
   ],
   "ppu": 324,
   "glow": true,
@@ -12644,13 +12553,26 @@
   "roof": false,
   "group": "district"
  },
- "landmark_spire_2": {
-  "file": "landmarks/landmark_spire_2.png",
-  "w": 740,
-  "h": 941,
+ "landmark_hall_2_3": {
+  "file": "landmarks/landmark_hall_2_3.png",
+  "w": 880,
+  "h": 1091,
   "anchor": [
-   319,
-   760
+   421,
+   870
+  ],
+  "ppu": 324,
+  "glow": true,
+  "roof": false,
+  "group": "district"
+ },
+ "landmark_hall_3_1": {
+  "file": "landmarks/landmark_hall_3_1.png",
+  "w": 920,
+  "h": 1004,
+  "anchor": [
+   455,
+   782
   ],
   "ppu": 324,
   "glow": true,
@@ -12670,13 +12592,39 @@
   "roof": false,
   "group": "district"
  },
- "landmark_hall_1_3": {
-  "file": "landmarks/landmark_hall_1_3.png",
-  "w": 840,
+ "landmark_hall_3_3": {
+  "file": "landmarks/landmark_hall_3_3.png",
+  "w": 920,
+  "h": 1094,
+  "anchor": [
+   424,
+   887
+  ],
+  "ppu": 324,
+  "glow": true,
+  "roof": false,
+  "group": "district"
+ },
+ "landmark_spring_1": {
+  "file": "landmarks/landmark_spring_1.png",
+  "w": 820,
   "h": 895,
   "anchor": [
-   381,
-   682
+   403,
+   667
+  ],
+  "ppu": 324,
+  "glow": true,
+  "roof": false,
+  "group": "district"
+ },
+ "landmark_spring_2": {
+  "file": "landmarks/landmark_spring_2.png",
+  "w": 820,
+  "h": 945,
+  "anchor": [
+   369,
+   736
   ],
   "ppu": 324,
   "glow": true,
@@ -12696,13 +12644,26 @@
   "roof": false,
   "group": "district"
  },
- "landmark_great_2": {
-  "file": "landmarks/landmark_great_2.png",
-  "w": 1040,
-  "h": 1229,
+ "landmark_tower_1": {
+  "file": "landmarks/landmark_tower_1.png",
+  "w": 780,
+  "h": 906,
   "anchor": [
-   475,
-   990
+   335,
+   716
+  ],
+  "ppu": 324,
+  "glow": true,
+  "roof": false,
+  "group": "district"
+ },
+ "landmark_tower_2": {
+  "file": "landmarks/landmark_tower_2.png",
+  "w": 780,
+  "h": 1008,
+  "anchor": [
+   335,
+   818
   ],
   "ppu": 324,
   "glow": true,
@@ -12722,26 +12683,26 @@
   "roof": false,
   "group": "district"
  },
- "landmark_hall_2_3": {
-  "file": "landmarks/landmark_hall_2_3.png",
-  "w": 880,
-  "h": 1091,
+ "landmark_spire_1": {
+  "file": "landmarks/landmark_spire_1.png",
+  "w": 740,
+  "h": 843,
   "anchor": [
-   421,
-   870
+   323,
+   660
   ],
   "ppu": 324,
   "glow": true,
   "roof": false,
   "group": "district"
  },
- "landmark_carnival_3": {
-  "file": "landmarks/landmark_carnival_3.png",
-  "w": 940,
+ "landmark_spire_2": {
+  "file": "landmarks/landmark_spire_2.png",
+  "w": 740,
   "h": 941,
   "anchor": [
-   403,
-   712
+   319,
+   760
   ],
   "ppu": 324,
   "glow": true,
@@ -12761,13 +12722,65 @@
   "roof": false,
   "group": "district"
  },
- "landmark_hall_3_3": {
-  "file": "landmarks/landmark_hall_3_3.png",
-  "w": 920,
-  "h": 1094,
+ "landmark_carnival_1": {
+  "file": "landmarks/landmark_carnival_1.png",
+  "w": 940,
+  "h": 840,
   "anchor": [
-   424,
-   887
+   404,
+   611
+  ],
+  "ppu": 324,
+  "glow": true,
+  "roof": false,
+  "group": "district"
+ },
+ "landmark_carnival_2": {
+  "file": "landmarks/landmark_carnival_2.png",
+  "w": 940,
+  "h": 872,
+  "anchor": [
+   403,
+   644
+  ],
+  "ppu": 324,
+  "glow": true,
+  "roof": false,
+  "group": "district"
+ },
+ "landmark_carnival_3": {
+  "file": "landmarks/landmark_carnival_3.png",
+  "w": 940,
+  "h": 941,
+  "anchor": [
+   403,
+   712
+  ],
+  "ppu": 324,
+  "glow": true,
+  "roof": false,
+  "group": "district"
+ },
+ "landmark_great_1": {
+  "file": "landmarks/landmark_great_1.png",
+  "w": 1040,
+  "h": 1154,
+  "anchor": [
+   475,
+   915
+  ],
+  "ppu": 324,
+  "glow": true,
+  "roof": false,
+  "group": "district"
+ },
+ "landmark_great_2": {
+  "file": "landmarks/landmark_great_2.png",
+  "w": 1040,
+  "h": 1229,
+  "anchor": [
+   475,
+   990
   ],
   "ppu": 324,
   "glow": true,
@@ -12787,18 +12800,109 @@
   "roof": false,
   "group": "district"
  },
- "landmark_spire_1": {
-  "file": "landmarks/landmark_spire_1.png",
-  "w": 740,
-  "h": 843,
+ "chest_pillow": {
+  "file": "islands/chest_pillow.png",
+  "w": 260,
+  "h": 235,
   "anchor": [
-   323,
-   660
+   130,
+   189
   ],
-  "ppu": 324,
+  "ppu": 200,
   "glow": true,
   "roof": false,
-  "group": "district"
+  "group": "islands"
+ },
+ "chest_pillow_open": {
+  "file": "islands/chest_pillow_open.png",
+  "w": 260,
+  "h": 321,
+  "anchor": [
+   130,
+   275
+  ],
+  "ppu": 200,
+  "glow": true,
+  "roof": false,
+  "group": "islands"
+ },
+ "chest_moon": {
+  "file": "islands/chest_moon.png",
+  "w": 260,
+  "h": 238,
+  "anchor": [
+   130,
+   192
+  ],
+  "ppu": 200,
+  "glow": true,
+  "roof": false,
+  "group": "islands"
+ },
+ "chest_moon_open": {
+  "file": "islands/chest_moon_open.png",
+  "w": 260,
+  "h": 323,
+  "anchor": [
+   130,
+   277
+  ],
+  "ppu": 200,
+  "glow": true,
+  "roof": false,
+  "group": "islands"
+ },
+ "chest_star": {
+  "file": "islands/chest_star.png",
+  "w": 260,
+  "h": 221,
+  "anchor": [
+   138,
+   178
+  ],
+  "ppu": 200,
+  "glow": true,
+  "roof": false,
+  "group": "islands"
+ },
+ "chest_star_open": {
+  "file": "islands/chest_star_open.png",
+  "w": 243,
+  "h": 302,
+  "anchor": [
+   122,
+   259
+  ],
+  "ppu": 200,
+  "glow": true,
+  "roof": false,
+  "group": "islands"
+ },
+ "chest_dream": {
+  "file": "islands/chest_dream.png",
+  "w": 260,
+  "h": 234,
+  "anchor": [
+   129,
+   196
+  ],
+  "ppu": 200,
+  "glow": true,
+  "roof": false,
+  "group": "islands"
+ },
+ "chest_dream_open": {
+  "file": "islands/chest_dream_open.png",
+  "w": 217,
+  "h": 269,
+  "anchor": [
+   108,
+   231
+  ],
+  "ppu": 200,
+  "glow": true,
+  "roof": false,
+  "group": "islands"
  },
  "couriers_1_on": {
   "file": "venues/couriers_1_on.png",
@@ -12865,19 +12969,6 @@
   "roof": false,
   "group": "district"
  },
- "chest_pillow": {
-  "file": "islands/chest_pillow.png",
-  "w": 260,
-  "h": 235,
-  "anchor": [
-   130,
-   189
-  ],
-  "ppu": 200,
-  "glow": true,
-  "roof": false,
-  "group": "islands"
- },
  "couriers_1_idle": {
   "file": "venues/couriers_1_idle.png",
   "w": 596,
@@ -12890,58 +12981,6 @@
   "glow": true,
   "roof": false,
   "group": "district"
- },
- "chest_pillow_open": {
-  "file": "islands/chest_pillow_open.png",
-  "w": 260,
-  "h": 321,
-  "anchor": [
-   130,
-   275
-  ],
-  "ppu": 200,
-  "glow": true,
-  "roof": false,
-  "group": "islands"
- },
- "chest_moon": {
-  "file": "islands/chest_moon.png",
-  "w": 260,
-  "h": 238,
-  "anchor": [
-   130,
-   192
-  ],
-  "ppu": 200,
-  "glow": true,
-  "roof": false,
-  "group": "islands"
- },
- "chest_moon_open": {
-  "file": "islands/chest_moon_open.png",
-  "w": 260,
-  "h": 323,
-  "anchor": [
-   130,
-   277
-  ],
-  "ppu": 200,
-  "glow": true,
-  "roof": false,
-  "group": "islands"
- },
- "chest_star": {
-  "file": "islands/chest_star.png",
-  "w": 260,
-  "h": 221,
-  "anchor": [
-   138,
-   178
-  ],
-  "ppu": 200,
-  "glow": true,
-  "roof": false,
-  "group": "islands"
  },
  "pillows_1_on": {
   "file": "venues/pillows_1_on.png",
@@ -12968,45 +13007,6 @@
   "glow": true,
   "roof": false,
   "group": "district"
- },
- "chest_star_open": {
-  "file": "islands/chest_star_open.png",
-  "w": 243,
-  "h": 302,
-  "anchor": [
-   122,
-   259
-  ],
-  "ppu": 200,
-  "glow": true,
-  "roof": false,
-  "group": "islands"
- },
- "chest_dream": {
-  "file": "islands/chest_dream.png",
-  "w": 260,
-  "h": 234,
-  "anchor": [
-   129,
-   196
-  ],
-  "ppu": 200,
-  "glow": true,
-  "roof": false,
-  "group": "islands"
- },
- "chest_dream_open": {
-  "file": "islands/chest_dream_open.png",
-  "w": 217,
-  "h": 269,
-  "anchor": [
-   108,
-   231
-  ],
-  "ppu": 200,
-  "glow": true,
-  "roof": false,
-  "group": "islands"
  },
  "orchard_1_on": {
   "file": "venues/orchard_1_on.png",
