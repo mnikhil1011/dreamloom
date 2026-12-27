@@ -48,5 +48,7 @@ Put each ID in `config/release.env` (never in git).
 | Island harvest | AD_UNIT_ISLAND_HARVEST | The same harvest again |
 | Dream visitor | AD_UNIT_DREAM_VISITOR | The visitor's gift |
 | Rush | AD_UNIT_RUSH | One building x3 for 3 minutes |
+| Quicker builders | AD_UNIT_BUILD_CUT | Half an hour off a build |
 | Shower of lights | AD_UNIT_NIGHT_SHOWER | Ten lights at once on a special night |
 | Night treat | AD_UNIT_NIGHT_TREAT | The last treat of a special night again |
+| Festival, half an hour | AD_UNIT_FESTIVAL_HASTE | 30 minutes of the weekend festival's takings at once |

@@ -18,7 +18,7 @@ Try income values in the simulator before publishing them:
 | `offers_a_day` | 20 | 0 to 20 | Most optional ad offers a day (0 turns them off) |
 | `offers_after_minutes` | 30 | 30 to 600 | Minutes of play before the first ad offer |
 | `visitor_pace` | 1 | 1 to 6 | Times the wait between dream visitors |
-| `festival_shift_days` | 0 | -13 to 13 | Moves every festival by whole days (change it between two only) |
+| `festival_shift_days` | 0 | -13 to 13 | Moves every weekend festival by whole days (change it between two only) |
 | `opening_until_day` | 0 | 0 to 40000 | Opening Night starts for new players until this day (days since 1970; 0 = always) |
 | `review_on` | 1 | 0 to 1 | Whether the store’s review window may be asked for |
 | `surveys_on` | 1 | 0 to 1 | Whether the day 3 and day 10 questions show |
@@ -41,7 +41,9 @@ Nights and Nightmare Nights need nothing: the phone works out the moon.
      "name": "Dreamloom’s Birthday", "line": "One year of dreams. Thank you!",
      "look": "fireworks", "light": "candle", "lights": "candles"}
   ],
-  "off": ["hearts"]
+  "off": ["hearts"],
+  "weekends": {"first": "2027-02-05",
+    "order": ["star", "lantern", "sea", "fair", "star", "theater", "sea", "fair"]}
 }
 ```
 
@@ -52,6 +54,10 @@ Nights and Nightmare Nights need nothing: the phone works out the moon.
   clouds, snow, fireworks or stars. `light` and `lights` name what is caught.
 - Known ids: new_year, lunar_new_year, hearts, eid, sleep_day, holi, spring,
   star_rain, onam, diwali, winter; `off` also takes full_moon and new_moon.
+- `weekends` sets the big festivals with looms of their own: `first` is a
+  Friday, one follows every 14 days in the `order` given, round and round.
+  Themes: star, lantern, sea, fair, theater. Left out, they are as above.
+  Change it in a week without one: a festival that runs would stop.
 - What can't be read is left out, never shown broken. Days begin at the
   player's own midnight. Change a festival before it begins, not during it.
 - Dates that follow the moon: check them each year. Eid may move by a day

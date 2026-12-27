@@ -13,6 +13,7 @@ import '../../app/theme.dart';
 import '../../config/islands.dart';
 import '../../config/trade.dart';
 import '../../game/engine/islands.dart';
+import '../../game/engine/saga.dart';
 import '../../game/engine/trade.dart';
 import '../screens/whats_next_sheet.dart';
 import '../guide/game_guide.dart';
@@ -24,7 +25,9 @@ import 'island_ride.dart';
 import 'island_art.dart';
 import 'island_parts.dart';
 import 'island_status.dart';
+import 'folk_bubble.dart';
 import 'landmark.dart';
+import 'saga_scene.dart';
 import 'garden/garden_scene.dart' show StarryPainter;
 import 'scene/scene_data.g.dart' show islandPics;
 import 'scene/scenery.dart';
@@ -342,6 +345,24 @@ class _GreatLoom extends StatelessWidget {
                 children: [
                   IslandPic(picture(level), height: r.height),
                   const Positioned(bottom: -14, child: LandmarkMedal(null)),
+                  Positioned(
+                    top: r.height * 0.1,
+                    child: Consumer(
+                      builder: (context, ref, _) =>
+                          ref.watch(
+                            gameProvider.select(
+                              (m) => SagaRules.tells(m.game!, null),
+                            ),
+                          )
+                          ? StoryBalloon(
+                              key: const Key('story-loom'),
+                              label: tr('A story at the Great Loom'),
+                              onTap: () =>
+                                  unawaited(SagaPage.playWaiting(context, ref)),
+                            )
+                          : const SizedBox.shrink(),
+                    ),
+                  ),
                 ],
               ),
             ),

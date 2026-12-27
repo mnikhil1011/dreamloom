@@ -1,21 +1,42 @@
 import 'dart:math' as math;
 
 import '../../config/events.dart';
+import '../../config/folk.dart';
+import '../../config/islands.dart';
 import '../../config/minigames.dart';
+import '../../config/nights.dart';
+import '../../config/roster.dart';
 import '../model/game_state.dart';
 import 'economy.dart';
 import 'engine.dart';
+import 'folk.dart';
 import 'sleepsea.dart';
 import 'dunes.dart';
 import 'stargarden.dart';
 import '../../core/i18n.dart';
 
 /// The order is also the notification's number on the phone (NudgeBridge.kt).
-enum NudgeKind { storage, tries, event, league }
+enum NudgeKind {
+  storage,
+  tries,
+  event,
+  league,
+  building,
+  island,
+  favour,
+  night,
+}
 
 /// One notification to show at [at] while the game is closed.
 class Nudge {
-  const Nudge(this.kind, this.at, this.title, this.body, {this.until});
+  const Nudge(
+    this.kind,
+    this.at,
+    this.title,
+    this.body, {
+    this.until,
+    this.place,
+  });
 
   final NudgeKind kind;
   final DateTime at;
@@ -24,6 +45,12 @@ class Nudge {
 
   /// Not shown from this moment on, when the phone wakes too late.
   final DateTime? until;
+
+  /// Where a tap on it leads: an island's name, or [town]. Null: wherever
+  /// the player was.
+  final String? place;
+
+  static const String town = 'town';
 }
 
 /// Plans the notifications for an absence (1.5): only kinds the player
@@ -59,6 +86,51 @@ abstract final class Nudges {
     return DateTime(at.year, at.month, day, quietFrom - 1);
   }
 
+  /// A festival the player has goals left in is nearly over.
+  static void _ending(GameState s, DateTime now, List<Nudge> wanted) {
+    final e = EventRules.active(now, s);
+    final p = e == null ? null : EventRules.progressIn(s, e);
+    if (p == null || p.goalsReached >= e!.goals.length) return;
+    final end = DateTime.fromMillisecondsSinceEpoch(e.endMs);
+    final at = leagueAt(end);
+    // One place on the phone for festivals; and whoever plays that late
+    // knows it already.
+    if (wanted.any((n) => n.kind == NudgeKind.event) ||
+        at.isBefore(now.add(soonest)) ||
+        at.isAfter(now.add(horizon))) {
+      return;
+    }
+    wanted.add(
+      Nudge(
+        NudgeKind.event,
+        at,
+        tr('{0} ends soon', [tr(e.name)]),
+        'Your next reward there is waiting.',
+        until: end,
+      ),
+    );
+  }
+
+  /// When a special night is announced: early in its evening.
+  static const int nightHour = 19;
+
+  /// The next special night, on the evening it begins.
+  static void _night(GameState s, DateTime now, List<Nudge> wanted) {
+    for (final run in Nights.coming(now, days: horizon.inDays)) {
+      final d = run.start;
+      final at = DateTime(d.year, d.month, d.day, nightHour);
+      // One hidden behind a festival, or on a first day, isn't promised.
+      if (at.isBefore(now.add(soonest)) ||
+          NightRules.running(s, at)?.id != run.id) {
+        continue;
+      }
+      wanted.add(
+        Nudge(NudgeKind.night, at, run.def.name, run.def.line, until: run.end),
+      );
+      return;
+    }
+  }
+
   static bool _sameDay(DateTime a, DateTime b) =>
       a.year == b.year && a.month == b.month && a.day == b.day;
 
@@ -67,12 +139,18 @@ abstract final class Nudges {
   static List<Nudge> plan(GameState s, DateTime now, {DateTime? leagueEnds}) {
     final st = s.settings;
     final wanted = <Nudge>[];
-    void want(NudgeKind k, DateTime at, String title, String body) {
+    void want(
+      NudgeKind k,
+      DateTime at,
+      String title,
+      String body, {
+      String? place,
+    }) {
       final when = outOfNight(
         at.isBefore(now.add(soonest)) ? now.add(soonest) : at,
       );
       if (when.isAfter(now.add(horizon))) return;
-      wanted.add(Nudge(k, when, title, body));
+      wanted.add(Nudge(k, when, title, body, place: place));
     }
 
     // Most useful first: that order decides who gets a day's two places.
@@ -86,6 +164,8 @@ abstract final class Nudges {
           tr('Three days of {0} and rewards. Come and see!', [e.currency]),
         );
       }
+      _ending(s, now, wanted);
+      _night(s, now, wanted);
     }
     if (st.notifyFriends && leagueEnds != null) {
       final end = leagueEnds.toLocal();
@@ -102,6 +182,35 @@ abstract final class Nudges {
             ]),
             until: end,
           ),
+        );
+      }
+    }
+    if (st.notifyTown) {
+      if (_building(s, now) case final j?) {
+        final name = Roster.byId[j.id]?.name;
+        want(
+          NudgeKind.building,
+          DateTime.fromMillisecondsSinceEpoch(j.endMs),
+          'Luma',
+          name == null
+              ? 'The builders are done. Come and see!'
+              : tr('The builders are done: {0}. Come and see!', [tr(name)]),
+          place: Nudge.town,
+        );
+      }
+    }
+    if (st.notifyIslands) {
+      if (_island(s, now) case (final at, final who, final line, final id)?) {
+        want(NudgeKind.island, at, who, line, place: id.name);
+      }
+      if (_favour(s, now) case (final at, final f)?) {
+        final home = FolkBook.of(f).home;
+        want(
+          NudgeKind.favour,
+          at,
+          FolkBook.of(f).name,
+          favourLine(f),
+          place: home?.name ?? Nudge.town,
         );
       }
     }
@@ -155,6 +264,105 @@ abstract final class Nudges {
     out.sort((a, b) => a.at.compareTo(b.at));
     return out;
   }
+
+  /// The first work to be finished while the player is away.
+  static BuildJob? _building(GameState s, DateTime now) {
+    final from = now.add(soonest).millisecondsSinceEpoch;
+    BuildJob? first;
+    for (final j in s.growth.jobs) {
+      if (j.endMs < from) continue;
+      if (first == null || j.endMs < first.endMs) first = j;
+    }
+    return first;
+  }
+
+  /// The island where something is ready first, and its keeper's words.
+  static (DateTime, String, String, IslandId)? _island(
+    GameState g,
+    DateTime now,
+  ) {
+    final from = now.add(soonest);
+    (DateTime, String, String, IslandId)? best;
+    void offer(DateTime at, String who, String line, IslandId id) {
+      if (at.isBefore(from) || (best != null && !at.isBefore(best!.$1))) return;
+      best = (at, who, line, id);
+    }
+
+    DateTime ms(int t) => DateTime.fromMillisecondsSinceEpoch(t);
+    if (SeaRules.open(g)) {
+      // One word when the last diver is back, not one for each.
+      final ends = [for (final t in SeaRules.of(g).trips) ?t?.endMs];
+      if (ends.isNotEmpty) {
+        offer(
+          ms(ends.reduce(math.max)),
+          'Mossback',
+          'The divers are home, and their nets are full of pearls.',
+          IslandId.sleepsea,
+        );
+      }
+    }
+    if (GardenRules.open(g)) {
+      final s = GardenRules.of(g);
+      final left = [
+        for (var i = 0; i < s.plots.length; i++)
+          if (s.plots[i].kind != null && !GardenRules.ripe(s, i, now))
+            GardenRules.left(s, i, now),
+      ];
+      if (left.isNotEmpty) {
+        offer(
+          now.add(left.reduce((a, b) => a > b ? a : b)),
+          'Ondo',
+          'Your wishing stars are ripe for picking!',
+          IslandId.stargarden,
+        );
+      }
+      if (s.run case final r?) {
+        offer(
+          ms(r.endMs),
+          'Ondo',
+          'I’m back, and my pockets are full of seeds!',
+          IslandId.stargarden,
+        );
+      }
+    }
+    if (DunesRules.open(g)) {
+      final ends = [
+        for (final c in DunesRules.of(g).caravans)
+          if (c.out) c.endMs,
+      ];
+      if (ends.isNotEmpty) {
+        offer(
+          ms(ends.reduce(math.max)),
+          'Grain',
+          'The caravans are back. Come and trade before the tea is cold.',
+          IslandId.dunes,
+        );
+      }
+    }
+    return best;
+  }
+
+  /// Who next has a new favour to ask, and when.
+  static (DateTime, Folk)? _favour(GameState g, DateTime now) {
+    final from = now.add(soonest).millisecondsSinceEpoch;
+    (int, Folk)? best;
+    for (final f in Folk.values) {
+      final at = FolkRules.of(g, f).restUntilMs;
+      if (at < from || FolkRules.mood(g, f, at) != Mood.wants) continue;
+      if (best == null || at < best.$1) best = (at, f);
+    }
+    return best == null
+        ? null
+        : (DateTime.fromMillisecondsSinceEpoch(best.$1), best.$2);
+  }
+
+  static String favourLine(Folk f) => switch (f) {
+    Folk.dewey => 'I have a favour to ask. It’s by the well.',
+    Folk.pell => 'There’s a letter here only you can help with.',
+    Folk.mossback => 'I have a favour to ask, down by the shore.',
+    Folk.ondo => 'I had an idea! I need you for it. Please?',
+    Folk.grain => 'Something is missing from my list. Can you help?',
+  };
 
   /// The times to remember: those already shown lately, plus [planned].
   static List<int> remember(

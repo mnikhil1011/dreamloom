@@ -37,7 +37,7 @@ void main() {
     });
 
     test('gem packs add their gems', () {
-      for (final e in Balance.starPacks.entries) {
+      for (final e in {...Balance.starPacks, ...Balance.oldStarPacks}.entries) {
         final s = Engine.grantPurchase(freshGame(), e.key, 'tok-${e.key}', t0);
         expect(s.stars, e.value);
       }

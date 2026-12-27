@@ -238,6 +238,43 @@ void main() {
         });
       }
 
+      test('no loom is left without a helper that nobody could pay', () {
+        // Eight looms before the first Dawn, the last one just built.
+        final json = jsonDecode(
+          File('test/fixtures/saves/save_v3.json').readAsStringSync(),
+        ) as Map<String, Object?>;
+        final was = GameState.fromJson(json);
+        final s = decodeSave(
+          jsonEncode({
+            ...was
+                .copyWith(
+                  dawnCount: 0,
+                  town: 0,
+                  tutorialStep: GameState.tutorialDone,
+                  looms: [
+                    for (var i = 0; i < 8; i++)
+                      LoomState(level: 30 - 4 * i, hasHelper: i < 2),
+                  ],
+                )
+                .toJson(),
+            'schemaVersion': 3,
+          }),
+        );
+        final income = Economy.potentialIncome(s, boosted: false);
+        for (var i = 0; i < 8; i++) {
+          expect(s.looms[i].owned, isTrue);
+          if (s.looms[i].hasHelper) continue;
+          expect(
+            Economy.helperCostFor(s, i),
+            lessThan(income * 600),
+            reason: 'loom $i',
+          );
+        }
+        // The town makes what its Town Level and prices count on.
+        expect(Pipeline.flow(s, automatedOnly: true), greaterThan(0));
+        expect(s.looms.last.hasHelper, isTrue);
+      });
+
       test('a longer past gives a higher Town Level', () {
         int level(String f) => decodeSave(
           File('test/fixtures/saves/released/$f').readAsStringSync(),

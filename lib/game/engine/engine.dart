@@ -42,6 +42,7 @@ import 'seeded.dart';
 import 'sleepsea.dart';
 import 'social.dart';
 import 'first_days.dart';
+import 'folk.dart';
 import 'stargarden.dart';
 import 'trade.dart';
 import 'stations.dart';
@@ -268,7 +269,7 @@ abstract final class Engine {
     next = EventRules.tick(next, dt, now);
     next = GardenRules.advance(SeaRules.tick(next, now), now);
     next = DunesRules.advance(DunesRules.play(next, dt), now);
-    next = TradeRules.tick(next, dt);
+    next = FolkRules.tick(TradeRules.tick(next, dt), ms);
     next = LaunchRules.tick(_finishTutorialIfDone(next, now), now);
     next = OfferRules.tick(TapRules.tick(next), now);
     next = GoalRules.tick(NightRules.tick(next, now));
@@ -524,10 +525,12 @@ abstract final class Engine {
   static GameState hireHelper(GameState s, int index, DateTime now) {
     if (!canHire(s, index)) return s;
     final loom = s.looms[index];
-    final next = GrowthRules.pay(s, Economy.helperCostFor(s, index))
+    // Paying can bring a new Town Level, with presents that are counted.
+    final paid = GrowthRules.pay(s, Economy.helperCostFor(s, index));
+    final next = paid
         .withLoom(index, loom.copyWith(hasHelper: true, running: true))
         .copyWith(
-          stats: s.stats.copyWith(helpersHired: s.stats.helpersHired + 1),
+          stats: paid.stats.copyWith(helpersHired: paid.stats.helpersHired + 1),
         );
     return _checkTutorial(next, now);
   }
@@ -608,7 +611,8 @@ abstract final class Engine {
     next = GardenRules.advance(SeaRules.advance(next, now), now);
     next = GrowthRules.rested(next, report.awaySeconds);
     next = DunesRules.advance(DunesRules.away(next, report.awaySeconds), now);
-    return TradeRules.away(next, report.awaySeconds);
+    next = TradeRules.away(next, report.awaySeconds);
+    return FolkRules.tick(next, now.millisecondsSinceEpoch);
   }
 
   /// The integral of the time-varying multipliers (boost, lucid bonus,
@@ -1027,7 +1031,8 @@ abstract final class Engine {
   };
   static Set<String> get allProducts => {
     ...oneTimeProducts,
-    ...Balance.consumableProducts,
+    for (final id in Balance.consumableProducts)
+      if (!Balance.oldStarPacks.containsKey(id)) id,
   };
 
   /// Grants a confirmed purchase. A token that was already granted returns
@@ -1066,7 +1071,8 @@ abstract final class Engine {
       default:
         final island = IslandPacks.of(productId);
         if (island != null) return LaunchRules.givePack(next, island, now);
-        final stars = Balance.starPacks[productId];
+        final stars =
+            Balance.starPacks[productId] ?? Balance.oldStarPacks[productId];
         if (stars == null) return s;
         next = next.copyWith(stars: next.stars + stars);
     }

@@ -27,6 +27,17 @@ void main() {
   DateTime after(num seconds) =>
       t0.add(Duration(milliseconds: (seconds * 1000).round()));
 
+  test('a Town Level that comes with a hired helper counts its shards', () {
+    final g = at(6.999).withLoom(0, const LoomState(level: 5));
+    final after = Engine.hireHelper(g, 0, t0);
+    expect(after.looms[0].hasHelper, isTrue);
+    expect(after.growth.level, 7);
+    final got = after.shards - g.shards;
+    expect(got, greaterThan(0));
+    expect(after.stats.shardsEarned - g.stats.shardsEarned, got);
+    expect(after.stats.helpersHired, g.stats.helpersHired + 1);
+  });
+
   group('the tables', () {
     test('lines between points, flat past the ends', () {
       const p = <Point>[(0, 1), (10, 11), (20, 1000)];

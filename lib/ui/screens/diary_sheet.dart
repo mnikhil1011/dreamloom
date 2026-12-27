@@ -4,8 +4,12 @@ import 'package:material_ui/material_ui.dart';
 import '../../app/game_controller.dart';
 import '../../app/theme.dart';
 import '../../config/diary.dart';
+import '../../config/saga.dart';
 import '../../config/towns.dart';
 import '../../game/engine/diary.dart';
+import '../../game/engine/saga.dart';
+import '../islands/island_art.dart';
+import '../islands/saga_scene.dart';
 import '../widgets/common.dart';
 import '../widgets/tiles.dart';
 import '../widgets/txt.dart';
@@ -103,6 +107,7 @@ class DiarySheet extends ConsumerWidget {
             shrinkWrap: true,
             padding: const EdgeInsets.only(right: 8, bottom: 12),
             children: [
+              const _StorySoFar(),
               Txt(
                 n >= Diary.pages.length
                     ? 'Everyone told their dream!'
@@ -151,6 +156,52 @@ class DiarySheet extends ConsumerWidget {
           ),
         ),
       ],
+    );
+  }
+}
+
+/// The season's story as far as it was told (1.9): a tap plays a scene
+/// again. The next one is a dark shape.
+class _StorySoFar extends ConsumerWidget {
+  const _StorySoFar();
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final n = ref.watch(gameProvider.select((m) => SagaRules.heard(m.game!)));
+    if (n == 0) return const SizedBox.shrink();
+    return Padding(
+      key: const Key('story-so-far'),
+      padding: const EdgeInsets.only(bottom: 14),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Txt(
+            'The story so far',
+            style: baloo(18, weight: 800, color: Palette.moonGold),
+          ),
+          const SizedBox(height: 6),
+          TileGrid(
+            children: [
+              for (final (i, s) in Saga.scenes.take(n + 1).indexed)
+                PicTile(
+                  key: Key('story-$i'),
+                  accent: Palette.moonGold,
+                  onTap: i < n
+                      ? () => SagaPage.open(context, s, again: true)
+                      : null,
+                  picture: IslandPic(
+                    s.stage,
+                    height: 84,
+                    silhouette: i >= n || s.shadow,
+                    mist: const Color(0xFF9C8CE0),
+                  ),
+                  name: i < n ? s.title : '?',
+                  line: tr('Chapter {0}', [s.chapter]),
+                ),
+            ],
+          ),
+        ],
+      ),
     );
   }
 }

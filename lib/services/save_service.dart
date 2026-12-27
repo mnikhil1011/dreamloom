@@ -168,7 +168,11 @@ Map<String, Object?> migrateV3ToV4(Map<String, Object?> json) {
             TownLevels.usualLoom(level, Balance.looms[i].townLevel),
             TownLevels.usualLoom(level, Balance.looms[i].townLevel) + 15,
           ),
-          hasHelper: l.hasHelper || dawns > 0,
+          // A loom ahead of its new Town Level comes with its helper: at
+          // the new prices the player could not hire one for years, and the
+          // loom would stand still with most of the town's income in it.
+          hasHelper:
+              l.hasHelper || dawns > 0 || Balance.looms[i].townLevel > level,
         ),
   ];
   s = s.copyWith(
@@ -249,9 +253,12 @@ GameState decodeSave(String text) {
   if (decoded is! Map) throw const FormatException('Save is not an object');
   final s = GameState.fromJson(migrateSave(decoded.cast<String, Object?>()));
   // The first loom stands from the start. A damaged save without it could
-  // never earn again.
+  // never earn again. One that went into a landmark left its plot empty, and
+  // the next one there is built like any other.
   final first = s.looms.first;
-  return first.owned ? s : s.withLoom(0, first.copyWith(level: 1));
+  return first.owned || first.rank > 0
+      ? s
+      : s.withLoom(0, first.copyWith(level: 1));
 }
 
 String encodeSave(GameState s) => jsonEncode(s.toJson());

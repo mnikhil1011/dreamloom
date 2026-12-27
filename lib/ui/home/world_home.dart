@@ -7,6 +7,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../ui/guide/luma_lessons.dart';
 import '../../app/game_controller.dart';
+import '../islands/folk_bubble.dart';
 import '../../app/theme.dart';
 import '../../config/goals.dart';
 import '../../config/landmarks.dart';
@@ -1739,6 +1740,7 @@ class WorldHomeState extends ConsumerState<WorldHome>
           Positioned.fill(
             child: EdgeArrows(home: home, town: town),
           ),
+        if (offers) Positioned.fill(child: TownFolk(home: home)),
         if (bank != null)
           Positioned.fill(
             child: IgnorePointer(
