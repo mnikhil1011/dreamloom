@@ -249,6 +249,9 @@ abstract final class Engine {
     final perLoom = [for (final d in flow.perLoom) d * value];
     var next = flow.state.copyWith(
       lastSeenMs: ms,
+      // One that is over is forgotten: a clock set back must not bring it
+      // to life again.
+      boostEndMs: boosted ? s.boostEndMs : 0,
       stats: flow.state.stats.copyWith(
         playSeconds: flow.state.stats.playSeconds + dt,
       ),
