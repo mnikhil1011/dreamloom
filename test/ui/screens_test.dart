@@ -1,6 +1,5 @@
 import 'package:dreamloom/config/balance.dart';
 import 'package:dreamloom/core/number_format.dart';
-import 'package:dreamloom/game/engine/economy.dart';
 import 'package:dreamloom/game/engine/engine.dart';
 import 'package:dreamloom/game/model/game_state.dart';
 import 'package:dreamloom/ui/widgets/common.dart';
@@ -36,7 +35,11 @@ void main() {
       final h = AppHarness(save: g);
       await h.pump(tester);
       await h.settle(tester, frames: 30); // count-up finishes
-      final income = Economy.automatedIncome(h.game, boosted: false);
+      final income = Engine.stationRates(
+        h.game,
+        h.clock.now(),
+        automatedOnly: true,
+      ).income;
       expect(find.text(formatNumber(h.game.dreamlight)), findsOneWidget);
       expect(
         tester.widget<Text>(find.byKey(const Key('income'))).data,
