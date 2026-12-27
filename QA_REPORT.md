@@ -242,16 +242,27 @@ The Test APK check at 5021965 failed on Android 14: the app died two seconds aft
 
 - DECISIONS.md says QA found that clipping to the wavy water line was half of the emulator crash (66). That is not proven: the run behind it never reached the map. Valid runs show that it survives with no page change animation and with the whole water painter off, and still crashes without the rays, sand, silhouettes or sway. The rectangle clip looks harmless; only the reason is unsupported. Please also check that "all eight emulator runs" counts only runs that reached the map.
 - Dunes pacing: 545f52b loosened "at most two quiet days in a row" from day 150 to day 100. In QA's 180-day runs, 80 sleepers with the old price growth of 1.13 met the day 150 rule. 80 at 1.145 was not run, and 80 at 1.13 has not been put through the "still wanted after two months" test.
-| 97 | High | 1.8: hand | The hand said to buy while the mission said to save; its bar ran backwards. | PR #83 |
-| 98 | Medium | 1.8: helpers | "Tap a helper to use it" only cheered them. | PR #84 |
-| 99 | Medium | 1.8: lessons | Six in a row over a mission that could be done. | PR #85 |
-| 100 | Medium | 1.8: map | A tap on the well-keeper beside Luma opened Ask Luma (3 of 8). | PR #86 |
-| 101 | High | 1.8: mission card | A finished mission didn't say that it was done. | PR #87 |
-| 102 | High | 1.8: hand | For "Tap a worker" and "Catch the stars" the hand sat on an upgrade. | PR #88 |
-| 103 | High | 1.8: helpers | The cards didn't say what each one does or what training gives. | PR #89 |
-| 104 | Medium | 1.8: mission card | Missions about a helper showed a house. | PR #90 |
-| 105 | Low | 1.8: lessons | A helper was explained right after being hired. | PR #91 |
-| 106 | Medium | 1.8: Ask Luma | Named another next step than the mission. | PR #92 |
-| 107 | High | 1.8: tutorial | "Send dreams" with none to send, and nothing pointing at the loom. | PR #93 |
-| 108 | Medium | 1.8: tutorial | Luma's first finger pointed at the loading card. | PR #94 |
-| 109 | Medium | 1.8: balance | Minutes 11 to 29: waits of 4 to 8 minutes for the sixth and seventh loom and the clock tower. | For the builder (prices) |
+| 97 | High | 1.8: hand | The hand said to buy while the mission said to save; its bar ran backwards. | Fixed in #83, merged |
+| 98 | Medium | 1.8: helpers | "Tap a helper to use it" only cheered them. | Fixed in #84, merged |
+| 99 | Medium | 1.8: lessons | Six in a row over a mission that could be done. | Fixed in #85, merged |
+| 100 | Medium | 1.8: map | A tap on the well-keeper beside Luma opened Ask Luma (3 of 8). | Fixed in #86, merged |
+| 101 | High | 1.8: mission card | A finished mission didn't say that it was done. | Fixed in #87, merged |
+| 102 | High | 1.8: hand | For "Tap a worker" and "Catch the stars" the hand sat on an upgrade. | Fixed in #88, merged |
+| 103 | High | 1.8: helpers | The cards didn't say what each one does or what training gives. | Fixed in #89, merged |
+| 104 | Medium | 1.8: mission card | Missions about a helper showed a house. | Fixed in #90, merged |
+| 105 | Low | 1.8: lessons | A helper was explained right after being hired. | Fixed in #91, merged |
+| 106 | Medium | 1.8: Ask Luma | Named another next step than the mission. | Fixed in #92, merged |
+| 107 | High | 1.8: tutorial | "Send dreams" with none to send, and nothing pointing at the loom. | Fixed in #93, merged |
+| 108 | Medium | 1.8: tutorial | Luma's first finger pointed at the loading card. | Fixed in #94, merged |
+| 109 | Medium | 1.8: balance | Minutes 11 to 29: waits of 4 to 8 minutes for the sixth and seventh loom and the clock tower. | Solved by the builder in round B (451d9e5) |
+| 110 | High | 1.8: Upgrade button | A mission counts a building's levels, but the building's one button buys training, carriers or a boost first: light gone, mission stands still (20/25 for five minutes). | PR #104 |
+| 111 | High | 1.8: map | Loom six stands 50 to 100 % behind the Dream Theater. Its price hangs on the theater's roof, a tap on it opens the theater. | PR #102 |
+| 112 | Medium | 1.8: hand | During a wait of minutes the hand shows nothing, with a show worth a third of the mission ready. | PR #103 |
+| 113 | Medium | 1.8: rest well | "Rest well" came while the hand still had something to buy, and at once on coming back in the morning. | PR #97 |
+| 114 | Medium | 1.8: mission card | The longest wait (Moon Gate, about half an hour) has no time and no "Rest well". | PR #105 |
+| 115 | Medium | 1.8: Dawn | "End the night?" doesn't say that the theater and the other places stay. | PR #106 |
+| 116 | Medium | 1.8: pictures | Since the wider sprites, buildings and people stand at the left edge of their pictures. | PR #98 |
+| 117 | Low | 1.8: tutorial | The bar to the first helper jumps back from full to a fifth. | PR #99 |
+| 118 | Low | 1.8: words | "Worker" in two texts, "helper" everywhere else. | PR #101 |
+| 119 | Low | 1.8: mission card | The reward falls by itself (258K to 95K) when the fresh buns wear off. | For the builder |
+| 120 | - | 1.8: away earnings | The 8-hour cap with the "full" jar is not on intuitive-1.8 (checked at d06f322), so not tested. The clock tower's face is a picture, not the real time. | Waiting |
