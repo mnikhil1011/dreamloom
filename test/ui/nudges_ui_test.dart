@@ -93,7 +93,14 @@ void main() {
     await tester.tap(find.byTooltip('Settings'));
     await h.settle(tester);
     expect(find.byType(SettingsSheet), findsOneWidget);
-    for (final k in ['storage', 'town', 'islands', 'tries', 'events']) {
+    for (final k in [
+      'storage',
+      'town',
+      'islands',
+      'chest',
+      'tries',
+      'events',
+    ]) {
       await h.tap(tester, 'set-nudge-$k');
     }
     expect(h.game.settings.anyNotifications, isFalse);

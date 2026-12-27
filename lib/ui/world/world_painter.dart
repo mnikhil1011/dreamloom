@@ -127,6 +127,11 @@ abstract final class _MeadowLife {
 /// The colour locked districts are drawn in under the mist.
 const silhouetteColor = Color(0xFF2A2458);
 
+/// How much of a waiting building shows through its dark shape: enough to
+/// see roofs and doors. As a flat shape the round first Post looked like
+/// somebody sitting there.
+const silhouetteShows = 0.3;
+
 /// Collects consecutive `drawAtlas` sprites that share a page and blend
 /// mode, and draws them in one call.
 class _Batch {
@@ -428,6 +433,21 @@ class WorldPainter extends CustomPainter {
       } else {
         canvas.drawImageRect(f.color.page, f.color.rect, dst, paint);
       }
+      if (ws.silhouette) {
+        canvas.drawImageRect(
+          f.color.page,
+          f.color.rect,
+          dst,
+          Paint()
+            ..filterQuality = FilterQuality.medium
+            ..color = Color.fromRGBO(
+              255,
+              255,
+              255,
+              ws.opacity * silhouetteShows,
+            ),
+        );
+      }
       final g = ws.silhouette ? 0.0 : ws.glowAt(time);
       final glow = f.glow;
       if (g > 0 && glow != null) {
@@ -458,6 +478,15 @@ class WorldPainter extends CustomPainter {
         // drawAtlas blends the colour (dst) with the image (src): keep the
         // colour where the sprite is opaque.
         colorBlend: BlendMode.dstIn,
+      );
+      _addRegion(
+        canvas,
+        batch,
+        f.color,
+        f,
+        at,
+        s,
+        Color.fromRGBO(255, 255, 255, ws.opacity * silhouetteShows),
       );
       return;
     }

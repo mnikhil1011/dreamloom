@@ -15,6 +15,7 @@ import '../../game/engine/offers.dart';
 import '../widgets/town_backdrop.dart';
 import '../widgets/common.dart';
 import '../widgets/home_overlay.dart';
+import '../homecoming/homecoming_ui.dart';
 import '../nights/night_layer.dart';
 import '../home/hud.dart';
 import '../widgets/top_bar.dart';
@@ -91,7 +92,9 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
       return;
     }
     if (c.steps < _nextCardAt) return;
-    if (m.game?.growth.letter ?? false) {
+    if (m.game?.homecoming.waiting ?? false) {
+      dialog = const HomecomingDialog();
+    } else if (m.game?.growth.letter ?? false) {
       dialog = const TownLetter();
     } else if (m.showChest) {
       dialog = ChestDialog(now: now);
@@ -114,6 +117,8 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
           onPopInvokedWithResult: (didPop, _) {
             if (didPop) return;
             switch (shown) {
+              case HomecomingDialog():
+                c.openHomecoming();
               case TownLetter():
                 c.readLetter();
               case ChestDialog():
@@ -126,6 +131,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
           },
           child: _AutoClose(
             stillWanted: (m) => switch (shown) {
+              HomecomingDialog() => m.game?.homecoming.waiting ?? false,
               TownLetter() => m.game?.growth.letter ?? false,
               ChestDialog() => m.showChest,
               DiaryPageDialog() => m.diaryPage >= 0,
@@ -156,6 +162,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
           m.game?.islands.place == null &&
           m.welcomeBack == null &&
           !m.showChest &&
+          !(m.game?.homecoming.waiting ?? false) &&
           !m.askNudges &&
           m.diaryPage < 0 &&
           home.selected == null &&
@@ -233,6 +240,13 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
         } else {
           _toast(Txt(next.message!));
         }
+      }
+      if (next.followed != prev?.followed && !_dialogOpen) {
+        // Sheets close; a dive or a minigame goes on, and so does a card
+        // the home itself is showing.
+        Navigator.of(context)
+            .popUntil((r) => r.isFirst || r is! PopupRoute<Object?>);
+        home.select(null);
       }
       final before = prev?.game?.growth.level;
       final level = next.game?.growth.level ?? 0;
@@ -380,6 +394,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                   ),
                 // Under the bars, so its light never dims the numbers.
                 if (onTown) Positioned.fill(child: NightLayer(home: home)),
+                if (onTown) Positioned.fill(child: HomecomingLayer(home: home)),
                 if (place == null)
                   Positioned(
                     left: 0,

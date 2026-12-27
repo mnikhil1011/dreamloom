@@ -231,6 +231,17 @@ abstract final class VenueRules {
     );
   }
 
+  /// Before [venue] changes or goes into a landmark: what waits there is
+  /// collected, and a show that still runs is paid too, so nothing is lost.
+  static GameState settle(GameState s, VenueDef venue, DateTime now) {
+    final v = s.venues.venue(venue.id);
+    if (!v.playing) return s;
+    final ms = now.millisecondsSinceEpoch;
+    if (face(s, venue).kind != VenueKind.show) return collect(s, venue, now);
+    final over = v.copyWith(endMs: math.min(v.endMs, ms));
+    return collect(_with(s, s.venues.withVenue(venue.id, over)), venue, now);
+  }
+
   static int hurrySeconds(int level) => math.min(
     Venues.hurryMaxSeconds,
     Venues.hurrySeconds + Venues.hurryPerLevel * (level - 1),
@@ -632,7 +643,7 @@ abstract final class GoalRules {
     if (left == null) return null;
     if (left <= 0) return 0;
     final rate = Engine.stationRates(s, now, automatedOnly: true).income;
-    return rate <= 0 ? null : left / rate;
+    return rate <= 0 ? null : HomecomingRules.secondsFor(s, left, rate);
   }
 
   /// A wait this long is a good moment to put the phone down (1.8).

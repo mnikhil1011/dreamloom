@@ -8,6 +8,7 @@ import '../../config/towns.dart';
 import 'content_state.dart';
 import 'islands_state.dart';
 import 'launch_state.dart';
+import 'homecoming_state.dart';
 import 'nights_state.dart';
 import 'growth_state.dart';
 import 'venues_state.dart';
@@ -212,6 +213,7 @@ class Settings {
     this.notifyFriends = false,
     this.notifyTown = false,
     this.notifyIslands = false,
+    this.notifyChest = false,
   });
 
   final bool sound;
@@ -258,13 +260,15 @@ class Settings {
   /// Finished buildings, and news from the islands and their folk (1.9).
   final bool notifyTown;
   final bool notifyIslands;
+  final bool notifyChest;
 
   bool get anyNotifications =>
       notifyStorage ||
       notifyTries ||
       notifyEvents ||
       notifyTown ||
-      notifyIslands;
+      notifyIslands ||
+      notifyChest;
 
   Settings copyWith({
     bool? sound,
@@ -287,6 +291,7 @@ class Settings {
     bool? notifyFriends,
     bool? notifyTown,
     bool? notifyIslands,
+    bool? notifyChest,
   }) => Settings(
     sound: sound ?? this.sound,
     music: music ?? this.music,
@@ -308,6 +313,7 @@ class Settings {
     notifyFriends: notifyFriends ?? this.notifyFriends,
     notifyTown: notifyTown ?? this.notifyTown,
     notifyIslands: notifyIslands ?? this.notifyIslands,
+    notifyChest: notifyChest ?? this.notifyChest,
   );
 
   Map<String, Object?> toJson() => {
@@ -331,6 +337,7 @@ class Settings {
     'notifyFriends': notifyFriends,
     'notifyTown': notifyTown,
     'notifyIslands': notifyIslands,
+    'notifyChest': notifyChest,
   };
 
   static double _volume(Object? v) =>
@@ -366,6 +373,7 @@ class Settings {
     notifyFriends: _b(json['notifyFriends']),
     notifyTown: _b(json['notifyTown']),
     notifyIslands: _b(json['notifyIslands']),
+    notifyChest: _b(json['notifyChest']),
   );
 
   /// Everything but the chips, for comparing.
@@ -389,6 +397,7 @@ class Settings {
     notifyFriends,
     notifyTown,
     notifyIslands,
+    notifyChest,
   ];
 
   @override
@@ -913,6 +922,7 @@ class GameState {
     this.offers = const OffersState(),
     this.launch = const LaunchState(),
     this.nights = const NightsState(),
+    this.homecoming = const HomecomingState(),
     this.venues = const VenuesState(),
     this.growth = const GrowthState(),
     this.social = const SocialState(),
@@ -1096,6 +1106,9 @@ class GameState {
   /// Special nights: the real moon and the festivals of the year (1.9).
   final NightsState nights;
 
+  /// The way home after three days away (1.9).
+  final HomecomingState homecoming;
+
   /// The mission chain and the places people visit (1.8).
   final VenuesState venues;
 
@@ -1183,6 +1196,7 @@ class GameState {
     OffersState? offers,
     LaunchState? launch,
     NightsState? nights,
+    HomecomingState? homecoming,
     VenuesState? venues,
     GrowthState? growth,
     SocialState? social,
@@ -1249,6 +1263,7 @@ class GameState {
     offers: offers ?? this.offers,
     launch: launch ?? this.launch,
     nights: nights ?? this.nights,
+    homecoming: homecoming ?? this.homecoming,
     venues: venues ?? this.venues,
     growth: growth ?? this.growth,
     social: social ?? this.social,
@@ -1332,6 +1347,7 @@ class GameState {
     'offers': offers.toJson(),
     'launch': launch.toJson(),
     'nights': nights.toJson(),
+    'homecoming': homecoming.toJson(),
     'venues': venues.toJson(),
     'growth': growth.toJson(),
     'social': social.toJson(),
@@ -1445,6 +1461,7 @@ class GameState {
       offers: OffersState.fromJson(sub('offers')),
       launch: LaunchState.fromJson(sub('launch')),
       nights: NightsState.fromJson(sub('nights')),
+      homecoming: HomecomingState.fromJson(sub('homecoming')),
       venues: VenuesState.fromJson(sub('venues'), Venues.byId.containsKey),
       growth: GrowthState.fromJson(json['growth']),
       social: SocialState.fromJson(sub('social')),

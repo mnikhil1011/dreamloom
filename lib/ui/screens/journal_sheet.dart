@@ -33,6 +33,8 @@ import '../../config/surveys.dart';
 import '../home/calm.dart';
 import '../survey/survey_sheet.dart';
 import '../../config/moon.dart';
+import '../../config/homecoming.dart';
+import '../homecoming/homecoming_ui.dart';
 import '../nights/night_sheet.dart';
 import 'event_screen.dart';
 import 'whats_next_sheet.dart';
@@ -135,7 +137,7 @@ class JournalSheet extends ConsumerWidget {
                   if (event != null)
                     _JournalTile(
                       key: const Key('journal-event'),
-                      picture: 'moments/${event.icon}',
+                      icon: event.icon,
                       color: Color(event.color),
                       title: event.name,
                       line: 'On now',
@@ -144,6 +146,19 @@ class JournalSheet extends ConsumerWidget {
                         c.logJournal('event');
                         unawaited(EventScreen.open(context));
                       },
+                    ),
+                  if (g.homecoming.under)
+                    _JournalTile(
+                      key: const Key('journal-home'),
+                      picture: 'moments/moment_falling_star',
+                      color: Palette.moonGold,
+                      title: 'Welcome home',
+                      line: tr('Day {0} of {1}', [
+                        g.homecoming.taken + 1,
+                        Homecoming.length,
+                      ]),
+                      badge: HomecomingRules.ready(g) ? 1 : 0,
+                      onTap: () => sheet('home', () => const HomecomingSheet()),
                     ),
                   if (NightRules.open(g, c.now))
                     _JournalTile(
@@ -280,7 +295,8 @@ class JournalSheet extends ConsumerWidget {
 class _JournalTile extends StatelessWidget {
   const _JournalTile({
     super.key,
-    required this.picture,
+    this.picture = '',
+    this.icon,
     required this.color,
     required this.title,
     required this.onTap,
@@ -293,6 +309,9 @@ class _JournalTile extends StatelessWidget {
   });
 
   final String picture;
+
+  /// A drawn icon in place of [picture]: the festivals have those.
+  final String? icon;
   final Color color;
   final String title;
   final VoidCallback onTap;
@@ -310,11 +329,9 @@ class _JournalTile extends StatelessWidget {
     onTap: onTap,
     accent: color,
     lit: badge > 0 || dot,
-    picture: IslandPic(
-      picture,
-      height: JournalSheet._picture,
-      silhouette: locked,
-    ),
+    picture: icon != null
+        ? GameIcon(icon!, size: JournalSheet._picture)
+        : IslandPic(picture, height: JournalSheet._picture, silhouette: locked),
     name: title,
     line: line,
     corner: Padding(

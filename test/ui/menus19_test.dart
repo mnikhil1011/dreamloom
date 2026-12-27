@@ -1,6 +1,7 @@
 // 1.9 round 3: the six kinds over Build and Upgrades, the best three, the
 // cards of a plot with a choice, and a rebuild.
 import 'package:dreamloom/config/roster.dart';
+import 'package:dreamloom/config/venues.dart';
 import 'package:dreamloom/game/engine/engine.dart';
 import 'package:dreamloom/game/model/game_state.dart';
 import 'package:dreamloom/game/model/venues_state.dart';
@@ -127,6 +128,19 @@ void main() {
     await h.settle(tester);
     expect(h.game.growth.picks['venue_well2'], 'water');
     expect(h.game.growth.jobs.single.id, 'venue_well2');
+    // The site has the name of what was picked, and asks nothing more.
+    final face = VenueRules.face(h.game, Venues.well2);
+    expect(face.pick, 'water');
+    final site = find.byKey(const Key('build-sheet'));
+    expect(
+      find.descendant(of: site, matching: find.text(face.name)),
+      findsOneWidget,
+    );
+    expect(
+      find.descendant(of: site, matching: find.text(face.line)),
+      findsOneWidget,
+    );
+    expect(find.textContaining('You pick which'), findsNothing);
   });
 
   testWidgets('change it: one free a day, the level stays', (tester) async {

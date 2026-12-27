@@ -36,7 +36,7 @@ String buildingPicture(GameState g, String id) {
     final station = loom >= 0 ? StationId.looms : Roster.stationOf(id);
     if (station != null) {
       final level = loom >= 0 ? g.looms[loom].level : g.station(station).level;
-      return lookPicture(g, station, level + 1);
+      return lookPicture(g, station, level + 1, loom: loom < 0 ? 0 : loom);
     }
   }
   if (Roster.loomOf(id) case final i when i >= 0) {
@@ -74,12 +74,13 @@ String? choicePicture(GameState g, String id, String? pick) {
 }
 
 /// Its name, also for the well and the Post, which always stood. A plot
-/// with a choice has the name of what stands there.
+/// with a choice has the name of what stands there, or is being built.
 String buildingName(GameState g, String id) =>
     (Landmarks.of(id) == null
         ? null
         : LandmarkRules.nameOf(g, Landmarks.of(id)!)) ??
-    (GrowthRules.isBuilt(g, id) && Roster.venueOf(id) != null
+    (Roster.venueOf(id) != null &&
+            (GrowthRules.isBuilt(g, id) || GrowthRules.jobAt(g, id) != null)
         ? VenueRules.face(g, Roster.venueOf(id)!).name
         : null) ??
     Roster.byId[id]?.name ??

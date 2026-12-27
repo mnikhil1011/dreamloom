@@ -1,7 +1,10 @@
+import 'package:dreamloom/config/goals.dart';
 import 'package:dreamloom/config/stations.dart';
 import 'package:dreamloom/core/clock.dart';
 import 'package:dreamloom/core/number_format.dart';
 import 'package:dreamloom/game/engine/engine.dart';
+import 'package:dreamloom/game/model/growth_state.dart';
+import 'package:dreamloom/game/model/homecoming_state.dart';
 import 'package:dreamloom/ui/home/breakdown.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -53,6 +56,39 @@ void main() {
       );
     }
     expect((s.totalEarned - h.game.totalEarned) / 60 / sheet, closeTo(1, 0.15));
+  });
+
+  testWidgets('twice as much after a homecoming shows', (tester) async {
+    final h = AppHarness(save: playedFor(const Duration(minutes: 90)));
+    await h.pump(tester);
+    final now = h.clock.now();
+    final plain = Breakdown.income(h.game, now, byHand: false).total;
+    h.c.debugSetGame(
+      h.game.copyWith(homecoming: const HomecomingState(glow: 600)),
+    );
+    await h.settle(tester, frames: 1);
+    final lit = Breakdown.income(h.game, h.clock.now(), byHand: false);
+    expect(lit.total / plain, closeTo(2, 0.1));
+    expect(lit.factors.map((f) => f.label), contains('Welcome home'));
+    expect(shown(tester), startsWith('+${formatNumber(lit.total)}/s'));
+  });
+
+  test('and the wait for the next step counts it', () {
+    final q = playedFor(const Duration(minutes: 13));
+    final loom = Goals.chain.indexWhere((d) => d.text == 'Build a fifth loom');
+    final s = q.copyWith(
+      dreamlight: 0,
+      growth: const GrowthState(town: 9),
+      venues: q.venues.copyWith(goal: loom),
+    );
+    final wait = GoalRules.waitSeconds(s, appStart)!;
+    double lit(double glow) => GoalRules.waitSeconds(
+      s.copyWith(homecoming: HomecomingState(glow: glow)),
+      appStart,
+    )!;
+    expect(lit(wait), closeTo(wait / 2, 1e-6 * wait));
+    // It ends on the way: what it doubled is saved, no more.
+    expect(lit(wait / 4), closeTo(wait * 3 / 4, 1e-6 * wait));
   });
 
   testWidgets('a better Loomworks moves it', (tester) async {

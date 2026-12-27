@@ -34,7 +34,9 @@ class TopBar extends ConsumerWidget {
     final boosted = Engine.isBoosted(g, now);
     // What really comes in: with the Loomworks, the Market and fresh buns,
     // as the sheet behind it says.
-    final income = Engine.stationRates(g, now, automatedOnly: true).income;
+    final income =
+        Engine.stationRates(g, now, automatedOnly: true).income *
+        HomecomingRules.glowNow(g);
     final claim = Claimables.of(g);
     final learning = Calm.learning(g);
     String fmt(double v) => Economy.format(v, g);

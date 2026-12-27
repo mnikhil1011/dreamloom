@@ -25,6 +25,7 @@ enum NudgeKind {
   island,
   favour,
   night,
+  chest,
 }
 
 /// One notification to show at [at] while the game is closed.
@@ -113,6 +114,9 @@ abstract final class Nudges {
 
   /// When a special night is announced: early in its evening.
   static const int nightHour = 19;
+
+  /// When the day's chest is.
+  static const int chestHour = 10;
 
   /// The next special night, on the evening it begins.
   static void _night(GameState s, DateTime now, List<Nudge> wanted) {
@@ -246,6 +250,19 @@ abstract final class Nudges {
           ready,
           'A new game try is ready',
           'Your companions are waiting to play.',
+        );
+      }
+    }
+
+    if (st.notifyChest && s.tutorialStep >= GameState.tutorialDone) {
+      // Only the next one: a chest that waits already was seen.
+      if (!Engine.chestStatus(s, now).available) {
+        want(
+          NudgeKind.chest,
+          DateTime(now.year, now.month, now.day + 1, chestHour),
+          'Luma',
+          'There’s a new chest in town. I didn’t peek. Much.',
+          place: Nudge.town,
         );
       }
     }

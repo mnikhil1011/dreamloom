@@ -30,6 +30,7 @@ import 'minigames.dart';
 import 'missions.dart';
 import 'moments.dart';
 import 'moon_tree.dart';
+import 'homecoming.dart';
 import 'nights.dart';
 import 'morning_murmur.dart';
 import 'perks.dart';
@@ -62,6 +63,7 @@ export 'growth.dart' show GrowthRules, BuildingStage;
 export 'helper_cards.dart' show HelperCards;
 export 'lessons.dart' show LessonRules;
 export 'lucid_moments.dart' show LucidMoments;
+export 'homecoming.dart' show HomecomingRules;
 export 'nights.dart' show NightRules;
 export 'minigames.dart' show MinigameRules, MinigameResult;
 export 'missions.dart' show MissionRules;
@@ -247,11 +249,16 @@ abstract final class Engine {
     final perLoom = [for (final d in flow.perLoom) d * value];
     var next = flow.state.copyWith(
       lastSeenMs: ms,
+      // One that is over is forgotten: a clock set back must not bring it
+      // to life again.
+      boostEndMs: boosted ? s.boostEndMs : 0,
       stats: flow.state.stats.copyWith(
         playSeconds: flow.state.stats.playSeconds + dt,
       ),
     );
     next = addEarnings(next, earned);
+    // Twice as much for a while after a long time away (homecoming.dart).
+    next = HomecomingRules.glow(next, earned, dt);
     next = GrowthRules.tick(UnlockRules.update(next), now);
     next = StationRules.tick(next, dt, now);
     next = MinigameRules.tick(next, now);
@@ -272,7 +279,9 @@ abstract final class Engine {
     next = FolkRules.tick(TradeRules.tick(next, dt), ms);
     next = LaunchRules.tick(_finishTutorialIfDone(next, now), now);
     next = OfferRules.tick(TapRules.tick(next), now);
-    next = GoalRules.tick(NightRules.tick(next, now));
+    next = GoalRules.tick(
+      HomecomingRules.tick(NightRules.tick(next, now), now),
+    );
     return _checkTutorial(next, now);
   }
 

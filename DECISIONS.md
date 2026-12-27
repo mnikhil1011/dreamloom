@@ -1014,7 +1014,8 @@ Nikhil's wish: a zero-brain game, always something to do, with missions, places 
 - **Scenes open with the Town Level, a first visit or a landmark's level**, so lighting the landmarks is what moves the story on. The last one comes with the Great Loom at level 20.
 - **Nib** is the nightmare who only wanted to be dreamt about (`tool/blender/nib.py`). Until the Sandman says the name, Nib is only a dark shape. The end asks for a stage: the Nightmare Theater of round 6.
 - **Notifications speak in a character's voice** and name one thing: Luma for a finished building, Mossback, Ondo or Grain for their island, and whoever has a new favour to ask. A tap opens that place, except an island not visited yet. The limits stay: opt-in, two a day, never at night.
-- **Two new switches, off for old saves**: whoever said yes to other kinds has not said yes to these. New players get all of them with "Yes please", on a card that shows what one looks like.
+- **Three new switches, off for old saves**: whoever said yes to other kinds has not said yes to these. New players get all of them with "Yes please", on a card that shows what one looks like.
+- **The daily chest** has its own switch, comes last in line and is told at 10:00, only to somebody who opened today's. Special nights use the events' switch.
 - **Badges**: somebody with a story or a thank-you counts in the Islands badge, and the map says who it is.
 
 ## 1.9 round 7: events
@@ -1028,6 +1029,10 @@ Nikhil's wish: a zero-brain game, always something to do, with missions, places 
 - **Dream Theater Night** is the fifth theme: sock puppets, shadow plays, moonlight bands and the grand show, for roses. Like the lanterns it comes once in sixteen weeks.
 - **Half an hour of a festival for an ad**, three times a day, once a helper works there. Every goal is still reached without it.
 - **Notifications**, under the switch for events: a special night at 19:00 on its evening, and "ends soon" for a festival with goals left. Still two a day at most, never at night.
+- **Homecoming** (`config/homecoming.dart`): after three days away, a dream was kept for them. It pays once in 14 days at most, so staying away never pays. Time away still earns what it did.
+- **The 30-minute glow** pays online dreamlight a second time in the tick, and never while away, so it can't be wasted by closing the game. It isn't the 2x boost: both count.
+- **Five missions, one a day**, with a Go button. A day not played is no day lost, nothing runs out. What can't be done here (no Request Board yet, nothing left to buy) becomes "Earn N dreamlight", which always can.
+- **On the fifth day one of three**: 15 gems, 25 moon shards or an epic helper card.
 
 ## 1.9 round 6: Grand Works, a full town, the Dream Market
 
@@ -1043,3 +1048,4 @@ Nikhil's wish: a zero-brain game, always something to do, with missions, places 
 - **No ad came within five seconds?** The reward is given anyway, three times a day. The last ad of a sitting pays its gift too (it used to pay nothing on the offer strips).
 - **One more play for gems** (10, then 20) once the day's ad play is used.
 - **CI measures one phone's download** (70 MB at most), not the bundle with all three processors in it.
+- **Two start-up crashes on CI's emulators, neither in the game's code**: once in the Android 7 emulator's own graphics library (`libEGL_emulation.so`, which no phone has), once in Android 14's WebView, opened by Google's consent check. The consent check stays at launch, as asking comes first. If the WebView one comes again, look at `webview`/`ads` library updates before anything else.

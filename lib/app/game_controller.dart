@@ -23,6 +23,7 @@ import '../config/stations.dart';
 import '../config/test_tools.dart';
 import '../config/towns.dart';
 import '../config/growth.dart';
+import '../config/homecoming.dart';
 import '../config/islands.dart';
 import '../config/dream_market.dart';
 import '../config/landmarks.dart';
@@ -199,6 +200,7 @@ class AppModel {
     this.lastNightmareReward = 0,
     this.reveals = const [],
     this.eventPreview = false,
+    this.followed = 0,
   });
 
   /// Null while the save is loading.
@@ -239,6 +241,10 @@ class AppModel {
   /// dates so it can be tried before the event starts.
   final bool eventPreview;
 
+  /// Changes with every notification followed: what lies over the place it
+  /// spoke of makes room.
+  final int followed;
+
   bool get loaded => game != null;
 
   AppModel copyWith({
@@ -259,6 +265,7 @@ class AppModel {
     double? lastNightmareReward,
     List<Reveal>? reveals,
     bool? eventPreview,
+    int? followed,
   }) => AppModel(
     game: game ?? this.game,
     welcomeBack: clearWelcomeBack ? null : welcomeBack ?? this.welcomeBack,
@@ -276,6 +283,7 @@ class AppModel {
     lastNightmareReward: lastNightmareReward ?? this.lastNightmareReward,
     reveals: reveals ?? this.reveals,
     eventPreview: eventPreview ?? this.eventPreview,
+    followed: followed ?? this.followed,
   );
 }
 
@@ -751,6 +759,7 @@ class GameController extends Notifier<AppModel> {
         notifyEvents: true,
         notifyTown: true,
         notifyIslands: true,
+        notifyChest: true,
       ),
     );
   }
@@ -765,6 +774,8 @@ class GameController extends Notifier<AppModel> {
     // First visits have their own ride.
     if (id != null && !game.islands.visited.contains(id)) return;
     if (id != game.islands.place) travel(id);
+    setTab(0);
+    state = state.copyWith(followed: state.followed + 1);
   }
 
   /// Changes the notification switches. Turning one on asks Android first;
@@ -778,6 +789,7 @@ class GameController extends Notifier<AppModel> {
         (next.notifyEvents && !had.notifyEvents) ||
         (next.notifyTown && !had.notifyTown) ||
         (next.notifyIslands && !had.notifyIslands) ||
+        (next.notifyChest && !had.notifyChest) ||
         (next.notifyFriends && !had.notifyFriends);
     if (turnsOn && !await _s.nudges.requestPermission()) {
       if (!_disposed) _say(Messages.nudgesBlocked);
@@ -788,12 +800,10 @@ class GameController extends Notifier<AppModel> {
   }
 
   void _returnFromAway(DateTime now) {
-    _set(
-      OfferRules.sitDown(
-        game,
-        Duration(milliseconds: now.millisecondsSinceEpoch - game.lastSeenMs),
-      ),
+    final away = Duration(
+      milliseconds: now.millisecondsSinceEpoch - game.lastSeenMs,
     );
+    _set(HomecomingRules.back(OfferRules.sitDown(game, away), away, now));
     final report = Engine.computeOffline(game, now);
     if (report.worthShowing) {
       // Credited when the player taps Collect or Collect x2. A report
@@ -2361,6 +2371,32 @@ class GameController extends Notifier<AppModel> {
           null,
           (g) => NightRules.twice(g, night.def, _now),
         );
+  }
+
+  // ------------------------------------------------------- the way home
+
+  /// Opens the dream that was kept for a player who was away for days.
+  void openHomecoming() {
+    final before = game;
+    if (!_apply((g) => HomecomingRules.open(g, _now))) return;
+    _revealCards(before, game, Rarity.common);
+    _feedback(Sfx.chestOpen, strong: true);
+    unawaited(_s.analytics.logEvent(Events.homecoming, {'step': 0}));
+    unawaited(_save());
+  }
+
+  /// The reward of today's homecoming mission; the last pays [pick].
+  void takeHomeMission([int? pick]) {
+    final before = game;
+    if (!_apply((g) => HomecomingRules.take(g, _now, pick: pick))) return;
+    final n = game.homecoming.taken;
+    final reward = pick != null
+        ? Homecoming.choice[pick]
+        : Homecoming.rewards[n - 1];
+    if (reward.cards > 0) _revealCards(before, game, reward.cardRarity);
+    _feedback(Sfx.claim, strong: true);
+    unawaited(_s.analytics.logEvent(Events.homecoming, {'step': n}));
+    unawaited(_save());
   }
 
   // ------------------------------------------------------- chest and goals

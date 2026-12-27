@@ -1,8 +1,10 @@
 // Notifications in the folk's own voices (1.9), and where a tap leads.
 import 'dart:io';
 
+import 'package:dreamloom/app/game_controller.dart';
 import 'package:dreamloom/config/folk.dart';
 import 'package:dreamloom/config/islands.dart';
+import 'package:dreamloom/core/clock.dart';
 import 'package:dreamloom/game/engine/nudges.dart';
 import 'package:dreamloom/game/model/folk_state.dart';
 import 'package:dreamloom/game/model/game_state.dart';
@@ -108,6 +110,20 @@ void main() {
     }
   });
 
+  test('the chest: tomorrow’s, and only when today’s was opened', () {
+    final g = game(town: false, islands: false);
+    final yes = g.copyWith(settings: g.settings.copyWith(notifyChest: true));
+    expect(of(yes.copyWith(chestLastDay: 0), NudgeKind.chest), isNull);
+    final opened = yes.copyWith(chestLastDay: localDayIndex(now));
+    final n = of(opened, NudgeKind.chest)!;
+    expect(n.at, DateTime(2027, 3, 11, Nudges.chestHour));
+    expect(n.place, Nudge.town);
+    expect(
+      of(g.copyWith(chestLastDay: localDayIndex(now)), NudgeKind.chest),
+      isNull,
+    );
+  });
+
   test('the phone knows every kind', () {
     final kt = File(
       'android/app/src/main/kotlin/com/dreamloom/idle/NudgeBridge.kt',
@@ -142,6 +158,35 @@ void main() {
       await h.settle(tester);
       expect(h.game.islands.place, there, reason: '$to');
     }
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('and what was left open makes room for it', (tester) async {
+    final (h, phone) = await open(tester, Nudge.town);
+    final journal = find.byKey(const Key('journal-list'));
+    // The builders are done: not under the Shop, and not under a sheet.
+    for (final to in ['town', 'sleepsea']) {
+      if (to == 'town') await h.openTab(tester, 'Shop');
+      await h.tap(tester, 'journal');
+      await h.settle(tester);
+      expect(journal, findsOneWidget);
+      await h.c.onPause();
+      phone.tapped = to;
+      h.c.onResume();
+      await h.settle(tester, frames: 16);
+      expect(journal, findsNothing, reason: to);
+      expect(h.container.read(gameProvider).tab, 0);
+      expect(h.game.islands.place?.name ?? 'town', to);
+    }
+    // Coming back without one leaves everything as it was.
+    h.c.travel(null);
+    await h.settle(tester);
+    await h.tap(tester, 'journal');
+    await h.settle(tester);
+    await h.c.onPause();
+    h.c.onResume();
+    await h.settle(tester, frames: 16);
+    expect(journal, findsOneWidget);
     expect(tester.takeException(), isNull);
   });
 

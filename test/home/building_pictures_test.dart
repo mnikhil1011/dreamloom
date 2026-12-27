@@ -27,7 +27,7 @@ void main() {
       await tester.pumpWidget(
         MaterialApp(home: Center(child: IslandPic(n, height: 160))),
       );
-      final i = IslandPic.shapes![n.split('/').last]!;
+      final i = IslandPic.shapes![n.split('#').first.split('/').last]!;
       // Short shadows: the whole picture shows (it has no size in a test).
       final width = IslandPic.townPic(n) == null
           ? 160 * i.width / i.height
