@@ -74,7 +74,11 @@ void main() {
     // animations: the toast's 3.2 s life became 0.16 s.
     final t = appStart;
     final h = AppHarness(
-      save: Engine.skipTutorial(GameState.initial(ms(t)), t),
+      // Day 3: cards are in the chest.
+      save: Engine.skipTutorial(
+        GameState.initial(ms(t)),
+        t,
+      ).copyWith(installMs: ms(t.subtract(const Duration(days: 2)))),
     );
     await h.pump(tester, reduceMotion: true);
     await h.tap(tester, 'claim-chest');

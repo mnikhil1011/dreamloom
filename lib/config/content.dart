@@ -471,7 +471,7 @@ abstract final class MissionPool {
     MissionTemplate(
       'w_dawns',
       MissionMetric.dawns,
-      3,
+      2,
       _we,
       text: 'Greet {n} Dawns',
     ),
@@ -513,7 +513,7 @@ abstract final class MissionPool {
     MissionTemplate(
       'w_helpers',
       MissionMetric.helpersHired,
-      15,
+      10,
       _wc,
       text: 'Hire {n} helpers',
     ),

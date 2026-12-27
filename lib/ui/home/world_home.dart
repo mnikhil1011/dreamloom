@@ -1095,6 +1095,30 @@ class WorldHomeState extends ConsumerState<WorldHome>
     _view?.poke(id, count: 24);
   }
 
+  /// A finished chapter: a look at the new place, then on to the next
+  /// mission, unless the player has gone somewhere else by then.
+  void showChapter(String venue) {
+    showPlace(venue);
+    final there = town.scene.byId(venue)?.pos;
+    if (there == null) return;
+    _showTimers.add(
+      Timer(const Duration(milliseconds: 3200), () {
+        if (!mounted || home.selected != null) return;
+        if (ModalRoute.of(context)?.isCurrent == false) return;
+        final c = home.camera.centre;
+        if ((c.x - there.x).abs() + (c.z - there.z).abs() > 2) return;
+        final g = ref.read(gameProvider).game!;
+        final goal = GoalRules.current(g);
+        final id = GoalRules.place(g);
+        if (goal == null || id == null || id == venue) return;
+        final to = town.scene.byId(id)?.pos;
+        if (to == null) return;
+        home.flyTo(to, zoom: math.max(1.15, home.camera.zoom));
+        _view?.poke(id, count: 18);
+      }),
+    );
+  }
+
   void showStation(StationRef r) {
     final p = r.station == StationId.looms
         ? TownMap.loomPlots[r.loom]
