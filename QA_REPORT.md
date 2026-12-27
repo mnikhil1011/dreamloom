@@ -295,3 +295,16 @@ The Test APK check at 5021965 failed on Android 14: the app died two seconds aft
 | 131 | Medium | 1.9 round 1: first minutes | The mission "Hire a Well-keeper" and a hand with "Hire!" come before the Well-keeper can be hired: the card has no Hire button until 180 light was earned. The Postmaster (350) too. | PR #114 |
 | 132 | Medium | 1.9 round 1: missions | One of the five little stars floats behind the Dream Theater. "Catch the little stars" points at it, and the tap opens the shows. | PR #115 |
 | 133 | - | 1.9 round 1: requests | No Give up and no clock: a "reach level N" request late in a night can hold the only slot for over an hour (80 min in the simulator for +3 levels). | Note for the builder |
+| 134 | High | 1.9 round 2: payments | The star packs have new product names; a 1.8 purchase that comes through after the update (slow UPI) gave nothing and was still closed as delivered. | PR #118, merged |
+| 135 | Medium | 1.9 round 4: merges | After the first loom went into a landmark, each restart put a free level 1 loom on its plot (or wasted one paid for). | PR #120, merged |
+| 136 | High | 1.9 round 2: old saves | A 1.8 town with loom eight just built got no helper for it: 1,800 years of income to hire one, 98 % of the town's income standing still, the Town Level bar about 40 times too slow. | PR #121, merged |
+| 137 | High | 1.9 round 3: missions | "Hire a helper" while builders give that building its new look: its card had only the timer and no Hire button (minutes early on, hours later). | PR #123, merged |
+| 138 | Low | 1.9 round 2: achievements | Shards from a Town Level reached by hiring a helper weren't counted. | PR #124, merged |
+| 139 | Medium | 1.9 rounds 3, 4: shows | A finished show that wasn't collected was lost when its building was changed or merged. | PR #125 |
+| 140 | Medium | 1.9 round 6: Dream Market | A stall says "3 moonstones" and gives 3 moon shards. | PR #126 |
+| 141 | Low | 1.9 round 5: folk | After a favour with the clock ahead, that person asked nothing for days once it was right again. | PR #127 |
+| 142 | Low | 1.9 round 6: places | From level 21 on a place still promised "+5%" that no longer comes. | PR #128 |
+| 143 | Low | 1.9 round 3: choices | The building site of a picked plot still said "You pick which!". | PR #130 |
+| 144 | - | 1.9 round 2: old saves | Saves with 1 to 50 Dawns simulated for 14 days: they start poor for their Town Level, catch up within two days, longest wait with nothing to buy 5 minutes. Huge, damaged and half-empty saves load. | OK |
+| 145 | - | 1.9 round 7: festivals | Dates checked against the calendar for 2027 and 2028. Onam 2028 (about 1 September) is missing; it can come by Remote Config. | Note for the builder |
+| 146 | Medium | 1.9: CI | "180 days with the islands" was red from round 4 (f53a11e) to c3537b2: too few weekly chests opened. While it is red the APK is never opened on the Android versions. | With the builder (b6629be) |
