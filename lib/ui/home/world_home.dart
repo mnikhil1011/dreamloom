@@ -10,6 +10,7 @@ import '../../app/game_controller.dart';
 import '../islands/folk_bubble.dart';
 import '../../app/theme.dart';
 import '../../config/goals.dart';
+import '../../config/landmarks.dart';
 import '../../config/roster.dart';
 import '../../config/venues.dart';
 import '../../config/stations.dart';
@@ -36,6 +37,7 @@ import '../companions/active_companion_overlay.dart';
 import '../guide/luma_bubble.dart';
 import '../islands/island_art.dart';
 import '../build/build_sheet.dart';
+import '../build/landmark_sheet.dart';
 import '../build/builder_look.dart';
 import 'ask_luma.dart';
 import 'calm.dart';
@@ -466,7 +468,7 @@ class WorldHomeState extends ConsumerState<WorldHome>
     );
     _view?.poke(id, count: 20);
     pop(
-      tr('{0}!', [tr(Roster.byId[id]?.name ?? '')]),
+      tr('{0}!', [tr(buildingName(g, id))]),
       WorldPoint(at.x, at.z, 2.3),
       color: Palette.moonGold,
       big: true,
@@ -995,6 +997,12 @@ class WorldHomeState extends ConsumerState<WorldHome>
   /// place that brings it, and what is needed.
   void goTo(StationRef r) {
     if (goPlot(r.spriteId)) return;
+    if (Landmarks.byId[r.landmark] case final d?) {
+      home.flyTo(TownMap.landmarks[d.id]!, zoom: 1.15);
+      _view?.poke(r.spriteId, count: 18);
+      unawaited(LandmarkSheet.open(context, d));
+      return;
+    }
     if (r.venue.isNotEmpty) {
       home.flyTo(TownMap.venues[r.venue]!, zoom: 1.15);
       _view?.poke(r.spriteId, count: 18);
@@ -1270,7 +1278,9 @@ class WorldHomeState extends ConsumerState<WorldHome>
   }
 
   void showStation(StationRef r) {
-    final p = r.venue.isNotEmpty
+    final p = r.landmark.isNotEmpty
+        ? TownMap.landmarks[r.landmark]!
+        : r.venue.isNotEmpty
         ? TownMap.venues[r.venue]!
         : r.board
         ? TownMap.board
@@ -1291,6 +1301,10 @@ class WorldHomeState extends ConsumerState<WorldHome>
   /// badge, a long press). Returns whether there was one.
   bool openCard(String id) {
     if (_openPlot(id)) return true;
+    if (Landmarks.of(id) case final d?) {
+      unawaited(LandmarkSheet.open(context, d));
+      return true;
+    }
     if (id.startsWith('venue_')) {
       tapVenue(Venues.byId[id.substring(6)]!, sheet: true);
       return true;
@@ -1308,6 +1322,40 @@ class WorldHomeState extends ConsumerState<WorldHome>
     if (r == null) return false;
     _open(r);
     return true;
+  }
+
+  /// A landmark: its present if one waits, else its card.
+  void _tapLandmark(GrandWorkDef d) {
+    final c = ref.read(gameProvider.notifier);
+    final g = ref.read(gameProvider).game!;
+    final at = TownMap.landmarks[d.id]!;
+    if (!LandmarkRules.presentReady(g, d, c.now) || !c.takePresent(d)) {
+      return unawaited(LandmarkSheet.open(context, d));
+    }
+    final after = ref.read(gameProvider).game!;
+    final light = after.dreamlight - g.dreamlight;
+    pop(
+      light > 0
+          ? tr('A present! +{0} dreamlight', [Economy.format(light, after)])
+          : after.stars > g.stars
+          ? tr('A present! +{0} gems', [after.stars - g.stars])
+          : after.shards > g.shards
+          ? tr('A present! +{0} shards', [after.shards - g.shards])
+          : d.present == LandmarkPresent.rare
+          ? tr('A present! A rare dream comes sooner')
+          : tr('A present! New helper cards'),
+      WorldPoint(at.x, at.z, 2.6),
+      color: Palette.moonGold,
+      big: true,
+      toCounter: light > 0,
+    );
+    _view?.sparks(
+      at,
+      count: 40,
+      color: Palette.moonGold,
+      cap: budget.particleCap,
+      speed: 340,
+    );
   }
 
   /// A plot, a building to come or builders at work: their plan opens.
@@ -1372,6 +1420,7 @@ class WorldHomeState extends ConsumerState<WorldHome>
     final seq = TownScene.momentSeq(id);
     if (seq != null) return _tapMoment(seq, at);
     if (_openPlot(id)) return;
+    if (Landmarks.of(id) case final d?) return _tapLandmark(d);
     if (id.startsWith('drop_')) return _catchDrop(int.parse(id.substring(5)));
     if (id.startsWith('keeper_')) return cheer(id);
     if (id.startsWith('venue_')) {

@@ -2,6 +2,7 @@
 // (docs/screens15/ with CAPTURE_SCREENSHOTS=1).
 import 'package:dreamloom/config/folk.dart';
 import 'package:dreamloom/config/islands.dart';
+import 'package:dreamloom/config/saga.dart';
 import 'package:dreamloom/config/stations.dart';
 import 'package:dreamloom/game/engine/folk.dart';
 import 'package:dreamloom/game/model/folk_state.dart';
@@ -40,6 +41,8 @@ void main() {
           venues: s.venues.copyWith(shows: 40, cheers: 200, drops: 90),
           islands: s.islands.copyWith(
             visited: {...IslandId.values},
+            // Told to the end: a story would come before a favour.
+            saga: Saga.scenes.length,
             trade: TradeState(
               made: const [90, 90, 90, 90],
               levels: const [6, 6, 6, 6],

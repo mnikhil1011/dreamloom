@@ -206,6 +206,45 @@ abstract final class StationRules {
         : levelUp(paid, id);
   }
 
+  /// How many levels of [id] can be bought at once with [light], up to
+  /// [most] and never past a new look (a builder makes that one), and what
+  /// they cost.
+  static (int, double) worth(
+    GameState s,
+    StationId id,
+    double light, {
+    int most = 10,
+  }) {
+    if (GrowthRules.jobAt(s, id.name) != null) return (0, 0);
+    var next = s;
+    var sum = 0.0;
+    for (var n = 0; n < most; n++) {
+      final cost = levelCost(next, id);
+      if (cost == null || sum + cost > light || lookNext(next, id)) {
+        return (n, sum);
+      }
+      sum += cost;
+      next = levelUp(next, id);
+    }
+    return (most, sum);
+  }
+
+  /// Up to [most] levels of [id], as far as the light goes.
+  static GameState buyLevels(
+    GameState s,
+    StationId id,
+    DateTime now, {
+    int most = 10,
+  }) {
+    final (n, _) = worth(s, id, s.dreamlight, most: most);
+    if (n <= 1) return buyLevel(s, id, now);
+    var next = s;
+    for (var i = 0; i < n; i++) {
+      next = buyLevel(next, id, now);
+    }
+    return next;
+  }
+
   /// One level more, paid for.
   static GameState levelUp(GameState s, StationId id) {
     final l = level(s, id) + 1;

@@ -85,14 +85,13 @@ abstract final class Roster {
   /// In the order they open.
   static final List<BuildingDef> all = _sorted([
     for (final (i, l) in Balance.looms.indexed)
-      if (i > 0)
-        BuildingDef(
-          id: loomId(i),
-          name: l.title,
-          line: 'Spins a new kind of dream.',
-          tab: BuildGroup.weave,
-          level: l.townLevel,
-        ),
+      BuildingDef(
+        id: loomId(i),
+        name: l.title,
+        line: 'Spins a new kind of dream.',
+        tab: BuildGroup.weave,
+        level: l.townLevel,
+      ),
     _station(StationId.works, 'works', BuildGroup.weave),
     _station(StationId.lantern, 'lantern', BuildGroup.helpers),
     _station(StationId.boulevard, 'boulevard', BuildGroup.homes),

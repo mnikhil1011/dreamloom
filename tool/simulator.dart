@@ -6,6 +6,7 @@ import 'dart:math' as math;
 
 import 'package:dreamloom/config/balance.dart';
 import 'package:dreamloom/config/goals.dart';
+import 'package:dreamloom/config/landmarks.dart';
 import 'package:dreamloom/config/minigames.dart';
 import 'package:dreamloom/config/roster.dart';
 import 'package:dreamloom/config/stations.dart';
@@ -165,11 +166,22 @@ class Simulator {
           (StationRules.lookNext(s, id) && !GrowthRules.canStartLook(s))) {
         continue;
       }
+      final (many, sum) = StationRules.worth(s, id, s.dreamlight * 0.1);
+      final ten = many >= 10;
       add(
         '${id.name} lvl ${s.station(id).level + 1}',
-        StationRules.levelCost(s, id),
-        (g) => GrowthRules.withLevel(g, id.name),
-        (g, n) => Engine.buyStationLevel(g, id, n),
+        ten ? sum : StationRules.levelCost(s, id),
+        (g) {
+          if (!ten) return GrowthRules.withLevel(g, id.name);
+          var next = g;
+          for (var i = 0; i < 10; i++) {
+            next = StationRules.levelUp(next, id);
+          }
+          return next;
+        },
+        (g, n) => ten
+            ? StationRules.buyLevels(g, id, n)
+            : Engine.buyStationLevel(g, id, n),
       );
     }
     add(
@@ -243,6 +255,28 @@ class Simulator {
         (g, n) => Engine.buildMinigame(g, def.id, n),
         bonus: 0.05,
       );
+    }
+    for (final d in Landmarks.all) {
+      if (free && LandmarkRules.ready(s, d)) {
+        add(
+          'merge ${d.id}',
+          LandmarkRules.cost(s, d),
+          (g) => g,
+          (g, n) => LandmarkRules.merge(g, d, n),
+          bonus: 0.5,
+        );
+      }
+      // Ten at once when they are as cheap as one, as for the looms.
+      final (n, sum) = LandmarkRules.worth(s, d, s.dreamlight * 0.1);
+      add('land ${d.id} lvl', n >= 10 ? sum : LandmarkRules.levelCost(s, d), (
+        g,
+      ) {
+        var next = g;
+        for (var i = 0; i < (n >= 10 ? 10 : 1); i++) {
+          next = LandmarkRules.raised(next, d);
+        }
+        return next;
+      }, (g, _) => LandmarkRules.levels(g, d, most: n >= 10 ? 10 : 1));
     }
     if (!s.research.running) {
       for (final r in StationRules.researchAvailable(s)) {
@@ -334,6 +368,9 @@ class Simulator {
   /// Hand cycles, a tap on the slowest building, lanterns and map moments.
   GameState tap(GameState s, DateTime now) {
     var g = Engine.tapWell(s, now);
+    for (final l in g.growth.landmarks) {
+      g = LandmarkRules.take(g, Landmarks.byId[l.id]!, now);
+    }
     for (var i = 0; i < g.looms.length; i++) {
       g = Engine.tapLoom(g, i, now);
     }

@@ -8,6 +8,7 @@ import '../../app/theme.dart' show Palette;
 import '../../config/folk.dart';
 import '../../game/engine/folk.dart';
 import '../../config/goals.dart';
+import '../../config/landmarks.dart';
 import '../../config/venues.dart';
 import '../../config/balance.dart';
 import '../../config/roster.dart';
@@ -170,7 +171,78 @@ abstract final class TownMap {
     'houses': uv(-14, 19.4),
     'net': uv(-13.6, -18.8),
     'mill': uv(17.4, 19.2),
+    // The late town: rings further out, kind by kind.
+    'lofts': uv(-20.5, 15),
+    'apartments': uv(-20.5, 24),
+    'towers': uv(-14.5, 27.5),
+    'palace': uv(-20.5, 32),
+    'dairy': uv(-20.5, -14),
+    'orchard': uv(-8, -19.5),
+    'comets': uv(-8.2, -34),
+    'pillows': uv(21.5, 14),
+    'studio': uv(23, 22.5),
+    'moonmill': uv(16, 26.5),
+    'forge': uv(22.5, 30.5),
+    'couriers': uv(20.5, -14),
+    'train': uv(8, -19.5),
+    'balloons': uv(8.6, -27.5),
+    'airship': uv(22, -20.5),
+    'bridge': uv(8.2, -35),
+    'maze': uv(-7.5, 26.5),
+    'nightstage': uv(-7.5, 34),
+    'aurora': uv(0, -36.5),
+    'archive': uv(22, 7),
   };
+
+  /// Where landmarks rise (1.9). The spring and the tower take the place of
+  /// the well and the Post; here stands the present beside them.
+  static final landmarks = {
+    'hall_1': uv(9.5, 26.5),
+    'hall_2': uv(9.5, 34),
+    'hall_3': uv(16, 34),
+    'great': uv(0, 36.5),
+    'spring': const WorldPoint(1.75, 0.55),
+    'tower': WorldPoint(post.x + 1.9, post.z - 0.5),
+    'spire': uv(-14, 35),
+    'carnival': uv(-22, 6.5),
+  };
+
+  /// The landmarks whose own pictures are painted
+  /// (`landmark_<id>_<look>`). The rest borrow one until then.
+  static const Set<String> landmarksPainted = {};
+
+  static const _borrowed = {
+    'spring': ('showpieces', 'moon_well_t5', 700.0),
+    'tower': ('showpieces', 'dream_post_t5', 720.0),
+    'spire': ('venues', 'houses_3_on', 0.0),
+    'carnival': ('venues', 'fairground_3_show1', 0.0),
+  };
+
+  /// The sprite of landmark [d] at [level], its pack, and the width it is
+  /// drawn at (0: as painted, a little bigger than a building).
+  static (String pack, String sprite, double width) landmarkArt(
+    GrandWorkDef d,
+    int level,
+  ) => landmarksPainted.contains(d.id)
+      ? ('landmarks', 'landmark_${d.id}_${Landmarks.look(level)}', 0)
+      : _borrowed[d.id] ??
+            ('showpieces', 'loom_workshop_t5', d.id == 'great' ? 1000 : 860);
+
+  static String landmarkPicture(GrandWorkDef d, int level) {
+    final (pack, sprite, _) = landmarkArt(d, level);
+    return '$pack/$sprite';
+  }
+
+  static double landmarkScale(
+    GrandWorkDef d,
+    int level,
+    SpriteManifest? manifest,
+  ) {
+    final (_, sprite, width) = landmarkArt(d, level);
+    final own = manifest?.sprites[sprite]?.width;
+    final grow = 1 + tierGrowth * (Landmarks.look(level) - 1);
+    return width > 0 && own != null ? width / own * grow : 1.35 * grow;
+  }
 
   /// The Request Board, on the square beside the well.
   static const WorldPoint board = WorldPoint(2.55, 2.45);
@@ -180,6 +252,7 @@ abstract final class TownMap {
     final loom = Roster.loomOf(id);
     if (loom >= 0) return loomPlots[loom.clamp(0, loomPlots.length - 1)];
     if (Roster.venueOf(id) case final v?) return venues[v.id]!;
+    if (Landmarks.of(id) case final d?) return landmarks[d.id]!;
     if (id == Unlocks.boardId) return board;
     if (Roster.gameOf(id) case final m?) {
       return m.id == 'nightmare_run'
@@ -258,13 +331,13 @@ abstract final class TownMap {
         'opera' => 2,
         _ => 0,
       };
-      return '${d.id}_${tier}_${show == null ? 'closed' : 'show$act'}';
+      return '${d.art}_${tier}_${show == null ? 'closed' : 'show$act'}';
     }
     if (d.id == Venues.fairground.id) {
       return '${d.id}_${tier}_${show == null ? 'closed' : 'show$show'}';
     }
     final lit = on || show != null || d.kind.steady;
-    return '${d.id}_${pick.isEmpty ? '' : '${pick}_'}${tier}_'
+    return '${d.art}_${pick.isEmpty ? '' : '${pick}_'}${tier}_'
         '${lit ? 'on' : 'idle'}';
   }
 
@@ -591,6 +664,7 @@ class TownScene {
     _crew.clear();
     _square(g, now, wants, walkers);
     _sited = _sites(g, now, open, wants);
+    _landmarks(g, now, wants);
     for (final v in views) {
       if (v.def.id == DistrictId.square) continue;
       if (v.open) {
@@ -768,7 +842,7 @@ class TownScene {
     bool misted = false,
   }) {
     final at = TownMap.sitePoint(j.id);
-    final look = j.kind != BuildKind.build;
+    final look = j.kind == BuildKind.look || j.kind == BuildKind.swap;
     out.add(
       _Want(
         siteId(j.id),
@@ -789,6 +863,73 @@ class TownScene {
           ..rate = formatDuration(GrowthRules.left(j, now)),
       ),
     );
+  }
+
+  /// Landmarks: a golden shape where one can be merged, then the landmark
+  /// with its present. The spring and the tower stand where the well and
+  /// the Post stood; only their present is a sprite of its own.
+  void _landmarks(GameState g, DateTime now, List<_Want> out) {
+    for (final d in Landmarks.all) {
+      if (LandmarkRules.gone(g, d.id)) continue;
+      final id = Landmarks.mapId(d.id);
+      final at = TownMap.landmarks[d.id]!;
+      final name = LandmarkRules.nameOf(g, d);
+      final state = LandmarkRules.stateOf(g, d.id);
+      if (state == null) {
+        if (!LandmarkRules.ready(g, d)) continue;
+        final can = LandmarkRules.canMerge(g, d);
+        out.add(
+          _Want(
+            id,
+            at,
+            sprite: d.flow != null
+                ? 'street_gift'
+                : TownMap.landmarkArt(d, 1).$2,
+            scale: d.flow != null ? 1.6 : TownMap.landmarkScale(d, 1, manifest),
+            opacity: can ? 0.62 : 0.45,
+            glow: 0,
+            tappable: true,
+            label: tr('Merge into the {0}', [tr(name)]),
+            fx: StationFx(StationFxKind.venue)
+              ..color = Palette.moonGold
+              ..makes = Goods.light
+              ..rate = Economy.format(LandmarkRules.cost(g, d), g)
+              ..offer(can),
+          ),
+        );
+        continue;
+      }
+      final ready = LandmarkRules.presentReady(g, d, now);
+      final left = LandmarkRules.presentLeft(g, d, now).inSeconds;
+      out.add(
+        _Want(
+          id,
+          at,
+          sprite: d.flow != null
+              ? 'street_gift'
+              : TownMap.landmarkArt(d, state.level).$2,
+          scale: d.flow != null
+              ? 1.3
+              : TownMap.landmarkScale(d, state.level, manifest),
+          tint: d.looms > 0 || d.id == 'great' ? const Color(0xFFFFD27A) : null,
+          glow: ready ? 1 : 0.7,
+          tappable: true,
+          label: tr('{0}, level {1}', [tr(name), state.level]),
+          fx: StationFx(StationFxKind.venue)
+            ..working = !ready
+            ..progress = ready
+                ? 0
+                : (1 - left / Landmarks.presentSeconds).clamp(0.0, 1.0)
+            ..color = Palette.moonGold
+            ..makes = ready && d.flow == null ? 'street_gift' : null
+            ..ready = ready ? ReadyKind.ready : ReadyKind.none
+            ..offer(
+              g.dreamlight >=
+                  (LandmarkRules.levelCost(g, d) ?? double.infinity),
+            ),
+        ),
+      );
+    }
   }
 
   /// The scaffolding at building [id], and the building of a scaffolding.
@@ -1053,6 +1194,12 @@ class TownScene {
     if (Roster.byId[id] case final b? when !GrowthRules.isBuilt(g, id)) {
       return GrowthRules.buildCost(g, b);
     }
+    if (Landmarks.of(id) case final d?) {
+      return (LandmarkRules.stands(g, d.id)
+              ? LandmarkRules.levelCost(g, d)
+              : LandmarkRules.cost(g, d)) ??
+          double.infinity;
+    }
     if (id.startsWith('venue_')) {
       return VenueRules.cost(g, Venues.byId[id.substring(6)]!) ??
           double.infinity;
@@ -1109,7 +1256,10 @@ class TownScene {
     if (Roster.byId.containsKey(id) && !GrowthRules.isBuilt(g, id)) {
       return tr('Build!');
     }
-    if (id.startsWith('venue_')) return null;
+    if (id.startsWith('land_') && !GrowthRules.isBuilt(g, id)) {
+      return tr('Merge!');
+    }
+    if (id.startsWith('venue_') || id.startsWith('land_')) return null;
     final r = StationRef.fromSprite(id);
     if (r == null || !flowStations.contains(r.station)) return null;
     final step = StepUps.next(g, r.station, now, loom: r.loom);
@@ -1122,6 +1272,17 @@ class TownScene {
   }
 
   // ----------------------------------------------------------- the square
+
+  /// The sprite and scale of a landmark that took a station's place.
+  (String, double)? _grand(GameState g, GrandWorkDef d) {
+    final level = LandmarkRules.stateOf(g, d.id)?.level;
+    return level == null
+        ? null
+        : (
+            TownMap.landmarkArt(d, level).$2,
+            TownMap.landmarkScale(d, level, manifest),
+          );
+  }
 
   void _square(
     GameState g,
@@ -1138,12 +1299,13 @@ class TownScene {
       manifest: manifest,
       village: village,
     );
+    final spring = _grand(g, Landmarks.spring);
     out.add(
       _Want(
         'well',
         TownMap.well,
-        sprite: wellLook.sprite,
-        scale: wellLook.scale,
+        sprite: spring?.$1 ?? wellLook.sprite,
+        scale: spring?.$2 ?? wellLook.scale,
         glow: 0.55,
         pulse: 0.2,
         tappable: true,
@@ -1151,7 +1313,12 @@ class TownScene {
           wellLevel,
           Tiers.name(StationId.well, Tiers.of(wellLevel)),
         ]),
-        fx: _wellFx(g, now)..turning = wellLook.turning,
+        fx: _wellFx(g, now)
+          ..turning =
+              spring != null &&
+                  TownMap.landmarksPainted.contains(Landmarks.spring.id)
+              ? null
+              : wellLook.turning,
       ),
     );
     // Small dreams that got away wait for a tap.
@@ -1206,6 +1373,7 @@ class TownScene {
     }
     if (Pipeline.postOpen(g)) {
       final level = StationRules.level(g, StationId.post);
+      final tower = _grand(g, Landmarks.tower);
       final look = TownMap.tierLook(
         StationId.post,
         level,
@@ -1218,8 +1386,8 @@ class TownScene {
         _Want(
           'post',
           TownMap.post,
-          sprite: look.sprite,
-          scale: look.scale,
+          sprite: tower?.$1 ?? look.sprite,
+          scale: tower?.$2 ?? look.scale,
           tappable: true,
           label: tr('{0}, level {1}, {2}', [
             stationName(g, const StationRef(StationId.post)),

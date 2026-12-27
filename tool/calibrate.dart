@@ -27,7 +27,7 @@ const days = <int, double>{
   40: 15,
   45: 22.5,
   50: 32,
-  60: 58,
+  60: 75,
 };
 
 double _at(LongSimResult r, int level) {

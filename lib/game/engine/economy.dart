@@ -1,5 +1,6 @@
 import 'dart:math' as math;
 
+import '../../config/landmarks.dart';
 import '../../config/tuning.dart';
 import '../../config/balance.dart';
 import '../../config/social.dart';
@@ -10,6 +11,7 @@ import '../../core/number_format.dart';
 import '../model/game_state.dart';
 import 'dunes.dart';
 import 'helper_cards.dart';
+import 'landmarks.dart';
 import 'lucid_moments.dart';
 import 'perks.dart';
 import 'sleepsea.dart';
@@ -159,7 +161,13 @@ abstract final class Economy {
   static double helperCost(LoomDef def) => def.helperCost;
 
   /// The definition of loom [index] in the current night's town.
-  static LoomDef loomDef(GameState s, int index) => s.townDef.looms[index];
+  static LoomDef loomDef(GameState s, int index) {
+    final def = s.townDef.looms[index];
+    final l = s.looms[index];
+    return l.rank == 0
+        ? def
+        : Landmarks.reborn(def, l.rank, math.max(1, l.since));
+  }
 
   /// Helper cost for loom [index] in the current town, after perks.
   static double helperCostFor(GameState s, int index) =>
@@ -183,7 +191,7 @@ abstract final class Economy {
     for (final v in Venues.all) {
       add(s.venues.venue(v.id).level);
     }
-    return m;
+    return m + Stations.supportIncome * LandmarkRules.supportLevels(s);
   }
 
   /// Multipliers that apply to every loom.
@@ -201,7 +209,9 @@ abstract final class Economy {
     m *=
         DunesRules.townBonus(s) *
         VenueRules.music(s) *
+        LandmarkRules.multiplier(s) *
         VenueRules.keepsakes(s) *
+        VenueRules.archive(s) *
         DiaryRules.bonus(s);
     if (boosted) m *= Balance.boostMultiplier;
     return m * Tuning.income.value;
@@ -256,9 +266,24 @@ abstract final class Economy {
   /// moonlight it can turn into dreams.
   static double loomCapacity(GameState s, int index) {
     final loom = s.looms[index];
-    if (!loom.owned) return 0;
+    final old = loom.legacy > 0
+        ? loom.legacy *
+              loomMultiplier(s, index) *
+              Perks.value(s, PerkEffect.loomSpinMult)
+        : 0.0;
+    if (!loom.owned) return old;
     final cycle = milestoneEffect(loomDef(s, index), loom.level).cycle;
-    return basePerCycle(s, index) / cycle;
+    return basePerCycle(s, index) / cycle + old;
+  }
+
+  /// What loom [index] spins a second by itself, before cards and perks:
+  /// what a landmark keeps of it.
+  static double ownCapacity(GameState s, int index) {
+    final loom = s.looms[index];
+    if (!loom.owned) return 0;
+    final def = loomDef(s, index);
+    final e = milestoneEffect(def, loom.level);
+    return clampValue(def.output * loom.level * e.multiplier / e.cycle);
   }
 
   /// Dreamlight one completed cycle of loom [index] is worth once

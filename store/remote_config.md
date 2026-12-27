@@ -25,3 +25,34 @@ Try income values in the simulator before publishing them:
 
 On the day of the public launch, set `opening_until_day` to that day plus 60
 (days since 1 January 1970), so Opening Night belongs to the first players.
+
+## The festival calendar
+
+`event_calendar` (type: String, a JSON text) switches festivals on, off or
+to other days without an update. The app has a calendar of its own
+(`lib/config/nights.dart`); an empty value leaves it as built. Full Moon
+Nights and Nightmare Nights need nothing: the phone works out the moon.
+
+```json
+{
+  "festivals": [
+    {"id": "diwali", "from": "2029-11-04", "days": 3},
+    {"id": "first_birthday", "from": "2028-02-01", "days": 2,
+     "name": "Dreamloom’s Birthday", "line": "One year of dreams. Thank you!",
+     "look": "fireworks", "light": "candle", "lights": "candles"}
+  ],
+  "off": ["hearts"]
+}
+```
+
+- A festival the app knows needs only `id`, `from` and `days` (1 to 7). It
+  replaces the built dates of that festival in the same year.
+- A new one also needs `name` (28 letters at most), `line` (90) and `look`:
+  silver, shadow, colours, lamps, crescent, lanterns, blossom, hearts,
+  clouds, snow, fireworks or stars. `light` and `lights` name what is caught.
+- Known ids: new_year, lunar_new_year, hearts, eid, sleep_day, holi, spring,
+  star_rain, onam, diwali, winter; `off` also takes full_moon and new_moon.
+- What can't be read is left out, never shown broken. Days begin at the
+  player's own midnight. Change a festival before it begins, not during it.
+- Dates that follow the moon: check them each year. Eid may move by a day
+  with the sighting; the built ones have three days for that reason.

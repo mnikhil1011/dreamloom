@@ -80,6 +80,7 @@ class Breakdown {
             base /
             Pipeline.milestones(level) /
             Pipeline.keeperMultiplier(g.well) /
+            LandmarkRules.flow(g, StationId.well) /
             Perks.value(g, PerkEffect.wellRateMult);
         return Breakdown('Moon Well', 'moonlight/s', rates.well, [
           Factor('A new well', base, start: true),
@@ -87,6 +88,7 @@ class Breakdown {
           Factor('Building look', Pipeline.milestones(level)),
           Factor('Helper training', Pipeline.keeperMultiplier(g.well)),
           Factor('Moon Tree', Perks.value(g, PerkEffect.wellRateMult)),
+          Factor('Landmarks', LandmarkRules.flow(g, StationId.well)),
           ..._now(g, StationId.well, ms),
           Factor('Mist', Pipeline.slowFactor(g, ms, id: StationId.well)),
           Factor('Your taps', TapRules.factor(g, StationId.well.name, ms)),
@@ -112,6 +114,11 @@ class Breakdown {
             l.hasHelper ? 1 : Perks.value(g, PerkEffect.manualMult),
           ),
           Factor('Moon Tree', Perks.value(g, PerkEffect.loomSpinMult)),
+          if (l.legacy > 0)
+            Factor(
+              'The merged looms',
+              1 + l.legacy / Economy.ownCapacity(g, r.loom),
+            ),
           ..._now(g, StationId.looms, ms),
           Factor('Jammed', Pipeline.slowFactor(g, ms, loom: r.loom)),
           Factor('Your taps', TapRules.factor(g, 'loom_${r.loom}', ms)),
@@ -125,6 +132,7 @@ class Breakdown {
         final rest =
             Pipeline.milestones(level) *
             Pipeline.keeperMultiplier(g.post) *
+            LandmarkRules.flow(g, StationId.post) *
             Pipeline.carriers(g) *
             speed;
         return Breakdown(stationName(g, r), 'dreams/s delivered', rates.post, [
@@ -145,6 +153,7 @@ class Breakdown {
             'Bottler',
             Pipeline.lineRunning(g, ms) ? Pipeline.bottle(g) : 1,
           ),
+          Factor('Landmarks', LandmarkRules.flow(g, StationId.post)),
         ]);
       default:
         return null;
@@ -179,6 +188,8 @@ class Breakdown {
         for (final d in Venues.all)
           Factor(VenueRules.face(g, d).name, VenueRules.share(g, d)),
         Factor('Keepsake Museum', VenueRules.keepsakes(g)),
+        Factor('Dream Archive', VenueRules.archive(g)),
+        Factor('Landmarks', LandmarkRules.multiplier(g)),
         Factor('Dream Diary', DiaryRules.bonus(g)),
         Factor('The Sleepsea', SeaRules.townBonus(g)),
         Factor('The Stargarden', GardenRules.townBonus(g)),

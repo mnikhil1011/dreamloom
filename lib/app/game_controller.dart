@@ -24,6 +24,7 @@ import '../config/test_tools.dart';
 import '../config/towns.dart';
 import '../config/growth.dart';
 import '../config/islands.dart';
+import '../config/landmarks.dart';
 import '../config/roster.dart';
 import '../game/engine/dive.dart';
 import '../game/engine/economy.dart';
@@ -60,6 +61,7 @@ abstract final class Messages {
   static const nudgesBlocked =
       'Android is blocking them. Turn on notifications for Dreamloom in your phone’s settings, then try again';
   static const noAd = 'No ad right now, try later';
+  static const adOnUs = 'No video right now. This one is on us!';
   static const enoughAds = 'That’s plenty of ads for now. Go play!';
   static const giftHour = 'A present from Luma: 2x dreamlight for 1 hour!';
   static const purchaseDone = 'Thank you! Your purchase is ready.';
@@ -1095,6 +1097,27 @@ class GameController extends Notifier<AppModel> {
     return true;
   }
 
+  /// Finished buildings become a landmark (1.9).
+  bool mergeLandmark(GrandWorkDef d) {
+    if (!_apply((g) => LandmarkRules.merge(g, d, _now))) return false;
+    _workBegan(Landmarks.mapId(d.id));
+    return true;
+  }
+
+  bool levelLandmark(GrandWorkDef d, {int most = 1}) {
+    if (!_apply((g) => LandmarkRules.levels(g, d, most: most))) return false;
+    _feedback(Sfx.buy);
+    return true;
+  }
+
+  /// The present that waits at a landmark.
+  bool takePresent(GrandWorkDef d) {
+    if (!_apply((g) => LandmarkRules.take(g, d, _now))) return false;
+    _feedback(Sfx.claim, strong: true);
+    unawaited(_save());
+    return true;
+  }
+
   /// Turns the building on plot [id] into another choice.
   bool swapPlot(String id, String pick) {
     if (!_apply((g) => GrowthRules.swap(g, id, pick, _now))) return false;
@@ -2055,15 +2078,18 @@ class GameController extends Notifier<AppModel> {
     _adInFlight = true;
     try {
       final earned = await _showRewardedAd(placement);
-      if (!earned || _disposed) return false;
-      _set(OfferRules.watched(game));
+      if (earned == null || _disposed) return false;
+      // Something given though no ad came doesn't count as one.
+      if (earned) _set(OfferRules.watched(game));
       return true;
     } finally {
       _adInFlight = false;
     }
   }
 
-  Future<bool> _showRewardedAd(AdPlacement placement) async {
+  /// True: watched. False: no ad came, and the reward is on us. Null: no
+  /// reward.
+  Future<bool?> _showRewardedAd(AdPlacement placement) async {
     final p = {'placement': placement.name};
     unawaited(_s.analytics.logEvent(Events.adOfferShown, p));
     AdOutcome outcome;
@@ -2078,17 +2104,23 @@ class GameController extends Notifier<AppModel> {
       unawaited(_s.analytics.recordError(e, st, reason: 'ad_show'));
       outcome = AdOutcome.unavailable;
     }
-    if (_disposed) return false;
+    if (_disposed) return null;
     switch (outcome) {
       case AdOutcome.earned:
         unawaited(_s.analytics.logEvent(Events.adRewardEarned, p));
         return true;
       case AdOutcome.unavailable:
         unawaited(_s.analytics.logEvent(Events.adFailed, p));
-        _say(Messages.noAd);
+        final kind = OfferRules.onUs(game, _now);
+        if (kind == null) {
+          _say(Messages.noAd);
+          return null;
+        }
+        _set(kind);
+        _say(Messages.adOnUs);
         return false;
       case AdOutcome.dismissed:
-        return false;
+        return null;
     }
   }
 
@@ -2265,6 +2297,49 @@ class GameController extends Notifier<AppModel> {
         minigame,
         (g) => OfferRules.addPlay(g, minigame, _now),
       );
+
+  // ------------------------------------------------------ special nights
+
+  /// Catches a light over the town; false when none was there.
+  bool catchLight() {
+    if (!_apply((g) => NightRules.catchLight(g, _now))) return false;
+    _feedback(Sfx.starPluck);
+    return true;
+  }
+
+  void takeNightTreat() {
+    final night = NightRules.running(game, _now);
+    if (!_apply((g) => NightRules.take(g, _now))) return;
+    _feedback(Sfx.chestOpen, strong: true);
+    unawaited(
+      _s.analytics.logEvent(Events.nightTreat, {
+        'night': night!.def.id,
+        'step': game.nights.taken,
+      }),
+    );
+    unawaited(_save());
+  }
+
+  /// Ten lights at once, for an ad.
+  Future<bool> nightShower() async =>
+      NightRules.canShower(game, _now) &&
+      await _offerFor(
+        AdPlacement.nightShower,
+        null,
+        (g) => NightRules.shower(g, _now),
+      );
+
+  /// The last treat of tonight once more, for an ad.
+  Future<bool> nightTwice() async {
+    final night = NightRules.running(game, _now);
+    return night != null &&
+        NightRules.canTwice(game, _now) &&
+        await _offerFor(
+          AdPlacement.nightTreat,
+          null,
+          (g) => NightRules.twice(g, night.def, _now),
+        );
+  }
 
   // ------------------------------------------------------- chest and goals
 

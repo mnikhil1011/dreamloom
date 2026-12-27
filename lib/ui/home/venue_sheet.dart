@@ -108,6 +108,7 @@ class VenueSheet extends ConsumerWidget {
                     VenueKind.stars => 'Upgrade: gems bite sooner',
                     VenueKind.shards => 'Upgrade: shards come sooner',
                     VenueKind.keepsakes => 'Upgrade: rare dreams help more',
+                    VenueKind.archive => 'Upgrade: requests help more',
                   }
                 : 'Build',
             cost: VenueRules.cost(g, venue),

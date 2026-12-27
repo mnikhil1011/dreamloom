@@ -1009,10 +1009,18 @@ Nikhil's wish: a zero-brain game, always something to do, with missions, places 
 - **Five folk with a bubble** (Dewey the Well-keeper, Pell the Postmaster, Mossback, Ondo, Grain): two chapters of four favours each, then a small one a day for as long as the game is played. A favour only counts what the player does anyway; nothing is handed over or runs out.
 - **Favours cross places** (Grain's tea needs water from the Sleepsea), so each one is a reason to sail. One that needs a place nobody has seen waits quietly, without a bubble.
 - **A chapter leaves something in the world for good**: ten keepsakes in Blender (`tool/blender/keepsakes.py`), in the scene of whoever asked. Five hours of rest between favours, eighteen between the small ones.
-- **Rewards are small on purpose** (3 shards; at a chapter's end 5 gems, 8 shards and a rare card): the thing in the scene is the reward.
+- **Rewards are small on purpose** (2 shards; at a chapter’s end 5 gems and 5 shards): the thing in the scene is the reward.
 - **The season's story**: fourteen scenes of two to four lines, told in order by whoever saw it. A golden balloon with a book waits over the teller's head, so nothing ever interrupts play. Skip and Back end a scene; the Dream Diary tells it again. Each pays 3 gems, the last 20.
 - **Scenes open with the Town Level, a first visit or a landmark's level**, so lighting the landmarks is what moves the story on. The last one comes with the Great Loom at level 20.
 - **Nib** is the nightmare who only wanted to be dreamt about (`tool/blender/nib.py`). Until the Sandman says the name, Nib is only a dark shape. The end asks for a stage: the Nightmare Theater of round 6.
 - **Notifications speak in a character's voice** and name one thing: Luma for a finished building, Mossback, Ondo or Grain for their island, and whoever has a new favour to ask. A tap opens that place, except an island not visited yet. The limits stay: opt-in, two a day, never at night.
 - **Two new switches, off for old saves**: whoever said yes to other kinds has not said yes to these. New players get all of them with "Yes please", on a card that shows what one looks like.
 - **Badges**: somebody with a story or a thank-you counts in the Islands badge, and the map says who it is.
+
+## 1.9 round 7: events
+
+- **The real moon, worked out on the phone** (`config/moon.dart`): within minutes of the published times, no internet, no list to keep. A full moon brings rare dreams three times as often from noon to noon; a new moon brings Nightmare Night, twice as many.
+- **A night is a look, a bonus and six treats**, nothing to learn: a light comes by the town every 10 to 20 seconds, tap it. Treats wait at 0, 3, 8, 15, 25 and 40 lights, so the first is a present and all of them are about ten minutes of play. No currency, no shop, no missed streak.
+- **Festivals of the year** (`config/nights.dart`, 2027 and 2028 built in): lights, flowers, food and colours, never gods, prayer or religious symbols. Where calendars differ by a day, the festival lasts long enough for both. New dates can come through Remote Config (`event_calendar`, see `store/remote_config.md`) without an update.
+- **Two ads, both asked for**: ten lights at once (twice a day), and the last treat once more. They count towards the 20 a day and 8 a sitting. Every treat is reached without them.
+- **Never on the first day**, nor while the hand is teaching. A festival goes before a moon night on the same date, so there is one thing at a time.

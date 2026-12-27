@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../../app/game_controller.dart';
 import '../../../app/theme.dart';
+import '../../../config/landmarks.dart';
 import '../../../config/roster.dart';
 import '../../../config/stations.dart';
 import '../../../core/number_format.dart';
@@ -11,6 +12,7 @@ import '../../../game/model/game_state.dart';
 import '../../build/build_sheet.dart';
 import '../../build/builder_look.dart';
 import '../../build/group_tabs.dart';
+import '../../build/landmark_sheet.dart';
 import '../../home/station_cards.dart' show mapRequestProvider;
 import '../../islands/island_art.dart';
 import '../../widgets/common.dart';
@@ -48,6 +50,7 @@ class _BuildTabState extends ConsumerState<BuildTab> {
         .map((j) => Roster.byId[j.id])
         .nonNulls
         .firstOrNull;
+    if (LandmarkRules.next(g) case final d?) return d.tab;
     return (can.firstOrNull ?? open.firstOrNull ?? job ?? GrowthRules.next(g))
             ?.tab ??
         BuildGroup.homes;
@@ -68,7 +71,16 @@ class _BuildTabState extends ConsumerState<BuildTab> {
     final dots = {
       for (final b in can)
         if (!BuildTab._seen.contains(b.id)) b.tab,
+      for (final d in Landmarks.all)
+        if (d.tab != group && LandmarkRules.canMerge(g, d)) d.tab,
     };
+    final works = [
+      for (final d in Landmarks.all)
+        if (d.tab == group &&
+            LandmarkRules.shown(g, d) &&
+            LandmarkRules.job(g, d.id) == null)
+          d,
+    ];
     final mine = [
       for (final b in Roster.all)
         if (b.tab == group) (b, GrowthRules.stage(g, b)),
@@ -84,10 +96,14 @@ class _BuildTabState extends ConsumerState<BuildTab> {
     final open = at(BuildingStage.open);
     final next = at(BuildingStage.locked).take(BuildTab.misty).toList();
     final built = [
+      for (final d in Landmarks.all)
+        if (d.tab == group &&
+            LandmarkRules.stands(g, d.id) &&
+            !LandmarkRules.gone(g, d.id))
+          Landmarks.mapId(d.id),
       if (group == BuildGroup.gather) StationId.well.name,
       if (group == BuildGroup.deliver && Pipeline.postOpen(g))
         StationId.post.name,
-      if (group == BuildGroup.weave) Roster.loomId(0),
       for (final b in at(BuildingStage.built)) b.id,
     ];
     void job(String id) => BuildSheet.open(context, id);
@@ -138,6 +154,7 @@ class _BuildTabState extends ConsumerState<BuildTab> {
                   ],
                 ),
               ],
+              if (works.isNotEmpty) LandmarkTiles(defs: works),
               if (open.isNotEmpty) ...[
                 const TileHeading('Ready to build'),
                 TileGrid(

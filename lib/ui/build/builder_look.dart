@@ -4,6 +4,7 @@ import 'package:material_ui/material_ui.dart';
 import '../../app/game_controller.dart';
 import '../../app/theme.dart';
 import '../../config/growth.dart';
+import '../../config/landmarks.dart';
 import '../../config/roster.dart';
 import '../../config/stations.dart';
 import '../../config/venues.dart';
@@ -23,6 +24,12 @@ import '../widgets/txt.dart';
 /// The picture of a building of the roster, for [IslandPic]: as it stands,
 /// or as it will.
 String buildingPicture(GameState g, String id) {
+  if (Landmarks.of(id) case final d?) {
+    return TownMap.landmarkPicture(
+      d,
+      LandmarkRules.stateOf(g, d.id)?.level ?? 1,
+    );
+  }
   // Its next look, while builders are at it.
   if (GrowthRules.jobAt(g, id)?.kind == BuildKind.look) {
     final loom = Roster.loomOf(id);
@@ -69,6 +76,9 @@ String? choicePicture(GameState g, String id, String? pick) {
 /// Its name, also for the well and the Post, which always stood. A plot
 /// with a choice has the name of what stands there.
 String buildingName(GameState g, String id) =>
+    (Landmarks.of(id) == null
+        ? null
+        : LandmarkRules.nameOf(g, Landmarks.of(id)!)) ??
     (GrowthRules.isBuilt(g, id) && Roster.venueOf(id) != null
         ? VenueRules.face(g, Roster.venueOf(id)!).name
         : null) ??
@@ -82,6 +92,9 @@ String buildingName(GameState g, String id) =>
 
 /// Its level, where it has one.
 int? buildingLevel(GameState g, String id) {
+  if (Landmarks.of(id) case final d?) {
+    return LandmarkRules.stateOf(g, d.id)?.level;
+  }
   final loom = Roster.loomOf(id);
   if (loom >= 0) return g.looms[loom].level;
   if (Roster.venueOf(id) case final v?) return g.venues.venue(v.id).level;

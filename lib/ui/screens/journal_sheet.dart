@@ -32,6 +32,8 @@ import 'night_pass_sheet.dart';
 import '../../config/surveys.dart';
 import '../home/calm.dart';
 import '../survey/survey_sheet.dart';
+import '../../config/moon.dart';
+import '../nights/night_sheet.dart';
 import 'event_screen.dart';
 import 'whats_next_sheet.dart';
 import 'moon_tree_screen.dart';
@@ -142,6 +144,17 @@ class JournalSheet extends ConsumerWidget {
                         c.logJournal('event');
                         unawaited(EventScreen.open(context));
                       },
+                    ),
+                  if (NightRules.open(g, c.now))
+                    _JournalTile(
+                      key: const Key('journal-sky'),
+                      picture: 'moments/moment_falling_star',
+                      color: Palette.sky,
+                      title: 'The night sky',
+                      line:
+                          NightRules.running(g, c.now)?.def.name ??
+                          Moon.name(Moon.phase(c.now)),
+                      onTap: () => sheet('sky', () => const NightSheet()),
                     ),
                   if (survey != null)
                     _JournalTile(

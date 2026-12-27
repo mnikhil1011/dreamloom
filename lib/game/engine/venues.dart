@@ -53,7 +53,7 @@ abstract final class VenueRules {
         ? GrowthRules.buildCost(s, plot)
         : level >= topLevel(d)
         ? null
-        : StationRules.supportCost(plot.cost, level);
+        : StationRules.supportCost(GrowthRules.baseCost(s, plot), level);
   }
 
   static bool canBuild(GameState s, VenueDef d) {
@@ -240,8 +240,12 @@ abstract final class VenueRules {
   static double share(GameState s, VenueDef venue) {
     final level = s.venues.venue(venue.id).level;
     if (level <= 0) return 1;
-    final d = face(s, venue);
-    if (d.kind != VenueKind.music) return 1;
+    return shareAt(s, face(s, venue), level);
+  }
+
+  /// The same for [d] at [level], wherever it stands.
+  static double shareAt(GameState s, VenueDef d, int level) {
+    if (level <= 0 || d.kind != VenueKind.music) return 1;
     return 1 +
         d.share +
         d.perLevel * (level - 1) +
@@ -280,6 +284,13 @@ abstract final class VenueRules {
           s.venues.venue(Venues.museum.id).level *
           RareDreams.found(s);
 
+  /// The archive's share of all the town makes.
+  static double archive(GameState s) =>
+      1 +
+      Venues.archiveBonus *
+          s.venues.venue(Venues.archive.id).level *
+          math.min(Venues.archiveMost, s.stats.commissionsDone);
+
   static double _awayWorth(GameState s) =>
       Economy.offlineShare(s) * Economy.supportMultiplier(s);
 
@@ -294,6 +305,7 @@ abstract final class VenueRules {
                   ),
             VenueKind.tea => tea(s),
             VenueKind.keepsakes => keepsakes(s),
+            VenueKind.archive => archive(s),
             VenueKind.builds => 2 - lodge(s),
             _ => share(s, d),
           } -

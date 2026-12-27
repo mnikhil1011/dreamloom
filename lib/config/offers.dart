@@ -14,7 +14,12 @@ abstract final class Offers {
     AdPlacement.islandHarvest: 1,
     AdPlacement.dreamVisitor: 4,
     AdPlacement.rush: 6,
+    AdPlacement.nightShower: 2,
+    AdPlacement.nightTreat: 1,
   };
+
+  /// So often a day an offer is paid though no ad could be shown.
+  static const int onUsPerDay = 3;
 
   /// Ads in one sitting; after that the game stops offering them until the
   /// player has been away for [sessionGap].

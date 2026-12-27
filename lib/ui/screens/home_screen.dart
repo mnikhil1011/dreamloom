@@ -15,6 +15,7 @@ import '../../game/engine/offers.dart';
 import '../widgets/town_backdrop.dart';
 import '../widgets/common.dart';
 import '../widgets/home_overlay.dart';
+import '../nights/night_layer.dart';
 import '../home/hud.dart';
 import '../widgets/top_bar.dart';
 import '../widgets/ui_zoom.dart';
@@ -377,6 +378,8 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                       ),
                     ),
                   ),
+                // Under the bars, so its light never dims the numbers.
+                if (onTown) Positioned.fill(child: NightLayer(home: home)),
                 if (place == null)
                   Positioned(
                     left: 0,
