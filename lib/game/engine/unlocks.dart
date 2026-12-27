@@ -1,6 +1,7 @@
 import 'dart:math' as math;
 
 import '../../config/balance.dart';
+import '../../config/goals.dart';
 import '../../config/moon_tree.dart';
 import '../../config/stations.dart';
 import '../../core/number_format.dart';
@@ -73,8 +74,23 @@ abstract final class UnlockRules {
     ),
   };
 
+  /// Whether the mission of the moment asks to hire [id]: then it can be
+  /// hired. Its amount is only for who comes there without the missions.
+  static bool _asked(GameState s, String id) {
+    final n = s.venues.goal;
+    if (n < 0 || n >= Goals.chain.length) return false;
+    final d = Goals.chain[n];
+    if (d.kind != GoalKind.keeper) return false;
+    return switch (d.station) {
+      StationId.well => id == 'well_keeper',
+      StationId.post => id == 'postmaster',
+      _ => false,
+    };
+  }
+
   /// Whether [u]'s need is met now.
   static bool met(GameState s, UnlockDef u) {
+    if (_asked(s, u.id)) return true;
     if (u.need == UnlockNeed.firstDawn) {
       return s.dawnCount >= 1 || Economy.dawnGain(s) >= Balance.dawnMinGain;
     }
