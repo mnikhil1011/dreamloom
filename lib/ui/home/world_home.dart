@@ -139,16 +139,34 @@ class WorldHomeState extends ConsumerState<WorldHome>
 
   /// Said once a visit: the next thing is a while away, so it is a good
   /// moment to put the phone down (1.8). Never a nudge to come back.
+  /// Not while the hand still has something to buy, and only if the wait
+  /// stays long: what the hand buys can halve it within a minute.
   bool _saidRest = false;
-  DateTime? _here;
+  DateTime? _stay;
+  DateTime? _longSince;
+
+  static const _staysLong = Duration(seconds: 90);
 
   void _restWell(GameState g) {
-    if (_saidRest || _banner != null || !Calm.numbers(g)) return;
     final c = ref.read(gameProvider.notifier);
-    _here ??= c.now;
-    if (c.now.difference(_here!) < const Duration(minutes: 3)) return;
+    if (c.stayStart != _stay) {
+      _stay = c.stayStart;
+      _saidRest = false;
+      _longSince = null;
+    }
+    final here = _stay;
+    if (here == null || _saidRest || _banner != null || !Calm.numbers(g)) {
+      return;
+    }
     final wait = GoalRules.waitSeconds(g, c.now);
-    if (wait == null || wait < GoalRules.restSeconds) return;
+    if (wait == null || wait < GoalRules.restSeconds) {
+      _longSince = null;
+      return;
+    }
+    final long = _longSince ??= c.now;
+    if (c.now.difference(long) < _staysLong) return;
+    if (c.now.difference(here) < const Duration(minutes: 3)) return;
+    if (GoalRules.bestBuy(g, c.now) != null) return;
     if (ref.read(gameProvider).welcomeBack != null) return;
     _saidRest = true;
     _banner = (

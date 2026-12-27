@@ -1,6 +1,7 @@
 import 'package:dreamloom/config/goals.dart';
 import 'package:dreamloom/config/stations.dart';
 import 'package:dreamloom/game/engine/engine.dart';
+import 'package:dreamloom/game/model/game_state.dart';
 import 'package:dreamloom/ui/home/welcome_show.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
@@ -58,5 +59,68 @@ void main() {
     }
     expect(rest, findsOneWidget);
     expect(tester.takeException(), isNull);
+  });
+
+  group('time to rest', () {
+    // The last loom is ten minutes of saving away.
+    GameState saving(double light) {
+      final q = playedFor(const Duration(minutes: 15));
+      final goal = Goals.chain.indexWhere(
+        (d) => d.text == 'Build the last loom',
+      );
+      return q.copyWith(
+        dreamlight: light,
+        venues: q.venues.copyWith(goal: goal),
+        seenLessons: {for (final l in Lessons.all) l.id},
+      );
+    }
+
+    final rest = find.byKey(const Key('rest-well'));
+
+    Future<bool> said(
+      WidgetTester tester,
+      AppHarness h,
+      double light,
+      int rounds,
+    ) async {
+      for (var i = 0; i < rounds; i++) {
+        h.c.debugSetGame(h.game.copyWith(dreamlight: light));
+        await h.play(tester, const Duration(seconds: 5));
+        await tester.pump(const Duration(milliseconds: 50));
+        if (rest.evaluate().isNotEmpty) return true;
+      }
+      return false;
+    }
+
+    testWidgets('not while the hand has something to buy', (tester) async {
+      const light = 1e6;
+      final h = AppHarness(save: saving(light));
+      await h.pump(tester);
+      expect(GoalRules.bestBuy(h.game, h.clock.now()), isNotNull);
+      expect(
+        GoalRules.waitSeconds(h.game, h.clock.now()),
+        greaterThan(GoalRules.restSeconds),
+      );
+      expect(await said(tester, h, light, 60), isFalse);
+    });
+
+    testWidgets('and not at once after a night away', (tester) async {
+      final h = AppHarness(save: saving(0));
+      await h.pump(tester);
+      expect(await said(tester, h, 0, 60), isTrue);
+      for (var i = 0; i < 80; i++) {
+        await tester.pump(const Duration(milliseconds: 100));
+      }
+      expect(rest, findsNothing);
+      // The game goes to the background overnight, still running.
+      h.c.onPause();
+      h.clock.advance(const Duration(hours: 9));
+      h.c.onResume();
+      h.c.dismissChest();
+      await h.c.collectWelcomeBack(doubled: false);
+      await h.settle(tester);
+      expect(await said(tester, h, 0, 24), isFalse, reason: 'two minutes');
+      expect(await said(tester, h, 0, 30), isTrue, reason: 'a new visit');
+    });
   });
 }
