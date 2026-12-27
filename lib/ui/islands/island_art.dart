@@ -40,6 +40,20 @@ class IslandPic extends StatelessWidget {
   static ImageProvider provider(String name, int decoded) =>
       ResizeImage(AssetImage(asset(name)), height: decoded);
 
+  /// The town's sprite sheet facts, once it is loaded.
+  static SpriteManifest? shapes;
+
+  /// How much of a town picture is the building or person itself, with as
+  /// much sky on both sides: the moon shadow makes it wider on the right,
+  /// which pushed them to the left of their card (1.8). Null: all of it.
+  static (SpriteInfo, double)? townPic(String name) {
+    if (!name.contains('/')) return null;
+    final i = shapes?[name.split('/').last];
+    if (i == null || i.anchor.dx <= 0) return null;
+    final share = 2 * i.anchor.dx * 1.1 / i.width;
+    return share >= 1 ? null : (i, share);
+  }
+
   /// The decoded sizes of each picture shown so far.
   static final Map<String, Set<int>> _sizes = {};
 
@@ -63,9 +77,11 @@ class IslandPic extends StatelessWidget {
     final dpr = MediaQuery.devicePixelRatioOf(context);
     final decoded = decodedHeight(height, dpr);
     (_sizes[name] ??= {}).add(decoded);
+    final body = townPic(name);
     final image = Image.asset(
       asset(name),
       height: height,
+      width: body == null ? null : height * body.$1.width / body.$1.height,
       cacheHeight: decoded,
       fit: BoxFit.contain,
       filterQuality: FilterQuality.medium,
@@ -76,7 +92,27 @@ class IslandPic extends StatelessWidget {
       // A picture that can't be read leaves its room empty.
       errorBuilder: (_, _, _) => SizedBox(height: height),
     );
-    return silhouette ? image : PackLook.wrap(name, image);
+    final shown = body == null
+        ? image
+        : FittedBox(
+            fit: BoxFit.scaleDown,
+            // The shadow fades out where the picture is cut.
+            child: ShaderMask(
+              blendMode: BlendMode.dstIn,
+              shaderCallback: const LinearGradient(
+                stops: [0.96, 1],
+                colors: [Color(0xFFFFFFFF), Color(0x00FFFFFF)],
+              ).createShader,
+              child: ClipRect(
+                child: Align(
+                  alignment: Alignment.centerLeft,
+                  widthFactor: body.$2,
+                  child: image,
+                ),
+              ),
+            ),
+          );
+    return silhouette ? shown : PackLook.wrap(name, shown);
   }
 }
 

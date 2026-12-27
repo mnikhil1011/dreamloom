@@ -1,6 +1,8 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../islands/island_art.dart';
+import '../world/sprite_manifest.dart';
 import '../../app/game_controller.dart';
 import '../../app/theme.dart';
 import '../../config/stations.dart';
@@ -163,19 +165,12 @@ class BuildingAlbum extends ConsumerWidget {
       children: [
         SizedBox(
           height: 96,
-          child: Image.asset(
-            l.asset,
-            fit: BoxFit.contain,
-            cacheHeight: 256,
+          child: IslandPic(
+            l.asset.replaceFirst(spriteWebpRoot, '').split('.').first,
+            height: 96,
             // Not earned yet: only its shape shows.
-            color: got ? null : const Color(0xFF0B0A24),
-            colorBlendMode: got ? null : BlendMode.srcIn,
-            excludeFromSemantics: true,
-            errorBuilder: (_, _, _) => const Icon(
-              Icons.house_siding_rounded,
-              size: 48,
-              color: Palette.textDim,
-            ),
+            silhouette: !got,
+            mist: const Color(0xFF0B0A24),
           ),
         ),
         const SizedBox(height: 4),
