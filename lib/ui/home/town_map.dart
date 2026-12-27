@@ -5,6 +5,8 @@ import 'package:material_ui/material_ui.dart' show Icons;
 
 import '../../game/engine/offers.dart';
 import '../../app/theme.dart' show Palette;
+import '../../config/folk.dart';
+import '../../game/engine/folk.dart';
 import '../../config/goals.dart';
 import '../../config/venues.dart';
 import '../../config/balance.dart';
@@ -100,6 +102,15 @@ abstract final class TownMap {
 
   /// The first-nighters' lantern, on the square (1.6 launch).
   static const WorldPoint keepsake = WorldPoint(-0.4, 1.5);
+
+  /// What the town's folk made, each by its maker's place (1.9).
+  static final Map<Folk, List<WorldPoint>> keepsakes = {
+    Folk.dewey: const [WorldPoint(-1.9, 0.5), WorldPoint(-2.2, -1.9)],
+    Folk.pell: [
+      WorldPoint(post.x - 2.3, post.z + 0.2),
+      WorldPoint(post.x + 2.4, post.z - 0.8),
+    ],
+  };
 
   /// The Kindred Lantern of friends brought to the game (1.7).
   static const WorldPoint kindred = WorldPoint(1.9, 1.3);
@@ -598,6 +609,19 @@ class TownScene {
           scale: 0.95,
         ),
       );
+    }
+    // What the town's folk made with the player's help (1.9).
+    for (final f in const [Folk.dewey, Folk.pell]) {
+      for (final (i, c) in FolkRules.keepsakes(g, f).indexed) {
+        wants.add(
+          _Want(
+            c.keepsake,
+            TownMap.keepsakes[f]![i],
+            sprite: c.keepsake,
+            scale: 0.8,
+          ),
+        );
+      }
     }
     if (g.social.lanterns > 0) {
       // Brighter with every friend who came all the way.

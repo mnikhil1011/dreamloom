@@ -1,9 +1,11 @@
 /// Saved state of the islands (1.6). Dawn never touches it.
 library;
 
+import '../../config/folk.dart';
 import '../../config/islands.dart';
 import 'content_state.dart';
 import 'dunes_state.dart';
+import 'folk_state.dart';
 import 'garden_state.dart';
 import 'sea_state.dart';
 import 'trade_state.dart';
@@ -18,6 +20,7 @@ class IslandsState {
     this.garden = const GardenState(),
     this.dunes = const DunesState(),
     this.trade = const TradeState(),
+    this.folk = _nobody,
   });
 
   /// The wrecked Dream Boat on the town's shore is seaworthy again.
@@ -44,6 +47,17 @@ class IslandsState {
   /// What the places make for each other (1.9).
   final TradeState trade;
 
+  /// The folk and their favours (1.9), in the order of [Folk].
+  final List<FolkState> folk;
+
+  static const List<FolkState> _nobody = [
+    FolkState(),
+    FolkState(),
+    FolkState(),
+    FolkState(),
+    FolkState(),
+  ];
+
   IslandsState copyWith({
     bool? boatRepaired,
     bool? bottleRead,
@@ -54,6 +68,7 @@ class IslandsState {
     GardenState? garden,
     DunesState? dunes,
     TradeState? trade,
+    List<FolkState>? folk,
   }) => IslandsState(
     boatRepaired: boatRepaired ?? this.boatRepaired,
     bottleRead: bottleRead ?? this.bottleRead,
@@ -63,6 +78,7 @@ class IslandsState {
     garden: garden ?? this.garden,
     dunes: dunes ?? this.dunes,
     trade: trade ?? this.trade,
+    folk: folk ?? this.folk,
   );
 
   Map<String, Object?> toJson() => {
@@ -77,6 +93,7 @@ class IslandsState {
     'garden': garden.toJson(),
     'dunes': dunes.toJson(),
     'trade': trade.toJson(),
+    'folk': FolkState.writeAll(folk),
   };
 
   factory IslandsState.fromJson(Map<String, Object?> json) {
@@ -98,6 +115,7 @@ class IslandsState {
       garden: GardenState.fromJson(readMap(json['garden'])),
       dunes: DunesState.fromJson(readMap(json['dunes'])),
       trade: TradeState.fromJson(readMap(json['trade'])),
+      folk: FolkState.readAll(json['folk']),
     );
   }
 
@@ -111,8 +129,17 @@ class IslandsState {
       other.garden == garden &&
       other.dunes == dunes &&
       other.trade == trade &&
+      _sameFolk(other.folk, folk) &&
       other.visited.length == visited.length &&
       other.visited.containsAll(visited);
+
+  static bool _sameFolk(List<FolkState> a, List<FolkState> b) {
+    if (identical(a, b)) return true;
+    for (var i = 0; i < a.length; i++) {
+      if (a[i] != b[i]) return false;
+    }
+    return true;
+  }
 
   @override
   int get hashCode => Object.hash(
@@ -123,6 +150,7 @@ class IslandsState {
     garden,
     dunes,
     trade,
+    Object.hashAll(folk),
     Object.hashAllUnordered(visited),
   );
 }

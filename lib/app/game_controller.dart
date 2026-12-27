@@ -14,6 +14,7 @@ import '../config/night_pass.dart';
 import '../config/events.dart';
 import '../config/moon_tree.dart';
 import '../config/sleepsea.dart';
+import '../config/folk.dart';
 import '../config/trade.dart';
 import '../config/dunes.dart';
 import '../config/stargarden.dart';
@@ -31,6 +32,7 @@ import '../game/engine/sea_goals.dart';
 import '../game/engine/offers.dart';
 import '../game/engine/sea_haul.dart';
 import '../game/engine/sleepsea.dart';
+import '../game/engine/folk.dart';
 import '../game/engine/trade.dart';
 import '../game/engine/dune_goals.dart';
 import '../game/engine/dunes.dart';
@@ -1600,6 +1602,25 @@ class GameController extends Notifier<AppModel> {
       _s.analytics.logEvent('landmark_level', {
         'place': place?.name ?? 'town',
         'level': level,
+      }),
+    );
+    unawaited(_save());
+    return true;
+  }
+
+  /// Hears somebody's thanks for a favour done.
+  bool finishFavour(Folk f) {
+    final last = FolkRules.lastOfChapter(game, f);
+    final before = game;
+    if (!_apply((g) => FolkRules.finish(g, f, now.millisecondsSinceEpoch))) {
+      return false;
+    }
+    if (last) _revealCards(before, game, FolkBook.chapterReward.cardRarity);
+    _feedback(last ? Sfx.milestone : Sfx.claim, strong: true);
+    unawaited(
+      _s.analytics.logEvent('favour_done', {
+        'who': f.name,
+        'count': FolkRules.of(game, f).done,
       }),
     );
     unawaited(_save());

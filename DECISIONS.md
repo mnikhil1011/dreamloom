@@ -1006,3 +1006,7 @@ Nikhil's wish: a zero-brain game, always something to do, with missions, places 
 - **A level gives 4% to its own island and 1% to the town; the Great Loom gives the town 3%.** Side by side, not multiplied. The 180-day check still meets every target.
 - **No menu for it.** A round picture on the landmark itself fills up; the first tap says what it is, after that a tap lights the next lamp. Each level is one more light to see: ropes and windows in the Sleepsea, pearls in the old tree, lanterns up the dunes, a brighter thread on the world map.
 - **A game from before** gets up to 45 of each good for what it had already done. "Hour sand" and not "sleep sand": the Dunes have that already.
+- **Five folk with a bubble** (Dewey the Well-keeper, Pell the Postmaster, Mossback, Ondo, Grain): two chapters of four favours each, then a small one a day for as long as the game is played. A favour only counts what the player does anyway; nothing is handed over or runs out.
+- **Favours cross places** (Grain's tea needs water from the Sleepsea), so each one is a reason to sail. One that needs a place nobody has seen waits quietly, without a bubble.
+- **A chapter leaves something in the world for good**: ten keepsakes in Blender (`tool/blender/keepsakes.py`), in the scene of whoever asked. Five hours of rest between favours, eighteen between the small ones.
+- **Rewards are small on purpose** (3 shards; at a chapter's end 5 gems, 8 shards and a rare card): the thing in the scene is the reward.
