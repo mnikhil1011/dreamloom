@@ -3,6 +3,7 @@ library;
 
 import '../../config/growth.dart';
 import 'content_state.dart';
+import 'landmark_state.dart';
 
 /// What builders are making.
 enum BuildKind {
@@ -14,6 +15,9 @@ enum BuildKind {
 
   /// Another choice on its plot: it works on until that stands.
   swap,
+
+  /// Finished buildings becoming a landmark: they work on until it stands.
+  merge,
 }
 
 class BuildJob {
@@ -35,7 +39,8 @@ class BuildJob {
   /// Ads that hurried it.
   final int ads;
 
-  /// What a rebuild turns it into (PlotChoice.id).
+  /// What a rebuild turns it into (PlotChoice.id), or what goes into a
+  /// landmark (map ids, with commas).
   final String to;
 
   BuildJob copyWith({int? startMs, int? endMs, int? ads}) => BuildJob(
@@ -99,6 +104,9 @@ class GrowthState {
     this.letter = false,
     this.picks = const {},
     this.swapDay = -1,
+    this.landmarks = const [],
+    this.again = const {},
+    this.rest = 0,
   });
 
   /// The Town Level, its bar as the fraction: 10.35 is level 10, 35% full.
@@ -135,6 +143,17 @@ class GrowthState {
   /// The local day of the last free rebuild.
   final int swapDay;
 
+  /// The landmarks that stand, oldest first. One that went into a bigger
+  /// one stays in the list: what it lifts still counts.
+  final List<LandmarkState> landmarks;
+
+  /// Plots whose building went into a landmark, and the Town Level then:
+  /// what stands there next is priced for it.
+  final Map<String, int> again;
+
+  /// How much of the bar still fills double, in levels.
+  final double rest;
+
   int get level => town.floor().clamp(1, TownLevels.max);
 
   GrowthState copyWith({
@@ -151,6 +170,9 @@ class GrowthState {
     bool? letter,
     Map<String, String>? picks,
     int? swapDay,
+    List<LandmarkState>? landmarks,
+    Map<String, int>? again,
+    double? rest,
   }) => GrowthState(
     town: town ?? this.town,
     jobs: jobs ?? this.jobs,
@@ -165,6 +187,9 @@ class GrowthState {
     letter: letter ?? this.letter,
     picks: picks ?? this.picks,
     swapDay: swapDay ?? this.swapDay,
+    landmarks: landmarks ?? this.landmarks,
+    again: again ?? this.again,
+    rest: rest ?? this.rest,
   );
 
   Map<String, Object?> toJson() => {
@@ -181,6 +206,9 @@ class GrowthState {
     'letter': letter,
     'picks': picks,
     'swapDay': swapDay,
+    'landmarks': [for (final l in landmarks) l.toJson()],
+    'again': again,
+    'rest': rest,
   };
 
   factory GrowthState.fromJson(Object? raw) {
@@ -215,6 +243,21 @@ class GrowthState {
               id: pick,
       }),
       swapDay: swap is num && swap.isFinite ? swap.toInt() : -1,
+      landmarks: List.unmodifiable([
+        if (json['landmarks'] case final List<Object?> l)
+          for (final x in {
+            for (final x in l.take(40).map(LandmarkState.fromJson).nonNulls)
+              x.id: x,
+          }.values)
+            x,
+      ]),
+      rest: readAmount(json['rest']).clamp(0.0, TownLevels.restMost),
+      again: Map.unmodifiable({
+        if (json['again'] case final Map<Object?, Object?> m)
+          for (final e in m.entries.take(80))
+            if (e.key case final String id)
+              id: readIntIn(e.value, 1, TownLevels.max),
+      }),
     );
   }
 }

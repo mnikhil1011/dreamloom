@@ -23,7 +23,7 @@ abstract final class TapRules {
   static Iterable<String> working(GameState s) sync* {
     if (s.well.keeper) yield 'well';
     for (var i = 0; i < s.looms.length; i++) {
-      if (s.looms[i].hasHelper) yield 'loom_$i';
+      if (s.looms[i].owned && s.looms[i].hasHelper) yield 'loom_$i';
     }
     if (s.post.keeper && Pipeline.postOpen(s)) yield 'post';
   }

@@ -8,6 +8,7 @@ import '../../config/towns.dart';
 import '../../core/number_format.dart';
 import '../model/game_state.dart';
 import 'economy.dart';
+import 'landmarks.dart';
 import 'perks.dart';
 import 'seeded.dart';
 import 'taps.dart';
@@ -127,7 +128,9 @@ abstract final class Pipeline {
   );
 
   /// Moonlight per second at the well's level, keeper and perks.
-  static double wellRate(GameState s) => _wellRateAtLevel(s, wellLevel(s));
+  static double wellRate(GameState s) => clampValue(
+    _wellRateAtLevel(s, wellLevel(s)) * LandmarkRules.flow(s, StationId.well),
+  );
 
   /// The bucket's capacity.
   static double wellCap(GameState s) => clampValue(
@@ -158,7 +161,8 @@ abstract final class Pipeline {
   /// Dreams one carrier takes per round.
   static double carrierLoad(GameState s) => postOpen(s)
       ? clampValue(
-          _loadAtLevel(s, postLevel(s)) +
+          _loadAtLevel(s, postLevel(s)) *
+                  LandmarkRules.flow(s, StationId.post) +
               Perks.value(s, PerkEffect.carrierLoadAdd),
         )
       : 0;

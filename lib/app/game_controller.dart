@@ -22,6 +22,7 @@ import '../config/test_tools.dart';
 import '../config/towns.dart';
 import '../config/growth.dart';
 import '../config/islands.dart';
+import '../config/landmarks.dart';
 import '../config/roster.dart';
 import '../game/engine/dive.dart';
 import '../game/engine/economy.dart';
@@ -1068,6 +1069,27 @@ class GameController extends Notifier<AppModel> {
   bool buildPlot(BuildingDef b, {String? pick}) {
     if (!_apply((g) => GrowthRules.build(g, b, _now, pick: pick))) return false;
     _workBegan(b.id);
+    return true;
+  }
+
+  /// Finished buildings become a landmark (1.9).
+  bool mergeLandmark(LandmarkDef d) {
+    if (!_apply((g) => LandmarkRules.merge(g, d, _now))) return false;
+    _workBegan(Landmarks.mapId(d.id));
+    return true;
+  }
+
+  bool levelLandmark(LandmarkDef d, {int most = 1}) {
+    if (!_apply((g) => LandmarkRules.levels(g, d, most: most))) return false;
+    _feedback(Sfx.buy);
+    return true;
+  }
+
+  /// The present that waits at a landmark.
+  bool takePresent(LandmarkDef d) {
+    if (!_apply((g) => LandmarkRules.take(g, d, _now))) return false;
+    _feedback(Sfx.claim, strong: true);
+    unawaited(_save());
     return true;
   }
 

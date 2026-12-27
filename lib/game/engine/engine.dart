@@ -49,6 +49,7 @@ import 'venues.dart';
 
 export 'achievements.dart' show AchievementRules;
 export 'commissions.dart' show CommissionRules;
+export 'landmarks.dart' show LandmarkRules;
 export 'companions.dart' show CompanionRules, HatchResult;
 export 'dream_jar.dart' show DreamJarRules;
 export 'events.dart' show EventRules;
@@ -595,6 +596,7 @@ abstract final class Engine {
     next = GrowthRules.tick(UnlockRules.update(next), now);
     next = StationRules.finishResearch(next, now);
     next = GardenRules.advance(SeaRules.advance(next, now), now);
+    next = GrowthRules.rested(next, report.awaySeconds);
     return DunesRules.advance(DunesRules.away(next, report.awaySeconds), now);
   }
 

@@ -1,6 +1,7 @@
 import 'dart:math' as math;
 
 import '../../config/balance.dart';
+import '../../config/landmarks.dart';
 import '../../config/roster.dart';
 import '../../config/stations.dart';
 import '../../config/venues.dart';
@@ -72,7 +73,11 @@ abstract final class Upgrades {
   static List<String> buildings(GameState s, BuildGroup tab) => [
     if (tab == BuildGroup.gather) StationId.well.name,
     if (tab == BuildGroup.deliver && Pipeline.postOpen(s)) StationId.post.name,
-    if (tab == BuildGroup.weave) Roster.loomId(0),
+    for (final d in Landmarks.all)
+      if (d.tab == tab &&
+          LandmarkRules.stands(s, d.id) &&
+          !LandmarkRules.gone(s, d.id))
+        Landmarks.mapId(d.id),
     for (final b in Roster.all)
       if (b.tab == tab && GrowthRules.isBuilt(s, b.id) && _betters(b.id)) b.id,
   ];
@@ -89,7 +94,7 @@ abstract final class Upgrades {
       ? BuildGroup.gather
       : id == StationId.post.name
       ? BuildGroup.deliver
-      : Roster.byId[id]?.tab ?? BuildGroup.weave;
+      : Landmarks.of(id)?.tab ?? Roster.byId[id]?.tab ?? BuildGroup.weave;
 
   static GameState _rich(GameState s, double cost) =>
       s.copyWith(dreamlight: math.max(s.dreamlight, cost * 2));
@@ -128,6 +133,14 @@ abstract final class Upgrades {
       );
     }
 
+    if (Landmarks.of(id) case final d?) {
+      add(
+        UpKind.level,
+        LandmarkRules.levelCost(s, d),
+        (g) => LandmarkRules.raised(g, d),
+      );
+      return out;
+    }
     if (Roster.venueOf(id) case final VenueDef v) {
       add(
         UpKind.level,
