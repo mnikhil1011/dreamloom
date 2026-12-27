@@ -137,7 +137,7 @@ class JournalSheet extends ConsumerWidget {
                   if (event != null)
                     _JournalTile(
                       key: const Key('journal-event'),
-                      picture: 'moments/${event.icon}',
+                      icon: event.icon,
                       color: Color(event.color),
                       title: event.name,
                       line: 'On now',
@@ -295,7 +295,8 @@ class JournalSheet extends ConsumerWidget {
 class _JournalTile extends StatelessWidget {
   const _JournalTile({
     super.key,
-    required this.picture,
+    this.picture = '',
+    this.icon,
     required this.color,
     required this.title,
     required this.onTap,
@@ -308,6 +309,9 @@ class _JournalTile extends StatelessWidget {
   });
 
   final String picture;
+
+  /// A drawn icon in place of [picture]: the festivals have those.
+  final String? icon;
   final Color color;
   final String title;
   final VoidCallback onTap;
@@ -325,11 +329,9 @@ class _JournalTile extends StatelessWidget {
     onTap: onTap,
     accent: color,
     lit: badge > 0 || dot,
-    picture: IslandPic(
-      picture,
-      height: JournalSheet._picture,
-      silhouette: locked,
-    ),
+    picture: icon != null
+        ? GameIcon(icon!, size: JournalSheet._picture)
+        : IslandPic(picture, height: JournalSheet._picture, silhouette: locked),
     name: title,
     line: line,
     corner: Padding(
