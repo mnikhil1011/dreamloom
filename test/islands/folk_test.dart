@@ -104,6 +104,17 @@ void main() {
     expect(FolkRules.favour(s, Folk.mossback).kind, FavourKind.trips);
   });
 
+  test('a clock set back never makes the rest longer', () {
+    var s = dived(FolkRules.tick(game(), t0), 4);
+    // The phone was ten days ahead when they were thanked.
+    s = FolkRules.finish(s, Folk.mossback, t0 + 240 * hour);
+    s = FolkRules.tick(s, t0);
+    expect(FolkRules.mood(s, Folk.mossback, t0), Mood.happy);
+    final later = t0 + FolkBook.restHours * hour;
+    s = FolkRules.tick(s, later);
+    expect(FolkRules.mood(s, Folk.mossback, later), Mood.wants);
+  });
+
   test('a favour for a place nobody has seen waits quietly', () {
     final chapters = FolkBook.of(Folk.ondo).chapters;
     expect(chapters.first.favours[1].good, TradeGood.pearl);
