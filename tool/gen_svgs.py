@@ -347,6 +347,30 @@ stroke-linejoin="round"/>
 <circle cx="48" cy="12" r="8" fill="#FF8F9E" {S}/><circle cx="78" cy="42" r="8" fill="#5FC2D8" {S}/>
 <circle cx="48" cy="72" r="8" fill="#B98AE8" {S}/><circle cx="18" cy="42" r="8" fill="{GLOW}" {S}/>
 <circle cx="48" cy="42" r="6" fill="{GLOW}" {S}/>''',
+    # Dream Theater Night (1.9): a sock puppet, a shadow play, a violin, a mask.
+    'event_theater_puppet': f'''
+<path d="M34 88 L34 50 C18 46 14 20 36 14 C52 8 84 18 86 36 C86 44 78 46 66 44 C80 48 84 58 72 60 C66 62 62 60 62 60 L62 88 Z" fill="#FFC27A" {S}/>
+<path d="M52 44 L68 44" fill="none" {S}/>
+<circle cx="42" cy="28" r="6" fill="{GLOW}" {S}/><circle cx="58" cy="26" r="6" fill="{GLOW}" {S}/>
+<path d="M34 72 L62 72 M34 80 L62 80" stroke="#FF6F6F" stroke-width="4"/>
+<path d="M26 14 L34 4 L40 14" fill="#B98AE8" {S}/>''',
+    'event_theater_shadow': f'''
+<path d="M12 14 L84 14 L84 70 L12 70 Z" fill="{GLOW}" {S}/>
+<path d="M26 64 C24 50 30 44 36 42 L30 28 L42 36 L54 28 L50 42 C60 46 62 56 60 64 Z" fill="#5A3A8C"/>
+<circle cx="70" cy="28" r="7" fill="{GOLD}"/>
+<path d="M12 70 L4 86 M84 70 L92 86 M48 70 L48 86" fill="none" {S}/>''',
+    'event_theater_violin': f'''
+<path d="M20 58 C12 68 14 82 26 86 C38 90 44 82 48 76 C52 70 60 70 64 62 C70 50 58 38 46 44 C40 48 38 50 34 50 C28 50 24 52 20 58 Z" fill="#E09A5F" {S}/>
+<path d="M36 68 L82 16" stroke="{INK}" stroke-width="7" stroke-linecap="round"/>
+<path d="M78 10 L90 20" stroke="{GOLD}" stroke-width="7" stroke-linecap="round"/>
+<path d="M30 58 L36 64 M44 74 L50 78" fill="none" {S}/>
+<path d="M56 88 L90 48" stroke="{GLOW}" stroke-width="4" stroke-linecap="round"/>''',
+    'event_theater_mask': f'''
+<path d="M10 22 C32 32 64 32 86 22 C90 58 72 86 48 88 C24 86 6 58 10 22 Z" fill="{GOLD}" {S}/>
+<path d="M24 46 C30 38 38 40 42 48 M54 48 C58 40 66 38 72 46" fill="none" {S}/>
+<path d="M28 60 C38 76 58 76 68 60 C58 64 38 64 28 60 Z" fill="#FF6F6F" {S}/>
+<circle cx="24" cy="14" r="7" fill="#FF9FB0" {S}/><circle cx="72" cy="14" r="7" fill="#FF9FB0" {S}/>
+<circle cx="48" cy="18" r="8" fill="#FF6F6F" {S}/>''',
     # ------------------------------------------------------------ extras
     # Dream shard: a glowing crystal shard (Moon Tree currency).
     'cur_shard': f'''

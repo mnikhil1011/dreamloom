@@ -63,6 +63,11 @@ abstract final class AdUnitIds {
     defaultValue: _test,
   );
 
+  static const festivalHaste = String.fromEnvironment(
+    'AD_UNIT_FESTIVAL_HASTE',
+    defaultValue: _test,
+  );
+
   static const rush = String.fromEnvironment(
     'AD_UNIT_RUSH',
     defaultValue: _test,
@@ -87,6 +92,7 @@ abstract final class AdUnitIds {
     AdPlacement.rush => rush,
     AdPlacement.nightShower => nightShower,
     AdPlacement.nightTreat => nightTreat,
+    AdPlacement.festivalHaste => festivalHaste,
   };
 
   static bool get usingTestIds =>

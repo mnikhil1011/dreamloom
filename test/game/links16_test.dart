@@ -238,24 +238,27 @@ void main() {
   group('festivals on the islands', () {
     test('each place in turn, every two weeks', () {
       expect(
-        [for (var n = 0; n < 8; n++) GameEvents.edition(n).host],
+        [for (var n = 0; n < 9; n++) GameEvents.edition(n).host],
         [
           null,
           IslandId.stargarden,
+          null,
           IslandId.sleepsea,
           IslandId.dunes,
-          null,
           IslandId.stargarden,
+          null,
           IslandId.sleepsea,
           IslandId.dunes,
         ],
       );
     });
 
-    test('an edition begun before 1.6 is still known', () {
+    test('an edition begun before 1.9 is still known', () {
       final old = GameEvents.byId('lantern_r2')!;
       expect(old.name, 'Lantern Festival');
-      expect(old.startMs, GameEvents.edition(2).startMs);
+      expect(old.startMs, DateTime.utc(2027, 2, 12).millisecondsSinceEpoch);
+      expect(GameEvents.byId('sea_r2')!.startMs, old.startMs);
+      expect(GameEvents.byId('fair_r3')!.name, 'Caravan Fair');
       expect(GameEvents.byId('star_r3')!.name, 'Star Shower');
       // Its days over, the next festival starts from scratch.
       final e = GameEvents.edition(4);
@@ -271,7 +274,7 @@ void main() {
     });
 
     test('a goal also pays the island that holds it, if it is known', () {
-      for (var n = 0; n < 4; n++) {
+      for (var n = 1; n < 5; n++) {
         final e = GameEvents.edition(n);
         GameState reach(Set<IslandId> visited) {
           final now = DateTime.fromMillisecondsSinceEpoch(e.startMs + 60000);

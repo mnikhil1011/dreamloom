@@ -181,6 +181,61 @@ void main() {
     );
   });
 
+  test('a festival with goals left says when it is nearly over', () {
+    final e = GameEvents.edition(1);
+    final end = DateTime.fromMillisecondsSinceEpoch(e.endMs);
+    final at = end.subtract(const Duration(days: 1, hours: 12));
+    final g = town(storage: false, tries: false);
+    GameState within(int goals) => g.copyWith(
+      event: EventProgress(
+        id: e.id,
+        lastMs: at.millisecondsSinceEpoch,
+        goalsReached: goals,
+      ),
+    );
+    final n = Nudges.plan(
+      within(2),
+      at,
+    ).singleWhere((n) => n.kind == NudgeKind.event);
+    expect(n.title, 'Star Shower ends soon');
+    expect(n.at, Nudges.leagueAt(end));
+    expect(n.until, end);
+    // Nothing left there, never joined, or playing that late already.
+    for (final (s, t) in [
+      (within(e.goals.length), at),
+      (g, at),
+      (within(2), end.subtract(const Duration(minutes: 30))),
+    ]) {
+      expect(
+        Nudges.plan(s, t).map((n) => n.kind),
+        isNot(contains(NudgeKind.event)),
+      );
+    }
+  });
+
+  test('a special night is told on its evening, once', () {
+    final g = town(
+      storage: false,
+      tries: false,
+    ).copyWith(installMs: DateTime(2027).millisecondsSinceEpoch);
+    List<Nudge> nights(GameState s, DateTime at) => [
+      for (final n in Nudges.plan(s, at))
+        if (n.kind == NudgeKind.night) n,
+    ];
+    final n = nights(g, DateTime(2027, 6, 15, 9)).single;
+    expect(n.title, 'Full Moon Night');
+    expect(n.at.hour, 19);
+    expect(n.at.month, 6);
+    expect(n.at.day, inInclusiveRange(18, 19));
+    expect(n.until!.isAfter(n.at), isTrue);
+    // Too far off, already seen, or not wanted.
+    expect(nights(g, DateTime(2027, 6, 8, 9)), isEmpty);
+    expect(nights(g, n.at.add(const Duration(minutes: 5))), isEmpty);
+    expect(nights(town(events: false), DateTime(2027, 6, 15, 9)), isEmpty);
+    // The festival of that date goes before the moon.
+    expect(nights(g, DateTime(2027, 2, 4, 9)).single.title, 'Lunar New Year');
+  });
+
   test('shown times are kept two days, planned ones replaced', () {
     final now = DateTime(2027, 3, 10, 12);
     int at(Duration d) => now.add(d).millisecondsSinceEpoch;

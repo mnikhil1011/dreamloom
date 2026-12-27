@@ -4,6 +4,7 @@ import '../../config/events.dart';
 import '../../config/folk.dart';
 import '../../config/islands.dart';
 import '../../config/minigames.dart';
+import '../../config/nights.dart';
 import '../../config/roster.dart';
 import '../model/game_state.dart';
 import 'economy.dart';
@@ -15,7 +16,16 @@ import 'stargarden.dart';
 import '../../core/i18n.dart';
 
 /// The order is also the notification's number on the phone (NudgeBridge.kt).
-enum NudgeKind { storage, tries, event, league, building, island, favour }
+enum NudgeKind {
+  storage,
+  tries,
+  event,
+  league,
+  building,
+  island,
+  favour,
+  night,
+}
 
 /// One notification to show at [at] while the game is closed.
 class Nudge {
@@ -76,6 +86,51 @@ abstract final class Nudges {
     return DateTime(at.year, at.month, day, quietFrom - 1);
   }
 
+  /// A festival the player has goals left in is nearly over.
+  static void _ending(GameState s, DateTime now, List<Nudge> wanted) {
+    final e = EventRules.active(now, s);
+    final p = e == null ? null : EventRules.progressIn(s, e);
+    if (p == null || p.goalsReached >= e!.goals.length) return;
+    final end = DateTime.fromMillisecondsSinceEpoch(e.endMs);
+    final at = leagueAt(end);
+    // One place on the phone for festivals; and whoever plays that late
+    // knows it already.
+    if (wanted.any((n) => n.kind == NudgeKind.event) ||
+        at.isBefore(now.add(soonest)) ||
+        at.isAfter(now.add(horizon))) {
+      return;
+    }
+    wanted.add(
+      Nudge(
+        NudgeKind.event,
+        at,
+        tr('{0} ends soon', [tr(e.name)]),
+        'Your next reward there is waiting.',
+        until: end,
+      ),
+    );
+  }
+
+  /// When a special night is announced: early in its evening.
+  static const int nightHour = 19;
+
+  /// The next special night, on the evening it begins.
+  static void _night(GameState s, DateTime now, List<Nudge> wanted) {
+    for (final run in Nights.coming(now, days: horizon.inDays)) {
+      final d = run.start;
+      final at = DateTime(d.year, d.month, d.day, nightHour);
+      // One hidden behind a festival, or on a first day, isn't promised.
+      if (at.isBefore(now.add(soonest)) ||
+          NightRules.running(s, at)?.id != run.id) {
+        continue;
+      }
+      wanted.add(
+        Nudge(NudgeKind.night, at, run.def.name, run.def.line, until: run.end),
+      );
+      return;
+    }
+  }
+
   static bool _sameDay(DateTime a, DateTime b) =>
       a.year == b.year && a.month == b.month && a.day == b.day;
 
@@ -109,6 +164,8 @@ abstract final class Nudges {
           tr('Three days of {0} and rewards. Come and see!', [e.currency]),
         );
       }
+      _ending(s, now, wanted);
+      _night(s, now, wanted);
     }
     if (st.notifyFriends && leagueEnds != null) {
       final end = leagueEnds.toLocal();

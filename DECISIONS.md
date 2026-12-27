@@ -1024,6 +1024,10 @@ Nikhil's wish: a zero-brain game, always something to do, with missions, places 
 - **Festivals of the year** (`config/nights.dart`, 2027 and 2028 built in): lights, flowers, food and colours, never gods, prayer or religious symbols. Where calendars differ by a day, the festival lasts long enough for both. New dates can come through Remote Config (`event_calendar`, see `store/remote_config.md`) without an update.
 - **Two ads, both asked for**: ten lights at once (twice a day), and the last treat once more. They count towards the 20 a day and 8 a sitting. Every treat is reached without them.
 - **Never on the first day**, nor while the hand is teaching. A festival goes before a moon night on the same date, so there is one thing at a time.
+- **The big festivals are weekends**: Friday to Sunday, every 14 days from 5 February 2027, in the order of `GameEvents.order`. Their id is the theme and its first day, so another calendar from Remote Config never mixes up what a save holds. Ids from before 1.9 keep their old dates.
+- **Dream Theater Night** is the fifth theme: sock puppets, shadow plays, moonlight bands and the grand show, for roses. Like the lanterns it comes once in sixteen weeks.
+- **Half an hour of a festival for an ad**, three times a day, once a helper works there. Every goal is still reached without it.
+- **Notifications**, under the switch for events: a special night at 19:00 on its evening, and "ends soon" for a festival with goals left. Still two a day at most, never at night.
 
 ## 1.9 round 6: Grand Works, a full town, the Dream Market
 
