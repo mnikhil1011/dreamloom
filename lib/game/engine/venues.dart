@@ -167,9 +167,37 @@ abstract final class VenueRules {
   static double away(GameState s) =>
       1 + Venues.awayBonus * s.venues.venue(Venues.clock.id).level;
 
-  /// What a place that works by itself adds, in percent.
-  static int percent(GameState s, VenueDef d) =>
-      (((d.kind == VenueKind.away ? away(s) : music(s)) - 1) * 100).round();
+  /// What a place that works by itself adds, in percent. The clock tower:
+  /// how much more comes in while away, compared with a town without it.
+  static int percent(GameState s, VenueDef d) {
+    final more = d.kind == VenueKind.away
+        ? Economy.offlineShare(s) /
+              Economy.offlineShare(
+                _with(s, s.venues.withVenue(d.id, const VenueState())),
+              )
+        : music(s);
+    return ((more - 1) * 100).round();
+  }
+
+  /// The share of the playing income that comes in while away, now and with
+  /// one more level of the clock tower, as shown: "39.6%".
+  static (String, String) awayShares(GameState s) {
+    final v = s.venues.venue(Venues.clock.id);
+    return (
+      shareText(Economy.offlineShare(s)),
+      shareText(
+        Economy.offlineShare(
+          _with(
+            s,
+            s.venues.withVenue(Venues.clock.id, v.copyWith(level: v.level + 1)),
+          ),
+        ),
+      ),
+    );
+  }
+
+  static String shareText(double share) =>
+      '${(share * 100).toStringAsFixed(1)}%';
 
   /// A tap on someone at work: they hurry a little.
   static GameState cheer(GameState s, DateTime now) {

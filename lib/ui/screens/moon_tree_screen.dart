@@ -10,6 +10,7 @@ import '../../app/game_controller.dart';
 import '../../app/theme.dart';
 import '../../config/moon_tree.dart';
 import '../../core/number_format.dart';
+import '../../game/engine/economy.dart';
 import '../../game/engine/engine.dart';
 import '../../game/model/game_state.dart';
 import '../guide/how_things_work.dart';
@@ -416,7 +417,19 @@ class _RankRow extends ConsumerWidget {
                   style: baloo(16, weight: 800),
                 ),
                 Txt(
-                  full
+                  full && branch == SkillBranch.helpers
+                      // Not +50% → +55%: the share while away has a limit.
+                      ? tr('{0} → {1} of your earnings while away', [
+                          for (final r in [rank, rank + 1])
+                            VenueRules.shareText(
+                              Economy.offlineShare(
+                                g.copyWith(
+                                  moonRanks: {...g.moonRanks, branch.name: r},
+                                ),
+                              ),
+                            ),
+                        ])
+                      : full
                       ? tr('+{0}% → +{1}% {2}', [
                           step * rank,
                           step * (rank + 1),
