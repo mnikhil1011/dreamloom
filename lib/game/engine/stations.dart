@@ -665,7 +665,7 @@ abstract final class StationRules {
       if (options.isNotEmpty) next = startResearch(next, options.first.id, now);
     }
     final works = next.station(StationId.works);
-    final ribbons = works.track(Machine.ribboner);
+    final ribbons = Pipeline.machineLevel(next, Machine.ribboner);
     if (ribbons > 0 && Pipeline.lineRunning(next, ms)) {
       var meter =
           works.meter + dt / 60 * Stations.ribbonCardsPerMinute * ribbons;

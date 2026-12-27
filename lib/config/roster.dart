@@ -82,15 +82,6 @@ abstract final class Roster {
     );
   }
 
-  static BuildGroup _venueTab(VenueDef v) => switch (v.kind) {
-    VenueKind.treat ||
-    VenueKind.tea ||
-    VenueKind.away ||
-    VenueKind.guests ||
-    VenueKind.shards => BuildGroup.helpers,
-    _ => BuildGroup.fun,
-  };
-
   /// In the order they open.
   static final List<BuildingDef> all = _sorted([
     for (final (i, l) in Balance.looms.indexed)
@@ -121,7 +112,7 @@ abstract final class Roster {
         id: venueId(v.id),
         name: v.name,
         line: v.line,
-        tab: _venueTab(v),
+        tab: v.tab,
         level: v.level,
       ),
     for (final m in Minigames.shipped)

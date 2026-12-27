@@ -1,3 +1,5 @@
+// Its first ten levels are a start, not an answer: it plays by the minute,
+// so check them against test/game/follow_the_hand_test.dart.
 // Usage: dart run tool/calibrate.dart [rounds] [days]
 // Sets the two tables the whole economy hangs on (TownLevels.income and
 // TownLevels.steps) by playing the free player over and over: prices are

@@ -36,9 +36,12 @@ void main() {
             id,
             p,
             body(
-              Venues.byId[id]!.kind == VenueKind.show
-                  ? '${id}_${tier}_closed'
-                  : '${id}_${tier}_on',
+              TownMap.venueSprite(
+                Venues.byId[id]!,
+                const [1, 3, 6][tier - 1],
+                null,
+                on: true,
+              ),
               p,
             ),
           ),

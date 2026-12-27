@@ -4,6 +4,7 @@ import 'package:material_ui/material_ui.dart';
 import '../../app/game_controller.dart';
 import '../../app/theme.dart';
 import '../../config/balance.dart';
+import '../../config/choices.dart';
 import '../../config/growth.dart';
 import '../../config/roster.dart';
 import '../../core/number_format.dart';
@@ -16,10 +17,11 @@ import '../screens/dialogs.dart';
 import '../widgets/common.dart';
 import '../widgets/txt.dart';
 import 'builder_look.dart';
+import 'choices_ui.dart';
 
 /// One building site: what it will be, the price and the time; then the
 /// builder at work, and how to hurry them. It closes itself once done.
-class BuildSheet extends ConsumerWidget {
+class BuildSheet extends ConsumerStatefulWidget {
   const BuildSheet({super.key, required this.id});
 
   final String id;
@@ -28,7 +30,16 @@ class BuildSheet extends ConsumerWidget {
       showGameSheet<void>(context, (_) => BuildSheet(id: id));
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  ConsumerState<BuildSheet> createState() => _BuildSheetState();
+}
+
+class _BuildSheetState extends ConsumerState<BuildSheet> {
+  /// What to put on a plot with a choice; the one that suits until tapped.
+  String? _pick;
+
+  @override
+  Widget build(BuildContext context) {
+    final id = widget.id;
     final g = ref.watch(gameProvider.select((m) => m.game!));
     final job = GrowthRules.jobAt(g, id);
     ref.listen(gameProvider.select((m) => m.game!), (prev, next) {
@@ -41,24 +52,43 @@ class BuildSheet extends ConsumerWidget {
     final def = Roster.byId[id];
     final look = job?.kind == BuildKind.look || def == null;
     final stage = def == null ? null : GrowthRules.stage(g, def);
+    final suits = GrowthRules.suits(g, id);
+    final choosing =
+        suits != null && job == null && stage == BuildingStage.open;
+    final pick = _pick ?? suits?.id;
+    final swap = job?.kind == BuildKind.swap;
     return SingleChildScrollView(
       key: const Key('build-sheet'),
       child: Column(
         mainAxisSize: MainAxisSize.min,
         children: [
           SheetTitle(buildingName(g, id)),
-          IslandPic(
-            buildingPicture(g, id),
-            height: 150,
-            silhouette: stage == BuildingStage.locked,
-            mist: const Color(0xFF6F66B8),
-          ),
-          const SizedBox(height: 8),
-          Txt(
-            look ? 'A new look, and twice the work done!' : def.line,
-            textAlign: TextAlign.center,
-            style: baloo(16, weight: 700),
-          ),
+          if (choosing) ...[
+            Txt('Pick one!', style: baloo(18, weight: 800)),
+            const SizedBox(height: 4),
+            ChoiceCards(
+              id: id,
+              picked: pick!,
+              onPick: (p) => setState(() => _pick = p),
+            ),
+          ] else ...[
+            IslandPic(
+              buildingPicture(g, id),
+              height: 150,
+              silhouette: stage == BuildingStage.locked,
+              mist: const Color(0xFF6F66B8),
+            ),
+            const SizedBox(height: 8),
+            Txt(
+              look
+                  ? 'A new look, and twice the work done!'
+                  : swap
+                  ? 'Something new for this plot. It works on until then!'
+                  : def.line,
+              textAlign: TextAlign.center,
+              style: baloo(16, weight: 700),
+            ),
+          ],
           const SizedBox(height: 12),
           if (job != null)
             JobPanel(job: job)
@@ -69,7 +99,7 @@ class BuildSheet extends ConsumerWidget {
               style: baloo(18, weight: 800, color: Palette.moonGold),
             )
           else if (def != null && stage == BuildingStage.open)
-            _Plan(def: def),
+            _Plan(def: def, pick: choosing ? pick : null),
           const SizedBox(height: 10),
         ],
       ),
@@ -79,9 +109,10 @@ class BuildSheet extends ConsumerWidget {
 
 /// Before the work: how long, how much, and who could do it.
 class _Plan extends ConsumerWidget {
-  const _Plan({required this.def});
+  const _Plan({required this.def, this.pick});
 
   final BuildingDef def;
+  final String? pick;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -106,7 +137,7 @@ class _Plan extends ConsumerWidget {
         const SizedBox(height: 10),
         GuideTarget(
           kind: 'upgrade',
-          child: BuildButton(def: def, big: true),
+          child: BuildButton(def: def, big: true, pick: pick),
         ),
         if (GrowthRules.freeBuilders(g) == 0) ...[
           const SizedBox(height: 12),
@@ -124,17 +155,27 @@ class _Plan extends ConsumerWidget {
 
 /// Build, with the price; or why not yet.
 class BuildButton extends ConsumerWidget {
-  const BuildButton({super.key, required this.def, this.big = false});
+  const BuildButton({
+    super.key,
+    required this.def,
+    this.big = false,
+    this.pick,
+  });
 
   final BuildingDef def;
+
+  /// What to put on a plot with a choice. Without one the button opens
+  /// the plot's sheet to choose.
+  final String? pick;
   final bool big;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final g = ref.watch(gameProvider.select((m) => m.game!));
     final c = ref.read(gameProvider.notifier);
+    final choose = pick == null && Choices.of(def.id).isNotEmpty;
     return BuyButton(
-      key: Key('build-${def.id}'),
+      key: Key('${choose ? 'choose' : 'build'}-${def.id}'),
       minWidth: big ? 200 : 96,
       maxWidth: big ? 280 : 150,
       label: 'Build',
@@ -143,7 +184,9 @@ class BuildButton extends ConsumerWidget {
       have: g.dreamlight,
       format: (v) => Economy.format(v, g),
       lockedText: GrowthRules.freeBuilders(g) == 0 ? 'Builders busy' : null,
-      onBuy: () => c.buildPlot(def),
+      onBuy: () => choose
+          ? BuildSheet.open(context, def.id)
+          : c.buildPlot(def, pick: pick),
     );
   }
 }

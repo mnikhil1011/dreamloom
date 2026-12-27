@@ -72,6 +72,7 @@ export 'step_up.dart' show StepKind, StepUp, StepUps;
 export 'town_rules.dart' show TownRules;
 export 'diary.dart' show DiaryRules;
 export 'venues.dart' show VenueRules, GoalRules, GoalView;
+export 'upgrades.dart';
 export 'unlocks.dart' show UnlockRules, UnlockProgress, DistrictView;
 
 /// How many levels a Buy button buys.

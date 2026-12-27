@@ -35,6 +35,7 @@ import '../companions/active_companion_overlay.dart';
 import '../guide/luma_bubble.dart';
 import '../islands/island_art.dart';
 import '../build/build_sheet.dart';
+import '../build/builder_look.dart';
 import 'ask_luma.dart';
 import 'calm.dart';
 import 'home_controller.dart';
@@ -735,9 +736,10 @@ class WorldHomeState extends ConsumerState<WorldHome>
   }
 
   /// A venue's tap (1.8): build it, start its show, take what it earned.
-  void tapVenue(VenueDef d, {bool sheet = false}) {
+  void tapVenue(VenueDef venue, {bool sheet = false}) {
     final c = ref.read(gameProvider.notifier);
     final g = ref.read(gameProvider).game!;
+    final d = VenueRules.face(g, venue);
     final v = g.venues.venue(d.id);
     final at = TownMap.venues[d.id]!;
     if (d.kind != VenueKind.show) return _tapPlace(d, sheet: sheet);
@@ -766,14 +768,18 @@ class WorldHomeState extends ConsumerState<WorldHome>
     if (v.level > 0 && !v.playing && !sheet && v.level < d.shows[1].level) {
       // Only one show yet: nothing to choose, the curtain opens.
       if (c.startShow(d, 0)) {
-        pop('Curtain up!', WorldPoint(at.x, at.z, 2.6), big: true);
+        pop(
+          d.id == Venues.planes.id ? 'Off it flies!' : 'Curtain up!',
+          WorldPoint(at.x, at.z, 2.6),
+          big: true,
+        );
       }
       return;
     }
     if (v.playing && !sheet) {
       pop(
         tr('{0}: {1} left', [
-          tr(d.shows[v.show].name),
+          tr(d.shows[v.show.clamp(0, d.shows.length - 1)].name),
           formatDuration(VenueRules.left(g, d, c.now)),
         ]),
         WorldPoint(at.x, at.z, 2.6),
@@ -801,14 +807,8 @@ class WorldHomeState extends ConsumerState<WorldHome>
           switch (d.kind) {
             VenueKind.treat => 'Fresh buns! Everyone hurries',
             VenueKind.stars => 'A gem on the hook! +1 gem',
-            VenueKind.shards => 'Good as new! +1 shard',
-            VenueKind.guests => tr('Gifts from your guests! +{0} dreamlight', [
-              light,
-            ]),
-            _ =>
-              d.id == Venues.menagerie.id
-                  ? tr('Hee hee! +{0} dreamlight', [light])
-                  : tr('Wish granted! +{0} dreamlight', [light]),
+            VenueKind.shards => d.thanks ?? 'Good as new! +1 shard',
+            _ => tr(d.thanks ?? 'Wish granted! +{0} dreamlight', [light]),
           },
           top,
           color: Palette.moonGold,
@@ -840,7 +840,7 @@ class WorldHomeState extends ConsumerState<WorldHome>
         unawaited(ChestDialog.open(context, c.now));
         return;
       }
-      if (d.kind == VenueKind.music || d.kind == VenueKind.tea) {
+      if (d.icon == Venues.bandstand.icon || d.kind == VenueKind.tea) {
         // They dance to it.
         for (final m in town.scene.crew) {
           m.cheer();
@@ -994,6 +994,12 @@ class WorldHomeState extends ConsumerState<WorldHome>
   /// place that brings it, and what is needed.
   void goTo(StationRef r) {
     if (goPlot(r.spriteId)) return;
+    if (r.venue.isNotEmpty) {
+      home.flyTo(TownMap.venues[r.venue]!, zoom: 1.15);
+      _view?.poke(r.spriteId, count: 18);
+      unawaited(VenueSheet.open(context, Venues.byId[r.venue]!));
+      return;
+    }
     final g = ref.read(gameProvider).game!;
     final lock = Unlocks.schedule
         .where(
@@ -1263,7 +1269,9 @@ class WorldHomeState extends ConsumerState<WorldHome>
   }
 
   void showStation(StationRef r) {
-    final p = r.board
+    final p = r.venue.isNotEmpty
+        ? TownMap.venues[r.venue]!
+        : r.board
         ? TownMap.board
         : r.station == StationId.looms
         ? TownMap.loomPlots[r.loom]
@@ -1272,7 +1280,7 @@ class WorldHomeState extends ConsumerState<WorldHome>
     home.flyTo(p, zoom: math.max(1.15, home.camera.zoom));
     _view?.poke(r.spriteId, count: 18);
     pop(
-      stationName(ref.read(gameProvider).game!, r),
+      buildingName(ref.read(gameProvider).game!, r.spriteId),
       WorldPoint(p.x, p.z, 1.7),
       big: true,
     );

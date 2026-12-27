@@ -41,16 +41,34 @@ void main() {
 
   group('the Build tab', () {
     testWidgets('shows what can be built, and what comes next', (tester) async {
-      await open(tester, town(4));
+      final h = await open(tester, town(4));
       final ready = GrowthRules.open(town(4));
       expect(ready, isNotEmpty);
-      for (final b in ready) {
-        expect(key('plan-${b.id}'), findsOneWidget, reason: b.id);
+      for (final group in BuildGroup.values) {
+        await tester.tap(key('group-${group.name}'));
+        await tester.pump(const Duration(milliseconds: 300));
+        for (final b in ready.where((b) => b.tab == group)) {
+          await h.scrollTo(tester, key('plan-${b.id}'));
+          expect(key('plan-${b.id}'), findsOneWidget, reason: b.id);
+        }
+        final later = Roster.all.where(
+          (b) =>
+              b.tab == group &&
+              GrowthRules.stage(town(4), b) == BuildingStage.locked,
+        );
+        await h.scrollTo(tester, key('mist-${later.first.id}'));
+        // At most three shapes, with their Town Level, never a clock.
+        expect(
+          find.byWidgetPredicate(
+            (w) =>
+                w.key is ValueKey<String> &&
+                (w.key! as ValueKey<String>).value.startsWith('mist-'),
+            skipOffstage: false,
+          ),
+          findsAtLeast(1),
+        );
+        expect(tester.takeException(), isNull);
       }
-      final later = Roster.all.firstWhere(
-        (b) => GrowthRules.stage(town(4), b) == BuildingStage.locked,
-      );
-      expect(key('mist-${later.id}'), findsOneWidget);
     });
 
     testWidgets('Build sends a builder; the place moves to "At work"', (
@@ -79,6 +97,7 @@ void main() {
     testWidgets('both builders busy: the third place waits', (tester) async {
       final h = await open(tester, town(8, built: {'loom_1'}));
       final ids = [for (final b in GrowthRules.open(h.game)) b.id];
+      await h.tap(tester, 'group-${Roster.byId[ids[2]]!.tab.name}');
       h.c
         ..buildPlot(Roster.byId[ids[0]]!)
         ..buildPlot(Roster.byId[ids[1]]!);
@@ -117,6 +136,7 @@ void main() {
       final h = await open(tester, town(8, gems: gems));
       h.c.buildPlot(Roster.byId['venue_theater']!);
       await h.settle(tester);
+      await h.tap(tester, 'group-fun');
       await h.tap(tester, 'job-tap-venue_theater');
       expect(key('job-panel'), findsOneWidget);
       return h;

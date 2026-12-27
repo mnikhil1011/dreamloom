@@ -13,6 +13,7 @@ def lamp(r,h,mat,frame,loc=(0,0,0),ribs=8,par=None,pw=2.2,cap=True):
         tube([((p[0]*.945+.012)*math.cos(an),(p[0]*.945+.012)*math.sin(an),p[1]) for p in pts[::2]],.022,frame,par=o)
     if cap:
         for s in(-1,1): tor(r*.42,.05,frame,(0,0,s*h/2),par=o)
+        sph(r*.42,mat,(0,0,h/2-.02),sc=(1,1,.22),par=o)
     return o
 def well():
     ground('b'); br=M(BRASS,.32,coat=.4,metal=.35); ink=M(0x2B2350,.5,coat=.3)

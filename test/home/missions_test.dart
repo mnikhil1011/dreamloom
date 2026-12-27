@@ -123,7 +123,7 @@ void main() {
     // Its badge shows the picture list with what comes later.
     h.world.openCard('venue_theater');
     await h.settle(tester);
-    expect(find.text('Nightmare play'), findsOneWidget);
+    expect(find.text('Sock story'), findsOneWidget);
     expect(find.text('At level 3'), findsOneWidget);
     expect(tester.takeException(), isNull);
   });
@@ -139,15 +139,13 @@ void main() {
     expect(GoalRules.reward(hurrying, now), GoalRules.reward(g, now));
   });
 
-  testWidgets('fountain, bakery, bandstand, clock tower: build and use', (
-    tester,
-  ) async {
+  testWidgets('every place without shows: build and use', (tester) async {
     final all = beginner(light: 1e60)
         .copyWith(growth: const GrowthState(town: 60, built: 9));
-    for (final d in Venues.all.where((d) => d.kind != VenueKind.show)) {
+    for (final plot in Venues.all.where((d) => d.kind != VenueKind.show)) {
       await tester.pumpWidget(const SizedBox());
       // The plots come one after another.
-      final earlier = Venues.all.takeWhile((v) => v != d);
+      final earlier = Venues.all.takeWhile((v) => v != plot);
       final h = AppHarness(
         save: all.copyWith(
           venues: VenuesState(
@@ -157,12 +155,12 @@ void main() {
         asIs: true,
       );
       await h.pump(tester, width: 360, height: 800);
-      h.world.openCard('venue_${d.id}');
+      h.world.openCard('venue_${plot.id}');
       await h.settle(tester);
-      expect(find.byType(BuildSheet), findsOneWidget, reason: d.id);
-      await h.tap(tester, 'build-venue_${d.id}');
+      expect(find.byType(BuildSheet), findsOneWidget, reason: plot.id);
+      await h.tap(tester, 'build-venue_${plot.id}');
       await h.settle(tester);
-      expect(GrowthRules.jobAt(h.game, 'venue_${d.id}'), isNotNull);
+      expect(GrowthRules.jobAt(h.game, 'venue_${plot.id}'), isNotNull);
       h.c.debugSetGame(
         GrowthRules.tick(
           h.game,
@@ -170,7 +168,8 @@ void main() {
         ).copyWith(dreamlight: 0),
       );
       await h.settle(tester);
-      expect(h.game.venues.venue(d.id).level, 1, reason: d.id);
+      expect(h.game.venues.venue(plot.id).level, 1, reason: plot.id);
+      final d = VenueRules.face(h.game, plot);
       if (d.kind.steady) {
         // Nothing to tap for: a tap opens its card.
         await h.tapMap(tester, 'venue_${d.id}');

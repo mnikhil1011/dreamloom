@@ -5,10 +5,12 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../app/game_controller.dart';
 import '../../app/theme.dart';
+import '../../config/roster.dart';
 import '../../config/venues.dart';
 import '../../core/number_format.dart';
 import '../../game/engine/economy.dart';
 import '../../game/engine/engine.dart';
+import '../build/choices_ui.dart';
 import '../islands/island_art.dart';
 import '../screens/collections_sheet.dart';
 import '../widgets/common.dart';
@@ -21,6 +23,7 @@ import 'town_map.dart';
 class VenueSheet extends ConsumerWidget {
   const VenueSheet({super.key, required this.venue});
 
+  /// The plot; what stands there is looked up ([VenueRules.face]).
   final VenueDef venue;
 
   static Future<void> open(BuildContext context, VenueDef d) =>
@@ -30,6 +33,7 @@ class VenueSheet extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final g = ref.watch(gameProvider.select((m) => m.game!));
     final c = ref.read(gameProvider.notifier);
+    final venue = VenueRules.face(g, this.venue);
     final v = g.venues.venue(venue.id);
     final built = v.level > 0;
     return SingleChildScrollView(
@@ -39,10 +43,11 @@ class VenueSheet extends ConsumerWidget {
         children: [
           SheetTitle(venue.name),
           IslandPic(
-            'venues/${TownMap.venueSprite(venue, built ? v.level : 1, built ? null : 0, on: true)}',
+            'venues/${TownMap.venueSprite(venue, built ? v.level : 1, 0, on: true)}',
             height: built ? 120 : 170,
           ),
           const SizedBox(height: 6),
+          if (built) LevelLine(level: v.level, top: VenueRules.topLevel(venue)),
           if (!built || venue.kind != VenueKind.show)
             Txt(
               venue.line,
@@ -84,11 +89,16 @@ class VenueSheet extends ConsumerWidget {
                 : built
                 ? switch (venue.kind) {
                     VenueKind.show => 'Upgrade: shows pay +5%',
-                    VenueKind.wish => 'Upgrade: wishes pay +5%',
+                    VenueKind.wish => 'Upgrade: it pays +5%',
                     VenueKind.treat => 'Upgrade: buns last longer',
-                    VenueKind.music => tr('Upgrade: town makes +{0}% more', [
-                      (Venues.musicBonus * 100).round(),
+                    VenueKind.music => tr('Upgrade: +{0}% → +{1}%', [
+                      VenueRules.percentText(g, venue),
+                      VenueRules.percentText(
+                        GrowthRules.withVenueLevel(g, venue.id),
+                        venue,
+                      ),
                     ]),
+                    VenueKind.builds => 'Upgrade: builders work faster',
                     VenueKind.away => tr('Upgrade: {0} → {1}', [
                       VenueRules.awayShares(g).$1,
                       VenueRules.awayShares(g).$2,
@@ -96,7 +106,7 @@ class VenueSheet extends ConsumerWidget {
                     VenueKind.tea => 'Upgrade: taps last longer',
                     VenueKind.guests => 'Upgrade: gifts pay +5%',
                     VenueKind.stars => 'Upgrade: gems bite sooner',
-                    VenueKind.shards => 'Upgrade: he stitches faster',
+                    VenueKind.shards => 'Upgrade: shards come sooner',
                     VenueKind.keepsakes => 'Upgrade: rare dreams help more',
                   }
                 : 'Build',
@@ -109,6 +119,10 @@ class VenueSheet extends ConsumerWidget {
               Navigator.of(context).pop();
             },
           ),
+          if (built && venue.pick.isNotEmpty) ...[
+            const SizedBox(height: 10),
+            ChangeButton(id: Roster.venueId(venue.id)),
+          ],
           const SizedBox(height: 8),
         ],
       ),
@@ -137,16 +151,23 @@ class _Gives extends ConsumerWidget {
       VenueKind.away => tr('{0} of your earnings while away', [
         VenueRules.awayShares(g).$1,
       ]),
-      VenueKind.guests => tr('+{0} from each guest', [
+      VenueKind.guests => tr('+{0} each, up to {1} wait', [
         Economy.format(
           VenueRules.wishPay(g, venue, now) /
               math.max(1, VenueRules.guests(g, venue, now)),
           g,
         ),
+        Venues.rooms,
       ]),
       VenueKind.stars => '+1',
       VenueKind.shards => '+1',
       VenueKind.tea => tr('Taps last +{0}% longer', [
+        VenueRules.percentText(g, venue),
+      ]),
+      VenueKind.builds => tr('Built {0}% sooner', [
+        ((1 - VenueRules.lodge(g)) * 100).round(),
+      ]),
+      VenueKind.music => tr('The town earns +{0}%', [
         VenueRules.percentText(g, venue),
       ]),
       _ => '+${VenueRules.percentText(g, venue)}%',
@@ -270,6 +291,13 @@ class _ShowRow extends ConsumerWidget {
                         formatDuration(Duration(seconds: show.seconds)),
                         style: baloo(14, color: Palette.textDim),
                       ),
+                      if (show.rare > 0)
+                        const Icon(
+                          Icons.auto_awesome_rounded,
+                          size: 16,
+                          color: Color(0xFFB98CFF),
+                          semanticLabel: 'Brings a rare dream sooner',
+                        ),
                     ],
                   )
                 else

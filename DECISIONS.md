@@ -984,3 +984,16 @@ Nikhil's wish: a zero-brain game, always something to do, with missions, places 
 - **The hand looks ahead.** It takes the loom that gives most for its price, not the cheapest; never points at a building the builders are busy with; and buys something dear when that brings the mission closer. Someone who only follows it, one tap every three seconds and no boosts, has the bakery at minute 36 and the fifth loom at minute 51. The simulator's player needs half of that.
 - **Pace, simulator, free player**: Town Level 5 after 5 minutes, 10 after 26, 15 after an hour, 20 on day 2, 30 on day 7, 40 on day 14, 45 on day 21.
 - **Harbour tides 0.7 to 1.5, Isle winds 6% a neighbour, the Village always 1.1**: all three are worth about the same, so moving is a matter of taste.
+
+## 1.9 round 3: buildings and choices
+
+- **Four plots with a choice, and the machine of the Loomworks**: the Theater's troupe, the Second Well, the second Post and the Dye House. Three big picture cards, one tap picks. The first choice is for tapping, the second for looking in now and then, the third for rare finds; the badge "Suits you" goes by cheers and rare dreams per minute of play. No choice is a trap: a test holds the ones that pay in light within 2.7 times of each other at levels 1, 10 and 30.
+- **A choice is a whole place of its own** in the settings, with the id of its plot, so level, shows and saves work without knowing about choices. A town from before has the first choice (the puppets), and loses nothing.
+- **A rebuild** keeps the level, takes a builder two minutes, and the old one works on until it is done. One a day is free, the next cost 30 gems.
+- **The Loomworks machine** counts four levels more for the machine picked, instead of a second machine: nothing new to learn.
+- **Ten new places** from Town Level 5 to 20. Homes lift the whole town; the Builders' Lodge shortens every build by 1% a level, down to 70%; the Dream Net fills while the player is away.
+- **Six kinds of buildings** (Homes, Gather, Weave, Deliver, Fun, Helpers) are pinned over both menus, so anything is two taps away. A dot means something there can be built now, and it goes once looked at. Three misty shapes per kind, never the whole list.
+- **Upgrades is by building**, not by kind of upgrade: one card with its level, hire, training and machines. The three best stand on top. They are weighed once a second, not each frame.
+- **Moon Tree and town rank** moved from Build to Upgrades, under "Whole town".
+- **Pacing**: the puppets' twenty-second show made the first evening quicker, so the tables were calibrated again. The first ten levels are set by hand: the calibrator plays by the minute and made the start too dear for someone who only follows the hand.
+- **The new places are drawn in Blender** (`tool/blender/town.py`, `icons.py`, exported by `sprites.py`) in the Paper lanterns look. The old ones follow in round 4.

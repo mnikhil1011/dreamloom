@@ -91,8 +91,12 @@ class SpriteInfo {
   /// Family packs are marked `family:` so a family of small sprites never
   /// shares an id with a big sprite of the same name (`moon_well_t1` and
   /// `moon_well`).
+  ///
+  /// Pictures for menus stay out of the town's atlas: each is alone too.
   String get pack {
-    if (width * height > bigSpritePixels) return '$folder/$name';
+    if (group == 'menu' || width * height > bigSpritePixels) {
+      return '$folder/$name';
+    }
     return _folderPacks.contains(folder)
         ? folder
         : '$folder/family:${spriteFamily(name)}';

@@ -52,9 +52,10 @@ class GoalCard extends ConsumerWidget {
     ),
     GoalKind.keeper => keeperPicture(d.station!, 1),
     GoalKind.venue =>
-      'venues/${TownMap.venueSprite(Venues.byId[d.id]!, 1, null)}',
+      'venues/${TownMap.venueSprite(VenueRules.face(g, Venues.byId[d.id]!), 1, null)}',
     GoalKind.treat => 'props/${Venues.byId[d.id]!.icon}',
-    GoalKind.shows => 'props/${Venues.theater.shows.first.icon}',
+    GoalKind.shows =>
+      'props/${VenueRules.face(g, Venues.theater).shows.first.icon}',
     GoalKind.machine => stationPicture(g, const StationRef(StationId.works)),
     GoalKind.drops => 'props/drop_star_0',
     GoalKind.lantern => stationPicture(g, const StationRef(StationId.lantern)),

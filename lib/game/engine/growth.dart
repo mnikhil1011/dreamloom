@@ -1,17 +1,21 @@
 import 'dart:math' as math;
 
+import '../../config/choices.dart';
 import '../../config/growth.dart';
 import '../../config/moon_tree.dart';
 import '../../config/roster.dart';
 import '../../config/stations.dart';
+import '../../config/venues.dart';
 import '../../core/clock.dart';
 import '../model/game_state.dart';
+import '../model/venues_state.dart';
 import 'economy.dart';
 import 'minigames.dart';
 import 'perks.dart';
 import 'rewards.dart';
 import 'sleepsea.dart';
 import 'stations.dart';
+import 'venues.dart';
 
 /// Where a building of the roster stands.
 enum BuildingStage {
@@ -128,7 +132,8 @@ abstract final class GrowthRules {
   static double buildCost(GameState s, BuildingDef b) =>
       (b.cost * Perks.value(s, PerkEffect.buildCostMult)).ceilToDouble();
 
-  static double _pace(GameState s) => Perks.value(s, PerkEffect.buildTimeMult);
+  static double _pace(GameState s) =>
+      Perks.value(s, PerkEffect.buildTimeMult) * VenueRules.lodge(s);
 
   static double buildSeconds(GameState s, BuildingDef b) {
     final v = b.seconds * _pace(s);
@@ -150,17 +155,106 @@ abstract final class GrowthRules {
       freeBuilders(s) > 0 &&
       s.dreamlight >= buildCost(s, b);
 
-  /// Buys [b] and sends a builder.
-  static GameState build(GameState s, BuildingDef b, DateTime now) =>
-      canBuild(s, b)
+  /// Buys [b] and sends a builder; [pick] is what to put on a plot with a
+  /// choice.
+  static GameState build(
+    GameState s,
+    BuildingDef b,
+    DateTime now, {
+    String? pick,
+  }) => canBuild(s, b)
       ? startJob(
-          pay(s, buildCost(s, b)),
+          _withPick(pay(s, buildCost(s, b)), b.id, pick),
           b.id,
           BuildKind.build,
           buildSeconds(s, b),
           now,
         )
       : s;
+
+  // ------------------------------------------------------------- choices
+
+  /// What stands on the plot of [id], or will (the first one unless
+  /// something else was picked); null where there is no choice.
+  static PlotChoice? pickOf(GameState s, String id) {
+    final all = Choices.of(id);
+    if (all.isEmpty) return null;
+    final pick = s.growth.picks[id];
+    return all.firstWhere((c) => c.id == pick, orElse: () => all.first);
+  }
+
+  static GameState _withPick(GameState s, String id, String? pick) =>
+      Choices.of(id).any((c) => c.id == pick)
+      ? _with(
+          s,
+          s.growth.copyWith(
+            picks: Map.unmodifiable({...s.growth.picks, id: pick!}),
+          ),
+        )
+      : s;
+
+  /// The choice that fits how the player has played so far: many taps, or
+  /// many rare dreams, or neither.
+  static PlotChoice? suits(GameState s, String id) {
+    final all = Choices.of(id);
+    if (all.isEmpty) return null;
+    final minutes = s.stats.playSeconds / 60;
+    // Too early to tell: somebody new is here, watching and tapping.
+    if (minutes < 15) return all.first;
+    final way = s.venues.cheers / minutes >= 2.5
+        ? PlayWay.wakeful
+        : s.stats.rareDrops / minutes >= 0.12
+        ? PlayWay.curious
+        : PlayWay.steady;
+    return all.firstWhere((c) => c.way == way, orElse: () => all.last);
+  }
+
+  static bool swapFree(GameState s, DateTime now) =>
+      localDayIndex(now) > s.growth.swapDay;
+
+  /// Gems for a rebuild now: one a day is free.
+  static int swapGems(GameState s, DateTime now) =>
+      swapFree(s, now) ? 0 : Choices.rebuildGems;
+
+  static bool canSwap(GameState s, String id, String pick, DateTime now) =>
+      isBuilt(s, id) &&
+      jobAt(s, id) == null &&
+      freeBuilders(s) > 0 &&
+      pickOf(s, id)?.id != pick &&
+      Choices.of(id).any((c) => c.id == pick) &&
+      s.stars >= swapGems(s, now);
+
+  /// Turns the building on plot [id] into [pick]. It works on until the
+  /// builders are done, and keeps its level.
+  static GameState swap(GameState s, String id, String pick, DateTime now) {
+    if (!canSwap(s, id, pick, now)) return s;
+    final free = swapFree(s, now);
+    final next = startJob(
+      s.copyWith(stars: s.stars - swapGems(s, now)),
+      id,
+      BuildKind.swap,
+      Choices.rebuildSeconds,
+      now,
+      to: pick,
+    );
+    return free
+        ? _with(next, next.growth.copyWith(swapDay: localDayIndex(now)))
+        : next;
+  }
+
+  static GameState _swapped(GameState s, String id, String pick) {
+    final next = _withPick(s, id, pick);
+    final v = Roster.venueOf(id);
+    if (v == null) return next;
+    // The new one starts afresh: no show of the old one, no old wait.
+    final was = next.venues.venue(v.id);
+    return next.copyWith(
+      venues: next.venues.withVenue(
+        v.id,
+        VenueState(level: was.level, times: was.times),
+      ),
+    );
+  }
 
   /// Sends a builder to [id] for [seconds]; what takes no time is done at
   /// once. The caller has paid and checked that somebody is free.
@@ -169,8 +263,9 @@ abstract final class GrowthRules {
     String id,
     BuildKind kind,
     double seconds,
-    DateTime now,
-  ) {
+    DateTime now, {
+    String to = '',
+  }) {
     final ms = now.millisecondsSinceEpoch;
     if (seconds <= 0) return _done(s, id, kind, ms, fresh: false);
     final long = _withTea(s, seconds, ms);
@@ -184,6 +279,7 @@ abstract final class GrowthRules {
             kind: kind,
             startMs: ms,
             endMs: ms + (long * 1000).ceil(),
+            to: to,
           ),
         ]),
       ),
@@ -205,6 +301,7 @@ abstract final class GrowthRules {
     int ms, {
     bool fresh = true,
   }) {
+    final to = jobAt(s, id)?.to ?? '';
     var next = _with(
       s,
       s.growth.copyWith(
@@ -224,6 +321,7 @@ abstract final class GrowthRules {
             : null,
       ),
     );
+    if (kind == BuildKind.swap) return _swapped(next, id, to);
     if (kind == BuildKind.look) {
       next = _applyLook(next, id);
       return addLevels(next, TownLevels.perLook);
@@ -281,6 +379,14 @@ abstract final class GrowthRules {
 
   /// [s] with one level more at [id], paid or not: to look ahead.
   static GameState withLevel(GameState s, String id) => _applyLook(s, id);
+
+  /// [s] with one level more at place [id]: to look ahead.
+  static GameState withVenueLevel(GameState s, String id) {
+    final v = s.venues.venue(id);
+    return s.copyWith(
+      venues: s.venues.withVenue(id, v.copyWith(level: v.level + 1)),
+    );
+  }
 
   static GameState _applyLook(GameState s, String id) {
     final loom = Roster.loomOf(id);

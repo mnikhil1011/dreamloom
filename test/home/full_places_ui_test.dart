@@ -1,5 +1,6 @@
 import 'package:dreamloom/config/venues.dart';
 import 'package:dreamloom/game/engine/engine.dart';
+import 'package:dreamloom/game/model/game_state.dart';
 import 'package:dreamloom/game/model/venues_state.dart';
 import 'package:dreamloom/ui/home/venue_sheet.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -44,7 +45,10 @@ void main() {
         const VenueState(level: 4),
       ),
     );
-    final more = ((VenueRules.music(next) - VenueRules.music(g)) * 100).round();
-    expect(find.text('Upgrade: town makes +$more% more'), findsOneWidget);
+    String share(GameState s) => VenueRules.percentText(s, Venues.bandstand);
+    expect(
+      find.text('Upgrade: +${share(g)}% → +${share(next)}%'),
+      findsOneWidget,
+    );
   });
 }

@@ -6,6 +6,7 @@ import '../../app/theme.dart';
 import '../../config/growth.dart';
 import '../../config/roster.dart';
 import '../../config/stations.dart';
+import '../../config/venues.dart';
 import '../../core/number_format.dart';
 import '../../game/engine/engine.dart';
 import '../../game/model/game_state.dart';
@@ -35,8 +36,8 @@ String buildingPicture(GameState g, String id) {
     return stationPicture(g, StationRef.loom(i));
   }
   if (Roster.venueOf(id) case final v?) {
-    final level = g.venues.venue(v.id).level;
-    return 'venues/${TownMap.venueSprite(v, level < 1 ? 1 : level, 0, on: true)}';
+    return choicePicture(g, id, GrowthRules.jobAt(g, id)?.to) ??
+        venuePicture(g, VenueRules.face(g, v));
   }
   if (id == Unlocks.boardId) return 'market/request_board';
   if (Roster.gameOf(id) case final m?) {
@@ -47,10 +48,57 @@ String buildingPicture(GameState g, String id) {
   return stationPicture(g, StationRef(Roster.stationOf(id) ?? StationId.well));
 }
 
-/// Its name, also for the well and the Post, which always stood.
+/// A place at work, as it stands or as it will at first.
+String venuePicture(GameState g, VenueDef d) {
+  final level = g.venues.venue(d.id).level;
+  return 'venues/${TownMap.venueSprite(d, level < 1 ? 1 : level, 0, on: true)}';
+}
+
+/// What choice [pick] on the plot of building [id] looks like.
+String? choicePicture(GameState g, String id, String? pick) {
+  if (pick == null || pick.isEmpty) return null;
+  if (Roster.venueOf(id) case final v?) {
+    for (final c in v.choices) {
+      if (c.pick == pick) return venuePicture(g, c);
+    }
+    return null;
+  }
+  return 'props/machine_$pick';
+}
+
+/// Its name, also for the well and the Post, which always stood. A plot
+/// with a choice has the name of what stands there.
 String buildingName(GameState g, String id) =>
+    (GrowthRules.isBuilt(g, id) && Roster.venueOf(id) != null
+        ? VenueRules.face(g, Roster.venueOf(id)!).name
+        : null) ??
     Roster.byId[id]?.name ??
-    stationName(g, StationRef(Roster.stationOf(id) ?? StationId.well));
+    stationName(
+      g,
+      Roster.loomOf(id) >= 0
+          ? StationRef.loom(Roster.loomOf(id))
+          : StationRef(Roster.stationOf(id) ?? StationId.well),
+    );
+
+/// Its level, where it has one.
+int? buildingLevel(GameState g, String id) {
+  final loom = Roster.loomOf(id);
+  if (loom >= 0) return g.looms[loom].level;
+  if (Roster.venueOf(id) case final v?) return g.venues.venue(v.id).level;
+  if (Roster.gameOf(id) != null || id == Unlocks.boardId) return null;
+  return switch (Roster.stationOf(id)) {
+    null || StationId.gate || StationId.works => null,
+    final s => StationRules.level(g, s),
+  };
+}
+
+/// What to fly to for building [id]; null for the games, which open from
+/// their button.
+StationRef? refOf(String id) => Roster.venueOf(id) != null
+    ? StationRef.venue(id.substring(6))
+    : id == Unlocks.boardId
+    ? const StationRef.board()
+    : StationRef.fromSprite(id);
 
 /// Everyone who builds: who is busy with what, and who sleeps.
 class BuildersRow extends ConsumerWidget {

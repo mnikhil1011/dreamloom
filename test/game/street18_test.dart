@@ -27,7 +27,9 @@ void main() {
     final late = Venues.all.where((d) => d.level > 0).toList();
     expect(late, hasLength(Venues.all.length));
     for (var i = 1; i < late.length; i++) {
-      expect(late[i].level, greaterThan(late[i - 1].level));
+      expect(late[i].level, greaterThanOrEqualTo(late[i - 1].level));
+      // Of two at one level the order in the roster sets the price.
+      if (late[i].level == late[i - 1].level) continue;
       expect(
         VenueRules.plotOf(late[i]).cost,
         greaterThan(VenueRules.plotOf(late[i - 1]).cost),

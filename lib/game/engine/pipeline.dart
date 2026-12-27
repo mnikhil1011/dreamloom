@@ -1,5 +1,6 @@
 import 'dart:math' as math;
 
+import '../../config/choices.dart';
 import '../../config/balance.dart';
 import '../../config/moon_tree.dart';
 import '../../config/stations.dart';
@@ -203,17 +204,22 @@ abstract final class Pipeline {
       (s.station(StationId.works).keeper ||
           ms < s.station(StationId.works).runEndMs);
 
+  /// How far machine [m] counts: its levels, and more for the one picked
+  /// for the machine spot (1.9).
+  static int machineLevel(GameState s, Machine m) =>
+      s.station(StationId.works).track(m) +
+      (worksOpen(s) &&
+              Choices.machineOf(s.growth.picks[Choices.works] ?? '') == m
+          ? Choices.machineLevels
+          : 0);
+
   /// The Polisher's value multiplier while the line runs.
   static double polish(GameState s) =>
-      1 +
-      Stations.polishPerLevel *
-          s.station(StationId.works).track(Machine.polisher);
+      1 + Stations.polishPerLevel * machineLevel(s, Machine.polisher);
 
   /// The Bottler's batch multiplier on the Post while the line runs.
   static double bottle(GameState s) =>
-      1 +
-      Stations.bottlePerLevel *
-          s.station(StationId.works).track(Machine.bottler);
+      1 + Stations.bottlePerLevel * machineLevel(s, Machine.bottler);
 
   // -------------------------------------------------------------- Market
 

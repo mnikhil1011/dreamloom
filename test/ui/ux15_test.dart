@@ -226,6 +226,7 @@ void main() {
       expect(stationName(h.game, const StationRef.loom(0)), name);
       expect(h.world.town.scene.byId('loom_0')!.semanticLabel, contains(name));
       await h.openTab(tester, 'Upgrades');
+      await h.tap(tester, 'group-weave');
       expect(find.textContaining(name), findsWidgets);
       await h.openTab(tester, 'Helpers');
       await h.scrollTo(tester, key('helper-0'));
@@ -236,6 +237,7 @@ void main() {
       final h = AppHarness(save: quietGame());
       await h.pump(tester);
       await h.openTab(tester, 'Upgrades');
+      await h.tap(tester, 'group-deliver');
       await h.tap(tester, 'show-post');
       await h.settle(tester, frames: 20);
       expect(h.container.read(gameProvider).tab, 0);
