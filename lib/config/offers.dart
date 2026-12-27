@@ -14,6 +14,8 @@ abstract final class Offers {
     AdPlacement.islandHarvest: 1,
     AdPlacement.dreamVisitor: 4,
     AdPlacement.rush: 6,
+    AdPlacement.nightShower: 2,
+    AdPlacement.nightTreat: 1,
   };
 
   /// Ads in one sitting; after that the game stops offering them until the

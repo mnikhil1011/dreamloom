@@ -69,6 +69,14 @@ abstract final class OfferRules {
     );
   }
 
+  /// Counts one offer taken by rules of their own (nights.dart).
+  static GameState count(
+    GameState s,
+    DateTime now,
+    AdPlacement kind, [
+    String? what,
+  ]) => _count(s, now, kind, what);
+
   static GameState _count(
     GameState s,
     DateTime now,

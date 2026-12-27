@@ -82,6 +82,9 @@ enum AdPlacement {
   // 1.9: a building x3 for a few minutes, half an hour off a build.
   rush,
   buildCut,
+  // Special nights: a shower of lights, the last treat once more.
+  nightShower,
+  nightTreat,
 }
 
 /// Kinds of achievement goals; the engine knows how to measure each.

@@ -19,6 +19,7 @@ import 'package:dreamloom/game/engine/stargarden.dart';
 import 'package:dreamloom/game/model/dunes_state.dart';
 import 'package:dreamloom/game/model/garden_state.dart';
 import 'package:dreamloom/game/model/launch_state.dart';
+import 'package:dreamloom/game/model/nights_state.dart';
 import 'package:dreamloom/game/model/social_state.dart';
 import 'package:dreamloom/game/model/offers_state.dart';
 import 'package:dreamloom/game/model/islands_state.dart';
@@ -138,6 +139,16 @@ GameState _rich() => gameWithLooms(level: 40, helpers: true).copyWith(
     reviewMs: 1700000000004,
     reviewDue: true,
     surveys: {3},
+  ),
+  nights: const NightsState(
+    day: 'holi_2027-03-22:20899',
+    caught: 9,
+    taken: 3,
+    nextAt: 812.5,
+    shower: 4,
+    twice: true,
+    dayIndex: 20899,
+    keepsakes: {'full_moon_2027-02-20'},
   ),
   social: const SocialState(
     taken: {'friend-1'},

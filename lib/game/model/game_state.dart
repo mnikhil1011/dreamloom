@@ -8,6 +8,7 @@ import '../../config/towns.dart';
 import 'content_state.dart';
 import 'islands_state.dart';
 import 'launch_state.dart';
+import 'nights_state.dart';
 import 'growth_state.dart';
 import 'venues_state.dart';
 import '../../config/venues.dart';
@@ -858,6 +859,7 @@ class GameState {
     this.islands = const IslandsState(),
     this.offers = const OffersState(),
     this.launch = const LaunchState(),
+    this.nights = const NightsState(),
     this.venues = const VenuesState(),
     this.growth = const GrowthState(),
     this.social = const SocialState(),
@@ -1038,6 +1040,9 @@ class GameState {
   /// The Night Pass, island packs, Opening Night (1.6 launch).
   final LaunchState launch;
 
+  /// Special nights: the real moon and the festivals of the year (1.9).
+  final NightsState nights;
+
   /// The mission chain and the places people visit (1.8).
   final VenuesState venues;
 
@@ -1124,6 +1129,7 @@ class GameState {
     IslandsState? islands,
     OffersState? offers,
     LaunchState? launch,
+    NightsState? nights,
     VenuesState? venues,
     GrowthState? growth,
     SocialState? social,
@@ -1189,6 +1195,7 @@ class GameState {
     islands: islands ?? this.islands,
     offers: offers ?? this.offers,
     launch: launch ?? this.launch,
+    nights: nights ?? this.nights,
     venues: venues ?? this.venues,
     growth: growth ?? this.growth,
     social: social ?? this.social,
@@ -1271,6 +1278,7 @@ class GameState {
     'islands': islands.toJson(),
     'offers': offers.toJson(),
     'launch': launch.toJson(),
+    'nights': nights.toJson(),
     'venues': venues.toJson(),
     'growth': growth.toJson(),
     'social': social.toJson(),
@@ -1383,6 +1391,7 @@ class GameState {
       islands: IslandsState.fromJson(sub('islands')),
       offers: OffersState.fromJson(sub('offers')),
       launch: LaunchState.fromJson(sub('launch')),
+      nights: NightsState.fromJson(sub('nights')),
       venues: VenuesState.fromJson(sub('venues'), Venues.byId.containsKey),
       growth: GrowthState.fromJson(json['growth']),
       social: SocialState.fromJson(sub('social')),
