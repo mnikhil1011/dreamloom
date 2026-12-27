@@ -304,7 +304,16 @@ The Test APK check at 5021965 failed on Android 14: the app died two seconds aft
 | 140 | Medium | 1.9 round 6: Dream Market | A stall says "3 moonstones" and gives 3 moon shards. | PR #126, merged |
 | 141 | Low | 1.9 round 5: folk | After a favour with the clock ahead, that person asked nothing for days once it was right again. | PR #127, merged |
 | 142 | Low | 1.9 round 6: places | From level 21 on a place still promised "+5%" that no longer comes. | PR #128, merged |
-| 143 | Low | 1.9 round 3: choices | The building site of a picked plot still said "You pick which!". | PR #130 |
+| 143 | Low | 1.9 round 3: choices | The building site of a picked plot still said "You pick which!". | PR #130, merged |
 | 144 | - | 1.9 round 2: old saves | Saves with 1 to 50 Dawns simulated for 14 days: they start poor for their Town Level, catch up within two days, longest wait with nothing to buy 5 minutes. Huge, damaged and half-empty saves load. | OK |
-| 145 | - | 1.9 round 7: festivals | Dates checked against the calendar for 2027 and 2028. Onam 2028 (about 1 September) is missing; it can come by Remote Config. | Note for the builder |
-| 146 | Medium | 1.9: CI | "180 days with the islands" was red from round 4 (f53a11e) to c3537b2: too few weekly chests opened. While it is red the APK is never opened on the Android versions. | With the builder (b6629be) |
+| 145 | - | 1.9 round 7: festivals | Dates checked against the calendar for 2027 and 2028. Onam 2028 (about 1 September) was missing. | Added by the builder (7168b3f) |
+| 146 | Medium | 1.9: CI | "180 days with the islands" was red from round 4 (f53a11e) to c3537b2: too few weekly chests opened. While it is red the APK is never opened on the Android versions. | Green since d67c71a; 4e11697 opened on all six Android versions |
+| 147 | Medium | 1.9 round 7: Homecoming | Someone who comes by every four days was put back to the first mission just before the last reward ("a day not played is no day lost"); a mission collected with the clock ahead blocked the next one until that date. | PR #133, merged |
+| 148 | Medium | 1.9 round 7: Homecoming | The 30 minutes of double income didn't show: "+N/s", its breakdown and the missions' waits stayed as before. | PR #134, merged |
+| 149 | Low | Since 1.8: Journal | Every festival's tile stood there without a picture. | PR #135, merged |
+| 150 | Medium | 1.9 round 5: notifications | A tapped notification changed the place under whatever was left open (a sheet, the Shop), so nothing seemed to happen. | PR #136, merged |
+| 151 | Low | 1.9: CI | The `device` job always fails: its play-through still waits for the first Dawn. | PR #137 |
+| 152 | Medium | Phone clock | A 2x boost that had run out came back when the clock was set back ("2x 41h 22m"), as often as one liked. | PR #138 |
+| 153 | - | 1.9: start on Android 14 | WebView crash seen a second time (CI, #132's branch), at the consent check four seconds after opening, right after the emulator changed its system theme (as row 68). Android 7: one crash inside the emulator's own graphics library, which phones don't have. | Not the game's code; watch for it |
+| 154 | Low | 1.9 round 4: art | The Wish Fountain hides the lower half of the cottage behind it. | For the builder |
+| 155 | - | 1.9 rounds 4 to 7 on screen | Played: a new player on 360x640 to Town Level 8 in the new art; a 1.8 save; a Level 30 town back after three days on a festival weekend (Homecoming, Great Sleep-In, Opening Night); favours, a keepsake, the first story scene; Sleepsea and Dunes at 320x570 with double-size text (a story bubble can cover a diver there). | OK |
