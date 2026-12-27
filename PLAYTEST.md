@@ -1,3 +1,49 @@
+# Playtest: 1.8 again, as a brand-new player (27 Dec 2026)
+
+**Verdict: the first hour is now easy to follow, and the waits of the last
+round are gone. What was left came later in the evening: a button that didn't
+move the mission, and a loom hidden behind the theater. Each problem has its
+own fix, #97 to #106.**
+
+Played from an empty save to the first Dawn and one night away, on
+`intuitive-1.8` (636ad38, then d06f322). Same way as before: by script on the
+game's real screens in a test, so without sound and not on a phone.
+
+## What works
+- **Always a next thing.** The sixth loom, the seventh loom and the clock tower
+  no longer take 4 to 8 minutes.
+- **The Loomworks card** has one button like every other building.
+- **Coming back in the morning**: the helpers hop in, the light counts up, one
+  tap. After the first Dawn the theater still stands there. Lovely.
+- **"in 3 min"** says more than two big numbers.
+
+## Where it went wrong
+Worst first.
+
+| | What happened | Fix |
+|---|---|---|
+| 1 | "Make the Post a wonder, 50/60": the Post's only button says "Train Postmaster". I paid, the mission stayed at 50. Another one stood at 20/25 for five minutes. | #104 |
+| 2 | "Hire a helper for loom six": there is no loom six. It stands behind the theater, and its price of 6.40M hangs on the theater's roof. | #102 |
+| 3 | A wait of three minutes, no hand anywhere, while the theater was ready for a show worth a third of the mission. | #103 |
+| 4 | "All cosy! Rest well" can come while the hand still points at something to buy. | #97 |
+| 5 | The wait for the Moon Gate is the longest of the evening, and the only one without a time. | #105 |
+| 6 | "End the night?" says that looms and buildings start again. Not that the theater stays. | #106 |
+| 7 | Every building stands at the left edge of its picture. | #98 |
+| 8 | "Earn light to hire your first helper!": the bar jumps back from nearly full. | #99 |
+| 9 | "Tap a worker": everywhere else they are helpers. | #101 |
+
+## Not there yet
+- The 8-hour limit for away earnings and its "full" jar. Now nine hours away
+  still pay nine hours (999B after an evening that made about 30B).
+- The clock tower doesn't show the real time.
+
+## Smaller things, not fixed
+- The mission's reward falls by itself when the fresh buns wear off.
+- "Greet your first Dawn": the hand still points at a loom, not at the gate.
+- "x1.00 → x1.05" on the Loomworks card doesn't say of what.
+
+---
+
 # Playtest: 1.8 as a brand-new player (25 Dec 2026)
 
 **Verdict: a different game from 1.7.1. You can see what the workers do, and
