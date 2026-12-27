@@ -11,6 +11,7 @@ import '../model/garden_state.dart';
 import 'economy.dart';
 import 'helper_cards.dart';
 import 'seeded.dart';
+import 'trade.dart';
 import 'sleepsea.dart';
 import 'stargarden.dart';
 
@@ -276,7 +277,10 @@ abstract final class DunesRules {
       m *= _card(g, Dunes.keepers[k].id);
     }
     if (s.awake) m *= 1 + Dunes.awakeBonus;
-    return m * (1 + Dunes.wishStep * s.wishes) * Tuning.dunes.value;
+    return m *
+        (1 + Dunes.wishStep * s.wishes) *
+        TradeRules.placeBonus(g, IslandId.dunes) *
+        Tuning.dunes.value;
   }
 
   static int refillMs(DunesState s, int o) =>

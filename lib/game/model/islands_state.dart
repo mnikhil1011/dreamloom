@@ -6,6 +6,7 @@ import 'content_state.dart';
 import 'dunes_state.dart';
 import 'garden_state.dart';
 import 'sea_state.dart';
+import 'trade_state.dart';
 
 class IslandsState {
   const IslandsState({
@@ -16,6 +17,7 @@ class IslandsState {
     this.sea = const SeaState(),
     this.garden = const GardenState(),
     this.dunes = const DunesState(),
+    this.trade = const TradeState(),
   });
 
   /// The wrecked Dream Boat on the town's shore is seaworthy again.
@@ -39,6 +41,9 @@ class IslandsState {
   /// The Hourglass Dunes.
   final DunesState dunes;
 
+  /// What the places make for each other (1.9).
+  final TradeState trade;
+
   IslandsState copyWith({
     bool? boatRepaired,
     bool? bottleRead,
@@ -48,6 +53,7 @@ class IslandsState {
     SeaState? sea,
     GardenState? garden,
     DunesState? dunes,
+    TradeState? trade,
   }) => IslandsState(
     boatRepaired: boatRepaired ?? this.boatRepaired,
     bottleRead: bottleRead ?? this.bottleRead,
@@ -56,6 +62,7 @@ class IslandsState {
     sea: sea ?? this.sea,
     garden: garden ?? this.garden,
     dunes: dunes ?? this.dunes,
+    trade: trade ?? this.trade,
   );
 
   Map<String, Object?> toJson() => {
@@ -69,6 +76,7 @@ class IslandsState {
     'sea': sea.toJson(),
     'garden': garden.toJson(),
     'dunes': dunes.toJson(),
+    'trade': trade.toJson(),
   };
 
   factory IslandsState.fromJson(Map<String, Object?> json) {
@@ -89,6 +97,7 @@ class IslandsState {
       sea: SeaState.fromJson(readMap(json['sea'])),
       garden: GardenState.fromJson(readMap(json['garden'])),
       dunes: DunesState.fromJson(readMap(json['dunes'])),
+      trade: TradeState.fromJson(readMap(json['trade'])),
     );
   }
 
@@ -101,6 +110,7 @@ class IslandsState {
       other.sea == sea &&
       other.garden == garden &&
       other.dunes == dunes &&
+      other.trade == trade &&
       other.visited.length == visited.length &&
       other.visited.containsAll(visited);
 
@@ -112,6 +122,7 @@ class IslandsState {
     sea,
     garden,
     dunes,
+    trade,
     Object.hashAllUnordered(visited),
   );
 }
