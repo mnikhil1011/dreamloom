@@ -300,10 +300,10 @@ The Test APK check at 5021965 failed on Android 14: the app died two seconds aft
 | 136 | High | 1.9 round 2: old saves | A 1.8 town with loom eight just built got no helper for it: 1,800 years of income to hire one, 98 % of the town's income standing still, the Town Level bar about 40 times too slow. | PR #121, merged |
 | 137 | High | 1.9 round 3: missions | "Hire a helper" while builders give that building its new look: its card had only the timer and no Hire button (minutes early on, hours later). | PR #123, merged |
 | 138 | Low | 1.9 round 2: achievements | Shards from a Town Level reached by hiring a helper weren't counted. | PR #124, merged |
-| 139 | Medium | 1.9 rounds 3, 4: shows | A finished show that wasn't collected was lost when its building was changed or merged. | PR #125 |
-| 140 | Medium | 1.9 round 6: Dream Market | A stall says "3 moonstones" and gives 3 moon shards. | PR #126 |
-| 141 | Low | 1.9 round 5: folk | After a favour with the clock ahead, that person asked nothing for days once it was right again. | PR #127 |
-| 142 | Low | 1.9 round 6: places | From level 21 on a place still promised "+5%" that no longer comes. | PR #128 |
+| 139 | Medium | 1.9 rounds 3, 4: shows | A finished show that wasn't collected was lost when its building was changed or merged. | PR #125, merged |
+| 140 | Medium | 1.9 round 6: Dream Market | A stall says "3 moonstones" and gives 3 moon shards. | PR #126, merged |
+| 141 | Low | 1.9 round 5: folk | After a favour with the clock ahead, that person asked nothing for days once it was right again. | PR #127, merged |
+| 142 | Low | 1.9 round 6: places | From level 21 on a place still promised "+5%" that no longer comes. | PR #128, merged |
 | 143 | Low | 1.9 round 3: choices | The building site of a picked plot still said "You pick which!". | PR #130 |
 | 144 | - | 1.9 round 2: old saves | Saves with 1 to 50 Dawns simulated for 14 days: they start poor for their Town Level, catch up within two days, longest wait with nothing to buy 5 minutes. Huge, damaged and half-empty saves load. | OK |
 | 145 | - | 1.9 round 7: festivals | Dates checked against the calendar for 2027 and 2028. Onam 2028 (about 1 September) is missing; it can come by Remote Config. | Note for the builder |
