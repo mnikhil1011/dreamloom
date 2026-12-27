@@ -108,13 +108,13 @@ abstract final class TownMap {
   static const WorldPoint bench = WorldPoint(0.9, 1.7);
 
   /// Where dream drops float: open ground between the buildings, all in
-  /// the opening view.
+  /// the opening view and in sight of the biggest town too.
   static final drops = [
     uv(-1.6, 3.2, 0.7),
     uv(2.1, 3.4, 0.8),
     uv(-4.1, -5.6, 0.8),
-    uv(-1.3, 6.6, 0.7),
-    uv(4.3, -5.6, 0.8),
+    uv(-3.4, 5.0, 0.7),
+    uv(4.2, -7.0, 0.8),
   ];
 
   /// Where a worker stands at the building on [p]: just in front.
