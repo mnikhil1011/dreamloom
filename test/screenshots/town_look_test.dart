@@ -5,6 +5,7 @@ import 'dart:io';
 
 import 'package:dreamloom/config/stations.dart';
 import 'package:dreamloom/game/model/game_state.dart';
+import 'package:dreamloom/game/model/venues_state.dart';
 import 'package:dreamloom/ui/home/world_home.dart';
 import 'package:dreamloom/ui/world/world_view.dart';
 import 'package:flutter/widgets.dart';
@@ -28,7 +29,7 @@ void main() {
   for (final (name, level, looms) in ages) {
     testWidgets('the town at $name', (tester) async {
       final base = quietGame(dreamlight: 5000);
-      final save = base
+      final plain = base
           .copyWith(
             unlocked: {...base.unlocked, 'well', 'loom', 'post', 'board'},
             looms: [
@@ -42,6 +43,16 @@ void main() {
             base.post.copyWith(level: level, carriers: 2),
           );
       final bank = testBank();
+      // The oldest two have their first places too.
+      final places = level >= 50
+          ? {
+              for (final id in ['theater', 'fountain', 'bakery'])
+                id: VenueState(level: level >= 100 ? 5 : 1),
+            }
+          : const <String, VenueState>{};
+      final save = plain.copyWith(
+        venues: plain.venues.copyWith(venues: places),
+      );
       final h = AppHarness(save: save, asIs: true, sprites: () => bank);
       await h.pump(tester);
       WorldHomeState.debugArrived = true;

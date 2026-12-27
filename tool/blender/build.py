@@ -454,6 +454,8 @@ def theirs(mod, skip=()):
         o = mod.OPT[n]
         sp = o.get('span', 5.8)
         k = dict(folder=o.get('dir', 'venues'), group=o.get('group', 'district'), size=(sp, sp), mid=o.get('mid', 1.42), az=-64, pool=.8)
+        if n.startswith('fountain'):  # its water is nearly white already
+            k['glow'] = .2
         first = kw if 'fitkw' not in o else o['fitkw']
         lead = next((q for q, (f, w) in mod.SPRITES.items() if f is fn and w == first), n)
         if lead == n:

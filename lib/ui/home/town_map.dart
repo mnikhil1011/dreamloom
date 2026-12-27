@@ -112,11 +112,11 @@ abstract final class TownMap {
   /// Where dream drops float: open ground between the buildings, all in
   /// the opening view and in sight of the biggest town too.
   static final drops = [
-    uv(-1.6, 3.2, 0.7),
-    uv(2.1, 3.4, 0.8),
-    uv(-4.1, -5.6, 0.8),
+    uv(-1.1, 3.3, 1.1),
+    uv(3.6, 4.5, 1.5),
+    uv(-2.6, -4.1, 1.1),
     uv(-3.4, 5.0, 0.7),
-    uv(4.2, -7.0, 0.8),
+    uv(1.6, -6.8, 1.1),
   ];
 
   /// Where a worker stands at the building on [p]: just in front.
@@ -2403,7 +2403,12 @@ class TownScene {
       var k = 0;
       for (var s = from; s < to; s += 1.5, k++) {
         final p = WorldPoint(c.x / len * s, c.z / len * s);
-        out.add((k.isEven ? 'path_stones_a' : 'path_stones_b', p));
+        // No stone on the theatre's doorstep: it lay over the door.
+        final stage = TownMap.venues['theater']!;
+        if (math.sqrt(math.pow(p.x - stage.x, 2) + math.pow(p.z - stage.z, 2)) >
+            1.7) {
+          out.add((k.isEven ? 'path_stones_a' : 'path_stones_b', p));
+        }
         if (k % 3 == 1) {
           final nx = -c.z / len * 0.9, nz = c.x / len * 0.9;
           out.add(('lamp_post_friendly', WorldPoint(p.x + nx, p.z + nz)));
