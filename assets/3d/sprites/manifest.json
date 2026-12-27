@@ -27,7 +27,7 @@
  },
  "village_workshop_t3": {
   "file": "village/village_workshop_t3.png",
-  "w": 769,
+  "w": 768,
   "h": 802,
   "anchor": [
    380,
@@ -157,11 +157,11 @@
  },
  "village_cottage_a": {
   "file": "village/village_cottage_a.png",
-  "w": 622,
-  "h": 586,
+  "w": 618,
+  "h": 580,
   "anchor": [
-   273,
-   431
+   274,
+   425
   ],
   "ppu": 240,
   "glow": true,
@@ -170,11 +170,11 @@
  },
  "village_cottage_b": {
   "file": "village/village_cottage_b.png",
-  "w": 699,
-  "h": 651,
+  "w": 681,
+  "h": 646,
   "anchor": [
    289,
-   496
+   491
   ],
   "ppu": 240,
   "glow": true,
@@ -235,11 +235,11 @@
  },
  "tree_pine": {
   "file": "props/tree_pine.png",
-  "w": 292,
-  "h": 276,
+  "w": 266,
+  "h": 342,
   "anchor": [
-   87,
-   229
+   112,
+   287
   ],
   "ppu": 240,
   "glow": true,
@@ -248,11 +248,11 @@
  },
  "tree_pine_small": {
   "file": "props/tree_pine_small.png",
-  "w": 231,
-  "h": 235,
+  "w": 203,
+  "h": 257,
   "anchor": [
-   67,
-   200
+   89,
+   216
   ],
   "ppu": 240,
   "glow": true,
@@ -261,11 +261,11 @@
  },
  "tree_blossom": {
   "file": "props/tree_blossom.png",
-  "w": 277,
-  "h": 263,
+  "w": 349,
+  "h": 324,
   "anchor": [
-   82,
-   218
+   138,
+   280
   ],
   "ppu": 240,
   "glow": true,
@@ -274,11 +274,11 @@
  },
  "tree_grove": {
   "file": "props/tree_grove.png",
-  "w": 579,
-  "h": 385,
+  "w": 523,
+  "h": 445,
   "anchor": [
-   231,
-   281
+   224,
+   343
   ],
   "ppu": 240,
   "glow": true,
@@ -300,11 +300,11 @@
  },
  "lamp_standing": {
   "file": "props/lamp_standing.png",
-  "w": 106,
-  "h": 86,
+  "w": 197,
+  "h": 138,
   "anchor": [
-   39,
-   66
+   101,
+   86
   ],
   "ppu": 240,
   "glow": true,
@@ -352,11 +352,11 @@
  },
  "path_stones_a": {
   "file": "props/path_stones_a.png",
-  "w": 276,
-  "h": 152,
+  "w": 261,
+  "h": 125,
   "anchor": [
-   140,
-   79
+   134,
+   68
   ],
   "ppu": 240,
   "glow": true,
@@ -365,11 +365,11 @@
  },
  "path_stones_b": {
   "file": "props/path_stones_b.png",
-  "w": 253,
-  "h": 127,
+  "w": 241,
+  "h": 120,
   "anchor": [
-   136,
-   75
+   115,
+   63
   ],
   "ppu": 240,
   "glow": true,
@@ -378,11 +378,11 @@
  },
  "crates": {
   "file": "props/crates.png",
-  "w": 183,
-  "h": 129,
+  "w": 130,
+  "h": 118,
   "anchor": [
-   111,
-   68
+   61,
+   76
   ],
   "ppu": 240,
   "glow": true,
@@ -391,11 +391,11 @@
  },
  "rock": {
   "file": "props/rock.png",
-  "w": 141,
-  "h": 112,
+  "w": 140,
+  "h": 106,
   "anchor": [
-   59,
-   78
+   71,
+   74
   ],
   "ppu": 240,
   "glow": true,
@@ -5127,68 +5127,68 @@
  },
  "lamp_post_friendly": {
   "file": "boulevard/lamp_post_friendly.png",
-  "w": 362,
-  "h": 383,
+  "w": 309,
+  "h": 446,
   "anchor": [
-   46,
-   340
+   89,
+   353
   ],
   "ppu": 240,
   "glow": true,
   "roof": false,
-  "group": "district"
+  "group": "prop"
  },
  "lamp_post_double": {
   "file": "boulevard/lamp_post_double.png",
-  "w": 407,
-  "h": 375,
+  "w": 435,
+  "h": 436,
   "anchor": [
-   90,
-   332
+   215,
+   343
   ],
   "ppu": 240,
   "glow": true,
   "roof": false,
-  "group": "district"
+  "group": "prop"
  },
  "lamp_post_banner_pink": {
   "file": "boulevard/lamp_post_banner_pink.png",
-  "w": 385,
-  "h": 383,
+  "w": 309,
+  "h": 446,
   "anchor": [
-   68,
-   340
+   89,
+   353
   ],
   "ppu": 240,
   "glow": true,
   "roof": false,
-  "group": "district"
+  "group": "prop"
  },
  "lamp_post_banner_blue": {
   "file": "boulevard/lamp_post_banner_blue.png",
-  "w": 385,
-  "h": 383,
+  "w": 309,
+  "h": 446,
   "anchor": [
-   68,
-   340
+   89,
+   353
   ],
   "ppu": 240,
   "glow": true,
   "roof": false,
-  "group": "district"
+  "group": "prop"
  },
  "bunting": {
   "file": "boulevard/bunting.png",
-  "w": 591,
-  "h": 478,
+  "w": 577,
+  "h": 376,
   "anchor": [
-   170,
-   389
+   231,
+   325
   ],
   "ppu": 240,
   "glow": true,
   "roof": false,
-  "group": "district"
+  "group": "prop"
  },
  "parade_float_moon": {
   "file": "boulevard/parade_float_moon.png",
@@ -5283,11 +5283,11 @@
  },
  "request_board": {
   "file": "market/request_board.png",
-  "w": 622,
-  "h": 510,
+  "w": 544,
+  "h": 423,
   "anchor": [
-   294,
-   371
+   245,
+   306
   ],
   "ppu": 240,
   "glow": true,
@@ -5335,11 +5335,11 @@
  },
  "luma_perch": {
   "file": "hill/luma_perch.png",
-  "w": 481,
-  "h": 468,
+  "w": 411,
+  "h": 512,
   "anchor": [
-   122,
-   404
+   158,
+   423
   ],
   "ppu": 240,
   "glow": true,
@@ -5609,10 +5609,10 @@
  "ground_meadow": {
   "file": "ground/ground_meadow.png",
   "w": 1604,
-  "h": 701,
+  "h": 704,
   "anchor": [
    795,
-   354
+   357
   ],
   "ppu": 130,
   "glow": true,
@@ -5621,8 +5621,8 @@
  },
  "ground_loomworks": {
   "file": "ground/ground_loomworks.png",
-  "w": 827,
-  "h": 410,
+  "w": 822,
+  "h": 411,
   "anchor": [
    410,
    206
@@ -5635,7 +5635,7 @@
  "ground_boulevard": {
   "file": "ground/ground_boulevard.png",
   "w": 861,
-  "h": 435,
+  "h": 438,
   "anchor": [
    423,
    228
@@ -5674,10 +5674,10 @@
  "ground_edge": {
   "file": "ground/ground_edge.png",
   "w": 825,
-  "h": 422,
+  "h": 424,
   "anchor": [
    403,
-   209
+   211
   ],
   "ppu": 130,
   "glow": true,
@@ -5883,10 +5883,10 @@
  "moon_well_t1": {
   "file": "showpieces/moon_well_t1.png",
   "w": 560,
-  "h": 498,
+  "h": 576,
   "anchor": [
-   254,
-   361
+   242,
+   445
   ],
   "ppu": 240,
   "glow": true,
@@ -5895,28 +5895,28 @@
  },
  "moon_well_t1_crank": {
   "file": "showpieces/moon_well_t1_crank.png",
-  "w": 130,
-  "h": 130,
+  "w": 115,
+  "h": 116,
   "anchor": [
-   256,
-   137
+   239,
+   126
   ],
   "ppu": 240,
   "glow": true,
   "roof": false,
   "group": "showpiece",
   "pivot": [
-   65,
-   65
+   57,
+   58
   ]
  },
  "loom_workshop_t1": {
   "file": "showpieces/loom_workshop_t1.png",
   "w": 540,
-  "h": 524,
+  "h": 520,
   "anchor": [
    271,
-   364
+   360
   ],
   "ppu": 240,
   "glow": true,
@@ -5925,28 +5925,28 @@
  },
  "loom_workshop_t1_wheel": {
   "file": "showpieces/loom_workshop_t1_wheel.png",
-  "w": 137,
-  "h": 137,
+  "w": 136,
+  "h": 136,
   "anchor": [
    -70,
-   76
+   74
   ],
   "ppu": 240,
   "glow": true,
   "roof": false,
   "group": "showpiece",
   "pivot": [
-   69,
-   69
+   68,
+   68
   ]
  },
  "dream_post_t1": {
   "file": "showpieces/dream_post_t1.png",
   "w": 580,
-  "h": 620,
+  "h": 612,
   "anchor": [
    297,
-   450
+   443
   ],
   "ppu": 240,
   "glow": true,
@@ -5956,10 +5956,10 @@
  "moon_well_t2": {
   "file": "showpieces/moon_well_t2.png",
   "w": 627,
-  "h": 584,
+  "h": 670,
   "anchor": [
-   274,
-   436
+   257,
+   530
   ],
   "ppu": 240,
   "glow": true,
@@ -5968,28 +5968,28 @@
  },
  "moon_well_t2_crank": {
   "file": "showpieces/moon_well_t2_crank.png",
-  "w": 149,
-  "h": 149,
+  "w": 140,
+  "h": 140,
   "anchor": [
-   294,
-   161
+   276,
+   151
   ],
   "ppu": 240,
   "glow": true,
   "roof": false,
   "group": "showpiece",
   "pivot": [
-   75,
-   74
+   70,
+   70
   ]
  },
  "loom_workshop_t2": {
   "file": "showpieces/loom_workshop_t2.png",
   "w": 605,
-  "h": 689,
+  "h": 684,
   "anchor": [
-   291,
-   517
+   292,
+   512
   ],
   "ppu": 240,
   "glow": true,
@@ -6009,17 +6009,17 @@
   "roof": false,
   "group": "showpiece",
   "pivot": [
-   81,
+   80,
    81
   ]
  },
  "dream_post_t2": {
   "file": "showpieces/dream_post_t2.png",
   "w": 650,
-  "h": 775,
+  "h": 771,
   "anchor": [
    312,
-   597
+   592
   ],
   "ppu": 240,
   "glow": true,
@@ -6029,10 +6029,10 @@
  "moon_well_t3": {
   "file": "showpieces/moon_well_t3.png",
   "w": 694,
-  "h": 656,
+  "h": 655,
   "anchor": [
    289,
-   499
+   498
   ],
   "ppu": 240,
   "glow": true,
@@ -6041,8 +6041,8 @@
  },
  "moon_well_t3_crank": {
   "file": "showpieces/moon_well_t3_crank.png",
-  "w": 167,
-  "h": 167,
+  "w": 166,
+  "h": 166,
   "anchor": [
    322,
    182
@@ -6053,16 +6053,16 @@
   "group": "showpiece",
   "pivot": [
    83,
-   83
+   82
   ]
  },
  "loom_workshop_t3": {
   "file": "showpieces/loom_workshop_t3.png",
   "w": 670,
-  "h": 769,
+  "h": 767,
   "anchor": [
-   319,
-   581
+   318,
+   580
   ],
   "ppu": 240,
   "glow": true,
@@ -6072,9 +6072,9 @@
  "loom_workshop_t3_wheel": {
   "file": "showpieces/loom_workshop_t3_wheel.png",
   "w": 188,
-  "h": 190,
+  "h": 189,
   "anchor": [
-   -76,
+   -75,
    105
   ],
   "ppu": 240,
@@ -6089,10 +6089,10 @@
  "dream_post_t3": {
   "file": "showpieces/dream_post_t3.png",
   "w": 719,
-  "h": 772,
+  "h": 768,
   "anchor": [
-   307,
-   597
+   310,
+   594
   ],
   "ppu": 240,
   "glow": true,
@@ -6132,10 +6132,10 @@
  "loom_workshop_t4": {
   "file": "showpieces/loom_workshop_t4.png",
   "w": 734,
-  "h": 939,
+  "h": 938,
   "anchor": [
-   333,
-   745
+   332,
+   744
   ],
   "ppu": 240,
   "glow": true,
@@ -6247,11 +6247,11 @@
  },
  "prop_flag": {
   "file": "showpieces/prop_flag.png",
-  "w": 271,
-  "h": 269,
+  "w": 165,
+  "h": 207,
   "anchor": [
-   28,
-   230
+   24,
+   194
   ],
   "ppu": 240,
   "glow": true,
@@ -6260,11 +6260,11 @@
  },
  "prop_lamp": {
   "file": "showpieces/prop_lamp.png",
-  "w": 221,
-  "h": 211,
+  "w": 197,
+  "h": 229,
   "anchor": [
-   30,
-   181
+   58,
+   168
   ],
   "ppu": 240,
   "glow": true,
@@ -6273,11 +6273,11 @@
  },
  "prop_flowerbox": {
   "file": "showpieces/prop_flowerbox.png",
-  "w": 158,
-  "h": 114,
+  "w": 163,
+  "h": 104,
   "anchor": [
-   71,
-   79
+   73,
+   80
   ],
   "ppu": 240,
   "glow": true,
@@ -6286,11 +6286,11 @@
  },
  "prop_weathervane": {
   "file": "showpieces/prop_weathervane.png",
-  "w": 324,
-  "h": 266,
+  "w": 258,
+  "h": 221,
   "anchor": [
-   80,
-   248
+   109,
+   207
   ],
   "ppu": 240,
   "glow": true,
@@ -6299,11 +6299,11 @@
  },
  "prop_bunting": {
   "file": "showpieces/prop_bunting.png",
-  "w": 360,
-  "h": 302,
+  "w": 348,
+  "h": 243,
   "anchor": [
-   100,
-   248
+   136,
+   210
   ],
   "ppu": 240,
   "glow": true,
@@ -6312,11 +6312,11 @@
  },
  "prop_bench": {
   "file": "showpieces/prop_bench.png",
-  "w": 232,
-  "h": 175,
+  "w": 212,
+  "h": 158,
   "anchor": [
-   80,
-   133
+   85,
+   129
   ],
   "ppu": 240,
   "glow": true,
@@ -10056,11 +10056,11 @@
  },
  "street_plot": {
   "file": "venues/street_plot.png",
-  "w": 562,
-  "h": 285,
+  "w": 681,
+  "h": 453,
   "anchor": [
-   239,
-   206
+   312,
+   309
   ],
   "ppu": 240,
   "glow": true,
