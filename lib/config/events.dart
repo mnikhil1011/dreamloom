@@ -568,19 +568,19 @@ abstract final class GameEvents {
     ],
     goals: [
       EventGoal(1.5e3, Reward(shards: 4)),
-      EventGoal(3e4, Reward(stars: 10, cards: 1)),
+      EventGoal(3e4, Reward(stars: 5, cards: 1)),
       EventGoal(3e5, Reward(shards: 8)),
-      EventGoal(3e6, Reward(stars: 20, cards: 1, cardRarity: Rarity.rare)),
+      EventGoal(3e6, Reward(stars: 10, cards: 1, cardRarity: Rarity.rare)),
       EventGoal(3e7, Reward(shards: 20)),
-      EventGoal(1.5e8, Reward(stars: 40, cards: 1, cardRarity: Rarity.epic)),
+      EventGoal(1.5e8, Reward(stars: 20, cards: 1, cardRarity: Rarity.epic)),
       EventGoal(
         6e8,
-        Reward(stars: 60, shards: 30, cards: 1, cardRarity: Rarity.legendary),
+        Reward(stars: 30, shards: 30, cards: 1, cardRarity: Rarity.legendary),
       ),
       // Three more (1.5), so the last day still has something to reach.
-      EventGoal(1.5e10, Reward(stars: 20)),
+      EventGoal(1.5e10, Reward(stars: 10)),
       EventGoal(5e10, Reward(shards: 20, cards: 1, cardRarity: Rarity.epic)),
-      EventGoal(1e11, Reward(stars: 30, shards: 30)),
+      EventGoal(1e11, Reward(stars: 15, shards: 30)),
     ],
   );
 
