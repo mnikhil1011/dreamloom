@@ -38,10 +38,19 @@ void main() {
     });
   }
 
-  test('before that mission the amount still counts', () {
-    final g = at(mission(StationId.well) - 1, 60);
-    expect(StationRules.keeperAvailable(g, StationId.well), isFalse);
-    expect(StationRules.keeperAvailable(at(0, 200), StationId.well), isTrue);
+  test('without its mission the Postmaster comes with his Town Level', () {
+    final n = mission(StationId.post);
+    final level = Unlocks.byId['postmaster']!.level;
+    GameState low(int goal) {
+      final g = at(goal, 200);
+      return g.copyWith(
+        growth: g.growth.copyWith(town: level - 0.5),
+        unlocked: {...g.unlocked}..remove('postmaster'),
+      );
+    }
+
+    expect(UnlockRules.isOpen(low(n - 1), 'postmaster'), isFalse);
+    expect(UnlockRules.isOpen(low(n), 'postmaster'), isTrue);
   });
 
   testWidgets('the well\'s card has its Hire button', (tester) async {
