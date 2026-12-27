@@ -32,6 +32,12 @@ class MainActivity : FlutterActivity() {
         volumeControlStream = AudioManager.STREAM_MUSIC
     }
 
+    /** A tap on a notification while the game is open: see [NudgeBridge]. */
+    override fun onNewIntent(intent: Intent) {
+        super.onNewIntent(intent)
+        setIntent(intent)
+    }
+
     override fun onRequestPermissionsResult(
         requestCode: Int,
         permissions: Array<out String>,

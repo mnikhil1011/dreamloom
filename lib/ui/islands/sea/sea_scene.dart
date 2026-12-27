@@ -5,6 +5,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../../app/game_controller.dart';
 import '../../../app/theme.dart';
+import '../../../config/folk.dart';
 import '../../../config/islands.dart';
 import '../../../config/sleepsea.dart';
 import '../../../core/number_format.dart';
@@ -17,6 +18,7 @@ import '../../widgets/common.dart';
 import '../../widgets/fly.dart';
 import '../../widgets/txt.dart';
 import '../island_art.dart';
+import '../folk_bubble.dart';
 import '../landmark.dart';
 import '../scene/scenery.dart';
 import 'sea_parts.dart';
@@ -278,6 +280,23 @@ class SeaScene extends ConsumerWidget {
                 ),
               ),
             ),
+          ),
+          for (final (i, k) in keepsakesAt(ref, IslandId.sleepsea).indexed)
+            Keepsake(
+              k,
+              foot: Offset(u * (i == 0 ? 0.36 : 0.53), v.size.height * 0.535),
+              height: v.size.height * (i == 0 ? 0.075 : 0.10),
+            ),
+          // Mossback stands by the old pier (1.9).
+          Keepsake(
+            'mossback',
+            foot: Offset(u * 0.19, v.size.height * 0.545),
+            height: v.size.height * 0.085,
+          ),
+          Positioned(
+            left: u * 0.265 - FolkBubble.size / 2,
+            top: v.size.height * 0.475 - FolkBubble.size,
+            child: const FolkBubble(Folk.mossback),
           ),
           Positioned(
             left: u * 0.578 - LandmarkMedal.size / 2,

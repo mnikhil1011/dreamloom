@@ -188,6 +188,18 @@ class _SettingsSheetState extends ConsumerState<SettingsSheet> {
                   (v) => c.setNudges((s) => s.copyWith(notifyStorage: v)),
                 ),
                 toggle(
+                  'set-nudge-town',
+                  'A building is finished',
+                  st.notifyTown,
+                  (v) => c.setNudges((s) => s.copyWith(notifyTown: v)),
+                ),
+                toggle(
+                  'set-nudge-islands',
+                  'News from the islands',
+                  st.notifyIslands,
+                  (v) => c.setNudges((s) => s.copyWith(notifyIslands: v)),
+                ),
+                toggle(
                   'set-nudge-tries',
                   'A game try is ready',
                   st.notifyTries,

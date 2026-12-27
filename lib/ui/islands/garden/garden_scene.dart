@@ -5,6 +5,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../../app/game_controller.dart';
 import '../../../app/theme.dart';
+import '../../../config/folk.dart';
 import '../../../config/islands.dart';
 import '../../../config/stargarden.dart';
 import '../../../core/number_format.dart';
@@ -15,6 +16,7 @@ import '../../../game/model/garden_state.dart';
 import '../../widgets/fly.dart';
 import '../../widgets/txt.dart';
 import '../island_art.dart';
+import '../folk_bubble.dart';
 import '../landmark.dart';
 import '../scene/scenery.dart';
 import '../sea/sea_parts.dart' show SeaPic;
@@ -221,6 +223,26 @@ class GardenSceneState extends ConsumerState<GardenScene> {
                   left: v.size.width * 0.24 - LandmarkMedal.size / 2,
                   top: v.size.height * 0.225 - LandmarkMedal.size / 2,
                   child: const LandmarkMedal(IslandId.stargarden),
+                ),
+                for (final (i, k) in keepsakesAt(
+                  ref,
+                  IslandId.stargarden,
+                ).indexed)
+                  Keepsake(
+                    k,
+                    foot: Offset(
+                      v.size.width * (i == 0 ? 0.27 : 0.77),
+                      v.size.height * (i == 0 ? 0.535 : 0.53),
+                    ),
+                    height: v.size.height * 0.095,
+                  ),
+                Positioned(
+                  left: v.size.width * 0.50 - FolkBubble.size / 2,
+                  top: math.max(
+                    v.size.height * 0.235 - FolkBubble.size,
+                    MediaQuery.paddingOf(context).top + 122,
+                  ),
+                  child: const FolkBubble(Folk.ondo),
                 ),
                 ..._beds(v, time, plots),
                 _Visitor(time: time, area: v.size, onDust: _visited),

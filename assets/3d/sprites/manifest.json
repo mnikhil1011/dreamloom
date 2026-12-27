@@ -12185,5 +12185,161 @@
   "glow": true,
   "roof": false,
   "group": "islands"
+ },
+ "keep_fireflies": {
+  "file": "islands/keep_fireflies.png",
+  "w": 277,
+  "h": 233,
+  "anchor": [
+   106,
+   179
+  ],
+  "ppu": 130,
+  "glow": true,
+  "roof": false,
+  "group": "islands"
+ },
+ "keep_rainbow": {
+  "file": "islands/keep_rainbow.png",
+  "w": 389,
+  "h": 255,
+  "anchor": [
+   160,
+   207
+  ],
+  "ppu": 130,
+  "glow": true,
+  "roof": false,
+  "group": "islands"
+ },
+ "keep_pigeons": {
+  "file": "islands/keep_pigeons.png",
+  "w": 343,
+  "h": 363,
+  "anchor": [
+   104,
+   315
+  ],
+  "ppu": 130,
+  "glow": true,
+  "roof": false,
+  "group": "islands"
+ },
+ "keep_letter_tree": {
+  "file": "islands/keep_letter_tree.png",
+  "w": 375,
+  "h": 347,
+  "anchor": [
+   136,
+   292
+  ],
+  "ppu": 130,
+  "glow": true,
+  "roof": false,
+  "group": "islands"
+ },
+ "keep_nightlight": {
+  "file": "islands/keep_nightlight.png",
+  "w": 266,
+  "h": 248,
+  "anchor": [
+   104,
+   195
+  ],
+  "ppu": 130,
+  "glow": true,
+  "roof": false,
+  "group": "islands"
+ },
+ "keep_library": {
+  "file": "islands/keep_library.png",
+  "w": 382,
+  "h": 368,
+  "anchor": [
+   144,
+   298
+  ],
+  "ppu": 130,
+  "glow": true,
+  "roof": false,
+  "group": "islands"
+ },
+ "keep_chimes": {
+  "file": "islands/keep_chimes.png",
+  "w": 327,
+  "h": 328,
+  "anchor": [
+   88,
+   284
+  ],
+  "ppu": 130,
+  "glow": true,
+  "roof": false,
+  "group": "islands"
+ },
+ "keep_hammock": {
+  "file": "islands/keep_hammock.png",
+  "w": 393,
+  "h": 351,
+  "anchor": [
+   154,
+   317
+  ],
+  "ppu": 130,
+  "glow": true,
+  "roof": false,
+  "group": "islands"
+ },
+ "keep_kettle": {
+  "file": "islands/keep_kettle.png",
+  "w": 376,
+  "h": 296,
+  "anchor": [
+   138,
+   245
+  ],
+  "ppu": 130,
+  "glow": true,
+  "roof": false,
+  "group": "islands"
+ },
+ "keep_bed": {
+  "file": "islands/keep_bed.png",
+  "w": 391,
+  "h": 269,
+  "anchor": [
+   152,
+   197
+  ],
+  "ppu": 130,
+  "glow": true,
+  "roof": false,
+  "group": "islands"
+ },
+ "nib": {
+  "file": "islands/nib.png",
+  "w": 396,
+  "h": 357,
+  "anchor": [
+   168,
+   263
+  ],
+  "ppu": 170,
+  "glow": true,
+  "roof": false,
+  "group": "islands"
+ },
+ "nib_happy": {
+  "file": "islands/nib_happy.png",
+  "w": 398,
+  "h": 335,
+  "anchor": [
+   168,
+   264
+  ],
+  "ppu": 170,
+  "glow": true,
+  "roof": false,
+  "group": "islands"
  }
 }

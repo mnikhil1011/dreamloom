@@ -12,6 +12,9 @@ import 'package:dreamloom/game/engine/islands.dart';
 import 'package:dreamloom/game/engine/offers.dart';
 import 'package:dreamloom/game/engine/sleepsea.dart';
 import 'package:dreamloom/game/engine/stargarden.dart';
+import 'package:dreamloom/config/folk.dart';
+import 'package:dreamloom/game/engine/folk.dart';
+import 'package:dreamloom/game/engine/saga.dart';
 import 'package:dreamloom/game/engine/trade.dart';
 import 'package:dreamloom/game/model/game_state.dart';
 
@@ -66,6 +69,10 @@ class WorldSimulator extends LongSimulator {
         s = TradeRules.raise(s, id);
       }
     }
+    s = SagaRules.hear(s);
+    for (final f in Folk.values) {
+      s = FolkRules.finish(s, f, now.millisecondsSinceEpoch);
+    }
     if (seen.contains(IslandId.dunes)) s = _dunes.visit(s, now);
     if (seen.contains(IslandId.stargarden)) {
       s = _garden.visit(s, now, left > 120 ? 5 : _untilNext(now));
@@ -103,6 +110,10 @@ class WorldSimulator extends LongSimulator {
     return [
       for (final id in [null, ...IslandId.values])
         if (look(b, id) > look(a, id)) 'landmark: ${id?.name ?? 'town'}',
+      if (b.islands.saga > a.islands.saga) 'story ${b.islands.saga}',
+      for (final f in Folk.values)
+        if (FolkRules.keepsakes(b, f).length > FolkRules.keepsakes(a, f).length)
+          'keepsake: ${f.name}',
       for (final id in b.islands.visited.difference(a.islands.visited))
         'island ${id.name}',
       if (sb.reached > sa.reached) 'sea: layer',

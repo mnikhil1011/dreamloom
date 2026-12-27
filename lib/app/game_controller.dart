@@ -14,6 +14,7 @@ import '../config/night_pass.dart';
 import '../config/events.dart';
 import '../config/moon_tree.dart';
 import '../config/sleepsea.dart';
+import '../config/folk.dart';
 import '../config/trade.dart';
 import '../config/dunes.dart';
 import '../config/stargarden.dart';
@@ -33,6 +34,8 @@ import '../game/engine/sea_goals.dart';
 import '../game/engine/offers.dart';
 import '../game/engine/sea_haul.dart';
 import '../game/engine/sleepsea.dart';
+import '../game/engine/folk.dart';
+import '../game/engine/saga.dart';
 import '../game/engine/trade.dart';
 import '../game/engine/dune_goals.dart';
 import '../game/engine/dunes.dart';
@@ -433,6 +436,7 @@ class GameController extends Notifier<AppModel> {
     if (_disposed) return;
 
     _clearNudges();
+    unawaited(_followNudge());
     _purchases = _s.billing.events.listen(_onPurchase);
     unawaited(_startMusic());
     unawaited(_startServices());
@@ -653,6 +657,7 @@ class GameController extends Notifier<AppModel> {
                   n.title,
                   n.body,
                   until: n.until?.subtract(skip),
+                  place: n.place,
                 ),
       ]),
     );
@@ -670,6 +675,7 @@ class GameController extends Notifier<AppModel> {
     _stayStart ??= now;
     _clearNudges();
     _returnFromAway(now);
+    unawaited(_followNudge());
     _refreshMissionsQuietly(now);
     _lastTick = now;
     _startTicker();
@@ -743,8 +749,22 @@ class GameController extends Notifier<AppModel> {
         notifyStorage: true,
         notifyTries: true,
         notifyEvents: true,
+        notifyTown: true,
+        notifyIslands: true,
       ),
     );
+  }
+
+  /// A tap on a notification leads to the place it spoke of.
+  Future<void> _followNudge() async {
+    final place = await _s.nudges.opened();
+    if (place == null || _disposed || !state.loaded) return;
+    unawaited(_s.analytics.logEvent('nudge_open', {'place': place}));
+    final id = IslandId.values.asNameMap()[place];
+    if (id == null && place != Nudge.town) return;
+    // First visits have their own ride.
+    if (id != null && !game.islands.visited.contains(id)) return;
+    if (id != game.islands.place) travel(id);
   }
 
   /// Changes the notification switches. Turning one on asks Android first;
@@ -756,6 +776,8 @@ class GameController extends Notifier<AppModel> {
         (next.notifyStorage && !had.notifyStorage) ||
         (next.notifyTries && !had.notifyTries) ||
         (next.notifyEvents && !had.notifyEvents) ||
+        (next.notifyTown && !had.notifyTown) ||
+        (next.notifyIslands && !had.notifyIslands) ||
         (next.notifyFriends && !had.notifyFriends);
     if (turnsOn && !await _s.nudges.requestPermission()) {
       if (!_disposed) _say(Messages.nudgesBlocked);
@@ -1137,6 +1159,9 @@ class GameController extends Notifier<AppModel> {
       state = state.copyWith(askNudges: true);
     }
   }
+
+  @visibleForTesting
+  void debugAskNudges() => _askNudges();
 
   /// Finishes the work at [id] now, for gems (free in its last minute).
   bool finishBuild(String id) {
@@ -1638,6 +1663,39 @@ class GameController extends Notifier<AppModel> {
       _s.analytics.logEvent('landmark_level', {
         'place': place?.name ?? 'town',
         'level': level,
+      }),
+    );
+    unawaited(_save());
+    return true;
+  }
+
+  /// A scene of the story was heard to its end, or skipped.
+  void hearStory({required bool skipped}) {
+    final scene = SagaRules.waiting(game);
+    if (scene == null || !_apply(SagaRules.hear)) return;
+    _feedback(SagaRules.over(game) ? Sfx.milestone : Sfx.claim);
+    unawaited(
+      _s.analytics.logEvent('story_scene', {
+        'scene': scene.id,
+        'skipped': skipped ? 1 : 0,
+      }),
+    );
+    unawaited(_save());
+  }
+
+  /// Hears somebody's thanks for a favour done.
+  bool finishFavour(Folk f) {
+    final last = FolkRules.lastOfChapter(game, f);
+    final before = game;
+    if (!_apply((g) => FolkRules.finish(g, f, now.millisecondsSinceEpoch))) {
+      return false;
+    }
+    if (last) _revealCards(before, game, FolkBook.chapterReward.cardRarity);
+    _feedback(last ? Sfx.milestone : Sfx.claim, strong: true);
+    unawaited(
+      _s.analytics.logEvent('favour_done', {
+        'who': f.name,
+        'count': FolkRules.of(game, f).done,
       }),
     );
     unawaited(_save());

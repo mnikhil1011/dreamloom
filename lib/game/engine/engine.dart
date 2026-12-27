@@ -42,6 +42,7 @@ import 'seeded.dart';
 import 'sleepsea.dart';
 import 'social.dart';
 import 'first_days.dart';
+import 'folk.dart';
 import 'stargarden.dart';
 import 'trade.dart';
 import 'stations.dart';
@@ -268,7 +269,7 @@ abstract final class Engine {
     next = EventRules.tick(next, dt, now);
     next = GardenRules.advance(SeaRules.tick(next, now), now);
     next = DunesRules.advance(DunesRules.play(next, dt), now);
-    next = TradeRules.tick(next, dt);
+    next = FolkRules.tick(TradeRules.tick(next, dt), ms);
     next = LaunchRules.tick(_finishTutorialIfDone(next, now), now);
     next = OfferRules.tick(TapRules.tick(next), now);
     next = GoalRules.tick(NightRules.tick(next, now));
@@ -610,7 +611,8 @@ abstract final class Engine {
     next = GardenRules.advance(SeaRules.advance(next, now), now);
     next = GrowthRules.rested(next, report.awaySeconds);
     next = DunesRules.advance(DunesRules.away(next, report.awaySeconds), now);
-    return TradeRules.away(next, report.awaySeconds);
+    next = TradeRules.away(next, report.awaySeconds);
+    return FolkRules.tick(next, now.millisecondsSinceEpoch);
   }
 
   /// The integral of the time-varying multipliers (boost, lucid bonus,

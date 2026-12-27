@@ -8,6 +8,7 @@ import 'package:material_ui/material_ui.dart';
 import '../../../app/game_controller.dart';
 import '../../../app/theme.dart';
 import '../../../config/dunes.dart';
+import '../../../config/folk.dart';
 import '../../../config/islands.dart';
 import '../../../core/number_format.dart';
 import '../../../game/engine/dunes.dart';
@@ -19,6 +20,7 @@ import '../../widgets/fly.dart';
 import '../../widgets/idle.dart';
 import '../../widgets/txt.dart';
 import '../island_art.dart';
+import '../folk_bubble.dart';
 import '../landmark.dart';
 import '../sea/sea_parts.dart';
 import 'dunes_parts.dart';
@@ -446,6 +448,20 @@ class DunesSceneState extends ConsumerState<DunesScene>
           widget.onGrain,
           SeaPic('grain', width: map.width * 0.17),
         ),
+      ),
+      for (final (i, k) in keepsakesAt(ref, IslandId.dunes).indexed)
+        Keepsake(
+          k,
+          foot: Offset(
+            map.width * (i == 0 ? 0.47 : 0.66),
+            map.height - foot - h * (i == 0 ? 0.66 : 0.72),
+          ),
+          height: h * 0.26,
+        ),
+      Positioned(
+        left: map.width * 0.585 - FolkBubble.size / 2,
+        bottom: foot + 8 + map.width * 0.30,
+        child: const FolkBubble(Folk.grain),
       ),
     ];
   }
