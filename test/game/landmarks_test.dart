@@ -1,3 +1,6 @@
+import 'package:dreamloom/game/engine/commissions.dart';
+import 'package:dreamloom/game/engine/pipeline.dart';
+import 'package:dreamloom/config/content.dart';
 import 'package:dreamloom/config/balance.dart';
 import 'package:dreamloom/config/growth.dart';
 import 'package:dreamloom/config/landmarks.dart';
@@ -272,6 +275,28 @@ void main() {
     })!;
     expect(wild.level, Landmarks.maxLevel);
     expect(wild.parts, isEmpty);
+  });
+
+  test('a request is sized on what the town can really feed its looms', () {
+    var g = finished(40);
+    g = LandmarkRules.finish(g, Landmarks.hall1, '', 0);
+    for (var i = 0; i < g.looms.length; i++) {
+      g = g.withLoom(i, g.looms[i].copyWith(level: 300, hasHelper: true));
+    }
+    final c = CommissionRules.generate(
+      g,
+      1,
+      loom: 0,
+      kind: CommissionKind.produce,
+    )!;
+    final could =
+        Economy.loomRate(g, 0, boosted: false) * Commissions.produceMinutes;
+    expect(
+      Pipeline.flow(g, automatedOnly: false),
+      lessThan(Pipeline.loomsCapacity(g)),
+    );
+    expect(c.target, lessThan(could * 60 * Commissions.produceRateFactor));
+    expect(c.target, greaterThan(0));
   });
 }
 

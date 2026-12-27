@@ -6,6 +6,7 @@ import '../../config/towns.dart';
 import '../model/game_state.dart';
 import 'economy.dart';
 import 'perks.dart';
+import 'pipeline.dart';
 import 'rewards.dart';
 import 'seeded.dart';
 
@@ -14,6 +15,15 @@ import 'seeded.dart';
 /// clock; finishing in time pays shards, cards and sometimes stars.
 abstract final class CommissionRules {
   static int _minutesMs(double m) => (m * 60000).round();
+
+  /// The share of what the looms could spin that the well and the Post keep
+  /// up with: a merged town has looms far ahead of them.
+  static double _fed(GameState s) {
+    final looms = Pipeline.loomsCapacity(s);
+    return looms <= 0
+        ? 1
+        : math.min(1, Pipeline.flow(s, automatedOnly: false) / looms);
+  }
 
   static int slots(GameState s) =>
       Commissions.baseSlots +
@@ -53,7 +63,7 @@ abstract final class CommissionRules {
     final double minutes;
     if (kind == CommissionKind.produce) {
       minutes = Commissions.produceMinutes;
-      final rate = Economy.loomRate(s, loom, boosted: false);
+      final rate = Economy.loomRate(s, loom, boosted: false) * _fed(s);
       target = math.max(1, rate * minutes * 60 * Commissions.produceRateFactor);
     } else {
       minutes = Commissions.reachMinutes;
@@ -135,7 +145,7 @@ abstract final class CommissionRules {
       town: s.town,
       loom: best,
       kind: CommissionKind.produce,
-      target: math.max(1, most * Commissions.easyMinutes * 60),
+      target: math.max(1, most * _fed(s) * Commissions.easyMinutes * 60),
       durationMs: _minutesMs(Commissions.produceMinutes),
       reward: c.reward,
       acceptedMs: ms,
