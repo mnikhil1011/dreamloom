@@ -928,6 +928,32 @@ void main() {
       },
     );
 
+    test('a star pack from before 1.9, paid for after the update', () async {
+      // A slow UPI payment: bought as stars_80 in 1.8, through in 1.9. Play
+      // must not hear "delivered" without the player getting it.
+      for (final status in [
+        PurchaseStatus.purchased,
+        PurchaseStatus.restored,
+      ]) {
+        final h = Harness(save: readyGame(start));
+        await h.start();
+        final stars = h.game.stars;
+        h.billing.emit(
+          PurchaseEvent(
+            productId: 'stars_80',
+            status: status,
+            token: 'tok-old-pack',
+            acknowledged: false,
+          ),
+        );
+        await h.pump();
+        expect(h.game.stars, stars + 80, reason: status.name);
+        expect(h.billing.completed, hasLength(1));
+        expect(Balance.consumableProducts, contains('stars_80'));
+        h.dispose();
+      }
+    });
+
     test(
       'a starter pack paid while the app was closed is granted in full',
       () async {
