@@ -249,9 +249,12 @@ GameState decodeSave(String text) {
   if (decoded is! Map) throw const FormatException('Save is not an object');
   final s = GameState.fromJson(migrateSave(decoded.cast<String, Object?>()));
   // The first loom stands from the start. A damaged save without it could
-  // never earn again.
+  // never earn again. One that went into a landmark left its plot empty, and
+  // the next one there is built like any other.
   final first = s.looms.first;
-  return first.owned ? s : s.withLoom(0, first.copyWith(level: 1));
+  return first.owned || first.rank > 0
+      ? s
+      : s.withLoom(0, first.copyWith(level: 1));
 }
 
 String encodeSave(GameState s) => jsonEncode(s.toJson());
