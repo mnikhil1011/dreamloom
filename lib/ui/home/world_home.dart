@@ -2215,7 +2215,9 @@ class StationPanel extends ConsumerWidget {
 }
 
 /// Arrows at the screen edge for stations that are ready (or stuck) but
-/// off screen (1.4); a tap on one glides the camera there.
+/// off screen (1.4); a tap on one glides the camera there. One for each side
+/// of the screen, to the nearest: a late town has a dozen ready at once, and
+/// their arrows lay over each other (1.9).
 class EdgeArrows extends ConsumerWidget {
   const EdgeArrows({super.key, required this.home, required this.town});
 
@@ -2229,14 +2231,16 @@ class EdgeArrows extends ConsumerWidget {
     Size size,
     EdgeInsets clear,
   ) {
-    final out = <(Offset, WorldPoint, bool)>[];
+    // By side: 0 left, 1 right, 2 up, 3 down. A ready one goes before a
+    // stuck one, a near one before a far one.
+    final best = <int, (double, (Offset, WorldPoint, bool))>{};
     final box = Rect.fromLTRB(
       clear.left,
       clear.top,
       size.width - clear.right,
       size.height - clear.bottom,
     );
-    if (box.width <= 0 || box.height <= 0) return out;
+    if (box.width <= 0 || box.height <= 0) return const [];
     // In view is in view, also right next to the bars: only the arrows
     // themselves keep [clear] of them.
     final seen = Rect.fromLTRB(
@@ -2250,14 +2254,24 @@ class EdgeArrows extends ConsumerWidget {
       if (fx == null || fx.ready == ReadyKind.none || s.silhouette) continue;
       final p = home.camera.toScreen(WorldPoint(s.pos.x, s.pos.z, 0.5));
       if (box.contains(p) || seen.contains(p)) continue;
-      out.add((
-        Offset(
-          p.dx.clamp(box.left, box.right),
-          p.dy.clamp(box.top, box.bottom),
-        ),
-        s.pos,
-        fx.ready == ReadyKind.ready,
-      ));
+      final at = Offset(
+        p.dx.clamp(box.left, box.right),
+        p.dy.clamp(box.top, box.bottom),
+      );
+      final off = p - at;
+      final side = off.dx.abs() >= off.dy.abs()
+          ? (off.dx < 0 ? 0 : 1)
+          : (off.dy < 0 ? 2 : 3);
+      final ready = fx.ready == ReadyKind.ready;
+      final far = off.distance + (ready ? 0 : 1e6);
+      if ((best[side]?.$1 ?? double.infinity) <= far) continue;
+      best[side] = (far, (at, s.pos, ready));
+    }
+    final out = <(Offset, WorldPoint, bool)>[];
+    for (final (_, a)
+        in best.values.toList()..sort((a, b) => a.$1.compareTo(b.$1))) {
+      // Two sides can meet in a corner: the nearer one stays.
+      if (out.every((o) => (o.$1 - a.$1).distance >= 48)) out.add(a);
     }
     return out;
   }
