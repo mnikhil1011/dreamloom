@@ -270,3 +270,6 @@ The Test APK check at 5021965 failed on Android 14: the app died two seconds aft
 | 122 | - | 1.8: away earnings | The night jar, reviewed and tested: 8 h and 20 h away pay the same, a night pays 16 to 42 % of the same hours played, a clock set back pays nothing, "Full!" shows. | OK |
 | 123 | Low | 1.8: welcome back | On a 320 dp phone at 1.5x text the line "The night jar holds 8 hours" is cut after "8". | PR #109 |
 | 124 | - | 1.8: clock tower | Its face is a picture, not the real time. | Not there yet |
+| 125 | Medium | 1.8: Dream Street | The Tea House goes on selling "taps earn +10%" after level 10, where its bonus is full, for six times the light each time. The Pier, the Mender (24) and the Bakery (19) too. | PR #110 |
+| 126 | Low | 1.8: Bandstand | Its button says "+3% more", a level gives 2 %. | PR #110 |
+| 127 | - | 1.8: Dream Diary | Reviewed: one page per day, never on the first day, a missed day loses nothing; its page fits 360 dp and scrolls at 320 dp with 1.5x text. | OK |
