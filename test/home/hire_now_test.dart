@@ -45,7 +45,7 @@ void main() {
   });
 
   testWidgets('the well\'s card has its Hire button', (tester) async {
-    final h = AppHarness(save: at(mission(StationId.well), 60));
+    final h = AppHarness(asIs: true, save: at(mission(StationId.well), 60));
     await h.pump(tester);
     await h.settle(tester);
     await h.openCard(tester, 'well');
