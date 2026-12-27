@@ -1,3 +1,140 @@
+# Playtest: 1.8 again, as a brand-new player (27 Dec 2026)
+
+**Verdict: the first hour is now easy to follow, and the waits of the last
+round are gone. What was left came later in the evening: a button that didn't
+move the mission, and a loom hidden behind the theater. Each problem has its
+own fix, #97 to #110.**
+
+Played from an empty save to the first Dawn and one night away, on
+`intuitive-1.8` (636ad38, then d06f322). Same way as before: by script on the
+game's real screens in a test, so without sound and not on a phone.
+
+## What works
+- **Always a next thing.** The sixth loom, the seventh loom and the clock tower
+  no longer take 4 to 8 minutes.
+- **The Loomworks card** has one button like every other building.
+- **Coming back in the morning**: the helpers hop in, the light counts up, one
+  tap. After the first Dawn the theater still stands there. Lovely.
+- **"in 3 min"** says more than two big numbers.
+
+## Where it went wrong
+Worst first.
+
+| | What happened | Fix |
+|---|---|---|
+| 1 | "Make the Post a wonder, 50/60": the Post's only button says "Train Postmaster". I paid, the mission stayed at 50. Another one stood at 20/25 for five minutes. | #104 |
+| 2 | "Hire a helper for loom six": there is no loom six. It stands behind the theater, and its price of 6.40M hangs on the theater's roof. | #102 |
+| 3 | A wait of three minutes, no hand anywhere, while the theater was ready for a show worth a third of the mission. | #103 |
+| 4 | I upgraded the Loomworks for its mission, and the "+/s" under my light didn't move. It leaves out the Loomworks, the Market and the buns: +149M/s shown, 443M/s made. | #108 |
+| 5 | "All cosy! Rest well" can come while the hand still points at something to buy. | #97 |
+| 6 | The wait for the Moon Gate is the longest of the evening, and the only one without a time. | #105 |
+| 7 | "End the night?" says that looms and buildings start again. Not that the theater stays. | #106 |
+| 8 | Every building stands at the left edge of its picture. | #98 |
+| 9 | "Earn light to hire your first helper!": the bar jumps back from nearly full. | #99 |
+| 10 | "Tap a worker": everywhere else they are helpers. | #101 |
+
+## The night jar (came at the end of this round, 74698d8)
+It works as planned: 8 hours and 20 hours away pay the same, the jar says
+"Full!", and a night pays 16 to 37 % of the same hours played. The clock tower
+and the Moon Tree still promised the old, bigger bonus (#107), and on a small
+phone with large text the jar's line was cut (#109).
+
+## Dream Street's second half and the Dream Diary (50345e5)
+Read and tested, not played through: the last of these places comes after 18
+Dawns. The diary's page is a lovely thing to come back to. One fault: a full
+Tea House went on selling upgrades that change nothing (#110).
+
+## Not there yet
+- The clock tower doesn't show the real time.
+
+## Smaller things, not fixed
+- The mission's reward falls by itself when the fresh buns wear off.
+- "Greet your first Dawn": the hand still points at a loom, not at the gate.
+- "x1.00 → x1.05" on the Loomworks card doesn't say of what.
+
+---
+
+# Playtest: 1.8 as a brand-new player (25 Dec 2026)
+
+**Verdict: a different game from 1.7.1. You can see what the workers do, and
+there is one thing to do at a time. What was left: the hand and the mission
+didn't always agree, and some words lagged behind the pictures. Each of those
+has its own fix, #83 to #94.**
+
+Played from an empty save for about 14 minutes of game time on the branch
+`intuitive-1.8` (0a1530d), by script on the game's real screens in a test: so
+without sound and not on a phone. A simulated player that only follows the
+hand and the mission played on to 30 minutes.
+
+![finger on the loading card, send dreams without any, hire them to do what, tap a worker with a picture of a house, two next steps, done without saying so, a page I liked](qa/playtest/sheet18.jpg)
+
+## What works
+- **You see the work.** The well-keeper carries buckets, Pip carries dreams,
+  the Postmaster takes letters. This was the first point of the 1.7.1 list.
+- **One card, one button**, with before and after ("2.16/s → 2.59/s").
+- **One mission on top**, always there, with how far you are.
+- **The theater, the fountain and the bakery** explain themselves. The page of
+  a finished chapter makes you want the next.
+- Three tabs instead of five at the start.
+
+## Where I didn't know what to do, or what someone does
+Worst first.
+
+| | What happened | Fix |
+|---|---|---|
+| 1 | The hand said "buy" and the mission said "save up". I followed the hand and the mission's bar ran back from 514 to 329. | #83 |
+| 2 | "Tap a worker" and "Catch the little stars": the hand sat on the Post's upgrade instead, off the screen. | #88 |
+| 3 | "Send dreams, earn light!" with no dream to send, and nothing pointing at the loom. | #93 |
+| 4 | A finished mission still read "Upgrade the loom". I upgraded it again. | #87 |
+| 5 | Every helper "works without your taps"; the Helpers tab doesn't say what they do or what "Train" gives. | #89 |
+| 6 | "Tap a worker" had a picture of a house. I tapped the house. | #90 |
+| 7 | Six lessons in a row, 75 seconds, when the Loomworks opened, over a mission I could do. | #85 |
+| 8 | Luma's first finger points at the loading card. | #94 |
+| 9 | "Tap a helper to use the special move": tapping only cheered. | #84 |
+| 10 | "Helpers spin a loom on their own", right after I had hired one. | #91 |
+| 11 | Ask Luma gave another next step than the mission. | #92 |
+| 12 | Tapping the well-keeper next to Luma opened Ask Luma (3 of 8 taps). | #86 |
+
+## Always something to do?
+Following only the hand and the mission (with #83): 28 missions in the first
+11 minutes, never more than 2.5 minutes between two. After that it gets slow:
+
+| Waiting for | Wait |
+|---|---|
+| the sixth loom | 4 min 12 s |
+| the seventh loom | 7 min 48 s |
+| the Moon Clock Tower | 4 min 6 s |
+
+I tried 120 other rules for the hand; none helps. It is the prices, so that is
+for the builder: cheaper there, or a small mission in between.
+
+## Smaller things, not fixed
+- The Loomworks card is still the old control panel ("x1.00 per round"), with
+  no hand on the Polisher's row that the mission asks for.
+- "Show me!" at the end of a chapter goes to the Bakery, the next mission is
+  the Polisher.
+- The purple "Rare dream ×" covers the building's sign and is never explained.
+- Missions such as "20/25" don't show how much light is missing.
+- The daily chest gives a card on day 1; cards are meant for day 3.
+- Luma's close button still covers the end of her text.
+- "A wish comes true every few minutes" has no countdown.
+
+## The 1.7.1 list again
+Of its ten points, 1, 2, 4, 5, 6 and 7 are solved, with the fixes above. 3
+was fixed in #79. 8, 9 and 10 are much better: fewer words, tabs and numbers;
+the Loomworks card is what remains.
+
+## Top 5 suggestions
+1. **Fill minutes 11 to 29**: the waits above are the only long ones left.
+2. **Give the Loomworks the one-button card** of the other buildings.
+3. **Take the ×-tag of the rare dream off the building's sign**, and say once
+   what a rare dream is.
+4. **Let a chapter's "Show me!" end at the next mission.**
+5. **Watch someone who has never seen it play for ten minutes** on a phone,
+   without helping. A script can't be surprised.
+
+---
+
 # Playtest: the 1.7.1 preview, and the first half hour as a new player (24 Dec 2026)
 
 **Verdict: 1.7.1 is stable, and no crash came from the game's own code. But a
