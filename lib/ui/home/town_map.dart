@@ -1084,7 +1084,7 @@ class TownScene {
             _ => const Color(0xFFFFE070),
           }
           ..makes = ready || steady ? d.icon : null
-          ..rate = steady && VenueRules.percent(g, d) > 0
+          ..rate = steady && VenueRules.percentText(g, d) != '0'
               ? '+${VenueRules.percentText(g, d)}%'
               : null
           ..ready = ready ? ReadyKind.ready : ReadyKind.none
