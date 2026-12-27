@@ -14,6 +14,7 @@ from paper import *
 import sprite
 
 JOBS = {}
+DONE = set()
 
 
 def job(name, **k):
@@ -482,4 +483,7 @@ if __name__ == '__main__':
             like = JOBS[n][1].get('like')
             if like and like not in SCALES and pre in (None, 'draft'):
                 run(like, pre)
-            run(n, pre)
+                if re.fullmatch(sys.argv[1], like):
+                    DONE.add(like)
+            if n not in DONE:
+                run(n, pre)
