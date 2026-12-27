@@ -16,6 +16,7 @@ import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import '../helpers/app_harness.dart';
+import '../helpers/fixtures.dart' show t0;
 import '../world/world_test_utils.dart';
 import 'home_test_utils.dart';
 
@@ -112,6 +113,38 @@ void main() {
     expect(find.text('Nightmare play'), findsOneWidget);
     expect(find.text('At level 3'), findsOneWidget);
     expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('the first Dawn: the hand is on the gate, on nothing to buy', (
+    tester,
+  ) async {
+    final at = Goals.chain.indexWhere((d) => d.kind == GoalKind.dawn);
+    final base = beginner(light: 1e9);
+    final h = AppHarness(
+      save: base.copyWith(
+        totalEarned: 1e13,
+        venues: base.venues.copyWith(goal: at),
+      ),
+      asIs: true,
+    );
+    await h.pump(tester, width: 360, height: 800);
+    await h.settle(tester);
+    expect(GoalRules.current(h.game)!.done, isFalse);
+    expect(GoalRules.bestBuy(h.game, h.clock.now()), isNull);
+    expect(h.world.town.scene.handOn, 'gate');
+    expect(h.world.town.scene.byId('gate'), isNotNull);
+    expect(tester.takeException(), isNull);
+  });
+
+  test('a mission promises the same when the buns are eaten', () {
+    final g = beginner();
+    final now = t0;
+    final hurrying = g.copyWith(
+      venues: g.venues.copyWith(
+        hurryMs: now.millisecondsSinceEpoch + 60 * 1000,
+      ),
+    );
+    expect(GoalRules.reward(hurrying, now), GoalRules.reward(g, now));
   });
 
   testWidgets('fountain, bakery, bandstand, clock tower: build and use', (

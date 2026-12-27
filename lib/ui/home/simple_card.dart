@@ -92,7 +92,7 @@ class SimpleCard extends ConsumerWidget {
             Flexible(
               child: Txt(
                 station == StationId.works
-                    ? 'x${makes.toStringAsFixed(2)}'
+                    ? tr('Dreams pay {0}', ['x${makes.toStringAsFixed(2)}'])
                     : '${formatRate(makes)}/s',
                 key: const Key('card-makes'),
                 style: baloo(19, weight: 800).tabular,
@@ -264,7 +264,9 @@ class _BigUpgradeState extends State<_BigUpgrade> {
     final short = s.cost > widget.have;
     final ink = short ? Palette.text : Palette.skyTop;
     final change = s.station == StationId.works
-        ? 'x${s.before.toStringAsFixed(2)} → x${s.after.toStringAsFixed(2)}'
+        ? tr('Dreams pay {0}', [
+            'x${s.before.toStringAsFixed(2)} → x${s.after.toStringAsFixed(2)}',
+          ])
         : '${formatRate(s.before)}/s → ${formatRate(s.after)}/s';
     final price = short
         ? tr('Need {0} more', [

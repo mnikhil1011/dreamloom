@@ -47,7 +47,7 @@ abstract final class SimTargets {
     'lantern': 9,
     'boulevard': 12,
     'market': 18,
-    'board': 18,
+    'board': 17,
     'library': 22,
     'edge': 45,
     'gate': 75,
