@@ -41,11 +41,22 @@ void main() {
             StationId.post,
             base.post.copyWith(level: level, carriers: 2),
           );
-      final h = AppHarness(save: save, asIs: true, sprites: testBank);
+      final bank = testBank();
+      final h = AppHarness(save: save, asIs: true, sprites: () => bank);
       await h.pump(tester);
       WorldHomeState.debugArrived = true;
       h.c.dismissChest();
+      // Every picture in, and every roof in its loom's colour.
       Future<void> draw() async {
+        for (var i = 0; i < 120; i++) {
+          final scene = tester.widget<WorldView>(find.byType(WorldView)).scene;
+          final names = scene.spriteNames;
+          if (bank.share(names) >= 1 &&
+              find.byKey(const Key('town-loading')).evaluate().isEmpty) {
+            break;
+          }
+          await settleReal(tester, ms: 50);
+        }
         for (var i = 0; i < 6; i++) {
           await settleReal(tester, ms: 200);
           await h.settle(tester, frames: 3);

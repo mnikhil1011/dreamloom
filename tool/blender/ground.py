@@ -29,7 +29,7 @@ def scatter(kind, spots, mats, seed=1):
             t = rnd.uniform(0, TAU)
             sq = rnd.uniform(.72, 1)
             rad = [s * rnd.uniform(.86, 1.06) for _ in range(n)]
-            for q, z in ((1, 0), (.97, .032), (.8, .05)):
+            for q, z in ((1, 0), (.96, .018), (.84, .028)):
                 for i in range(n):
                     a = TAU * i / n
                     px, py = rad[i] * q * math.cos(a), rad[i] * q * sq * math.sin(a)
@@ -67,7 +67,7 @@ def scatter(kind, spots, mats, seed=1):
             obj(me, m, smooth=False)
 
 
-def pave(inside, box_, r=(.05, .125), seed=1, keep=1.0):
+def pave(inside, box_, r=(.06, .155), seed=1, keep=1.0):
     "cobbles packed wherever inside(x, y) > 0; thinner towards the edge"
     rnd = random.Random(seed)
     cell, out = {}, []
@@ -100,7 +100,7 @@ def seg(x, y, a, b, bow=0):
     return math.hypot(x - ax - t * dx + dy / L * o, y - ay - t * dy - dx / L * o)
 
 
-COBBLE = (0xD2BC9A, 0xC0A888, 0xE0CEAC, 0xC8AE9C)
+COBBLE = (0xEFDDBB, 0xE6D0AC, 0xF7EACD, 0xE6D0C2)
 
 
 def bed(inside, box_, col, cell=.075):
@@ -169,7 +169,7 @@ def square():
             best = max(best, 1 if q < .8 else (1.0 - q) / .2 * .4)
         return best
     B = (-6.2, -5.6, 6.2, 5.6)
-    bed(d, B, 0x9C846C)
+    bed(d, B, 0xCDB490)
     out = pave(d, B)
     stones, trim = [], []
     for s in out:
@@ -185,7 +185,7 @@ def round_(cols, trim, seed, blooms=(0xF7A8C0, 0xFFE2A0, 0xE9E0FF, 0x9FD4FF), ex
     def d(x, y):
         q = math.hypot(x, y) + .16 * math.sin(math.atan2(y, x) * 5 + seed)
         return 1 if q < r * .86 else max(0, (r - q) / (r * .14)) * .5
-    bed(d, B, {5: 0x8C7078, 6: 0xA87C88, 7: 0x9C846C, 8: 0x6A64A4, 9: 0x574A88}[seed])
+    bed(d, B, {5: 0xA08A8C, 6: 0xC29CA2, 7: 0xCDB490, 8: 0x6A64A4, 9: 0x574A88}[seed])
     a, b = [], []
     for s in pave(d, B, seed=seed):
         q = math.hypot(s[0], s[1])

@@ -396,7 +396,7 @@ def rock():
 
 def stones(seed):
     rnd = random.Random(seed)
-    cs = [M(c, .85) for c in (0xC9A27A, 0xB98F6C, 0xD8B48E, 0xCFAE96)]
+    cs = [M(c, .85) for c in (0xEFDDBB, 0xE6D0AC, 0xF7EACD, 0xE6D0C2)]
     spots = []
     for i in range(400):
         a, q = rnd.uniform(0, TAU), rnd.random() ** .5
@@ -412,7 +412,7 @@ def jobs(job):
     job('village_cottage_b', folder='village', group='cottage', size=(4.4, 4.6), mid=1.5, u=.8, pool_at=[(0, -.3, 1.6)])(cottage_b)
     for t in (1, 2, 3):
         job(f'village_workshop_t{t + 1}', folder='village', group='workshop', roof=True, size=(4.8, 5.6), mid=1.9, u=.76 + .03 * t, pool_at=[(0, -.4, 1.9)])(lambda t=t: lantern_house(t))
-    job('request_board', folder='market', group='district', size=(3.8, 4), mid=1.1, u=.72, pool_at=[(-.8, -.6, .9), (.9, -.6, .9)])(request_board)
+    job('request_board', folder='market', group='district', size=(4.4, 4), mid=1.1, u=.6, pool_at=[(-.8, -.6, .9), (.9, -.6, .9)])(request_board)
     job('venue_plot', folder='venues', group='district', size=(4.6, 3.6), mid=.5, u=.72, pool_at=[(0, 0, 1.9)], pool_col=(255, 200, 140))(plot)
     job('street_plot', folder='venues', group='district', size=(4.6, 3.6), mid=.5, u=.72, pool_at=[(0, 0, 1.9)], pool_col=(255, 200, 140))(plot)
     job('luma_perch', folder='hill', group='district', size=(3.4, 4.6), mid=1.5, u=.62, pool_at=[(0, -.2, 1.2)], pool_col=(210, 170, 255))(luma_perch)

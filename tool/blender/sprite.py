@@ -110,7 +110,7 @@ def _emits(m):
 
 
 def render(name, folder, group, ppu=200, size=(5, 6.4), mid=2.0, samples=40,
-           glow=.5, pool=1.0, pool_at=None, pool_col=(255, 176, 92), shadow=.5,
+           glow=.36, pool=1.0, pool_at=None, pool_col=(255, 176, 92), shadow=.5,
            roof=False, pivot=None, out=None, width=None, scale=None, extra=None, mppu=240, az=-70):
     """[ppu] pixels per model unit; [size] the view in model units, centred
     [mid] above the ground. [pool]: warm light on the grass round the foot,
@@ -153,6 +153,8 @@ def render(name, folder, group, ppu=200, size=(5, 6.4), mid=2.0, samples=40,
         if m.name not in seen:
             c, s = e
             k = min(.8, .1 + s * .3)
+            if m.get('paper'):  # pale paper is near white already
+                k *= 1.1 - .85 * min(1, .3 * c[0] + .6 * c[1] + .1 * c[2])
             f = _flat('e' + m.name, (c[0] * k, c[1] * k, c[2] * k, 1))
             if m.get('paper'):  # bright in the middle, as the paper is
                 t = f.node_tree
@@ -199,6 +201,11 @@ def render(name, folder, group, ppu=200, size=(5, 6.4), mid=2.0, samples=40,
     if sh is not None:
         s = np.asarray(sh.filter(ImageFilter.GaussianBlur(ppu * .02))).astype(np.float32)[..., None] / 255
         s = np.clip((s - .1) / .9, 0, 1) * shadow
+        # Never cut off square where the picture ends.
+        ex = np.minimum(np.arange(W), np.arange(W)[::-1]) / (ppu * .5)
+        ey = np.minimum(np.arange(H), np.arange(H)[::-1]) / (ppu * .5)
+        s = s * np.clip(ex, 0, 1)[None, :, None] * np.clip(ey, 0, 1)[:, None, None]
+        s = s.astype(np.float32)
         ink = np.array([.075, .07, .2], np.float32)
         oa = a + s * (1 - a)
         rgb = np.where(oa > 0, (A[..., :3] * a + ink * s * (1 - a)) / np.maximum(oa, 1e-4), 0)
@@ -206,9 +213,11 @@ def render(name, folder, group, ppu=200, size=(5, 6.4), mid=2.0, samples=40,
 
     # Glow: the lit paper, a soft halo, and a pool of light on the grass.
     G = np.asarray(gl).astype(np.float32)[..., :3] * np.asarray(gl).astype(np.float32)[..., 3:4] / 255
+    if mask is not None:  # the game's colour lies under this: keep it clean
+        G = G * (1 - .8 * np.asarray(mask).astype(np.float32)[..., None] / 255)
     gi = Image.fromarray(G.clip(0, 255).astype(np.uint8))
     halo = np.asarray(gi.filter(ImageFilter.GaussianBlur(ppu * .1))).astype(np.float32)
-    F = G * glow + halo * .4
+    F = G * glow + halo * .3
     if pool:
         yy, xx = np.mgrid[0:H, 0:W].astype(np.float32)
         for (px, py, r) in (pool_at or [(0, -.2, 1.9)]):

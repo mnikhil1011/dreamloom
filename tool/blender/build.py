@@ -61,16 +61,35 @@ def well(t):
     for i, q in enumerate((.5, .32)):
         tor(r * q, .012, M(0xFFFFFF, .4, 2.6, 0xE4F6FF), (0, 0, top + .03))
     light('POINT', (0, 0, top + .5), 9, 0x9AD8FF, .4)
-    # The arm that carries the moon lantern.
-    sx, H = r * .86, top + .35 + mr * 2.1
-    arm = [(sx, .3, .1), (sx + .2, .32, top * .9), (sx + .05, .24, H * .8), (sx * .45, .1, H), (-.14, 0, H - .06), (-.26, 0, H - .3)]
-    tube(arm, .075 if t > 1 else .085, br if t > 1 else wood(0x9A6148), radii=[1.5, 1.15, 1, .9, .75, .6])
-    sph(.12, br, (sx, .3, .18))
-    if t >= 3:  # a scroll and two more lanterns along the arm
-        tube([(sx + .18, .32, top * .95), (sx + .55, .3, top + .25), (sx + .6, .28, top - .02), (sx + .42, .28, top - .02)], .035, br)
-        small_lamp(sx + .5, .2, top - .34, .15)
-    moon(-.22, 0, top + .28 + mr, mr, em=.55, tilt=28)
-    light('POINT', (-.5, -.9, top + mr), 16, 0xFFD28A, .4)
+    if t < 3:  # the first wells: a little roof, a rope and a paper pail
+        f = br if t > 1 else wood(0x9A6148)
+        zr = top + 1.12 + .1 * t
+        for q in (-1, 1):
+            tube([(q * r * .84, .12, base + .2), (q * r * .9, .12, top + .2), (q * r * .8, .08, zr + .05)], .07, f)
+            sph(.09, f, (q * r * .84, .12, base + .22))
+        tube([(-r * .86, .1, top + .52), (r * .86, .1, top + .52)], .045, f)
+        for k in range(5):
+            tor(.075, .02, M(0xF2DDB8, .8), (-.1 + .05 * k, .1, top + .52), rot=(0, 90, 0))
+        tube([(0, .05, top + .46), (0, 0, top + .2)], .012, M(0xF2DDB8, .8))
+        lamp(.17, .24, pale(), f, (0, 0, top + .12), ribs=8, w=.014)
+        if t > 1:
+            roof(r * 1.12, .3, paper(0x6A8FF0, .5, 0x4A78F0), zr - .12, ribs=8, up=.1, top=.62, frame=f, fringe=pale(.9))
+            zr += .2
+        roof(r * (1.12 if t == 1 else .74), .5, paper(0x6A8FF0, .5, 0x4A78F0), zr - .12, ribs=8, up=.12, top=.16, frame=f, motif='star', fringe=pale(.9))
+        moon(0, 0, zr + .62, .26 + .03 * t, em=.8, tilt=28)
+        for q in (-1, 1)[2 - t:]:
+            small_lamp(q * r * .72, -r * .78, top + .74, .12, glow=1.2, hang=.2)
+    else:
+        # The arm that carries the moon lantern.
+        sx, H = r * .86, top + .35 + mr * 2.1
+        arm = [(sx, .3, .1), (sx + .2, .32, top * .9), (sx + .05, .24, H * .8), (sx * .45, .1, H), (-.14, 0, H - .06), (-.26, 0, H - .3)]
+        tube(arm, .075 if t > 1 else .085, br if t > 1 else wood(0x9A6148), radii=[1.5, 1.15, 1, .9, .75, .6])
+        sph(.12, br, (sx, .3, .18))
+        if True:  # a scroll and two more lanterns along the arm
+            tube([(sx + .18, .32, top * .95), (sx + .55, .3, top + .25), (sx + .6, .28, top - .02), (sx + .42, .28, top - .02)], .035, br)
+            small_lamp(sx + .5, .2, top - .34, .15)
+        moon(-.22, 0, top + .28 + mr, mr, em=.55, tilt=28)
+        light('POINT', (-.5, -.9, top + mr), 16, 0xFFD28A, .4)
     # Pails of moonlight, waiting to go to the looms.
     pails = [(-.72, -1.0, .24), (.86, -.95, .2), (-1.12, -.5, .19), (1.18, -.45, .2)][:1 + (t > 1) + (t > 3)]
     for x, y, s in pails:
@@ -351,6 +370,12 @@ def post(t):
         zq = s / 2 + (.26 if i == 2 else 0)
         box(s, s, s * .9, M(c, .8), (x, y, zq), rot=(0, 0, 12 * i), bevel=.02)
         box(s * 1.02, s * .16, s * .92, M(0xD8506B, .6), (x, y, zq), rot=(0, 0, 12 * i), bevel=.004)
+    if t >= 3:  # the chute the parcels slide down
+        z2 = .16 + st[0] + .3
+        ch = [(-r * .7, -.3, z2 + .1), (-r * 1.15, -.42, z2 + .02), (-r * 1.5, -.6, z2 - .45), (-r * 1.52, -.78, .55), (-r * 1.42, -.95, .4)]
+        tube(ch, .15, paper(0xFFE3B0, .7, 0xFFC070))
+        tor(.16, .035, f, ch[4], rot=(50, 0, 20))
+        tor(.16, .035, f, ch[1], rot=(0, 80, 0))
     if t >= 4:
         flag(-r * 1.25, -r * .35, .1, 1.7, col=0xE77A6B, what='letter')
     if t >= 6:
@@ -395,9 +420,30 @@ def run(name, preview=None):
 
 
 SCALES = {}
+
+
+def theirs(mod, skip=()):
+    "models written for sprites.py, through this file's light and glow"
+    for n, (fn, kw) in mod.SPRITES.items():
+        if n in JOBS or n in skip or not getattr(mod, 'OPT', {}).get(n, {}).get('fit'):
+            continue
+        o = mod.OPT[n]
+        sp = o.get('span', 5.8)
+        k = dict(folder=o.get('dir', 'venues'), group=o.get('group', 'district'), size=(sp, sp), mid=o.get('mid', 1.42), az=-64, pool=.8)
+        first = kw if 'fitkw' not in o else o['fitkw']
+        lead = next((q for q, (f, w) in mod.SPRITES.items() if f is fn and w == first), n)
+        if lead == n:
+            k['width'] = o['fit']
+        else:
+            k['like'] = lead
+        job(n, **k)(lambda fn=fn, kw=kw: fn(**kw))
+
+
 if __name__ == '__main__':
     square.jobs(job)
     ground.jobs(job)
+    import places
+    theirs(places)
     pre = sys.argv[2] if len(sys.argv) > 2 else None
     for n in JOBS:
         if re.fullmatch(sys.argv[1], n):

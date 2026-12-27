@@ -335,8 +335,8 @@ abstract final class Tiers {
 
   static int get count => levels.length;
 
-  /// Looks with a picture of their own; the later ones borrow the last.
-  static const int drawn = 5;
+  /// Looks with a picture of their own: all of them.
+  static const int drawn = 7;
 
   /// The look (1 to 7) of a station at [level] (unbuilt counts as 1).
   static int of(int level) {

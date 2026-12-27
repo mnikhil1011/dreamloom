@@ -16,7 +16,7 @@ void main() {
     expect(luma.ppu, 240);
     expect(luma.glow, isTrue);
     expect(luma.colorAsset, 'assets/3d/webp/luma/luma_idle_0.webp');
-    expect(m['ground_meadow']!.ppu, 160);
+    expect(m['ground_meadow']!.ppu, 130);
     expect(m['loom_workshop_3']!.roof, isTrue);
     expect(m['story_1_dim_town']!.caption, isNotEmpty);
   });
