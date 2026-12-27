@@ -58,6 +58,18 @@ abstract final class HomecomingRules {
     );
   }
 
+  /// What the glow makes of the town's income while it lasts.
+  static double glowNow(GameState s) =>
+      s.homecoming.glow > 0 ? Homecoming.glowFactor : 1;
+
+  /// Seconds until [light] more has come in at [rate], glow included.
+  static double secondsFor(GameState s, double light, double rate) {
+    final lit = s.homecoming.glow;
+    final fast = rate * glowNow(s);
+    final wait = light / fast;
+    return wait <= lit ? wait : lit + (light - lit * fast) / rate;
+  }
+
   /// Sets the next mission, once its day has come.
   static GameState tick(GameState s, DateTime now) {
     final h = s.homecoming;

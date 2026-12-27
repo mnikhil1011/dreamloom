@@ -643,7 +643,7 @@ abstract final class GoalRules {
     if (left == null) return null;
     if (left <= 0) return 0;
     final rate = Engine.stationRates(s, now, automatedOnly: true).income;
-    return rate <= 0 ? null : left / rate;
+    return rate <= 0 ? null : HomecomingRules.secondsFor(s, left, rate);
   }
 
   /// A wait this long is a good moment to put the phone down (1.8).
