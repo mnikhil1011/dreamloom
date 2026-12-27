@@ -102,13 +102,14 @@ abstract final class GrowthRules {
 
   /// Time away makes the town well rested (TownLevels.restPerHour).
   static GameState rested(GameState s, double awaySeconds) {
-    if (level(s) < TownLevels.restFrom || !(awaySeconds >= 3600)) return s;
+    final hours = awaySeconds / 3600 - TownLevels.restAfter;
+    if (level(s) < TownLevels.restFrom || !(hours > 0)) return s;
     return _with(
       s,
       s.growth.copyWith(
         rest: math.min(
           TownLevels.restMost,
-          s.growth.rest + awaySeconds / 3600 * TownLevels.restPerHour,
+          s.growth.rest + hours * TownLevels.restPerHour,
         ),
       ),
     );

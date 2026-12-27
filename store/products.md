@@ -50,3 +50,4 @@ Put each ID in `config/release.env` (never in git).
 | Rush | AD_UNIT_RUSH | One building x3 for 3 minutes |
 | Shower of lights | AD_UNIT_NIGHT_SHOWER | Ten lights at once on a special night |
 | Night treat | AD_UNIT_NIGHT_TREAT | The last treat of a special night again |
+| Festival, half an hour | AD_UNIT_FESTIVAL_HASTE | 30 minutes of the weekend festival's takings at once |

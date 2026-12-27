@@ -16,7 +16,12 @@ abstract final class Offers {
     AdPlacement.rush: 6,
     AdPlacement.nightShower: 2,
     AdPlacement.nightTreat: 1,
+    AdPlacement.festivalHaste: 3,
   };
+
+  /// More plays of a minigame for gems, after the one by ad: the price of
+  /// each one of the day.
+  static const List<int> playGems = [10, 20];
 
   /// So often a day an offer is paid though no ad could be shown.
   static const int onUsPerDay = 3;
@@ -64,6 +69,9 @@ abstract final class Offers {
     AdPlacement.islandHarvest: 45,
     AdPlacement.dreamVisitor: visitorSeconds,
   };
+
+  /// Minutes of a festival's own takings for one ad.
+  static const int festivalMinutes = 30;
 
   /// Smallest harvest worth offering twice: pearls, stars, minutes of a
   /// caravan's work don't matter below it.

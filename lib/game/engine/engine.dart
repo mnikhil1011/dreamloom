@@ -52,6 +52,8 @@ import 'venues.dart';
 
 export 'achievements.dart' show AchievementRules;
 export 'commissions.dart' show CommissionRules;
+export 'decor.dart' show DecorRules;
+export 'dream_market.dart' show MarketRules;
 export 'landmarks.dart' show LandmarkRules;
 export 'companions.dart' show CompanionRules, HatchResult;
 export 'dream_jar.dart' show DreamJarRules;
@@ -523,10 +525,12 @@ abstract final class Engine {
   static GameState hireHelper(GameState s, int index, DateTime now) {
     if (!canHire(s, index)) return s;
     final loom = s.looms[index];
-    final next = GrowthRules.pay(s, Economy.helperCostFor(s, index))
+    // Paying can bring a new Town Level, with presents that are counted.
+    final paid = GrowthRules.pay(s, Economy.helperCostFor(s, index));
+    final next = paid
         .withLoom(index, loom.copyWith(hasHelper: true, running: true))
         .copyWith(
-          stats: s.stats.copyWith(helpersHired: s.stats.helpersHired + 1),
+          stats: paid.stats.copyWith(helpersHired: paid.stats.helpersHired + 1),
         );
     return _checkTutorial(next, now);
   }
@@ -1027,7 +1031,8 @@ abstract final class Engine {
   };
   static Set<String> get allProducts => {
     ...oneTimeProducts,
-    ...Balance.consumableProducts,
+    for (final id in Balance.consumableProducts)
+      if (!Balance.oldStarPacks.containsKey(id)) id,
   };
 
   /// Grants a confirmed purchase. A token that was already granted returns
@@ -1066,7 +1071,8 @@ abstract final class Engine {
       default:
         final island = IslandPacks.of(productId);
         if (island != null) return LaunchRules.givePack(next, island, now);
-        final stars = Balance.starPacks[productId];
+        final stars =
+            Balance.starPacks[productId] ?? Balance.oldStarPacks[productId];
         if (stars == null) return s;
         next = next.copyWith(stars: next.stars + stars);
     }

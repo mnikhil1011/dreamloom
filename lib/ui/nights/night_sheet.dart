@@ -17,6 +17,7 @@ import '../widgets/content_widgets.dart';
 import '../widgets/offer_strip.dart' show OfferText;
 import '../widgets/tiles.dart';
 import '../widgets/txt.dart';
+import '../widgets/ad_gift_button.dart';
 import 'night_look.dart';
 
 /// Tonight: the special night and its treats when there is one, the real
@@ -186,7 +187,7 @@ class _Tonight extends ConsumerWidget {
           // Only there when it helps; saying no is leaving it alone.
           if (shower && !(next?.$2 ?? false)) ...[
             const SizedBox(height: 10),
-            _AdButton(
+            AdGiftButton(
               id: 'night-shower',
               free: g.removeAds,
               label: tr('{0} {1} at once', [Nights.shower, tr(run.def.lights)]),
@@ -200,7 +201,7 @@ class _Tonight extends ConsumerWidget {
           ],
           if (twice) ...[
             const SizedBox(height: 10),
-            _AdButton(
+            AdGiftButton(
               id: 'night-twice',
               free: g.removeAds,
               label: tr('The same again'),
@@ -227,54 +228,6 @@ class _Tonight extends ConsumerWidget {
         _ => OfferText.gift({id: v}, g, now),
       },
   ];
-}
-
-class _AdButton extends ConsumerStatefulWidget {
-  const _AdButton({
-    required this.id,
-    required this.free,
-    required this.label,
-    required this.kind,
-    required this.onTap,
-  });
-
-  final String id;
-  final bool free;
-  final String label;
-  final AdPlacement kind;
-  final Future<void> Function() onTap;
-
-  @override
-  ConsumerState<_AdButton> createState() => _AdButtonState();
-}
-
-class _AdButtonState extends ConsumerState<_AdButton> {
-  @override
-  void initState() {
-    super.initState();
-    WidgetsBinding.instance.addPostFrameCallback((_) {
-      if (mounted) ref.read(gameProvider.notifier).warmAd(widget.kind);
-    });
-  }
-
-  @override
-  Widget build(BuildContext context) => PopButton(
-    key: Key(widget.id),
-    minWidth: 220,
-    maxWidth: 340,
-    outline: true,
-    onPressed: () => unawaited(widget.onTap()),
-    child: Row(
-      mainAxisSize: MainAxisSize.min,
-      children: [
-        if (!widget.free) ...[
-          const Icon(Icons.play_circle_fill_rounded, size: 20),
-          const SizedBox(width: 6),
-        ],
-        Flexible(child: Txt(widget.label, textAlign: TextAlign.center)),
-      ],
-    ),
-  );
 }
 
 /// The way to the last treat, one dot each: taken, next, to come.

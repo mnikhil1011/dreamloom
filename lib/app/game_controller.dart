@@ -24,6 +24,7 @@ import '../config/test_tools.dart';
 import '../config/towns.dart';
 import '../config/growth.dart';
 import '../config/islands.dart';
+import '../config/dream_market.dart';
 import '../config/landmarks.dart';
 import '../config/roster.dart';
 import '../game/engine/dive.dart';
@@ -1096,6 +1097,20 @@ class GameController extends Notifier<AppModel> {
   bool buildPlot(BuildingDef b, {String? pick}) {
     if (!_apply((g) => GrowthRules.build(g, b, _now, pick: pick))) return false;
     _workBegan(b.id);
+    return true;
+  }
+
+  /// Buys from a stall of the Wednesday market (1.9).
+  bool buyAtMarket(MarketStall d) {
+    if (!_apply((g) => MarketRules.buy(g, d, _now))) return false;
+    _feedback(Sfx.buy);
+    return true;
+  }
+
+  /// The next decoration of a kind goes up (1.9).
+  bool addDecor(BuildGroup group) {
+    if (!_apply((g) => DecorRules.add(g, group, _now))) return false;
+    _feedback(Sfx.buy);
     return true;
   }
 
@@ -2292,6 +2307,13 @@ class GameController extends Notifier<AppModel> {
         (g) => OfferRules.speedUp(g, island, _now),
       );
 
+  /// One more play today, for gems (1.9).
+  bool buyPlay(String minigame) {
+    if (!_apply((g) => OfferRules.buyPlay(g, minigame, _now))) return false;
+    _feedback(Sfx.buy);
+    return true;
+  }
+
   Future<bool> extraPlay(String minigame) async =>
       OfferRules.canAddPlay(game, minigame, _now) &&
       await _offerFor(
@@ -2765,6 +2787,15 @@ class GameController extends Notifier<AppModel> {
 
   /// Joins the running event if the ticker hasn't yet.
   void joinEvent() => _apply((g) => EventRules.tick(g, 0, eventNow));
+
+  /// Half an hour of the festival's takings, for an ad.
+  Future<bool> festivalHaste() async =>
+      EventRules.canHaste(game, eventNow) &&
+      await _offerFor(
+        AdPlacement.festivalHaste,
+        null,
+        (g) => EventRules.takeHaste(g, eventNow),
+      );
 
   void eventTapLoom(int i) {
     if (_apply((g) => Engine.eventTapLoom(g, i, eventNow))) {

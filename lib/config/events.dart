@@ -4,6 +4,8 @@
 /// to schedule another one; windows must not overlap.
 library;
 
+import 'dart:convert';
+
 import 'tuning.dart';
 import 'balance.dart';
 import 'content.dart';
@@ -88,35 +90,116 @@ class EventDef {
 
 int _utc(int y, int m, int d) => DateTime.utc(y, m, d).millisecondsSinceEpoch;
 
-/// Events come round for good (1.5): three days every two weeks, the
-/// themes taking turns. Edition 0 is the first Lantern Festival; the
-/// rotation runs one edition before it and never ends after it.
+/// Events come round for good (1.5): three days every two weeks. Since 1.9
+/// they are weekends, Friday to Sunday, from [firstWeekend] on, in the order
+/// of [order]. Edition 0 is the first Lantern Festival, with its own dates
+/// before the weekends begin; one edition runs before it.
 abstract final class GameEvents {
   static const int everyDays = 14;
   static const int firstEdition = -1;
   static const int lastEdition = 9999;
   static const int _day = Duration.millisecondsPerDay;
 
-  /// Events with their own dates, before the rotation: the first festival
+  /// Events with their own dates, before the weekends: the first festival
   /// (its id is in players' saves).
   static final List<EventDef> all = [lanternFestival];
 
-  /// By number and shift, so a changed shift gives new dates.
-  static final Map<(int, int), EventDef> _editions = {};
+  /// Friday 5 February 2027.
+  static final int firstWeekend = _utc(2027, 2, 5);
 
-  /// The rotation's edition [n].
+  /// The town and the islands take turns; the lanterns and the theater are
+  /// the rare ones.
+  static const List<String> order = [
+    'star',
+    'lantern',
+    'sea',
+    'fair',
+    'star',
+    'theater',
+    'sea',
+    'fair',
+  ];
+
+  static int _first = firstWeekend;
+  static List<String> _order = order;
+
+  /// By id: a weekend's id says its theme and its first day.
+  static final Map<String, EventDef> _editions = {};
+
+  /// Edition [n]: from 1 on, the weekends.
   static EventDef edition(int n) {
     if (n == 0) return lanternFestival;
-    final theme = n < 0 ? 'star' : themes.keys.elementAt(n % themes.length);
-    return _editions[(n, _shift)] ??= _at(theme, n);
+    if (n < 0) return _old('star', n);
+    return _weekend(_order[(n - 1) % _order.length], _startOf(n));
   }
 
-  /// The town and the islands take turns (1.6).
+  static int _startOf(int n) => _first + ((n - 1) * everyDays + _shift) * _day;
+
+  static EventDef _weekend(String theme, int startMs) {
+    final d = DateTime.fromMillisecondsSinceEpoch(startMs, isUtc: true);
+    final id = '${theme}_${d.toIso8601String().substring(0, 10)}';
+    return _editions[id] ??= _themed(themes[theme]!, id, startMs);
+  }
+
+  /// An edition of the rotation before 1.9, which a save may still hold.
+  static EventDef _old(String theme, int n) {
+    final id = '${theme}_r$n';
+    return _editions[id] ??= _themed(
+      themes[theme]!,
+      id,
+      lanternFestival.startMs + n * everyDays * _day,
+    );
+  }
+
+  /// Other weekends from Remote Config (`event_calendar`, "weekends"):
+  /// the first Friday and the order of the themes. What can't be read
+  /// stays as built.
+  static void apply(String json) {
+    reset();
+    Object? raw;
+    try {
+      raw = jsonDecode(json);
+    } on FormatException {
+      return;
+    }
+    if (raw is! Map) return;
+    final w = raw['weekends'];
+    if (w is! Map) return;
+    final from = w['first'];
+    if (from is String) _first = _dayMs(from) ?? firstWeekend;
+    final list = w['order'];
+    if (list is List &&
+        list.isNotEmpty &&
+        list.length <= 52 &&
+        list.every(themes.containsKey)) {
+      _order = List.unmodifiable(list.cast<String>());
+    }
+  }
+
+  static void reset() {
+    _first = firstWeekend;
+    _order = order;
+  }
+
+  /// "2027-02-05" as UTC, or null. Nothing before day [earliest] of January
+  /// 2027: by then the first Lantern Festival is over, and [_shift] can take
+  /// 13 days off the first Friday.
+  static int? _dayMs(String text, {int earliest = 32}) {
+    final m = RegExp(r'^(20\d\d)-(\d\d)-(\d\d)$').firstMatch(text);
+    if (m == null) return null;
+    final [y, mo, d] = [for (var i = 1; i <= 3; i++) int.parse(m[i]!)];
+    final t = DateTime.utc(y, mo, d);
+    if (t.month != mo || t.day != d) return null;
+    final ms = t.millisecondsSinceEpoch;
+    return ms < _utc(2027, 1, earliest) ? null : ms;
+  }
+
   static final Map<String, EventDef> themes = {
     'lantern': lanternFestival,
     'star': starShower,
     'sea': pearlRegatta,
     'fair': caravanFair,
+    'theater': theaterNight,
   };
 
   static final Map<int, EventDef> _openings = {};
@@ -126,12 +209,6 @@ abstract final class GameEvents {
     OpeningNight.theme,
     '${OpeningNight.id}_$startMs',
     startMs,
-  );
-
-  static EventDef _at(String theme, int n) => _themed(
-    themes[theme]!,
-    '${theme}_r$n',
-    lanternFestival.startMs + (n * everyDays + _shift) * _day,
   );
 
   static EventDef _themed(EventDef theme, String id, int startMs) => EventDef(
@@ -155,9 +232,13 @@ abstract final class GameEvents {
     keepsakeAt: theme.keepsakeAt,
   );
 
-  static int _editionAt(int nowMs) =>
-      ((nowMs - lanternFestival.startMs - _shift * _day) / (everyDays * _day))
-          .floor();
+  static int _editionAt(int nowMs) {
+    final n = 1 + ((nowMs - _startOf(1)) / (everyDays * _day)).floor();
+    if (n >= 1) return n;
+    final old = ((nowMs - lanternFestival.startMs) / (everyDays * _day))
+        .floor();
+    return old < 0 ? old : 0;
+  }
 
   static int get _shift => Tuning.festivalShift.value.round();
 
@@ -245,19 +326,19 @@ abstract final class GameEvents {
     ],
     goals: [
       EventGoal(1.5e3, Reward(shards: 4)),
-      EventGoal(3e4, Reward(stars: 10, cards: 1)),
+      EventGoal(3e4, Reward(stars: 5, cards: 1)),
       EventGoal(3e5, Reward(shards: 8)),
-      EventGoal(3e6, Reward(stars: 20, cards: 1, cardRarity: Rarity.rare)),
+      EventGoal(3e6, Reward(stars: 10, cards: 1, cardRarity: Rarity.rare)),
       EventGoal(3e7, Reward(shards: 20)),
-      EventGoal(1.5e8, Reward(stars: 40, cards: 1, cardRarity: Rarity.epic)),
+      EventGoal(1.5e8, Reward(stars: 20, cards: 1, cardRarity: Rarity.epic)),
       EventGoal(
         6e8,
-        Reward(stars: 60, shards: 30, cards: 1, cardRarity: Rarity.legendary),
+        Reward(stars: 30, shards: 30, cards: 1, cardRarity: Rarity.legendary),
       ),
       // Three more (1.5), so the last day still has something to reach.
-      EventGoal(1.5e10, Reward(stars: 20)),
+      EventGoal(1.5e10, Reward(stars: 10)),
       EventGoal(5e10, Reward(shards: 20, cards: 1, cardRarity: Rarity.epic)),
-      EventGoal(1e11, Reward(stars: 30, shards: 30)),
+      EventGoal(1e11, Reward(stars: 15, shards: 30)),
     ],
   );
 
@@ -326,19 +407,19 @@ abstract final class GameEvents {
     ],
     goals: [
       EventGoal(1.5e3, Reward(shards: 4)),
-      EventGoal(3e4, Reward(stars: 10, cards: 1)),
+      EventGoal(3e4, Reward(stars: 5, cards: 1)),
       EventGoal(3e5, Reward(shards: 8)),
-      EventGoal(3e6, Reward(stars: 20, cards: 1, cardRarity: Rarity.rare)),
+      EventGoal(3e6, Reward(stars: 10, cards: 1, cardRarity: Rarity.rare)),
       EventGoal(3e7, Reward(shards: 20)),
-      EventGoal(1.5e8, Reward(stars: 40, cards: 1, cardRarity: Rarity.epic)),
+      EventGoal(1.5e8, Reward(stars: 20, cards: 1, cardRarity: Rarity.epic)),
       EventGoal(
         6e8,
-        Reward(stars: 60, shards: 30, cards: 1, cardRarity: Rarity.legendary),
+        Reward(stars: 30, shards: 30, cards: 1, cardRarity: Rarity.legendary),
       ),
       // Three more (1.5), so the last day still has something to reach.
-      EventGoal(1.5e10, Reward(stars: 20)),
+      EventGoal(1.5e10, Reward(stars: 10)),
       EventGoal(5e10, Reward(shards: 20, cards: 1, cardRarity: Rarity.epic)),
-      EventGoal(1e11, Reward(stars: 30, shards: 30)),
+      EventGoal(1e11, Reward(stars: 15, shards: 30)),
     ],
   );
 
@@ -402,6 +483,86 @@ abstract final class GameEvents {
         growth: 1.09,
         color: 0xFFFFD36E,
         icon: 'event_fair_wheel',
+        helperName: 'Luma',
+      ),
+    ],
+    goals: [
+      EventGoal(1.5e3, Reward(shards: 4)),
+      EventGoal(3e4, Reward(stars: 5, cards: 1)),
+      EventGoal(3e5, Reward(shards: 8)),
+      EventGoal(3e6, Reward(stars: 10, cards: 1, cardRarity: Rarity.rare)),
+      EventGoal(3e7, Reward(shards: 20)),
+      EventGoal(1.5e8, Reward(stars: 20, cards: 1, cardRarity: Rarity.epic)),
+      EventGoal(
+        6e8,
+        Reward(stars: 30, shards: 30, cards: 1, cardRarity: Rarity.legendary),
+      ),
+      // Three more (1.5), so the last day still has something to reach.
+      EventGoal(1.5e10, Reward(stars: 10)),
+      EventGoal(5e10, Reward(shards: 20, cards: 1, cardRarity: Rarity.epic)),
+      EventGoal(1e11, Reward(stars: 15, shards: 30)),
+    ],
+  );
+
+  /// The Dream Theater's own festival (1.9).
+  static final EventDef theaterNight = const EventDef(
+    id: 'theater_theme',
+    name: 'Dream Theater Night',
+    currency: 'roses',
+    startMs: 0,
+    endMs: 3 * _day,
+    icon: 'event_theater_mask',
+    verb: 'Win',
+    verbs: 'wins',
+    first: 'Open',
+    color: 0xFFFF9FB0,
+    thanks: 'The curtain is down. Thank you for every rose!',
+    blurb:
+        'For three nights the Dream Theater plays on every corner of the '
+        'town. Raise the curtains and catch the roses for prizes.',
+    looms: [
+      LoomDef(
+        id: 'theater_puppet',
+        name: 'Sock puppets',
+        baseCost: 15,
+        output: 3,
+        cycleSeconds: 2,
+        growth: 1.08,
+        color: 0xFFFFC27A,
+        icon: 'event_theater_puppet',
+        helperName: 'Button',
+      ),
+      LoomDef(
+        id: 'theater_shadow',
+        name: 'Shadow plays',
+        baseCost: 600,
+        output: 110,
+        cycleSeconds: 6,
+        growth: 1.10,
+        color: 0xFFB98AE8,
+        icon: 'event_theater_shadow',
+        helperName: 'Dusk',
+      ),
+      LoomDef(
+        id: 'theater_violin',
+        name: 'Moonlight bands',
+        baseCost: 18000,
+        output: 2800,
+        cycleSeconds: 15,
+        growth: 1.10,
+        color: 0xFF9FD8FF,
+        icon: 'event_theater_violin',
+        helperName: 'Viola',
+      ),
+      LoomDef(
+        id: 'theater_mask',
+        name: 'The grand show',
+        baseCost: 600000,
+        output: 78000,
+        cycleSeconds: 40,
+        growth: 1.09,
+        color: 0xFFFFD36E,
+        icon: 'event_theater_mask',
         helperName: 'Luma',
       ),
     ],
@@ -479,20 +640,20 @@ abstract final class GameEvents {
       ),
     ],
     goals: const [
-      EventGoal(1e3, Reward(stars: 10)),
+      EventGoal(1e3, Reward(stars: 5)),
       EventGoal(2e4, Reward(shards: 5, cards: 1)),
-      EventGoal(2e5, Reward(stars: 20)),
+      EventGoal(2e5, Reward(stars: 10)),
       EventGoal(2e6, Reward(shards: 10, cards: 1, cardRarity: Rarity.rare)),
-      EventGoal(2e7, Reward(stars: 40)),
+      EventGoal(2e7, Reward(stars: 20)),
       EventGoal(1e8, Reward(shards: 25, cards: 1, cardRarity: Rarity.epic)),
       EventGoal(
         4e8,
-        Reward(stars: 60, shards: 30, cards: 1, cardRarity: Rarity.legendary),
+        Reward(stars: 30, shards: 30, cards: 1, cardRarity: Rarity.legendary),
       ),
       // Three more (1.5), so the last day still has something to reach.
-      EventGoal(1e10, Reward(stars: 20)),
+      EventGoal(1e10, Reward(stars: 10)),
       EventGoal(5e10, Reward(shards: 20, cards: 1, cardRarity: Rarity.epic)),
-      EventGoal(1e11, Reward(stars: 30, shards: 30)),
+      EventGoal(1e11, Reward(stars: 15, shards: 30)),
     ],
   );
 
@@ -512,14 +673,25 @@ abstract final class GameEvents {
     }
     final own = RegExp('^${OpeningNight.id}_(\\d{1,15})\$').firstMatch(id);
     if (own != null) return opening(int.parse(own[1]!));
+    final w = RegExp(r'^([a-z]+)_(\d{4}-\d\d-\d\d)$').firstMatch(id);
+    if (w != null) {
+      final ms = _dayMs(w[2]!, earliest: 18);
+      return ms == null || !themes.containsKey(w[1])
+          ? null
+          : _weekend(w[1]!, ms);
+    }
+    // Before 1.9 the four themes took turns; before 1.6 only the lanterns
+    // and the stars did.
     final m = RegExp(r'^(lantern|star|sea|fair)_r(-?\d{1,4})$').firstMatch(id);
     if (m == null) return null;
     final n = int.parse(m[2]!);
     if (n == 0 || !_inRotation(n)) return null;
-    if (edition(n).id == id) return edition(n);
-    // Before 1.6 the lanterns and the stars took turns: a save may still
-    // hold one of those.
-    return id == '${n.isEven ? 'lantern' : 'star'}_r$n' ? _at(m[1]!, n) : null;
+    final theme = n < 0
+        ? 'star'
+        : const ['lantern', 'star', 'sea', 'fair'][n % 4];
+    return m[1] == theme || m[1] == (n.isEven ? 'lantern' : 'star')
+        ? _old(m[1]!, n)
+        : null;
   }
 }
 
@@ -560,10 +732,10 @@ abstract final class OpeningNight {
     goals: [
       ...GameEvents.lanternFestival.goals,
       const EventGoal(2e12, Reward(shards: 25)),
-      const EventGoal(1e13, Reward(stars: 30, cards: 2)),
+      const EventGoal(1e13, Reward(stars: 15, cards: 2)),
       const EventGoal(
         4e13,
-        Reward(stars: 50, shards: 30, cards: 1, cardRarity: Rarity.epic),
+        Reward(stars: 25, shards: 30, cards: 1, cardRarity: Rarity.epic),
       ),
     ],
   );

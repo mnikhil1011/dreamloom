@@ -13,6 +13,7 @@ import '../../game/model/game_state.dart';
 import '../islands/island_parts.dart' show HudPill;
 import '../islands/island_art.dart';
 import '../islands/scene/backdrop.dart';
+import '../widgets/ad_gift_button.dart';
 import '../widgets/common.dart';
 import '../widgets/tiles.dart';
 import '../widgets/content_widgets.dart';
@@ -338,6 +339,22 @@ class _EventScreenState extends ConsumerState<EventScreen> {
             ],
           ),
         ),
+        // Half an hour at once; it says nothing until a helper works there.
+        if (EventRules.canHaste(g, now)) ...[
+          const SizedBox(height: 10),
+          Center(
+            child: AdGiftButton(
+              id: 'event-haste',
+              free: g.removeAds,
+              label: tr('+{0} {1}', [
+                fmt(EventRules.haste(g, now)),
+                e.currency,
+              ]),
+              kind: AdPlacement.festivalHaste,
+              onTap: ref.read(gameProvider.notifier).festivalHaste,
+            ),
+          ),
+        ],
         const SizedBox(height: 12),
         const TileHeading('Event looms'),
         const SizedBox(height: 6),

@@ -1,3 +1,4 @@
+import 'package:dreamloom/config/events.dart';
 import 'package:dreamloom/config/towns.dart';
 import 'package:dreamloom/game/engine/engine.dart';
 import 'package:dreamloom/game/model/game_state.dart';
@@ -108,10 +109,11 @@ void main() {
     await h.settle(tester);
     await h.openEvent(tester);
     await check(tester, 'event');
-    // A lit festival loom is tapped to launch: it says so.
+    // A lit festival loom says what a tap does, in its festival's word.
+    final verb = GameEvents.byId(h.game.event!.id)!.verb;
     h.c.eventBuyLevels(0, 1);
     await h.settle(tester);
-    expect(find.bySemanticsLabel(RegExp('^Launch ')), findsWidgets);
+    expect(find.bySemanticsLabel(RegExp('^$verb ')), findsWidgets);
     await check(tester, 'event, a loom lit');
     handle.dispose();
   });

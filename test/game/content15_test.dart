@@ -20,20 +20,34 @@ void main() {
   group('events come round', () {
     test('three days every two weeks, the themes taking turns', () {
       final first = GameEvents.lanternFestival;
+      final friday = DateTime.utc(2027, 2, 5).millisecondsSinceEpoch;
       for (var n = -1; n < 60; n++) {
         final e = GameEvents.edition(n);
-        expect(e.startMs, first.startMs + n * 14 * day);
+        expect(
+          e.startMs,
+          n < 1 ? first.startMs + n * 14 * day : friday + (n - 1) * 14 * day,
+        );
+        expect(
+          DateTime.fromMillisecondsSinceEpoch(e.startMs, isUtc: true).weekday,
+          DateTime.friday,
+        );
         expect(e.endMs - e.startMs, 3 * day);
         expect(
           e.name,
           n < 0
               ? 'Star Shower'
               : [
-                  'Lantern Festival',
+                  // Before the weekends, the first Lantern Festival.
+                  if (n == 0) 'Lantern Festival',
                   'Star Shower',
+                  'Lantern Festival',
                   'Pearl Regatta',
                   'Caravan Fair',
-                ][n % 4],
+                  'Star Shower',
+                  'Dream Theater Night',
+                  'Pearl Regatta',
+                  'Caravan Fair',
+                ][n == 0 ? 0 : (n - 1) % 8],
         );
         expect(GameEvents.activeAt(e.startMs), same(e));
         expect(GameEvents.activeAt(e.endMs - 1), same(e));
@@ -49,12 +63,12 @@ void main() {
       expect(GameEvents.edition(0).id, 'lantern_2027');
     });
 
-    test('there is always a next event, at most two weeks off', () {
+    test('there is always a next event, at most three weeks off', () {
       for (var d = 0; d < 400; d++) {
         final now = GameEvents.lanternFestival.startMs + d * day;
         final next = GameEvents.nextAfter(now)!;
         expect(next.startMs, greaterThan(now));
-        expect(next.startMs - now, lessThanOrEqualTo(14 * day));
+        expect(next.startMs - now, lessThanOrEqualTo((d < 7 ? 21 : 14) * day));
       }
       // Before the first one, the first one is next.
       expect(GameEvents.nextAfter(0), same(GameEvents.edition(-1)));
@@ -70,6 +84,11 @@ void main() {
         'star_r2',
         'star_r-3',
         'star_r99999',
+        'star_theme_2027-02-05',
+        'moon_2027-02-05',
+        'star_2027-02-30',
+        'star_2026-02-05',
+        'star_2027-2-5',
       ]) {
         expect(GameEvents.byId(id), isNull, reason: id);
       }

@@ -24,7 +24,7 @@ enum NudgeKind {
   building,
   island,
   favour,
-  moon,
+  night,
   chest,
 }
 
@@ -67,10 +67,6 @@ abstract final class Nudges {
   /// Nothing later than this: a player gone longer isn't nagged.
   static const Duration horizon = Duration(days: 7);
 
-  /// In the evening, when the moon can be seen.
-  static const int moonHour = 19;
-  static const int chestHour = 10;
-
   /// [t], or 08:00 after the night it falls in (local time).
   static DateTime outOfNight(DateTime t) {
     if (t.hour >= quietFrom) {
@@ -89,6 +85,54 @@ abstract final class Nudges {
     if (end.difference(morning) >= const Duration(hours: 2)) return morning;
     final day = at.hour < quietTo ? at.day - 1 : at.day;
     return DateTime(at.year, at.month, day, quietFrom - 1);
+  }
+
+  /// A festival the player has goals left in is nearly over.
+  static void _ending(GameState s, DateTime now, List<Nudge> wanted) {
+    final e = EventRules.active(now, s);
+    final p = e == null ? null : EventRules.progressIn(s, e);
+    if (p == null || p.goalsReached >= e!.goals.length) return;
+    final end = DateTime.fromMillisecondsSinceEpoch(e.endMs);
+    final at = leagueAt(end);
+    // One place on the phone for festivals; and whoever plays that late
+    // knows it already.
+    if (wanted.any((n) => n.kind == NudgeKind.event) ||
+        at.isBefore(now.add(soonest)) ||
+        at.isAfter(now.add(horizon))) {
+      return;
+    }
+    wanted.add(
+      Nudge(
+        NudgeKind.event,
+        at,
+        tr('{0} ends soon', [tr(e.name)]),
+        'Your next reward there is waiting.',
+        until: end,
+      ),
+    );
+  }
+
+  /// When a special night is announced: early in its evening.
+  static const int nightHour = 19;
+
+  /// When the day's chest is.
+  static const int chestHour = 10;
+
+  /// The next special night, on the evening it begins.
+  static void _night(GameState s, DateTime now, List<Nudge> wanted) {
+    for (final run in Nights.coming(now, days: horizon.inDays)) {
+      final d = run.start;
+      final at = DateTime(d.year, d.month, d.day, nightHour);
+      // One hidden behind a festival, or on a first day, isn't promised.
+      if (at.isBefore(now.add(soonest)) ||
+          NightRules.running(s, at)?.id != run.id) {
+        continue;
+      }
+      wanted.add(
+        Nudge(NudgeKind.night, at, run.def.name, run.def.line, until: run.end),
+      );
+      return;
+    }
   }
 
   static bool _sameDay(DateTime a, DateTime b) =>
@@ -124,20 +168,8 @@ abstract final class Nudges {
           tr('Three days of {0} and rewards. Come and see!', [e.currency]),
         );
       }
-    }
-    if (st.notifyEvents) {
-      if (_fullMoon(s, now) case (final at, final end)?) {
-        wanted.add(
-          Nudge(
-            NudgeKind.moon,
-            at,
-            'Luma',
-            'The moon is full tonight. Rare dreams are out!',
-            until: end,
-            place: Nudge.town,
-          ),
-        );
-      }
+      _ending(s, now, wanted);
+      _night(s, now, wanted);
     }
     if (st.notifyFriends && leagueEnds != null) {
       final end = leagueEnds.toLocal();
@@ -248,22 +280,6 @@ abstract final class Nudges {
     }
     out.sort((a, b) => a.at.compareTo(b.at));
     return out;
-  }
-
-  /// The evening of the next full moon inside the [horizon], and when its
-  /// night is over; null while a festival has the stage.
-  static (DateTime, DateTime)? _fullMoon(GameState s, DateTime now) {
-    for (final run in Nights.coming(now, days: horizon.inDays + 1)) {
-      if (run.def.id != Nights.fullMoon.id) continue;
-      final d = run.start;
-      final at = DateTime(d.year, d.month, d.day, moonHour);
-      if (at.isBefore(now.add(soonest)) || at.isAfter(now.add(horizon))) {
-        continue;
-      }
-      if (NightRules.running(s, at)?.def.id != Nights.fullMoon.id) continue;
-      return (at, run.end);
-    }
-    return null;
   }
 
   /// The first work to be finished while the player is away.

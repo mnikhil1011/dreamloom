@@ -41,6 +41,34 @@ void main(List<String> args) {
   final span = int.tryParse(args.elementAtOrNull(1) ?? '') ?? 30;
   final targets = {...minutes, ...days};
   final marks = targets.keys.toList();
+  // Written after every round: a run cut short keeps what it found.
+  void write() {
+    final file = File('lib/config/growth.dart');
+    var text = file.readAsStringSync();
+    for (final (name, points) in [
+      ('income', TownLevels.income),
+      ('steps', TownLevels.steps),
+    ]) {
+      final from = text.indexOf('static List<Point> $name = const [');
+      final start = text.indexOf('[', from) + 1;
+      text = text.replaceRange(
+        start,
+        text.indexOf('];', start),
+        [
+          '\n',
+          for (final (l, v) in points)
+            '    (${l.round()}, ${v < 1e5
+                ? v.toStringAsPrecision(3).contains('e')
+                      ? v.round()
+                      : double.parse(v.toStringAsPrecision(3))
+                : v.toStringAsExponential(1)}),\n',
+          '  ',
+        ].join(),
+      );
+    }
+    file.writeAsStringSync(text);
+  }
+
   for (var n = 0; n < rounds; n++) {
     final r = LongSimulator(PlayerProfile.free).run(days: span);
     // Income: half way (on a logarithmic scale) to what was played.
@@ -88,39 +116,18 @@ void main(List<String> args) {
       return 1;
     }
 
-    final steps = [for (final (l, v) in TownLevels.steps) (l, v * scale(l))];
+    // A point belongs to the stretch before it too, or they see-saw.
+    final steps = [
+      for (final (l, v) in TownLevels.steps)
+        (l, l <= 11 ? v * scale(l) : v * math.sqrt(scale(l) * scale(l - 0.5))),
+    ];
     stdout.writeln(
       'round $n: ${[for (final l in marks) 'TL$l ${_at(r, l).toStringAsFixed(l <= 10 ? 1 : 2)}'].join(' ')}'
       ' (income at $top: ${seen[top]?.toStringAsExponential(2)})',
     );
     TownLevels.income = next;
     TownLevels.steps = steps;
-  }
-  if (args.contains('--write')) {
-    final file = File('lib/config/growth.dart');
-    var text = file.readAsStringSync();
-    for (final (name, points) in [
-      ('income', TownLevels.income),
-      ('steps', TownLevels.steps),
-    ]) {
-      final from = text.indexOf('static List<Point> $name = const [');
-      final start = text.indexOf('[', from) + 1;
-      text = text.replaceRange(
-        start,
-        text.indexOf('];', start),
-        [
-          '\n',
-          for (final (l, v) in points)
-            '    (${l.round()}, ${v < 1e5
-                ? v.toStringAsPrecision(3).contains('e')
-                      ? v.round()
-                      : double.parse(v.toStringAsPrecision(3))
-                : v.toStringAsExponential(1)}),\n',
-          '  ',
-        ].join(),
-      );
-    }
-    file.writeAsStringSync(text);
+    if (args.contains('--write')) write();
   }
   String line(Point p, String Function(double) f) =>
       '    (${p.$1.round()}, ${f(p.$2)}),';

@@ -213,7 +213,7 @@ class _SettingsSheetState extends ConsumerState<SettingsSheet> {
                 ),
                 toggle(
                   'set-nudge-events',
-                  'Events and the full moon',
+                  'Events and special nights',
                   st.notifyEvents,
                   (v) => c.setNudges((s) => s.copyWith(notifyEvents: v)),
                 ),

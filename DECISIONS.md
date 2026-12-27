@@ -1015,7 +1015,7 @@ Nikhil's wish: a zero-brain game, always something to do, with missions, places 
 - **Nib** is the nightmare who only wanted to be dreamt about (`tool/blender/nib.py`). Until the Sandman says the name, Nib is only a dark shape. The end asks for a stage: the Nightmare Theater of round 6.
 - **Notifications speak in a character's voice** and name one thing: Luma for a finished building, Mossback, Ondo or Grain for their island, and whoever has a new favour to ask. A tap opens that place, except an island not visited yet. The limits stay: opt-in, two a day, never at night.
 - **Three new switches, off for old saves**: whoever said yes to other kinds has not said yes to these. New players get all of them with "Yes please", on a card that shows what one looks like.
-- **The full moon is told at 19:00 on its day**, with the events' switch, unless a festival has that night. **The chest** has its own switch, comes last in line and is told at 10:00, only to somebody who opened today's.
+- **The daily chest** has its own switch, comes last in line and is told at 10:00, only to somebody who opened today's. Special nights use the events' switch.
 - **Badges**: somebody with a story or a thank-you counts in the Islands badge, and the map says who it is.
 
 ## 1.9 round 7: events
@@ -1025,3 +1025,22 @@ Nikhil's wish: a zero-brain game, always something to do, with missions, places 
 - **Festivals of the year** (`config/nights.dart`, 2027 and 2028 built in): lights, flowers, food and colours, never gods, prayer or religious symbols. Where calendars differ by a day, the festival lasts long enough for both. New dates can come through Remote Config (`event_calendar`, see `store/remote_config.md`) without an update.
 - **Two ads, both asked for**: ten lights at once (twice a day), and the last treat once more. They count towards the 20 a day and 8 a sitting. Every treat is reached without them.
 - **Never on the first day**, nor while the hand is teaching. A festival goes before a moon night on the same date, so there is one thing at a time.
+- **The big festivals are weekends**: Friday to Sunday, every 14 days from 5 February 2027, in the order of `GameEvents.order`. Their id is the theme and its first day, so another calendar from Remote Config never mixes up what a save holds. Ids from before 1.9 keep their old dates.
+- **Dream Theater Night** is the fifth theme: sock puppets, shadow plays, moonlight bands and the grand show, for roses. Like the lanterns it comes once in sixteen weeks.
+- **Half an hour of a festival for an ad**, three times a day, once a helper works there. Every goal is still reached without it.
+- **Notifications**, under the switch for events: a special night at 19:00 on its evening, and "ends soon" for a festival with goals left. Still two a day at most, never at night.
+
+## 1.9 round 6: Grand Works, a full town, the Dream Market
+
+- **Grand Works**: finished buildings merge into eight landmarks. Everything the parts made is kept for good and still flows, the plots are free again, and the next loom on them is 40 times as strong and as dear. So a merge never sets anyone back, and there is no second currency to understand. 5 moonstones, 10 gems, a present every four hours, 300 small levels.
+- **The last landmark is called the Dreamloom**: the islands already have a "Great Loom".
+- **20 late buildings** (Town Level 22 to 58) stand now with the pictures of a relative; `looksLike` in `config/venues.dart` is removed as each gets its own. Landmarks the same: add the id to `TownMap.landmarksPainted`.
+- **Shows, wishes and guests were paying 37 times the town's own income** late in the game, because their level bonus never ended and every new place added its own. The bonus stops at double and more than four places share the crowd (square root). They stay a treat beside the town, not a replacement for it.
+- **Well rested**: hours away after the third save up part of a level (0.05 an hour, at most 0.4), and until it is used the bar fills twice as fast. It helps the player of three short visits most, and an all-day player hardly. Two small arrows on the Town Level badge are all there is to see.
+- **Decorations**: ten for each kind of building, in a fixed order, one a day: something new every morning for two months, also on days without a new level. One button puts up the next one beside its buildings; nothing to choose, place or arrange. +0.5% for the town each.
+- **Pacing now** (simulated): Town Level 15/30/40/50/60 on day 1/6/13/30/69 for the free player, something new on every one of the first 50 days. Six ads a day are 1.4 times as fast, every ad there is 1.45 times, bought gems not at all; three short visits a day 0.66 times. An all-day player with ads needs 44 days. `tool/simulate.dart` fails when any of this slips.
+- **Gems**: festivals pay half of what they did and one endless mission in four brings one: about 110 a day in the first week, 60 after.
+- **Dream Market**: every Wednesday, not every second one: a rhythm people can remember. Paid with dreamlight, no market coins, each stall once. It hides nothing behind money.
+- **No ad came within five seconds?** The reward is given anyway, three times a day. The last ad of a sitting pays its gift too (it used to pay nothing on the offer strips).
+- **One more play for gems** (10, then 20) once the day's ad play is used.
+- **CI measures one phone's download** (70 MB at most), not the bundle with all three processors in it.

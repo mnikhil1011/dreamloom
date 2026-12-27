@@ -38,8 +38,14 @@ class TownDock extends ConsumerWidget {
         (m) =>
             GrowthRules.open(m.game!)
                 .where((b) => GrowthRules.canBuild(m.game!, b))
-                .length,
+                .length +
+            // And today's decoration.
+            (DecorRules.ready(m.game!, c.now) == null ? 0 : 1),
       ),
+    );
+    // Stalls of the Wednesday market that can be paid for.
+    final market = ref.watch(
+      gameProvider.select((m) => MarketRules.ready(m.game!, c.now)),
     );
     final places = [
       ('Town', 'map_town', 0),
@@ -47,7 +53,7 @@ class TownDock extends ConsumerWidget {
       ('Upgrades', 'menu_upgrade', claim.commissions),
       ('Helpers', 'portraits/portrait_wellkeeper_l1', claim.cardsReady),
       ('Build', 'menu_build', builds),
-      ('Shop', 'menu_shop', 0),
+      ('Shop', 'menu_shop', market),
     ];
     return SafeArea(
       top: false,
