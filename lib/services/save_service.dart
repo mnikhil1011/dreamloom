@@ -168,7 +168,11 @@ Map<String, Object?> migrateV3ToV4(Map<String, Object?> json) {
             TownLevels.usualLoom(level, Balance.looms[i].townLevel),
             TownLevels.usualLoom(level, Balance.looms[i].townLevel) + 15,
           ),
-          hasHelper: l.hasHelper || dawns > 0,
+          // A loom ahead of its new Town Level comes with its helper: at
+          // the new prices the player could not hire one for years, and the
+          // loom would stand still with most of the town's income in it.
+          hasHelper:
+              l.hasHelper || dawns > 0 || Balance.looms[i].townLevel > level,
         ),
   ];
   s = s.copyWith(
