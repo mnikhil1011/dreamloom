@@ -738,6 +738,9 @@ class TownScene {
           .firstOrNull
           ?.id;
       tapNow = scene.handOn != null;
+    } else if (kind == GoalKind.dawn) {
+      scene.handOn = place;
+      tapNow = true;
     } else if (kind == GoalKind.shows || kind == GoalKind.treat) {
       tapNow = wants.any(
         (w) =>

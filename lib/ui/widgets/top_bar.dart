@@ -31,7 +31,9 @@ class TopBar extends ConsumerWidget {
     // The game clock, read on every rebuild (every tick), never cached.
     final now = ref.read(gameProvider.notifier).now;
     final boosted = Engine.isBoosted(g, now);
-    final income = Economy.automatedIncome(g, boosted: boosted);
+    // What really comes in: with the Loomworks, the Market and fresh buns,
+    // as the sheet behind it says.
+    final income = Engine.stationRates(g, now, automatedOnly: true).income;
     final claim = Claimables.of(g);
     final learning = Calm.learning(g);
     String fmt(double v) => Economy.format(v, g);

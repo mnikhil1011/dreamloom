@@ -227,10 +227,15 @@ abstract final class VenueRules {
           s.venues.venue(Venues.museum.id).level *
           RareDreams.found(s);
 
-  /// What a place that works by itself adds, in percent.
+  /// What a place that works by itself adds, in percent. The clock tower:
+  /// how much more comes in while away, compared with a town without it.
   static double percent(GameState s, VenueDef d) =>
       (switch (d.kind) {
-            VenueKind.away => away(s),
+            VenueKind.away =>
+              Economy.offlineShare(s) /
+                  Economy.offlineShare(
+                    _with(s, s.venues.withVenue(d.id, const VenueState())),
+                  ),
             VenueKind.tea => tea(s),
             VenueKind.keepsakes => keepsakes(s),
             _ => music(s),
@@ -245,6 +250,26 @@ abstract final class VenueRules {
         ? p.toStringAsFixed(1)
         : '${p.round()}';
   }
+
+  /// The share of the playing income that comes in while away, now and with
+  /// one more level of the clock tower, as shown: "39.6%".
+  static (String, String) awayShares(GameState s) {
+    final v = s.venues.venue(Venues.clock.id);
+    return (
+      shareText(Economy.offlineShare(s)),
+      shareText(
+        Economy.offlineShare(
+          _with(
+            s,
+            s.venues.withVenue(Venues.clock.id, v.copyWith(level: v.level + 1)),
+          ),
+        ),
+      ),
+    );
+  }
+
+  static String shareText(double share) =>
+      '${(share * 100).toStringAsFixed(1)}%';
 
   /// A tap on someone at work: they hurry a little.
   static GameState cheer(GameState s, DateTime now) {
@@ -449,7 +474,12 @@ abstract final class GoalRules {
     return clampValue(
       math.max(
         Goals.least(math.min(i, Goals.chain.length)),
-        math.max(_income(s, now) * Goals.paySeconds, _headStart(s)),
+        // Without the buns: a promise doesn't shrink when they are eaten.
+        math.max(
+          _income(_with(s, s.venues.copyWith(hurryMs: 0)), now) *
+              Goals.paySeconds,
+          _headStart(s),
+        ),
       ),
     ).roundToDouble();
   }
@@ -487,11 +517,17 @@ abstract final class GoalRules {
     final g = current(s);
     if (g == null || g.done) return null;
     final price = cost(s);
+    final need = g.def.kind == GoalKind.unlock
+        ? Unlocks.byId[g.def.id]!.need
+        : null;
     final left = price != null
         ? price - s.dreamlight
-        : g.def.kind == GoalKind.unlock &&
-              Unlocks.byId[g.def.id]!.need == UnlockNeed.earned
+        : need == UnlockNeed.earned
         ? g.need - g.have
+        // Moonstones grow with the root of the light earned: twice as many
+        // take four times the light.
+        : need == UnlockNeed.firstDawn && g.have > 0
+        ? s.totalEarned * (math.pow(g.need / g.have, 2) - 1)
         : null;
     if (left == null) return null;
     if (left <= 0) return 0;
@@ -525,6 +561,8 @@ abstract final class GoalRules {
   /// up, if that hardly delays the mission.
   static String? bestBuy(GameState s, DateTime now) {
     if (s.tutorialStep < GameState.tutorialDone) return null;
+    // The first Dawn is waiting: nothing is worth buying before it.
+    if (current(s)?.def.kind == GoalKind.dawn) return null;
     final want = cost(s);
     if (want != null && s.dreamlight >= want) return place(s);
     if (!Pipeline.postOpen(s)) return null;
@@ -568,7 +606,8 @@ abstract final class GoalRules {
       GoalKind.treat => 'venue_${d.id}',
       GoalKind.machine => 'works',
       GoalKind.lantern => 'lantern',
-      GoalKind.unlock || GoalKind.drops || GoalKind.dawn => null,
+      GoalKind.dawn => 'gate',
+      GoalKind.unlock || GoalKind.drops => null,
     };
   }
 }

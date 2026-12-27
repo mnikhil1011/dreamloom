@@ -89,7 +89,10 @@ class VenueSheet extends ConsumerWidget {
                     VenueKind.music => tr('Upgrade: town makes +{0}% more', [
                       (Venues.musicBonus * 100).round(),
                     ]),
-                    VenueKind.away => 'Upgrade: more while away',
+                    VenueKind.away => tr('Upgrade: {0} → {1}', [
+                      VenueRules.awayShares(g).$1,
+                      VenueRules.awayShares(g).$2,
+                    ]),
                     VenueKind.tea => 'Upgrade: taps earn +10%',
                     VenueKind.guests => 'Upgrade: gifts pay +5%',
                     VenueKind.stars => 'Upgrade: stars bite sooner',
@@ -131,8 +134,8 @@ class _Gives extends ConsumerWidget {
         Venues.hurry,
         formatDuration(Duration(seconds: VenueRules.hurrySeconds(level))),
       ]),
-      VenueKind.away => tr('{0}% of your earnings while away', [
-        (Economy.offlineShare(g) * 100).round(),
+      VenueKind.away => tr('{0} of your earnings while away', [
+        VenueRules.awayShares(g).$1,
       ]),
       VenueKind.guests => tr('+{0} from each guest', [
         Economy.format(

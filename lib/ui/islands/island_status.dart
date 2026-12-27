@@ -1,7 +1,6 @@
 import '../../config/islands.dart';
 import '../../core/i18n.dart';
 import '../../core/number_format.dart';
-import '../../game/engine/economy.dart';
 import '../../game/engine/engine.dart';
 import '../../game/engine/islands.dart';
 import '../../game/engine/sleepsea.dart';
@@ -30,10 +29,7 @@ class PlaceStatus {
           ready: claims,
         );
       }
-      final income = Economy.automatedIncome(
-        g,
-        boosted: Engine.isBoosted(g, now),
-      );
+      final income = Engine.stationRates(g, now, automatedOnly: true).income;
       return PlaceStatus(tr('Making {0} a second', [formatNumber(income)]));
     }
     final def = Islands.of(id);
