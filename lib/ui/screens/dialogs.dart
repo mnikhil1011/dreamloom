@@ -42,12 +42,19 @@ Future<void> confirmDawn(
             style: baloo(15),
           ),
           const SizedBox(height: 10),
-          const _KeepReset(
-            key: Key('dawn-keeps'),
+          _KeepReset(
+            key: const Key('dawn-keeps'),
             title: 'You keep',
             mark: Icons.check_circle_rounded,
-            color: Color(0xFF39D3A6),
+            color: const Color(0xFF39D3A6),
             items: [
+              // First: the biggest things in town, right before their eyes.
+              if (g.venues.venues.values.any((v) => v.level > 0))
+                (
+                  null,
+                  Icons.festival_rounded,
+                  'The theater and other places like it',
+                ),
               ('cur_moonstone', null, 'Moonstones and shards'),
               ('cur_star', null, 'Stars and purchases'),
               (null, Icons.style_rounded, 'Cards and companions'),
