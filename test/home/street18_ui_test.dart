@@ -88,4 +88,34 @@ void main() {
       await h.settle(tester);
     }
   });
+
+  testWidgets('an upgrade promises more pay only while it brings some', (
+    tester,
+  ) async {
+    for (final level in [Venues.levelBonusMost, Venues.levelBonusMost + 1]) {
+      await tester.pumpWidget(const SizedBox());
+      final g = _street(level: level);
+      final h = AppHarness(save: g);
+      await h.pump(tester);
+      await h.settle(tester);
+      for (final d in Venues.all.where(
+        (d) => const {
+          VenueKind.show,
+          VenueKind.wish,
+          VenueKind.guests,
+        }.contains(VenueRules.face(g, d).kind),
+      )) {
+        h.world.tapVenue(d, sheet: true);
+        await h.settle(tester);
+        expect(find.byKey(const Key('venue-buy')), findsOneWidget);
+        expect(
+          find.textContaining('+5%'),
+          level <= Venues.levelBonusMost ? findsOneWidget : findsNothing,
+          reason: '${d.id} at $level',
+        );
+        await tester.binding.handlePopRoute();
+        await h.settle(tester);
+      }
+    }
+  });
 }
