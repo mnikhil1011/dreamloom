@@ -66,13 +66,14 @@ abstract final class TownMap {
 
   /// The eight loom workshops around the Moon Well, in loom order: the
   /// first four share the opening view with the well and the Post (1.8).
+  /// The sixth stands clear of the Dream Theater, which hid it whole.
   static final List<WorldPoint> loomPlots = [
     hex(-1, -1),
     const WorldPoint(1.15, -2.55),
     hex(-1, 2),
     hex(2, 0),
     hex(-2, 1),
-    hex(1, 1),
+    const WorldPoint(-5.6, 1.3),
     hex(-2, 2),
     hex(3, -2),
   ];
