@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -8,6 +10,7 @@ import '../../core/number_format.dart';
 import '../../game/engine/economy.dart';
 import '../../game/engine/engine.dart';
 import '../islands/island_art.dart';
+import '../screens/collections_sheet.dart';
 import '../widgets/common.dart';
 import '../widgets/tiles.dart';
 import '../widgets/txt.dart';
@@ -56,6 +59,19 @@ class VenueSheet extends ConsumerWidget {
             const SizedBox(height: 12),
             _Gives(venue: venue),
             if (!venue.kind.steady) _NextIn(venue: venue),
+            if (venue.kind == VenueKind.keepsakes) ...[
+              const SizedBox(height: 10),
+              PopButton(
+                outline: true,
+                maxWidth: 260,
+                key: const Key('venue-look'),
+                onPressed: () => showGameSheet<void>(
+                  context,
+                  (_) => const CollectionsSheet(),
+                ),
+                child: const Txt('See your rare dreams'),
+              ),
+            ],
           ],
           const SizedBox(height: 14),
           BuyButton(
@@ -72,6 +88,11 @@ class VenueSheet extends ConsumerWidget {
                       VenueRules.awayShares(g).$1,
                       VenueRules.awayShares(g).$2,
                     ]),
+                    VenueKind.tea => 'Upgrade: taps earn +10%',
+                    VenueKind.guests => 'Upgrade: gifts pay +5%',
+                    VenueKind.stars => 'Upgrade: stars bite sooner',
+                    VenueKind.shards => 'Upgrade: he stitches faster',
+                    VenueKind.keepsakes => 'Upgrade: rare dreams help more',
                   }
                 : 'Build',
             cost: VenueRules.cost(g, venue),
@@ -111,7 +132,19 @@ class _Gives extends ConsumerWidget {
       VenueKind.away => tr('{0} of your earnings while away', [
         VenueRules.awayShares(g).$1,
       ]),
-      _ => '+${VenueRules.percent(g, venue)}%',
+      VenueKind.guests => tr('+{0} from each guest', [
+        Economy.format(
+          VenueRules.wishPay(g, venue, now) /
+              math.max(1, VenueRules.guests(g, venue, now)),
+          g,
+        ),
+      ]),
+      VenueKind.stars => '+1',
+      VenueKind.shards => '+1',
+      VenueKind.tea => tr('Taps on helpers: +{0}%', [
+        VenueRules.percentText(g, venue),
+      ]),
+      _ => '+${VenueRules.percentText(g, venue)}%',
     };
     return Row(
       key: const Key('venue-gives'),
@@ -119,8 +152,14 @@ class _Gives extends ConsumerWidget {
       children: [
         IslandPic('props/${venue.icon}', height: 46),
         const SizedBox(width: 10),
-        if (venue.kind == VenueKind.wish) ...[
-          const GameIcon('cur_dreamlight', size: 22),
+        if (switch (venue.kind) {
+              VenueKind.wish || VenueKind.guests => 'cur_dreamlight',
+              VenueKind.stars => 'cur_star',
+              VenueKind.shards => 'cur_shard',
+              _ => null,
+            }
+            case final icon?) ...[
+          GameIcon(icon, size: 22),
           const SizedBox(width: 4),
         ],
         Flexible(

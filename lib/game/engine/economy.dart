@@ -15,6 +15,7 @@ import 'stargarden.dart';
 import 'pipeline.dart';
 import 'town_rules.dart';
 import 'social.dart';
+import 'diary.dart';
 import 'venues.dart';
 
 /// Pure formulas from SPEC.md "Formulas". No state changes happen here.
@@ -120,7 +121,11 @@ abstract final class Economy {
     m *= Perks.value(s, PerkEffect.incomeMult);
     m *= Perks.value(s, PerkEffect.townIncomeMult, param: s.town);
     m *= SeaRules.townBonus(s) * GardenRules.townBonus(s);
-    m *= DunesRules.townBonus(s) * VenueRules.music(s);
+    m *=
+        DunesRules.townBonus(s) *
+        VenueRules.music(s) *
+        VenueRules.keepsakes(s) *
+        DiaryRules.bonus(s);
     if (boosted) m *= Balance.boostMultiplier;
     return m * Tuning.income.value;
   }

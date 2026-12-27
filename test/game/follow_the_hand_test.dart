@@ -56,11 +56,23 @@ List<(int, String)> followTheHand({int minutes = 30}) {
     }
     final price = GoalRules.cost(s);
     if (price != null && s.dreamlight >= price) {
+      // A building's card has one button: what it buys is what they get.
+      GameState button(StationId id, {int loom = 0}) {
+        final step = StepUps.next(s, id, now, loom: loom)!;
+        return step.cost > s.dreamlight
+            ? s
+            : step.next.copyWith(dreamlight: s.dreamlight - step.cost);
+      }
+
       s = switch (d.kind) {
+        GoalKind.loom when s.looms[d.index].owned => button(
+          StationId.looms,
+          loom: d.index,
+        ),
         GoalKind.loom => Engine.buyLevels(s, d.index, BuyMode.x1, now),
         GoalKind.helper => Engine.hireHelper(s, d.index, now),
         GoalKind.keeper => Engine.hireKeeper(s, d.station!, now),
-        GoalKind.station => Engine.buyStationLevel(s, d.station!, now),
+        GoalKind.station => button(d.station!),
         GoalKind.machine => Engine.buyMachine(
           s,
           StationRules.nextMachine(s)!,
@@ -147,5 +159,36 @@ void main() {
     expect(GoalRules.bestBuy(near, now), isNull);
     // There: the mission.
     expect(GoalRules.bestBuy(g.copyWith(dreamlight: want), now), 'loom_1');
+  });
+
+  test('the one button of a building moves the mission about it', () {
+    final now = DateTime(2026, 1, 5, 20);
+    final g = Engine.skipTutorial(
+      GameState.initial(now.millisecondsSinceEpoch),
+      now,
+    );
+    for (final (i, d) in Goals.chain.indexed) {
+      if (d.kind != GoalKind.loom && d.kind != GoalKind.station) continue;
+      if (d.kind == GoalKind.loom && d.amount <= 1) continue;
+      final station = d.station ?? StationId.looms;
+      for (final level in [1, d.amount.toInt() - 1]) {
+        final looms = d.kind == GoalKind.loom;
+        final s = g.copyWith(
+          dreamlight: 1e15,
+          unlocked: {for (final u in Unlocks.schedule) u.id},
+          venues: g.venues.copyWith(goal: i),
+          looms: [
+            for (final l in g.looms) l.copyWith(level: level, hasHelper: true),
+          ],
+          stations: {
+            ...g.stations,
+            if (!looms)
+              station: g.station(station).copyWith(level: level, keeper: true),
+          },
+        );
+        final step = StepUps.next(s, station, now, loom: looms ? d.index : 0);
+        expect(step?.kind, StepKind.level, reason: '${d.text} from $level');
+      }
+    }
   });
 }

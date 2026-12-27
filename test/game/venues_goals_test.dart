@@ -73,9 +73,14 @@ void main() {
     });
 
     test('past the story a new plot is the next mission, one at a time', () {
-      var g = fresh(light: 1e11).copyWith(dawnCount: 1);
+      var g = fresh(light: 1e17).copyWith(dawnCount: 1);
       g = g.copyWith(venues: g.venues.copyWith(goal: Goals.chain.length));
       for (final d in Venues.all) {
+        if (g.dawnCount < d.dawns) {
+          expect(VenueRules.seen(g, d), isFalse, reason: d.id);
+          expect(GoalRules.current(g)!.gift, isTrue, reason: d.id);
+          g = g.copyWith(dawnCount: d.dawns);
+        }
         final v = GoalRules.current(g)!;
         expect((v.def.kind, v.def.id), (GoalKind.venue, d.id));
         expect(v.gift, isFalse);
@@ -134,7 +139,7 @@ void main() {
 
     test('a place opens at the end of its chapter, right before the mission '
         'to build it', () {
-      for (final d in Venues.all) {
+      for (final d in Venues.all.where((d) => d.dawns == 0)) {
         final n = VenueRules.opens(d);
         expect(n, greaterThanOrEqualTo(0), reason: d.id);
         final build = Goals.chain.indexWhere(

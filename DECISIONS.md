@@ -949,3 +949,8 @@ Nikhil's wish: a zero-brain game, always something to do, with missions, places 
 - **Weekly goals fit one Dawn-a-few-days players:** 2 Dawns (was 3) and 10 hires (was 15).
 - **Nothing speaks of the slowest step any more.** The lesson, the orange tag and the "Fix it" banners are gone. The best-buy arrow and the missions still use it behind the scenes; the arrow is the only thing to follow.
 - **Lilac dusk.** Menus were navy on navy. Now warm violet panels with a gold rim, cream words, honey only for what can be tapped, and every card in the colour of what it holds (`cardColors` keeps cream words readable on all of them). The Night Pass opens with a night-sky banner and has a blue row and a rose row, each matching its price card.
+
+## 1.8 round C: depth without thinking
+
+- **Dream Street has twelve places.** Seven more, one every few Dawns (`VenueDef.dawns`), so there is always a next building in sight: the Keepers' Tea House (taps on helpers earn more, up to twice), the Nightmare Menagerie (giggles are light, every 20 minutes), the Sleepy Inn (a guest an hour leaves a gift, eight at most, also while away), the Star-fishing Pier (a star at a time), the Dream Mender (a shard at a time), the Keepsake Museum (every rare dream found helps the town) and the Nightmare Fairground (three rides). Each has at most one thing to do, and one tap does it.
+- **The Dream Diary.** Each new day the player comes back, one of the 24 helpers tells what they dreamed: a name, a trait, one line, and +1% for the whole town, for good. A missed day loses nothing.

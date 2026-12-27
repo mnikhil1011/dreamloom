@@ -31,6 +31,7 @@ import '../world/world_view.dart';
 import '../../config/minigames.dart';
 import '../companions/active_companion_overlay.dart';
 import '../guide/luma_bubble.dart';
+import '../islands/island_art.dart';
 import 'ask_luma.dart';
 import 'calm.dart';
 import 'home_controller.dart';
@@ -139,16 +140,34 @@ class WorldHomeState extends ConsumerState<WorldHome>
 
   /// Said once a visit: the next thing is a while away, so it is a good
   /// moment to put the phone down (1.8). Never a nudge to come back.
+  /// Not while the hand still has something to buy, and only if the wait
+  /// stays long: what the hand buys can halve it within a minute.
   bool _saidRest = false;
-  DateTime? _here;
+  DateTime? _stay;
+  DateTime? _longSince;
+
+  static const _staysLong = Duration(seconds: 90);
 
   void _restWell(GameState g) {
-    if (_saidRest || _banner != null || !Calm.numbers(g)) return;
     final c = ref.read(gameProvider.notifier);
-    _here ??= c.now;
-    if (c.now.difference(_here!) < const Duration(minutes: 3)) return;
+    if (c.stayStart != _stay) {
+      _stay = c.stayStart;
+      _saidRest = false;
+      _longSince = null;
+    }
+    final here = _stay;
+    if (here == null || _saidRest || _banner != null || !Calm.numbers(g)) {
+      return;
+    }
     final wait = GoalRules.waitSeconds(g, c.now);
-    if (wait == null || wait < GoalRules.restSeconds) return;
+    if (wait == null || wait < GoalRules.restSeconds) {
+      _longSince = null;
+      return;
+    }
+    final long = _longSince ??= c.now;
+    if (c.now.difference(long) < _staysLong) return;
+    if (c.now.difference(here) < const Duration(minutes: 3)) return;
+    if (GoalRules.bestBuy(g, c.now) != null) return;
     if (ref.read(gameProvider).welcomeBack != null) return;
     _saidRest = true;
     _banner = (
@@ -192,6 +211,7 @@ class WorldHomeState extends ConsumerState<WorldHome>
       final g = ref.read(gameProvider).game;
       if (g != null) town.sync(g, ref.read(gameProvider.notifier).now);
       sharedBank = bank;
+      IslandPic.shapes = bank.manifest;
       setState(() => _bank = bank);
     } catch (e) {
       debugPrint('Sprite bank failed to load: $e');
@@ -700,19 +720,27 @@ class WorldHomeState extends ConsumerState<WorldHome>
     final top = WorldPoint(at.x, at.z, 2.2);
     if (v.level > 0 && !sheet) {
       final chest =
-          d.kind == VenueKind.wish && Engine.chestStatus(g, c.now).available;
+          d.id == Venues.fountain.id && Engine.chestStatus(g, c.now).available;
       if (VenueRules.ready(g, d, c.now) && c.collectShow(d)) {
         final after = ref.read(gameProvider).game!;
+        final light = Economy.format(after.dreamlight - g.dreamlight, after);
         pop(
-          d.kind == VenueKind.wish
-              ? tr('Wish granted! +{0} dreamlight', [
-                  Economy.format(after.dreamlight - g.dreamlight, after),
-                ])
-              : tr('Fresh buns! Everyone hurries', const []),
+          switch (d.kind) {
+            VenueKind.treat => 'Fresh buns! Everyone hurries',
+            VenueKind.stars => 'A star on the hook! +1 star',
+            VenueKind.shards => 'Good as new! +1 shard',
+            VenueKind.guests => tr('Gifts from your guests! +{0} dreamlight', [
+              light,
+            ]),
+            _ =>
+              d.id == Venues.menagerie.id
+                  ? tr('Hee hee! +{0} dreamlight', [light])
+                  : tr('Wish granted! +{0} dreamlight', [light]),
+          },
           top,
           color: Palette.moonGold,
           big: true,
-          toCounter: d.kind == VenueKind.wish,
+          toCounter: after.dreamlight > g.dreamlight,
         );
         _view?.sparks(
           at,
@@ -739,7 +767,7 @@ class WorldHomeState extends ConsumerState<WorldHome>
         unawaited(ChestDialog.open(context, c.now));
         return;
       }
-      if (d.kind == VenueKind.music) {
+      if (d.kind == VenueKind.music || d.kind == VenueKind.tea) {
         // They dance to it.
         for (final m in town.scene.crew) {
           m.cheer();

@@ -26,6 +26,7 @@ import '../home/luma_guide.dart';
 import '../home/station_cards.dart';
 import '../home/world_home.dart';
 import 'dialogs.dart';
+import 'diary_sheet.dart';
 import 'tabs.dart';
 import '../widgets/town_dock.dart';
 import '../../ui/widgets/txt.dart';
@@ -84,6 +85,8 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
     if (m.welcomeBack != null) return;
     if (m.showChest) {
       dialog = ChestDialog(now: now);
+    } else if (m.diaryPage >= 0) {
+      dialog = DiaryPageDialog(page: m.diaryPage);
     } else if (m.askNudges) {
       dialog = const NudgeDialog();
     }
@@ -104,6 +107,8 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
             switch (shown) {
               case ChestDialog():
                 c.dismissChest();
+              case DiaryPageDialog():
+                c.closeDiary();
               default:
                 unawaited(c.answerNudges(yes: false));
             }
@@ -111,6 +116,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
           child: _AutoClose(
             stillWanted: (m) => switch (shown) {
               ChestDialog() => m.showChest,
+              DiaryPageDialog() => m.diaryPage >= 0,
               _ => m.askNudges,
             },
             child: shown,
@@ -134,6 +140,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
           m.welcomeBack == null &&
           !m.showChest &&
           !m.askNudges &&
+          m.diaryPage < 0 &&
           home.selected == null &&
           (m.game == null || OfferRules.showing(m.game!, null, c.now) == null),
     );

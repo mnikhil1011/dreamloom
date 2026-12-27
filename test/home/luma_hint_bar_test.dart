@@ -3,6 +3,7 @@ import 'package:dreamloom/game/model/game_state.dart';
 import 'package:dreamloom/ui/home/home_controller.dart';
 import 'package:dreamloom/ui/home/station_cards.dart';
 import 'package:dreamloom/ui/home/world_home.dart';
+import 'package:dreamloom/ui/widgets/common.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -57,5 +58,31 @@ void main() {
     home.select(null);
     await h.settle(tester);
     expect(find.byKey(const Key('luma-wait')), findsOneWidget);
+  });
+
+  testWidgets('the bar never jumps back once helpers are there', (
+    tester,
+  ) async {
+    final h = await waiting(tester);
+    double bar() => tester
+        .widget<SoftBar>(
+          find.descendant(
+            of: find.byKey(const Key('luma-wait')),
+            matching: find.byType(SoftBar),
+          ),
+        )
+        .value;
+    // 69 of 70 earned, but most of it went into upgrades.
+    h.c.debugSetGame(h.game.copyWith(totalEarned: 69));
+    await h.settle(tester);
+    final before = bar();
+    h.c.debugSetGame(
+      h.game.copyWith(
+        dreamlight: h.game.dreamlight,
+        unlocked: {...h.game.unlocked, 'loom_helper'},
+      ),
+    );
+    await h.settle(tester);
+    expect(bar(), greaterThanOrEqualTo(before - 0.02));
   });
 }

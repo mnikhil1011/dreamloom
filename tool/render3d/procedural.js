@@ -295,6 +295,7 @@ import { SEA } from './sea.js';
 import { GOODS } from './goods.js';
 import { VENUES } from './venues.js';
 import { STREET } from './street.js';
+import { STREET2 } from './street2.js';
 import { GARDEN } from './garden.js';
 import { DUNES } from './dunes.js';
 import { MENU } from './menu.js';
@@ -327,6 +328,7 @@ export function buildProc(name, opt, T) {
   if (GOODS[name]) return GOODS[name](opt);
   if (VENUES[name]) return VENUES[name](opt);
   if (STREET[name]) return STREET[name](opt);
+  if (STREET2[name]) return STREET2[name](opt);
   if (SEA[name]) return SEA[name](opt);
   if (GARDEN[name]) return GARDEN[name](opt);
   if (DUNES[name]) return DUNES[name](opt);

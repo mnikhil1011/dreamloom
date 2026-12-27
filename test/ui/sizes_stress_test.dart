@@ -166,8 +166,20 @@ void main() {
         expect(find.byKey(const Key('welcome-back')), findsOneWidget);
         expect(tester.takeException(), isNull, reason: 'welcome back');
         expect(find.byKey(const Key('collect-x2')).hitTestable(), findsOne);
+        // On a new day someone tells their dream first (1.8).
+        var dreams = 0;
+        Future<void> told() async {
+          expect(tester.takeException(), isNull, reason: 'diary');
+          final sweet = find.byKey(const Key('diary-close'));
+          if (sweet.evaluate().isEmpty) return;
+          dreams++;
+          await tester.tap(sweet);
+          await h.settle(tester);
+        }
+
         await tester.tap(find.byKey(const Key('collect')));
         await h.settle(tester);
+        await told();
         h.clock.advance(const Duration(days: 1));
         h.c.onResume();
         await h.settle(tester);
@@ -175,6 +187,8 @@ void main() {
           await tester.tap(find.byKey(const Key('collect')));
           await h.settle(tester);
         }
+        await told();
+        expect(dreams, greaterThan(0));
         expect(find.byKey(const Key('chest')), findsOneWidget);
         expect(tester.takeException(), isNull, reason: 'chest');
         expect(find.byKey(const Key('claim-chest')).hitTestable(), findsOne);

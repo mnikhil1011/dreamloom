@@ -73,6 +73,8 @@ class VenuesState {
     this.drops = 0,
     this.dropMs = const [],
     this.golden = -1,
+    this.diary = 0,
+    this.diaryDay = 0,
     this.venues = const {},
   });
 
@@ -101,6 +103,10 @@ class VenuesState {
   /// The place whose next drop is golden; -1 = none.
   final int golden;
 
+  /// Pages of the Dream Diary, and the day the last was written.
+  final int diary;
+  final int diaryDay;
+
   /// By venue id; missing = not built.
   final Map<String, VenueState> venues;
 
@@ -119,6 +125,8 @@ class VenuesState {
     int? drops,
     List<int>? dropMs,
     int? golden,
+    int? diary,
+    int? diaryDay,
     Map<String, VenueState>? venues,
   }) => VenuesState(
     goal: goal ?? this.goal,
@@ -130,6 +138,8 @@ class VenuesState {
     drops: drops ?? this.drops,
     dropMs: dropMs ?? this.dropMs,
     golden: golden ?? this.golden,
+    diary: diary ?? this.diary,
+    diaryDay: diaryDay ?? this.diaryDay,
     venues: venues ?? this.venues,
   );
 
@@ -143,6 +153,8 @@ class VenuesState {
     'drops': drops,
     'dropMs': dropMs,
     'golden': golden,
+    'diary': diary,
+    'diaryDay': diaryDay,
     'venues': {for (final e in venues.entries) e.key: e.value.toJson()},
   };
 
@@ -166,6 +178,8 @@ class VenuesState {
           for (final v in l.take(64)) readCount(v),
       ]),
       golden: readIntIn(json['golden'] ?? -1, -1, 63),
+      diary: readIntIn(json['diary'], 0, 1000),
+      diaryDay: readCount(json['diaryDay']),
       venues: Map.unmodifiable({
         if (raw is Map)
           for (final e in raw.entries)

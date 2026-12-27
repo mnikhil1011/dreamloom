@@ -66,13 +66,14 @@ abstract final class TownMap {
 
   /// The eight loom workshops around the Moon Well, in loom order: the
   /// first four share the opening view with the well and the Post (1.8).
+  /// The sixth stands clear of the Dream Theater, which hid it whole.
   static final List<WorldPoint> loomPlots = [
     hex(-1, -1),
     const WorldPoint(1.15, -2.55),
     hex(-1, 2),
     hex(2, 0),
     hex(-2, 1),
-    hex(1, 1),
+    const WorldPoint(-5.6, 1.3),
     hex(-2, 2),
     hex(3, -2),
   ];
@@ -127,6 +128,14 @@ abstract final class TownMap {
     'bakery': uv(-2.7, 13),
     'bandstand': uv(2.7, 14.6),
     'clock': uv(-6.6, 13.4),
+    // Round C: down the street, and the pier by the water.
+    'teahouse': uv(8.8, 13.6),
+    'menagerie': uv(-2.8, 19.2),
+    'inn': uv(6.4, 19.8),
+    'pier': uv(-8.4, 6.6),
+    'mender': uv(2.0, 20.8),
+    'museum': uv(-7.6, 19.4),
+    'fairground': uv(11.2, 18.6),
   };
 
   /// A venue's art: its look for its level, with what is on (null = shut).
@@ -636,7 +645,7 @@ class TownScene {
     final ready =
         VenueRules.ready(g, d, now) ||
         built &&
-            d.kind == VenueKind.wish &&
+            d.id == Venues.fountain.id &&
             Engine.chestStatus(g, now).available;
     final busy = built && !ready && !steady;
     final total = math.max(1, v.endMs - v.startMs);
@@ -662,10 +671,14 @@ class TownScene {
           ..color = switch (d.kind) {
             VenueKind.wish => const Color(0xFF7AD0FF),
             VenueKind.treat => const Color(0xFFFFB45A),
+            VenueKind.shards => const Color(0xFF9AE8FF),
+            VenueKind.guests => const Color(0xFFFF9AC8),
             _ => const Color(0xFFFFE070),
           }
           ..makes = built && (ready || steady) ? d.icon : null
-          ..rate = steady && built ? '+${VenueRules.percent(g, d)}%' : null
+          ..rate = steady && built && VenueRules.percent(g, d) > 0
+              ? '+${VenueRules.percentText(g, d)}%'
+              : null
           ..ready = ready ? ReadyKind.ready : ReadyKind.none
           ..offer(VenueRules.canBuild(g, d)),
       ),
@@ -744,7 +757,25 @@ class TownScene {
         fx.point = kind != GoalKind.cheer;
       }
     }
+    if (best == null && !tapNow) _whileWaiting(g, now, wants);
   }
+
+  /// Nothing to buy, and the mission is a while away: the hand shows what
+  /// there is to do meanwhile: a show to put on, a wish, buns or a star.
+  void _whileWaiting(GameState g, DateTime now, List<_Want> wants) {
+    if ((GoalRules.waitSeconds(g, now) ?? 0) < waitWorthFilling) return;
+    if (wants.any((w) => w.fx?.point ?? false)) return;
+    for (final d in Venues.all) {
+      final fx = wants.where((w) => w.id == 'venue_${d.id}').firstOrNull?.fx;
+      if (fx == null || fx.ready == ReadyKind.none) continue;
+      fx.point = true;
+      return;
+    }
+    scene.handOn = wants.where((w) => w.id.startsWith('drop_')).firstOrNull?.id;
+  }
+
+  /// Shorter waits than this (in seconds) stay quiet: the hand would hop.
+  static const double waitWorthFilling = 20;
 
   /// The workers a hand may point at; the first one there gets it.
   Set<String> _pointAt = const {};

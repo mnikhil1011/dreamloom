@@ -1,5 +1,6 @@
 import 'dart:math' as math;
 
+import '../../config/goals.dart';
 import '../../config/stations.dart';
 import '../model/game_state.dart';
 import 'economy.dart';
@@ -50,8 +51,18 @@ abstract final class StepUps {
     };
   }
 
+  /// Whether the mission wants more levels of [id] (loom [loom]).
+  static bool _missionLevels(GameState s, StationId id, int loom) {
+    final goal = GoalRules.current(s);
+    if (goal == null || goal.done) return false;
+    return id == StationId.looms
+        ? goal.def.kind == GoalKind.loom && goal.def.index == loom
+        : goal.def.kind == GoalKind.station && goal.def.station == id;
+  }
+
   /// The step that adds most for its price; null when all is bought or the
-  /// place isn't built.
+  /// place isn't built. While the mission counts this building's levels the
+  /// next step is a level: the one button always moves the mission.
   static StepUp? next(GameState s, StationId id, DateTime now, {int loom = 0}) {
     final looms = id == StationId.looms;
     if (looms && !s.looms[loom].owned) return null;
@@ -87,6 +98,7 @@ abstract final class StepUps {
         Engine.costFor(s, loom, BuyMode.x1),
         (g) => Engine.buyLevels(g, loom, BuyMode.x1, now),
       );
+      if (_missionLevels(s, id, loom)) return best;
       look(
         StepKind.boost,
         Engine.loomUpgradeCost(s, loom),
@@ -109,6 +121,7 @@ abstract final class StepUps {
       StationRules.levelCost(s, id),
       (g) => StationRules.buyLevel(g, id, now),
     );
+    if (best != null && _missionLevels(s, id, loom)) return best;
     look(
       StepKind.train,
       StationRules.trainCost(s, id),

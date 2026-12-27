@@ -65,6 +65,7 @@ export 'first_days.dart' show FirstDays;
 export 'stations.dart' show StationRules, WorkerView;
 export 'step_up.dart' show StepKind, StepUp, StepUps;
 export 'town_rules.dart' show TownRules;
+export 'diary.dart' show DiaryRules;
 export 'venues.dart' show VenueRules, GoalRules, GoalView;
 export 'unlocks.dart' show UnlockRules, UnlockProgress, DistrictView;
 
