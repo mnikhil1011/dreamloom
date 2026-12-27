@@ -422,8 +422,32 @@ def run(name, preview=None):
 SCALES = {}
 
 
+def dress(mod):
+    "cream walls, pixel stars on the roofs and a lit fringe under the eaves"
+    lamp0, body0 = mod.lamp, mod.body
+
+    def lamp1(r, h, mat, frame, loc=(0, 0, 0), ribs=8, par=None, pw=2.2, cap=True):
+        o = lamp0(r, h, mat, frame, loc, ribs=ribs, par=par, pw=pw, cap=cap)
+        if cap and par is None and r > .55 and h < r:
+            x, y, z = loc
+            n = max(5, round(r * 6))
+            for k in range(n):
+                a = R(-90 + 360 * (k + .5) / n)
+                pixels('star', r * .15, (x + r * .84 * math.cos(a), y + r * .84 * math.sin(a), z + h * .32),
+                       M(0xFFF0C4, .6, .9, WARM), rot=(-46, 0, math.degrees(a) + 90), depth=.03, gap=.05)
+            for k in range(round(r * 26)):
+                a = TAU * k / round(r * 26)
+                sph(.034, M(0xFFE9BC, .6, 1.6, WARM), (x + r * .93 * math.cos(a), y + r * .93 * math.sin(a), z - h * .36), sc=(1, 1, 1.5))
+        return o
+
+    def body1(r0, r1, h, mat, m, **k):
+        return body0(r0, r1, h, paper(0xFBDDC4, .5, 0xF9B07C) if r0 > .6 else mat, m, **k)
+    mod.lamp, mod.body = lamp1, body1
+
+
 def theirs(mod, skip=()):
     "models written for sprites.py, through this file's light and glow"
+    dress(mod)
     for n, (fn, kw) in mod.SPRITES.items():
         if n in JOBS or n in skip or not getattr(mod, 'OPT', {}).get(n, {}).get('fit'):
             continue
