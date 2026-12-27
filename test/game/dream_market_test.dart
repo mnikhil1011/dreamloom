@@ -67,6 +67,17 @@ void main() {
     }
   });
 
+  test('a stall sells what its sign says', () {
+    // Moon shards grow the Moon Tree; moonstones are something else.
+    for (final d in DreamMarket.all) {
+      final n = RegExp(r'^\d+').firstMatch(d.name)?[0];
+      if (n == null) continue;
+      expect(d.gift.values.fold(0.0, (a, b) => a + b), double.parse(n));
+    }
+    final stall = DreamMarket.all.firstWhere((d) => d.gift['shards'] != null);
+    expect(stall.name, '${stall.gift['shards']!.round()} moon shards');
+  });
+
   test('nothing without the light, or on another day', () {
     final poor = _town().copyWith(dreamlight: 1);
     expect(MarketRules.ready(poor, _wednesday), 0);
