@@ -68,6 +68,7 @@ abstract final class MinigameRules {
     );
     next = next.copyWith(
       plays: st.built ? math.min(max, st.plays + def.extraPlaysPerLevel) : max,
+      held: true,
     );
     return s.copyWith(
       dreamlight: math.max(0, s.dreamlight - cost),
@@ -86,9 +87,10 @@ abstract final class MinigameRules {
     var at = st.rechargeMs;
     if (plays >= max) {
       at = 0;
-    } else if (at == 0) {
-      // Never waited: a game that had no limit before 1.9 starts full.
+    } else if (at == 0 || !st.held) {
+      // Never waited, or it had no limit before 1.9: it starts full.
       plays = max;
+      at = 0;
     } else if (at - ms > step) {
       // The clock moved back: start a fresh wait.
       at = ms + step;
@@ -99,11 +101,11 @@ abstract final class MinigameRules {
       }
       if (plays >= max) at = 0;
     }
-    if (plays == st.plays && at == st.rechargeMs) return s;
+    if (plays == st.plays && at == st.rechargeMs && st.held) return s;
     return s.copyWith(
       minigames: Map.unmodifiable({
         ...s.minigames,
-        def.id: st.copyWith(plays: plays, rechargeMs: at),
+        def.id: st.copyWith(plays: plays, rechargeMs: at, held: true),
       }),
     );
   }
