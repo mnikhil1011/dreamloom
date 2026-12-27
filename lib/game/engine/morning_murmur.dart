@@ -8,13 +8,13 @@ import '../../core/i18n.dart';
 abstract final class MorningMurmur {
   static bool _fits(GameState s, Murmur m, DateTime now) => switch (m.when) {
     MurmurWhen.always => true,
-    MurmurWhen.afterFirstDawn => s.dawnCount >= 1,
+    MurmurWhen.grownTown => s.growth.level >= Murmurs.grownLevel,
     MurmurWhen.hasHelper => s.looms.any((l) => l.hasHelper),
     MurmurWhen.inVillage => s.town == 0,
     MurmurWhen.inHarbour => s.town == 1,
     MurmurWhen.inIsles => s.town == 2,
     MurmurWhen.hasRareDream => s.collection.isNotEmpty,
-    MurmurWhen.manyDawns => s.dawnCount >= Murmurs.manyDawns,
+    MurmurWhen.bigTown => s.growth.level >= Murmurs.bigLevel,
     MurmurWhen.boosted => now.millisecondsSinceEpoch < s.boostEndMs,
   };
 
@@ -47,7 +47,7 @@ abstract final class MorningMurmur {
         .replaceAll('{helper}', tr(helper))
         .replaceAll('{loom}', tr(loom))
         .replaceAll('{town}', tr(s.townDef.name))
-        .replaceAll('{dawns}', '${s.dawnCount}')
+        .replaceAll('{level}', '${s.growth.level}')
         .replaceAll('{moonstones}', '${s.moonstones}')
         .replaceAll('{dreams}', '${s.collection.length}');
   }

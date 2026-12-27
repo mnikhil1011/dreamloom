@@ -32,9 +32,9 @@ abstract final class AchievementRules {
       case AchievementKind.helpers:
         return s.looms.where((l) => l.hasHelper).length.toDouble();
       case AchievementKind.upgradesBought:
-        return s.stats.upgradesBought.toDouble();
-      case AchievementKind.dawns:
-        return s.dawnCount.toDouble();
+        return (s.stats.upgradesBought + s.stats.stationLevels).toDouble();
+      case AchievementKind.townLevel:
+        return s.growth.level.toDouble();
       case AchievementKind.totalEarned:
         return s.totalEarned;
       case AchievementKind.taps:
@@ -205,9 +205,8 @@ abstract final class AchievementRules {
       AchievementKind.allLoomsLevel => tr('Get every loom to level {0}', [n]),
       AchievementKind.helpers =>
         a.target == 1 ? 'Hire a helper' : tr('Have {0} helpers at once', [n]),
-      AchievementKind.upgradesBought => tr('Buy {0} loom upgrades', [n]),
-      AchievementKind.dawns =>
-        a.target == 1 ? 'Reach your first Dawn' : tr('Reach {0} Dawns', [n]),
+      AchievementKind.upgradesBought => tr('Upgrade buildings {0} times', [n]),
+      AchievementKind.townLevel => tr('Reach Town Level {0}', [n]),
       AchievementKind.totalEarned => tr('Earn {0} dreamlight in total', [n]),
       AchievementKind.taps => tr('Spin looms by hand {0} times', [n]),
       AchievementKind.nightmares => tr('Chase off {0} nightmares', [n]),
@@ -223,7 +222,10 @@ abstract final class AchievementRules {
         town,
         n,
       ]),
-      AchievementKind.townNights => tr('Greet {0} Dawns in {1}', [n, town]),
+      AchievementKind.townNights => tr('Open {0} daily chests in {1}', [
+        n,
+        town,
+      ]),
       AchievementKind.moonstones => tr('Own {0} moonstones', [n]),
       AchievementKind.shardsEarned => tr('Earn {0} dream shards', [n]),
       AchievementKind.skillNodes => tr('Grow {0} Moon Tree branches', [n]),

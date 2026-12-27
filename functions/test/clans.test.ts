@@ -28,7 +28,7 @@ for (const backend of backends) {
       s = new Social(store);
       l = new League(store);
       c = new Clans(store);
-      for (const u of ['ann', 'ben', 'cat', 'dan']) await meet(u, 3);
+      for (const u of ['ann', 'ben', 'cat', 'dan']) await meet(u, 10);
     });
     const meet = async (u: string, dawns = 0, now = MON) => {
       await s.hello(u, { dawns }, now);
@@ -48,7 +48,7 @@ for (const backend of backends) {
     const roles = async (id: string) => Object.fromEntries(Object.entries((await doc(id))!.members).map(([u, m]) => [u, m.role]));
 
     it('making one: a clean new name, after the first Dawn, one each', async () => {
-      await meet('new', 0);
+      await meet('new', 7);
       assert.deepEqual(await c.create('new', { name: 'Star Cats' }, MON), { ok: false, reason: 'dawn' });
       const id = await make('ann', { about: '  Cosy   people ', emblem: { shape: 99, color: -1 }, kind: 'what', lang: '??' });
       const v = (await c.view('ann', MON))!;
@@ -76,7 +76,7 @@ for (const backend of backends) {
       assert.equal((await c.view('cat', MON))!.members.length, 3);
       await c.edit('ann', { kind: 'closed' });
       assert.deepEqual(await c.join('dan', id, MON), { ok: false, reason: 'closed' });
-      await c.edit('ann', { kind: 'open', minDawns: 9 });
+      await c.edit('ann', { kind: 'open', minDawns: 15 });
       assert.deepEqual(await c.join('dan', id, MON), { ok: false, reason: 'dawns' });
       await c.edit('ann', { kind: 'open' });
       await store.run(async (tx) => {

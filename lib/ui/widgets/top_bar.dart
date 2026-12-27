@@ -6,6 +6,7 @@ import '../../app/theme.dart';
 import '../../core/number_format.dart';
 import '../../game/engine/economy.dart';
 import '../../game/engine/engine.dart';
+import '../build/builder_look.dart' show TownLevelBadge;
 import '../islands/island_art.dart';
 import '../islands/island_parts.dart' show HudPill;
 import '../screens/journal_sheet.dart';
@@ -37,6 +38,9 @@ class TopBar extends ConsumerWidget {
     final claim = Claimables.of(g);
     final learning = Calm.learning(g);
     String fmt(double v) => Economy.format(v, g);
+    // On narrow phones the gems stand over their number: the dreamlight
+    // keeps room for its own.
+    final narrow = MediaQuery.sizeOf(context).width < 400;
     // The bar is a dense row of numbers and buttons: past 1.5x its text
     // stops growing, and numbers shrink to fit instead of turning into
     // "4...".
@@ -46,6 +50,10 @@ class TopBar extends ConsumerWidget {
         padding: const EdgeInsets.fromLTRB(12, 6, 4, 2),
         child: Row(
           children: [
+            if (!learning) ...[
+              const TownLevelBadge(),
+              const SizedBox(width: 4),
+            ],
             // The currencies explain themselves on a tap (1.4): the whole
             // dreamlight block, and the stars with their number.
             Expanded(
@@ -63,12 +71,15 @@ class TopBar extends ConsumerWidget {
                   child: HudPill(
                     radius: 20,
                     edge: boosted ? Palette.moonGold : const Color(0x4DF4F1FF),
-                    padding: const EdgeInsets.fromLTRB(5, 3, 12, 3),
+                    padding: EdgeInsets.fromLTRB(5, 3, narrow ? 8 : 12, 3),
                     child: Row(
                       children: [
-                        const Counter(
+                        Counter(
                           icon: 'cur_dreamlight',
-                          child: GameIcon('cur_dreamlight', size: 36),
+                          child: GameIcon(
+                            'cur_dreamlight',
+                            size: narrow ? 28 : 36,
+                          ),
                         ),
                         const SizedBox(width: 6),
                         Expanded(
@@ -134,8 +145,11 @@ class TopBar extends ConsumerWidget {
                   child: Center(
                     widthFactor: 1,
                     child: HudPill(
-                      padding: const EdgeInsets.fromLTRB(5, 4, 8, 4),
-                      child: Row(
+                      padding: narrow
+                          ? const EdgeInsets.fromLTRB(5, 2, 5, 1)
+                          : const EdgeInsets.fromLTRB(5, 4, 8, 4),
+                      child: Flex(
+                        direction: narrow ? Axis.vertical : Axis.horizontal,
                         mainAxisSize: MainAxisSize.min,
                         children: [
                           Counter(
@@ -143,23 +157,28 @@ class TopBar extends ConsumerWidget {
                             child: GameIcon(
                               key: ref.watch(starCounterKeyProvider),
                               'cur_star',
-                              size: 26,
+                              size: narrow ? 22 : 26,
                             ),
                           ),
-                          const SizedBox(width: 3),
+                          if (!narrow) const SizedBox(width: 3),
                           // Capped rather than Flexible: a Flexible took half the
                           // spare width on wide screens and left it empty after
                           // Settings.
                           ConstrainedBox(
-                            constraints: const BoxConstraints(maxWidth: 72),
+                            constraints: BoxConstraints(
+                              maxWidth: narrow ? 42 : 72,
+                            ),
                             child: FittedBox(
                               fit: BoxFit.scaleDown,
-                              alignment: Alignment.centerLeft,
                               child: Txt(
                                 formatNumber(g.stars.toDouble()),
                                 key: const Key('stars'),
                                 maxLines: 1,
-                                style: baloo(16, weight: 800),
+                                style: baloo(
+                                  narrow ? 15 : 16,
+                                  weight: 800,
+                                  height: narrow ? 1.1 : null,
+                                ),
                               ),
                             ),
                           ),

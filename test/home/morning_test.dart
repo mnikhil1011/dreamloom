@@ -38,9 +38,10 @@ void main() {
   ) async {
     // Thirteen minutes in: only the dear last loom to go.
     final q = playedFor(const Duration(minutes: 13));
-    final goal = Goals.chain.indexWhere((d) => d.text == 'Build the last loom');
+    final goal = Goals.chain.indexWhere((d) => d.text == 'Build a fifth loom');
     final g = q.copyWith(
       dreamlight: 0,
+      growth: const GrowthState(town: 9),
       venues: q.venues.copyWith(goal: goal),
       seenLessons: {for (final l in Lessons.all) l.id},
     );
@@ -66,10 +67,11 @@ void main() {
     GameState saving(double light) {
       final q = playedFor(const Duration(minutes: 13));
       final goal = Goals.chain.indexWhere(
-        (d) => d.text == 'Build the last loom',
+        (d) => d.text == 'Build a fifth loom',
       );
       return q.copyWith(
         dreamlight: light,
+        growth: const GrowthState(town: 9),
         venues: q.venues.copyWith(goal: goal),
         seenLessons: {for (final l in Lessons.all) l.id},
       );

@@ -5,7 +5,6 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../app/game_controller.dart';
 import '../../config/stations.dart';
-import '../../core/number_format.dart';
 import '../../game/engine/economy.dart';
 import '../../game/engine/engine.dart';
 import '../../game/model/game_state.dart';
@@ -43,9 +42,6 @@ class MissionBar extends ConsumerWidget {
 String nextUnlockText(GameState g, UnlockProgress next) {
   final left = math.max(0.0, next.need - next.have);
   final title = tr(next.def.title).replaceFirst(RegExp(r'^(The|A) '), '');
-  if (next.def.need == UnlockNeed.earned) {
-    return tr('{0}: need {1}', [title, formatNumber(left)]);
-  }
   if (next.def.need == UnlockNeed.woven) {
     // Counted in spins of the first loom (1.4): "Dream Post: 3 more spins".
     final per = Economy.basePerCycle(g, 0);
@@ -56,5 +52,5 @@ String nextUnlockText(GameState g, UnlockProgress next) {
       spins == 1 ? 'spin' : 'spins',
     ]);
   }
-  return tr('{0}: {1}', [title, next.text.toLowerCase()]);
+  return tr('{0}: {1}', [title, next.text]);
 }

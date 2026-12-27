@@ -3,12 +3,12 @@ import 'package:material_ui/material_ui.dart';
 import '../../app/theme.dart';
 import '../../config/dunes.dart';
 import '../../config/islands.dart';
+import '../../config/moon_tree.dart';
 import '../../config/sleepsea.dart';
 import '../../config/stargarden.dart';
 import '../../config/stations.dart';
 
 import '../../game/engine/dunes.dart';
-import '../../game/engine/economy.dart';
 import '../../game/engine/engine.dart';
 import '../../game/engine/islands.dart';
 import '../../game/engine/sleepsea.dart';
@@ -64,7 +64,8 @@ const _pink = Color(0xFFFFA8D2);
 bool Function(GameState) _open(String unlock) =>
     (g) => UnlockRules.isOpen(g, unlock);
 bool _always(GameState g) => true;
-bool _dawned(GameState g) => g.dawnCount > 0;
+bool Function(GameState) _level(int level) =>
+    (g) => g.growth.level >= level;
 
 /// Every system of the game, in the order players meet them.
 final List<HowTo> howThingsWork = [
@@ -90,8 +91,8 @@ final List<HowTo> howThingsWork = [
   const HowTo(
     'upgrades',
     'Upgrades and new looks',
-    'Each upgrade makes a station faster. At levels 10, 25, 50 and 100 the '
-        'building gets a new look and makes twice as much.',
+    'Each upgrade makes a station faster. At levels 10, 25, 50, '
+        '100, 200 and 300 the building gets a new look and makes twice as much.',
     Icons.arrow_circle_up_rounded,
     draw: [
       DrawStep('Lv 1', Icons.cottage_rounded, _violet),
@@ -145,7 +146,7 @@ final List<HowTo> howThingsWork = [
   HowTo(
     'missions',
     'Missions',
-    'New missions every day and every week pay stars, cards and shards. '
+    'New missions every day and every week pay gems, cards and shards. '
         'Finished ones also open the weekly chest.',
     Icons.checklist_rounded,
     known: _open('works'),
@@ -206,7 +207,7 @@ final List<HowTo> howThingsWork = [
     'board',
     'The Request Board',
     'A townsperson wants certain dreams before a time runs out. Deliver them '
-        'for shards, stars and cards.',
+        'for shards, gems and cards.',
     Icons.assignment_rounded,
     known: _open('board'),
   ),
@@ -252,37 +253,50 @@ final List<HowTo> howThingsWork = [
     known: (g) => g.companions.nook.isNotEmpty || g.companions.hatched > 0,
   ),
   HowTo(
-    'dawn',
-    'Dawn',
-    'Dawn starts a new night for moonstones, which make every next night '
-        'faster. Dreamlight and station levels start again; the rest stays.',
-    Icons.wb_twilight_rounded,
+    'town_level',
+    'Town Level',
+    'Everything you buy fills the ring at the top. Each new Town Level opens '
+        'buildings and brings shards and gems. Nothing is ever taken away.',
+    Icons.trending_up_rounded,
     draw: const [
-      DrawStep('A night ends', Icons.nights_stay_rounded, _violet),
       DrawStep(
-        'Moonstones',
-        Icons.brightness_3_rounded,
-        _blue,
-        gameIcon: 'cur_moonstone',
+        'Buy',
+        Icons.auto_awesome_rounded,
+        _gold,
+        gameIcon: 'cur_dreamlight',
       ),
-      DrawStep('Faster nights', Icons.speed_rounded, _gold),
+      DrawStep('Level up', Icons.trending_up_rounded, _violet),
+      DrawStep('New places', Icons.festival_rounded, _green),
     ],
-    known: (g) => _dawned(g) || Economy.canDawn(g),
+    known: _level(2),
   ),
-  const HowTo(
+  HowTo(
+    'builders',
+    'Builders',
+    'Each new building and each new look keeps one builder busy for a while. '
+        'They work while you are away, too.',
+    Icons.construction_rounded,
+    draw: const [
+      DrawStep('Pick a plot', Icons.place_rounded, _blue),
+      DrawStep('They build', Icons.construction_rounded, _gold),
+      DrawStep('It stands!', Icons.festival_rounded, _green),
+    ],
+    known: _level(2),
+  ),
+  HowTo(
     'moon_tree',
     'The Moon Tree',
     'Spend shards on the tree. Every node is a perk you keep for good.',
     Icons.account_tree_rounded,
-    known: _dawned,
+    known: _level(MoonTree.unlockLevel),
   ),
-  const HowTo(
+  HowTo(
     'events',
     'Events',
     'A short event has its own little town. Each goal pays the moment you '
         'reach it.',
     Icons.celebration_rounded,
-    known: _dawned,
+    known: _level(6),
   ),
   const HowTo(
     'islands',
@@ -358,7 +372,7 @@ final List<HowTo> howThingsWork = [
     'inlays',
     'Pearls for the town',
     'Pearls sent home are set into the looms. Each inlay level lifts every '
-        'loom for good, through every Dawn.',
+        'loom for good.',
     Icons.home_rounded,
     draw: const [
       DrawStep(
@@ -586,7 +600,7 @@ String howToOfStation(StationId id) => switch (id) {
   StationId.market => 'market',
   StationId.library => 'research',
   StationId.edge => 'edge',
-  StationId.gate => 'dawn',
+  StationId.gate => 'town_level',
 };
 
 /// Three to five icons with arrows between them; wraps on small phones.

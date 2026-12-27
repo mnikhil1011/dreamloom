@@ -18,21 +18,21 @@ void main() {
     });
 
     test('a tap runs exactly one cycle', () {
-      var s = gameWithOneLoom(1, level: 2); // 3 s cycle, 50 x 2 per cycle
+      var s = gameWithOneLoom(1, level: 2); // 3 s cycle, 9 x 2 per cycle
       s = Engine.tapLoom(s, 1, t0);
       expect(s.looms[1].running, isTrue);
       s = Engine.tick(s, 2.9, t0, rng);
       expect(s.porch, 0);
       s = Engine.tick(s, 0.2, t0, rng);
-      expect(s.porch, 100, reason: 'the dreams wait on the porch');
+      expect(s.porch, 18, reason: 'the dreams wait on the porch');
       expect(s.dreamlight, 0, reason: 'nothing pays until the Post');
       expect(s.looms[1].running, isFalse);
       s = Engine.tick(s, 10, t0, rng);
-      expect(s.porch, 100, reason: 'no second cycle without a tap');
+      expect(s.porch, 18, reason: 'no second cycle without a tap');
       // One hand-sent delivery round takes them to town.
       s = Engine.tapPost(s, t0);
       s = Engine.tick(s, 4.1, t0, rng);
-      expect(s.dreamlight, 100);
+      expect(s.dreamlight, closeTo(18 * grown * home, 1e-9));
       expect(s.porch, 0);
     });
 
@@ -98,20 +98,20 @@ void main() {
 
   group('helper looms', () {
     test('run on their own at the full rate', () {
-      var s = gameWithOneLoom(1, level: 3, helper: true); // 150 per 3 s
+      var s = gameWithOneLoom(1, level: 3, helper: true); // 27 per 3 s
       for (var i = 0; i < 300; i++) {
         s = Engine.tick(s, 0.1, t0, rng);
       }
-      expect(s.dreamlight, closeTo(1500, 1e-6));
+      expect(s.dreamlight, closeTo(270 * grown * home, 1e-6));
     });
 
     test('flow steadily through one long tick', () {
       var s = gameWithOneLoom(0, level: 1, helper: true); // 1 per 1 s
       s = Engine.tick(s, 3.5, t0, rng);
-      expect(s.dreamlight, closeTo(3.5, 1e-9));
+      expect(s.dreamlight, closeTo(3.5 * grown * home, 1e-9));
       expect(s.looms[0].progress, closeTo(0.5, 1e-9));
       s = Engine.tick(s, 0.5, t0, rng);
-      expect(s.dreamlight, closeTo(4, 1e-9));
+      expect(s.dreamlight, closeTo(4 * grown * home, 1e-9));
     });
 
     test('fast looms below the floor earn the exact rate', () {
@@ -120,7 +120,7 @@ void main() {
       for (var i = 0; i < 100; i++) {
         s = Engine.tick(s, 0.1, t0, rng);
       }
-      expect(s.dreamlight, closeTo(rate * 10, rate * 0.3));
+      expect(s.dreamlight, closeTo(rate * 10 * home, rate * 0.3));
     });
 
     test('boost doubles earnings only while active', () {
@@ -136,16 +136,15 @@ void main() {
   });
 
   group('tick bookkeeping', () {
-    test('earnings add to dreamlight, total and run counters', () {
+    test('earnings add to dreamlight, and the total', () {
       var s = gameWithOneLoom(
         0,
         level: 1,
         helper: true,
-      ).copyWith(totalEarned: 100, runEarned: 10);
+      ).copyWith(totalEarned: 100);
       s = Engine.tick(s, 2, t0, rng);
-      expect(s.dreamlight, 2);
-      expect(s.totalEarned, 102);
-      expect(s.runEarned, 12);
+      expect(s.dreamlight, closeTo(2 * grown * home, 1e-9));
+      expect(s.totalEarned, closeTo(100 + 2 * grown * home, 1e-9));
     });
 
     test('updates last-seen time', () {
@@ -164,14 +163,16 @@ void main() {
     test('a huge dt is clamped to the max tick', () {
       final s = gameWithOneLoom(0, level: 1, helper: true);
       final after = Engine.tick(s, 1e9, t0, rng);
-      expect(after.dreamlight, Engine.maxTickSeconds);
+      expect(
+        after.dreamlight,
+        closeTo(Engine.maxTickSeconds * grown * home, 1e-9),
+      );
     });
 
     test('dreamlight never exceeds the cap', () {
       final s = gameWithLooms(
         level: 400,
         helpers: true,
-        upgrades: 3,
       ).copyWith(dreamlight: 1e300, totalEarned: 1e300, moonstones: 1000000);
       final after = Engine.tick(s, 10, t0, rng);
       expect(after.dreamlight, Balance.valueCap);

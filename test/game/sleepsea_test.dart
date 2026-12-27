@@ -176,12 +176,11 @@ void main() {
       }
     });
 
-    test('a Dawn sends a tide and resets nothing down there', () {
+    test('a new Town Level sends a tide and resets nothing down there', () {
       final g = game(
         state(planted: [10, 0, 0, 0, 0, 0], deepglow: 7, reached: 2),
-      ).copyWith(runEarned: 1e15, totalEarned: 1e15, lastDawnMs: 0);
-      expect(Economy.canDawn(g), isTrue);
-      final next = Engine.dawn(g, at(3600));
+      ).copyWith(totalEarned: 1e15);
+      final next = GrowthRules.addLevels(g, 1);
       expect(sea(next).tides, 1);
       expect(sea(next).deepglow, greaterThan(7));
       expect(sea(next).planted, sea(g).planted);
@@ -192,7 +191,7 @@ void main() {
       final g = quietGame();
       expect(identical(SeaRules.tick(g, at(1e6)), g), isTrue);
       expect(SeaRules.townBonus(g), 1);
-      expect(identical(SeaRules.dawnTide(g, 1e5, at(5)), g), isTrue);
+      expect(identical(SeaRules.tide(g), g), isTrue);
     });
   });
 
@@ -240,7 +239,7 @@ void main() {
       var g = SeaRules.send(withBerth(), 0, 10, at(0));
       expect(SeaRules.waiting(g, at(5)), 0);
       expect(SeaRules.waiting(g, at(700)), 1);
-      g = SeaRules.dawnTide(g, 10, at(20));
+      g = SeaRules.tide(g);
       expect(SeaRules.waiting(g, at(700)), 2);
     });
   });

@@ -112,7 +112,7 @@ class HaulDialog extends ConsumerWidget {
             if (haul.stars > 0)
               line(
                 const GameIcon('cur_star', size: 32),
-                tr('The whole story: a postcard for you. +{0} stars', [
+                tr('The whole story: a postcard for you. +{0} gems', [
                   haul.stars,
                 ]),
                 key: const Key('haul-stars'),

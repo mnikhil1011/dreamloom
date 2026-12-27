@@ -336,7 +336,7 @@ void main() {
         }
       }
       await tester.pump();
-      tester.semantics.tap(find.semantics.byLabel(RegExp('Bottle the Night')));
+      tester.semantics.tap(find.semantics.byLabel(RegExp('^Bottle the Night')));
       expect(s.game.caught, 1);
       handle.dispose();
     });

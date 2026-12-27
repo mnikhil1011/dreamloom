@@ -451,8 +451,8 @@ abstract final class Sleepsea {
   static double rankNeed(int rank) =>
       rank < 2 ? 0 : 12000 * math.pow(2.8, rank - 2).toDouble();
 
-  /// A Dawn sends down this share of the reef's glow for the night's
-  /// length (at most [tideHours]), and at least [tideMin].
+  /// Each Town Level sends down this share of what the reef glows in
+  /// [tideHours], and at least [tideMin].
   static const double tideShare = 0.25;
   static const double tideHours = 8;
   static const double tideMin = 60;

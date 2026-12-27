@@ -1,5 +1,4 @@
 import 'package:dreamloom/config/collections.dart';
-import 'package:dreamloom/config/dawn_ranks.dart';
 import 'package:dreamloom/config/events.dart';
 import 'package:dreamloom/config/moon_tree.dart';
 import 'package:dreamloom/core/clock.dart';
@@ -135,11 +134,9 @@ void main() {
       final s = fresh().copyWith(
         dawnCount: 1,
         totalEarned: 1e12,
-        runEarned: 1e12,
         moonRanks: {'income': 3, 'dawn': 1},
       );
       expect(GameState.fromJson(s.toJson()).moonRanks, s.moonRanks);
-      expect(Engine.dawn(s, t0).moonRanks, s.moonRanks);
       final bad = s.toJson()
         ..['moonRanks'] = {'income': -4, 'nope': 3, 'dawn': 'x', 'lucid': 2};
       expect(GameState.fromJson(bad).moonRanks, {'lucid': 2});
@@ -147,31 +144,6 @@ void main() {
         GameState.fromJson(s.toJson()..['moonRanks'] = 7).moonRanks,
         isEmpty,
       );
-    });
-  });
-
-  group('Dawn ranks', () {
-    test('one every ten Dawns, for good', () {
-      expect(DawnRanks.rank(9), 0);
-      expect(DawnRanks.rank(10), 1);
-      final a = fresh().copyWith(dawnCount: 9);
-      final b = a.copyWith(dawnCount: 10);
-      expect(
-        Perks.value(b, PerkEffect.incomeMult) /
-            Perks.value(a, PerkEffect.incomeMult),
-        closeTo(1.03, 1e-9),
-      );
-      final c = a.copyWith(dawnCount: 50);
-      expect(
-        Perks.value(c, PerkEffect.offlineMult) /
-            Perks.value(a, PerkEffect.offlineMult),
-        closeTo(1.05, 1e-9),
-      );
-    });
-
-    test('every rank has a name of its own', () {
-      final names = {for (var r = 0; r < 60; r++) DawnRanks.name(r)};
-      expect(names.length, 60);
     });
   });
 

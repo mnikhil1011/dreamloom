@@ -11,7 +11,7 @@ Try income values in the simulator before publishing them:
 | Key (type: Number) | As built | Range | What it does |
 |---|---|---|---|
 | `income` | 1 | 0.5 to 2 | Times the town’s income |
-| `moonstones` | 1 | 0.8 to 1.5 | Times what counts towards moonstones (faster Dawns) |
+| `moonstones` | 1 | 0.8 to 1.5 | Not used since 1.9 (moonstones come from Grand Works) |
 | `sea_income` | 1 | 0.5 to 2 | Times the Sleepsea’s deepglow |
 | `garden_income` | 1 | 0.5 to 2 | Times the Stargarden’s stardust |
 | `dunes_income` | 1 | 0.5 to 2 | Times the caravans’ loads |

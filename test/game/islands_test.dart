@@ -14,9 +14,9 @@ void main() {
   final install = DateTime(2027, 3, 1, 21, 30);
   DateTime onDay(int d) => DateTime(2027, 3, d, 9);
 
-  GameState game({int dawns = 0, double light = 0}) => quietGame().copyWith(
+  GameState game({int level = 1, double light = 0}) => quietGame().copyWith(
     installMs: install.millisecondsSinceEpoch,
-    dawnCount: dawns,
+    growth: GrowthState(town: level.toDouble()),
     dreamlight: light,
   );
 
@@ -27,7 +27,7 @@ void main() {
     Islands.previewUnbuilt = false;
     for (final d in Islands.all.where((d) => !d.built)) {
       expect(
-        IslandRules.stage(game(dawns: 99), d.id, onDay(300)),
+        IslandRules.stage(game(level: 60), d.id, onDay(300)),
         IslandStage.hidden,
       );
     }
@@ -40,26 +40,27 @@ void main() {
     expect(IslandRules.day(game(), DateTime(2020)), 1);
   });
 
-  test('the wreck shows from day 1, the bottle from day 2', () {
-    final g = game();
+  test('the wreck shows from Town Level 8, the bottle a little later', () {
+    final g = game(level: 8);
+    expect(IslandRules.wreckShows(game(), install), isFalse);
     expect(IslandRules.wreckShows(g, install), isTrue);
     expect(IslandRules.bottleShows(g, install), isFalse);
-    expect(IslandRules.bottleShows(g, onDay(2)), isTrue);
-    final read = IslandRules.readBottle(g, onDay(2));
+    final grown = game(level: Islands.bottleLevel);
+    expect(IslandRules.bottleShows(grown, onDay(1)), isTrue);
+    final read = IslandRules.readBottle(grown, onDay(2));
     expect(read.islands.bottleRead, isTrue);
     expect(IslandRules.bottleShows(read, onDay(2)), isFalse);
     final learning = g.copyWith(tutorialStep: 0);
     expect(IslandRules.wreckShows(learning, install), isFalse);
   });
 
-  test('the boat needs day 3, three Dawns and the dreamlight', () {
-    final rich = game(dawns: 3, light: 1e12);
-    expect(IslandRules.canRepairBoat(rich, onDay(2)), isFalse);
+  test('the boat needs its Town Level and the dreamlight', () {
+    final rich = game(level: 12, light: 1e30);
     expect(
-      IslandRules.canRepairBoat(game(dawns: 2, light: 1e12), onDay(3)),
+      IslandRules.canRepairBoat(game(level: 11, light: 1e30), onDay(3)),
       isFalse,
     );
-    expect(IslandRules.canRepairBoat(game(dawns: 3), onDay(3)), isFalse);
+    expect(IslandRules.canRepairBoat(game(level: 12), onDay(3)), isFalse);
     expect(IslandRules.canRepairBoat(rich, onDay(3)), isTrue);
     final done = IslandRules.repairBoat(rich, onDay(3));
     expect(done.islands.boatRepaired, isTrue);
@@ -71,7 +72,7 @@ void main() {
   });
 
   test('no travel before the boat, nor to an island that is not ready', () {
-    final before = game(dawns: 3, light: 1e12);
+    final before = game(level: 12, light: 1e30);
     for (final id in IslandId.values) {
       expect(
         identical(IslandRules.travel(before, id, onDay(3)), before),
@@ -92,9 +93,8 @@ void main() {
     expect(IslandRules.canTravel(home, IslandId.sleepsea, install), isTrue);
   });
 
-  test('Dawn leaves the islands alone', () {
-    final g = game(dawns: 5).copyWith(
-      runEarned: 1e15,
+  test('a new Town Level leaves the islands alone', () {
+    final g = game(level: 15).copyWith(
       totalEarned: 1e15,
       islands: const IslandsState(
         boatRepaired: true,
@@ -103,8 +103,8 @@ void main() {
         place: IslandId.sleepsea,
       ),
     );
-    final after = Engine.dawn(g, onDay(6));
-    expect(after.dawnCount, 6);
+    final after = GrowthRules.addLevels(g, 1);
+    expect(after.growth.level, g.growth.level + 1);
     // The Sleepsea gets a tide (see sleepsea_test); nothing is reset.
     expect(after.islands.copyWith(sea: g.islands.sea), g.islands);
     expect(after.islands.sea.tides, 1);

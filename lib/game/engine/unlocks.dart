@@ -1,12 +1,8 @@
 import 'dart:math' as math;
 
-import '../../config/balance.dart';
-import '../../config/moon_tree.dart';
 import '../../config/stations.dart';
 import '../../core/number_format.dart';
 import '../model/game_state.dart';
-import 'economy.dart';
-import 'perks.dart';
 import '../../core/i18n.dart';
 
 /// What the next unlock needs, for the UI's teaser.
@@ -21,19 +17,15 @@ class UnlockProgress {
   double get fraction =>
       need <= 0 ? 1 : (have / need).clamp(0.0, 1.0).toDouble();
 
-  /// What is still missing, e.g. "Earn 1.2K more dreamlight".
-  String get text {
-    final left = math.max(0.0, need - have);
-    return switch (def.need) {
-      UnlockNeed.none => 'Open now',
-      UnlockNeed.woven => tr('Spin {0} more dreams', [formatNumber(left)]),
-      UnlockNeed.earned => tr('Earn {0} more dreamlight', [formatNumber(left)]),
-      UnlockNeed.dawns => tr('Greet {0} more Dawns', [left.ceil()]),
-      UnlockNeed.firstDawn => tr('Earn enough for {0} moonstones at Dawn', [
-        Balance.dawnMinGain,
-      ]),
-    };
-  }
+  /// What is still missing, e.g. "Reach Town Level 12".
+  String get text => switch (def.need) {
+    UnlockNeed.none => 'Open now',
+    UnlockNeed.woven => tr('Spin {0} more dreams', [
+      formatNumber(math.max(0.0, need - have)),
+    ]),
+    UnlockNeed.level || UnlockNeed.built =>
+      have >= need ? tr('Ready to build') : tr('Town Level {0}', [def.level]),
+  };
 }
 
 /// A district of the big map with its state, for the UI.
@@ -59,25 +51,14 @@ abstract final class UnlockRules {
       math.max(s.stats.woven, math.max(s.totalEarned, s.dreamlight)),
       u.amount,
     ),
-    UnlockNeed.earned => (math.max(s.totalEarned, s.dreamlight), u.amount),
-    UnlockNeed.dawns => (s.dawnCount.toDouble(), u.amount),
-    UnlockNeed.firstDawn => (
-      s.dawnCount >= 1
-          ? 1e300
-          : math.sqrt(
-              s.totalEarned *
-                  Perks.value(s, PerkEffect.moonstoneYieldMult) /
-                  Balance.moonstoneDivisor,
-            ),
-      (Balance.dawnMinGain + Economy.moonstonesFromDawns(s)).toDouble(),
-    ),
+    UnlockNeed.level ||
+    UnlockNeed.built => (s.growth.level.toDouble(), u.level.toDouble()),
   };
 
-  /// Whether [u]'s need is met now.
+  /// Whether [u] opens by itself now. A building never does: it is bought
+  /// and built (GrowthRules).
   static bool met(GameState s, UnlockDef u) {
-    if (u.need == UnlockNeed.firstDawn) {
-      return s.dawnCount >= 1 || Economy.dawnGain(s) >= Balance.dawnMinGain;
-    }
+    if (u.need == UnlockNeed.built) return false;
     final (have, need) = measure(s, u);
     return have >= need;
   }
@@ -94,6 +75,7 @@ abstract final class UnlockRules {
   static GameState update(GameState s) {
     var next = s;
     for (final u in Unlocks.schedule) {
+      if (u.need == UnlockNeed.built) continue;
       if (next.unlocked.contains(u.id) || !met(next, u)) continue;
       next = next.copyWith(unlocked: {...next.unlocked, u.id});
       final id = u.station;
@@ -101,8 +83,6 @@ abstract final class UnlockRules {
       var st = next.station(id).copyWith(level: 1);
       if (id == StationId.post) {
         st = st.copyWith(carriers: Stations.startCarriers);
-      } else if (id == StationId.lantern) {
-        st = st.copyWith(stock: Stations.lanternBaseMax.toDouble());
       }
       next = next.withStation(id, st);
     }

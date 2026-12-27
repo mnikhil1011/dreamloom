@@ -5,12 +5,16 @@ import '../../config/content.dart';
 import '../../config/islands.dart';
 import '../../config/moon_tree.dart';
 import '../../config/night_pass.dart';
+import '../../config/growth.dart';
+import '../../config/roster.dart';
+import '../../config/stations.dart';
 import '../../config/towns.dart';
 import '../../core/clock.dart';
 import '../../core/number_format.dart';
 import '../model/game_state.dart';
 import 'first_days.dart';
 import 'economy.dart';
+import 'growth.dart';
 import 'helper_cards.dart';
 import 'launch.dart';
 import 'minigames.dart';
@@ -45,14 +49,15 @@ abstract final class MissionRules {
 
   static double metric(GameState s, MissionMetric m) => switch (m) {
     MissionMetric.taps => s.stats.taps.toDouble(),
-    MissionMetric.levelsBought => s.stats.levelsBought.toDouble(),
+    MissionMetric.levelsBought =>
+      (s.stats.levelsBought + s.stats.stationLevels).toDouble(),
     MissionMetric.nightmares => s.stats.nightmaresChased.toDouble(),
     MissionMetric.helpersHired => s.stats.helpersHired.toDouble(),
     MissionMetric.lucidCaught => s.stats.lucidCaught.toDouble(),
     MissionMetric.commissionsDone => s.stats.commissionsDone.toDouble(),
     MissionMetric.chestsClaimed => s.stats.chestsClaimed.toDouble(),
-    MissionMetric.upgradesBought => s.stats.upgradesBought.toDouble(),
-    MissionMetric.dawns => s.dawnCount.toDouble(),
+    MissionMetric.upgradesBought => s.stats.stationLevels.toDouble(),
+    MissionMetric.buildsDone => (s.growth.built + s.growth.looks).toDouble(),
     MissionMetric.missionsDone => s.stats.missionsDone.toDouble(),
     MissionMetric.rareDrops => s.stats.rareDrops.toDouble(),
     MissionMetric.cardLevelUps => s.stats.cardLevelUps.toDouble(),
@@ -66,18 +71,17 @@ abstract final class MissionRules {
     MissionMetric.caravansSent => s.islands.dunes.handTrips.toDouble(),
     MissionMetric.loadsSold => s.islands.dunes.loads.toDouble(),
     MissionMetric.stormFinds => s.islands.dunes.finds.toDouble(),
+    MissionMetric.earned => s.totalEarned,
     MissionMetric.anyLoomLevel =>
       s.looms.fold<int>(0, (m, l) => math.max(m, l.level)).toDouble(),
-    MissionMetric.loomsOwned => s.looms.where((l) => l.owned).length.toDouble(),
-    MissionMetric.nightEarned => s.runEarned,
   };
 
   /// The target for [t] given the player's progress.
   static double targetFor(GameState s, MissionTemplate t) {
-    if (t.metric != MissionMetric.nightEarned) return t.target;
+    if (t.metric != MissionMetric.earned) return t.target;
     final v = math.max(
-      MissionPool.nightEarnedMin,
-      s.stats.bestRunEarned * MissionPool.nightEarnedShare,
+      1000.0,
+      Economy.potentialIncome(s, boosted: false) * t.target * 60,
     );
     // Round down to 1, 2 or 5 x a power of ten so it reads well.
     // 10.0, not 10: an int power overflows past 10^18.
@@ -88,30 +92,13 @@ abstract final class MissionRules {
     return clampValue(p * (m >= 5 ? 5 : (m >= 2 ? 2 : 1)));
   }
 
-  /// The next 1, 2 or 5 x 10^n strictly above [v].
-  static double _nextRound(double v) {
-    var p = math.pow(10.0, (math.log(v) / math.ln10 + 1e-9).floor()).toDouble();
-    for (;;) {
-      for (final m in const [1, 2, 5]) {
-        if (p * m > v) return clampValue(p * m);
-      }
-      p *= 10;
-    }
-  }
-
   /// A target for a value mission the player has already reached
   /// ([now] >= the usual target): the next step up, or null when there is
-  /// none (every loom is already owned).
-  static double? _raised(MissionMetric m, double now) => switch (m) {
-    MissionMetric.anyLoomLevel => (Balance.milestoneLevels.firstWhere(
-      (l) => l > now,
-      orElse: () => (now ~/ 100 + 1) * 100,
-    )).toDouble(),
-    MissionMetric.loomsOwned => now < Balance.looms.length ? now + 1 : null,
-    MissionMetric.nightEarned =>
-      now >= Balance.valueCap ? null : _nextRound(now),
-    _ => null,
-  };
+  /// none (the loom is as big as they get).
+  static double? _raised(MissionMetric m, double now) =>
+      m == MissionMetric.anyLoomLevel
+      ? Economy.nextMilestone(now.round())?.toDouble()
+      : null;
 
   /// Whether the helpers' cards have [times] more levels in them; with
   /// every card at its last level that mission could never be finished.
@@ -131,34 +118,49 @@ abstract final class MissionRules {
       !s.post.keeper ||
       s.looms.any((l) => l.owned && !l.hasHelper);
 
-  /// Whether the player can get [t] done the way the town stands now:
-  /// late in the game nights last for days, and a full house has nobody
-  /// left to hire (QA, 1.5 playtest).
-  static bool fits(GameState s, MissionTemplate t, double target, int nowMs) {
-    // Dawns no longer come every day.
-    final slow =
-        s.dawnCount > 0 &&
-        nowMs - s.lastDawnMs > const Duration(days: 1).inMilliseconds;
-    return switch (t.metric) {
-      MissionMetric.taps => handWork(s),
-      MissionMetric.dawns => !slow,
-      // 75 levels take a while late in a long night, 1,000 a new one.
-      MissionMetric.levelsBought => !slow || target <= 100,
-      MissionMetric.anyLoomLevel => !slow || target <= t.target,
-      MissionMetric.helpersHired =>
-        !slow || s.looms.where((l) => !l.hasHelper).length >= target,
-      MissionMetric.nightEarned =>
-        target - s.runEarned <=
-            math.max(
-              MissionPool.nightEarnedMin,
-              Economy.potentialIncome(s, boosted: false) * 6 * 3600,
-            ),
-      MissionMetric.cardLevelUps => _cardsCanLevel(s, target),
-      MissionMetric.seaTrips => s.islands.sea.tripsDone > 0,
-      MissionMetric.stormFinds => s.islands.dunes.finds > 0,
-      _ => true,
-    };
-  }
+  /// Levels still to be bought at looms, the well and the Post.
+  static int _levelsLeft(GameState s) => [
+    for (final l in s.looms)
+      if (l.owned) l.level,
+    s.well.level,
+    s.post.level,
+  ].fold(0, (n, l) => n + math.max(0, Balance.maxLevel - l));
+
+  /// Jobs for the builders within reach: buildings of the next levels and
+  /// looks no more than ten levels away.
+  static int _buildsAhead(GameState s) =>
+      Roster.all
+          .where(
+            (b) =>
+                b.level <= GrowthRules.level(s) + 3 &&
+                !GrowthRules.isBuilt(s, b.id),
+          )
+          .length +
+      [
+        for (final l in s.looms)
+          if (l.owned) l.level,
+        s.well.level,
+        s.post.level,
+      ].where((l) {
+        final next = Tiers.nextLevel(l);
+        return next != null && next - l <= 10;
+      }).length;
+
+  /// Whether the player can get [t] done the way the town stands now: a
+  /// full house has nobody left to hire (QA, 1.5 playtest).
+  static bool fits(GameState s, MissionTemplate t, double target) =>
+      switch (t.metric) {
+        MissionMetric.taps => handWork(s),
+        MissionMetric.levelsBought ||
+        MissionMetric.upgradesBought => _levelsLeft(s) >= target * 2,
+        MissionMetric.helpersHired =>
+          s.looms.where((l) => l.owned && !l.hasHelper).length >= target,
+        MissionMetric.cardLevelUps => _cardsCanLevel(s, target),
+        MissionMetric.buildsDone => _buildsAhead(s) >= target,
+        MissionMetric.seaTrips => s.islands.sea.tripsDone > 0,
+        MissionMetric.stormFinds => s.islands.dunes.finds > 0,
+        _ => true,
+      };
 
   /// Draws [count] missions from [pool] in a seeded order. A value
   /// mission the player has already reached (a loom past level 50 at
@@ -189,7 +191,7 @@ abstract final class MissionRules {
         if (raised == null) continue;
         target = raised;
       }
-      if (!fits(s, t, target, nowMs)) continue;
+      if (!fits(s, t, target)) continue;
       out.add(
         Mission(
           templateId: t.id,
@@ -369,6 +371,10 @@ abstract final class MissionRules {
           : s.stats.copyWith(missionsDone: s.stats.missionsDone + 1),
     );
     next = Rewards.grant(next, reward(s, m), m.seed);
+    next = GrowthRules.addLevels(
+      next,
+      weekly ? TownLevels.perDaily : TownLevels.perMission,
+    );
     next = PassRules.add(
       next,
       weekly ? NightPass.perWeekly : NightPass.perDaily,
@@ -385,7 +391,10 @@ abstract final class MissionRules {
   static GameState claimDailyBonus(GameState s) {
     if (!dailyBonusReady(s)) return s;
     return Rewards.grant(
-      s.copyWith(missions: s.missions.copyWith(dailyBonus: true)),
+      GrowthRules.addLevels(
+        s.copyWith(missions: s.missions.copyWith(dailyBonus: true)),
+        TownLevels.perDaily,
+      ),
       MissionPool.dailyBonus,
       Seeded.hash(s.missions.day, 303),
     );

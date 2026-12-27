@@ -520,7 +520,7 @@ class _AchievementToastState extends ConsumerState<AchievementToast> {
         key: const Key('achievement-toast'),
         button: true,
         liveRegion: true,
-        label: tr('{0}. {1} stars to claim in the Journal', [title, stars]),
+        label: tr('{0}. {1} gems to claim in the Journal', [title, stars]),
         excludeSemantics: true,
         child: GestureDetector(
           onTap: () {

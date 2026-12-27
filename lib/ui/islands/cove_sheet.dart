@@ -76,7 +76,6 @@ class CoveSheet extends ConsumerWidget {
     final now = c.now;
     final repaired = g.islands.boatRepaired;
     final sea = Islands.of(IslandId.sleepsea);
-    final day = IslandRules.day(g, now);
     final cost = IslandRules.boatCost(g);
     final ready = IslandRules.stage(g, sea.id, now) == IslandStage.ready;
     return SingleChildScrollView(
@@ -103,18 +102,8 @@ class CoveSheet extends ConsumerWidget {
           const SizedBox(height: 10),
           if (!repaired) ...[
             _Need(
-              done: g.dawnCount >= Islands.boatDawns,
-              text: tr('Finish {0} Dawns ({1} so far)', [
-                Islands.boatDawns,
-                g.dawnCount.clamp(0, Islands.boatDawns),
-              ]),
-            ),
-            _Need(
-              done: day >= sea.openDay,
-              text: tr('Calm seas on your day {0} (today is day {1})', [
-                sea.openDay,
-                day,
-              ]),
+              done: g.growth.level >= sea.level,
+              text: tr('Town Level {0} (now {1})', [sea.level, g.growth.level]),
             ),
             if (g.islands.bottleRead)
               TextButton.icon(

@@ -30,9 +30,9 @@ class NightPassSheet extends ConsumerWidget {
     ('menu_pass', 62),
     ('menu_pass', 42),
     ('menu_cards', 64),
-    ('menu_stars_0', 64),
-    ('menu_stars_1', 64),
-    ('menu_stars_2', 42),
+    ('menu_gems_0', 64),
+    ('menu_gems_1', 64),
+    ('menu_gems_3', 42),
     ('menu_missions', 26),
     ('menu_chest', 26),
     ('dream_boat', 26),
@@ -474,7 +474,7 @@ class _PassCard extends ConsumerWidget {
             children: [
               if (MediaQuery.textScalerOf(context).scale(14) < 17) ...[
                 IslandPic(
-                  id == NightPass.productId ? 'menu_pass' : 'menu_stars_2',
+                  id == NightPass.productId ? 'menu_pass' : 'menu_gems_3',
                   height: 42,
                 ),
                 const SizedBox(width: 10),
@@ -696,9 +696,9 @@ class _Gift extends ConsumerWidget {
   static String _picture(Reward r) => r.cards > 0
       ? 'menu_cards'
       : r.stars >= 15
-      ? 'menu_stars_1'
+      ? 'menu_gems_1'
       : r.stars > 0
-      ? 'menu_stars_0'
+      ? 'menu_gems_0'
       : 'menu_tree';
 
   @override

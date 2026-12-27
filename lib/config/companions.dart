@@ -27,7 +27,7 @@ class CompanionDef {
 abstract final class Companions {
   static const int maxLevel = 5;
 
-  /// A tamed nightmare sleeps this long in the Nook (or until Dawn).
+  /// A tamed nightmare sleeps this long in the Nook.
   static const double hatchHours = 8;
 
   /// Tamed nightmares waiting in the Nook at most.
@@ -114,8 +114,8 @@ abstract final class Companions {
       id: 'dawnfeather',
       name: 'Dawnfeather',
       family: CompanionFamily.guardian,
-      description: 'More dream shards at Dawn',
-      perks: [(PerkEffect.shardDawnMult, 0.05)],
+      description: 'More dream shards from Town Levels',
+      perks: [(PerkEffect.levelShardMult, 0.05)],
     ),
   ];
 

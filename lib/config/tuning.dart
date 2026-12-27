@@ -27,13 +27,6 @@ abstract final class Tuning {
     2,
     'Times the town’s income',
   );
-  static final Knob moonstones = Knob(
-    'moonstones',
-    1,
-    0.8,
-    1.5,
-    'Times what counts towards moonstones (faster Dawns)',
-  );
   static final Knob sea = Knob(
     'sea_income',
     1,
@@ -108,7 +101,6 @@ abstract final class Tuning {
 
   static final List<Knob> all = [
     income,
-    moonstones,
     sea,
     garden,
     dunes,

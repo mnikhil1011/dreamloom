@@ -129,7 +129,7 @@ class SeaSimulator {
         }
         // Two Dawns a day, on average, for most of the game.
         if ((day > 0 && i == 0) || i == 3) {
-          _g = SeaRules.dawnTide(_g, 8 * 3600, _now);
+          _g = SeaRules.tide(_g);
         }
         _session(day == 0 && i == 0 ? firstMinutes : player.minutes);
       }

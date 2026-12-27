@@ -81,7 +81,7 @@ WorldHit hitTestWorld({
   final rest = items.where((s) => !s.overMist);
   WorldSprite? under;
   for (final ws in [...front, ...rest]) {
-    if (!ws.tappable || ws.silhouette) continue;
+    if (!ws.tappable) continue;
     final f = bank.frame(ws.nameAt(time));
     if (f == null) continue;
     final s = camera.spriteScale(f.info.ppu) * ws.scale;
@@ -101,7 +101,7 @@ WorldHit hitTestWorld({
   }
   for (final ws in items) {
     final fx = ws.fx;
-    if (fx == null || !ws.tappable || ws.silhouette) continue;
+    if (fx == null || !ws.tappable) continue;
     final f = bank.frame(ws.nameAt(time));
     if (f == null) continue;
     final s = camera.spriteScale(f.info.ppu) * ws.scale;

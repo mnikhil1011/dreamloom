@@ -11,7 +11,7 @@ enum PerkEffect {
   /// Income of looms in town [Perk.param] x value.
   townIncomeMult,
 
-  /// Added to each moonstone's income bonus (base 0.10).
+  /// Added to each moonstone's income bonus (base 0.05).
   moonstoneBonusAdd,
 
   /// Manual (no helper) payouts x value.
@@ -23,11 +23,17 @@ enum PerkEffect {
   /// Helper hire cost x value.
   helperCostMult,
 
-  /// Nights start with the first [Perk.param] looms at level value.
-  startLevels,
+  /// Building and new looks take x value as long.
+  buildTimeMult,
 
-  /// Nights start with helpers on the first value looms.
-  startHelpers,
+  /// New buildings cost x value.
+  buildCostMult,
+
+  /// Levels of the well, the looms and the Post cost x value.
+  levelCostMult,
+
+  /// New looks cost x value.
+  lookCostMult,
 
   /// The cheapest affordable level is bought every value seconds.
   autoBuySeconds,
@@ -71,17 +77,11 @@ enum PerkEffect {
   /// Rare dream finds come value times as often.
   rareDropMult,
 
-  /// Moonstones are counted as if lifetime earnings were x value.
-  moonstoneYieldMult,
+  /// Dream shards from Town Levels x value.
+  levelShardMult,
 
-  /// Shards from Dawn x value.
-  shardDawnMult,
-
-  /// Town [Perk.param] unlocks value Dawns sooner.
-  townUnlockSooner,
-
-  /// Nights start with value minutes of boost.
-  startBoostMinutes,
+  /// Every daily chest brings value minutes of 2x.
+  chestBoostMinutes,
 
   /// High tide bonus x value.
   highTideMult,
@@ -199,11 +199,11 @@ abstract final class MoonTree {
       'from nightmares and high tides',
     ),
     SkillBranch.helpers: ([PerkEffect.offlineMult], 'earnings while away'),
-    SkillBranch.dawn: ([PerkEffect.moonstoneYieldMult], 'moonstones at Dawn'),
+    SkillBranch.dawn: ([PerkEffect.levelShardMult], 'shards from Town Levels'),
   };
 
-  /// The tree opens after this many Dawns.
-  static const int unlockDawns = 1;
+  /// The tree opens at this Town Level.
+  static const int unlockLevel = 5;
 
   static const List<SkillNode> nodes = [
     // ------------------------------------------------------------ income
@@ -256,8 +256,8 @@ abstract final class MoonTree {
       name: 'Moonstone polish',
       branch: SkillBranch.income,
       tier: 6,
-      perk: Perk(PerkEffect.moonstoneBonusAdd, 0.02),
-      description: 'Each moonstone gives +12% instead of +10%',
+      perk: Perk(PerkEffect.moonstoneBonusAdd, 0.01),
+      description: 'Each moonstone gives +6% instead of +5%',
       requires: ['inc_golden'],
     ),
     SkillNode(
@@ -292,10 +292,8 @@ abstract final class MoonTree {
       name: 'Head start',
       branch: SkillBranch.automation,
       tier: 3,
-      perk: Perk(PerkEffect.startLevels, 10, param: 3),
-      description:
-          'Each night starts with the first 3 looms at level 10, and a well '
-          'and Post to match',
+      perk: Perk(PerkEffect.buildTimeMult, 0.85),
+      description: 'Builders work 15% faster',
       requires: ['auto_hands'],
     ),
     SkillNode(
@@ -321,8 +319,8 @@ abstract final class MoonTree {
       name: 'Morning crew',
       branch: SkillBranch.automation,
       tier: 6,
-      perk: Perk(PerkEffect.startHelpers, 3),
-      description: 'Each night starts with helpers on the first 3 looms',
+      perk: Perk(PerkEffect.buildTimeMult, 0.75),
+      description: 'Builders work a quarter faster',
       requires: ['auto_ledger'],
     ),
     SkillNode(
@@ -394,7 +392,7 @@ abstract final class MoonTree {
       branch: SkillBranch.lucid,
       tier: 7,
       perk: Perk(PerkEffect.jarCapAdd, 30),
-      description: 'The dream jar holds 30 more stars',
+      description: 'The dream jar holds 30 more gems',
       requires: ['luc_echo'],
     ),
     SkillNode(
@@ -448,7 +446,7 @@ abstract final class MoonTree {
       branch: SkillBranch.helpers,
       tier: 5,
       perk: Perk(PerkEffect.commissionRewardMult, 1.5),
-      description: 'Commission shards and stars +50%',
+      description: 'Commission shards and gems +50%',
       requires: ['help_eye'],
     ),
     SkillNode(
@@ -478,22 +476,22 @@ abstract final class MoonTree {
       description: 'A second companion can walk with you',
       requires: ['help_desk2'],
     ),
-    // ------------------------------------------------- Dawn and towns
+    // --------------------------------------------- growing the town
     SkillNode(
       id: 'dawn_song',
       name: 'Shard song',
       branch: SkillBranch.dawn,
       tier: 1,
-      perk: Perk(PerkEffect.shardDawnMult, 1.5),
-      description: '+50% shards at Dawn',
+      perk: Perk(PerkEffect.levelShardMult, 1.5),
+      description: '+50% shards from Town Levels',
     ),
     SkillNode(
       id: 'dawn_chorus',
       name: 'Dawn chorus',
       branch: SkillBranch.dawn,
       tier: 2,
-      perk: Perk(PerkEffect.moonstoneYieldMult, 1.5),
-      description: 'Moonstones counted as if you had earned 50% more',
+      perk: Perk(PerkEffect.lookCostMult, 0.8),
+      description: 'New looks cost 20% less',
       requires: ['dawn_song'],
     ),
     SkillNode(
@@ -501,8 +499,8 @@ abstract final class MoonTree {
       name: 'Harbour charter',
       branch: SkillBranch.dawn,
       tier: 3,
-      perk: Perk(PerkEffect.townUnlockSooner, 2, param: 1),
-      description: 'Harbour City opens 2 Dawns sooner',
+      perk: Perk(PerkEffect.levelCostMult, 0.9),
+      description: 'Levels of wells, looms and the Post cost 10% less',
       requires: ['dawn_chorus'],
     ),
     SkillNode(
@@ -510,8 +508,8 @@ abstract final class MoonTree {
       name: 'Morning light',
       branch: SkillBranch.dawn,
       tier: 4,
-      perk: Perk(PerkEffect.startBoostMinutes, 20),
-      description: 'Each night starts with a 20-minute boost',
+      perk: Perk(PerkEffect.chestBoostMinutes, 20),
+      description: 'The daily chest also brings 20 minutes of double light',
       requires: ['dawn_charter'],
     ),
     SkillNode(
@@ -519,8 +517,8 @@ abstract final class MoonTree {
       name: 'Isle charter',
       branch: SkillBranch.dawn,
       tier: 5,
-      perk: Perk(PerkEffect.townUnlockSooner, 4, param: 2),
-      description: 'The Floating Isles open 4 Dawns sooner',
+      perk: Perk(PerkEffect.buildCostMult, 0.85),
+      description: 'New buildings cost 15% less',
       requires: ['dawn_light'],
     ),
     SkillNode(
@@ -537,8 +535,8 @@ abstract final class MoonTree {
       name: 'Trade winds',
       branch: SkillBranch.dawn,
       tier: 6,
-      perk: Perk(PerkEffect.windBonusAdd, 0.25),
-      description: 'Island winds lift neighbours by 50% instead of 25%',
+      perk: Perk(PerkEffect.windBonusAdd, 0.05),
+      description: 'Island winds lift neighbours more',
       requires: ['dawn_isles'],
     ),
     SkillNode(
@@ -546,8 +544,8 @@ abstract final class MoonTree {
       name: 'Endless night',
       branch: SkillBranch.dawn,
       tier: 7,
-      perk: Perk(PerkEffect.shardDawnMult, 2),
-      description: 'Shards at Dawn doubled again',
+      perk: Perk(PerkEffect.levelShardMult, 2),
+      description: 'Shards from Town Levels doubled again',
       requires: ['dawn_tide', 'dawn_winds'],
     ),
   ];

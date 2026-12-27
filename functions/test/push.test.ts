@@ -77,7 +77,7 @@ for (const b of backends) {
 
       beforeEach(async () => {
         for (const u of ['ann', 'ben', 'cat', 'dan']) {
-          await act(u, 'hello', { dawns: 2, islands: u === 'dan' ? 0 : 1 }, NOON - DAY_MS);
+          await act(u, 'hello', { dawns: 12, islands: u === 'dan' ? 0 : 1 }, NOON - DAY_MS);
           await act(u, 'score', { totals: { missions: 0 } }, NOON - DAY_MS);
           await act(u, 'pushTo', { fid: `${FID}${u}`, offset: 0 });
         }

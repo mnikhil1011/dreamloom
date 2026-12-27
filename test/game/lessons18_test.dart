@@ -13,7 +13,7 @@ void main() {
   test('Luma introduces places only, and never what shows itself', () {
     final all = {for (final l in Lessons.all) l.id};
     expect(all.containsAll(LessonRules.shownAnyway), isTrue);
-    expect(all.length - LessonRules.shownAnyway.length, lessThanOrEqualTo(14));
+    expect(all.length - LessonRules.shownAnyway.length, lessThanOrEqualTo(15));
     // A whole first night: what comes up is never one of those.
     var g = gameWithLooms(level: 30, helpers: true).copyWith(dawnCount: 1);
     g = Simulator().story(g, now);
@@ -35,7 +35,7 @@ void main() {
     ).copyWith(stars: 5, dreamlight: 1e12);
     final ids = {for (final l in LessonRules.replayable(g, now)) l.id};
     expect(ids, contains('shop'));
-    expect(ids, contains('upgrades'));
+    expect(ids, contains('carriers'));
   });
 
   test('she says one sentence; asked, she tells it all', () {

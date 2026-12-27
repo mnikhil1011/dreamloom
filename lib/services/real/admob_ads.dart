@@ -29,8 +29,8 @@ abstract final class AdUnitIds {
     defaultValue: _test,
   );
 
-  static const dawnBlessing = String.fromEnvironment(
-    'AD_UNIT_DAWN_BLESSING',
+  static const buildCut = String.fromEnvironment(
+    'AD_UNIT_BUILD_CUT',
     defaultValue: _test,
   );
   static const dailyChest = String.fromEnvironment(
@@ -69,7 +69,7 @@ abstract final class AdUnitIds {
     AdPlacement.boost => boost,
     AdPlacement.freeStars => freeStars,
     AdPlacement.nightmare => nightmare,
-    AdPlacement.dawnBlessing => dawnBlessing,
+    AdPlacement.buildCut => buildCut,
     AdPlacement.dailyChest => dailyChest,
     AdPlacement.minigamePlay => minigamePlay,
     AdPlacement.islandSpeed => islandSpeed,

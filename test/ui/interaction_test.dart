@@ -4,7 +4,6 @@ import 'package:dreamloom/game/engine/engine.dart';
 import 'package:dreamloom/game/model/game_state.dart';
 import 'package:dreamloom/services/ads_service.dart';
 import 'package:dreamloom/services/analytics_service.dart';
-import 'package:dreamloom/services/audio_service.dart';
 import 'package:dreamloom/services/billing_service.dart';
 import 'package:dreamloom/services/consent_service.dart';
 import 'package:dreamloom/services/save_service.dart';
@@ -12,6 +11,7 @@ import 'package:dreamloom/ui/home/luma_guide.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 
+import '../helpers/fixtures.dart' show grown, home;
 import '../helpers/app_harness.dart';
 
 void main() {
@@ -99,7 +99,8 @@ void main() {
     await h.pump(tester);
     await h.openCard(tester, 'loom_0');
     await h.tap(tester, 'card-up-x10');
-    expect(h.game.looms[0].level, 11);
+    // Level 10 is a new look: a purchase stops before it.
+    expect(h.game.looms[0].level, 9);
     await h.tap(tester, 'card-up-max');
     expect(Engine.canBuy(h.game, 0, BuyMode.x1), isFalse);
   });
@@ -120,7 +121,10 @@ void main() {
     expect(find.byKey(const Key('welcome-back')), findsOneWidget);
     await h.tap(tester, 'collect-x2');
     expect(find.byKey(const Key('welcome-back')), findsNothing);
-    expect(h.game.dreamlight, closeTo(7200 * Balance.offlineShare, 2));
+    expect(
+      h.game.dreamlight,
+      closeTo(7200 * home * grown * Balance.offlineShare, 2),
+    );
   });
 
   testWidgets('Welcome back: no ad means x1 and a message', (tester) async {
@@ -138,11 +142,14 @@ void main() {
     );
     await h.pump(tester);
     await h.tap(tester, 'collect-x2');
-    expect(h.game.dreamlight, closeTo(3600 * Balance.offlineShare, 1));
+    expect(
+      h.game.dreamlight,
+      closeTo(3600 * home * grown * Balance.offlineShare, 1),
+    );
     expect(find.text(Messages.noAd), findsOneWidget);
   });
 
-  testWidgets('daily chest claims stars', (tester) async {
+  testWidgets('daily chest claims gems', (tester) async {
     final t = appStart;
     final g = Engine.skipTutorial(
       GameState.initial(t.millisecondsSinceEpoch),
@@ -151,7 +158,7 @@ void main() {
     final h = AppHarness(save: g);
     await h.pump(tester);
     await h.tap(tester, 'claim-chest');
-    expect(h.game.stars, 5);
+    expect(h.game.stars, 250 + Balance.dailyChestStars.first);
     expect(find.byKey(const Key('chest')), findsNothing);
   });
 
@@ -165,46 +172,21 @@ void main() {
     await h.settle(tester);
     expect(h.game.nightmareVisible, isFalse);
     // Level 10 is the loom's first new look (x2), so the prize doubles.
-    expect(h.game.dreamlight, closeTo(600, 0.01));
+    expect(h.game.dreamlight, closeTo(600 * grown, 0.01));
     // The prize floats off it; a message would cover the offer's buttons.
     expect(find.textContaining('Nightmare chased'), findsNothing);
-  });
-
-  testWidgets('Dawn needs confirmation', (tester) async {
-    final g = quietGame().copyWith(totalEarned: Balance.moonstoneDivisor * 144);
-    final h = AppHarness(save: g);
-    await h.pump(tester);
-    await h.openTab(tester, 'Dawn');
-    expect(find.text('+12 moonstones'), findsOneWidget);
-    await h.tap(tester, 'dawn-button');
-    await tester.tap(find.text('Not yet'));
-    await h.settle(tester);
-    expect(h.game.dawnCount, 0);
-    await h.tap(tester, 'dawn-button');
-    await h.tap(tester, 'dawn-confirm');
-    expect(h.game.dawnCount, 1);
-    expect(h.game.moonstones, 12);
-    expect(h.audio.played, contains(Sfx.dawn));
-  });
-
-  testWidgets('Dawn button is disabled below the minimum', (tester) async {
-    final h = AppHarness(save: quietGame());
-    await h.pump(tester);
-    await h.openTab(tester, 'Dawn');
-    await h.tap(tester, 'dawn-button');
-    expect(find.text('End the night?'), findsNothing);
   });
 
   testWidgets('shop: buy stars, success message, restore', (tester) async {
     final h = AppHarness(save: quietGame());
     await h.pump(tester);
     await h.openTab(tester, 'Shop');
-    await h.scrollTo(tester, find.byKey(const Key('buy-stars_300')));
+    await h.scrollTo(tester, find.byKey(const Key('buy-gems_400')));
     expect(find.text('₹249'), findsOneWidget);
     expect(find.text('Best value'), findsOneWidget);
-    await h.tap(tester, 'buy-stars_300');
+    await h.tap(tester, 'buy-gems_400');
     await h.settle(tester);
-    expect(h.game.stars, 300);
+    expect(h.game.stars, 400);
     expect(find.text(Messages.purchaseDone), findsOneWidget);
     // Let the floating message time out so it doesn't cover the button.
     await tester.pump(const Duration(seconds: 5));
@@ -217,18 +199,18 @@ void main() {
   testWidgets('shop: no buying before Play sends the price', (tester) async {
     final h = AppHarness(
       save: quietGame(),
-      billing: FakeBilling(prices: const {'stars_80': '₹79'}),
+      billing: FakeBilling(prices: const {'gems_140': '₹99'}),
     );
     await h.pump(tester);
     await h.openTab(tester, 'Shop');
-    await h.tap(tester, 'buy-stars_300'); // shows "…", disabled
+    await h.tap(tester, 'buy-gems_400'); // shows "…", disabled
     await h.settle(tester);
     expect(h.billing.bought, isEmpty);
     expect(h.game.stars, 0);
-    await h.tap(tester, 'buy-stars_80');
+    await h.tap(tester, 'buy-gems_140');
     await h.settle(tester);
-    expect(h.billing.bought, ['stars_80']);
-    expect(h.game.stars, 80);
+    expect(h.billing.bought, ['gems_140']);
+    expect(h.game.stars, 140);
   });
 
   testWidgets('shop: pending payment shows waiting', (tester) async {
@@ -253,12 +235,12 @@ void main() {
     await h.tap(tester, 'spend-yes');
     expect(h.game.stars, 70);
     expect(Engine.isBoosted(h.game, h.clock.now()), isTrue);
-    await h.tap(tester, 'warp-short-go');
+    await h.tap(tester, 'warp-go');
     await h.tap(tester, 'spend-yes');
     expect(h.game.stars, 50);
-    expect(h.game.dreamlight, closeTo(7200, 1), reason: 'boosted 1 h');
+    expect(h.game.dreamlight, closeTo(7200 * grown, 1), reason: 'boosted 1 h');
     await h.tap(tester, 'stars-ad-go');
-    expect(h.game.stars, 53);
+    expect(h.game.stars, 55);
   });
 
   testWidgets('settings: toggles, credits, invite code, delete save', (
@@ -336,7 +318,7 @@ void main() {
     await h.settle(tester);
     await h.tap(tester, 'journal-achievements');
     await h.tap(tester, 'claim-own_flying');
-    expect(h.game.stars, 5);
+    expect(h.game.stars, 1);
   });
 
   testWidgets('friends: share the invite', (tester) async {

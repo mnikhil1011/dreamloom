@@ -170,7 +170,7 @@ void main() {
     await rename('Star Baker');
     expect(h.game.stars, 60 - Social.nameStars);
     await rename('Sun Baker');
-    expect(find.text('Not enough stars'), findsOneWidget);
+    expect(find.text('Not enough gems'), findsOneWidget);
     expect(model(h).me!.name, 'Star Baker');
   });
 
@@ -297,7 +297,10 @@ void main() {
   testWidgets('the town map: Friends, with what waits', (tester) async {
     final server = PracticeSocial()
       ..inbox.add({'id': 'g', 'kind': 'gift', 'from': 'Oru', 'minutes': 2});
-    final h = AppHarness(save: _old().copyWith(dawnCount: 2), social: server);
+    final h = AppHarness(
+      save: _old().copyWith(growth: const GrowthState(town: 12)),
+      social: server,
+    );
     await h.pump(tester);
     await h.container.read(socialProvider.notifier).sync();
     h.c.dismissChest();
@@ -337,10 +340,13 @@ void main() {
     }
   });
 
-  testWidgets('no Friends button before the first Dawn or in 1.6', (
+  testWidgets('no Friends button in a very young town or in 1.6', (
     tester,
   ) async {
-    final h = AppHarness(save: _old().copyWith(dawnCount: 0));
+    final h = AppHarness(
+      save: _old().copyWith(growth: const GrowthState(town: 5)),
+      asIs: true,
+    );
     await h.pump(tester);
     expect(find.byKey(const Key('friends-button')), findsNothing);
     Social.on = false;

@@ -73,7 +73,9 @@ void main() {
         reason: d.id,
       );
     }
-    for (final d in Venues.all.where((d) => d.dawns > 0)) {
+    for (final d in Venues.all.where(
+      (d) => d.kind != VenueKind.show || d.level > 10,
+    )) {
       h.world.tapVenue(d, sheet: true);
       await h.settle(tester);
       expect(find.byKey(const Key('venue-sheet')), findsOneWidget);

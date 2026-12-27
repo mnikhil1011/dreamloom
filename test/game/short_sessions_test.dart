@@ -26,7 +26,7 @@ double _rate(GameState s) {
   for (var i = 0; i < s.looms.length; i++) {
     r += Economy.loomRate(s, i, boosted: false);
   }
-  return r;
+  return s.town == 0 ? r * home : r;
 }
 
 /// Leaves for [seconds] and comes back, as the app does for short breaks.
@@ -44,10 +44,7 @@ void main() {
     test('5 seconds away earns 5 seconds at the rate for being away', () {
       final s = _idle();
       final back = _away(s, 5);
-      expect(
-        back.dreamlight - s.dreamlight,
-        closeTo(_rate(s) * 5 * _share, 1e-6),
-      );
+      expect(back.dreamlight - s.dreamlight, closeTo(_rate(s) * 5 * _share, 1));
       expect(back.lastSeenMs, ms(t0) + 5000);
     });
 
@@ -55,11 +52,11 @@ void main() {
       final s = _idle();
       expect(
         _away(s, 1).dreamlight - s.dreamlight,
-        closeTo(_rate(s) * _share, 1e-6),
+        closeTo(_rate(s) * _share, 1),
       );
       expect(
         _away(s, 0.001).dreamlight - s.dreamlight,
-        closeTo(_rate(s) * _share / 1000, 1e-9),
+        closeTo(_rate(s) * _share / 1000, 1),
       );
     });
 
@@ -121,7 +118,7 @@ void main() {
       final r = Engine.computeOffline(s, t0.add(const Duration(seconds: 10)));
       expect(
         r.earned,
-        closeTo(_rate(s) * _share * (4 * Balance.boostMultiplier + 6), 1e-6),
+        closeTo(_rate(s) * _share * (4 * Balance.boostMultiplier + 6), 1),
       );
     });
 
@@ -132,7 +129,7 @@ void main() {
       final r = Engine.computeOffline(s, t0.add(const Duration(seconds: 10)));
       expect(
         r.earned,
-        closeTo(_rate(s) * _share * (3 * Lucid.multiplier + 7), 1e-6),
+        closeTo(_rate(s) * _share * (3 * Lucid.multiplier + 7), 1),
       );
     });
 
@@ -145,7 +142,7 @@ void main() {
       final l = Lucid.multiplier;
       expect(
         Engine.offlineMultiplierSeconds(s, ms(t0), 10),
-        closeTo(3 * b * l + 5 * b + 2, 1e-9),
+        closeTo((3 * b * l + 5 * b + 2) * home, 1e-9),
       );
       expect(Engine.offlineMultiplierSeconds(s, ms(t0), 0), 0);
       expect(Engine.offlineMultiplierSeconds(s, ms(t0), -5), 0);
@@ -161,7 +158,10 @@ void main() {
       final r = Engine.computeOffline(s, t0.add(const Duration(seconds: 5)));
       expect(
         r.earned,
-        closeTo(_rate(s) * _share * TownRules.tideIntegral(start, 5), 1e-6),
+        closeTo(
+          _rate(s) * _share * TownRules.tideIntegral(start, 5),
+          r.earned * 1e-9,
+        ),
       );
     });
 

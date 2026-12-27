@@ -14,7 +14,10 @@ void main() {
   for (final (w, h, text) in [(360.0, 780.0, 1.0), (320.0, 568.0, 2.0)]) {
     testWidgets('one Upgrade button, ${w.round()} at $text', (tester) async {
       await tester.runAsync(loadFonts);
-      final g = playedFor(const Duration(minutes: 12));
+      final g = GrowthRules.raise(
+        playedFor(const Duration(minutes: 12)),
+        'works',
+      );
       final app = AppHarness(save: g.copyWith(dreamlight: 1e6));
       await app.pump(tester, width: w, height: h, textScale: text);
       app.world.widget.home.select(const StationRef(StationId.works));

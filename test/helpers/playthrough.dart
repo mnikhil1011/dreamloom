@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:dreamloom/game/engine/offers.dart';
 import 'package:dreamloom/config/balance.dart';
 import 'package:dreamloom/config/minigames.dart';
@@ -26,15 +28,16 @@ enum Shopper {
 }
 
 /// A scripted player: new install, the tutorial through the real UI, then
-/// a shopping strategy on the fake clock until all eight looms are owned
-/// and the first Dawn is reached through the Dawn tab.
+/// a shopping strategy on the fake clock until Town Level [until], with a
+/// building bought on the Build tab.
 Future<Duration> runPlaythrough(
   WidgetTester tester,
   AppHarness h, {
   Checkpoint? checkpoint,
   Shopper shopper = Shopper.payback,
+  int until = 10,
 }) async {
-  final sim = Simulator.playtest();
+  final sim = Simulator(tapIntervalSeconds: 4);
   // ---- Tutorial, through the UI: skip the story, then follow Luma's
   // finger. While she waits (the Post being built, saving up), the
   // player works the stations by hand.
@@ -58,10 +61,10 @@ Future<Duration> runPlaythrough(
   if (!shotTutorial) await checkpoint?.call('tutorial');
   expect(h.game.tutorialStep, GameState.tutorialDone);
 
-  // ---- The night, played greedily one minute at a time.
+  // ---- The evening, played greedily one minute at a time.
   final started = h.clock.now();
   var shotLooms = false;
-  while (!Economy.canDawn(h.game) || h.game.looms.any((l) => !l.owned)) {
+  while (h.game.growth.level < until) {
     // A look at the shop every 15 s (1.4: was every minute, which left
     // this player far behind the simulator's playtest-like player).
     for (var s = 0; s < 15; s++) {
@@ -110,7 +113,7 @@ Future<Duration> runPlaythrough(
       case Shopper.casual:
         _greedy(h);
     }
-    if (!shotLooms && h.game.looms.where((l) => l.owned).length >= 6) {
+    if (!shotLooms && h.game.looms.where((l) => l.owned).length >= 4) {
       shotLooms = true;
       await h.settle(tester, frames: 2);
       await _hearLuma(tester, h);
@@ -118,22 +121,31 @@ Future<Duration> runPlaythrough(
     }
     final elapsed = h.clock.now().difference(started);
     if (elapsed > const Duration(hours: 4)) {
-      fail('No Dawn after 4 hours of play: ${h.game.toJson()}');
+      fail('No Town Level $until after 4 hours of play: ${h.game.toJson()}');
     }
   }
   await h.settle(tester, frames: 3);
   await _hearLuma(tester, h);
   await checkpoint?.call('night');
 
-  // ---- Dawn, through the UI.
-  await h.openTab(tester, 'Dawn');
-  await checkpoint?.call('dawn');
-  final gain = Economy.dawnGain(h.game);
-  await h.tap(tester, 'dawn-button');
-  await h.tap(tester, 'dawn-confirm');
-  expect(h.game.dawnCount, 1);
-  expect(h.game.moonstones, gain);
-  expect(h.game.looms.where((l) => l.owned).length, 1);
+  // ---- A building, through the Build tab.
+  await h.openTab(tester, 'Build');
+  await checkpoint?.call('build');
+  final next = GrowthRules.open(h.game).firstOrNull;
+  if (next != null) {
+    h.c.debugSetGame(
+      h.game.copyWith(
+        dreamlight: math.max(
+          h.game.dreamlight,
+          GrowthRules.buildCost(h.game, next),
+        ),
+        growth: h.game.growth.copyWith(jobs: const []),
+      ),
+    );
+    await h.settle(tester);
+    await h.tap(tester, 'build-${next.id}');
+    expect(GrowthRules.stage(h.game, next), isNot(BuildingStage.open));
+  }
   await h.openTab(tester, 'Town');
   return h.clock.now().difference(started);
 }
@@ -177,7 +189,7 @@ void _greedyLevels(
     var best = -1;
     var bestCost = double.infinity;
     for (var i = 0; i <= maxIndex; i++) {
-      if (!h.game.looms[i].owned && i > 0 && !h.game.looms[i - 1].owned) {
+      if (!h.game.looms[i].owned) {
         continue;
       }
       final cost = Economy.levelCost(Balance.looms[i], h.game.looms[i].level);
@@ -218,7 +230,6 @@ void _greedy(AppHarness h) {
   }
   for (var i = 0; i < h.game.looms.length; i++) {
     if (Engine.canHire(h.game, i)) h.c.hireHelper(i);
-    if (Engine.canBuyLoomUpgrade(h.game, i)) h.c.buyLoomUpgrade(i);
   }
   // The town: a lantern on the slowest station, the best price at the
   // market, and machines, town levels and research while they are cheap.
@@ -234,7 +245,7 @@ void _greedy(AppHarness h) {
       if (identical(before, h.game)) break;
     }
   }
-  for (final id in townStations) {
+  for (final id in supportStations) {
     if (cheap(StationRules.levelCost(h.game, id))) h.c.upgradeStation(id);
   }
   for (final r in StationRules.researchAvailable(h.game)) {
@@ -242,13 +253,12 @@ void _greedy(AppHarness h) {
       h.c.startResearch(r.id);
     }
   }
-  final next = h.game.looms.indexWhere((l) => !l.owned);
-  if (next >= 0) {
-    final cost = Balance.looms[next].baseCost;
-    if (h.game.dreamlight >= cost) {
-      h.c.buyLoom(next, mode: BuyMode.x1);
-    } else if (h.game.dreamlight * 4 > cost) {
-      return; // save up for the next loom
+  final next = GrowthRules.open(h.game).firstOrNull;
+  if (next != null && GrowthRules.freeBuilders(h.game) > 0) {
+    if (GrowthRules.canBuild(h.game, next)) {
+      h.c.buildPlot(next);
+    } else if (h.game.dreamlight * 4 > GrowthRules.buildCost(h.game, next)) {
+      return; // save up for the next building
     }
   }
   // Loom levels only while the looms are the slowest step (the card's

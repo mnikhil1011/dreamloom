@@ -14,7 +14,7 @@ import 'dart:io';
 import 'package:analyzer/dart/analysis/utilities.dart';
 import 'package:analyzer/dart/ast/ast.dart';
 import 'package:analyzer/dart/ast/visitor.dart';
-import 'package:dreamloom/config/dawn_ranks.dart';
+import 'package:dreamloom/config/town_ranks.dart';
 import 'package:dreamloom/config/towns.dart';
 
 const String englishFile = 'assets/i18n/en.json';
@@ -22,7 +22,7 @@ const String englishFile = 'assets/i18n/en.json';
 /// Texts put together by code from other texts.
 Iterable<String> builtTexts() => [
   for (final l in Towns.allLooms) l.title,
-  for (var r = 0; r < DawnRanks.names.length; r++) DawnRanks.name(r),
+  for (var r = 0; r < TownRanks.names.length; r++) TownRanks.name(r),
 ];
 
 /// Calls whose strings no player reads.

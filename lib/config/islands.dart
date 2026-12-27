@@ -3,6 +3,7 @@
 /// to [Islands.station], then by a ride of its own.
 library;
 
+import 'growth.dart';
 import 'dunes.dart';
 import 'sleepsea.dart';
 import 'stargarden.dart';
@@ -32,10 +33,9 @@ class IslandDef {
     required this.what,
     required this.guide,
     required this.ride,
-    required this.teaserDay,
-    required this.openDay,
+    required this.teaserLevel,
+    required this.level,
     required this.teaser,
-    required this.needs,
     required this.color,
     this.built = false,
   });
@@ -52,14 +52,12 @@ class IslandDef {
   /// The vehicle from the station onward.
   final String ride;
 
-  /// Days since install (the first day is 1).
-  final int teaserDay;
-  final int openDay;
+  /// The Town Level it is first heard of, and the one that opens it.
+  final int teaserLevel;
+  final int level;
 
   final String teaser;
 
-  /// What it takes besides the day, in words.
-  final String needs;
   final int color;
 
   /// Finished enough to show in the game. An island that isn't stays out
@@ -70,22 +68,11 @@ class IslandDef {
 abstract final class Islands {
   static const String station = 'Driftlight Station';
 
-  /// Dawns before the Dream Boat can be repaired.
-  static const int boatDawns = 3;
+  /// The bottle with the call for help washes up at this Town Level.
+  static const int bottleLevel = 10;
 
-  /// The bottle with the call for help washes up on this day.
-  static const int bottleDay = 2;
-
-  /// Repairing the boat costs this many seconds of income, and at least
-  /// [boatCostMin]: a small amount at any point of the game.
-  static const double boatCostSeconds = 300;
-  static const double boatCostMin = 5000;
-
-  /// Layers of the Sleepsea reached before the Stargarden opens.
-  static const int gardenNeedsLayer = 3;
-
-  /// Constellations finished before the Dunes open.
-  static const int dunesNeedConstellations = 1;
+  /// The Dream Boat costs as much as a building of its Town Level.
+  static double get boatCost => TownLevels.price(all.first.level);
 
   static const List<IslandDef> all = [
     IslandDef(
@@ -94,10 +81,9 @@ abstract final class Islands {
       what: 'The ocean under all dreams',
       guide: 'Mossback',
       ride: 'Nautilus Bell',
-      teaserDay: 1,
-      openDay: 3,
+      teaserLevel: 8,
+      level: 12,
       teaser: 'Something is wrecked on the shore.',
-      needs: 'Finish 3 Dawns',
       color: 0xFF3FA9C9,
       built: true,
     ),
@@ -107,10 +93,9 @@ abstract final class Islands {
       what: 'A farm of wishing stars above the clouds',
       guide: 'Ondo',
       ride: 'Whale gondola',
-      teaserDay: 14,
-      openDay: 21,
+      teaserLevel: 15,
+      level: 18,
       teaser: 'Something sings above the clouds.',
-      needs: 'Reach the third layer of the Sleepsea',
       color: 0xFFF2A7D8,
       built: true,
     ),
@@ -120,10 +105,9 @@ abstract final class Islands {
       what: 'Where sleep sand comes from',
       guide: 'Grain',
       ride: 'Sandglass Railway',
-      teaserDay: 35,
-      openDay: 45,
+      teaserLevel: 22,
+      level: 25,
       teaser: 'An hourglass has started to trickle.',
-      needs: 'Finish a constellation in the Stargarden',
       color: 0xFFE9B44C,
       built: true,
     ),

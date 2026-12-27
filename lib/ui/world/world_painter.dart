@@ -634,7 +634,7 @@ class WorldPainter extends CustomPainter {
         );
       }
       final fx = ws.fx;
-      if (fx == null || ws.silhouette) continue;
+      if (fx == null) continue;
       final f = bank.frame(ws.nameAt(time));
       if (f == null) continue;
       final s = camera.spriteScale(f.info.ppu) * ws.scale;
@@ -687,7 +687,7 @@ class WorldPainter extends CustomPainter {
       final top = StationFxLayout.bubble(r, at);
       if (fx.ready != ReadyKind.none) {
         _paintBubble(canvas, fx, top);
-      } else if (fx.makes != null) {
+      } else if (fx.makes != null || fx.rate != null) {
         _paintSign(canvas, fx, top);
       }
       if (fx.queued > 0) _paintPips(canvas, fx, top);
@@ -940,10 +940,14 @@ class WorldPainter extends CustomPainter {
   /// A busy or keeper-run station's sign: what it makes. Quieter than the
   /// bubble that asks for a tap.
   void _paintSign(Canvas canvas, StationFx fx, Offset c) {
-    final f = bank.frame(fx.makes!);
-    if (f == null) return;
+    final f = fx.makes == null ? null : bank.frame(fx.makes!);
+    if (f == null && (fx.makes != null || fx.rate == null)) return;
     final rate = fx.rate == null ? null : _label(fx.rate!, 14);
-    final w = rate == null ? 28.0 : 28.0 + rate.width + 6;
+    final w = rate == null
+        ? 28.0
+        : f == null
+        ? rate.width + 20
+        : 28.0 + rate.width + 6;
     final box = RRect.fromRectAndRadius(
       Rect.fromCenter(center: c, width: w, height: 28),
       const Radius.circular(14),
@@ -956,6 +960,10 @@ class WorldPainter extends CustomPainter {
         ..strokeWidth = 1.5
         ..color = fx.color.withValues(alpha: 0.75),
     );
+    if (f == null) {
+      rate!.paint(canvas, c - Offset(rate.width / 2, rate.height / 2));
+      return;
+    }
     final left = box.left + 14;
     _picture(canvas, f, Offset(left, c.dy), 19);
     rate?.paint(canvas, Offset(left + 13, c.dy - rate.height / 2));

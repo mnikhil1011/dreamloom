@@ -125,6 +125,15 @@ abstract final class OfferRules {
     );
   }
 
+  /// Hours of 2x from ads still open today.
+  static int boostsLeft(GameState s, DateTime now) => math.max(
+    0,
+    Balance.boostAdsPerDay - (_today(s, now).used[key(AdPlacement.boost)] ?? 0),
+  );
+
+  static GameState countBoost(GameState s, DateTime now) =>
+      _count(s, now, AdPlacement.boost, null, ceiling: false);
+
   /// Its time starts again (it waited behind the haul).
   static GameState renewHarvest(GameState s, IslandId island, DateTime now) {
     for (final o in s.offers.open) {
@@ -149,7 +158,6 @@ abstract final class OfferRules {
   }
 
   static int _rank(AdPlacement kind) => switch (kind) {
-    AdPlacement.dawnBlessing => 0,
     AdPlacement.dreamVisitor => 1,
     AdPlacement.nightmare => 2,
     _ => 3,
@@ -205,10 +213,6 @@ abstract final class OfferRules {
       final garden = next.islands.garden;
       final dunes = next.islands.dunes;
       next = switch (id) {
-        'moonstones' => next.copyWith(
-          moonstones: next.moonstones + n,
-          offers: next.offers.copyWith(blessed: next.offers.blessed + n),
-        ),
         'stars' => next.copyWith(stars: next.stars + n),
         'shards' => Rewards.addShards(next, n),
         'cards' => Rewards.grant(next, Reward(cards: n), seed),
@@ -268,14 +272,6 @@ abstract final class OfferRules {
       Engine.rewardIncome(s, now) * minutes * 60;
 
   // ---------------------------------------------------- what opens them
-
-  /// After a Dawn that paid [gain] moonstones.
-  static GameState afterDawn(GameState s, int gain, DateTime now) =>
-      _offer(s, now, AdPlacement.dawnBlessing, {
-        'moonstones': math
-            .max(1, (gain * Offers.blessingShare).round())
-            .toDouble(),
-      });
 
   /// After the daily chest: the same again.
   static GameState afterChest(GameState s, ChestStatus chest, DateTime now) {

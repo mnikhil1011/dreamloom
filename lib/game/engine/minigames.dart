@@ -4,15 +4,16 @@ import '../../config/companions.dart';
 import '../../config/content.dart';
 import '../../config/minigames.dart';
 import '../../config/moon_tree.dart';
+import '../../config/roster.dart';
 import '../../config/stations.dart';
 import '../../core/number_format.dart';
 import '../model/game_state.dart';
 import 'economy.dart';
+import 'growth.dart';
 import 'perks.dart';
 import 'pipeline.dart';
 import 'rewards.dart';
 import 'seeded.dart';
-import 'unlocks.dart';
 
 /// What finishing a play paid, for the result screen.
 class MinigameResult {
@@ -31,9 +32,12 @@ class MinigameResult {
 abstract final class MinigameRules {
   static int _ms(DateTime t) => t.millisecondsSinceEpoch;
 
-  /// Whether [def]'s building can be built (its district is open).
+  static BuildingDef plotOf(MinigameDef def) =>
+      Roster.byId[Roster.gameId(def.id)]!;
+
+  /// Whether [def]'s building stands or can be built.
   static bool available(GameState s, MinigameDef def) =>
-      def.shipped && UnlockRules.isOpen(s, def.unlock);
+      def.shipped && GrowthRules.stage(s, plotOf(def)) != BuildingStage.locked;
 
   /// Plays held at most at the building's level.
   static int maxPlays(GameState s, MinigameDef def) {
@@ -50,30 +54,43 @@ abstract final class MinigameRules {
   static double? buildCost(GameState s, MinigameDef def) {
     final level = s.minigame(def.id).level;
     if (level >= Minigames.maxLevel) return null;
-    return def.buildCost * math.pow(Minigames.levelCostGrowth, level);
+    final plot = plotOf(def);
+    return level <= 0
+        ? GrowthRules.buildCost(s, plot)
+        : plot.cost / 2 * math.pow(Minigames.levelCostGrowth, level - 1);
   }
 
-  /// Builds [id]'s building, or upgrades it one level. A new building
-  /// comes with a full day of plays.
+  /// Sends a builder to [id]'s plot, or makes it one level better.
   static GameState build(GameState s, String id, DateTime now) {
     final def = Minigames.byId[id];
     if (def == null || !available(s, def)) return s;
+    final st = refresh(s, def, now).minigame(id);
+    if (!st.built) return GrowthRules.build(s, plotOf(def), now);
     final cost = buildCost(s, def);
     if (cost == null || cost > s.dreamlight) return s;
-    final st = refresh(s, def, now).minigame(id);
     var next = st.copyWith(level: st.level + 1);
     final max = maxPlays(
       s.copyWith(minigames: {...s.minigames, id: next}),
       def,
     );
     next = next.copyWith(
-      plays: st.built ? math.min(max, st.plays + def.extraPlaysPerLevel) : max,
+      plays: math.min(max, st.plays + def.extraPlaysPerLevel),
     );
-    return s.copyWith(
-      dreamlight: math.max(0, s.dreamlight - cost),
-      minigames: Map.unmodifiable({...s.minigames, id: next}),
-    );
+    return GrowthRules.pay(
+      s,
+      cost,
+    ).copyWith(minigames: Map.unmodifiable({...s.minigames, id: next}));
   }
+
+  /// The builders are done: it opens with all its plays.
+  static GameState open(GameState s, MinigameDef def) => s.copyWith(
+    minigames: Map.unmodifiable({
+      ...s.minigames,
+      def.id: s
+          .minigame(def.id)
+          .copyWith(level: 1, plays: def.plays, rechargeMs: 0),
+    }),
+  );
 
   /// Recharges plays that came due (limited games). Same state when none.
   static GameState refresh(GameState s, MinigameDef def, DateTime now) {
@@ -281,7 +298,6 @@ abstract final class MinigameRules {
       next = next.copyWith(
         dreamlight: clampValue(next.dreamlight + light),
         totalEarned: clampValue(next.totalEarned + light),
-        runEarned: clampValue(next.runEarned + light),
       );
     }
     final seed = Seeded.hash(st.startedMs ~/ 1000, def.id.hashCode, 17);

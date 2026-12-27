@@ -108,19 +108,6 @@ abstract final class CompanionRules {
     );
   }
 
-  /// A new night: tamed nightmares in the Nook have slept their night.
-  static GameState wakeAtDawn(GameState s, DateTime now) {
-    final ms = _ms(now);
-    if (s.companions.nook.every((t) => t <= ms)) return s;
-    return s.copyWith(
-      companions: s.companions.copyWith(
-        nook: List.unmodifiable([
-          for (final t in s.companions.nook) math.min(t, ms),
-        ]),
-      ),
-    );
-  }
-
   /// Makes owned companion [id] active in [slot] (0 or 1 with the Moon
   /// Tree's second slot); swapping with the other slot if it is there.
   static GameState setActive(GameState s, String id, {int slot = 0}) {

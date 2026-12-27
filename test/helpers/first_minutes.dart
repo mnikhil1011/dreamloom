@@ -82,7 +82,9 @@ Future<FirstMinutesLog> playFirstMinutes(
   }
 
   int spentMarker() =>
-      h.game.looms.fold<int>(0, (n, l) => n + l.level + l.upgrades) +
+      h.game.looms.fold<int>(0, (n, l) => n + l.level) +
+      h.game.growth.jobs.length +
+      h.game.growth.built +
       h.game.looms.where((l) => l.hasHelper).length +
       h.game.well.level +
       h.game.post.level +
@@ -137,11 +139,6 @@ Future<FirstMinutesLog> playFirstMinutes(
             await h.tapMap(tester, 'venue_${t.id}');
             if (show && wasOn) log.shows++;
           }
-        } else if (v.level == 0 && VenueRules.canBuild(h.game, t)) {
-          h.world.openCard('venue_${t.id}');
-          await h.settle(tester);
-          await tapIfShown('venue-buy');
-          await h.settle(tester);
         }
       }
       // The small dreams over the square, two a round.
@@ -170,9 +167,15 @@ Future<FirstMinutesLog> playFirstMinutes(
           await h.settle(tester);
           for (final key in switch (goal.def.kind) {
             GoalKind.helper || GoalKind.keeper => ['card-hire'],
-            GoalKind.loom when goal.have == 0 => ['card-build'],
+            GoalKind.loom || GoalKind.build || GoalKind.unlock => [
+              for (final b in GrowthRules.open(h.game)) 'build-${b.id}',
+              'card-up-x1',
+            ],
             GoalKind.machine => ['card-up-x1'],
-            GoalKind.venue => ['venue-buy'],
+            GoalKind.venue => [
+              for (final b in GrowthRules.open(h.game)) 'build-${b.id}',
+              'venue-buy',
+            ],
             _ => ['card-up-x1'],
           }) {
             await tapIfShown(key);
@@ -249,7 +252,7 @@ Future<FirstMinutesLog> playFirstMinutes(
           key = 'station-up-loom_$best';
           cost = bestCost;
         } else {
-          final c = StationRules.levelCost(h.game, slow);
+          final c = StepUps.next(h.game, slow, h.clock.now())?.cost;
           if (c == null) break;
           key = 'station-up-${slow.name}';
           cost = c;
@@ -259,21 +262,14 @@ Future<FirstMinutesLog> playFirstMinutes(
         final was = spentMarker();
         if (!await tapIfShown(key) || spentMarker() == was) break;
       }
-      for (var i = 0; i < Balance.looms.length; i++) {
-        if (Engine.canBuyLoomUpgrade(h.game, i)) {
-          await upgradesTab();
-          await tapIfShown('up-$i-buy');
-        }
-      }
-      // A new loom: tap its empty plot on the map and build it.
-      final next = h.game.looms.indexWhere((l) => !l.owned);
-      if (next >= 0 && Engine.canBuy(h.game, next, BuyMode.x1)) {
+      // A new building: tap its empty plot on the map and build it.
+      final next = GrowthRules.open(h.game).firstOrNull;
+      if (next != null && GrowthRules.canBuild(h.game, next)) {
         await h.openTab(tester, 'Town');
-        if (await h.tapMap(tester, 'loom_$next')) {
-          await h.settle(tester, frames: 6);
-          await tapIfShown('card-build');
-          await closeCard();
-        }
+        h.world.openCard(next.id);
+        await h.settle(tester, frames: 6);
+        await tapIfShown('build-${next.id}');
+        await h.settle(tester, frames: 6);
       }
     }
 
@@ -311,8 +307,8 @@ double _nextLoomSaving(GameState g) {
   bool near(double cost) => g.dreamlight * 3 >= cost;
   final mission = GoalRules.cost(g);
   if (mission != null && near(mission)) return mission;
-  final next = g.looms.indexWhere((l) => !l.owned);
-  if (next < 0) return 0;
-  final cost = Engine.costFor(g, next, BuyMode.x1);
+  final next = GrowthRules.open(g).firstOrNull;
+  if (next == null) return 0;
+  final cost = GrowthRules.buildCost(g, next);
   return near(cost) ? cost : 0;
 }

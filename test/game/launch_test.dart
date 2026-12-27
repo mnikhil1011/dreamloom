@@ -59,10 +59,6 @@ void main() {
         ),
       );
       expect(LaunchRules.tick(paid, t0).launch.pass.season, 1);
-      expect(
-        LaunchRules.tick(first.copyWith(dawnCount: 1), t0).launch.pass.season,
-        1,
-      );
     });
 
     test('30 free steps, every one with a reward', () {
@@ -500,7 +496,7 @@ void main() {
       s = LaunchRules.tick(s, t0);
       s = ReviewRules.happy(
         before,
-        s.copyWith(dawnCount: 3),
+        s.copyWith(growth: s.growth.copyWith(town: 10)),
         t0.add(_day * 31),
       );
       expect(s.launch.reviewDue, isTrue);
@@ -540,12 +536,16 @@ void main() {
   });
 
   group('the review prompt', () {
-    GameState dawns(int n) => played().copyWith(dawnCount: n);
+    GameState level(int n) =>
+        played().copyWith(growth: GrowthState(town: n.toDouble()));
 
-    test('comes after the third Dawn or the first island only', () {
-      expect(ReviewRules.due(ReviewRules.happy(dawns(1), dawns(2), t0)), false);
-      expect(ReviewRules.due(ReviewRules.happy(dawns(2), dawns(3), t0)), true);
-      expect(ReviewRules.due(ReviewRules.happy(dawns(3), dawns(4), t0)), false);
+    test('comes at Town Level 10 or the first island only', () {
+      expect(ReviewRules.due(ReviewRules.happy(level(8), level(9), t0)), false);
+      expect(ReviewRules.due(ReviewRules.happy(level(9), level(10), t0)), true);
+      expect(
+        ReviewRules.due(ReviewRules.happy(level(10), level(11), t0)),
+        false,
+      );
       final arrived = played().copyWith(
         islands: played().islands.copyWith(visited: {IslandId.sleepsea}),
       );
@@ -553,10 +553,10 @@ void main() {
     });
 
     test('once in 30 days at most, and it can be turned off', () {
-      final asked = ReviewRules.asked(dawns(2), t0);
+      final asked = ReviewRules.asked(level(9), t0);
       GameState third(int day) => ReviewRules.happy(
         asked,
-        asked.copyWith(dawnCount: 3),
+        asked.copyWith(growth: const GrowthState(town: 10)),
         t0.add(_day * day),
       );
       expect(ReviewRules.due(third(29)), isFalse);
@@ -631,6 +631,6 @@ void main() {
   test('the milestones start empty and only grow', () {
     expect(Funnel.reached(GameState.initial(0)), isEmpty);
     expect(Funnel.reached(played()), {'tutorial_done'});
-    expect(Funnel.steps.keys, contains('dawn_1'));
+    expect(Funnel.steps.keys, contains('town_5'));
   });
 }

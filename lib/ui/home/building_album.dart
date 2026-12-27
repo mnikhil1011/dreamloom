@@ -86,7 +86,7 @@ class BuildingAlbum extends ConsumerWidget {
             (StationId.looms, TownTwist.winds) =>
               '$root/isles/isles_workshop_t${t.clamp(1, 4)}.webp',
             (_, TownTwist.hearth) =>
-              '$root/showpieces/${Tiers.spriteBase[id]}_t$t.webp',
+              '$root/showpieces/${Tiers.spriteBase[id]}_t${t.clamp(1, Tiers.drawn)}.webp',
             (StationId.well, _) => '$root/showpieces/moon_well.webp',
             _ => '$root/showpieces/dream_post.webp',
           },

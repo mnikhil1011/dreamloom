@@ -5,7 +5,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../app/game_controller.dart';
 import '../../app/theme.dart';
-import '../../game/engine/economy.dart';
+import '../../game/engine/engine.dart';
 import '../home/calm.dart';
 import '../home/home_controller.dart';
 import '../islands/island_art.dart';
@@ -28,21 +28,25 @@ class TownDock extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final c = ref.read(gameProvider.notifier);
-    final shown = ref.watch(
-      gameProvider.select((m) => Calm.dock(m.game!).length),
-    );
+    final shown = ref.watch(gameProvider.select((m) => Calm.dock(m.game!)));
     // Still learning: the town and Luma's finger are all there is.
-    if (shown == 0 && tab == 0) return const SizedBox.shrink();
+    if (shown.isEmpty && tab == 0) return const SizedBox.shrink();
     final claim = ref.watch(gameProvider.select((m) => Claimables.of(m.game!)));
-    final dawn = ref.watch(
-      gameProvider.select((m) => Economy.canDawn(m.game!)),
+    // What a builder could begin right now.
+    final builds = ref.watch(
+      gameProvider.select(
+        (m) =>
+            GrowthRules.open(m.game!)
+                .where((b) => GrowthRules.canBuild(m.game!, b))
+                .length,
+      ),
     );
     final places = [
       ('Town', 'map_town', 0),
       // Town orders live at the top of Upgrades.
       ('Upgrades', 'menu_upgrade', claim.commissions),
       ('Helpers', 'portraits/portrait_wellkeeper_l1', claim.cardsReady),
-      ('Dawn', 'menu_dawn', dawn ? 1 : 0),
+      ('Build', 'menu_build', builds),
       ('Shop', 'menu_shop', 0),
     ];
     return SafeArea(
@@ -62,8 +66,12 @@ class TownDock extends ConsumerWidget {
                 padding: const EdgeInsets.fromLTRB(4, 2, 4, 3),
                 child: Row(
                   children: [
-                    for (final (i, (label, picture, count)) in places.indexed)
-                      if (i < shown || i == 0 || i == tab)
+                    for (final i in {0, ...shown, tab})
+                      if (places[i] case (
+                        final label,
+                        final picture,
+                        final count,
+                      ))
                         Expanded(
                           child: DockButton(
                             key: home.navKeys[i],

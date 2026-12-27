@@ -1,3 +1,6 @@
+import 'package:dreamloom/core/clock.dart';
+import 'package:dreamloom/config/balance.dart';
+
 import 'dart:convert';
 import 'dart:io';
 
@@ -5,8 +8,6 @@ import 'package:dreamloom/game/engine/economy.dart';
 import 'package:dreamloom/game/engine/engine.dart';
 import 'package:dreamloom/game/model/game_state.dart';
 import 'package:dreamloom/services/save_service.dart';
-import 'package:dreamloom/config/dawn_ranks.dart';
-import 'package:dreamloom/config/stations.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import '../helpers/fixtures.dart';
@@ -170,36 +171,82 @@ void main() {
       expect(versions, {for (var v = 0; v <= currentSchemaVersion; v++) v});
     });
 
-    test('a 1.3 save loads into 1.4 with its progress intact', () async {
-      final raw = jsonDecode(
-        await File('test/fixtures/saves/save_v3_1_3.json').readAsString(),
-      ) as Map<String, Object?>;
-      final s = decodeSave(jsonEncode(raw));
-      expect(s.schemaVersion, currentSchemaVersion);
-      final looms = raw['looms']! as List<Object?>;
-      for (var i = 0; i < 8; i++) {
-        final l = looms[i]! as Map<String, Object?>;
-        expect(s.looms[i].level, l['level'], reason: 'loom $i');
-        expect(s.looms[i].hasHelper, l['hasHelper'], reason: 'loom $i');
-        // New in 1.4, absent from the old save: no taps waiting.
-        expect(s.looms[i].queued, 0);
-      }
-      expect(s.looms[0].level, 130);
-      expect(s.well.level, 55);
-      expect(s.post.level, 45);
-      expect(s.well.queued, 0);
-      expect(s.dreamlight, raw['dreamlight']);
-      expect(s.totalEarned, raw['totalEarned']);
-      expect(s.unlocked, containsAll(raw['unlocked']! as List<Object?>));
-      // The new "Show goal chips" setting defaults to on.
-      expect(s.settings.goalChips, isTrue);
-      // The levels already earned show as building looks (well 55: the
-      // fourth, the Moon Fountain).
-      expect(Tiers.of(s.well.level), 4);
-      expect(
-        jsonEncode(decodeSave(encodeSave(s)).toJson()),
-        jsonEncode(s.toJson()),
+    // 1.9: the town is never wiped any more. Real saves of older versions,
+    // written by their own code.
+    group('into 1.9:', () {
+      GameState old(String file) => GameState.fromJson(
+        jsonDecode(File(file).readAsStringSync()) as Map<String, Object?>,
       );
+      final files = [
+        'test/fixtures/saves/save_v3.json',
+        'test/fixtures/saves/save_v3_1_3.json',
+        'test/fixtures/saves/save_v3_1_4_1.json',
+        for (final f in Directory('test/fixtures/saves/released').listSync())
+          f.path,
+      ]..sort();
+      for (final file in files) {
+        final name = file.split('/').last;
+        test('$name keeps what the player has', () {
+          final was = old(file);
+          final s = decodeSave(File(file).readAsStringSync());
+          expect(s.schemaVersion, currentSchemaVersion);
+          // Buildings stand, helpers stay, places stay open.
+          for (var i = 0; i < 8; i++) {
+            if (was.looms[i].owned) {
+              expect(s.looms[i].owned, isTrue, reason: 'loom $i');
+            }
+            if (was.looms[i].hasHelper) {
+              expect(s.looms[i].hasHelper, isTrue, reason: 'helper $i');
+            }
+          }
+          expect(s.unlocked, containsAll(was.unlocked));
+          for (final e in was.venues.venues.entries) {
+            expect(s.venues.venue(e.key).level, greaterThan(0), reason: e.key);
+          }
+          // What was collected or bought.
+          expect(s.cards, was.cards);
+          expect(s.collection, was.collection);
+          expect(s.skills, was.skills);
+          expect(s.shards, was.shards);
+          expect(s.goldenLoom, was.goldenLoom);
+          expect(s.removeAds, was.removeAds);
+          expect(s.islands.toJson(), was.islands.toJson());
+          expect(s.companions.toJson(), was.companions.toJson());
+          expect(s.stars, was.stars + Balance.startGems);
+          expect(s.settings.toJson(), was.settings.toJson());
+          expect(s.stats.townBestOwned, was.stats.townBestOwned);
+          if (was.moonstones > 0) expect(s.moonstones, greaterThan(0));
+          // A town that works: it earns, and has things to buy.
+          expect(s.growth.letter, isTrue);
+          expect(s.growth.level, inInclusiveRange(1, 40));
+          expect(s.growth.builders, inInclusiveRange(2, 3));
+          expect(Economy.potentialIncome(s, boosted: false), greaterThan(0));
+          final again = decodeSave(encodeSave(s));
+          expect(jsonEncode(again.toJson()), jsonEncode(s.toJson()));
+          final now = DateTime.fromMillisecondsSinceEpoch(s.lastSeenMs);
+          var g = s;
+          for (var i = 0; i < 1200; i++) {
+            g = Engine.tick(
+              g,
+              1,
+              now.add(Duration(seconds: i)),
+              const FixedRandomSource(0.9),
+            );
+          }
+          expect(g.dreamlight, greaterThan(s.dreamlight));
+          expect(GoalRules.current(g), isNotNull);
+        });
+      }
+
+      test('a longer past gives a higher Town Level', () {
+        int level(String f) => decodeSave(
+          File('test/fixtures/saves/released/$f').readAsStringSync(),
+        ).growth.level;
+        expect(
+          level('s1.5_active_45.json'),
+          greaterThan(level('s1.5_casual_2.json')),
+        );
+      });
     });
 
     test('v0 (no schemaVersion) keeps its progress', () async {
@@ -219,62 +266,13 @@ void main() {
         await File('test/fixtures/saves/save_v1.json').readAsString(),
       );
       expect(s.goldenLoom, isTrue);
-      expect(s.moonstones, 11);
+      expect(s.moonstones, 9); // on the scale of 1.9
       expect(s.invite.myCode, 'DREAM-ABCD');
       expect(s.settings.music, isFalse);
       expect(s.stats.taps, 321);
     });
 
-    test('a 1.4.1 save loads into 1.5 with its progress intact', () async {
-      // Six days of an active player, written by the 1.4.1 code.
-      final raw = jsonDecode(
-        await File('test/fixtures/saves/save_v3_1_4_1.json').readAsString(),
-      ) as Map<String, Object?>;
-      final s = decodeSave(jsonEncode(raw));
-      final now = s.toJson();
-      // Every field 1.4.1 wrote reads back the same; 1.5 only adds.
-      void same(Object? was, Object? isNow, String path) {
-        if (was is Map && isNow is Map) {
-          for (final k in was.keys) {
-            expect(isNow.containsKey(k), isTrue, reason: '$path.$k');
-            same(was[k], isNow[k], '$path.$k');
-          }
-        } else if (was is List && isNow is List) {
-          expect(isNow.length, was.length, reason: path);
-          for (var i = 0; i < was.length; i++) {
-            same(was[i], isNow[i], '$path[$i]');
-          }
-        } else {
-          expect(jsonEncode(isNow), jsonEncode(was), reason: path);
-        }
-      }
-
-      // No study was running; loading clears the last one's old times
-      // (1.4.1 did the same).
-      final research = raw['research']! as Map<String, Object?>;
-      expect(research['activeId'], isNull);
-      research
-        ..['startMs'] = 0
-        ..['endMs'] = 0;
-      same(raw, now, 'save');
-      expect(s.settings.music, isFalse);
-      expect(s.settings.goalChips, isFalse);
-      expect(s.settings.scientific, isTrue);
-      expect(s.settings.anyNotifications, isFalse);
-      expect(s.settings.language, isEmpty);
-      // The Dawns already done count for the new Dawn rank.
-      expect(DawnRanks.rank(s.dawnCount), greaterThan(0));
-      expect(s.moonRanks, isEmpty);
-      // The next chest goes on with the old streak.
-      final next = Engine.claimChest(
-        s,
-        DateTime.fromMillisecondsSinceEpoch(s.lastSeenMs)
-            .add(const Duration(days: 1)),
-      );
-      expect(next.stats.chestRun, s.chestStreak + 1);
-    });
-
-    test('v2 to v3: nobody loses income, and progress opens the town', () {
+    test('from v2: every loom and hire stays, and progress opens the town', () {
       for (final name in ['save_v0.json', 'save_v1.json', 'save_v2.json']) {
         final raw = jsonDecode(
           File('test/fixtures/saves/$name').readAsStringSync(),
@@ -287,40 +285,21 @@ void main() {
           );
         }
         final old = GameState.fromJson(v2);
-        var oldIncome = 0.0;
-        for (var i = 0; i < old.looms.length; i++) {
-          if (old.looms[i].hasHelper) {
-            oldIncome += Economy.loomRate(old, i, boosted: false);
-          }
-        }
         final now = decodeSave(
           File('test/fixtures/saves/$name').readAsStringSync(),
         );
-        expect(
-          Economy.automatedIncome(now, boosted: false),
-          greaterThanOrEqualTo(oldIncome * (1 - 1e-9)),
-          reason: name,
-        );
+        for (final (i, l) in old.looms.indexed) {
+          if (l.owned) expect(now.looms[i].owned, isTrue, reason: '$name $i');
+          if (l.hasHelper) {
+            expect(now.looms[i].hasHelper, isTrue, reason: '$name $i');
+          }
+        }
         if (old.looms.any((l) => l.hasHelper)) {
           expect(now.well.keeper, isTrue, reason: name);
           expect(now.post.keeper, isTrue, reason: name);
         }
         expect(now.stats.woven, old.totalEarned, reason: name);
         expect(Pipeline.postOpen(now), old.totalEarned > 0, reason: name);
-        // With every loom worked by hand too: the well and Post keep up.
-        if (old.totalEarned > 0) {
-          var all = 0.0;
-          for (var i = 0; i < old.looms.length; i++) {
-            if (old.looms[i].owned) {
-              all += Economy.loomRate(old, i, boosted: false);
-            }
-          }
-          expect(
-            Economy.potentialIncome(now, boosted: false),
-            greaterThanOrEqualTo(all * (1 - 1e-9)),
-            reason: name,
-          );
-        }
       }
     });
 

@@ -447,7 +447,6 @@ abstract final class MomentRules {
     return s.copyWith(
       dreamlight: clampValue(s.dreamlight + amount),
       totalEarned: clampValue(s.totalEarned + amount),
-      runEarned: clampValue(s.runEarned + amount),
     );
   }
 }

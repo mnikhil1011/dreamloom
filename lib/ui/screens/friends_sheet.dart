@@ -59,15 +59,15 @@ class FriendsSheet extends ConsumerWidget {
           child: ListView(
             shrinkWrap: true,
             children: [
-              // What each of you gets once the friend reaches a Dawn.
+              // What each of you gets once the friend's town has grown.
               TileGrid(
                 tile: 120,
                 children: [
                   PicTile(
-                    picture: const IslandPic('menu_stars_0', height: 60),
+                    picture: const IslandPic('menu_gems_0', height: 60),
                     height: 60,
                     name: 'Both of you',
-                    line: tr('{0} stars', [Balance.inviterStarsPerFriend]),
+                    line: tr('{0} gems', [Balance.inviterStarsPerFriend]),
                     lineColor: Palette.moonGold,
                   ),
                   PicTile(
@@ -82,7 +82,9 @@ class FriendsSheet extends ConsumerWidget {
                 ],
               ),
               Txt(
-                'When they reach their first Dawn.',
+                tr('When their town is at level {0}.', [
+                  Balance.inviteTownLevel,
+                ]),
                 textAlign: TextAlign.center,
                 style: baloo(14, color: Palette.textDim),
               ),
@@ -140,7 +142,7 @@ class FriendsSheet extends ConsumerWidget {
               ),
               const SizedBox(height: 14),
               Txt(
-                tr('Friends who reached Dawn: {0}', [inv.friendsQualified]),
+                tr('Friends who made it: {0}', [inv.friendsQualified]),
                 key: const Key('friends-count'),
                 style: baloo(15, weight: 700),
               ),
@@ -151,8 +153,8 @@ class FriendsSheet extends ConsumerWidget {
                           inv.appliedCode,
                         ])
                       : tr(
-                          'You joined with {0}. Reach your first Dawn to unlock your gift.',
-                          [inv.appliedCode],
+                          'You joined with {0}. Reach Town Level {1} to unlock your gift.',
+                          [inv.appliedCode, Balance.inviteTownLevel],
                         ),
                   style: baloo(14, color: Palette.textDim),
                 ),
@@ -189,7 +191,7 @@ class FriendsSheet extends ConsumerWidget {
               const SizedBox(height: 6),
               Txt(
                 tr(
-                  'After {0} friends, each new one gives {1} stars, up to {2}. Rewards are in-game only.',
+                  'After {0} friends, each new one gives {1} gems, up to {2}. Rewards are in-game only.',
                   [
                     Balance.inviteLadder.last.friends,
                     Balance.inviteExtraStarsAfterLadder,

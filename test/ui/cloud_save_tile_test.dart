@@ -2,6 +2,8 @@ import 'package:dreamloom/services/cloud_save.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 
+import 'package:dreamloom/ui/widgets/cloud_save_tile.dart';
+
 import '../helpers/app_harness.dart';
 
 /// Play Games can throw: the Settings row must never hang or crash.
@@ -44,6 +46,12 @@ void main() {
     await h.settle(tester);
   }
 
+  // Not the ring around the Town Level.
+  final spinner = find.descendant(
+    of: find.byType(CloudSaveTile),
+    matching: find.byType(CircularProgressIndicator),
+  );
+
   testWidgets('a failed sign-in stops the spinner and says so', (tester) async {
     final cloud = _ThrowingCloud();
     final h = AppHarness(save: quietGame(), cloud: cloud);
@@ -52,11 +60,11 @@ void main() {
     await h.scrollTo(tester, action);
     await tester.tap(action);
     await tester.pump();
-    expect(find.byType(CircularProgressIndicator), findsOneWidget);
+    expect(spinner, findsOneWidget);
     // A second tap while working does nothing.
     expect(action, findsNothing);
     await h.settle(tester);
-    expect(find.byType(CircularProgressIndicator), findsNothing);
+    expect(spinner, findsNothing);
     expect(
       find.text(
         'Couldn’t reach the cloud. Check your internet, then try again.',

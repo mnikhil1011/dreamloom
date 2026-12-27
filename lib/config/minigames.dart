@@ -44,7 +44,8 @@ class MinigameDef {
     required this.building,
     required this.district,
     required this.unlock,
-    required this.buildCost,
+    required this.level,
+    required this.line,
     required this.thresholds,
     required this.rewards,
     required this.plays,
@@ -64,9 +65,12 @@ class MinigameDef {
   /// The unlock (Unlocks.schedule id) that lets it be built.
   final String unlock;
 
-  /// Dreamlight to build it; each level costs [Minigames.levelCostGrowth]
-  /// times more.
-  final double buildCost;
+  /// The Town Level it opens at. Making it better costs half its price,
+  /// then [Minigames.levelCostGrowth] times more each time.
+  final int level;
+
+  /// What the building is for, in a few words.
+  final String line;
 
   /// Plays held at most at building level 1, and the hours one takes to
   /// come back. Every game is limited (1.9); a full stash stops refilling.
@@ -106,7 +110,8 @@ abstract final class Minigames {
       building: 'Lantern Watchtower',
       district: DistrictId.edge,
       unlock: 'edge',
-      buildCost: 5e8,
+      level: 18,
+      line: 'Run from the nightmares, catch their light.',
       plays: 3,
       refillHours: 4,
       extraPlaysPerLevel: 1,
@@ -114,10 +119,10 @@ abstract final class Minigames {
       thresholds: [100, 400, 900],
       rewards: [
         MinigameReward(shards: 1, essence: 2),
-        MinigameReward(shards: 3, stars: 3, essence: 4),
+        MinigameReward(shards: 3, stars: 1, essence: 4),
         MinigameReward(
           shards: 6,
-          stars: 6,
+          stars: 2,
           essence: 8,
           cards: 1,
           cardRarity: Rarity.rare,
@@ -131,7 +136,8 @@ abstract final class Minigames {
       building: 'Nightmare Lab',
       district: DistrictId.edge,
       unlock: 'edge',
-      buildCost: 3e8,
+      level: 15,
+      line: 'Bottle little nightmares for light.',
       plays: 4,
       refillHours: 3,
       thresholds: [3, 6, 9],
@@ -160,7 +166,8 @@ abstract final class Minigames {
       building: "Luma's Perch",
       district: DistrictId.hill,
       unlock: 'library',
-      buildCost: 5e7,
+      level: 28,
+      line: 'Fly over the sleeping roofs.',
       plays: 5,
       refillHours: 3,
       thresholds: [10, 30, 60],
@@ -176,7 +183,8 @@ abstract final class Minigames {
       building: 'Sorting Hall',
       district: DistrictId.works,
       unlock: 'works',
-      buildCost: 2e4,
+      level: 23,
+      line: 'Sort dreams on the belt.',
       plays: 4,
       refillHours: 3,
       thresholds: [10, 25, 40],
@@ -192,7 +200,8 @@ abstract final class Minigames {
       building: 'Observatory',
       district: DistrictId.hill,
       unlock: 'library',
-      buildCost: 1e8,
+      level: 33,
+      line: 'Trace the stars.',
       plays: 1,
       refillHours: 24,
       thresholds: [3, 5, 8],
@@ -208,14 +217,15 @@ abstract final class Minigames {
       building: "Merchant's Stall",
       district: DistrictId.market,
       unlock: 'market',
-      buildCost: 1e6,
+      level: 29,
+      line: 'Haggle for a good price.',
       plays: 3,
       refillHours: 4,
       thresholds: [1, 2, 3],
       rewards: [
+        MinigameReward(shards: 1),
         MinigameReward(stars: 1),
         MinigameReward(stars: 2),
-        MinigameReward(stars: 4),
       ],
     ),
   ];

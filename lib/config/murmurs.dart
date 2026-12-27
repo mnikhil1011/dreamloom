@@ -1,19 +1,19 @@
 /// The Morning Murmur: the town paper's dream headlines. Placeholders are
 /// filled from the player's game: {helper} (a hired helper's name), {town},
-/// {dawns}, {loom} (a working loom's name), {moonstones}, {dreams} (rare
+/// {level}, {loom} (a working loom's name), {moonstones}, {dreams} (rare
 /// dreams found).
 library;
 
 /// When a headline may run.
 enum MurmurWhen {
   always,
-  afterFirstDawn,
+  grownTown,
   hasHelper,
   inVillage,
   inHarbour,
   inIsles,
   hasRareDream,
-  manyDawns,
+  bigTown,
   boosted,
 }
 
@@ -28,8 +28,9 @@ abstract final class Murmurs {
   /// A new headline every this many minutes.
   static const int changeMinutes = 180;
 
-  /// "Many Dawns" headlines need at least this many.
-  static const int manyDawns = 10;
+  /// "Big town" headlines need at least this Town Level.
+  static const int grownLevel = 5;
+  static const int bigLevel = 15;
 
   static const List<Murmur> all = [
     Murmur('Local cat dreams of being a slightly larger cat'),
@@ -94,20 +95,20 @@ abstract final class Murmurs {
     ),
     Murmur('{loom} running so well the town slept in', MurmurWhen.hasHelper),
     Murmur(
-      '{dawns} Dawns and counting: the rooster asks for a raise',
-      MurmurWhen.afterFirstDawn,
+      'Town Level {level} and counting: the rooster asks for a raise',
+      MurmurWhen.grownTown,
     ),
     Murmur(
-      'Sunrise review: "{dawns} out of {dawns}, would rise again"',
-      MurmurWhen.afterFirstDawn,
+      'Sunrise review: "{level} out of {level}, would rise again"',
+      MurmurWhen.grownTown,
     ),
     Murmur(
       'Moonstone polishers report {moonstones} stones and sore elbows',
-      MurmurWhen.afterFirstDawn,
+      MurmurWhen.grownTown,
     ),
     Murmur(
-      'Night owls form union after {dawns} Dawns; demand more cushions',
-      MurmurWhen.manyDawns,
+      'Night owls form union at Town Level {level}; demand more cushions',
+      MurmurWhen.bigTown,
     ),
     Murmur(
       'Dreamloom Village bakers dream of bread that rises itself',

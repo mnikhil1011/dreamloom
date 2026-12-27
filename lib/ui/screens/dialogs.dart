@@ -3,12 +3,9 @@ import 'dart:math' as math;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
-import '../../core/number_format.dart';
 import '../../app/game_controller.dart';
 import '../../app/theme.dart';
 import '../../config/balance.dart';
-import '../../config/towns.dart';
-import '../../game/engine/economy.dart';
 import '../../game/engine/engine.dart';
 import '../islands/island_art.dart';
 import '../widgets/common.dart';
@@ -16,127 +13,66 @@ import '../widgets/fly.dart';
 import '../widgets/content_widgets.dart';
 import '../../ui/widgets/txt.dart';
 
-/// Asks before ending the night.
-Future<void> confirmDawn(
-  BuildContext context,
-  WidgetRef ref, {
-  int? town,
-}) async {
-  final g = ref.read(gameProvider).game!;
-  final gain = Economy.dawnGain(g);
-  final shards = Engine.shardsForDawn(g, ref.read(gameProvider.notifier).now);
-  final next = Towns.all[town ?? g.town];
-  final ok = await showGameDialog<bool>(
-    context,
-    (context) => GameDialog(
-      title: 'End the night?',
+/// Luma's letter to a town from before 1.9: what is new, in three short
+/// lines. Everything they had is still there.
+class TownLetter extends ConsumerWidget {
+  const TownLetter({super.key});
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final g = ref.watch(gameProvider.select((m) => m.game!));
+    final c = ref.read(gameProvider.notifier);
+    Widget line(Widget picture, String text) => Padding(
+      padding: const EdgeInsets.symmetric(vertical: 5),
+      child: Row(
+        children: [
+          SizedBox(width: 52, height: 46, child: Center(child: picture)),
+          const SizedBox(width: 10),
+          Expanded(child: Txt(text, style: baloo(15, weight: 600))),
+        ],
+      ),
+    );
+    return GameDialog(
+      key: const Key('town-letter'),
+      title: 'A letter from Luma',
+      onClose: c.readLetter,
+      centreActions: true,
       content: Column(
         mainAxisSize: MainAxisSize.min,
-        crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Txt(
-            tr(
-              'You’ll gain {0} moonstones and {1} dream shards. The next night is in {2}.',
-              [formatCount(gain), formatCount(shards), next.name],
-            ),
-            style: baloo(15),
-          ),
-          const SizedBox(height: 10),
-          _KeepReset(
-            key: const Key('dawn-keeps'),
-            title: 'You keep',
-            mark: Icons.check_circle_rounded,
-            color: const Color(0xFF39D3A6),
-            items: [
-              // First: the biggest things in town, right before their eyes.
-              if (g.venues.venues.values.any((v) => v.level > 0))
-                (
-                  null,
-                  Icons.festival_rounded,
-                  'The theater and other places like it',
-                ),
-              ('cur_moonstone', null, 'Moonstones and shards'),
-              ('cur_star', null, 'Stars and purchases'),
-              (null, Icons.style_rounded, 'Cards and companions'),
-              (null, Icons.park_rounded, 'The Moon Tree'),
-            ],
+            'Good news: the town never starts again! All you built stays, '
+            'for good.',
+            textAlign: TextAlign.center,
+            style: baloo(16, weight: 700),
           ),
           const SizedBox(height: 8),
-          const _KeepReset(
-            key: Key('dawn-resets'),
-            title: 'Starts again',
-            mark: Icons.refresh_rounded,
-            color: Color(0xFFFFB454),
-            items: [
-              ('cur_dreamlight', null, 'Dreamlight'),
-              (null, Icons.house_rounded, 'Looms and buildings'),
-              (null, Icons.bedtime_rounded, 'Helpers'),
-              (null, Icons.upgrade_rounded, 'Upgrades'),
-            ],
+          line(
+            const IslandPic('menu_rank', height: 44),
+            tr('Your town is at Town Level {0}. Everything you buy lifts it.', [
+              g.growth.level,
+            ]),
+          ),
+          line(
+            const IslandPic('showpieces/prop_scaffold', height: 44),
+            'Builders put up new places while you do other things.',
+          ),
+          line(
+            const GameIcon('cur_star', size: 38),
+            'Stars are gems now. You kept every one.',
           ),
         ],
       ),
       actions: [
-        TextButton(
-          onPressed: () => Navigator.pop(context, false),
-          child: const Txt('Not yet'),
-        ),
-        FilledButton(
-          key: const Key('dawn-confirm'),
-          onPressed: () => Navigator.pop(context, true),
-          child: const Txt('Welcome the dawn'),
+        PopButton(
+          key: const Key('letter-ok'),
+          minWidth: 160,
+          onPressed: c.readLetter,
+          child: const Txt('Lovely!'),
         ),
       ],
-    ),
-  );
-  if (ok == true) await ref.read(gameProvider.notifier).dawn(town: town);
-}
-
-/// One half of the Dawn confirm: what stays, or what starts again.
-class _KeepReset extends StatelessWidget {
-  const _KeepReset({
-    super.key,
-    required this.title,
-    required this.mark,
-    required this.color,
-    required this.items,
-  });
-
-  final String title;
-  final IconData mark;
-  final Color color;
-
-  /// (game icon, or a plain icon, and the words).
-  final List<(String?, IconData?, String)> items;
-
-  @override
-  Widget build(BuildContext context) => Column(
-    crossAxisAlignment: CrossAxisAlignment.start,
-    children: [
-      Row(
-        children: [
-          Icon(mark, size: 18, color: color),
-          const SizedBox(width: 6),
-          Expanded(
-            child: Txt(title, style: baloo(15, weight: 800, color: color)),
-          ),
-        ],
-      ),
-      for (final (svg, icon, text) in items)
-        Padding(
-          padding: const EdgeInsets.only(left: 8, top: 3),
-          child: Row(
-            children: [
-              svg != null
-                  ? GameIcon(svg, size: 18)
-                  : Icon(icon, size: 18, color: Palette.text),
-              const SizedBox(width: 8),
-              Expanded(child: Txt(text, style: baloo(14))),
-            ],
-          ),
-        ),
-    ],
-  );
+    );
+  }
 }
 
 /// Asks before Back on the Town leaves the game (1.5).
@@ -284,9 +220,7 @@ class ChestDialog extends ConsumerWidget {
                   }
                 : close,
             child: Txt(
-              status.available
-                  ? tr('Claim {0} stars', [status.stars])
-                  : 'Close',
+              status.available ? tr('Claim {0} gems', [status.stars]) : 'Close',
             ),
           ),
         ),

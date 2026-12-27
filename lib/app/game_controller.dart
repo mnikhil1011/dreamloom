@@ -20,7 +20,9 @@ import '../config/social.dart';
 import '../config/stations.dart';
 import '../config/test_tools.dart';
 import '../config/towns.dart';
+import '../config/growth.dart';
 import '../config/islands.dart';
+import '../config/roster.dart';
 import '../game/engine/dive.dart';
 import '../game/engine/economy.dart';
 import '../game/engine/garden_goals.dart';
@@ -65,8 +67,7 @@ abstract final class Messages {
   static const restored = 'Purchases restored.';
   static const nothingToRestore = 'Restore checked: nothing missing.';
   static const saveFailed = 'Couldn’t save just now; we’ll try again.';
-  static const codeOk =
-      'Code accepted! Reach your first Dawn to unlock your gift.';
+  static const codeOk = 'Code accepted! Grow your town and your gift opens.';
   static const codeQueued =
       'You’re offline. We’ll send your code when you’re back online.';
   static const codeInvalid = 'That code doesn’t look right.';
@@ -339,7 +340,33 @@ class GameController extends Notifier<AppModel> {
   /// DateTime.now() so tests can control time.
   DateTime get now => _now;
 
-  void _set(GameState g) => state = state.copyWith(game: g);
+  void _set(GameState g) {
+    final before = state.game?.growth.level;
+    state = state.copyWith(game: g);
+    if (before != null && g.growth.level > before) _grew(before);
+  }
+
+  /// The town reached a new level.
+  void _grew(int before) {
+    final now = _now;
+    final g = game;
+    _feedback(Sfx.milestone, strong: true);
+    final gifted = Engine.grantInviteeGift(
+      ReviewRules.happy(
+        g.copyWith(growth: g.growth.copyWith(town: before.toDouble())),
+        g,
+        now,
+      ),
+      now,
+    );
+    state = state.copyWith(game: gifted);
+    unawaited(
+      _s.analytics.logEvent(Events.townLevel, {'level': g.growth.level}),
+    );
+    unawaited(_s.analytics.setUserProperty('town_level', '${g.growth.level}'));
+    unawaited(_save());
+    if (before < Balance.inviteTownLevel) unawaited(syncInvites());
+  }
 
   void _say(String text, {bool answers = false}) => state = state.copyWith(
     message: text,
@@ -660,21 +687,11 @@ class GameController extends Notifier<AppModel> {
     await _save();
   }
 
-  /// Testers only: [n] more Dawns' worth of progress, without the wait.
-  Future<void> skipDawns(int n) async {
+  /// Testers only: [n] more Town Levels, and light to use them.
+  Future<void> skipLevels(int n) async {
     if (!TestTools.enabled || !state.loaded) return;
-    for (var i = 0; i < n; i++) {
-      var g = game;
-      while (!Economy.canDawn(g)) {
-        final earned = math.max(1e6, g.runEarned * 2);
-        g = g.copyWith(
-          runEarned: earned,
-          totalEarned: math.max(g.totalEarned, earned),
-        );
-      }
-      _set(g);
-      _set(Engine.dawn(game, _now));
-    }
+    final g = GrowthRules.addLevels(game, n.toDouble());
+    _set(Engine.addEarnings(g, TownLevels.price(g.growth.level) * 3));
     await _save();
   }
 
@@ -814,7 +831,7 @@ class GameController extends Notifier<AppModel> {
 
   // ------------------------------------------------------------------- UI
 
-  static const _tabNames = ['town', 'upgrades', 'keepers', 'dawn', 'shop'];
+  static const _tabNames = ['town', 'upgrades', 'keepers', 'build', 'shop'];
 
   void setTab(int tab) {
     _screen = _tabNames.elementAtOrNull(tab) ?? 'town';
@@ -999,6 +1016,7 @@ class GameController extends Notifier<AppModel> {
     final m = mode ?? state.buyMode;
     if (!_apply((g) => Engine.buyLevels(g, i, m, _now))) return;
     final after = game.looms[i].level;
+    if (after == before) return _workBegan(Roster.loomId(i));
     final hitMilestone = Economy.previousMilestone(after) != milestoneBefore;
     _feedback(hitMilestone ? Sfx.milestone : Sfx.buy, strong: hitMilestone);
     unawaited(
@@ -1029,8 +1047,6 @@ class GameController extends Notifier<AppModel> {
         id == StationId.looms
             ? buyLoom(loom, mode: BuyMode.x1)
             : upgradeStationBy(id, BuyMode.x1);
-      case StepKind.boost:
-        buyLoomUpgrade(loom);
       case StepKind.train:
         trainKeeper(id);
       case StepKind.carrier:
@@ -1045,15 +1061,84 @@ class GameController extends Notifier<AppModel> {
     return true;
   }
 
-  void buyLoomUpgrade(int i) {
-    final n = game.looms[i].upgrades + 1;
-    if (!_apply((g) => Engine.buyLoomUpgrade(g, i, _now))) return;
-    _feedback(Sfx.buy);
+  // ------------------------------------------------------------- building
+
+  /// Sends a builder to building [b].
+  bool buildPlot(BuildingDef b) {
+    if (!_apply((g) => GrowthRules.build(g, b, _now))) return false;
+    _workBegan(b.id);
+    return true;
+  }
+
+  /// Builders began on [id]: a new building, or a new look for one.
+  void _workBegan(String id) {
+    _feedback(Sfx.buy, strong: true);
     unawaited(
-      _s.analytics.logEvent(Events.upgradeBuy, {
-        'upgrade_id': '${Engine.loomDef(game, i).id}_$n',
+      _s.analytics.logEvent(Events.buildStart, {
+        'building': id,
+        'town_level': game.growth.level,
       }),
     );
+    _askNudges();
+    unawaited(_save());
+  }
+
+  /// Something now takes its time: the moment to offer a nudge (1.9).
+  void _askNudges() {
+    if (_s.nudges.supported && !game.settings.notifyAsked) {
+      state = state.copyWith(askNudges: true);
+    }
+  }
+
+  /// Finishes the work at [id] now, for gems (free in its last minute).
+  bool finishBuild(String id) {
+    final gems = GrowthRules.skipGems(game, id, _now);
+    if (!_apply((g) => GrowthRules.skip(g, id, _now))) return false;
+    _feedback(Sfx.purchase, strong: true);
+    unawaited(
+      _s.analytics.logEvent(Events.buildSkip, {
+        'building': id,
+        'gems': gems ?? 0,
+      }),
+    );
+    unawaited(_save());
+    return true;
+  }
+
+  /// Half an hour less at [id] for a watched ad.
+  Future<void> cutBuildWithAd(String id) async {
+    if (!GrowthRules.canCut(game, id, _now)) return;
+    if (await _rewardedAd(AdPlacement.buildCut)) {
+      if (_apply((g) => GrowthRules.cut(g, id, _now))) _feedback(Sfx.claim);
+    }
+  }
+
+  bool hireBuilder() {
+    if (!_apply(GrowthRules.hireBuilder)) return false;
+    _feedback(Sfx.purchase, strong: true);
+    unawaited(_save());
+    return true;
+  }
+
+  bool brewTea() {
+    if (!_apply((g) => GrowthRules.brewTea(g, _now))) return false;
+    _feedback(Sfx.purchase, strong: true);
+    unawaited(_save());
+    return true;
+  }
+
+  /// The player saw what the builders finished at [id].
+  void seenBuild(String id) => _apply((g) => GrowthRules.seen(g, id));
+
+  /// Luma's letter about the new town was read (old saves, 1.9).
+  void readLetter() {
+    if (_apply(
+      (g) => g.growth.letter
+          ? g.copyWith(growth: g.growth.copyWith(letter: false))
+          : g,
+    )) {
+      unawaited(_save());
+    }
   }
 
   // ------------------------------------------------------------- stations
@@ -1114,7 +1199,7 @@ class GameController extends Notifier<AppModel> {
   }
 
   bool buildVenue(VenueDef d) {
-    if (!_apply((g) => VenueRules.build(g, d))) return false;
+    if (!_apply((g) => VenueRules.build(g, d, _now))) return false;
     _feedback(Sfx.buy, strong: true);
     unawaited(
       _s.analytics.logEvent(Events.venueLevel, {
@@ -1153,7 +1238,9 @@ class GameController extends Notifier<AppModel> {
   /// Buys one level of station [id] (the well, the Post or a district
   /// building).
   void upgradeStation(StationId id) {
+    final before = game.station(id).level;
     if (!_apply((g) => Engine.buyStationLevel(g, id, _now))) return;
+    if (game.station(id).level == before) return _workBegan(id.name);
     _feedback(Sfx.buy);
     _logStation(StationEvents.stationLevel, {
       'station': id.name,
@@ -1177,6 +1264,7 @@ class GameController extends Notifier<AppModel> {
       return next;
     });
     if (!ok) return;
+    if (game.station(id).level == before) return _workBegan(id.name);
     _feedback(plan.count > 1 ? Sfx.milestone : Sfx.buy, strong: plan.count > 1);
     _logStation(StationEvents.stationLevel, {
       'station': id.name,
@@ -1186,7 +1274,7 @@ class GameController extends Notifier<AppModel> {
   }
 
   /// How many levels of station [id] [mode] buys now, and their total
-  /// cost. x10 and x100 need the whole amount; max buys what is
+  /// cost. x10 and x100 need the whole amount up to the next look; max buys what is
   /// affordable (at least the next level's price is shown).
   static ({int count, double cost}) stationPlan(
     GameState g,
@@ -1199,11 +1287,19 @@ class GameController extends Notifier<AppModel> {
       BuyMode.x100 => 100,
       BuyMode.max => 1000,
     };
+    // Like the looms: a purchase stops before a new look, which a builder
+    // puts up.
+    final most = math.min(
+      want,
+      StationRules.hasLooks(id)
+          ? math.max(1, Economy.levelsToLook(StationRules.level(g, id)))
+          : want,
+    );
     var s = g.copyWith(dreamlight: double.maxFinite);
     var count = 0;
     var cost = 0.0;
     final now = DateTime.fromMillisecondsSinceEpoch(g.lastSeenMs);
-    for (var i = 0; i < want; i++) {
+    for (var i = 0; i < most; i++) {
       final c = StationRules.levelCost(s, id);
       if (c == null) break;
       if (mode == BuyMode.max && count > 0 && cost + c > g.dreamlight) break;
@@ -1211,7 +1307,7 @@ class GameController extends Notifier<AppModel> {
       count++;
       s = StationRules.buyLevel(s, id, now);
     }
-    if (mode != BuyMode.max && count < want) return (count: 0, cost: cost);
+    if (mode != BuyMode.max && count < most) return (count: 0, cost: cost);
     return (count: count, cost: cost);
   }
 
@@ -1436,24 +1532,6 @@ class GameController extends Notifier<AppModel> {
     unawaited(_save());
   }
 
-  void buyGlobalUpgrade() {
-    final n = game.globalUpgrades + 1;
-    if (!_apply(Engine.buyGlobalUpgrade)) return;
-    _feedback(Sfx.milestone, strong: true);
-    unawaited(
-      _s.analytics.logEvent(Events.upgradeBuy, {'upgrade_id': 'global_$n'}),
-    );
-  }
-
-  void buyOfflineCapUpgrade() {
-    final n = game.offlineCapLevel + 1;
-    if (!_apply(Engine.buyOfflineCapUpgrade)) return;
-    _feedback(Sfx.buy);
-    unawaited(
-      _s.analytics.logEvent(Events.upgradeBuy, {'upgrade_id': 'offline_$n'}),
-    );
-  }
-
   void skipTutorial() {
     if (!_apply((g) => Engine.skipTutorial(g, _now))) return;
     unawaited(
@@ -1676,7 +1754,7 @@ class GameController extends Notifier<AppModel> {
     }
     if (!GardenRules.finished(GardenRules.of(game), c)) return false;
     _feedback(Sfx.milestone, strong: true);
-    _say(tr('{0} shines! +10 stars', [tr(Stargarden.sky[c].name)]));
+    _say(tr('{0} shines! +10 gems', [tr(Stargarden.sky[c].name)]));
     unawaited(
       _s.analytics.logEvent(GardenEvents.constellation, {'constellation': c}),
     );
@@ -1724,7 +1802,7 @@ class GameController extends Notifier<AppModel> {
     if (!_garden((g) => DunesRules.openSpring(g, o), Sfx.milestone)) {
       return false;
     }
-    _say(tr('{0} is open! +1 star', [tr(Dunes.oases[o].name)]));
+    _say(tr('{0} is open! +1 gem', [tr(Dunes.oases[o].name)]));
     unawaited(
       _s.analytics.logEvent(DuneEvents.oasis, {
         'oasis': o,
@@ -1864,38 +1942,19 @@ class GameController extends Notifier<AppModel> {
     unawaited(_save());
   }
 
-  // ----------------------------------------------------------------- dawn
+  // ---------------------------------------------------------------- towns
 
-  /// Ends the night; the next one is spent in [town] (default: the same
-  /// town).
-  Future<void> dawn({int? town}) async {
-    final before = game;
-    final gain = Economy.dawnGain(before);
-    final now = _now;
-    final shards = Engine.shardsForDawn(before, now);
-    if (!_apply(
-      (g) => ReviewRules.happy(g, Engine.dawn(g, now, town: town), now),
-    )) {
-      return;
-    }
+  /// Goes to live in [town].
+  Future<void> moveTown(int town) async {
+    if (!_apply((g) => Engine.moveTown(g, town))) return;
     _feedback(Sfx.dawn, strong: true);
-    // The music dips under the dawn jingle; a new town may bring the sea.
+    // A new town may bring the sea.
     _s.music.duck();
     _s.music.setHarbour(_harbour(game));
-    final minutes = (now.millisecondsSinceEpoch - before.lastDawnMs) / 60000;
     unawaited(
-      _s.analytics.logEvent(Events.dawn, {
-        'moonstones_gained': gain,
-        'dawn_count': game.dawnCount,
-        'minutes_since_last': minutes.round(),
-        'town': game.townDef.id,
-        'shards': shards,
-      }),
+      _s.analytics.logEvent(Events.townMove, {'town': game.townDef.id}),
     );
-    unawaited(_s.analytics.setUserProperty('dawn_count', '${game.dawnCount}'));
-    _apply((g) => Engine.grantInviteeGift(g, now));
     await _save();
-    unawaited(syncInvites());
   }
 
   // ------------------------------------------------------------------ ads
@@ -1999,14 +2058,18 @@ class GameController extends Notifier<AppModel> {
   }
 
   Future<void> boostWithAd() async {
-    if (!Engine.canAddBoost(game, _now)) return;
+    if (!Engine.canAddBoost(game, _now) ||
+        OfferRules.boostsLeft(game, _now) <= 0) {
+      return;
+    }
     if (await _rewardedAd(AdPlacement.boost)) {
       // Sweet slumber (Moon Tree) makes every boost last longer.
       _set(
         Engine.addBoost(
-          game,
+          OfferRules.countBoost(game, _now),
           _now,
           Engine.boostHoursFor(game, Balance.boostHours),
+          most: Engine.boostCap,
         ),
       );
       _feedback(Sfx.purchase);
@@ -2019,16 +2082,10 @@ class GameController extends Notifier<AppModel> {
     }
   }
 
-  void timeWarp({required bool long}) {
-    final ok = _apply(
-      (g) => Engine.timeWarp(
-        g,
-        _now,
-        hours: long ? Balance.timeWarpLongHours : Balance.timeWarpShortHours,
-        stars: long ? Balance.timeWarpLongStars : Balance.timeWarpShortStars,
-      ),
-    );
-    if (ok) _feedback(Sfx.purchase, strong: true);
+  void timeWarp() {
+    if (_apply((g) => Engine.timeWarp(g, _now))) {
+      _feedback(Sfx.purchase, strong: true);
+    }
   }
 
   Future<void> freeStarsWithAd() async {
@@ -2829,7 +2886,8 @@ class GameController extends Notifier<AppModel> {
         if (_disposed) return;
         _handleApplyResult(r, quiet: true);
       }
-      if (game.dawnCount >= 1 && !game.invite.firstDawnReported) {
+      if (game.growth.level >= Balance.inviteTownLevel &&
+          !game.invite.firstDawnReported) {
         await inv.reportFirstDawn();
         if (_disposed) return;
         _set(
@@ -2954,7 +3012,7 @@ class GameController extends Notifier<AppModel> {
       );
     }
     return tr(
-      'I’m spinning dreams for a sleeping town in Dreamloom. Join with my code {0} and we both get a gift when you reach your first Dawn: {1}',
+      'I’m spinning dreams for a sleeping town in Dreamloom. Join with my code {0} and we both get a gift once your town has grown: {1}',
       [code, url],
     );
   }
@@ -3072,7 +3130,7 @@ String rarityName(Rarity r) => switch (r) {
 /// "10 stars, 5 shards, 1 rare card".
 String rewardText(Reward r) {
   final parts = [
-    if (r.stars > 0) tr('{0} stars', [r.stars]),
+    if (r.stars > 0) tr('{0} gems', [r.stars]),
     if (r.shards > 0) tr('{0} shards', [r.shards]),
     if (r.cards > 0)
       tr('{0} {1} card{2}', [

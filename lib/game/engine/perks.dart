@@ -2,7 +2,7 @@ import 'dart:math' as math;
 
 import '../../config/collections.dart';
 import '../../config/companions.dart';
-import '../../config/dawn_ranks.dart';
+import '../../config/town_ranks.dart';
 import '../../config/moon_tree.dart';
 import '../../config/stations.dart';
 import '../model/game_state.dart';
@@ -23,8 +23,11 @@ abstract final class Perks {
     PerkEffect.boostDurationMult,
     PerkEffect.commissionRewardMult,
     PerkEffect.rareDropMult,
-    PerkEffect.moonstoneYieldMult,
-    PerkEffect.shardDawnMult,
+    PerkEffect.buildTimeMult,
+    PerkEffect.buildCostMult,
+    PerkEffect.levelCostMult,
+    PerkEffect.lookCostMult,
+    PerkEffect.levelShardMult,
     PerkEffect.highTideMult,
     PerkEffect.wellRateMult,
     PerkEffect.carrierLoadMult,
@@ -60,18 +63,6 @@ abstract final class Perks {
     return v;
   }
 
-  /// Night-start loom levels: (how many looms, at which level).
-  static ({int looms, int level}) startLevels(GameState s) {
-    var looms = 0;
-    var level = 0;
-    for (final p in active(s)) {
-      if (p.effect != PerkEffect.startLevels) continue;
-      looms = math.max(looms, p.param);
-      level = math.max(level, p.value.round());
-    }
-    return (looms: looms, level: level);
-  }
-
   /// Seconds between auto-buys, or null without the perk.
   static double? autoBuySeconds(GameState s) {
     double? best;
@@ -97,7 +88,7 @@ abstract final class Perks {
         identical(hit.research, s.research.done) &&
         identical(hit.companions, s.companions) &&
         identical(hit.moonRanks, s.moonRanks) &&
-        hit.dawnRank == DawnRanks.rank(s.dawnCount)) {
+        hit.townRank == TownRanks.rank(s.growth.level)) {
       return hit;
     }
     final perks = <Perk>[
@@ -109,7 +100,7 @@ abstract final class Perks {
       for (final id in s.companions.active)
         ...Companions.perksAt(id, s.companions.levelOf(id)),
       ...SkillRules.rankPerks(s),
-      ...DawnRanks.perks(DawnRanks.rank(s.dawnCount)),
+      ...TownRanks.perks(TownRanks.rank(s.growth.level)),
     ];
     final totals = <PerkEffect, double>{};
     for (final p in perks) {
@@ -122,7 +113,7 @@ abstract final class Perks {
       s.research.done,
       s.companions,
       s.moonRanks,
-      DawnRanks.rank(s.dawnCount),
+      TownRanks.rank(s.growth.level),
       perks,
       totals,
     );
@@ -137,7 +128,7 @@ class _PerkCache {
     this.research,
     this.companions,
     this.moonRanks,
-    this.dawnRank,
+    this.townRank,
     this.perks,
     this.totals,
   );
@@ -146,7 +137,7 @@ class _PerkCache {
   final Set<String> research;
   final CompanionsState companions;
   final Map<String, int> moonRanks;
-  final int dawnRank;
+  final int townRank;
   final List<Perk> perks;
   final Map<PerkEffect, double> totals;
 }

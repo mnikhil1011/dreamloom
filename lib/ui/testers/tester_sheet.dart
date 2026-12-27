@@ -9,7 +9,7 @@ import '../../game/engine/dunes.dart';
 import '../../game/engine/stargarden.dart';
 import '../widgets/common.dart';
 
-/// Skips ahead in days and Dawns, for testers (TestTools). Plain [Text]
+/// Skips ahead in days and Town Levels, for testers (TestTools). Plain [Text]
 /// on purpose: it is never translated, as no player sees it.
 class TesterSheet extends ConsumerWidget {
   const TesterSheet({super.key});
@@ -31,7 +31,7 @@ class TesterSheet extends ConsumerWidget {
       children: [
         const SheetTitle('Tester menu'),
         Text(
-          'Day ${IslandRules.day(g, c.now)}, ${g.dawnCount} Dawns. '
+          'Day ${IslandRules.day(g, c.now)}, Town Level ${g.growth.level}. '
           'Skipped so far: ${g.testSkipDays} days.\n'
           'Skipped days cannot be undone in this save.',
           key: const Key('tester-state'),
@@ -46,7 +46,7 @@ class TesterSheet extends ConsumerWidget {
               go('skip-$d', d == 1 ? '+1 day' : '+$d days', () {
                 c.skipDays(d);
               }),
-            go('skip-dawns', '+3 Dawns', () => c.skipDawns(3)),
+            go('skip-levels', '+3 Town Levels', () => c.skipLevels(3)),
             if (SeaRules.open(g))
               go('boost-sea', 'Sleepsea: pay for the next hull', c.boostSea),
             if (GardenRules.open(g))

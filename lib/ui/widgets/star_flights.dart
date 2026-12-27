@@ -27,6 +27,10 @@ class _StarFlightsState extends ConsumerState<StarFlights>
     duration: const Duration(milliseconds: 1100),
   );
   int _gain = 0;
+
+  /// Where the counter was on the screen when the gems came. Not asked for
+  /// while building: the counter itself may be on its way out then.
+  Offset? _counter;
   Timer? _clear;
 
   @override
@@ -45,6 +49,13 @@ class _StarFlightsState extends ConsumerState<StarFlights>
     _clear = Timer(const Duration(milliseconds: 2200), () {
       if (mounted) setState(() => _gain = 0);
     });
+    final box = ref
+        .read(starCounterKeyProvider)
+        .currentContext
+        ?.findRenderObject();
+    _counter = box is RenderBox && box.attached && box.hasSize
+        ? box.localToGlobal(const Offset(14, 24))
+        : null;
     setState(() => _gain = gain);
     if (!(MediaQuery.maybeDisableAnimationsOf(context) ?? false)) {
       _fly.forward(from: 0);
@@ -60,13 +71,9 @@ class _StarFlightsState extends ConsumerState<StarFlights>
         builder: (context, box) {
           final from = Offset(box.maxWidth / 2, box.maxHeight * 0.4);
           var to = Offset(box.maxWidth * 0.6, -30);
-          final counter = ref
-              .read(starCounterKeyProvider)
-              .currentContext
-              ?.findRenderObject();
           final own = context.findRenderObject();
-          if (counter is RenderBox && own is RenderBox && own.hasSize) {
-            to = own.globalToLocal(counter.localToGlobal(const Offset(14, 24)));
+          if (_counter case final at? when own is RenderBox && own.hasSize) {
+            to = own.globalToLocal(at);
           }
           return Stack(
             clipBehavior: Clip.none,
@@ -90,7 +97,7 @@ class _StarFlightsState extends ConsumerState<StarFlights>
                         border: Border.all(color: Palette.moonGold, width: 2),
                       ),
                       child: Txt(
-                        _gain == 1 ? '+1 star' : tr('+{0} stars', [_gain]),
+                        _gain == 1 ? '+1 gem' : tr('+{0} gems', [_gain]),
                         style: baloo(18, weight: 800, color: Palette.moonGold),
                       ),
                     ),

@@ -1,3 +1,6 @@
+import 'dart:math' as math;
+
+import 'package:dreamloom/config/roster.dart';
 import 'package:dreamloom/config/goals.dart';
 import 'package:dreamloom/app/game_controller.dart';
 import 'package:dreamloom/config/stations.dart';
@@ -159,7 +162,12 @@ void main() {
       await h.tap(tester, 'card-up-x1');
       expect(level(), before + 1, reason: id);
       await h.tap(tester, 'card-up-x10');
-      expect(level(), before + 11, reason: id);
+      // Ten, or up to the next look.
+      expect(
+        level(),
+        math.min(before + 11, Tiers.nextLevel(before + 1)! - 1),
+        reason: id,
+      );
       await h.tap(tester, 'card-close');
       expect(find.byKey(const Key('station-panel')), findsNothing);
     }
@@ -210,13 +218,19 @@ void main() {
     expect(music.musicEnabled, isFalse);
     expect(music.soundEnabled, isTrue);
     // The Loomworks opening adds a layer.
-    h.c.debugSetGame(h.game.copyWith(totalEarned: 1e4, dreamlight: 1e4));
-    await h.play(tester, const Duration(seconds: 1));
+    h.c.debugSetGame(h.game.copyWith(dreamlight: 1e9));
+    h.c.buildPlot(Roster.byId['works']!);
+    await h.play(tester, const Duration(seconds: 61));
     expect(h.game.unlocked, contains('works'));
     expect(music.calls, contains('layers 2'));
-    // Dawn ducks it.
-    h.c.debugSetGame(h.game.copyWith(totalEarned: 1e20));
-    await h.c.dawn();
+    // A move to another town ducks it.
+    h.c.debugSetGame(
+      h.game.copyWith(
+        growth: h.game.growth.copyWith(town: 40),
+        unlocked: {...h.game.unlocked, 'gate'},
+      ),
+    );
+    await h.c.moveTown(1);
     expect(music.calls, contains('duck'));
   });
 }

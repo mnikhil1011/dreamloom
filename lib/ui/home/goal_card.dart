@@ -21,6 +21,7 @@ import 'chapter_page.dart';
 import 'go_to.dart';
 import 'home_controller.dart';
 import 'station_cards.dart';
+import '../build/builder_look.dart' show buildingPicture;
 import 'station_pictures.dart';
 import 'town_map.dart';
 
@@ -58,7 +59,8 @@ class GoalCard extends ConsumerWidget {
     GoalKind.drops => 'props/drop_star_0',
     GoalKind.lantern => stationPicture(g, const StationRef(StationId.lantern)),
     GoalKind.unlock => 'menu_next',
-    GoalKind.dawn => 'menu_next',
+    GoalKind.town => 'menu_rank',
+    GoalKind.build => buildingPicture(g, d.id!),
   };
 
   @override
@@ -102,14 +104,7 @@ class GoalCard extends ConsumerWidget {
       }
       final from0 = Goals.chapterOf(goal.number);
       if (Goals.chapterOf(goal.number + 1) != from0) {
-        unawaited(
-          ChapterPage.open(overlay, from0).then((_) {
-            final venue = Goals.chapters[from0].venue;
-            if (venue != null) {
-              home.worldHomeKey.currentState?.showChapter('venue_$venue');
-            }
-          }),
-        );
+        unawaited(ChapterPage.open(overlay, from0));
       }
     }
 

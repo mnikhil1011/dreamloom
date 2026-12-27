@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:math' as math;
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
@@ -151,6 +152,7 @@ class _ShopTabState extends ConsumerState<ShopTab> {
       Widget? button,
       int? stars,
       bool full = false,
+      String fullText = 'Full',
       Color accent = const Color(0xFF6FB8FF),
     }) => PicTile(
       key: Key(key),
@@ -168,7 +170,7 @@ class _ShopTabState extends ConsumerState<ShopTab> {
               have: g.stars.toDouble(),
               format: (v) => formatNumber(v),
               icon: 'cur_star',
-              lockedText: full ? 'Full' : null,
+              lockedText: full ? fullText : null,
               onBuy: onPressed ?? () {},
             )
           : PopButton(
@@ -182,10 +184,12 @@ class _ShopTabState extends ConsumerState<ShopTab> {
     final canBoost = Engine.canAddBoost(g, now);
     final adsLeft = Engine.freeStarAdsLeft(g, now);
     final adLabel = g.removeAds ? 'Free' : 'Watch ad';
-    final warpShort =
-        Engine.rewardIncome(g, now) * Balance.timeWarpShortHours * 3600;
-    final warpLong =
-        Engine.rewardIncome(g, now) * Balance.timeWarpLongHours * 3600;
+    final warp = Engine.rewardIncome(g, now) * Balance.timeWarpHours * 3600;
+    // Once a day.
+    final warped = !Engine.canWarp(
+      g.copyWith(stars: math.max(g.stars, Balance.timeWarpGems)),
+      now,
+    );
     String fmt(double v) => Economy.format(v, g);
 
     return ListView(
@@ -268,7 +272,7 @@ class _ShopTabState extends ConsumerState<ShopTab> {
             ),
             spend(
               'stars-ad',
-              tr('{0} stars', [Balance.freeStarsPerAd]),
+              tr('{0} gems', [Balance.freeStarsPerAd]),
               adsLeft > 0
                   ? tr('{0} left today', [adsLeft])
                   : 'All taken. More tomorrow.',
@@ -280,7 +284,7 @@ class _ShopTabState extends ConsumerState<ShopTab> {
           ],
         ),
         TileHeading(
-          'Spend stars',
+          'Spend gems',
           trailing: Purse(
             items: [('cur_star', formatNumber(g.stars.toDouble()))],
           ),
@@ -301,7 +305,7 @@ class _ShopTabState extends ConsumerState<ShopTab> {
                   what: tr('2x boost for {0} hours', [
                     Balance.boostHours.toInt(),
                   ]),
-                  price: tr('{0} stars', [Balance.boostStarCost]),
+                  price: tr('{0} gems', [Balance.boostStarCost]),
                   big: Balance.boostStarCost >= Balance.confirmStars,
                 )) {
                   c.boostWithStars();
@@ -311,44 +315,24 @@ class _ShopTabState extends ConsumerState<ShopTab> {
               full: !canBoost,
             ),
             spend(
-              'warp-short',
-              'Time warp, 1 hour',
-              tr('+{0} now', [fmt(warpShort)]),
+              'warp',
+              tr('Time warp, {0} h', [Balance.timeWarpHours.toInt()]),
+              warped ? 'Used today' : tr('+{0} now', [fmt(warp)]),
               'menu_warp',
               () async {
                 if (await confirmSpend(
                   context,
                   ref,
-                  what: tr('Time warp, 1 hour: earn {0} now.', [
-                    fmt(warpShort),
-                  ]),
-                  price: tr('{0} stars', [Balance.timeWarpShortStars]),
-                  big: Balance.timeWarpShortStars >= Balance.confirmStars,
+                  what: tr('Time warp: earn {0} now.', [fmt(warp)]),
+                  price: tr('{0} gems', [Balance.timeWarpGems]),
+                  big: Balance.timeWarpGems >= Balance.confirmStars,
                 )) {
-                  c.timeWarp(long: false);
+                  c.timeWarp();
                 }
               },
-              stars: Balance.timeWarpShortStars,
-            ),
-            spend(
-              'warp-long',
-              'Time warp, 4 hours',
-              tr('+{0} now', [fmt(warpLong)]),
-              'menu_warp',
-              () async {
-                if (await confirmSpend(
-                  context,
-                  ref,
-                  what: tr('Time warp, 4 hours: earn {0} now.', [
-                    fmt(warpLong),
-                  ]),
-                  price: tr('{0} stars', [Balance.timeWarpLongStars]),
-                  big: Balance.timeWarpLongStars >= Balance.confirmStars,
-                )) {
-                  c.timeWarp(long: true);
-                }
-              },
-              stars: Balance.timeWarpLongStars,
+              stars: Balance.timeWarpGems,
+              full: warped,
+              fullText: 'Tomorrow',
             ),
           ],
         ),
@@ -383,9 +367,9 @@ class _ShopTabState extends ConsumerState<ShopTab> {
             for (final (i, e) in Balance.starPacks.entries.indexed)
               product(
                 e.key,
-                tr('{0} stars', [formatNumber(e.value.toDouble())]),
-                'menu_stars_${(i - 1).clamp(0, 3)}',
-                best: e.key == 'stars_300',
+                tr('{0} gems', [formatNumber(e.value.toDouble())]),
+                'menu_gems_$i',
+                best: e.key == 'gems_900',
                 accent: const Color(0xFFB98CFF),
               ),
           ],
@@ -433,7 +417,7 @@ class _StarterPack extends StatelessWidget {
               children: [
                 Txt('Starter pack', style: baloo(18, weight: 800)),
                 Txt(
-                  tr('{0} stars + 2x for {1} h', [
+                  tr('{0} gems + 2x for {1} h', [
                     Balance.starterPackStars,
                     Balance.starterPackBoostHours.toInt(),
                   ]),
@@ -634,7 +618,7 @@ class _DreamJarCard extends ConsumerWidget {
               children: [
                 Txt('Dream jar', style: baloo(15, weight: 700)),
                 Txt(
-                  tr('{0} / {1} stars inside{2}', [
+                  tr('{0} / {1} gems inside{2}', [
                     g.jarStars,
                     cap,
                     full ? ' (full)' : '',
@@ -654,9 +638,9 @@ class _DreamJarCard extends ConsumerWidget {
                 const SizedBox(height: 3),
                 Txt(
                   canOpen
-                      ? 'Open it for every star inside plus 1 rare helper card.'
+                      ? 'Open it for every gem inside plus 1 rare helper card.'
                       : tr(
-                          'Fills as you spin, chase nightmares and catch lucid moments. Opens from {0} stars.',
+                          'Fills as you spin, chase nightmares and catch lucid moments. Opens from {0} gems.',
                           [DreamJar.openMinimum],
                         ),
                   key: const Key('jar-state'),

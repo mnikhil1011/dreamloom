@@ -76,7 +76,7 @@ void main() {
 
   group('Town', () {
     testWidgets('owned, next and later looms', (tester) async {
-      final h = AppHarness(save: midGame(dreamlight: 1e7));
+      final h = AppHarness(save: midGame(dreamlight: 1e12));
       await h.pump(tester);
       // Owned looms show their level on their card.
       await h.openCard(tester, 'loom_1');
@@ -86,8 +86,8 @@ void main() {
       await h.tapMap(tester, 'loom_3'); // an empty plot opens its card
       await h.settle(tester);
       expect(text(Balance.looms[3].title), findsWidgets);
-      await h.scrollTo(tester, find.byKey(const Key('card-build')));
-      expect(button(tester, 'card-build').onPressed, isNotNull);
+      await h.scrollTo(tester, find.byKey(const Key('build-loom_3')));
+      expect(button(tester, 'build-loom_3').onPressed, isNotNull);
       expect(await h.tapMap(tester, 'loom_5'), isFalse);
     });
 
@@ -122,32 +122,6 @@ void main() {
     });
   });
 
-  group('Upgrades', () {
-    testWidgets('affordable first, locked ones explain why', (tester) async {
-      final h = AppHarness(save: midGame(dreamlight: 1e6));
-      await h.pump(tester);
-      await h.openTab(tester, 'Upgrades');
-      await h.scrollTo(tester, find.byKey(const Key('up-0-buy')));
-      expect(button(tester, 'up-0-buy').onPressed, isNotNull);
-      // The flat global upgrades became Dream Library research (schema
-      // 3), and a full day away counts for everyone (1.8), so neither is
-      // offered here any more.
-      expect(text('Deeper sleep'), findsNothing);
-    });
-
-    testWidgets('buying an upgrade moves to the next tier', (tester) async {
-      final h = AppHarness(save: midGame(dreamlight: 1e6));
-      await h.pump(tester);
-      await h.openTab(tester, 'Upgrades');
-      final name = '${Balance.looms[0].title} boost';
-      await h.scrollTo(tester, find.byKey(const Key('up-0-buy')));
-      expect(find.text('$name I'), findsOneWidget);
-      await h.tap(tester, 'up-0-buy');
-      expect(h.game.looms[0].upgrades, 1);
-      expect(find.text('$name II'), findsOneWidget);
-    });
-  });
-
   group('Helpers', () {
     testWidgets('hired, hireable and not yet available', (tester) async {
       final h = AppHarness(
@@ -163,34 +137,6 @@ void main() {
       await h.scrollTo(tester, find.byKey(const Key('hire-5')));
       expect(button(tester, 'hire-5').onPressed, isNull, reason: 'no loom');
       expect(text('Build the ${Balance.looms[5].title} first'), findsOneWidget);
-    });
-  });
-
-  group('Dawn', () {
-    testWidgets('below the minimum: disabled, says how far to go', (
-      tester,
-    ) async {
-      final h = AppHarness(save: midGame());
-      await h.pump(tester);
-      await h.openTab(tester, 'Dawn');
-      expect(find.text('Moonstones: 0'), findsOneWidget);
-      expect(button(tester, 'dawn-button').onPressed, isNull);
-      expect(text('more dreamlight first'), findsOneWidget);
-    });
-
-    testWidgets('ready: shows the gain and the new bonus', (tester) async {
-      final g = midGame().copyWith(
-        moonstones: 4,
-        totalEarned: Balance.moonstoneDivisor * 196, // sqrt = 14
-      );
-      final h = AppHarness(save: g);
-      await h.pump(tester);
-      await h.openTab(tester, 'Dawn');
-      expect(find.text('Moonstones: 4'), findsOneWidget);
-      expect(find.text('+10 moonstones'), findsOneWidget);
-      expect(text('+40% on everything'), findsOneWidget);
-      expect(text('New bonus: +140%'), findsOneWidget);
-      expect(button(tester, 'dawn-button').onPressed, isNotNull);
     });
   });
 

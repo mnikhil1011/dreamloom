@@ -46,7 +46,6 @@ void main() {
 
   final town = {
     AdPlacement.dreamVisitor: Offers.visitorGifts[0],
-    AdPlacement.dawnBlessing: const {'moonstones': 12.0},
     AdPlacement.dailyChest: const {'stars': 20.0, 'rare': 1.0},
     AdPlacement.nightmare: const {'minutes': 10.0},
   };
@@ -107,12 +106,12 @@ void main() {
       final h = AppHarness(
         save: _with(
           quietGame().copyWith(removeAds: owned),
-          AdPlacement.dawnBlessing,
-          const {'moonstones': 12},
+          AdPlacement.dreamVisitor,
+          const {'shards': 12},
         ),
       );
       await h.pump(tester);
-      final had = h.game.moonstones;
+      final had = h.game.shards;
       final at = tester.getCenter(find.byKey(const Key('offer-yes')));
       // The strip still takes taps while it fades away.
       for (var i = 0; i < 4; i++) {
@@ -120,7 +119,7 @@ void main() {
         await tester.pump(const Duration(milliseconds: 60));
       }
       await h.settle(tester);
-      expect(h.game.moonstones, had + 12);
+      expect(h.game.shards, had + 12);
       expect(h.ads.shown, hasLength(owned ? 0 : 1));
     });
   }
@@ -137,8 +136,8 @@ void main() {
         final h = AppHarness(
           save: _with(
             quietGame().copyWith(removeAds: true),
-            AdPlacement.dawnBlessing,
-            const {'moonstones': 12},
+            AdPlacement.dreamVisitor,
+            const {'shards': 12},
           ),
         );
         await h.pump(tester);
@@ -238,8 +237,8 @@ void main() {
     testWidgets('a late tap on an offer finds no goal or island behind it, '
         '${w.round()}x${h.round()} at $text', (tester) async {
       final app = AppHarness(
-        save: _with(quietGame(), AdPlacement.dawnBlessing, const {
-          'moonstones': 12,
+        save: _with(quietGame(), AdPlacement.dreamVisitor, const {
+          'shards': 12,
         }),
       );
       await app.pump(tester, width: w, height: h, textScale: text);

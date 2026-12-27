@@ -3,6 +3,7 @@
 library;
 
 import 'achievement_list.dart';
+import 'growth.dart';
 import 'night_pass.dart';
 
 /// One dream loom's static definition.
@@ -18,9 +19,14 @@ class LoomDef {
     required this.icon,
     required this.helperName,
     this.helperFactor = Balance.helperCostFactor,
+    this.townLevel = 0,
   });
 
   final String id;
+
+  /// The Town Level that opens it; 0 for a festival's looms, which keep
+  /// the old, endless price curve.
+  final int townLevel;
 
   /// The dreams it spins ("Flying dreams").
   final String name;
@@ -53,7 +59,12 @@ class LoomDef {
   /// [Balance.helperCostFactor].
   final double helperFactor;
 
-  double get helperCost => baseCost * helperFactor;
+  /// What it costs to build.
+  double get buildCost =>
+      townLevel > 0 ? TownLevels.price(townLevel) : baseCost;
+
+  double get helperCost =>
+      (townLevel > 0 && townLevel != 1 ? buildCost : baseCost) * helperFactor;
 }
 
 /// What a daily-limited ad reward gives.
@@ -63,14 +74,14 @@ enum AdPlacement {
   freeStars,
   nightmare,
   // 1.6 launch (see offers.dart).
-  dawnBlessing,
   dailyChest,
   minigamePlay,
   islandSpeed,
   islandHarvest,
   dreamVisitor,
-  // 1.9: a building x3 for a few minutes.
+  // 1.9: a building x3 for a few minutes, half an hour off a build.
   rush,
+  buildCut,
 }
 
 /// Kinds of achievement goals; the engine knows how to measure each.
@@ -80,7 +91,7 @@ enum AchievementKind {
   allLoomsLevel,
   helpers,
   upgradesBought,
-  dawns,
+  townLevel,
   totalEarned,
   taps,
   nightmares,
@@ -196,95 +207,103 @@ abstract final class Balance {
       baseCost: 5,
       output: 1,
       cycleSeconds: 1,
-      growth: 1.07,
+      growth: 1.15,
       color: 0xFF8FC9FF,
       icon: 'loom_flying',
       helperName: 'Pip',
-      helperFactor: firstHelperCostFactor,
+      helperFactor: 12,
+      townLevel: 1,
     ),
     LoomDef(
       id: 'sweet',
       name: 'Sweet dreams',
-      baseCost: 75,
-      output: 50,
+      baseCost: 24,
+      output: 9,
       cycleSeconds: 3,
       growth: 1.15,
       color: 0xFFFFA8D2,
       icon: 'loom_sweet',
       helperName: 'Mallow',
-      helperFactor: 8,
+      helperFactor: 0.6,
+      townLevel: 2,
     ),
     LoomDef(
       id: 'ocean',
       name: 'Ocean dreams',
-      baseCost: 900,
-      output: 450,
+      baseCost: 80,
+      output: 60,
       cycleSeconds: 6,
-      growth: 1.14,
+      growth: 1.15,
       color: 0xFF7FE3D4,
       icon: 'loom_ocean',
       helperName: 'Marin',
-      helperFactor: 5,
+      helperFactor: 0.6,
+      townLevel: 3,
     ),
     LoomDef(
       id: 'friends',
       name: 'Old-friend dreams',
-      baseCost: 11000,
-      output: 3800,
+      baseCost: 480,
+      output: 720,
       cycleSeconds: 12,
-      growth: 1.13,
+      growth: 1.15,
       color: 0xFFFFC59E,
       icon: 'loom_friends',
       helperName: 'Bram',
-      helperFactor: 5,
+      helperFactor: 0.6,
+      townLevel: 5,
     ),
     LoomDef(
       id: 'adventure',
       name: 'Adventure dreams',
-      baseCost: 130000,
-      output: 45000,
+      baseCost: 1.2e4,
+      output: 3.75e4,
       cycleSeconds: 25,
-      growth: 1.12,
+      growth: 1.15,
       color: 0xFFA8E6A1,
       icon: 'loom_adventure',
       helperName: 'Rook',
-      helperFactor: 4,
+      helperFactor: 0.6,
+      townLevel: 9,
     ),
     LoomDef(
       id: 'music',
       name: 'Music dreams',
-      baseCost: 1.6e6,
-      output: 520000,
+      baseCost: 2.4e5,
+      output: 1.8e6,
       cycleSeconds: 60,
-      growth: 1.11,
+      growth: 1.15,
       color: 0xFFD3B5FF,
       icon: 'loom_music',
       helperName: 'Lyra',
-      helperFactor: 4,
+      helperFactor: 0.6,
+      townLevel: 13,
     ),
     LoomDef(
       id: 'space',
       name: 'Space dreams',
-      baseCost: 19e6,
-      output: 6.2e6,
+      baseCost: 8e6,
+      output: 1.8e8,
       cycleSeconds: 180,
-      growth: 1.10,
+      growth: 1.15,
       color: 0xFFA99BFF,
       icon: 'loom_space',
       helperName: 'Nova',
-      helperFactor: 4,
+      helperFactor: 0.6,
+      townLevel: 19,
     ),
     LoomDef(
       id: 'time',
       name: 'Time-travel dreams',
-      baseCost: 160e6,
-      output: 75e6,
+      baseCost: 8e9,
+      output: 6e11,
       cycleSeconds: 600,
-      growth: 1.09,
+      growth: 1.15,
       color: 0xFFFFD27A,
       icon: 'loom_time',
       helperName: 'Tock',
-      helperFactor: 5,
+      helperFactor: 0.6,
+      townLevel: 30,
     ),
   ];
 
@@ -302,24 +321,37 @@ abstract final class Balance {
   static const double startingDreamlight = 0;
 
   // ----------------------------------------------------------- milestones
-  /// The first four are also the loom workshops' new looks (Tiers.levels
-  /// 10, 25, 50, 100): a tier-up is this milestone's x2.
-  static const List<int> milestoneLevels = [10, 25, 50, 100, 200, 300, 400];
+  /// Inside each tier of a hundred levels; [Tiers.levels] are the ones
+  /// that also bring a new look.
+  static const List<int> milestoneLevels = [
+    10, 25, 50, 75, 100, 110, 125, 150, 175, 200, 210, 225, 250, 275, 300, //
+  ];
+
+  /// A festival's looms keep the steps they were tuned with.
+  static const List<int> eventMilestones = [10, 25, 50, 100, 200, 300, 400];
+
+  /// The most a well, a loom or a post can grow, and any other building.
+  static const int maxLevel = 300;
+  static const int maxSupportLevel = 30;
+
+  /// A new look costs this many times an ordinary level.
+  static const Map<int, double> lookCost = {
+    10: 2,
+    25: 3,
+    50: 5,
+    100: 15,
+    200: 15,
+    300: 15,
+  };
+
+  /// How much faster or slower a loom's price grows in its second and
+  /// third hundred levels.
+  static const List<double> tierGrowth = [0, -0.01, -0.02];
   static const double minCycleSeconds = 0.25;
 
   /// Once the cycle is at its floor, each further milestone multiplies
   /// output by this.
   static const double milestoneOutputMultiplier = 2;
-
-  // ------------------------------------------------------------- upgrades
-  /// Three upgrades per loom, cost = factor x base cost.
-  static const List<double> loomUpgradeCostFactors = [300, 250000, 25e6];
-  static const double loomUpgradeMultiplier = 3;
-
-  /// Global upgrades unlock when every loom reaches these levels.
-  static const List<int> globalUpgradeLevels = [100, 200];
-  static const List<double> globalUpgradeCosts = [1e14, 1e20];
-  static const double globalUpgradeMultiplier = 3;
 
   /// Time away (1.8, the owner's rule): playing always earns clearly more.
   /// Helpers earn [offlineShare] of what playing pays, for the first
@@ -334,33 +366,17 @@ abstract final class Balance {
   /// finish with a few short visits a day.
   static const double eventOfflineShare = 0.6;
 
-  /// Each "Deeper sleep" bought in an older version: helpers earn more.
-  static const double offlineLevelBonus = 0.05;
-  static const List<double> offlineCapUpgradeCosts = [5e4, 5e6, 5e8, 5e10];
+  // ---------------------------------------------------------- moonstones
+  /// Income each moonstone adds, for good.
+  static const double moonstoneBonus = 0.05;
 
-  // ------------------------------------------------------------ prestige
-  /// Total moonstones = floor(sqrt(E / divisor)).
-  /// Tuned by tool/simulate.dart: with 1e9 (3e8 before 1.8, whose places
-  /// and missions pay on top) and +10% per moonstone the first five nights
-  /// last about 60, 22, 16, 9 and 10 minutes, and the first Dawn pays about
-  /// 10 moonstones.
-  static const double moonstoneDivisor = 1e9;
-  static const double moonstoneBonus = 0.1;
-
-  /// Moonstones never go past this (far beyond any real save; keeps the
-  /// count well inside an int).
-  static const double maxMoonstones = 9e18;
-
-  /// Past this many, moonstones come more slowly (1.6): the islands lift
-  /// the town for months, and without it the cap would end the Dawns.
-  static const double moonstoneSoftCap = 1e15;
-  static const double moonstoneSoftPower = 0.75;
-  static const int dawnMinGain = 10;
+  /// Moonstones never go past this (keeps the count well inside an int).
+  static const double maxMoonstones = 1e6;
 
   // ---------------------------------------------------- boosts and stars
   static const double boostMultiplier = 2;
-  static const double boostHours = 4;
-  static const double boostMaxHours = 12;
+  static const double boostHours = 1;
+  static const double boostMaxHours = 4;
 
   /// Spends at or above these ask first (Settings can turn it off).
   static const int confirmStars = 20;
@@ -368,10 +384,9 @@ abstract final class Balance {
 
   static const int boostStarCost = 30;
 
-  static const double timeWarpShortHours = 1;
-  static const int timeWarpShortStars = 20;
-  static const double timeWarpLongHours = 4;
-  static const int timeWarpLongStars = 60;
+  /// A time warp: an hour of income at once, once a day.
+  static const double timeWarpHours = 1;
+  static const int timeWarpGems = 20;
 
   // ----------------------------------------------------------- nightmares
   static const double nightmareMinSeconds = 90;
@@ -384,11 +399,17 @@ abstract final class Balance {
   static const int nightmareAdsPerDay = 3;
 
   // ---------------------------------------------------------- daily chest
-  static const List<int> dailyChestStars = [5, 5, 10, 10, 15, 15, 40];
+  static const List<int> dailyChestStars = [3, 3, 4, 4, 5, 5, 16];
 
   // ---------------------------------------------------------------- ads
-  static const int freeStarsPerAd = 3;
-  static const int freeStarAdsPerDay = 5;
+  static const int freeStarsPerAd = 5;
+  static const int freeStarAdsPerDay = 3;
+
+  /// Ads for the hour of 2x a day.
+  static const int boostAdsPerDay = 6;
+
+  /// A gift of gems for every new town.
+  static const int startGems = 250;
   static const Duration adReadyTimeout = Duration(seconds: 5);
 
   // -------------------------------------------------------- welcome back
@@ -397,7 +418,7 @@ abstract final class Balance {
 
   // ------------------------------------------------------------- products
   static const double starterPackOfferHours = 72;
-  static const int starterPackStars = 150;
+  static const int starterPackStars = 250;
   static const double starterPackBoostHours = 12;
   static const double goldenLoomMultiplier = 2;
 
@@ -414,11 +435,12 @@ abstract final class Balance {
 
   /// Stars granted per consumable product id.
   static const Map<String, int> starPacks = {
-    'stars_20': 20,
-    'stars_80': 80,
-    'stars_300': 300,
-    'stars_1100': 1100,
-    'stars_3000': 3000,
+    'gems_60': 60,
+    'gems_140': 140,
+    'gems_400': 400,
+    'gems_900': 900,
+    'gems_2000': 2000,
+    'gems_4500': 4500,
   };
 
   // --------------------------------------------------------------- invites
@@ -426,6 +448,9 @@ abstract final class Balance {
   static const double inviteeBoostHours = 12;
   static const int inviterStarsPerFriend = 100;
   static const int inviteCodeWindowDays = 7;
+
+  /// An invited friend counts once their town is at this level.
+  static const int inviteTownLevel = 8;
   static const int inviteDailyQualifyCap = 10;
   static const int inviteExtraStarsAfterLadder = 50;
   static const int inviteMaxFriends = 50;
@@ -443,7 +468,7 @@ abstract final class Balance {
     ),
     InviteTier(
       friends: 5,
-      label: '500 stars and a 24-hour boost',
+      label: '500 gems and a 24-hour boost',
       stars: 500,
       boostHours: 24,
     ),
@@ -455,7 +480,7 @@ abstract final class Balance {
     ),
     InviteTier(
       friends: 25,
-      label: 'Dream Ambassador title and 2,000 stars',
+      label: 'Dream Ambassador title and 2,000 gems',
       stars: 2000,
       ambassadorTitle: true,
     ),
@@ -475,14 +500,14 @@ abstract final class Balance {
       'First thread',
       AchievementKind.ownLoom,
       1,
-      stars: 5,
+      stars: 1,
     ),
     AchievementDef(
       'own_sweet',
       'Sugar rush',
       AchievementKind.ownLoom,
       1,
-      stars: 5,
+      stars: 1,
       loomIndex: 1,
     ),
     AchievementDef(
@@ -490,7 +515,7 @@ abstract final class Balance {
       'Into the deep',
       AchievementKind.ownLoom,
       1,
-      stars: 5,
+      stars: 1,
       loomIndex: 2,
     ),
     AchievementDef(
@@ -498,7 +523,7 @@ abstract final class Balance {
       'Auld acquaintance',
       AchievementKind.ownLoom,
       1,
-      stars: 5,
+      stars: 1,
       loomIndex: 3,
     ),
     AchievementDef(
@@ -506,7 +531,7 @@ abstract final class Balance {
       'Off we go',
       AchievementKind.ownLoom,
       1,
-      stars: 10,
+      stars: 2,
       loomIndex: 4,
     ),
     AchievementDef(
@@ -514,7 +539,7 @@ abstract final class Balance {
       'Lullaby',
       AchievementKind.ownLoom,
       1,
-      stars: 10,
+      stars: 2,
       loomIndex: 5,
     ),
     AchievementDef(
@@ -522,7 +547,7 @@ abstract final class Balance {
       'Starbound',
       AchievementKind.ownLoom,
       1,
-      stars: 10,
+      stars: 2,
       loomIndex: 6,
     ),
     AchievementDef(
@@ -530,7 +555,7 @@ abstract final class Balance {
       'Once upon a time',
       AchievementKind.ownLoom,
       1,
-      stars: 15,
+      stars: 2,
       loomIndex: 7,
     ),
     AchievementDef(
@@ -538,154 +563,154 @@ abstract final class Balance {
       'Centurion',
       AchievementKind.anyLoomLevel,
       100,
-      stars: 10,
+      stars: 2,
     ),
     AchievementDef(
       'any_200',
       'Double century',
       AchievementKind.anyLoomLevel,
       200,
-      stars: 15,
+      stars: 2,
     ),
     AchievementDef(
       'any_400',
       'Master weaver',
       AchievementKind.anyLoomLevel,
-      400,
-      stars: 20,
+      300,
+      stars: 3,
     ),
     AchievementDef(
       'all_25',
       'Whole workshop',
       AchievementKind.allLoomsLevel,
       25,
-      stars: 10,
+      stars: 2,
     ),
     AchievementDef(
       'all_100',
       'Town of dreamers',
       AchievementKind.allLoomsLevel,
       100,
-      stars: 20,
+      stars: 3,
     ),
     AchievementDef(
       'helper_1',
       'An extra pair of hands',
       AchievementKind.helpers,
       1,
-      stars: 5,
+      stars: 1,
     ),
     AchievementDef(
       'helper_8',
       'Full night shift',
       AchievementKind.helpers,
       8,
-      stars: 15,
+      stars: 2,
     ),
     AchievementDef(
       'upgrade_1',
       'Sharper needles',
       AchievementKind.upgradesBought,
       1,
-      stars: 5,
+      stars: 1,
     ),
     AchievementDef(
       'upgrade_10',
       'Tinkerer',
       AchievementKind.upgradesBought,
       10,
-      stars: 10,
+      stars: 2,
     ),
     AchievementDef(
       'upgrade_24',
       'Fully tuned',
       AchievementKind.upgradesBought,
       24,
-      stars: 20,
+      stars: 3,
     ),
     AchievementDef(
       'dawn_1',
       'First light',
-      AchievementKind.dawns,
-      1,
-      stars: 10,
+      AchievementKind.townLevel,
+      3,
+      stars: 2,
     ),
     AchievementDef(
       'dawn_5',
       'Early riser',
-      AchievementKind.dawns,
-      5,
-      stars: 15,
+      AchievementKind.townLevel,
+      6,
+      stars: 2,
     ),
     AchievementDef(
       'dawn_10',
       'Keeper of mornings',
-      AchievementKind.dawns,
+      AchievementKind.townLevel,
       10,
-      stars: 20,
+      stars: 3,
     ),
     AchievementDef(
       'earn_1m',
       'A million dreams',
       AchievementKind.totalEarned,
       1e6,
-      stars: 5,
+      stars: 1,
     ),
     AchievementDef(
       'earn_1b',
       'Billion-dream night',
       AchievementKind.totalEarned,
       1e9,
-      stars: 10,
+      stars: 2,
     ),
     AchievementDef(
       'earn_1t',
       'Trillion threads',
       AchievementKind.totalEarned,
       1e12,
-      stars: 15,
+      stars: 2,
     ),
     AchievementDef(
       'earn_1aa',
       'Beyond counting',
       AchievementKind.totalEarned,
       1e15,
-      stars: 20,
+      stars: 3,
     ),
     AchievementDef(
       'tap_100',
       'Busy fingers',
       AchievementKind.taps,
       100,
-      stars: 5,
+      stars: 1,
     ),
     AchievementDef(
       'tap_1000',
       'Tireless spinner',
       AchievementKind.taps,
       1000,
-      stars: 10,
+      stars: 2,
     ),
     AchievementDef(
       'nightmare_10',
       'Night watch',
       AchievementKind.nightmares,
       10,
-      stars: 5,
+      stars: 1,
     ),
     AchievementDef(
       'nightmare_100',
       'Nightmare chaser',
       AchievementKind.nightmares,
       100,
-      stars: 15,
+      stars: 2,
     ),
     AchievementDef(
       'chest_7',
       'Week of wonders',
       AchievementKind.chestStreak,
       7,
-      stars: 10,
+      stars: 2,
     ),
   ];
 

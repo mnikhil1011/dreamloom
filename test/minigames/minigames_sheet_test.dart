@@ -60,22 +60,45 @@ void main() {
     expect(find.text('Coming in a later update'), findsWidgets);
   });
 
-  testWidgets('a game not built yet shows its cost and builds', (tester) async {
+  testWidgets('a game not built yet shows its cost; a builder makes it', (
+    tester,
+  ) async {
     final h = await openSheet(tester, () => edgeGame(built: false));
     expect(find.text('Lantern Watchtower'), findsOneWidget);
-    expect(find.textContaining('500M'), findsOneWidget);
-    await tester.tap(find.byKey(const Key('mg-build-nightmare_run')));
+    await tester.tap(find.byKey(const Key('build-game_nightmare_run')));
+    await frames(tester, n: 2);
+    final job = h.game.growth.jobs.single;
+    expect(job.id, 'game_nightmare_run');
+    // No second "Build" while the builder is at it, but how long it takes.
+    expect(find.byKey(const Key('build-game_nightmare_run')), findsNothing);
+    expect(find.byKey(const Key('job-panel')), findsOneWidget);
+    h.c.finishBuild(job.id);
     await frames(tester, n: 2);
     expect(h.game.minigame('nightmare_run').level, 1);
     expect(tokens(tester, 'nightmare_run'), 3);
   });
 
   testWidgets('building needs the dreamlight', (tester) async {
-    await openSheet(tester, () => edgeGame(built: false, dreamlight: 10));
-    final b = tester.widget<FilledButton>(
-      find.byKey(const Key('mg-build-nightmare_run')),
+    final h = await openSheet(
+      tester,
+      () => edgeGame(built: false, dreamlight: 10),
     );
-    expect(b.onPressed, isNull);
+    await tester.tap(
+      find.byKey(const Key('build-game_nightmare_run')),
+      warnIfMissed: false,
+    );
+    await frames(tester, n: 2);
+    expect(h.game.growth.jobs, isEmpty);
+  });
+
+  testWidgets('a game further up says its Town Level', (tester) async {
+    await openSheet(
+      tester,
+      () =>
+          edgeGame(built: false).copyWith(growth: const GrowthState(town: 15)),
+    );
+    await scrollTo(tester, 'minigame-nightmare_run');
+    expect(find.text('Opens at Town Level 18'), findsOneWidget);
   });
 
   testWidgets('before Nightmare Edge opens the games are locked', (

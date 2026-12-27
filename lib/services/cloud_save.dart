@@ -212,7 +212,7 @@ class CloudBackedSaveService implements SaveService {
   /// Whether [a] has more progress than [b].
   static bool isFurtherAlong(GameState a, GameState b) {
     if (a.totalEarned != b.totalEarned) return a.totalEarned > b.totalEarned;
-    if (a.dawnCount != b.dawnCount) return a.dawnCount > b.dawnCount;
+    if (a.growth.town != b.growth.town) return a.growth.town > b.growth.town;
     return a.lastSeenMs > b.lastSeenMs;
   }
 
@@ -259,9 +259,10 @@ class CloudBackedSaveService implements SaveService {
         final ok = await cloud
             .save(
               encodeSave(state),
-              description: '${state.dawnCount} Dawns',
+              description: 'Town Level ${state.growth.level}',
               playedMs: math.max(0, state.lastSeenMs - state.installMs),
-              progress: state.dawnCount,
+              // Old saves were filed by their Dawns: never below those.
+              progress: state.dawnCount + state.growth.level,
             )
             .timeout(timeout);
         // The old game, sent before a Delete save: the cloud is still out

@@ -1,14 +1,12 @@
-import 'dart:math' as math;
-
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../app/game_controller.dart';
 import '../../app/theme.dart';
-import '../../config/dawn_ranks.dart';
 import '../../config/islands.dart';
 import '../../config/night_pass.dart';
 import '../../config/stations.dart';
+import '../../config/town_ranks.dart';
 import '../../config/towns.dart';
 import '../../game/engine/engine.dart';
 import '../../game/engine/islands.dart';
@@ -56,7 +54,7 @@ abstract final class WhatsNext {
     ?_unlock(g, now),
     ?_look(g),
     ..._islands(g, now),
-    ?_town(g, now),
+    ?_town(g),
     ?_pass(g),
     ?_festival(g, now),
     ?_rank(g),
@@ -116,7 +114,7 @@ abstract final class WhatsNext {
   }
 
   static Iterable<NextThing> _islands(GameState g, DateTime now) sync* {
-    final day = IslandRules.day(g, now);
+    final level = g.growth.level;
     var seen = 0;
     for (final def in Islands.all) {
       final stage = IslandRules.stage(g, def.id, now);
@@ -124,7 +122,6 @@ abstract final class WhatsNext {
       if (!def.built || seen == 2) return;
       seen++;
       final ready = stage == IslandStage.ready;
-      final met = IslandRules.needsMet(g, def.id);
       yield NextThing(
         id: 'island-${def.id.name}',
         picture: IslandPic.mapName(def.id),
@@ -134,42 +131,25 @@ abstract final class WhatsNext {
             : def.name,
         line: ready
             ? 'Ready for a first visit!'
-            : day >= def.openDay
-            ? def.needs
-            : met
-            ? tr('Opens on day {0}', [def.openDay])
-            : tr('From day {0}. {1}', [def.openDay, tr(def.needs)]),
-        value: ready
-            ? 1
-            : (day / def.openDay).clamp(0.0, 1.0) * (met ? 1 : 0.8),
+            : tr('Town Level {0} of {1}', [level, def.level]),
+        value: ready ? 1 : (level / def.level).clamp(0.0, 1.0),
         misty: !ready,
         color: Color(def.color),
       );
     }
   }
 
-  static NextThing? _town(GameState g, DateTime now) {
+  static NextThing? _town(GameState g) {
     final open = Engine.unlockedTowns(g);
     for (var i = 0; i < Towns.all.length; i++) {
       if (open.contains(i)) continue;
       final t = Towns.all[i];
-      final dawns = TownRules.unlockDawns(g, i);
       return NextThing(
         id: 'town',
         picture: townPicture(t.twist),
         title: t.name,
-        // The Dawns first, then the days.
-        line: g.dawnCount < dawns
-            ? tr('Dawn {0} of {1}', [g.dawnCount, dawns])
-            : tr('Opens on day {0}', [t.unlockDays + 1]),
-        value: math
-            .min(
-              dawns == 0 ? 1.0 : g.dawnCount / dawns,
-              t.unlockDays == 0
-                  ? 1.0
-                  : (IslandRules.day(g, now) - 1) / t.unlockDays,
-            )
-            .clamp(0.0, 1.0),
+        line: tr('Town Level {0} of {1}', [g.growth.level, t.level]),
+        value: (g.growth.level / t.level).clamp(0.0, 1.0),
       );
     }
     return null;
@@ -228,15 +208,14 @@ abstract final class WhatsNext {
   }
 
   static NextThing? _rank(GameState g) {
-    if (g.dawnCount == 0) return null;
-    final at = DawnRanks.nextAt(g.dawnCount);
-    final rank = DawnRanks.rank(g.dawnCount) + 1;
+    final level = g.growth.level;
+    if (level < 2) return null;
     return NextThing(
       id: 'rank',
       picture: 'menu_rank',
-      title: DawnRanks.name(rank),
-      line: tr('Dawn {0} of {1}', [g.dawnCount, at]),
-      value: (g.dawnCount % DawnRanks.every) / DawnRanks.every,
+      title: TownRanks.name(TownRanks.rank(level) + 1),
+      line: tr('Town Level {0} of {1}', [level, TownRanks.nextAt(level)]),
+      value: (level % TownRanks.every) / TownRanks.every,
       misty: false,
     );
   }

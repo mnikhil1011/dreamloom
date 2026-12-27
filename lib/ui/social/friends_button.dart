@@ -9,16 +9,20 @@ import '../../config/social.dart';
 import '../widgets/town_dock.dart';
 import 'social_sheet.dart';
 
-/// Friends, league, clan and chat on the town map, from the first Dawn
+/// Friends, league, clan and chat on the town map, from Town Level 6
 /// on (before it, the Journal has them): with how many things wait, and
 /// straight to the tab where they do.
 class FriendsButton extends ConsumerWidget {
   const FriendsButton({super.key});
 
+  static const int fromLevel = 6;
+
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     if (!Social.on ||
-        !ref.watch(gameProvider.select((m) => m.game!.dawnCount > 0))) {
+        !ref.watch(
+          gameProvider.select((m) => m.game!.growth.level >= fromLevel),
+        )) {
       return const SizedBox.shrink();
     }
     final (:friends, :clan) = ref.watch(socialDotsProvider);

@@ -121,7 +121,7 @@ void main() {
       final r = Engine.computeOffline(s, back);
       expect(
         r.earned,
-        closeTo(rate * 3600 * Balance.offlineShare, rate * 3600 * 1e-9),
+        closeTo(rate * 3600 * Balance.offlineShare * home, rate * 3600 * 1e-9),
       );
     });
 
@@ -144,7 +144,10 @@ void main() {
           Pipeline.valueFactor(s, ms(t0));
       expect(
         r.earned,
-        closeTo(stock * value * Balance.offlineShare, stock * value * 1e-6),
+        closeTo(
+          stock * value * Balance.offlineShare * home,
+          stock * value * 1e-6,
+        ),
       );
       expect(r.wellStock, closeTo(0, 1e-9));
     });
@@ -218,16 +221,11 @@ void main() {
       },
     );
 
-    test('keepers are bought with dreamlight only, and kept through Dawn', () {
+    test('keepers are bought with dreamlight only', () {
       final s = freshGame().copyWith(dreamlight: 1e9, totalEarned: 1e9);
       final hired = Engine.hireKeeper(s, StationId.well, t0);
       expect(hired.well.keeper, isTrue);
       expect(hired.dreamlight, lessThan(s.dreamlight));
-      final ready = hired.copyWith(totalEarned: 1e15, dreamlight: 1e15);
-      final night = Engine.dawn(ready, t0.add(const Duration(hours: 2)));
-      expect(night.dawnCount, 1);
-      expect(night.well.keeper, isTrue);
-      expect(night.looms[0].hasHelper, isTrue);
     });
 
     test('a hire with no cash or not yet unlocked is refused', () {
@@ -244,21 +242,23 @@ void main() {
   group('research', () {
     test('runs in real time and its perk applies when done', () {
       var s = _town().copyWith(
-        dreamlight: 1e12,
+        dreamlight: 1e30,
+        growth: const GrowthState(town: 17),
         unlocked: {...classicUnlocks, 'library'},
       );
       final before = Pipeline.wellRate(s);
       s = Engine.startResearch(s, 'res_buckets', t0);
       expect(s.research.activeId, 'res_buckets');
       expect(identical(Engine.startResearch(s, 'res_satchels', t0), s), isTrue);
-      s = Engine.tick(s, 1, t0.add(const Duration(minutes: 6)), _rng);
+      s = Engine.tick(s, 1, t0.add(const Duration(hours: 9)), _rng);
       expect(s.research.done, contains('res_buckets'));
       expect(Pipeline.wellRate(s), closeTo(before * 1.5, before * 1e-9));
     });
 
     test('rushing costs stars and finishes now', () {
       var s = _town().copyWith(
-        dreamlight: 1e12,
+        dreamlight: 1e30,
+        growth: const GrowthState(town: 17),
         stars: 100,
         unlocked: {...classicUnlocks, 'library'},
       );

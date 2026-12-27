@@ -16,7 +16,7 @@ import '../../ui/widgets/txt.dart';
 enum AchievementCategory {
   looms('Looms and levels', 'menu_loom'),
   helpers('Helpers and cards', 'menu_friends'),
-  dawn('Dawns and towns', 'menu_dawn'),
+  town('Town and builders', 'menu_rank'),
   life('Night life', 'moments/moment_falling_star'),
   wonders('Wonders', 'menu_rare'),
   islands('Islands', 'dream_boat');
@@ -44,14 +44,14 @@ enum AchievementCategory {
     AchievementKind.helpersOfRarity ||
     AchievementKind.skillsUsed ||
     AchievementKind.companionLevels => helpers,
-    AchievementKind.dawns ||
+    AchievementKind.townLevel ||
     AchievementKind.moonstones ||
     AchievementKind.townsUnlocked ||
     AchievementKind.townNights ||
     AchievementKind.shardsEarned ||
     AchievementKind.skillNodes ||
     AchievementKind.moonRanks ||
-    AchievementKind.researchDone => dawn,
+    AchievementKind.researchDone => town,
     AchievementKind.taps ||
     AchievementKind.nightmares ||
     AchievementKind.chestStreak ||
@@ -385,8 +385,8 @@ class _AchievementTile extends StatelessWidget {
           : ClaimButton(
               key: Key('claim-${a.id}'),
               semanticLabel: a.shards > 0
-                  ? tr('Claim {0} stars and {1} shards', [a.stars, a.shards])
-                  : tr('Claim {0} stars', [a.stars]),
+                  ? tr('Claim {0} gems and {1} shards', [a.stars, a.shards])
+                  : tr('Claim {0} gems', [a.stars]),
               stars: a.stars,
               shards: a.shards,
               onPressed: done ? onClaim : null,

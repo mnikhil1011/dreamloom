@@ -232,6 +232,7 @@ abstract final class SocialRules {
         'schemaVersion',
         'tutorialStep',
         'dawnCount',
+        'growth',
         'town',
         'looms',
         'stations',

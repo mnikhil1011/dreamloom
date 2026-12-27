@@ -29,14 +29,14 @@ void main() {
       );
     });
 
-    test('starter pack gives 150 stars and a 12-hour boost', () {
+    test('starter pack gives 250 gems and a 12-hour boost', () {
       final s = Engine.grantPurchase(freshGame(), 'starter_pack', 't', t0);
-      expect(s.stars, 150);
+      expect(s.stars, 250);
       expect(s.starterPackBought, isTrue);
       expect(Engine.boostRemaining(s, t0), const Duration(hours: 12));
     });
 
-    test('star packs add their stars', () {
+    test('gem packs add their gems', () {
       for (final e in Balance.starPacks.entries) {
         final s = Engine.grantPurchase(freshGame(), e.key, 'tok-${e.key}', t0);
         expect(s.stars, e.value);
@@ -45,22 +45,22 @@ void main() {
 
     test('a repeated token never grants twice', () {
       var s = freshGame();
-      s = Engine.grantPurchase(s, 'stars_300', 'same', t0);
-      final again = Engine.grantPurchase(s, 'stars_300', 'same', t0);
+      s = Engine.grantPurchase(s, 'gems_400', 'same', t0);
+      final again = Engine.grantPurchase(s, 'gems_400', 'same', t0);
       expect(identical(again, s), isTrue);
-      expect(s.stars, 300);
+      expect(s.stars, 400);
     });
 
     test('a second starter pack token gives nothing more', () {
       var s = Engine.grantPurchase(freshGame(), 'starter_pack', 'a', t0);
       final again = Engine.grantPurchase(s, 'starter_pack', 'b', t0);
-      expect(again.stars, 150);
+      expect(again.stars, 250);
     });
 
     test('unknown products and empty tokens are ignored', () {
       final s = freshGame();
       expect(identical(Engine.grantPurchase(s, 'nope', 't', t0), s), isTrue);
-      expect(identical(Engine.grantPurchase(s, 'stars_80', '', t0), s), isTrue);
+      expect(identical(Engine.grantPurchase(s, 'gems_140', '', t0), s), isTrue);
     });
 
     test('restore re-grants owned one-time products only', () {
@@ -68,7 +68,7 @@ void main() {
         'remove_ads',
         'golden_loom',
         'starter_pack',
-        'stars_80',
+        'gems_140',
       ]);
       expect(s.removeAds, isTrue);
       expect(s.goldenLoom, isTrue);
@@ -79,8 +79,8 @@ void main() {
     });
 
     test('product id lists', () {
-      // The launch adds stars_20, the Night Pass and three island packs.
-      expect(Engine.allProducts.length, 15);
+      // The launch adds the Night Pass and three island packs.
+      expect(Engine.allProducts.length, 16);
       expect(Engine.allProducts, containsAll(NightPass.products));
       expect(Engine.oneTimeProducts, {
         'remove_ads',
@@ -134,14 +134,12 @@ void main() {
       expect(s.invite.friendsRewarded, 3);
     });
 
-    test('the +25% and +50% income is kept through Dawn', () {
+    test('ten friends bring +25% and +50% income', () {
       var s = Engine.applyInviteProgress(freshGame(), 10, t0);
-      s = s.copyWith(totalEarned: Balance.moonstoneDivisor * 100);
-      final after = Engine.dawn(s, t0);
-      expect(after.invite.friendsRewarded, 10);
+      expect(s.invite.friendsRewarded, 10);
       expect(
-        Economy.globalMultiplier(after, boosted: false),
-        closeTo((1 + 10 * Balance.moonstoneBonus) * 1.25 * 1.5, 1e-9),
+        Economy.globalMultiplier(s, boosted: false),
+        closeTo(1.25 * 1.5, 1e-9),
       );
     });
 
@@ -164,13 +162,13 @@ void main() {
       invite: const InviteState(appliedCode: 'DREAM-7K2Q', codeConfirmed: true),
     );
 
-    test('gift waits for the first Dawn', () {
+    test('gift waits for the town to settle in', () {
       final s = invited();
       expect(identical(Engine.grantInviteeGift(s, t0), s), isTrue);
     });
 
-    test('100 stars and a 12-hour boost once, after first Dawn', () {
-      final s = invited().copyWith(dawnCount: 1);
+    test('100 stars and a 12-hour boost once, at its Town Level', () {
+      final s = _grown(invited());
       final after = Engine.grantInviteeGift(s, t0);
       expect(after.stars, 100);
       expect(Engine.boostRemaining(after, t0), const Duration(hours: 12));
@@ -261,3 +259,7 @@ void main() {
     });
   });
 }
+
+GameState _grown(GameState s) => s.copyWith(
+  growth: s.growth.copyWith(town: Balance.inviteTownLevel.toDouble()),
+);

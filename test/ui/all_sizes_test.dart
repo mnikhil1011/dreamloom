@@ -84,11 +84,7 @@ void main() {
         ),
         looms: [
           for (var i = 0; i < 8; i++)
-            LoomState(
-              level: 1150 + i * 30,
-              hasHelper: i.isEven,
-              upgrades: i % 4,
-            ),
+            LoomState(level: 1150 + i * 30, hasHelper: i.isEven),
         ],
         islands: g.islands,
         // Every pack on offer, the pass under way, the keepsake won.
@@ -239,7 +235,7 @@ void main() {
           ).popUntil((r) => r.isFirst);
           await h.settle(tester, frames: 20);
         }
-        for (final tab in ['Upgrades', 'Helpers', 'Dawn', 'Shop']) {
+        for (final tab in ['Build', 'Upgrades', 'Helpers', 'Shop']) {
           await h.openTab(tester, tab);
           await look(tab);
           await shot(tab.toLowerCase());

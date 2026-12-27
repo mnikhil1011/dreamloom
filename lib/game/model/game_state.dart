@@ -8,6 +8,7 @@ import '../../config/towns.dart';
 import 'content_state.dart';
 import 'islands_state.dart';
 import 'launch_state.dart';
+import 'growth_state.dart';
 import 'venues_state.dart';
 import '../../config/venues.dart';
 import 'social_state.dart';
@@ -17,11 +18,12 @@ import 'station_state.dart';
 
 export 'content_state.dart';
 export 'extras_state.dart';
+export 'growth_state.dart';
 export 'station_state.dart';
 
 /// The save format version written by this build. Bump it and add a
 /// migration in save_migrations.dart whenever the JSON shape changes.
-const int currentSchemaVersion = 3;
+const int currentSchemaVersion = 4;
 
 // Save readers (see content_state.dart): never throw, never NaN or
 // infinity, counts never negative.
@@ -56,7 +58,6 @@ class LoomState {
     this.progress = 0,
     this.running = false,
     this.hasHelper = false,
-    this.upgrades = 0,
     this.queued = 0,
     this.doneMs = 0,
     this.perfect = false,
@@ -72,9 +73,6 @@ class LoomState {
   /// Whether a manual (no helper) cycle is under way.
   final bool running;
   final bool hasHelper;
-
-  /// Loom upgrades bought, 0 to 3.
-  final int upgrades;
 
   /// Spins tapped while the loom was busy, started one after another (at
   /// most StationState.maxQueue).
@@ -96,7 +94,6 @@ class LoomState {
     double? progress,
     bool? running,
     bool? hasHelper,
-    int? upgrades,
     int? queued,
     int? doneMs,
     bool? perfect,
@@ -106,7 +103,6 @@ class LoomState {
     progress: progress ?? this.progress,
     running: running ?? this.running,
     hasHelper: hasHelper ?? this.hasHelper,
-    upgrades: upgrades ?? this.upgrades,
     queued: queued ?? this.queued,
     doneMs: doneMs ?? this.doneMs,
     perfect: perfect ?? this.perfect,
@@ -118,7 +114,6 @@ class LoomState {
     'progress': progress,
     'running': running,
     'hasHelper': hasHelper,
-    'upgrades': upgrades,
     'queued': queued,
     'doneMs': doneMs,
     'perfect': perfect,
@@ -130,11 +125,6 @@ class LoomState {
     progress: _d(json['progress']),
     running: _b(json['running']),
     hasHelper: _b(json['hasHelper']),
-    upgrades: readIntIn(
-      json['upgrades'],
-      0,
-      Balance.loomUpgradeCostFactors.length,
-    ),
     queued: readIntIn(json['queued'], 0, StationState.maxQueue),
     doneMs: _n(json['doneMs']),
     perfect: _b(json['perfect']),
@@ -151,8 +141,7 @@ class LoomState {
       other.level == level &&
       other.progress == progress &&
       other.running == running &&
-      other.hasHelper == hasHelper &&
-      other.upgrades == upgrades;
+      other.hasHelper == hasHelper;
 
   @override
   int get hashCode => Object.hash(
@@ -160,7 +149,6 @@ class LoomState {
     progress,
     running,
     hasHelper,
-    upgrades,
     queued,
     doneMs,
     perfect,
@@ -485,7 +473,6 @@ class Stats {
     this.cardLevelUps = 0,
     this.eventGoals = 0,
     this.autoBuys = 0,
-    this.bestRunEarned = 0,
     this.wellDraws = 0,
     this.deliveries = 0,
     this.skillsUsed = 0,
@@ -510,7 +497,7 @@ class Stats {
   final int taps;
   final int nightmaresChased;
 
-  /// Loom upgrades bought over the whole game (not reset at Dawn).
+  /// Loom upgrades bought before 1.9.
   final int upgradesBought;
   final int bestChestStreak;
 
@@ -534,9 +521,6 @@ class Stats {
 
   /// Levels bought by the Tidy workshop perk.
   final int autoBuys;
-
-  /// Most dreamlight earned in a single night (updated at Dawn and live).
-  final double bestRunEarned;
 
   /// Hand draws at the Moon Well.
   final int wellDraws;
@@ -605,7 +589,6 @@ class Stats {
     int? cardLevelUps,
     int? eventGoals,
     int? autoBuys,
-    double? bestRunEarned,
     int? wellDraws,
     int? deliveries,
     int? skillsUsed,
@@ -643,7 +626,6 @@ class Stats {
     cardLevelUps: cardLevelUps ?? this.cardLevelUps,
     eventGoals: eventGoals ?? this.eventGoals,
     autoBuys: autoBuys ?? this.autoBuys,
-    bestRunEarned: bestRunEarned ?? this.bestRunEarned,
     wellDraws: wellDraws ?? this.wellDraws,
     deliveries: deliveries ?? this.deliveries,
     skillsUsed: skillsUsed ?? this.skillsUsed,
@@ -691,7 +673,6 @@ class Stats {
     'cardLevelUps': cardLevelUps,
     'eventGoals': eventGoals,
     'autoBuys': autoBuys,
-    'bestRunEarned': bestRunEarned,
     'wellDraws': wellDraws,
     'deliveries': deliveries,
     'skillsUsed': skillsUsed,
@@ -731,7 +712,6 @@ class Stats {
     cardLevelUps: _n(json['cardLevelUps']),
     eventGoals: _n(json['eventGoals']),
     autoBuys: _n(json['autoBuys']),
-    bestRunEarned: _d(json['bestRunEarned']),
     wellDraws: _n(json['wellDraws']),
     deliveries: _n(json['deliveries']),
     skillsUsed: _n(json['skillsUsed']),
@@ -776,7 +756,6 @@ class Stats {
     cardLevelUps,
     eventGoals,
     autoBuys,
-    bestRunEarned,
     wellDraws,
     deliveries,
     skillsUsed,
@@ -823,16 +802,12 @@ class GameState {
     required this.looms,
     this.dreamlight = 0,
     this.totalEarned = 0,
-    this.runEarned = 0,
     this.moonstones = 0,
     this.stars = 0,
     this.dawnCount = 0,
-    this.globalUpgrades = 0,
-    this.offlineCapLevel = 0,
     this.boostEndMs = 0,
     this.lastSeenMs = 0,
     this.installMs = 0,
-    this.lastDawnMs = 0,
     this.chestLastDay = -1,
     this.chestStreak = 0,
     this.chestGraceWeek = -1,
@@ -884,6 +859,7 @@ class GameState {
     this.offers = const OffersState(),
     this.launch = const LaunchState(),
     this.venues = const VenuesState(),
+    this.growth = const GrowthState(),
     this.social = const SocialState(),
     this.testSkipDays = 0,
   }) : minigames = minigames ?? const {},
@@ -909,9 +885,9 @@ class GameState {
         LoomState(level: i == 0 ? Balance.startingFirstLoomLevel : 0),
     ],
     dreamlight: Balance.startingDreamlight,
+    stars: Balance.startGems,
     lastSeenMs: nowMs,
     installMs: nowMs,
-    lastDawnMs: nowMs,
     stations: Map.unmodifiable({
       ..._emptyStations,
       // Empty: the player's first draw fills the bucket (1.8), so the
@@ -925,23 +901,19 @@ class GameState {
   final int schemaVersion;
   final List<LoomState> looms;
 
-  /// Soft currency; resets at Dawn.
+  /// Soft currency.
   final double dreamlight;
 
   /// All dreamlight earned since install (E in the moonstone formula).
   final double totalEarned;
 
-  /// Dreamlight earned since the last Dawn.
-  final double runEarned;
   final int moonstones;
   final int stars;
   final int dawnCount;
-  final int globalUpgrades;
-  final int offlineCapLevel;
+
   final int boostEndMs;
   final int lastSeenMs;
   final int installMs;
-  final int lastDawnMs;
 
   /// Local day index of the last chest claim, -1 if never.
   final int chestLastDay;
@@ -1069,6 +1041,9 @@ class GameState {
   /// The mission chain and the places people visit (1.8).
   final VenuesState venues;
 
+  /// The Town Level and the builders (1.9).
+  final GrowthState growth;
+
   /// Rewards from friends and invites (1.7).
   final SocialState social;
 
@@ -1092,16 +1067,12 @@ class GameState {
     List<LoomState>? looms,
     double? dreamlight,
     double? totalEarned,
-    double? runEarned,
     int? moonstones,
     int? stars,
     int? dawnCount,
-    int? globalUpgrades,
-    int? offlineCapLevel,
     int? boostEndMs,
     int? lastSeenMs,
     int? installMs,
-    int? lastDawnMs,
     int? chestLastDay,
     int? chestStreak,
     int? chestGraceWeek,
@@ -1154,6 +1125,7 @@ class GameState {
     OffersState? offers,
     LaunchState? launch,
     VenuesState? venues,
+    GrowthState? growth,
     SocialState? social,
     int? testSkipDays,
   }) => GameState(
@@ -1161,16 +1133,12 @@ class GameState {
     looms: looms ?? this.looms,
     dreamlight: dreamlight ?? this.dreamlight,
     totalEarned: totalEarned ?? this.totalEarned,
-    runEarned: runEarned ?? this.runEarned,
     moonstones: moonstones ?? this.moonstones,
     stars: stars ?? this.stars,
     dawnCount: dawnCount ?? this.dawnCount,
-    globalUpgrades: globalUpgrades ?? this.globalUpgrades,
-    offlineCapLevel: offlineCapLevel ?? this.offlineCapLevel,
     boostEndMs: boostEndMs ?? this.boostEndMs,
     lastSeenMs: lastSeenMs ?? this.lastSeenMs,
     installMs: installMs ?? this.installMs,
-    lastDawnMs: lastDawnMs ?? this.lastDawnMs,
     chestLastDay: chestLastDay ?? this.chestLastDay,
     chestStreak: chestStreak ?? this.chestStreak,
     chestGraceWeek: chestGraceWeek ?? this.chestGraceWeek,
@@ -1222,6 +1190,7 @@ class GameState {
     offers: offers ?? this.offers,
     launch: launch ?? this.launch,
     venues: venues ?? this.venues,
+    growth: growth ?? this.growth,
     social: social ?? this.social,
     testSkipDays: testSkipDays ?? this.testSkipDays,
   );
@@ -1242,16 +1211,12 @@ class GameState {
     'looms': [for (final l in looms) l.toJson()],
     'dreamlight': dreamlight,
     'totalEarned': totalEarned,
-    'runEarned': runEarned,
     'moonstones': moonstones,
     'stars': stars,
     'dawnCount': dawnCount,
-    'globalUpgrades': globalUpgrades,
-    'offlineCapLevel': offlineCapLevel,
     'boostEndMs': boostEndMs,
     'lastSeenMs': lastSeenMs,
     'installMs': installMs,
-    'lastDawnMs': lastDawnMs,
     'chestLastDay': chestLastDay,
     'chestStreak': chestStreak,
     'chestGraceWeek': chestGraceWeek,
@@ -1307,6 +1272,7 @@ class GameState {
     'offers': offers.toJson(),
     'launch': launch.toJson(),
     'venues': venues.toJson(),
+    'growth': growth.toJson(),
     'social': social.toJson(),
     if (testSkipDays > 0) 'testSkipDays': testSkipDays,
   };
@@ -1335,24 +1301,12 @@ class GameState {
       looms: List.unmodifiable(looms),
       dreamlight: _d(json['dreamlight']),
       totalEarned: _d(json['totalEarned']),
-      runEarned: _d(json['runEarned']),
       moonstones: _n(json['moonstones']),
       stars: _n(json['stars']),
       dawnCount: _n(json['dawnCount']),
-      globalUpgrades: readIntIn(
-        json['globalUpgrades'],
-        0,
-        Balance.globalUpgradeCosts.length,
-      ),
-      offlineCapLevel: readIntIn(
-        json['offlineCapLevel'],
-        0,
-        Balance.offlineCapUpgradeCosts.length,
-      ),
       boostEndMs: _i(json['boostEndMs']),
       lastSeenMs: _i(json['lastSeenMs']),
       installMs: _i(json['installMs']),
-      lastDawnMs: _i(json['lastDawnMs']),
       chestLastDay: _i(json['chestLastDay'], -1),
       chestGraceWeek: readInt(json['chestGraceWeek'], -1),
       moonRanks: Map.unmodifiable({
@@ -1430,6 +1384,7 @@ class GameState {
       offers: OffersState.fromJson(sub('offers')),
       launch: LaunchState.fromJson(sub('launch')),
       venues: VenuesState.fromJson(sub('venues'), Venues.byId.containsKey),
+      growth: GrowthState.fromJson(json['growth']),
       social: SocialState.fromJson(sub('social')),
       testSkipDays: TestTools.enabled
           ? readIntIn(json['testSkipDays'], 0, TestTools.maxSkipDays)

@@ -4,9 +4,11 @@ import 'dart:ui';
 import 'package:material_ui/material_ui.dart' show Icons;
 
 import '../../game/engine/offers.dart';
+import '../../app/theme.dart' show Palette;
 import '../../config/goals.dart';
 import '../../config/venues.dart';
 import '../../config/balance.dart';
+import '../../config/roster.dart';
 import '../../config/stations.dart';
 import '../../config/towns.dart';
 import '../../core/number_format.dart';
@@ -148,6 +150,70 @@ abstract final class TownMap {
     'fairground': uv(11.2, 18.6),
   };
 
+  /// The Request Board, on the square beside the well.
+  static const WorldPoint board = WorldPoint(2.55, 2.45);
+
+  /// Where building [id] of the roster stands, or will.
+  static WorldPoint sitePoint(String id) {
+    final loom = Roster.loomOf(id);
+    if (loom >= 0) return loomPlots[loom.clamp(0, loomPlots.length - 1)];
+    if (Roster.venueOf(id) case final v?) return venues[v.id]!;
+    if (id == Unlocks.boardId) return board;
+    if (Roster.gameOf(id) case final m?) {
+      return m.id == 'nightmare_run'
+          ? _at(DistrictId.edge, -1.9, 0)
+          : _at(DistrictId.edge, 1.7, -0.3);
+    }
+    return stationPoint(Roster.stationOf(id) ?? StationId.well);
+  }
+
+  /// The district building [id] opens, if it is one that does.
+  static DistrictId? districtOf(String id) {
+    final station = Roster.stationOf(id);
+    if (station == null || station == StationId.lantern) return null;
+    for (final d in DistrictId.values) {
+      if (d != DistrictId.square &&
+          Districts.byId(d).stations.firstOrNull == station) {
+        return d;
+      }
+    }
+    return null;
+  }
+
+  /// How building [id] will look once it stands.
+  static (String sprite, double scale) siteLook(
+    GameState g,
+    String id,
+    SpriteManifest? manifest,
+  ) {
+    if (Roster.loomOf(id) >= 0) {
+      final look = tierLook(
+        StationId.looms,
+        1,
+        fallback: workshopSprite(g, 1),
+        manifest: manifest,
+        village: g.townDef.twist == TownTwist.hearth,
+      );
+      return (look.sprite, look.scale);
+    }
+    if (Roster.venueOf(id) case final v?) {
+      return (venueSprite(v, 1, null, on: true), 1.05);
+    }
+    if (id == Unlocks.boardId) return ('request_board', 1);
+    if (Roster.gameOf(id) case final m?) {
+      return (m.id == 'nightmare_run' ? 'watchtower_1' : 'nightmare_lab_1', 1);
+    }
+    return switch (Roster.stationOf(id)) {
+      StationId.works => ('loomworks_hall_1', 1),
+      StationId.boulevard => (cottage(g, 'b'), 1),
+      StationId.market => ('market_stall_1', 1),
+      StationId.library => ('observatory_closed', 1),
+      StationId.edge => ('ward_wall', 0.94),
+      StationId.gate => ('moon_gate_0', 1),
+      _ => (lanternSprite(1), 1),
+    };
+  }
+
   /// A venue's art: its look for its level, with what is on (null = shut).
   static String venueSprite(
     VenueDef d,
@@ -275,7 +341,7 @@ abstract final class TownMap {
     bool village = true,
   }) {
     final tier = Tiers.of(level);
-    final name = '${Tiers.spriteBase[id]}_t$tier';
+    final name = '${Tiers.spriteBase[id]}_t${math.min(tier, Tiers.drawn)}';
     final info = village ? manifest?.sprites[name] : null;
     if (info == null) {
       return (
@@ -346,12 +412,9 @@ abstract final class TownMap {
         TownTwist.winds => 'isles',
       }}_cottage_$variant';
 
-  /// Moon Gate power: 0 locked, 1 open, 2 after a Dawn, 3 ready for one.
-  static int gatePower(GameState g, bool open) {
-    if (!open) return 0;
-    if (Economy.canDawn(g)) return 3;
-    return g.dawnCount > 0 ? 2 : 1;
-  }
+  /// Moon Gate power: 0 locked, then one for every town it leads to.
+  static int gatePower(GameState g, bool open) =>
+      open ? Engine.unlockedTowns(g).length.clamp(1, 3) : 0;
 
   static KeeperRole? roleOf(StationId id) => switch (id) {
     StationId.well => KeeperRole.wellkeeper,
@@ -496,6 +559,7 @@ class TownScene {
     final walkers = <_WalkerWant>[];
     _crew.clear();
     _square(g, now, wants, walkers);
+    _sited = _sites(g, now, open, wants);
     for (final v in views) {
       if (v.def.id == DistrictId.square) continue;
       if (v.open) {
@@ -574,16 +638,129 @@ class TownScene {
     return ev;
   }
 
+  // --------------------------------------------------------------- sites
+
+  Set<String> _sited = const {};
+
+  /// How many buildings of the next Town Levels show as dark shapes.
+  static const int shapesAhead = 2;
+
+  /// The plots (1.9): what can be built stands there as a ghost with its
+  /// price, what is being built has its scaffolding and the time left, and
+  /// the next two to come are shapes with their Town Level. Returns the
+  /// ids that show.
+  Set<String> _sites(
+    GameState g,
+    DateTime now,
+    Set<DistrictId> open,
+    List<_Want> out,
+  ) {
+    final shown = <String>{};
+    for (final j in g.growth.jobs) {
+      if (j.kind != BuildKind.look) continue;
+      _scaffold(j, now, out);
+    }
+    if (g.tutorialStep < GameState.tutorialDone) return shown;
+    var ahead = 0;
+    for (final b in Roster.all) {
+      final stage = GrowthRules.stage(g, b);
+      if (stage == BuildingStage.built) continue;
+      final locked = stage == BuildingStage.locked;
+      if (locked && ++ahead > shapesAhead) continue;
+      shown.add(b.id);
+      final at = TownMap.sitePoint(b.id);
+      final (sprite, scale) = TownMap.siteLook(g, b.id, manifest);
+      final d = TownMap.districtOf(b.id);
+      final misted = d != null && !open.contains(d);
+      final loom = Roster.loomOf(b.id);
+      final can = GrowthRules.canBuild(g, b);
+      out.add(
+        _Want(
+          b.id,
+          at,
+          sprite: sprite,
+          scale: scale,
+          tint: loom < 0 ? null : Color(Engine.loomDef(g, loom).color),
+          opacity: locked
+              ? 0.8
+              : stage == BuildingStage.building
+              ? 0.35
+              : can
+              ? 0.62
+              : 0.45,
+          glow: 0,
+          silhouette: locked,
+          overMist: misted,
+          tappable: true,
+          label: locked
+              ? tr('{0}: opens at Town Level {1}', [tr(b.name), b.level])
+              : stage == BuildingStage.building
+              ? tr('{0}: being built', [tr(b.name)])
+              : tr('Empty plot: build the {0}', [tr(b.name)]),
+          fx: StationFx(StationFxKind.venue)
+            ..color = locked ? const Color(0xFF9A96C8) : Palette.moonGold
+            ..makes = stage == BuildingStage.open ? Goods.light : null
+            ..rate = locked
+                ? tr('Level {0}', [b.level])
+                : stage == BuildingStage.open
+                ? Economy.format(GrowthRules.buildCost(g, b), g)
+                : null
+            ..offer(can),
+        ),
+      );
+      if (GrowthRules.jobAt(g, b.id) case final job?) {
+        _scaffold(job, now, out, misted: misted);
+      }
+    }
+    return shown;
+  }
+
+  /// Builders at work: scaffolding, the time left and a ring that fills.
+  /// Round a new building it is big; for a new look it stands beside.
+  static void _scaffold(
+    BuildJob j,
+    DateTime now,
+    List<_Want> out, {
+    bool misted = false,
+  }) {
+    final at = TownMap.sitePoint(j.id);
+    final look = j.kind == BuildKind.look;
+    out.add(
+      _Want(
+        siteId(j.id),
+        look
+            ? WorldPoint(at.x + 0.95, at.z + 0.35)
+            : WorldPoint(at.x + 0.02, at.z + 0.02),
+        sprite: 'prop_scaffold',
+        scale: look ? 0.6 : 1,
+        overMist: misted,
+        tappable: true,
+        label: tr('Builders at work, {0} left', [
+          formatDuration(GrowthRules.left(j, now)),
+        ]),
+        fx: StationFx(StationFxKind.venue)
+          ..working = true
+          ..progress = GrowthRules.progress(j, now)
+          ..color = Palette.moonGold
+          ..rate = formatDuration(GrowthRules.left(j, now)),
+      ),
+    );
+  }
+
+  /// The scaffolding at building [id], and the building of a scaffolding.
+  static String siteId(String id) => 'site_$id';
+  static String? siteOf(String sprite) =>
+      sprite.startsWith('site_') ? sprite.substring(5) : null;
+
   // -------------------------------------------------------------- venues
 
   /// The places people visit: a plot, then the building with its show on
   /// and a crowd before it while one plays.
   void _venues(GameState g, DateTime now, List<_Want> out) {
     for (final d in Venues.all) {
-      if (!VenueRules.seen(g, d)) continue;
+      if (g.venues.venue(d.id).level <= 0) continue;
       final at = TownMap.venues[d.id]!;
       final v = g.venues.venue(d.id);
-      final built = v.level > 0;
       final ready = VenueRules.ready(g, d, now);
       if (d.kind != VenueKind.show) {
         _place(g, now, d, at, out);
@@ -602,24 +779,18 @@ class TownScene {
         ..icon = Icons.play_arrow_rounded.codePoint
         ..makes = ready
             ? Goods.light
-            : built
-            ? d.shows[v.playing ? v.show : _bestShow(d, v.level)].icon
-            : null
-        ..ready = ready || built && !v.playing
-            ? ReadyKind.ready
-            : ReadyKind.none
+            : d.shows[v.playing ? v.show : _bestShow(d, v.level)].icon
+        ..ready = ready || !v.playing ? ReadyKind.ready : ReadyKind.none
         ..offer(VenueRules.canBuild(g, d));
       out.add(
         _Want(
           'venue_${d.id}',
           at,
           sprite: TownMap.venueSprite(d, v.level, v.playing ? v.show : null),
-          scale: built ? 1.05 : 0.9,
+          scale: 1.05,
           glow: v.playing ? 1 : 0.6,
           tappable: true,
-          label: built
-              ? tr('{0}, level {1}', [d.name, v.level])
-              : tr('Empty plot: build the {0}', [d.name]),
+          label: tr('{0}, level {1}', [d.name, v.level]),
           fx: fx,
         ),
       );
@@ -654,27 +825,22 @@ class TownScene {
     List<_Want> out,
   ) {
     final v = g.venues.venue(d.id);
-    final built = v.level > 0;
     final steady = d.kind.steady;
     // The day's chest waits in the fountain too.
     final ready =
         VenueRules.ready(g, d, now) ||
-        built &&
-            d.id == Venues.fountain.id &&
-            Engine.chestStatus(g, now).available;
-    final busy = built && !ready && !steady;
+        d.id == Venues.fountain.id && Engine.chestStatus(g, now).available;
+    final busy = !ready && !steady;
     final total = math.max(1, v.endMs - v.startMs);
     out.add(
       _Want(
         'venue_${d.id}',
         at,
         sprite: TownMap.venueSprite(d, v.level, null, on: ready || steady),
-        scale: built ? 1.05 : 0.9,
+        scale: 1.05,
         glow: ready || steady ? 1 : 0.6,
         tappable: true,
-        label: built
-            ? tr('{0}, level {1}', [d.name, v.level])
-            : tr('Empty plot: build the {0}', [d.name]),
+        label: tr('{0}, level {1}', [d.name, v.level]),
         fx: StationFx(StationFxKind.venue)
           ..working = busy
           ..progress = busy
@@ -690,8 +856,8 @@ class TownScene {
             VenueKind.guests => const Color(0xFFFF9AC8),
             _ => const Color(0xFFFFE070),
           }
-          ..makes = built && (ready || steady) ? d.icon : null
-          ..rate = steady && built && VenueRules.percent(g, d) > 0
+          ..makes = ready || steady ? d.icon : null
+          ..rate = steady && VenueRules.percent(g, d) > 0
               ? '+${VenueRules.percentText(g, d)}%'
               : null
           ..ready = ready ? ReadyKind.ready : ReadyKind.none
@@ -699,7 +865,7 @@ class TownScene {
       ),
     );
     // Townsfolk sway to the music.
-    if (d.kind != VenueKind.music || !built) return;
+    if (d.kind != VenueKind.music) return;
     final n = math.min(6, 3 + v.level ~/ 2);
     for (var i = 0; i < n; i++) {
       final side = (i - (n - 1) / 2) * 0.5;
@@ -774,9 +940,6 @@ class TownScene {
           .firstOrNull
           ?.id;
       tapNow = scene.handOn != null;
-    } else if (kind == GoalKind.dawn) {
-      scene.handOn = place;
-      tapNow = true;
     } else if (kind == GoalKind.shows || kind == GoalKind.treat) {
       tapNow = wants.any(
         (w) =>
@@ -838,6 +1001,9 @@ class TownScene {
   static const int maxArrows = 3;
 
   static double _price(GameState g, DateTime now, String id) {
+    if (Roster.byId[id] case final b? when !GrowthRules.isBuilt(g, id)) {
+      return GrowthRules.buildCost(g, b);
+    }
     if (id.startsWith('venue_')) {
       return VenueRules.cost(g, Venues.byId[id.substring(6)]!) ??
           double.infinity;
@@ -891,15 +1057,12 @@ class TownScene {
         ? goal.def.kind
         : null;
     if (what == GoalKind.helper || what == GoalKind.keeper) return tr('Hire!');
-    if (id.startsWith('venue_')) {
-      final built = g.venues.venue(id.substring(6)).level > 0;
-      return built ? null : tr('Build!');
-    }
-    final r = StationRef.fromSprite(id);
-    if (r == null || !flowStations.contains(r.station)) return null;
-    if (r.station == StationId.looms && !g.looms[r.loom].owned) {
+    if (Roster.byId.containsKey(id) && !GrowthRules.isBuilt(g, id)) {
       return tr('Build!');
     }
+    if (id.startsWith('venue_')) return null;
+    final r = StationRef.fromSprite(id);
+    if (r == null || !flowStations.contains(r.station)) return null;
     final step = StepUps.next(g, r.station, now, loom: r.loom);
     if (step == null) return null;
     // More light; or, while another step holds the light back, more of
@@ -963,46 +1126,10 @@ class TownScene {
         ),
       );
     }
-    // Owned looms at their tier, and the next one as a ghostly plot.
-    var shownPlot = false;
     for (var i = 0; i < g.looms.length; i++) {
       final l = g.looms[i];
       final def = Engine.loomDef(g, i);
-      if (!l.owned) {
-        if (shownPlot) continue;
-        shownPlot = true;
-        out.add(
-          _Want(
-            'loom_$i',
-            TownMap.loomPlots[i],
-            sprite: TownMap.tierLook(
-              StationId.looms,
-              1,
-              fallback: TownMap.workshopSprite(g, 1),
-              manifest: manifest,
-              village: village,
-            ).sprite,
-            tint: Color(def.color),
-            opacity: 0.42,
-            glow: 0,
-            scale:
-                0.9 *
-                TownMap.tierLook(
-                  StationId.looms,
-                  1,
-                  fallback: TownMap.workshopSprite(g, 1),
-                  manifest: manifest,
-                  village: village,
-                ).scale,
-            tappable: true,
-            label: tr('Empty plot: build the {0}', [def.title]),
-            fx: StationFx(StationFxKind.loom)
-              ..color = Color(def.color)
-              ..offer(Engine.canBuy(g, i, BuyMode.x1)),
-          ),
-        );
-        continue;
-      }
+      if (!l.owned) continue;
       final look = TownMap.tierLook(
         StationId.looms,
         l.level,
@@ -1092,6 +1219,23 @@ class TownScene {
           label: tr('Lantern Workshop, level {0}', [
             StationRules.level(g, StationId.lantern),
           ]),
+        ),
+      );
+    }
+
+    if (UnlockRules.isOpen(g, Unlocks.boardId)) {
+      out.add(
+        _Want(
+          'board',
+          TownMap.board,
+          sprite: 'request_board',
+          tappable: true,
+          label: 'Request Board',
+          // Someone knocked a moment ago, or there is something to take.
+          fx: StationFx(StationFxKind.venue)
+            ..color = const Color(0xFFFFC94D)
+            ..icon = Icons.mail_rounded.codePoint
+            ..ready = _knocked(g, now) ? ReadyKind.ready : ReadyKind.none,
         ),
       );
     }
@@ -1714,22 +1858,6 @@ class TownScene {
           );
         }
         out.add(_Want('mkt_awning', at(-0.8, 1.5), sprite: 'market_awning'));
-        if (UnlockRules.isOpen(g, 'board')) {
-          out.add(
-            _Want(
-              'board',
-              at(2.4, -1.4),
-              sprite: 'request_board',
-              tappable: true,
-              label: 'Request Board',
-              // Someone knocked a moment ago, or there is something to take.
-              fx: StationFx(StationFxKind.venue)
-                ..color = const Color(0xFFFFC94D)
-                ..icon = Icons.mail_rounded.codePoint
-                ..ready = _knocked(g, now) ? ReadyKind.ready : ReadyKind.none,
-            ),
-          );
-        }
       case DistrictId.hill:
         out
           ..add(
@@ -1762,27 +1890,6 @@ class TownScene {
           )
           ..add(
             _Want(
-              'watchtower',
-              at(-1.9, 0),
-              sprite: 'watchtower_${TownMap.townTier(math.max(1, run))}',
-              opacity: run > 0 ? 1 : 0.55,
-              pulse: 0.3,
-              tappable: true,
-              label: 'Lantern Watchtower',
-            ),
-          )
-          ..add(
-            _Want(
-              'lab',
-              at(1.7, -0.3),
-              sprite: 'nightmare_lab_${TownMap.townTier(math.max(1, bottle))}',
-              opacity: bottle > 0 ? 1 : 0.55,
-              tappable: true,
-              label: 'Nightmare Lab',
-            ),
-          )
-          ..add(
-            _Want(
               'nook',
               at(0.2, 1.9),
               sprite: 'companion_nook',
@@ -1790,6 +1897,29 @@ class TownScene {
               label: 'Companion Nook',
             ),
           );
+        if (run > 0) {
+          out.add(
+            _Want(
+              'watchtower',
+              at(-1.9, 0),
+              sprite: 'watchtower_${TownMap.townTier(run)}',
+              pulse: 0.3,
+              tappable: true,
+              label: 'Lantern Watchtower',
+            ),
+          );
+        }
+        if (bottle > 0) {
+          out.add(
+            _Want(
+              'lab',
+              at(1.7, -0.3),
+              sprite: 'nightmare_lab_${TownMap.townTier(bottle)}',
+              tappable: true,
+              label: 'Nightmare Lab',
+            ),
+          );
+        }
       case DistrictId.gate:
         out.add(
           _Want(
@@ -1843,7 +1973,13 @@ class TownScene {
       DistrictId.gate => [('moon_gate_0', TownMap.centreOf(d))],
       DistrictId.square => <(String, WorldPoint)>[],
     };
+    // Its first building has a plot of its own on the map already.
+    final main = Districts.byId(d).stations.firstOrNull;
+    final sited = main != null && _sited.contains(main.name);
     for (var i = 0; i < shapes.length; i++) {
+      if (sited && shapes[i].$2.distanceTo(TownMap.stationPoint(main)) < 0.1) {
+        continue;
+      }
       out.add(
         _Want(
           'locked_${d.name}_$i',
@@ -1853,6 +1989,7 @@ class TownScene {
         ),
       );
     }
+    if (sited) return;
     out.add(
       _Want(
         'sign_${d.name}',

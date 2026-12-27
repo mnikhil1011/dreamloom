@@ -53,7 +53,7 @@ String perkText(PerkEffect effect, double value) {
     PerkEffect.incomeMult => tr('+{0}% dreams', [pct]),
     PerkEffect.essenceMult => tr('+{0}% nightmare essence', [pct]),
     PerkEffect.skillCooldownMult => tr('Rushes are back {0}% sooner', [-pct]),
-    PerkEffect.shardDawnMult => tr('+{0}% shards at Dawn', [pct]),
+    PerkEffect.levelShardMult => tr('+{0}% shards from Town Levels', [pct]),
     _ => '',
   };
 }

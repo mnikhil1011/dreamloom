@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:dreamloom/config/islands.dart';
 import 'package:dreamloom/game/model/game_state.dart';
 import 'package:dreamloom/game/model/islands_state.dart';
@@ -19,14 +21,14 @@ void main() {
   /// A game installed [days] - 1 days ago.
   GameState game(
     int days, {
-    int dawns = 0,
+    int level = 0,
     double light = 0,
     IslandsState islands = const IslandsState(),
   }) => quietGame().copyWith(
     installMs: appStart
         .subtract(Duration(days: days - 1))
         .millisecondsSinceEpoch,
-    dawnCount: dawns,
+    growth: GrowthState(town: math.max(1.0, level.toDouble())),
     dreamlight: light,
     islands: islands,
   );
@@ -59,20 +61,20 @@ void main() {
   });
 
   testWidgets('day 1: a wreck that says what it needs', (tester) async {
-    final h = AppHarness(save: game(1, dawns: 1));
+    final h = AppHarness(save: game(1, level: 9), asIs: true);
     await h.pump(tester);
     expect(h.world.town.scene.byId('cove')!.sprite, 'cove_wreck');
     expect(h.world.town.scene.byId('bottle'), isNull);
     h.world.tapSprite('cove');
     await h.settle(tester, frames: 20);
     expect(key('cove-sheet'), findsOneWidget);
-    expect(find.text('Finish 3 Dawns (1 so far)'), findsOneWidget);
+    expect(find.text('Town Level 12 (now 9)'), findsOneWidget);
     await h.tap(tester, 'repair-boat');
     expect(h.game.islands.boatRepaired, isFalse);
   });
 
   testWidgets('day 2: Luma reads the bottle, once', (tester) async {
-    final h = AppHarness(save: game(2, dawns: 1));
+    final h = AppHarness(save: game(2, level: 10));
     await h.pump(tester);
     expect(h.world.town.scene.byId('bottle'), isNotNull);
     h.world.tapSprite('bottle');
@@ -85,7 +87,7 @@ void main() {
   testWidgets('day 3: repair, set sail, ride, arrive, and home again', (
     tester,
   ) async {
-    final h = AppHarness(save: game(3, dawns: 3, light: 1e9));
+    final h = AppHarness(save: game(3, level: 12, light: 1e30));
     await h.pump(tester);
     expect(key('islands-button'), findsNothing);
     h.world.tapSprite('cove');
@@ -152,7 +154,7 @@ void main() {
     final h = AppHarness(
       save: game(
         3,
-        dawns: 3,
+        level: 12,
         islands: const IslandsState(boatRepaired: true, bottleRead: true),
       ),
     );
@@ -176,7 +178,7 @@ void main() {
     final h = AppHarness(
       save: game(
         9,
-        dawns: 4,
+        level: 12,
         islands: sailed.copyWith(place: IslandId.sleepsea),
       ),
     );
@@ -189,7 +191,7 @@ void main() {
   });
 
   testWidgets('the map: misty places say only their teaser', (tester) async {
-    final h = AppHarness(save: game(15, dawns: 5, islands: sailed));
+    final h = AppHarness(save: game(15, level: 15, islands: sailed));
     await h.pump(tester);
     await h.tap(tester, 'islands-button');
     await h.settle(tester, frames: 20);
@@ -225,8 +227,8 @@ void main() {
       final h = AppHarness(
         save: game(
           15,
-          dawns: 5,
-          light: 1e9,
+          level: 15,
+          light: 1e30,
           islands: const IslandsState(bottleRead: true),
         ),
       );

@@ -35,7 +35,8 @@ const engineToLesson = <String, String>{
   'research': 'library',
   'edge': 'nightmare_edge',
   'gate': 'moon_gate',
-  'dawn': 'dawn',
+  'town_level': 'town_level',
+  'builders': 'builders',
   'moon_tree': 'moon_tree',
   'cards': 'cards',
   'rare_dreams': 'rare_dreams',
@@ -65,7 +66,7 @@ Lesson lessonForEngine(String id) {
       LumaLine(
         unlock?.blurb ??
             switch (id) {
-              'commissions' => 'A townsperson pinned a request on the Board. Fill it for stars!',
+              'commissions' => 'A townsperson pinned a request on the Board. Fill it for gems!',
               _ => 'Something new is waiting in town. Take a look!',
             },
         LumaMood.happy,
@@ -95,7 +96,8 @@ String lessonPicture(String id) => switch (id) {
   'research' => 'hill/telescope',
   'edge' => 'edge/watchtower_2',
   'gate' => 'showpieces/moon_gate_2',
-  'dawn' => 'menu_dawn',
+  'town_level' => 'menu_rank',
+  'builders' => 'showpieces/prop_scaffold',
   'moon_tree' => 'menu_tree',
   'cards' => 'menu_cards',
   'rare_dreams' => 'menu_rare',

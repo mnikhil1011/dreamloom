@@ -8,6 +8,7 @@ import '../../config/content.dart';
 import '../../config/events.dart';
 import '../../config/moon_tree.dart';
 import '../../config/night_pass.dart';
+import '../../config/roster.dart';
 import '../../config/packs.dart';
 import '../../config/stations.dart';
 import '../../config/towns.dart';
@@ -21,6 +22,7 @@ import 'dream_jar.dart';
 import 'dunes.dart';
 import 'economy.dart';
 import 'events.dart';
+import 'growth.dart';
 import 'helper_cards.dart';
 import 'lessons.dart';
 import 'lucid_moments.dart';
@@ -50,6 +52,7 @@ export 'commissions.dart' show CommissionRules;
 export 'companions.dart' show CompanionRules, HatchResult;
 export 'dream_jar.dart' show DreamJarRules;
 export 'events.dart' show EventRules;
+export 'growth.dart' show GrowthRules, BuildingStage;
 export 'helper_cards.dart' show HelperCards;
 export 'lessons.dart' show LessonRules;
 export 'lucid_moments.dart' show LucidMoments;
@@ -193,7 +196,6 @@ abstract final class Engine {
     return s.copyWith(
       dreamlight: clampValue(s.dreamlight + amount),
       totalEarned: clampValue(s.totalEarned + amount),
-      runEarned: clampValue(s.runEarned + amount),
     );
   }
 
@@ -242,7 +244,7 @@ abstract final class Engine {
       ),
     );
     next = addEarnings(next, earned);
-    next = UnlockRules.update(next);
+    next = GrowthRules.tick(UnlockRules.update(next), now);
     next = StationRules.tick(next, dt, now);
     next = MinigameRules.tick(next, now);
     next = _tickNightmares(next, dt, rng);
@@ -299,27 +301,6 @@ abstract final class Engine {
     next = MomentRules.tick(next, dt, now);
     next = _autoBuy(next, dt, now);
     next = MissionRules.update(MissionRules.refresh(next, now));
-    return _firstStars(next);
-  }
-
-  static const String firstStarsHint = 'first-stars';
-
-  /// By minute 5 every new player holds some stars: the first finished
-  /// achievements pay by themselves if none was claimed yet.
-  static GameState _firstStars(GameState s) {
-    if (s.stats.playSeconds < 240 || s.hintsSeen.contains(firstStarsHint)) {
-      return s;
-    }
-    final ready = claimableAchievements(s);
-    if (s.claimedAchievements.isEmpty && s.stars == 0 && ready.isEmpty) {
-      return s;
-    }
-    var next = markHint(s, firstStarsHint);
-    if (s.claimedAchievements.isEmpty && s.stars == 0) {
-      for (final a in ready.take(2)) {
-        next = claimAchievement(next, a.id);
-      }
-    }
     return next;
   }
 
@@ -341,8 +322,8 @@ abstract final class Engine {
     var cheapest = -1;
     var best = double.infinity;
     for (var i = 0; i < s.looms.length; i++) {
-      if (!s.looms[i].owned) continue;
-      final cost = Economy.levelCost(Economy.loomDef(s, i), s.looms[i].level);
+      if (!s.looms[i].owned || !canBuy(s, i, BuyMode.x1)) continue;
+      final cost = costFor(s, i, BuyMode.x1);
       if (cost < best) {
         best = cost;
         cheapest = i;
@@ -428,47 +409,82 @@ abstract final class Engine {
   static int levelsFor(GameState s, int index, BuyMode mode) {
     final def = Economy.loomDef(s, index);
     final owned = s.looms[index].level;
-    switch (mode) {
-      case BuyMode.x1:
-        return 1;
-      case BuyMode.x10:
-        return 10;
-      case BuyMode.x100:
-        return 100;
-      case BuyMode.max:
-        return math.max(1, Economy.maxAffordable(def, owned, s.dreamlight));
-    }
+    final room = math.max(1, Economy.levelsToLook(owned));
+    return switch (mode) {
+      BuyMode.x1 => 1,
+      BuyMode.x10 => math.min(10, room),
+      BuyMode.x100 => math.min(100, room),
+      BuyMode.max => math.max(
+        1,
+        Economy.maxAffordable(
+          def,
+          owned,
+          s.dreamlight / StationRules.discount(s, owned),
+        ),
+      ),
+    };
   }
 
-  static double costFor(GameState s, int index, BuyMode mode) =>
-      Economy.bulkCost(
-        Economy.loomDef(s, index),
-        s.looms[index].level,
-        levelsFor(s, index, mode),
-      );
+  static double costFor(GameState s, int index, BuyMode mode) {
+    final owned = s.looms[index].level;
+    if (owned <= 0) {
+      final plot = Roster.byId[Roster.loomId(index)];
+      return plot == null ? double.infinity : GrowthRules.buildCost(s, plot);
+    }
+    return Economy.bulkCost(
+          Economy.loomDef(s, index),
+          owned,
+          levelsFor(s, index, mode),
+        ) *
+        StationRules.discount(s, owned);
+  }
 
-  static bool canBuy(GameState s, int index, BuyMode mode) =>
-      costFor(s, index, mode) <= s.dreamlight;
+  static bool canBuy(GameState s, int index, BuyMode mode) {
+    final owned = s.looms[index].level;
+    final id = Roster.loomId(index);
+    if (owned <= 0) {
+      final plot = Roster.byId[id];
+      return plot != null && GrowthRules.canBuild(s, plot);
+    }
+    return owned < Balance.maxLevel &&
+        costFor(s, index, mode) <= s.dreamlight &&
+        GrowthRules.jobAt(s, id) == null &&
+        (!Economy.lookNext(owned) || GrowthRules.canStartLook(s));
+  }
 
+  /// Builds loom [index], or buys levels. A level that brings a new look
+  /// sends a builder, who may need a while.
   static GameState buyLevels(
     GameState s,
     int index,
     BuyMode mode,
     DateTime now,
   ) {
-    final count = levelsFor(s, index, mode);
-    final cost = Economy.bulkCost(
-      Economy.loomDef(s, index),
-      s.looms[index].level,
-      count,
-    );
-    if (count <= 0 || cost > s.dreamlight) return s;
+    if (!canBuy(s, index, mode)) return s;
     final loom = s.looms[index];
-    var next = s
-        .withLoom(index, loom.copyWith(level: loom.level + count))
-        .copyWith(dreamlight: math.max(0, s.dreamlight - cost));
-    next = _recordTown(next, levels: count);
-    return _checkTutorial(next, now);
+    final id = Roster.loomId(index);
+    if (!loom.owned) return GrowthRules.build(s, Roster.byId[id]!, now);
+    final count = levelsFor(s, index, mode);
+    final paid = GrowthRules.pay(s, costFor(s, index, mode));
+    if (Economy.lookNext(loom.level)) {
+      return _checkTutorial(
+        GrowthRules.startJob(
+          paid,
+          id,
+          BuildKind.look,
+          GrowthRules.lookSeconds(s),
+          now,
+        ),
+        now,
+      );
+    }
+    return _checkTutorial(
+      _recordTown(
+        paid.withLoom(index, loom.copyWith(level: loom.level + count)),
+        levels: count,
+      ),
+      now,
+    );
   }
 
   /// Updates lifetime level counts and the town's best looms and level.
@@ -496,161 +512,22 @@ abstract final class Engine {
   static GameState hireHelper(GameState s, int index, DateTime now) {
     if (!canHire(s, index)) return s;
     final loom = s.looms[index];
-    final next = s
+    final next = GrowthRules.pay(s, Economy.helperCostFor(s, index))
         .withLoom(index, loom.copyWith(hasHelper: true, running: true))
         .copyWith(
-          dreamlight: s.dreamlight - Economy.helperCostFor(s, index),
           stats: s.stats.copyWith(helpersHired: s.stats.helpersHired + 1),
         );
     return _checkTutorial(next, now);
   }
 
-  // ------------------------------------------------------------ upgrades
+  // --------------------------------------------------------------- towns
 
-  static double? loomUpgradeCost(GameState s, int index) {
-    final u = s.looms[index].upgrades;
-    if (u >= Balance.loomUpgradeCostFactors.length) return null;
-    return Economy.loomUpgradeCost(Economy.loomDef(s, index), u);
-  }
-
-  static bool canBuyLoomUpgrade(GameState s, int index) {
-    final cost = loomUpgradeCost(s, index);
-    return cost != null && s.looms[index].owned && s.dreamlight >= cost;
-  }
-
-  static GameState buyLoomUpgrade(GameState s, int index, DateTime now) {
-    if (!canBuyLoomUpgrade(s, index)) return s;
-    final cost = loomUpgradeCost(s, index)!;
-    final loom = s.looms[index];
-    final next = s
-        .withLoom(index, loom.copyWith(upgrades: loom.upgrades + 1))
-        .copyWith(
-          dreamlight: s.dreamlight - cost,
-          stats: s.stats.copyWith(upgradesBought: s.stats.upgradesBought + 1),
-        );
-    return _checkTutorial(next, now);
-  }
-
-  /// The flat global upgrades were replaced by Dream Library research
-  /// (schema 3). A save from before keeps tonight's upgrades until Dawn;
-  /// no more can be bought.
-  static bool globalUpgradeUnlocked(GameState s) => false;
-
-  static double? globalUpgradeCost(GameState s) => null;
-
-  static GameState buyGlobalUpgrade(GameState s) => s;
-
-  static double? offlineCapUpgradeCost(GameState s) {
-    final i = s.offlineCapLevel;
-    if (i >= Balance.offlineCapUpgradeCosts.length) return null;
-    return Balance.offlineCapUpgradeCosts[i];
-  }
-
-  static GameState buyOfflineCapUpgrade(GameState s) {
-    final cost = offlineCapUpgradeCost(s);
-    if (cost == null || s.dreamlight < cost) return s;
-    return s.copyWith(
-      dreamlight: s.dreamlight - cost,
-      offlineCapLevel: s.offlineCapLevel + 1,
-    );
-  }
-
-  // ---------------------------------------------------------------- dawn
-
-  /// Towns the next night may be spent in if the player greets Dawn now
-  /// (unlocks count the Dawn about to happen).
-  static List<int> dawnTowns(GameState s) =>
-      TownRules.unlocked(s.copyWith(dawnCount: s.dawnCount + 1));
-
-  /// Dream shards a Dawn at [now] would give (default: last seen). Paid by
-  /// the night's length, capped; Village nights give more (the Moon Tree
-  /// grows there).
-  static int shardsForDawn(GameState s, [DateTime? now]) {
-    if (!Economy.canDawn(s)) return 0;
-    final nowMs = now?.millisecondsSinceEpoch ?? s.lastSeenMs;
-    final minutes = ((nowMs - s.lastDawnMs) / 60000).clamp(
-      0.0,
-      Shards.dawnMinutesCap,
-    );
-    var v = Shards.dawnBase + minutes / Shards.dawnMinutesPerShard;
-    v *= Perks.value(s, PerkEffect.shardDawnMult);
-    v *=
-        1 +
-        Stations.gateLevelShards *
-            math.max(0, s.station(StationId.gate).level - 1);
-    if (s.townDef.twist == TownTwist.hearth) v *= Towns.villageShardBonus;
-    return v.floor();
-  }
-
-  /// Ends the night: looms, helpers, loom and global upgrades and
-  /// dreamlight reset; moonstones and dream shards are added. Stars,
-  /// purchases, the offline cap, boosts, achievements, invite rewards,
-  /// shards, the Moon Tree, cards and rare dreams are kept. The next night
-  /// is in [town] (default: the same town); refused if it isn't unlocked.
-  static GameState dawn(GameState s, DateTime now, {int? town}) {
-    if (!Economy.canDawn(s)) return s;
-    final target = town ?? s.town;
-    if (!dawnTowns(s).contains(target)) return s;
-    final nowMs = now.millisecondsSinceEpoch;
-    final shards = shardsForDawn(s, now);
-    final ended = s.town;
-    var next = _recordTown(s);
-    next = Rewards.addShards(next, shards);
-    next = next.copyWith(
-      town: target,
-      looms: _nightStartLooms(next),
-      dreamlight: Balance.startingDreamlight,
-      runEarned: 0,
-      moonstones: s.moonstones + Economy.dawnGain(s),
-      dawnCount: s.dawnCount + 1,
-      globalUpgrades: 0,
-      lastDawnMs: nowMs,
-      lastSeenMs: nowMs,
-      commissions: List.unmodifiable([
-        for (final c in s.commissions)
-          if (c.town == target) c,
-      ]),
-      stats: next.stats.copyWith(
-        bestRunEarned: math.max(next.stats.bestRunEarned, s.runEarned),
-        townNights: _bumped(next.stats.townNights, ended),
-      ),
-    );
-    next = StationRules.nightStart(next);
-    next = CompanionRules.wakeAtDawn(next, now);
-    final boost = Perks.value(next, PerkEffect.startBoostMinutes);
-    if (boost > 0) next = addBoost(next, now, boost / 60);
-    final nightStart = s.lastDawnMs > 0 ? s.lastDawnMs : s.installMs;
-    return OfferRules.afterDawn(
-      SeaRules.dawnTide(next, (nowMs - nightStart) / 1000, now),
-      Economy.dawnGain(s),
-      now,
-    );
-  }
-
-  static List<int> _bumped(List<int> list, int i) => List.unmodifiable([
-    for (var k = 0; k < list.length; k++) list[k] + (k == i ? 1 : 0),
-  ]);
-
-  /// A new night's looms, with the Head start and Morning crew perks.
-  /// The night starts with its first keepers already hired: the first
-  /// loom's helper here, plus the Well-keeper, Postmaster and district
-  /// keepers, who are kept. So a Dawn followed by time away never pays
-  /// nothing (playtest: "I lost everything").
-  static List<LoomState> _nightStartLooms(GameState s) {
-    final start = Perks.startLevels(s);
-    final crew = math.max(1, Perks.value(s, PerkEffect.startHelpers).round());
-    return List.unmodifiable([
-      for (var i = 0; i < Towns.all.first.looms.length; i++)
-        LoomState(
-          level: math.max(
-            i == 0 ? Balance.startingFirstLoomLevel : 0,
-            i < start.looms ? start.level : 0,
-          ),
-          hasHelper: i < crew && (i == 0 || i < start.looms),
-          running: i < crew && (i == 0 || i < start.looms),
-        ),
-    ]);
-  }
+  /// Goes to town [town], as often as the player likes: the same
+  /// buildings under another sky, with that town's twist.
+  static GameState moveTown(GameState s, int town) =>
+      town == s.town || !TownRules.isUnlocked(s, town)
+      ? s
+      : s.copyWith(town: town, highTideCycle: -1);
 
   // ------------------------------------------------------------- offline
 
@@ -714,7 +591,8 @@ abstract final class Engine {
     if (w != null) {
       next = next.withStation(StationId.well, next.well.copyWith(stock: w));
     }
-    next = StationRules.finishResearch(UnlockRules.update(next), now);
+    next = GrowthRules.tick(UnlockRules.update(next), now);
+    next = StationRules.finishResearch(next, now);
     next = GardenRules.advance(SeaRules.advance(next, now), now);
     return DunesRules.advance(DunesRules.away(next, report.awaySeconds), now);
   }
@@ -747,7 +625,7 @@ abstract final class Engine {
       if (mid < lucidEnd) m *= lucid;
       final span = tides
           ? TownRules.tideIntegral(startMs + (a * 1000).round(), b - a)
-          : b - a;
+          : (b - a) * TownRules.timeMultiplier(s, startMs);
       total += m * span;
     }
     return total;
@@ -919,13 +797,22 @@ abstract final class Engine {
   static bool canAddBoost(GameState s, DateTime now) =>
       boostRemaining(s, now) < boostCap;
 
-  /// Adds [hours] of 2x boost, stacking up to the 12-hour cap.
-  static GameState addBoost(GameState s, DateTime now, double hours) {
+  /// What is given or was paid for counts in full, up to this.
+  static const Duration boostGiftCap = Duration(hours: 48);
+
+  /// Adds [hours] of 2x boost. Those for an ad or gems stack up to
+  /// [boostCap]; pass it as [most].
+  static GameState addBoost(
+    GameState s,
+    DateTime now,
+    double hours, {
+    Duration most = boostGiftCap,
+  }) {
     final nowMs = now.millisecondsSinceEpoch;
     final start = math.max(s.boostEndMs, nowMs);
     final end = math.min(
       start + (hours * 3600000).round(),
-      nowMs + boostCap.inMilliseconds,
+      nowMs + most.inMilliseconds,
     );
     return s.copyWith(boostEndMs: math.max(end, s.boostEndMs));
   }
@@ -941,6 +828,7 @@ abstract final class Engine {
       s.copyWith(stars: s.stars - Balance.boostStarCost),
       now,
       boostHoursFor(s, Balance.boostHours),
+      most: boostCap,
     );
   }
 
@@ -949,15 +837,20 @@ abstract final class Engine {
   static double rewardIncome(GameState s, DateTime now) =>
       Economy.potentialIncome(s, boosted: isBoosted(s, now));
 
-  static GameState timeWarp(
-    GameState s,
-    DateTime now, {
-    required double hours,
-    required int stars,
-  }) {
-    if (s.stars < stars) return s;
-    final gain = rewardIncome(s, now) * hours * 3600;
-    return addEarnings(s.copyWith(stars: s.stars - stars), gain);
+  /// One a day: more would undo the pace the town is built for.
+  static bool canWarp(GameState s, DateTime now) =>
+      localDayIndex(now) > s.growth.warpDay && s.stars >= Balance.timeWarpGems;
+
+  /// An hour of income at once.
+  static GameState timeWarp(GameState s, DateTime now) {
+    if (!canWarp(s, now)) return s;
+    return addEarnings(
+      s.copyWith(
+        stars: s.stars - Balance.timeWarpGems,
+        growth: s.growth.copyWith(warpDay: localDayIndex(now)),
+      ),
+      rewardIncome(s, now) * Balance.timeWarpHours * 3600,
+    );
   }
 
   // ------------------------------------------------------------ nightmares
@@ -1044,14 +937,20 @@ abstract final class Engine {
       stats: s.stats.copyWith(
         bestChestStreak: math.max(s.stats.bestChestStreak, status.day),
         chestsClaimed: s.stats.chestsClaimed + 1,
+        townNights: [
+          for (final (i, n) in s.stats.townNights.indexed)
+            i == s.town ? n + 1 : n,
+        ],
         chestRun: run,
         bestChestRun: math.max(s.stats.bestChestRun, run),
       ),
     );
+    final minutes = Perks.value(s, PerkEffect.chestBoostMinutes);
+    final boosted = minutes > 0 ? addBoost(next, now, minutes / 60) : next;
     return OfferRules.afterChest(
       chestHasCards(s, now)
-          ? Rewards.grant(next, chestCards(status), Seeded.hash(today, 55))
-          : next,
+          ? Rewards.grant(boosted, chestCards(status), Seeded.hash(today, 55))
+          : boosted,
       status,
       now,
     );
@@ -1258,12 +1157,12 @@ abstract final class Engine {
         now.millisecondsSinceEpoch - s.installMs < windowMs;
   }
 
-  /// The invited player's own gift, granted once they reach their first Dawn.
+  /// The invited player's own gift, granted once their town has grown a little.
   static GameState grantInviteeGift(GameState s, DateTime now) {
     if (s.invite.appliedCode == null ||
         !s.invite.codeConfirmed ||
         s.invite.inviteeGiftClaimed ||
-        s.dawnCount < 1) {
+        s.growth.level < Balance.inviteTownLevel) {
       return s;
     }
     return addBoost(
@@ -1403,10 +1302,7 @@ abstract final class Engine {
     0 => s.stats.wellDraws > 0 || s.well.keeper,
     1 => s.stats.woven > 0 || s.looms.any((l) => l.running || l.hasHelper),
     2 => s.stats.deliveries > 0 || s.post.keeper,
-    3 =>
-      s.stats.stationLevels > 0 ||
-          s.stats.levelsBought > 0 ||
-          s.stats.upgradesBought > 0,
+    3 => s.stats.stationLevels > 0 || s.stats.levelsBought > 0,
     4 => s.stats.keepersHired > 0 || s.looms.any((l) => l.hasHelper),
     _ => true,
   };

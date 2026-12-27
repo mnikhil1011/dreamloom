@@ -25,7 +25,18 @@ void main() {
       .toPlainText();
 
   testWidgets('the bar shows what really comes in', (tester) async {
-    final h = AppHarness(save: playedFor(const Duration(minutes: 90)));
+    // Five quiet minutes on: taps and lanterns have worn off.
+    final played = appStart.subtract(const Duration(minutes: 5));
+    var resting = playedFor(const Duration(minutes: 90), end: played);
+    for (var t = 1; t <= 300; t++) {
+      resting = Engine.tick(
+        resting,
+        1,
+        played.add(Duration(seconds: t)),
+        const FixedRandomSource(0.5),
+      );
+    }
+    final h = AppHarness(save: resting);
     await h.pump(tester);
     final now = h.clock.now();
     final sheet = Breakdown.income(h.game, now, byHand: false).total;

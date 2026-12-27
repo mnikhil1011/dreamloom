@@ -7,27 +7,18 @@ import 'perks.dart';
 
 /// Town unlocks and the two town twists (Harbour tides, Isle winds).
 abstract final class TownRules {
-  /// Dawns needed for [town], after Moon Tree charters.
-  static int unlockDawns(GameState s, int town) {
-    final base = Towns.all[town].unlockDawns;
-    final sooner = Perks.value(
-      s,
-      PerkEffect.townUnlockSooner,
-      param: town,
-    ).round();
-    return math.max(0, base - sooner);
-  }
-
-  /// Whether [town] is open: enough Dawns, and enough days since install
-  /// (measured at last seen, which the ticker keeps current).
+  /// Whether [town] is open: the Moon Gate stands and the Town Level is
+  /// high enough. A town the player has lived in stays open.
   static bool isUnlocked(GameState s, int town) {
     if (town < 0 || town >= Towns.all.length) return false;
-    final days = (s.lastSeenMs - s.installMs) / Duration.millisecondsPerDay;
-    return s.dawnCount >= unlockDawns(s, town) &&
-        days >= Towns.all[town].unlockDays;
+    return town == Towns.village ||
+        s.town == town ||
+        s.stats.townBestOwned.elementAtOrNull(town) != null &&
+            s.stats.townBestOwned[town] > 0 ||
+        s.unlocked.contains('gate') && s.growth.level >= Towns.all[town].level;
   }
 
-  /// Indexes of every town the next night may be spent in.
+  /// Indexes of every town the player can go to.
   static List<int> unlocked(GameState s) => [
     for (var t = 0; t < Towns.all.length; t++)
       if (isUnlocked(s, t)) t,
@@ -63,7 +54,11 @@ abstract final class TownRules {
 
   /// Income multiplier from the town's twist at [nowMs] (tides only).
   static double timeMultiplier(GameState s, int nowMs) =>
-      s.townDef.twist == TownTwist.tides ? tideAt(nowMs) : 1;
+      switch (s.townDef.twist) {
+        TownTwist.tides => tideAt(nowMs),
+        TownTwist.hearth => Towns.hearthIncome,
+        TownTwist.winds => 1,
+      };
 
   /// Whether the high-tide bonus can be collected now.
   static bool highTideAvailable(GameState s, DateTime now) {

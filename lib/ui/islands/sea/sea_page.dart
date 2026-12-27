@@ -227,7 +227,7 @@ class _DiveBar extends ConsumerWidget {
     final line = !can
         ? tr('Filling the tank: {0} s', [math.max(1, wait)])
         : tide
-        ? 'A Dawn tide fills the tank'
+        ? 'The tide fills the tank'
         : air >= 100
         ? 'The tank is full'
         : tr('Air {0}%', [air]);

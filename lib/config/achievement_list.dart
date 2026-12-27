@@ -12,9 +12,8 @@ const List<String> _roman = [
 ];
 
 /// Stars for the n-th tier (0-based) of a ladder.
-int _stars(int tier) => tier >= 15
-    ? 50
-    : const [5, 5, 10, 10, 15, 15, 20, 20, 25, 25, 30, 30, 40, 40, 50][tier];
+int _stars(int tier) =>
+    tier >= 15 ? 5 : const [1, 1, 1, 1, 2, 2, 2, 2, 3, 3, 3, 4, 4, 5, 5][tier];
 
 /// Shards from the third tier on.
 int _shards(int tier) => tier < 2 ? 0 : tier * 2;
@@ -41,20 +40,30 @@ List<AchievementDef> _ladder(
 /// About 290 achievements on top of the 30 classic ones.
 List<AchievementDef> tieredAchievements() => [
   ..._ladder('levels', 'Busy hands', AchievementKind.totalLevels, [
-    100, 500, 1000, 2500, 5000, 10000, 20000, 35000, 50000, 75000, //
-    100000, 150000, 250000, 350000, 500000,
-  ]),
-  ..._ladder('hired', 'Good company', AchievementKind.helpersHired, [
-    10,
     50,
     100,
     200,
-    300,
-    400,
+    350,
     500,
-    650,
-    800,
-    1000,
+    700,
+    900,
+    1100,
+    1300,
+    1500,
+    1700,
+    1900,
+    2050,
+    2200,
+    2350,
+  ]),
+  ..._ladder('hired', 'Good company', AchievementKind.helpersHired, [
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
   ]),
   ..._ladder('towns', 'Wanderer', AchievementKind.townsUnlocked, [2, 3]),
   ..._ladder(
@@ -72,12 +81,12 @@ List<AchievementDef> tieredAchievements() => [
   ..._ladder('harbour_level', 'Harbour master', AchievementKind.townBestLevel, [
     50,
     200,
-    400,
+    300,
   ], param: 1),
   ..._ladder('isles_level', 'Cloud shepherd', AchievementKind.townBestLevel, [
     50,
     200,
-    400,
+    300,
   ], param: 2),
   ..._ladder('village_nights', 'Village regular', AchievementKind.townNights, [
     10,
@@ -94,33 +103,26 @@ List<AchievementDef> tieredAchievements() => [
     10,
     50,
   ], param: 2),
-  ..._ladder('dawns', 'Morning person', AchievementKind.dawns, [
+  ..._ladder('dawns', 'Morning person', AchievementKind.townLevel, [
+    15,
+    20,
     25,
+    30,
+    35,
+    40,
+    45,
     50,
-    75,
-    100,
-    125,
-    150,
-    200,
-    250,
-    350,
-    500,
+    55,
+    60,
   ]),
   ..._ladder('moonstones', 'Moonstone hoard', AchievementKind.moonstones, [
+    10,
+    25,
+    50,
     100,
-    1e3,
-    1e4,
-    1e5,
-    1e6,
-    1e7,
-    1e8,
-    1e9,
-    1e10,
-    1e11,
-    1e12,
-    1e13,
-    1e14,
-    1e15,
+    200,
+    400,
+    800,
   ]),
   ..._ladder('shards', 'Shard gatherer', AchievementKind.shardsEarned, [
     50,
@@ -264,7 +266,7 @@ List<AchievementDef> tieredAchievements() => [
     25,
     100,
     200,
-    400,
+    300,
   ]),
   ..._ladder('event', 'Festival friend', AchievementKind.eventGoals, [
     1,
@@ -307,8 +309,8 @@ List<AchievementDef> tieredAchievements() => [
     [50, 100, 250],
   ),
   ..._ladder('level_big', 'Grand weaver', AchievementKind.anyLoomLevel, [
-    600,
-    1000,
+    150,
+    250,
   ]),
   // --------------------------------------------- 1.5: days 20 to 90
   ..._ladder('woven', 'Dream river', AchievementKind.woven, [

@@ -159,7 +159,7 @@ void main() {
     testWidgets('opens from the Dawn tab and shows the shards', (tester) async {
       final h = AppHarness(save: afterDawn(shards: 42));
       await h.pump(tester);
-      await h.openTab(tester, 'Dawn');
+      await h.openTab(tester, 'Build');
       await h.tap(tester, 'open-tree');
       expect(key('moon-tree'), findsOneWidget);
       expect(tester.widget<Text>(key('tree-shards')).data, '42');
@@ -206,11 +206,17 @@ void main() {
       expect(h.game.skills, isEmpty);
     });
 
-    testWidgets('before the first Dawn the tree is closed', (tester) async {
-      final h = AppHarness(save: quietGame().copyWith(shards: 50));
+    testWidgets('before its Town Level the tree is closed', (tester) async {
+      final h = AppHarness(
+        save: quietGame().copyWith(
+          shards: 50,
+          growth: const GrowthState(town: 2),
+        ),
+        asIs: true,
+      );
       await h.pump(tester);
       await openJournalTile(tester, h, 'journal-tree');
-      expect(find.textContaining('opens after your first Dawn'), findsWidgets);
+      expect(find.textContaining('opens at Town Level'), findsWidgets);
       await tester.tap(key('node-inc_warm'));
       await h.settle(tester);
       expect(tester.widget<PopButton>(key('skill-buy')).onPressed, isNull);
@@ -309,79 +315,41 @@ void main() {
     });
   });
 
-  group('Dawn and towns', () {
-    GameState harbourReady() => quietGame().copyWith(
-      dawnCount: Towns.harbourUnlockDawns - 1,
-      totalEarned: 1e20,
-      installMs: ms(appStart.subtract(const Duration(days: 3))),
-    );
+  group('towns', () {
+    GameState atGate(double level) {
+      final g = quietGame();
+      return g.copyWith(
+        growth: g.growth.copyWith(town: level),
+        unlocked: {...g.unlocked, 'gate'},
+      );
+    }
 
-    testWidgets('the Dawn tab shows shards, towns and twists', (tester) async {
-      final g = quietGame().copyWith(
-        totalEarned: 1e20,
-        lastDawnMs: ms(appStart.subtract(const Duration(minutes: 30))),
-      );
-      final h = AppHarness(save: g);
+    testWidgets('locked towns say when, open ones are one tap away', (
+      tester,
+    ) async {
+      final harbour = Towns.all[Towns.harbour];
+      final h = AppHarness(save: atGate(harbour.level * 1.0));
       await h.pump(tester);
-      await h.openTab(tester, 'Dawn');
-      expect(
-        tester.widget<Text>(key('dawn-shards')).data,
-        '${Engine.shardsForDawn(h.game, h.c.now)}',
-      );
+      await h.openCard(tester, 'gate');
       await h.scrollTo(tester, key('town-pick-2'));
-      expect(key('town-lock-1'), findsOneWidget);
-      // Why it is locked is one tap away.
-      await h.tap(tester, 'town-pick-1');
-      expect(find.textContaining('Harbour charter'), findsOneWidget);
-    });
-
-    testWidgets('Dawn into Harbour City', (tester) async {
-      final h = AppHarness(save: harbourReady());
-      await h.pump(tester);
-      await h.openTab(tester, 'Dawn');
-      expect(key('town-lock-1'), findsNothing);
-      await h.tap(tester, 'town-pick-1');
-      await h.tap(tester, 'dawn-button');
-      expect(
-        find.textContaining('next night is in Harbour City'),
-        findsOneWidget,
-      );
-      await tester.tap(key('dawn-confirm'));
+      expect(key('town-go-2'), findsNothing);
+      expect(find.text('Town Level ${Towns.all.last.level}'), findsOneWidget);
+      await h.tap(tester, 'town-go-1');
       await h.settle(tester);
       expect(h.game.town, Towns.harbour);
-      expect(h.game.dawnCount, Towns.harbourUnlockDawns);
-      expect(h.analytics.named('dawn').last.params['town'], 'harbour');
-      await h.openTab(tester, 'Town');
-      await h.openCard(tester, 'loom_0');
-      expect(
-        find.textContaining(Towns.all[1].looms[0].title, findRichText: true),
-        findsWidgets,
-      );
-      await h.openTab(tester, 'Helpers');
-      await h.scrollTo(tester, find.text(Towns.all[1].looms[0].helperName));
-      expect(find.text(Towns.all[1].looms[0].helperName), findsOneWidget);
-    });
-
-    testWidgets('locked towns cannot be picked', (tester) async {
-      final g = quietGame().copyWith(totalEarned: 1e20);
-      final h = AppHarness(save: g);
-      await h.pump(tester);
-      await h.openTab(tester, 'Dawn');
-      await h.tap(tester, 'town-pick-1');
-      // It only says why; a tap beside closes that.
-      await tester.tapAt(const Offset(5, 5));
-      await h.settle(tester);
-      await h.tap(tester, 'dawn-button');
-      await tester.tap(key('dawn-confirm'));
+      // And home again.
+      await h.openCard(tester, 'gate');
+      await h.tap(tester, 'town-go-0');
       await h.settle(tester);
       expect(h.game.town, Towns.village);
+      expect(tester.takeException(), isNull);
     });
   });
 
   group('Harbour tide', () {
     DateTime highTide() {
       var t = appStart;
-      while (TownRules.tideAt(ms(t)) < 1.7) {
+      while (TownRules.tideAt(ms(t)) < Towns.highTideThreshold + 0.05) {
         t = t.add(const Duration(seconds: 10));
       }
       return t;
@@ -573,15 +541,15 @@ void main() {
       prices: const {
         'remove_ads': '₹299',
         'golden_loom': '₹399',
-        'stars_80': '₹79',
-        'stars_300': '₹249',
-        'stars_1100': '₹799',
-        'stars_3000': '₹1,999',
+        'gems_140': '₹99',
+        'gems_400': '₹249',
+        'gems_900': '₹499',
+        'gems_4500': '₹1,999',
         'dream_jar': '₹49',
       },
     );
 
-    testWidgets('below 20 stars it shows its fill and waits', (tester) async {
+    testWidgets('below 20 gems it shows its fill and waits', (tester) async {
       final h = AppHarness(
         save: quietGame().copyWith(jarStars: 12),
         billing: jarBilling(),
@@ -591,9 +559,9 @@ void main() {
       await h.scrollTo(tester, key('dream-jar'));
       expect(
         tester.widget<Text>(key('jar-stars')).data,
-        startsWith('12 / ${DreamJar.capacity} stars'),
+        startsWith('12 / ${DreamJar.capacity} gems'),
       );
-      expect(find.textContaining('Opens from 20 stars'), findsOneWidget);
+      expect(find.textContaining('Opens from 20 gems'), findsOneWidget);
       expect(tester.widget<PopButton>(key('buy-dream_jar')).onPressed, isNull);
     });
 

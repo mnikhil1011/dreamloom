@@ -1,13 +1,15 @@
 import 'dart:math' as math;
 
+import '../../config/balance.dart';
 import '../../config/goals.dart';
+import '../../config/roster.dart';
 import '../../config/stations.dart';
 import '../model/game_state.dart';
 import 'economy.dart';
 import 'engine.dart';
 
 /// What the next step at a building is.
-enum StepKind { level, train, carrier, slippers, boost, polisher, bottler }
+enum StepKind { level, train, carrier, slippers, polisher, bottler }
 
 /// One step up at a building of the flow (1.8): everything that makes it
 /// faster sits behind one Upgrade button, and this says which part comes
@@ -95,14 +97,11 @@ abstract final class StepUps {
     if (looms) {
       look(
         StepKind.level,
-        Engine.costFor(s, loom, BuyMode.x1),
-        (g) => Engine.buyLevels(g, loom, BuyMode.x1, now),
-      );
-      if (_missionLevels(s, id, loom)) return best;
-      look(
-        StepKind.boost,
-        Engine.loomUpgradeCost(s, loom),
-        (g) => Engine.buyLoomUpgrade(g, loom, now),
+        s.looms[loom].level >= Balance.maxLevel ||
+                GrowthRules.jobAt(s, Roster.loomId(loom)) != null
+            ? null
+            : Engine.costFor(s, loom, BuyMode.x1),
+        (g) => GrowthRules.withLevel(g, Roster.loomId(loom)),
       );
       return best;
     }
@@ -118,8 +117,10 @@ abstract final class StepUps {
     }
     look(
       StepKind.level,
-      StationRules.levelCost(s, id),
-      (g) => StationRules.buyLevel(g, id, now),
+      GrowthRules.jobAt(s, id.name) != null
+          ? null
+          : StationRules.levelCost(s, id),
+      (g) => GrowthRules.withLevel(g, id.name),
     );
     if (best != null && _missionLevels(s, id, loom)) return best;
     look(
@@ -155,12 +156,9 @@ abstract final class StepUps {
     if (id == StationId.works) return (1, null);
     final looms = id == StationId.looms;
     final level = looms ? s.looms[loom].level : StationRules.level(s, id);
-    final marks = looms ? null : Tiers.levels;
-    final next = looms ? Economy.nextMilestone(level) : Tiers.nextLevel(level);
+    final next = Economy.nextMilestone(level);
     if (next == null) return (1, null);
-    final last = looms
-        ? Economy.previousMilestone(level)
-        : marks!.lastWhere((l) => l <= level, orElse: () => 0);
+    final last = Economy.previousMilestone(level);
     return (((level - last) / (next - last)).clamp(0.0, 1.0), next);
   }
 }

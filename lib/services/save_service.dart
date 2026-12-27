@@ -1,7 +1,13 @@
 import 'dart:convert';
 import 'dart:io';
+import 'dart:math' as math;
 
+import '../config/balance.dart';
+import '../config/growth.dart';
+import '../config/roster.dart';
 import '../config/stations.dart';
+import '../game/engine/economy.dart';
+import '../game/engine/growth.dart';
 import '../game/engine/pipeline.dart';
 import '../game/engine/unlocks.dart';
 import '../game/model/game_state.dart';
@@ -22,6 +28,9 @@ final Map<int, SaveMigration> saveMigrations = {
   // v2 -> v3: the town is the game (well, looms, Post, keepers, districts,
   // research, map moments, lessons). See migrateV2ToV3.
   2: migrateV2ToV3,
+  // v3 -> v4: the Town Level instead of the Dawn reset, builders, new
+  // prices. See migrateV3ToV4.
+  3: migrateV3ToV4,
 };
 
 /// Seeds the new v2 counters from a v1 save: every v1 night was in the
@@ -68,7 +77,7 @@ Map<String, Object?> migrateV1ToV2(Map<String, Object?> json) {
 /// already knows (the looms, helpers, Dawn, the systems they have used)
 /// count as seen.
 Map<String, Object?> migrateV2ToV3(Map<String, Object?> json) {
-  var s = GameState.fromJson({...json, 'schemaVersion': 3});
+  var s = GameState.fromJson({...json, 'schemaVersion': currentSchemaVersion});
   s = s.copyWith(stats: s.stats.copyWith(woven: s.totalEarned), porch: 0);
   final helpers = s.looms.any((l) => l.hasHelper);
   if (helpers || s.totalEarned > 0) {
@@ -106,7 +115,7 @@ Map<String, Object?> migrateV2ToV3(Map<String, Object?> json) {
     'loom',
     if (s.totalEarned > 0) ...['post', 'upgrades'],
     if (helpers) ...['well_keeper', 'loom_helper', 'postmaster'],
-    if (s.dawnCount > 0) ...['dawn', 'moon_tree', 'gate'],
+    if (s.dawnCount > 0) ...['moon_tree', 'gate'],
     if (s.cards.isNotEmpty) 'cards',
     if (s.collection.isNotEmpty) 'rare_dreams',
     if (s.stats.missionsDone > 0) 'missions',
@@ -114,8 +123,105 @@ Map<String, Object?> migrateV2ToV3(Map<String, Object?> json) {
     if (s.town > 0 || s.dawnCount > 0) 'towns',
   };
   s = s.copyWith(seenLessons: {...s.seenLessons, ...known});
+  return {...s.toJson(), 'schemaVersion': 3};
+}
+
+/// Town Levels came in place of the Dawn reset (1.9). Every building the
+/// player ever had stands and stays open, and the Town Level comes from
+/// what they built and how many Dawns they greeted. Prices and incomes are
+/// new, so loom levels, dreamlight and moonstones are brought to what fits
+/// that Town Level. A gift of gems and a letter from Luma come with it.
+Map<String, Object?> migrateV3ToV4(Map<String, Object?> json) {
+  final old = GameState.fromJson({
+    ...json,
+    'schemaVersion': currentSchemaVersion,
+  });
+  // The first twenty seconds are the same game as before.
+  if (old.tutorialStep < GameState.tutorialDone && old.dawnCount == 0) {
+    return old
+        .copyWith(
+          dreamlight: math.min(old.dreamlight, 100),
+          stars: _withGift(old.stars),
+        )
+        .toJson();
+  }
+  final dawns = old.dawnCount;
+  final had = [
+    old.looms.where((l) => l.owned).length,
+    ...old.stats.townBestOwned,
+  ].reduce(math.max).clamp(1, old.looms.length);
+  var s = old.copyWith(town: 0);
+  // The numbers of the old town's twist mean nothing in the Village.
+  final stands = Roster.all
+      .where((b) => Roster.loomOf(b.id) < 0 && GrowthRules.isBuilt(s, b.id))
+      .length;
+  final level = dawns > 0
+      ? math.min(40, (10 + 4 * math.log(1 + dawns) / math.ln2).floor())
+      : math.min(12, 1 + ((had + stands) * 0.6).floor());
+  final looms = [
+    for (final (i, l) in old.looms.indexed)
+      if (i >= had && !l.owned)
+        const LoomState()
+      else
+        LoomState(
+          level: l.level.clamp(
+            TownLevels.usualLoom(level, Balance.looms[i].townLevel),
+            TownLevels.usualLoom(level, Balance.looms[i].townLevel) + 15,
+          ),
+          hasHelper: l.hasHelper || dawns > 0,
+        ),
+  ];
+  s = s.copyWith(
+    looms: looms,
+    moonstones: (8 * math.log(1 + old.moonstones) / math.ln10).round(),
+    stars: _withGift(old.stars),
+    commissions: const [],
+    missions: const MissionBoard(),
+    porch: 0,
+    offers: old.offers.copyWith(open: const []),
+    venues: old.venues.copyWith(goal: -1, mark: 0),
+    growth: GrowthState(
+      town: level.toDouble(),
+      builders: level >= Builders.freeThirdAt ? 3 : Builders.start,
+      built: had + stands,
+      letter: true,
+    ),
+    seenLessons: {...old.seenLessons, 'builders'},
+  );
+  final fit = Pipeline.fitLevels(s);
+  s = s
+      .withStation(
+        StationId.well,
+        s.well.copyWith(
+          level: math.max(1, fit.well),
+          keeper: s.well.keeper || dawns > 0,
+          keeperLevel: math.max(s.well.keeperLevel, dawns > 0 ? 1 : 0),
+        ),
+      )
+      .withStation(
+        StationId.post,
+        s.post.copyWith(
+          level: math.max(1, fit.post),
+          keeper: s.post.keeper || dawns > 0,
+          keeperLevel: math.max(s.post.keeperLevel, dawns > 0 ? 1 : 0),
+        ),
+      );
+  s = s.withStation(
+    StationId.well,
+    s.well.copyWith(stock: Pipeline.wellCap(s)),
+  );
+  s = UnlockRules.update(s);
+  // A purse for an evening's shopping at the new prices.
+  s = s.copyWith(
+    dreamlight: math.min(
+      old.dreamlight,
+      Economy.potentialIncome(s, boosted: false) * 1800,
+    ),
+  );
   return s.toJson();
 }
+
+int _withGift(int gems) => math.min(gems, 0x7fffffffffff) + Balance.startGems;
 
 /// Brings any older save up to [currentSchemaVersion]. Saves from a newer
 /// build are read as-is; unknown fields are ignored by [GameState.fromJson].
@@ -141,7 +247,11 @@ Map<String, Object?> migrateSave(Map<String, Object?> json) {
 GameState decodeSave(String text) {
   final decoded = jsonDecode(text);
   if (decoded is! Map) throw const FormatException('Save is not an object');
-  return GameState.fromJson(migrateSave(decoded.cast<String, Object?>()));
+  final s = GameState.fromJson(migrateSave(decoded.cast<String, Object?>()));
+  // The first loom stands from the start. A damaged save without it could
+  // never earn again.
+  final first = s.looms.first;
+  return first.owned ? s : s.withLoom(0, first.copyWith(level: 1));
 }
 
 String encodeSave(GameState s) => jsonEncode(s.toJson());

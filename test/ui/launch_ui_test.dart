@@ -341,7 +341,7 @@ void main() {
   testWidgets('milestones and the length of a stay are logged once', (
     tester,
   ) async {
-    final h = AppHarness(save: quietGame());
+    final h = AppHarness(save: quietGame(), asIs: true);
     await h.pump(tester);
     for (var i = 0; i < 12; i++) {
       h.clock.advance(const Duration(milliseconds: 100));
@@ -349,12 +349,12 @@ void main() {
     }
     expect(h.analytics.named('milestone'), isEmpty);
     final g = h.game;
-    h.c.debugSetGame(g.copyWith(dawnCount: 1));
+    h.c.debugSetGame(g.copyWith(growth: const GrowthState(town: 5)));
     for (var i = 0; i < 25; i++) {
       h.clock.advance(const Duration(milliseconds: 100));
       h.c.advance();
     }
-    expect(h.analytics.named('milestone').single.params['step'], 'dawn_1');
+    expect(h.analytics.named('milestone').single.params['step'], 'town_5');
     h.c.setTab(4);
     await h.c.onPause();
     await h.c.onPause();

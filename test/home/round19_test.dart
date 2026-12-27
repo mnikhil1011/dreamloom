@@ -1,3 +1,4 @@
+import 'package:dreamloom/ui/build/build_sheet.dart';
 import 'package:dreamloom/app/game_controller.dart';
 import 'package:dreamloom/config/goals.dart';
 import 'package:dreamloom/config/offers.dart';
@@ -27,7 +28,6 @@ GameState veteran() {
     g.copyWith(
       dawnCount: 3,
       totalEarned: 1e14,
-      runEarned: 1e6,
       unlocked: {for (final u in Unlocks.schedule) u.id},
       looms: [
         for (var i = 0; i < g.looms.length; i++)
@@ -45,18 +45,18 @@ void main() {
   bool washes(WidgetTester tester) => find
       .byWidgetPredicate((w) {
         final k = w.key;
-        return k is ValueKey<String> && k.value.startsWith('dawn-wash');
+        return k is ValueKey<String> && k.value.startsWith('level-glow-');
       })
       .evaluate()
       .isNotEmpty;
 
-  testWidgets('"Good morning, town" plays once, not at every tab', (
+  testWidgets('the glow of a new Town Level plays once, not at every tab', (
     tester,
   ) async {
-    final h = AppHarness(save: quietGame().copyWith(dawnCount: 1));
+    final h = AppHarness(save: quietGame());
     await h.pump(tester);
     await h.settle(tester);
-    h.c.debugSetGame(h.game.copyWith(dawnCount: 2));
+    h.c.debugSetGame(GrowthRules.addLevels(h.game, 1));
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 300));
     expect(washes(tester), isTrue);
@@ -76,7 +76,10 @@ void main() {
     addTearDown(() => Social.on = false);
     final v = veteran();
     final h = AppHarness(
-      save: v.copyWith(islands: v.islands.copyWith(boatRepaired: true)),
+      save: GrowthRules.raise(
+        v.copyWith(islands: v.islands.copyWith(boatRepaired: true)),
+        'game_bottle',
+      ),
     );
     await h.pump(tester, width: 360, height: 800);
     await h.settle(tester);
@@ -170,11 +173,13 @@ void main() {
     );
     await h.pump(tester);
     await h.settle(tester);
-    h.world.goTo(const StationRef(StationId.works));
+    h.world.goTo(const StationRef(StationId.library));
     await tester.pump(const Duration(milliseconds: 300));
     expect(h.world.widget.home.selected, isNull);
-    expect(key('locked-info'), findsOneWidget);
     await h.settle(tester);
+    // The plot's own sheet: what it is, and the Town Level it opens at.
+    expect(find.byType(BuildSheet), findsOneWidget);
+    expect(find.textContaining('Town Level 17'), findsWidgets);
   });
 
   testWidgets('someone knocks when a request arrives, and a letter hangs '

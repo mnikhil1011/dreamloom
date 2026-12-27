@@ -172,7 +172,7 @@ for (const backend of backends) {
         await play('bob', 2);
         assert.deepEqual(await got('bob'), ['friend-1']);
         assert.deepEqual(await got('alice'), ['invite-bob-1']);
-        await play('bob', 3, 12, { dawns: 1, islands: 1 });
+        await play('bob', 3, 12, { dawns: 8, islands: 1 });
         assert.deepEqual(await got('bob'), ['friend-1', 'friend-2']);
         await s.taken('bob', ['friend-1', 'friend-2']);
         await s.taken('alice', ['invite-bob-1']);

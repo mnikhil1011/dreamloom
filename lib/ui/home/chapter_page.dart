@@ -2,7 +2,6 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../app/theme.dart';
 import '../../config/goals.dart';
-import '../../config/venues.dart';
 import '../islands/island_art.dart';
 import '../widgets/common.dart';
 import '../widgets/txt.dart';
@@ -23,7 +22,6 @@ class ChapterPage extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final c = Goals.chapters[number];
-    final opens = c.venue == null ? null : Venues.byId[c.venue];
     return Dialog(
       backgroundColor: Colors.transparent,
       insetPadding: const EdgeInsets.symmetric(horizontal: 22, vertical: 24),
@@ -83,22 +81,13 @@ class ChapterPage extends StatelessWidget {
                 textAlign: TextAlign.center,
                 style: baloo(16, weight: 700, height: 1.2, color: _ink),
               ),
-              if (opens != null) ...[
-                const SizedBox(height: 8),
-                Txt(
-                  tr('New in town: {0}!', [tr(opens.name)]),
-                  key: const Key('chapter-opens'),
-                  textAlign: TextAlign.center,
-                  style: baloo(17, weight: 800, color: const Color(0xFF8A4B00)),
-                ),
-              ],
               const SizedBox(height: 14),
               PopButton(
                 key: const Key('chapter-turn'),
                 minWidth: 200,
                 onPressed: () => Navigator.of(context).maybePop(),
                 child: Txt(
-                  opens != null ? 'Show me!' : 'Turn the page',
+                  'Turn the page',
                   style: baloo(17, weight: 800, color: Palette.skyTop),
                 ),
               ),

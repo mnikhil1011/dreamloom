@@ -1,6 +1,9 @@
 import 'dart:math' as math;
 
+import '../../core/i18n.dart';
 import '../../config/goals.dart';
+import '../../config/balance.dart';
+import '../../config/roster.dart';
 import '../../config/stations.dart';
 import '../../config/venues.dart';
 import '../../core/number_format.dart';
@@ -19,60 +22,45 @@ GameState _with(GameState s, VenuesState v) => s.copyWith(venues: v);
 
 /// The places people visit: build, put a show on, take what it earned.
 abstract final class VenueRules {
-  /// Whether [d]'s plot shows on the map.
+  static BuildingDef plotOf(VenueDef d) => Roster.byId[Roster.venueId(d.id)]!;
+
+  /// Whether [d]'s plot shows on the map: it stands, or can be built.
   static bool seen(GameState s, VenueDef d) =>
       s.venues.venue(d.id).level > 0 ||
-      s.tutorialStep >= GameState.tutorialDone &&
-          s.dawnCount >= d.dawns &&
-          (s.dawnCount > 0 || s.town > 0
-              ? _earlierBuilt(s, d)
-              : GoalRules.chapter(s) > opens(d));
+      s.tutorialStep >= GameState.tutorialDone && s.growth.level >= d.level;
 
-  /// Someone past a Dawn gets the plots one after the other.
-  static bool _earlierBuilt(GameState s, VenueDef d) {
-    for (final e in Venues.all) {
-      if (e.id == d.id) return true;
-      if (s.venues.venue(e.id).level <= 0) return false;
-    }
-    return true;
-  }
+  /// Every level lifts the whole town a little (Stations.supportIncome),
+  /// up to the last look.
+  static int topLevel(VenueDef d) => Balance.maxSupportLevel;
 
-  /// The chapter whose end opens [d]'s plot.
-  static int opens(VenueDef d) =>
-      Goals.chapters.indexWhere((c) => c.venue == d.id);
-
-  /// The level from which another one would change nothing: never sold.
-  static int topLevel(VenueDef d) => switch (d.kind) {
-    VenueKind.treat =>
-      1 +
-          ((Venues.hurryMaxSeconds - Venues.hurrySeconds) /
-                  Venues.hurryPerLevel)
-              .ceil(),
-    VenueKind.tea => ((Venues.teaMax - 1) / Venues.teaBonus).ceil(),
-    VenueKind.stars || VenueKind.shards =>
-      1 + (math.log(Venues.quickest) / math.log(Venues.quicker)).ceil(),
-    _ => VenueState.maxLevel,
-  };
-
+  /// What building it costs, or its next level; null at the last one.
   static double? cost(GameState s, VenueDef d) {
     final level = s.venues.venue(d.id).level;
-    return level >= topLevel(d)
+    final plot = plotOf(d);
+    return level <= 0
+        ? GrowthRules.buildCost(s, plot)
+        : level >= topLevel(d)
         ? null
-        : clampValue(d.cost * math.pow(d.growth, level));
+        : StationRules.supportCost(plot.cost, level);
   }
 
   static bool canBuild(GameState s, VenueDef d) {
+    if (s.venues.venue(d.id).level <= 0) {
+      return seen(s, d) && GrowthRules.canBuild(s, plotOf(d));
+    }
     final c = cost(s, d);
-    return c != null && seen(s, d) && s.dreamlight >= c;
+    return c != null && s.dreamlight >= c;
   }
 
-  /// Builds it, or adds a level.
-  static GameState build(GameState s, VenueDef d) {
+  /// Sends a builder to its plot, or adds a level.
+  static GameState build(GameState s, VenueDef d, DateTime now) {
     if (!canBuild(s, d)) return s;
     final v = s.venues.venue(d.id);
-    return s.copyWith(
-      dreamlight: s.dreamlight - cost(s, d)!,
-      venues: s.venues.withVenue(d.id, v.copyWith(level: v.level + 1)),
+    if (v.level <= 0) return GrowthRules.build(s, plotOf(d), now);
+    final paid = GrowthRules.pay(s, cost(s, d)!);
+    return paid.copyWith(
+      venues: paid.venues.withVenue(d.id, v.copyWith(level: v.level + 1)),
+      stats: paid.stats.copyWith(stationLevels: paid.stats.stationLevels + 1),
     );
   }
 
@@ -227,13 +215,16 @@ abstract final class VenueRules {
           s.venues.venue(Venues.museum.id).level *
           RareDreams.found(s);
 
+  static double _awayWorth(GameState s) =>
+      Economy.offlineShare(s) * Economy.supportMultiplier(s);
+
   /// What a place that works by itself adds, in percent. The clock tower:
   /// how much more comes in while away, compared with a town without it.
   static double percent(GameState s, VenueDef d) =>
       (switch (d.kind) {
             VenueKind.away =>
-              Economy.offlineShare(s) /
-                  Economy.offlineShare(
+              _awayWorth(s) /
+                  _awayWorth(
                     _with(s, s.venues.withVenue(d.id, const VenueState())),
                   ),
             VenueKind.tea => tea(s),
@@ -344,7 +335,13 @@ class GoalView {
   final bool gift;
 
   bool get done => have >= need;
-  double get fraction => need <= 0 ? 1 : (have / need).clamp(0.0, 1.0);
+
+  /// The next Town Level fills its bar from the last one.
+  double get fraction => need <= 0
+      ? 1
+      : def.kind == GoalKind.town
+      ? (have - need + 1).clamp(0.0, 1.0)
+      : (have / need).clamp(0.0, 1.0);
 }
 
 abstract final class GoalRules {
@@ -379,7 +376,8 @@ abstract final class GoalRules {
             .toDouble(),
       GoalKind.lantern => s.stats.lanternsLit.toDouble(),
       GoalKind.drops => s.venues.drops.toDouble(),
-      GoalKind.dawn => s.dawnCount.toDouble(),
+      GoalKind.town => s.growth.town,
+      GoalKind.build => GrowthRules.isBuilt(s, d.id!) ? 1 : 0,
     };
   }
 
@@ -398,11 +396,19 @@ abstract final class GoalRules {
       if (plot != null) return GoalView(plot, i, 0, 1, gift: false);
     }
     final d = defOf(i);
-    if (d.kind == GoalKind.unlock) {
-      // Its bar is the light still to earn.
-      final u = Unlocks.byId[d.id]!;
-      final (have, need) = UnlockRules.measure(s, u);
-      return GoalView(d, i, UnlockRules.isOpen(s, u.id) ? need : have, need);
+    // A building that isn't open yet: growing the town is what to do.
+    if (building(s, d) case final b? when GrowthRules.level(s) < b.level) {
+      return GoalView(
+        GoalDef(
+          GoalKind.town,
+          tr('Grow the town to Level {0}', [b.level]),
+          amount: b.level.toDouble(),
+        ),
+        i,
+        s.growth.town,
+        b.level.toDouble(),
+        gift: false,
+      );
     }
     final count = _count(s, d, endless: _isEndless(i));
     return GoalView(
@@ -413,12 +419,33 @@ abstract final class GoalRules {
     );
   }
 
+  /// The first building that can be bought, once the story is told.
   static GoalDef? _plot(GameState s) {
-    for (final d in Venues.all) {
-      if (s.venues.venue(d.id).level > 0) continue;
-      return VenueRules.seen(s, d) ? Goals.plots[d.id] : null;
+    for (final b in Roster.all) {
+      final stage = GrowthRules.stage(s, b);
+      if (stage == BuildingStage.open || stage == BuildingStage.building) {
+        return _plots[b.id] ??= GoalDef(
+          GoalKind.build,
+          'Build the ${b.name}',
+          id: b.id,
+        );
+      }
     }
     return null;
+  }
+
+  static final Map<String, GoalDef> _plots = {};
+
+  /// The building mission [d] is about, when it is still to be built.
+  static BuildingDef? building(GameState s, GoalDef d) {
+    final b =
+        Roster.byId[switch (d.kind) {
+          GoalKind.loom => Roster.loomId(d.index),
+          GoalKind.venue => Roster.venueId(d.id!),
+          GoalKind.unlock || GoalKind.build => d.id!,
+          _ => '',
+        }];
+    return b == null || GrowthRules.isBuilt(s, b.id) ? null : b;
   }
 
   /// Finds a player's place in the chain the first time: what they did
@@ -428,12 +455,8 @@ abstract final class GoalRules {
       return s;
     }
     var i = 0;
-    if (s.dawnCount > 0 || s.town > 0) {
-      i = Goals.chain.length;
-    } else {
-      while (i < Goals.chain.length && _met(s, i)) {
-        i++;
-      }
+    while (i < Goals.chain.length && _met(s, i)) {
+      i++;
     }
     return _goTo(s, i);
   }
@@ -484,6 +507,11 @@ abstract final class GoalRules {
     if (g == null || g.done) return null;
     if (_isEndless(g.number) && g.gift) return null;
     final d = g.def;
+    if (building(s, d) case final b?) {
+      return GrowthRules.stage(s, b) == BuildingStage.open
+          ? GrowthRules.buildCost(s, b)
+          : null;
+    }
     return switch (d.kind) {
       GoalKind.loom => Engine.costFor(s, d.index, BuyMode.x1),
       GoalKind.station => StationRules.levelCost(s, d.station!),
@@ -504,18 +532,7 @@ abstract final class GoalRules {
     final g = current(s);
     if (g == null || g.done) return null;
     final price = cost(s);
-    final need = g.def.kind == GoalKind.unlock
-        ? Unlocks.byId[g.def.id]!.need
-        : null;
-    final left = price != null
-        ? price - s.dreamlight
-        : need == UnlockNeed.earned
-        ? g.need - g.have
-        // Moonstones grow with the root of the light earned: twice as many
-        // take four times the light.
-        : need == UnlockNeed.firstDawn && g.have > 0
-        ? s.totalEarned * (math.pow(g.need / g.have, 2) - 1)
-        : null;
+    final left = price == null ? null : price - s.dreamlight;
     if (left == null) return null;
     if (left <= 0) return 0;
     final rate = Engine.stationRates(s, now, automatedOnly: true).income;
@@ -528,14 +545,17 @@ abstract final class GoalRules {
   /// Whether the next step can be taken right now.
   static bool canAct(GameState s) {
     final c = cost(s);
-    if (c != null) return s.dreamlight >= c;
-    return switch (current(s)?.def.kind) {
+    final d = current(s)?.def;
+    if (c != null) {
+      return s.dreamlight >= c &&
+          (building(s, d!) == null || GrowthRules.freeBuilders(s) > 0);
+    }
+    return switch (d?.kind) {
       GoalKind.cheer ||
       GoalKind.shows ||
       GoalKind.treat ||
       GoalKind.lantern ||
-      GoalKind.drops ||
-      GoalKind.dawn => true,
+      GoalKind.drops => true,
       _ => false,
     };
   }
@@ -548,10 +568,10 @@ abstract final class GoalRules {
   /// up, if that hardly delays the mission.
   static String? bestBuy(GameState s, DateTime now) {
     if (s.tutorialStep < GameState.tutorialDone) return null;
-    // The first Dawn is waiting: nothing is worth buying before it.
-    if (current(s)?.def.kind == GoalKind.dawn) return null;
     final want = cost(s);
-    if (want != null && s.dreamlight >= want) return place(s);
+    if (want != null && s.dreamlight >= want) {
+      return canAct(s) ? place(s) : null;
+    }
     if (!Pipeline.postOpen(s)) return null;
     // As the town runs by itself: a tap must not move the arrow.
     final rates = Engine.stationRates(TapRules.still(s), now);
@@ -560,22 +580,121 @@ abstract final class GoalRules {
       return null;
     }
     final slow = rates.bottleneck;
-    var at = slow.name;
-    double? price;
     if (slow == StationId.looms) {
-      for (var i = 0; i < s.looms.length; i++) {
-        if (!s.looms[i].owned) continue;
-        final c = Engine.costFor(s, i, BuyMode.x1);
-        if (price == null || c < price) {
-          price = c;
-          at = 'loom_$i';
-        }
-      }
-    } else {
-      price = StepUps.next(s, slow, now)?.cost;
+      final (at, price) = _bestLoom(s, now);
+      if (at >= 0 && _small(s, price, want)) return Roster.loomId(at);
+    } else if (!_busy(s, slow.name)) {
+      final price = StepUps.next(s, slow, now)?.cost;
+      if (price != null && _small(s, price, want)) return slow.name;
     }
-    if (price == null || s.dreamlight < price) return null;
-    return want != null && price > want * 0.35 ? null : at;
+    return want == null ? null : _sooner(s, want, rates.income, now);
+  }
+
+  /// The loom whose next level brings most for its price, and that price.
+  /// While that one is still too dear, the best that can be paid now, if it
+  /// is nearly as good; -1 when it is better to save.
+  static (int, double) _bestLoom(GameState s, DateTime now) {
+    var top = 0.0;
+    var worth = 0.0;
+    var best = -1;
+    var price = 0.0;
+    var cheap = -1;
+    var least = double.infinity;
+    for (var i = 0; i < s.looms.length; i++) {
+      if (!s.looms[i].owned || _busy(s, Roster.loomId(i))) continue;
+      final step = StepUps.next(s, StationId.looms, now, loom: i);
+      if (step == null) continue;
+      if (step.cost < least) {
+        least = step.cost;
+        cheap = i;
+      }
+      final w = StepUps.income(s, step, now) / math.max(step.cost, 1e-9);
+      if (w > top) top = w;
+      if (step.cost <= s.dreamlight && w > worth) {
+        worth = w;
+        best = i;
+        price = step.cost;
+      }
+    }
+    if (top <= 0) return (cheap, least);
+    return worth >= top * 0.25 ? (best, price) : (-1, 0);
+  }
+
+  /// Affordable, and no dent in what the mission needs.
+  static bool _small(GameState s, double price, double? want) =>
+      s.dreamlight >= price && (want == null || price <= want * 0.04);
+
+  /// Whether builders are at [id], or its next level is a new look and
+  /// they are all out: a hand there would point at a button that waits.
+  static bool _busy(GameState s, String id) {
+    if (GrowthRules.jobAt(s, id) != null) return true;
+    final loom = Roster.loomOf(id);
+    final look = loom >= 0
+        ? Economy.lookNext(s.looms[loom].level)
+        : StationRules.lookNext(s, StationId.values.byName(id));
+    return look && !GrowthRules.canStartLook(s);
+  }
+
+  /// The upgrade that brings the mission closest although it costs a good
+  /// part of it: it earns its price back before the mission would be paid.
+  static String? _sooner(
+    GameState s,
+    double want,
+    double income,
+    DateTime now,
+  ) {
+    if (income <= 0) return null;
+    final left = want - s.dreamlight;
+    var best = left / income;
+    String? at;
+    void look(StationId id, String place, {int loom = 0}) {
+      if (_busy(s, place)) return;
+      final step = StepUps.next(s, id, now, loom: loom);
+      if (step == null || step.cost > s.dreamlight) return;
+      // With the small steps it makes room for: a big well shows its worth
+      // once the Post has caught up.
+      var g = step.next;
+      var spent = step.cost;
+      for (var more = 0; ; more++) {
+        final r = Engine.stationRates(TapRules.still(g), now);
+        final wait = (left + spent) / math.max(r.income, 1e-9);
+        if (wait < best * 0.98) {
+          best = wait;
+          at = place;
+        }
+        if (more == 6) break;
+        final slow = r.bottleneck;
+        if (slow == StationId.looms || _busy(g, slow.name)) break;
+        final then = StepUps.next(g, slow, now);
+        if (then == null || then.cost > step.cost * 0.3) break;
+        g = then.next;
+        spent += then.cost;
+      }
+    }
+
+    for (var i = 0; i < s.looms.length; i++) {
+      if (s.looms[i].owned) look(StationId.looms, Roster.loomId(i), loom: i);
+    }
+    look(StationId.well, 'well');
+    look(StationId.post, 'post');
+    look(StationId.works, 'works');
+    return at;
+  }
+
+  /// Where the next upgrade does the most: the cheapest loom when the looms
+  /// are the slowest step, else that station.
+  static String growSpot(GameState s) {
+    final slow = Pipeline.rates(s).bottleneck;
+    if (slow != StationId.looms) return slow.name;
+    var at = 0;
+    for (var i = 1; i < s.looms.length; i++) {
+      if (s.looms[i].owned &&
+          Engine.costFor(s, i, BuyMode.x1) <
+              Engine.costFor(s, at, BuyMode.x1)) {
+        at = i;
+      }
+    }
+    return 'loom_$at';
   }
 
   /// The map sprite the mission is about.
@@ -594,8 +713,9 @@ abstract final class GoalRules {
       GoalKind.treat => 'venue_${d.id}',
       GoalKind.machine => 'works',
       GoalKind.lantern => 'lantern',
-      GoalKind.dawn => 'gate',
-      GoalKind.unlock || GoalKind.drops => null,
+      GoalKind.unlock || GoalKind.build => d.id,
+      GoalKind.town => growSpot(s),
+      GoalKind.drops => null,
     };
   }
 }

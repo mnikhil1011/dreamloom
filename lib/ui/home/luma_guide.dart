@@ -519,7 +519,7 @@ class LumaGuideState extends ConsumerState<LumaGuide> {
             GuideTargets.widget(home.hireKey)(o) ?? _spriteRect('well', o);
       case 'tab':
         final i = switch (name) {
-          'moon_tree' => HomeTabs.dawn,
+          'moon_tree' || 'build' => HomeTabs.build,
           'cards' => HomeTabs.keepers,
           'shop' => HomeTabs.shop,
           _ => null,

@@ -5,22 +5,28 @@ import '../../game/model/game_state.dart';
 
 /// What a beginner sees when (1.8): nothing shows before it is of use.
 /// The first minutes are the town, the light it pays and Luma's finger;
-/// bars, buttons and news come one by one. Whoever has played on (a Dawn,
-/// or the Loomworks) has everything, whatever the version they come from.
+/// bars, buttons and news come one by one. Whoever has played on (Town
+/// Level [settledAt], or the Loomworks) has everything, whatever the
+/// version they come from.
 abstract final class Calm {
   /// Luma still leads the way.
   static bool learning(GameState g) => g.tutorialStep < GameState.tutorialDone;
 
   static bool _settled(GameState g) =>
-      g.dawnCount > 0 || g.town > 0 || UnlockRules.isOpen(g, 'works');
+      g.growth.level >= settledAt ||
+      g.town > 0 ||
+      UnlockRules.isOpen(g, 'works');
 
-  /// The places along the bottom, by tab: none while learning, then the
-  /// town with its upgrades and keepers, then Dawn and the Shop.
+  static const int settledAt = 6;
+
+  /// The places along the bottom, by tab (HomeTabs), as they stand: none
+  /// while learning, then the town, what to build and upgrade and the
+  /// helpers, then the Shop.
   static List<int> dock(GameState g) => learning(g)
       ? const []
       : _settled(g)
-      ? const [0, 1, 2, 3, 4]
-      : const [0, 1, 2];
+      ? const [0, 3, 1, 2, 4]
+      : const [0, 3, 1, 2];
 
   /// The stock numbers in a row under the counter: the piles in the town
   /// tell a beginner the same.

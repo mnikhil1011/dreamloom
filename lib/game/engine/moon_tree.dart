@@ -3,8 +3,8 @@ import '../model/game_state.dart';
 
 /// Buying Moon Tree nodes with dream shards.
 abstract final class SkillRules {
-  /// The tree opens after the first Dawn.
-  static bool treeOpen(GameState s) => s.dawnCount >= MoonTree.unlockDawns;
+  static bool treeOpen(GameState s) =>
+      s.growth.level >= MoonTree.unlockLevel || s.skills.isNotEmpty;
 
   static bool owned(GameState s, String id) => s.skills.contains(id);
 

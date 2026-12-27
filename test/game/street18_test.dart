@@ -24,11 +24,14 @@ void main() {
   }
 
   test('later places come later, and cost more', () {
-    final late = Venues.all.where((d) => d.dawns > 0).toList();
-    expect(late, hasLength(7));
+    final late = Venues.all.where((d) => d.level > 0).toList();
+    expect(late, hasLength(Venues.all.length));
     for (var i = 1; i < late.length; i++) {
-      expect(late[i].dawns, greaterThan(late[i - 1].dawns));
-      expect(late[i].cost, greaterThan(late[i - 1].cost));
+      expect(late[i].level, greaterThan(late[i - 1].level));
+      expect(
+        VenueRules.plotOf(late[i]).cost,
+        greaterThan(VenueRules.plotOf(late[i - 1]).cost),
+      );
     }
   });
 
@@ -36,7 +39,7 @@ void main() {
     final plain = TapRules.lifeMs(street(Venues.teahouse, level: 0));
     final one = TapRules.lifeMs(street(Venues.teahouse));
     final top = TapRules.lifeMs(street(Venues.teahouse, level: 100));
-    expect(one / plain, closeTo(1.1, 0.05));
+    expect(one / plain, closeTo(1 + Venues.teaBonus, 0.02));
     expect(top / plain, closeTo(2, 0.1));
   });
 

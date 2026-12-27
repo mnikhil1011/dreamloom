@@ -1,11 +1,11 @@
-/// Dawn ranks (1.5): every ten Dawns the town promotes the player, for
-/// good, so late Dawns still lead somewhere.
+/// Town ranks: every few Town Levels the town promotes the player, for
+/// good.
 library;
 
 import 'moon_tree.dart';
 
-abstract final class DawnRanks {
-  static const int every = 10;
+abstract final class TownRanks {
+  static const int every = 4;
 
   /// Income per rank, and more while away at every fifth rank.
   static const double incomePerRank = 0.03;
@@ -16,7 +16,7 @@ abstract final class DawnRanks {
     'Sleepyhead',
     'Early Riser',
     'Porch Lighter',
-    'Rooster’s Friend',
+    'Owl’s Friend',
     'Dew Collector',
     'Lamplighter',
     'Curtain Opener',
@@ -27,19 +27,19 @@ abstract final class DawnRanks {
     'Daybreaker',
     'Sunrise Conductor',
     'Golden Hour Guest',
-    'Dawn Warden',
+    'Night Warden',
     'First Light',
   ];
 
-  static int rank(int dawns) => dawns < 0 ? 0 : dawns ~/ every;
+  static int rank(int townLevel) => townLevel < 0 ? 0 : townLevel ~/ every;
 
   /// The rank's name; past the list it counts on ("First Light 2").
   static String name(int rank) => rank < names.length
       ? names[rank]
       : '${names.last} ${rank - names.length + 2}';
 
-  /// Dawns the next rank needs.
-  static int nextAt(int dawns) => (rank(dawns) + 1) * every;
+  /// The Town Level the next rank needs.
+  static int nextAt(int townLevel) => (rank(townLevel) + 1) * every;
 
   static List<Perk> perks(int rank) => [
     if (rank > 0) Perk(PerkEffect.incomeMult, 1 + incomePerRank * rank),

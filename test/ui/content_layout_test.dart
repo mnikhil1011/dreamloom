@@ -61,7 +61,7 @@ void main() {
       ],
       looms: [
         for (var i = 0; i < 8; i++)
-          LoomState(level: 150 + i * 30, hasHelper: i.isEven, upgrades: i % 4),
+          LoomState(level: 150 + i * 30, hasHelper: i.isEven),
       ],
     );
     return Engine.addBoost(g, appStart, 5);
@@ -91,7 +91,7 @@ void main() {
         expect(find.byKey(const Key('lucid-chip')), findsOneWidget);
         expect(find.byKey(const Key('tide-gauge')), findsOneWidget);
         await scrollAll(tester, h);
-        for (final tab in ['Upgrades', 'Helpers', 'Dawn', 'Shop']) {
+        for (final tab in ['Build', 'Upgrades', 'Helpers', 'Shop']) {
           await h.openTab(tester, tab);
           if (tab == 'Upgrades') {
             expect(find.byKey(const Key('commission-0')), findsOneWidget);

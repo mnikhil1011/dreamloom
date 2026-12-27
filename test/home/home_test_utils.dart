@@ -36,7 +36,6 @@ GameState playedFor(Duration d, {DateTime? end}) {
       ...s.hintsSeen,
       'intro',
       'upgrade',
-      'dawn',
       'shop',
       for (final r in Resource.values) r.hint,
     },

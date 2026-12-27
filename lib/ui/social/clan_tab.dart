@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:math' as math;
 
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -242,7 +243,7 @@ class _FindClanState extends ConsumerState<_FindClan> {
                                 ),
                         if (l.minDawns > 0)
                           Txt(
-                            tr('From {0} Dawns', [l.minDawns]),
+                            tr('From Town Level {0}', [l.minDawns]),
                             style: baloo(14, color: Palette.textDim),
                           ),
                       ],
@@ -468,25 +469,29 @@ class _ClanFormState extends ConsumerState<_ClanForm> {
           children: [
             IconButton(
               key: const Key('dawns-less'),
-              tooltip: tr('Fewer Dawns'),
+              tooltip: tr('Lower level'),
               constraints: const BoxConstraints(minWidth: 48, minHeight: 48),
-              onPressed: _dawns == 0 ? null : () => setState(() => _dawns--),
+              onPressed: _dawns == 0
+                  ? null
+                  : () => setState(() => _dawns = math.max(0, _dawns - 5)),
               icon: const Icon(Icons.remove_circle_rounded),
             ),
             Flexible(
               child: Txt(
                 _dawns == 0
                     ? 'New players welcome'
-                    : tr('From {0} Dawns', [_dawns]),
+                    : tr('From Town Level {0}', [_dawns]),
                 textAlign: TextAlign.center,
                 style: baloo(14, weight: 700),
               ),
             ),
             IconButton(
               key: const Key('dawns-more'),
-              tooltip: tr('More Dawns'),
+              tooltip: tr('Higher level'),
               constraints: const BoxConstraints(minWidth: 48, minHeight: 48),
-              onPressed: _dawns >= 50 ? null : () => setState(() => _dawns++),
+              onPressed: _dawns >= 60
+                  ? null
+                  : () => setState(() => _dawns = math.min(60, _dawns + 5)),
               icon: const Icon(Icons.add_circle_rounded),
             ),
           ],
@@ -899,7 +904,7 @@ class _Chest extends StatelessWidget {
                     crossAxisAlignment: CrossAxisAlignment.end,
                     children: [
                       Semantics(
-                        label: tr('Gift {0}: {1} stars at {2} points', [
+                        label: tr('Gift {0}: {1} gems at {2} points', [
                           i + 1,
                           Social.chestStars[i],
                           goal,

@@ -14,14 +14,15 @@ import '../helpers/fixtures.dart';
 
 /// A town with Nightmare Edge open, rich enough to build anything, with
 /// the two Edge games built unless [built] is false.
-GameState edgeGame({bool built = true, double dreamlight = 1e15}) {
-  var g = gameWithLooms(
-    level: 10,
-    helpers: true,
-  ).copyWith(dreamlight: dreamlight, unlocked: {...classicUnlocks, 'edge'});
+GameState edgeGame({bool built = true, double dreamlight = 1e30}) {
+  var g = gameWithLooms(level: 10, helpers: true).copyWith(
+    dreamlight: dreamlight,
+    unlocked: {...classicUnlocks, 'edge'},
+    growth: const GrowthState(town: 20),
+  );
   if (built) {
-    g = Engine.buildMinigame(g, 'nightmare_run', t0);
-    g = Engine.buildMinigame(g, 'bottle', t0);
+    g = GrowthRules.raise(g, 'game_nightmare_run');
+    g = GrowthRules.raise(g, 'game_bottle');
   }
   return g;
 }

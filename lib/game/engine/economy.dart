@@ -3,6 +3,8 @@ import 'dart:math' as math;
 import '../../config/tuning.dart';
 import '../../config/balance.dart';
 import '../../config/social.dart';
+import '../../config/stations.dart';
+import '../../config/venues.dart';
 import '../../config/moon_tree.dart';
 import '../../core/number_format.dart';
 import '../model/game_state.dart';
@@ -20,34 +22,88 @@ import 'venues.dart';
 
 /// Pure formulas from SPEC.md "Formulas". No state changes happen here.
 abstract final class Economy {
-  /// cost(n) = b * g^n
-  static double levelCost(LoomDef def, int owned) =>
-      clampCost(def.baseCost * math.pow(def.growth, owned));
+  // A town loom (LoomDef.townLevel > 0) is bought as a building, then
+  // grows level by level to Balance.maxLevel; every hundred levels its
+  // price climbs at its own pace, and a level that brings a new look costs
+  // more. A festival's looms keep the old, endless curve cost(n) = b g^n.
 
-  /// cost(n, k) = b * g^n * (g^k - 1) / (g - 1)
-  static double bulkCost(LoomDef def, int owned, int count) {
-    if (count <= 0) return 0;
-    final g = def.growth;
+  /// Levels until (and without) the one that brings the next look.
+  static int levelsToLook(int level) {
+    for (final l in Tiers.levels) {
+      if (l > level) return l - level - 1;
+    }
+    return 0;
+  }
+
+  /// Whether the next level of something at [level] is a new look.
+  static bool lookNext(int level) =>
+      level > 0 && level < Balance.maxLevel && levelsToLook(level) == 0;
+
+  /// The price of the next level of a town loom at [level] >= 1, before
+  /// looks.
+  static double _townStep(LoomDef def, int level) {
+    var v = def.baseCost;
+    var from = 1;
+    for (var t = 0; t < 3; t++) {
+      final to = (t + 1) * 100;
+      final g = def.growth + Balance.tierGrowth[t];
+      if (level <= to) return v * math.pow(g, level - from);
+      v *= math.pow(g, to - from);
+      from = to;
+    }
+    return v;
+  }
+
+  static double levelCost(LoomDef def, int owned) {
+    if (def.townLevel <= 0) {
+      return clampCost(def.baseCost * math.pow(def.growth, owned));
+    }
+    if (owned <= 0) return def.buildCost;
+    if (owned >= Balance.maxLevel) return double.infinity;
     return clampCost(
-      def.baseCost * math.pow(g, owned) * (math.pow(g, count) - 1) / (g - 1),
+      _townStep(def, owned) * (Balance.lookCost[owned + 1] ?? 1),
     );
   }
 
-  /// k_max = floor(log_g(c (g - 1) / (b g^n) + 1)), corrected for rounding.
+  /// What [count] levels cost. A town loom never goes past its next look
+  /// in one purchase: those levels cost infinity here.
+  static double bulkCost(LoomDef def, int owned, int count) {
+    if (count <= 0) return 0;
+    if (def.townLevel <= 0) {
+      final g = def.growth;
+      return clampCost(
+        def.baseCost * math.pow(g, owned) * (math.pow(g, count) - 1) / (g - 1),
+      );
+    }
+    if (count == 1) return levelCost(def, owned);
+    if (owned <= 0 || count > levelsToLook(owned)) return double.infinity;
+    // No look between here and there, so no change of pace either.
+    final first = _townStep(def, owned);
+    final g = _townStep(def, owned + 1) / first;
+    return clampCost(first * (math.pow(g, count) - 1) / (g - 1));
+  }
+
+  /// How many levels [cash] buys (a town loom: up to its next look).
   static int maxAffordable(LoomDef def, int owned, double cash) {
     if (cash.isNaN || cash <= 0) return 0;
     cash = math.min(cash, Balance.valueCap);
-    final g = def.growth;
-    final first = def.baseCost * math.pow(g, owned);
+    final town = def.townLevel > 0;
+    if (town && (owned <= 0 || lookNext(owned))) {
+      return levelCost(def, owned) <= cash ? 1 : 0;
+    }
+    final room = town ? levelsToLook(owned) : 1 << 30;
+    if (room <= 0) return 0;
+    final first = town ? _townStep(def, owned) : levelCost(def, owned);
     if (!first.isFinite || first > cash) return 0;
+    final g = town ? _townStep(def, owned + 1) / first : def.growth;
     final raw = math.log(cash * (g - 1) / first + 1) / math.log(g);
     if (!raw.isFinite) return 0;
-    var k = raw.floor();
+    var k = math.min(room, raw.floor());
     // Floating point can land one off either way; nudge to the exact answer.
     while (k > 0 && bulkCost(def, owned, k) > cash) {
       k--;
     }
-    while (bulkCost(def, owned, k + 1) <= cash) {
+    while (k < room && bulkCost(def, owned, k + 1) <= cash) {
       k++;
     }
     return k;
@@ -68,7 +124,10 @@ abstract final class Economy {
   ) {
     var cycle = def.cycleSeconds;
     var multiplier = 1.0;
-    for (final m in Balance.milestoneLevels) {
+    final steps = def.townLevel > 0
+        ? Balance.milestoneLevels
+        : Balance.eventMilestones;
+    for (final m in steps) {
       if (level < m) break;
       if (cycle > Balance.minCycleSeconds) {
         cycle = math.max(cycle / 2, Balance.minCycleSeconds);
@@ -105,17 +164,31 @@ abstract final class Economy {
   static double helperCostFor(GameState s, int index) =>
       loomDef(s, index).helperCost * Perks.value(s, PerkEffect.helperCostMult);
 
-  /// Income bonus of each moonstone (0.10 plus perks).
+  /// Income bonus of each moonstone (0.05 plus perks).
   static double moonstoneBonus(GameState s) =>
       Balance.moonstoneBonus + Perks.value(s, PerkEffect.moonstoneBonusAdd);
 
-  static double loomUpgradeCost(LoomDef def, int upgradeIndex) =>
-      def.baseCost * Balance.loomUpgradeCostFactors[upgradeIndex];
+  /// What a town building's levels add to everything the town makes: the
+  /// ones that make no light themselves (Homes, Fun, Helpers).
+  static double supportMultiplier(GameState s) {
+    var m = 1.0;
+    void add(int level) {
+      if (level > 1) m += Stations.supportIncome * (level - 1);
+    }
+
+    for (final id in supportStations) {
+      add(s.station(id).level);
+    }
+    for (final v in Venues.all) {
+      add(s.venues.venue(v.id).level);
+    }
+    return m;
+  }
 
   /// Multipliers that apply to every loom.
   static double globalMultiplier(GameState s, {required bool boosted}) {
     var m = 1 + moonstoneBonus(s) * s.moonstones;
-    m *= math.pow(Balance.globalUpgradeMultiplier, s.globalUpgrades);
+    m *= supportMultiplier(s);
     if (s.goldenLoom) m *= Balance.goldenLoomMultiplier;
     m *= inviteMultiplier(s.friendsWhoCount);
     m *= Perks.value(s, PerkEffect.incomeMult);
@@ -166,12 +239,10 @@ abstract final class Economy {
     final loom = s.looms[index];
     if (!loom.owned) return 0;
     final effect = milestoneEffect(def, loom.level);
-    final upgrades = math.pow(Balance.loomUpgradeMultiplier, loom.upgrades);
     return clampValue(
       def.output *
           loom.level *
           effect.multiplier *
-          upgrades *
           loomMultiplier(s, index) *
           Perks.value(s, PerkEffect.loomSpinMult),
     );
@@ -220,60 +291,9 @@ abstract final class Economy {
   static double potentialIncome(GameState s, {required bool boosted}) =>
       clampValue(
         Pipeline.flow(s, automatedOnly: false) *
-            globalMultiplier(s, boosted: boosted),
+            globalMultiplier(s, boosted: boosted) *
+            Pipeline.valueFactor(s, 0),
       );
-
-  /// S_total = floor(sqrt(E / divisor)), and slower past
-  /// [Balance.moonstoneSoftCap].
-  static int totalMoonstonesFor(double totalEarned) {
-    if (totalEarned <= 0) return 0;
-    // Capped so a runaway save can never overflow an int (and stall Dawn).
-    var v = math.sqrt(totalEarned / Balance.moonstoneDivisor);
-    const soft = Balance.moonstoneSoftCap;
-    if (v > soft) {
-      v = soft * math.pow(v / soft, Balance.moonstoneSoftPower);
-    }
-    return math.min(v, Balance.maxMoonstones).floor();
-  }
-
-  /// What must be earned in total for [stones] moonstones: the other way
-  /// round.
-  static double earnedForMoonstones(double stones) {
-    const soft = Balance.moonstoneSoftCap;
-    final v = stones <= soft
-        ? stones
-        : soft * math.pow(stones / soft, 1 / Balance.moonstoneSoftPower);
-    return clampValue(v * v * Balance.moonstoneDivisor);
-  }
-
-  /// Moonstones a Dawn would add now. The Dawn chorus perk counts
-  /// lifetime earnings as if they were larger.
-  static int dawnGain(GameState s) => math.max(
-    0,
-    totalMoonstonesFor(
-          clampValue(
-            s.totalEarned *
-                Perks.value(s, PerkEffect.moonstoneYieldMult) *
-                Tuning.moonstones.value,
-          ),
-        ) -
-        moonstonesFromDawns(s),
-  );
-
-  /// Lifetime earnings (totalEarned) at which the next Dawn opens: what
-  /// [dawnGain] counts, the other way round.
-  static double earnedForDawn(GameState s) =>
-      earnedForMoonstones(
-        (moonstonesFromDawns(s) + Balance.dawnMinGain).toDouble(),
-      ) /
-      (Perks.value(s, PerkEffect.moonstoneYieldMult) * Tuning.moonstones.value);
-
-  /// The player's moonstones without the Dawn blessings' extra ones, which
-  /// a Dawn must not take back.
-  static int moonstonesFromDawns(GameState s) =>
-      math.max(0, s.moonstones - s.offers.blessed);
-
-  static bool canDawn(GameState s) => dawnGain(s) >= Balance.dawnMinGain;
 
   /// How long helpers earn while the player is away, for everyone.
   static double offlineCapSeconds(GameState s) => Balance.offlineHours * 3600;
@@ -284,7 +304,6 @@ abstract final class Economy {
     final help =
         Perks.value(s, PerkEffect.offlineMult) *
         VenueRules.away(s) *
-        (1 + Balance.offlineLevelBonus * s.offlineCapLevel) *
         (1 + Social.clanAway(s.social.clanLevel));
     const room = Balance.offlineShareMax - Balance.offlineShare;
     return Balance.offlineShareMax - room / math.max(1.0, help);

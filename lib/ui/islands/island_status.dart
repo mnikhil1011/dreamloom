@@ -60,7 +60,7 @@ class PlaceStatus {
         : SeaRules.reefFull(s)
         ? 'The reef is full: collect it'
         : s.tides > 0
-        ? 'A Dawn tide is in: a free dive'
+        ? 'The tide is in: a free dive'
         : tr('Making {0} deepglow a second', [
             formatRate(SeaRules.glowRate(s)),
           ]);

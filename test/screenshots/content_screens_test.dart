@@ -71,7 +71,6 @@ void main() {
           LoomState(
             level: 140 - i * 15,
             hasHelper: i < 6,
-            upgrades: i < 3 ? 2 : 0,
             running: true,
             progress: 0.3,
           ),
@@ -104,7 +103,7 @@ void main() {
 
   testWidgets('dawn and the town picker', (tester) async {
     final h = await open(tester, veteran());
-    await h.openTab(tester, 'Dawn');
+    await h.openTab(tester, 'Build');
     await shoot(tester, 'c1_dawn_towns');
   });
 

@@ -58,16 +58,6 @@ class Reward {
       'Reward(stars: $stars, shards: $shards, cards: $cards ${cardRarity.name})';
 }
 
-abstract final class Shards {
-  /// Shards at Dawn = floor((base + min(night minutes, cap) / minutesPer)
-  /// x perks x town bonus). Paid for time spent dreaming, not for the size
-  /// of the moonstone haul, so quick Dawn-spam nights and huge late-game
-  /// numbers don't flood the Moon Tree.
-  static const double dawnBase = 0;
-  static const double dawnMinutesPerShard = 6;
-  static const double dawnMinutesCap = 60;
-}
-
 abstract final class Cards {
   /// Copies one card of each rarity is worth.
   static const List<int> copiesPerCard = [1, 4, 12, 40];
@@ -157,13 +147,13 @@ abstract final class Commissions {
   static const double reachIncomeSeconds = 240;
   static const int reachMinLevels = 3;
 
-  /// Rewards: shards = base + dawns / step (capped), stars on every
+  /// Rewards: shards = base + Town Level / step (capped), stars on every
   /// [starsEvery]-th commission, one card with these rarity odds.
   static const int shardsBase = 2;
-  static const int shardsDawnStep = 25;
+  static const int shardsLevelStep = 12;
   static const int shardsMax = 6;
   static const int starsEvery = 3;
-  static const int stars = 3;
+  static const int stars = 1;
   static const List<double> cardOdds = [0.70, 0.25, 0.05, 0];
   static const int cards = 2;
 }
@@ -179,7 +169,7 @@ enum MissionMetric {
   commissionsDone,
   chestsClaimed,
   upgradesBought,
-  dawns,
+  buildsDone,
   missionsDone,
   rareDrops,
   cardLevelUps,
@@ -193,10 +183,9 @@ enum MissionMetric {
   caravansSent,
   loadsSold,
   stormFinds,
+  earned,
   // Absolute values reached at any moment (latched).
   anyLoomLevel,
-  loomsOwned,
-  nightEarned,
 }
 
 class MissionTemplate {
@@ -215,8 +204,8 @@ class MissionTemplate {
   /// The island it is done on (1.6), or null for the town.
   final IslandId? place;
 
-  /// For [MissionMetric.nightEarned] the target is a fraction of the best
-  /// night so far (see Missions.target).
+  /// For [MissionMetric.earned] the target is minutes of the town's own
+  /// income when it is set (see MissionRules.targetFor).
   final double target;
   final Reward reward;
 
@@ -232,36 +221,31 @@ abstract final class MissionPool {
   static const int weeklyCount = 6;
 
   /// For claiming all of a day's missions.
-  static const Reward dailyBonus = Reward(stars: 5, shards: 2);
+  static const Reward dailyBonus = Reward(stars: 2, shards: 2);
 
   /// The weekly chest: one step for each weekly mission claimed.
   static const List<({Reward reward, double essence})> weeklyChest = [
-    (reward: Reward(stars: 10), essence: 0),
+    (reward: Reward(stars: 3), essence: 0),
     (reward: Reward(shards: 10), essence: 0),
     (reward: Reward(cards: 3), essence: 0),
-    (reward: Reward(stars: 10), essence: 60),
+    (reward: Reward(stars: 3), essence: 60),
     (
-      reward: Reward(stars: 30, shards: 15, cards: 1, cardRarity: Rarity.epic),
+      reward: Reward(stars: 10, shards: 15, cards: 1, cardRarity: Rarity.epic),
       essence: 0,
     ),
   ];
 
-  /// nightEarned missions ask for this share of the best night so far, and
-  /// at least [nightEarnedMin].
-  static const double nightEarnedShare = 0.5;
-  static const double nightEarnedMin = 1e6;
-
-  static const _d = Reward(stars: 5, shards: 3);
-  static const _dc = Reward(stars: 5, shards: 3, cards: 1);
-  static const _w = Reward(stars: 15, shards: 12);
+  static const _d = Reward(stars: 1, shards: 3);
+  static const _dc = Reward(stars: 1, shards: 3, cards: 1);
+  static const _w = Reward(stars: 3, shards: 12);
   static const _wc = Reward(
-    stars: 15,
+    stars: 3,
     shards: 12,
     cards: 1,
     cardRarity: Rarity.rare,
   );
   static const _we = Reward(
-    stars: 20,
+    stars: 4,
     shards: 15,
     cards: 1,
     cardRarity: Rarity.epic,
@@ -278,9 +262,9 @@ abstract final class MissionPool {
     MissionTemplate(
       'd_levels',
       MissionMetric.levelsBought,
-      75,
+      25,
       _dc,
-      text: 'Buy {n} loom levels',
+      text: 'Buy {n} levels',
     ),
     MissionTemplate(
       'd_nightmares',
@@ -292,9 +276,9 @@ abstract final class MissionPool {
     MissionTemplate(
       'd_helpers',
       MissionMetric.helpersHired,
-      2,
+      1,
       _dc,
-      text: 'Hire {n} helpers',
+      text: 'Hire a new helper',
     ),
     MissionTemplate(
       'd_lucid',
@@ -320,9 +304,9 @@ abstract final class MissionPool {
     MissionTemplate(
       'd_upgrades',
       MissionMetric.upgradesBought,
-      2,
+      5,
       _dc,
-      text: 'Buy {n} loom upgrades',
+      text: 'Upgrade buildings {n} times',
     ),
     MissionTemplate(
       'd_level50',
@@ -333,17 +317,17 @@ abstract final class MissionPool {
     ),
     MissionTemplate(
       'd_owned',
-      MissionMetric.loomsOwned,
-      5,
+      MissionMetric.buildsDone,
+      1,
       _dc,
-      text: 'Have {n} looms working in one night',
+      text: 'Finish a build',
     ),
     MissionTemplate(
       'd_night',
-      MissionMetric.nightEarned,
-      0,
+      MissionMetric.earned,
+      90,
       _d,
-      text: 'Earn {n} dreamlight in one night',
+      text: 'Earn {n} dreamlight',
     ),
   ];
 
@@ -454,23 +438,23 @@ abstract final class MissionPool {
     MissionTemplate(
       'w_levels',
       MissionMetric.levelsBought,
-      1000,
+      150,
       _wc,
-      text: 'Buy {n} loom levels',
+      text: 'Buy {n} levels',
     ),
     MissionTemplate(
       'w_nightmares',
       MissionMetric.nightmares,
-      25,
+      12,
       _w,
       text: 'Chase off {n} nightmares',
     ),
     MissionTemplate(
       'w_dawns',
-      MissionMetric.dawns,
-      2,
+      MissionMetric.buildsDone,
+      4,
       _we,
-      text: 'Greet {n} Dawns',
+      text: 'Finish {n} builds',
     ),
     MissionTemplate(
       'w_commissions',
@@ -482,7 +466,7 @@ abstract final class MissionPool {
     MissionTemplate(
       'w_lucid',
       MissionMetric.lucidCaught,
-      6,
+      4,
       _w,
       text: 'Catch {n} lucid moments',
     ),
@@ -510,7 +494,7 @@ abstract final class MissionPool {
     MissionTemplate(
       'w_helpers',
       MissionMetric.helpersHired,
-      10,
+      2,
       _wc,
       text: 'Hire {n} helpers',
     ),

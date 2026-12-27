@@ -11,6 +11,7 @@ import 'package:dreamloom/ui/screens/night_pass_sheet.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../helpers/fixtures.dart' show withTown;
 import '../helpers/app_harness.dart';
 
 /// Test build 1.2: fixes from the playtest of 9823f8c (PLAYTEST.md).
@@ -73,7 +74,7 @@ void main() {
     testWidgets('a toast when one becomes claimable; the Journal pulses', (
       tester,
     ) async {
-      final g = quietGame(dreamlight: 1e6);
+      final g = withTown(quietGame(dreamlight: 1e6));
       final h = AppHarness(
         save: g.copyWith(
           claimedAchievements: {
@@ -86,6 +87,8 @@ void main() {
       expect(ring('journal-pulse'), findsNothing);
       expect(key('achievement-toast'), findsNothing);
       await h.buildLoom(tester, 1);
+      h.c.finishBuild('loom_1');
+      await h.settle(tester, frames: 2);
       expect(Engine.claimableAchievements(h.game), isNotEmpty);
       expect(key('achievement-toast'), findsOneWidget);
       expect(find.textContaining('Sugar rush'), findsOneWidget);
@@ -103,7 +106,7 @@ void main() {
     });
 
     testWidgets('tapping the toast opens the Journal', (tester) async {
-      final g = quietGame(dreamlight: 1e6);
+      final g = withTown(quietGame(dreamlight: 1e6));
       final h = AppHarness(
         save: g.copyWith(
           claimedAchievements: {
@@ -113,6 +116,8 @@ void main() {
       );
       await h.pump(tester);
       await h.buildLoom(tester, 1);
+      h.c.finishBuild('loom_1');
+      await h.settle(tester, frames: 2);
       await tester.tap(key('achievement-toast'));
       await h.settle(tester);
       expect(key('journal-achievements'), findsOneWidget);
@@ -214,12 +219,15 @@ void main() {
       await h.pump(tester);
       await h.play(tester, const Duration(seconds: 1));
       await h.openTab(tester, 'Shop');
+      await h.scrollTo(tester, key('buy-gems_60'));
       expect(find.text('…'), findsWidgets);
       expect(key('store-unavailable'), findsNothing);
       await tester.pump(ShopTab.storeTimeout);
       await h.settle(tester, frames: 2);
-      expect(key('store-unavailable'), findsOneWidget);
       expect(find.text('…'), findsNothing);
+      await tester.drag(AppHarness.pageList.last, const Offset(0, 5000));
+      await h.settle(tester, frames: 2);
+      expect(key('store-unavailable'), findsOneWidget);
     });
 
     testWidgets('with prices there is no warning', (tester) async {

@@ -1,5 +1,6 @@
 import 'dart:io';
 
+import 'package:dreamloom/ui/build/build_sheet.dart';
 import 'package:dreamloom/config/goals.dart';
 import 'package:dreamloom/ui/home/town_map.dart';
 import 'package:dreamloom/app/game_controller.dart';
@@ -88,15 +89,27 @@ void main() {
   });
 
   testWidgets('the theater: build, curtain up, wait, collect', (tester) async {
-    final h = AppHarness(save: beginner(light: 5000, goal: 7), asIs: true);
+    final h = AppHarness(
+      save: beginner(
+        light: 5e5,
+        goal: Goals.chain.indexWhere((d) => d.id == 'theater'),
+      ).copyWith(growth: const GrowthState(town: 4)),
+      asIs: true,
+    );
     await h.pump(tester, width: 360, height: 800);
     await tester.tap(find.byKey(const Key('goal-card')));
     await h.settle(tester);
-    expect(find.byType(VenueSheet), findsOneWidget);
-    await tester.tap(find.byKey(const Key('venue-buy')));
+    // A plot: its card says what it is and has one button.
+    expect(find.byType(BuildSheet), findsOneWidget);
+    await h.tap(tester, 'build-venue_theater');
     await h.settle(tester);
+    // The sheet shows the work, and goes when it is done.
+    expect(find.byKey(const Key('job-panel')), findsOneWidget);
+    expect(h.game.growth.jobs.single.id, 'venue_theater');
+    await h.play(tester, const Duration(seconds: 6));
+    await h.settle(tester);
+    expect(find.byType(BuildSheet), findsNothing);
     expect(h.game.venues.venue('theater').level, 1);
-    expect(find.byType(VenueSheet), findsNothing);
     // One tap opens the curtain, and a crowd comes.
     await h.tapMap(tester, 'venue_theater');
     expect(h.game.venues.venue('theater').playing, isTrue);
@@ -115,27 +128,6 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
-  testWidgets('the first Dawn: the hand is on the gate, on nothing to buy', (
-    tester,
-  ) async {
-    final at = Goals.chain.indexWhere((d) => d.kind == GoalKind.dawn);
-    final base = beginner(light: 1e9);
-    final h = AppHarness(
-      save: base.copyWith(
-        totalEarned: 1e13,
-        venues: base.venues.copyWith(goal: at),
-      ),
-      asIs: true,
-    );
-    await h.pump(tester, width: 360, height: 800);
-    await h.settle(tester);
-    expect(GoalRules.current(h.game)!.done, isFalse);
-    expect(GoalRules.bestBuy(h.game, h.clock.now()), isNull);
-    expect(h.world.town.scene.handOn, 'gate');
-    expect(h.world.town.scene.byId('gate'), isNotNull);
-    expect(tester.takeException(), isNull);
-  });
-
   test('a mission promises the same when the buns are eaten', () {
     final g = beginner();
     final now = t0;
@@ -150,7 +142,8 @@ void main() {
   testWidgets('fountain, bakery, bandstand, clock tower: build and use', (
     tester,
   ) async {
-    final all = beginner(light: 1e16).copyWith(dawnCount: 20);
+    final all = beginner(light: 1e60)
+        .copyWith(growth: const GrowthState(town: 60, built: 9));
     for (final d in Venues.all.where((d) => d.kind != VenueKind.show)) {
       await tester.pumpWidget(const SizedBox());
       // The plots come one after another.
@@ -166,8 +159,16 @@ void main() {
       await h.pump(tester, width: 360, height: 800);
       h.world.openCard('venue_${d.id}');
       await h.settle(tester);
-      expect(find.byType(VenueSheet), findsOneWidget, reason: d.id);
-      await tester.tap(find.byKey(const Key('venue-buy')));
+      expect(find.byType(BuildSheet), findsOneWidget, reason: d.id);
+      await h.tap(tester, 'build-venue_${d.id}');
+      await h.settle(tester);
+      expect(GrowthRules.jobAt(h.game, 'venue_${d.id}'), isNotNull);
+      h.c.debugSetGame(
+        GrowthRules.tick(
+          h.game,
+          h.clock.now().add(const Duration(days: 2)),
+        ).copyWith(dreamlight: 0),
+      );
       await h.settle(tester);
       expect(h.game.venues.venue(d.id).level, 1, reason: d.id);
       if (d.kind.steady) {
@@ -400,10 +401,11 @@ void main() {
     tester,
   ) async {
     final q = playedFor(const Duration(minutes: 15));
-    final far = Goals.chain.indexWhere((d) => d.text == 'Build the last loom');
+    final far = Goals.chain.indexWhere((d) => d.text == 'Build a seventh loom');
     final h = AppHarness(
       save: q.copyWith(
         dreamlight: 0,
+        growth: const GrowthState(town: 30),
         venues: q.venues.copyWith(
           goal: far,
           dropMs: const [],

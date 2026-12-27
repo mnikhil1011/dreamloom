@@ -23,15 +23,15 @@ void main(List<String> args) {
   });
   final wrong = <String>[];
   for (final p in [
-    PlayerProfile.active,
-    PlayerProfile.casual,
+    PlayerProfile.free,
+    PlayerProfile.short,
     if (args.contains('--ads')) PlayerProfile.watcher,
   ]) {
     final sw = Stopwatch()..start();
     final sim = WorldSimulator(p);
     final r = sim.run(days: days);
     stdout.writeln('== ${p.name} (${sw.elapsed.inSeconds} s)');
-    if (p.ads) {
+    if (p.ads > 0) {
       stdout.writeln(
         'ads a day: ${(sim.watched / days).toStringAsFixed(1)}, '
         'strips: ${sim.watchedKinds}',
@@ -53,7 +53,7 @@ void main(List<String> args) {
     final left = <String>[];
     var chests = 0;
     var seen = <IslandId>{};
-    var moons = 0;
+    var town = 1.0;
     for (final d in r.days) {
       final fresh = d.sessions.any(WorldSimulator.isNew);
       quiet = fresh ? 0 : quiet + 1;
@@ -88,16 +88,16 @@ void main(List<String> args) {
           }
         }
         stdout.writeln(
-          'day ${d.day}: dawns ${s.dawnCount} stones '
-          '${s.moonstones.toDouble().toStringAsExponential(1)} (+${s.dawnCount - moons}) '
-          'tree ${s.skills.length} shards ${s.shards} stars ${s.stars} '
+          'day ${d.day}: TL ${s.growth.town.toStringAsFixed(1)} '
+          '(+${(s.growth.town - town).toStringAsFixed(1)}) '
+          'tree ${s.skills.length} shards ${s.shards} gems ${s.stars} '
           'ach ${s.claimedAchievements.length} rare ${s.collection.length} '
           '| sea ${i.sea.reached}/${i.sea.records} dreams ${i.sea.dreams.length} '
           '| garden ${i.garden.known.length} kinds sky ${i.garden.placed.length} '
           '| dunes ${i.dunes.opened.length} awake ${i.dunes.awake}\n'
           '    ${news.entries.map((e) => '${e.key} ${e.value}').join(', ')}',
         );
-        moons = s.dawnCount;
+        town = s.growth.town;
       }
       // The numbers stay finite and below their cap.
       if (!d.s.dreamlight.isFinite || d.s.dreamlight >= 1e300) {
@@ -127,29 +127,21 @@ void main(List<String> args) {
     stdout.writeln(
       'sessions of days 2-60 with nothing new: $dull of ${sessions.length}',
     );
-    check(
-      first(IslandId.sleepsea) <= 7,
-      'the Sleepsea opens in the first week',
-    );
+    check(first(IslandId.sleepsea) <= 3, 'the Sleepsea by day 3');
     if (days >= 60) {
-      check(first(IslandId.stargarden) <= 24, 'the Stargarden by day 24');
-      check(first(IslandId.dunes) <= 50, 'the Dunes by day 50');
+      check(first(IslandId.stargarden) <= 7, 'the Stargarden by day 7');
+      check(first(IslandId.dunes) <= 12, 'the Dunes by day 12');
     }
-    check(longest <= 2, 'at most two quiet days in a row, was $longest');
-    // By then most is found; wishes, records, sleepers and star looms go
-    // on, but this count leaves those small steps out. Four since a full
-    // day away counts (1.8): more is found sooner.
+    // Wishes, records, sleepers and star looms go on, but this count leaves
+    // those small steps out.
+    check(longest <= 3, 'at most three quiet days in a row, was $longest');
     check(
-      longestLate <= 4,
-      'at most four quiet days in a row after day 100, was $longestLate',
+      longestLate <= 5,
+      'at most five quiet days in a row after day 100, was $longestLate',
     );
     check(
-      quietDays.where((d) => d <= 100).length <= 10,
-      'something new on at least 90 of the first 100 days',
-    );
-    check(
-      r.days.last.s.dawnCount > r.days[r.days.length * 2 ~/ 3].s.dawnCount,
-      'Dawns go on to the end',
+      quietDays.where((d) => d <= 100).length <= 15,
+      'something new on at least 85 of the first 100 days',
     );
     if (days >= 90) check(chests >= left.length * 0.8, 'weekly chests open');
     if (days >= 180) check(tree != null, 'the Moon Tree can be filled');

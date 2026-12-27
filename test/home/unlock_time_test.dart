@@ -12,18 +12,15 @@ import '../helpers/app_harness.dart';
 void main() {
   String chip(GameState g) => nextUnlockText(g, Engine.nextUnlock(g)!);
 
-  GameState early() => GameState.initial(appStart.millisecondsSinceEpoch)
-      .copyWith(
-        unlocked: {'well', 'loom', 'post', 'upgrades'},
-        totalEarned: 29,
-        runEarned: 29,
-      );
+  GameState early() => GameState.initial(
+    appStart.millisecondsSinceEpoch,
+  ).copyWith(unlocked: {'well', 'loom', 'post', 'upgrades'}, totalEarned: 29);
 
   test('worked by hand: what is needed, not a time that never passes', () {
     final g = early();
     expect(Engine.stationRates(g, appStart).income, greaterThan(0));
     expect(Engine.stationRates(g, appStart, automatedOnly: true).income, 0);
-    expect(chip(g), startsWith('Loom helpers: need '));
+    expect(chip(g), 'Postmaster: Town Level 2');
   });
 
   test('keepers everywhere: still a goal, never a time (1.9)', () {
@@ -36,6 +33,6 @@ void main() {
       Engine.stationRates(kept, appStart, automatedOnly: true).income,
       greaterThan(0),
     );
-    expect(chip(kept), startsWith('Loom helpers: need '));
+    expect(chip(kept), 'Postmaster: Town Level 2');
   });
 }

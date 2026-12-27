@@ -11,6 +11,11 @@ import '../helpers/app_harness.dart';
 
 /// The daily rhythm of 1.5: chest strip, daily bonus, weekly chest, the
 /// Welcome back list and the stars that fly to the counter.
+/// The gems in the first [steps] steps of the weekly chest.
+int gems(int steps) => MissionPool.weeklyChest
+    .take(steps)
+    .fold(0, (sum, s) => sum + s.reward.stars);
+
 void main() {
   Finder key(String k) => find.byKey(Key(k));
 
@@ -79,7 +84,7 @@ void main() {
     final (stars, shards) = (h.game.stars, h.game.shards);
     await h.tap(tester, 'weekly-chest-open');
     await h.tap(tester, 'weekly-chest-open');
-    expect(h.game.stars, stars + 10);
+    expect(h.game.stars, stars + gems(2));
     expect(h.game.shards, shards + 10);
     expect(h.game.missions.chestSteps, 2);
     h.c.openWeeklyChest();
@@ -95,7 +100,7 @@ void main() {
       g = Engine.openWeeklyChest(g);
     }
     expect(g.missions.chestSteps, 5);
-    expect(g.stars, before.stars + 50);
+    expect(g.stars, before.stars + gems(5));
     expect(g.shards, before.shards + 25);
     expect(g.companions.essence, greaterThan(before.companions.essence));
     g = Engine.refreshMissions(g, now.add(const Duration(days: 7)));
@@ -134,7 +139,7 @@ void main() {
     h.c.debugSetGame(h.game.copyWith(stars: h.game.stars + 4));
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 300));
-    expect(find.text('+4 stars'), findsOneWidget);
+    expect(find.text('+4 gems'), findsOneWidget);
     await tester.pump(const Duration(seconds: 3));
     expect(key('star-gain'), findsNothing);
     // Spending them shows nothing.
@@ -146,6 +151,7 @@ void main() {
   test('Luma names the real price and length of the boost', () {
     final text = lessons['shop']!.lines.map((l) => l.text).join(' ');
     expect(text, contains('${Balance.boostStarCost}'));
-    expect(text, contains('${Balance.boostHours.toInt()} hours'));
+    expect(Balance.boostHours, 1);
+    expect(text, contains('an hour'));
   });
 }

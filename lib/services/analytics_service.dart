@@ -13,8 +13,10 @@ abstract final class Events {
   static const tutorialStep = 'tutorial_step';
   static const loomBuy = 'loom_buy';
   static const helperHire = 'helper_hire';
-  static const upgradeBuy = 'upgrade_buy';
-  static const dawn = 'dawn';
+  static const buildStart = 'build_start';
+  static const buildSkip = 'build_skip';
+  static const townLevel = 'town_level';
+  static const townMove = 'town_move';
   static const adOfferShown = 'ad_offer_shown';
   static const adRewardEarned = 'ad_reward_earned';
   static const adFailed = 'ad_failed';

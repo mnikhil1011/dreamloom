@@ -1,5 +1,6 @@
 import 'dart:io';
 
+import 'package:dreamloom/game/model/game_state.dart';
 import 'package:dreamloom/config/stations.dart';
 import 'package:dreamloom/ui/guide/how_things_work.dart';
 import 'package:dreamloom/ui/home/resources.dart';
@@ -46,7 +47,10 @@ void main() {
   });
 
   testWidgets('how things work: only what the player has met', (tester) async {
-    final h = AppHarness(save: quietGame());
+    final h = AppHarness(
+      save: quietGame().copyWith(growth: const GrowthState(town: 2)),
+      asIs: true,
+    );
     await h.pump(tester);
     await openGuide(tester, h);
     await h.settle(tester, frames: 20);
@@ -129,7 +133,7 @@ void main() {
         'well_keeper': 'keepers',
         'postmaster': 'keepers',
         'library': 'research',
-        'gate': 'dawn',
+        'gate': 'town_level',
       };
       for (final u in Unlocks.schedule) {
         expect(

@@ -46,7 +46,10 @@ void main() {
   });
 
   group('buying', () {
-    final open = freshGame().copyWith(dawnCount: 1, shards: 10000);
+    final open = freshGame().copyWith(
+      growth: GrowthState(town: MoonTree.unlockLevel.toDouble()),
+      shards: 10000,
+    );
 
     test('buys a root node and spends shards', () {
       final s = Engine.buySkill(open, 'inc_warm');
@@ -56,8 +59,8 @@ void main() {
     });
 
     test('refusals return the same state', () {
-      // Tree closed before the first Dawn.
-      final closed = open.copyWith(dawnCount: 0);
+      // Tree closed in a small town.
+      final closed = open.copyWith(growth: const GrowthState(town: 2));
       expect(SkillRules.treeOpen(closed), isFalse);
       expect(identical(Engine.buySkill(closed, 'inc_warm'), closed), isTrue);
       // Prerequisite missing.
@@ -130,10 +133,13 @@ void main() {
       );
     });
 
-    test('Moonstone polish: 12% per moonstone', () {
+    test('Moonstone polish: 6% per moonstone', () {
       final s = _with({'inc_polish'}).copyWith(moonstones: 10);
-      expect(Economy.moonstoneBonus(s), closeTo(0.12, 1e-12));
-      expect(Economy.globalMultiplier(s, boosted: false), closeTo(2.2, 1e-9));
+      expect(Economy.moonstoneBonus(s), closeTo(0.06, 1e-12));
+      expect(
+        Economy.globalMultiplier(s, boosted: false),
+        closeTo(1.6 * grown, 1e-9),
+      );
     });
 
     test('Nimble fingers doubles hand-spun payouts only', () {
@@ -168,30 +174,6 @@ void main() {
     test('Early hands halves helper costs', () {
       final s = _with({'auto_hands'});
       expect(Economy.helperCostFor(s, 3), Balance.looms[3].helperCost / 2);
-    });
-
-    test('Head start and Morning crew set up the next night', () {
-      final ready = freshGame().copyWith(
-        totalEarned: Balance.moonstoneDivisor * 400,
-        skills: {'auto_head', 'auto_crew'},
-      );
-      final after = Engine.dawn(ready, t0);
-      expect(after.looms.take(3).map((l) => l.level), [10, 10, 10]);
-      expect(after.looms[3].level, 0);
-      expect(after.looms.take(3).every((l) => l.hasHelper), isTrue);
-      expect(after.looms.skip(3).any((l) => l.hasHelper), isFalse);
-      final crewOnly = Engine.dawn(ready.copyWith(skills: {'auto_crew'}), t0);
-      expect(crewOnly.looms[0].hasHelper, isTrue);
-      expect(crewOnly.looms[1].hasHelper, isFalse); // loom 1 not owned
-    });
-
-    test('Morning light starts the night boosted', () {
-      final ready = freshGame().copyWith(
-        totalEarned: Balance.moonstoneDivisor * 400,
-        skills: {'dawn_light'},
-      );
-      final after = Engine.dawn(ready, t0);
-      expect(Engine.boostRemaining(after, t0), const Duration(minutes: 20));
     });
 
     test('Tidy workshop buys the cheapest level every 10 s', () {
@@ -265,22 +247,6 @@ void main() {
       expect(Perks.value(_with({'help_sense'}), PerkEffect.cardDropAdd), 1);
     });
 
-    test('Dawn perks', () {
-      final ready = freshGame().copyWith(
-        totalEarned: Balance.moonstoneDivisor * 100,
-      );
-      expect(Economy.dawnGain(ready), 10);
-      final chorus = ready.copyWith(skills: {'dawn_chorus'});
-      expect(Economy.dawnGain(chorus), 12); // sqrt(150) = 12.2
-      final later = t0.add(const Duration(minutes: 60));
-      final plain = Engine.shardsForDawn(ready, later);
-      final song = Engine.shardsForDawn(
-        ready.copyWith(skills: {'dawn_song'}),
-        later,
-      );
-      expect(song, (plain / 1.0 * 1.5).floor());
-    });
-
     test('Collector\'s eye shortens the wait for rare dreams', () {
       final s = _with({'help_eye'});
       expect(
@@ -297,7 +263,7 @@ void main() {
         Economy.globalMultiplier(s, boosted: false),
         closeTo(Economy.globalMultiplier(base, boosted: false) * 1.25, 1e-9),
       );
-      expect(Perks.active(s), [cosy.bonus]);
+      expect(Perks.active(s), contains(cosy.bonus));
       // One short of the set: nothing.
       final almost = base.copyWith(
         collection: {for (final d in cosy.dreams.skip(1)) d.id},
@@ -307,16 +273,21 @@ void main() {
 
     test('perk values are cached but follow state changes', () {
       final a = _with({'inc_warm'});
-      expect(Perks.value(a, PerkEffect.incomeMult), 1.25);
+      expect(
+        Perks.value(a, PerkEffect.incomeMult),
+        closeTo(1.25 * grown, 1e-9),
+      );
       final b = a.copyWith(skills: {...a.skills, 'inc_golden'});
-      expect(Perks.value(b, PerkEffect.incomeMult), 2.5);
-      expect(Perks.value(a, PerkEffect.incomeMult), 1.25);
+      expect(Perks.value(b, PerkEffect.incomeMult), closeTo(2.5 * grown, 1e-9));
+      expect(
+        Perks.value(a, PerkEffect.incomeMult),
+        closeTo(1.25 * grown, 1e-9),
+      );
       expect(Perks.isMultiplier(PerkEffect.jarCapAdd), isFalse);
       expect(Perks.value(base, PerkEffect.jarCapAdd), 0);
       expect(Perks.autoBuySeconds(base), isNull);
-      expect(Perks.startLevels(base), (looms: 0, level: 0));
       // Unknown node ids in a save are ignored.
-      expect(Perks.active(_with({'ghost_node'})), isEmpty);
+      expect(Perks.active(_with({'ghost_node'})), hasLength(1));
     });
   });
 }

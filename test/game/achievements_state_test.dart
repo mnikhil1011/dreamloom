@@ -18,7 +18,7 @@ void main() {
     test('claiming grants stars once', () {
       var s = freshGame();
       s = Engine.claimAchievement(s, 'own_flying');
-      expect(s.stars, 5);
+      expect(s.stars, Balance.achievements.first.stars);
       expect(identical(Engine.claimAchievement(s, 'own_flying'), s), isTrue);
       expect(Engine.claimableAchievements(s), isEmpty);
     });
@@ -31,7 +31,7 @@ void main() {
 
     test('every kind measures the right thing', () {
       final s = gameWithLooms(level: 120, helpers: true).copyWith(
-        dawnCount: 5,
+        growth: const GrowthState(town: 6),
         totalEarned: 2e12,
         stats: const Stats(
           taps: 150,
@@ -97,17 +97,14 @@ void main() {
 
   group('GameState JSON', () {
     GameState busy() {
-      var s = gameWithLooms(level: 42, helpers: true, upgrades: 2);
+      var s = gameWithLooms(level: 42, helpers: true);
       s = s.withLoom(3, s.looms[3].copyWith(progress: 1.25, running: true));
       return s.copyWith(
         dreamlight: 123456.789,
         totalEarned: 9.87e20,
-        runEarned: 4.2e9,
         moonstones: 33,
         stars: 410,
         dawnCount: 4,
-        globalUpgrades: 1,
-        offlineCapLevel: 3,
         boostEndMs: ms(t0) + 9999,
         lastSeenMs: ms(t0),
         chestLastDay: localDayIndex(t0),

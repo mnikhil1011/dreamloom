@@ -16,19 +16,20 @@ void main() {
   final sweet = Balance.looms[1];
 
   group('levelCost: cost(n) = b * g^n', () {
-    test('first level costs the base cost', () {
+    test('the first level is the price of the building', () {
       for (final def in Balance.looms) {
-        expect(Economy.levelCost(def, 0), def.baseCost);
+        expect(Economy.levelCost(def, 0), def.buildCost);
+        expect(Economy.levelCost(def, 1), def.baseCost);
       }
     });
 
     test('matches the formula for many levels', () {
       for (final def in Balance.looms) {
-        for (final n in [1, 5, 24, 25, 99, 250]) {
+        for (final n in [1, 5, 23, 25, 80, 98]) {
           expect(
             Economy.levelCost(def, n),
             closeTo(
-              def.baseCost * math.pow(def.growth, n),
+              def.baseCost * math.pow(def.growth, n - 1),
               1e-6 * Economy.levelCost(def, n),
             ),
           );
@@ -51,8 +52,8 @@ void main() {
   group('bulkCost: b g^n (g^k - 1)/(g - 1)', () {
     test('equals the sum of single level costs', () {
       for (final def in Balance.looms) {
-        for (final n in [0, 3, 40]) {
-          for (final k in [1, 10, 100]) {
+        for (final n in [1, 26, 110]) {
+          for (final k in [1, 3, 8]) {
             var sum = 0.0;
             for (var i = 0; i < k; i++) {
               sum += Economy.levelCost(def, n + i);
@@ -83,8 +84,8 @@ void main() {
     });
 
     test('exact cash buys exactly that many', () {
-      final cash = Economy.bulkCost(sweet, 10, 37);
-      expect(Economy.maxAffordable(sweet, 10, cash), 37);
+      final cash = Economy.bulkCost(sweet, 51, 37);
+      expect(Economy.maxAffordable(sweet, 51, cash), 37);
     });
 
     test('zero, negative and NaN cash buy nothing', () {
@@ -95,8 +96,10 @@ void main() {
     });
 
     test('infinite cash is treated as the cap and terminates', () {
-      final k = Economy.maxAffordable(flying, 0, double.infinity);
-      expect(k, greaterThan(1000));
+      // Up to the next look, which a builder makes.
+      expect(Economy.maxAffordable(flying, 0, double.infinity), 1);
+      expect(Economy.maxAffordable(flying, 101, double.infinity), 98);
+      expect(Economy.maxAffordable(flying, 300, double.infinity), 0);
     });
   });
 
@@ -107,34 +110,23 @@ void main() {
       expect(e.multiplier, 1);
     });
 
-    test('cycle halves exactly at 10, 25, 50, 100 ...', () {
-      // Ocean dreams: 6 s -> 3 -> 1.5 -> 0.75 -> 0.375 -> 0.25 (floor)
-      // -> x2.
-      final ocean = Balance.looms[2];
-      expect(Economy.milestoneEffect(ocean, 10).cycle, 3);
-      expect(Economy.milestoneEffect(ocean, 24).cycle, 3);
-      expect(Economy.milestoneEffect(ocean, 25).cycle, 1.5);
-      expect(Economy.milestoneEffect(ocean, 50).cycle, 0.75);
-      expect(Economy.milestoneEffect(ocean, 100).cycle, 0.375);
-      expect(Economy.milestoneEffect(ocean, 200).cycle, 0.25);
-      expect(Economy.milestoneEffect(ocean, 200).multiplier, 1);
-      expect(Economy.milestoneEffect(ocean, 299).multiplier, 1);
-      expect(Economy.milestoneEffect(ocean, 300).multiplier, 2);
-      expect(Economy.milestoneEffect(ocean, 400).multiplier, 4);
-    });
-
-    test('after the 0.25 s floor, milestones double output', () {
-      // Flying dreams: 1 s -> 0.5 -> 0.25, then x2 x2 x2 x2 x2.
-      expect(Economy.milestoneEffect(flying, 10).cycle, 0.5);
-      expect(Economy.milestoneEffect(flying, 25).cycle, 0.25);
-      expect(Economy.milestoneEffect(flying, 25).multiplier, 1);
-      expect(Economy.milestoneEffect(flying, 50).multiplier, 2);
-      expect(Economy.milestoneEffect(flying, 100).multiplier, 4);
-      expect(Economy.milestoneEffect(flying, 200).multiplier, 8);
-      expect(Economy.milestoneEffect(flying, 300).multiplier, 16);
-      expect(Economy.milestoneEffect(flying, 400).multiplier, 32);
-      expect(Economy.milestoneEffect(flying, 10000).multiplier, 32);
-      expect(Economy.milestoneEffect(flying, 10000).cycle, 0.25);
+    test('each milestone halves the cycle, at the floor it doubles output', () {
+      for (final def in Balance.looms) {
+        var before = def.cycleSeconds;
+        var times = 1.0;
+        for (final m in Balance.milestoneLevels) {
+          expect(Economy.milestoneEffect(def, m - 1).cycle, before);
+          final e = Economy.milestoneEffect(def, m);
+          final was = times / before;
+          expect(e.multiplier / e.cycle, greaterThan(was * 1.05));
+          expect(e.multiplier / e.cycle, lessThanOrEqualTo(was * 2 + 1e-9));
+          expect(e.cycle, greaterThanOrEqualTo(Balance.minCycleSeconds));
+          before = e.cycle;
+          times = e.multiplier;
+        }
+        expect(before, Balance.minCycleSeconds);
+        expect(Economy.milestoneEffect(def, 10000).multiplier, times);
+      }
     });
 
     test('the loom milestones include every new look (Tiers)', () {
@@ -157,18 +149,21 @@ void main() {
     test('next and previous milestone', () {
       expect(Economy.nextMilestone(0), 10);
       expect(Economy.nextMilestone(10), 25);
-      expect(Economy.nextMilestone(399), 400);
-      expect(Economy.nextMilestone(400), isNull);
+      expect(Economy.nextMilestone(299), 300);
+      expect(Economy.nextMilestone(300), isNull);
       expect(Economy.previousMilestone(0), 0);
       expect(Economy.previousMilestone(30), 25);
-      expect(Economy.previousMilestone(450), 400);
+      expect(Economy.previousMilestone(450), 300);
     });
   });
 
   group('income per second', () {
     test('rate = o * L / t for a plain loom', () {
       final s = gameWithOneLoom(1, level: 9);
-      expect(Economy.loomRate(s, 1, boosted: false), closeTo(50 * 9 / 3, 1e-9));
+      expect(
+        Economy.loomRate(s, 1, boosted: false),
+        closeTo(9 * 9 / 3 * grown, 1e-9),
+      );
     });
 
     test('locked looms earn nothing', () {
@@ -178,27 +173,24 @@ void main() {
     });
 
     test('every multiplier combines', () {
-      // level 100 flying: cycle 0.25, milestones x4; 2 upgrades x9;
-      // 5 moonstones; boost x2; golden x2; 1 global upgrade x3;
+      // level 100 flying: cycle 0.25, milestones 10-100;
+      // 5 moonstones; boost x2; golden x2;
       // 3 friends rewarded x1.25.
       final base = gameWithOneLoom(0, level: 100);
       final s = base
-          .withLoom(0, base.looms[0].copyWith(upgrades: 2))
+          .withLoom(0, base.looms[0].copyWith())
           .copyWith(
             moonstones: 5,
             goldenLoom: true,
-            globalUpgrades: 1,
             invite: const InviteState(friendsRewarded: 3),
           );
       final expected =
-          1 *
           100 *
-          4 *
-          9 *
+          Economy.milestoneEffect(Balance.looms[0], 100).multiplier *
+          grown *
           (1 + Balance.moonstoneBonus * 5) *
           2 *
           2 *
-          3 *
           1.25 /
           0.25;
       expect(Economy.loomRate(s, 0, boosted: true), closeTo(expected, 1e-6));
@@ -234,31 +226,7 @@ void main() {
     });
   });
 
-  group('moonstones', () {
-    test('S_total = floor(sqrt(E / divisor))', () {
-      final d = Balance.moonstoneDivisor;
-      expect(Economy.totalMoonstonesFor(0), 0);
-      expect(Economy.totalMoonstonesFor(-5), 0);
-      expect(Economy.totalMoonstonesFor(d * 99.99), 9);
-      expect(Economy.totalMoonstonesFor(d * 100), 10);
-      expect(Economy.totalMoonstonesFor(d * 1e6), 1000);
-    });
-
-    test('dawn gain subtracts moonstones already owned', () {
-      final s = freshGame().copyWith(
-        totalEarned: Balance.moonstoneDivisor * 400,
-        moonstones: 12,
-      );
-      expect(Economy.dawnGain(s), 8);
-      expect(Economy.canDawn(s), isFalse);
-      expect(Economy.canDawn(s.copyWith(moonstones: 10)), isTrue);
-    });
-
-    test('gain is never negative', () {
-      final s = freshGame().copyWith(moonstones: 50);
-      expect(Economy.dawnGain(s), 0);
-    });
-  });
+  group('moonstones', () {});
 
   test('8 hours away for everyone, always clearly less than playing', () {
     final s = freshGame();
@@ -266,7 +234,6 @@ void main() {
     expect(Economy.offlineShare(s), closeTo(Balance.offlineShare, 1e-9));
     // Everything that helps, as high as it goes and beyond.
     final all = s.copyWith(
-      offlineCapLevel: 4,
       dawnCount: 5000,
       skills: {for (final n in MoonTree.nodes) n.id},
       venues: s.venues.withVenue(

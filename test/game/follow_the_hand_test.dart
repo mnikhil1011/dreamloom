@@ -8,6 +8,26 @@ import 'package:dreamloom/game/engine/engine.dart';
 import 'package:dreamloom/game/model/game_state.dart';
 import 'package:flutter_test/flutter_test.dart';
 
+/// The one Upgrade button of a building's card.
+GameState _button(GameState s, StationId id, DateTime now, {int loom = 0}) {
+  final step = StepUps.next(s, id, now, loom: loom);
+  if (step == null || step.cost > s.dreamlight) return s;
+  return switch (step.kind) {
+    StepKind.level when id == StationId.looms => Engine.buyLevels(
+      s,
+      loom,
+      BuyMode.x1,
+      now,
+    ),
+    StepKind.level => Engine.buyStationLevel(s, id, now),
+    StepKind.train => Engine.trainKeeper(s, id, now),
+    StepKind.carrier => StationRules.buyCarrier(s, now),
+    StepKind.slippers => StationRules.buySpeed(s, now),
+    StepKind.polisher => StationRules.buyMachine(s, Machine.polisher, now),
+    StepKind.bottler => StationRules.buyMachine(s, Machine.bottler, now),
+  };
+}
+
 /// Someone who thinks of nothing: does the mission when they can, buys what
 /// the hand points at, taps what is ready, and otherwise waits (1.8: "zero
 /// brain"). Returns when each mission was done, in seconds.
@@ -35,6 +55,8 @@ List<(int, String)> followTheHand({int minutes = 30}) {
       }
       continue;
     }
+    // A nightmare sits on the town until it is chased off.
+    if (s.nightmareVisible) s = Engine.tapNightmare(s, now).state;
     for (final d in Venues.all) {
       s = VenueRules.collect(s, d, now);
       s = VenueRules.start(s, d, 0, now);
@@ -58,43 +80,36 @@ List<(int, String)> followTheHand({int minutes = 30}) {
     }
     final price = GoalRules.cost(s);
     if (price != null && s.dreamlight >= price) {
-      // A building's card has one button: what it buys is what they get.
-      GameState button(StationId id, {int loom = 0}) {
-        final step = StepUps.next(s, id, now, loom: loom)!;
-        return step.cost > s.dreamlight
-            ? s
-            : step.next.copyWith(dreamlight: s.dreamlight - step.cost);
+      final b = GoalRules.building(s, d);
+      if (b != null) {
+        s = GrowthRules.build(s, b, now);
+        continue;
       }
-
       s = switch (d.kind) {
-        GoalKind.loom when s.looms[d.index].owned => button(
-          StationId.looms,
-          loom: d.index,
-        ),
-        GoalKind.loom => Engine.buyLevels(s, d.index, BuyMode.x1, now),
+        GoalKind.loom => _button(s, StationId.looms, now, loom: d.index),
         GoalKind.helper => Engine.hireHelper(s, d.index, now),
         GoalKind.keeper => Engine.hireKeeper(s, d.station!, now),
-        GoalKind.station => button(d.station!),
+        GoalKind.station => _button(s, d.station!, now),
         GoalKind.machine => Engine.buyMachine(
           s,
           StationRules.nextMachine(s)!,
           now,
         ),
-        GoalKind.venue => VenueRules.build(s, Venues.byId[d.id]!),
         _ => s,
       };
       continue;
     }
     final hand = GoalRules.bestBuy(s, now);
     if (hand == null) continue;
+    // Never at a place where the builders are.
+    expect(GrowthRules.jobAt(s, hand), isNull, reason: '$hand at $t');
+    final before = s.dreamlight;
     final loom = hand.startsWith('loom_') ? int.parse(hand.substring(5)) : 0;
     final id = hand.startsWith('loom_')
         ? StationId.looms
         : StationId.values.byName(hand);
-    final step = StepUps.next(s, id, now, loom: loom);
-    if (step != null && step.cost <= s.dreamlight) {
-      s = step.next.copyWith(dreamlight: s.dreamlight - step.cost);
-    }
+    s = _button(s, id, now, loom: loom);
+    expect(s.dreamlight, lessThan(before), reason: 'the hand works: $hand');
   }
   return done;
 }
@@ -102,28 +117,32 @@ List<(int, String)> followTheHand({int minutes = 30}) {
 void main() {
   test('following the mission and the hand is enough for a good start', () {
     final done = followTheHand(minutes: 11);
-    // All of chapter four's first half, and hardly a wait.
-    expect(done.length, greaterThanOrEqualTo(28));
+    // The theater stands, and hardly a wait.
+    expect(done.length, greaterThanOrEqualTo(21));
     for (var i = 1; i < done.length; i++) {
       final (t, what) = done[i];
-      expect(t - done[i - 1].$1, lessThanOrEqualTo(150), reason: what);
+      expect(t - done[i - 1].$1, lessThanOrEqualTo(200), reason: what);
     }
   });
 
-  test('and it never leaves you waiting long, up to the clock tower', () {
+  test('and it goes on through the first evening', () {
+    // One tap every three seconds and no boosts: the slowest way to play.
     final done = followTheHand(minutes: 62);
-    var tower = false;
+    var bakery = false;
     for (var i = 1; i < done.length; i++) {
       final (t, what) = done[i];
-      // Under four minutes up to the clock tower, then never over six.
       expect(
         t - done[i - 1].$1,
-        lessThanOrEqualTo(tower ? 360 : 230),
+        lessThanOrEqualTo(bakery ? 900 : 540),
         reason: what,
       );
-      if (what == 'Raise the Clock Tower') tower = true;
+      if (what == 'Build the Pillow Bakery') bakery = true;
     }
-    expect([for (final d in done) d.$2], contains('Hire the Warden'));
+    final names = [for (final d in done) d.$2];
+    expect(
+      names,
+      containsAll(['Build a fifth loom', 'Build the Lantern Workshop']),
+    );
   });
 
   test('the hand rests when the mission is seconds away', () {

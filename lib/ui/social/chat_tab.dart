@@ -7,6 +7,7 @@ import 'package:material_ui/material_ui.dart';
 import '../../app/game_controller.dart';
 import '../../app/social_controller.dart';
 import '../../app/theme.dart';
+import '../../config/balance.dart';
 import '../../config/social.dart';
 import '../../services/chat_data.dart';
 import '../../services/social_service.dart';
@@ -168,8 +169,10 @@ class _ChatTabState extends ConsumerState<ChatTab> {
                   _room == ChatRoom.clan
                       ? 'Join a clan to talk with it.'
                       : shut == 'new'
-                      ? 'This room opens a day after your start, with your '
-                            'first Dawn.'
+                      ? tr(
+                          'This room opens a day after your start, at Town Level {0}.',
+                          [Balance.inviteTownLevel],
+                        )
                       : 'This room is for dreamers of 16 and over.',
                   key: const Key('room-shut'),
                 )

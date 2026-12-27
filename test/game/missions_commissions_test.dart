@@ -1,5 +1,5 @@
-import 'dart:math' as math;
-
+import 'package:dreamloom/config/balance.dart';
+import 'package:dreamloom/config/roster.dart';
 import 'package:dreamloom/config/content.dart';
 import 'package:dreamloom/config/towns.dart';
 import 'package:dreamloom/core/clock.dart';
@@ -44,10 +44,8 @@ void main() {
 
     test('a new mission is never already done (or free) when it is set', () {
       // Mid-night at midnight: big looms, every loom owned, a big night.
-      final strong = gameWithLooms(level: 300).copyWith(
-        runEarned: 1e15,
-        stats: base.stats.copyWith(bestRunEarned: 1e15),
-      );
+      final strong = gameWithLooms(level: 300)
+          .copyWith(stats: base.stats.copyWith());
       for (var d = 0; d < 120; d++) {
         final day = DateTime(2027, 3, 1 + d, 0, 0, 1);
         final s = Engine.refreshMissions(strong, day);
@@ -61,7 +59,7 @@ void main() {
     });
 
     test('a value mission already reached asks for the next step', () {
-      final strong = gameWithLooms(level: 120).copyWith(runEarned: 3e9);
+      final strong = gameWithLooms(level: 120).copyWith();
       // Everyone gets the same templates on a day; only targets differ.
       for (var d = 0; d < 60; d++) {
         final day = DateTime(2027, 3, 1 + d, 0, 0, 1);
@@ -72,16 +70,11 @@ void main() {
         expect(ids(a.weekly), ids(b.weekly));
         for (final m in [...a.daily, ...a.weekly]) {
           switch (m.templateId) {
-            case 'd_level50' || 'w_level200':
-              expect(m.target, 200, reason: m.templateId); // next milestone
-            case 'd_night':
-              expect(m.target, 5e9);
+            case 'd_level50':
+              expect(m.target, 125, reason: m.templateId); // next milestone
           }
         }
       }
-      // Every loom owned: "own 5 looms" can't go higher, so it is swapped.
-      final t = MissionRules.template('d_owned')!;
-      expect(t.target, lessThan(8));
     });
 
     test('a new day replaces the dailies but keeps the week', () {
@@ -172,7 +165,7 @@ void main() {
         ],
       );
       final c = Engine.claimMission(s, weekly: false, index: 0);
-      expect(c.stars, 5);
+      expect(c.stars, 1);
       expect(c.shards, 3);
       expect(c.stats.missionsDone, 1);
       expect(c.cards.values.fold<int>(0, (a, x) => a + x.level + x.copies), 1);
@@ -190,7 +183,7 @@ void main() {
         isTrue,
       );
       final w = Engine.claimMission(c, weekly: true, index: 0);
-      expect(w.stars, 25);
+      expect(w.stars, 5);
       expect(w.stats.missionsDone, 1); // weeklies don't count as dailies
       expect(w.cards.values.any((x) => x.rarity == Rarity.epic.index), isTrue);
     });
@@ -207,59 +200,13 @@ void main() {
       );
     });
 
-    test('night-earned targets follow the best night, rounded', () {
-      final t = MissionRules.template('d_night')!;
-      expect(MissionRules.targetFor(base, t), MissionPool.nightEarnedMin);
-      final big = base.copyWith(
-        stats: base.stats.copyWith(bestRunEarned: 7.3e12),
-      );
-      expect(MissionRules.targetFor(big, t), 2e12); // 3.65e12 -> 2e12
-      final huge = base.copyWith(
-        stats: base.stats.copyWith(bestRunEarned: 1e300),
-      );
-      expect(MissionRules.targetFor(huge, t).isFinite, isTrue);
-      expect(
-        MissionRules.describe(
-          const Mission(templateId: 'd_night', target: 2e12),
-        ),
-        contains('dreamlight'),
-      );
-      expect(
-        MissionRules.describe(
-          const Mission(templateId: 'd_levels', target: 75),
-        ),
-        'Buy 75 loom levels',
-      );
-      expect(
-        MissionRules.describe(const Mission(templateId: 'gone', target: 1)),
-        '',
-      );
-    });
-
-    test('night-earned targets stay right above 1e19 (no int overflow)', () {
-      final t = MissionRules.template('d_night')!;
-      for (var e = 7; e <= 300; e++) {
-        for (final m in [1.0, 3.0, 7.0]) {
-          final best = m * math.pow(10.0, e);
-          final s = base.copyWith(
-            stats: base.stats.copyWith(bestRunEarned: best),
-          );
-          final want = best * MissionPool.nightEarnedShare;
-          final got = MissionRules.targetFor(s, t);
-          expect(got, greaterThan(want / 5.01), reason: '$best');
-          expect(got, lessThanOrEqualTo(want * 1.0001), reason: '$best');
-        }
-      }
-    });
-
     test('every metric reads the game', () {
       for (final m in MissionMetric.values) {
         expect(MissionRules.metric(base, m), greaterThanOrEqualTo(0));
       }
       expect(MissionRules.metric(base, MissionMetric.anyLoomLevel), 10);
-      expect(MissionRules.metric(base, MissionMetric.loomsOwned), 8);
       expect(MissionRules.isCounter(MissionMetric.taps), isTrue);
-      expect(MissionRules.isCounter(MissionMetric.nightEarned), isFalse);
+      expect(MissionRules.isCounter(MissionMetric.anyLoomLevel), isFalse);
     });
 
     test('ticks keep missions fresh and moving', () {
@@ -378,8 +325,8 @@ void main() {
         Commissions.stars,
       );
       expect(CommissionRules.generate(base, 4)!.reward.stars, 0);
-      // Shards grow with Dawns, up to the cap.
-      final vet = base.copyWith(dawnCount: 10000);
+      // Shards grow with the town, up to the cap.
+      final vet = base.copyWith(growth: const GrowthState(town: 60));
       expect(
         CommissionRules.generate(vet, 1)!.reward.shards,
         Commissions.shardsMax,
@@ -426,7 +373,10 @@ void main() {
       // Dreams flow steadily: 0.1 s of this loom's share of the delivery.
       final t = Engine.tick(s, 0.1, now, const FixedRandomSource(0.5));
       final rate = Economy.loomRate(s, loom, boosted: false);
-      expect(t.commissions.single.progress, closeTo(rate * 0.1, rate * 1e-9));
+      expect(
+        t.commissions.single.progress,
+        closeTo(rate * 0.1 * home, rate * 1e-9),
+      );
       expect(t.commissions.single.progress, greaterThan(0));
       // Production elsewhere doesn't count.
       final other = CommissionRules.addProduced(
@@ -478,11 +428,27 @@ void main() {
       expect(c.reward.shards, (Commissions.shardsBase * 1.5).round());
       expect(c.reward.stars, (Commissions.stars * 1.5).round());
     });
+  });
 
-    test('Dawn drops commissions from other towns', () {
-      final s = offered().copyWith(totalEarned: 1e30);
-      final d = Engine.dawn(s, now);
-      expect(d.commissions.length, lessThanOrEqualTo(1));
-    });
+  test('"finish builds" is only asked when enough is left to build', () {
+    var g = withTown(freshGame()).copyWith(growth: const GrowthState(town: 60));
+    for (final b in Roster.all) {
+      g = GrowthRules.raise(g, b.id);
+    }
+    // Everything stands and wears its last look: never a mission nobody
+    // can finish.
+    g = g.copyWith(
+      looms: [for (final l in g.looms) l.copyWith(level: Balance.maxLevel)],
+      stations: {
+        for (final e in g.stations.entries) e.key: e.value.copyWith(level: 30),
+      },
+    );
+    for (var week = 0; week < 40; week++) {
+      final now = t0.add(Duration(days: 7 * week));
+      final m = Engine.refreshMissions(g, now).missions;
+      expect([
+        for (final w in m.weekly) w.templateId,
+      ], isNot(contains('w_dawns')));
+    }
   });
 }

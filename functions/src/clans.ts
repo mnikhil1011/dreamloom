@@ -2,6 +2,7 @@ import { checkName, isClean, type NameProblem } from './filter';
 import type { Random } from './invites';
 import { weekOf } from './league';
 import {
+  SETTLED_LEVEL,
   DAY_MS, isUid, moreWords, put, readInbox, readSocial, toCard, writeInbox, writeSocial, type Card, type Refused,
 } from './social';
 import type { Doc, Store, Tx } from './store';
@@ -179,7 +180,7 @@ export class Clans {
       if (!name.ok) return name;
       const me = await tx.get('profiles', uid);
       if (await readClanOf(tx, uid)) return { ok: false, reason: 'in-clan' };
-      if (num(me?.dawns) < 1) return { ok: false, reason: 'dawn' };
+      if (num(me?.dawns) < SETTLED_LEVEL) return { ok: false, reason: 'dawn' };
       const look = settings(data, words);
       if (!look) return { ok: false, reason: 'about' };
       const list = await readList(tx);
@@ -492,7 +493,7 @@ function settings(data: Doc, words: string[]): Pick<ClanDoc, 'about' | 'emblem' 
     about,
     emblem: { shape: pick(e.shape), color: pick(e.color), back: pick(e.back) },
     kind: data.kind === 'ask' || data.kind === 'closed' ? data.kind : 'open',
-    minDawns: Math.max(0, Math.min(50, Math.floor(num(data.minDawns)))),
+    minDawns: Math.max(0, Math.min(60, Math.floor(num(data.minDawns)))),
     lang: typeof data.lang === 'string' && /^[a-z]{2}$/.test(data.lang) ? data.lang : 'en',
   };
 }

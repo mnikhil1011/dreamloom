@@ -315,7 +315,7 @@ String missionPicture(MissionMetric? m) => switch (m) {
   MissionMetric.commissionsDone => 'market/request_board',
   MissionMetric.chestsClaimed => 'menu_chest',
   MissionMetric.upgradesBought => 'menu_boost',
-  MissionMetric.dawns => 'menu_dawn',
+  MissionMetric.buildsDone => 'showpieces/prop_scaffold',
   MissionMetric.rareDrops => 'menu_rare',
   MissionMetric.cardLevelUps => 'menu_cards',
   MissionMetric.skillNodes => 'menu_tree',
@@ -329,8 +329,7 @@ String missionPicture(MissionMetric? m) => switch (m) {
   MissionMetric.loadsSold => 'dune_market',
   MissionMetric.stormFinds => 'dune_find',
   MissionMetric.anyLoomLevel => 'showpieces/loom_workshop_t2',
-  MissionMetric.loomsOwned => 'showpieces/loom_workshop_t1',
-  MissionMetric.nightEarned => 'menu_loom',
+  MissionMetric.earned => 'menu_loom',
   MissionMetric.missionsDone || null => 'menu_missions',
 };
 

@@ -13,13 +13,13 @@ import '../helpers/fixtures.dart';
 const _day = Duration.millisecondsPerDay;
 
 /// A game [days] after install with [dawns] Dawns, ready for another.
-GameState _veteran({int dawns = 0, double days = 0, int town = 0}) {
+GameState _veteran({double level = 1, double days = 0, int town = 0}) {
   final s = freshGame();
   return s.copyWith(
-    dawnCount: dawns,
     town: town,
     lastSeenMs: s.installMs + (days * _day).round(),
-    totalEarned: Balance.moonstoneDivisor * 400,
+    growth: s.growth.copyWith(town: level),
+    unlocked: {...s.unlocked, 'gate'},
   );
 }
 
@@ -35,19 +35,6 @@ void main() {
       expect(Towns.all.first.looms, same(Balance.looms));
     });
 
-    test('later towns scale the Village numbers', () {
-      for (var i = 0; i < 8; i++) {
-        final v = Balance.looms[i];
-        final h = Towns.all[Towns.harbour].looms[i];
-        final isle = Towns.all[Towns.isles].looms[i];
-        expect(h.baseCost, v.baseCost * Towns.harbourScale);
-        expect(h.output, v.output * Towns.harbourScale);
-        expect(isle.output, v.output * Towns.islesScale);
-        expect(h.cycleSeconds, v.cycleSeconds);
-        expect(h.name, isNot(v.name));
-      }
-    });
-
     test('loom lookups by id', () {
       expect(Towns.townOfLoom('flying'), 0);
       expect(Towns.townOfLoom('harbour_gull'), 1);
@@ -58,98 +45,43 @@ void main() {
   });
 
   group('unlocks', () {
-    test('Harbour needs both Dawns and days', () {
-      final need = Towns.harbourUnlockDawns;
-      expect(
-        TownRules.isUnlocked(_veteran(dawns: need - 1, days: 5), 1),
-        false,
-      );
-      expect(TownRules.isUnlocked(_veteran(dawns: need, days: 0.5), 1), false);
-      expect(TownRules.isUnlocked(_veteran(dawns: need, days: 1), 1), true);
-      expect(TownRules.unlocked(_veteran(dawns: need, days: 1)), [0, 1]);
-    });
-
-    test('the Isles open last', () {
-      final s = _veteran(dawns: Towns.islesUnlockDawns, days: 10);
-      expect(TownRules.unlocked(s), [0, 1, 2]);
-      expect(Engine.unlockedTowns(s), [0, 1, 2]);
-    });
-
     test('the Village is always open; bad indexes never are', () {
       expect(TownRules.unlocked(freshGame()), [0]);
       expect(TownRules.isUnlocked(freshGame(), -1), false);
       expect(TownRules.isUnlocked(freshGame(), 3), false);
     });
 
-    test('charters open towns sooner', () {
-      final s = _veteran(dawns: Towns.harbourUnlockDawns - 2, days: 2);
-      expect(TownRules.isUnlocked(s, 1), false);
-      final chartered = s.copyWith(skills: {'dawn_charter'});
-      expect(TownRules.unlockDawns(chartered, 1), Towns.harbourUnlockDawns - 2);
-      expect(TownRules.isUnlocked(chartered, 1), true);
-      final isles = s.copyWith(skills: {'dawn_isles'});
-      expect(TownRules.unlockDawns(isles, 2), Towns.islesUnlockDawns - 4);
+    test('Harbour opens at its Town Level, the Isles later', () {
+      final [_, harbour, isles] = Towns.all;
+      expect(isles.level, greaterThan(harbour.level));
+      expect(TownRules.unlocked(_veteran(level: harbour.level - 0.1)), [0]);
+      expect(TownRules.unlocked(_veteran(level: harbour.level * 1.0)), [0, 1]);
+      expect(TownRules.unlocked(_veteran(level: isles.level * 1.0)), [0, 1, 2]);
+      // Not without the Moon Gate that leads there.
+      final shut = _veteran(level: 60).copyWith(unlocked: const {});
+      expect(TownRules.unlocked(shut), [0]);
     });
 
-    test('dawnTowns counts the Dawn about to happen', () {
-      final s = _veteran(dawns: Towns.harbourUnlockDawns - 1, days: 2);
-      expect(Engine.unlockedTowns(s), [0]);
-      expect(Engine.dawnTowns(s), [0, 1]);
-    });
-  });
-
-  group('choosing a town at Dawn', () {
-    test('the next night is in the chosen town with fresh looms', () {
-      final s = _veteran(dawns: Towns.harbourUnlockDawns - 1, days: 2);
-      final now = DateTime.fromMillisecondsSinceEpoch(s.lastSeenMs);
-      final after = Engine.dawn(s, now, town: Towns.harbour);
-      expect(after.town, Towns.harbour);
-      expect(after.townDef.id, 'harbour');
-      expect(after.looms[0].level, 1);
-      expect(Engine.loomDef(after, 0).id, 'harbour_gull');
-      expect(after.stats.townNights, [1, 0, 0]);
-    });
-
-    test('a locked town is refused', () {
-      final s = _veteran(dawns: 1, days: 2);
-      final now = DateTime.fromMillisecondsSinceEpoch(s.lastSeenMs);
-      expect(identical(Engine.dawn(s, now, town: Towns.isles), s), isTrue);
-      expect(identical(Engine.dawn(s, now, town: 9), s), isTrue);
-    });
-
-    test('without a choice the night stays in the same town', () {
-      final s = _veteran(dawns: 20, days: 2, town: Towns.harbour);
-      final now = DateTime.fromMillisecondsSinceEpoch(s.lastSeenMs);
-      final after = Engine.dawn(s, now);
-      expect(after.town, Towns.harbour);
-      expect(after.stats.townNights, [0, 1, 0]);
-    });
-
-    test('Harbour costs and pays more than the Village', () {
-      final v = gameWithLooms(level: 10);
-      final h = v.copyWith(town: Towns.harbour);
-      expect(
-        Engine.costFor(h, 0, BuyMode.x1),
-        closeTo(Engine.costFor(v, 0, BuyMode.x1) * Towns.harbourScale, 1e-6),
-      );
-      expect(
-        Economy.payoutPerCycle(h, 3, boosted: false),
-        closeTo(
-          Economy.payoutPerCycle(v, 3, boosted: false) * Towns.harbourScale,
-          1e-3,
-        ),
-      );
-      expect(
-        Economy.helperCostFor(h, 2),
-        Balance.looms[2].helperCost * Towns.harbourScale,
-      );
+    test('moving is free, both ways, and takes nothing along', () {
+      final home = _veteran(level: 60)
+          .withLoom(0, const LoomState(level: 40, hasHelper: true))
+          .copyWith(dreamlight: 77);
+      final away = Engine.moveTown(home, 1);
+      expect(away.town, 1);
+      expect(away.looms, home.looms);
+      expect(away.dreamlight, 77);
+      expect(away.growth, home.growth);
+      expect(Engine.moveTown(away, 0).town, 0);
+      final young = _veteran(level: 5);
+      expect(identical(Engine.moveTown(young, 1), young), isTrue);
+      expect(identical(Engine.moveTown(home, 7), home), isTrue);
     });
   });
 
   group('Harbour tides', () {
     final periodMs = (Towns.tidePeriodSeconds * 1000).round();
 
-    test('the tide swings between 0.6 and 1.8 every 10 minutes', () {
+    test('the tide swings between 0.7 and 1.5 every 10 minutes', () {
       var lo = 10.0;
       var hi = 0.0;
       for (var ms = 0; ms < periodMs; ms += 1000) {
@@ -159,8 +91,8 @@ void main() {
       }
       expect(lo, closeTo(Towns.tideMin, 1e-3));
       expect(hi, closeTo(Towns.tideMax, 1e-3));
-      expect(TownRules.tideAt(0), closeTo(1.2, 1e-9));
-      expect(TownRules.tideAt(periodMs ~/ 4), closeTo(1.8, 1e-9));
+      expect(TownRules.tideAt(0), closeTo(1.1, 1e-9));
+      expect(TownRules.tideAt(periodMs ~/ 4), closeTo(1.5, 1e-9));
       expect(TownRules.tideAt(123456), TownRules.tideAt(123456 + periodMs));
     });
 
@@ -187,17 +119,17 @@ void main() {
       }
       expect(TownRules.tideIntegral(start, 0), 0);
       expect(TownRules.tideIntegral(start, -3), 0);
-      // A whole number of tides averages 1.2.
+      // A whole number of tides averages 1.1.
       expect(
         TownRules.tideIntegral(start, 3 * 600),
-        closeTo(3 * 600 * 1.2, 1e-6),
+        closeTo(3 * 600 * 1.1, 1e-6),
       );
     });
 
-    test('only Harbour has tides', () {
+    test('only Harbour has tides; the Village is always a little warm', () {
       final v = freshGame();
-      expect(TownRules.timeMultiplier(v, 150000), 1);
-      expect(Engine.tide(v, t0), 1);
+      expect(TownRules.timeMultiplier(v, 150000), Towns.hearthIncome);
+      expect(Engine.tide(v, t0), Towns.hearthIncome);
       final h = v.copyWith(town: Towns.harbour);
       expect(Engine.tide(h, t0), TownRules.tideAt(ms(t0)));
     });
@@ -251,24 +183,6 @@ void main() {
       );
     });
 
-    test('a Dawn back into Harbour City does not reopen the same tide', () {
-      final high = DateTime.fromMillisecondsSinceEpoch(
-        (ms(t0) ~/ periodMs + 1) * periodMs + periodMs ~/ 4,
-      );
-      final h = _veteran(dawns: 20, days: 3, town: Towns.harbour).copyWith(
-        looms: [for (var i = 0; i < 8; i++) const LoomState(level: 5)],
-        lastSeenMs: ms(high),
-        installMs: ms(high) - 3 * _day,
-      );
-      final got = Engine.collectHighTide(h, high);
-      expect(got.stats.highTides, 1);
-      final dawned = Engine.dawn(got, high, town: Towns.harbour);
-      expect(dawned.dawnCount, h.dawnCount + 1);
-      expect(Engine.highTideAvailable(dawned, high), isFalse);
-      final next = high.add(Duration(milliseconds: periodMs));
-      expect(Engine.highTideAvailable(dawned, next), isTrue);
-    });
-
     test('Tide reader triples the high tide bonus', () {
       final h = freshGame().copyWith(skills: {'dawn_tide'});
       expect(TownRules.highTideSeconds(h), Towns.highTideRewardSeconds * 3);
@@ -283,24 +197,24 @@ void main() {
           looms: [for (final h in helpers) LoomState(level: 10, hasHelper: h)],
         );
 
-    test('each neighbouring helper adds 25%', () {
+    test('each neighbouring helper adds 6%', () {
       final s = isles(
         helpers: [true, false, true, true, false, false, false, true],
       );
       expect(TownRules.windMultiplier(s, 0), 1);
-      expect(TownRules.windMultiplier(s, 1), 1.5);
-      expect(TownRules.windMultiplier(s, 2), 1.25);
-      expect(TownRules.windMultiplier(s, 4), 1.25);
-      expect(TownRules.windMultiplier(s, 6), 1.25);
+      expect(TownRules.windMultiplier(s, 1), 1.12);
+      expect(TownRules.windMultiplier(s, 2), 1.06);
+      expect(TownRules.windMultiplier(s, 4), 1.06);
+      expect(TownRules.windMultiplier(s, 6), 1.06);
       expect(TownRules.windMultiplier(s, 7), 1);
     });
 
-    test('Trade winds doubles the lift; other towns have no wind', () {
+    test('Trade winds lifts more; other towns have no wind', () {
       final s = isles(
         helpers: [true, false, true, false, false, false, false, false],
         skills: {'dawn_winds'},
       );
-      expect(TownRules.windMultiplier(s, 1), 2);
+      expect(TownRules.windMultiplier(s, 1), closeTo(1.22, 1e-9));
       expect(TownRules.windMultiplier(s.copyWith(town: 0), 1), 1);
     });
 
@@ -311,7 +225,7 @@ void main() {
       final calm = s.withLoom(0, const LoomState(level: 10));
       expect(
         Economy.payoutPerCycle(s, 1, boosted: false),
-        closeTo(Economy.payoutPerCycle(calm, 1, boosted: false) * 1.25, 1e-6),
+        closeTo(Economy.payoutPerCycle(calm, 1, boosted: false) * 1.06, 1e-6),
       );
     });
   });

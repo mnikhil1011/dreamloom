@@ -73,17 +73,17 @@ class Breakdown {
     switch (r.station) {
       case StationId.well:
         final level = Pipeline.wellLevel(g);
-        final base = Stations.wellBaseRate * Pipeline.townScale(g);
+        final base = Stations.wellBaseRate;
         final atLevel =
             Pipeline.wellRate(g) /
             base /
-            Pipeline.tierMultiplier(level) /
+            Pipeline.milestones(level) /
             Pipeline.keeperMultiplier(g.well) /
             Perks.value(g, PerkEffect.wellRateMult);
         return Breakdown('Moon Well', 'moonlight/s', rates.well, [
           Factor('A new well', base, start: true),
           Factor(tr('Level {0}', [level]), atLevel),
-          Factor('Building look', Pipeline.tierMultiplier(level)),
+          Factor('Building look', Pipeline.milestones(level)),
           Factor('Helper training', Pipeline.keeperMultiplier(g.well)),
           Factor('Moon Tree', Perks.value(g, PerkEffect.wellRateMult)),
           ..._now(g, StationId.well, ms),
@@ -104,10 +104,6 @@ class Breakdown {
             'Milestones: faster spins',
             def.cycleSeconds / m.cycle * m.multiplier,
           ),
-          Factor(
-            'Boosts from Upgrades',
-            _pow(Balance.loomUpgradeMultiplier, l.upgrades),
-          ),
           Factor(tr('{0}’s card', [def.helperName]), card),
           Factor('Wind from the neighbours', wind),
           Factor(
@@ -123,20 +119,17 @@ class Breakdown {
         if (!Pipeline.postOpen(g)) return null;
         final per = Pipeline.roundLoad(g) / Pipeline.tripSeconds(g);
         final level = Pipeline.postLevel(g);
-        final one =
-            Stations.postBaseLoad *
-            Pipeline.townScale(g) /
-            Stations.postTripSeconds;
+        const one = Stations.postBaseLoad / Stations.postTripSeconds;
         final speed = 1 + Stations.speedStep * g.post.speed;
         final rest =
-            Pipeline.tierMultiplier(level) *
+            Pipeline.milestones(level) *
             Pipeline.keeperMultiplier(g.post) *
             Pipeline.carriers(g) *
             speed;
         return Breakdown(stationName(g, r), 'dreams/s delivered', rates.post, [
           Factor('One new carrier', one, start: true),
           Factor(tr('Level {0} and the Moon Tree', [level]), per / one / rest),
-          Factor('Building look', Pipeline.tierMultiplier(level)),
+          Factor('Building look', Pipeline.milestones(level)),
           Factor('Helper training', Pipeline.keeperMultiplier(g.post)),
           Factor(
             tr('{0} carriers', [Pipeline.carriers(g)]),
@@ -174,10 +167,7 @@ class Breakdown {
           tr('{0} moonstones', [formatNumber(g.moonstones.toDouble())]),
           1 + Economy.moonstoneBonus(g) * g.moonstones,
         ),
-        Factor(
-          'Research and workshops',
-          _pow(Balance.globalUpgradeMultiplier, g.globalUpgrades),
-        ),
+        Factor('Town buildings', Economy.supportMultiplier(g)),
         Factor('Golden loom', g.goldenLoom ? Balance.goldenLoomMultiplier : 1),
         Factor('Friends', Economy.inviteMultiplier(g.friendsWhoCount)),
         Factor(
@@ -200,14 +190,6 @@ class Breakdown {
         Factor('Market prices', Pipeline.marketFactor(g, ms)),
       ],
     );
-  }
-
-  static double _pow(double base, int n) {
-    var v = 1.0;
-    for (var i = 0; i < n; i++) {
-      v *= base;
-    }
-    return v;
   }
 }
 

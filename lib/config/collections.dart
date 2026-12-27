@@ -120,8 +120,8 @@ abstract final class Collections {
         RareDream('small_change', 'Exact change'),
         RareDream('small_biscuit', 'The last biscuit, saved for you'),
       ],
-      bonus: Perk(PerkEffect.shardDawnMult, 1.2),
-      bonusText: '+20% shards at Dawn',
+      bonus: Perk(PerkEffect.levelShardMult, 1.2),
+      bonusText: '+20% shards from Town Levels',
     ),
     DreamSet(
       id: 'grand',
@@ -134,8 +134,8 @@ abstract final class Collections {
         RareDream('grand_school', 'Flying school'),
         RareDream('grand_party', "A dragon's birthday party"),
       ],
-      bonus: Perk(PerkEffect.moonstoneBonusAdd, 0.01),
-      bonusText: 'Each moonstone gives +1% more',
+      bonus: Perk(PerkEffect.moonstoneBonusAdd, 0.005),
+      bonusText: 'Each moonstone gives +0.5% more',
     ),
     // One per town (1.5). Their dreams come once the six sets above are
     // all complete.

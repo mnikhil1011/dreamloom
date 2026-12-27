@@ -21,11 +21,7 @@ void main() {
       dawnCount: 12,
       looms: [
         for (var i = 0; i < 8; i++)
-          LoomStateFactory.make(
-            level: 150 + i * 30,
-            helper: i.isEven,
-            upgrades: i % 4,
-          ),
+          LoomStateFactory.make(level: 150 + i * 30, helper: i.isEven),
       ],
       invite: g.invite.copyWith(
         myCode: 'DREAM-ABCDEFGH',
@@ -64,7 +60,7 @@ void main() {
           }
           expect(tester.takeException(), isNull, reason: id);
         }
-        for (final tab in ['Upgrades', 'Helpers', 'Dawn', 'Shop']) {
+        for (final tab in ['Build', 'Upgrades', 'Helpers', 'Shop']) {
           await h.openTab(tester, tab);
           final list = find.byType(Scrollable);
           if (list.evaluate().isNotEmpty) {
@@ -136,5 +132,5 @@ abstract final class LoomStateFactory {
     required int level,
     bool helper = false,
     int upgrades = 0,
-  }) => LoomState(level: level, hasHelper: helper, upgrades: upgrades);
+  }) => LoomState(level: level, hasHelper: helper);
 }

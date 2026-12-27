@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../config/balance.dart';
 import '../config/social.dart';
 import '../core/i18n.dart';
 import '../game/engine/engine.dart';
@@ -229,8 +230,9 @@ class SocialController extends Notifier<SocialModel> {
     final g = _save!;
     final r = await _ask('hello', {
       'avatar': avatar(g),
-      'town': townLevel(g),
-      'dawns': g.dawnCount,
+      'town': g.growth.level,
+      // The Town Level again: what the server opens rooms and clans by.
+      'dawns': g.growth.level,
       'islands': g.islands.visited.length,
       'showcase': g.claimedAchievements.toList().reversed.take(3).toList(),
     });
@@ -255,9 +257,6 @@ class SocialController extends Notifier<SocialModel> {
           Social.kindCaps.containsKey(g.social.avatar)
       ? g.social.avatar
       : Social.avatars.keys.first;
-
-  static int townLevel(GameState g) =>
-      g.looms.fold(0, (sum, l) => sum + l.level);
 
   Future<void> refresh() async {
     final r = await _ask('friends');
@@ -330,7 +329,7 @@ class SocialController extends Notifier<SocialModel> {
     final g = _save!;
     final r = await _ask('ping', {
       'offset': _game.now.timeZoneOffset.inMinutes,
-      'dawns': g.dawnCount,
+      'dawns': g.growth.level,
       'islands': g.islands.visited.length,
     });
     if (r is! Map) return;
@@ -395,7 +394,7 @@ class SocialController extends Notifier<SocialModel> {
   static String _joinWords(Object? reason) => switch (reason) {
     'full' => 'This clan is full',
     'closed' => 'This clan takes nobody in',
-    'dawns' => 'They want to see more Dawns first',
+    'dawns' => 'They want a higher Town Level first',
     'asked' => 'You asked them already',
     'in-clan' => 'You are in a clan already',
     _ => 'This clan is gone',
@@ -442,7 +441,9 @@ class SocialController extends Notifier<SocialModel> {
         'too-long' => tr('At most {0} letters', [Social.nameMax]),
         'letters' => 'Letters and numbers only',
         'taken' => 'Another clan has this name',
-        'dawn' => 'Reach your first Dawn to start a clan',
+        'dawn' => tr('Reach Town Level {0} to start a clan', [
+          Balance.inviteTownLevel,
+        ]),
         'about' => 'Please change the description',
         'in-clan' => _joinWords('in-clan'),
         'no' => 'Only the leader can do this',
@@ -548,12 +549,12 @@ class SocialController extends Notifier<SocialModel> {
     for (final i in items) {
       if (i.kind == 'league') {
         return i.zone == 'up'
-            ? tr('Dream League: you moved up! +{0} stars', [i.stars])
-            : tr('Dream League: place {0}, +{1} stars', [i.place, i.stars]);
+            ? tr('Dream League: you moved up! +{0} gems', [i.stars])
+            : tr('Dream League: place {0}, +{1} gems', [i.place, i.stars]);
       }
     }
     if (items.any((i) => i.kind == 'chest')) {
-      return tr('The clan chest: +{0} stars', [stars]);
+      return tr('The clan chest: +{0} gems', [stars]);
     }
     final helper = items.where((i) => i.kind == 'help').firstOrNull;
     if (helper != null) return tr('{0} helped you!', [helper.from]);
@@ -565,9 +566,9 @@ class SocialController extends Notifier<SocialModel> {
       return 'A Kindred Lantern now glows for you and your friend!';
     }
     if (from.length == 1 && stars > 0) {
-      return tr('{0} keeps dreaming with you: +{1} stars', [from.first, stars]);
+      return tr('{0} keeps dreaming with you: +{1} gems', [from.first, stars]);
     }
-    if (stars > 0) return tr('Your friends bring you {0} stars', [stars]);
+    if (stars > 0) return tr('Your friends bring you {0} gems', [stars]);
     if (items.every((i) => i.kind == 'thanks')) {
       return 'Dream dust for your kindness!';
     }
@@ -842,7 +843,7 @@ class SocialController extends Notifier<SocialModel> {
   /// Changes the name; null when it worked, else what to tell the player.
   Future<String?> rename(String wanted) async {
     final free = state.nameIsFree;
-    if (!free && _save!.stars < Social.nameStars) return 'Not enough stars';
+    if (!free && _save!.stars < Social.nameStars) return 'Not enough gems';
     return await _busy('name', () async {
       final r = await _ask('setName', {'name': wanted});
       if (r is! Map) return noServer;

@@ -25,7 +25,7 @@ void main() {
   testWidgets('a lesson never covers a mission that can be done now', (
     tester,
   ) async {
-    final h = AppHarness(save: _game(dreamlight: 1e5));
+    final h = AppHarness(save: _game(dreamlight: 1e12));
     await h.pump(tester);
     final guide = tester.state<LumaGuideState>(find.byType(LumaGuide));
     expect(GoalRules.canAct(h.game), isTrue);

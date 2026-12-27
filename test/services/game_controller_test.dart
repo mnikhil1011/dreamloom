@@ -1,3 +1,5 @@
+import 'package:dreamloom/config/roster.dart';
+
 import 'dart:async';
 import 'dart:io';
 
@@ -22,7 +24,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 
-import '../helpers/fixtures.dart' show withTown;
+import '../helpers/fixtures.dart' show grown, home, withTown;
 
 /// Builds a controller with fakes and gives tests handles on each.
 class Harness {
@@ -35,11 +37,12 @@ class Harness {
     FakeInviteService? invites,
     FakeConsent? consent,
     bool autoTick = false,
+    bool asIs = false,
   }) : clock = FakeClock(DateTime(2027, 3, 10, 12)),
        // Saves written by tests get the stations their looms need (see
        // withTown), so helper looms earn as they did before stations.
        saveService = MemorySaveService(
-         save == null ? null : encodeSave(withTown(save)),
+         save == null ? null : encodeSave(asIs ? save : withTown(save)),
        ),
        adsService = ads ?? FakeAds(outcome: adOutcome),
        billing = store ?? FakeBilling(isAvailable: billingAvailable),
@@ -138,7 +141,7 @@ GameState readyGame(DateTime now, {double dreamlight = 0}) =>
     Engine.skipTutorial(
       GameState.initial(now.millisecondsSinceEpoch),
       now,
-    ).copyWith(dreamlight: dreamlight);
+    ).copyWith(dreamlight: dreamlight, stars: 0);
 
 void main() {
   final start = DateTime(2027, 3, 10, 12);
@@ -158,7 +161,7 @@ void main() {
       }
       await Future<void>.delayed(Duration.zero);
       expect(h.ads.initialised, isTrue);
-      expect(h.model.products.length, 14);
+      expect(h.model.products.length, 15);
       expect(h.billing.restores, 1);
       expect(h.game.invite.myCode, 'DREAM-ME42');
       h.dispose();
@@ -193,7 +196,7 @@ void main() {
       expect(h.model.welcomeBack, isNotNull);
       expect(
         h.model.welcomeBack!.earned,
-        closeTo(3600 * Balance.offlineShare, 1),
+        closeTo(3600 * Balance.offlineShare * home * grown, 1),
       );
       expect(h.game.dreamlight, 0, reason: 'not credited until Collect');
 
@@ -205,7 +208,10 @@ void main() {
       final h2 = Harness(save: short);
       await h2.start();
       expect(h2.model.welcomeBack, isNull);
-      expect(h2.game.dreamlight, closeTo(30 * Balance.offlineShare, 0.001));
+      expect(
+        h2.game.dreamlight,
+        closeTo(30 * Balance.offlineShare * home * grown, 0.001),
+      );
       h.dispose();
       h2.dispose();
     });
@@ -224,7 +230,7 @@ void main() {
       await h.start();
       expect(
         h.model.welcomeBack!.earned,
-        closeTo(3600 * Balance.offlineShare, 1),
+        closeTo(3600 * Balance.offlineShare * home * grown, 1),
       );
       // The player leaves again without collecting.
       await h.c.onPause();
@@ -232,11 +238,14 @@ void main() {
       h.c.onResume();
       expect(
         h.model.welcomeBack!.earned,
-        closeTo((3600 + 1800) * Balance.offlineShare, 1),
+        closeTo((3600 + 1800) * Balance.offlineShare * home * grown, 1),
       );
       expect(h.model.welcomeBack!.awaySeconds, closeTo(5400, 1));
       await h.c.collectWelcomeBack(doubled: false);
-      expect(h.game.dreamlight, closeTo(5400 * Balance.offlineShare, 1));
+      expect(
+        h.game.dreamlight,
+        closeTo(5400 * Balance.offlineShare * home * grown, 1),
+      );
       h.dispose();
     });
 
@@ -281,7 +290,7 @@ void main() {
       await h.start();
       expect(
         h.model.welcomeBack!.earned,
-        closeTo(3600 * Balance.offlineShare, 1),
+        closeTo(3600 * Balance.offlineShare * home * grown, 1),
       );
       // The player leaves without tapping Collect and Android kills the
       // app in the background.
@@ -294,7 +303,7 @@ void main() {
       await h2.start();
       expect(
         h2.game.dreamlight,
-        closeTo(3600 * Balance.offlineShare, 1),
+        closeTo(3600 * Balance.offlineShare * home * grown, 1),
         reason: 'the hour away is kept (at x1)',
       );
       expect(h2.model.welcomeBack, isNull, reason: 'not paid twice');
@@ -315,11 +324,14 @@ void main() {
       await h.start();
       await h.c.saveNow(); // e.g. the 30 s autosave while the pop-up is open
       await h.c.collectWelcomeBack(doubled: true);
-      expect(h.game.dreamlight, closeTo(7200 * Balance.offlineShare, 1));
+      expect(
+        h.game.dreamlight,
+        closeTo(7200 * Balance.offlineShare * home * grown, 1),
+      );
       await h.c.saveNow();
       expect(
         decodeSave(h.saveService.text!).dreamlight,
-        closeTo(7200 * Balance.offlineShare, 1),
+        closeTo(7200 * Balance.offlineShare * home * grown, 1),
       );
       h.dispose();
     });
@@ -342,7 +354,7 @@ void main() {
       await h.start();
       expect(h.model.showChest, isTrue);
       h.c.claimChest();
-      expect(h.game.stars, 5);
+      expect(h.game.stars, 3);
       expect(h.model.showChest, isFalse);
       expect(h.analytics.named(Events.dailyChestClaim).single.params, {
         'streak_day': 1,
@@ -368,25 +380,25 @@ void main() {
       expect(h.game.looms[0].level, 2);
       h.c.setBuyMode(BuyMode.x10);
       h.c.buyLoom(1);
-      expect(h.game.looms[1].level, 10);
+      // A new building: a builder puts it up.
+      expect(h.game.growth.jobs.single.id, 'loom_1');
+      expect(h.game.looms[1].level, 0);
       h.c.hireHelper(0);
       expect(h.game.looms[0].hasHelper, isTrue);
-      h.c.buyLoomUpgrade(0);
-      expect(h.game.looms[0].upgrades, 1);
-      expect(h.analytics.named(Events.loomBuy).length, 2);
-      expect(h.analytics.named(Events.loomBuy).last.params['amount'], 10);
+      expect(h.analytics.named(Events.loomBuy).single.params['amount'], 1);
+      expect(
+        h.analytics.named(Events.buildStart).single.params['building'],
+        'loom_1',
+      );
       expect(h.analytics.named(Events.helperHire).length, 1);
-      expect(h.analytics.named(Events.upgradeBuy).single.params, {
-        'upgrade_id': 'flying_1',
-      });
       expect(h.audio.played, contains(Sfx.helper));
       expect(h.haptics.light_ + h.haptics.medium_, greaterThan(0));
       h.dispose();
     });
 
     test('a milestone plays the milestone sound', () async {
-      final g = readyGame(start, dreamlight: 1e9);
-      final h = Harness(save: g.withLoom(0, const LoomState(level: 24)));
+      final g = readyGame(start, dreamlight: 1e12);
+      final h = Harness(save: g.withLoom(0, const LoomState(level: 74)));
       await h.start();
       h.c.buyLoom(0);
       expect(h.audio.played.last, Sfx.milestone);
@@ -398,11 +410,12 @@ void main() {
       await h.start();
       h.c.buyLoom(7);
       h.c.hireHelper(0);
-      h.c.buyLoomUpgrade(0);
-      h.c.buyGlobalUpgrade();
-      h.c.buyOfflineCapUpgrade();
+      h.c.buildPlot(Roster.byId['works']!);
+      h.c.finishBuild('works');
+      h.c.hireBuilder();
       expect(h.analytics.named(Events.loomBuy), isEmpty);
       expect(h.audio.played, isEmpty);
+      expect(h.game.growth.builders, 2);
       h.dispose();
     });
 
@@ -413,7 +426,7 @@ void main() {
       await h.start();
       final saves = h.saveService.saves;
       h.play(const Duration(seconds: 31));
-      expect(h.game.dreamlight, closeTo(31, 1.01));
+      expect(h.game.dreamlight, closeTo(31 * home * grown, 1.2));
       await h.pump();
       expect(h.saveService.saves, greaterThan(saves));
       h.dispose();
@@ -431,7 +444,10 @@ void main() {
       h.c.onResume();
       expect(h.model.welcomeBack!.creditedSeconds, 10800);
       await h.c.collectWelcomeBack(doubled: false);
-      expect(h.game.dreamlight, closeTo(10800 * Balance.offlineShare, 1));
+      expect(
+        h.game.dreamlight,
+        closeTo(10800 * Balance.offlineShare * home * grown, 1),
+      );
       expect(h.model.welcomeBack, isNull);
       h.dispose();
     });
@@ -444,22 +460,6 @@ void main() {
       h.clock.advance(const Duration(minutes: 30));
       h.c.advance();
       expect(h.model.welcomeBack, isNotNull);
-      h.dispose();
-    });
-
-    test('Dawn resets, logs and saves', () async {
-      final g = readyGame(start)
-          .copyWith(totalEarned: Balance.moonstoneDivisor * 100);
-      final h = Harness(save: g);
-      await h.start();
-      await h.c.dawn();
-      expect(h.game.moonstones, 10);
-      expect(h.game.dawnCount, 1);
-      final e = h.analytics.named(Events.dawn).single.params;
-      expect(e['moonstones_gained'], 10);
-      expect(e['dawn_count'], 1);
-      expect(h.analytics.userProperties['dawn_count'], '1');
-      expect(decodeSave(h.saveService.text!).dawnCount, 1);
       h.dispose();
     });
 
@@ -522,7 +522,7 @@ void main() {
       await h.start();
       expect(
         h.model.welcomeBack!.earned,
-        closeTo(3600 * Balance.offlineShare, 1),
+        closeTo(3600 * Balance.offlineShare * home * grown, 1),
       );
       // The ad opens; the player leaves it for 30 minutes, comes back and
       // finishes it.
@@ -535,7 +535,7 @@ void main() {
       expect(h.model.welcomeBack, isNull, reason: 'the pop-up closes');
       expect(
         h.game.dreamlight,
-        closeTo((3600 * 2 + 1800) * Balance.offlineShare, 1),
+        closeTo((3600 * 2 + 1800) * Balance.offlineShare * home * grown, 1),
       );
       h.dispose();
     });
@@ -561,7 +561,10 @@ void main() {
       expect(ads.requests, 1, reason: 'one ad, not one per tap');
       ads.finish(AdOutcome.earned);
       await Future.wait([first, second, third]);
-      expect(h.game.dreamlight, closeTo(7200 * Balance.offlineShare, 1));
+      expect(
+        h.game.dreamlight,
+        closeTo(7200 * Balance.offlineShare * home * grown, 1),
+      );
       expect(h.model.welcomeBack, isNull);
       h.dispose();
     });
@@ -600,7 +603,10 @@ void main() {
       final h = Harness(save: g);
       await h.start();
       await h.c.collectWelcomeBack(doubled: true);
-      expect(h.game.dreamlight, closeTo(7200 * Balance.offlineShare, 2));
+      expect(
+        h.game.dreamlight,
+        closeTo(7200 * Balance.offlineShare * home * grown, 2),
+      );
       expect(h.ads.shown, [AdPlacement.welcomeBack]);
       expect(
         h.analytics.named(Events.offlineCollect).single.params['doubled'],
@@ -613,7 +619,7 @@ void main() {
       await h2.c.collectWelcomeBack(doubled: true);
       expect(
         h2.game.dreamlight,
-        closeTo(3600 * Balance.offlineShare, 1),
+        closeTo(3600 * Balance.offlineShare * home * grown, 1),
         reason: 'closed early: x1',
       );
       h2.dispose();
@@ -632,14 +638,14 @@ void main() {
       h.dispose();
     });
 
-    test('free stars: 3 per ad, 5 a day', () async {
+    test('free gems: 5 per ad, 3 a day', () async {
       final h = Harness(save: readyGame(start));
       await h.start();
       for (var i = 0; i < 7; i++) {
         await h.c.freeStarsWithAd();
       }
       expect(h.game.stars, 15);
-      expect(h.ads.shown.length, 5);
+      expect(h.ads.shown.length, 3);
       h.dispose();
     });
 
@@ -651,21 +657,21 @@ void main() {
       await h.start();
       await h.c.freeStarsWithAd();
       await h.c.boostWithAd();
-      expect(h.game.stars, 3);
+      expect(h.game.stars, 5);
       expect(Engine.isBoosted(h.game, h.now), isTrue);
       expect(h.ads.shown, isEmpty);
       expect(h.model.message, isNot(Messages.noAd));
       h.dispose();
     });
 
-    test('boost by ad stacks to 12 h then stops offering', () async {
+    test('boost by ad stacks to 4 h then stops offering', () async {
       final h = Harness(save: readyGame(start));
       await h.start();
-      for (var i = 0; i < 4; i++) {
+      for (var i = 0; i < 5; i++) {
         await h.c.boostWithAd();
       }
-      expect(Engine.boostRemaining(h.game, h.now), const Duration(hours: 12));
-      expect(h.ads.shown.length, 3);
+      expect(Engine.boostRemaining(h.game, h.now), const Duration(hours: 4));
+      expect(h.ads.shown.length, 4);
       h.dispose();
     });
 
@@ -683,10 +689,10 @@ void main() {
       h.c.tapNightmare();
       final offer = OfferRules.showing(h.game, null, h.now)!;
       expect(offer.kind, AdPlacement.nightmare);
-      expect(h.model.lastNightmareReward, 30);
+      expect(h.model.lastNightmareReward, closeTo(30 * grown, 1e-9));
       expect(await h.c.takeOffer(offer), isTrue);
       expect(OfferRules.showing(h.game, null, h.now), isNull);
-      expect(h.game.dreamlight, closeTo(30 + 600, 0.01));
+      expect(h.game.dreamlight, closeTo(630 * grown, 0.01));
       h.dispose();
     });
 
@@ -800,24 +806,24 @@ void main() {
       final second = h.c.reloadProducts();
       await Future.wait([first, second]);
       expect(store.loads, 1, reason: 'one load for the double tap');
-      expect(h.model.products.length, 14);
+      expect(h.model.products.length, 15);
       // A store that is still down leaves the shop as it was.
       store.up = false;
       await h.c.reloadProducts();
       expect(store.loads, 1);
-      expect(h.model.products.length, 14);
+      expect(h.model.products.length, 15);
       h.dispose();
     });
 
     test('purchased: granted, saved, acknowledged, logged', () async {
       final h = Harness(save: readyGame(start));
       await h.start();
-      await h.c.buyProduct('stars_300');
+      await h.c.buyProduct('gems_400');
       await h.pump();
-      expect(h.game.stars, 300);
+      expect(h.game.stars, 400);
       expect(h.model.message, Messages.purchaseDone);
-      expect(h.billing.completed.single.productId, 'stars_300');
-      expect(decodeSave(h.saveService.text!).stars, 300);
+      expect(h.billing.completed.single.productId, 'gems_400');
+      expect(decodeSave(h.saveService.text!).stars, 400);
       expect(h.analytics.named(Events.purchaseStart).length, 1);
       expect(h.analytics.named(Events.purchaseDone).length, 1);
       expect(h.analytics.userProperties['is_payer'], 'true');
@@ -850,7 +856,7 @@ void main() {
       final h = Harness(save: readyGame(start));
       await h.start();
       const e = PurchaseEvent(
-        productId: 'stars_80',
+        productId: 'gems_140',
         status: PurchaseStatus.purchased,
         token: 'same',
       );
@@ -858,7 +864,7 @@ void main() {
       await h.pump();
       h.billing.emit(e);
       await h.pump();
-      expect(h.game.stars, 80);
+      expect(h.game.stars, 140);
       expect(h.billing.completed.length, 2);
       h.dispose();
     });
@@ -907,7 +913,7 @@ void main() {
         await h.start();
         final stars = h.game.stars;
         const e = PurchaseEvent(
-          productId: 'stars_300',
+          productId: 'gems_400',
           status: PurchaseStatus.restored,
           token: 'tok-pack',
         );
@@ -915,7 +921,7 @@ void main() {
         await h.pump();
         h.billing.emit(e);
         await h.pump();
-        expect(h.game.stars, stars + Balance.starPacks['stars_300']!);
+        expect(h.game.stars, stars + Balance.starPacks['gems_400']!);
         expect(h.game.grantedTokens, contains('tok-pack'));
         expect(h.billing.completed.length, 2, reason: 'consumed both times');
         h.dispose();
@@ -1068,25 +1074,32 @@ void main() {
       h.dispose();
     });
 
-    test('rewards appear after first Dawn, for both players', () async {
+    test('rewards appear at their Town Level, for both players', () async {
       final inv = FakeInviteService(referrer: 'DREAM-7K2Q');
       final g = Engine.skipTutorial(
         GameState.initial(start.millisecondsSinceEpoch),
         start,
-      ).copyWith(totalEarned: Balance.moonstoneDivisor * 100);
-      final h = Harness(save: g, invites: inv);
+      );
+      final h = Harness(save: g, invites: inv, asIs: true);
       await h.start();
-      expect(h.game.stars, 0);
-      await h.c.dawn();
+      final had = h.game.stars;
+      h.c.debugSetGame(
+        h.game.copyWith(
+          growth: h.game.growth.copyWith(
+            town: Balance.inviteTownLevel.toDouble(),
+          ),
+        ),
+      );
+      await h.c.syncInvites();
       await h.pump();
-      expect(h.game.stars, Balance.inviteeStars);
+      expect(h.game.stars, had + Balance.inviteeStars);
       expect(inv.firstDawnReported, isTrue);
       expect(h.game.invite.firstDawnReported, isTrue);
 
       // A friend of this player qualifies: inviter side.
       inv.friendsQualified = 3;
       await h.c.syncInvites();
-      expect(h.game.stars, Balance.inviteeStars + 300);
+      expect(h.game.stars, had + Balance.inviteeStars + 300);
       expect(inv.claimedUpTo, 3);
       expect(h.analytics.named(Events.inviteQualified).length, 3);
       expect(h.analytics.named(Events.inviteRewardClaimed).length, 2);
@@ -1262,7 +1275,7 @@ void main() {
         isEmpty,
         reason: 'the deleted town must not be written back',
       );
-      expect(decodeSave(save.text!).stars, 0);
+      expect(decodeSave(save.text!).stars, Balance.startGems);
       container.dispose();
     });
 
@@ -1344,7 +1357,7 @@ void main() {
         save.fail = true;
         billing.emit(
           const PurchaseEvent(
-            productId: 'stars_300',
+            productId: 'gems_400',
             status: PurchaseStatus.purchased,
             token: 'tok-1',
           ),
@@ -1362,7 +1375,7 @@ void main() {
         await c.saveNow();
         billing.emit(
           const PurchaseEvent(
-            productId: 'stars_300',
+            productId: 'gems_400',
             status: PurchaseStatus.restored,
             token: 'tok-1',
           ),
@@ -1371,7 +1384,7 @@ void main() {
           await Future<void>.delayed(Duration.zero);
         }
         expect(billing.completed, hasLength(1));
-        expect(container.read(gameProvider).game!.stars, 300);
+        expect(container.read(gameProvider).game!.stars, 400);
         container.dispose();
       },
     );
@@ -1490,14 +1503,14 @@ void main() {
 
     test('every analytics event fits Firebase\'s limits', () async {
       final g = readyGame(start)
-          .copyWith(totalEarned: Balance.moonstoneDivisor * 100, stars: 500);
+          .copyWith(stars: 500, growth: const GrowthState(town: 40));
       final h = Harness(save: g);
       await h.start();
       h.c.tapLoom(0);
       h.c.buyLoom(0);
       h.c.buyLoom(1);
       h.c.hireHelper(0);
-      h.c.buyLoomUpgrade(0);
+      h.c.buildPlot(Roster.byId['works']!);
       await h.c.boostWithAd();
       await h.c.freeStarsWithAd();
       h.c.claimChest();
@@ -1505,7 +1518,7 @@ void main() {
       h.c.logInviteScreen();
       await h.c.shareInvite();
       h.billing.autoResult = PurchaseStatus.error;
-      await h.c.buyProduct('stars_80');
+      await h.c.buyProduct('gems_140');
       h.billing.emit(
         PurchaseEvent(
           productId: 'remove_ads',
@@ -1516,9 +1529,9 @@ void main() {
         ),
       );
       h.billing.autoResult = PurchaseStatus.purchased;
-      await h.c.buyProduct('stars_80');
+      await h.c.buyProduct('gems_140');
       await h.pump();
-      await h.c.dawn();
+      await h.c.moveTown(1);
       await h.pump();
       expect(h.analytics.events, isNotEmpty);
       final name = RegExp(r'^[A-Za-z][A-Za-z0-9_]{0,39}$');

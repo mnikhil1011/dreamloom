@@ -223,7 +223,7 @@ void main() {
 
     test('Bottle: four plays, one back every three hours, never more', () {
       var g = town().copyWith(dreamlight: 1e30);
-      g = MinigameRules.build(g, 'bottle', t0);
+      g = GrowthRules.raise(g, 'game_bottle');
       int left(double hours) =>
           MinigameRules.playsLeft(g, 'bottle', at(hours * 3600))!;
       expect(left(0), 4);

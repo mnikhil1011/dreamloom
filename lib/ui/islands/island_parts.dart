@@ -547,7 +547,7 @@ class _Stars extends ConsumerWidget {
       key: const Key('island-stars'),
       icon: 'cur_star',
       text: text,
-      say: tr('{0} stars', [text]),
+      say: tr('{0} gems', [text]),
       onTap: () => ResourceSheet.open(context, Resource.stars),
     );
   }

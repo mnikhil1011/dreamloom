@@ -6,10 +6,8 @@ import 'tuning.dart';
 /// Welcome back opens by itself.
 abstract final class Offers {
   /// Times a day each offer can be taken. Those tied to an island or a
-  /// minigame count for each one by itself. A blessing comes once with
-  /// every Dawn, so it has no limit of its own.
+  /// minigame count for each one by itself.
   static const Map<AdPlacement, int> perDay = {
-    AdPlacement.dawnBlessing: 99,
     AdPlacement.dailyChest: 1,
     AdPlacement.minigamePlay: 1,
     AdPlacement.islandSpeed: 3,
@@ -39,9 +37,6 @@ abstract final class Offers {
   static const double giftHours = 1;
   static const String giftHint = 'gift-2x';
 
-  /// The Dawn blessing: a share of the Dawn's moonstones, at least one.
-  static const double blessingShare = 0.1;
-
   /// How much one speed-up takes off an island's timers.
   static const int speedMinutes = 30;
 
@@ -60,7 +55,6 @@ abstract final class Offers {
   /// How long the other strips wait to be taken, in seconds.
   static const Map<AdPlacement, int> openSeconds = {
     AdPlacement.nightmare: 20,
-    AdPlacement.dawnBlessing: 300,
     AdPlacement.dailyChest: 120,
     AdPlacement.islandHarvest: 45,
     AdPlacement.dreamVisitor: visitorSeconds,

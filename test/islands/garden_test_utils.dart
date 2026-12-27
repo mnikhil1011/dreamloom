@@ -14,6 +14,7 @@ GameState inGarden(GardenState? garden, {bool there = true}) {
     installMs: appStart
         .subtract(const Duration(days: 30))
         .millisecondsSinceEpoch,
+    growth: const GrowthState(town: 20),
     cards: {
       ...g.cards,
       for (var i = 0; i < (garden?.level(GardenUpgrade.gardener) ?? 0); i++)

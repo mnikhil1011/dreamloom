@@ -10,6 +10,7 @@ import '../islands/island_art.dart';
 
 import '../../app/game_controller.dart';
 import '../../app/theme.dart';
+import '../../config/roster.dart';
 import '../../game/engine/offers.dart';
 import '../widgets/town_backdrop.dart';
 import '../widgets/common.dart';
@@ -47,8 +48,8 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
   bool _dialogOpen = false;
   final home = HomeController();
 
-  /// Bumped at each Dawn: the sunrise wash plays once per bump.
-  int _dawnWash = 0;
+  /// The Town Level just reached: its glow plays once; 0 for none.
+  int _newLevel = 0;
 
   bool _cached = false;
 
@@ -89,7 +90,9 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
       return;
     }
     if (c.steps < _nextCardAt) return;
-    if (m.showChest) {
+    if (m.game?.growth.letter ?? false) {
+      dialog = const TownLetter();
+    } else if (m.showChest) {
       dialog = ChestDialog(now: now);
     } else if (m.diaryPage >= 0) {
       dialog = DiaryPageDialog(page: m.diaryPage);
@@ -110,6 +113,8 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
           onPopInvokedWithResult: (didPop, _) {
             if (didPop) return;
             switch (shown) {
+              case TownLetter():
+                c.readLetter();
               case ChestDialog():
                 c.dismissChest();
               case DiaryPageDialog():
@@ -120,6 +125,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
           },
           child: _AutoClose(
             stillWanted: (m) => switch (shown) {
+              TownLetter() => m.game?.growth.letter ?? false,
               ChestDialog() => m.showChest,
               DiaryPageDialog() => m.diaryPage >= 0,
               _ => m.askNudges,
@@ -227,14 +233,10 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
           _toast(Txt(next.message!));
         }
       }
-      // A chased nightmare's prize floats off it on the map ("Shoo!").
-      final before = prev?.game?.dawnCount ?? 0;
-      if (prev?.game != null && (next.game?.dawnCount ?? 0) > before) {
-        // A new night: back to the town for the sunrise.
-        home.select(null);
-        home.flyTo(home.camera.home, zoom: 1);
-        if (next.tab != 0) ref.read(gameProvider.notifier).setTab(0);
-        setState(() => _dawnWash++);
+      final before = prev?.game?.growth.level;
+      final level = next.game?.growth.level ?? 0;
+      if (before != null && level > before) {
+        setState(() => _newLevel = level);
       }
       WidgetsBinding.instance.addPostFrameCallback((_) => _maybeShowDialog());
     });
@@ -263,7 +265,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
       const SizedBox.shrink(),
       const UpgradesTab(),
       const HelpersTab(),
-      const DawnTab(),
+      const BuildTab(),
       const ShopTab(),
     ];
     // On an island its page covers the town, which stops drawing.
@@ -426,13 +428,14 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                   bottom: 0,
                   child: HomeOverlay(home: home, town: onTown),
                 ),
-                if (_dawnWash > 0)
+                if (_newLevel > 0)
                   // The key is on the layer itself: layers before it come and
                   // go with tabs and islands, and must not start it anew.
                   Positioned.fill(
-                    key: ValueKey('dawn-wash-$_dawnWash'),
-                    child: DawnWash(
-                      onDone: () => setState(() => _dawnWash = 0),
+                    key: ValueKey('level-glow-$_newLevel'),
+                    child: LevelGlow(
+                      level: _newLevel,
+                      onDone: () => setState(() => _newLevel = 0),
                     ),
                   ),
               ],
@@ -448,23 +451,26 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
   }
 }
 
-/// The sunrise after Dawn: a warm wash rises over the town and fades.
-class DawnWash extends StatefulWidget {
-  const DawnWash({super.key, required this.onDone});
+/// A new Town Level (1.9): a golden glow rises, says the level and what it
+/// opens, and is gone in two seconds. Taps go through it.
+class LevelGlow extends StatefulWidget {
+  const LevelGlow({super.key, required this.level, required this.onDone});
+
+  final int level;
 
   /// It is over: the layer goes.
   final VoidCallback onDone;
 
   @override
-  State<DawnWash> createState() => _DawnWashState();
+  State<LevelGlow> createState() => _LevelGlowState();
 }
 
-class _DawnWashState extends State<DawnWash>
+class _LevelGlowState extends State<LevelGlow>
     with SingleTickerProviderStateMixin {
   late final AnimationController _a =
       AnimationController(
         vsync: this,
-        duration: const Duration(milliseconds: 2600),
+        duration: const Duration(milliseconds: 2200),
       )..addStatusListener((s) {
         if (s.isCompleted) widget.onDone();
       });
@@ -491,6 +497,32 @@ class _DawnWashState extends State<DawnWash>
     super.dispose();
   }
 
+  Widget _news() {
+    final opens = Roster.all
+        .where((b) => b.level == widget.level)
+        .map((b) => tr(b.name))
+        .firstOrNull;
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 22, vertical: 12),
+      decoration: BoxDecoration(
+        color: const Color(0xE62F2468),
+        borderRadius: BorderRadius.circular(28),
+        border: Border.all(color: Palette.moonGold, width: 2),
+      ),
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Txt(
+            tr('Town Level {0}!', [widget.level]),
+            style: baloo(26, weight: 800, color: Palette.moonGold),
+          ),
+          if (opens != null)
+            Txt(tr('New: {0}', [opens]), style: baloo(17, weight: 700)),
+        ],
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context) => IgnorePointer(
     child: AnimatedBuilder(
@@ -498,11 +530,11 @@ class _DawnWashState extends State<DawnWash>
       builder: (context, _) {
         final t = _a.value;
         if (t >= 1) return const SizedBox.shrink();
-        // Rises for the first 40%, glows, then fades.
-        final rise = Curves.easeOutCubic.transform((t / 0.4).clamp(0, 1));
-        final fade = t < 0.55 ? 1.0 : 1 - (t - 0.55) / 0.45;
+        // Rises for the first 25%, glows, then fades.
+        final rise = Curves.easeOutCubic.transform((t / 0.25).clamp(0, 1));
+        final fade = t < 0.7 ? 1.0 : 1 - (t - 0.7) / 0.3;
         return Opacity(
-          key: const Key('dawn-wash'),
+          key: const Key('level-glow'),
           opacity: fade.clamp(0.0, 1.0),
           child: DecoratedBox(
             decoration: BoxDecoration(
@@ -511,8 +543,8 @@ class _DawnWashState extends State<DawnWash>
                 end: Alignment.topCenter,
                 stops: [0, 0.35 * rise + 0.05, 0.8 * rise + 0.1],
                 colors: const [
-                  Color(0xCCFFB86B),
-                  Color(0x88FF8FA3),
+                  Color(0x99FFC46B),
+                  Color(0x44FF9FC8),
                   Color(0x00FFD9A0),
                 ],
               ),
@@ -521,10 +553,7 @@ class _DawnWashState extends State<DawnWash>
               alignment: const Alignment(0, -0.2),
               child: Opacity(
                 opacity: rise,
-                child: Txt(
-                  'Good morning, town!',
-                  style: baloo(28, weight: 800, color: Palette.text),
-                ),
+                child: Transform.scale(scale: 0.7 + 0.3 * rise, child: _news()),
               ),
             ),
           ),

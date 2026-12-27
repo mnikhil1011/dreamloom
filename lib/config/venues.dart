@@ -70,24 +70,21 @@ class VenueDef {
   const VenueDef({
     required this.id,
     required this.name,
-    required this.cost,
-    required this.growth,
+    required this.level,
     required this.line,
     this.kind = VenueKind.show,
     this.icon = 'show_puppet',
     this.shows = const [],
     this.everySeconds = 0,
     this.pays = 0,
-    this.dawns = 0,
   });
 
   /// Saved: never rename.
   final String id;
   final String name;
 
-  /// To build it; each level after costs [growth] times the one before.
-  final double cost;
-  final double growth;
+  /// The Town Level it opens at.
+  final int level;
 
   /// What it is for, in a few words.
   final String line;
@@ -102,17 +99,13 @@ class VenueDef {
 
   /// What a wish (or one guest) pays, in seconds of the town's income.
   final int pays;
-
-  /// Its plot comes after this many Dawns (0 = with a chapter).
-  final int dawns;
 }
 
 abstract final class Venues {
   static const theater = VenueDef(
     id: 'theater',
     name: 'Dream Theater',
-    cost: 150,
-    growth: 2.4,
+    level: 4,
     line: 'Put on shows. Sleepers pay in dreamlight!',
     shows: [
       ShowDef(name: 'Puppet show', icon: 'show_puppet', seconds: 20, pays: 12),
@@ -136,8 +129,7 @@ abstract final class Venues {
   static const fountain = VenueDef(
     id: 'fountain',
     name: 'Wish Fountain',
-    cost: 1200,
-    growth: 2.4,
+    level: 7,
     line: 'A wish comes true every few minutes.',
     kind: VenueKind.wish,
     icon: 'street_wish',
@@ -148,8 +140,7 @@ abstract final class Venues {
   static const bakery = VenueDef(
     id: 'bakery',
     name: 'Pillow Bakery',
-    cost: 6000,
-    growth: 2.4,
+    level: 8,
     line: 'Fresh buns! Everyone works faster for a while.',
     kind: VenueKind.treat,
     icon: 'street_bun',
@@ -159,8 +150,7 @@ abstract final class Venues {
   static const bandstand = VenueDef(
     id: 'bandstand',
     name: 'Lullaby Bandstand',
-    cost: 85000,
-    growth: 6,
+    level: 13,
     line: 'Its music helps the whole town, always.',
     kind: VenueKind.music,
     icon: 'street_lullaby',
@@ -169,92 +159,76 @@ abstract final class Venues {
   static const clock = VenueDef(
     id: 'clock',
     name: 'Moon Clock Tower',
-    cost: 2e7,
-    growth: 6,
+    level: 16,
     line: 'It wakes the helpers on time. More light while you are away!',
     kind: VenueKind.away,
     icon: 'street_clock',
   );
 
-  // The second half of the street: a new place every few Dawns.
-
   static const teahouse = VenueDef(
     id: 'teahouse',
     name: 'Keepers’ Tea House',
-    cost: 1e8,
-    growth: 6,
+    level: 11,
     line: 'A cup of tea, and your taps speed helpers up for longer.',
     kind: VenueKind.tea,
     icon: 'street_tea',
-    dawns: 1,
   );
 
   static const menagerie = VenueDef(
     id: 'menagerie',
     name: 'Nightmare Menagerie',
-    cost: 1e9,
-    growth: 2.4,
+    level: 20,
     line: 'Tickle the little nightmares. Their giggles are pure light!',
     kind: VenueKind.wish,
     icon: 'street_giggle',
     everySeconds: 1200,
     pays: 90,
-    dawns: 2,
   );
 
   static const inn = VenueDef(
     id: 'inn',
     name: 'Sleepy Inn',
-    cost: 1e10,
-    growth: 2.4,
+    level: 21,
     line: 'Guests stay the night and leave a gift. Also while you are away!',
     kind: VenueKind.guests,
     icon: 'street_gift',
     everySeconds: 3600,
     pays: 40,
-    dawns: 4,
   );
 
   static const pier = VenueDef(
     id: 'pier',
     name: 'Star-fishing Pier',
-    cost: 1e11,
-    growth: 3,
+    level: 24,
     line: 'Captain Reel fishes for fallen stars. Reel them in!',
     kind: VenueKind.stars,
     icon: 'goods_star',
     everySeconds: 900,
-    dawns: 7,
   );
 
   static const mender = VenueDef(
     id: 'mender',
     name: 'Dream Mender',
-    cost: 1e12,
-    growth: 3,
+    level: 27,
     line: 'Old Thimble stitches torn dreams into shards.',
     kind: VenueKind.shards,
     icon: 'street_shard',
     everySeconds: 2400,
-    dawns: 10,
   );
 
   static const museum = VenueDef(
     id: 'museum',
     name: 'Keepsake Museum',
-    cost: 1e13,
-    growth: 6,
+    level: 38,
     line: 'Every rare dream you find helps the whole town.',
     kind: VenueKind.keepsakes,
     icon: 'street_keepsake',
-    dawns: 14,
   );
 
   static const fairground = VenueDef(
     id: 'fairground',
     name: 'Nightmare Fairground',
-    cost: 1e14,
-    growth: 2.4,
+    level: 34,
     line: 'Tame nightmares love rides. Start one!',
     shows: [
       ShowDef(name: 'Carousel', icon: 'street_carousel', seconds: 30, pays: 18),
@@ -273,7 +247,6 @@ abstract final class Venues {
         level: 6,
       ),
     ],
-    dawns: 18,
   );
 
   /// In the order they open.
@@ -281,15 +254,15 @@ abstract final class Venues {
     theater,
     fountain,
     bakery,
+    teahouse,
     bandstand,
     clock,
-    teahouse,
     menagerie,
     inn,
     pier,
     mender,
-    museum,
     fairground,
+    museum,
   ];
 
   static final Map<String, VenueDef> byId = {for (final v in all) v.id: v};
@@ -302,15 +275,15 @@ abstract final class Venues {
   static const double hurry = 1.25;
   static const int hurrySeconds = 60;
   static const int hurryPerLevel = 5;
-  static const int hurryMaxSeconds = 150;
+  static const int hurryMaxSeconds = 205;
 
   /// Each level of the bandstand adds this share to all the town makes.
-  static const double musicBonus = 0.02;
+  static const double musicBonus = 0.01;
 
   /// Each level of the tea house adds this share to how long a tap
   /// hurries a building, up
   /// to [teaMax] times.
-  static const double teaBonus = 0.1;
+  static const double teaBonus = 1 / 30;
   static const double teaMax = 2;
 
   /// Each level of the museum adds this share to all the town makes, for
@@ -322,7 +295,7 @@ abstract final class Venues {
 
   /// The pier and the mender get a little quicker with every level, down
   /// to [quickest] of the first wait.
-  static const double quicker = 0.97;
+  static const double quicker = 0.976;
   static const double quickest = 0.5;
 
   /// Each level of the clock tower adds this share to what the town earns

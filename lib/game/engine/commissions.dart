@@ -36,13 +36,19 @@ abstract final class CommissionRules {
     final seed = Seeded.hash(seq, s.installMs ~/ 1000);
     // Favour the newer looms: pick from the top half of owned looms.
     final top = owned.sublist(owned.length ~/ 2);
-    // A pinned loom that is no longer owned (a Dawn reset the board) falls
+    // A pinned loom that is no longer owned (another town) falls
     // back to a fresh pick.
     if (loom != null && !owned.contains(loom)) loom = null;
     loom ??= top[Seeded.below(top.length, seed, 1)];
     kind ??= Seeded.unit(seed, 2) < 0.5
         ? CommissionKind.produce
         : CommissionKind.reachLevel;
+    // Levels up to the next look only: that one takes a builder's time.
+    if (kind == CommissionKind.reachLevel &&
+        Economy.levelsToLook(s.looms[loom].level) <
+            Commissions.reachMinLevels) {
+      kind = CommissionKind.produce;
+    }
     final double target;
     final double minutes;
     if (kind == CommissionKind.produce) {
@@ -57,12 +63,18 @@ abstract final class CommissionRules {
           Economy.potentialIncome(s, boosted: false) *
           Commissions.reachIncomeSeconds;
       final k = Economy.maxAffordable(def, level, budget);
-      target = (level + math.max(Commissions.reachMinLevels, k)).toDouble();
+      target =
+          (level +
+                  math.max(
+                    Commissions.reachMinLevels,
+                    math.min(k, Economy.levelsToLook(level)),
+                  ))
+              .toDouble();
     }
     final mult = Perks.value(s, PerkEffect.commissionRewardMult);
     final shards = math.min(
       Commissions.shardsMax,
-      Commissions.shardsBase + s.dawnCount ~/ Commissions.shardsDawnStep,
+      Commissions.shardsBase + s.growth.level ~/ Commissions.shardsLevelStep,
     );
     final roll = Seeded.unit(seed, 3);
     var rarity = Rarity.common;

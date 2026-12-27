@@ -9456,58 +9456,6 @@
   "roof": false,
   "group": "islands"
  },
- "menu_stars_0": {
-  "file": "islands/menu_stars_0.png",
-  "w": 236,
-  "h": 212,
-  "anchor": [
-   121,
-   250
-  ],
-  "ppu": 200,
-  "glow": true,
-  "roof": false,
-  "group": "islands"
- },
- "menu_stars_1": {
-  "file": "islands/menu_stars_1.png",
-  "w": 198,
-  "h": 249,
-  "anchor": [
-   99,
-   271
-  ],
-  "ppu": 200,
-  "glow": true,
-  "roof": false,
-  "group": "islands"
- },
- "menu_stars_2": {
-  "file": "islands/menu_stars_2.png",
-  "w": 216,
-  "h": 223,
-  "anchor": [
-   108,
-   230
-  ],
-  "ppu": 200,
-  "glow": true,
-  "roof": false,
-  "group": "islands"
- },
- "menu_stars_3": {
-  "file": "islands/menu_stars_3.png",
-  "w": 262,
-  "h": 257,
-  "anchor": [
-   127,
-   264
-  ],
-  "ppu": 200,
-  "glow": true,
-  "roof": false,
-  "group": "islands"
- },
  "menu_book": {
   "file": "islands/menu_book.png",
   "w": 198,
@@ -10924,5 +10872,96 @@
   "glow": true,
   "roof": false,
   "group": "prop"
+ },
+ "menu_build": {
+  "file": "islands/menu_build.png",
+  "w": 265,
+  "h": 250,
+  "anchor": [
+   126,
+   262
+  ],
+  "ppu": 200,
+  "glow": true,
+  "roof": false,
+  "group": "islands"
+ },
+ "menu_gems_0": {
+  "file": "islands/menu_gems_0.png",
+  "w": 212,
+  "h": 170,
+  "anchor": [
+   108,
+   235
+  ],
+  "ppu": 200,
+  "glow": true,
+  "roof": false,
+  "group": "islands"
+ },
+ "menu_gems_1": {
+  "file": "islands/menu_gems_1.png",
+  "w": 256,
+  "h": 226,
+  "anchor": [
+   126,
+   236
+  ],
+  "ppu": 200,
+  "glow": true,
+  "roof": false,
+  "group": "islands"
+ },
+ "menu_gems_2": {
+  "file": "islands/menu_gems_2.png",
+  "w": 206,
+  "h": 242,
+  "anchor": [
+   103,
+   258
+  ],
+  "ppu": 200,
+  "glow": true,
+  "roof": false,
+  "group": "islands"
+ },
+ "menu_gems_3": {
+  "file": "islands/menu_gems_3.png",
+  "w": 216,
+  "h": 211,
+  "anchor": [
+   108,
+   218
+  ],
+  "ppu": 200,
+  "glow": true,
+  "roof": false,
+  "group": "islands"
+ },
+ "menu_gems_4": {
+  "file": "islands/menu_gems_4.png",
+  "w": 270,
+  "h": 239,
+  "anchor": [
+   131,
+   246
+  ],
+  "ppu": 200,
+  "glow": true,
+  "roof": false,
+  "group": "islands"
+ },
+ "menu_gems_5": {
+  "file": "islands/menu_gems_5.png",
+  "w": 344,
+  "h": 355,
+  "anchor": [
+   172,
+   298
+  ],
+  "ppu": 200,
+  "glow": true,
+  "roof": false,
+  "group": "islands"
  }
 }

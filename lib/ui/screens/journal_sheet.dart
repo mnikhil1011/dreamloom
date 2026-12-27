@@ -100,7 +100,7 @@ class JournalSheet extends ConsumerWidget {
                     color: Palette.moonGold,
                     title: 'Daily chest',
                     line: chest.available
-                        ? tr('{0} stars waiting', [chest.stars])
+                        ? tr('{0} gems waiting', [chest.stars])
                         : 'More tomorrow',
                     badge: chest.available ? 1 : 0,
                     onTap: () {
@@ -148,7 +148,7 @@ class JournalSheet extends ConsumerWidget {
                       picture: 'luma/luma_happy',
                       color: Palette.aurora[1],
                       title: 'Five quick taps',
-                      line: tr('+{0} stars', [Surveys.stars]),
+                      line: tr('+{0} gems', [Surveys.stars]),
                       onTap: () => SurveySheet.open(context, survey),
                     ),
                   _JournalTile(
@@ -207,7 +207,9 @@ class JournalSheet extends ConsumerWidget {
                     color: Palette.mint,
                     title: 'Moon Tree',
                     locked: !treeOpen,
-                    line: treeOpen ? null : 'Opens after your first Dawn',
+                    line: treeOpen
+                        ? null
+                        : tr('Town Level {0}', [MoonTree.unlockLevel]),
                     done: g.skills.length,
                     of: MoonTree.nodes.length,
                     dot: claim.skillReady,

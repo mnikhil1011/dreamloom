@@ -20,9 +20,9 @@ import 'long_sim.dart';
 import 'sea_sim.dart';
 
 class WorldSimulator extends LongSimulator {
-  WorldSimulator(super.profile, {super.trace});
+  WorldSimulator(super.profile, {super.verbose});
 
-  bool get _keen => profile.minigames;
+  bool get _keen => profile.busy;
   late final SeaSimulator _sea = SeaSimulator(
     _keen ? SeaPlayer.regular : SeaPlayer.casual,
   );
@@ -35,7 +35,7 @@ class WorldSimulator extends LongSimulator {
   @override
   (GameState, int) away(GameState s, DateTime now, int left) {
     final r = _away(s, now, left);
-    if (!profile.ads) return r;
+    if (profile.ads == 0) return r;
     var next = r.$1;
     for (final id in s.islands.visited) {
       next = OfferRules.afterHarvest(s, next, id, now);
@@ -76,10 +76,10 @@ class WorldSimulator extends LongSimulator {
 
   int _untilNext(DateTime now) {
     final hour = now.hour + now.minute / 60;
-    final next = profile.sessionHours.where((h) => h > hour).firstOrNull;
+    final next = profile.hours.where((h) => h > hour).firstOrNull;
     return math.max(
       30,
-      ((next ?? profile.sessionHours.first + 24) * 60 - hour * 60).round(),
+      ((next ?? profile.hours.first + 24) * 60 - hour * 60).round(),
     );
   }
 

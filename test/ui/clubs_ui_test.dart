@@ -320,7 +320,7 @@ void main() {
     await h.tap(tester, 'dawns-more');
     await h.tap(tester, 'save-clan');
     await h.settle(tester);
-    expect(model(h).clan!.minDawns, 1);
+    expect(model(h).clan!.minDawns, 5);
     expect(model(h).clan!.kind.name, 'ask');
 
     await h.tap(tester, 'leave-clan');

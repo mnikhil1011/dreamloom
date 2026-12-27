@@ -1,3 +1,6 @@
+import 'package:dreamloom/config/roster.dart';
+import 'package:dreamloom/config/growth.dart';
+
 import 'dart:math' as math;
 
 import 'package:dreamloom/game/engine/offers.dart';
@@ -23,23 +26,20 @@ void main() {
       reason: '$step: dreamlight ${g.dreamlight}',
     );
     expect(ok(g.totalEarned), isTrue, reason: '$step: totalEarned');
-    expect(ok(g.runEarned), isTrue, reason: '$step: runEarned');
-    expect(g.runEarned, lessThanOrEqualTo(g.totalEarned), reason: step);
+    expect(g.growth.town, inInclusiveRange(1, TownLevels.max), reason: step);
+    expect(
+      g.growth.jobs.length,
+      lessThanOrEqualTo(g.growth.builders),
+      reason: '$step: builders',
+    );
     expect(g.stars, greaterThanOrEqualTo(0), reason: '$step: stars');
     expect(g.moonstones, greaterThanOrEqualTo(0), reason: step);
     expect(g.looms.length, Balance.looms.length, reason: step);
     for (final l in g.looms) {
       expect(l.level, greaterThanOrEqualTo(0), reason: step);
-      expect(l.upgrades, inInclusiveRange(0, 3), reason: step);
       expect(l.progress.isFinite && l.progress >= 0, isTrue, reason: step);
       if (l.hasHelper) expect(l.owned, isTrue, reason: '$step: helper');
     }
-    expect(g.globalUpgrades, inInclusiveRange(0, 2), reason: step);
-    expect(
-      g.offlineCapLevel,
-      inInclusiveRange(0, Balance.offlineCapUpgradeCosts.length),
-      reason: step,
-    );
     expect(g.freeStarAdsToday, lessThanOrEqualTo(Balance.freeStarAdsPerDay));
     expect(g.nightmareAdsToday, lessThanOrEqualTo(Balance.nightmareAdsPerDay));
     expect(g.chestStreak, inInclusiveRange(0, 7), reason: step);
@@ -79,11 +79,19 @@ void main() {
             name = 'hire $loom';
             g = Engine.hireHelper(g, loom, now);
           case 6:
-            name = 'upgrade $loom';
-            g = Engine.buyLoomUpgrade(g, loom, now);
+            final b = Roster.all[r.nextInt(Roster.all.length)];
+            name = 'build ${b.id}';
+            g = GrowthRules.build(g, b, now);
           case 7:
-            name = 'global/offline upgrade';
-            g = Engine.buyOfflineCapUpgrade(Engine.buyGlobalUpgrade(g));
+            name = 'skip, cut, tea, hire a builder';
+            for (final j in [...g.growth.jobs]) {
+              g = r.nextBool()
+                  ? GrowthRules.skip(g, j.id, now)
+                  : GrowthRules.cut(g, j.id, now);
+            }
+            if (r.nextInt(5) == 0) {
+              g = GrowthRules.brewTea(GrowthRules.hireBuilder(g), now);
+            }
           case 8:
             name = 'away';
             // Sometimes the clock jumps back, sometimes days ahead.
@@ -97,8 +105,11 @@ void main() {
               multiplier: 1 + r.nextInt(2).toDouble(),
             );
           case 9:
-            name = 'dawn';
-            g = Engine.dawn(g, now);
+            name = 'town level, move';
+            g = Engine.moveTown(
+              GrowthRules.addLevels(g, r.nextDouble()),
+              r.nextInt(4),
+            );
           case 10:
             name = 'nightmare';
             g = Engine.tapNightmare(g, now).state;
@@ -108,7 +119,7 @@ void main() {
           case 11:
             name = 'boost/warp';
             g = Engine.buyBoostWithStars(g, now);
-            g = Engine.timeWarp(g, now, hours: 1, stars: 20);
+            g = Engine.timeWarp(g, now);
           case 12:
             name = 'chest/free stars';
             g = Engine.claimChest(Engine.grantFreeStars(g, now), now);
@@ -143,7 +154,8 @@ void main() {
           );
         }
       }
-      expect(g.dawnCount, greaterThan(0), reason: 'the run reached Dawn');
+      expect(g.growth.level, greaterThan(20), reason: 'the town grew');
+      expect(g.growth.built, greaterThan(5));
     });
   }
 

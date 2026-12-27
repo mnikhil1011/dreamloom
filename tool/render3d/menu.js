@@ -10,6 +10,10 @@ const gold = (ei = 0.25) => M(GOLD, { em: 0xffa020, ei, rough: 0.35 });
 const spark = (p, x, y, z, r = 0.09) => add(p, extrude(star(r, r * 0.38, 4), 0.02, 0.01), G(0xfff6d8, 1.4), [x, y, z], { glow: true });
 const starPiece = (p, r, pos, rot = [0, 0, 0], c = GOLD) => add(p, extrude(star(r, r * 0.52), r * 0.32, r * 0.12), M(c, { em: c, ei: 0.28, rough: 0.35 }), pos, { rot });
 
+// A cut gem, point down: a flat crown over a deep cone, six sided.
+const gemPiece = (p, r, pos, a = 0, c = 0xb85cff) => { const q = grp(p, pos, [0.12, 0.3, a]); const m = M(c, { em: c, ei: 0.38, rough: 0.12, flat: true });
+  add(q, cyl(r * 0.62, r, r * 0.42, 6), m, [0, r * 0.38, 0]); add(q, cyl(r, 0.001, r * 1.15, 6), m, [0, -r * 0.4, 0]); add(q, cyl(r * 0.5, r * 0.56, r * 0.06, 6), M(0xffffff, { em: c, ei: 0.3 }), [0, r * 0.6, 0]); };
+
 const MAKE = {
   upgrade(p) { // a hammer, and an arrow that goes up
     const h = grp(p, [0.08, -0.06, 0], [0, 0, -0.6]);
@@ -93,6 +97,24 @@ const MAKE = {
     if (k === 1) { add(p, sph(0.44, 28, 20), M(VIOLET), [0, -0.2, 0], { scale: [1.05, 0.86, 0.9] }); add(p, cyl(0.3, 0.24, 0.16, 24), M(VIOLET), [0, 0.14, 0]); add(p, tor(0.25, 0.04, 8, 26), gold(), [0, 0.09, 0], { rot: [HALF / 2, 0, 0] }); put(-0.14, 0.32, 0.05, 0.2, 0.2); put(0.14, 0.3, 0.05, 0.19, -0.3); put(0.0, 0.46, -0.05, 0.18, 0); starPiece(p, 0.17, [0, -0.2, 0.39]); return; }
     add(p, box(1.0, 0.42, 0.62, 0.05), M(0x9a5f3a), [0, -0.32, 0]); for (const x of [-0.36, 0.36]) add(p, box(0.1, 0.45, 0.66, 0.02), gold(), [x, -0.32, 0]); add(p, box(1.02, 0.07, 0.65, 0.02), gold(), [0, -0.12, 0]);
     const n = k === 2 ? 7 : 12; for (let i = 0; i < n; i++) { const a = i * 2.4; const d = 0.34 * Math.sqrt(i / n); put(Math.cos(a) * d * 1.05, 0.0 + (1 - d / 0.36) * (k === 2 ? 0.26 : 0.44), Math.sin(a) * d * 0.5 + 0.06, k === 2 ? 0.2 : 0.21, a); } if (k === 3) { spark(p, 0.5, 0.42, 0.1, 0.13); spark(p, -0.48, 0.5, 0.1, 0.11); }
+  },
+  gems(p, k) { // moon gems: a few, a pouch, a chest, a great heap
+    const put = (x, y, z, r, a, c) => gemPiece(p, r, [x, y, z], a, c);
+    if (k === 0) { put(-0.24, -0.16, 0, 0.27, 0.18); put(0.27, -0.12, 0.04, 0.22, -0.22, 0x8fd0ff); put(0.03, 0.3, -0.05, 0.2, 0.05, 0xff9fe0); return; }
+    if (k === 1) { put(0, 0.12, 0, 0.36, 0.06); put(-0.4, -0.22, 0.1, 0.2, 0.25, 0x8fd0ff); put(0.4, -0.2, 0.1, 0.22, -0.25, 0xff9fe0); put(-0.06, -0.42, 0.24, 0.17, 0.1, 0xc9a0ff); spark(p, 0.42, 0.44, 0.1, 0.12); return; }
+    if (k === 2) { add(p, sph(0.46, 28, 20), M(VIOLET), [0, -0.22, 0], { scale: [1.05, 0.84, 0.9] }); add(p, cyl(0.34, 0.26, 0.16, 24), M(VIOLET), [0, 0.1, 0]); add(p, tor(0.27, 0.04, 8, 26), gold(), [0, 0.05, 0], { rot: [HALF / 2, 0, 0] }); put(-0.19, 0.27, 0.05, 0.2, 0.2); put(0.19, 0.26, 0.05, 0.19, -0.3, 0x8fd0ff); put(0.0, 0.44, -0.03, 0.2, 0, 0xff9fe0); add(p, extrude(crescent(0.16, 0.8, 0.45), 0.05, 0.02), gold(0.4), [0, -0.22, 0.4]); return; }
+    const big = k - 3; // chests, fuller and fuller
+    if (k === 5) add(p, cyl(0.78, 0.82, 0.08, 40), gold(0.3), [0, -0.58, 0]);
+    add(p, box(1.0, 0.42, 0.62, 0.05), M(k === 5 ? 0x5b45b8 : 0x9a5f3a), [0, -0.32, 0]); for (const x of [-0.36, 0.36]) add(p, box(0.1, 0.45, 0.66, 0.02), gold(), [x, -0.32, 0]); add(p, box(1.02, 0.07, 0.65, 0.02), gold(), [0, -0.12, 0]); add(p, extrude(crescent(0.13, 0.8, 0.45), 0.05, 0.02), gold(0.5), [0, -0.32, 0.33]);
+    const n = [7, 12, 18][big], C = [0xb85cff, 0x8fd0ff, 0xff9fe0];
+    for (let i = 0; i < n; i++) { const a = i * 2.4, d = 0.38 * Math.sqrt(i / n); put(Math.cos(a) * d * 1.05, 0.02 + (1 - d / 0.4) * [0.26, 0.42, 0.56][big], Math.sin(a) * d * 0.5 + 0.06, 0.18, (i % 5 - 2) * 0.2, C[i % 3]); }
+    if (big > 0) { spark(p, 0.52, 0.42, 0.1, 0.13); spark(p, -0.5, 0.5, 0.1, 0.11); } if (big > 1) { put(-0.66, -0.44, 0.3, 0.17, 0.3, 0x8fd0ff); put(0.66, -0.44, 0.3, 0.17, -0.3); spark(p, 0, 0.8, 0.1, 0.12); }
+  },
+  build(p) { // a house going up: a crane swings the roof in
+    add(p, box(0.6, 0.42, 0.44, 0.04), M(CREAM), [-0.14, -0.36, 0]); add(p, box(0.15, 0.25, 0.04, 0.02), M(DEEP), [-0.27, -0.44, 0.22]); add(p, box(0.16, 0.15, 0.04, 0.02), G(0xffe39a, 1), [0.0, -0.33, 0.22], { glow: 0.5 });
+    const roof = extrude(shape([[-0.42, 0], [0, 0.32], [0.42, 0]]), 0.5, 0.03); add(p, roof, M(VIOLET), [-0.14, -0.04, -0.02], { rot: [0, 0, 0.07] });
+    for (const x of [-0.42, 0.14]) add(p, tube([[x, 0.04, 0], [-0.14, 0.46, 0]], 0.012, 6), M(DEEP));
+    add(p, cyl(0.05, 0.05, 1.22, 10), gold(), [0.48, 0.0, 0]); add(p, box(0.92, 0.09, 0.09, 0.02), gold(), [0.14, 0.6, 0]); add(p, box(0.17, 0.17, 0.17, 0.03), M(0xf0608a), [0.58, 0.55, 0]); add(p, tube([[0.48, 0.3, 0], [0.18, 0.58, 0]], 0.025, 6), gold()); add(p, tube([[-0.14, 0.58, 0], [-0.14, 0.44, 0]], 0.018, 6), M(DEEP)); add(p, box(0.36, 0.09, 0.34, 0.03), M(DEEP), [0.48, -0.56, 0]);
   },
   rank(p) { // a medal
     for (const s of [-1, 1]) add(p, box(0.2, 0.52, 0.04, 0.02), M(s < 0 ? 0xf0608a : BLUE), [s * 0.12, 0.34, -0.03], { rot: [0, 0, s * -0.3] }); add(p, cyl(0.36, 0.36, 0.1, 36), gold(0.35), [0, -0.18, 0], { rot: [HALF / 2, 0, 0] }); add(p, tor(0.33, 0.045, 8, 36), M(0xffe08a), [0, -0.18, 0.05]); add(p, extrude(crescent(0.2, 0.8, 0.45), 0.05, 0.02), M(CREAM, { em: 0xffe0a0, ei: 0.3 }), [0, -0.18, 0.06]);

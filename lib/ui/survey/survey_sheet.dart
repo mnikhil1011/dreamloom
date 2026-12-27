@@ -56,7 +56,7 @@ class _SurveySheetState extends ConsumerState<SurveySheet> {
             onPressed: () {
               Navigator.of(context).pop();
             },
-            child: Txt(tr('+{0} stars!', [Surveys.stars])),
+            child: Txt(tr('+{0} gems!', [Surveys.stars])),
           ),
           const SizedBox(height: 8),
         ],

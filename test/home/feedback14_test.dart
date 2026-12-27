@@ -45,7 +45,7 @@ GameState _early({double dreamlight = 0}) {
 }
 
 /// A mission to save up for, so nothing is there to do right now.
-final _saving = Goals.chain.indexWhere((d) => d.kind == GoalKind.dawn);
+final _saving = Goals.chain.indexWhere((d) => d.id == 'theater');
 
 void main() {
   group('M1: a tap does the job, the card opens on purpose', () {
@@ -389,7 +389,7 @@ void main() {
         'Next look at Lv 10 (4 to go), x2 moonlight',
       );
       expect(NextLook.text(StationId.looms, 25), contains('Lv 50'));
-      expect(NextLook.text(StationId.post, 100), startsWith('Final look'));
+      expect(NextLook.text(StationId.post, 300), startsWith('Final look'));
     });
 
     test('tier art from the manifest, or the old sprite a bit bigger', () {

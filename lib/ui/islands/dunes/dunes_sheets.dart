@@ -248,7 +248,7 @@ class _Contract extends ConsumerWidget {
                 k.need,
                 formatDuration(ends),
               ]),
-        tr('Pays {0} glimmer sand and {1} stars', [
+        tr('Pays {0} glimmer sand and {1} gems', [
           formatNumber(DunesRules.contractSand(g, k)),
           Dunes.contractStars,
         ]),
@@ -389,8 +389,8 @@ class SleepSandSheet extends ConsumerWidget {
       purse: const DunesPurse(),
       children: [
         Txt(
-          'A pinch of it travels well. What it does for another place stays, '
-          'through every Dawn.',
+          'A pinch of it travels well. What it does for another place '
+          'stays.',
           style: baloo(15),
         ),
         TileGrid(
@@ -473,7 +473,7 @@ class FindDialog extends StatelessWidget {
         Txt(
           [
             tr('+{0} glimmer sand', [formatNumber(sand)]),
-            if (oasis != null) tr('+5 stars'),
+            if (oasis != null) tr('+5 gems'),
           ].join(' · '),
           textAlign: TextAlign.center,
           style: baloo(17, weight: 800, color: Palette.moonGold),

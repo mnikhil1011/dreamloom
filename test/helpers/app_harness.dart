@@ -58,7 +58,6 @@ GameState quietGame({double dreamlight = 0, DateTime? now}) {
     // Luma's first word on each resource is heard too (1.4).
     hintsSeen: {
       'upgrade',
-      'dawn',
       'shop',
       'intro',
       // Luma's hour of 2x is taken (1.9).
@@ -298,7 +297,7 @@ class AppHarness {
 
   Future<void> openTab(WidgetTester tester, String label) async {
     // A place the dock doesn't show yet (Calm.dock) opens all the same.
-    const places = ['Town', 'Upgrades', 'Helpers', 'Dawn', 'Shop'];
+    const places = ['Town', 'Build', 'Upgrades', 'Helpers', 'Shop'];
     final i = places.indexOf(label);
     final bar = find.byKey(const Key('nav'));
     if (i >= 0 &&
@@ -469,10 +468,12 @@ class AppHarness {
 
   /// Builds loom [i] on its plot in the town (its card's Build button).
   Future<void> buildLoom(WidgetTester tester, int i) async {
-    await tapMap(tester, 'loom_$i');
+    world.goPlot('loom_$i');
     await settle(tester);
-    await scrollTo(tester, find.byKey(const Key('card-build')));
-    await tap(tester, 'card-build');
+    await scrollTo(tester, find.byKey(Key('build-loom_$i')));
+    await tap(tester, 'build-loom_$i');
+    Navigator.of(tester.element(find.byKey(const Key('build-sheet')))).pop();
+    await settle(tester);
   }
 
   /// One level for loom [i] from its card on the map.

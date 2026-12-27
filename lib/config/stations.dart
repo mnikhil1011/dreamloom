@@ -7,6 +7,8 @@ library;
 
 import 'dart:math' as math;
 
+import 'balance.dart';
+import 'growth.dart';
 import 'moon_tree.dart';
 
 /// Every station on the map. [looms] stands for all eight loom workshops
@@ -51,11 +53,12 @@ const List<StationId> flowStations = [
   StationId.post,
 ];
 
-/// Stations whose level is kept through Dawn (they don't make income
-/// directly, so keeping them can't speed nights up).
-const List<StationId> townStations = [
+/// Stations that make no light themselves: every level of theirs lifts the
+/// whole town a little.
+const List<StationId> supportStations = [
   StationId.lantern,
   StationId.boulevard,
+  StationId.market,
   StationId.library,
   StationId.edge,
   StationId.gate,
@@ -90,13 +93,8 @@ abstract final class Stations {
   /// Moonlight per second at level 1 (Village; later towns scale it).
   static const double wellBaseRate = 1.5;
 
-  /// Each well level multiplies the gather rate by this.
-  static const double wellLevelRate = 1.2;
-
-  /// Cost of the second level; each later level costs [wellCostGrowth]
-  /// times the one before.
+  /// Cost of the second level; [LevelCurves] says how rate and cost grow.
   static const double wellBaseCost = 8;
-  static const double wellCostGrowth = 1.34;
 
   /// A hand draw takes this long and brings up this many seconds of
   /// gathering.
@@ -108,9 +106,7 @@ abstract final class Stations {
   // ------------------------------------------------------------ Dream Post
   /// Dreams one carrier takes per round at level 1.
   static const double postBaseLoad = 6;
-  static const double postLevelLoad = 1.2;
   static const double postBaseCost = 10;
-  static const double postCostGrowth = 1.34;
 
   /// Seconds for one delivery round at speed level 0.
   static const double postTripSeconds = 4;
@@ -133,17 +129,14 @@ abstract final class Stations {
   static const double porchCapSeconds = 60;
 
   // ------------------------------------------------------------- keepers
-  /// Hire costs (Village; later towns scale them). Loom helpers keep
-  /// their own cost (LoomDef.helperCost).
+  /// Hire costs: the first two in dreamlight, the others as a share of
+  /// their building's price. Loom helpers keep their own cost
+  /// (LoomDef.helperCost).
   static const Map<StationId, double> keeperCost = {
     StationId.well: 40,
     StationId.post: 100,
-    StationId.works: 1.2e4,
-    StationId.boulevard: 1e5,
-    StationId.market: 1e6,
-    StationId.library: 1e7,
-    StationId.edge: 1e8,
   };
+  static const double keeperCostShare = 0.8;
 
   /// Player-facing keeper names.
   static const Map<StationId, String> keeperName = {
@@ -210,20 +203,19 @@ abstract final class Stations {
   static const double lanternMaxSeconds = 300;
 
   // ------------------------------------------------- town station levels
-  /// Levels of the Lantern Workshop, Boulevard, Market, Library, Edge and
-  /// Moon Gate cost base x growth^(level - 1) dreamlight (Village prices)
-  /// up to [townStationMaxLevel]. All but the Market's are kept through
-  /// Dawn.
-  static const int townStationMaxLevel = 5;
-  static const double townStationCostGrowth = 30;
-  static const Map<StationId, double> townStationBaseCost = {
-    StationId.lantern: 2e3,
-    StationId.boulevard: 5e4,
-    StationId.market: 2e5,
-    StationId.library: 1e6,
-    StationId.edge: 1e7,
-    StationId.gate: 2e8,
-  };
+  /// Levels of the Lantern Workshop, Boulevard, Market, Observatory, Edge
+  /// and Moon Gate, up to Balance.maxSupportLevel: the first costs
+  /// [supportCostShare] of the building's price, each one after
+  /// [supportCostGrowth] times more (the places of Dream Street too).
+  static const double supportCostShare = 0.5;
+  static const double supportCostGrowth = 1.35;
+
+  /// Every level of such a building adds this share to all the town makes.
+  static const double supportIncome = 0.03;
+
+  /// What a level was worth when there were five of them: the special
+  /// powers below grow with this.
+  static double power(int level) => 1 + (math.max(1, level) - 1) * 4 / 29;
 
   /// Library: research runs this much faster per level above 1.
   static const double libraryLevelSpeed = 0.25;
@@ -235,9 +227,8 @@ abstract final class Stations {
   static const int edgeLevelsPerBonus = 2;
 
   // -------------------------------------------------------------- Loomworks
-  /// Machine levels cost base x town scale x growth^level dreamlight and
-  /// are reset at Dawn, like the Well and Post.
-  static const List<double> machineBaseCost = [600, 900, 1500];
+  /// Machine levels cost a share of the Loomworks' price x growth^level.
+  static const List<double> machineCostShare = [0.4, 0.6, 1];
   static const double machineCostGrowth = 2.2;
   static const int maxMachineLevel = 60;
 
@@ -287,7 +278,8 @@ abstract final class Stations {
   static const double mistEssence = 1;
   static const double wardenShare = 0.5;
 
-  /// Moon Gate: Dawn shards +10% per level above 1.
+  /// Moon Gate: shards from Town Levels grow by this share per level
+  /// above 1.
   static const double gateLevelShards = 0.03;
 
   /// Commission shards and stars +10% per Market level above 1.
@@ -302,25 +294,51 @@ abstract final class Stations {
   static const double windMax = 1.6;
 }
 
+/// How the well and the Post grow, level by level: big steps at first,
+/// smaller ones later, so that they keep up with eight looms all the way
+/// to level 300.
+abstract final class LevelCurves {
+  /// Up to a level: how much faster each level makes the station, and how
+  /// much dearer the next one is.
+  static const List<(int, double, double)> _spans = [
+    (25, 1.2, 1.33),
+    (100, 1.14, 1.23),
+    (200, 1.09, 1.17),
+    (300, 1.07, 1.125),
+  ];
+
+  static final List<double> rate = _grow((s) => s.$2);
+  static final List<double> cost = _grow((s) => s.$3);
+
+  static List<double> _grow(double Function((int, double, double)) of) {
+    final out = [1.0, 1.0];
+    for (var l = 2; l <= Balance.maxLevel + 1; l++) {
+      final span = _spans.firstWhere(
+        (s) => l <= s.$1,
+        orElse: () => _spans.last,
+      );
+      out.add(out.last * of(span));
+    }
+    return List.unmodifiable(out);
+  }
+}
+
 // ------------------------------------------------------------ building looks
 
-/// Five looks (tiers) for the Moon Well, every loom workshop and the Dream
-/// Post (DECISIONS.md, "1.4: buildings grow"). A tier-up is also a real
-/// boost: x[multiplier] at that station. For the looms the tiers are the
-/// first entries of Balance.milestoneLevels (10, 25, 50, 100), so the x2
-/// is the milestone's own (no second x2 is stacked on top).
+/// Seven looks (tiers) for the Moon Well, every loom workshop and the
+/// Dream Post. A new look is also a real boost: x2 at that station (one of
+/// Balance.milestoneLevels). From Town Level 8 on a builder needs a while
+/// for it.
 abstract final class Tiers {
-  /// The level at which each look starts: tier 1 at level 1 ... tier 5 at
-  /// level 100.
-  static const List<int> levels = [1, 10, 25, 50, 100];
-
-  /// Output multiplier per tier above the first (well and Post; the looms
-  /// get theirs from their milestones).
-  static const double multiplier = 2;
+  /// The level at which each look starts; the last is the crowned one.
+  static const List<int> levels = [1, 10, 25, 50, 100, 200, 300];
 
   static int get count => levels.length;
 
-  /// The look (1 to 5) of a station at [level] (unbuilt counts as 1).
+  /// Looks with a picture of their own; the later ones borrow the last.
+  static const int drawn = 5;
+
+  /// The look (1 to 7) of a station at [level] (unbuilt counts as 1).
   static int of(int level) {
     var t = 1;
     for (var i = 1; i < levels.length; i++) {
@@ -351,16 +369,19 @@ abstract final class Tiers {
     ('prop_bunting', 'string of bunting'),
   ];
 
+  /// The last level that brings one.
+  static const int propsUntil = 100;
+
   static bool _propAt(int level) =>
       level > 0 &&
-      level <= levels.last &&
+      level <= propsUntil &&
       level % propEvery == 0 &&
       !levels.contains(level);
 
   /// Decorations a building has earned by [level].
   static int propCount(int level) {
     var n = 0;
-    for (var l = propEvery; l <= math.min(level, levels.last); l += propEvery) {
+    for (var l = propEvery; l <= math.min(level, propsUntil); l += propEvery) {
       if (_propAt(l)) n++;
     }
     return n;
@@ -368,7 +389,7 @@ abstract final class Tiers {
 
   /// The next decoration after [level]: its level and name, or null.
   static ({int level, String name})? nextProp(int level) {
-    for (var l = level + 1; l <= levels.last; l++) {
+    for (var l = level + 1; l <= propsUntil; l++) {
       if (!_propAt(l)) continue;
       final n = propCount(l) - 1;
       final name = props[n % props.length].$2;
@@ -385,6 +406,8 @@ abstract final class Tiers {
       'Pulley Well',
       'Moon Fountain',
       'Crystal Well',
+      'Starlit Spring',
+      'Crowned Moonwell',
     ],
     StationId.looms: [
       'Cottage Loom',
@@ -392,6 +415,8 @@ abstract final class Tiers {
       'Brick Workshop',
       'Dream Mill',
       'Moonsilver Hall',
+      'Starlit Weavery',
+      'Crowned Dreamworks',
     ],
     StationId.post: [
       'Post Kiosk',
@@ -399,6 +424,8 @@ abstract final class Tiers {
       'Sorting Tower',
       'Balloon Dock',
       'Grand Post',
+      'Starlit Post',
+      'Crowned Post Palace',
     ],
   };
 
@@ -428,20 +455,17 @@ abstract final class Tiers {
 
 /// What an unlock waits for.
 enum UnlockNeed {
-  /// Nothing: open from the start.
+  /// Open from the start.
   none,
 
-  /// Dreams spun in total (base value, every night).
+  /// Dreams spun (the tutorial's Dream Post).
   woven,
 
-  /// Dreamlight earned in total.
-  earned,
+  /// A Town Level.
+  level,
 
-  /// Dawns greeted.
-  dawns,
-
-  /// A Dawn would give enough moonstones (or one was greeted already).
-  firstDawn,
+  /// A building: a Town Level opens it, then it is bought and built.
+  built,
 }
 
 class UnlockDef {
@@ -451,6 +475,7 @@ class UnlockDef {
     required this.blurb,
     required this.need,
     this.amount = 0,
+    this.level = 1,
     this.station,
     this.district,
   });
@@ -460,7 +485,12 @@ class UnlockDef {
   final String title;
   final String blurb;
   final UnlockNeed need;
+
+  /// Dreams for [UnlockNeed.woven].
   final double amount;
+
+  /// The Town Level it comes with.
+  final int level;
 
   /// The station this builds, if any.
   final StationId? station;
@@ -469,10 +499,11 @@ class UnlockDef {
   final DistrictId? district;
 }
 
-/// The order new places and mechanics open in during the first hours.
-/// Looms 2-8 also open with dreamlight in between. Target times (active
-/// player) and the simulated ones are in DECISIONS.md.
+/// The order new places and mechanics open in.
 abstract final class Unlocks {
+  /// The Request Board: a building that is not a station.
+  static const String boardId = 'board';
+
   static const List<UnlockDef> schedule = [
     UnlockDef(
       id: 'well',
@@ -501,46 +532,53 @@ abstract final class Unlocks {
       id: 'loom_helper',
       title: 'Loom helpers',
       blurb: 'Helpers spin a loom on their own.',
-      need: UnlockNeed.earned,
-      amount: 70,
+      need: UnlockNeed.level,
+      level: 1,
     ),
     UnlockDef(
       id: 'well_keeper',
       title: 'A Well-keeper',
       blurb: 'Hire a helper to draw moonlight for you, even while away.',
-      need: UnlockNeed.earned,
-      amount: 180,
+      need: UnlockNeed.level,
+      level: 1,
     ),
     UnlockDef(
       id: 'postmaster',
       title: 'The Postmaster',
       blurb: 'The Postmaster sends deliveries without a tap.',
-      need: UnlockNeed.earned,
-      amount: 350,
+      need: UnlockNeed.level,
+      level: 2,
     ),
     UnlockDef(
       id: 'works',
       title: 'Loomworks',
       blurb: 'Conveyor machines polish, bottle and ribbon your dreams.',
-      need: UnlockNeed.earned,
-      amount: 8000,
+      need: UnlockNeed.built,
+      level: 6,
       station: StationId.works,
       district: DistrictId.works,
+    ),
+    UnlockDef(
+      id: 'board',
+      title: 'The Request Board',
+      blurb: 'Townsfolk ask for dreams and pay in shards, gems and cards.',
+      need: UnlockNeed.built,
+      level: 6,
     ),
     UnlockDef(
       id: 'lantern',
       title: 'The Lantern Workshop',
       blurb: 'Light lanterns to boost a station for a minute.',
-      need: UnlockNeed.earned,
-      amount: 6e4,
+      need: UnlockNeed.built,
+      level: 9,
       station: StationId.lantern,
     ),
     UnlockDef(
       id: 'boulevard',
       title: 'Sleepwalk Boulevard',
       blurb: 'Guide sleepwalkers home for tips. Parades pass by.',
-      need: UnlockNeed.earned,
-      amount: 3e5,
+      need: UnlockNeed.built,
+      level: 10,
       station: StationId.boulevard,
       district: DistrictId.boulevard,
     ),
@@ -548,42 +586,35 @@ abstract final class Unlocks {
       id: 'market',
       title: 'Market Square',
       blurb: 'Dream prices drift: feature the kind in demand.',
-      need: UnlockNeed.earned,
-      amount: 3e6,
+      need: UnlockNeed.built,
+      level: 12,
       station: StationId.market,
       district: DistrictId.market,
-    ),
-    UnlockDef(
-      id: 'board',
-      title: 'The Request Board',
-      blurb: 'Townsfolk ask for dreams and pay in shards, stars and cards.',
-      need: UnlockNeed.earned,
-      // Was 3e7: without an ad's bonus it left six quiet minutes.
-      amount: 2.2e7,
-    ),
-    UnlockDef(
-      id: 'library',
-      title: 'Stargazing Hill',
-      blurb: 'The Observatory researches upgrades over real time.',
-      need: UnlockNeed.earned,
-      amount: 5e7,
-      station: StationId.library,
-      district: DistrictId.hill,
     ),
     UnlockDef(
       id: 'edge',
       title: 'Nightmare Edge',
       blurb: 'Chase off mist creatures with ward-lanterns for shards.',
-      need: UnlockNeed.earned,
-      amount: 6e9,
+      need: UnlockNeed.built,
+      level: 14,
       station: StationId.edge,
       district: DistrictId.edge,
     ),
     UnlockDef(
+      id: 'library',
+      title: 'Stargazing Hill',
+      blurb: 'The Observatory researches upgrades over real time.',
+      need: UnlockNeed.built,
+      level: 17,
+      station: StationId.library,
+      district: DistrictId.hill,
+    ),
+    UnlockDef(
       id: 'gate',
       title: 'The Moon Gate',
-      blurb: 'Greet Dawn here for moonstones. Events and towns open here.',
-      need: UnlockNeed.firstDawn,
+      blurb: 'Step through to Harbour City and the Floating Isles.',
+      need: UnlockNeed.built,
+      level: 22,
       station: StationId.gate,
       district: DistrictId.gate,
     ),
@@ -733,7 +764,7 @@ abstract final class Districts {
       h: 3,
       stations: [StationId.gate],
       teaserId: 'tease_gate',
-      teaser: 'An old gate waits for the dawn.',
+      teaser: 'An old gate hums. Somewhere, waves answer.',
     ),
   ];
 
@@ -769,10 +800,13 @@ enum LessonTrigger {
   /// Research can be started.
   research,
 
-  /// A Dawn can be greeted.
-  dawn,
+  /// The first Town Level was reached.
+  townLevel,
 
-  /// After the first Dawn.
+  /// The first build that takes a while is under way.
+  builders,
+
+  /// The Moon Tree can be grown.
   moonTree,
 
   /// A helper card arrived.
@@ -830,7 +864,8 @@ abstract final class Lessons {
     LessonDef('research', 'Your first research', LessonTrigger.research),
     LessonDef('edge', 'Nightmare Edge', LessonTrigger.unlock),
     LessonDef('gate', 'The Moon Gate', LessonTrigger.unlock),
-    LessonDef('dawn', 'Dawn', LessonTrigger.dawn, bubbles: 3),
+    LessonDef('town_level', 'Town Level', LessonTrigger.townLevel),
+    LessonDef('builders', 'Builders', LessonTrigger.builders),
     LessonDef('moon_tree', 'The Moon Tree', LessonTrigger.moonTree),
     LessonDef('cards', 'Helper cards', LessonTrigger.cards),
     LessonDef('rare_dreams', 'Rare dreams', LessonTrigger.rareDreams),
@@ -854,7 +889,7 @@ class ResearchDef {
     required this.description,
     required this.perk,
     required this.minutes,
-    required this.cost,
+    required this.level,
     this.requires,
   });
 
@@ -867,18 +902,16 @@ class ResearchDef {
   /// Real time the research takes at Library level 1.
   final double minutes;
 
-  /// Dreamlight to start it.
-  final double cost;
+  /// The Town Level it opens at; it costs half a building of that level.
+  final int level;
+
+  double get cost => TownLevels.price(level) / 2;
 
   /// Research that must be finished first.
   final String? requires;
 }
 
 abstract final class Research {
-  /// Finishing early costs one star per this many minutes left (at least
-  /// one).
-  static const double rushMinutesPerStar = 10;
-
   /// Permanent upgrades and new mechanics; they replace the old flat
   /// global upgrades. Kept through Dawn and across towns.
   static const List<ResearchDef> all = [
@@ -888,7 +921,7 @@ abstract final class Research {
       description: 'The Moon Well gathers 50% faster',
       perk: Perk(PerkEffect.wellRateMult, 1.5),
       minutes: 5,
-      cost: 1e4,
+      level: 17,
     ),
     ResearchDef(
       id: 'res_satchels',
@@ -896,7 +929,7 @@ abstract final class Research {
       description: 'Carriers carry 50% more',
       perk: Perk(PerkEffect.carrierLoadMult, 1.5),
       minutes: 8,
-      cost: 4e4,
+      level: 17,
       requires: 'res_buckets',
     ),
     ResearchDef(
@@ -905,7 +938,7 @@ abstract final class Research {
       description: 'Looms spin 25% faster',
       perk: Perk(PerkEffect.loomSpinMult, 1.25),
       minutes: 12,
-      cost: 2e5,
+      level: 18,
       requires: 'res_satchels',
     ),
     ResearchDef(
@@ -914,7 +947,7 @@ abstract final class Research {
       description: 'Buckets and porches hold twice as much',
       perk: Perk(PerkEffect.stockCapMult, 2),
       minutes: 14,
-      cost: 1e6,
+      level: 19,
       requires: 'res_wheels',
     ),
     ResearchDef(
@@ -923,7 +956,7 @@ abstract final class Research {
       description: '+50% income everywhere',
       perk: Perk(PerkEffect.incomeMult, 1.5),
       minutes: 20,
-      cost: 1e7,
+      level: 20,
       requires: 'res_porches',
     ),
     ResearchDef(
@@ -932,7 +965,7 @@ abstract final class Research {
       description: 'Helper skills last 50% longer',
       perk: Perk(PerkEffect.skillDurationMult, 1.5),
       minutes: 45,
-      cost: 1e8,
+      level: 22,
       requires: 'res_moonlit',
     ),
     ResearchDef(
@@ -941,7 +974,7 @@ abstract final class Research {
       description: 'Lanterns refill twice as fast',
       perk: Perk(PerkEffect.lanternRechargeMult, 0.5),
       minutes: 60,
-      cost: 1e9,
+      level: 24,
       requires: 'res_drills',
     ),
     ResearchDef(
@@ -950,7 +983,7 @@ abstract final class Research {
       description: 'Helpers earn more while you are away',
       perk: Perk(PerkEffect.offlineMult, 1.1),
       minutes: 90,
-      cost: 1e10,
+      level: 26,
       requires: 'res_wicks',
     ),
     ResearchDef(
@@ -959,7 +992,7 @@ abstract final class Research {
       description: 'The Moon Well gathers twice as fast',
       perk: Perk(PerkEffect.wellRateMult, 2),
       minutes: 120,
-      cost: 1e12,
+      level: 30,
       requires: 'res_ledger',
     ),
     ResearchDef(
@@ -968,7 +1001,7 @@ abstract final class Research {
       description: 'Carriers carry twice as much',
       perk: Perk(PerkEffect.carrierLoadMult, 2),
       minutes: 180,
-      cost: 1e14,
+      level: 34,
       requires: 'res_pump',
     ),
     ResearchDef(
@@ -977,7 +1010,7 @@ abstract final class Research {
       description: 'Double income everywhere',
       perk: Perk(PerkEffect.incomeMult, 2),
       minutes: 360,
-      cost: 1e17,
+      level: 40,
       requires: 'res_routes',
     ),
     ResearchDef(
@@ -986,7 +1019,7 @@ abstract final class Research {
       description: 'Helper skills recharge 25% faster',
       perk: Perk(PerkEffect.skillCooldownMult, 0.75),
       minutes: 480,
-      cost: 1e20,
+      level: 46,
       requires: 'res_moonlit2',
     ),
     ResearchDef(
@@ -995,7 +1028,7 @@ abstract final class Research {
       description: 'Double income everywhere',
       perk: Perk(PerkEffect.incomeMult, 2),
       minutes: 720,
-      cost: 1e24,
+      level: 52,
       requires: 'res_express',
     ),
   ];

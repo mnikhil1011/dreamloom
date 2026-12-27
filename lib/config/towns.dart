@@ -1,14 +1,14 @@
-/// The three towns. The Village is today's eight looms
-/// ([Balance.looms]); Harbour City and the Floating Isles reuse the loom
-/// loop with their own looms, bigger numbers and a twist.
+/// The three towns. Harbour City and the Floating Isles are the same town
+/// under another sky: the same buildings and levels, their own dreams and
+/// helpers, and a twist. The player goes there and back through the Moon
+/// Gate as often as they like.
 library;
 
 import 'balance.dart';
 
 /// What makes a town play differently.
 enum TownTwist {
-  /// Village: the Moon Tree grows here, so Dawns in the Village give
-  /// [Towns.villageShardBonus] times the shards.
+  /// Village: home, steady and warm ([Towns.hearthIncome]).
   hearth,
 
   /// Harbour City: income rises and falls with the tide
@@ -26,10 +26,9 @@ class TownDef {
     required this.id,
     required this.name,
     required this.looms,
-    required this.unlockDawns,
+    required this.level,
     required this.twist,
     required this.blurb,
-    this.unlockDays = 0,
   });
 
   final String id;
@@ -38,18 +37,14 @@ class TownDef {
   /// Always eight looms; loom index semantics are per town.
   final List<LoomDef> looms;
 
-  /// Dawns needed before a night may be spent here.
-  final int unlockDawns;
-
-  /// Whole days since install also needed. Dawns alone would let a
-  /// Dawn-every-few-minutes player race through every town on day one.
-  final int unlockDays;
+  /// The Town Level that opens the way there (through the Moon Gate).
+  final int level;
   final TownTwist twist;
   final String blurb;
 }
 
 /// Names, colours, emblems and helpers of a later town's looms. Numbers
-/// come from the Village loom at the same index, scaled.
+/// are the Village loom's at the same index.
 class _LoomSkin {
   const _LoomSkin(this.id, this.name, this.color, this.helper);
 
@@ -59,19 +54,20 @@ class _LoomSkin {
   final String helper;
 }
 
-List<LoomDef> _scaled(String town, List<_LoomSkin> skins, double scale) => [
+List<LoomDef> _dressed(String town, List<_LoomSkin> skins) => [
   for (var i = 0; i < skins.length; i++)
     LoomDef(
       id: '${town}_${skins[i].id}',
       name: skins[i].name,
-      baseCost: Balance.looms[i].baseCost * scale,
-      output: Balance.looms[i].output * scale,
+      baseCost: Balance.looms[i].baseCost,
+      output: Balance.looms[i].output,
       cycleSeconds: Balance.looms[i].cycleSeconds,
       growth: Balance.looms[i].growth,
       color: skins[i].color,
       icon: 'loom_${town}_${skins[i].id}',
       helperName: skins[i].helper,
       helperFactor: Balance.looms[i].helperFactor,
+      townLevel: Balance.looms[i].townLevel,
     ),
 ];
 
@@ -80,47 +76,40 @@ abstract final class Towns {
   static const int harbour = 1;
   static const int isles = 2;
 
-  /// Costs and outputs of Harbour looms are this many times the Village's.
-  /// Nights pace the same (cost and output scale together) but earn
-  /// more, so Dawns give about sqrt(scale) times the moonstones.
-  static const double harbourScale = 8;
-  static const double islesScale = 80;
+  static const int harbourLevel = 22;
+  static const int islesLevel = 32;
 
-  static const int harbourUnlockDawns = 14;
-  static const int harbourUnlockDays = 1;
-  static const int islesUnlockDawns = 30;
-  static const int islesUnlockDays = 6;
-
-  /// Village Dawns give this many times the shards.
-  static const double villageShardBonus = 1.5;
+  /// The Village's own twist: everything there makes this much more, and
+  /// Town Levels bring more shards. All three towns pay about the same.
+  static const double hearthIncome = 1.1;
 
   // Tides: income x (mid + amp * sin(2 pi t / period)).
   static const double tidePeriodSeconds = 600;
-  static const double tideMin = 0.6;
-  static const double tideMax = 1.8;
+  static const double tideMin = 0.7;
+  static const double tideMax = 1.5;
 
   /// High tide: the bonus can be collected while the tide is at least this.
-  static const double highTideThreshold = 1.6;
+  static const double highTideThreshold = 1.35;
 
   /// The high tide bonus pays this many seconds of income.
   static const double highTideRewardSeconds = 45;
 
   // Winds: each helper adds this to each neighbouring loom's multiplier.
-  static const double windNeighbourBonus = 0.25;
+  static const double windNeighbourBonus = 0.06;
 
   static final List<TownDef> all = [
     const TownDef(
       id: 'village',
       name: 'Dreamloom Village',
       looms: Balance.looms,
-      unlockDawns: 0,
+      level: 1,
       twist: TownTwist.hearth,
-      blurb: 'Where the Moon Tree grows: Dawns here give 50% more shards.',
+      blurb: 'Home. Everything here makes a little more light.',
     ),
     TownDef(
       id: 'harbour',
       name: 'Harbour City',
-      looms: _scaled('harbour', const [
+      looms: _dressed('harbour', const [
         _LoomSkin('gull', 'Gull-flight dreams', 0xFF9FD8FF, 'Skip'),
         _LoomSkin('chowder', 'Warm-chowder dreams', 0xFFFFD1A8, 'Mags'),
         _LoomSkin('lighthouse', 'Lighthouse dreams', 0xFFFFF09A, 'Beacon'),
@@ -129,16 +118,15 @@ abstract final class Towns {
         _LoomSkin('ferry', 'Night-ferry dreams', 0xFFB0B8FF, 'Wren'),
         _LoomSkin('storm', 'Teacup-storm dreams', 0xFFC6A8FF, 'Squall'),
         _LoomSkin('port', 'Faraway-port dreams', 0xFFFFB0C8, 'Atlas'),
-      ], harbourScale),
-      unlockDawns: harbourUnlockDawns,
-      unlockDays: harbourUnlockDays,
+      ]),
+      level: harbourLevel,
       twist: TownTwist.tides,
       blurb: 'Income rides the tide. Catch the high tide for a bonus.',
     ),
     TownDef(
       id: 'isles',
       name: 'Floating Isles',
-      looms: _scaled('isles', const [
+      looms: _dressed('isles', const [
         _LoomSkin('cloud', 'Cloud-hopping dreams', 0xFFE6F4FF, 'Puff'),
         _LoomSkin('kite', 'Kite dreams', 0xFFFFB3A8, 'Tails'),
         _LoomSkin('whale', 'Sky-whale dreams', 0xFF8EC5FF, 'Bluey'),
@@ -147,9 +135,8 @@ abstract final class Towns {
         _LoomSkin('aurora', 'Aurora dreams', 0xFFA0FFE0, 'Glim'),
         _LoomSkin('giant', 'Gentle-giant dreams', 0xFFD9B8FF, 'Olo'),
         _LoomSkin('picnic', 'Moon-picnic dreams', 0xFFFFF4C8, 'Selene'),
-      ], islesScale),
-      unlockDawns: islesUnlockDawns,
-      unlockDays: islesUnlockDays,
+      ]),
+      level: islesLevel,
       twist: TownTwist.winds,
       blurb: 'Island winds: every helper lifts the looms beside it.',
     ),

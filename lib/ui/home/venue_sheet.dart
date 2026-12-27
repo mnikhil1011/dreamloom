@@ -95,7 +95,7 @@ class VenueSheet extends ConsumerWidget {
                     ]),
                     VenueKind.tea => 'Upgrade: taps last longer',
                     VenueKind.guests => 'Upgrade: gifts pay +5%',
-                    VenueKind.stars => 'Upgrade: stars bite sooner',
+                    VenueKind.stars => 'Upgrade: gems bite sooner',
                     VenueKind.shards => 'Upgrade: he stitches faster',
                     VenueKind.keepsakes => 'Upgrade: rare dreams help more',
                   }

@@ -9,9 +9,7 @@ import 'helpers/app_harness.dart';
 /// Run with: flutter test test/tester_menu_test.dart
 ///   --dart-define=TEST_TOOLS=true
 void main() {
-  testWidgets('holding the version opens it; days and Dawns skip', (
-    tester,
-  ) async {
+  testWidgets('holding the version opens it; days skip', (tester) async {
     final h = AppHarness(save: quietGame());
     await h.pump(tester);
     final day = IslandRules.day(h.game, h.c.now);
@@ -24,9 +22,6 @@ void main() {
     await h.settle(tester, frames: 20);
     expect(IslandRules.day(h.game, h.c.now), day + 7);
     expect(tester.takeException(), isNull);
-    final dawns = h.game.dawnCount;
-    await h.c.skipDawns(3);
-    expect(h.game.dawnCount, dawns + 3);
     // Kept in the save, and the game goes on from the later day.
     expect(decodeSave(encodeSave(h.game)).testSkipDays, 7);
     await h.settle(tester, frames: 5);

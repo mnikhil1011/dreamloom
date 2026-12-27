@@ -45,7 +45,7 @@ const SPRITES = [
   s('sandstorm', 'sandstorm', {}, { ppu: 150, canvas: [900, 900] }), s('dune_find', 'duneFind', {}, small), s('dream_crate', 'dreamCrate', {}, small),
   s('opening_lantern', 'openingLantern', {}, { ppu: 200, target: [0, 1.4, 0], canvas: [900, 1100] }),
   // The menus (menu.js).
-  ...['upgrade', 'dawn', 'shop', 'chest', 'missions', 'trophy', 'rare', 'cards', 'tree', 'friends', 'settings', 'games', 'boost', 'warp', 'film', 'noads', 'gift', 'loom', 'rank', 'news', 'pass', 'next', 'letter', 'book', 'face', 'cap', 'brim'].map((k) => s(`menu_${k}`, 'menu', { k }, small16)),
-  ...[0, 1, 2, 3].map((n) => s(`menu_stars_${n}`, 'menu', { k: 'pouch', n }, small16)),
+  ...['upgrade', 'dawn', 'shop', 'chest', 'missions', 'trophy', 'rare', 'cards', 'tree', 'friends', 'settings', 'games', 'boost', 'warp', 'film', 'noads', 'gift', 'loom', 'rank', 'news', 'pass', 'next', 'letter', 'book', 'face', 'cap', 'brim', 'build'].map((k) => s(`menu_${k}`, 'menu', { k }, small16)),
+  ...[0, 1, 2, 3, 4, 5].map((n) => s(`menu_gems_${n}`, 'menu', { k: 'gems', n }, small16)),
 ];
 module.exports = { SPRITES };

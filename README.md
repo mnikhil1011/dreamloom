@@ -25,8 +25,6 @@ dim. Built with Flutter.
   - The **Dream Post** delivers dreams to the sleeping houses for
     dreamlight.
   - Hire keepers and each step runs on its own, even while you're away.
-    The town only earns as fast as its slowest step, so fix the
-    bottleneck.
 - **A big night map** you can pan and zoom, with **nine districts** that open
   one by one from under the mist: Lantern Square, the Loomworks,
   Sleepwalk Boulevard, Market Square, Stargazing Hill, Nightmare Edge and
@@ -41,15 +39,17 @@ dim. Built with Flutter.
   the town a small boost.
 - **Three islands (1.6)**, found by boat as the game goes on, each with its
   own play, story and currencies, and gifts that travel home:
-  - **The Sleepsea** (from day 3): dive for lost dreams, plant a reef, send
+  - **The Sleepsea** (from Town Level 12): dive for lost dreams, plant a reef, send
     a crew.
-  - **The Stargarden** (around week 3): grow and cross stars, light the
+  - **The Stargarden** (from Town Level 18): grow and cross stars, light the
     night sky.
-  - **The Hourglass Dunes** (around week 6): plan caravan routes, watch
+  - **The Hourglass Dunes** (from Town Level 25): plan caravan routes, watch
     prices and storms, wake the Sandman.
 - **Festivals** every two weeks, in the town and on each island in turn.
-- **Dawn:** end the night for moonstones that boost the town for good.
-  Missions, requests, rare dreams and events keep each night fresh.
+- **Town Levels:** the town grows with everything you buy and never starts
+  over. Each level opens something new to build, with builders who take
+  their time (or a few gems). Missions, requests, rare dreams and events
+  keep each night fresh.
 
 More 1.3 art: [docs/art3d](docs/art3d) (the map, districts, Luma and the
 townsfolk). The 1.2 town is in [docs/town](docs/town).

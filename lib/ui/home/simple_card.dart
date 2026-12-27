@@ -5,7 +5,6 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../app/game_controller.dart';
 import '../../app/theme.dart';
-import '../../config/balance.dart';
 import '../../config/stations.dart';
 import '../../core/number_format.dart';
 import '../../game/engine/economy.dart';
@@ -58,6 +57,12 @@ class SimpleCard extends ConsumerWidget {
     final makes = StepUps.makes(g, station, loom, c.now);
     final (share, starAt) = StepUps.star(g, station, loom: loom);
     final works = looms ? g.looms[loom].hasHelper : g.station(station).keeper;
+    final level = looms ? g.looms[loom].level : g.station(station).level;
+    // The next level is a new look: a builder makes it.
+    final newLook =
+        station != StationId.works &&
+        step?.kind == StepKind.level &&
+        Economy.lookNext(level);
     final hiring =
         !works &&
         (looms
@@ -130,6 +135,10 @@ class SimpleCard extends ConsumerWidget {
             child: _BigUpgrade(
               key: const Key('card-up-x1'),
               step: step,
+              look: newLook
+                  ? Duration(seconds: GrowthRules.lookSeconds(g).ceil())
+                  : null,
+              busy: newLook && !GrowthRules.canStartLook(g),
               have: g.dreamlight,
               format: (v) => Economy.format(v, g),
               onStep: () => c.stepUp(station, loom: loom),
@@ -204,12 +213,20 @@ class _BigUpgrade extends StatefulWidget {
   const _BigUpgrade({
     super.key,
     required this.step,
+    this.look,
+    this.busy = false,
     required this.have,
     required this.format,
     required this.onStep,
   });
 
   final StepUp step;
+
+  /// It brings a new look, which takes a builder so long.
+  final Duration? look;
+
+  /// No builder is free for it.
+  final bool busy;
   final double have;
   final String Function(double) format;
   final bool Function() onStep;
@@ -253,22 +270,22 @@ class _BigUpgradeState extends State<_BigUpgrade> {
     StepKind.slippers => tr('Faster carriers'),
     StepKind.polisher => tr('Shinier dreams'),
     StepKind.bottler => tr('Bigger bottles'),
-    StepKind.boost => tr('x{0} for tonight', [
-      Balance.loomUpgradeMultiplier.toInt(),
-    ]),
   };
 
   @override
   Widget build(BuildContext context) {
     final s = widget.step;
-    final short = s.cost > widget.have;
+    final poor = s.cost > widget.have;
+    final short = poor || widget.busy;
+    final look = widget.look;
+    final what = look == null ? _what(s) : tr('A new look!');
     final ink = short ? Palette.text : Palette.skyTop;
     final change = s.station == StationId.works
         ? tr('Dreams pay {0}', [
             'x${s.before.toStringAsFixed(2)} → x${s.after.toStringAsFixed(2)}',
           ])
         : '${formatRate(s.before)}/s → ${formatRate(s.after)}/s';
-    final price = short
+    final price = poor
         ? tr('Need {0} more', [
             widget.format((s.cost - widget.have).ceilToDouble()),
           ])
@@ -283,7 +300,7 @@ class _BigUpgradeState extends State<_BigUpgrade> {
           child: PopButton(
             minWidth: 260,
             maxWidth: 320,
-            semanticLabel: '${_what(s)}, $change, $price',
+            semanticLabel: '$what, $change, $price',
             onPressed: short
                 ? null
                 : () {
@@ -292,7 +309,20 @@ class _BigUpgradeState extends State<_BigUpgrade> {
             child: Column(
               mainAxisSize: MainAxisSize.min,
               children: [
-                Txt(_what(s), style: baloo(17, weight: 800, color: ink)),
+                Txt(what, style: baloo(17, weight: 800, color: ink)),
+                if (look != null && look > Duration.zero)
+                  Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      Icon(Icons.schedule_rounded, size: 16, color: ink),
+                      const SizedBox(width: 4),
+                      Txt(
+                        formatDuration(look),
+                        key: const Key('card-look-time'),
+                        style: baloo(14, weight: 700, color: ink),
+                      ),
+                    ],
+                  ),
                 Txt(
                   change,
                   key: const Key('card-change'),
@@ -315,7 +345,14 @@ class _BigUpgradeState extends State<_BigUpgrade> {
             ),
           ),
         ),
-        if (short) ...[
+        if (widget.busy) ...[
+          const SizedBox(height: 4),
+          Txt(
+            'The builders are busy',
+            key: const Key('card-busy'),
+            style: baloo(14, weight: 700, color: Palette.textDim),
+          ),
+        ] else if (poor) ...[
           const SizedBox(height: 4),
           SizedBox(
             width: 220,

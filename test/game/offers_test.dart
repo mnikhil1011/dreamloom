@@ -1,7 +1,6 @@
 import 'package:dreamloom/config/balance.dart';
 import 'package:dreamloom/config/islands.dart';
 import 'package:dreamloom/config/offers.dart';
-import 'package:dreamloom/game/engine/economy.dart';
 import 'package:dreamloom/game/engine/engine.dart';
 import 'package:dreamloom/game/engine/offers.dart';
 import 'package:dreamloom/game/model/game_state.dart';
@@ -44,7 +43,14 @@ void main() {
         expect(OfferRules.left(early, t0, k), 0, reason: k.name);
         expect(OfferRules.left(settled(), t0, k), greaterThan(0));
       }
-      expect(OfferRules.afterDawn(early, 100, t0).offers.open, isEmpty);
+      expect(
+        OfferRules.afterChest(
+          early,
+          const ChestStatus(available: true, day: 1),
+          t0,
+        ).offers.open,
+        isEmpty,
+      );
       expect(OfferRules.settled(settled().copyWith(tutorialStep: 2)), isFalse);
     });
 
@@ -73,45 +79,6 @@ void main() {
       expect(OfferRules.left(g, back, AdPlacement.dailyChest), 0);
       final next = t0.add(const Duration(days: 1));
       expect(OfferRules.left(g, next, AdPlacement.dailyChest), 1);
-    });
-  });
-
-  group('the Dawn blessing', () {
-    test('is a tenth of the moonstones, at least one', () {
-      for (final (gain, want) in [(1, 1.0), (9, 1.0), (40, 4.0), (250, 25.0)]) {
-        final o = OfferRules.afterDawn(settled(), gain, t0).offers.open.single;
-        expect(o.gift, {'moonstones': want});
-      }
-    });
-
-    test('comes on top: the next Dawn pays as much as without it', () {
-      GameState night(GameState g, double total) =>
-          g.copyWith(totalEarned: total, runEarned: total);
-      final first = Engine.dawn(night(settled(), 1e13), t0);
-      final blessed = OfferRules.take(first, first.offers.open.single, t0);
-      final extra = blessed.moonstones - first.moonstones;
-      expect(extra, greaterThan(0));
-      final next = t0.add(const Duration(days: 1));
-      expect(
-        Engine.dawn(night(blessed, 5e13), next).moonstones,
-        Engine.dawn(night(first, 5e13), next).moonstones + extra,
-      );
-      // And it is still so after the game was closed.
-      final again = GameState.fromJson(blessed.toJson());
-      expect(
-        Economy.dawnGain(night(again, 5e13)),
-        Economy.dawnGain(night(first, 5e13)),
-      );
-    });
-
-    test('is paid once, and still after its strip ran out', () {
-      final g = OfferRules.afterDawn(settled(), 40, t0);
-      final o = g.offers.open.single;
-      final later = t0.add(const Duration(hours: 1));
-      final ticked = OfferRules.tick(g, later);
-      expect(ticked.offers.open, isEmpty);
-      expect(OfferRules.showing(g, null, later), isNull);
-      expect(OfferRules.take(ticked, o, later).moonstones, g.moonstones + 4);
     });
   });
 
@@ -261,7 +228,11 @@ void main() {
   });
 
   test('the save keeps counts and an open offer, and drops nonsense', () {
-    final g = OfferRules.afterDawn(settled(), 40, t0);
+    final g = OfferRules.afterChest(
+      settled(),
+      const ChestStatus(available: true, day: 1),
+      t0,
+    );
     final back = GameState.fromJson(g.toJson());
     expect(back.offers.toJson(), g.offers.toJson());
     final odd = OffersState.fromJson({

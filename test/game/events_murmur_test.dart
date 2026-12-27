@@ -333,7 +333,7 @@ void main() {
       );
       final harbour = s.copyWith(
         town: 1,
-        dawnCount: 20,
+        growth: s.growth.copyWith(town: 30),
         boostEndMs: ms(t0) + 1000,
       );
       final h = MorningMurmur.eligible(harbour, t0).map((m) => m.when).toSet();
@@ -341,7 +341,7 @@ void main() {
         h,
         containsAll([
           MurmurWhen.inHarbour,
-          MurmurWhen.manyDawns,
+          MurmurWhen.bigTown,
           MurmurWhen.boosted,
         ]),
       );
@@ -372,14 +372,14 @@ void main() {
     });
 
     test('fills in the player\'s newest helper and town', () {
-      final s = gameWithOneLoom(2, helper: true).copyWith(dawnCount: 4);
+      final s = gameWithOneLoom(2, helper: true);
       final text = MorningMurmur.fill(
         s,
-        '{helper} of the {loom} in {town}, {dawns}',
+        '{helper} of the {loom} in {town}, {level}',
       );
       expect(
         text,
-        '${Balance.looms[2].helperName} of the ${Balance.looms[2].name} in Village, 4'
+        '${Balance.looms[2].helperName} of the ${Balance.looms[2].name} in Village, 10'
             .replaceAll('Village', s.townDef.name),
       );
     });

@@ -1,3 +1,4 @@
+import 'package:dreamloom/ui/build/build_sheet.dart';
 import 'package:dreamloom/config/collections.dart';
 import 'package:dreamloom/config/content.dart';
 import 'package:dreamloom/config/towns.dart';
@@ -58,7 +59,7 @@ void main() {
       ],
       looms: [
         for (var i = 0; i < 8; i++)
-          LoomState(level: 99999, hasHelper: i.isEven, upgrades: i % 4),
+          LoomState(level: 99999, hasHelper: i.isEven),
       ],
       invite: quietGame().invite.copyWith(
         myCode: 'DREAM-ABCDEFGHJK',
@@ -110,7 +111,7 @@ void main() {
         );
         expect(tester.takeException(), isNull, reason: 'home');
         await scrollAll(tester, h);
-        for (final tab in ['Upgrades', 'Helpers', 'Dawn', 'Shop', 'Town']) {
+        for (final tab in ['Build', 'Upgrades', 'Helpers', 'Shop', 'Town']) {
           await h.openTab(tester, tab);
           await scrollAll(tester, h);
           expect(tester.takeException(), isNull, reason: tab);
@@ -199,7 +200,9 @@ void main() {
         expect(dreams, greaterThan(0));
       });
 
-      testWidgets('event screen and Dawn dialog, $label', (tester) async {
+      testWidgets('event screen and a building’s sheet, $label', (
+        tester,
+      ) async {
         final h = AppHarness(save: huge());
         await h.pump(
           tester,
@@ -217,10 +220,28 @@ void main() {
         await h.settle(tester);
         await tester.binding.handlePopRoute();
         await h.settle(tester);
-        await h.openTab(tester, 'Dawn');
-        await h.tap(tester, 'dawn-button');
-        expect(tester.takeException(), isNull, reason: 'dawn dialog');
-        expect(find.byKey(const Key('dawn-confirm')).hitTestable(), findsOne);
+        await h.openTab(tester, 'Build');
+        final plan = find.byWidgetPredicate(
+          (w) =>
+              w.key is ValueKey<String> &&
+              (w.key! as ValueKey<String>).value.startsWith('plan-tap-'),
+        );
+        for (var i = 0; i < 20 && plan.evaluate().isEmpty; i++) {
+          await tester.drag(AppHarness.pageList.last, const Offset(0, -200));
+          await h.settle(tester, frames: 1);
+        }
+        await h.scrollTo(tester, plan.first);
+        await tester.tap(plan.first);
+        await h.settle(tester);
+        expect(tester.takeException(), isNull, reason: 'building sheet');
+        expect(find.byKey(const Key('build-sheet')), findsOne);
+        final build = find.descendant(
+          of: find.byKey(const Key('build-sheet')),
+          matching: find.byType(BuildButton),
+        );
+        await tester.ensureVisible(build);
+        await h.settle(tester);
+        expect(build.hitTestable(), findsOne);
       });
     }
   }
@@ -235,7 +256,7 @@ void main() {
         textScale: s,
         boldText: true,
       );
-      for (final tab in ['Upgrades', 'Helpers', 'Dawn', 'Shop']) {
+      for (final tab in ['Build', 'Upgrades', 'Helpers', 'Shop']) {
         await h.openTab(tester, tab);
         await scrollAll(tester, h);
         expect(tester.takeException(), isNull, reason: tab);

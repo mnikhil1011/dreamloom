@@ -1,11 +1,15 @@
 import 'dart:math' as math;
 
+import '../../config/balance.dart';
 import '../../config/content.dart';
+import '../../config/growth.dart';
 import '../../config/moon_tree.dart';
+import '../../config/roster.dart';
 import '../../config/stations.dart';
 import '../../core/number_format.dart';
 import '../model/game_state.dart';
 import 'economy.dart';
+import 'growth.dart';
 import 'perks.dart';
 import 'pipeline.dart';
 import 'rewards.dart';
@@ -136,38 +140,74 @@ abstract final class StationRules {
   static double? levelCost(GameState s, StationId id) {
     final l = level(s, id);
     if (l <= 0) return null;
-    final scale = Pipeline.townScale(s);
     switch (id) {
-      case StationId.well:
+      case StationId.well || StationId.post:
+        if (l >= Balance.maxLevel) return null;
         return Economy.clampCost(
-          Stations.wellBaseCost *
-              scale *
-              math.pow(Stations.wellCostGrowth, l - 1),
-        );
-      case StationId.post:
-        return Economy.clampCost(
-          Stations.postBaseCost *
-              scale *
-              math.pow(Stations.postCostGrowth, l - 1),
+          (id == StationId.well
+                  ? Stations.wellBaseCost
+                  : Stations.postBaseCost) *
+              LevelCurves.cost[l] *
+              (Balance.lookCost[l + 1] ?? 1) *
+              _discount(s, l),
         );
       case StationId.looms || StationId.works:
         return null;
       default:
-        if (l >= Stations.townStationMaxLevel) return null;
-        return Stations.townStationBaseCost[id]! *
-            math.pow(Stations.townStationCostGrowth, l - 1);
+        if (l >= Balance.maxSupportLevel) return null;
+        return supportCost(Roster.byId[id.name]!.cost, l);
     }
   }
 
+  /// What the Moon Tree takes off a level (or a new look) of the well, the
+  /// looms and the Post.
+  static double _discount(GameState s, int level) =>
+      Perks.value(s, PerkEffect.levelCostMult) *
+      (Economy.lookNext(level) ? Perks.value(s, PerkEffect.lookCostMult) : 1);
+
+  static double discount(GameState s, int level) => _discount(s, level);
+
+  /// The price of level [level] + 1 of a building bought for [price].
+  static double supportCost(double price, int level) => Economy.clampCost(
+    price *
+        Stations.supportCostShare *
+        math.pow(Stations.supportCostGrowth, level - 1),
+  );
+
+  /// Whether the next level of [id] is a new look that a builder makes.
+  static bool lookNext(GameState s, StationId id) =>
+      hasLooks(id) && Economy.lookNext(level(s, id));
+
+  /// Whether a builder gives [id] a new look now and then.
+  static bool hasLooks(StationId id) =>
+      id == StationId.well || id == StationId.post;
+
   static bool canBuyLevel(GameState s, StationId id) {
     final c = levelCost(s, id);
-    return c != null && c <= s.dreamlight;
+    return c != null &&
+        c <= s.dreamlight &&
+        GrowthRules.jobAt(s, id.name) == null &&
+        (!lookNext(s, id) || GrowthRules.canStartLook(s));
   }
 
-  /// Buys one level of [id].
+  /// Buys one level of [id]. One that brings a new look sends a builder,
+  /// who may need a while: until then it works on as it is.
   static GameState buyLevel(GameState s, StationId id, DateTime now) {
-    final cost = levelCost(s, id);
-    if (cost == null || cost > s.dreamlight) return s;
+    if (!canBuyLevel(s, id)) return s;
+    final paid = GrowthRules.pay(s, levelCost(s, id)!);
+    return lookNext(s, id)
+        ? GrowthRules.startJob(
+            paid,
+            id.name,
+            BuildKind.look,
+            GrowthRules.lookSeconds(s),
+            now,
+          )
+        : levelUp(paid, id);
+  }
+
+  /// One level more, paid for.
+  static GameState levelUp(GameState s, StationId id) {
     final l = level(s, id) + 1;
     var st = s.station(id).copyWith(level: l);
     if (id == StationId.post) {
@@ -176,7 +216,6 @@ abstract final class StationRules {
     return s
         .withStation(id, st)
         .copyWith(
-          dreamlight: math.max(0, s.dreamlight - cost),
           stats: s.stats.copyWith(
             stationLevels: s.stats.stationLevels + 1,
             bestWellLevel: id == StationId.well
@@ -191,7 +230,6 @@ abstract final class StationRules {
     final n = Pipeline.carriers(s);
     if (n <= 0 || n >= Stations.maxCarriers) return null;
     return Stations.carrierBaseCost *
-        Pipeline.townScale(s) *
         math.pow(Stations.carrierCostGrowth, n - 1);
   }
 
@@ -199,6 +237,7 @@ abstract final class StationRules {
     final cost = carrierCost(s);
     if (cost == null || cost > s.dreamlight) return s;
     final p = s.post;
+    s = GrowthRules.pay(s, cost);
     return s
         .withStation(
           StationId.post,
@@ -208,7 +247,6 @@ abstract final class StationRules {
           ),
         )
         .copyWith(
-          dreamlight: math.max(0, s.dreamlight - cost),
           stats: s.stats.copyWith(stationLevels: s.stats.stationLevels + 1),
         );
   }
@@ -219,7 +257,6 @@ abstract final class StationRules {
       return null;
     }
     return Stations.speedBaseCost *
-        Pipeline.townScale(s) *
         math.pow(Stations.speedCostGrowth, s.post.speed);
   }
 
@@ -227,13 +264,13 @@ abstract final class StationRules {
     final cost = speedCost(s);
     if (cost == null || cost > s.dreamlight) return s;
     final p = s.post;
+    s = GrowthRules.pay(s, cost);
     return s
         .withStation(
           StationId.post,
           p.copyWith(level: math.max(1, p.level), speed: p.speed + 1),
         )
         .copyWith(
-          dreamlight: math.max(0, s.dreamlight - cost),
           stats: s.stats.copyWith(stationLevels: s.stats.stationLevels + 1),
         );
   }
@@ -244,8 +281,8 @@ abstract final class StationRules {
     final l = s.station(StationId.works).track(m);
     if (l >= Stations.maxMachineLevel) return null;
     return Economy.clampCost(
-      Stations.machineBaseCost[m.index] *
-          Pipeline.townScale(s) *
+      Stations.machineCostShare[m.index] *
+          Roster.byId[StationId.works.name]!.cost *
           math.pow(Stations.machineCostGrowth, l),
     );
   }
@@ -266,13 +303,13 @@ abstract final class StationRules {
     final cost = machineCost(s, m);
     if (cost == null || cost > s.dreamlight) return s;
     final w = s.station(StationId.works);
+    s = GrowthRules.pay(s, cost);
     return s
         .withStation(
           StationId.works,
           w.withTrack(m, w.track(m) + 1).copyWith(level: math.max(1, w.level)),
         )
         .copyWith(
-          dreamlight: math.max(0, s.dreamlight - cost),
           stats: s.stats.copyWith(stationLevels: s.stats.stationLevels + 1),
         );
   }
@@ -296,11 +333,13 @@ abstract final class StationRules {
   /// Hire cost of [id]'s keeper, always in dreamlight; cards only make
   /// keepers stronger.
   static double? keeperCost(GameState s, StationId id) {
-    final base = Stations.keeperCost[id];
+    final base =
+        Stations.keeperCost[id] ??
+        (keeperStations.contains(id)
+            ? Roster.byId[id.name]!.cost * Stations.keeperCostShare
+            : null);
     if (base == null) return null;
-    return base *
-        Pipeline.townScale(s) *
-        Perks.value(s, PerkEffect.helperCostMult);
+    return base * Perks.value(s, PerkEffect.helperCostMult);
   }
 
   static bool canHireKeeper(GameState s, StationId id) {
@@ -315,6 +354,7 @@ abstract final class StationRules {
   static GameState hireKeeper(GameState s, StationId id, DateTime now) {
     if (!canHireKeeper(s, id)) return s;
     final st = s.station(id);
+    s = GrowthRules.pay(s, keeperCost(s, id)!);
     return s
         .withStation(
           id,
@@ -330,7 +370,6 @@ abstract final class StationRules {
           ),
         )
         .copyWith(
-          dreamlight: math.max(0, s.dreamlight - keeperCost(s, id)!),
           stats: s.stats.copyWith(keepersHired: s.stats.keepersHired + 1),
         );
   }
@@ -353,9 +392,8 @@ abstract final class StationRules {
     final cost = trainCost(s, id);
     if (cost == null || cost > s.dreamlight) return s;
     final st = s.station(id);
-    return s
-        .withStation(id, st.copyWith(keeperLevel: st.keeperLevel + 1))
-        .copyWith(dreamlight: math.max(0, s.dreamlight - cost));
+    s = GrowthRules.pay(s, cost);
+    return s.withStation(id, st.copyWith(keeperLevel: st.keeperLevel + 1));
   }
 
   // ------------------------------------------------------ keeper skills
@@ -398,7 +436,8 @@ abstract final class StationRules {
   // ----------------------------------------------------------- lanterns
 
   static int lanternMax(GameState s) =>
-      Stations.lanternBaseMax + math.max(0, level(s, StationId.lantern) - 1);
+      Stations.lanternBaseMax +
+      (Stations.power(level(s, StationId.lantern)) - 1).floor();
 
   static double lanternRecharge(GameState s) =>
       Stations.lanternRechargeSeconds *
@@ -461,13 +500,16 @@ abstract final class StationRules {
   /// Real minutes [r] takes at the Library's level.
   static double researchMinutes(GameState s, ResearchDef r) =>
       r.minutes /
-      (1 + Stations.libraryLevelSpeed * (level(s, StationId.library) - 1));
+      (1 +
+          Stations.libraryLevelSpeed *
+              (Stations.power(level(s, StationId.library)) - 1));
 
   /// Research whose prerequisite is done and which isn't done or running.
   static List<ResearchDef> researchAvailable(GameState s) => [
     for (final r in Research.all)
       if (!s.research.done.contains(r.id) &&
           s.research.activeId != r.id &&
+          s.growth.level >= r.level &&
           (r.requires == null || s.research.done.contains(r.requires)))
         r,
   ];
@@ -486,8 +528,8 @@ abstract final class StationRules {
     if (!canStartResearch(s, id)) return s;
     final r = Research.byId[id]!;
     final ms = _ms(now);
+    s = GrowthRules.pay(s, r.cost);
     return s.copyWith(
-      dreamlight: math.max(0, s.dreamlight - r.cost),
       research: s.research.copyWith(
         activeId: id,
         startMs: ms,
@@ -505,12 +547,11 @@ abstract final class StationRules {
         .toDouble();
   }
 
-  /// Stars to finish the running research now (null when none).
+  /// Gems to finish the running research now (null when none).
   static int? rushCost(GameState s, DateTime now) {
     final r = s.research;
     if (!r.running) return null;
-    final minutes = math.max(0, r.endMs - _ms(now)) / 60000;
-    return math.max(1, (minutes / Research.rushMinutesPerStar).ceil());
+    return Builders.skipGems(math.max(0, r.endMs - _ms(now)) / 1000);
   }
 
   /// Finishes the running research now for stars.

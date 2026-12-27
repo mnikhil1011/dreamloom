@@ -6,7 +6,6 @@ import 'package:dreamloom/config/events.dart';
 import 'package:dreamloom/config/islands.dart';
 import 'package:dreamloom/config/stations.dart';
 import 'package:dreamloom/core/clock.dart';
-import 'package:dreamloom/game/engine/economy.dart';
 import 'package:dreamloom/game/engine/engine.dart';
 import 'package:dreamloom/game/model/game_state.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -17,7 +16,6 @@ void main() {
   GameState on(Set<IslandId> visited, {GameState? from}) {
     final g = from ?? gameWithLooms(level: 10);
     return g.copyWith(
-      lastDawnMs: t0.millisecondsSinceEpoch,
       islands: g.islands.copyWith(boatRepaired: true, visited: visited),
     );
   }
@@ -169,24 +167,23 @@ void main() {
       );
     });
 
-    test('in a long night no Dawns, hires or a thousand levels', () {
-      final g = on({}, from: fullHouse()).copyWith(dawnCount: 100);
+    test('with everybody hired and every level bought: neither', () {
+      final g = on({}, from: fullHouse());
+      final top = g.copyWith(
+        looms: [for (final l in g.looms) l.copyWith(level: Balance.maxLevel)],
+        stations: {
+          ...g.stations,
+          for (final id in [StationId.well, StationId.post])
+            id: g.station(id).copyWith(level: Balance.maxLevel),
+        },
+        growth: const GrowthState(town: 60),
+      );
       for (var w = 0; w < 26; w++) {
         final now = DateTime(2027, 3, 15 + 7 * w, 9);
-        final s = Engine.refreshMissions(
-          g.copyWith(
-            lastDawnMs: now
-                .subtract(const Duration(days: 4))
-                .millisecondsSinceEpoch,
-          ),
-          now,
-        );
+        final s = Engine.refreshMissions(top, now);
         expect(s.missions.weekly, hasLength(MissionPool.weeklyCount));
         for (final m in s.missions.weekly) {
-          expect(
-            m.templateId,
-            isNot(anyOf('w_dawns', 'w_helpers', 'w_levels', 'w_taps')),
-          );
+          expect(m.templateId, isNot(anyOf('w_helpers', 'w_levels', 'w_taps')));
         }
       }
     });
@@ -312,37 +309,4 @@ void main() {
       }
     });
   });
-
-  group('moonstones late in the game', () {
-    const d = Balance.moonstoneDivisor;
-    const soft = Balance.moonstoneSoftCap;
-
-    test('as before up to the soft cap, then slower, never falling', () {
-      expect(Economy.totalMoonstonesFor(d * 1e24), closeTo(1e12, 1));
-      expect(Economy.totalMoonstonesFor(d * soft * soft), closeTo(soft, 1));
-      var last = 0;
-      for (var e = 0; e < 120; e++) {
-        final n = Economy.totalMoonstonesFor(d * (1 << 20) * _pow10(e));
-        expect(n, greaterThanOrEqualTo(last));
-        expect(n, lessThanOrEqualTo(Balance.maxMoonstones));
-        last = n;
-      }
-      expect(last, Balance.maxMoonstones);
-    });
-
-    test('what is needed for the next ones is the other way round', () {
-      for (final n in [10.0, 1e6, 1e12, 5e14, 2e15, 1e17, 4e18]) {
-        final need = Economy.earnedForMoonstones(n);
-        expect(Economy.totalMoonstonesFor(need) / n, closeTo(1, 1e-9));
-      }
-    });
-  });
-}
-
-double _pow10(int e) {
-  var v = 1.0;
-  for (var i = 0; i < e; i++) {
-    v *= 10;
-  }
-  return v;
 }

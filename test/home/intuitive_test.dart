@@ -22,10 +22,13 @@ void main() {
     test('the dock grows from nothing to five places', () {
       expect(Calm.dock(_fresh()), isEmpty);
       final done = _fresh(GameState.tutorialDone);
-      expect(Calm.dock(done), [0, 1, 2]);
+      expect(Calm.dock(done), [0, 3, 1, 2]);
       expect(Calm.numbers(done), isFalse);
-      expect(Calm.dock(done.copyWith(dawnCount: 1)), [0, 1, 2, 3, 4]);
-      expect(Calm.news(done.copyWith(dawnCount: 1)), isTrue);
+      final grown = done.copyWith(
+        growth: GrowthState(town: Calm.settledAt.toDouble()),
+      );
+      expect(Calm.dock(grown), [0, 3, 1, 2, 4]);
+      expect(Calm.news(grown), isTrue);
     });
 
     testWidgets('a first look: the town, one number and Settings', (
@@ -45,7 +48,7 @@ void main() {
     ) async {
       final h = AppHarness(save: quietGame().copyWith(dawnCount: 2));
       await h.pump(tester);
-      for (final t in ['Town', 'Upgrades', 'Helpers', 'Dawn', 'Shop']) {
+      for (final t in ['Town', 'Upgrades', 'Helpers', 'Build', 'Shop']) {
         expect(find.text(t), findsWidgets, reason: t);
       }
       expect(find.byKey(const Key('journal')), findsOneWidget);

@@ -43,9 +43,9 @@ void main() {
     for (var town = 0; town < Towns.all.length; town++) {
       final g = base.copyWith(town: town);
       for (final (id, n) in [
-        (StationId.well, 5),
-        (StationId.looms, 5),
-        (StationId.post, 5),
+        (StationId.well, Tiers.count),
+        (StationId.looms, Tiers.count),
+        (StationId.post, Tiers.count),
         (StationId.lantern, 3),
         (StationId.works, 3),
       ]) {
@@ -97,9 +97,9 @@ void main() {
     await h.tap(tester, 'card-album');
     await settleReal(tester, ms: 600);
     await h.settle(tester);
-    expect(find.text('4 of 5 looks earned'), findsNothing);
-    expect(find.text('3 of 5 looks earned'), findsOneWidget);
-    expect(find.text('???'), findsNWidgets(2));
+    expect(find.text('4 of 7 looks earned'), findsNothing);
+    expect(find.text('3 of 7 looks earned'), findsOneWidget);
+    expect(find.text('???'), findsNWidgets(4));
     await capture(tester, const Key('screen'), 'building_album');
   });
 }

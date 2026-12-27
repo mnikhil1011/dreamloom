@@ -970,3 +970,17 @@ Nikhil's wish: a zero-brain game, always something to do, with missions, places 
 - **An hour of 2x after twenty minutes of play**, once. With it and the taps the first Dawn comes at 28 to 35 minutes in the simulator (it was about 50). Left so on purpose: round 2 takes the Dawn reset out and sets the pace anew.
 - **Art**: three looks for the Moon Well and the Dream Theater (`docs/concepts/look_1.9.jpg`, `tool/blender`). Nikhil picked B, Paper lanterns, on 27 December; round 4 builds the town in it.
 - **Later in 1.9**: a 2x ad of one hour with four banked, the reward when no ad comes within five seconds, extra plays for gems, a Recommended row.
+
+## 1.9 round 2: Town Level, builders, gems
+
+- **No Dawn any more.** The town never starts over. `growth.town` (1 to 60) fills with what is spent, measured in seconds of the town's own full income, so it can't be rushed by saving or by a boost. One purchase never gives more than one level; missions, new buildings and new looks add a little.
+- **Everything opens by Town Level and has a price** (`Roster`): looms, stations, venues, games. The map shows the next plot; the Build tab shows all of them. The order is one list, so nothing opens in a place the player can't reach.
+- **Builders.** Two at the start, a third free at Town Level 20, two more for gems. The first three buildings take five seconds; under a minute is always free to finish. A video takes 30 minutes off, twice a building, four times a day. New looks take a builder from Town Level 8.
+- **Seven looks** at levels 1, 10, 25, 50, 100, 200 and 300. Looks six and seven use the picture of the fifth until round 4. x10 and Max stop just before a look.
+- **Levels cost more the higher they are and end at 300** (support buildings at 30, each +3%). Milestones keep some levels special.
+- **Gems** are the old stars under a new name and picture; the save keeps the field `stars`. New players begin with 250. Every gem reward was cut, because gems now also buy builders and time. A purchase or a gift of 2x always counts in full; only the ones for a video or gems stop at four hours.
+- **Old saves** are converted (`migrateV3ToV4`): every building and helper ever owned stands, the Town Level comes from them and from the Dawns greeted, levels and dreamlight are set to what fits that level, moonstones are counted on a new scale (+5% each), a letter from Luma says so and brings 250 gems. Tested with real saves written by older versions.
+- **What others see**: the Town Level travels in the field that held the number of Dawns, so 1.8 and 1.9 can be friends. The league and clans open at Town Level 8.
+- **The hand looks ahead.** It takes the loom that gives most for its price, not the cheapest; never points at a building the builders are busy with; and buys something dear when that brings the mission closer. Someone who only follows it, one tap every three seconds and no boosts, has the bakery at minute 36 and the fifth loom at minute 51. The simulator's player needs half of that.
+- **Pace, simulator, free player**: Town Level 5 after 5 minutes, 10 after 26, 15 after an hour, 20 on day 2, 30 on day 7, 40 on day 14, 45 on day 21.
+- **Harbour tides 0.7 to 1.5, Isle winds 6% a neighbour, the Village always 1.1**: all three are worth about the same, so moving is a matter of taste.

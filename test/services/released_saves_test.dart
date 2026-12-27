@@ -1,4 +1,3 @@
-import 'dart:convert';
 import 'dart:io';
 
 import 'package:dreamloom/config/islands.dart';
@@ -30,39 +29,14 @@ void main() {
     final text = f.readAsStringSync();
     final before = RegExp(r'^s1\.[345]_').hasMatch(name);
 
-    test('$name: every field reads back the same', () {
-      final raw = jsonDecode(text) as Map<String, Object?>;
-      // Loading clears the times of a study that is not running.
-      final research = raw['research']! as Map<String, Object?>;
-      if (research['activeId'] == null) {
-        research
-          ..['startMs'] = 0
-          ..['endMs'] = 0;
-      }
-      final lost = <String>[];
-      void same(Object? was, Object? now, String path) {
-        if (was is Map && now is Map) {
-          for (final k in was.keys) {
-            now.containsKey(k)
-                ? same(was[k], now[k], '$path.$k')
-                : lost.add('$path.$k');
-          }
-        } else if (was is List && now is List && was.length == now.length) {
-          for (var i = 0; i < was.length; i++) {
-            same(was[i], now[i], '$path[$i]');
-          }
-        } else if (jsonEncode(was) != jsonEncode(now)) {
-          lost.add('$path: $was -> $now');
-        }
-      }
-
+    // What 1.9 keeps field by field is in save_service_test ("into 1.9").
+    test('$name: loads into a town that plays on', () {
       final s = decodeSave(text);
-      same(raw, jsonDecode(jsonEncode(s.toJson())), name);
-      expect(lost, isEmpty);
+      expect(s.growth.level, greaterThan(1));
       expect(s.islands == const IslandsState(), before);
       if (!before) expect(s.islands.visited, isNotEmpty);
       expect(s.testSkipDays, 0);
-      // What 1.6 writes loads the same again.
+      // What this version writes loads the same again.
       expect(encodeSave(decodeSave(encodeSave(s))), encodeSave(s));
     });
 

@@ -53,14 +53,14 @@ enum Resource {
         'helpers.',
   ),
   stars(
-    'Stars',
-    Icons.star_rounded,
-    Color(0xFFFFE27A),
+    'Gems',
+    Icons.diamond_rounded,
+    Color(0xFFD88BFF),
     icon: 'cur_star',
-    what: 'Rare little stars, kept across Dawns.',
-    how: 'Achievements, wishes, requests, the daily chest.',
-    use: 'Boosts, helper cards and treats in the shop.',
-    luma: 'A star! Keep them: the shop trades them for boosts and cards.',
+    what: 'Rare little moon gems.',
+    how: 'Town Levels, achievements, requests, the daily chest.',
+    use: 'Builders who work faster, one more builder, and boosts.',
+    luma: 'A moon gem! Keep them: they hurry builders along.',
   ),
   shards(
     'Moon shards',
@@ -68,7 +68,7 @@ enum Resource {
     Color(0xFF9FE3FF),
     icon: 'cur_shard',
     what: 'Splinters of moon, shared by every place you visit.',
-    how: 'Every Dawn, missions, achievements, requests and Nightmare Edge.',
+    how: 'Town Levels, missions, achievements, requests and Nightmare Edge.',
     use: 'Perks on the Moon Tree. You keep every perk for good.',
     luma: 'Moon shards! The Moon Tree turns them into perks you keep.',
   ),
@@ -77,12 +77,10 @@ enum Resource {
     Icons.brightness_3_rounded,
     Color(0xFFE6DCFF),
     icon: 'cur_moonstone',
-    what: 'What a night earns at Dawn. They stay forever.',
-    how: 'Greet Dawn at the Moon Gate: the more you earned, the more.',
-    use: 'Each one makes every dream worth 10% more, every night after.',
-    luma:
-        'Moonstones! Each one makes every dream worth more, forever. That is '
-        'why Dawn is worth it.',
+    what: 'Old moonlight, turned to stone. They stay forever.',
+    how: 'The ones you have are from the old Dawns.',
+    use: 'Each one makes every dream worth 5% more, for good.',
+    luma: 'Moonstones! Each one makes every dream worth more, forever.',
   ),
   essence(
     'Nightmare essence',
@@ -228,12 +226,6 @@ enum Resource {
   /// "i" button's glow when it first appears (1.6).
   String get guideHint => 'guide_res_$name';
   String get glowHint => 'guide_glow_$name';
-
-  /// Whether Dawn takes it.
-  bool get resetsAtDawn => switch (this) {
-    moonlight || dreams || dreamlight => true,
-    _ => false,
-  };
 
   /// Shared by every place.
   bool get shared => this == stars || this == shards;
@@ -383,13 +375,6 @@ class ResourceSheet extends ConsumerWidget {
                   spacing: 8,
                   runSpacing: 6,
                   children: [
-                    _Fact(
-                      good: !r.resetsAtDawn,
-                      icon: Icons.wb_twilight_rounded,
-                      text: r.resetsAtDawn
-                          ? 'Starts again at Dawn'
-                          : 'Yours after Dawn',
-                    ),
                     _Fact(
                       good: r.shared,
                       icon: Icons.sailing_rounded,

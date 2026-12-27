@@ -9,6 +9,7 @@ import '../../ui/guide/luma_lessons.dart';
 import '../../app/game_controller.dart';
 import '../../app/theme.dart';
 import '../../config/goals.dart';
+import '../../config/roster.dart';
 import '../../config/venues.dart';
 import '../../config/stations.dart';
 import '../../config/taps.dart';
@@ -33,6 +34,7 @@ import '../../config/minigames.dart';
 import '../companions/active_companion_overlay.dart';
 import '../guide/luma_bubble.dart';
 import '../islands/island_art.dart';
+import '../build/build_sheet.dart';
 import 'ask_luma.dart';
 import 'calm.dart';
 import 'home_controller.dart';
@@ -257,8 +259,7 @@ class WorldHomeState extends ConsumerState<WorldHome>
   static Map<String, int> _fingerprint(GameState g) => {
     'well': g.well.level,
     'post': g.post.level * 1000 + g.post.carriers * 10 + g.post.speed,
-    for (var i = 0; i < g.looms.length; i++)
-      'loom_$i': g.looms[i].level * 100 + g.looms[i].upgrades,
+    for (var i = 0; i < g.looms.length; i++) 'loom_$i': g.looms[i].level,
     for (var i = 0; i < g.looms.length; i++)
       'helper_$i': g.looms[i].hasHelper ? 1 : 0,
     for (final id in keeperStations)
@@ -267,8 +268,7 @@ class WorldHomeState extends ConsumerState<WorldHome>
       0,
       (a, m) => a * 100 + g.station(StationId.works).track(m),
     ),
-    for (final id in townStations) id.name: g.station(id).level,
-    'market': g.station(StationId.market).level,
+    for (final id in supportStations) id.name: g.station(id).level,
   };
 
   GameState? _prev;
@@ -287,6 +287,7 @@ class WorldHomeState extends ConsumerState<WorldHome>
       _reveal(d);
     }
     if (prev != null) _tierUps(prev, g);
+    _finished(g);
     _explainResource(g);
     _restWell(g);
     final levels = _fingerprint(g);
@@ -392,9 +393,11 @@ class WorldHomeState extends ConsumerState<WorldHome>
   /// Tier-ups between [a] and [b] (the Moon Well, the Post, each loom):
   /// each gets its show.
   void _tierUps(GameState a, GameState b) {
-    if (a.town != b.town || a.dawnCount != b.dawnCount) return;
+    if (a.town != b.town) return;
     void check(String sprite, StationId id, int before, int after) {
       final t0 = Tiers.of(before), t1 = Tiers.of(after);
+      // What builders made has its show when it is looked at.
+      if (b.growth.fresh.contains(sprite)) return;
       if (t1 > t0 && before > 0) tierUp(sprite, id, t1);
     }
 
@@ -402,6 +405,72 @@ class WorldHomeState extends ConsumerState<WorldHome>
     check('post', StationId.post, a.post.level, b.post.level);
     for (var i = 0; i < b.looms.length && i < a.looms.length; i++) {
       check('loom_$i', StationId.looms, a.looms[i].level, b.looms[i].level);
+    }
+  }
+
+  /// Places whose district just rolled its mist back: that was their show.
+  final _revealed = <String>{};
+  bool _showing = false;
+
+  /// What builders finished gets its moment, one at a time, once the town
+  /// is on screen with nothing over it.
+  void _finished(GameState g) {
+    if (g.growth.fresh.isEmpty || _showing) return;
+    final id = g.growth.fresh.first;
+    final m = ref.read(gameProvider);
+    if (m.tab != HomeTabs.town ||
+        g.islands.place != null ||
+        m.welcomeBack != null ||
+        ModalRoute.of(context)?.isCurrent == false) {
+      return;
+    }
+    _showing = true;
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted) return;
+      ref.read(gameProvider.notifier).seenBuild(id);
+      if (!_revealed.remove(id)) _showBuilt(id);
+      if (!home.animate) {
+        _showing = false;
+        return;
+      }
+      _showTimers.add(
+        Timer(const Duration(milliseconds: 2600), () => _showing = false),
+      );
+    });
+  }
+
+  void _showBuilt(String id) {
+    final g = ref.read(gameProvider).game!;
+    final at = TownMap.sitePoint(id);
+    final loom = Roster.loomOf(id);
+    final flow = loom >= 0 ? StationId.looms : Roster.stationOf(id);
+    final level = loom >= 0
+        ? g.looms[loom].level
+        : flow == null
+        ? 1
+        : g.station(flow).level;
+    if (home.selected == null) {
+      home.flyTo(at, zoom: math.max(1.1, home.camera.zoom));
+    }
+    if (level > 1 && flow != null && Tiers.doubles.containsKey(flow)) {
+      return tierUp(id, flow, Tiers.of(level));
+    }
+    _view?.sparks(
+      WorldPoint(at.x, at.z, 0.9),
+      count: 44,
+      color: Palette.moonGold,
+      cap: budget.particleCap,
+      speed: 360,
+    );
+    _view?.poke(id, count: 20);
+    pop(
+      tr('{0}!', [tr(Roster.byId[id]?.name ?? '')]),
+      WorldPoint(at.x, at.z, 2.3),
+      color: Palette.moonGold,
+      big: true,
+    );
+    for (final m in town.scene.crew) {
+      m.cheer();
     }
   }
 
@@ -563,6 +632,8 @@ class WorldHomeState extends ConsumerState<WorldHome>
 
   /// A district just opened: roll the mist back, fly there, cheer.
   void _reveal(DistrictId d) {
+    final main = Districts.byId(d).stations.firstOrNull;
+    if (main != null) _revealed.add(main.name);
     final c = TownMap.centreOf(d);
     home.select(null);
     home.flyTo(c, zoom: 1.0, duration: const Duration(milliseconds: 1400));
@@ -729,7 +800,7 @@ class WorldHomeState extends ConsumerState<WorldHome>
         pop(
           switch (d.kind) {
             VenueKind.treat => 'Fresh buns! Everyone hurries',
-            VenueKind.stars => 'A star on the hook! +1 star',
+            VenueKind.stars => 'A gem on the hook! +1 gem',
             VenueKind.shards => 'Good as new! +1 shard',
             VenueKind.guests => tr('Gifts from your guests! +{0} dreamlight', [
               light,
@@ -873,9 +944,7 @@ class WorldHomeState extends ConsumerState<WorldHome>
     final d = goal.def;
     final id = GoalRules.place(g);
     switch (d.kind) {
-      case GoalKind.dawn:
-        return c.setTab(HomeTabs.dawn);
-      case GoalKind.unlock:
+      case GoalKind.unlock when !Roster.byId.containsKey(d.id):
         final u = Unlocks.byId[d.id]!;
         return _showLocked(u);
       case GoalKind.drops:
@@ -889,6 +958,7 @@ class WorldHomeState extends ConsumerState<WorldHome>
         break;
     }
     if (id == null) return c.setTab(HomeTabs.upgrades);
+    if (goPlot(id)) return;
     town.showHand();
     if (id.startsWith('venue_')) {
       final v = Venues.byId[id.substring(6)]!;
@@ -906,9 +976,24 @@ class WorldHomeState extends ConsumerState<WorldHome>
     goTo(r);
   }
 
+  /// Flies to a building that doesn't stand yet and opens its plan.
+  /// Returns whether [id] is one.
+  bool goPlot(String id) {
+    final g = ref.read(gameProvider).game!;
+    if (!Roster.byId.containsKey(id) || GrowthRules.isBuilt(g, id)) {
+      return false;
+    }
+    home
+      ..select(null)
+      ..flyTo(TownMap.sitePoint(id), zoom: math.max(1.05, home.camera.zoom));
+    unawaited(BuildSheet.open(context, id));
+    return true;
+  }
+
   /// Go: flies to [r] and opens its card. What isn't there yet shows the
   /// place that brings it, and what is needed.
   void goTo(StationRef r) {
+    if (goPlot(r.spriteId)) return;
     final g = ref.read(gameProvider).game!;
     final lock = Unlocks.schedule
         .where(
@@ -1177,32 +1262,10 @@ class WorldHomeState extends ConsumerState<WorldHome>
     _view?.poke(id, count: 24);
   }
 
-  /// A finished chapter: a look at the new place, then on to the next
-  /// mission, unless the player has gone somewhere else by then.
-  void showChapter(String venue) {
-    showPlace(venue);
-    final there = town.scene.byId(venue)?.pos;
-    if (there == null) return;
-    _showTimers.add(
-      Timer(const Duration(milliseconds: 3200), () {
-        if (!mounted || home.selected != null) return;
-        if (ModalRoute.of(context)?.isCurrent == false) return;
-        final c = home.camera.centre;
-        if ((c.x - there.x).abs() + (c.z - there.z).abs() > 2) return;
-        final g = ref.read(gameProvider).game!;
-        final goal = GoalRules.current(g);
-        final id = GoalRules.place(g);
-        if (goal == null || id == null || id == venue) return;
-        final to = town.scene.byId(id)?.pos;
-        if (to == null) return;
-        home.flyTo(to, zoom: math.max(1.15, home.camera.zoom));
-        _view?.poke(id, count: 18);
-      }),
-    );
-  }
-
   void showStation(StationRef r) {
-    final p = r.station == StationId.looms
+    final p = r.board
+        ? TownMap.board
+        : r.station == StationId.looms
         ? TownMap.loomPlots[r.loom]
         : TownMap.stationPoint(r.station);
     home.select(null);
@@ -1218,6 +1281,7 @@ class WorldHomeState extends ConsumerState<WorldHome>
   /// Opens the card of the station drawn as map sprite [id] (its upgrade
   /// badge, a long press). Returns whether there was one.
   bool openCard(String id) {
+    if (_openPlot(id)) return true;
     if (id.startsWith('venue_')) {
       tapVenue(Venues.byId[id.substring(6)]!, sheet: true);
       return true;
@@ -1237,13 +1301,25 @@ class WorldHomeState extends ConsumerState<WorldHome>
     return true;
   }
 
+  /// A plot, a building to come or builders at work: their plan opens.
+  bool _openPlot(String id) {
+    final g = ref.read(gameProvider).game!;
+    final site = TownScene.siteOf(id) ?? id;
+    final known =
+        GrowthRules.jobAt(g, site) != null && site != id ||
+        Roster.byId.containsKey(site) && !GrowthRules.isBuilt(g, site);
+    if (!known) return false;
+    unawaited(BuildSheet.open(context, site));
+    return true;
+  }
+
   /// A tappable sprite near [p] whose art isn't loaded (slow phones):
   /// stations stay usable before their pictures arrive.
   WorldSprite? _nearest(Offset p) {
     WorldSprite? best;
     var bestD = 44.0 * home.camera.zoom;
     for (final s in town.scene.sprites) {
-      if (!s.tappable || s.silhouette) continue;
+      if (!s.tappable) continue;
       if (_bank?.frame(s.nameAt(0)) != null) continue;
       final at = home.camera.toScreen(
         WorldPoint(s.pos.x, s.pos.z, s.pos.y + 0.45),
@@ -1261,6 +1337,12 @@ class WorldHomeState extends ConsumerState<WorldHome>
   void _mistInfo(MistZone zone) {
     final g = ref.read(gameProvider).game!;
     final d = DistrictId.values.firstWhere((d) => d.name == zone.id);
+    final main = Districts.byId(d).stations.firstOrNull;
+    if (g.tutorialStep >= GameState.tutorialDone &&
+        main != null &&
+        _openPlot(main.name)) {
+      return;
+    }
     final view = Engine.districts(g).firstWhere((v) => v.def.id == d);
     final p = view.progress;
     _banner = (
@@ -1280,6 +1362,7 @@ class WorldHomeState extends ConsumerState<WorldHome>
     final at = s?.pos ?? TownMap.home;
     final seq = TownScene.momentSeq(id);
     if (seq != null) return _tapMoment(seq, at);
+    if (_openPlot(id)) return;
     if (id.startsWith('drop_')) return _catchDrop(int.parse(id.substring(5)));
     if (id.startsWith('keeper_')) return cheer(id);
     if (id.startsWith('venue_')) {

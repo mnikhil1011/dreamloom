@@ -367,12 +367,12 @@ abstract final class PassRules {
 abstract final class ReviewRules {
   static const int everyDays = 30;
 
-  /// The first island, or the third Dawn: it may be asked soon.
+  /// The first island, or a town of ten levels: it may be asked soon.
   static GameState happy(GameState before, GameState s, DateTime now) {
     final arrived =
         before.islands.visited.isEmpty && s.islands.visited.isNotEmpty;
-    final third = before.dawnCount < 3 && s.dawnCount >= 3;
-    if (!arrived && !third) return s;
+    final grown = before.growth.level < 10 && s.growth.level >= 10;
+    if (!arrived && !grown) return s;
     final l = s.launch;
     final since = now.millisecondsSinceEpoch - l.reviewMs;
     if (l.reviewDue ||
@@ -426,12 +426,12 @@ abstract final class Funnel {
     'first_helper': (s) => s.looms.any((l) => l.hasHelper),
     'loomworks': (s) => UnlockRules.isOpen(s, 'works'),
     'play_30_min': (s) => s.stats.playSeconds >= 1800,
-    'dawn_1': (s) => s.dawnCount >= 1,
-    'dawn_3': (s) => s.dawnCount >= 3,
+    'town_5': (s) => s.growth.level >= 5,
+    'town_10': (s) => s.growth.level >= 10,
     'sleepsea': (s) => s.islands.visited.contains(IslandId.sleepsea),
     'first_dive': (s) => s.islands.sea.dives >= 1,
     'pass_step_5': (s) => PassRules.reached(s.launch.pass) >= 5,
-    'dawn_10': (s) => s.dawnCount >= 10,
+    'town_20': (s) => s.growth.level >= 20,
     'stargarden': (s) => s.islands.visited.contains(IslandId.stargarden),
     'dunes': (s) => s.islands.visited.contains(IslandId.dunes),
   };

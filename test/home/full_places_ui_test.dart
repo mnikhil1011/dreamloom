@@ -30,7 +30,7 @@ void main() {
   }
 
   testWidgets('a full Tea House has nothing more to sell', (tester) async {
-    await card(tester, Venues.teahouse, 10);
+    await card(tester, Venues.teahouse, 30);
     expect(find.text('Upgrade: taps earn +10%'), findsNothing);
     expect(find.text('Max'), findsOneWidget);
   });

@@ -168,8 +168,8 @@ class _GameGuideState extends ConsumerState<GameGuide> {
     FlowDrawing(howTo('flow').draw),
     const SizedBox(height: 6),
     Txt(
-      'Spend dreamlight on upgrades and helpers. Dawn turns a good night '
-      'into moonstones.',
+      'Spend dreamlight on buildings, upgrades and helpers. All you build '
+      'stays.',
       style: baloo(14, color: Palette.textDim),
     ),
     const SizedBox(height: 6),
@@ -188,8 +188,8 @@ class _GameGuideState extends ConsumerState<GameGuide> {
         FlowDrawing(howTo('dives').draw),
         const SizedBox(height: 6),
         Txt(
-          'Plant pearls for deepglow, or send them home for the looms. Dawn '
-          'takes nothing here.',
+          'Plant pearls for deepglow, or send them home for the '
+          'looms.',
           style: baloo(14, color: Palette.textDim),
         ),
         const SizedBox(height: 6),
@@ -199,7 +199,7 @@ class _GameGuideState extends ConsumerState<GameGuide> {
         const SizedBox(height: 6),
         Txt(
           'Harvest for stardust, cross stars for new kinds, and place them '
-          'in the sky to lift every place. Dawn takes nothing here.',
+          'in the sky to lift every place.',
           style: baloo(14, color: Palette.textDim),
         ),
         const SizedBox(height: 6),
@@ -209,7 +209,7 @@ class _GameGuideState extends ConsumerState<GameGuide> {
         const SizedBox(height: 6),
         Txt(
           'Glimmer sand opens the way further out. Sleep sand and saved time '
-          'help every other place. Dawn takes nothing here.',
+          'help every other place.',
           style: baloo(14, color: Palette.textDim),
         ),
         const SizedBox(height: 6),
@@ -227,7 +227,7 @@ class _GameGuideState extends ConsumerState<GameGuide> {
     FlowDrawing(howTo('islands').draw),
     const SizedBox(height: 8),
     Txt(
-      'Stars and moon shards are shared by every place.',
+      'Gems and moon shards are shared by every place.',
       style: baloo(15, weight: 700),
     ),
     // What travels between the places the player knows.
@@ -262,7 +262,7 @@ const List<(String, String, String, IslandId?, IslandId?)> _links = [
   (
     'cur_moonstone',
     'Dream town → Sleepsea',
-    'Every Dawn sends a Dawn tide: a free dive.',
+    'Every new Town Level sends a tide: a free dive.',
     null,
     IslandId.sleepsea,
   ),

@@ -58,7 +58,6 @@ class OffersState {
     this.session = 0,
     this.nextVisit = 0,
     this.visits = 0,
-    this.blessed = 0,
     this.open = const [],
   });
 
@@ -81,7 +80,6 @@ class OffersState {
 
   /// Moonstones the Dawn blessings gave so far: they come on top of what
   /// the Dawns pay.
-  final int blessed;
 
   /// What can be taken now, at most one of a kind in a place.
   final List<Offer> open;
@@ -93,7 +91,6 @@ class OffersState {
     int? session,
     double? nextVisit,
     int? visits,
-    int? blessed,
     List<Offer>? open,
   }) => OffersState(
     day: day ?? this.day,
@@ -102,7 +99,6 @@ class OffersState {
     session: session ?? this.session,
     nextVisit: nextVisit ?? this.nextVisit,
     visits: visits ?? this.visits,
-    blessed: blessed ?? this.blessed,
     open: open ?? this.open,
   );
 
@@ -113,7 +109,6 @@ class OffersState {
     'session': session,
     'nextVisit': nextVisit,
     'visits': visits,
-    'blessed': blessed,
     'open': [for (final o in open) o.toJson()],
   };
 
@@ -127,7 +122,6 @@ class OffersState {
     session: readIntIn(json['session'], 0, 99),
     nextVisit: readAmount(json['nextVisit']),
     visits: readCount(json['visits']),
-    blessed: readCount(json['blessed']),
     open: List.unmodifiable([
       for (final m in readMaps(json['open']).take(8)) ?Offer.fromJson(m),
     ]),

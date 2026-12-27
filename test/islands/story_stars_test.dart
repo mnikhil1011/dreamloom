@@ -27,7 +27,7 @@ void main() {
     await h.settle(tester, frames: 20);
     expect(find.byKey(const Key('haul-page-lamp')), findsOneWidget);
     expect(find.byKey(const Key('haul-stars')), findsOneWidget);
-    expect(find.textContaining('+15 stars'), findsOneWidget);
+    expect(find.textContaining('+15 gems'), findsOneWidget);
     expect(tester.takeException(), isNull);
   });
 }

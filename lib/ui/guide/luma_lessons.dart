@@ -329,7 +329,7 @@ const lessons = <String, Lesson>{
     target: 'station:board',
     lines: [
       LumaLine(
-        'Townsfolk pin dream requests here. Fill one for stars and cards.',
+        'Townsfolk pin dream requests here. Fill one for gems and cards.',
       ),
       LumaLine(
         'Someone wants "a dream about a very polite goose". We can do that.',
@@ -393,7 +393,7 @@ const lessons = <String, Lesson>{
         'Nightmare Edge! Little nightmares creep in from here. Tap them away.',
       ),
       LumaLine(
-        'Tap to light ward-lanterns and shoo them off, for shards and stars.',
+        'Tap to light ward-lanterns and shoo them off, for shards and gems.',
       ),
       LumaLine(
         "Ignore them and they dim nearby stations. Rude, but they're only grumpy.",
@@ -494,27 +494,35 @@ const lessons = <String, Lesson>{
     target: 'district:gate',
     lines: [
       LumaLine(
-        "The Moon Gate! Its runes light up as the town grows. That's where dawn starts.",
+        "The Moon Gate! Its runes light up as the town grows. Other skies wait behind it.",
       ),
       LumaLine(
         'Events and new towns open from here too. It is a very busy door.',
       ),
     ],
   ),
-  'dawn': Lesson(
-    id: 'dawn',
-    title: 'Dawn',
-    target: 'station:gate',
+  'town_level': Lesson(
+    id: 'town_level',
+    title: 'Town Level',
+    target: 'tab:build',
     lines: [
+      LumaLine('See the golden ring at the top? Everything you buy fills it.'),
       LumaLine(
-        'When the gate is ready, call the Dawn. The night resets, but you keep moonstones.',
-      ),
-      LumaLine(
-        'Moonstones make every night after faster. Sunrise, but make it profitable.',
+        'A new Town Level means new things to build. And gems! Shiny ones.',
         LumaMood.happy,
       ),
     ],
-    doIt: 'Open the Moon Gate!',
+  ),
+  'builders': Lesson(
+    id: 'builders',
+    title: 'Builders',
+    target: 'tab:build',
+    lines: [
+      LumaLine(
+        'Two builders work for the town. Pick a plot, and one of them runs off.',
+      ),
+      LumaLine('They hammer on while you sleep. Very quietly.'),
+    ],
   ),
   'moon_tree': Lesson(
     id: 'moon_tree',
@@ -522,7 +530,7 @@ const lessons = <String, Lesson>{
     target: 'tab:moon_tree',
     lines: [
       LumaLine(
-        'Moonstones grow the Moon Tree. Each branch is a forever-upgrade.',
+        'Moon shards grow the Moon Tree. Each branch is a forever-upgrade.',
       ),
       LumaLine(
         "It takes weeks to fill. It's a tree. They're famously patient.",
@@ -595,7 +603,7 @@ const lessons = <String, Lesson>{
     target: 'district:gate',
     lines: [
       LumaLine(
-        'At dawn the gate can take you to a new town, with its own twist.',
+        'The gate can take you to a new town, with its own twist. And back!',
       ),
       LumaLine(
         'Harbour City has tides. The Sky Isles have wind. I have a small suitcase.',
@@ -673,7 +681,7 @@ const lessons = <String, Lesson>{
     target: 'tab:shop',
     lines: [
       LumaLine(
-        'Stars! 30 of them buy a 2x boost in the shop: double dreamlight for 4 hours.',
+        'Gems! 30 of them buy a 2x boost in the shop: double dreamlight for an hour.',
       ),
       LumaLine(
         'Everything in town can be earned by playing. Pinky promise. I have six legs.',
@@ -727,7 +735,8 @@ const lessonOrder = [
   'companions',
   'companion_feeding',
   'moon_gate',
-  'dawn',
+  'town_level',
+  'builders',
   'moon_tree',
   'keeper_levels',
   'cards',

@@ -29,7 +29,7 @@ for (const backend of backends) {
       for (const u of ['ann', 'ben', 'cat', 'dan', 'eve']) await meet(u);
     });
     const meet = async (u: string) => {
-      await s.hello(u, { dawns: 2 }, T0);
+      await s.hello(u, { dawns: 12 }, T0);
       await chat.accept(u, false, T0);
     };
     const say = (u: string, text: string, now = NOW, room = 'global') => chat.send(u, { room, text }, now);
@@ -52,16 +52,16 @@ for (const backend of backends) {
     });
 
     it('who may come in: after a Dawn and a day, 16 and over', async () => {
-      await s.hello('fresh', { dawns: 5 }, NOW);
+      await s.hello('fresh', { dawns: 12 }, NOW);
       assert.equal(await why(chat.send('fresh', { room: 'global', phrase: 'hello' }, NOW)), 'new');
       assert.deepEqual(await chat.view('fresh', 'global', NOW), { reason: 'new' });
-      await s.hello('early', { dawns: 0 }, T0);
+      await s.hello('early', { dawns: 7 }, T0);
       assert.equal(await why(say('early', 'hi')), 'new');
-      await s.hello('young', { dawns: 2 }, T0);
+      await s.hello('young', { dawns: 12 }, T0);
       await chat.accept('young', true, T0);
       await chat.accept('young', false, T0);
       assert.deepEqual(await chat.view('young', 'global', NOW), { reason: 'closed' }, 'the first answer stays');
-      await s.hello('norules', { dawns: 2 }, T0);
+      await s.hello('norules', { dawns: 12 }, T0);
       assert.equal(await why(say('norules', 'hi')), 'rules');
       assert.equal(await why(chat.send('norules', { room: 'global', phrase: 'hello' }, NOW)), 'rules');
       assert.deepEqual(await chat.view('norules', 'global', NOW), { reason: 'rules' }, 'nor a look before the age question');
@@ -71,7 +71,7 @@ for (const backend of backends) {
       const r = await clans.create('ann', { name: 'Moon Owls' }, NOW);
       assert.ok(r.ok);
       assert.equal(await why(say('ben', 'let me in', NOW, 'clan')), 'closed');
-      await s.hello('young', { dawns: 2 }, T0);
+      await s.hello('young', { dawns: 12 }, T0);
       await chat.accept('young', true, T0);
       await clans.join('young', r.id, NOW);
       assert.equal(await why(say('young', 'hello', NOW, 'clan')), 'young');

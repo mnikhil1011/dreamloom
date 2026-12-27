@@ -1,5 +1,6 @@
 import 'dart:math' as math;
 
+import '../../config/balance.dart';
 import '../../config/moon_tree.dart';
 import '../../config/stations.dart';
 import '../../config/towns.dart';
@@ -94,22 +95,24 @@ class FlowRun {
 abstract final class Pipeline {
   // --------------------------------------------------------------- scale
 
-  /// Station numbers scale with the town like its looms.
-  static double townScale(GameState s) => switch (s.townDef.twist) {
-    TownTwist.hearth => 1,
-    TownTwist.tides => Towns.harbourScale,
-    TownTwist.winds => Towns.islesScale,
-  };
-
   /// A keeper's level multiplies its station's rate.
   static double keeperMultiplier(StationState st) => st.keeper
       ? math.pow(Stations.keeperLevelBonus, st.keeperLevel - 1).toDouble()
       : 1;
 
-  /// The building-look boost of the well and the Post at [level]: x2 for
-  /// each tier above the first (Tiers).
-  static double tierMultiplier(int level) =>
-      math.pow(Tiers.multiplier, Tiers.of(level) - 1).toDouble();
+  /// The well and the Post twice as fast at each of the steps the looms
+  /// have too (Balance.milestoneLevels).
+  static double milestones(int level) {
+    var m = 1.0;
+    for (final l in Balance.milestoneLevels) {
+      if (level < l) break;
+      m *= 2;
+    }
+    return m;
+  }
+
+  static double _grown(int level) =>
+      LevelCurves.rate[level.clamp(1, Balance.maxLevel)] * milestones(level);
 
   // ---------------------------------------------------------------- well
 
@@ -117,9 +120,7 @@ abstract final class Pipeline {
 
   static double _wellRateAtLevel(GameState s, int level) => clampValue(
     Stations.wellBaseRate *
-        townScale(s) *
-        math.pow(Stations.wellLevelRate, level - 1) *
-        tierMultiplier(level) *
+        _grown(level) *
         keeperMultiplier(s.well) *
         Perks.value(s, PerkEffect.wellRateMult),
   );
@@ -148,9 +149,7 @@ abstract final class Pipeline {
 
   static double _loadAtLevel(GameState s, int level) => clampValue(
     Stations.postBaseLoad *
-        townScale(s) *
-        math.pow(Stations.postLevelLoad, level - 1) *
-        tierMultiplier(level) *
+        _grown(level) *
         keeperMultiplier(s.post) *
         Perks.value(s, PerkEffect.carrierLoadMult),
   );
@@ -266,7 +265,7 @@ abstract final class Pipeline {
     final level = math.max(1, s.station(StationId.market).level);
     final price =
         priceOf(s, i, pricePeriod(ms)) +
-        Stations.marketLevelBonus * (level - 1);
+        Stations.marketLevelBonus * (Stations.power(level) - 1);
     return 1 + share * math.max(0.0, price - 1);
   }
 
@@ -824,14 +823,13 @@ abstract final class Pipeline {
   static ({int well, int post}) fitLevels(GameState s) {
     final need = loomsCapacity(s);
     var well = wellLevel(s);
-    while (well < StationState.maxLevel && _wellRateAtLevel(s, well) < need) {
+    while (well < Balance.maxLevel && _wellRateAtLevel(s, well) < need) {
       well++;
     }
     var post = math.max(1, s.post.level);
     final n = math.max(Stations.startCarriers, s.post.carriers);
     final trip = tripSeconds(s);
-    while (post < StationState.maxLevel &&
-        n * _loadAtLevel(s, post) / trip < need) {
+    while (post < Balance.maxLevel && n * _loadAtLevel(s, post) / trip < need) {
       post++;
     }
     return (well: well, post: post);

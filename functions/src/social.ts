@@ -23,6 +23,10 @@ import type { Doc, Store, Tx } from './store';
  *   inbox/{uid}      items waiting for the phone (rewards, gifts)
  */
 export const DAY_MS = 24 * 3600 * 1000;
+/** The Town Level a player has settled in at (Balance.inviteTownLevel):
+ * the open rooms, clans and the friend's gift start there. The game sends it
+ * as 'dawns', the name from before 1.9. */
+export const SETTLED_LEVEL = 8;
 export const MAX_FRIENDS = 100;
 export const MAX_REQUESTS = 50;
 export const REQUEST_DAYS = 14;
@@ -430,7 +434,7 @@ export class Social {
       if (minutes >= PLAYED_MINUTES && !played.includes(day)) played.push(day);
       const p: Doc = {
         installTime: num(player?.installTime, now),
-        firstDawn: player?.firstDawn ?? (count(data.dawns, 1e6) > 0 ? now : null),
+        firstDawn: player?.firstDawn ?? (count(data.dawns, 1e6) >= SETTLED_LEVEL ? now : null),
         islands: Math.max(num(player?.islands), count(data.islands, 3)),
       };
       const waiting = await this.climb(tx, uid, played, p, now);

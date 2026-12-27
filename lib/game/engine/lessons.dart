@@ -1,8 +1,8 @@
 import '../../config/stations.dart';
 import '../model/game_state.dart';
-import 'economy.dart';
 import 'events.dart';
 import 'moments.dart';
+import 'moon_tree.dart';
 import 'pipeline.dart';
 import 'stations.dart';
 import 'town_rules.dart';
@@ -30,13 +30,14 @@ abstract final class LessonRules {
           StationRules.libraryOpen(s) &&
               StationRules.researchAvailable(s)
                   .any((r) => StationRules.canStartResearch(s, r.id)),
-        LessonTrigger.dawn => Economy.canDawn(s),
-        LessonTrigger.moonTree => s.dawnCount >= 1,
+        LessonTrigger.townLevel => s.growth.level >= 2,
+        LessonTrigger.builders => s.growth.jobs.isNotEmpty,
+        LessonTrigger.moonTree => SkillRules.treeOpen(s),
         LessonTrigger.cards => s.cards.isNotEmpty,
         LessonTrigger.missions => s.missions.daily.isNotEmpty,
         LessonTrigger.rareDreams => s.collection.isNotEmpty,
         LessonTrigger.events =>
-          EventRules.active(now, s) != null && UnlockRules.isOpen(s, 'gate'),
+          EventRules.active(now, s) != null && UnlockRules.isOpen(s, 'works'),
         LessonTrigger.towns => TownRules.unlocked(s).length >= 2,
         LessonTrigger.shop => s.stars >= Lessons.shopStars,
       };
@@ -78,8 +79,7 @@ abstract final class LessonRules {
         _learned(s, l.id)) {
       return false;
     }
-    final settled =
-        s.dawnCount > 0 || s.town > 0 || UnlockRules.isOpen(s, 'works');
+    final settled = s.town > 0 || UnlockRules.isOpen(s, 'works');
     return settled || _first.contains(l.id);
   }
 

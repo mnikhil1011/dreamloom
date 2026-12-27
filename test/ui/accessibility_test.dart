@@ -21,8 +21,7 @@ void main() {
       shards: 500,
       dawnCount: 20,
       looms: [
-        for (var i = 0; i < 8; i++)
-          LoomState(level: 60, hasHelper: i.isEven, upgrades: 1),
+        for (var i = 0; i < 8; i++) LoomState(level: 60, hasHelper: i.isEven),
       ],
     );
     return Engine.refreshMissions(g, appStart);
@@ -53,7 +52,7 @@ void main() {
     final h = AppHarness(save: veteran());
     await h.pump(tester);
     await check(tester, 'Town');
-    for (final tab in ['Upgrades', 'Helpers', 'Dawn', 'Shop']) {
+    for (final tab in ['Build', 'Upgrades', 'Helpers', 'Shop']) {
       await h.openTab(tester, tab);
       await check(tester, tab);
     }

@@ -60,7 +60,7 @@ void main() {
     testWidgets('closes the skill sheet, then the Moon Tree', (tester) async {
       final h = AppHarness(save: veteran());
       await h.pump(tester);
-      await h.openTab(tester, 'Dawn');
+      await h.openTab(tester, 'Build');
       await h.tap(tester, 'open-tree');
       await h.tap(tester, 'node-inc_warm');
       expect(find.byKey(const Key('skill-detail')), findsOneWidget);
@@ -69,7 +69,7 @@ void main() {
       expect(find.byKey(const Key('moon-tree')), findsOneWidget);
       expect(await back(tester, h), isFalse);
       expect(find.byKey(const Key('moon-tree')), findsNothing);
-      expect(find.byKey(const Key('dawn-tab')), findsOneWidget);
+      expect(find.byKey(const Key('open-tree')), findsOneWidget);
     });
 
     testWidgets('closes the event screen', (tester) async {
@@ -218,7 +218,7 @@ void main() {
     testWidgets('the Moon Tree and its nodes', (tester) async {
       final h = AppHarness(save: veteran());
       await h.pump(tester);
-      await h.openTab(tester, 'Dawn');
+      await h.openTab(tester, 'Build');
       await h.scrollTo(tester, find.byKey(const Key('open-tree')));
       await doubleTap(tester, find.byKey(const Key('open-tree')));
       expect(find.byKey(const Key('moon-tree')), findsOneWidget);
@@ -242,13 +242,18 @@ void main() {
       expect(find.byKey(const Key('event-screen')), findsNothing);
       // The Journal it came from.
       await back(tester, h);
-      await h.openTab(tester, 'Dawn');
-      await h.scrollTo(tester, find.byKey(const Key('dawn-button')));
-      await doubleTap(tester, find.byKey(const Key('dawn-button')));
-      expect(find.byKey(const Key('dawn-confirm')), findsOneWidget);
+      await h.openTab(tester, 'Build');
+      final plot = find.byWidgetPredicate(
+        (w) =>
+            w.key is ValueKey<String> &&
+            (w.key! as ValueKey<String>).value.startsWith('plan-tap-'),
+      );
+      await h.scrollTo(tester, plot.first);
+      await doubleTap(tester, plot.first);
+      expect(find.byKey(const Key('build-sheet')), findsOneWidget);
       await back(tester, h);
-      expect(find.byKey(const Key('dawn-confirm')), findsNothing);
-      expect(h.game.dawnCount, 5);
+      expect(find.byKey(const Key('build-sheet')), findsNothing);
+      expect(h.game.growth.jobs, isEmpty);
     });
   });
 

@@ -209,25 +209,23 @@ abstract final class SeaRules {
   static double townBonus(GameState g) =>
       open(g) ? inlayBonus(of(g)) * rankBonus(of(g)) : 1;
 
-  /// A Dawn's tide: a free dive with a full tank, and deepglow for the
-  /// night's length.
-  static GameState dawnTide(GameState g, double nightSeconds, DateTime now) {
+  /// A new Town Level's tide: a free dive with a full tank, and hours of
+  /// deepglow.
+  static GameState tide(GameState g) {
     if (!open(g)) return g;
-    final s = of(advance(g, now));
+    final s = of(g);
     return _with(
       g,
       _earn(
         s,
-        tideGlow(s, nightSeconds),
+        tideGlow(s),
       ).copyWith(tides: math.min(Sleepsea.maxTides, s.tides + 1)),
     );
   }
 
-  static double tideGlow(SeaState s, double nightSeconds) => math.max(
+  static double tideGlow(SeaState s) => math.max(
     Sleepsea.tideMin,
-    glowRate(s) *
-        nightSeconds.clamp(0.0, Sleepsea.tideHours * 3600) *
-        Sleepsea.tideShare,
+    glowRate(s) * Sleepsea.tideHours * 3600 * Sleepsea.tideShare,
   );
 
   // ----------------------------------------------------------- upgrades
@@ -322,7 +320,7 @@ abstract final class SeaRules {
           layer == Sleepsea.starlitLayer && starlitOpen(s)) &&
       (s.tides > 0 || s.air >= Sleepsea.minAir);
 
-  /// The dive's abilities; a Dawn's tide is used when the tank isn't full.
+  /// The dive's abilities; a tide is used when the tank isn't full.
   static DiveSetup setup(GameState g, int layer) {
     final s = of(g);
     return diveSetup(

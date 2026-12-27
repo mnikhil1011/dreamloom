@@ -485,7 +485,7 @@ class _RevealDialogState extends State<RevealDialog>
                       const SizedBox(height: 4),
                       Txt(
                         widget.isNew
-                            ? tr('+{0} seeds and +2 stars', [widget.seeds])
+                            ? tr('+{0} seeds and +2 gems', [widget.seeds])
                             : tr('+{0} seeds', [widget.seeds]),
                         style: baloo(15, weight: 700),
                       ),

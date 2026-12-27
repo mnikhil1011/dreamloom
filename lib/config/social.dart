@@ -125,7 +125,7 @@ abstract final class Social {
     ),
     InviteStep(
       2,
-      'First Dawn',
+      'Settle in the town',
       friendBoostHours: 12,
       stars: 50,
       picture: 'menu_boost',

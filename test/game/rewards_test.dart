@@ -11,24 +11,30 @@ void main() {
   const hour = Duration(hours: 1);
 
   group('boost', () {
-    test('adds 4 hours and stacks up to 12', () {
+    test('adds an hour and stacks up to four', () {
       var s = freshGame().copyWith(stars: 1000);
       s = Engine.buyBoostWithStars(s, t0);
-      expect(Engine.boostRemaining(s, t0), const Duration(hours: 4));
+      expect(Engine.boostRemaining(s, t0), const Duration(hours: 1));
       expect(s.stars, 1000 - Balance.boostStarCost);
-      s = Engine.buyBoostWithStars(s, t0);
-      s = Engine.buyBoostWithStars(s, t0);
-      expect(Engine.boostRemaining(s, t0), const Duration(hours: 12));
+      for (var i = 0; i < 3; i++) {
+        s = Engine.buyBoostWithStars(s, t0);
+      }
+      expect(Engine.boostRemaining(s, t0), const Duration(hours: 4));
       expect(Engine.canAddBoost(s, t0), isFalse);
       final full = Engine.buyBoostWithStars(s, t0);
       expect(identical(full, s), isTrue, reason: 'no stars spent at the cap');
     });
 
-    test('stacking stops at exactly 12 h', () {
+    test('for ads and gems it stops at 4 h, a gift counts in full', () {
       var s = freshGame();
-      s = Engine.addBoost(s, t0, 10);
-      s = Engine.addBoost(s, t0, 4);
-      expect(Engine.boostRemaining(s, t0), const Duration(hours: 12));
+      s = Engine.addBoost(s, t0, 3);
+      s = Engine.addBoost(s, t0, 4, most: Engine.boostCap);
+      expect(Engine.boostRemaining(s, t0), const Duration(hours: 4));
+      s = Engine.addBoost(s, t0, 12);
+      expect(Engine.boostRemaining(s, t0), const Duration(hours: 16));
+      // And nothing small ever shortens it.
+      s = Engine.addBoost(s, t0, 1, most: Engine.boostCap);
+      expect(Engine.boostRemaining(s, t0), const Duration(hours: 16));
     });
 
     test('an expired boost starts again from now', () {
@@ -51,26 +57,26 @@ void main() {
   });
 
   group('time warp', () {
-    test('gives 1 h of income for 20 stars, 4 h for 60', () {
+    test('gives an hour of income for 20 gems, once a day', () {
       final s = gameWithOneLoom(0, level: 1, helper: true).copyWith(stars: 100);
-      final one = Engine.timeWarp(s, t0, hours: 1, stars: 20);
-      expect(one.dreamlight, 3600);
+      final one = Engine.timeWarp(s, t0);
+      expect(one.dreamlight, closeTo(3600 * grown, 1e-9));
       expect(one.stars, 80);
-      final four = Engine.timeWarp(s, t0, hours: 4, stars: 60);
-      expect(four.dreamlight, 4 * 3600);
-      expect(four.stars, 40);
+      expect(Engine.canWarp(one, t0), isFalse);
+      expect(identical(Engine.timeWarp(one, t0), one), isTrue);
+      expect(Engine.canWarp(one, t0.add(const Duration(days: 1))), isTrue);
     });
 
     test('refused without enough stars', () {
       final s = gameWithOneLoom(0, level: 1).copyWith(stars: 19);
-      expect(identical(Engine.timeWarp(s, t0, hours: 1, stars: 20), s), isTrue);
+      expect(identical(Engine.timeWarp(s, t0), s), isTrue);
     });
   });
 
   group('daily chest', () {
     final day = const Duration(days: 1);
 
-    test('7-day streak gives 5, 5, 10, 10, 15, 15, 40', () {
+    test('7-day streak gives 3, 3, 4, 4, 5, 5, 16', () {
       var s = freshGame();
       final got = <int>[];
       for (var i = 0; i < 7; i++) {
@@ -82,7 +88,7 @@ void main() {
         s = Engine.claimChest(s, now);
         got.add(s.stars - before);
       }
-      expect(got, [5, 5, 10, 10, 15, 15, 40]);
+      expect(got, [3, 3, 4, 4, 5, 5, 16]);
       expect(s.stats.bestChestStreak, 7);
     });
 
@@ -111,7 +117,7 @@ void main() {
         final status = Engine.chestStatus(s, t0.add(day * gap));
         expect(status.available, isTrue);
         expect((status.day, status.waited), (3, true));
-        expect(status.stars, 10);
+        expect(status.stars, 4);
       }
       expect(Engine.chestStatus(s, t0.add(day * 2)).waited, isFalse);
     });
@@ -161,18 +167,18 @@ void main() {
   });
 
   group('free stars from ads', () {
-    test('3 stars per ad, 5 per day, resets the next day', () {
+    test('5 gems per ad, 3 a day, resets the next day', () {
       var s = freshGame();
-      for (var i = 0; i < 5; i++) {
-        expect(Engine.freeStarAdsLeft(s, t0), 5 - i);
+      for (var i = 0; i < 3; i++) {
+        expect(Engine.freeStarAdsLeft(s, t0), 3 - i);
         s = Engine.grantFreeStars(s, t0);
       }
       expect(s.stars, 15);
       expect(Engine.freeStarAdsLeft(s, t0), 0);
       expect(identical(Engine.grantFreeStars(s, t0), s), isTrue);
       final tomorrow = t0.add(const Duration(days: 1));
-      expect(Engine.freeStarAdsLeft(s, tomorrow), 5);
-      expect(Engine.grantFreeStars(s, tomorrow).stars, 18);
+      expect(Engine.freeStarAdsLeft(s, tomorrow), 3);
+      expect(Engine.grantFreeStars(s, tomorrow).stars, 20);
     });
   });
 
@@ -204,8 +210,8 @@ void main() {
 
     test('tapping gives 30 seconds of income and clears it', () {
       final r = Engine.tapNightmare(withNightmare(), t0);
-      expect(r.reward, 30);
-      expect(r.state.dreamlight, 30);
+      expect(r.reward, closeTo(30 * grown, 1e-9));
+      expect(r.state.dreamlight, r.reward);
       expect(r.state.nightmareVisible, isFalse);
       expect(r.state.stats.nightmaresChased, 1);
     });
@@ -234,17 +240,17 @@ void main() {
     test('the nightmare bonus gives 10 minutes of income', () {
       final s = Engine.tapNightmare(withNightmare(), t0).state;
       final after = OfferRules.take(s, s.offers.open.single, t0);
-      expect(after.dreamlight, 30 + 600);
+      expect(after.dreamlight, closeTo(630 * grown, 1e-6));
     });
 
     test('rewards use the boost when active', () {
       final s = Engine.addBoost(withNightmare(), t0, 1);
-      expect(Engine.tapNightmare(s, t0).reward, 60);
+      expect(Engine.tapNightmare(s, t0).reward, closeTo(60 * grown, 1e-9));
     });
 
     test('rewards count manual looms too', () {
       final s = gameWithOneLoom(1, level: 3).copyWith(nightmareLeft: 5);
-      expect(Engine.tapNightmare(s, t0).reward, closeTo(50 * 30, 1e-9));
+      expect(Engine.tapNightmare(s, t0).reward, closeTo(9 * 30 * grown, 1e-9));
     });
   });
 

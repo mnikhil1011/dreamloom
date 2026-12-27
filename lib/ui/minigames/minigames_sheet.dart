@@ -14,6 +14,7 @@ import '../../game/engine/engine.dart';
 import '../../game/engine/offers.dart';
 import '../widgets/offer_strip.dart';
 import '../../game/model/game_state.dart';
+import '../build/build_sheet.dart';
 import '../guide/luma_bubble.dart';
 import '../guide/luma_lessons.dart' show LumaMood;
 import '../islands/island_art.dart';
@@ -196,30 +197,22 @@ class _GameCardState extends ConsumerState<_GameCard> {
     // Only what is out has a card of its own.
     final Widget status;
     final List<Widget> actions = [];
+    final plot = MinigameRules.plotOf(def);
     if (!available) {
       final unlock = Unlocks.byId[def.unlock];
       status = _Line(
         icon: Icons.lock_rounded,
-        text: tr('Opens with {0}', [unlock?.title ?? def.building]),
+        text: UnlockRules.isOpen(g, def.unlock)
+            ? tr('Opens at Town Level {0}', [plot.level])
+            : tr('Opens with {0}', [unlock?.title ?? def.building]),
       );
     } else if (!st.built) {
-      final can = cost != null && g.dreamlight >= cost;
       status = _Line(icon: Icons.construction_rounded, text: tr(def.building));
-      actions.add(
-        FilledButton(
-          key: Key('mg-build-$id'),
-          onPressed: can ? () => c.buildMinigame(id) : null,
-          child: Text.rich(
-            TextSpan(
-              children: [
-                TextSpan(text: tr('Build  ')),
-                iconSpan('cur_dreamlight'),
-                TextSpan(text: ' ${formatNumber(cost ?? 0)}'),
-              ],
-            ),
-          ),
-        ),
-      );
+      if (GrowthRules.jobAt(g, plot.id) case final job?) {
+        actions.add(SizedBox(width: 260, child: JobPanel(job: job)));
+      } else {
+        actions.add(BuildButton(def: plot, big: true));
+      }
     } else {
       status = _PlaysLine(kind: k, game: g, now: now);
       if (cost != null) {

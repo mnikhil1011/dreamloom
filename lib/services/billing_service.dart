@@ -69,17 +69,18 @@ class FakeBilling implements BillingService {
             'remove_ads': '₹299',
             'starter_pack': '₹99',
             'golden_loom': '₹399',
-            'stars_20': '₹19',
             'night_pass': '₹49',
             'midnight_pass': '₹149',
             'midnight_upgrade': '₹99',
             'pack_sleepsea': '₹149',
             'pack_stargarden': '₹149',
             'pack_dunes': '₹149',
-            'stars_80': '₹79',
-            'stars_300': '₹249',
-            'stars_1100': '₹799',
-            'stars_3000': '₹1,999',
+            'gems_60': '₹49',
+            'gems_140': '₹99',
+            'gems_400': '₹249',
+            'gems_900': '₹499',
+            'gems_2000': '₹999',
+            'gems_4500': '₹1,999',
           };
 
   final bool isAvailable;

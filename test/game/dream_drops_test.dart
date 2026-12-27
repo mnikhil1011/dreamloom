@@ -1,3 +1,4 @@
+import 'package:dreamloom/config/balance.dart';
 import 'package:dreamloom/config/venues.dart';
 import 'package:dreamloom/game/engine/engine.dart';
 import 'package:dreamloom/game/model/game_state.dart';
@@ -97,7 +98,7 @@ void main() {
   test('no show pays more than half an hour of income, at any level', () {
     final s = town();
     final income = Engine.stationRates(s, now).income;
-    for (final level in [1, 22, VenueState.maxLevel]) {
+    for (final level in [1, 22, Balance.maxSupportLevel]) {
       final g = s.copyWith(
         venues: s.venues.withVenue('theater', VenueState(level: level)),
       );

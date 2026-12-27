@@ -136,7 +136,6 @@ void main() {
             LoomState(
               level: level + 40 - i * 9,
               hasHelper: true,
-              upgrades: i < 4 ? 2 : 1,
               running: true,
               progress: i * 0.7,
             ),

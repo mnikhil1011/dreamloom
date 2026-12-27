@@ -84,7 +84,7 @@ String lastSeen(PlayerCard c) => switch (c.away) {
   _ => 'Long asleep',
 };
 
-/// A player's town in three small pictures: town level, Dawns, islands.
+/// A player's town in small pictures: Town Level, islands, friends.
 class PlayerFacts extends StatelessWidget {
   const PlayerFacts(this.card, {super.key, this.centred = true});
 
@@ -113,12 +113,7 @@ class PlayerFacts extends StatelessWidget {
         fact(
           const IslandPic('map_town', height: 22),
           card.town,
-          'Town level {0}',
-        ),
-        fact(
-          const GameIcon('cur_moonstone', size: 20),
-          card.dawns,
-          '{0} Dawns',
+          'Town Level {0}',
         ),
         if (card.islands > 0)
           fact(

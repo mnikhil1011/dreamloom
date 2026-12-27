@@ -1,7 +1,7 @@
 import { readClanOf } from './clans';
 import { hasBadWord, hasContact } from './filter';
 import { STICKERS } from './kindness';
-import { DAY_MS, isUid, moreWords, readSocial } from './social';
+import { DAY_MS, SETTLED_LEVEL, isUid, moreWords, readSocial } from './social';
 import type { Doc, Store, Tx } from './store';
 
 /**
@@ -121,7 +121,7 @@ export class Chat {
     // A throwaway account can't walk in and shout.
     const player = await tx.get('players', uid);
     const born = num(player?.installTime) || now;
-    if (num(profile.dawns) < 1 || now - born < DAY_MS) return { reason: 'new' };
+    if (num(profile.dawns) < SETTLED_LEVEL || now - born < DAY_MS) return { reason: 'new' };
     // The room is for 16 and over: the age question comes before the first look.
     if (!safety.rulesAt) return { reason: 'rules' };
     return { kind, id: 'global', safety, profile };

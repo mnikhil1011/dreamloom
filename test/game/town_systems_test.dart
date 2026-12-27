@@ -18,46 +18,6 @@ DateTime _at(int seconds) => t0.add(Duration(seconds: seconds));
 
 void main() {
   group('unlocks and districts', () {
-    test('the schedule opens in order as the town grows', () {
-      var s = freshGame();
-      final order = <String>[];
-      for (final double need in [
-        0.0,
-        20,
-        50,
-        400,
-        2e3,
-        5e3,
-        2e4,
-        5e4,
-        3e5,
-        2e6,
-        2e7,
-      ]) {
-        s = UnlockRules.update(s.copyWith(totalEarned: need));
-        for (final u in Unlocks.schedule) {
-          if (s.unlocked.contains(u.id) && !order.contains(u.id)) {
-            order.add(u.id);
-          }
-        }
-      }
-      final expected = [
-        for (final u in Unlocks.schedule)
-          if (order.contains(u.id)) u.id,
-      ];
-      expect(order, expected);
-      expect(order.first, 'well');
-      expect(order, containsAll(['post', 'well_keeper', 'works', 'market']));
-    });
-
-    test('next unlock says what it needs', () {
-      final s = freshGame();
-      final next = Engine.nextUnlock(s)!;
-      expect(next.def.id, 'post');
-      expect(next.fraction, inInclusiveRange(0, 1));
-      expect(next.text, isNotEmpty);
-    });
-
     test('districts have map cells, teasers and stations', () {
       final views = Engine.districts(freshGame());
       expect(views.length, Districts.all.length);
@@ -69,7 +29,10 @@ void main() {
         expect(v.def.y + v.def.h, lessThanOrEqualTo(Districts.height));
         if (!v.open) expect(v.progress, isNotNull);
       }
-      final rich = freshGame().copyWith(totalEarned: 1e30, dawnCount: 1);
+      final rich = freshGame().copyWith(
+        growth: const GrowthState(town: 60),
+        unlocked: Unlocks.byId.keys.toSet(),
+      );
       expect(Engine.districts(rich).every((d) => d.open), isTrue);
       expect(
         Engine.musicLevel(rich),
@@ -79,7 +42,7 @@ void main() {
 
     test('a newly opened station is built and logged once', () {
       final s = freshGame().copyWith(totalEarned: 8e4);
-      final u = UnlockRules.update(s);
+      final u = GrowthRules.raise(UnlockRules.update(s), 'lantern');
       expect(u.unlocked, containsAll(['post', 'lantern']));
       expect(u.post.level, 1);
       expect(u.station(StationId.lantern).stock, greaterThan(0));
@@ -297,10 +260,10 @@ void main() {
     GameState edge() => gameWithLooms(
       level: 10,
       helpers: true,
-    ).copyWith(dreamlight: 1e15, unlocked: {...classicUnlocks, 'edge'});
+    ).copyWith(dreamlight: 1e40, unlocked: {...classicUnlocks, 'edge'});
 
     test('build, then three plays a day, one more per tower level, max 5', () {
-      var s = Engine.buildMinigame(edge(), 'nightmare_run', t0);
+      var s = GrowthRules.raise(edge(), 'game_nightmare_run');
       expect(s.minigame('nightmare_run').level, 1);
       expect(MinigameRules.playsLeft(s, 'nightmare_run', t0), 3);
       for (var i = 0; i < 3; i++) {
@@ -322,7 +285,7 @@ void main() {
     });
 
     test('a play pays exactly once, even after a restart mid-play', () {
-      var s = Engine.buildMinigame(edge(), 'nightmare_run', t0);
+      var s = GrowthRules.raise(edge(), 'game_nightmare_run');
       s = Engine.startMinigame(s, 'nightmare_run', t0);
       // The app is killed: the save is reloaded.
       s = decodeSave(encodeSave(s));
@@ -347,7 +310,7 @@ void main() {
     });
 
     test('Bottle the Nightmare: pays, and can start again at once', () {
-      var s = Engine.buildMinigame(edge(), 'bottle', t0);
+      var s = GrowthRules.raise(edge(), 'game_bottle');
       s = Engine.startMinigame(s, 'bottle', t0);
       final r = Engine.finishMinigame(s, 'bottle', 9, _at(30));
       expect(r.tier, MinigameTier.gold);
@@ -398,9 +361,6 @@ void main() {
       expect(r.state.companions.active, [r.woke.first]);
       final again = Engine.hatch(egg, t0.add(const Duration(hours: 2)));
       expect(again.woke, r.woke);
-      // Dawn counts as the night.
-      final dawned = CompanionRules.wakeAtDawn(egg, t0);
-      expect(Engine.hatch(dawned, t0).woke.length, 1);
     });
 
     test('repeats become feed; levels stop at 5', () {

@@ -20,6 +20,7 @@ GameState inDunes(DunesState? dunes, {bool there = true, int sky = 5}) {
     installMs: appStart
         .subtract(const Duration(days: 60))
         .millisecondsSinceEpoch,
+    growth: const GrowthState(town: 30),
     cards: {
       ...g.cards,
       for (var i = 0; i < (dunes?.level(DuneUpgrade.masters) ?? 0); i++)

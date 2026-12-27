@@ -38,7 +38,7 @@ extension BranchLook on SkillBranch {
     SkillBranch.automation => 'Workshop',
     SkillBranch.lucid => 'Lucid',
     SkillBranch.helpers => 'Helpers',
-    SkillBranch.dawn => 'Dawn',
+    SkillBranch.dawn => 'Town',
   };
 
   Color get color => switch (this) {
@@ -54,7 +54,7 @@ extension BranchLook on SkillBranch {
     SkillBranch.automation => Icons.precision_manufacturing_rounded,
     SkillBranch.lucid => Icons.visibility_rounded,
     SkillBranch.helpers => Icons.style_rounded,
-    SkillBranch.dawn => Icons.wb_twilight_rounded,
+    SkillBranch.dawn => Icons.home_work_rounded,
   };
 }
 
@@ -212,7 +212,9 @@ class _MoonTreeScreenState extends ConsumerState<MoonTreeScreen>
                                   SkillRules.shardsToComplete(g),
                                 ],
                               )
-                            : 'The Moon Tree opens after your first Dawn.',
+                            : tr('The Moon Tree opens at Town Level {0}.', [
+                                MoonTree.unlockLevel,
+                              ]),
                         key: const Key('tree-summary'),
                         textAlign: TextAlign.center,
                         style: baloo(14, color: Palette.textDim),
@@ -753,12 +755,14 @@ class SkillDetailSheet extends ConsumerWidget {
       NodeState.owned => 'Grown. This perk is yours for good.',
       NodeState.available => 'Ready to grow.',
       NodeState.tooExpensive => tr(
-        'You need {0} more shards. Dawns, missions and commissions give shards.',
+        'You need {0} more shards. Town Levels, missions and requests give shards.',
         [node.cost - g.shards],
       ),
       NodeState.locked =>
         !SkillRules.treeOpen(g)
-            ? 'The Moon Tree opens after your first Dawn.'
+            ? tr('The Moon Tree opens at Town Level {0}.', [
+                MoonTree.unlockLevel,
+              ])
             : tr('Grow {0} first.', [missing.join(' and ')]),
     };
     return Column(

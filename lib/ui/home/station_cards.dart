@@ -11,7 +11,6 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../app/game_controller.dart';
 import '../../app/theme.dart';
-import '../../config/balance.dart';
 import '../../config/stations.dart';
 import '../../core/number_format.dart';
 import '../../game/engine/economy.dart';
@@ -20,6 +19,7 @@ import '../../game/model/game_state.dart';
 import '../screens/cards_sheet.dart';
 import '../guide/how_things_work.dart';
 import '../widgets/commission_card.dart';
+import '../build/build_sheet.dart' show JobPanel;
 import '../widgets/common.dart';
 import 'breakdown.dart';
 import 'building_album.dart';
@@ -27,6 +27,7 @@ import 'calm.dart';
 import 'minigame_entry.dart';
 import 'resources.dart';
 import 'simple_card.dart';
+import 'towns_choice.dart';
 import '../../ui/widgets/txt.dart';
 
 /// What the station panel shows: a station, one loom, or the Request
@@ -166,7 +167,7 @@ class StationCard extends ConsumerWidget {
         level = tr('Lv {0}', [StationRules.level(g, StationId.edge)]);
         body.addAll(_edge(context, ref, g));
       case StationId.gate:
-        body.addAll(_gate(g, c));
+        body.addAll(_gate());
     }
     // What goes in, what comes out, better, help. "More" has the rest,
     // once the town has grown.
@@ -215,21 +216,12 @@ class StationCard extends ConsumerWidget {
             ),
           ],
         ),
-        if (brief) SimpleCard(station: r.station, loom: r.loom) else ...body,
-        if (brief ? null : _boostKey(g, r) case final key?)
-          Align(
-            alignment: Alignment.centerLeft,
-            child: TextButton.icon(
-              key: const Key('card-boosts'),
-              onPressed: () {
-                ref.read(boostFocusProvider.notifier).show(key);
-                onClose?.call();
-                c.setTab(HomeTabs.upgrades);
-              },
-              icon: const Icon(Icons.auto_awesome_rounded, size: 18),
-              label: Txt('See its boosts', style: baloo(14, weight: 700)),
-            ),
-          ),
+        if (r.board ? null : GrowthRules.jobAt(g, r.spriteId) case final job?)
+          JobPanel(job: job)
+        else if (brief)
+          SimpleCard(station: r.station, loom: r.loom)
+        else
+          ...body,
         if (canMore)
           Center(
             child: TextButton(
@@ -244,13 +236,6 @@ class StationCard extends ConsumerWidget {
           ),
       ],
     );
-  }
-
-  /// The Upgrades-tab boosts that lift this station, if any are left.
-  static String? _boostKey(GameState g, StationRef r) {
-    if (r.station != StationId.looms || !g.looms[r.loom].owned) return null;
-    if (Engine.loomUpgradeCost(g, r.loom) != null) return 'up-${r.loom}';
-    return Engine.globalUpgradeCost(g) != null ? 'up-global' : null;
   }
 
   // ---------------------------------------------------------- the flow
@@ -321,36 +306,7 @@ class StationCard extends ConsumerWidget {
   ) {
     final l = g.looms[i];
     final def = Engine.loomDef(g, i);
-    if (!l.owned) {
-      final cost = Engine.costFor(g, i, BuyMode.x1);
-      final prev = i == 0 || g.looms[i - 1].owned;
-      return [
-        Txt(
-          prev
-              ? tr('An empty plot. Build a loom here to spin {0}.', [
-                  def.name.toLowerCase(),
-                ])
-              : 'Build the loom before this one first.',
-          style: baloo(14, color: Palette.textDim),
-        ),
-        const SizedBox(height: 10),
-        Center(
-          child: BuyButton(
-            key: const Key('card-build'),
-            maxWidth: 220,
-            label: 'Build',
-            semanticLabel: tr('Build the {0}', [def.title]),
-            cost: cost,
-            have: g.dreamlight,
-            format: (v) => Economy.format(v, g),
-            lockedText: prev ? null : 'Build the last one first',
-            onBuy: () => c.buyLoom(i, mode: BuyMode.x1),
-          ),
-        ),
-      ];
-    }
     final rate = rates.looms.length > i ? rates.looms[i] : 0.0;
-    final upCost = Engine.loomUpgradeCost(g, i);
     final perSpin = Economy.basePerCycle(g, i);
     return [
       TakesMakes(
@@ -423,40 +379,12 @@ class StationCard extends ConsumerWidget {
               ),
       ),
       _skillRow(g, c, StationId.looms),
-      if (upCost != null)
-        _Row(
-          title: tr('{0} boost {1}', [def.title, 'I' * (l.upgrades + 1)]),
-          subtitle: tr('Once a night: x{0} {1}', [
-            Balance.loomUpgradeMultiplier.toInt(),
-            def.name.toLowerCase(),
-          ]),
-          trailing: BuyButton(
-            key: const Key('card-loom-upgrade'),
-            label: 'Boost',
-            semanticLabel: tr('Boost the {0}', [def.title]),
-            cost: upCost,
-            have: g.dreamlight,
-            format: (v) => Economy.format(v, g),
-            onBuy: () => c.buyLoomUpgrade(i),
-          ),
-        ),
     ];
   }
 
   String _loomEffect(GameState g, int i) {
     final next = Economy.nextMilestone(g.looms[i].level);
-    final tier = g.looms[i].level;
-    final storey = tier < 10
-        ? 10
-        : tier < 25
-        ? 25
-        : tier < 50
-        ? 50
-        : null;
-    return [
-      if (storey != null) tr('New storey at Lv {0}', [storey]),
-      if (next != null) tr('faster at Lv {0}', [next]),
-    ].join(' · ');
+    return next == null ? '' : tr('twice as much at Lv {0}', [next]);
   }
 
   Widget _levelUpCard(GameState g, GameController c, String loomId) {
@@ -801,7 +729,7 @@ class StationCard extends ConsumerWidget {
             child: TextButton(
               key: const Key('card-rush'),
               onPressed: g.stars >= rush ? c.rushResearch : null,
-              child: Txt(tr('Finish now: {0} stars', [rush])),
+              child: Txt(tr('Finish now: {0} gems', [rush])),
             ),
           ),
       ] else
@@ -884,41 +812,16 @@ class StationCard extends ConsumerWidget {
     ];
   }
 
-  List<Widget> _gate(GameState g, GameController c) {
-    final can = Economy.canDawn(g);
-    return [
-      Txt(
-        can
-            ? tr('The runes glow. Greet the Dawn for {0} moonstones!', [
-                formatCount(Economy.dawnGain(g)),
-              ])
-            : 'The gate waits for the dawn. Keep weaving.',
-        style: baloo(14),
-      ),
-      const SizedBox(height: 8),
-      Center(
-        child: PopButton(
-          key: const Key('card-dawn'),
-          maxWidth: 220,
-          onPressed: () => c.setTab(HomeTabs.dawn),
-          child: const Txt('Open Dawn'),
-        ),
-      ),
-    ];
-  }
+  List<Widget> _gate() => [
+    Txt(
+      'Where to tonight? Your town comes along.',
+      textAlign: TextAlign.center,
+      style: baloo(15, weight: 700),
+    ),
+    const SizedBox(height: 8),
+    TownsChoice(onMoved: onClose),
+  ];
 }
-
-/// The boost a station card pointed at: the Upgrades tab puts it on top.
-class BoostFocus extends Notifier<String?> {
-  @override
-  String? build() => null;
-  void show(String key) => state = key;
-  void clear() => state = null;
-}
-
-final boostFocusProvider = NotifierProvider<BoostFocus, String?>(
-  BoostFocus.new,
-);
 
 /// "Show on map" from a list row (1.5): the home screen switches to the
 /// Town and glides there.
@@ -965,7 +868,7 @@ abstract final class HomeTabs {
   static const town = 0;
   static const upgrades = 1;
   static const keepers = 2;
-  static const dawn = 3;
+  static const build = 3;
   static const shop = 4;
 }
 
@@ -1406,24 +1309,16 @@ class PeekCard extends ConsumerWidget {
     if (r.board) return null;
     if (r.station == StationId.looms) {
       final i = r.loom;
-      final l = g.looms[i];
+      if (!g.looms[i].owned) return null;
       final cost = Engine.costFor(g, i, BuyMode.x1);
-      if (!l.owned) {
-        final prev = i == 0 || g.looms[i - 1].owned;
-        return (
-          'Build',
-          cost,
-          () => c.buyLoom(i, mode: BuyMode.x1),
-          'card-build',
-          prev ? null : 'Not yet',
-        );
-      }
       return (
         'Upgrade',
         cost,
         () => c.buyLoom(i, mode: BuyMode.x1),
         'peek-up',
-        null,
+        Engine.canBuy(g, i, BuyMode.x1) || cost > g.dreamlight
+            ? null
+            : 'Builders busy',
       );
     }
     final id = r.station;
@@ -1434,7 +1329,9 @@ class PeekCard extends ConsumerWidget {
       p.cost,
       () => c.upgradeStationBy(id, BuyMode.x1),
       'peek-up',
-      null,
+      StationRules.canBuyLevel(g, id) || p.cost > g.dreamlight
+          ? null
+          : 'Builders busy',
     );
   }
 

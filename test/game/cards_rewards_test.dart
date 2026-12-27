@@ -224,7 +224,7 @@ void main() {
   group('lucid moments', () {
     // The third chapter brings them (1.8).
     final plain = gameWithLooms(level: 10, helpers: true);
-    final base = plain.copyWith(venues: plain.venues.copyWith(goal: 12));
+    final base = plain.copyWith(venues: plain.venues.copyWith(goal: 30));
     final now = t0;
     int at(int seconds) => ms(now) + seconds * 1000;
 

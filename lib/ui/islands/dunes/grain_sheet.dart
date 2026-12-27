@@ -48,10 +48,11 @@ class GrainSheet extends ConsumerWidget {
               ? tr('Thank you! A new one in {0}', [
                   formatDuration(DunesRules.weekLeft(s, c.now)),
                 ])
-              : tr(
-                  '{0} of {1} · pays {2} stars, a crew card and glimmer sand',
-                  [s.weekHave, need, Dunes.weekStars],
-                ),
+              : tr('{0} of {1} · pays {2} gems, a crew card and glimmer sand', [
+                  s.weekHave,
+                  need,
+                  Dunes.weekStars,
+                ]),
           style: baloo(14, color: Palette.textDim),
         ),
         if (done && !s.weekPaid) ...[
@@ -310,7 +311,7 @@ class WakeShowState extends State<WakeShow> {
       if (last) ...[
         Txt(
           tr(
-            '+{0} stars · the town, the reef and the caravans earn '
+            '+{0} gems · the town, the reef and the caravans earn '
             '{1} more, for good',
             [Dunes.wakeStars, percent(Dunes.awakeBonus)],
           ),

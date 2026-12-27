@@ -1,3 +1,7 @@
+import 'package:dreamloom/config/roster.dart';
+
+import 'dart:math' as math;
+
 import 'package:dreamloom/config/goals.dart';
 import 'package:dreamloom/config/stations.dart';
 import 'package:dreamloom/config/venues.dart';
@@ -40,9 +44,7 @@ void main() {
       final loom = g.looms[0].copyWith(level: 12);
       final old = GoalRules.tick(g.copyWith(looms: [loom, ...g.looms.skip(1)]));
       expect(old.venues.goal, greaterThan(0));
-      final dawned = GoalRules.tick(g.copyWith(dawnCount: 1));
-      expect(dawned.venues.goal, Goals.chain.length);
-      expect(GoalRules.current(dawned)!.done, isFalse);
+      expect(old.venues.goal, lessThan(Goals.chain.length));
     });
 
     test('a finished one pays once and the next follows', () {
@@ -72,25 +74,37 @@ void main() {
       }
     });
 
-    test('past the story a new plot is the next mission, one at a time', () {
-      var g = fresh(light: 1e17).copyWith(dawnCount: 1);
+    test('past the story the next plot is the next mission', () {
+      var g = fresh(light: 1e30);
       g = g.copyWith(venues: g.venues.copyWith(goal: Goals.chain.length));
-      for (final d in Venues.all) {
-        if (g.dawnCount < d.dawns) {
-          expect(VenueRules.seen(g, d), isFalse, reason: d.id);
-          expect(GoalRules.current(g)!.gift, isTrue, reason: d.id);
-          g = g.copyWith(dawnCount: d.dawns);
-        }
+      for (final b in Roster.all) {
+        if (GrowthRules.isBuilt(g, b.id)) continue;
+        g = g.copyWith(
+          growth: g.growth.copyWith(
+            town: math.max(g.growth.town, b.level * 1.0),
+          ),
+        );
         final v = GoalRules.current(g)!;
-        expect((v.def.kind, v.def.id), (GoalKind.venue, d.id));
+        expect((v.def.kind, v.def.id), (GoalKind.build, b.id));
         expect(v.gift, isFalse);
-        expect(GoalRules.place(g), 'venue_${d.id}');
-        expect(GoalRules.bestBuy(g, now), 'venue_${d.id}');
+        expect(GoalRules.place(g), b.id);
         expect(identical(GoalRules.claim(g, now), g), isTrue);
-        expect(Venues.all.where((e) => VenueRules.seen(g, e)).last.id, d.id);
-        g = VenueRules.build(g, d);
+        g = GrowthRules.raise(g, b.id);
       }
       expect(GoalRules.current(g)!.gift, isTrue);
+    });
+
+    test('a mission for a building still to come: grow the town first', () {
+      final i = Goals.chain.indexWhere((d) => d.id == 'theater');
+      var g = fresh();
+      g = g.copyWith(venues: g.venues.copyWith(goal: i));
+      final wait = GoalRules.current(g)!;
+      expect(wait.def.kind, GoalKind.town);
+      expect(wait.def.text, contains('${Venues.byId['theater']!.level}'));
+      expect(wait.done, isFalse);
+      expect(GoalRules.place(g), GoalRules.growSpot(g));
+      g = g.copyWith(growth: g.growth.copyWith(town: 20));
+      expect(GoalRules.current(g)!.def.id, 'theater');
     });
 
     test('endless ones count from when they begin', () {
@@ -134,23 +148,6 @@ void main() {
           Goals.chapterOf(i) - Goals.chapterOf(i - 1),
           inInclusiveRange(0, 1),
         );
-      }
-    });
-
-    test('a place opens at the end of its chapter, right before the mission '
-        'to build it', () {
-      for (final d in Venues.all.where((d) => d.dawns == 0)) {
-        final n = VenueRules.opens(d);
-        expect(n, greaterThanOrEqualTo(0), reason: d.id);
-        final build = Goals.chain.indexWhere(
-          (g) => g.kind == GoalKind.venue && g.id == d.id,
-        );
-        expect(Goals.chapterOf(build), n + 1, reason: d.id);
-        var g = fresh();
-        g = g.copyWith(venues: g.venues.copyWith(goal: build - 1));
-        expect(VenueRules.seen(g, d), Goals.chapterOf(build - 1) > n);
-        g = g.copyWith(venues: g.venues.copyWith(goal: build));
-        expect(VenueRules.seen(g, d), isTrue);
       }
     });
   });
@@ -207,6 +204,7 @@ void main() {
         Economy.globalMultiplier(g, boosted: false),
         closeTo(
           Economy.globalMultiplier(fresh(), boosted: false) *
+              Economy.supportMultiplier(g) *
               VenueRules.music(g),
           1e-9,
         ),
@@ -242,9 +240,8 @@ void main() {
   group('the theater', () {
     test('is built, plays, waits to be collected and pays once', () {
       var g = fresh(light: 1000).copyWith(dawnCount: 1);
-      expect(VenueRules.seen(g, theater), isTrue);
-      g = VenueRules.build(g, theater);
-      expect(g.dreamlight, 1000 - theater.cost);
+      g = GrowthRules.raise(g, 'venue_theater');
+      expect(g.dreamlight, 1000);
       // Not the shows of later levels.
       expect(identical(VenueRules.start(g, theater, 1, now), g), isTrue);
       g = VenueRules.start(g, theater, 0, now);
@@ -261,15 +258,14 @@ void main() {
 
     test('a clock set back never locks a show', () {
       var g = fresh(light: 1e6).copyWith(dawnCount: 1);
-      g = VenueRules.start(VenueRules.build(g, theater), theater, 0, now);
+      g = VenueRules.start(
+        GrowthRules.raise(g, 'venue_theater'),
+        theater,
+        0,
+        now,
+      );
       final back = now.subtract(const Duration(days: 3));
       expect(VenueRules.ready(g, theater, back), isTrue);
-    });
-
-    test('stands on through a Dawn', () {
-      var g = fresh(light: 1e6).copyWith(dawnCount: 1);
-      g = VenueRules.build(g, theater);
-      expect(g.copyWith(dawnCount: 1).venues.venue('theater').level, 1);
     });
   });
 

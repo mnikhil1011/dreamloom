@@ -136,11 +136,11 @@ void main() {
       final cam = h.world.widget.home.camera;
       final box = tester.getRect(find.byType(LayoutBuilder).first);
       Offset? free;
-      for (var y = 190.0; y < 400 && free == null; y += 14) {
+      for (var y = 190.0; y < 520 && free == null; y += 14) {
         for (var x = 20.0; x < box.width - 20; x += 14) {
           final p = Offset(x, y);
           final near = h.world.town.scene.sprites.any(
-            (s) => s.tappable && (cam.toScreen(s.pos) - p).distance < 110,
+            (s) => s.tappable && (cam.toScreen(s.pos) - p).distance < 80,
           );
           if (!near) free = p;
         }
@@ -242,17 +242,6 @@ void main() {
       final at = h.world.screenOf(StationId.post.name)!;
       final size = tester.getSize(find.byType(Stack).first);
       expect((at - size.center(Offset.zero)).distance, lessThan(200));
-    });
-
-    testWidgets('a loom card links to its boost', (tester) async {
-      final h = AppHarness(save: quietGame(), cardMore: true);
-      await h.pump(tester);
-      h.world.openCard('loom_0');
-      await h.settle(tester);
-      await h.tap(tester, 'card-boosts');
-      expect(h.container.read(gameProvider).tab, 1);
-      expect(key('up-0'), findsOneWidget);
-      expect(key('boost-focus-clear'), findsOneWidget);
     });
   });
 

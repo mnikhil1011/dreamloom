@@ -24,7 +24,6 @@ import 'txt.dart';
 /// in numbers, before any ad plays.
 abstract final class OfferText {
   static String title(Offer o) => switch (o.kind) {
-    AdPlacement.dawnBlessing => 'A Dawn blessing',
     AdPlacement.dailyChest => 'Open today’s chest twice',
     AdPlacement.nightmare => 'Chase it all the way off',
     AdPlacement.dreamVisitor => 'A dream visitor',
@@ -33,7 +32,6 @@ abstract final class OfferText {
   };
 
   static String picture(Offer o) => switch (o.kind) {
-    AdPlacement.dawnBlessing => 'menu_dawn',
     AdPlacement.dailyChest => 'menu_chest',
     AdPlacement.nightmare => 'moments/moment_nightmare_0',
     AdPlacement.dreamVisitor => 'folk/villager_blue_idle',
@@ -63,7 +61,7 @@ abstract final class OfferText {
           'cur_moonstone',
           v == 1 ? tr('+1 moonstone') : tr('+{0} moonstones', [n(v)]),
         ),
-        'stars' => ('cur_star', tr('+{0} stars', [n(v)])),
+        'gems' => ('cur_star', tr('+{0} gems', [n(v)])),
         'shards' => ('cur_shard', tr('+{0} moon shards', [n(v)])),
         'cards' => (
           'helper',

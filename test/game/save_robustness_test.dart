@@ -1,3 +1,5 @@
+import 'package:dreamloom/config/roster.dart';
+
 import 'dart:convert';
 import 'dart:math' as math;
 
@@ -308,12 +310,15 @@ void _play(GameState s, DateTime now) {
     g = Engine.tapLoom(g, i, now);
     g = Engine.buyLevels(g, i, BuyMode.max, now);
     g = Engine.hireHelper(g, i, now);
-    g = Engine.buyLoomUpgrade(g, i, now);
   }
   Engine.chestStatus(g, now);
   g = Engine.claimChest(g, now);
-  g = Engine.buyGlobalUpgrade(g);
-  g = Engine.buyOfflineCapUpgrade(g);
+  for (final b in Roster.all) {
+    g = GrowthRules.build(g, b, now);
+  }
+  for (final j in g.growth.jobs) {
+    g = GrowthRules.skip(GrowthRules.cut(g, j.id, now), j.id, now);
+  }
   for (var i = 0; i < 4; i++) {
     g = Engine.eventTapLoom(g, i, now);
     g = Engine.eventBuyLevels(g, i, 1, now);
@@ -385,7 +390,7 @@ void _play(GameState s, DateTime now) {
   g = DunesRules.claimWeek(DunesRules.claimContract(g, 0, now), now);
   g = DunesRules.wish(DunesRules.wake(g));
   g = DunesRules.flip(g, null, now).state;
-  g = Engine.dawn(g, now);
+  g = GrowthRules.addLevels(g, 1);
   Engine.tick(g, 1, now, rng);
   encodeSave(g);
 }
@@ -459,6 +464,12 @@ void main() {
   });
 
   group('loading out-of-range values', () {
+    test('a save without its first loom gets it back', () {
+      final json = _rich().toJson()..['looms'] = <Object?>[];
+      final s = decodeSave(jsonEncode(json));
+      expect(s.looms.first.level, 1);
+    });
+
     test('negative counts and levels load as zero', () {
       final json = _rich().toJson()
         ..['stars'] = -5
@@ -476,23 +487,7 @@ void main() {
       expect(s.dreamlight, 0);
       expect(s.jarStars, 0);
       expect(s.looms[0].level, 0);
-      expect(s.looms[0].upgrades, 0);
       expect(s.looms[0].progress, 0);
-    });
-
-    test('a loom with too many upgrades can still be shown and played', () {
-      final s = GameState.fromJson({
-        'tutorialStep': 5,
-        'dreamlight': 1e30,
-        'looms': [
-          {'level': 10, 'upgrades': 7},
-          {'level': 10, 'upgrades': -2},
-        ],
-      });
-      expect(s.looms[0].upgrades, Balance.loomUpgradeCostFactors.length);
-      expect(s.looms[1].upgrades, 0);
-      expect(Engine.loomUpgradeCost(s, 0), isNull);
-      expect(() => Engine.buyLoomUpgrade(s, 1, t0), returnsNormally);
     });
 
     test('a chest streak outside 0-7 cannot crash the chest', () {
@@ -505,15 +500,6 @@ void main() {
         expect(() => status.stars, returnsNormally, reason: '$streak');
         expect(() => Engine.claimChest(s, t0), returnsNormally);
       }
-    });
-
-    test('global and offline cap upgrades are clamped to the table', () {
-      final s = GameState.fromJson({
-        'globalUpgrades': 9,
-        'offlineCapLevel': -1,
-      });
-      expect(s.globalUpgrades, Balance.globalUpgradeCosts.length);
-      expect(s.offlineCapLevel, 0);
     });
 
     test('unknown skill, rare dream and achievement ids are dropped', () {
@@ -751,15 +737,11 @@ void main() {
       final s = _rich().copyWith(
         dreamlight: 11,
         totalEarned: 12e9,
-        runEarned: 13,
         moonstones: 14,
         dawnCount: 15,
-        globalUpgrades: 1,
-        offlineCapLevel: 2,
         boostEndMs: 17,
         lastSeenMs: 18,
         installMs: 19,
-        lastDawnMs: 20,
         starterPackDeadlineMs: 21,
         removeAds: true,
         goldenLoom: true,
@@ -797,7 +779,6 @@ void main() {
           cardLevelUps: 15,
           eventGoals: 16,
           autoBuys: 17,
-          bestRunEarned: 18,
           wellDraws: 19,
           deliveries: 20,
           skillsUsed: 21,
