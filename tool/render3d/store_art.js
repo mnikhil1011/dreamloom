@@ -1,12 +1,14 @@
 #!/usr/bin/env node
-// The store page's art from the game's own models: three icon versions and
-// the feature graphic.
+// The store page's art: three icon versions, the feature graphic and the
+// mark on the loading screen. Luma comes from her model here; the moon and
+// the islands are the big pictures of tool/blender/parts.py (store/parts/).
 //
 //   node tool/render3d/store_art.js [out folder]   (default: store)  [--app]
 //
 // Writes icon_whale.png, icon_town.png (512 x 512, no
 // see-through), icon_512.png (the one in use: Luma) and feature_graphic.png
-// (1024 x 500). With --app also the app's own icon in android/.
+// (1024 x 500). With --app also the app's own icon in android/ and
+// store/parts/mark.png.
 const http = require('http');
 const fs = require('fs');
 const path = require('path');
@@ -20,7 +22,8 @@ const TYPES = { '.html': 'text/html', '.js': 'text/javascript', '.mjs': 'text/ja
   '.gltf': 'model/gltf+json', '.webp': 'image/webp', '.ttf': 'font/ttf' };
 
 // Bigger than in the game, so they stay sharp.
-const BIG = { luma_portrait: 1, map_town: 2, map_sleepsea: 2, map_stargarden: 2, map_dunes: 2, sea_whale: 2.2 };
+const BIG = { luma_portrait: 1.6, luma_portrait_happy: 1.6 };
+const PARTS = ['brand_moon', 'map_town', 'map_sleepsea', 'map_stargarden', 'map_dunes'];
 
 const stars = (n, w, h, seed) => {
   let s = seed; const r = () => ((s = (s * 16807) % 2147483647) / 2147483647);
@@ -39,13 +42,20 @@ i{position:absolute;border-radius:50%;background:#fff6dc}
 const pic = (img, n, css, cls = '') => `<div class="${cls}" style="${css}"><img src="${img[n].color}" style="width:100%;display:block">${
   img[n].glow ? `<img src="${img[n].glow}" style="position:absolute;inset:0;width:100%;mix-blend-mode:screen">` : ''}</div>`;
 
+// Luma in the lap of a crescent lantern, on a box of 512.
+const mark = (img, luma = 'luma_portrait') => `
+    ${pic(img, 'brand_moon', 'left:22px;top:18px;width:436px', 'lit')}
+    ${pic(img, luma, 'left:112px;top:78px;width:384px', 'lit')}`;
+// The town's own grass: Luma's violet and the moon both stand out on it.
+const night = 'radial-gradient(circle at 46% 44%,#3fb3ae 0,#1f7488 45%,#152b5e 100%)';
+const dusk = 'linear-gradient(#2b2170,#6a4fc4 52%,#ff9fb4 100%)';
+
 const icons = {
-  luma: img => `<div id="a" style="width:512px;height:512px;background:radial-gradient(circle at 50% 42%,#8d74e8,#4a3aa6 48%,#1d1650)">${stars(26, 512, 512, 7)}
-    <div class="moon" style="left:96px;top:70px;width:320px;height:320px"></div>${pic(img, 'luma_portrait', 'left:36px;top:34px;width:440px', 'lit')}</div>`,
-  whale: img => `<div id="a" style="width:512px;height:512px;background:linear-gradient(#2b2170,#6a4fc4 55%,#e79ac9)">${stars(30, 512, 300, 11)}
-    <div class="moon" style="left:260px;top:42px;width:190px;height:190px"></div>${pic(img, 'sea_whale', 'left:14px;top:130px;width:484px;transform:rotate(-8deg)', 'lit')}</div>`,
-  town: img => `<div id="a" style="width:512px;height:512px;background:radial-gradient(circle at 50% 30%,#7a62dc,#3a2e8c 55%,#17113f)">${stars(30, 512, 300, 5)}
-    <div class="moon" style="left:128px;top:22px;width:256px;height:256px"></div>${pic(img, 'map_town', 'left:24px;top:64px;width:464px', 'lit')}</div>`,
+  luma: img => `<div id="a" style="width:512px;height:512px;background:${night}">${stars(26, 512, 512, 7)}${mark(img)}</div>`,
+  whale: img => `<div id="a" style="width:512px;height:512px;background:${dusk}">${stars(30, 512, 260, 11)}
+    ${pic(img, 'brand_moon', 'left:250px;top:22px;width:210px', 'lit')}${pic(img, 'map_sleepsea', 'left:-14px;top:150px;width:540px', 'lit')}</div>`,
+  town: img => `<div id="a" style="width:512px;height:512px;background:${dusk}">${stars(30, 512, 260, 5)}
+    ${pic(img, 'brand_moon', 'left:150px;top:-6px;width:250px', 'lit')}${pic(img, 'map_town', 'left:10px;top:110px;width:492px', 'lit')}</div>`,
 };
 
 const feature = img => {
@@ -53,7 +63,7 @@ const feature = img => {
   const far = (n, css) => `<img src="${img[n].color}" style="${css};filter:brightness(0) saturate(100%) invert(24%) sepia(38%) saturate(2200%) hue-rotate(226deg) brightness(92%);opacity:.88">`;
   const mist = css => `<div style="${css};border-radius:50%;background:radial-gradient(closest-side,#c9a4e8aa,#c9a4e800)"></div>`;
   return `<div id="a" style="width:1024px;height:500px;background:linear-gradient(#17113f,#3b2c8a 38%,#8a5cc0 66%,#e79ac9 84%,#5a49b8 85%,#241b62)">${stars(90, 1024, 260, 3)}
-    <div class="moon" style="left:392px;top:36px;width:240px;height:240px"></div>
+    ${pic(img, 'brand_moon', 'left:660px;top:112px;width:150px', 'lit')}
     ${far('map_dunes', 'left:752px;top:214px;width:210px')}${far('map_stargarden', 'left:52px;top:112px;width:190px')}${far('map_sleepsea', 'left:92px;top:300px;width:160px')}
     ${mist('left:20px;top:200px;width:300px;height:110px')}${mist('left:40px;top:372px;width:270px;height:84px')}${mist('left:690px;top:340px;width:360px;height:120px')}
     <div style="left:0;right:0;top:425px;height:75px;background:linear-gradient(#5a49b8,#241b62)"></div>
@@ -68,9 +78,10 @@ const feature = img => {
 // The one-colour version (ic_launcher_mono) stays the moon over a window.
 async function appIcon(page, base, img) {
   const res = path.join(ROOT, 'android', 'app', 'src', 'main', 'res');
-  const back = `<div style="left:0;top:0;width:768px;height:768px;background:radial-gradient(circle at 50% 45%,#8d74e8,#4a3aa6 38%,#1d1650 78%)">
-    <div class="l" style="inset:0">${stars(40, 768, 768, 7)}</div><div class="moon l" style="left:244px;top:206px;width:280px;height:280px"></div></div>`;
-  const front = pic(img, 'luma_portrait', 'left:196px;top:186px;width:376px', 'lit');
+  const back = `<div style="left:0;top:0;width:768px;height:768px;background:radial-gradient(circle at 48% 46%,#3fb3ae 0,#1f7488 32%,#152b5e 72%)">
+    <div class="l" style="inset:0">${stars(40, 768, 768, 7)}</div></div>`;
+  // The mark keeps inside the 66 dp every launcher shows (469 of 768).
+  const front = `<div class="l" style="left:172px;top:168px;width:512px;height:512px;transform:scale(.82);transform-origin:0 0">${mark(img)}</div>`;
   const whole = (radius) => `<div style="left:16px;top:16px;width:480px;height:480px;overflow:hidden;border-radius:${radius}">
     <div class="l" style="left:-16px;top:-16px">${icons.luma(img).replace('id="a"', 'class="l"')}</div></div>`;
   for (const [d, k] of [['mdpi', 1], ['hdpi', 1.5], ['xhdpi', 2], ['xxhdpi', 3], ['xxxhdpi', 4]]) {
@@ -108,6 +119,7 @@ async function appIcon(page, base, img) {
       if (img[name].empty) throw new Error(name + ' came out empty');
       console.log(name, img[name].w, img[name].h);
     }
+    for (const n of PARTS) img[n] = { color: `/store/parts/${n}.png`, glow: `/store/parts/${n}_glow.png` };
     const shoot = async (html, file) => {
       await page.setContent(`<base href="${base}/">${BASE}${html}`, { waitUntil: 'load' });
       await page.evaluate(() => document.fonts.ready);
@@ -117,6 +129,10 @@ async function appIcon(page, base, img) {
     for (const n of ['whale', 'town']) await shoot(icons[n](img), `icon_${n}.png`);
     await shoot(icons.luma(img), 'icon_512.png');
     await shoot(feature(img), 'feature_graphic.png');
-    if (APP) await appIcon(page, base, img);
+    if (APP) {
+      await appIcon(page, base, img);
+      await page.setContent(`<base href="${base}/">${BASE}<div id="a" style="width:512px;height:512px">${mark(img, 'luma_portrait_happy')}</div>`, { waitUntil: 'load' });
+      await page.locator('#a').screenshot({ path: path.join(ROOT, 'store/parts/mark.png'), omitBackground: true });
+    }
   } finally { await browser.close(); srv.close(); }
 })();
