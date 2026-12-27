@@ -225,11 +225,12 @@ class ChestDialog extends ConsumerWidget {
                 ),
                 style: baloo(big ? 20 : 15, weight: 700),
               ),
-            Txt(
-              big ? '+ rare card' : '+ card',
-              textAlign: TextAlign.center,
-              style: baloo(14, color: rarityColor(cards.cardRarity)),
-            ),
+            if (Engine.chestHasCards(g, date.add(const Duration(hours: 12))))
+              Txt(
+                big ? '+ rare card' : '+ card',
+                textAlign: TextAlign.center,
+                style: baloo(14, color: rarityColor(cards.cardRarity)),
+              ),
           ],
         ),
       );

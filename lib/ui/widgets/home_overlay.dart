@@ -290,16 +290,12 @@ class TideGauge extends ConsumerWidget {
   }
 }
 
-/// Shows the oldest reveal for a few seconds, then the next. A rare
-/// dream then folds into a small chip (it used to sit over the town all
-/// night in the playtest); tap the chip to see it again.
+/// Shows the oldest reveal for a few seconds, then the next. Nothing
+/// stays behind over the town (1.8): the Journal keeps the rare dreams.
 class RevealToast extends ConsumerStatefulWidget {
   const RevealToast({super.key});
 
   static const Duration showFor = Duration(milliseconds: 3200);
-
-  /// How long the rare-dream chip stays after its pop-up.
-  static const Duration chipFor = Duration(seconds: 90);
 
   @override
   ConsumerState<RevealToast> createState() => _RevealToastState();
@@ -312,13 +308,6 @@ class _RevealToastState extends ConsumerState<RevealToast>
     duration: RevealToast.showFor,
   )..addStatusListener(_onStatus);
   int? _showing;
-  Reveal? _current;
-
-  /// The last rare dream, folded into a chip, and whether it is opened.
-  Reveal? _chip;
-  bool _expanded = false;
-  Timer? _chipTimer;
-  Timer? _expandTimer;
 
   /// Times the toast when animations are off: an AnimationController
   /// would run 20x faster then (the toast flashed for 0.16 s) and would
@@ -331,41 +320,12 @@ class _RevealToastState extends ConsumerState<RevealToast>
 
   void _done() {
     if (!mounted) return;
-    final r = _current;
     _showing = null;
-    _current = null;
-    if (r != null && r.kind == RevealKind.dream) {
-      _chip = r;
-      _expanded = false;
-      _chipTimer?.cancel();
-      _chipTimer = Timer(RevealToast.chipFor, () {
-        if (mounted) setState(() => _chip = null);
-      });
-    }
     ref.read(gameProvider.notifier).dismissReveal();
-  }
-
-  /// The chip's X (or a swipe): gone until the next rare dream.
-  void _closeChip() {
-    _chipTimer?.cancel();
-    _expandTimer?.cancel();
-    setState(() => _chip = null);
-  }
-
-  void _expand(bool open) {
-    _expandTimer?.cancel();
-    if (open) {
-      _expandTimer = Timer(RevealToast.showFor, () {
-        if (mounted) setState(() => _expanded = false);
-      });
-    }
-    setState(() => _expanded = open);
   }
 
   @override
   void dispose() {
-    _chipTimer?.cancel();
-    _expandTimer?.cancel();
     _timer?.cancel();
     _life.dispose();
     super.dispose();
@@ -374,31 +334,11 @@ class _RevealToastState extends ConsumerState<RevealToast>
   @override
   Widget build(BuildContext context) {
     final reveals = ref.watch(gameProvider.select((m) => m.reveals));
-    if (reveals.isEmpty) {
-      final chip = _chip;
-      if (chip == null) return const SizedBox.shrink();
-      return _expanded
-          ? Semantics(
-              button: true,
-              label: tr('{0}. {1}. Tap to fold', [chip.title, chip.detail]),
-              excludeSemantics: true,
-              child: GestureDetector(
-                key: const Key('reveal-chip-open'),
-                onTap: () => _expand(false),
-                child: _card(chip),
-              ),
-            )
-          : _DreamChip(
-              reveal: chip,
-              onTap: () => _expand(true),
-              onClose: _closeChip,
-            );
-    }
+    if (reveals.isEmpty) return const SizedBox.shrink();
     final r = reveals.first;
     final motion = !(MediaQuery.maybeDisableAnimationsOf(context) ?? false);
     if (_showing != r.serial) {
       _showing = r.serial;
-      _current = r;
       _timer?.cancel();
       if (motion) {
         // Started after this frame: starting it during build would
@@ -633,83 +573,6 @@ class _AchievementToastState extends ConsumerState<AchievementToast> {
     return AnimatedSwitcher(
       duration: motion ? const Duration(milliseconds: 220) : Duration.zero,
       child: child,
-    );
-  }
-}
-
-/// A rare dream folded away: a small orb and "Rare dream". Tap to open.
-class _DreamChip extends StatelessWidget {
-  const _DreamChip({
-    required this.reveal,
-    required this.onTap,
-    required this.onClose,
-  });
-
-  final Reveal reveal;
-  final VoidCallback onTap;
-  final VoidCallback onClose;
-
-  @override
-  Widget build(BuildContext context) {
-    final color = Palette.aurora[2];
-    final chip = Semantics(
-      button: true,
-      label: tr('{0}. Tap to show', [reveal.title]),
-      excludeSemantics: true,
-      child: GestureDetector(
-        key: const Key('reveal-chip'),
-        behavior: HitTestBehavior.opaque,
-        onTap: onTap,
-        // 48 dp tall to tap, drawn smaller.
-        child: ConstrainedBox(
-          constraints: const BoxConstraints(minHeight: 48),
-          child: Center(
-            widthFactor: 1,
-            child: Container(
-              padding: const EdgeInsets.fromLTRB(4, 3, 34, 3),
-              decoration: BoxDecoration(
-                color: Palette.card.withValues(alpha: 0.9),
-                borderRadius: BorderRadius.circular(14),
-                border: Border.all(color: color, width: 1.5),
-              ),
-              child: Row(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  DreamOrb(
-                    color: color,
-                    found: true,
-                    size: 20,
-                    seed: reveal.serial,
-                  ),
-                  const SizedBox(width: 5),
-                  Txt(
-                    'Rare dream',
-                    maxLines: 1,
-                    style: baloo(14, weight: 800, color: color),
-                  ),
-                ],
-              ),
-            ),
-          ),
-        ),
-      ),
-    );
-    return Dismissible(
-      key: ValueKey('dismiss-dream-${reveal.serial}'),
-      direction: DismissDirection.horizontal,
-      onDismissed: (_) => onClose(),
-      child: Stack(
-        children: [
-          chip,
-          Positioned(
-            right: 0,
-            top: 0,
-            bottom: 0,
-            width: 48,
-            child: CloseX(onTap: onClose),
-          ),
-        ],
-      ),
     );
   }
 }
