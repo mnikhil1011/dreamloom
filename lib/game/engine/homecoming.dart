@@ -23,7 +23,11 @@ abstract final class HomecomingRules {
       return s;
     }
     return s.copyWith(
-      homecoming: HomecomingState(startDay: today, waiting: true, taken: 0),
+      // Missions still under way go on where they were: a day not played is
+      // no day lost.
+      homecoming: h.under
+          ? h.copyWith(startDay: today, waiting: true)
+          : HomecomingState(startDay: today, waiting: true, taken: 0),
     );
   }
 
@@ -60,9 +64,19 @@ abstract final class HomecomingRules {
 
   /// Sets the next mission, once its day has come.
   static GameState tick(GameState s, DateTime now) {
+    final today = localDayIndex(now);
+    final kept = s.homecoming;
+    // Days noted while the phone's clock was ahead count from today.
+    if (kept.startDay > today || kept.day > today) {
+      s = s.copyWith(
+        homecoming: kept.copyWith(
+          startDay: math.min(kept.startDay, today),
+          day: math.min(kept.day, today),
+        ),
+      );
+    }
     final h = s.homecoming;
     if (!h.under || h.step >= 0) return s;
-    final today = localDayIndex(now);
     if (today <= h.day) return s;
     var step = h.taken;
     var def = Homecoming.steps[step];
