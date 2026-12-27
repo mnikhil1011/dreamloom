@@ -36,7 +36,7 @@ String buildingPicture(GameState g, String id) {
     final station = loom >= 0 ? StationId.looms : Roster.stationOf(id);
     if (station != null) {
       final level = loom >= 0 ? g.looms[loom].level : g.station(station).level;
-      return lookPicture(g, station, level + 1);
+      return lookPicture(g, station, level + 1, loom: loom < 0 ? 0 : loom);
     }
   }
   if (Roster.loomOf(id) case final i when i >= 0) {

@@ -1,6 +1,8 @@
 import 'dart:async';
+import 'dart:ui' as ui;
 
 import 'package:flutter/foundation.dart';
+import 'package:flutter/services.dart' show rootBundle;
 import 'package:material_ui/material_ui.dart';
 
 import '../../config/islands.dart';
@@ -29,17 +31,32 @@ class IslandPic extends StatelessWidget {
   final Color? mist;
 
   /// A name with a folder ("village/village_cottage_a") is a picture of
-  /// that group; a bare one is of the islands' set.
-  static String asset(String name) => name.contains('/')
-      ? '$spriteWebpRoot$name.webp'
-      : '${spriteWebpRoot}islands/$name.webp';
+  /// that group; a bare one is of the islands' set. A colour after it
+  /// ("showpieces/loom_workshop_t2#ffb7dc") is the roof's, see [roofed].
+  static String asset(String name) {
+    final n = name.split('#').first;
+    return n.contains('/')
+        ? '$spriteWebpRoot$n.webp'
+        : '${spriteWebpRoot}islands/$n.webp';
+  }
+
+  /// [name] with its roof in [color], as the town's map shows it.
+  static String roofed(String name, int color) =>
+      '$name#${(color & 0xFFFFFF).toRadixString(16).padLeft(6, '0')}';
 
   static int decodedHeight(double height, double dpr) =>
       (height * dpr).ceil().clamp(1, 1100);
 
   /// The picture as it is kept in the cache: the same for [KeepPics].
   static ImageProvider provider(String name, int decoded) =>
-      ResizeImage(AssetImage(asset(name)), height: decoded);
+      switch (name.split('#')) {
+        [final n, final hex] => RoofPic(
+          n,
+          Color(0xFF000000 | int.parse(hex, radix: 16)),
+          decoded,
+        ),
+        _ => ResizeImage(AssetImage(asset(name)), height: decoded),
+      };
 
   /// The town's sprite sheet facts, once it is loaded.
   static SpriteManifest? shapes;
@@ -49,7 +66,7 @@ class IslandPic extends StatelessWidget {
   /// which pushed them to the left of their card (1.8). Null: all of it.
   static (SpriteInfo, double)? townPic(String name) {
     if (!name.contains('/')) return null;
-    final i = shapes?[name.split('/').last];
+    final i = shapes?[name.split('#').first.split('/').last];
     if (i == null || i.anchor.dx <= 0) return null;
     final share = 2 * i.anchor.dx * 1.1 / i.width;
     return share >= 1 ? null : (i, share);
@@ -79,12 +96,11 @@ class IslandPic extends StatelessWidget {
     final decoded = decodedHeight(height, dpr);
     (_sizes[name] ??= {}).add(decoded);
     final body = townPic(name);
-    final short = name.split('/').last;
-    final picture = Image.asset(
-      asset(name),
+    final short = name.split('#').first.split('/').last;
+    final picture = Image(
+      image: provider(name, decoded),
       height: height,
       width: body == null ? null : height * body.$1.width / body.$1.height,
-      cacheHeight: decoded,
       fit: BoxFit.contain,
       filterQuality: FilterQuality.medium,
       gaplessPlayback: true,
@@ -126,6 +142,84 @@ class IslandPic extends StatelessWidget {
           );
     return silhouette ? shown : PackLook.wrap(name, shown);
   }
+}
+
+/// A building with its roof in a colour of its own, mixed as the town's map
+/// does it: the roof's shape in that colour, multiplied over the grey one.
+@immutable
+class RoofPic extends ImageProvider<RoofPic> {
+  const RoofPic(this.name, this.color, this.height);
+
+  final String name;
+  final Color color;
+  final int height;
+
+  @override
+  Future<RoofPic> obtainKey(ImageConfiguration configuration) =>
+      SynchronousFuture(this);
+
+  @override
+  ImageStreamCompleter loadImage(RoofPic key, ImageDecoderCallback decode) =>
+      OneFrameImageStreamCompleter(_load());
+
+  Future<ui.Image> _decoded(String asset) async {
+    final codec = await ui.instantiateImageCodecFromBuffer(
+      await rootBundle.loadBuffer(asset),
+      targetHeight: height,
+    );
+    final image = (await codec.getNextFrame()).image;
+    codec.dispose();
+    return image;
+  }
+
+  Future<ImageInfo> _load() async {
+    // Both at once. No roof of its own: the picture as it is.
+    final (whole, roof) = await (
+      _decoded(IslandPic.asset(name)),
+      _decoded(IslandPic.asset('${name}_roof'))
+          .then<ui.Image?>((i) => i, onError: (_) => null),
+    ).wait;
+    if (roof == null) return ImageInfo(image: whole);
+    final all = Rect.fromLTWH(
+      0,
+      0,
+      whole.width.toDouble(),
+      whole.height.toDouble(),
+    );
+    final rec = ui.PictureRecorder();
+    Canvas(rec)
+      ..drawImage(whole, Offset.zero, Paint())
+      ..saveLayer(all, Paint()..blendMode = BlendMode.multiply)
+      ..drawImageRect(
+        roof,
+        Rect.fromLTWH(0, 0, roof.width.toDouble(), roof.height.toDouble()),
+        all,
+        Paint(),
+      )
+      ..drawRect(
+        all,
+        Paint()
+          ..color = color
+          ..blendMode = BlendMode.srcIn,
+      )
+      ..restore();
+    final pic = rec.endRecording();
+    final made = await pic.toImage(whole.width, whole.height);
+    pic.dispose();
+    whole.dispose();
+    roof.dispose();
+    return ImageInfo(image: made);
+  }
+
+  @override
+  bool operator ==(Object other) =>
+      other is RoofPic &&
+      other.name == name &&
+      other.color == color &&
+      other.height == height;
+
+  @override
+  int get hashCode => Object.hash(name, color, height);
 }
 
 /// Loads pictures before a page needs them and keeps them while it stands,

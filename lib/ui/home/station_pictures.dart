@@ -1,7 +1,9 @@
 import '../../config/stations.dart';
 import 'station_cards.dart';
 import '../../config/towns.dart';
+import '../../game/engine/engine.dart';
 import '../../game/model/game_state.dart';
+import '../islands/island_art.dart';
 import 'building_album.dart';
 import 'town_map.dart';
 
@@ -26,18 +28,23 @@ String stationPicture(GameState g, StationRef r) {
       g,
       id,
       id == StationId.works ? BuildingAlbum.worksLevel(g) : level,
+      r.loom,
     ),
   };
 }
 
-/// The picture of [id] from [level] on.
-String lookPicture(GameState g, StationId id, int level) =>
-    _looks(g, id, level);
+/// The picture of [id] from [level] on; a loom's has its own roof colour,
+/// as on the map.
+String lookPicture(GameState g, StationId id, int level, {int loom = 0}) =>
+    _looks(g, id, level, loom);
 
-String _looks(GameState g, StationId id, int level) {
+String _looks(GameState g, StationId id, int level, int loom) {
   final all = BuildingAlbum.looks(g, id);
   final now = all.lastWhere((l) => level >= l.level, orElse: () => all.first);
-  return now.asset.replaceFirst('assets/3d/webp/', '').split('.').first;
+  final name = now.asset.replaceFirst('assets/3d/webp/', '').split('.').first;
+  return id == StationId.looms
+      ? IslandPic.roofed(name, Engine.loomDef(g, loom).color)
+      : name;
 }
 
 /// The keeper of [id] in the clothes of [level].
