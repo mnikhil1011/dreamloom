@@ -3,7 +3,7 @@
 **Verdict: the first hour is now easy to follow, and the waits of the last
 round are gone. What was left came later in the evening: a button that didn't
 move the mission, and a loom hidden behind the theater. Each problem has its
-own fix, #97 to #108.**
+own fix, #97 to #109.**
 
 Played from an empty save to the first Dawn and one night away, on
 `intuitive-1.8` (636ad38, then d06f322). Same way as before: by script on the
@@ -36,7 +36,8 @@ Worst first.
 ## The night jar (came at the end of this round, 74698d8)
 It works as planned: 8 hours and 20 hours away pay the same, the jar says
 "Full!", and a night pays 16 to 42 % of the same hours played. The clock tower
-and the Moon Tree still promised the old, bigger bonus (#107).
+and the Moon Tree still promised the old, bigger bonus (#107), and on a small
+phone with large text the jar's line was cut (#109).
 
 ## Not there yet
 - The clock tower doesn't show the real time.
