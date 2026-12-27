@@ -94,7 +94,8 @@ void main(List<String> args) {
           'ach ${s.claimedAchievements.length} rare ${s.collection.length} '
           '| sea ${i.sea.reached}/${i.sea.records} dreams ${i.sea.dreams.length} '
           '| garden ${i.garden.known.length} kinds sky ${i.garden.placed.length} '
-          '| dunes ${i.dunes.opened.length} awake ${i.dunes.awake}\n'
+          '| dunes ${i.dunes.opened.length} awake ${i.dunes.awake} '
+          '| ring ${i.trade.levels}\n'
           '    ${news.entries.map((e) => '${e.key} ${e.value}').join(', ')}',
         );
         town = s.growth.town;

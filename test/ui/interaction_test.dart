@@ -127,7 +127,7 @@ void main() {
     );
   });
 
-  testWidgets('Welcome back: no ad means x1 and a message', (tester) async {
+  testWidgets('Welcome back: no ad in time, and x2 is on us', (tester) async {
     final g = quietGame().withLoom(
       0,
       const LoomState(level: 1, hasHelper: true),
@@ -144,9 +144,9 @@ void main() {
     await h.tap(tester, 'collect-x2');
     expect(
       h.game.dreamlight,
-      closeTo(3600 * home * grown * Balance.offlineShare, 1),
+      closeTo(2 * 3600 * home * grown * Balance.offlineShare, 1),
     );
-    expect(find.text(Messages.noAd), findsOneWidget);
+    expect(find.text(Messages.adOnUs), findsOneWidget);
   });
 
   testWidgets('daily chest claims gems', (tester) async {

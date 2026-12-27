@@ -13,6 +13,7 @@ import 'package:material_ui/material_ui.dart';
 import '../../app/game_controller.dart';
 import '../../app/theme.dart';
 import '../../config/choices.dart';
+import '../../config/landmarks.dart';
 import '../../config/stations.dart';
 import '../../core/number_format.dart';
 import '../../game/engine/economy.dart';
@@ -41,6 +42,7 @@ class StationRef {
     this.loom = 0,
     this.board = false,
     this.venue = '',
+    this.landmark = '',
   });
   const StationRef.loom(int i) : this(StationId.looms, loom: i);
   const StationRef.board() : this(StationId.market, board: true);
@@ -48,14 +50,21 @@ class StationRef {
   /// A place people visit (Venues), by id.
   const StationRef.venue(String id) : this(StationId.boulevard, venue: id);
 
+  /// A landmark (Landmarks), by id.
+  const StationRef.landmark(String id)
+    : this(StationId.boulevard, landmark: id);
+
   final StationId station;
   final int loom;
   final bool board;
   final String venue;
+  final String landmark;
 
   /// The map sprite this card belongs to.
   String get spriteId => board
       ? 'board'
+      : landmark.isNotEmpty
+      ? Landmarks.mapId(landmark)
       : venue.isNotEmpty
       ? 'venue_$venue'
       : switch (station) {
@@ -67,6 +76,7 @@ class StationRef {
 
   /// The station a map sprite id opens, if any.
   static StationRef? fromSprite(String id) {
+    if (Landmarks.of(id) case final d?) return StationRef.landmark(d.id);
     if (id.startsWith('loom_')) {
       final i = int.tryParse(id.substring(5));
       return i == null ? null : StationRef.loom(i);
@@ -92,15 +102,19 @@ class StationRef {
       other.station == station &&
       other.loom == loom &&
       other.board == board &&
-      other.venue == venue;
+      other.venue == venue &&
+      other.landmark == landmark;
 
   @override
-  int get hashCode => Object.hash(station, loom, board, venue);
+  int get hashCode => Object.hash(station, loom, board, venue, landmark);
 }
 
 /// Human names.
 String stationName(GameState g, StationRef r) {
   if (r.board) return 'Request Board';
+  if (Landmarks.byId[r.landmark] case final d?) {
+    return LandmarkRules.nameOf(g, d);
+  }
   return switch (r.station) {
     StationId.well => 'Moon Well',
     StationId.looms => Engine.loomDef(g, r.loom).title,

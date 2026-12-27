@@ -1,4 +1,5 @@
 import '../../config/islands.dart';
+import '../../config/trade.dart';
 import '../../core/i18n.dart';
 import '../../core/number_format.dart';
 import '../../game/engine/engine.dart';
@@ -6,6 +7,7 @@ import '../../game/engine/islands.dart';
 import '../../game/engine/sleepsea.dart';
 import '../../game/engine/dunes.dart';
 import '../../game/engine/stargarden.dart';
+import '../../game/engine/trade.dart';
 import '../../game/model/game_state.dart';
 import '../widgets/content_widgets.dart';
 
@@ -40,12 +42,23 @@ class PlaceStatus {
         'Ready for a first visit!',
         ready: 1,
       ),
-      IslandStage.open => switch (id) {
+      IslandStage.open => _landmark(g, id, switch (id) {
         IslandId.sleepsea => _sea(g, now),
         IslandId.stargarden => _garden(g, now),
         IslandId.dunes => _dunes(g, now),
-      },
+      }),
     };
+  }
+
+  /// The landmark's next light, when nothing else there is ready.
+  static PlaceStatus _landmark(GameState g, IslandId id, PlaceStatus s) {
+    if (!TradeRules.canRaise(g, id)) return s;
+    return PlaceStatus(
+      s.ready > 0
+          ? s.line
+          : tr('{0} can shine brighter', [tr(Trade.landmarkOf(id).name)]),
+      ready: s.ready + 1,
+    );
   }
 
   /// The Sleepsea's news, the most pressing first.
@@ -112,7 +125,11 @@ class PlaceStatus {
   /// Things waiting anywhere but where the player is.
   static int elsewhere(GameState g, DateTime now) => [null, ...IslandId.values]
       .where((id) => id != g.islands.place)
-      .fold(0, (a, id) => a + of(g, id, now).ready);
+      .fold(
+        // The Great Loom is on the map itself.
+        TradeRules.waiting(g, null),
+        (a, id) => a + of(g, id, now).ready,
+      );
 
   /// The other place with the most waiting, if anything waits.
   static ({IslandId? id})? busiest(GameState g, DateTime now) {

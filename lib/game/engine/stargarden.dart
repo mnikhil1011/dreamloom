@@ -14,6 +14,7 @@ import '../model/garden_state.dart';
 import '../model/sea_state.dart';
 import 'helper_cards.dart';
 import 'seeded.dart';
+import 'trade.dart';
 import 'stations.dart';
 
 /// Why two stars can't be crossed right now.
@@ -278,7 +279,10 @@ abstract final class GardenRules {
       Tuning.garden.value;
 
   static double dustOf(GameState g, int plot, int kind) =>
-      Stargarden.dustOf(kind) * dustBonus(of(g)) * gardenerBonus(g, plot);
+      Stargarden.dustOf(kind) *
+      dustBonus(of(g)) *
+      gardenerBonus(g, plot) *
+      TradeRules.placeBonus(g, IslandId.stargarden);
 
   /// Stardust a second, were every star harvested the moment it is ripe.
   static double dustRate(GameState g) {

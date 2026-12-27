@@ -2,6 +2,7 @@ import 'dart:math' as math;
 
 import '../../config/choices.dart';
 import '../../config/growth.dart';
+import '../../config/landmarks.dart';
 import '../../config/moon_tree.dart';
 import '../../config/roster.dart';
 import '../../config/stations.dart';
@@ -10,6 +11,7 @@ import '../../core/clock.dart';
 import '../model/game_state.dart';
 import '../model/venues_state.dart';
 import 'economy.dart';
+import 'landmarks.dart';
 import 'minigames.dart';
 import 'perks.dart';
 import 'rewards.dart';
@@ -89,7 +91,27 @@ abstract final class GrowthRules {
     final income = math.max(1.0, Economy.potentialIncome(s, boosted: false));
     // One purchase never fills more than a level: a price set for another
     // town must not run away with the bar.
-    return addLevels(paid, math.min(1.0, cost / income / TownLevels.step(a)));
+    final fill = math.min(1.0, cost / income / TownLevels.step(a));
+    final extra = math.min(fill, s.growth.rest);
+    if (extra <= 0) return addLevels(paid, fill);
+    return addLevels(
+      _with(paid, paid.growth.copyWith(rest: s.growth.rest - extra)),
+      fill + extra,
+    );
+  }
+
+  /// Time away makes the town well rested (TownLevels.restPerHour).
+  static GameState rested(GameState s, double awaySeconds) {
+    if (level(s) < TownLevels.restFrom || !(awaySeconds >= 3600)) return s;
+    return _with(
+      s,
+      s.growth.copyWith(
+        rest: math.min(
+          TownLevels.restMost,
+          s.growth.rest + awaySeconds / 3600 * TownLevels.restPerHour,
+        ),
+      ),
+    );
   }
 
   // ------------------------------------------------------------ building
@@ -108,6 +130,7 @@ abstract final class GrowthRules {
   static bool isBuilt(GameState s, String id) {
     final loom = Roster.loomOf(id);
     if (loom >= 0) return loom < s.looms.length && s.looms[loom].owned;
+    if (Landmarks.of(id) case final d?) return LandmarkRules.stands(s, d.id);
     if (Roster.venueOf(id) case final v?) {
       return s.venues.venue(v.id).level > 0;
     }
@@ -129,21 +152,31 @@ abstract final class GrowthRules {
     return game == null || s.unlocked.contains(game.unlock);
   }
 
-  static double buildCost(GameState s, BuildingDef b) =>
-      (b.cost * Perks.value(s, PerkEffect.buildCostMult)).ceilToDouble();
+  /// What [b] costs before perks. Where a building went into a landmark
+  /// the next one is priced for the town as it was then.
+  static double baseCost(GameState s, BuildingDef b) {
+    final again = s.growth.again[b.id];
+    return again == null || again <= b.level
+        ? b.cost
+        : TownLevels.price(again) * b.dear;
+  }
 
-  static double _pace(GameState s) =>
+  static double buildCost(GameState s, BuildingDef b) =>
+      (baseCost(s, b) * Perks.value(s, PerkEffect.buildCostMult))
+          .ceilToDouble();
+
+  static double pace(GameState s) =>
       Perks.value(s, PerkEffect.buildTimeMult) * VenueRules.lodge(s);
 
   static double buildSeconds(GameState s, BuildingDef b) {
-    final v = b.seconds * _pace(s);
+    final v = b.seconds * pace(s);
     return s.growth.built < Builders.quickBuilds
         ? math.min(v, Builders.quickSeconds)
         : v;
   }
 
   static double lookSeconds(GameState s) =>
-      Builders.lookSeconds(level(s)) * _pace(s);
+      Builders.lookSeconds(level(s)) * pace(s);
 
   /// Whether a builder can begin a new look now (one that takes no time
   /// needs nobody).
@@ -219,6 +252,7 @@ abstract final class GrowthRules {
   static bool canSwap(GameState s, String id, String pick, DateTime now) =>
       isBuilt(s, id) &&
       jobAt(s, id) == null &&
+      LandmarkRules.into(s, id) == null &&
       freeBuilders(s) > 0 &&
       pickOf(s, id)?.id != pick &&
       Choices.of(id).any((c) => c.id == pick) &&
@@ -267,7 +301,7 @@ abstract final class GrowthRules {
     String to = '',
   }) {
     final ms = now.millisecondsSinceEpoch;
-    if (seconds <= 0) return _done(s, id, kind, ms, fresh: false);
+    if (seconds <= 0) return _done(s, id, kind, ms, fresh: false, into: to);
     final long = _withTea(s, seconds, ms);
     return _with(
       s,
@@ -300,8 +334,9 @@ abstract final class GrowthRules {
     BuildKind kind,
     int ms, {
     bool fresh = true,
+    String into = '',
   }) {
-    final to = jobAt(s, id)?.to ?? '';
+    final to = jobAt(s, id)?.to ?? into;
     var next = _with(
       s,
       s.growth.copyWith(
@@ -322,6 +357,10 @@ abstract final class GrowthRules {
       ),
     );
     if (kind == BuildKind.swap) return _swapped(next, id, to);
+    if (kind == BuildKind.merge) {
+      final d = Landmarks.of(id);
+      return d == null ? next : LandmarkRules.finish(next, d, to, ms);
+    }
     if (kind == BuildKind.look) {
       next = _applyLook(next, id);
       return addLevels(next, TownLevels.perLook);

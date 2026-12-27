@@ -146,7 +146,7 @@ abstract final class MomentRules {
   static List<int> _jamTargets(GameState s) => [
     if (s.well.keeper) StationId.well.index,
     for (var i = 0; i < s.looms.length; i++)
-      if (s.looms[i].hasHelper) MapMoment.loomTarget + i,
+      if (s.looms[i].owned && s.looms[i].hasHelper) MapMoment.loomTarget + i,
     if (s.post.keeper) StationId.post.index,
   ];
 

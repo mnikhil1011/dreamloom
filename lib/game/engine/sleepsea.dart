@@ -11,6 +11,7 @@ import 'dive.dart';
 import 'helper_cards.dart';
 import 'rewards.dart';
 import 'seeded.dart';
+import 'trade.dart';
 import 'dunes.dart';
 import 'stargarden.dart';
 
@@ -106,7 +107,10 @@ abstract final class SeaRules {
   static GameState tick(GameState g, DateTime now) {
     var next = advance(g, now);
     if (!open(next)) return next;
-    final boost = GardenRules.seaBonus(next) * DunesRules.seaBonus(next);
+    final boost =
+        GardenRules.seaBonus(next) *
+        DunesRules.seaBonus(next) *
+        TradeRules.placeBonus(next, IslandId.sleepsea);
     if (of(next).boost != boost) {
       next = _with(next, of(next).copyWith(boost: boost));
     }

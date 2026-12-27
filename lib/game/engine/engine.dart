@@ -30,6 +30,7 @@ import 'minigames.dart';
 import 'missions.dart';
 import 'moments.dart';
 import 'moon_tree.dart';
+import 'nights.dart';
 import 'morning_murmur.dart';
 import 'perks.dart';
 import 'launch.dart';
@@ -42,6 +43,7 @@ import 'sleepsea.dart';
 import 'social.dart';
 import 'first_days.dart';
 import 'stargarden.dart';
+import 'trade.dart';
 import 'stations.dart';
 import 'town_rules.dart';
 import 'unlocks.dart';
@@ -49,6 +51,7 @@ import 'venues.dart';
 
 export 'achievements.dart' show AchievementRules;
 export 'commissions.dart' show CommissionRules;
+export 'landmarks.dart' show LandmarkRules;
 export 'companions.dart' show CompanionRules, HatchResult;
 export 'dream_jar.dart' show DreamJarRules;
 export 'events.dart' show EventRules;
@@ -56,6 +59,7 @@ export 'growth.dart' show GrowthRules, BuildingStage;
 export 'helper_cards.dart' show HelperCards;
 export 'lessons.dart' show LessonRules;
 export 'lucid_moments.dart' show LucidMoments;
+export 'nights.dart' show NightRules;
 export 'minigames.dart' show MinigameRules, MinigameResult;
 export 'missions.dart' show MissionRules;
 export 'moments.dart' show MomentRules, MomentView;
@@ -248,7 +252,8 @@ abstract final class Engine {
     next = GrowthRules.tick(UnlockRules.update(next), now);
     next = StationRules.tick(next, dt, now);
     next = MinigameRules.tick(next, now);
-    next = _tickNightmares(next, dt, rng);
+    // On the new moon they come sooner (nights.dart).
+    next = _tickNightmares(next, dt * NightRules.nightmares(next, now), rng);
     next = _tickContent(
       next,
       dt,
@@ -261,9 +266,10 @@ abstract final class Engine {
     next = EventRules.tick(next, dt, now);
     next = GardenRules.advance(SeaRules.tick(next, now), now);
     next = DunesRules.advance(DunesRules.play(next, dt), now);
+    next = TradeRules.tick(next, dt);
     next = LaunchRules.tick(_finishTutorialIfDone(next, now), now);
     next = OfferRules.tick(TapRules.tick(next), now);
-    next = GoalRules.tick(next);
+    next = GoalRules.tick(NightRules.tick(next, now));
     return _checkTutorial(next, now);
   }
 
@@ -283,7 +289,10 @@ abstract final class Engine {
       s,
       manualPayouts * DreamJar.pointsPerManualPayout,
     );
-    next = RareDreams.tick(RareDreams.addMeter(next, loomSeconds), rng);
+    next = RareDreams.tick(
+      RareDreams.addMeter(next, loomSeconds * NightRules.rareDreams(next, now)),
+      rng,
+    );
     // Lucid bubbles float from the Lantern Workshop; commissions are
     // pinned to the Request Board.
     // A due bubble waits while a map moment is out (they never stack).
@@ -595,7 +604,9 @@ abstract final class Engine {
     next = GrowthRules.tick(UnlockRules.update(next), now);
     next = StationRules.finishResearch(next, now);
     next = GardenRules.advance(SeaRules.advance(next, now), now);
-    return DunesRules.advance(DunesRules.away(next, report.awaySeconds), now);
+    next = GrowthRules.rested(next, report.awaySeconds);
+    next = DunesRules.advance(DunesRules.away(next, report.awaySeconds), now);
+    return TradeRules.away(next, report.awaySeconds);
   }
 
   /// The integral of the time-varying multipliers (boost, lucid bonus,

@@ -7,6 +7,8 @@ import 'package:material_ui/material_ui.dart';
 import '../../app/game_controller.dart';
 import '../../app/theme.dart';
 import '../../config/islands.dart';
+import '../../config/trade.dart';
+import '../../game/engine/trade.dart';
 import '../widgets/txt.dart';
 import 'island_art.dart';
 import 'island_ride.dart';
@@ -32,7 +34,16 @@ Future<void> travelTo(BuildContext context, WidgetRef ref, IslandId? to) async {
     return;
   }
   // The look of the way there; going home shows the way back up.
-  await TravelWipe.play(context, to ?? from!, to: to, onCovered: arrive);
+  final g = c.game;
+  final n = TradeRules.shows(g, to) ? TradeRules.have(g, to) : 0;
+  await TravelWipe.play(
+    context,
+    to ?? from!,
+    to: to,
+    // The Great Loom is on the map, not in the town.
+    cargo: to == null || n == 0 ? null : (Trade.landmarkOf(to).good, n),
+    onCovered: arrive,
+  );
 }
 
 /// The two-second trip: bubbles, clouds or sand close over the screen, the
@@ -42,6 +53,7 @@ class TravelWipe extends StatefulWidget {
     super.key,
     required this.look,
     this.to,
+    this.cargo,
     required this.onCovered,
     required this.onDone,
   });
@@ -50,6 +62,9 @@ class TravelWipe extends StatefulWidget {
 
   /// Where to: the town for null.
   final IslandId? to;
+
+  /// What the boat brings for the landmark there.
+  final (TradeGood, int)? cargo;
   final VoidCallback onCovered;
   final VoidCallback onDone;
 
@@ -59,6 +74,7 @@ class TravelWipe extends StatefulWidget {
     BuildContext context,
     IslandId look, {
     IslandId? to,
+    (TradeGood, int)? cargo,
     required VoidCallback onCovered,
   }) {
     final done = Completer<void>();
@@ -67,6 +83,7 @@ class TravelWipe extends StatefulWidget {
       builder: (_) => TravelWipe(
         look: look,
         to: to,
+        cargo: cargo,
         onCovered: onCovered,
         onDone: () {
           entry.remove();
@@ -146,6 +163,23 @@ class _TravelWipeState extends State<TravelWipe>
                               : Islands.of(widget.to!).name,
                           style: baloo(24, weight: 800),
                         ),
+                        if (widget.cargo case (final good, final n))
+                          Row(
+                            key: const Key('travel-cargo'),
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              IslandPic(Trade.goodOf(good).picture, height: 34),
+                              const SizedBox(width: 6),
+                              Txt(
+                                '×$n',
+                                style: baloo(
+                                  20,
+                                  weight: 800,
+                                  color: Palette.moonGold,
+                                ),
+                              ),
+                            ],
+                          ),
                       ],
                     ),
                   ),

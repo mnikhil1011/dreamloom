@@ -43,6 +43,22 @@ abstract final class OfferRules {
   static GameState watched(GameState s) =>
       s.copyWith(offers: s.offers.copyWith(session: s.offers.session + 1));
 
+  /// No ad came in time: the gift is on us, [Offers.onUsPerDay] times a day.
+  /// Null when that is used up.
+  static GameState? onUs(GameState s, DateTime now) {
+    final o = _today(s, now);
+    final n = o.used[_onUs] ?? 0;
+    return n >= Offers.onUsPerDay
+        ? null
+        : s.copyWith(
+            offers: o.copyWith(
+              used: Map.unmodifiable({...o.used, _onUs: n + 1}),
+            ),
+          );
+  }
+
+  static const _onUs = 'onUs';
+
   /// Back after [away]: a new sitting, unless it was only a moment.
   static GameState sitDown(GameState s, Duration away) =>
       s.offers.session == 0 || away.abs() < Offers.sessionGap
@@ -51,7 +67,14 @@ abstract final class OfferRules {
 
   /// How often this can still be taken today.
   static int left(GameState s, DateTime now, AdPlacement kind, [String? what]) {
-    if (!settled(s) || enough(s)) return 0;
+    if (enough(s)) return 0;
+    return owed(s, now, kind, what);
+  }
+
+  /// The same for an ad that was just watched: it may have been the last of
+  /// the sitting, and what it promised is still paid.
+  static int owed(GameState s, DateTime now, AdPlacement kind, [String? what]) {
+    if (!settled(s)) return 0;
     if (kind == AdPlacement.nightmare) {
       return math.max(
         0,
@@ -68,6 +91,14 @@ abstract final class OfferRules {
       ),
     );
   }
+
+  /// Counts one offer taken by rules of their own (nights.dart).
+  static GameState count(
+    GameState s,
+    DateTime now,
+    AdPlacement kind, [
+    String? what,
+  ]) => _count(s, now, kind, what);
 
   static GameState _count(
     GameState s,
@@ -194,7 +225,7 @@ abstract final class OfferRules {
   /// Pays [offer] once: the strip may have run out while its ad played,
   /// the reward is still owed.
   static GameState take(GameState s, Offer offer, DateTime now) {
-    if (left(s, now, offer.kind, offer.island?.name) <= 0) return s;
+    if (owed(s, now, offer.kind, offer.island?.name) <= 0) return s;
     final next = _count(_close(s, offer), now, offer.kind, offer.island?.name);
     return give(next, offer.gift, now);
   }
@@ -417,7 +448,7 @@ abstract final class OfferRules {
       speedHelps(s, island, now);
 
   static GameState speedUp(GameState s, IslandId island, DateTime now) {
-    if (left(s, now, AdPlacement.islandSpeed, island.name) <= 0) return s;
+    if (owed(s, now, AdPlacement.islandSpeed, island.name) <= 0) return s;
     return DunesRules.passTime(
       _count(s, now, AdPlacement.islandSpeed, island.name),
       island,
@@ -440,7 +471,7 @@ abstract final class OfferRules {
   /// The building whose rush would bring the next buy sooner: the slowest,
   /// while that buy is a few minutes away.
   static StationId? rushHelps(GameState s, DateTime now) {
-    if (left(s, now, AdPlacement.rush) <= 0) return null;
+    if (owed(s, now, AdPlacement.rush) <= 0) return null;
     final wait = GoalRules.waitSeconds(s, now);
     if (wait == null ||
         wait < Offers.rushGlowFrom ||
@@ -474,7 +505,7 @@ abstract final class OfferRules {
       !MinigameRules.inProgress(s, id, now);
 
   static GameState addPlay(GameState s, String id, DateTime now) {
-    if (left(s, now, AdPlacement.minigamePlay, id) <= 0) return s;
+    if (owed(s, now, AdPlacement.minigamePlay, id) <= 0) return s;
     return MinigameRules.addPlay(
       _count(s, now, AdPlacement.minigamePlay, id),
       id,

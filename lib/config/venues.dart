@@ -64,6 +64,9 @@ enum VenueKind {
   /// Every rare dream found helps the whole town.
   keepsakes,
 
+  /// Every finished request helps the whole town.
+  archive,
+
   /// Builders are quicker.
   builds;
 
@@ -73,6 +76,7 @@ enum VenueKind {
       this == away ||
       this == tea ||
       this == keepsakes ||
+      this == archive ||
       this == builds;
 
   /// Something to take is ready every so often.
@@ -111,6 +115,7 @@ class VenueDef {
     this.pick = '',
     this.pickName = '',
     this.way = PlayWay.steady,
+    this.looksLike = '',
   });
 
   /// Saved: never rename.
@@ -156,6 +161,12 @@ class VenueDef {
   /// The name on its card.
   final String pickName;
   final PlayWay way;
+
+  /// The place whose pictures it borrows until its own are painted.
+  final String looksLike;
+
+  /// The first part of its sprites' names.
+  String get art => looksLike.isEmpty ? id : looksLike;
 }
 
 abstract final class Venues {
@@ -640,6 +651,284 @@ abstract final class Venues {
     ],
   );
 
+  static const lofts = VenueDef(
+    id: 'lofts',
+    name: 'Lighthouse Lofts',
+    level: 25,
+    line: 'Homes with a light on top. The whole town earns more.',
+    tab: BuildGroup.homes,
+    kind: VenueKind.music,
+    icon: 'pick_home',
+    share: 0.05,
+    perLevel: 0.005,
+    looksLike: 'houses',
+  );
+
+  static const couriers = VenueDef(
+    id: 'couriers',
+    name: 'Moth Couriers',
+    level: 22,
+    line: 'Quick moths bring a bag of light, again and again.',
+    tab: BuildGroup.deliver,
+    kind: VenueKind.wish,
+    icon: 'pick_card',
+    everySeconds: 180,
+    pays: 15,
+    thanks: 'The moths are back! +{0} dreamlight',
+    looksLike: 'grove',
+  );
+
+  static const dairy = VenueDef(
+    id: 'dairy',
+    name: 'Cloud Dairy',
+    level: 28,
+    line: 'Milks the clouds. A fresh pail of light every ten minutes.',
+    tab: BuildGroup.gather,
+    kind: VenueKind.wish,
+    icon: 'pick_drop',
+    everySeconds: 600,
+    pays: 45,
+    thanks: 'Fresh cloud milk! +{0} dreamlight',
+    looksLike: 'net',
+  );
+
+  static const train = VenueDef(
+    id: 'train',
+    name: 'Night Train Station',
+    level: 30,
+    line: 'All aboard! Send a train full of dreams.',
+    tab: BuildGroup.deliver,
+    kind: VenueKind.show,
+    icon: 'plane_white',
+    shows: [
+      ShowDef(name: 'Short ride', icon: 'plane_white', seconds: 60, pays: 25),
+      ShowDef(
+        name: 'Night express',
+        icon: 'plane_white',
+        seconds: 900,
+        pays: 170,
+        level: 3,
+      ),
+      ShowDef(
+        name: 'To the moon',
+        icon: 'plane_white',
+        seconds: 3600,
+        pays: 480,
+        level: 6,
+      ),
+    ],
+    looksLike: 'planes',
+  );
+
+  static const pillows = VenueDef(
+    id: 'pillows',
+    name: 'Pillow Factory',
+    level: 32,
+    line: 'Stuffs dreams with feathers. The whole town earns more.',
+    tab: BuildGroup.weave,
+    kind: VenueKind.music,
+    icon: 'pick_spool',
+    share: 0.06,
+    perLevel: 0.006,
+    looksLike: 'mill',
+  );
+
+  static const apartments = VenueDef(
+    id: 'apartments',
+    name: 'Cloud Apartments',
+    level: 35,
+    line: 'Everyone sleeps on a cloud. The whole town earns more.',
+    tab: BuildGroup.homes,
+    kind: VenueKind.music,
+    icon: 'pick_home',
+    share: 0.06,
+    perLevel: 0.006,
+    looksLike: 'houses',
+  );
+
+  static const orchard = VenueDef(
+    id: 'orchard',
+    name: 'Dew Orchard',
+    level: 40,
+    line: 'Dew fruit ripens by itself, also while you are away.',
+    tab: BuildGroup.gather,
+    kind: VenueKind.guests,
+    icon: 'pick_drop',
+    everySeconds: 2700,
+    pays: 45,
+    thanks: 'Ripe dew fruit! +{0} dreamlight',
+    looksLike: 'net',
+  );
+
+  static const balloons = VenueDef(
+    id: 'balloons',
+    name: 'Balloon Port',
+    level: 42,
+    line: 'Balloons come home with a dream shard.',
+    tab: BuildGroup.deliver,
+    kind: VenueKind.shards,
+    icon: 'street_shard',
+    everySeconds: 3000,
+    looksLike: 'net',
+  );
+
+  static const studio = VenueDef(
+    id: 'studio',
+    name: 'Lucid Studio',
+    level: 45,
+    line: 'Paints a dream so bright that it pays all at once.',
+    tab: BuildGroup.weave,
+    kind: VenueKind.wish,
+    icon: 'pick_dusk',
+    everySeconds: 1500,
+    pays: 110,
+    thanks: 'A masterpiece! +{0} dreamlight',
+    looksLike: 'grove',
+  );
+
+  static const nightstage = VenueDef(
+    id: 'nightstage',
+    name: 'Nightmare Theater',
+    level: 46,
+    line: 'Your tame nightmares put on a show and earn shards.',
+    tab: BuildGroup.fun,
+    kind: VenueKind.shards,
+    icon: 'street_shard',
+    everySeconds: 2700,
+    looksLike: 'mender',
+  );
+
+  static const comets = VenueDef(
+    id: 'comets',
+    name: 'Comet Well',
+    level: 47,
+    line: 'Catches a comet every hour. Tap it for a burst of light!',
+    tab: BuildGroup.gather,
+    kind: VenueKind.wish,
+    icon: 'pick_star',
+    everySeconds: 3600,
+    pays: 260,
+    thanks: 'Got a comet! +{0} dreamlight',
+    looksLike: 'net',
+  );
+
+  static const maze = VenueDef(
+    id: 'maze',
+    name: 'Mirror Maze',
+    level: 48,
+    line: 'Giggles echo in every mirror. Collect them all!',
+    tab: BuildGroup.fun,
+    kind: VenueKind.wish,
+    icon: 'street_giggle',
+    everySeconds: 900,
+    pays: 70,
+    thanks: 'Found the way out! +{0} dreamlight',
+    looksLike: 'menagerie',
+  );
+
+  static const moonmill = VenueDef(
+    id: 'moonmill',
+    name: 'Moonbeam Mill',
+    level: 49,
+    line: 'Spins moonbeams into thread. The whole town earns more.',
+    tab: BuildGroup.weave,
+    kind: VenueKind.music,
+    icon: 'pick_spool',
+    share: 0.07,
+    perLevel: 0.007,
+    looksLike: 'mill',
+  );
+
+  static const towers = VenueDef(
+    id: 'towers',
+    name: 'Dream Towers',
+    level: 50,
+    line: 'Homes up to the stars. The whole town earns more.',
+    tab: BuildGroup.homes,
+    kind: VenueKind.music,
+    icon: 'pick_home',
+    share: 0.07,
+    perLevel: 0.007,
+    looksLike: 'houses',
+  );
+
+  static const airship = VenueDef(
+    id: 'airship',
+    name: 'Airship Dock',
+    level: 51,
+    line: 'Airships bring treasure from far away. Also while you sleep!',
+    tab: BuildGroup.deliver,
+    kind: VenueKind.guests,
+    icon: 'street_gift',
+    everySeconds: 3600,
+    pays: 70,
+    thanks: 'The airship is back! +{0} dreamlight',
+    looksLike: 'inn',
+  );
+
+  static const palace = VenueDef(
+    id: 'palace',
+    name: 'Star Palace',
+    level: 52,
+    line: 'The grandest home of all. The whole town earns more.',
+    tab: BuildGroup.homes,
+    kind: VenueKind.music,
+    icon: 'pick_home',
+    share: 0.08,
+    perLevel: 0.008,
+    looksLike: 'houses',
+  );
+
+  static const aurora = VenueDef(
+    id: 'aurora',
+    name: 'Aurora Garden',
+    level: 54,
+    line: 'Glows for every Fun building you own. The whole town earns more.',
+    tab: BuildGroup.fun,
+    kind: VenueKind.music,
+    icon: 'street_lullaby',
+    share: 0.04,
+    perLevel: 0.002,
+    perFun: 0.0008,
+    looksLike: 'bandstand',
+  );
+
+  static const archive = VenueDef(
+    id: 'archive',
+    name: 'Dream Archive',
+    level: 55,
+    line: 'Keeps every request you finish. Each one helps the whole town.',
+    tab: BuildGroup.helpers,
+    kind: VenueKind.archive,
+    icon: 'street_keepsake',
+    looksLike: 'museum',
+  );
+
+  static const forge = VenueDef(
+    id: 'forge',
+    name: 'Wish Forge',
+    level: 57,
+    line: 'Melts old wishes into dream shards.',
+    tab: BuildGroup.weave,
+    kind: VenueKind.shards,
+    icon: 'street_shard',
+    everySeconds: 2100,
+    looksLike: 'mender',
+  );
+
+  static const bridge = VenueDef(
+    id: 'bridge',
+    name: 'Constellation Bridge',
+    level: 58,
+    line: 'Links the town to the stars. The whole town earns more.',
+    tab: BuildGroup.deliver,
+    kind: VenueKind.music,
+    icon: 'pick_star',
+    share: 0.1,
+    perLevel: 0.01,
+    looksLike: 'clock',
+  );
+
   /// In the order they open.
   static const all = [
     theater,
@@ -660,10 +949,30 @@ abstract final class Venues {
     mill,
     menagerie,
     inn,
+    couriers,
     pier,
+    lofts,
     mender,
+    dairy,
+    train,
+    pillows,
     fairground,
+    apartments,
     museum,
+    orchard,
+    balloons,
+    studio,
+    nightstage,
+    comets,
+    maze,
+    moonmill,
+    towers,
+    airship,
+    palace,
+    aurora,
+    archive,
+    forge,
+    bridge,
   ];
 
   static final Map<String, VenueDef> byId = {for (final v in all) v.id: v};
@@ -692,6 +1001,11 @@ abstract final class Venues {
   /// Each level of the museum adds this share to all the town makes, for
   /// every rare dream found.
   static const double keepsakeBonus = 0.0004;
+
+  /// Each level of the archive adds this share to all the town makes, for
+  /// every finished request, up to [archiveMost] of them.
+  static const double archiveBonus = 0.00003;
+  static const int archiveMost = 300;
 
   /// Rooms at the inn: so many guests can wait with their gifts.
   static const int rooms = 8;

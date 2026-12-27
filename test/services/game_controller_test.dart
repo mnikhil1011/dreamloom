@@ -1,3 +1,5 @@
+import 'package:dreamloom/game/model/offers_state.dart';
+import 'package:dreamloom/config/offers.dart';
 import 'package:dreamloom/config/roster.dart';
 
 import 'dart:async';
@@ -625,16 +627,45 @@ void main() {
       h2.dispose();
     });
 
-    test('a failed load shows the no-ad message and grants nothing', () async {
+    test('no ad comes: three times a day the gift is on us', () async {
       final h = Harness(
         save: readyGame(start),
         adOutcome: AdOutcome.unavailable,
       );
       await h.start();
+      for (var i = 0; i < Offers.onUsPerDay; i++) {
+        await h.c.boostWithAd();
+        expect(h.model.message, Messages.adOnUs);
+      }
+      final left = Engine.boostRemaining(h.game, h.now);
+      expect(left, greaterThan(Duration.zero));
+      // None of them counts as an ad watched.
+      expect(h.game.offers.session, 0);
       await h.c.freeStarsWithAd();
       expect(h.game.stars, 0);
       expect(h.model.message, Messages.noAd);
-      expect(h.analytics.named(Events.adFailed).length, 1);
+      expect(h.analytics.named(Events.adFailed).length, Offers.onUsPerDay + 1);
+      h.dispose();
+    });
+
+    test('the last ad of a sitting still pays what it promised', () async {
+      final g = readyGame(start).copyWith(
+        stats: const Stats(playSeconds: 3600),
+        nightmareLeft: 10,
+        offers: const OffersState(session: Offers.perSession - 1),
+        looms: [
+          const LoomState(level: 1, hasHelper: true),
+          for (var i = 1; i < 8; i++) const LoomState(),
+        ],
+      );
+      final h = Harness(save: g);
+      await h.start();
+      h.c.tapNightmare();
+      final offer = OfferRules.showing(h.game, null, h.now)!;
+      final before = h.game.dreamlight;
+      expect(await h.c.takeOffer(offer), isTrue);
+      expect(h.game.dreamlight, greaterThan(before));
+      expect(OfferRules.enough(h.game), isTrue);
       h.dispose();
     });
 
@@ -703,7 +734,8 @@ void main() {
       );
       await h.start();
       await h.c.freeStarsWithAd();
-      expect(h.model.message, Messages.noAd);
+      expect(h.model.message, Messages.adOnUs);
+      expect(h.ads.shown, isEmpty);
       h.dispose();
     });
   });
