@@ -11,6 +11,7 @@ import 'package:dreamloom/game/model/landmark_state.dart';
 import 'package:dreamloom/game/model/venues_state.dart';
 import 'package:dreamloom/ui/home/town_map.dart';
 import 'package:dreamloom/ui/home/world_home.dart';
+import 'package:dreamloom/ui/world/world_camera.dart';
 import 'package:dreamloom/ui/world/world_view.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -132,7 +133,9 @@ void main() {
     };
     for (final MapEntry(:key, :value) in stops.entries) {
       if (!want.contains('all') && !want.contains(key)) continue;
-      h.world.home.flyTo(value, zoom: 0.75, duration: Duration.zero);
+      // The building stands above its place: look a little higher.
+      final at = WorldPoint(value.x - 1.4, value.z - 1.4);
+      h.world.home.flyTo(at, zoom: 1, duration: Duration.zero);
       await h.settle(tester, frames: 3);
       for (var i = 0; i < 60; i++) {
         final scene = tester.widget<WorldView>(find.byType(WorldView)).scene;
