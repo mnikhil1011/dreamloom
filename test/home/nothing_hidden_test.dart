@@ -1,5 +1,6 @@
 // 1.8: the sixth loom stood behind the Dream Theater. Its price and "Needs
 // moonlight" hung on the theater's roof, and a tap on it opened the theater.
+import 'package:dreamloom/config/venues.dart';
 import 'package:dreamloom/ui/home/town_map.dart';
 import 'package:dreamloom/ui/world/world_camera.dart';
 import 'package:flutter/painting.dart';
@@ -35,7 +36,9 @@ void main() {
             id,
             p,
             body(
-              id == 'theater' ? 'theater_${tier}_closed' : '${id}_${tier}_on',
+              Venues.byId[id]!.kind == VenueKind.show
+                  ? '${id}_${tier}_closed'
+                  : '${id}_${tier}_on',
               p,
             ),
           ),

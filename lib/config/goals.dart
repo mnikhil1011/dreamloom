@@ -463,6 +463,25 @@ abstract final class Goals {
       id: 'bandstand',
     ),
     'clock': GoalDef(GoalKind.venue, 'Build the Moon Clock Tower', id: 'clock'),
+    'teahouse': GoalDef(GoalKind.venue, 'Build the Tea House', id: 'teahouse'),
+    'menagerie': GoalDef(
+      GoalKind.venue,
+      'Build the Nightmare Menagerie',
+      id: 'menagerie',
+    ),
+    'inn': GoalDef(GoalKind.venue, 'Build the Sleepy Inn', id: 'inn'),
+    'pier': GoalDef(GoalKind.venue, 'Build the Star-fishing Pier', id: 'pier'),
+    'mender': GoalDef(GoalKind.venue, 'Build the Dream Mender', id: 'mender'),
+    'museum': GoalDef(
+      GoalKind.venue,
+      'Build the Keepsake Museum',
+      id: 'museum',
+    ),
+    'fairground': GoalDef(
+      GoalKind.venue,
+      'Build the Nightmare Fairground',
+      id: 'fairground',
+    ),
   };
 
   /// After the chain: these, one after the other, for ever. Counted from

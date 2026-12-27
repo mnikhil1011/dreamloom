@@ -178,6 +178,7 @@ class AppModel {
     this.welcomeBack,
     this.showChest = false,
     this.askNudges = false,
+    this.diaryPage = -1,
     this.buyMode = BuyMode.x1,
     this.message,
     this.messageId = 0,
@@ -200,6 +201,9 @@ class AppModel {
 
   /// The card that offers notifications is due.
   final bool askNudges;
+
+  /// The Dream Diary's new page to show, counted from 0; -1 = none.
+  final int diaryPage;
   final BuyMode buyMode;
   final String? message;
 
@@ -234,6 +238,7 @@ class AppModel {
     bool clearWelcomeBack = false,
     bool? showChest,
     bool? askNudges,
+    int? diaryPage,
     BuyMode? buyMode,
     String? message,
     int? messageId,
@@ -250,6 +255,7 @@ class AppModel {
     welcomeBack: clearWelcomeBack ? null : welcomeBack ?? this.welcomeBack,
     showChest: showChest ?? this.showChest,
     askNudges: askNudges ?? this.askNudges,
+    diaryPage: diaryPage ?? this.diaryPage,
     buyMode: buyMode ?? this.buyMode,
     message: message ?? this.message,
     messageId: messageId ?? this.messageId,
@@ -1920,8 +1926,12 @@ class GameController extends Notifier<AppModel> {
         _now,
       ),
     );
+    // Somebody had a dream: a new page of the diary, once a day.
+    final told = DiaryRules.due(game, _now);
+    if (told) _set(DiaryRules.turn(game, _now));
     state = state.copyWith(
       clearWelcomeBack: true,
+      diaryPage: told ? DiaryRules.pages(game) - 1 : -1,
       askNudges: _s.nudges.supported && !game.settings.notifyAsked,
     );
     _feedback(Sfx.buy);
@@ -2530,6 +2540,8 @@ class GameController extends Notifier<AppModel> {
       unawaited(_save());
     }
   }
+
+  void closeDiary() => state = state.copyWith(diaryPage: -1);
 
   void logJournal(String section) {
     _screen = section;

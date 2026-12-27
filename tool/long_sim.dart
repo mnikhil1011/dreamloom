@@ -368,6 +368,7 @@ class LongSimulator {
       );
     }
     s = Engine.applyOffline(s, report, now);
+    s = DiaryRules.turn(s, now);
     _playedFreeGame = false;
     s = Engine.refreshMissions(s, now);
     var dawns = 0;

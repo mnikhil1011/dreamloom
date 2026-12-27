@@ -128,6 +128,14 @@ abstract final class TownMap {
     'bakery': uv(-2.7, 13),
     'bandstand': uv(2.7, 14.6),
     'clock': uv(-6.6, 13.4),
+    // Round C: down the street, and the pier by the water.
+    'teahouse': uv(8.8, 13.6),
+    'menagerie': uv(-2.8, 19.2),
+    'inn': uv(6.4, 19.8),
+    'pier': uv(-8.4, 6.6),
+    'mender': uv(2.0, 20.8),
+    'museum': uv(-7.6, 19.4),
+    'fairground': uv(11.2, 18.6),
   };
 
   /// A venue's art: its look for its level, with what is on (null = shut).
@@ -637,7 +645,7 @@ class TownScene {
     final ready =
         VenueRules.ready(g, d, now) ||
         built &&
-            d.kind == VenueKind.wish &&
+            d.id == Venues.fountain.id &&
             Engine.chestStatus(g, now).available;
     final busy = built && !ready && !steady;
     final total = math.max(1, v.endMs - v.startMs);
@@ -663,10 +671,14 @@ class TownScene {
           ..color = switch (d.kind) {
             VenueKind.wish => const Color(0xFF7AD0FF),
             VenueKind.treat => const Color(0xFFFFB45A),
+            VenueKind.shards => const Color(0xFF9AE8FF),
+            VenueKind.guests => const Color(0xFFFF9AC8),
             _ => const Color(0xFFFFE070),
           }
           ..makes = built && (ready || steady) ? d.icon : null
-          ..rate = steady && built ? '+${VenueRules.percent(g, d)}%' : null
+          ..rate = steady && built && VenueRules.percent(g, d) > 0
+              ? '+${VenueRules.percentText(g, d)}%'
+              : null
           ..ready = ready ? ReadyKind.ready : ReadyKind.none
           ..offer(VenueRules.canBuild(g, d)),
       ),

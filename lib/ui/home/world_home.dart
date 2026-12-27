@@ -720,19 +720,27 @@ class WorldHomeState extends ConsumerState<WorldHome>
     final top = WorldPoint(at.x, at.z, 2.2);
     if (v.level > 0 && !sheet) {
       final chest =
-          d.kind == VenueKind.wish && Engine.chestStatus(g, c.now).available;
+          d.id == Venues.fountain.id && Engine.chestStatus(g, c.now).available;
       if (VenueRules.ready(g, d, c.now) && c.collectShow(d)) {
         final after = ref.read(gameProvider).game!;
+        final light = Economy.format(after.dreamlight - g.dreamlight, after);
         pop(
-          d.kind == VenueKind.wish
-              ? tr('Wish granted! +{0} dreamlight', [
-                  Economy.format(after.dreamlight - g.dreamlight, after),
-                ])
-              : tr('Fresh buns! Everyone hurries', const []),
+          switch (d.kind) {
+            VenueKind.treat => 'Fresh buns! Everyone hurries',
+            VenueKind.stars => 'A star on the hook! +1 star',
+            VenueKind.shards => 'Good as new! +1 shard',
+            VenueKind.guests => tr('Gifts from your guests! +{0} dreamlight', [
+              light,
+            ]),
+            _ =>
+              d.id == Venues.menagerie.id
+                  ? tr('Hee hee! +{0} dreamlight', [light])
+                  : tr('Wish granted! +{0} dreamlight', [light]),
+          },
           top,
           color: Palette.moonGold,
           big: true,
-          toCounter: d.kind == VenueKind.wish,
+          toCounter: after.dreamlight > g.dreamlight,
         );
         _view?.sparks(
           at,
@@ -759,7 +767,7 @@ class WorldHomeState extends ConsumerState<WorldHome>
         unawaited(ChestDialog.open(context, c.now));
         return;
       }
-      if (d.kind == VenueKind.music) {
+      if (d.kind == VenueKind.music || d.kind == VenueKind.tea) {
         // They dance to it.
         for (final m in town.scene.crew) {
           m.cheer();

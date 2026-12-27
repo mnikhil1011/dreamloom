@@ -40,10 +40,30 @@ enum VenueKind {
   music,
 
   /// The town earns more while the player is away.
-  away;
+  away,
+
+  /// Taps on helpers earn more.
+  tea,
+
+  /// A guest checks in every hour, also while the player is away, and
+  /// leaves a gift: up to [Venues.inn]'s eight rooms.
+  guests,
+
+  /// As [wish], but it gives a star.
+  stars,
+
+  /// As [wish], but it gives a shard.
+  shards,
+
+  /// Every rare dream found helps the whole town.
+  keepsakes;
 
   /// Works by itself: nothing to tap for, nothing to wait for.
-  bool get steady => this == music || this == away;
+  bool get steady =>
+      this == music || this == away || this == tea || this == keepsakes;
+
+  /// Something to take is ready every so often.
+  bool get waits => !steady && this != show;
 }
 
 class VenueDef {
@@ -58,6 +78,7 @@ class VenueDef {
     this.shows = const [],
     this.everySeconds = 0,
     this.pays = 0,
+    this.dawns = 0,
   });
 
   /// Saved: never rename.
@@ -79,8 +100,11 @@ class VenueDef {
   /// [VenueKind.wish] and [VenueKind.treat]: how long until the next one.
   final int everySeconds;
 
-  /// What a wish pays, in seconds of the town's income.
+  /// What a wish (or one guest) pays, in seconds of the town's income.
   final int pays;
+
+  /// Its plot comes after this many Dawns (0 = with a chapter).
+  final int dawns;
 }
 
 abstract final class Venues {
@@ -152,8 +176,121 @@ abstract final class Venues {
     icon: 'street_clock',
   );
 
+  // The second half of the street: a new place every few Dawns.
+
+  static const teahouse = VenueDef(
+    id: 'teahouse',
+    name: 'Keepers’ Tea House',
+    cost: 1e8,
+    growth: 6,
+    line: 'A cup of tea, and helpers love your taps even more.',
+    kind: VenueKind.tea,
+    icon: 'street_tea',
+    dawns: 1,
+  );
+
+  static const menagerie = VenueDef(
+    id: 'menagerie',
+    name: 'Nightmare Menagerie',
+    cost: 1e9,
+    growth: 2.4,
+    line: 'Tickle the little nightmares. Their giggles are pure light!',
+    kind: VenueKind.wish,
+    icon: 'street_giggle',
+    everySeconds: 1200,
+    pays: 90,
+    dawns: 2,
+  );
+
+  static const inn = VenueDef(
+    id: 'inn',
+    name: 'Sleepy Inn',
+    cost: 1e10,
+    growth: 2.4,
+    line: 'Guests stay the night and leave a gift. Also while you are away!',
+    kind: VenueKind.guests,
+    icon: 'street_gift',
+    everySeconds: 3600,
+    pays: 40,
+    dawns: 4,
+  );
+
+  static const pier = VenueDef(
+    id: 'pier',
+    name: 'Star-fishing Pier',
+    cost: 1e11,
+    growth: 3,
+    line: 'Captain Reel fishes for fallen stars. Reel them in!',
+    kind: VenueKind.stars,
+    icon: 'goods_star',
+    everySeconds: 900,
+    dawns: 7,
+  );
+
+  static const mender = VenueDef(
+    id: 'mender',
+    name: 'Dream Mender',
+    cost: 1e12,
+    growth: 3,
+    line: 'Old Thimble stitches torn dreams into shards.',
+    kind: VenueKind.shards,
+    icon: 'street_shard',
+    everySeconds: 2400,
+    dawns: 10,
+  );
+
+  static const museum = VenueDef(
+    id: 'museum',
+    name: 'Keepsake Museum',
+    cost: 1e13,
+    growth: 6,
+    line: 'Every rare dream you find helps the whole town.',
+    kind: VenueKind.keepsakes,
+    icon: 'street_keepsake',
+    dawns: 14,
+  );
+
+  static const fairground = VenueDef(
+    id: 'fairground',
+    name: 'Nightmare Fairground',
+    cost: 1e14,
+    growth: 2.4,
+    line: 'Tame nightmares love rides. Start one!',
+    shows: [
+      ShowDef(name: 'Carousel', icon: 'street_carousel', seconds: 30, pays: 18),
+      ShowDef(
+        name: 'Big wheel',
+        icon: 'street_wheel',
+        seconds: 300,
+        pays: 90,
+        level: 3,
+      ),
+      ShowDef(
+        name: 'Roller coaster',
+        icon: 'street_coaster',
+        seconds: 1800,
+        pays: 300,
+        level: 6,
+      ),
+    ],
+    dawns: 18,
+  );
+
   /// In the order they open.
-  static const all = [theater, fountain, bakery, bandstand, clock];
+  static const all = [
+    theater,
+    fountain,
+    bakery,
+    bandstand,
+    clock,
+    teahouse,
+    menagerie,
+    inn,
+    pier,
+    mender,
+    museum,
+    fairground,
+  ];
 
   static final Map<String, VenueDef> byId = {for (final v in all) v.id: v};
 
@@ -169,6 +306,23 @@ abstract final class Venues {
 
   /// Each level of the bandstand adds this share to all the town makes.
   static const double musicBonus = 0.02;
+
+  /// Each level of the tea house adds this share to what a cheer earns, up
+  /// to [teaMax] times.
+  static const double teaBonus = 0.1;
+  static const double teaMax = 2;
+
+  /// Each level of the museum adds this share to all the town makes, for
+  /// every rare dream found.
+  static const double keepsakeBonus = 0.0004;
+
+  /// Rooms at the inn: so many guests can wait with their gifts.
+  static const int rooms = 8;
+
+  /// The pier and the mender get a little quicker with every level, down
+  /// to [quickest] of the first wait.
+  static const double quicker = 0.97;
+  static const double quickest = 0.5;
 
   /// Each level of the clock tower adds this share to what the town earns
   /// while the player is away.

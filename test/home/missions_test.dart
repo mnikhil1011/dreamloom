@@ -117,8 +117,8 @@ void main() {
   testWidgets('fountain, bakery, bandstand, clock tower: build and use', (
     tester,
   ) async {
-    final all = beginner(light: 1e12).copyWith(dawnCount: 2);
-    for (final d in Venues.all.skip(1)) {
+    final all = beginner(light: 1e16).copyWith(dawnCount: 20);
+    for (final d in Venues.all.where((d) => d.kind != VenueKind.show)) {
       await tester.pumpWidget(const SizedBox());
       // The plots come one after another.
       final earlier = Venues.all.takeWhile((v) => v != d);
@@ -156,7 +156,16 @@ void main() {
           isTrue,
         );
       } else {
-        expect(h.game.dreamlight, greaterThan(before.dreamlight));
+        final after = h.game;
+        expect(
+          switch (d.kind) {
+            VenueKind.stars => after.stars > before.stars,
+            VenueKind.shards => after.shards > before.shards,
+            _ => after.dreamlight > before.dreamlight,
+          },
+          isTrue,
+          reason: d.id,
+        );
       }
       expect(tester.takeException(), isNull, reason: d.id);
     }

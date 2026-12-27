@@ -7,6 +7,7 @@ import 'package:material_ui/material_ui.dart';
 import '../../app/game_controller.dart';
 import '../../app/social_controller.dart';
 import '../../app/theme.dart';
+import '../../config/diary.dart';
 import '../../config/collections.dart';
 import '../../config/moon_tree.dart';
 import '../../config/night_pass.dart';
@@ -21,6 +22,7 @@ import '../widgets/tiles.dart';
 import 'achievements_sheet.dart';
 import 'cards_sheet.dart';
 import 'collections_sheet.dart';
+import 'diary_sheet.dart';
 import '../../config/social.dart';
 import '../social/social_sheet.dart';
 import 'friends_sheet.dart';
@@ -178,11 +180,21 @@ class JournalSheet extends ConsumerWidget {
                     onTap: () =>
                         sheet('collections', () => const CollectionsSheet()),
                   ),
+                  if (DiaryRules.pages(g) > 0)
+                    _JournalTile(
+                      key: const Key('journal-diary'),
+                      picture: 'menu_book',
+                      color: Palette.rose,
+                      title: 'Dream Diary',
+                      done: DiaryRules.pages(g),
+                      of: Diary.pages.length,
+                      onTap: () => sheet('diary', () => const DiarySheet()),
+                    ),
                   if (Calm.cards(g, c.now))
                     _JournalTile(
                       key: const Key('journal-cards'),
                       picture: 'menu_cards',
-                      color: Palette.rose,
+                      color: Palette.lilac,
                       title: 'Card album',
                       done: carded,
                       of: Towns.allLooms.length,

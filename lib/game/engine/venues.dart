@@ -23,6 +23,7 @@ abstract final class VenueRules {
   static bool seen(GameState s, VenueDef d) =>
       s.venues.venue(d.id).level > 0 ||
       s.tutorialStep >= GameState.tutorialDone &&
+          s.dawnCount >= d.dawns &&
           (s.dawnCount > 0 || s.town > 0
               ? _earlierBuilt(s, d)
               : GoalRules.chapter(s) > opens(d));
@@ -89,7 +90,7 @@ abstract final class VenueRules {
     final v = s.venues.venue(d.id);
     final ms = now.millisecondsSinceEpoch;
     if (d.kind.steady) return false;
-    if (d.kind != VenueKind.show && v.level > 0 && !v.playing) return true;
+    if (d.kind.waits && v.level > 0 && !v.playing) return true;
     return v.playing && (ms >= v.endMs || ms < v.startMs - 60000);
   }
 
@@ -100,13 +101,39 @@ abstract final class VenueRules {
     ),
   );
 
-  /// What a wish pays now.
+  /// What a wish, a giggle or the gifts of all guests pay now.
   static double wishPay(GameState s, VenueDef d, DateTime now) {
     final level = math.max(1, s.venues.venue(d.id).level);
     final bonus = 1 + Venues.levelBonus * (level - 1);
-    return clampValue(math.max(20.0, _income(s, now) * d.pays) * bonus)
-        .roundToDouble();
+    final gifts = d.kind == VenueKind.guests ? guests(s, d, now) : 1;
+    return clampValue(
+      math.max(20.0, _income(s, now) * d.pays) * bonus * math.max(1, gifts),
+    ).roundToDouble();
   }
+
+  /// Guests at the inn with a gift to leave; the first is there when it
+  /// opens.
+  static int guests(GameState s, VenueDef d, DateTime now) {
+    final v = s.venues.venue(d.id);
+    if (v.level <= 0) return 0;
+    if (!v.playing) return 1;
+    final ms = now.millisecondsSinceEpoch - v.startMs;
+    return ready(s, d, now)
+        ? (ms ~/ (d.everySeconds * 1000)).clamp(1, Venues.rooms)
+        : 0;
+  }
+
+  /// How long the next one takes, in seconds.
+  static int waitOf(VenueDef d, int level) => switch (d.kind) {
+    VenueKind.stars || VenueKind.shards =>
+      (d.everySeconds *
+              math.max(
+                Venues.quickest,
+                math.pow(Venues.quicker, math.max(0, level - 1)),
+              ))
+          .round(),
+    _ => d.everySeconds,
+  };
 
   /// What show [i] would earn now.
   static double pay(GameState s, VenueDef d, int i, DateTime now) {
@@ -123,7 +150,7 @@ abstract final class VenueRules {
     if (d.kind != VenueKind.show) {
       final next = v.copyWith(
         startMs: ms,
-        endMs: ms + d.everySeconds * 1000,
+        endMs: ms + waitOf(d, v.level) * 1000,
         times: v.times + 1,
       );
       if (d.kind == VenueKind.treat) {
@@ -134,7 +161,14 @@ abstract final class VenueRules {
               .copyWith(hurryMs: ms + hurrySeconds(v.level) * 1000),
         );
       }
-      final paid = Engine.addEarnings(s, wishPay(s, d, now));
+      final paid = switch (d.kind) {
+        VenueKind.stars => s.copyWith(stars: s.stars + 1),
+        VenueKind.shards => s.copyWith(
+          shards: s.shards + 1,
+          stats: s.stats.copyWith(shardsEarned: s.stats.shardsEarned + 1),
+        ),
+        _ => Engine.addEarnings(s, wishPay(s, d, now)),
+      };
       return _with(paid, paid.venues.withVenue(d.id, next));
     }
     final paid = Engine.addEarnings(s, pay(s, d, v.show, now));
@@ -167,9 +201,37 @@ abstract final class VenueRules {
   static double away(GameState s) =>
       1 + Venues.awayBonus * s.venues.venue(Venues.clock.id).level;
 
+  /// The tea house's share of what a cheer earns.
+  static double tea(GameState s) => math.min(
+    Venues.teaMax,
+    1 + Venues.teaBonus * s.venues.venue(Venues.teahouse.id).level,
+  );
+
+  /// The museum's share of all the town makes.
+  static double keepsakes(GameState s) =>
+      1 +
+      Venues.keepsakeBonus *
+          s.venues.venue(Venues.museum.id).level *
+          RareDreams.found(s);
+
   /// What a place that works by itself adds, in percent.
-  static int percent(GameState s, VenueDef d) =>
-      (((d.kind == VenueKind.away ? away(s) : music(s)) - 1) * 100).round();
+  static double percent(GameState s, VenueDef d) =>
+      (switch (d.kind) {
+            VenueKind.away => away(s),
+            VenueKind.tea => tea(s),
+            VenueKind.keepsakes => keepsakes(s),
+            _ => music(s),
+          } -
+          1) *
+      100;
+
+  /// [percent] in words: "12", or "0.4" while it is small.
+  static String percentText(GameState s, VenueDef d) {
+    final p = percent(s, d);
+    return p > 0 && p < 9.95 && (p - p.round()).abs() > 0.04
+        ? p.toStringAsFixed(1)
+        : '${p.round()}';
+  }
 
   /// A tap on someone at work: they hurry a little.
   static GameState cheer(GameState s, DateTime now) {
@@ -180,8 +242,9 @@ abstract final class VenueRules {
     return _with(paid, v.copyWith(cheers: v.cheers + 1, cheerMs: ms));
   }
 
-  static double cheerPay(GameState s, DateTime now) =>
-      math.max(1, _income(s, now) * Venues.cheerSeconds).roundToDouble();
+  static double cheerPay(GameState s, DateTime now) => math
+      .max(1, _income(s, now) * Venues.cheerSeconds * tea(s))
+      .roundToDouble();
 
   // ---------------------------------------------------------- dream drops
 
