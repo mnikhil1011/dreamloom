@@ -27,10 +27,12 @@ class NightPassSheet extends ConsumerWidget {
 
   /// Its pictures, loaded before it opens (home_screen.dart).
   static const List<(String, double)> pics = [
-    ('menu_pass', 64),
+    ('menu_pass', 62),
+    ('menu_pass', 42),
     ('menu_cards', 64),
     ('menu_stars_0', 64),
     ('menu_stars_1', 64),
+    ('menu_stars_2', 42),
     ('menu_missions', 26),
     ('menu_chest', 26),
     ('dream_boat', 26),
@@ -64,57 +66,21 @@ class NightPassSheet extends ConsumerWidget {
       key: const Key('pass-sheet'),
       mainAxisSize: MainAxisSize.min,
       children: [
-        SheetTitle(
-          'Night Pass',
-          picture: const IslandPic('menu_pass', height: 64),
-          purse: Txt(
-            tr('Ends in {0}', [formatLongDuration(left)]),
-            key: const Key('pass-left'),
-            style: baloo(14, color: Palette.textDim),
-          ),
-        ),
+        const SheetTitle('Night Pass'),
         Flexible(
           child: SingleChildScrollView(
             child: Column(
               mainAxisSize: MainAxisSize.min,
               children: [
-                const SizedBox(height: 6),
-                Row(
-                  children: [
-                    Medal(
-                      color: Palette.moonGold,
-                      size: 44,
-                      child: Txt(
-                        '$reached',
-                        textScaler: TextScaler.noScaling,
-                        key: const Key('pass-step'),
-                        style: baloo(19, weight: 800),
-                      ),
-                    ),
-                    const SizedBox(width: 8),
-                    Expanded(
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Txt(
-                            all
-                                ? 'Every step reached!'
-                                : tr('{0} / {1} to step {2}', [
-                                    into,
-                                    NightPass.stepPoints,
-                                    reached + 1,
-                                  ]),
-                            style: baloo(15, weight: 700),
-                          ),
-                          const SizedBox(height: 3),
-                          SoftBar(
-                            value: all ? 1 : into / NightPass.stepPoints,
-                            height: 10,
-                          ),
-                        ],
-                      ),
-                    ),
-                  ],
+                const SizedBox(height: 4),
+                Padding(
+                  padding: const EdgeInsets.only(right: 8),
+                  child: _Hero(
+                    reached: reached,
+                    into: into,
+                    all: all,
+                    left: left,
+                  ),
                 ),
                 const SizedBox(height: 10),
                 _Track(pass: p),
@@ -169,6 +135,132 @@ class NightPassSheet extends ConsumerWidget {
       ],
     );
   }
+}
+
+/// The night the pass is about: the ticket under the moon, how long it
+/// lasts, and the way to the next gift.
+class _Hero extends StatelessWidget {
+  const _Hero({
+    required this.reached,
+    required this.into,
+    required this.all,
+    required this.left,
+  });
+
+  final int reached;
+  final int into;
+  final bool all;
+  final Duration left;
+
+  @override
+  Widget build(BuildContext context) {
+    final narrow = MediaQuery.textScalerOf(context).scale(14) > 20;
+    return Container(
+      width: double.infinity,
+      clipBehavior: Clip.antiAlias,
+      decoration: BoxDecoration(
+        borderRadius: BorderRadius.circular(24),
+        gradient: const LinearGradient(
+          begin: Alignment.topLeft,
+          end: Alignment.bottomRight,
+          colors: [Color(0xFF3A5AA8), Color(0xFF6A47A8), Color(0xFFA24C86)],
+        ),
+        border: Border.all(color: const Color(0x99FFEBB5), width: 1.5),
+        boxShadow: const [BoxShadow(color: Color(0x55100830), blurRadius: 12)],
+      ),
+      child: CustomPaint(
+        painter: const _NightSky(),
+        child: Padding(
+          padding: const EdgeInsets.fromLTRB(14, 8, 14, 8),
+          child: Row(
+            children: [
+              if (!narrow) ...[
+                const IslandPic('menu_pass', height: 62),
+                const SizedBox(width: 12),
+              ],
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Wrap(
+                      spacing: 8,
+                      runSpacing: 4,
+                      crossAxisAlignment: WrapCrossAlignment.center,
+                      children: [
+                        Txt(
+                          tr('Step {0}', [reached]),
+                          key: const Key('pass-step'),
+                          style: baloo(23, weight: 800, height: 1.1),
+                        ),
+                        Container(
+                          padding: const EdgeInsets.symmetric(horizontal: 9),
+                          decoration: BoxDecoration(
+                            color: const Color(0x73170E3D),
+                            borderRadius: BorderRadius.circular(12),
+                          ),
+                          child: Txt(
+                            tr('Ends in {0}', [formatLongDuration(left)]),
+                            key: const Key('pass-left'),
+                            style: baloo(14, weight: 700),
+                          ),
+                        ),
+                      ],
+                    ),
+                    const SizedBox(height: 8),
+                    SoftBar(
+                      value: all ? 1 : into / NightPass.stepPoints,
+                      height: 14,
+                    ),
+                    const SizedBox(height: 4),
+                    Txt(
+                      all
+                          ? 'Every step reached!'
+                          : tr('{0} / {1} to step {2}', [
+                              into,
+                              NightPass.stepPoints,
+                              reached + 1,
+                            ]),
+                      style: baloo(15, weight: 700),
+                    ),
+                  ],
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// Stars and a hill line behind the hero.
+class _NightSky extends CustomPainter {
+  const _NightSky();
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final star = Paint();
+    for (var i = 0; i < 22; i++) {
+      final x = ((i * 0.381966) % 1) * size.width;
+      final y = ((i * 0.27 + 0.08) % 0.8) * size.height;
+      star.color = Color.fromRGBO(255, 243, 214, 0.25 + (i % 4) * 0.13);
+      canvas.drawCircle(Offset(x, y), 0.8 + (i % 3) * 0.5, star);
+    }
+    final w = size.width, h = size.height;
+    canvas.drawPath(
+      Path()
+        ..moveTo(0, h)
+        ..lineTo(0, h * 0.84)
+        ..quadraticBezierTo(w * 0.25, h * 0.66, w * 0.5, h * 0.84)
+        ..quadraticBezierTo(w * 0.78, h * 1.0, w, h * 0.74)
+        ..lineTo(w, h)
+        ..close(),
+      Paint()..color = const Color(0x33170E3D),
+    );
+  }
+
+  @override
+  bool shouldRepaint(_NightSky old) => false;
 }
 
 /// Paid ahead: when it begins.
@@ -348,8 +440,8 @@ class _Offers extends ConsumerWidget {
   }
 }
 
-const _night = Color(0xFF8F7BFF);
-const _midnight = Color(0xFFFF9FD0);
+const _night = Palette.sky;
+const _midnight = Palette.rose;
 
 class _PassCard extends ConsumerWidget {
   const _PassCard({
@@ -380,6 +472,13 @@ class _PassCard extends ConsumerWidget {
           max: 1.25,
           child: Row(
             children: [
+              if (MediaQuery.textScalerOf(context).scale(14) < 17) ...[
+                IslandPic(
+                  id == NightPass.productId ? 'menu_pass' : 'menu_stars_2',
+                  height: 42,
+                ),
+                const SizedBox(width: 10),
+              ],
               Expanded(
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
@@ -501,7 +600,7 @@ class _TrackState extends State<_Track> {
   Widget build(BuildContext context) => MediaQuery.withClampedTextScaling(
     maxScaleFactor: 1.3,
     child: SizedBox(
-      height: 250,
+      height: 222,
       child: ListView.builder(
         key: const Key('pass-track'),
         controller: _scroll,
@@ -511,14 +610,28 @@ class _TrackState extends State<_Track> {
         itemBuilder: (_, i) => Column(
           children: [
             _Post(step: i + 1, pass: widget.pass),
-            for (final midnight in [false, true])
+            for (final midnight in [false, true]) ...[
               Expanded(
-                child: _Gift(
-                  step: i + 1,
-                  pass: widget.pass,
-                  midnight: midnight,
+                child: DecoratedBox(
+                  // One long ribbon a row, in the colour of its pass.
+                  decoration: BoxDecoration(
+                    color: (midnight ? _midnight : _night).withValues(
+                      alpha: 0.20,
+                    ),
+                    borderRadius: BorderRadius.horizontal(
+                      left: Radius.circular(i == 0 ? 20 : 0),
+                      right: Radius.circular(i == NightPass.steps - 1 ? 20 : 0),
+                    ),
+                  ),
+                  child: _Gift(
+                    step: i + 1,
+                    pass: widget.pass,
+                    midnight: midnight,
+                  ),
                 ),
               ),
+              if (!midnight) const SizedBox(height: 6),
+            ],
           ],
         ),
       ),
@@ -614,7 +727,7 @@ class _Gift extends ConsumerWidget {
                     .claimPass(step: step, midnight: midnight);
               },
         child: Padding(
-          padding: const EdgeInsets.fromLTRB(4, 6, 4, 2),
+          padding: const EdgeInsets.fromLTRB(4, 5, 4, 7),
           child: Opacity(
             opacity: taken ? 0.55 : 1,
             child: TileCard(

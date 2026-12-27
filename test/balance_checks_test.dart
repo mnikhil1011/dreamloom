@@ -91,7 +91,10 @@ void main() {
       final perSecond = Economy.automatedIncome(s, boosted: false);
       // The whole night counts (1.8)...
       expect(report.creditedSeconds, 8 * 3600);
-      expect(report.earned, closeTo(perSecond * 8 * 3600, 1e-4));
+      expect(
+        report.earned,
+        closeTo(perSecond * 8 * 3600 * Balance.offlineShare, 1e-4),
+      );
       // ...and it buys several levels of the loom that earned it.
       final levels = Economy.maxAffordable(
         Balance.looms[0],

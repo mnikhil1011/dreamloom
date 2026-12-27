@@ -2,6 +2,7 @@ import 'dart:math' as math;
 
 import '../../config/tuning.dart';
 import '../../config/balance.dart';
+import '../../config/social.dart';
 import '../../config/moon_tree.dart';
 import '../../core/number_format.dart';
 import '../model/game_state.dart';
@@ -269,12 +270,20 @@ abstract final class Economy {
 
   static bool canDawn(GameState s) => dawnGain(s) >= Balance.dawnMinGain;
 
-  /// Offline cap in seconds for the player's cap level.
-  static double offlineCapSeconds(GameState s) =>
-      (Balance.offlineBaseCapHours +
-          Balance.offlineCapStepHours * s.offlineCapLevel +
-          Perks.value(s, PerkEffect.offlineCapHours)) *
-      3600;
+  /// How long helpers earn while the player is away, for everyone.
+  static double offlineCapSeconds(GameState s) => Balance.offlineHours * 3600;
+
+  /// The share of the playing income that comes in while away: always
+  /// clearly less than playing.
+  static double offlineShare(GameState s) {
+    final help =
+        Perks.value(s, PerkEffect.offlineMult) *
+        VenueRules.away(s) *
+        (1 + Balance.offlineLevelBonus * s.offlineCapLevel) *
+        (1 + Social.clanAway(s.social.clanLevel));
+    const room = Balance.offlineShareMax - Balance.offlineShare;
+    return Balance.offlineShareMax - room / math.max(1.0, help);
+  }
 
   /// Display string helper so widgets don't format directly.
   static String format(double v, GameState s) => formatNumber(

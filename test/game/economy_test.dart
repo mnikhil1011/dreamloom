@@ -1,9 +1,12 @@
 import 'dart:math' as math;
 
 import 'package:dreamloom/config/balance.dart';
+import 'package:dreamloom/config/moon_tree.dart';
 import 'package:dreamloom/config/stations.dart';
+import 'package:dreamloom/config/venues.dart';
 import 'package:dreamloom/game/engine/economy.dart';
 import 'package:dreamloom/game/model/game_state.dart';
+import 'package:dreamloom/game/model/venues_state.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import '../helpers/fixtures.dart';
@@ -257,12 +260,23 @@ void main() {
     });
   });
 
-  test('a full day away counts for everyone; old upgrades still add', () {
-    expect(Economy.offlineCapSeconds(freshGame()), 24 * 3600);
-    expect(
-      Economy.offlineCapSeconds(freshGame().copyWith(offlineCapLevel: 4)),
-      32 * 3600,
+  test('8 hours away for everyone, always clearly less than playing', () {
+    final s = freshGame();
+    expect(Economy.offlineCapSeconds(s), 8 * 3600);
+    expect(Economy.offlineShare(s), closeTo(Balance.offlineShare, 1e-9));
+    // Everything that helps, as high as it goes and beyond.
+    final all = s.copyWith(
+      offlineCapLevel: 4,
+      dawnCount: 5000,
+      skills: {for (final n in MoonTree.nodes) n.id},
+      venues: s.venues.withVenue(
+        Venues.clock.id,
+        const VenueState(level: 1000),
+      ),
     );
+    expect(Economy.offlineCapSeconds(all), 8 * 3600);
+    expect(Economy.offlineShare(all), greaterThan(Economy.offlineShare(s)));
+    expect(Economy.offlineShare(all), lessThan(Balance.offlineShareMax));
   });
 
   test('format respects the scientific setting', () {

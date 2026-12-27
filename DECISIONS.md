@@ -926,7 +926,7 @@ Nikhil's wish: a zero-brain game, always something to do, with missions, places 
 - **Missions point at what holds the town up.** Played through the screen, "Grow the third loom" left 10,000 light on the porch, because the Post and the well were too slow. "Make the Post faster" and "Make the well even bigger" took their place, and the town earns about eight times more after ten minutes.
 - **A story reward pays part of the next mission** (40% of its price in the first four chapters, 10% after), so its bar never starts empty.
 - **The first fifteen minutes are measured through the screen** (`test/ui/first_minutes_test.dart`): at least 25 missions, never more than two and a half minutes between two of them.
-- **A full day away counts, for everyone** (it was 2 hours and four upgrades to 10). "Deeper sleep" is no longer sold; levels bought before still add 2 hours each.
+- **The night jar holds 8 hours, at a lower rate than playing** (Nikhil, 25 December; it was a full day in full for a while). Away earns 35% of playing, rising towards 70% with everything that helps (helper cards, clock tower, clan), never more. Welcome back shows the jar with a bar and says "Full!" at 8 hours. Festival looms earn 60% while away and the last two goals are lower, so three short visits a day still finish one without paying.
 - **Longer waits near the first Dawn.** Something new at least every 12 minutes there (was 10), and up to four quiet days in a row after day 100 (was 3), since a full day away brings things sooner.
 - **Later nights** of non-stop play take 4 to 15 minutes; the check wants none under 3½ and an average over 7 (it was: none under 5).
 - **The phone check closes another app's "has stopped" box** (Messenger on Android 7) that lay over the game. The game's own crash still fails it.
@@ -947,3 +947,5 @@ Nikhil's wish: a zero-brain game, always something to do, with missions, places 
 - **Cards come into the daily chest on day 3**, when cards come into the game. Before that it gives stars only.
 - **Nothing stays over the town after a rare dream**: the pop-up says it is new in the collection, and goes.
 - **Weekly goals fit one Dawn-a-few-days players:** 2 Dawns (was 3) and 10 hires (was 15).
+- **Nothing speaks of the slowest step any more.** The lesson, the orange tag and the "Fix it" banners are gone. The best-buy arrow and the missions still use it behind the scenes; the arrow is the only thing to follow.
+- **Lilac dusk.** Menus were navy on navy. Now warm violet panels with a gold rim, cream words, honey only for what can be tapped, and every card in the colour of what it holds (`cardColors` keeps cream words readable on all of them). The Night Pass opens with a night-sky banner and has a blue row and a rose row, each matching its price card.

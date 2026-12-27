@@ -493,7 +493,7 @@ class DiveScreenState extends ConsumerState<DiveScreen>
                   Container(
                     padding: const EdgeInsets.fromLTRB(12, 6, 12, 8),
                     decoration: BoxDecoration(
-                      color: const Color(0xB317143E),
+                      color: const Color(0xB32B2060),
                       borderRadius: BorderRadius.circular(16),
                     ),
                     child: Column(
@@ -588,7 +588,7 @@ class DiveScreenState extends ConsumerState<DiveScreen>
                           vertical: 5,
                         ),
                         decoration: BoxDecoration(
-                          color: const Color(0xD917143E),
+                          color: const Color(0xD92B2060),
                           borderRadius: BorderRadius.circular(14),
                         ),
                         child: Txt(

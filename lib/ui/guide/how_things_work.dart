@@ -72,7 +72,7 @@ final List<HowTo> howThingsWork = [
     'flow',
     'Well, looms and Post',
     'Moonlight from the Well becomes dreams at the looms, and the Post '
-        'delivers them for dreamlight. The slowest step sets your speed.',
+        'delivers them for dreamlight. Follow the big arrow: it is always the best upgrade.',
     Icons.sync_alt_rounded,
     draw: [
       DrawStep('Moon Well', Icons.water_drop_rounded, _blue),
@@ -111,11 +111,12 @@ final List<HowTo> howThingsWork = [
   HowTo(
     'offline',
     'While you are away',
-    'Helpers keep working while you are away, until their storage is full.',
+    'Playing always earns the most. While you are away, helpers go on more '
+        'slowly and fill the night jar. It is full after 8 hours.',
     Icons.bedtime_rounded,
     draw: const [
       DrawStep('You leave', Icons.logout_rounded, _violet),
-      DrawStep('Storage fills', Icons.hourglass_bottom_rounded, _blue),
+      DrawStep('The jar fills', Icons.hourglass_bottom_rounded, _blue),
       DrawStep('Collect', Icons.redeem_rounded, _gold),
     ],
     known: _open('loom_helper'),

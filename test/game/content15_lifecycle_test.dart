@@ -57,7 +57,7 @@ void main() {
       final e = GameEvents.edition(1);
       final s = visit(quietGame(now: at(e.startMs)), e, e.startMs, 300);
       final p = s.event!;
-      final rate = EventRules.automatedRate(e, p);
+      final rate = EventRules.automatedRate(e, p) * Balance.eventOfflineShare;
       expect(rate, greaterThan(0));
       double after(int ms) =>
           EventRules.tick(s, 1, at(ms)).event!.earned - p.earned;

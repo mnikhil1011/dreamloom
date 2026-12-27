@@ -345,7 +345,7 @@ class _OndoTag extends ConsumerWidget {
           Container(
             padding: const EdgeInsets.symmetric(horizontal: 6),
             decoration: BoxDecoration(
-              color: back ? Palette.moonGold : const Color(0xCC17143E),
+              color: back ? Palette.moonGold : const Color(0xCC2B2060),
               borderRadius: BorderRadius.circular(9),
             ),
             child: Txt(
@@ -543,7 +543,7 @@ class _BedTag extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 6),
       decoration: BoxDecoration(
-        color: ripe ? Palette.moonGold : const Color(0xD917143E),
+        color: ripe ? Palette.moonGold : const Color(0xD92B2060),
         borderRadius: BorderRadius.circular(9),
       ),
       child: FittedBox(
@@ -675,7 +675,7 @@ class _Floating extends StatelessWidget {
       child: Text(
         float.text,
         style: baloo(17, weight: 800, color: Palette.moonGold).copyWith(
-          shadows: const [Shadow(color: Color(0xCC17143E), blurRadius: 6)],
+          shadows: const [Shadow(color: Color(0xCC2B2060), blurRadius: 6)],
         ),
       ),
     ),

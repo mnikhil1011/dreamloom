@@ -332,7 +332,7 @@ class _Plate extends StatelessWidget {
   Widget build(BuildContext context) => Container(
     padding: const EdgeInsets.fromLTRB(10, 6, 4, 6),
     decoration: BoxDecoration(
-      color: const Color(0xE617143E),
+      color: const Color(0xE62B2060),
       borderRadius: BorderRadius.circular(22),
       border: Border.all(color: Palette.windowGlow.withValues(alpha: 0.35)),
     ),

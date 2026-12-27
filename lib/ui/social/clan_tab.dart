@@ -762,10 +762,9 @@ class _Header extends ConsumerWidget {
                 Text(clan.about, style: baloo(14, color: Palette.textDim)),
               const SizedBox(height: 4),
               Txt(
-                tr('Level {0}: +{1}% while you are away', [
-                  clan.level,
-                  (Social.clanAway(clan.level) * 100).round(),
-                ]),
+                clan.level > 0
+                    ? tr('Level {0}: more while you are away', [clan.level])
+                    : tr('Level {0}', [clan.level]),
                 key: const Key('clan-level'),
                 style: baloo(14, weight: 700, color: Palette.moonGold),
               ),

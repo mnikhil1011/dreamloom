@@ -16,7 +16,7 @@ void main() {
     testWidgets('the helpers hop in, ${w.round()} at $text', (tester) async {
       await tester.runAsync(loadFonts);
       final app = AppHarness(save: playedFor(const Duration(hours: 3)));
-      app.clock.advance(const Duration(hours: 9));
+      app.clock.advance(const Duration(hours: 7));
       await app.pump(tester, width: w, height: h, textScale: text);
       app.c.dismissChest();
       await app.settle(tester, frames: 30);
@@ -26,7 +26,7 @@ void main() {
       // The full number is there at the end of the count.
       await tester.pump(const Duration(seconds: 2));
       expect(tester.takeException(), isNull);
-      // A day's shift was not used up: nothing about a limit.
+      // The night jar isn't full yet.
       expect(find.byKey(const Key('welcome-cap')), findsNothing);
       await capture(tester, const Key('screen'), 'morning_${w.round()}');
     });

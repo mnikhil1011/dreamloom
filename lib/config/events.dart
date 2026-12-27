@@ -256,8 +256,8 @@ abstract final class GameEvents {
       ),
       // Three more (1.5), so the last day still has something to reach.
       EventGoal(1.5e10, Reward(stars: 20)),
-      EventGoal(8e10, Reward(shards: 20, cards: 1, cardRarity: Rarity.epic)),
-      EventGoal(2.5e11, Reward(stars: 30, shards: 30)),
+      EventGoal(5e10, Reward(shards: 20, cards: 1, cardRarity: Rarity.epic)),
+      EventGoal(1e11, Reward(stars: 30, shards: 30)),
     ],
   );
 
@@ -337,8 +337,8 @@ abstract final class GameEvents {
       ),
       // Three more (1.5), so the last day still has something to reach.
       EventGoal(1.5e10, Reward(stars: 20)),
-      EventGoal(8e10, Reward(shards: 20, cards: 1, cardRarity: Rarity.epic)),
-      EventGoal(2.5e11, Reward(stars: 30, shards: 30)),
+      EventGoal(5e10, Reward(shards: 20, cards: 1, cardRarity: Rarity.epic)),
+      EventGoal(1e11, Reward(stars: 30, shards: 30)),
     ],
   );
 
@@ -418,8 +418,8 @@ abstract final class GameEvents {
       ),
       // Three more (1.5), so the last day still has something to reach.
       EventGoal(1.5e10, Reward(stars: 20)),
-      EventGoal(8e10, Reward(shards: 20, cards: 1, cardRarity: Rarity.epic)),
-      EventGoal(2.5e11, Reward(stars: 30, shards: 30)),
+      EventGoal(5e10, Reward(shards: 20, cards: 1, cardRarity: Rarity.epic)),
+      EventGoal(1e11, Reward(stars: 30, shards: 30)),
     ],
   );
 
@@ -492,7 +492,7 @@ abstract final class GameEvents {
       // Three more (1.5), so the last day still has something to reach.
       EventGoal(1e10, Reward(stars: 20)),
       EventGoal(5e10, Reward(shards: 20, cards: 1, cardRarity: Rarity.epic)),
-      EventGoal(1.5e11, Reward(stars: 30, shards: 30)),
+      EventGoal(1e11, Reward(stars: 30, shards: 30)),
     ],
   );
 

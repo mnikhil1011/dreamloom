@@ -86,15 +86,27 @@ class TileCard extends StatelessWidget {
         begin: Alignment.topCenter,
         end: Alignment.bottomCenter,
         colors: [
-          Color.lerp(Palette.cardHigh, accent, lit ? 0.26 : 0.10)!,
-          Palette.cardHigh.withValues(alpha: 0.75),
+          Color.lerp(cardColors(accent).$1, accent, lit ? 0.10 : 0)!,
+          cardColors(accent).$2,
         ],
       ),
-      borderRadius: BorderRadius.circular(18),
+      borderRadius: BorderRadius.circular(20),
       border: Border.all(
-        color: accent.withValues(alpha: lit ? 0.9 : 0.25),
-        width: lit ? 1.6 : 1,
+        color: lit
+            ? accent.withValues(alpha: 0.95)
+            : Color.lerp(accent, Colors.white, 0.45)!.withValues(alpha: 0.30),
+        width: lit ? 2 : 1.2,
       ),
+      // Lies on the page like a real card.
+      boxShadow: [
+        const BoxShadow(
+          color: Color(0x401A1040),
+          blurRadius: 6,
+          offset: Offset(0, 3),
+        ),
+        if (lit)
+          BoxShadow(color: accent.withValues(alpha: 0.28), blurRadius: 12),
+      ],
     ),
     child: Padding(padding: padding, child: child),
   );
@@ -370,7 +382,7 @@ class PicTile extends StatelessWidget {
                 child: Container(
                   padding: const EdgeInsets.symmetric(horizontal: 8),
                   decoration: BoxDecoration(
-                    color: const Color(0xD9151238),
+                    color: const Color(0xD92F2468),
                     borderRadius: BorderRadius.circular(10),
                     border: Border.all(color: accent.withValues(alpha: 0.6)),
                   ),
@@ -402,9 +414,20 @@ class TileHeading extends StatelessWidget {
     child: Row(
       children: [
         Expanded(
-          child: Txt(
-            title,
-            style: baloo(18, weight: 800, color: Palette.moonGold),
+          child: Row(
+            children: [
+              // A bead of honey before the words.
+              Container(
+                width: 6,
+                height: 18,
+                margin: const EdgeInsets.only(right: 8),
+                decoration: BoxDecoration(
+                  color: Palette.moonGold,
+                  borderRadius: BorderRadius.circular(3),
+                ),
+              ),
+              Flexible(child: Txt(title, style: baloo(19, weight: 800))),
+            ],
           ),
         ),
         ?trailing,

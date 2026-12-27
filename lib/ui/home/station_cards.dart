@@ -114,29 +114,14 @@ String _flowName(GameState g, StationId id) => switch (id) {
   _ => tr('The {0}', [stationName(g, StationRef(id))]),
 };
 
-/// The tip on the slowest step's own card.
-String slowingYouText(String name, {bool plural = false}) => plural
-    ? tr('{0} are slowing you: upgrade them!', [name])
-    : tr('{0} is slowing you: upgrade it!', [name]);
-
-/// The tip on the other cards.
-String slowestStepText(String name, {bool plural = false}) =>
-    tr('{0} {1} the slowest step.', [name, plural ? 'are' : 'is']);
-
-/// The card for [selected]: level, rate, the bottleneck, its keeper and
-/// skill, and upgrades. [onGo] moves the panel to another station (the
-/// bottleneck's "Fix it").
+/// The card for [selected]: level, rate, its keeper and skill, and
+/// upgrades. Nothing here explains which building holds the town back: the
+/// best-buy arrow points at it (1.8).
 class StationCard extends ConsumerWidget {
-  const StationCard({
-    super.key,
-    required this.selected,
-    this.onClose,
-    this.onGo,
-  });
+  const StationCard({super.key, required this.selected, this.onClose});
 
   final StationRef selected;
   final VoidCallback? onClose;
-  final ValueChanged<StationRef>? onGo;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -267,43 +252,6 @@ class StationCard extends ConsumerWidget {
 
   // ---------------------------------------------------------- the flow
 
-  Widget _bottleneck(GameState g, StationRates rates, StationId here) {
-    if (!Pipeline.postOpen(g)) return const SizedBox.shrink();
-    final slow = rates.bottleneck;
-    if (slow == here) {
-      return _Banner(
-        key: const Key('card-bottleneck'),
-        color: const Color(0xFFFFB454),
-        icon: Icons.warning_amber_rounded,
-        text: slowingYouText(
-          _flowName(g, here),
-          plural: here == StationId.looms,
-        ),
-      );
-    }
-    final target = slow == StationId.looms
-        ? StationRef.loom(_slowestLoom(g))
-        : StationRef(slow);
-    return _Banner(
-      key: const Key('card-bottleneck-elsewhere'),
-      color: Palette.textDim,
-      icon: Icons.speed_rounded,
-      text: slowestStepText(
-        _flowName(g, slow),
-        plural: slow == StationId.looms,
-      ),
-      action: onGo == null ? null : ('Fix it', () => onGo!(target)),
-    );
-  }
-
-  static int _slowestLoom(GameState g) {
-    var best = 0;
-    for (var i = 0; i < g.looms.length; i++) {
-      if (g.looms[i].owned && g.looms[i].level < g.looms[best].level) best = i;
-    }
-    return best;
-  }
-
   List<Widget> _well(
     BuildContext context,
     GameState g,
@@ -330,7 +278,6 @@ class StationCard extends ConsumerWidget {
       ),
       SoftBar(value: cap <= 0 ? 0 : (w.stock / cap).clamp(0.0, 1.0)),
       const SizedBox(height: 6),
-      _bottleneck(g, rates, StationId.well),
       _StationUpgrade(id: StationId.well, effect: _effect(g, StationId.well)),
       if (!w.keeper)
         _ActButton(
@@ -421,7 +368,6 @@ class StationCard extends ConsumerWidget {
       ),
       if (l.running && !l.hasHelper) SoftBar(value: l.progress.clamp(0, 1)),
       const SizedBox(height: 6),
-      _bottleneck(g, rates, StationId.looms),
       _BuyRow(
         effect: _loomEffect(g, i),
         options: [
@@ -562,7 +508,6 @@ class StationCard extends ConsumerWidget {
         resource: Resource.dreamlight,
       ),
       const SizedBox(height: 6),
-      _bottleneck(g, rates, StationId.post),
       _StationUpgrade(id: StationId.post, effect: _effect(g, StationId.post)),
       if (!p.keeper)
         _ActButton(
@@ -1273,47 +1218,6 @@ class _Stat extends StatelessWidget {
           ],
         ),
         Txt(sub, style: baloo(14, color: Palette.textDim)),
-      ],
-    ),
-  );
-}
-
-class _Banner extends StatelessWidget {
-  const _Banner({
-    super.key,
-    required this.color,
-    required this.icon,
-    required this.text,
-    this.action,
-  });
-
-  final Color color;
-  final IconData icon;
-  final String text;
-  final (String, VoidCallback)? action;
-
-  @override
-  Widget build(BuildContext context) => Container(
-    margin: const EdgeInsets.only(bottom: 6),
-    padding: const EdgeInsets.fromLTRB(10, 6, 6, 6),
-    decoration: BoxDecoration(
-      color: color.withValues(alpha: 0.16),
-      borderRadius: BorderRadius.circular(12),
-      border: Border.all(color: color.withValues(alpha: 0.6)),
-    ),
-    child: Row(
-      children: [
-        Icon(icon, color: color, size: 20),
-        const SizedBox(width: 8),
-        Expanded(
-          child: Txt(text, style: baloo(14, weight: 700, color: color)),
-        ),
-        if (action != null)
-          TextButton(
-            key: const Key('card-go'),
-            onPressed: action!.$2,
-            child: Txt(action!.$1, style: baloo(14, weight: 800)),
-          ),
       ],
     ),
   );

@@ -71,7 +71,7 @@ class ChapterPage extends StatelessWidget {
                   gradient: const LinearGradient(
                     begin: Alignment.topCenter,
                     end: Alignment.bottomCenter,
-                    colors: [Color(0xFF1B1842), Color(0xFF5B4BA6)],
+                    colors: [Color(0xFF3B2D80), Color(0xFF9A7BD8)],
                   ),
                   borderRadius: BorderRadius.circular(16),
                 ),

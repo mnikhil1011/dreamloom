@@ -1415,8 +1415,7 @@ class TownScene {
       } else if (!g.well.running && g.well.queued == 0) {
         fx
           ..ready = ReadyKind.blocked
-          ..need = 'Needs moonlight'
-          ..needFrom = TownMap.well;
+          ..need = 'Needs moonlight';
       }
     }
     return fx;
@@ -1447,11 +1446,9 @@ class TownScene {
       if (g.porch > 0) {
         fx.ready = ReadyKind.ready;
       } else if (!g.looms.any((l) => l.running || l.hasHelper)) {
-        final first = g.looms.indexWhere((l) => l.owned);
         fx
           ..ready = ReadyKind.blocked
-          ..need = 'Needs dreams'
-          ..needFrom = TownMap.loomPlots[math.max(0, first)];
+          ..need = 'Needs dreams';
       }
     }
     return fx;
@@ -2113,7 +2110,6 @@ class TownScene {
       ..rate = next.rate
       ..gain = next.gain
       ..need = next.need
-      ..needFrom = next.needFrom
       ..keeper = next.keeper
       ..skillReady = next.skillReady
       ..badge = next.badge

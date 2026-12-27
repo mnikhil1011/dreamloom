@@ -160,7 +160,7 @@ class TierMedal extends StatelessWidget {
       decoration: BoxDecoration(
         shape: BoxShape.circle,
         gradient: RadialGradient(
-          colors: [color.withValues(alpha: 0.5), const Color(0xFF17143E)],
+          colors: [color.withValues(alpha: 0.5), const Color(0xFF2B2060)],
         ),
         border: Border.all(color: color, width: size * 0.06),
       ),

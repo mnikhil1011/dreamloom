@@ -188,7 +188,6 @@ class StationFx {
   /// What a blocked station needs ("Needs moonlight") and where that
   /// comes from (the arrow).
   String? need;
-  WorldPoint? needFrom;
 
   /// A keeper runs it (no bubble; a ready skill glows instead).
   bool keeper = false;

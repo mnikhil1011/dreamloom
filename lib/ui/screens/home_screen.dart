@@ -347,9 +347,9 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                             end: Alignment.bottomCenter,
                             stops: [0, 0.4, 1],
                             colors: [
-                              Color(0x00151238),
-                              Color(0xF2151238),
-                              Color(0xFF151238),
+                              Color(0x002F2468),
+                              Color(0xF22F2468),
+                              Color(0xFF2F2468),
                             ],
                           ),
                         ),

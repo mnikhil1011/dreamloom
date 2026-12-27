@@ -1,3 +1,4 @@
+import 'package:dreamloom/config/balance.dart';
 import 'package:dreamloom/config/events.dart';
 import 'package:dreamloom/config/towns.dart';
 import 'package:dreamloom/core/clock.dart';
@@ -105,7 +106,7 @@ void main() {
       final after = EventRules.tick(before, 0.1, at(e.endMs + 5 * 3600 * 1000));
       expect(
         after.event!.earned - before.event!.earned,
-        closeTo(rate * 3600, 1e-6),
+        closeTo(rate * 3600 * Balance.eventOfflineShare, 1e-6),
       );
     });
 

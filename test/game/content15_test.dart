@@ -163,9 +163,9 @@ void main() {
       );
       final c = a.copyWith(dawnCount: 50);
       expect(
-        Perks.value(c, PerkEffect.offlineCapHours) -
-            Perks.value(a, PerkEffect.offlineCapHours),
-        1,
+        Perks.value(c, PerkEffect.offlineMult) /
+            Perks.value(a, PerkEffect.offlineMult),
+        closeTo(1.05, 1e-9),
       );
     });
 

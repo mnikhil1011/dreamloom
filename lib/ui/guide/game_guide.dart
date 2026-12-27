@@ -46,7 +46,7 @@ class GuideButton extends ConsumerWidget {
         spread: 8,
         child: const DecoratedBox(
           decoration: BoxDecoration(
-            color: Color(0xD917143E),
+            color: Color(0xD92B2060),
             shape: BoxShape.circle,
           ),
           child: Icon(Icons.info_rounded, size: 26, color: Palette.text),

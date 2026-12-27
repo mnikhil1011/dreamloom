@@ -329,7 +329,7 @@ class _Tip extends StatelessWidget {
     margin: const EdgeInsets.symmetric(horizontal: 24),
     padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
     decoration: BoxDecoration(
-      color: const Color(0xCC221E52),
+      color: const Color(0xCC3B2D80),
       borderRadius: BorderRadius.circular(16),
       border: Border.all(color: const Color(0x55F6C75A)),
     ),

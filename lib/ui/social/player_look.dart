@@ -159,7 +159,7 @@ class StickerPicture extends StatelessWidget {
       height: size,
       decoration: BoxDecoration(
         shape: BoxShape.circle,
-        color: const Color(0xFF17143E),
+        color: const Color(0xFF2B2060),
         border: Border.all(color: color, width: size * 0.06),
       ),
       child: Icon(icon, size: size * 0.6, color: color),

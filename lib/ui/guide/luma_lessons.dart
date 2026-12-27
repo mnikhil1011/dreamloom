@@ -105,19 +105,6 @@ const lessons = <String, Lesson>{
     ],
     doIt: 'Send a delivery!',
   ),
-  'bottleneck': Lesson(
-    id: 'bottleneck',
-    title: 'The slowest step',
-    target: 'none',
-    lines: [
-      LumaLine(
-        'Well, loom, post: the town earns only as fast as its slowest step.',
-      ),
-      LumaLine(
-        'See a pile-up? Upgrade the step after it. Like unclogging a very cosy drain.',
-      ),
-    ],
-  ),
   'upgrades': Lesson(
     id: 'upgrades',
     title: 'Upgrades',
@@ -710,7 +697,6 @@ const lessonOrder = [
   'well',
   'loom',
   'post',
-  'bottleneck',
   'upgrades',
   'keepers',
   'keeper_skills',

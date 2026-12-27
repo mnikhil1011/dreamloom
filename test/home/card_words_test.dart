@@ -1,5 +1,6 @@
+import 'dart:io';
+
 import 'package:dreamloom/ui/guide/luma_lessons.dart';
-import 'package:dreamloom/ui/home/station_cards.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 /// QA (1.4 new-player playtest): two lines a new player reads in the
@@ -13,22 +14,10 @@ void main() {
     expect(said, contains('arrow badge'));
   });
 
-  test('the slowest-step tips read right for the looms', () {
-    expect(
-      slowingYouText('The looms', plural: true),
-      'The looms are slowing you: upgrade them!',
-    );
-    expect(
-      slowingYouText('The Moon Well'),
-      'The Moon Well is slowing you: upgrade it!',
-    );
-    expect(
-      slowestStepText('The looms', plural: true),
-      'The looms are the slowest step.',
-    );
-    expect(
-      slowestStepText('The Dream Post'),
-      'The Dream Post is the slowest step.',
-    );
+  test('no player has to know what the slowest step is (1.8)', () {
+    final words = File('assets/i18n/en.json').readAsStringSync().toLowerCase();
+    for (final w in ['slowest', 'slowing', 'bottleneck', 'fix it']) {
+      expect(words, isNot(contains(w)), reason: w);
+    }
   });
 }

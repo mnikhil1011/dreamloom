@@ -85,7 +85,7 @@ class RoutePlanner extends ConsumerWidget {
       key: const Key('planner'),
       padding: const EdgeInsets.fromLTRB(12, 6, 8, 10),
       decoration: BoxDecoration(
-        color: const Color(0xF2221E52),
+        color: const Color(0xF23B2D80),
         borderRadius: BorderRadius.circular(20),
         border: Border.all(color: duneGold.withValues(alpha: 0.6)),
       ),

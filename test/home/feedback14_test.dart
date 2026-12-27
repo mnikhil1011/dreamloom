@@ -234,7 +234,6 @@ void main() {
       final loom = scene.byId('loom_0')!.fx!;
       expect(loom.ready, ReadyKind.blocked);
       expect(loom.need, 'Needs moonlight');
-      expect(loom.needFrom, TownMap.well);
       // The well is free: its bubble is up.
       final well = scene.byId('well')!.fx!;
       expect(well.ready, ReadyKind.ready);

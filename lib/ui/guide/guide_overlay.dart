@@ -475,7 +475,7 @@ class GuideOverlayState extends State<GuideOverlay>
                     width: 26,
                     height: 26,
                     decoration: BoxDecoration(
-                      color: const Color(0xEE1B1842),
+                      color: const Color(0xEE2F2468),
                       shape: BoxShape.circle,
                       border: Border.all(
                         color: Palette.moonGold.withValues(alpha: 0.6),
@@ -561,7 +561,7 @@ class GuideOverlayState extends State<GuideOverlay>
         constraints: const BoxConstraints(minWidth: 152, minHeight: 52),
         padding: const EdgeInsets.symmetric(horizontal: 4),
         decoration: BoxDecoration(
-          color: const Color(0xFF1B1842),
+          color: const Color(0xFF2F2468),
           borderRadius: BorderRadius.circular(26),
           border: Border.all(color: const Color(0x55F4F1FF)),
         ),

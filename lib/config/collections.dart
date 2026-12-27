@@ -106,8 +106,8 @@ abstract final class Collections {
         RareDream('sea_octopus', 'Octopus orchestra'),
         RareDream('sea_marbles', 'A tide of marbles'),
       ],
-      bonus: Perk(PerkEffect.offlineCapHours, 2),
-      bonusText: 'Offline earnings cap +2 hours',
+      bonus: Perk(PerkEffect.offlineMult, 1.1),
+      bonusText: 'Helpers earn more while you are away',
     ),
     DreamSet(
       id: 'small',

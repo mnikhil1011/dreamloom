@@ -123,10 +123,9 @@ void main() {
     expect(find.text('Well-keeper'), findsOneWidget);
     expect(find.text('Postmaster'), findsOneWidget);
     expect(find.text(g.townDef.looms[0].helperName), findsOneWidget);
-    expect(
-      find.textContaining(RegExp(r'worked .*, a full shift')),
-      findsOneWidget,
-    );
+    expect(key('welcome-jar'), findsOneWidget);
+    expect(find.text('Full!'), findsOneWidget);
+    expect(find.text('The night jar holds 8 hours.'), findsOneWidget);
   });
 
   testWidgets('stars coming in fly to the counter', (tester) async {

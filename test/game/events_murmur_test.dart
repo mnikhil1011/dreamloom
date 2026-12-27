@@ -206,10 +206,19 @@ void main() {
       expect(rate, greaterThan(0));
       final hour = _start.add(const Duration(hours: 1));
       final a = EventRules.tick(s, 0.1, hour);
-      expect(a.event!.earned, closeTo(rate * 3600, 1e-6));
+      expect(
+        a.event!.earned,
+        closeTo(rate * 3600 * Balance.eventOfflineShare, 1e-6),
+      );
       final day = _start.add(const Duration(hours: 30));
       final b = EventRules.tick(s, 0.1, day);
-      expect(b.event!.earned, closeTo(rate * _e.offlineCapHours * 3600, 1e-6));
+      expect(
+        b.event!.earned,
+        closeTo(
+          rate * _e.offlineCapHours * 3600 * Balance.eventOfflineShare,
+          1e-6,
+        ),
+      );
       // Clock moved back: just re-anchored.
       final back = EventRules.tick(a, 0.1, _start);
       expect(back.event!.earned, a.event!.earned);
@@ -230,7 +239,10 @@ void main() {
       );
       final rate = EventRules.automatedRate(_e, s.event!);
       final settled = EventRules.tick(late, 0.1, DateTime(2027, 3, 1));
-      expect(settled.event!.earned, closeTo(rate * 3600, 1e-6));
+      expect(
+        settled.event!.earned,
+        closeTo(rate * 3600 * Balance.eventOfflineShare, 1e-6),
+      );
       expect(settled.event!.lastMs, _e.endMs);
       expect(
         identical(EventRules.tick(settled, 0.1, DateTime(2027, 3, 2)), settled),

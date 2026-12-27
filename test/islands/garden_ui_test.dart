@@ -128,6 +128,9 @@ void main() {
     await pick(24);
     expect(words(), contains('make eyes'));
     await pick(24); // out again
+    // The words are at the top of the list.
+    await tester.drag(key('pick-24'), const Offset(0, 400));
+    await h.settle(tester);
     expect(words(), 'Pick two stars to cross');
   });
 

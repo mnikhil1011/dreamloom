@@ -79,7 +79,7 @@ class EventBanner extends ConsumerWidget {
             decoration: BoxDecoration(
               borderRadius: BorderRadius.circular(16),
               gradient: const LinearGradient(
-                colors: [Color(0xFF5A2E6E), Color(0xFF2B2560)],
+                colors: [Color(0xFF5A2E6E), Color(0xFF43338F)],
               ),
               border: Border.all(color: _tone(e), width: 1.5),
               boxShadow: [
@@ -273,8 +273,8 @@ class _EventScreenState extends ConsumerState<EventScreen> {
                       begin: Alignment.topCenter,
                       end: Alignment.bottomCenter,
                       colors: [
-                        const Color(0x33151238),
-                        const Color(0xFF151238).withValues(alpha: 0.88),
+                        const Color(0x332F2468),
+                        const Color(0xFF2F2468).withValues(alpha: 0.88),
                       ],
                     ),
                   ),

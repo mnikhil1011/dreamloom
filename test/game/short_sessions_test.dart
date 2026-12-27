@@ -37,21 +37,29 @@ GameState _away(GameState s, double seconds) {
   return Engine.applyOffline(s, Engine.computeOffline(s, back), back);
 }
 
+const _share = Balance.offlineShare;
+
 void main() {
   group('very short absences', () {
-    test('5 seconds away earns 5 seconds of helper income', () {
+    test('5 seconds away earns 5 seconds at the rate for being away', () {
       final s = _idle();
       final back = _away(s, 5);
-      expect(back.dreamlight - s.dreamlight, closeTo(_rate(s) * 5, 1e-6));
+      expect(
+        back.dreamlight - s.dreamlight,
+        closeTo(_rate(s) * 5 * _share, 1e-6),
+      );
       expect(back.lastSeenMs, ms(t0) + 5000);
     });
 
     test('one second, and even a millisecond, are credited', () {
       final s = _idle();
-      expect(_away(s, 1).dreamlight - s.dreamlight, closeTo(_rate(s), 1e-6));
+      expect(
+        _away(s, 1).dreamlight - s.dreamlight,
+        closeTo(_rate(s) * _share, 1e-6),
+      );
       expect(
         _away(s, 0.001).dreamlight - s.dreamlight,
-        closeTo(_rate(s) / 1000, 1e-9),
+        closeTo(_rate(s) * _share / 1000, 1e-9),
       );
     });
 
@@ -83,7 +91,7 @@ void main() {
       }
     });
 
-    test('short breaks match playing through, within one cycle per loom', () {
+    test('short breaks pay the away share of playing through', () {
       final s = _idle();
       var played = s;
       for (var k = 0; k < 600; k++) {
@@ -104,7 +112,7 @@ void main() {
       }
       expect(
         hops.dreamlight - s.dreamlight,
-        closeTo(played.dreamlight - s.dreamlight, cycleSlack),
+        closeTo((played.dreamlight - s.dreamlight) * _share, cycleSlack),
       );
     });
 
@@ -113,7 +121,7 @@ void main() {
       final r = Engine.computeOffline(s, t0.add(const Duration(seconds: 10)));
       expect(
         r.earned,
-        closeTo(_rate(s) * (4 * Balance.boostMultiplier + 6), 1e-6),
+        closeTo(_rate(s) * _share * (4 * Balance.boostMultiplier + 6), 1e-6),
       );
     });
 
@@ -122,7 +130,10 @@ void main() {
         lucid: LucidState(nextMs: 1 << 50, endMs: ms(t0) + 3000),
       );
       final r = Engine.computeOffline(s, t0.add(const Duration(seconds: 10)));
-      expect(r.earned, closeTo(_rate(s) * (3 * Lucid.multiplier + 7), 1e-6));
+      expect(
+        r.earned,
+        closeTo(_rate(s) * _share * (3 * Lucid.multiplier + 7), 1e-6),
+      );
     });
 
     test('boost and lucid together, ending at different times', () {
@@ -150,7 +161,7 @@ void main() {
       final r = Engine.computeOffline(s, t0.add(const Duration(seconds: 5)));
       expect(
         r.earned,
-        closeTo(_rate(s) * TownRules.tideIntegral(start, 5), 1e-6),
+        closeTo(_rate(s) * _share * TownRules.tideIntegral(start, 5), 1e-6),
       );
     });
 
@@ -162,7 +173,7 @@ void main() {
         t0.add(Duration(seconds: cap.round() * 3)),
       );
       expect(r.creditedSeconds, cap);
-      expect(r.earned, closeTo(_rate(s) * cap, r.earned * 1e-9));
+      expect(r.earned, closeTo(_rate(s) * _share * cap, r.earned * 1e-9));
     });
 
     test('collectOffline leaves last-seen alone; applyOffline moves it', () {

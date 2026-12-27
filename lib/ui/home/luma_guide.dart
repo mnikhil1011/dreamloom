@@ -661,7 +661,7 @@ class _WaitChip extends ConsumerWidget {
         key: const Key('luma-wait'),
         padding: const EdgeInsets.fromLTRB(6, 0, 0, 0),
         decoration: BoxDecoration(
-          color: const Color(0xEE1B1842),
+          color: const Color(0xEE2F2468),
           borderRadius: BorderRadius.circular(30),
           border: Border.all(color: Palette.moonGold.withValues(alpha: 0.5)),
         ),

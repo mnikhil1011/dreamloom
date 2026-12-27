@@ -214,10 +214,6 @@ class StationTile extends ConsumerWidget {
     final cost = isLoom
         ? Engine.costFor(g, r.loom, BuyMode.x1)
         : StationRules.levelCost(g, id);
-    final bottleneck =
-        Pipeline.postOpen(g) &&
-        Engine.stationRates(g, c.now).bottleneck == id &&
-        flowStations.contains(id);
     final buy = BuyButton(
       key: Key('station-up-${r.spriteId}'),
       label: '',
@@ -242,18 +238,12 @@ class StationTile extends ConsumerWidget {
       height: 88,
       name: stationName(g, r),
       tag: tr('Lv {0}', [formatCount(level)]),
-      accent: bottleneck
-          ? const Color(0xFFFFB454)
-          : isLoom
+      accent: isLoom
           ? Color(Engine.loomDef(g, r.loom).color)
           : Palette.moonGold,
       lit: buy.state == BuyState.ready,
-      line: best
-          ? 'Best buy now!'
-          : bottleneck
-          ? 'Slowing the flow'
-          : null,
-      lineColor: best ? Palette.moonGold : const Color(0xFFFFB454),
+      line: best ? 'Best buy now!' : null,
+      lineColor: Palette.moonGold,
       extra: [
         if (NewTag.show(g, r.spriteId, level)) const Center(child: NewTag()),
       ],

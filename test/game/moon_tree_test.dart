@@ -151,16 +151,18 @@ void main() {
       );
     });
 
-    test('offline perks', () {
-      final cap = Economy.offlineCapSeconds(base);
-      expect(Economy.offlineCapSeconds(_with({'auto_shift'})), cap + 7200);
-      expect(Economy.offlineCapSeconds(_with({'auto_owl'})), cap + 6 * 3600);
+    test('offline perks earn more while away, never for longer', () {
       final away = base.copyWith(lastSeenMs: ms(t0) - 3600000);
-      final ledger = away.copyWith(skills: {'auto_ledger'});
-      expect(
-        Engine.computeOffline(ledger, t0).earned,
-        closeTo(Engine.computeOffline(away, t0).earned * 1.5, 1e-6),
-      );
+      double earned(Set<String> skills) =>
+          Engine.computeOffline(away.copyWith(skills: skills), t0).earned;
+      final none = earned({});
+      for (final id in ['auto_shift', 'auto_ledger', 'auto_owl']) {
+        expect(earned({id}), greaterThan(none), reason: id);
+        expect(
+          Economy.offlineCapSeconds(_with({id})),
+          Economy.offlineCapSeconds(base),
+        );
+      }
     });
 
     test('Early hands halves helper costs', () {

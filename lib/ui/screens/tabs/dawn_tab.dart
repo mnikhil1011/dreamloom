@@ -211,7 +211,7 @@ class _Sunrise extends StatelessWidget {
                     vertical: 8,
                   ),
                   decoration: BoxDecoration(
-                    color: const Color(0xB3151238),
+                    color: const Color(0xB32F2468),
                     borderRadius: BorderRadius.circular(18),
                   ),
                   child: Column(
@@ -315,7 +315,7 @@ class _DawnRankCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final rank = DawnRanks.rank(dawns);
     final income = (DawnRanks.incomePerRank * 100 * rank).round();
-    final hours = rank ~/ DawnRanks.hoursEvery;
+    final away = rank >= DawnRanks.awayEvery;
     return PicTile(
       key: const Key('dawn-rank'),
       picture: IslandPic('menu_rank', height: 86, silhouette: rank == 0),
@@ -324,7 +324,7 @@ class _DawnRankCard extends StatelessWidget {
       line: rank > 0
           ? tr('+{0}% income{1}', [
               income,
-              hours > 0 ? tr(' and +{0} h away', [hours]) : '',
+              away ? tr(', and more while away') : '',
             ])
           : null,
       lineColor: Palette.moonGold,

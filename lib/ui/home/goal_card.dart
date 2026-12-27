@@ -146,7 +146,7 @@ class GoalCard extends ConsumerWidget {
               gradient: LinearGradient(
                 colors: done
                     ? const [Color(0xFFFFE08A), Color(0xFFF6C75A)]
-                    : const [Color(0xF2302A78), Color(0xF21B1842)],
+                    : const [Color(0xF25A46AE), Color(0xF22F2468)],
               ),
               borderRadius: BorderRadius.circular(30),
               border: Border.all(

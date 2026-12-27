@@ -13,10 +13,12 @@ import '../../game/engine/sleepsea.dart';
 import '../../game/engine/dunes.dart';
 import '../../game/engine/stargarden.dart';
 import '../../game/model/game_state.dart';
+import '../../config/balance.dart';
 import '../../config/stations.dart';
 import '../islands/island_art.dart';
 import 'station_pictures.dart';
 import '../widgets/common.dart';
+import '../world/crew.dart';
 import '../world/world_camera.dart';
 import 'home_controller.dart';
 import 'town_map.dart';
@@ -318,9 +320,13 @@ class _WelcomeBackCardState extends ConsumerState<WelcomeBackCard> {
     return Container(
       key: const Key('welcome-back'),
       decoration: BoxDecoration(
-        color: Palette.card.withValues(alpha: 0.97),
-        borderRadius: BorderRadius.circular(24),
-        border: Border.all(color: Palette.moonGold.withValues(alpha: 0.6)),
+        gradient: const LinearGradient(
+          begin: Alignment.topCenter,
+          end: Alignment.bottomCenter,
+          colors: [Color(0xFF8A5AA8), Color(0xFF54429F), Color(0xFF3B2D80)],
+        ),
+        borderRadius: BorderRadius.circular(26),
+        border: Border.all(color: const Color(0xCCFFDF9C), width: 2),
         boxShadow: const [BoxShadow(color: Color(0x99000010), blurRadius: 18)],
       ),
       child: Stack(
@@ -352,13 +358,6 @@ class _WelcomeBackCardState extends ConsumerState<WelcomeBackCard> {
                           ),
                         ),
                         HelperParade(game: g),
-                        Txt(
-                          tr('Made while you were away for {0}', [
-                            formatDuration(away),
-                          ]),
-                          textAlign: TextAlign.center,
-                          style: baloo(14, color: Palette.textDim),
-                        ),
                         const SizedBox(height: 8),
                         Row(
                           mainAxisAlignment: MainAxisAlignment.center,
@@ -380,28 +379,46 @@ class _WelcomeBackCardState extends ConsumerState<WelcomeBackCard> {
                           ],
                         ),
                         const SizedBox(height: 6),
-                        if (capped)
-                          SoftBar(
-                            key: const Key('welcome-cap'),
-                            value: report.awaySeconds <= 0
-                                ? 1
-                                : report.creditedSeconds / report.awaySeconds,
-                            height: 10,
-                          ),
+                        // The night jar: how full it got, and that it
+                        // stops when full.
+                        Row(
+                          children: [
+                            const IslandPic('props/${Goods.jar}', height: 34),
+                            const SizedBox(width: 8),
+                            Expanded(
+                              child: SoftBar(
+                                key: const Key('welcome-jar'),
+                                value:
+                                    (report.awaySeconds /
+                                            Economy.offlineCapSeconds(g))
+                                        .clamp(0.0, 1.0),
+                                height: 12,
+                              ),
+                            ),
+                            if (capped) ...[
+                              const SizedBox(width: 8),
+                              Txt(
+                                'Full!',
+                                key: const Key('welcome-cap'),
+                                style: baloo(
+                                  16,
+                                  weight: 800,
+                                  color: Palette.moonGold,
+                                ),
+                              ),
+                            ],
+                          ],
+                        ),
                         const SizedBox(height: 4),
                         Txt(
                           capped
-                              ? tr(
-                                  'Your helpers worked {0}, a full shift. Now they yawn and wait for you.',
-                                  [
-                                    formatDuration(
-                                      Duration(
-                                        seconds: report.creditedSeconds.round(),
-                                      ),
-                                    ),
-                                  ],
-                                )
-                              : 'Your helpers worked the whole time.',
+                              ? tr('The night jar holds {0} hours.', [
+                                  Balance.offlineHours.round(),
+                                ])
+                              : tr(
+                                  'Made in {0} away. Playing earns much more!',
+                                  [formatDuration(away)],
+                                ),
                           key: const Key('welcome-cap-text'),
                           textAlign: TextAlign.center,
                           style: baloo(14, color: Palette.textDim),

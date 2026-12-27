@@ -7,9 +7,10 @@ import 'moon_tree.dart';
 abstract final class DawnRanks {
   static const int every = 10;
 
-  /// Income per rank, and offline hours at every fifth rank.
+  /// Income per rank, and more while away at every fifth rank.
   static const double incomePerRank = 0.03;
-  static const int hoursEvery = 5;
+  static const int awayEvery = 5;
+  static const double awayPerStep = 0.05;
 
   static const List<String> names = [
     'Sleepyhead',
@@ -42,12 +43,12 @@ abstract final class DawnRanks {
 
   static List<Perk> perks(int rank) => [
     if (rank > 0) Perk(PerkEffect.incomeMult, 1 + incomePerRank * rank),
-    if (rank >= hoursEvery)
-      Perk(PerkEffect.offlineCapHours, (rank ~/ hoursEvery).toDouble()),
+    if (rank >= awayEvery)
+      Perk(PerkEffect.offlineMult, 1 + awayPerStep * (rank ~/ awayEvery)),
   ];
 
   /// What [rank] adds over the one before.
-  static String gift(int rank) => rank % hoursEvery == 0
-      ? '+${(incomePerRank * 100).round()}% income and +1 hour away'
+  static String gift(int rank) => rank % awayEvery == 0
+      ? '+${(incomePerRank * 100).round()}% income, and more while away'
       : '+${(incomePerRank * 100).round()}% income';
 }

@@ -119,7 +119,7 @@ void main() {
     expect(find.byKey(const Key('welcome-back')), findsOneWidget);
     await h.tap(tester, 'collect-x2');
     expect(find.byKey(const Key('welcome-back')), findsNothing);
-    expect(h.game.dreamlight, closeTo(7200, 2));
+    expect(h.game.dreamlight, closeTo(7200 * Balance.offlineShare, 2));
   });
 
   testWidgets('Welcome back: no ad means x1 and a message', (tester) async {
@@ -137,7 +137,7 @@ void main() {
     );
     await h.pump(tester);
     await h.tap(tester, 'collect-x2');
-    expect(h.game.dreamlight, closeTo(3600, 1));
+    expect(h.game.dreamlight, closeTo(3600 * Balance.offlineShare, 1));
     expect(find.text(Messages.noAd), findsOneWidget);
   });
 

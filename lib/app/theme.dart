@@ -2,23 +2,69 @@ import 'dart:math' as math;
 
 import 'package:material_ui/material_ui.dart';
 
-/// Colours from SPEC.md "Style guide".
+/// The colours of 1.8, "lilac dusk": warm violet panels with light in
+/// them, cream words, honey for what can be tapped, and mint, sky, rose and
+/// peach to tell things apart. It was navy on navy before.
 abstract final class Palette {
-  static const skyTop = Color(0xFF14123A);
-  static const skyBottom = Color(0xFF2B2560);
-  static const moonGold = Color(0xFFF6C75A);
-  static const windowGlow = Color(0xFFFFE7A3);
-  static const text = Color(0xFFF4F1FF);
-  static const textDim = Color(0xB3F4F1FF);
-  static const card = Color(0xFF221E52);
-  static const cardHigh = Color(0xFF332C73);
-  static const locked = Color(0xFF1B1842);
-  static const danger = Color(0xFFFF8A80);
+  static const skyTop = Color(0xFF1F1547);
+  static const skyBottom = Color(0xFF43338F);
+  static const moonGold = Color(0xFFFFCF66);
+  static const windowGlow = Color(0xFFFFEBB5);
+  static const text = Color(0xFFFFFAF2);
+  static const textDim = Color(0xD1EFE6FF);
+  static const card = Color(0xFF3B2D80);
+  static const cardHigh = Color(0xFF53439F);
+  static const locked = Color(0xFF2D2364);
+  static const danger = Color(0xFFFF9490);
   static const aurora = [
-    Color(0xFF39D3A6),
-    Color(0xFF6A7CFF),
-    Color(0xFFC86BFA),
+    Color(0xFF5FE3B8),
+    Color(0xFF8FA6FF),
+    Color(0xFFDF9BFF),
   ];
+
+  /// What tells groups apart: honey, rose, sky, mint, lilac, peach.
+  static const rose = Color(0xFFFF9DBF);
+  static const sky = Color(0xFF8CCBFF);
+  static const mint = Color(0xFF86E8C3);
+  static const lilac = Color(0xFFC3A9FF);
+  static const peach = Color(0xFFFFB98A);
+
+  /// Sheets and pop-ups, from top to bottom.
+  static const panel = [
+    Color(0xFF5A46AE),
+    Color(0xFF3F3089),
+    Color(0xFF332770),
+  ];
+
+  /// Bars and pills over the map.
+  static const hud = [Color(0xF0574499), Color(0xF0352A73)];
+}
+
+/// A card in the colour of what it holds, deep enough for cream words on
+/// it. Honey stays on violet: a dark honey is only brown.
+(Color, Color) cardColors(Color accent) =>
+    _cards[accent.toARGB32()] ??= _cardColors(accent);
+
+final Map<int, (Color, Color)> _cards = {};
+
+(Color, Color) _cardColors(Color accent) {
+  const violet = (Color(0xFF6C59BE), Color(0xFF4A3B95));
+  final h = HSLColor.fromColor(accent);
+  // Honey, sand and greys.
+  if (h.saturation < 0.25 || (h.hue > 24 && h.hue < 75)) return violet;
+  Color at(double light) {
+    var c = HSLColor.fromAHSL(1, h.hue, 0.44, 0.56);
+    while (c.toColor().computeLuminance() > light && c.lightness > 0.05) {
+      c = c.withLightness(c.lightness - 0.01);
+    }
+    return c.toColor();
+  }
+
+  // A little of the page's violet keeps them one family.
+  return (
+    Color.lerp(at(0.145), violet.$1, 0.18)!,
+    Color.lerp(at(0.075), violet.$2, 0.30)!,
+  );
 }
 
 const String fontFamily = 'Baloo2';
@@ -87,8 +133,11 @@ ThemeData buildTheme() {
       labelLarge: baloo(15, weight: 700),
     ),
     dialogTheme: DialogThemeData(
-      backgroundColor: Palette.card,
-      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
+      backgroundColor: const Color(0xFF4A3A99),
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(26),
+        side: const BorderSide(color: Color(0xCCFFDF9C), width: 2),
+      ),
     ),
     snackBarTheme: SnackBarThemeData(
       backgroundColor: Palette.cardHigh,

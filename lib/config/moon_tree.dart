@@ -17,9 +17,6 @@ enum PerkEffect {
   /// Manual (no helper) payouts x value.
   manualMult,
 
-  /// Offline cap + value hours.
-  offlineCapHours,
-
   /// Offline earnings x value.
   offlineMult,
 
@@ -278,8 +275,8 @@ abstract final class MoonTree {
       name: 'Night shift',
       branch: SkillBranch.automation,
       tier: 1,
-      perk: Perk(PerkEffect.offlineCapHours, 2),
-      description: 'Offline earnings cap +2 hours',
+      perk: Perk(PerkEffect.offlineMult, 1.1),
+      description: 'Helpers earn more while you are away',
     ),
     SkillNode(
       id: 'auto_hands',
@@ -307,7 +304,7 @@ abstract final class MoonTree {
       branch: SkillBranch.automation,
       tier: 4,
       perk: Perk(PerkEffect.autoBuySeconds, 10),
-      description: 'Every 10 seconds, buys a level for your slowest station',
+      description: 'Every 10 seconds, buys the best upgrade for you',
       requires: ['auto_head'],
     ),
     SkillNode(
@@ -316,7 +313,7 @@ abstract final class MoonTree {
       branch: SkillBranch.automation,
       tier: 5,
       perk: Perk(PerkEffect.offlineMult, 1.5),
-      description: 'Offline earnings +50%',
+      description: 'Helpers earn much more while you are away',
       requires: ['auto_tidy'],
     ),
     SkillNode(
@@ -333,8 +330,8 @@ abstract final class MoonTree {
       name: 'Night owl',
       branch: SkillBranch.automation,
       tier: 7,
-      perk: Perk(PerkEffect.offlineCapHours, 6),
-      description: 'Offline earnings cap +6 hours',
+      perk: Perk(PerkEffect.offlineMult, 1.3),
+      description: 'Helpers earn a lot more while you are away',
       requires: ['auto_crew'],
     ),
     // ------------------------------------------------- taps and lucid

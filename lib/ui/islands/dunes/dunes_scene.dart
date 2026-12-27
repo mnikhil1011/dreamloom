@@ -482,7 +482,7 @@ class _Tag extends StatelessWidget {
     child: Container(
       padding: const EdgeInsets.symmetric(horizontal: 6),
       decoration: BoxDecoration(
-        color: bright ? Palette.moonGold : const Color(0xE617143E),
+        color: bright ? Palette.moonGold : const Color(0xE62B2060),
         borderRadius: BorderRadius.circular(9),
       ),
       child: Row(
@@ -526,7 +526,7 @@ class _RingTitle extends StatelessWidget {
           child: Container(
             padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 1),
             decoration: BoxDecoration(
-              color: const Color(0x8017143E),
+              color: const Color(0x802B2060),
               borderRadius: BorderRadius.circular(14),
             ),
             child: Row(
@@ -1008,7 +1008,7 @@ class _Floating extends StatelessWidget {
       child: Text(
         text,
         style: baloo(20, weight: 800, color: Palette.moonGold).copyWith(
-          shadows: const [Shadow(color: Color(0xE617143E), blurRadius: 7)],
+          shadows: const [Shadow(color: Color(0xE62B2060), blurRadius: 7)],
         ),
       ),
     ),

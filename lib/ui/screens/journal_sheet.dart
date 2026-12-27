@@ -120,7 +120,7 @@ class JournalSheet extends ConsumerWidget {
                     _JournalTile(
                       key: const Key('journal-pass'),
                       picture: 'menu_pass',
-                      color: const Color(0xFF8F7BFF),
+                      color: Palette.lilac,
                       title: 'Night Pass',
                       done: PassRules.reached(g.launch.pass),
                       of: NightPass.steps,
@@ -152,7 +152,7 @@ class JournalSheet extends ConsumerWidget {
                   _JournalTile(
                     key: const Key('journal-next'),
                     picture: 'menu_next',
-                    color: Palette.aurora[1],
+                    color: Palette.sky,
                     title: 'What’s next',
                     line: 'Places, looks and events',
                     onTap: () => sheet('next', () => const WhatsNextSheet()),
@@ -160,7 +160,7 @@ class JournalSheet extends ConsumerWidget {
                   _JournalTile(
                     key: const Key('journal-achievements'),
                     picture: 'menu_trophy',
-                    color: Palette.moonGold,
+                    color: Palette.peach,
                     title: 'Achievements',
                     done: g.claimedAchievements.length,
                     of: AchievementRules.shownCount(g),
@@ -182,7 +182,7 @@ class JournalSheet extends ConsumerWidget {
                     _JournalTile(
                       key: const Key('journal-cards'),
                       picture: 'menu_cards',
-                      color: const Color(0xFFFF9FC8),
+                      color: Palette.rose,
                       title: 'Card album',
                       done: carded,
                       of: Towns.allLooms.length,
@@ -192,7 +192,7 @@ class JournalSheet extends ConsumerWidget {
                   _JournalTile(
                     key: const Key('journal-tree'),
                     picture: 'menu_tree',
-                    color: Palette.aurora[1],
+                    color: Palette.mint,
                     title: 'Moon Tree',
                     locked: !treeOpen,
                     line: treeOpen ? null : 'Opens after your first Dawn',
@@ -207,7 +207,7 @@ class JournalSheet extends ConsumerWidget {
                   _JournalTile(
                     key: const Key('journal-friends'),
                     picture: 'menu_friends',
-                    color: const Color(0xFF6FB8FF),
+                    color: Palette.sky,
                     title: 'Friends',
                     line: 'Invite and earn',
                     dot: friends,

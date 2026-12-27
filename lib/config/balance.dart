@@ -319,10 +319,21 @@ abstract final class Balance {
   static const List<double> globalUpgradeCosts = [1e14, 1e20];
   static const double globalUpgradeMultiplier = 3;
 
-  /// Offline cap: a full day for everyone (1.8; it was 2 hours and four
-  /// upgrades), plus [offlineCapStepHours] for each upgrade bought before.
-  static const double offlineBaseCapHours = 24;
-  static const double offlineCapStepHours = 2;
+  /// Time away (1.8, the owner's rule): playing always earns clearly more.
+  /// Helpers earn [offlineShare] of what playing pays, for the first
+  /// [offlineHours] hours. Nothing makes those hours longer. What helps
+  /// them (perks, the clock tower, the clan) brings the share closer to
+  /// [offlineShareMax], which it never reaches.
+  static const double offlineHours = 8;
+  static const double offlineShare = 0.35;
+  static const double offlineShareMax = 0.7;
+
+  /// A festival's looms: a little more, as it ends and must be possible to
+  /// finish with a few short visits a day.
+  static const double eventOfflineShare = 0.6;
+
+  /// Each "Deeper sleep" bought in an older version: helpers earn more.
+  static const double offlineLevelBonus = 0.05;
   static const List<double> offlineCapUpgradeCosts = [5e4, 5e6, 5e8, 5e10];
 
   // ------------------------------------------------------------ prestige

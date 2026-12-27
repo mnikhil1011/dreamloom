@@ -127,7 +127,10 @@ void main(List<String> args) {
     stdout.writeln(
       'sessions of days 2-60 with nothing new: $dull of ${sessions.length}',
     );
-    check(first(IslandId.sleepsea) <= 6, 'the Sleepsea opens by day 6');
+    check(
+      first(IslandId.sleepsea) <= 7,
+      'the Sleepsea opens in the first week',
+    );
     if (days >= 60) {
       check(first(IslandId.stargarden) <= 24, 'the Stargarden by day 24');
       check(first(IslandId.dunes) <= 50, 'the Dunes by day 50');

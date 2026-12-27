@@ -54,9 +54,9 @@ void main() {
       return days.values.fold(0, (a, b) => a > b ? a : b);
     }
 
-    // Storage is full a day from now (1.8); the tries come back later that
-    // day.
-    final g = noTries(town(events: false), now.add(const Duration(hours: 27)));
+    // The night jar is full 8 hours from now; the tries come back later
+    // that day.
+    final g = noTries(town(events: false), now.add(const Duration(hours: 10)));
     expect(most(g), 2);
     expect(
       most(g.copyWith(settings: g.settings.copyWith(notifyFriends: true))),

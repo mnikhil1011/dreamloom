@@ -797,7 +797,7 @@ class WorldPainter extends CustomPainter {
     final box = Rect.fromLTWH(bottom.dx - 4, bottom.dy - h, 8, h);
     canvas.drawRRect(
       RRect.fromRectAndRadius(box, const Radius.circular(4)),
-      Paint()..color = const Color(0xAA17143E),
+      Paint()..color = const Color(0xCC2F2468),
     );
     final fill = Rect.fromLTRB(
       box.left + 1.5,
@@ -877,25 +877,6 @@ class WorldPainter extends CustomPainter {
         Paint()..color = fill,
       );
       label.paint(canvas, Offset(-label.width / 2, -label.height / 2));
-      final from = fx.needFrom;
-      if (from != null) {
-        // A thin arrow towards the station that would fix it.
-        final target = camera.toScreen(from) - Offset(c.dx, c.dy + dy);
-        final len = target.distance;
-        if (len > 1) {
-          final d = target / len;
-          final a = d * (w / 2 + 4);
-          final b = d * (w / 2 + 34);
-          final paint = Paint()
-            ..color = const Color(0xCCE4DCFF)
-            ..strokeWidth = 2
-            ..strokeCap = StrokeCap.round;
-          canvas.drawLine(a, b, paint);
-          final n = Offset(-d.dy, d.dx);
-          canvas.drawLine(b, b - d * 7 + n * 5, paint);
-          canvas.drawLine(b, b - d * 7 - n * 5, paint);
-        }
-      }
     }
     canvas.restore();
   }
@@ -926,7 +907,7 @@ class WorldPainter extends CustomPainter {
       Rect.fromCenter(center: c, width: w, height: 28),
       const Radius.circular(14),
     );
-    canvas.drawRRect(box, Paint()..color = const Color(0xD91B1842));
+    canvas.drawRRect(box, Paint()..color = const Color(0xE63F3089));
     canvas.drawRRect(
       box,
       Paint()
@@ -1316,7 +1297,7 @@ class WorldPainter extends CustomPainter {
     final a = m.opacity.clamp(0.0, 1.0);
     canvas.drawRRect(
       RRect.fromRectAndRadius(box, const Radius.circular(14)),
-      Paint()..color = const Color(0xFF1B1842).withValues(alpha: 0.72 * a),
+      Paint()..color = const Color(0xFF2F2468).withValues(alpha: 0.78 * a),
     );
     canvas.drawRRect(
       RRect.fromRectAndRadius(box, const Radius.circular(14)),

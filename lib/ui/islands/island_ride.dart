@@ -309,7 +309,7 @@ class IslandRideState extends ConsumerState<IslandRide>
                   key: const Key('journey-skip'),
                   style: TextButton.styleFrom(
                     minimumSize: const Size(64, 48),
-                    backgroundColor: const Color(0x9917143E),
+                    backgroundColor: const Color(0x992B2060),
                   ),
                   onPressed: _arrive,
                   child: Txt('Skip', style: baloo(15, weight: 700)),

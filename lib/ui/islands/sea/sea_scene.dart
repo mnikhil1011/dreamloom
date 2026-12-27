@@ -355,7 +355,7 @@ class _Diver extends ConsumerWidget {
                 decoration: BoxDecoration(
                   color: word == 'Back!'
                       ? Palette.moonGold
-                      : const Color(0xCC17143E),
+                      : const Color(0xCC2B2060),
                   borderRadius: BorderRadius.circular(9),
                 ),
                 child: FittedBox(
@@ -564,7 +564,7 @@ class CollectPill extends ConsumerWidget {
           constraints: const BoxConstraints(minHeight: 48),
           clipBehavior: Clip.antiAlias,
           decoration: BoxDecoration(
-            color: const Color(0xE61B1842),
+            color: const Color(0xE62F2468),
             borderRadius: BorderRadius.circular(24),
             border: Border.all(
               color: full ? Palette.moonGold : seaTeal.withValues(alpha: 0.8),

@@ -1689,7 +1689,7 @@ class CenterButton extends StatelessWidget {
                   width: 48,
                   height: 48,
                   decoration: BoxDecoration(
-                    color: const Color(0xE61B1842),
+                    color: const Color(0xE62F2468),
                     shape: BoxShape.circle,
                     border: Border.all(
                       color: Palette.moonGold.withValues(alpha: 0.6),
@@ -1740,7 +1740,7 @@ class _TownLoadingState extends State<TownLoading> {
             margin: const EdgeInsets.all(24),
             padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 12),
             decoration: BoxDecoration(
-              color: const Color(0xE61B1842),
+              color: const Color(0xE62F2468),
               borderRadius: BorderRadius.circular(18),
             ),
             child: Column(
@@ -1773,7 +1773,7 @@ class _BannerToast extends StatelessWidget {
   Widget build(BuildContext context) => Container(
     padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 10),
     decoration: BoxDecoration(
-      color: const Color(0xE61B1842),
+      color: const Color(0xE62F2468),
       borderRadius: BorderRadius.circular(18),
       border: Border.all(color: Palette.moonGold.withValues(alpha: 0.7)),
       boxShadow: [
@@ -1973,16 +1973,6 @@ class StationPanel extends ConsumerWidget {
                             StationCard(
                               selected: selected,
                               onClose: () => home.select(null),
-                              // "Fix it" (1.4): the slowest station's card,
-                              // whole, with its Upgrade buttons in view.
-                              onGo: (r) {
-                                home.select(r);
-                                home.setPanelSize(PanelSize.full);
-                                final p = r.station == StationId.looms
-                                    ? TownMap.loomPlots[r.loom]
-                                    : TownMap.stationPoint(r.station);
-                                home.showAbovePanel(p);
-                              },
                             ),
                           ),
                         ),

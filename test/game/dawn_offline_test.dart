@@ -94,7 +94,8 @@ void main() {
       return s.copyWith(lastSeenMs: ms(lastSeen ?? t0));
     }
 
-    final rate = 50.0;
+    const playing = 50.0;
+    const rate = playing * Balance.offlineShare;
 
     test('0 s away earns nothing and is not shown', () {
       final r = Engine.computeOffline(automated(), t0);
@@ -109,11 +110,12 @@ void main() {
       expect(r.worthShowing, isFalse);
     });
 
-    test('2 h away earns 2 h of income', () {
+    test('2 h away earns clearly less than 2 h of play', () {
       final now = t0.add(const Duration(hours: 2));
       final r = Engine.computeOffline(automated(), now);
       expect(r.creditedSeconds, 7200);
       expect(r.earned, closeTo(7200 * rate, 1e-6));
+      expect(r.earned, lessThan(7200 * playing / 2));
       expect(r.worthShowing, isTrue);
     });
 
@@ -121,10 +123,13 @@ void main() {
       final now = t0.add(const Duration(hours: 30));
       final r = Engine.computeOffline(automated(), now);
       expect(r.awaySeconds, 30 * 3600);
-      expect(r.creditedSeconds, 24 * 3600);
-      expect(r.earned, closeTo(24 * 3600 * rate, 1e-4));
+      expect(r.creditedSeconds, 8 * 3600);
+      expect(r.earned, closeTo(8 * 3600 * rate, 1e-4));
       final upgraded = automated().copyWith(offlineCapLevel: 4);
-      expect(Engine.computeOffline(upgraded, now).creditedSeconds, 30 * 3600);
+      // Old upgrades don't lengthen it; helpers earn a little more.
+      final more = Engine.computeOffline(upgraded, now);
+      expect(more.creditedSeconds, 8 * 3600);
+      expect(more.earned, greaterThan(r.earned));
     });
 
     test('a clock moved backwards gives nothing and resets last-seen', () {

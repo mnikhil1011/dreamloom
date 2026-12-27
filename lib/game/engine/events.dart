@@ -1,5 +1,6 @@
 import 'dart:math' as math;
 
+import '../../config/balance.dart';
 import '../../config/events.dart';
 import '../../config/islands.dart';
 import '../../core/number_format.dart';
@@ -138,7 +139,10 @@ abstract final class EventRules {
       math.max(0, end - p.lastMs) / 1000,
       e.offlineCapHours * 3600,
     );
-    final earned = clampValue(automatedRate(e, p) * seconds);
+    // Time away earns less than playing here too.
+    final earned = clampValue(
+      automatedRate(e, p) * seconds * Balance.eventOfflineShare,
+    );
     return p.copyWith(
       currency: clampValue(p.currency + earned),
       earned: clampValue(p.earned + earned),

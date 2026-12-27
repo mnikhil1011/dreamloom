@@ -299,7 +299,7 @@ class _PopButtonState extends State<PopButton>
                 colors: widget.outline && enabled
                     ? List.filled(
                         4,
-                        _down ? Palette.cardHigh : const Color(0xFF231F57),
+                        _down ? Palette.cardHigh : const Color(0xFF3F3089),
                       )
                     : !enabled
                     ? const [
@@ -557,11 +557,21 @@ class SoftBar extends StatelessWidget {
       child: Stack(
         fit: StackFit.expand,
         children: [
-          const ColoredBox(color: Color(0x33FFFFFF)),
+          const ColoredBox(color: Color(0x59170E3D)),
           FractionallySizedBox(
             alignment: Alignment.centerLeft,
             widthFactor: value.isFinite ? value.clamp(0.0, 1.0) : 0,
-            child: ColoredBox(color: color),
+            // Rounded like syrup in a tube, lighter on top.
+            child: DecoratedBox(
+              decoration: BoxDecoration(
+                borderRadius: BorderRadius.circular(height),
+                gradient: LinearGradient(
+                  begin: Alignment.topCenter,
+                  end: Alignment.bottomCenter,
+                  colors: [Color.lerp(color, Colors.white, 0.35)!, color],
+                ),
+              ),
+            ),
           ),
         ],
       ),
@@ -697,7 +707,7 @@ Future<T?> showGameSheet<T>(BuildContext context, WidgetBuilder builder) {
     context: context,
     isScrollControlled: true,
     // The place it was opened from stays in sight above it.
-    backgroundColor: const Color(0xFF292360),
+    backgroundColor: Colors.transparent,
     barrierColor: const Color(0x73080618),
     sheetAnimationStyle: still
         ? AnimationStyle.noAnimation
@@ -709,35 +719,95 @@ Future<T?> showGameSheet<T>(BuildContext context, WidgetBuilder builder) {
           ),
     shape: const RoundedRectangleBorder(
       borderRadius: BorderRadius.vertical(top: Radius.circular(28)),
-      side: BorderSide(color: Color(0x80FFE7A3), width: 1.5),
     ),
     // Tablets zoom the sheet like the screen behind it.
-    builder: (_) => UiZoom(
-      child: _OnKeyboard(
-        builder: (context) {
-          final keyboard = MediaQuery.viewInsetsOf(context).bottom;
-          final height = MediaQuery.sizeOf(context).height;
-          final top = MediaQuery.viewPaddingOf(context).top;
-          return Padding(
-            padding: EdgeInsets.only(bottom: keyboard),
-            child: SafeArea(
-              child: ConstrainedBox(
-                constraints: BoxConstraints(
-                  maxHeight: max(0, min(height * 0.8, height - keyboard - top)),
-                ),
-                child: PullToClose(
-                  child: Padding(
-                    padding: const EdgeInsets.fromLTRB(16, 8, 8, 16),
-                    child: builder(context),
+    builder: (_) => DuskPanel(
+      child: UiZoom(
+        child: _OnKeyboard(
+          builder: (context) {
+            final keyboard = MediaQuery.viewInsetsOf(context).bottom;
+            final height = MediaQuery.sizeOf(context).height;
+            final top = MediaQuery.viewPaddingOf(context).top;
+            return Padding(
+              padding: EdgeInsets.only(bottom: keyboard),
+              child: SafeArea(
+                child: ConstrainedBox(
+                  constraints: BoxConstraints(
+                    maxHeight: max(
+                      0,
+                      min(height * 0.8, height - keyboard - top),
+                    ),
+                  ),
+                  child: PullToClose(
+                    child: Padding(
+                      padding: const EdgeInsets.fromLTRB(16, 10, 8, 16),
+                      child: builder(context),
+                    ),
                   ),
                 ),
               ),
-            ),
-          );
-        },
+            );
+          },
+        ),
       ),
     ),
   );
+}
+
+/// What every sheet and pop-up is made of (1.8): dusk from violet to plum,
+/// a warm rim, and a few far stars in the corners.
+class DuskPanel extends StatelessWidget {
+  const DuskPanel({
+    super.key,
+    required this.child,
+    this.radius = const BorderRadius.vertical(top: Radius.circular(30)),
+  });
+
+  final Widget child;
+  final BorderRadius radius;
+
+  @override
+  Widget build(BuildContext context) => DecoratedBox(
+    decoration: BoxDecoration(
+      borderRadius: radius,
+      gradient: const LinearGradient(
+        begin: Alignment.topCenter,
+        end: Alignment.bottomCenter,
+        colors: Palette.panel,
+      ),
+      border: const Border.fromBorderSide(
+        BorderSide(color: Color(0xCCFFDF9C), width: 2),
+      ),
+      boxShadow: const [BoxShadow(color: Color(0x80100830), blurRadius: 24)],
+    ),
+    child: CustomPaint(painter: const _FarStars(), child: child),
+  );
+}
+
+class _FarStars extends CustomPainter {
+  const _FarStars();
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final paint = Paint();
+    for (final (x, y, r, a) in const [
+      (0.62, 14.0, 1.6, 0.55),
+      (0.70, 34.0, 1.1, 0.4),
+      (0.55, 40.0, 1.0, 0.3),
+      (0.78, 18.0, 1.2, 0.45),
+      (0.04, 90.0, 1.2, 0.3),
+      (0.97, 110.0, 1.4, 0.3),
+      (0.03, 210.0, 1.0, 0.22),
+      (0.98, 260.0, 1.1, 0.22),
+    ]) {
+      if (y > size.height) continue;
+      paint.color = Color.fromRGBO(255, 240, 205, a);
+      canvas.drawCircle(Offset(size.width * x, y), r, paint);
+    }
+  }
+
+  @override
+  bool shouldRepaint(_FarStars old) => false;
 }
 
 /// Lets a sheet stand on the keyboard, so a text box in it stays in sight

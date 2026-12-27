@@ -29,7 +29,7 @@ void main() {
       await app.settle(tester, frames: 20);
       expect(app.c.state.welcomeBack, isNotNull);
       expect(find.byKey(const Key('welcome-amount')), findsOneWidget);
-      expect(find.textContaining('a full shift'), findsOneWidget);
+      expect(find.text('Full!'), findsOneWidget);
       expect(more, findsOneWidget);
       expect(first, findsNothing);
       await capture(tester, const Key('screen'), 'welcome_fold_${w.round()}');

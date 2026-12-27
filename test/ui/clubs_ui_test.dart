@@ -121,7 +121,7 @@ void main() {
     await h.settle(tester);
     expect(find.byKey(const Key('clan-title')), findsOneWidget);
     expect(h.game.social.clanLevel, 2);
-    expect(find.text('Level 2: +4% while you are away'), findsOneWidget);
+    expect(find.text('Level 2: more while you are away'), findsOneWidget);
     await shot(tester, 'social_clan');
   });
 

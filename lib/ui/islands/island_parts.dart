@@ -32,7 +32,7 @@ class HudPill extends StatelessWidget {
     super.key,
     required this.child,
     this.padding = const EdgeInsets.symmetric(horizontal: 12, vertical: 4),
-    this.edge = const Color(0x4DF4F1FF),
+    this.edge = const Color(0x66E9DCFF),
     this.radius = 22,
   });
 
@@ -47,7 +47,7 @@ class HudPill extends StatelessWidget {
       gradient: const LinearGradient(
         begin: Alignment.topCenter,
         end: Alignment.bottomCenter,
-        colors: [Color(0xE62F2870), Color(0xE6151238)],
+        colors: Palette.hud,
       ),
       borderRadius: BorderRadius.circular(radius),
       border: Border.all(color: edge, width: 1.2),
@@ -379,11 +379,15 @@ class _DockButtonState extends State<DockButton> {
         decoration: widget.selected ?? false
             ? BoxDecoration(
                 borderRadius: BorderRadius.circular(18),
-                gradient: const RadialGradient(
-                  center: Alignment(0, -0.3),
-                  radius: 0.9,
-                  colors: [Color(0x80FFD977), Color(0x14FFD977)],
+                gradient: const LinearGradient(
+                  begin: Alignment.topCenter,
+                  end: Alignment.bottomCenter,
+                  colors: [Color(0xFF8C74DC), Color(0xFF6450B8)],
                 ),
+                border: Border.all(color: const Color(0xCCFFE3A0), width: 1.5),
+                boxShadow: const [
+                  BoxShadow(color: Color(0x55FFD977), blurRadius: 10),
+                ],
               )
             : null,
         child: Column(
@@ -405,7 +409,14 @@ class _DockButtonState extends State<DockButton> {
                 fit: BoxFit.scaleDown,
                 child: Txt(
                   widget.label,
-                  style: baloo(14, weight: 700, height: 1.2),
+                  style: baloo(
+                    14,
+                    weight: 700,
+                    height: 1.2,
+                    color: widget.selected ?? false
+                        ? Palette.windowGlow
+                        : Palette.text,
+                  ),
                 ),
               ),
             ),

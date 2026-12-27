@@ -191,7 +191,10 @@ void main() {
       final h = Harness(save: saved);
       await h.start();
       expect(h.model.welcomeBack, isNotNull);
-      expect(h.model.welcomeBack!.earned, closeTo(3600, 1));
+      expect(
+        h.model.welcomeBack!.earned,
+        closeTo(3600 * Balance.offlineShare, 1),
+      );
       expect(h.game.dreamlight, 0, reason: 'not credited until Collect');
 
       final short = saved.copyWith(
@@ -202,7 +205,7 @@ void main() {
       final h2 = Harness(save: short);
       await h2.start();
       expect(h2.model.welcomeBack, isNull);
-      expect(h2.game.dreamlight, closeTo(30, 0.001));
+      expect(h2.game.dreamlight, closeTo(30 * Balance.offlineShare, 0.001));
       h.dispose();
       h2.dispose();
     });
@@ -219,15 +222,21 @@ void main() {
       );
       final h = Harness(save: saved);
       await h.start();
-      expect(h.model.welcomeBack!.earned, closeTo(3600, 1));
+      expect(
+        h.model.welcomeBack!.earned,
+        closeTo(3600 * Balance.offlineShare, 1),
+      );
       // The player leaves again without collecting.
       await h.c.onPause();
       h.clock.advance(const Duration(minutes: 30));
       h.c.onResume();
-      expect(h.model.welcomeBack!.earned, closeTo(3600 + 1800, 1));
+      expect(
+        h.model.welcomeBack!.earned,
+        closeTo((3600 + 1800) * Balance.offlineShare, 1),
+      );
       expect(h.model.welcomeBack!.awaySeconds, closeTo(5400, 1));
       await h.c.collectWelcomeBack(doubled: false);
-      expect(h.game.dreamlight, closeTo(5400, 1));
+      expect(h.game.dreamlight, closeTo(5400 * Balance.offlineShare, 1));
       h.dispose();
     });
 
@@ -270,7 +279,10 @@ void main() {
       );
       final h = Harness(save: saved);
       await h.start();
-      expect(h.model.welcomeBack!.earned, closeTo(3600, 1));
+      expect(
+        h.model.welcomeBack!.earned,
+        closeTo(3600 * Balance.offlineShare, 1),
+      );
       // The player leaves without tapping Collect and Android kills the
       // app in the background.
       await h.c.onPause();
@@ -282,7 +294,7 @@ void main() {
       await h2.start();
       expect(
         h2.game.dreamlight,
-        closeTo(3600, 1),
+        closeTo(3600 * Balance.offlineShare, 1),
         reason: 'the hour away is kept (at x1)',
       );
       expect(h2.model.welcomeBack, isNull, reason: 'not paid twice');
@@ -303,9 +315,12 @@ void main() {
       await h.start();
       await h.c.saveNow(); // e.g. the 30 s autosave while the pop-up is open
       await h.c.collectWelcomeBack(doubled: true);
-      expect(h.game.dreamlight, closeTo(7200, 1));
+      expect(h.game.dreamlight, closeTo(7200 * Balance.offlineShare, 1));
       await h.c.saveNow();
-      expect(decodeSave(h.saveService.text!).dreamlight, closeTo(7200, 1));
+      expect(
+        decodeSave(h.saveService.text!).dreamlight,
+        closeTo(7200 * Balance.offlineShare, 1),
+      );
       h.dispose();
     });
 
@@ -416,7 +431,7 @@ void main() {
       h.c.onResume();
       expect(h.model.welcomeBack!.creditedSeconds, 10800);
       await h.c.collectWelcomeBack(doubled: false);
-      expect(h.game.dreamlight, closeTo(10800, 1));
+      expect(h.game.dreamlight, closeTo(10800 * Balance.offlineShare, 1));
       expect(h.model.welcomeBack, isNull);
       h.dispose();
     });
@@ -505,7 +520,10 @@ void main() {
       final ads = SlowAds();
       final h = Harness(save: saved, ads: ads);
       await h.start();
-      expect(h.model.welcomeBack!.earned, closeTo(3600, 1));
+      expect(
+        h.model.welcomeBack!.earned,
+        closeTo(3600 * Balance.offlineShare, 1),
+      );
       // The ad opens; the player leaves it for 30 minutes, comes back and
       // finishes it.
       final collect = h.c.collectWelcomeBack(doubled: true);
@@ -515,7 +533,10 @@ void main() {
       ads.finish(AdOutcome.earned);
       await collect;
       expect(h.model.welcomeBack, isNull, reason: 'the pop-up closes');
-      expect(h.game.dreamlight, closeTo(3600 * 2 + 1800, 1));
+      expect(
+        h.game.dreamlight,
+        closeTo((3600 * 2 + 1800) * Balance.offlineShare, 1),
+      );
       h.dispose();
     });
 
@@ -540,7 +561,7 @@ void main() {
       expect(ads.requests, 1, reason: 'one ad, not one per tap');
       ads.finish(AdOutcome.earned);
       await Future.wait([first, second, third]);
-      expect(h.game.dreamlight, closeTo(7200, 1));
+      expect(h.game.dreamlight, closeTo(7200 * Balance.offlineShare, 1));
       expect(h.model.welcomeBack, isNull);
       h.dispose();
     });
@@ -579,7 +600,7 @@ void main() {
       final h = Harness(save: g);
       await h.start();
       await h.c.collectWelcomeBack(doubled: true);
-      expect(h.game.dreamlight, closeTo(7200, 2));
+      expect(h.game.dreamlight, closeTo(7200 * Balance.offlineShare, 2));
       expect(h.ads.shown, [AdPlacement.welcomeBack]);
       expect(
         h.analytics.named(Events.offlineCollect).single.params['doubled'],
@@ -590,7 +611,11 @@ void main() {
       final h2 = Harness(save: g, adOutcome: AdOutcome.dismissed);
       await h2.start();
       await h2.c.collectWelcomeBack(doubled: true);
-      expect(h2.game.dreamlight, closeTo(3600, 1), reason: 'closed early: x1');
+      expect(
+        h2.game.dreamlight,
+        closeTo(3600 * Balance.offlineShare, 1),
+        reason: 'closed early: x1',
+      );
       h2.dispose();
     });
 

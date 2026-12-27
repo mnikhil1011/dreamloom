@@ -1,3 +1,4 @@
+import 'package:dreamloom/config/balance.dart';
 import 'package:dreamloom/config/stations.dart';
 import 'package:dreamloom/core/clock.dart';
 import 'package:dreamloom/game/engine/economy.dart';
@@ -118,7 +119,10 @@ void main() {
       final rate = Economy.automatedIncome(s, boosted: false);
       final back = t0.add(const Duration(hours: 1));
       final r = Engine.computeOffline(s, back);
-      expect(r.earned, closeTo(rate * 3600, rate * 3600 * 1e-9));
+      expect(
+        r.earned,
+        closeTo(rate * 3600 * Balance.offlineShare, rate * 3600 * 1e-9),
+      );
     });
 
     test('without a Postmaster nothing is delivered while away', () {
@@ -138,7 +142,10 @@ void main() {
       final value =
           Economy.globalMultiplier(s, boosted: false) *
           Pipeline.valueFactor(s, ms(t0));
-      expect(r.earned, closeTo(stock * value, stock * value * 1e-6));
+      expect(
+        r.earned,
+        closeTo(stock * value * Balance.offlineShare, stock * value * 1e-6),
+      );
       expect(r.wellStock, closeTo(0, 1e-9));
     });
 

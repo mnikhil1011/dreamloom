@@ -288,7 +288,7 @@ class BoatJourneyState extends ConsumerState<BoatJourney>
                   key: const Key('journey-skip'),
                   style: TextButton.styleFrom(
                     minimumSize: const Size(64, 48),
-                    backgroundColor: const Color(0x9917143E),
+                    backgroundColor: const Color(0x992B2060),
                   ),
                   onPressed: _arrive,
                   child: Txt('Skip', style: baloo(15, weight: 700)),
@@ -396,7 +396,7 @@ class Says extends StatelessWidget {
     constraints: const BoxConstraints(maxWidth: 480),
     padding: const EdgeInsets.all(14),
     decoration: BoxDecoration(
-      color: const Color(0xF0221E52),
+      color: const Color(0xF03B2D80),
       borderRadius: BorderRadius.circular(18),
       border: Border.all(color: Palette.moonGold.withValues(alpha: 0.6)),
     ),
