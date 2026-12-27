@@ -9,6 +9,7 @@ import '../../app/theme.dart';
 import '../../core/number_format.dart';
 import '../../game/engine/economy.dart';
 import '../../game/engine/engine.dart';
+import '../../game/engine/offers.dart';
 import '../../game/engine/sleepsea.dart';
 import '../../game/engine/dunes.dart';
 import '../../game/engine/stargarden.dart';
@@ -496,40 +497,43 @@ class _WelcomeBackCardState extends ConsumerState<WelcomeBackCard> {
                         ),
                       ),
                     ),
-                    const SizedBox(width: 10),
-                    Expanded(
-                      child: FilledButton(
-                        key: const Key('collect-x2'),
-                        onPressed: () => c.collectWelcomeBack(doubled: true),
-                        style: FilledButton.styleFrom(
-                          minimumSize: const Size.fromHeight(48),
-                        ),
-                        child: FittedBox(
-                          fit: BoxFit.scaleDown,
-                          child: Row(
-                            mainAxisSize: MainAxisSize.min,
-                            children: [
-                              if (!g.removeAds) ...[
-                                const Icon(
-                                  Icons.play_circle_fill_rounded,
-                                  size: 20,
-                                  color: Palette.skyTop,
+                    // Not after the last ad of this sitting: x2 would pay x1.
+                    if (!OfferRules.enough(g)) ...[
+                      const SizedBox(width: 10),
+                      Expanded(
+                        child: FilledButton(
+                          key: const Key('collect-x2'),
+                          onPressed: () => c.collectWelcomeBack(doubled: true),
+                          style: FilledButton.styleFrom(
+                            minimumSize: const Size.fromHeight(48),
+                          ),
+                          child: FittedBox(
+                            fit: BoxFit.scaleDown,
+                            child: Row(
+                              mainAxisSize: MainAxisSize.min,
+                              children: [
+                                if (!g.removeAds) ...[
+                                  const Icon(
+                                    Icons.play_circle_fill_rounded,
+                                    size: 20,
+                                    color: Palette.skyTop,
+                                  ),
+                                  const SizedBox(width: 6),
+                                ],
+                                Txt(
+                                  'Collect x2',
+                                  style: baloo(
+                                    16,
+                                    weight: 800,
+                                    color: Palette.skyTop,
+                                  ),
                                 ),
-                                const SizedBox(width: 6),
                               ],
-                              Txt(
-                                'Collect x2',
-                                style: baloo(
-                                  16,
-                                  weight: 800,
-                                  color: Palette.skyTop,
-                                ),
-                              ),
-                            ],
+                            ),
                           ),
                         ),
                       ),
-                    ),
+                    ],
                   ],
                 ),
               ],

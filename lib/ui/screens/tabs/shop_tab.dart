@@ -15,6 +15,7 @@ import '../../../game/model/game_state.dart';
 import '../../../game/engine/economy.dart';
 import '../../../game/engine/engine.dart';
 import '../../../game/engine/launch.dart';
+import '../../../game/engine/offers.dart';
 import '../../islands/island_art.dart';
 import '../../islands/pack_look.dart';
 import '../../islands/island_parts.dart' show Purse;
@@ -181,6 +182,8 @@ class _ShopTabState extends ConsumerState<ShopTab> {
 
     final canBoost = Engine.canAddBoost(g, now);
     final adsLeft = Engine.freeStarAdsLeft(g, now);
+    // The last ad of this sitting was watched: a break first.
+    final enough = OfferRules.enough(g);
     final adLabel = g.removeAds ? 'Free' : 'Watch ad';
     final warpShort =
         Engine.rewardIncome(g, now) * Balance.timeWarpShortHours * 3600;
@@ -260,20 +263,26 @@ class _ShopTabState extends ConsumerState<ShopTab> {
             spend(
               'boost-ad',
               tr('2x for {0} h', [Balance.boostHours.toInt()]),
-              canBoost ? 'All earnings' : 'Boost is full',
+              !canBoost
+                  ? 'Boost is full'
+                  : enough
+                  ? 'Back after a break'
+                  : 'All earnings',
               'menu_boost',
-              canBoost ? c.boostWithAd : null,
+              canBoost && !enough ? c.boostWithAd : null,
               button: Txt(adLabel),
               accent: Palette.aurora[0],
             ),
             spend(
               'stars-ad',
               tr('{0} stars', [Balance.freeStarsPerAd]),
-              adsLeft > 0
-                  ? tr('{0} left today', [adsLeft])
-                  : 'All taken. More tomorrow.',
+              adsLeft <= 0
+                  ? 'All taken. More tomorrow.'
+                  : enough
+                  ? 'Back after a break'
+                  : tr('{0} left today', [adsLeft]),
               'menu_film',
-              adsLeft > 0 ? c.freeStarsWithAd : null,
+              adsLeft > 0 && !enough ? c.freeStarsWithAd : null,
               button: Txt(adLabel),
               accent: Palette.aurora[0],
             ),
