@@ -170,7 +170,7 @@ class Breakdown {
     return Breakdown(
       byHand ? 'Dreamlight, with steady taps' : 'Dreamlight a second',
       'dreamlight/s',
-      rates.income,
+      rates.income * HomecomingRules.glowNow(g),
       [
         Factor('Dreams delivered a second', rates.flow, start: true),
         Factor(
@@ -196,6 +196,7 @@ class Breakdown {
         Factor('The Stargarden', GardenRules.townBonus(g)),
         Factor('The Hourglass Dunes', DunesRules.townBonus(g)),
         Factor('2x boost', ms < g.boostEndMs ? Balance.boostMultiplier : 1),
+        Factor('Welcome home', HomecomingRules.glowNow(g)),
         Factor('This moment', Economy.timeMultiplier(g, now)),
         Factor(
           'Polisher',
