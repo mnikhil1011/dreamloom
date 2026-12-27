@@ -5882,11 +5882,11 @@
  },
  "moon_well_t1": {
   "file": "showpieces/moon_well_t1.png",
-  "w": 378,
-  "h": 286,
+  "w": 558,
+  "h": 513,
   "anchor": [
-   146,
-   216
+   195,
+   412
   ],
   "ppu": 240,
   "glow": true,
@@ -5895,28 +5895,28 @@
  },
  "moon_well_t1_crank": {
   "file": "showpieces/moon_well_t1_crank.png",
-  "w": 64,
-  "h": 64,
+  "w": 115,
+  "h": 112,
   "anchor": [
-   -50,
-   119
+   -28,
+   127
   ],
   "ppu": 240,
   "glow": true,
   "roof": false,
   "group": "showpiece",
   "pivot": [
-   32.1,
-   31.9
+   57.6,
+   55.7
   ]
  },
  "loom_workshop_t1": {
   "file": "showpieces/loom_workshop_t1.png",
-  "w": 408,
-  "h": 318,
+  "w": 540,
+  "h": 432,
   "anchor": [
-   146,
-   244
+   221,
+   318
   ],
   "ppu": 240,
   "glow": true,
@@ -5925,28 +5925,28 @@
  },
  "loom_workshop_t1_wheel": {
   "file": "showpieces/loom_workshop_t1_wheel.png",
-  "w": 82,
-  "h": 81,
+  "w": 149,
+  "h": 150,
   "anchor": [
-   -24,
-   47
+   37,
+   81
   ],
   "ppu": 240,
   "glow": true,
   "roof": false,
   "group": "showpiece",
   "pivot": [
-   41.1,
-   40.7
+   74.1,
+   75.0
   ]
  },
  "dream_post_t1": {
   "file": "showpieces/dream_post_t1.png",
-  "w": 342,
-  "h": 275,
+  "w": 578,
+  "h": 486,
   "anchor": [
-   121,
-   207
+   240,
+   362
   ],
   "ppu": 240,
   "glow": true,
@@ -5955,11 +5955,11 @@
  },
  "moon_well_t2": {
   "file": "showpieces/moon_well_t2.png",
-  "w": 465,
-  "h": 357,
+  "w": 625,
+  "h": 578,
   "anchor": [
-   181,
-   263
+   232,
+   467
   ],
   "ppu": 240,
   "glow": true,
@@ -5968,28 +5968,28 @@
  },
  "moon_well_t2_crank": {
   "file": "showpieces/moon_well_t2_crank.png",
-  "w": 88,
-  "h": 88,
+  "w": 129,
+  "h": 124,
   "anchor": [
-   -58,
-   153
+   -32,
+   138
   ],
   "ppu": 240,
   "glow": true,
   "roof": false,
   "group": "showpiece",
   "pivot": [
-   44.3,
-   44.3
+   64.6,
+   61.9
   ]
  },
  "loom_workshop_t2": {
   "file": "showpieces/loom_workshop_t2.png",
-  "w": 575,
-  "h": 474,
+  "w": 601,
+  "h": 541,
   "anchor": [
-   181,
-   396
+   230,
+   423
   ],
   "ppu": 240,
   "glow": true,
@@ -5998,28 +5998,28 @@
  },
  "loom_workshop_t2_wheel": {
   "file": "showpieces/loom_workshop_t2_wheel.png",
-  "w": 115,
-  "h": 114,
+  "w": 164,
+  "h": 165,
   "anchor": [
-   -18,
-   82
+   43,
+   89
   ],
   "ppu": 240,
   "glow": true,
   "roof": false,
   "group": "showpiece",
   "pivot": [
-   57.4,
-   57
+   82.4,
+   82.2
   ]
  },
  "dream_post_t2": {
   "file": "showpieces/dream_post_t2.png",
-  "w": 466,
-  "h": 451,
+  "w": 649,
+  "h": 606,
   "anchor": [
-   162,
-   358
+   266,
+   467
   ],
   "ppu": 240,
   "glow": true,
@@ -6028,11 +6028,11 @@
  },
  "moon_well_t3": {
   "file": "showpieces/moon_well_t3.png",
-  "w": 630,
-  "h": 498,
+  "w": 692,
+  "h": 565,
   "anchor": [
-   230,
-   380
+   258,
+   435
   ],
   "ppu": 240,
   "glow": true,
@@ -6041,28 +6041,28 @@
  },
  "moon_well_t3_crank": {
   "file": "showpieces/moon_well_t3_crank.png",
-  "w": 107,
-  "h": 107,
+  "w": 145,
+  "h": 141,
   "anchor": [
-   -60,
-   194
+   -37,
+   154
   ],
   "ppu": 240,
   "glow": true,
   "roof": false,
   "group": "showpiece",
   "pivot": [
-   53.7,
-   53.1
+   72.9,
+   70.6
   ]
  },
  "loom_workshop_t3": {
   "file": "showpieces/loom_workshop_t3.png",
-  "w": 699,
-  "h": 580,
+  "w": 667,
+  "h": 643,
   "anchor": [
-   247,
-   469
+   246,
+   518
   ],
   "ppu": 240,
   "glow": true,
@@ -6071,28 +6071,28 @@
  },
  "loom_workshop_t3_wheel": {
   "file": "showpieces/loom_workshop_t3_wheel.png",
-  "w": 190,
-  "h": 189,
+  "w": 186,
+  "h": 187,
   "anchor": [
-   -8,
-   123
+   50,
+   101
   ],
   "ppu": 240,
   "glow": true,
   "roof": false,
   "group": "showpiece",
   "pivot": [
-   94.9,
-   94.4
+   93.1,
+   93.5
   ]
  },
  "dream_post_t3": {
   "file": "showpieces/dream_post_t3.png",
-  "w": 671,
-  "h": 800,
+  "w": 715,
+  "h": 654,
   "anchor": [
-   225,
-   609
+   314,
+   532
   ],
   "ppu": 240,
   "glow": true,
