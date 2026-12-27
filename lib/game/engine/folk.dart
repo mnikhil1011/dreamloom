@@ -123,7 +123,13 @@ abstract final class FolkRules {
   static GameState tick(GameState s, int nowMs) {
     var next = s;
     for (final f in Folk.values) {
-      final st = of(next, f);
+      var st = of(next, f);
+      // A clock set back never makes the rest longer than it was.
+      final most = nowMs + _restHours(f, st.done) * 3600 * 1000;
+      if (st.restUntilMs > most) {
+        st = FolkState(done: st.done, base: st.base, restUntilMs: most);
+        next = _with(next, f, st);
+      }
       if (st.base >= 0 || nowMs < st.restUntilMs || !met(next, f)) continue;
       final v = favour(next, f);
       if (!canDo(next, v)) continue;
@@ -146,13 +152,16 @@ abstract final class FolkRules {
   static Reward reward(GameState s, Folk f) =>
       lastOfChapter(s, f) ? FolkBook.chapterReward : FolkBook.reward;
 
+  /// How long [f] is happy after the [done]th favour.
+  static int _restHours(Folk f, int done) => done >= FolkBook.of(f).told
+      ? FolkBook.smallRestHours
+      : FolkBook.restHours;
+
   /// Hears the thanks: the reward, and some rest before the next one.
   static GameState finish(GameState s, Folk f, int nowMs) {
     if (mood(s, f, nowMs) != Mood.ready) return s;
     final n = of(s, f).done + 1;
-    final hours = n >= FolkBook.of(f).told
-        ? FolkBook.smallRestHours
-        : FolkBook.restHours;
+    final hours = _restHours(f, n);
     return Rewards.grant(
       _with(s, f, FolkState(done: n, restUntilMs: nowMs + hours * 3600 * 1000)),
       reward(s, f),
