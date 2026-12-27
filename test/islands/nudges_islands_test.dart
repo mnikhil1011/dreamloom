@@ -4,6 +4,7 @@ import 'dart:io';
 import 'package:dreamloom/app/game_controller.dart';
 import 'package:dreamloom/config/folk.dart';
 import 'package:dreamloom/config/islands.dart';
+import 'package:dreamloom/core/clock.dart';
 import 'package:dreamloom/game/engine/nudges.dart';
 import 'package:dreamloom/game/model/folk_state.dart';
 import 'package:dreamloom/game/model/game_state.dart';
@@ -107,6 +108,20 @@ void main() {
       }
       expect(days.values.every((n) => n <= Nudges.perDay), isTrue);
     }
+  });
+
+  test('the chest: tomorrow’s, and only when today’s was opened', () {
+    final g = game(town: false, islands: false);
+    final yes = g.copyWith(settings: g.settings.copyWith(notifyChest: true));
+    expect(of(yes.copyWith(chestLastDay: 0), NudgeKind.chest), isNull);
+    final opened = yes.copyWith(chestLastDay: localDayIndex(now));
+    final n = of(opened, NudgeKind.chest)!;
+    expect(n.at, DateTime(2027, 3, 11, Nudges.chestHour));
+    expect(n.place, Nudge.town);
+    expect(
+      of(g.copyWith(chestLastDay: localDayIndex(now)), NudgeKind.chest),
+      isNull,
+    );
   });
 
   test('the phone knows every kind', () {
