@@ -123,7 +123,7 @@ abstract final class TownMap {
   /// Where dream drops float: open ground between the buildings, all in
   /// the opening view and in sight of the biggest town too.
   static final drops = [
-    uv(-1.1, 3.3, 1.1),
+    uv(-2.0, 3.9, 1.5),
     uv(3.6, 4.5, 1.5),
     uv(-2.6, -4.1, 1.1),
     uv(-3.4, 5.0, 0.7),
