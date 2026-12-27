@@ -98,6 +98,13 @@ void main() {
   testWidgets('the opening story plays once', (tester) async {
     final h = AppHarness();
     await h.pump(tester);
+    // Not before the first loom's dream lies on the porch (1.9).
+    expect(find.byKey(const Key('intro-story')), findsNothing);
+    h.c.tapWell();
+    await h.play(tester, const Duration(seconds: 5));
+    expect(find.byKey(const Key('intro-story')), findsNothing);
+    h.c.tapLoom(0);
+    await h.play(tester, const Duration(seconds: 8));
     expect(find.byKey(const Key('intro-story')), findsOneWidget);
     await h.skipIntro(tester);
     expect(find.byKey(const Key('intro-story')), findsNothing);
@@ -109,7 +116,7 @@ void main() {
     await again.pump(tester);
     expect(find.byKey(const Key('intro-story')), findsNothing);
     final guide = tester.state<LumaGuideState>(find.byType(LumaGuide));
-    expect(guide.playing, 'tut-0');
+    expect(guide.playing, startsWith('tut-2'));
   });
 
   testWidgets('tutorial steps circle the right things', (tester) async {

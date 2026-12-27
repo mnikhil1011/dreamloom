@@ -54,6 +54,11 @@ abstract final class AdUnitIds {
     defaultValue: _test,
   );
 
+  static const rush = String.fromEnvironment(
+    'AD_UNIT_RUSH',
+    defaultValue: _test,
+  );
+
   /// Debug and profile builds always use the test unit, whatever was
   /// passed in, so live ads only ever appear in release builds.
   static String forPlacement(AdPlacement p, {bool release = kReleaseMode}) =>
@@ -70,6 +75,7 @@ abstract final class AdUnitIds {
     AdPlacement.islandSpeed => islandSpeed,
     AdPlacement.islandHarvest => islandHarvest,
     AdPlacement.dreamVisitor => dreamVisitor,
+    AdPlacement.rush => rush,
   };
 
   static bool get usingTestIds =>

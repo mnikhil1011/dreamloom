@@ -11,6 +11,7 @@ import '../../app/theme.dart';
 import '../../config/goals.dart';
 import '../../config/venues.dart';
 import '../../config/stations.dart';
+import '../../config/taps.dart';
 import '../../core/number_format.dart';
 import '../../game/engine/economy.dart';
 import '../../game/engine/engine.dart';
@@ -35,6 +36,7 @@ import '../islands/island_art.dart';
 import 'ask_luma.dart';
 import 'calm.dart';
 import 'home_controller.dart';
+import 'hud.dart' show nextUnlockText;
 import 'minigame_entry.dart';
 import 'resources.dart';
 import 'sprite_source.dart';
@@ -777,51 +779,66 @@ class WorldHomeState extends ConsumerState<WorldHome>
     unawaited(VenueSheet.open(context, d));
   }
 
-  /// The building of the flow that worker [crew] has a special move for.
-  static StationId? _worksAt(String crew) => crew.startsWith('helper_')
-      ? StationId.looms
-      : StationId.values.where((id) => crew == 'keeper_${id.name}').firstOrNull;
-
-  /// Someone at work is cheered on (1.8): a hop, a hurry and a few coins.
+  /// Someone at work is tapped: a hop, and their building hurries (1.9).
+  /// Who works outside the flow shows their building's card.
   void cheer(String crew) {
-    final c = ref.read(gameProvider.notifier);
-    final before = ref.read(gameProvider).game!.dreamlight;
     final who = town.scene.crew.where((m) => m.id == crew).firstOrNull;
     if (who == null) return;
     who.cheer();
-    final at = who.pos;
-    // Rested? Then the tap is also their special move, as Luma says.
-    final station = _worksAt(crew);
-    final special =
-        station != null &&
-        StationRules.canUseSkill(ref.read(gameProvider).game!, station, c.now);
-    if (special) {
-      c.useKeeperSkill(station);
-      pop(
-        tr('{0}!', [skillName(station)]),
-        WorldPoint(at.x, at.z, 2.3),
-        big: true,
-      );
-      _view?.sparks(
-        WorldPoint(at.x, at.z, 0.6),
-        count: 20,
-        color: Palette.aurora[0],
-      );
+    final id = TownMap.workplace(crew);
+    if (id == null) {
+      openCard(crew);
+      return;
     }
-    if (!c.cheer()) return;
-    final g = ref.read(gameProvider).game!;
+    if (!_catchMote(id)) tapBoost(id, WorldPoint(who.pos.x, who.pos.z, 1.6));
+  }
+
+  /// Hurries building [id] a little; the words go up at [at]. Too fast a
+  /// tap only bounces it.
+  void tapBoost(String id, WorldPoint at) {
+    final c = ref.read(gameProvider.notifier);
+    if (!c.tapBoost(id)) return;
+    town.scene.crew
+        .where((m) => TownMap.workplace(m.id) == id)
+        .firstOrNull
+        ?.cheer();
+    final n = TapRules.stack(c.game, id, c.now.millisecondsSinceEpoch);
     pop(
-      tr('+{0} dreamlight', [Economy.format(g.dreamlight - before, g)]),
-      WorldPoint(at.x, at.z, 1.6),
+      n == Taps.most ? tr('+{0}%, top speed!', [n * 10]) : '+10%',
+      at,
       color: Palette.moonGold,
-      toCounter: true,
+      big: n == Taps.most,
     );
     _view?.sparks(
       WorldPoint(at.x, at.z, 0.6),
-      count: 10,
+      count: n == Taps.most ? 18 : 8,
       color: Palette.moonGold,
       cap: budget.particleCap,
     );
+  }
+
+  /// Takes the dream mote if it floats over [id].
+  bool _catchMote(String id) {
+    final c = ref.read(gameProvider.notifier);
+    if (c.game.venues.mote != id || !c.catchMote()) return false;
+    final at = town.scene.byId(id)?.pos ?? TownMap.home;
+    pop(
+      tr('Dream mote! x{0} for {1} s', [
+        Taps.moteMultiplier.round(),
+        Taps.moteSeconds.round(),
+      ]),
+      WorldPoint(at.x, at.z, 1.9),
+      big: true,
+      color: const Color(0xFFD8C6FF),
+    );
+    _view?.sparks(
+      at,
+      count: 36,
+      color: const Color(0xFFC7AAFF),
+      cap: budget.particleCap,
+      speed: 320,
+    );
+    return true;
   }
 
   void _catchDrop(int slot) {
@@ -860,12 +877,10 @@ class WorldHomeState extends ConsumerState<WorldHome>
         return c.setTab(HomeTabs.dawn);
       case GoalKind.unlock:
         final u = Unlocks.byId[d.id]!;
-        final to = u.district != null
-            ? TownMap.centreOf(u.district!)
-            : TownMap.stationPoint(u.station!);
-        return home.flyTo(to, zoom: 0.9);
+        return _showLocked(u);
       case GoalKind.drops:
         home.flyTo(home.camera.home, zoom: 1);
+        town.showHand();
         for (var i = 0; i < TownMap.drops.length; i++) {
           _view?.poke('drop_$i', count: 10);
         }
@@ -874,6 +889,7 @@ class WorldHomeState extends ConsumerState<WorldHome>
         break;
     }
     if (id == null) return c.setTab(HomeTabs.upgrades);
+    town.showHand();
     if (id.startsWith('venue_')) {
       final v = Venues.byId[id.substring(6)]!;
       home.flyTo(TownMap.venues[v.id]!, zoom: 1.15);
@@ -887,8 +903,46 @@ class WorldHomeState extends ConsumerState<WorldHome>
       if (who == null) return showStation(r);
       return home.flyTo(who.pos, zoom: math.max(1.15, home.camera.zoom));
     }
-    openCard(id);
-    _view?.poke(id, count: 18);
+    goTo(r);
+  }
+
+  /// Go: flies to [r] and opens its card. What isn't there yet shows the
+  /// place that brings it, and what is needed.
+  void goTo(StationRef r) {
+    final g = ref.read(gameProvider).game!;
+    final lock = Unlocks.schedule
+        .where(
+          (u) =>
+              !UnlockRules.isOpen(g, u.id) &&
+              (r.board
+                  ? u.id == 'board'
+                  : u.station == r.station && r.station != StationId.looms),
+        )
+        .firstOrNull;
+    if (lock != null) return _showLocked(lock);
+    town.showHand();
+    _open(r);
+    _view?.poke(r.spriteId, count: 18);
+  }
+
+  void _showLocked(UnlockDef u) {
+    final g = ref.read(gameProvider).game!;
+    home
+      ..select(null)
+      ..flyTo(
+        u.district != null
+            ? TownMap.centreOf(u.district!)
+            : TownMap.stationPoint(u.station ?? StationId.market),
+        zoom: 0.9,
+      );
+    final next = Engine.nextUnlock(g);
+    _banner = (
+      'locked-info',
+      next?.def.id == u.id ? nextUnlockText(g, next!) : tr(u.title),
+      _now,
+    );
+    _runFx();
+    setState(() {});
   }
 
   /// Luma sits right where the well-keeper passes: a tap that hits [id],
@@ -1227,23 +1281,7 @@ class WorldHomeState extends ConsumerState<WorldHome>
     final seq = TownScene.momentSeq(id);
     if (seq != null) return _tapMoment(seq, at);
     if (id.startsWith('drop_')) return _catchDrop(int.parse(id.substring(5)));
-    if (id.startsWith('keeper_')) {
-      final station = StationId.values.firstWhere(
-        (x) => x.name == id.substring(7),
-        orElse: () => StationId.well,
-      );
-      if (StationRules.canUseSkill(g, station, c.now)) {
-        c.useKeeperSkill(station);
-        pop(
-          tr('{0}!', [skillName(station)]),
-          WorldPoint(at.x, at.z, 1.4),
-          big: true,
-        );
-        _view?.sparks(at, count: 20, color: Palette.aurora[0]);
-        return;
-      }
-      return _open(StationRef(station));
-    }
+    if (id.startsWith('keeper_')) return cheer(id);
     if (id.startsWith('venue_')) {
       return tapVenue(Venues.byId[id.substring(6)]!);
     }
@@ -1284,7 +1322,14 @@ class WorldHomeState extends ConsumerState<WorldHome>
         return;
     }
     final r = StationRef.fromSprite(id);
-    if (r == null) return;
+    if (r == null || _catchMote(id)) return;
+    // Someone at work: the tap hurries them, and the card opens. With it
+    // open, more taps add up.
+    if (TapRules.isWorking(g, id)) {
+      tapBoost(id, WorldPoint(at.x, at.z, 1.5));
+      if (home.selected != r) _open(r);
+      return;
+    }
     // Worked by hand, a tap does its job; once someone works there (or it
     // has no job), a tap opens its card (1.8).
     if (!_act(r, g, at)) _open(r);
@@ -1620,24 +1665,21 @@ class WorldHomeState extends ConsumerState<WorldHome>
                     ))
                       Padding(
                         padding: const EdgeInsets.only(right: 10, top: 4),
-                        child: FloatPicture(
+                        child: RoundButton(
                           key: const Key('open-minigames'),
                           label: 'Games',
-                          picture: 'menu_games',
+                          icon: const StarJoystick(),
                           onTap: () =>
                               unawaited(openTownMinigame(context, ref)),
                         ),
                       ),
                     const Padding(
                       padding: EdgeInsets.only(right: 10, top: 4),
-                      child: Row(
-                        mainAxisSize: MainAxisSize.min,
-                        children: [
-                          FriendsButton(),
-                          SizedBox(width: 6),
-                          IslandsButton(),
-                        ],
-                      ),
+                      child: FriendsButton(),
+                    ),
+                    const Padding(
+                      padding: EdgeInsets.only(right: 10, top: 4),
+                      child: IslandsButton(),
                     ),
                   ],
                   // Above where an offer's buttons were a moment ago.

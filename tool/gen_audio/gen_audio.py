@@ -638,6 +638,20 @@ def sfx_skill(rng):
     return out
 
 
+def sfx_knock(rng):
+    # Three soft knocks on a wooden door, and a little bell after.
+    out = np.zeros(int(1.1 * SR))
+    for k, at in enumerate((0.0, 0.17, 0.34)):
+        n = int(0.14 * SR)
+        t = np.arange(n) / SR
+        body = np.sin(2 * np.pi * (185 + 6 * k) * t) * np.exp(-t * 42)
+        body += 0.5 * np.sin(2 * np.pi * 410 * t) * np.exp(-t * 70)
+        body += 0.12 * rng.standard_normal(n) * np.exp(-t * 260)
+        place_linear(out, body * (0.8 + 0.1 * k), at * SR)
+    place_linear(out, celesta(mtof(C.n('C6')), 0.35, rng), 0.5 * SR)
+    return out
+
+
 SFX = {
     'well_splash': sfx_well_splash,
     'post_send': sfx_post_send,
@@ -656,6 +670,7 @@ SFX = {
     'lantern': sfx_lantern,
     'page': sfx_page,
     'skill': sfx_skill,
+    'knock': sfx_knock,
 }
 
 

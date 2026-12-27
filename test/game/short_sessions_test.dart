@@ -214,8 +214,8 @@ void main() {
       expect(OfflineReport.none.plus(a).startMs, 2000);
     });
 
-    test('offline production counts toward commissions only before the '
-        'deadline', () {
+    test('offline production counts toward a request, however long '
+        'the player is away', () {
       var seq = 1;
       final base = _idle();
       while (CommissionRules.generate(base, seq)!.kind !=
@@ -225,7 +225,7 @@ void main() {
       var s = base.copyWith(
         commissions: [CommissionRules.generate(base, seq)!],
       );
-      s = Engine.acceptCommission(s, 0, t0);
+      s = CommissionRules.tick(s, t0);
       final c = s.commissions.single;
       final over = c.durationMs ~/ 1000 * 2; // away twice as long as allowed
       final back = t0.add(Duration(seconds: over));
@@ -233,7 +233,7 @@ void main() {
       final got = Engine.collectOffline(s, r);
       expect(
         got.commissions.single.progress,
-        closeTo(r.loomEarned[c.loom] / 2, r.loomEarned[c.loom] * 1e-9),
+        closeTo(r.loomEarned[c.loom], r.loomEarned[c.loom] * 1e-9),
       );
     });
 

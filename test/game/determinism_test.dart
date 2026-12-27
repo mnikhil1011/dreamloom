@@ -28,7 +28,6 @@ String _run(int seed) {
         g = Engine.hireHelper(g, i, now);
       case 7:
         for (var k = 0; k < g.commissions.length; k++) {
-          g = Engine.acceptCommission(g, k, now);
           g = Engine.claimCommission(g, k, now);
         }
         g = Engine.tapLucid(g, now);

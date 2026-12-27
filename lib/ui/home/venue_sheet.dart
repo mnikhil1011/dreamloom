@@ -93,7 +93,7 @@ class VenueSheet extends ConsumerWidget {
                       VenueRules.awayShares(g).$1,
                       VenueRules.awayShares(g).$2,
                     ]),
-                    VenueKind.tea => 'Upgrade: taps earn +10%',
+                    VenueKind.tea => 'Upgrade: taps last longer',
                     VenueKind.guests => 'Upgrade: gifts pay +5%',
                     VenueKind.stars => 'Upgrade: stars bite sooner',
                     VenueKind.shards => 'Upgrade: he stitches faster',
@@ -146,7 +146,7 @@ class _Gives extends ConsumerWidget {
       ]),
       VenueKind.stars => '+1',
       VenueKind.shards => '+1',
-      VenueKind.tea => tr('Taps on helpers: +{0}%', [
+      VenueKind.tea => tr('Taps last +{0}% longer', [
         VenueRules.percentText(g, venue),
       ]),
       _ => '+${VenueRules.percentText(g, venue)}%',

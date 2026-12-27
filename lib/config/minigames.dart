@@ -47,8 +47,8 @@ class MinigameDef {
     required this.buildCost,
     required this.thresholds,
     required this.rewards,
-    this.playsPerDay,
-    this.cooldownMinutes = 0,
+    required this.plays,
+    required this.refillHours,
     this.extraPlaysPerLevel = 0,
     this.maxPlays,
     this.shipped = false,
@@ -68,9 +68,10 @@ class MinigameDef {
   /// times more.
   final double buildCost;
 
-  /// Plays a day at building level 1 (null: unlimited, with a cooldown).
-  final int? playsPerDay;
-  final double cooldownMinutes;
+  /// Plays held at most at building level 1, and the hours one takes to
+  /// come back. Every game is limited (1.9); a full stash stops refilling.
+  final int plays;
+  final double refillHours;
   final int extraPlaysPerLevel;
   final int? maxPlays;
 
@@ -82,8 +83,6 @@ class MinigameDef {
 
   /// Whether the game is in this release (the others are data only).
   final bool shipped;
-
-  bool get limited => playsPerDay != null;
 }
 
 abstract final class Minigames {
@@ -108,7 +107,8 @@ abstract final class Minigames {
       district: DistrictId.edge,
       unlock: 'edge',
       buildCost: 5e8,
-      playsPerDay: 3,
+      plays: 3,
+      refillHours: 4,
       extraPlaysPerLevel: 1,
       maxPlays: 5,
       thresholds: [100, 400, 900],
@@ -132,7 +132,8 @@ abstract final class Minigames {
       district: DistrictId.edge,
       unlock: 'edge',
       buildCost: 3e8,
-      cooldownMinutes: 4,
+      plays: 4,
+      refillHours: 3,
       thresholds: [3, 6, 9],
       rewards: [
         MinigameReward(incomeSeconds: 60, essence: 1),
@@ -160,7 +161,8 @@ abstract final class Minigames {
       district: DistrictId.hill,
       unlock: 'library',
       buildCost: 5e7,
-      playsPerDay: 5,
+      plays: 5,
+      refillHours: 3,
       thresholds: [10, 30, 60],
       rewards: [
         MinigameReward(incomeSeconds: 60),
@@ -175,7 +177,8 @@ abstract final class Minigames {
       district: DistrictId.works,
       unlock: 'works',
       buildCost: 2e4,
-      cooldownMinutes: 2,
+      plays: 4,
+      refillHours: 3,
       thresholds: [10, 25, 40],
       rewards: [
         MinigameReward(incomeSeconds: 30),
@@ -190,7 +193,8 @@ abstract final class Minigames {
       district: DistrictId.hill,
       unlock: 'library',
       buildCost: 1e8,
-      playsPerDay: 1,
+      plays: 1,
+      refillHours: 24,
       thresholds: [3, 5, 8],
       rewards: [
         MinigameReward(shards: 1),
@@ -205,7 +209,8 @@ abstract final class Minigames {
       district: DistrictId.market,
       unlock: 'market',
       buildCost: 1e6,
-      playsPerDay: 3,
+      plays: 3,
+      refillHours: 4,
       thresholds: [1, 2, 3],
       rewards: [
         MinigameReward(stars: 1),

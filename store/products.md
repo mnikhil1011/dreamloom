@@ -47,3 +47,4 @@ Put each ID in `config/release.env` (never in git).
 | Island speed-up | AD_UNIT_ISLAND_SPEED | Half an hour off an island's timers |
 | Island harvest | AD_UNIT_ISLAND_HARVEST | The same harvest again |
 | Dream visitor | AD_UNIT_DREAM_VISITOR | The visitor's gift |
+| Rush | AD_UNIT_RUSH | One building x3 for 3 minutes |

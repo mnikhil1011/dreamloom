@@ -9,11 +9,17 @@ import '../device_services.dart';
 /// other apps' audio.
 class GameAudio implements AudioService {
   GameAudio() {
+    // A game's own sound: it follows the media volume, so it plays with the
+    // ringer off and is silent at media volume zero. No focus asked: a
+    // podcast keeps playing.
     AudioPlayer.global.setAudioContext(
-      AudioContextConfig(
-        focus: AudioContextConfigFocus.mixWithOthers,
-        respectSilence: true,
-      ).build(),
+      AudioContext(
+        android: const AudioContextAndroid(
+          contentType: AndroidContentType.music,
+          usageType: AndroidUsageType.game,
+          audioFocus: AndroidAudioFocus.none,
+        ),
+      ),
     );
   }
 

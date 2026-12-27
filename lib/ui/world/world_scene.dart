@@ -193,10 +193,20 @@ class StationFx {
   bool keeper = false;
   bool skillReady = false;
 
+  /// Taps hurrying it now, 0 to 5 (1.9), and whether a caught mote does.
+  int taps = 0;
+  bool moted = false;
+
+  /// A dream mote floats over it, waiting for a tap.
+  bool mote = false;
+
   /// The upgrade badge: shown, and gold when an upgrade is affordable.
   /// Since 1.5 it shows only then ([offer]), to keep the map calm.
   bool badge = false;
   bool badgeGold = false;
+
+  /// Worth buying, but three others are worth more: only a dot (1.9).
+  bool dot = false;
 
   /// The one worth buying now (1.8): big, with a hand on it. The others
   /// are small.
@@ -392,6 +402,10 @@ class WorldScene {
   /// The sprite without station effects a hand points at (1.8), like a
   /// little star the mission asks to catch.
   String? handOn;
+
+  /// Whether the hand is drawn (1.9): while the player is new, and for a
+  /// moment after a mission's Go. The badges are enough for the rest.
+  bool hands = true;
 
   /// Goods in the air.
   final flights = <GoodsFlight>[];

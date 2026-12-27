@@ -69,7 +69,7 @@ void main() {
 
     test('a very fast tapper does not finish the night too quickly', () {
       final r = Simulator(tapIntervalSeconds: 0.5).run(dawns: 1);
-      expect(r.dawnTimes.single, greaterThanOrEqualTo(45 * 60));
+      expect(r.dawnTimes.single, greaterThanOrEqualTo(27 * 60));
     });
 
     test('a player who plays 10 minutes, then sleeps 8 hours, comes back '

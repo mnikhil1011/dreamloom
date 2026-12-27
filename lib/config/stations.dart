@@ -180,16 +180,17 @@ abstract final class Stations {
 
   // --------------------------------------------------------- keeper skills
   /// Well surge, Loom rush and Post express: x[skillMultiplier] for
-  /// [skillSeconds], then a [skillCooldownSeconds] recharge.
+  /// [skillSeconds], then a [skillCooldownSeconds] recharge. Since 1.9 each
+  /// comes with an ad (see AdPlacement.rush).
   static const double skillMultiplier = 3;
-  static const double skillSeconds = 30;
-  static const double skillCooldownSeconds = 240;
+  static const double skillSeconds = 180;
+  static const double skillCooldownSeconds = 600;
 
   /// Helper cards feed the skills: +[skillSecondsPerRarity] seconds per
   /// rarity step of the town's best helper card, and +[skillMultPerLevels]
   /// to the multiplier per [skillLevelsStep] card levels in the town (at
   /// most +[skillMultMaxBonus]).
-  static const double skillSecondsPerRarity = 5;
+  static const double skillSecondsPerRarity = 15;
   static const double skillMultPerLevels = 0.1;
   static const int skillLevelsStep = 10;
   static const double skillMultMaxBonus = 1;
@@ -813,7 +814,7 @@ abstract final class Lessons {
     LessonDef('post', 'Deliver dreams', LessonTrigger.unlock, bubbles: 3),
     LessonDef('upgrades', 'Upgrades', LessonTrigger.upgrades),
     LessonDef('well_keeper', 'Helpers', LessonTrigger.unlock),
-    LessonDef('keeper_skill', 'Helper skills', LessonTrigger.keeperSkill),
+    LessonDef('keeper_skill', 'A little hurry', LessonTrigger.keeperSkill),
     LessonDef('loom_helper', 'Loom helpers', LessonTrigger.unlock),
     LessonDef('works', 'Loomworks', LessonTrigger.unlock, bubbles: 3),
     LessonDef('postmaster', 'The Postmaster', LessonTrigger.unlock),

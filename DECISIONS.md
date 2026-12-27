@@ -954,3 +954,19 @@ Nikhil's wish: a zero-brain game, always something to do, with missions, places 
 
 - **Dream Street has twelve places.** Seven more, one every few Dawns (`VenueDef.dawns`), so there is always a next building in sight: the Keepers' Tea House (taps on helpers earn more, up to twice), the Nightmare Menagerie (giggles are light, every 20 minutes), the Sleepy Inn (a guest an hour leaves a gift, eight at most, also while away), the Star-fishing Pier (a star at a time), the Dream Mender (a shard at a time), the Keepsake Museum (every rare dream found helps the town) and the Nightmare Fairground (three rides). Each has at most one thing to do, and one tap does it.
 - **The Dream Diary.** Each new day the player comes back, one of the 24 helpers tells what they dreamed: a name, a trait, one line, and +1% for the whole town, for good. A missed day loses nothing.
+
+## 1.9 round 1: fixes and feel
+
+- **Sound with the ringer off.** The game's music and sounds follow the media volume, and never take the sound away from another app.
+- **"Good morning, town" plays once** and its layer is gone after it, whatever tab or island comes next.
+- **Go, everywhere the same.** Missions and requests fly to the place, open its card and show the hand (`goTo`). A place that is not open says what it needs.
+- **A request is never a question.** It starts when it arrives, has no clock and can't be lost. A knock and a letter over the Request Board say it is there. One for a loom that is gone asks for another dream.
+- **Small arrows.** A badge of 18 dp, at most three of them, dots for the rest, dots only when zoomed out. The hand is for the first chapter and after Go.
+- **Every mini game is limited** and shows tokens: Nightmare Run 3 (one back every 4 h), Bottle 4 (3 h), and so on. None left says "Back soon", no clock.
+- **Taps make a building faster**, they pay nothing: +10% for 10 s, up to +50%, one tap counts every 2 s, so there is no point in rapid tapping. It stops when the player leaves. A dream mote comes every ten minutes of play and waits: 3x for 30 s.
+- **The 3x rush is for an ad**, three minutes, six a day, each building every ten. It glows only on the slowest building when the next buy is one to five minutes away. Not in the first half hour.
+- **No clock on what opens by itself.** "In 3 min" stays for things to buy.
+- **First things first.** The well, then the loom, then the story. Cards after a break come one at a time, each after two things done. The question about notifications comes with the first show. Eight ads in a sitting, then none until a break of 30 minutes.
+- **An hour of 2x after twenty minutes of play**, once. With it and the taps the first Dawn comes at 28 to 35 minutes in the simulator (it was about 50). Left so on purpose: round 2 takes the Dawn reset out and sets the pace anew.
+- **Art**: three looks for the Moon Well and the Dream Theater (`docs/concepts/look_1.9.jpg`, `tool/blender`). Nikhil picks one before anything is remodelled.
+- **Later in 1.9**: a 2x ad of one hour with four banked, the reward when no ad comes within five seconds, extra plays for gems, a Recommended row.

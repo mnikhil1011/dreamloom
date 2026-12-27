@@ -187,33 +187,36 @@ void main() {
   });
 
   group('keepers and skills', () {
-    test('a keeper skill triples its station for 30 s, then cools down', () {
-      var s = _withWell(_town(), 1).copyWith(dreamlight: 0);
-      final base = Pipeline.ratesAt(s, t0).income;
-      s = Engine.useKeeperSkill(s, StationId.well, t0);
-      expect(
-        Pipeline.ratesAt(s, t0.add(const Duration(seconds: 1))).income,
-        greaterThan(base * 2),
-      );
-      final after = t0.add(const Duration(seconds: 31));
-      expect(Pipeline.ratesAt(s, after).income, closeTo(base, base * 1e-9));
-      expect(
-        identical(Engine.useKeeperSkill(s, StationId.well, after), s),
-        isTrue,
-      );
-      expect(
-        StationRules.canUseSkill(
-          s,
-          StationId.well,
-          t0.add(
-            Duration(
-              seconds: Pipeline.skillCooldown(s, StationId.well).ceil() + 1,
+    test(
+      'a keeper skill triples its station for 3 minutes, then cools down',
+      () {
+        var s = _withWell(_town(), 1).copyWith(dreamlight: 0);
+        final base = Pipeline.ratesAt(s, t0).income;
+        s = Engine.useKeeperSkill(s, StationId.well, t0);
+        expect(
+          Pipeline.ratesAt(s, t0.add(const Duration(seconds: 1))).income,
+          greaterThan(base * 2),
+        );
+        final after = t0.add(const Duration(seconds: 181));
+        expect(Pipeline.ratesAt(s, after).income, closeTo(base, base * 1e-9));
+        expect(
+          identical(Engine.useKeeperSkill(s, StationId.well, after), s),
+          isTrue,
+        );
+        expect(
+          StationRules.canUseSkill(
+            s,
+            StationId.well,
+            t0.add(
+              Duration(
+                seconds: Pipeline.skillCooldown(s, StationId.well).ceil() + 1,
+              ),
             ),
           ),
-        ),
-        isTrue,
-      );
-    });
+          isTrue,
+        );
+      },
+    );
 
     test('keepers are bought with dreamlight only, and kept through Dawn', () {
       final s = freshGame().copyWith(dreamlight: 1e9, totalEarned: 1e9);

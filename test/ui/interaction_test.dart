@@ -18,8 +18,9 @@ void main() {
   testWidgets('loading screen, then the town', (tester) async {
     final h = AppHarness();
     await h.pump(tester);
-    // A new install opens on Luma's story over the town.
-    expect(find.byKey(const Key('intro-story')), findsOneWidget);
+    // A new install opens on the well to tap; the story comes later.
+    expect(find.byKey(const Key('intro-story')), findsNothing);
+    expect(find.byKey(const Key('guide-finger')), findsOneWidget);
     expect(find.byKey(const Key('world-home')), findsOneWidget);
     expect(find.byKey(const Key('dreamlight')), findsOneWidget);
   });

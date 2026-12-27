@@ -317,7 +317,7 @@ void main() {
       final s = offered();
       final c = s.commissions.single;
       expect(c.seq, 1);
-      expect(c.accepted, isFalse);
+      expect(c.accepted, isTrue); // counts from its arrival (1.9)
       expect(c.town, 0);
       expect(c.loom, greaterThanOrEqualTo(4)); // top half of owned looms
       expect(c.reward.shards, Commissions.shardsBase);
@@ -332,8 +332,7 @@ void main() {
       );
     });
 
-    test('accepting keeps the offered loom when more looms were bought', () {
-      // Offered while only the first two looms were owned.
+    test('an old save\'s unanswered offer starts by itself, unchanged', () {
       final early = base.copyWith(
         looms: [
           for (var i = 0; i < 8; i++)
@@ -342,20 +341,21 @@ void main() {
       );
       for (var seq = 1; seq <= 20; seq++) {
         final offer = CommissionRules.generate(early, seq)!;
+        expect(offer.accepted, isFalse);
         final s = early.copyWith(
           commissions: [offer],
           looms: base.looms, // then every loom was bought
         );
-        final c = Engine.acceptCommission(s, 0, now).commissions.single;
+        final c = CommissionRules.tick(s, now).commissions.single;
         expect(c.loom, offer.loom, reason: 'seq $seq');
         expect(c.kind, offer.kind, reason: 'seq $seq');
         expect(c.accepted, isTrue);
       }
-      // An offer whose loom is no longer owned (a Dawn reset the town)
-      // is re-aimed at an owned one.
+      // One whose loom is no longer owned (a Dawn reset the town) asks for
+      // an owned one.
       final offer = CommissionRules.generate(base, 2)!;
       final reset = freshGame().copyWith(commissions: [offer]);
-      final c = Engine.acceptCommission(reset, 0, now).commissions.single;
+      final c = CommissionRules.tick(reset, now).commissions.single;
       expect(reset.looms[c.loom].owned, isTrue);
     });
 
@@ -386,27 +386,7 @@ void main() {
       );
     });
 
-    test('accepting keeps the offered loom and kind after new looms', () {
-      // QA review: accept() re-generated the offer from the current board,
-      // so after buying a new loom an offer for Flying dreams could turn
-      // into a commission for another loom when accepted.
-      final early = base.copyWith(
-        looms: [
-          for (var i = 0; i < base.looms.length; i++)
-            i < 2 ? base.looms[i] : const LoomState(),
-        ],
-      );
-      for (var seq = 1; seq <= 12; seq++) {
-        final offer = CommissionRules.generate(early, seq)!;
-        final later = early.copyWith(commissions: [offer], looms: base.looms);
-        final c = Engine.acceptCommission(later, 0, now).commissions.single;
-        expect(c.accepted, isTrue);
-        expect(c.loom, offer.loom, reason: 'seq $seq');
-        expect(c.kind, offer.kind, reason: 'seq $seq');
-      }
-    });
-
-    test('accept, produce, claim', () {
+    test('arrive, produce, claim', () {
       var s = offered();
       // Find a produce commission by trying seeds.
       var seq = 1;
@@ -414,19 +394,9 @@ void main() {
         seq++;
       }
       s = s.copyWith(commissions: [CommissionRules.generate(s, seq)!]);
-      s = Engine.acceptCommission(s, 0, now);
+      s = CommissionRules.tick(s, now);
       final c = s.commissions.single;
       expect(c.accepted, isTrue);
-      expect(identical(Engine.acceptCommission(s, 0, now), s), isTrue);
-      expect(identical(Engine.acceptCommission(s, 3, now), s), isTrue);
-      expect(
-        CommissionRules.timeLeft(c, now),
-        Duration(milliseconds: c.durationMs),
-      );
-      expect(
-        CommissionRules.timeLeft(CommissionRules.generate(s, 1)!, now),
-        Duration.zero,
-      );
       // Not done: can't claim.
       expect(identical(Engine.claimCommission(s, 0, now), s), isTrue);
       final perLoom = List<double>.filled(8, 0)..[c.loom] = c.target;
@@ -451,7 +421,7 @@ void main() {
         commissions: [CommissionRules.generate(base, seq)!],
         commissionNextMs: ms(after(999)),
       );
-      s = Engine.acceptCommission(s, 0, now);
+      s = CommissionRules.tick(s, now);
       final loom = s.commissions.single.loom;
       // Dreams flow steadily: 0.1 s of this loom's share of the delivery.
       final t = Engine.tick(s, 0.1, now, const FixedRandomSource(0.5));
@@ -476,7 +446,7 @@ void main() {
         commissions: [CommissionRules.generate(base, seq)!],
         commissionNextMs: ms(after(999)),
       );
-      s = Engine.acceptCommission(s, 0, now);
+      s = CommissionRules.tick(s, now);
       final c = s.commissions.single;
       expect(c.progress, 10);
       expect(c.target, greaterThanOrEqualTo(10 + Commissions.reachMinLevels));
@@ -489,28 +459,10 @@ void main() {
       expect(late.commissions.single.done, isTrue);
     });
 
-    test('an accepted commission that runs out is dropped', () {
-      var s = offered();
-      s = Engine.acceptCommission(s, 0, now);
-      final c = s.commissions.single;
-      final over = DateTime.fromMillisecondsSinceEpoch(c.deadlineMs);
-      final t = CommissionRules.tick(s, over);
-      expect(t.commissions, isEmpty);
-      expect(
-        t.commissionNextMs,
-        c.deadlineMs + Commissions.arrivalMinutes * 60000,
-      );
-    });
-
-    test('declining frees the slot after a cooldown', () {
+    test('a request waits as long as it takes', () {
       final s = offered();
-      final d = Engine.declineCommission(s, 0, after(3));
-      expect(d.commissions, isEmpty);
-      expect(
-        d.commissionNextMs,
-        ms(after(3 + Commissions.declineCooldownMinutes)),
-      );
-      expect(identical(Engine.declineCommission(d, 0, now), d), isTrue);
+      final late = CommissionRules.tick(s, after(60 * 24 * 30));
+      expect(late.commissions.single.seq, s.commissions.single.seq);
     });
 
     test('a clock jump back repairs the schedule', () {
@@ -529,8 +481,7 @@ void main() {
 
     test('Dawn drops commissions from other towns', () {
       final s = offered().copyWith(totalEarned: 1e30);
-      final accepted = Engine.acceptCommission(s, 0, now);
-      final d = Engine.dawn(accepted, now);
+      final d = Engine.dawn(s, now);
       expect(d.commissions.length, lessThanOrEqualTo(1));
     });
   });

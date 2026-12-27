@@ -82,7 +82,13 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
     final m = ref.read(gameProvider);
     final now = ref.read(gameProvider.notifier).now;
     Widget? dialog;
-    if (m.welcomeBack != null) return;
+    final c = ref.read(gameProvider.notifier);
+    if (m.welcomeBack != null) {
+      // One welcome at a time: the rest comes while playing.
+      _nextCardAt = c.steps + 2;
+      return;
+    }
+    if (c.steps < _nextCardAt) return;
     if (m.showChest) {
       dialog = ChestDialog(now: now);
     } else if (m.diaryPage >= 0) {
@@ -93,7 +99,6 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
     if (dialog == null) return;
     _dialogOpen = true;
     final shown = dialog;
-    final c = ref.read(gameProvider.notifier);
     showDialog<void>(
       context: context,
       builder: (_) => UiZoom(
@@ -125,9 +130,14 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
       ),
     ).then((_) {
       _dialogOpen = false;
+      _nextCardAt = c.steps + 1;
       if (mounted) _maybeShowDialog();
     });
   }
+
+  /// Cards wait until the player has done this much (GameController.steps):
+  /// one, then something to do, then the next (1.9).
+  int _nextCardAt = 0;
 
   /// Tells the controller whether the town is there with nothing over it.
   void _quiet() {
@@ -236,9 +246,11 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
       ref.read(gameProvider.notifier)
         ..travel(null)
         ..setTab(HomeTabs.town);
-      WidgetsBinding.instance.addPostFrameCallback(
-        (_) => home.worldHomeKey.currentState?.showStation(r),
-      );
+      final opens = ref.read(mapRequestProvider.notifier).opens;
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        final town = home.worldHomeKey.currentState;
+        opens ? town?.goTo(r) : town?.showStation(r);
+      });
     });
     final tab = ref.watch(gameProvider.select((m) => m.tab));
     final c = ref.read(gameProvider.notifier);
@@ -415,8 +427,13 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                   child: HomeOverlay(home: home, town: onTown),
                 ),
                 if (_dawnWash > 0)
+                  // The key is on the layer itself: layers before it come and
+                  // go with tabs and islands, and must not start it anew.
                   Positioned.fill(
-                    child: DawnWash(key: ValueKey('dawn-wash-$_dawnWash')),
+                    key: ValueKey('dawn-wash-$_dawnWash'),
+                    child: DawnWash(
+                      onDone: () => setState(() => _dawnWash = 0),
+                    ),
                   ),
               ],
             ),
@@ -433,7 +450,10 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
 
 /// The sunrise after Dawn: a warm wash rises over the town and fades.
 class DawnWash extends StatefulWidget {
-  const DawnWash({super.key});
+  const DawnWash({super.key, required this.onDone});
+
+  /// It is over: the layer goes.
+  final VoidCallback onDone;
 
   @override
   State<DawnWash> createState() => _DawnWashState();
@@ -441,10 +461,13 @@ class DawnWash extends StatefulWidget {
 
 class _DawnWashState extends State<DawnWash>
     with SingleTickerProviderStateMixin {
-  late final AnimationController _a = AnimationController(
-    vsync: this,
-    duration: const Duration(milliseconds: 2600),
-  );
+  late final AnimationController _a =
+      AnimationController(
+        vsync: this,
+        duration: const Duration(milliseconds: 2600),
+      )..addStatusListener((s) {
+        if (s.isCompleted) widget.onDone();
+      });
 
   @override
   void didChangeDependencies() {
@@ -452,7 +475,10 @@ class _DawnWashState extends State<DawnWash>
     if (_a.status == AnimationStatus.dismissed) {
       final reduce = MediaQuery.maybeDisableAnimationsOf(context) ?? false;
       if (reduce) {
-        _a.value = 1;
+        // Not while the tree is being built.
+        WidgetsBinding.instance.addPostFrameCallback((_) {
+          if (mounted) widget.onDone();
+        });
       } else {
         _a.forward();
       }

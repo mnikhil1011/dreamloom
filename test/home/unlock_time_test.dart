@@ -10,8 +10,7 @@ import '../helpers/app_harness.dart';
 /// chip read "Loom helpers in 1m 14s" and stayed there for ten minutes,
 /// because nothing earns until the player taps.
 void main() {
-  String chip(GameState g) =>
-      nextUnlockText(g, Engine.nextUnlock(g)!, appStart);
+  String chip(GameState g) => nextUnlockText(g, Engine.nextUnlock(g)!);
 
   GameState early() => GameState.initial(appStart.millisecondsSinceEpoch)
       .copyWith(
@@ -27,7 +26,7 @@ void main() {
     expect(chip(g), startsWith('Loom helpers: need '));
   });
 
-  test('keepers everywhere: the time left', () {
+  test('keepers everywhere: still a goal, never a time (1.9)', () {
     final g = early();
     final kept = g
         .withLoom(0, g.looms[0].copyWith(hasHelper: true))
@@ -37,6 +36,6 @@ void main() {
       Engine.stationRates(kept, appStart, automatedOnly: true).income,
       greaterThan(0),
     );
-    expect(chip(kept), startsWith('Loom helpers in '));
+    expect(chip(kept), startsWith('Loom helpers: need '));
   });
 }

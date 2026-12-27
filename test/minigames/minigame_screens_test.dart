@@ -231,7 +231,7 @@ void main() {
       final s = await openRun(tester);
       expect(s.phase, PlayPhase.refused);
       expect(find.byKey(const Key('mg-refused')), findsOneWidget);
-      expect(find.textContaining('Next play in'), findsOneWidget);
+      expect(find.textContaining('Next play in'), findsNothing);
       expect(identical(h.game, g), isTrue);
     });
 
@@ -279,8 +279,8 @@ void main() {
       tester,
     ) async {
       final s = await openBottle(tester);
-      // Opening starts the 4-minute rest.
-      expect(MinigameRules.readyAt(h.game, 'bottle', h.clock.now()), isNotNull);
+      // Opening uses a play.
+      expect(MinigameRules.playsLeft(h.game, 'bottle', h.clock.now()), 3);
       for (var i = 0; i < 100; i++) {
         s.advance(1 / 60);
       }

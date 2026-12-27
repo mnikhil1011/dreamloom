@@ -64,20 +64,16 @@ void main() {
       expect(() => encodeSave(s), returnsNormally);
     });
 
-    test('an accepted commission expires after the absence', () {
+    test('a request is still there after the absence', () {
       var s = gameWithLooms(level: 10, helpers: true);
       s = Engine.tick(s, 1, t0, _rng);
       final offerAt = t0.add(const Duration(minutes: 3));
       s = Engine.tick(s, 1, offerAt, _rng);
-      expect(s.commissions, isNotEmpty);
-      s = Engine.acceptCommission(s, 0, offerAt);
       final c = s.commissions.single;
       final back = offerAt.add(const Duration(days: 2));
       s = Engine.applyOffline(s, Engine.computeOffline(s, back), back);
       s = Engine.tick(s, 1, back, _rng);
-      final still = s.commissions.where((x) => x.seq == c.seq);
-      // Either finished by the helpers before the deadline, or gone.
-      expect(still.every((x) => x.done), isTrue);
+      expect(s.commissions.where((x) => x.seq == c.seq), hasLength(1));
     });
   });
 

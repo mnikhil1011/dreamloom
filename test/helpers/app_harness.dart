@@ -61,6 +61,8 @@ GameState quietGame({double dreamlight = 0, DateTime? now}) {
       'dawn',
       'shop',
       'intro',
+      // Luma's hour of 2x is taken (1.9).
+      'gift-2x',
       for (final r in Resource.values) r.hint,
     },
     // Luma's lessons are heard: none covers the town unless a test asks.
@@ -434,6 +436,12 @@ class AppHarness {
   Future<bool> followLuma(WidgetTester tester, {int taps = 6}) async {
     var any = false;
     for (var i = 0; i < taps; i++) {
+      // The story comes after the first loom's dream (1.9).
+      if (find.byKey(const Key('intro-skip')).evaluate().isNotEmpty) {
+        await skipIntro(tester);
+        any = true;
+        continue;
+      }
       final f = find.byType(GuideOverlay);
       if (f.evaluate().isEmpty) return any;
       final o = tester.state<GuideOverlayState>(f.first);
@@ -479,6 +487,17 @@ class AppHarness {
   }
 
   /// Skips the opening story when it shows.
+  /// Two small deeds in the town: the next card waits for them (1.9).
+  Future<void> playSteps(WidgetTester tester) async {
+    for (var i = 0; i < 2; i++) {
+      c.tapWell();
+      await tester.pump(const Duration(milliseconds: 50));
+    }
+    c.steps += 2;
+    await play(tester, const Duration(seconds: 1));
+    await settle(tester);
+  }
+
   Future<void> skipIntro(WidgetTester tester) async {
     final skip = find.byKey(const Key('intro-skip'));
     if (skip.evaluate().isNotEmpty) {

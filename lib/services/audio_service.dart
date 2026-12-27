@@ -46,7 +46,10 @@ enum Sfx {
   chestOpen('sfx/chest_open.ogg'),
   lantern('sfx/lantern.ogg'),
   page('sfx/page.ogg'),
-  skill('sfx/skill.ogg');
+  skill('sfx/skill.ogg'),
+
+  /// Someone at the door with a request (1.9).
+  knock('sfx/knock.ogg');
 
   const Sfx(this.file);
   final String file;

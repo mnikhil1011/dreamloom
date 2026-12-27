@@ -147,9 +147,6 @@ abstract final class Commissions {
   /// The first one arrives this soon after the tutorial.
   static const double firstArrivalMinutes = 2;
 
-  /// Declining frees the slot for this long.
-  static const double declineCooldownMinutes = 3;
-
   /// Produce commissions: N = factor x the loom's current rate x time.
   static const double produceMinutes = 6;
   static const double produceRateFactor = 1.3;

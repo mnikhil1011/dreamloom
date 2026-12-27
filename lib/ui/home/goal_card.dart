@@ -18,6 +18,7 @@ import '../widgets/fly.dart';
 import '../widgets/bounce.dart';
 import '../widgets/txt.dart';
 import 'chapter_page.dart';
+import 'go_to.dart';
 import 'home_controller.dart';
 import 'station_cards.dart';
 import 'station_pictures.dart';
@@ -80,7 +81,9 @@ class GoalCard extends ConsumerWidget {
               '${Economy.format(price, g)}'
         : null;
     // A wait says how long, not two big numbers (1.8).
-    final wait = done || many ? null : GoalRules.waitSeconds(g, c.now);
+    final wait = done || many || goal.def.kind == GoalKind.unlock
+        ? null
+        : GoalRules.waitSeconds(g, c.now);
     final soon = wait != null && wait >= 60 && wait < 24 * 3600
         ? tr('in {0}', [
             wait < 3600
@@ -110,7 +113,6 @@ class GoalCard extends ConsumerWidget {
       }
     }
 
-    final chapter = Goals.chapterOf(goal.number);
     final still = MediaQuery.disableAnimationsOf(context);
     final slim = GoalCard.slim(context);
     return AnimatedSwitcher(
@@ -227,13 +229,6 @@ class GoalCard extends ConsumerWidget {
                   ),
                 ),
                 const SizedBox(width: 8),
-                if (chapter < Goals.chapters.length && !done && !slim) ...[
-                  _Pips(
-                    at: Goals.stepOf(goal.number),
-                    of: Goals.chapters[chapter].goals,
-                  ),
-                  const SizedBox(width: 8),
-                ],
                 if (done)
                   Container(
                     key: const Key('goal-take'),
@@ -248,8 +243,16 @@ class GoalCard extends ConsumerWidget {
                     ),
                     child: _Reward(text: reward, stars: goal.def.stars),
                   )
-                else if (goal.gift)
-                  _Reward(text: reward, stars: goal.def.stars),
+                else
+                  Column(
+                    mainAxisSize: MainAxisSize.min,
+                    crossAxisAlignment: CrossAxisAlignment.end,
+                    children: [
+                      const GoPill(key: Key('goal-go')),
+                      if (goal.gift && !slim)
+                        _Reward(text: reward, stars: goal.def.stars),
+                    ],
+                  ),
               ],
             ),
           ),
@@ -257,37 +260,6 @@ class GoalCard extends ConsumerWidget {
       ),
     );
   }
-}
-
-/// How far the chapter is: a little moon per mission, two columns.
-class _Pips extends StatelessWidget {
-  const _Pips({required this.at, required this.of});
-
-  final int at;
-  final int of;
-
-  @override
-  Widget build(BuildContext context) => SizedBox(
-    key: const Key('goal-pips'),
-    width: 22,
-    child: Wrap(
-      spacing: 4,
-      runSpacing: 4,
-      children: [
-        for (var i = 0; i < of; i++)
-          Container(
-            width: 9,
-            height: 9,
-            decoration: BoxDecoration(
-              shape: BoxShape.circle,
-              color: i < at
-                  ? Palette.moonGold
-                  : Colors.white.withValues(alpha: i == at ? 0.45 : 0.16),
-            ),
-          ),
-      ],
-    ),
-  );
 }
 
 class _Reward extends StatelessWidget {

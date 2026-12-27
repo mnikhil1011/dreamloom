@@ -183,7 +183,7 @@ abstract final class Venues {
     name: 'Keepers’ Tea House',
     cost: 1e8,
     growth: 6,
-    line: 'A cup of tea, and helpers love your taps even more.',
+    line: 'A cup of tea, and your taps speed helpers up for longer.',
     kind: VenueKind.tea,
     icon: 'street_tea',
     dawns: 1,
@@ -307,7 +307,8 @@ abstract final class Venues {
   /// Each level of the bandstand adds this share to all the town makes.
   static const double musicBonus = 0.02;
 
-  /// Each level of the tea house adds this share to what a cheer earns, up
+  /// Each level of the tea house adds this share to how long a tap
+  /// hurries a building, up
   /// to [teaMax] times.
   static const double teaBonus = 0.1;
   static const double teaMax = 2;
@@ -327,13 +328,6 @@ abstract final class Venues {
   /// Each level of the clock tower adds this share to what the town earns
   /// while the player is away.
   static const double awayBonus = 0.05;
-
-  // ------------------------------------------------------------- cheering
-
-  /// A tap on someone at work: they hurry, for this many seconds of the
-  /// town's income, at most once every [cheerGapMs].
-  static const double cheerSeconds = 0.2;
-  static const int cheerGapMs = 330;
 
   // ---------------------------------------------------------- dream drops
 

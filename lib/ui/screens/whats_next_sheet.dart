@@ -77,7 +77,7 @@ abstract final class WhatsNext {
               _ => 'menu_face',
             },
       title: next.def.title,
-      line: _after(nextUnlockText(g, next, now)),
+      line: _after(nextUnlockText(g, next)),
       value: next.fraction,
     );
   }

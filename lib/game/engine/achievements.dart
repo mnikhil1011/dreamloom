@@ -265,7 +265,10 @@ abstract final class AchievementRules {
         [n],
       ),
       AchievementKind.momentsCaught => tr('Catch {0} things on the map', [n]),
-      AchievementKind.skillsUsed => tr('Use helper skills {0} times', [n]),
+      AchievementKind.skillsUsed => tr(
+        'Speed a helper all the way up {0} times',
+        [n],
+      ),
       AchievementKind.lanternsLit => tr('Light {0} lanterns', [n]),
       AchievementKind.stationLevels => tr('Buy {0} Well and Post levels', [n]),
       AchievementKind.companionLevels => tr(

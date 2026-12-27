@@ -88,6 +88,7 @@ class Breakdown {
           Factor('Moon Tree', Perks.value(g, PerkEffect.wellRateMult)),
           ..._now(g, StationId.well, ms),
           Factor('Mist', Pipeline.slowFactor(g, ms, id: StationId.well)),
+          Factor('Your taps', TapRules.factor(g, StationId.well.name, ms)),
         ]);
       case StationId.looms:
         final l = g.looms[r.loom];
@@ -116,6 +117,7 @@ class Breakdown {
           Factor('Moon Tree', Perks.value(g, PerkEffect.loomSpinMult)),
           ..._now(g, StationId.looms, ms),
           Factor('Jammed', Pipeline.slowFactor(g, ms, loom: r.loom)),
+          Factor('Your taps', TapRules.factor(g, 'loom_${r.loom}', ms)),
         ]);
       case StationId.post:
         if (!Pipeline.postOpen(g)) return null;
@@ -143,6 +145,7 @@ class Breakdown {
           Factor('Comfier slippers', speed),
           ..._now(g, StationId.post, ms),
           Factor('Mist', Pipeline.slowFactor(g, ms, id: StationId.post)),
+          Factor('Your taps', TapRules.factor(g, StationId.post.name, ms)),
           Factor('Wind', Pipeline.windAt(g, ms)),
           Factor(
             'Bottler',

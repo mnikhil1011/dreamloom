@@ -100,7 +100,11 @@ GameState _rich() => gameWithLooms(level: 40, helpers: true).copyWith(
     goal: 7,
     mark: 3,
     cheers: 9,
-    cheerMs: 1700000000005,
+    boosts: {
+      'loom_0': TapBoost(taps: [7, 8], moteMs: 9),
+    },
+    mote: 'well',
+    nextMote: 11,
     shows: 2,
     hurryMs: 1700000000006,
     drops: 12,
@@ -317,7 +321,6 @@ void _play(GameState s, DateTime now) {
   }
   for (var i = 0; i < g.commissions.length; i++) {
     Engine.claimCommission(g, i, now);
-    Engine.acceptCommission(g, i, now);
   }
   for (var i = 0; i < g.missions.daily.length; i++) {
     Engine.claimMission(g, weekly: false, index: i);

@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -9,6 +11,7 @@ import '../home/home_controller.dart';
 import '../islands/island_art.dart';
 import '../islands/island_parts.dart';
 import 'common.dart';
+import 'txt.dart';
 import 'content_widgets.dart';
 
 /// The town's five places along the bottom, a big picture each (1.6.2).
@@ -85,36 +88,163 @@ class TownDock extends ConsumerWidget {
   }
 }
 
-/// A picture button floating at the map's edge: games, islands.
-class FloatPicture extends StatelessWidget {
-  const FloatPicture({
+/// A round button floating at the map's edge (1.9): Games, Friends,
+/// Islands. A flat icon in a 44 dp disc, with a short name under it.
+class RoundButton extends StatefulWidget {
+  const RoundButton({
     super.key,
     required this.label,
-    required this.picture,
+    required this.icon,
     required this.onTap,
     this.count = 0,
   });
 
   final String label;
-  final String picture;
+  final Widget icon;
   final int count;
   final VoidCallback onTap;
+
+  static const double size = 44;
+
+  @override
+  State<RoundButton> createState() => _RoundButtonState();
+}
+
+class _RoundButtonState extends State<RoundButton> {
+  bool _down = false;
+
+  void _press(bool v) {
+    if (mounted && _down != v) setState(() => _down = v);
+  }
 
   @override
   Widget build(BuildContext context) => MediaQuery.withClampedTextScaling(
     maxScaleFactor: 1.2,
-    child: SizedBox(
-      width: 68,
-      child: HudPill(
-        radius: 20,
-        padding: const EdgeInsets.fromLTRB(2, 1, 2, 2),
-        child: DockButton(
-          label: label,
-          count: count,
-          onTap: onTap,
-          picture: IslandPic(picture, height: 38),
+    child: Semantics(
+      button: true,
+      label: widget.count == 0
+          ? tr(widget.label)
+          : tr('{0}, {1} ready', [tr(widget.label), widget.count]),
+      excludeSemantics: true,
+      child: GestureDetector(
+        behavior: HitTestBehavior.opaque,
+        onTapDown: (_) => _press(true),
+        onTapCancel: () => _press(false),
+        onTap: () {
+          _press(false);
+          widget.onTap();
+        },
+        child: ConstrainedBox(
+          constraints: const BoxConstraints.tightFor(width: 76),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              AnimatedScale(
+                scale: _down ? 0.88 : 1,
+                duration: const Duration(milliseconds: 90),
+                child: CountBadge(
+                  count: widget.count,
+                  child: Container(
+                    width: RoundButton.size,
+                    height: RoundButton.size,
+                    alignment: Alignment.center,
+                    decoration: BoxDecoration(
+                      shape: BoxShape.circle,
+                      gradient: const LinearGradient(
+                        begin: Alignment.topCenter,
+                        end: Alignment.bottomCenter,
+                        colors: [Color(0xF24B3C92), Color(0xF22F2468)],
+                      ),
+                      border: Border.all(
+                        color: Palette.moonGold.withValues(alpha: 0.7),
+                        width: 1.5,
+                      ),
+                      boxShadow: const [
+                        BoxShadow(color: Color(0x66000010), blurRadius: 8),
+                      ],
+                    ),
+                    child: widget.icon,
+                  ),
+                ),
+              ),
+              const SizedBox(height: 2),
+              // On a dark pill: read over grass, roofs and clouds alike.
+              Container(
+                padding: const EdgeInsets.symmetric(horizontal: 7),
+                decoration: BoxDecoration(
+                  color: const Color(0xD92F2468),
+                  borderRadius: BorderRadius.circular(9),
+                ),
+                child: Txt(
+                  widget.label,
+                  maxLines: 1,
+                  style: baloo(14, weight: 700, height: 1.25),
+                ),
+              ),
+            ],
+          ),
         ),
       ),
     ),
   );
+}
+
+/// The games icon: a joystick with a star on top.
+class StarJoystick extends StatelessWidget {
+  const StarJoystick({super.key, this.size = 28});
+
+  final double size;
+
+  @override
+  Widget build(BuildContext context) =>
+      CustomPaint(size: Size.square(size), painter: const _JoystickPainter());
+}
+
+class _JoystickPainter extends CustomPainter {
+  const _JoystickPainter();
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final u = size.width / 28;
+    final cream = Paint()..color = const Color(0xFFFFF4D6);
+    canvas
+      ..drawRRect(
+        RRect.fromLTRBAndCorners(
+          3 * u,
+          19 * u,
+          25 * u,
+          26 * u,
+          topLeft: Radius.circular(5 * u),
+          topRight: Radius.circular(5 * u),
+          bottomLeft: Radius.circular(2.5 * u),
+          bottomRight: Radius.circular(2.5 * u),
+        ),
+        cream,
+      )
+      ..drawRRect(
+        RRect.fromLTRBR(12.6 * u, 11 * u, 15.4 * u, 20 * u, Radius.zero),
+        cream,
+      );
+    final star = Path();
+    for (var i = 0; i < 10; i++) {
+      final a = -math.pi / 2 + i * math.pi / 5;
+      final r = (i.isEven ? 8.2 : 4.1) * u;
+      final p = Offset(14 * u + math.cos(a) * r, 8.6 * u + math.sin(a) * r);
+      i == 0 ? star.moveTo(p.dx, p.dy) : star.lineTo(p.dx, p.dy);
+    }
+    star.close();
+    final gold = Paint()..color = Palette.moonGold;
+    canvas
+      ..drawPath(star, gold)
+      ..drawPath(
+        star,
+        gold
+          ..style = PaintingStyle.stroke
+          ..strokeWidth = 1.4 * u
+          ..strokeJoin = StrokeJoin.round,
+      );
+  }
+
+  @override
+  bool shouldRepaint(_JoystickPainter old) => false;
 }

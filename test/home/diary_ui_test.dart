@@ -34,6 +34,8 @@ void main() {
       expect(find.byKey(const Key('diary-page')), findsNothing);
       await h.c.collectWelcomeBack(doubled: false);
       await h.settle(tester);
+      expect(find.byKey(const Key('diary-page')), findsNothing);
+      await h.playSteps(tester);
       expect(find.byKey(const Key('diary-page')), findsOneWidget);
       expect(find.text('Pip had a dream'), findsOneWidget);
       expect(DiaryRules.pages(h.game), 1);

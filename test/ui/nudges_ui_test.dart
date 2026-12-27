@@ -33,6 +33,9 @@ void main() {
     await h.settle(tester);
     await h.tap(tester, 'collect');
     await h.settle(tester);
+    // One card at a time, each after something to do (1.9).
+    expect(key('nudge-ask'), findsNothing);
+    await h.playSteps(tester);
     return (h, nudges);
   }
 

@@ -32,10 +32,10 @@ void main() {
     }
   });
 
-  test('tea house: a cheer earns more, up to twice', () {
-    final plain = VenueRules.cheerPay(street(Venues.teahouse, level: 0), now);
-    final one = VenueRules.cheerPay(street(Venues.teahouse), now);
-    final top = VenueRules.cheerPay(street(Venues.teahouse, level: 100), now);
+  test('tea house: a tap lasts longer, up to twice', () {
+    final plain = TapRules.lifeMs(street(Venues.teahouse, level: 0));
+    final one = TapRules.lifeMs(street(Venues.teahouse));
+    final top = TapRules.lifeMs(street(Venues.teahouse, level: 100));
     expect(one / plain, closeTo(1.1, 0.05));
     expect(top / plain, closeTo(2, 0.1));
   });

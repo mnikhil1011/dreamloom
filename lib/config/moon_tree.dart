@@ -376,7 +376,7 @@ abstract final class MoonTree {
       branch: SkillBranch.lucid,
       tier: 5,
       perk: Perk(PerkEffect.skillCooldownMult, 0.7),
-      description: 'Helper skills recharge 30% faster',
+      description: 'Rushes are back 30% sooner',
       requires: ['luc_long'],
     ),
     SkillNode(

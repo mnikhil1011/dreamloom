@@ -472,19 +472,38 @@ void main() {
           progress: progress,
         );
 
-    testWidgets('accept, then decline', (tester) async {
+    testWidgets('no yes or no, no clock: progress and Go (1.9)', (
+      tester,
+    ) async {
       final h = AppHarness(save: quietGame().copyWith(commissions: [offer()]));
       await h.pump(tester);
+      await h.play(tester, const Duration(seconds: 2));
       await h.openTab(tester, 'Upgrades');
-      expect(key('commission-0'), findsOneWidget);
-      expect(find.text('A dream request'), findsOneWidget);
-      await h.tap(tester, 'commission-accept-0');
+      // An offer an older version saved starts by itself.
       expect(h.game.commissions.single.accepted, isTrue);
+      expect(find.text('A dream request'), findsOneWidget);
       expect(key('commission-status-0'), findsOneWidget);
-      expect(find.textContaining('left'), findsWidgets);
-      await h.tap(tester, 'commission-decline-0');
-      expect(h.game.commissions, isEmpty);
+      for (final gone in ['Accept', 'Decline', 'Give up']) {
+        expect(find.text(gone), findsNothing);
+      }
+      expect(find.textContaining('left'), findsNothing);
+      await h.tap(tester, 'commission-go-0');
+      await h.settle(tester);
+      expect(h.container.read(gameProvider).tab, 0);
+      expect(key('station-panel'), findsOneWidget);
+    });
+
+    testWidgets('waiting for the next one is no countdown', (tester) async {
+      final h = AppHarness(
+        save: quietGame().copyWith(
+          commissions: const [],
+          commissionNextMs: ms(appStart) + 5 * 60000,
+        ),
+      );
+      await h.pump(tester);
+      await h.openTab(tester, 'Upgrades');
       expect(key('commission-next'), findsOneWidget);
+      expect(find.text('Someone will knock soon…'), findsOneWidget);
     });
 
     testWidgets('a finished one badges Upgrades and pays on claim', (

@@ -170,8 +170,6 @@ class LongSimulator {
     return s;
   }
 
-  bool _playedFreeGame = false;
-
   /// Before putting the phone down: hire the well and Post keepers and
   /// loom helpers that are affordable, so the town runs while away.
   static GameState _automate(GameState s, DateTime now) {
@@ -198,16 +196,10 @@ class LongSimulator {
           s = Engine.buildMinigame(s, def.id, now);
         }
       }
-      if (def.limited) {
-        while (MinigameRules.canStart(s, def.id, now)) {
-          final next = MinigameRules.simulatePlay(s, def.id, now);
-          if (identical(next, s)) break;
-          s = next;
-        }
-      } else if (!_playedFreeGame && MinigameRules.canStart(s, def.id, now)) {
-        // Unlimited games (Bottle the Nightmare): once a session.
-        s = MinigameRules.simulatePlay(s, def.id, now);
-        _playedFreeGame = true;
+      while (MinigameRules.canStart(s, def.id, now)) {
+        final next = MinigameRules.simulatePlay(s, def.id, now);
+        if (identical(next, s)) break;
+        s = next;
       }
     }
     s = Engine.hatch(s, now).state;
@@ -238,8 +230,6 @@ class LongSimulator {
       final c = s.commissions[i];
       if (c.done) {
         s = Engine.claimCommission(s, i, now);
-      } else if (!c.accepted) {
-        s = Engine.acceptCommission(s, i, now);
       }
     }
     for (var guard = 0; guard < (buySkills ? 10 : 0); guard++) {
@@ -300,8 +290,14 @@ class LongSimulator {
       s = OfferRules.speedUp(s, id, now);
       watched++;
     }
+    // The rush that glows: three minutes that bring the next buy.
+    final slow = OfferRules.rushHelps(s, now);
+    if (slow != null) {
+      s = OfferRules.rush(s, slow, now);
+      watched++;
+    }
     for (final def in Minigames.shipped) {
-      if (!def.limited || !OfferRules.canAddPlay(s, def.id, now)) continue;
+      if (!OfferRules.canAddPlay(s, def.id, now)) continue;
       s = OfferRules.addPlay(s, def.id, now);
       watched++;
     }
@@ -369,7 +365,6 @@ class LongSimulator {
     }
     s = Engine.applyOffline(s, report, now);
     s = DiaryRules.turn(s, now);
-    _playedFreeGame = false;
     s = Engine.refreshMissions(s, now);
     var dawns = 0;
     // Two-second steps: the engine is exact over any step up to its
@@ -407,7 +402,7 @@ class LongSimulator {
         // The town goes on while the player is elsewhere.
         for (var left = spent.$2; left > 0; left -= dt) {
           now = now.add(const Duration(seconds: dt));
-          s = Engine.tick(s, dt.toDouble(), now, rng);
+          s = OfferRules.gift(Engine.tick(s, dt.toDouble(), now, rng), now);
           t += dt;
         }
       }
@@ -420,7 +415,7 @@ class LongSimulator {
         }
       }
       now = now.add(const Duration(seconds: dt));
-      s = Engine.tick(s, dt.toDouble(), now, rng);
+      s = OfferRules.gift(Engine.tick(s, dt.toDouble(), now, rng), now);
     }
     s = _chores(s, now);
     s = away(s, now, 0).$1;

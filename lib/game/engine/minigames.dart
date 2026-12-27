@@ -25,8 +25,8 @@ class MinigameResult {
   final double dreamlight;
 }
 
-/// Minigame buildings: building and upgrading them, plays (a daily
-/// allowance that recharges over real time, or a cooldown), and paying a
+/// Minigame buildings: building and upgrading them, plays (a
+/// few held at a time, each coming back over real time), and paying a
 /// play exactly once. The games themselves are UI.
 abstract final class MinigameRules {
   static int _ms(DateTime t) => t.millisecondsSinceEpoch;
@@ -35,18 +35,16 @@ abstract final class MinigameRules {
   static bool available(GameState s, MinigameDef def) =>
       def.shipped && UnlockRules.isOpen(s, def.unlock);
 
-  /// Plays a day at the building's level (null: unlimited).
-  static int? maxPlays(GameState s, MinigameDef def) {
-    final per = def.playsPerDay;
-    if (per == null) return null;
+  /// Plays held at most at the building's level.
+  static int maxPlays(GameState s, MinigameDef def) {
     final level = math.max(1, s.minigame(def.id).level);
-    final n = per + def.extraPlaysPerLevel * (level - 1);
+    final n = def.plays + def.extraPlaysPerLevel * (level - 1);
     return math.min(n, def.maxPlays ?? n);
   }
 
-  /// Milliseconds for one play to recharge (a day's allowance over a day).
-  static int _rechargeMs(GameState s, MinigameDef def) =>
-      (86400000 / (def.playsPerDay ?? 1)).round();
+  /// Milliseconds for one play to come back.
+  static int _rechargeMs(MinigameDef def) =>
+      (def.refillHours * 3600000).round();
 
   /// Cost to build (level 0) or upgrade the building; null at max.
   static double? buildCost(GameState s, MinigameDef def) {
@@ -68,13 +66,9 @@ abstract final class MinigameRules {
       s.copyWith(minigames: {...s.minigames, id: next}),
       def,
     );
-    if (max != null) {
-      next = next.copyWith(
-        plays: st.built
-            ? math.min(max, st.plays + def.extraPlaysPerLevel)
-            : max,
-      );
-    }
+    next = next.copyWith(
+      plays: st.built ? math.min(max, st.plays + def.extraPlaysPerLevel) : max,
+    );
     return s.copyWith(
       dreamlight: math.max(0, s.dreamlight - cost),
       minigames: Map.unmodifiable({...s.minigames, id: next}),
@@ -85,15 +79,18 @@ abstract final class MinigameRules {
   static GameState refresh(GameState s, MinigameDef def, DateTime now) {
     final st = s.minigame(def.id);
     final max = maxPlays(s, def);
-    if (!st.built || max == null) return s;
+    if (!st.built) return s;
     final ms = _ms(now);
-    final step = _rechargeMs(s, def);
+    final step = _rechargeMs(def);
     var plays = math.min(st.plays, max);
     var at = st.rechargeMs;
     if (plays >= max) {
       at = 0;
-    } else if (at == 0 || at - ms > step) {
-      // Not running, or the clock moved back: start a fresh wait.
+    } else if (at == 0) {
+      // Never waited: a game that had no limit before 1.9 starts full.
+      plays = max;
+    } else if (at - ms > step) {
+      // The clock moved back: start a fresh wait.
       at = ms + step;
     } else {
       while (at <= ms && plays < max) {
@@ -124,7 +121,7 @@ abstract final class MinigameRules {
   /// of the recharge, which goes on as it was.
   static GameState addPlay(GameState s, String id, DateTime now) {
     final def = Minigames.byId[id];
-    if (def == null || !def.limited || !s.minigame(id).built) return s;
+    if (def == null || !s.minigame(id).built) return s;
     final next = refresh(s, def, now);
     final st = next.minigame(id);
     return next.copyWith(
@@ -135,26 +132,21 @@ abstract final class MinigameRules {
     );
   }
 
-  /// Plays left now (null: unlimited).
+  /// Plays left now (null: no such game).
   static int? playsLeft(GameState s, String id, DateTime now) {
     final def = Minigames.byId[id];
-    if (def == null || !def.limited) return null;
+    if (def == null) return null;
     return refresh(s, def, now).minigame(id).plays;
   }
 
-  /// When the next play is ready (cooldown or recharge); null when now.
+  /// When the next play is back; null while there is one.
   static DateTime? readyAt(GameState s, String id, DateTime now) {
     final def = Minigames.byId[id];
     if (def == null) return null;
     final st = refresh(s, def, now).minigame(id);
-    if (def.limited) {
-      return st.plays > 0 || st.rechargeMs == 0
-          ? null
-          : DateTime.fromMillisecondsSinceEpoch(st.rechargeMs);
-    }
-    return st.rechargeMs > _ms(now)
-        ? DateTime.fromMillisecondsSinceEpoch(st.rechargeMs)
-        : null;
+    return st.plays > 0 || st.rechargeMs == 0
+        ? null
+        : DateTime.fromMillisecondsSinceEpoch(st.rechargeMs);
   }
 
   /// Whether a play started at [startedMs] is still open at [ms].
@@ -173,10 +165,10 @@ abstract final class MinigameRules {
     if (def == null || !available(s, def)) return false;
     final st = refresh(s, def, now).minigame(id);
     if (!st.built || inProgress(s, id, now)) return false;
-    return def.limited ? st.plays > 0 : st.rechargeMs <= _ms(now);
+    return st.plays > 0;
   }
 
-  /// Uses a play (refused with none left, during a cooldown, or while a
+  /// Uses a play (refused with none left, or while a
   /// play is in progress). A forgotten play past the timeout is forfeit.
   static GameState start(GameState s, String id, DateTime now) {
     if (!canStart(s, id, now)) return s;
@@ -184,17 +176,15 @@ abstract final class MinigameRules {
     final next = refresh(s, def, now);
     final st = next.minigame(id);
     final ms = _ms(now);
-    final step = _rechargeMs(next, def);
+    final step = _rechargeMs(def);
     return next.copyWith(
       minigames: Map.unmodifiable({
         ...next.minigames,
         id: st.copyWith(
           startedMs: ms,
           runScore: 0,
-          plays: def.limited ? st.plays - 1 : st.plays,
-          rechargeMs: def.limited
-              ? (st.rechargeMs == 0 ? ms + step : st.rechargeMs)
-              : ms + (def.cooldownMinutes * 60000).round(),
+          plays: st.plays - 1,
+          rechargeMs: st.rechargeMs == 0 ? ms + step : st.rechargeMs,
         ),
       }),
     );

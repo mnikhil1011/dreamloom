@@ -127,7 +127,6 @@ abstract final class Nudges {
     if (st.notifyTries) {
       DateTime? ready;
       for (final def in Minigames.shipped) {
-        if (!def.limited) continue;
         if ((MinigameRules.playsLeft(s, def.id, now) ?? 1) > 0) continue;
         final at = MinigameRules.readyAt(s, def.id, now);
         if (at != null && (ready == null || at.isBefore(ready))) ready = at;

@@ -81,8 +81,9 @@ Future<Duration> runPlaythrough(
         // catch, a minigame round), then the purchases, best payback
         // first. The same player as the simulator's playtest model.
         final now = h.clock.now();
-        for (final id in flowStations) {
-          h.c.useKeeperSkill(id);
+        h.c.catchMote();
+        for (final id in _slowest(h.game)) {
+          h.c.tapBoost(id);
         }
         h.c.lightLantern(Engine.stationRates(h.game, now).bottleneck);
         if (Pipeline.marketOpen(h.game)) {
@@ -100,7 +101,7 @@ Future<Duration> runPlaythrough(
         }
         var g = h.game;
         for (final def in Minigames.shipped) {
-          if (def.limited && MinigameRules.canStart(g, def.id, now)) {
+          if (MinigameRules.canStart(g, def.id, now)) {
             g = MinigameRules.simulatePlay(g, def.id, now);
           }
         }
@@ -197,8 +198,9 @@ void _greedy(AppHarness h) {
   for (final id in keeperStations) {
     h.c.hireKeeper(id);
   }
-  for (final id in flowStations) {
-    h.c.useKeeperSkill(id);
+  h.c.catchMote();
+  for (final id in _slowest(h.game)) {
+    h.c.tapBoost(id);
   }
   // Keep the well and the Post ahead of the looms.
   for (var guard = 0; guard < 200; guard++) {
@@ -252,4 +254,13 @@ void _greedy(AppHarness h) {
   // Loom levels only while the looms are the slowest step (the card's
   // "slowing you" tip): otherwise save for the well or the Post.
   _greedyLevels(h, whileSlowest: true);
+}
+
+/// The buildings a person would tap: the slowest step of the town.
+List<String> _slowest(GameState g) {
+  final slow = Pipeline.rates(g).bottleneck;
+  return [
+    for (final id in TapRules.working(g))
+      if (id.startsWith(slow == StationId.looms ? 'loom_' : slow.name)) id,
+  ];
 }

@@ -250,8 +250,8 @@ class MissionBoard {
       Object.hash(day, week, Object.hashAll(daily), Object.hashAll(weekly));
 }
 
-/// A townsperson's request. Offered until accepted or declined; once
-/// accepted it must be finished before [deadlineMs].
+/// A townsperson's request. It counts from when it arrives, and waits
+/// until it is done: no yes or no, and no clock.
 class Commission {
   const Commission({
     required this.seq,
@@ -276,7 +276,7 @@ class Commission {
   final int durationMs;
   final Reward reward;
 
-  /// 0 while only offered.
+  /// When it arrived (0 in an old save that still asked for a yes).
   final int acceptedMs;
 
   /// Dreamlight produced since accepting, or the best level reached.
@@ -284,7 +284,6 @@ class Commission {
 
   bool get accepted => acceptedMs > 0;
   bool get done => accepted && progress >= target;
-  int get deadlineMs => acceptedMs + durationMs;
 
   Commission copyWith({int? acceptedMs, double? progress}) => Commission(
     seq: seq,

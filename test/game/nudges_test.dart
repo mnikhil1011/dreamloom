@@ -25,7 +25,7 @@ void main() {
 
   GameState noTries(GameState g, DateTime now) => g.copyWith(
     minigames: {
-      for (final d in Minigames.shipped.where((d) => d.limited))
+      for (final d in Minigames.shipped)
         d.id: g
             .minigame(d.id)
             .copyWith(

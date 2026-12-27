@@ -8,6 +8,7 @@ import '../model/game_state.dart';
 import 'economy.dart';
 import 'perks.dart';
 import 'seeded.dart';
+import 'taps.dart';
 import 'unlocks.dart';
 
 /// What each step of the flow can do now, and what the town earns. Rates
@@ -342,6 +343,12 @@ abstract final class Pipeline {
       (skillActive(s, id, ms) ? skillMultiplier(s) : 1) *
       (lanternActive(s, id, ms) ? Stations.lanternMultiplier : 1);
 
+  /// What changes a station's speed only while the game is open: jams and
+  /// mist, and the player's taps.
+  static double liveFactor(GameState s, int ms, {StationId? id, int? loom}) =>
+      slowFactor(s, ms, id: id, loom: loom) *
+      TapRules.factor(s, TapRules.idOf(id, loom), ms);
+
   /// Jams (Loomworks) and mist (Nightmare Edge) slow a station, online
   /// only: [id] for the well or the Post, [loom] for one loom.
   static double slowFactor(GameState s, int ms, {StationId? id, int? loom}) {
@@ -382,7 +389,7 @@ abstract final class Pipeline {
               (ms == null
                   ? 1
                   : boostFactor(s, StationId.well, ms) *
-                        slowFactor(s, ms, id: StationId.well));
+                        liveFactor(s, ms, id: StationId.well));
     final loomBoost = ms == null ? 1.0 : boostFactor(s, StationId.looms, ms);
     final looms = [
       for (var i = 0; i < s.looms.length; i++)
@@ -390,7 +397,7 @@ abstract final class Pipeline {
             ? 0.0
             : Economy.loomCapacity(s, i) *
                   loomBoost *
-                  (ms == null ? 1 : slowFactor(s, ms, loom: i)),
+                  (ms == null ? 1 : liveFactor(s, ms, loom: i)),
     ];
     final post = automatedOnly && !s.post.keeper
         ? 0.0
@@ -406,7 +413,7 @@ abstract final class Pipeline {
   /// Everything that speeds up or slows the Post at [ms].
   static double postFactor(GameState s, int ms) =>
       boostFactor(s, StationId.post, ms) *
-      slowFactor(s, ms, id: StationId.post) *
+      liveFactor(s, ms, id: StationId.post) *
       windAt(s, ms) *
       (lineRunning(s, ms) ? bottle(s) : 1);
 
@@ -544,7 +551,7 @@ abstract final class Pipeline {
     final wellNow =
         wellRate(s) *
         boostFactor(s, StationId.well, ms) *
-        slowFactor(s, ms, id: StationId.well);
+        liveFactor(s, ms, id: StationId.well);
     final loomBoost = boostFactor(s, StationId.looms, ms);
     final postNow = postOpen(s) ? postFactor(s, ms) : 0.0;
 
@@ -595,7 +602,7 @@ abstract final class Pipeline {
           final want =
               Economy.basePerCycle(s, i) *
               loomBoost *
-              slowFactor(s, ms, loom: i);
+              liveFactor(s, ms, loom: i);
           final take = math.max(
             0.0,
             math.min(want, math.min(stock, pCap - porch)),
@@ -668,7 +675,7 @@ abstract final class Pipeline {
     for (var i = 0; i < s.looms.length; i++) {
       if (!s.looms[i].hasHelper) continue;
       caps[i] =
-          Economy.loomCapacity(s, i) * loomBoost * slowFactor(s, ms, loom: i);
+          Economy.loomCapacity(s, i) * loomBoost * liveFactor(s, ms, loom: i);
       spin += caps[i];
     }
     final run = Pipeline.run(
@@ -761,8 +768,9 @@ abstract final class Pipeline {
     }
     if (marketOpen(s)) periodic(Stations.priceMinutes * 60);
     final points = cuts.toList()..sort();
-    // Moments don't run while away.
-    final away = s.copyWith(moments: s.moments.copyWith(active: const []));
+    // Moments and taps don't run while away.
+    final away = TapRules.still(s)
+        .copyWith(moments: s.moments.copyWith(active: const []));
     var w = s.well.stock;
     var p = s.porch;
     var woven = 0.0;

@@ -375,7 +375,7 @@ class NudgeDialog extends ConsumerWidget {
       onClose: () => c.answerNudges(yes: false),
       centreActions: true,
       content: Txt(
-        'Dreamloom can tell you when the night jar is full, a game try is ready or an event starts. '
+        'Luma can tell you when the night jar is full, a game is ready again or an event starts. '
         'At most 2 a day and never at night. You can change it in Settings.',
         textAlign: TextAlign.center,
         style: baloo(15),

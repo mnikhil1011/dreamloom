@@ -3,6 +3,7 @@ import 'dart:ui';
 
 import 'package:material_ui/material_ui.dart' show Icons;
 
+import '../../game/engine/offers.dart';
 import '../../config/goals.dart';
 import '../../config/venues.dart';
 import '../../config/balance.dart';
@@ -34,6 +35,14 @@ import '../../ui/widgets/txt.dart';
 /// At zoom 1 that is about four phone screens across and two down; at
 /// the 0.6 zoom-out a little over two by one.
 abstract final class TownMap {
+  /// The building of the flow worker [crew] works in, by map id; null for
+  /// everyone else.
+  static String? workplace(String crew) => crew.startsWith('helper_')
+      ? 'loom_${crew.substring(7)}'
+      : crew == 'keeper_well' || crew == 'keeper_post'
+      ? crew.substring(7)
+      : null;
+
   /// Projected units per map cell, across and down.
   static const double cellU = 4.2;
   static const double cellV = 9.0;
@@ -467,6 +476,7 @@ class TownScene {
   /// Brings the scene up to date with [g] at [now].
   SyncEvents sync(GameState g, DateTime now) {
     ClockHands.tell(now);
+    _syncedAt = now;
     final ev = SyncEvents();
     final views = Engine.districts(g);
     final open = {
@@ -529,7 +539,10 @@ class TownScene {
     scene.crewTaps = !learning;
     _pointAt = const {};
     scene.handOn = null;
+    _boosts(g, now, wants);
     _pointOut(g, now, wants);
+    _dots(g, now, wants);
+    scene.hands = _handShows(g, now);
     _apply(wants);
     _applyWalkers(walkers);
     _applyCrew();
@@ -708,6 +721,27 @@ class TownScene {
   static int _bestShow(VenueDef d, int level) =>
       d.shows.lastIndexWhere((s) => level >= s.level).clamp(0, 99);
 
+  /// Taps, motes and the building a rush would help most.
+  void _boosts(GameState g, DateTime now, List<_Want> wants) {
+    final ms = now.millisecondsSinceEpoch;
+    final help = OfferRules.rushHelps(g, now);
+    final rush = help == null
+        ? null
+        : help == StationId.looms
+        ? TapRules.working(g).where((id) => id.startsWith('loom_')).firstOrNull
+        : help.name;
+    if (g.venues.boosts.isEmpty && g.venues.mote.isEmpty && rush == null) {
+      return;
+    }
+    for (final w in wants) {
+      w.fx
+        ?..taps = TapRules.stack(g, w.id, ms)
+        ..moted = TapRules.moteActive(g, w.id, ms)
+        ..mote = g.venues.mote == w.id
+        ..skillReady = rush == w.id;
+    }
+  }
+
   /// One thing stands out: what the mission wants a tap on (1.8), else
   /// what is worth buying now. Never both: the hand used to sit on an
   /// upgrade while the mission said "Tap a worker".
@@ -764,6 +798,71 @@ class TownScene {
     }
     if (best == null && !tapNow) _whileWaiting(g, now, wants);
   }
+
+  /// At most three arrows (1.9): the best buy and the next two by price,
+  /// cheapest first. The rest are dots.
+  void _dots(GameState g, DateTime now, List<_Want> wants) {
+    final rest = [
+      for (final w in wants)
+        if ((w.fx?.badge ?? false) && !w.fx!.best) w,
+    ];
+    final shown = wants.any((w) => w.fx?.best ?? false)
+        ? maxArrows - 1
+        : maxArrows;
+    if (rest.length <= shown) return;
+    final at = {
+      for (final (i, w) in rest.indexed) w.id: (_price(g, now, w.id), i),
+    };
+    rest.sort((a, b) {
+      final (pa, ia) = at[a.id]!;
+      final (pb, ib) = at[b.id]!;
+      final p = pa.compareTo(pb);
+      return p != 0 ? p : ia - ib;
+    });
+    for (final w in rest.skip(shown)) {
+      w.fx!.dot = true;
+    }
+  }
+
+  /// A request that just came, or a finished one.
+  static bool _knocked(GameState g, DateTime now) => g.commissions.any(
+    (c) =>
+        c.done ||
+        (c.accepted &&
+            (now.millisecondsSinceEpoch - c.acceptedMs).abs() < knockMs),
+  );
+
+  /// How long the letter hangs over the board.
+  static const int knockMs = 3 * 60000;
+
+  static const int maxArrows = 3;
+
+  static double _price(GameState g, DateTime now, String id) {
+    if (id.startsWith('venue_')) {
+      return VenueRules.cost(g, Venues.byId[id.substring(6)]!) ??
+          double.infinity;
+    }
+    final r = StationRef.fromSprite(id);
+    if (r == null) return double.infinity;
+    if (r.station == StationId.looms) {
+      return Engine.costFor(g, r.loom, BuyMode.x1);
+    }
+    return StepUps.next(g, r.station, now)?.cost ??
+        StationRules.levelCost(g, r.station) ??
+        double.infinity;
+  }
+
+  /// The first chapter is still part of learning: the hand helps.
+  bool _handShows(GameState g, DateTime now) =>
+      g.tutorialStep < GameState.tutorialDone ||
+      Goals.chapterOf(g.venues.goal) == 0 ||
+      now.isBefore(_handUntil);
+
+  DateTime _handUntil = DateTime.fromMillisecondsSinceEpoch(0);
+  DateTime _syncedAt = DateTime.fromMillisecondsSinceEpoch(0);
+
+  /// The hand comes out for a few seconds: a mission's Go.
+  void showHand() => _handUntil = _syncedAt.add(const Duration(seconds: 8));
 
   /// Nothing to buy, and the mission is a while away: the hand shows what
   /// there is to do meanwhile: a show to put on, a wish, buns or a star.
@@ -1294,6 +1393,13 @@ class TownScene {
   /// The bakery's buns are at work.
   bool _hurry = false;
 
+  /// Whether the building [crew] works in was tapped just now.
+  bool _boosted(String crew) {
+    final id = TownMap.workplace(crew);
+    final fx = id == null ? null : scene.byId(id)?.fx;
+    return fx != null && (fx.taps > 0 || fx.moted);
+  }
+
   void _applyCrew() {
     final byId = {for (final c in scene.crew) c.id: c};
     final keep = <CrewMember>[];
@@ -1305,7 +1411,7 @@ class TownScene {
         keep.add(
           old
             ..speed = w.speed
-            ..hurry = _hurry
+            ..hurry = _hurry || _boosted(w.id)
             ..active = w.active,
         );
         continue;
@@ -1410,8 +1516,6 @@ class TownScene {
       ..color = const Color(0xFF8FD8FF)
       ..queued = w.keeper ? 0 : w.queued
       ..keeper = w.keeper
-      ..skillReady =
-          w.keeper && StationRules.canUseSkill(g, StationId.well, now)
       ..icon = Icons.water_drop_rounded.codePoint
       ..makes = Goods.moon
       ..rate = null
@@ -1618,6 +1722,11 @@ class TownScene {
               sprite: 'request_board',
               tappable: true,
               label: 'Request Board',
+              // Someone knocked a moment ago, or there is something to take.
+              fx: StationFx(StationFxKind.venue)
+                ..color = const Color(0xFFFFC94D)
+                ..icon = Icons.mail_rounded.codePoint
+                ..ready = _knocked(g, now) ? ReadyKind.ready : ReadyKind.none,
             ),
           );
         }
@@ -2148,8 +2257,12 @@ class TownScene {
       ..need = next.need
       ..keeper = next.keeper
       ..skillReady = next.skillReady
+      ..taps = next.taps
+      ..moted = next.moted
+      ..mote = next.mote
       ..badge = next.badge
       ..best = next.best
+      ..dot = next.dot
       ..point = next.point
       ..badgeGold = next.badgeGold
       ..from = next.from

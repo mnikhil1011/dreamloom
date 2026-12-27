@@ -650,10 +650,14 @@ class IslandsButton extends ConsumerWidget {
       }),
     );
     if (!shows) return const SizedBox.shrink();
-    return FloatPicture(
+    return RoundButton(
       key: const Key('islands-button'),
       label: 'Islands',
-      picture: 'dream_boat',
+      icon: const Icon(
+        Icons.sailing_rounded,
+        size: 28,
+        color: Color(0xFFFFF4D6),
+      ),
       count: ready,
       onTap: () => unawaited(WorldMapPage.open(context)),
     );

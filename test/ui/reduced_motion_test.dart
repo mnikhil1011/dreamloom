@@ -26,9 +26,6 @@ void main() {
   ) async {
     final h = AppHarness();
     await h.pump(tester, reduceMotion: true, animateScene: true);
-    expect(find.byKey(const Key('intro-story')), findsOneWidget);
-    await expectStill(tester, 'the opening story');
-    await h.skipIntro(tester);
     expect(find.byKey(const Key('guide-finger')), findsOneWidget);
     await expectStill(tester, 'the town with Luma pointing');
     // A spin and a delivery pay out and the dreamlight count changes: no
@@ -36,7 +33,10 @@ void main() {
     h.c.tapWell();
     await h.play(tester, const Duration(seconds: 2));
     h.c.tapLoom(0);
-    await h.play(tester, const Duration(seconds: 2));
+    await h.play(tester, const Duration(seconds: 6));
+    expect(find.byKey(const Key('intro-story')), findsOneWidget);
+    await expectStill(tester, 'the opening story');
+    await h.skipIntro(tester);
     h.c.debugSetGame(h.game.copyWith(unlocked: {...h.game.unlocked, 'post'}));
     h.c.tapPost();
     await h.play(tester, const Duration(seconds: 5));

@@ -214,7 +214,7 @@ abstract final class VenueRules {
   static double away(GameState s) =>
       1 + Venues.awayBonus * s.venues.venue(Venues.clock.id).level;
 
-  /// The tea house's share of what a cheer earns.
+  /// How much longer a tap lasts with the tea house.
   static double tea(GameState s) => math.min(
     Venues.teaMax,
     1 + Venues.teaBonus * s.venues.venue(Venues.teahouse.id).level,
@@ -270,19 +270,6 @@ abstract final class VenueRules {
 
   static String shareText(double share) =>
       '${(share * 100).toStringAsFixed(1)}%';
-
-  /// A tap on someone at work: they hurry a little.
-  static GameState cheer(GameState s, DateTime now) {
-    final v = s.venues;
-    final ms = now.millisecondsSinceEpoch;
-    if ((ms - v.cheerMs).abs() < Venues.cheerGapMs) return s;
-    final paid = Engine.addEarnings(s, cheerPay(s, now));
-    return _with(paid, v.copyWith(cheers: v.cheers + 1, cheerMs: ms));
-  }
-
-  static double cheerPay(GameState s, DateTime now) => math
-      .max(1, _income(s, now) * Venues.cheerSeconds * tea(s))
-      .roundToDouble();
 
   // ---------------------------------------------------------- dream drops
 
@@ -566,7 +553,8 @@ abstract final class GoalRules {
     final want = cost(s);
     if (want != null && s.dreamlight >= want) return place(s);
     if (!Pipeline.postOpen(s)) return null;
-    final rates = Engine.stationRates(s, now);
+    // As the town runs by itself: a tap must not move the arrow.
+    final rates = Engine.stationRates(TapRules.still(s), now);
     // Nearly there: spending now would only send the mission's bar back.
     if (want != null && want - s.dreamlight <= rates.income * nearSeconds) {
       return null;

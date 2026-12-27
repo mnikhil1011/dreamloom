@@ -78,8 +78,14 @@ class LumaGuideState extends ConsumerState<LumaGuide> {
     WidgetsBinding.instance.addPostFrameCallback((_) => _update());
   }
 
-  bool get _introDue =>
-      !_c.introSeen && _g.tutorialStep < GameState.tutorialDone;
+  bool get _introDue => introDueIn(_g);
+
+  /// The story waits until the player has drawn moonlight and their first
+  /// loom glowed (1.9): hands first, then the tale it belongs to.
+  static bool introDueIn(GameState g) =>
+      !g.hintsSeen.contains(GameController.introHint) &&
+      g.tutorialStep < GameState.tutorialDone &&
+      (g.tutorialStep > 2 || g.tutorialStep == 2 && g.porch > 0);
 
   // ----------------------------------------------------------- choosing
 
@@ -544,11 +550,7 @@ class LumaGuideState extends ConsumerState<LumaGuide> {
     });
     // Only what changes the layout here: not every tick of the game.
     final introDue = ref.watch(
-      gameProvider.select(
-        (m) =>
-            !m.game!.hintsSeen.contains(GameController.introHint) &&
-            m.game!.tutorialStep < GameState.tutorialDone,
-      ),
+      gameProvider.select((m) => LumaGuideState.introDueIn(m.game!)),
     );
     final step = ref.watch(gameProvider.select((m) => m.game!.tutorialStep));
     final away = ref.watch(gameProvider.select(_away));

@@ -55,6 +55,7 @@ class OffersState {
     this.day = -1,
     this.used = const {},
     this.total = 0,
+    this.session = 0,
     this.nextVisit = 0,
     this.visits = 0,
     this.blessed = 0,
@@ -69,6 +70,9 @@ class OffersState {
 
   /// All of them together today.
   final int total;
+
+  /// Ads watched in this sitting.
+  final int session;
 
   /// Play time (Stats.playSeconds) at which the next visitor comes; 0 =
   /// not planned yet.
@@ -86,6 +90,7 @@ class OffersState {
     int? day,
     Map<String, int>? used,
     int? total,
+    int? session,
     double? nextVisit,
     int? visits,
     int? blessed,
@@ -94,6 +99,7 @@ class OffersState {
     day: day ?? this.day,
     used: used ?? this.used,
     total: total ?? this.total,
+    session: session ?? this.session,
     nextVisit: nextVisit ?? this.nextVisit,
     visits: visits ?? this.visits,
     blessed: blessed ?? this.blessed,
@@ -104,6 +110,7 @@ class OffersState {
     'day': day,
     'used': used,
     'total': total,
+    'session': session,
     'nextVisit': nextVisit,
     'visits': visits,
     'blessed': blessed,
@@ -117,6 +124,7 @@ class OffersState {
         e.key: readIntIn(e.value, 0, 99),
     }),
     total: math.min(readCount(json['total']), Offers.dailyCeiling),
+    session: readIntIn(json['session'], 0, 99),
     nextVisit: readAmount(json['nextVisit']),
     visits: readCount(json['visits']),
     blessed: readCount(json['blessed']),

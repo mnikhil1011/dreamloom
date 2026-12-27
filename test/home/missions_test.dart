@@ -282,41 +282,14 @@ void main() {
     final before = h.game.dreamlight;
     h.world.cheer('helper_0');
     expect(h.game.venues.cheers, 1);
-    expect(h.game.dreamlight, greaterThan(before));
+    expect(h.game.dreamlight, before); // speed, not coins (1.9)
+    expect(h.world.popTexts, contains('+10%'));
     expect(h.world.town.scene.crew.any((c) => c.cheered), isTrue);
     await h.tapMap(tester, 'loom_0');
     await h.settle(tester);
+    // Too soon after the last to count, but the card opens.
     expect(find.byKey(const Key('station-panel')), findsOneWidget);
     expect(h.game.venues.cheers, 1);
-  });
-
-  testWidgets('a tap on a rested helper is their special move too', (
-    tester,
-  ) async {
-    // Luma's lesson says "Tap a helper to use it"; since taps cheer (1.8)
-    // nothing came of it.
-    final g = beginner(goal: 5);
-    final h = AppHarness(
-      save: g.withStation(StationId.well, g.well.copyWith(keeper: true)),
-      asIs: true,
-    );
-    await h.pump(tester, width: 360, height: 800);
-    await h.play(tester, const Duration(seconds: 1));
-    final can = StationRules.canUseSkill(h.game, StationId.well, h.clock.now());
-    expect(can, isTrue);
-    h.world.cheer('keeper_well');
-    await tester.pump(const Duration(milliseconds: 50));
-    expect(
-      h.game.well.skillEndMs,
-      greaterThan(h.clock.now().millisecondsSinceEpoch),
-    );
-    expect(h.world.popTexts, contains('Well surge!'));
-    expect(h.game.venues.cheers, 1);
-    // Tired: only a cheer.
-    final ends = h.game.well.skillEndMs;
-    await h.play(tester, const Duration(seconds: 2));
-    h.world.cheer('keeper_well');
-    expect(h.game.well.skillEndMs, ends);
   });
 
   testWidgets('a tap on the well-keeper beside Luma cheers, not Ask Luma', (

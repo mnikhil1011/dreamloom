@@ -107,6 +107,11 @@ WorldHit hitTestWorld({
     final s = camera.spriteScale(f.info.ppu) * ws.scale;
     final at = camera.toScreen(ws.pos);
     final r = f.screenRect(at, s);
+    if (fx.mote &&
+        (p - StationFxLayout.mote(r, at, time)).distance <=
+            StationFxLayout.moteHitRadius) {
+      return SpriteHit(ws, camera.toWorld(p), p);
+    }
     if (fx.badge &&
         (p - StationFxLayout.badge(r, at)).distance <=
             StationFxLayout.badgeHitRadius) {

@@ -95,8 +95,8 @@ abstract final class CommissionRules {
   static GameState _replace(GameState s, List<Commission> list) =>
       s.copyWith(commissions: List.unmodifiable(list));
 
-  /// Arrivals, expiry and reach-level progress. Same state when nothing
-  /// changes.
+  /// Arrivals and reach-level progress. A request never runs out. Same
+  /// state when nothing changes.
   static GameState tick(GameState s, DateTime now) {
     final ms = now.millisecondsSinceEpoch;
     var next = s;
@@ -110,34 +110,28 @@ abstract final class CommissionRules {
       next = next.copyWith(commissionNextMs: ms + arrivalMs);
     }
     List<Commission>? list;
-    var freed = false;
     for (var i = 0; i < next.commissions.length; i++) {
-      final c = next.commissions[i];
-      if (!c.accepted || c.done) continue;
-      if (c.kind == CommissionKind.reachLevel && c.town == next.town) {
+      var c = next.commissions[i];
+      if (c.done) continue;
+      // A request counts from the moment it arrives; one for a loom that is
+      // gone (a new town) asks for another dream.
+      if (!c.accepted || c.town != next.town || !next.looms[c.loom].owned) {
+        final begun = _begin(next, c, now);
+        if (begun == null) continue;
+        c = begun;
+        (list ??= List.of(next.commissions))[i] = c;
+      }
+      if (c.kind == CommissionKind.reachLevel) {
         final level = next.looms[c.loom].level.toDouble();
         if (level > c.progress) {
-          list ??= List.of(next.commissions);
-          list[i] = c.copyWith(progress: level);
-          if (level >= c.target) continue;
+          (list ??= List.of(next.commissions))[i] = c.copyWith(progress: level);
         }
       }
-      if (ms >= c.deadlineMs) {
-        list ??= List.of(next.commissions);
-        list[i] = c.copyWith(acceptedMs: -1);
-        freed = true;
-      }
     }
-    if (list != null) {
-      final kept = [
-        for (final c in list)
-          if (c.acceptedMs >= 0) c,
-      ];
-      next = _replace(next, kept);
-      if (freed) next = next.copyWith(commissionNextMs: ms + arrivalMs);
-    }
+    if (list != null) next = _replace(next, list);
     if (next.commissions.length < slots(next) && ms >= next.commissionNextMs) {
-      final c = generate(next, next.commissionSeq + 1);
+      final offer = generate(next, next.commissionSeq + 1);
+      final c = offer == null ? null : _begin(next, offer, now);
       if (c != null) {
         next = _replace(next, [...next.commissions, c]).copyWith(
           commissionSeq: next.commissionSeq + 1,
@@ -149,13 +143,8 @@ abstract final class CommissionRules {
   }
 
   /// Adds dreamlight produced by each loom of the current town to
-  /// accepted produce commissions. [fraction] scales it per commission
-  /// (offline time after a deadline doesn't count).
-  static GameState addProduced(
-    GameState s,
-    List<double> perLoom, {
-    double Function(Commission c)? fraction,
-  }) {
+  /// accepted produce commissions.
+  static GameState addProduced(GameState s, List<double> perLoom) {
     List<Commission>? list;
     for (var i = 0; i < s.commissions.length; i++) {
       final c = s.commissions[i];
@@ -166,7 +155,7 @@ abstract final class CommissionRules {
           c.loom >= perLoom.length) {
         continue;
       }
-      final add = perLoom[c.loom] * (fraction?.call(c) ?? 1);
+      final add = perLoom[c.loom];
       if (add <= 0) continue;
       list ??= List.of(s.commissions);
       list[i] = c.copyWith(progress: c.progress + add);
@@ -177,38 +166,20 @@ abstract final class CommissionRules {
   static bool _valid(GameState s, int slot) =>
       slot >= 0 && slot < s.commissions.length;
 
-  /// Accepts an offer. The target is re-sized to the loom as it is now
-  /// (an offer may have waited a while); the loom stays the one offered
-  /// while it is owned. Refused when there is no loom.
-  static GameState accept(GameState s, int slot, DateTime now) {
-    if (!_valid(s, slot) || s.commissions[slot].accepted) return s;
-    final offer = s.commissions[slot];
-    // Keep the loom and kind the player saw; only the target is re-sized.
-    // An offer from another town (before a Dawn) picks afresh.
-    final same = offer.town == s.town;
+  /// [offer] as it starts counting at [now]: sized to its loom as it is now.
+  /// Null without a loom to ask for.
+  static Commission? _begin(GameState s, Commission offer, DateTime now) {
+    final same = offer.town == s.town && s.looms[offer.loom].owned;
     final fresh = generate(
       s,
       offer.seq,
       loom: same ? offer.loom : null,
       kind: same ? offer.kind : null,
     );
-    if (fresh == null) return s;
-    var c = fresh.copyWith(acceptedMs: now.millisecondsSinceEpoch);
-    if (c.kind == CommissionKind.reachLevel) {
-      c = c.copyWith(progress: s.looms[c.loom].level.toDouble());
-    }
-    return _replace(s, List.of(s.commissions)..[slot] = c);
-  }
-
-  /// Declines an offer (or gives up an accepted one). The slot refills
-  /// after a short cooldown.
-  static GameState decline(GameState s, int slot, DateTime now) {
-    if (!_valid(s, slot) || s.commissions[slot].done) return s;
-    return _replace(s, List.of(s.commissions)..removeAt(slot)).copyWith(
-      commissionNextMs:
-          now.millisecondsSinceEpoch +
-          _minutesMs(Commissions.declineCooldownMinutes),
-    );
+    final c = fresh?.copyWith(acceptedMs: now.millisecondsSinceEpoch);
+    return c?.kind == CommissionKind.reachLevel
+        ? c!.copyWith(progress: s.looms[c.loom].level.toDouble())
+        : c;
   }
 
   /// Claims a finished commission's reward.
@@ -232,11 +203,4 @@ abstract final class CommissionRules {
       cardLoom: Towns.all[c.town].looms[c.loom].id,
     );
   }
-
-  /// Time left on an accepted commission (zero when over or not started).
-  static Duration timeLeft(Commission c, DateTime now) => c.accepted
-      ? Duration(
-          milliseconds: math.max(0, c.deadlineMs - now.millisecondsSinceEpoch),
-        )
-      : Duration.zero;
 }

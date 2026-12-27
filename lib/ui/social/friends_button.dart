@@ -22,10 +22,10 @@ class FriendsButton extends ConsumerWidget {
       return const SizedBox.shrink();
     }
     final (:friends, :clan) = ref.watch(socialDotsProvider);
-    return FloatPicture(
+    return RoundButton(
       key: const Key('friends-button'),
       label: 'Friends',
-      picture: 'menu_friends',
+      icon: const Icon(Icons.group_rounded, size: 28, color: Color(0xFFFFF4D6)),
       count: friends + (clan ? 1 : 0),
       onTap: () => unawaited(
         SocialSheet.open(

@@ -1,5 +1,6 @@
 import 'dart:math' as math;
 
+import '../../config/stations.dart';
 import '../../config/balance.dart';
 import '../../config/content.dart';
 import '../../config/islands.dart';
@@ -34,9 +35,23 @@ abstract final class OfferRules {
       s.tutorialStep >= GameState.tutorialDone &&
       s.stats.playSeconds >= Offers.quietSeconds;
 
+  /// Enough ads for one sitting. With Remove ads there are none to count.
+  static bool enough(GameState s) =>
+      !s.removeAds && s.offers.session >= Offers.perSession;
+
+  /// An ad was watched to its end.
+  static GameState watched(GameState s) =>
+      s.copyWith(offers: s.offers.copyWith(session: s.offers.session + 1));
+
+  /// Back after [away]: a new sitting, unless it was only a moment.
+  static GameState sitDown(GameState s, Duration away) =>
+      s.offers.session == 0 || away.abs() < Offers.sessionGap
+      ? s
+      : s.copyWith(offers: s.offers.copyWith(session: 0));
+
   /// How often this can still be taken today.
   static int left(GameState s, DateTime now, AdPlacement kind, [String? what]) {
-    if (!settled(s)) return 0;
+    if (!settled(s) || enough(s)) return 0;
     if (kind == AdPlacement.nightmare) {
       return math.max(
         0,
@@ -412,6 +427,46 @@ abstract final class OfferRules {
       island,
       Offers.speedMinutes * 60000,
       now,
+    );
+  }
+
+  // ---------------------------------------------------------------- rush
+
+  static bool canRush(GameState s, StationId id, DateTime now) =>
+      StationRules.canUseSkill(s, id, now) &&
+      left(s, now, AdPlacement.rush) > 0;
+
+  static GameState rush(GameState s, StationId id, DateTime now) =>
+      canRush(s, id, now)
+      ? StationRules.useSkill(_count(s, now, AdPlacement.rush, null), id, now)
+      : s;
+
+  /// The building whose rush would bring the next buy sooner: the slowest,
+  /// while that buy is a few minutes away.
+  static StationId? rushHelps(GameState s, DateTime now) {
+    if (left(s, now, AdPlacement.rush) <= 0) return null;
+    final wait = GoalRules.waitSeconds(s, now);
+    if (wait == null ||
+        wait < Offers.rushGlowFrom ||
+        wait > Offers.rushGlowTo) {
+      return null;
+    }
+    final slow = Engine.stationRates(TapRules.still(s), now).bottleneck;
+    return canRush(s, slow, now) ? slow : null;
+  }
+
+  /// Luma's present after the first twenty minutes: an hour of 2x, once.
+  /// Same state when it is not (or no longer) due.
+  static GameState gift(GameState s, DateTime now) {
+    if (s.stats.playSeconds < Offers.giftAfterSeconds ||
+        s.tutorialStep < GameState.tutorialDone ||
+        s.hintsSeen.contains(Offers.giftHint)) {
+      return s;
+    }
+    return Engine.addBoost(
+      Engine.markHint(s, Offers.giftHint),
+      now,
+      Offers.giftHours,
     );
   }
 

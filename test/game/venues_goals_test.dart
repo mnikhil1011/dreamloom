@@ -273,20 +273,20 @@ void main() {
     });
   });
 
-  test('cheering pays, but not faster than a hand can enjoy', () {
-    final g = VenueRules.cheer(fresh(), now);
-    expect(g.venues.cheers, 1);
-    expect(g.dreamlight, greaterThan(fresh().dreamlight));
-    expect(identical(VenueRules.cheer(g, now), g), isTrue);
-    final again = now.add(const Duration(milliseconds: Venues.cheerGapMs));
-    expect(VenueRules.cheer(g, again).venues.cheers, 2);
-  });
-
   test('a broken save of it reads as something playable', () {
     final v = VenuesState.fromJson({
       'goal': 'x',
       'mark': double.nan,
       'cheers': -4,
+      'boosts': {
+        'well': {
+          'taps': [1, 'x', -5, 2, 3, 4, 5, 6, 7],
+          'moteMs': 'no',
+        },
+        'post': 7,
+      },
+      'mote': 5,
+      'nextMote': double.nan,
       'venues': {
         'theater': {'level': 1e9, 'show': 99, 'endMs': 'no'},
         'gone': {'level': 3},

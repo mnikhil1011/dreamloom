@@ -53,6 +53,8 @@ abstract final class Messages {
   static const nudgesBlocked =
       'Android is blocking them. Turn on notifications for Dreamloom in your phone’s settings, then try again';
   static const noAd = 'No ad right now, try later';
+  static const enoughAds = 'That’s plenty of ads for now. Go play!';
+  static const giftHour = 'A present from Luma: 2x dreamlight for 1 hour!';
   static const purchaseDone = 'Thank you! Your purchase is ready.';
   static const purchasePending =
       'Waiting for payment. We’ll add it as soon as it completes.';
@@ -80,8 +82,6 @@ abstract final class ContentEvents {
   static const skillBuy = 'skill_buy';
   static const cardLevelUp = 'card_level_up';
   static const missionClaim = 'mission_claim';
-  static const commissionAccept = 'commission_accept';
-  static const commissionDecline = 'commission_decline';
   static const commissionClaim = 'commission_claim';
   static const lucidTap = 'lucid_tap';
   static const highTide = 'high_tide_collect';
@@ -538,6 +538,7 @@ class GameController extends Notifier<AppModel> {
         after = Engine.tick(before, dt, now, _s.random);
       }
       _set(after);
+      _giftHour();
       if (after.tutorialStep != before.tutorialStep) {
         _logTutorial(after, before.tutorialStep);
       }
@@ -556,6 +557,10 @@ class GameController extends Notifier<AppModel> {
         _s.music.setLayers(musicLayers(after));
         unawaited(_save());
       }
+      if (after.commissionSeq > before.commissionSeq &&
+          UnlockRules.isOpen(after, 'board')) {
+        unawaited(_s.audio.play(Sfx.knock));
+      }
       if (_manualSpinFinished(before, after)) {
         // The payoff of a tap: a soft chime, no buzz.
         unawaited(_s.audio.play(Sfx.collect));
@@ -567,6 +572,18 @@ class GameController extends Notifier<AppModel> {
     if (sinceSave.isNegative || sinceSave >= Balance.autosaveInterval) {
       unawaited(_save());
     }
+  }
+
+  /// Luma's present after twenty minutes of play: an hour of 2x, so that
+  /// the player knows what it does before anything asks for an ad.
+  void _giftHour() {
+    if (_inBackground || state.welcomeBack != null) return;
+    final next = OfferRules.gift(game, _now);
+    if (identical(next, game)) return;
+    _set(next);
+    _feedback(Sfx.milestone, strong: true);
+    _say(Messages.giftHour);
+    unawaited(_save());
   }
 
   static bool _manualSpinFinished(GameState before, GameState after) {
@@ -727,6 +744,12 @@ class GameController extends Notifier<AppModel> {
   }
 
   void _returnFromAway(DateTime now) {
+    _set(
+      OfferRules.sitDown(
+        game,
+        Duration(milliseconds: now.millisecondsSinceEpoch - game.lastSeenMs),
+      ),
+    );
     final report = Engine.computeOffline(game, now);
     if (report.worthShowing) {
       // Credited when the player taps Collect or Collect x2. A report
@@ -920,7 +943,12 @@ class GameController extends Notifier<AppModel> {
   /// A lucky spin paid out.
   void luckyFeedback() => _feedback(Sfx.milestone, strong: true);
 
+  /// What the player did so far in this sitting. Cards that wait for "a
+  /// play step" watch it.
+  int steps = 0;
+
   void _feedback(Sfx sfx, {bool strong = false}) {
+    steps++;
     unawaited(_s.audio.play(sfx, pitch: _tapPitch(sfx)));
     if (game.settings.haptics) {
       unawaited(strong ? _s.haptics.medium() : _s.haptics.light());
@@ -1061,10 +1089,19 @@ class GameController extends Notifier<AppModel> {
     return true;
   }
 
-  /// Cheers a worker on. False when tapped faster than they can hurry.
-  bool cheer() {
-    if (!_apply((g) => VenueRules.cheer(g, _now))) return false;
+  /// A tap on a building at work ([id] as on the map). False when it came
+  /// too soon after the last one to count.
+  bool tapBoost(String id) {
+    if (!_apply((g) => TapRules.tap(g, id, _now))) return false;
     _feedback(Sfx.tap);
+    return true;
+  }
+
+  /// Catches the dream mote.
+  bool catchMote() {
+    if (!_apply((g) => TapRules.catchMote(g, _now))) return false;
+    _feedback(Sfx.skill, strong: true);
+    unawaited(_save());
     return true;
   }
 
@@ -1091,6 +1128,10 @@ class GameController extends Notifier<AppModel> {
   bool startShow(VenueDef d, int show) {
     if (!_apply((g) => VenueRules.start(g, d, show, _now))) return false;
     _feedback(Sfx.skill);
+    // Something now takes its time: the moment to offer a nudge (1.9).
+    if (_s.nudges.supported && !game.settings.notifyAsked) {
+      state = state.copyWith(askNudges: true);
+    }
     return true;
   }
 
@@ -1217,11 +1258,18 @@ class GameController extends Notifier<AppModel> {
     });
   }
 
-  /// Well surge, Loom rush or Post express.
-  void useKeeperSkill(StationId id) {
-    if (!_apply((g) => Engine.useKeeperSkill(g, id, _now))) return;
-    _feedback(Sfx.skill, strong: true);
+  /// Well surge, Loom rush or Post express: an ad first.
+  Future<bool> rush(StationId id) async {
+    if (!OfferRules.canRush(game, id, _now) ||
+        !await _offerFor(
+          AdPlacement.rush,
+          null,
+          (g) => OfferRules.rush(g, id, _now),
+        )) {
+      return false;
+    }
     _logStation(StationEvents.keeperSkill, {'station': id.name});
+    return true;
   }
 
   void lightLantern(StationId id) {
@@ -1857,10 +1905,16 @@ class GameController extends Notifier<AppModel> {
   Future<bool> _rewardedAd(AdPlacement placement) async {
     if (game.removeAds) return true;
     if (_adInFlight) return false;
+    if (OfferRules.enough(game)) {
+      _say(Messages.enoughAds);
+      return false;
+    }
     _adInFlight = true;
     try {
       final earned = await _showRewardedAd(placement);
-      return earned && !_disposed;
+      if (!earned || _disposed) return false;
+      _set(OfferRules.watched(game));
+      return true;
     } finally {
       _adInFlight = false;
     }
@@ -2406,34 +2460,6 @@ class GameController extends Notifier<AppModel> {
   }
 
   // --------------------------------------------------------- commissions
-
-  void acceptCommission(int slot) {
-    if (!_apply((g) => Engine.acceptCommission(g, slot, _now))) return;
-    _feedback(Sfx.buy);
-    final c = game.commissions[slot];
-    unawaited(
-      _s.analytics.logEvent(ContentEvents.commissionAccept, {
-        'kind': c.kind.name,
-        'loom_id': Towns.all[c.town].looms[c.loom].id,
-      }),
-    );
-    unawaited(_save());
-  }
-
-  void declineCommission(int slot) {
-    final accepted =
-        slot >= 0 &&
-        slot < game.commissions.length &&
-        game.commissions[slot].accepted;
-    if (!_apply((g) => Engine.declineCommission(g, slot, _now))) return;
-    _feedback(Sfx.tap);
-    unawaited(
-      _s.analytics.logEvent(ContentEvents.commissionDecline, {
-        'accepted': accepted ? 1 : 0,
-      }),
-    );
-    unawaited(_save());
-  }
 
   void claimCommission(int slot) {
     if (slot < 0 || slot >= game.commissions.length) return;

@@ -2,6 +2,7 @@
 /// follows it) and of the mission chain.
 library;
 
+import '../../config/taps.dart';
 import 'content_state.dart';
 
 /// One place: how far it is built, and what is on.
@@ -62,12 +63,38 @@ class VenueState {
   static const int maxLevel = 100;
 }
 
+/// How hurried one building is: its last taps, and a caught mote.
+class TapBoost {
+  const TapBoost({this.taps = const [], this.moteMs = 0});
+
+  /// When each counted tap came, oldest first.
+  final List<int> taps;
+
+  /// Until when the mote's x3 lasts.
+  final int moteMs;
+
+  TapBoost copyWith({List<int>? taps, int? moteMs}) =>
+      TapBoost(taps: taps ?? this.taps, moteMs: moteMs ?? this.moteMs);
+
+  Map<String, Object?> toJson() => {'taps': taps, 'moteMs': moteMs};
+
+  factory TapBoost.fromJson(Map<String, Object?> json) => TapBoost(
+    taps: List.unmodifiable([
+      if (json['taps'] case final List<Object?> l)
+        for (final t in l.take(Taps.most)) readCount(t),
+    ]),
+    moteMs: readCount(json['moteMs']),
+  );
+}
+
 class VenuesState {
   const VenuesState({
     this.goal = -1,
     this.mark = 0,
     this.cheers = 0,
-    this.cheerMs = 0,
+    this.boosts = const {},
+    this.mote = '',
+    this.nextMote = 0,
     this.shows = 0,
     this.hurryMs = 0,
     this.drops = 0,
@@ -84,9 +111,16 @@ class VenuesState {
   /// What an endless mission's count stood at when it began.
   final double mark;
 
-  /// Workers cheered on, and when the last cheer paid.
+  /// Taps that hurried a building, all in all.
   final int cheers;
-  final int cheerMs;
+
+  /// Buildings hurried now, by map id.
+  final Map<String, TapBoost> boosts;
+
+  /// The building a dream mote floats over ('' = none), and the play time
+  /// (Stats.playSeconds) at which the next one comes.
+  final String mote;
+  final double nextMote;
 
   /// Shows seen to the end, all places.
   final int shows;
@@ -119,7 +153,9 @@ class VenuesState {
     int? goal,
     double? mark,
     int? cheers,
-    int? cheerMs,
+    Map<String, TapBoost>? boosts,
+    String? mote,
+    double? nextMote,
     int? shows,
     int? hurryMs,
     int? drops,
@@ -132,7 +168,9 @@ class VenuesState {
     goal: goal ?? this.goal,
     mark: mark ?? this.mark,
     cheers: cheers ?? this.cheers,
-    cheerMs: cheerMs ?? this.cheerMs,
+    boosts: boosts ?? this.boosts,
+    mote: mote ?? this.mote,
+    nextMote: nextMote ?? this.nextMote,
     shows: shows ?? this.shows,
     hurryMs: hurryMs ?? this.hurryMs,
     drops: drops ?? this.drops,
@@ -147,7 +185,9 @@ class VenuesState {
     'goal': goal,
     'mark': mark,
     'cheers': cheers,
-    'cheerMs': cheerMs,
+    'boosts': {for (final e in boosts.entries) e.key: e.value.toJson()},
+    'mote': mote,
+    'nextMote': nextMote,
     'shows': shows,
     'hurryMs': hurryMs,
     'drops': drops,
@@ -169,7 +209,12 @@ class VenuesState {
       goal: readIntIn(json['goal'] ?? -1, -1, 1000000),
       mark: mark is num && mark.isFinite && mark > 0 ? mark.toDouble() : 0,
       cheers: readCount(json['cheers']),
-      cheerMs: readCount(json['cheerMs']),
+      boosts: Map.unmodifiable({
+        for (final e in readMap(json['boosts']).entries.take(12))
+          e.key: TapBoost.fromJson(readMap(e.value)),
+      }),
+      mote: readString(json['mote']) ?? '',
+      nextMote: readAmount(json['nextMote']),
       shows: readCount(json['shows']),
       hurryMs: readCount(json['hurryMs']),
       drops: readCount(json['drops']),

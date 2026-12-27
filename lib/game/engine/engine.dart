@@ -1,5 +1,6 @@
 import 'dart:math' as math;
 
+import 'taps.dart';
 import '../../config/islands.dart';
 import '../../config/balance.dart';
 import '../../config/collections.dart';
@@ -55,6 +56,7 @@ export 'lucid_moments.dart' show LucidMoments;
 export 'minigames.dart' show MinigameRules, MinigameResult;
 export 'missions.dart' show MissionRules;
 export 'moments.dart' show MomentRules, MomentView;
+export 'taps.dart';
 export 'moon_tree.dart' show SkillRules;
 export 'morning_murmur.dart' show MorningMurmur;
 export 'perks.dart' show Perks;
@@ -257,7 +259,7 @@ abstract final class Engine {
     next = GardenRules.advance(SeaRules.tick(next, now), now);
     next = DunesRules.advance(DunesRules.play(next, dt), now);
     next = LaunchRules.tick(_finishTutorialIfDone(next, now), now);
-    next = OfferRules.tick(next, now);
+    next = OfferRules.tick(TapRules.tick(next), now);
     next = GoalRules.tick(next);
     return _checkTutorial(next, now);
   }
@@ -752,8 +754,7 @@ abstract final class Engine {
   }
 
   /// Credits an offline report (optionally doubled) without touching
-  /// last-seen: dreamlight, commission progress (only the part before each
-  /// deadline) and dream luck. The Welcome back Collect buttons call this.
+  /// last-seen: dreamlight, commission progress and dream luck. The Welcome back Collect buttons call this.
   static GameState collectOffline(
     GameState s,
     OfflineReport report, {
@@ -761,13 +762,9 @@ abstract final class Engine {
   }) {
     var next = addEarnings(s, report.earned * multiplier);
     if (report.loomEarned.isNotEmpty && report.creditedSeconds > 0) {
-      next = CommissionRules.addProduced(
-        next,
-        [for (final e in report.loomEarned) e * multiplier],
-        fraction: (c) =>
-            ((c.deadlineMs - report.startMs) / 1000 / report.creditedSeconds)
-                .clamp(0.0, 1.0),
-      );
+      next = CommissionRules.addProduced(next, [
+        for (final e in report.loomEarned) e * multiplier,
+      ]);
     }
     if (next.tutorialStep >= GameState.tutorialDone) {
       final helpers = next.looms.where((l) => l.hasHelper).length;
@@ -1341,12 +1338,6 @@ abstract final class Engine {
   }) => MissionRules.claim(s, weekly: weekly, index: index);
 
   // ------------------------------------------------------------ commissions
-
-  static GameState acceptCommission(GameState s, int slot, DateTime now) =>
-      CommissionRules.accept(s, slot, now);
-
-  static GameState declineCommission(GameState s, int slot, DateTime now) =>
-      CommissionRules.decline(s, slot, now);
 
   static GameState claimCommission(GameState s, int slot, DateTime now) =>
       CommissionRules.claim(s, slot, now);

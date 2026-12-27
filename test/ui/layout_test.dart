@@ -44,9 +44,8 @@ void main() {
       testWidgets('Town tab, new player, $label', (tester) async {
         final h = AppHarness();
         await h.pump(tester, width: w, textScale: s);
-        expect(find.byKey(const Key('intro-story')), findsOneWidget);
-        expect(tester.takeException(), isNull);
-        await h.skipIntro(tester);
+        // Hands first, the story after the first loom's dream (1.9).
+        expect(find.byKey(const Key('intro-story')), findsNothing);
         expect(find.byKey(const Key('world-home')), findsOneWidget);
         expect(find.byKey(const Key('guide-finger')), findsOneWidget);
         expect(tester.takeException(), isNull);

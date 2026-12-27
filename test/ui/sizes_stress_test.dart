@@ -187,11 +187,16 @@ void main() {
           await tester.tap(find.byKey(const Key('collect')));
           await h.settle(tester);
         }
-        await told();
-        expect(dreams, greaterThan(0));
+        // One card at a time, each after something to do (1.9).
+        await h.playSteps(tester);
         expect(find.byKey(const Key('chest')), findsOneWidget);
         expect(tester.takeException(), isNull, reason: 'chest');
         expect(find.byKey(const Key('claim-chest')).hitTestable(), findsOne);
+        h.c.dismissChest();
+        await h.settle(tester);
+        await h.playSteps(tester);
+        await told();
+        expect(dreams, greaterThan(0));
       });
 
       testWidgets('event screen and Dawn dialog, $label', (tester) async {
@@ -266,12 +271,18 @@ void main() {
   testWidgets('a new player at 2x on a small phone', (tester) async {
     final h = AppHarness();
     await h.pump(tester, width: 320, height: 568, textScale: 2);
+    expect(find.byKey(const Key('guide-finger')), findsOneWidget);
+    expect(tester.takeException(), isNull);
+    expect(find.byKey(const Key('guide-skip')).hitTestable(), findsOne);
+    // The story, after the first loom's dream.
+    h.c.tapWell();
+    await h.play(tester, const Duration(seconds: 5));
+    h.c.tapLoom(0);
+    await h.play(tester, const Duration(seconds: 8));
     expect(find.byKey(const Key('intro-story')), findsOneWidget);
     expect(tester.takeException(), isNull);
     expect(find.byKey(const Key('intro-skip')).hitTestable(), findsOne);
     await h.skipIntro(tester);
-    expect(find.byKey(const Key('guide-finger')), findsOneWidget);
     expect(tester.takeException(), isNull);
-    expect(find.byKey(const Key('guide-skip')).hitTestable(), findsOne);
   });
 }

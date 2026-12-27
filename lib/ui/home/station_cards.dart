@@ -1,3 +1,6 @@
+import 'dart:async';
+
+import '../../game/engine/offers.dart';
 import '../islands/island_art.dart';
 import 'station_pictures.dart';
 
@@ -922,7 +925,19 @@ final boostFocusProvider = NotifierProvider<BoostFocus, String?>(
 class MapRequest extends Notifier<StationRef?> {
   @override
   StationRef? build() => null;
-  void show(StationRef r) => state = r;
+  void show(StationRef r) {
+    opens = false;
+    state = r;
+  }
+
+  /// Go (1.9): there, with its card open.
+  void go(StationRef r) {
+    opens = true;
+    state = r;
+  }
+
+  /// Whether the card opens on arrival.
+  bool opens = false;
   void clear() => state = null;
 }
 
@@ -954,7 +969,8 @@ abstract final class HomeTabs {
   static const shop = 4;
 }
 
-/// A keeper skill with its cooldown: ready, running, or recharging.
+/// The 3x rush of a building: three minutes of it for an ad (1.9). While
+/// it runs, how long is left; between two, "Back soon".
 class SkillButton extends ConsumerWidget {
   const SkillButton({super.key, required this.station});
 
@@ -966,63 +982,72 @@ class SkillButton extends ConsumerWidget {
     final c = ref.read(gameProvider.notifier);
     final now = c.now;
     final ms = now.millisecondsSinceEpoch;
-    final st = g.station(station);
     final active = Pipeline.skillActive(g, station, ms);
-    final ready = StationRules.canUseSkill(g, station, now);
-    final left = StationRules.skillCooldownLeft(g, station, now);
-    final total = Pipeline.skillCooldown(g, station) * 1000;
-    final frac = total <= 0 ? 1.0 : 1 - left.inMilliseconds / total;
-    final mult = Pipeline.skillMultiplier(g);
+    // Nothing is offered while the player is new.
+    if (!active && !OfferRules.settled(g)) return const SizedBox.shrink();
+    final can = OfferRules.canRush(g, station, now);
+    final mult = _times(Pipeline.skillMultiplier(g));
+    final glow = can && OfferRules.rushHelps(g, now) == station;
     return _Row(
       title: skillName(station),
       subtitle: active
-          ? tr('x{0} for {1} s more!', [
-              mult.toStringAsFixed(1),
-              ((st.skillEndMs - ms) / 1000).ceil(),
-            ])
-          : ready
-          ? tr('x{0} for {1} s', [
-              mult.toStringAsFixed(1),
-              Pipeline.skillSeconds(g).round(),
-            ])
-          : tr('Recharging: {0}', [formatDuration(left)]),
-      trailing: SizedBox(
-        width: 88,
-        height: 48,
-        child: Stack(
-          alignment: Alignment.center,
-          children: [
-            if (!ready)
-              SizedBox.square(
-                dimension: 44,
-                child: CircularProgressIndicator(
-                  key: const Key('skill-cooldown'),
-                  value: frac.clamp(0.0, 1.0),
-                  strokeWidth: 4,
-                  color: Palette.aurora[0],
-                  backgroundColor: Palette.cardHigh,
-                ),
+          ? tr('x{0} for {1} more!', [
+              mult,
+              formatDuration(
+                Duration(milliseconds: g.station(station).skillEndMs - ms),
               ),
-            if (ready)
-              PopButton(
+            ])
+          : can
+          ? tr('x{0} for {1} min', [
+              mult,
+              (Pipeline.skillSeconds(g) / 60).toStringAsFixed(0),
+            ])
+          : tr('Back soon'),
+      trailing: active || !can
+          ? Icon(
+              active ? Icons.bolt_rounded : Icons.nights_stay_rounded,
+              key: const Key('skill-rest'),
+              color: active ? Palette.moonGold : Palette.textDim,
+              size: 28,
+            )
+          : DecoratedBox(
+              key: glow ? const Key('rush-glow') : null,
+              decoration: BoxDecoration(
+                borderRadius: BorderRadius.circular(18),
+                boxShadow: [
+                  if (glow)
+                    const BoxShadow(
+                      color: Color(0xCCFFC94D),
+                      blurRadius: 18,
+                      spreadRadius: 2,
+                    ),
+                ],
+              ),
+              child: PopButton(
                 key: const Key('card-skill'),
                 minWidth: 84,
-                color: Palette.aurora[0],
-                semanticLabel: tr('Use {0}', [skillName(station)]),
-                onPressed: () => c.useKeeperSkill(station),
-                child: const Txt('Use!'),
-              )
-            else
-              Icon(
-                active ? Icons.bolt_rounded : Icons.hourglass_bottom_rounded,
-                color: active ? Palette.moonGold : Palette.textDim,
-                size: 20,
+                color: glow ? Palette.moonGold : Palette.aurora[0],
+                semanticLabel: g.removeAds
+                    ? tr('Use {0}', [skillName(station)])
+                    : tr('Watch an ad for {0}', [skillName(station)]),
+                onPressed: () => unawaited(c.rush(station)),
+                child: Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    if (!g.removeAds) ...[
+                      const Icon(Icons.play_circle_fill_rounded, size: 20),
+                      const SizedBox(width: 4),
+                    ],
+                    Txt('x$mult'),
+                  ],
+                ),
               ),
-          ],
-        ),
-      ),
+            ),
     );
   }
+
+  static String _times(double v) =>
+      v == v.roundToDouble() ? '${v.round()}' : v.toStringAsFixed(1);
 }
 
 /// x1 / x10 / Max level buttons for a station.

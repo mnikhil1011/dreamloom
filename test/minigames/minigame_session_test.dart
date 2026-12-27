@@ -48,20 +48,10 @@ void main() {
       final refused = MinigameSession(h.c, MinigameKind.nightmareRun);
       expect(refused.begin(), isFalse);
       expect(refused.finish(900), isNull);
-      // A third of a day later one play is back.
-      h.clock.advance(const Duration(hours: 8, minutes: 1));
+      // Four hours later one play is back.
+      h.clock.advance(const Duration(hours: 4, minutes: 1));
       expect(runPlays(), 1);
       expect(MinigameSession(h.c, MinigameKind.nightmareRun).begin(), isTrue);
-    });
-
-    test('Bottle the Nightmare rests 4 minutes between plays', () {
-      final s = MinigameSession(h.c, MinigameKind.bottle);
-      expect(s.begin(), isTrue);
-      s.finish(9);
-      h.clock.advance(const Duration(minutes: 3, seconds: 59));
-      expect(MinigameSession(h.c, MinigameKind.bottle).begin(), isFalse);
-      h.clock.advance(const Duration(seconds: 2));
-      expect(MinigameSession(h.c, MinigameKind.bottle).begin(), isTrue);
     });
 
     test('a gold bottle pays essence and a tamed nightmare', () {

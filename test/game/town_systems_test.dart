@@ -313,7 +313,7 @@ void main() {
         isTrue,
       );
       // Plays recharge over the day.
-      expect(MinigameRules.playsLeft(s, 'nightmare_run', _at(8 * 3600 + 1)), 1);
+      expect(MinigameRules.playsLeft(s, 'nightmare_run', _at(4 * 3600 + 1)), 1);
       final def = Minigames.byId['nightmare_run']!;
       for (var l = 1; l < Minigames.maxLevel; l++) {
         s = Engine.buildMinigame(s, 'nightmare_run', t0);
@@ -346,7 +346,7 @@ void main() {
       expect(again.tier, isNull);
     });
 
-    test('Bottle the Nightmare: unlimited with a 4-minute cooldown', () {
+    test('Bottle the Nightmare: pays, and can start again at once', () {
       var s = Engine.buildMinigame(edge(), 'bottle', t0);
       s = Engine.startMinigame(s, 'bottle', t0);
       final r = Engine.finishMinigame(s, 'bottle', 9, _at(30));
@@ -360,10 +360,6 @@ void main() {
       expect(boosted, isTrue, reason: 'a 10-minute station boost');
       expect(
         identical(Engine.startMinigame(r.state, 'bottle', _at(60)), r.state),
-        isTrue,
-      );
-      expect(
-        identical(Engine.startMinigame(r.state, 'bottle', _at(241)), r.state),
         isFalse,
       );
     });

@@ -46,7 +46,9 @@ List<(int, String)> followTheHand({int minutes = 30}) {
       continue;
     }
     final d = goal.def;
-    if (d.kind == GoalKind.cheer) s = VenueRules.cheer(s, now);
+    if (d.kind == GoalKind.cheer) {
+      s = TapRules.tap(s, TapRules.working(s).first, now);
+    }
     if (d.kind == GoalKind.drops) {
       for (var i = 0; i < Venues.dropSlots; i++) {
         if (!VenueRules.drop(s, i, now)) continue;

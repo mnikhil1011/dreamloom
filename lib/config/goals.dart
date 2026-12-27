@@ -219,7 +219,7 @@ abstract final class Goals {
     GoalDef(GoalKind.keeper, 'Hire a Well-keeper', station: StationId.well),
     GoalDef(
       GoalKind.cheer,
-      'Tap a helper to cheer them on',
+      'Tap a helper to speed them up',
       amount: 5,
       stars: 5,
     ),
@@ -305,7 +305,7 @@ abstract final class Goals {
       station: StationId.boulevard,
     ),
     GoalDef(GoalKind.loom, 'Grow the fourth loom', index: 3, amount: 10),
-    GoalDef(GoalKind.cheer, 'Cheer on your helpers', amount: 10, fresh: true),
+    GoalDef(GoalKind.cheer, 'Speed up your helpers', amount: 10, fresh: true),
     GoalDef(GoalKind.venue, 'Make the bakery bigger', id: 'bakery', amount: 2),
     GoalDef(GoalKind.loom, 'Grow the fifth loom', index: 4, amount: 5),
     GoalDef(GoalKind.drops, 'Catch five little stars', amount: 5, fresh: true),
@@ -359,7 +359,7 @@ abstract final class Goals {
     GoalDef(GoalKind.venue, 'Make the theater grand', id: 'theater', amount: 6),
     GoalDef(GoalKind.loom, 'Grow the seventh loom', index: 6, amount: 3),
     GoalDef(GoalKind.loom, 'Grow the sixth loom more', index: 5, amount: 10),
-    GoalDef(GoalKind.cheer, 'Cheer everyone on', amount: 20, fresh: true),
+    GoalDef(GoalKind.cheer, 'Speed everyone up', amount: 20, fresh: true),
     GoalDef(GoalKind.loom, 'Build the last loom', index: 7),
     GoalDef(
       GoalKind.venue,
@@ -488,7 +488,7 @@ abstract final class Goals {
   /// when each begins.
   static const endless = <GoalDef>[
     GoalDef(GoalKind.shows, 'Put on shows', amount: 2, stars: 1),
-    GoalDef(GoalKind.cheer, 'Cheer on your helpers', amount: 25, stars: 1),
+    GoalDef(GoalKind.cheer, 'Speed up your helpers', amount: 25, stars: 1),
     GoalDef(GoalKind.drops, 'Catch the little stars', amount: 20, stars: 1),
     GoalDef(
       GoalKind.station,

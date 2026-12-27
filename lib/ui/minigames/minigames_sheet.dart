@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:math' as math;
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
@@ -77,7 +78,7 @@ Future<void> openMinigame(BuildContext context, MinigameKind kind) =>
       _ => Future<void>.value(),
     };
 
-/// Every minigame: built ones with their plays and cooldowns, ones that
+/// Every minigame: built ones with their plays, ones that
 /// can be built (with the cost), locked ones, and the ones still to come.
 class MinigamesSheet extends ConsumerStatefulWidget {
   const MinigamesSheet({super.key, this.focus});
@@ -94,7 +95,7 @@ class _MinigamesSheetState extends ConsumerState<MinigamesSheet> {
   @override
   void initState() {
     super.initState();
-    // Plays and cooldowns count down once a second.
+    // A play may come back at any moment.
     _timer = Timer.periodic(const Duration(seconds: 1), (_) {
       if (mounted) setState(() {});
     });
@@ -427,7 +428,8 @@ class _Line extends StatelessWidget {
   );
 }
 
-/// Plays left today (pips) and when the next one comes, or the cooldown.
+/// Plays in hand, as tokens; "Back soon" when they are used up (1.9: no
+/// countdown).
 class _PlaysLine extends StatelessWidget {
   const _PlaysLine({required this.kind, required this.game, required this.now});
   final MinigameKind kind;
@@ -437,66 +439,50 @@ class _PlaysLine extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final def = kind.def;
-    final ready = MinigameRules.readyAt(game, def.id, now);
-    final wait = ready == null ? null : formatDuration(ready.difference(now));
-    if (def.limited) {
-      final left = MinigameRules.playsLeft(game, def.id, now) ?? 0;
-      final max = MinigameRules.maxPlays(game, def) ?? 0;
-      final text = left > 0
-          ? tr('{0} of {1} plays', [left, max])
-          : tr('No plays left{0}', [
-              wait == null ? '' : tr(' · next in {0}', [wait]),
-            ]);
-      return Semantics(
-        label: trn(text),
-        excludeSemantics: true,
-        child: Row(
-          key: Key('mg-plays-${def.id}'),
-          children: [
-            for (var i = 0; i < max; i++)
-              Container(
-                width: 11,
-                height: 11,
-                margin: const EdgeInsets.only(right: 3),
-                decoration: BoxDecoration(
-                  shape: BoxShape.circle,
-                  color: i < left ? Palette.moonGold : const Color(0x33F4F1FF),
+    final left = MinigameRules.playsLeft(game, def.id, now) ?? 0;
+    final max = math.max(left, MinigameRules.maxPlays(game, def));
+    return Semantics(
+      label: left > 0 ? tr('{0} of {1} plays', [left, max]) : tr('Back soon'),
+      excludeSemantics: true,
+      child: Row(
+        key: Key('mg-plays-${def.id}'),
+        children: [
+          for (var i = 0; i < max; i++)
+            Container(
+              width: 22,
+              height: 22,
+              margin: const EdgeInsets.only(right: 4),
+              alignment: Alignment.center,
+              decoration: BoxDecoration(
+                shape: BoxShape.circle,
+                color: i < left ? Palette.moonGold : const Color(0x22F4F1FF),
+                border: Border.all(
+                  color: i < left
+                      ? const Color(0xFFFFF4D6)
+                      : const Color(0x44F4F1FF),
+                  width: 1.5,
                 ),
               ),
+              child: i < left
+                  ? const Icon(
+                      Icons.star_rounded,
+                      size: 15,
+                      color: Color(0xFF8A5A12),
+                    )
+                  : null,
+            ),
+          if (left == 0) ...[
             const SizedBox(width: 4),
             Expanded(
               child: Txt(
-                text,
-                style: baloo(14, weight: 600, color: Palette.text),
+                'Back soon',
+                key: Key('mg-soon-${def.id}'),
+                style: baloo(14, weight: 700, color: Palette.text),
               ),
             ),
           ],
-        ),
-      );
-    }
-    final text = wait == null
-        ? 'Ready to play · unlimited'
-        : tr('Resting · ready in {0}', [wait]);
-    return Row(
-      key: Key('mg-plays-${def.id}'),
-      children: [
-        Icon(
-          wait == null ? Icons.all_inclusive_rounded : Icons.timer_rounded,
-          size: 16,
-          color: wait == null ? const Color(0xFF8FF0D0) : Palette.textDim,
-        ),
-        const SizedBox(width: 5),
-        Expanded(
-          child: Txt(
-            text,
-            style: baloo(
-              13,
-              weight: 600,
-              color: wait == null ? const Color(0xFF8FF0D0) : Palette.textDim,
-            ),
-          ),
-        ),
-      ],
+        ],
+      ),
     );
   }
 }

@@ -36,8 +36,8 @@ void main() {
   testWidgets('a wait says how long, and a long one is time to rest', (
     tester,
   ) async {
-    // Fifteen minutes in, everyone hired: only the dear last loom to go.
-    final q = playedFor(const Duration(minutes: 15));
+    // Thirteen minutes in: only the dear last loom to go.
+    final q = playedFor(const Duration(minutes: 13));
     final goal = Goals.chain.indexWhere((d) => d.text == 'Build the last loom');
     final g = q.copyWith(
       dreamlight: 0,
@@ -64,7 +64,7 @@ void main() {
   group('time to rest', () {
     // The last loom is ten minutes of saving away.
     GameState saving(double light) {
-      final q = playedFor(const Duration(minutes: 15));
+      final q = playedFor(const Duration(minutes: 13));
       final goal = Goals.chain.indexWhere(
         (d) => d.text == 'Build the last loom',
       );

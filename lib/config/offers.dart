@@ -15,13 +15,29 @@ abstract final class Offers {
     AdPlacement.islandSpeed: 3,
     AdPlacement.islandHarvest: 1,
     AdPlacement.dreamVisitor: 4,
+    AdPlacement.rush: 6,
   };
+
+  /// Ads in one sitting; after that the game stops offering them until the
+  /// player has been away for [sessionGap].
+  static const int perSession = 8;
+  static const Duration sessionGap = Duration(minutes: 30);
+
+  /// The rush button glows when the next buy is this far off, in seconds.
+  static const double rushGlowFrom = 60;
+  static const double rushGlowTo = 300;
 
   /// All the new offers together; past it they hide until tomorrow.
   static int get dailyCeiling => Tuning.offersADay.value.round();
 
   /// None of them in a new player's first half hour of play.
   static double get quietSeconds => Tuning.offersAfter.value * 60;
+
+  /// A present before the first offer: this many hours of 2x after this
+  /// much play.
+  static const double giftAfterSeconds = 20 * 60;
+  static const double giftHours = 1;
+  static const String giftHint = 'gift-2x';
 
   /// The Dawn blessing: a share of the Dawn's moonstones, at least one.
   static const double blessingShare = 0.1;

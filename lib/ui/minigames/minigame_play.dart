@@ -360,17 +360,10 @@ abstract class MinigameHostState<W extends ConsumerStatefulWidget>
   }
 
   Widget _refusedPanel(BuildContext context) {
-    final g = controller.game;
-    final ready = MinigameRules.readyAt(g, kind.id, controller.now);
-    final wait = ready == null
-        ? ''
-        : tr(' Next play in {0}.', [
-            formatDuration(ready.difference(controller.now)),
-          ]);
     return _Panel(
       key: const Key('mg-refused'),
       title: 'Not just yet',
-      body: tr('{0} needs a rest.{1}', [kind.def.name, wait]),
+      body: tr('{0} needs a rest. Back soon!', [tr(kind.def.name)]),
       primary: ('Close', () => Navigator.of(context).maybePop()),
     );
   }

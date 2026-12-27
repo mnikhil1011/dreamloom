@@ -22,6 +22,13 @@ abstract final class StationFxLayout {
   static Offset bubble(Rect r, Offset at) =>
       Offset(at.dx, r.top + r.height * 0.18 - 14);
 
+  /// Where a dream mote floats: over the roof, drifting a little.
+  static Offset mote(Rect r, Offset at, double t) => Offset(
+    at.dx - half(r, at) * 0.45 + 5 * math.sin(t * 0.9),
+    r.top + r.height * 0.14 - 26 + 4 * math.sin(t * 1.7),
+  );
+  static const double moteHitRadius = 30;
+
   /// Half the building's width: its left side, as the moon shadow makes
   /// the picture wider on the right.
   static double half(Rect r, Offset at) =>
@@ -29,6 +36,14 @@ abstract final class StationFxLayout {
 
   static Offset badge(Rect r, Offset at) =>
       Offset(at.dx + half(r, at) * 0.86, r.top + r.height * 0.32);
+
+  /// The badge's width in dp: 18 up close, 12 far out, and a dot past that
+  /// or for what isn't among the three best.
+  static double badgeSize(double zoom, {bool dot = false}) =>
+      dot || zoom < 0.7 ? badgeDot : (18 * zoom).clamp(badgeFar, 18).toDouble();
+
+  static const double badgeFar = 12;
+  static const double badgeDot = 6;
 
   /// Taps this close to the badge's centre hit it (a 48 dp target).
   static const double badgeHitRadius = 24;
@@ -602,14 +617,14 @@ class WorldPainter extends CustomPainter {
   /// a handful per station).
   void _paintStationFx(Canvas canvas, Rect view) {
     for (final m in scene.crew) {
-      if (!m.point) continue;
+      if (!m.point || !scene.hands) continue;
       _paintHand(
         canvas,
         camera.toScreen(WorldPoint(m.pos.x, m.pos.z, 0.3)) + const Offset(8, 4),
       );
     }
     for (final ws in scene.sprites) {
-      if (ws.id == scene.handOn) {
+      if (ws.id == scene.handOn && scene.hands) {
         _paintHand(
           canvas,
           camera.toScreen(
@@ -631,6 +646,7 @@ class WorldPainter extends CustomPainter {
       if (up != null && time - up < 0.9) {
         _paintScaffold(canvas, r, at, time - up);
       }
+      if (fx.best) _paintBestGlow(canvas, r, at);
       if (fx.working) _paintWork(canvas, ws, fx, at, r);
       final rx = math.max(18.0, StationFxLayout.half(r, at) * 0.8);
       final base = Rect.fromCenter(center: at, width: rx * 2, height: rx * 0.9);
@@ -675,7 +691,10 @@ class WorldPainter extends CustomPainter {
         _paintSign(canvas, fx, top);
       }
       if (fx.queued > 0) _paintPips(canvas, fx, top);
+      if (fx.taps > 0 || fx.moted) _paintTaps(canvas, fx, base);
+      if (fx.mote) _paintMote(canvas, StationFxLayout.mote(r, at, time));
       if (fx.badge) _paintBadge(canvas, fx, StationFxLayout.badge(r, at));
+      if (!scene.hands) continue;
       if (fx.best && fx.badge) {
         _paintHand(canvas, StationFxLayout.badge(r, at) + const Offset(6, 12));
       } else if (fx.point) {
@@ -976,39 +995,142 @@ class WorldPainter extends CustomPainter {
     }
   }
 
-  void _paintBadge(Canvas canvas, StationFx fx, Offset c) {
-    final gold = fx.badgeGold;
-    // One big arrow, the rest small: what to buy is never a question.
-    final size = fx.best ? 19.0 : 10.0;
-    final pulse = fx.best && !reducedMotion
-        ? 1 + 0.12 * math.sin(time * 5)
-        : 1.0;
-    canvas.drawCircle(
-      c,
-      size * pulse,
-      Paint()..color = gold ? const Color(0xFFF6C75A) : const Color(0xCC2A2660),
+  /// The taps at work: a dot each along the building's front rim. All
+  /// five burn while a caught mote does.
+  void _paintTaps(Canvas canvas, StationFx fx, Rect base) {
+    final rim = base.inflate(9);
+    for (var i = 0; i < 5; i++) {
+      final a = math.pi * (0.78 - 0.14 * i);
+      final p =
+          rim.center +
+          Offset(math.cos(a) * rim.width / 2, math.sin(a) * rim.height / 2);
+      final on = fx.moted || i < fx.taps;
+      canvas
+        ..drawCircle(p, on ? 6 : 4.5, Paint()..color = const Color(0x99100C2C))
+        ..drawCircle(
+          p,
+          on ? 4.5 : 3,
+          Paint()
+            ..color = !on
+                ? const Color(0x88E4DCFF)
+                : fx.moted
+                ? const Color(0xFFB79CFF)
+                : const Color(0xFFFFC94D),
+        );
+    }
+  }
+
+  /// A dream mote: a small moonlit bubble with a star in it.
+  void _paintMote(Canvas canvas, Offset c) {
+    final k = reducedMotion ? 0.7 : 0.7 + 0.3 * math.sin(time * 3);
+    canvas
+      ..drawCircle(
+        c,
+        34,
+        Paint()
+          ..shader = ui.Gradient.radial(c, 34, [
+            Color.fromRGBO(199, 170, 255, 0.75 * k),
+            const Color(0x00C7AAFF),
+          ]),
+      )
+      ..drawCircle(
+        c,
+        16,
+        Paint()
+          ..shader = ui.Gradient.radial(
+            c - const Offset(5, 6),
+            22,
+            const [Color(0xFFFFFFFF), Color(0xFFE2D2FF), Color(0xFF9A7BF0)],
+            const [0, 0.4, 1],
+          ),
+      )
+      ..drawCircle(
+        c,
+        16,
+        Paint()
+          ..style = PaintingStyle.stroke
+          ..strokeWidth = 2
+          ..color = const Color(0xFFFFF4D6),
+      );
+    final star = _icon(
+      Icons.star_rounded.codePoint,
+      20,
+      const Color(0xFFFFC94D),
     );
-    canvas.drawCircle(
-      c,
-      size * pulse,
-      Paint()
-        ..style = PaintingStyle.stroke
-        ..strokeWidth = 1.5
-        ..color = gold ? const Color(0xFFFFF4D6) : const Color(0x88E4DCFF),
-    );
-    final icon = _icon(
-      Icons.arrow_upward_rounded.codePoint,
-      fx.best ? 26 : 14,
-      gold ? const Color(0xFF3A2A12) : const Color(0xCCE4DCFF),
-    );
-    icon.paint(canvas, c - Offset(icon.width / 2, icon.height / 2));
+    star.paint(canvas, c - Offset(star.width / 2, star.height / 2));
+    if (reducedMotion) return;
+    for (var i = 0; i < 4; i++) {
+      final a = time * 1.6 + i * math.pi / 2;
+      canvas.drawCircle(
+        c + Offset(math.cos(a) * 25, math.sin(a) * 11),
+        2.2,
+        Paint()..color = const Color(0xFFFFE9A8),
+      );
+    }
+  }
+
+  /// A soft light on the ground around the best buy.
+  void _paintBestGlow(Canvas canvas, Rect r, Offset at) {
+    final rx = math.max(26.0, StationFxLayout.half(r, at) * 1.25);
+    final k = reducedMotion ? 0.8 : 0.75 + 0.25 * math.sin(time * 2.2);
+    canvas
+      ..save()
+      ..translate(at.dx, at.dy)
+      ..scale(1, 0.5)
+      ..drawCircle(
+        Offset.zero,
+        rx,
+        Paint()
+          ..shader = ui.Gradient.radial(
+            Offset.zero,
+            rx,
+            [
+              Color.fromRGBO(255, 211, 106, 0.55 * k),
+              Color.fromRGBO(255, 211, 106, 0.28 * k),
+              const Color(0x00FFD36A),
+            ],
+            const [0, 0.6, 1],
+          ),
+      )
+      ..restore();
+  }
+
+  /// The upgrade badge (1.9): a small lantern-gold disc with an ink
+  /// chevron, at the building's corner.
+  void _paintBadge(Canvas canvas, StationFx fx, Offset at) {
+    final d = StationFxLayout.badgeSize(camera.zoom, dot: fx.dot);
+    final bob = fx.best && !reducedMotion ? 2.5 * math.sin(time * 3.2) : 0.0;
+    final c = at + Offset(0, bob);
+    final rad = d / 2;
+    canvas
+      ..drawCircle(
+        c + const Offset(0, 1),
+        rad + 1,
+        Paint()..color = const Color(0x55100C2C),
+      )
+      ..drawCircle(c, rad, Paint()..color = const Color(0xFFFFC94D));
+    if (d >= StationFxLayout.badgeFar) {
+      final w = d * 0.24;
+      canvas.drawPath(
+        Path()
+          ..moveTo(c.dx - w, c.dy + w * 0.55)
+          ..lineTo(c.dx, c.dy - w * 0.55)
+          ..lineTo(c.dx + w, c.dy + w * 0.55),
+        Paint()
+          ..style = PaintingStyle.stroke
+          ..strokeWidth = d * 0.13
+          ..strokeCap = StrokeCap.round
+          ..strokeJoin = StrokeJoin.round
+          ..color = const Color(0xFF2A1F4E),
+      );
+    }
     final gain = fx.gain;
-    if (!fx.best || gain == null) return;
-    // What it brings, right on the arrow.
+    if (!fx.best || gain == null || !scene.hands) return;
+    // What it brings, while the player is new.
     final text = _label(gain, 15, const Color(0xFF3A2A12));
     final box = RRect.fromRectAndRadius(
       Rect.fromCenter(
-        center: c - const Offset(0, 32),
+        center: c - const Offset(0, 25),
         width: text.width + 16,
         height: 24,
       ),

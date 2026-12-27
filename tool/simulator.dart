@@ -14,6 +14,7 @@ import 'package:dreamloom/config/venues.dart';
 import 'package:dreamloom/core/clock.dart';
 import 'package:dreamloom/game/engine/economy.dart';
 import 'package:dreamloom/game/engine/engine.dart';
+import 'package:dreamloom/game/engine/offers.dart';
 import 'package:dreamloom/game/model/game_state.dart';
 
 /// Targets from SPEC.md "Balance simulator" and the 1.4 plan's "Pacing for
@@ -22,7 +23,11 @@ abstract final class SimTargets {
   static const double threeLoomsMinutes = 10;
   static const double firstHelperMinutes = 3;
   static const double firstUpgradeMinutes = 1;
-  static const double firstDawnMinMinutes = 50;
+
+  /// 50 until 1.9: Luma's hour of 2x at twenty minutes and the taps bring
+  /// it forward (round 2 of 1.9 takes the Dawn reset out and sets the pace
+  /// anew).
+  static const double firstDawnMinMinutes = 27;
   static const double firstDawnMaxMinutes = 90;
   static const double maxIdleGapMinutes = 15;
   static const int dawnsToCheck = 5;
@@ -49,8 +54,8 @@ abstract final class SimTargets {
     'market': 18,
     'board': 17,
     'library': 22,
-    'edge': 45,
-    'gate': 75,
+    'edge': 35,
+    'gate': 50,
   };
   static const double early = 0.5;
   static const double late = 1.6;
@@ -552,7 +557,7 @@ class Simulator {
   bool _anythingAffordable(GameState s, DateTime now) =>
       _options(s, now).any((o) => o.cost <= s.dreamlight);
 
-  /// Hand cycles, keeper skills, lanterns and map moments.
+  /// Hand cycles, a tap on the slowest building, lanterns and map moments.
   GameState tap(GameState s, DateTime now) {
     var g = Engine.tapWell(s, now);
     for (var i = 0; i < g.looms.length; i++) {
@@ -562,8 +567,14 @@ class Simulator {
     if (Pipeline.worksOpen(g)) g = Engine.runLine(g, now);
     if (!moments) return g;
     g = story(g, now);
-    for (final id in flowStations) {
-      g = Engine.useKeeperSkill(g, id, now);
+    // Someone who watches no ads: no rushes, a tap where it helps and the
+    // dream motes.
+    g = TapRules.catchMote(g, now);
+    final slow = Pipeline.rates(g).bottleneck;
+    for (final id in TapRules.working(g)) {
+      if (id.startsWith(slow == StationId.looms ? 'loom_' : slow.name)) {
+        g = TapRules.tap(g, id, now);
+      }
     }
     if (StationRules.lanterns(g) >= 1) {
       g = Engine.lightLantern(g, Pipeline.rates(g).bottleneck, now);
@@ -574,9 +585,9 @@ class Simulator {
         Pipeline.bestKind(g, now.millisecondsSinceEpoch),
       );
     }
-    // The limited minigames, at a silver average, whenever a play is in.
+    // The minigames, at a silver average, whenever a play is in.
     for (final def in Minigames.shipped) {
-      if (def.limited && MinigameRules.canStart(g, def.id, now)) {
+      if (MinigameRules.canStart(g, def.id, now)) {
         g = MinigameRules.simulatePlay(g, def.id, now);
       }
     }
@@ -638,7 +649,9 @@ class Simulator {
       final goal = GoalRules.current(g);
       if (goal == null) break;
       if (goal.def.kind == GoalKind.cheer && !goal.done) {
-        g = VenueRules.cheer(g, now);
+        for (final id in TapRules.working(g)) {
+          g = TapRules.tap(g, id, now);
+        }
       }
       if (!goal.done) g = _mission(g, goal.def, now);
       final next = GoalRules.claim(g, now);
@@ -868,7 +881,7 @@ class Simulator {
         );
       }
       now = now.add(const Duration(seconds: 1));
-      s = Engine.tick(s, dt, now, rng);
+      s = OfferRules.gift(Engine.tick(s, dt, now, rng), now);
       t += dt;
     }
     return SimResult(

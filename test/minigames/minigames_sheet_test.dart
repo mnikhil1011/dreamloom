@@ -26,6 +26,14 @@ void main() {
     return h;
   }
 
+  int tokens(WidgetTester tester, String id) => find
+      .descendant(
+        of: find.byKey(Key('mg-plays-$id')),
+        matching: find.byIcon(Icons.star_rounded),
+      )
+      .evaluate()
+      .length;
+
   Future<void> scrollTo(WidgetTester tester, String key) async {
     await tester.scrollUntilVisible(
       find.byKey(Key(key)),
@@ -44,9 +52,10 @@ void main() {
     await openSheet(tester, () => edgeGame());
     expect(find.text('Minigames'), findsOneWidget);
     expect(find.byKey(const Key('minigame-nightmare_run')), findsOneWidget);
-    expect(find.text('3 of 3 plays'), findsOneWidget);
-    expect(find.text('Ready to play · unlimited'), findsOneWidget);
+    expect(tokens(tester, 'nightmare_run'), 3);
     expect(find.byKey(const Key('mg-play-nightmare_run')), findsOneWidget);
+    await scrollTo(tester, 'minigame-bottle');
+    expect(tokens(tester, 'bottle'), 4);
     await scrollTo(tester, 'minigame-haggle');
     expect(find.text('Coming in a later update'), findsWidgets);
   });
@@ -58,7 +67,7 @@ void main() {
     await tester.tap(find.byKey(const Key('mg-build-nightmare_run')));
     await frames(tester, n: 2);
     expect(h.game.minigame('nightmare_run').level, 1);
-    expect(find.text('3 of 3 plays'), findsOneWidget);
+    expect(tokens(tester, 'nightmare_run'), 3);
   });
 
   testWidgets('building needs the dreamlight', (tester) async {
@@ -78,30 +87,20 @@ void main() {
     expect(find.byKey(const Key('mg-play-nightmare_run')), findsNothing);
   });
 
-  testWidgets('plays left and the cooldown count down', (tester) async {
+  testWidgets('plays left are tokens; one comes back in time', (tester) async {
     final h = await openSheet(tester, () {
       var g = edgeGame();
       g = Engine.startMinigame(g, 'nightmare_run', t0);
-      g = Engine.finishMinigame(g, 'nightmare_run', 500, t0).state;
-      g = Engine.startMinigame(g, 'bottle', t0);
-      return Engine.finishMinigame(g, 'bottle', 4, t0).state;
+      return Engine.finishMinigame(g, 'nightmare_run', 500, t0).state;
     });
-    expect(find.text('2 of 3 plays'), findsOneWidget);
-    expect(find.text('Resting · ready in 4m 00s'), findsOneWidget);
-    final play = tester.widget<FilledButton>(
-      find.byKey(const Key('mg-play-bottle')),
-    );
-    expect(play.onPressed, isNull);
-    h.clock.advance(const Duration(minutes: 3));
-    await tester.pump(const Duration(seconds: 1));
-    expect(find.text('Resting · ready in 1m 00s'), findsOneWidget);
-    h.clock.advance(const Duration(minutes: 1));
-    await tester.pump(const Duration(seconds: 1));
-    expect(find.text('Ready to play · unlimited'), findsOneWidget);
+    expect(tokens(tester, 'nightmare_run'), 2);
     expect(find.text('Best 500'), findsOneWidget);
+    h.clock.advance(const Duration(hours: 4, minutes: 1));
+    await tester.pump(const Duration(seconds: 1));
+    expect(tokens(tester, 'nightmare_run'), 3);
   });
 
-  testWidgets('no plays left shows when the next one comes', (tester) async {
+  testWidgets('no plays left: Back soon, and no clock', (tester) async {
     await openSheet(tester, () {
       var g = edgeGame();
       for (var i = 0; i < 3; i++) {
@@ -110,7 +109,13 @@ void main() {
       }
       return g;
     });
-    expect(find.text('No plays left · next in 8h 00m'), findsOneWidget);
+    expect(find.byKey(const Key('mg-soon-nightmare_run')), findsOneWidget);
+    expect(tokens(tester, 'nightmare_run'), 0);
+    expect(find.textContaining(RegExp(r'\d+ ?(h|m|min)\b')), findsNothing);
+    final play = tester.widget<FilledButton>(
+      find.byKey(const Key('mg-play-nightmare_run')),
+    );
+    expect(play.onPressed, isNull);
   });
 
   testWidgets('a play left open offers Finish, which pays its saved score', (
@@ -121,7 +126,7 @@ void main() {
       return Engine.checkpointMinigame(g, 'nightmare_run', 120, t0);
     });
     expect(find.text('A play is waiting to be finished'), findsOneWidget);
-    expect(find.text('2 of 3 plays'), findsOneWidget);
+    expect(tokens(tester, 'nightmare_run'), 2);
     expect(find.text('Finish'), findsOneWidget);
     await tester.tap(find.byKey(const Key('mg-continue-nightmare_run')));
     await frames(tester, n: 6);

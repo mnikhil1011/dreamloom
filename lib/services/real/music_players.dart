@@ -5,7 +5,7 @@ import '../music_service.dart';
 /// A [LoopPlayer] on audioplayers: a looping Android MediaPlayer that
 /// never reports its position on its own (the music service asks now and
 /// then to keep the stems in step). It uses the global audio context
-/// [GameAudio] sets (mix with others, respect silent mode), so the music
+/// [GameAudio] sets (media volume, no audio focus), so the music
 /// never interrupts the player's own audio.
 class AudioplayersLoopPlayer implements LoopPlayer {
   AudioplayersLoopPlayer(String id)

@@ -69,6 +69,8 @@ enum AdPlacement {
   islandSpeed,
   islandHarvest,
   dreamVisitor,
+  // 1.9: a building x3 for a few minutes.
+  rush,
 }
 
 /// Kinds of achievement goals; the engine knows how to measure each.

@@ -38,22 +38,12 @@ class MissionBar extends ConsumerWidget {
   }
 }
 
-/// "Loomworks in ~2:10" when the town's flow says so, else what is
-/// still needed ("Loomworks: earn 1.2K more").
-String nextUnlockText(GameState g, UnlockProgress next, DateTime now) {
+/// What an unlock still needs: "Loomworks: earn 1.2K more". A goal, never
+/// a time (1.9).
+String nextUnlockText(GameState g, UnlockProgress next) {
   final left = math.max(0.0, next.need - next.have);
-  final title = next.def.title.replaceFirst(RegExp(r'^(The|A) '), '');
+  final title = tr(next.def.title).replaceFirst(RegExp(r'^(The|A) '), '');
   if (next.def.need == UnlockNeed.earned) {
-    // Only what keepers earn on their own: a time would never pass while
-    // the player has to tap for every dreamlight.
-    final rate = Engine.stationRates(g, now, automatedOnly: true).income;
-    if (rate > 0 && left / rate < 3600) {
-      final secs = (left / rate).ceil();
-      return tr('{0} in {1}', [
-        title,
-        secs < 60 ? '${secs}s' : formatDuration(Duration(seconds: secs)),
-      ]);
-    }
     return tr('{0}: need {1}', [title, formatNumber(left)]);
   }
   if (next.def.need == UnlockNeed.woven) {

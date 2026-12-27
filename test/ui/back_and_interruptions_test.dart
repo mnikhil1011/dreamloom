@@ -159,6 +159,7 @@ void main() {
         await tester.tap(find.byKey(const Key('collect')));
         await h.settle(tester);
       }
+      await h.playSteps(tester);
       expect(find.byKey(const Key('chest')), findsOneWidget);
       expect(await back(tester, h), isFalse);
       await h.settle(tester);

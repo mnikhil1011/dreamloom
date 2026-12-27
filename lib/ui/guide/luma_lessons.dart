@@ -135,12 +135,12 @@ const lessons = <String, Lesson>{
   ),
   'keeper_skills': Lesson(
     id: 'keeper_skills',
-    title: 'Helper skills',
+    title: 'A little hurry',
     target: 'station:wellkeeper',
     lines: [
-      LumaLine('Every helper has a special move. Tap a helper to use it.'),
+      LumaLine('Tap a building where someone works, and they hurry!'),
       LumaLine(
-        'The Well surge triples moonlight for 30 seconds. Then they need a little sit.',
+        'A few taps add up. No need to be quick about it.',
         LumaMood.happy,
       ),
     ],
@@ -538,7 +538,7 @@ const lessons = <String, Lesson>{
         "Helper cards are your helpers' portraits. Rarity shows as a scarf colour.",
       ),
       LumaLine(
-        'Cards boost helper skills. Collect duplicates to level them up.',
+        'Cards make rushes stronger. Collect duplicates to level them up.',
       ),
     ],
   ),

@@ -736,9 +736,15 @@ void main() {
         final level = h.game.well.level;
         h.c.upgradeStation(StationId.well);
         expect(h.game.well.level, level + 1);
-        h.c.useKeeperSkill(StationId.well);
+        // Rushes come after the first half hour, for an ad (1.9).
+        await h.c.rush(StationId.well);
+        expect(h.game.stats.skillsUsed, 0);
+        h.c.debugSetGame(
+          h.game.copyWith(stats: h.game.stats.copyWith(playSeconds: 3600)),
+        );
+        await h.c.rush(StationId.well);
         expect(h.game.stats.skillsUsed, 1);
-        h.c.useKeeperSkill(StationId.well); // cooling down
+        await h.c.rush(StationId.well); // cooling down
         expect(h.game.stats.skillsUsed, 1);
         h.c.trainKeeper(StationId.well);
         expect(h.game.well.keeperLevel, 2);

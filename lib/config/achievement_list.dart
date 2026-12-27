@@ -186,6 +186,13 @@ List<AchievementDef> tieredAchievements() => [
     500,
     650,
   ]),
+  // Requests start by themselves (1.9), so more get done: steps between.
+  ..._ladder('requests', 'Open door', AchievementKind.commissionsDone, [
+    130,
+    175,
+    230,
+    270,
+  ]),
   ..._ladder('cards', 'Card sharp', AchievementKind.cardLevels, [
     5,
     10,
