@@ -63,7 +63,7 @@ abstract final class FavourWords {
 
   /// How it is done, in a few words.
   static String how(Favour v) => switch (v.kind) {
-    FavourKind.cheers => 'Tap the workers in town.',
+    FavourKind.cheers => 'Tap the helpers in town.',
     FavourKind.drops => 'Tap the dreams that float over the town.',
     FavourKind.shows => 'Start a show at the Dream Theater.',
     FavourKind.goods => Trade.goodOf(v.good!).how,
