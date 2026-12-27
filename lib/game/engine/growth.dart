@@ -276,9 +276,14 @@ abstract final class GrowthRules {
         : next;
   }
 
-  static GameState _swapped(GameState s, String id, String pick) {
-    final next = _withPick(s, id, pick);
+  static GameState _swapped(GameState s, String id, String pick, int ms) {
     final v = Roster.venueOf(id);
+    final now = DateTime.fromMillisecondsSinceEpoch(ms);
+    final next = _withPick(
+      v == null ? s : VenueRules.settle(s, v, now),
+      id,
+      pick,
+    );
     if (v == null) return next;
     // The new one starts afresh: no show of the old one, no old wait.
     final was = next.venues.venue(v.id);
@@ -356,7 +361,7 @@ abstract final class GrowthRules {
             : null,
       ),
     );
-    if (kind == BuildKind.swap) return _swapped(next, id, to);
+    if (kind == BuildKind.swap) return _swapped(next, id, to, ms);
     if (kind == BuildKind.merge) {
       final d = Landmarks.of(id);
       return d == null ? next : LandmarkRules.finish(next, d, to, ms);
