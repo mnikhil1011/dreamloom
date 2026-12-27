@@ -11,10 +11,7 @@ import 'home_test_utils.dart';
 /// 1.8, QA: the Loomworks was the last card with a control panel. One
 /// button now, like every building.
 void main() {
-  for (final (w, h, text) in [
-    (360.0, 780.0, 1.0),
-    (320.0, 568.0, 2.0),
-  ]) {
+  for (final (w, h, text) in [(360.0, 780.0, 1.0), (320.0, 568.0, 2.0)]) {
     testWidgets('one Upgrade button, ${w.round()} at $text', (tester) async {
       await tester.runAsync(loadFonts);
       final g = playedFor(const Duration(minutes: 12));

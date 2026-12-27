@@ -944,3 +944,6 @@ Nikhil's wish: a zero-brain game, always something to do, with missions, places 
 - **The meadow has colour**: patches of moss, lavender and moonlight, wildflowers. Pictures are wide enough for their shadows; arrows and rings follow the building, not its shadow.
 - **A red badge over nine is a dot**: "78" reads as a chore.
 - **The Loomworks has one Upgrade button** like every building: it betters the cheaper of the Polisher and the Bottler. The Ribboner stays under "More".
+- **Cards come into the daily chest on day 3**, when cards come into the game. Before that it gives stars only.
+- **Nothing stays over the town after a rare dream**: the pop-up says it is new in the collection, and goes.
+- **Weekly goals fit one Dawn-a-few-days players:** 2 Dawns (was 3) and 10 hires (was 15).
