@@ -220,7 +220,23 @@ Set<String> get allReferencedSprites => {
   for (final s in storyFrames) s,
   ...islandSprites,
   ...venueSprites,
+  ...landmarkSprites,
 };
+
+/// The landmarks (1.9), from tool/blender/landmarks.py.
+List<String> get landmarkSprites => [
+  for (final id in const [
+    'hall_1',
+    'hall_2',
+    'hall_3',
+    'spring',
+    'tower',
+    'spire',
+    'carnival',
+    'great',
+  ])
+    for (var t = 1; t <= 3; t++) 'landmark_${id}_$t',
+];
 
 /// The places people visit (1.8), and what is on.
 const venueSprites = [

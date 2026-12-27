@@ -218,7 +218,16 @@ abstract final class TownMap {
 
   /// The landmarks whose own pictures are painted
   /// (`landmark_<id>_<look>`). The rest borrow one until then.
-  static const Set<String> landmarksPainted = {};
+  static const Set<String> landmarksPainted = {
+    'hall_1',
+    'hall_2',
+    'hall_3',
+    'spring',
+    'tower',
+    'spire',
+    'carnival',
+    'great',
+  };
 
   static const _borrowed = {
     'spring': ('showpieces', 'moon_well_t5', 700.0),

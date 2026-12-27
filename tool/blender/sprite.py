@@ -109,7 +109,7 @@ def _emits(m):
     return (b.inputs['Emission Color'].default_value[:], s) if s > 0 else None
 
 
-def render(name, folder, group, ppu=200, size=(5, 6.4), mid=2.0, samples=40,
+def render(name, folder, group, ppu=200, size=(5, 6.4), mid=2.0, samples=24,
            glow=.36, pool=1.0, pool_at=None, pool_col=(255, 176, 92), shadow=.5,
            roof=False, pivot=None, out=None, width=None, scale=None, extra=None, mppu=240, az=-70):
     """[ppu] pixels per model unit; [size] the view in model units, centred
@@ -248,8 +248,8 @@ def render(name, folder, group, ppu=200, size=(5, 6.4), mid=2.0, samples=40,
             os.makedirs(os.path.join(WEBP, folder), exist_ok=True)
             im.save(os.path.join(WEBP, folder, name + suffix + '.webp'), quality=q, method=6, alpha_quality=q)
         return im.size
-    w, h = save(A, '', 90)
-    save(Gs, '_glow', 78)
+    w, h = save(A, '', 85)
+    save(Gs, '_glow', 60)
     if mask is not None:
         m = np.asarray(mask).astype(np.float32)[..., None] / 255
         save(np.concatenate([np.ones_like(A[..., :3]), m], -1), '_roof', 80)

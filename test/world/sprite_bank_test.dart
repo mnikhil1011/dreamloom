@@ -126,7 +126,7 @@ void main() {
     testWidgets('evicts least-recently-drawn packs over budget', (
       tester,
     ) async {
-      final bank = testBank(budget: 6 << 20)..keepFrames;
+      final bank = testBank(budget: 4 << 20)..keepFrames;
       addTearDown(bank.dispose);
       await tester.runAsync(() => bank.ensure(['moon_well']));
       for (var i = 0; i < 200; i++) {
