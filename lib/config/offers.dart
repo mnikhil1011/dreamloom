@@ -19,6 +19,9 @@ abstract final class Offers {
     AdPlacement.festivalHaste: 3,
   };
 
+  /// So often a day an offer is paid though no ad could be shown.
+  static const int onUsPerDay = 3;
+
   /// Ads in one sitting; after that the game stops offering them until the
   /// player has been away for [sessionGap].
   static const int perSession = 8;

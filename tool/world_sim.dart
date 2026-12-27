@@ -12,6 +12,7 @@ import 'package:dreamloom/game/engine/islands.dart';
 import 'package:dreamloom/game/engine/offers.dart';
 import 'package:dreamloom/game/engine/sleepsea.dart';
 import 'package:dreamloom/game/engine/stargarden.dart';
+import 'package:dreamloom/game/engine/trade.dart';
 import 'package:dreamloom/game/model/game_state.dart';
 
 import 'dune_sim.dart';
@@ -60,6 +61,11 @@ class WorldSimulator extends LongSimulator {
       s = IslandRules.travel(s, null, now);
     }
     final seen = s.islands.visited;
+    for (final id in [null, ...seen]) {
+      while (TradeRules.canRaise(s, id)) {
+        s = TradeRules.raise(s, id);
+      }
+    }
     if (seen.contains(IslandId.dunes)) s = _dunes.visit(s, now);
     if (seen.contains(IslandId.stargarden)) {
       s = _garden.visit(s, now, left > 120 ? 5 : _untilNext(now));
@@ -92,7 +98,11 @@ class WorldSimulator extends LongSimulator {
       0,
       (n, v) => n + v.toRadixString(2).replaceAll('0', '').length,
     );
+    int look(GameState s, IslandId? id) =>
+        TradeRules.look(TradeRules.level(s, id));
     return [
+      for (final id in [null, ...IslandId.values])
+        if (look(b, id) > look(a, id)) 'landmark: ${id?.name ?? 'town'}',
       for (final id in b.islands.visited.difference(a.islands.visited))
         'island ${id.name}',
       if (sb.reached > sa.reached) 'sea: layer',

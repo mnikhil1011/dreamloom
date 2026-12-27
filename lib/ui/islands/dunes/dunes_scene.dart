@@ -8,15 +8,18 @@ import 'package:material_ui/material_ui.dart';
 import '../../../app/game_controller.dart';
 import '../../../app/theme.dart';
 import '../../../config/dunes.dart';
+import '../../../config/islands.dart';
 import '../../../core/number_format.dart';
 import '../../../game/engine/dunes.dart';
 import '../../../game/engine/seeded.dart';
+import '../../../game/engine/trade.dart';
 import '../../../game/model/dunes_state.dart';
-import '../../widgets/idle.dart';
 import '../../widgets/common.dart';
 import '../../widgets/fly.dart';
+import '../../widgets/idle.dart';
 import '../../widgets/txt.dart';
 import '../island_art.dart';
+import '../landmark.dart';
 import '../sea/sea_parts.dart';
 import 'dunes_parts.dart';
 import 'route_planner.dart';
@@ -95,6 +98,30 @@ class DuneMap {
   }
 
   Offset get gate => Offset(width * 0.5, height - foot - home * 0.30);
+
+  /// The post by the market where the Lantern Road begins.
+  Offset get medal {
+    final s = strip(-1);
+    return Offset(width * 0.345, s.top + s.height * 0.245 - 46);
+  }
+
+  /// The Lantern Road (1.9): it winds from the market up between the
+  /// oases, one lantern a level, first on one side and then on the other.
+  late final List<LandmarkLight> lanterns = () {
+    final from = medal.dy - 34;
+    final rows = ((from - head - top) / 24).floor().clamp(4, 15);
+    return [
+      for (var i = 0; i < rows * 2; i++)
+        LandmarkLight(
+          Offset(
+            width * ((i < rows ? 0.333 : 0.667) + 0.02 * math.sin(i * 0.9)),
+            from - (i % rows) * (from - head - top) / rows,
+          ),
+          color: const Color(0xFFFFE9B8),
+          pole: 3.2,
+        ),
+    ];
+  }();
 
   /// Where a storm blows.
   Offset storm(int ring, {required bool west}) =>
@@ -212,7 +239,7 @@ class DunesSceneState extends ConsumerState<DunesScene>
   @override
   Widget build(BuildContext context) {
     final c = ref.read(gameProvider.notifier);
-    final (lit, fleet, storm, find) = ref.watch(
+    final (lit, fleet, storm, find, lamps) = ref.watch(
       gameProvider.select((m) {
         final g = m.game!;
         final s = DunesRules.of(g);
@@ -222,6 +249,7 @@ class DunesSceneState extends ConsumerState<DunesScene>
           s.caravans.length,
           st == null ? null : (st.ring, st.west, st.blows),
           DunesRules.findWaits(s, c.now),
+          TradeRules.level(g, IslandId.dunes),
         );
       }),
     );
@@ -272,6 +300,20 @@ class DunesSceneState extends ConsumerState<DunesScene>
                               child: _Roads(map: map, draft: widget.draft),
                             ),
                           ),
+                          Positioned.fill(
+                            child: IgnorePointer(
+                              child: RepaintBoundary(
+                                child: CustomPaint(
+                                  painter: LandmarkLightsPainter(
+                                    _time,
+                                    lights: map.lanterns,
+                                    level: lamps,
+                                    unit: map.width * 0.0125,
+                                  ),
+                                ),
+                              ),
+                            ),
+                          ),
                           for (var r = 0; r < map.shown; r++)
                             Positioned(
                               left: 0,
@@ -304,6 +346,11 @@ class DunesSceneState extends ConsumerState<DunesScene>
                           ..._home(map),
                           for (var i = 0; i < fleet; i++)
                             _Caravan(index: i, map: map, time: _time),
+                          Positioned(
+                            left: map.medal.dx - LandmarkMedal.size / 2,
+                            top: map.medal.dy - LandmarkMedal.size / 2,
+                            child: const LandmarkMedal(IslandId.dunes),
+                          ),
                           if (storm case (final ring, final west, true)
                               when ring < map.shown)
                             _at(

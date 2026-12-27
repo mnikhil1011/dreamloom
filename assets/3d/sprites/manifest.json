@@ -12094,5 +12094,96 @@
   "glow": true,
   "roof": false,
   "group": "menu"
+ },
+ "trade_thread": {
+  "file": "islands/trade_thread.png",
+  "w": 284,
+  "h": 271,
+  "anchor": [
+   107,
+   221
+  ],
+  "ppu": 160,
+  "glow": true,
+  "roof": false,
+  "group": "islands"
+ },
+ "trade_pearl": {
+  "file": "islands/trade_pearl.png",
+  "w": 274,
+  "h": 203,
+  "anchor": [
+   110,
+   220
+  ],
+  "ppu": 160,
+  "glow": true,
+  "roof": false,
+  "group": "islands"
+ },
+ "trade_starlight": {
+  "file": "islands/trade_starlight.png",
+  "w": 215,
+  "h": 239,
+  "anchor": [
+   122,
+   206
+  ],
+  "ppu": 160,
+  "glow": true,
+  "roof": false,
+  "group": "islands"
+ },
+ "trade_sand": {
+  "file": "islands/trade_sand.png",
+  "w": 209,
+  "h": 267,
+  "anchor": [
+   105,
+   239
+  ],
+  "ppu": 160,
+  "glow": true,
+  "roof": false,
+  "group": "islands"
+ },
+ "great_loom_0": {
+  "file": "islands/great_loom_0.png",
+  "w": 527,
+  "h": 476,
+  "anchor": [
+   268,
+   391
+  ],
+  "ppu": 110,
+  "glow": true,
+  "roof": false,
+  "group": "islands"
+ },
+ "great_loom_1": {
+  "file": "islands/great_loom_1.png",
+  "w": 527,
+  "h": 476,
+  "anchor": [
+   268,
+   391
+  ],
+  "ppu": 110,
+  "glow": true,
+  "roof": false,
+  "group": "islands"
+ },
+ "great_loom_2": {
+  "file": "islands/great_loom_2.png",
+  "w": 527,
+  "h": 476,
+  "anchor": [
+   268,
+   391
+  ],
+  "ppu": 110,
+  "glow": true,
+  "roof": false,
+  "group": "islands"
  }
 }

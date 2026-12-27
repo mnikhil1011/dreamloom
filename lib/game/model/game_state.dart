@@ -63,6 +63,9 @@ class LoomState {
     this.doneMs = 0,
     this.perfect = false,
     this.luckyMs = 0,
+    this.rank = 0,
+    this.since = 0,
+    this.legacy = 0,
   });
 
   /// Levels owned; 0 means the loom is still locked.
@@ -88,6 +91,17 @@ class LoomState {
   /// When a lucky spin last paid out here (0: never), for its golden puff.
   final int luckyMs;
 
+  /// 0: the plot's first loom. After a merge the loom built here again is
+  /// the [rank]th of its kind in town, stronger than all before (1.9).
+  final int rank;
+
+  /// The Town Level it was merged at, for the price of the next.
+  final int since;
+
+  /// What the looms that went into a landmark still spin on this plot
+  /// (base value a second).
+  final double legacy;
+
   bool get owned => level > 0;
 
   LoomState copyWith({
@@ -99,6 +113,9 @@ class LoomState {
     int? doneMs,
     bool? perfect,
     int? luckyMs,
+    int? rank,
+    int? since,
+    double? legacy,
   }) => LoomState(
     level: level ?? this.level,
     progress: progress ?? this.progress,
@@ -108,6 +125,9 @@ class LoomState {
     doneMs: doneMs ?? this.doneMs,
     perfect: perfect ?? this.perfect,
     luckyMs: luckyMs ?? this.luckyMs,
+    rank: rank ?? this.rank,
+    since: since ?? this.since,
+    legacy: legacy ?? this.legacy,
   );
 
   Map<String, Object?> toJson() => {
@@ -119,6 +139,9 @@ class LoomState {
     'doneMs': doneMs,
     'perfect': perfect,
     'luckyMs': luckyMs,
+    if (rank > 0) 'rank': rank,
+    if (since > 0) 'since': since,
+    if (legacy > 0) 'legacy': legacy,
   };
 
   factory LoomState.fromJson(Map<String, Object?> json) => LoomState(
@@ -130,6 +153,9 @@ class LoomState {
     doneMs: _n(json['doneMs']),
     perfect: _b(json['perfect']),
     luckyMs: _n(json['luckyMs']),
+    rank: readIntIn(json['rank'], 0, 60),
+    since: readIntIn(json['since'], 0, 60),
+    legacy: _d(json['legacy']),
   );
 
   @override
@@ -139,6 +165,9 @@ class LoomState {
       other.doneMs == doneMs &&
       other.perfect == perfect &&
       other.luckyMs == luckyMs &&
+      other.rank == rank &&
+      other.since == since &&
+      other.legacy == legacy &&
       other.level == level &&
       other.progress == progress &&
       other.running == running &&
@@ -154,6 +183,9 @@ class LoomState {
     doneMs,
     perfect,
     luckyMs,
+    rank,
+    since,
+    legacy,
   );
 }
 

@@ -320,6 +320,20 @@ final List<HowTo> howThingsWork = [
     Icons.hub_rounded,
     known: _beenAway,
   ),
+  const HowTo(
+    'landmarks',
+    'The trade ring',
+    'What one place makes lights up the landmark of the next. Tap the round '
+        'picture on a landmark to light it.',
+    Icons.cached_rounded,
+    draw: [
+      DrawStep('Dream town', Icons.location_city_rounded, _violet),
+      DrawStep('Sleepsea', Icons.scuba_diving_rounded, _blue),
+      DrawStep('Stargarden', Icons.star_rounded, _pink),
+      DrawStep('Dunes', Icons.hourglass_bottom_rounded, _gold),
+    ],
+    known: _beenAway,
+  ),
   HowTo(
     'dives',
     'Dives',

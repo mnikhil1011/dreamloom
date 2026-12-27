@@ -6,6 +6,7 @@ import '../../app/theme.dart';
 import '../../config/balance.dart';
 import '../../config/choices.dart';
 import '../../config/growth.dart';
+import '../../config/landmarks.dart';
 import '../../config/roster.dart';
 import '../../core/number_format.dart';
 import '../../game/engine/economy.dart';
@@ -18,6 +19,7 @@ import '../widgets/common.dart';
 import '../widgets/txt.dart';
 import 'builder_look.dart';
 import 'choices_ui.dart';
+import 'landmark_sheet.dart';
 
 /// One building site: what it will be, the price and the time; then the
 /// builder at work, and how to hurry them. It closes itself once done.
@@ -27,7 +29,10 @@ class BuildSheet extends ConsumerStatefulWidget {
   final String id;
 
   static Future<void> open(BuildContext context, String id) =>
-      showGameSheet<void>(context, (_) => BuildSheet(id: id));
+      switch (Landmarks.of(id)) {
+        final d? => LandmarkSheet.open(context, d),
+        null => showGameSheet<void>(context, (_) => BuildSheet(id: id)),
+      };
 
   @override
   ConsumerState<BuildSheet> createState() => _BuildSheetState();

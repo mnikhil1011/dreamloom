@@ -999,6 +999,13 @@ Nikhil's wish: a zero-brain game, always something to do, with missions, places 
 - **The new places are drawn in Blender** (`tool/blender/town.py`, `icons.py`, exported by `sprites.py`) in the Paper lanterns look. The old ones follow in round 4.
 - **A request that sits unfinished for 20 minutes gets easier by itself.** Without Give up, a late "reach level N" could hold the only slot for over an hour. After 20 minutes it turns, quietly, into two minutes of dreams from the best loom: same person, same present, nothing lost. A level that can be bought right now is left alone, and dreams already spun still count.
 
+## 1.9 round 5: islands and story
+
+- **A trade ring**: town thread, Sleepsea pearls, Stargarden starlight and Dunes hour sand each light the landmark of the next place, and the sand mends the Great Loom, which feeds the town. Playing anywhere helps somewhere else, and no landmark is ever quite done (100 levels).
+- **Goods are counted, not collected.** `TradeRules` compares what the islands already count (dives, trips, harvests, loads) with what it last saw, so no island rule changed. The sum grows ever slower: a player with quick harvests doesn't run off with it.
+- **A level gives 4% to its own island and 1% to the town; the Great Loom gives the town 3%.** Side by side, not multiplied. The 180-day check still meets every target.
+- **No menu for it.** A round picture on the landmark itself fills up; the first tap says what it is, after that a tap lights the next lamp. Each level is one more light to see: ropes and windows in the Sleepsea, pearls in the old tree, lanterns up the dunes, a brighter thread on the world map.
+- **A game from before** gets up to 45 of each good for what it had already done. "Hour sand" and not "sleep sand": the Dunes have that already.
 ## 1.9 round 7: events
 
 - **The real moon, worked out on the phone** (`config/moon.dart`): within minutes of the published times, no internet, no list to keep. A full moon brings rare dreams three times as often from noon to noon; a new moon brings Nightmare Night, twice as many.

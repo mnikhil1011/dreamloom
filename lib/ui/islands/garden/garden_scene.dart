@@ -5,14 +5,17 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../../app/game_controller.dart';
 import '../../../app/theme.dart';
+import '../../../config/islands.dart';
 import '../../../config/stargarden.dart';
 import '../../../core/number_format.dart';
-import '../../../game/model/garden_state.dart';
 import '../../../game/engine/seeded.dart';
 import '../../../game/engine/stargarden.dart';
+import '../../../game/engine/trade.dart';
+import '../../../game/model/garden_state.dart';
 import '../../widgets/fly.dart';
 import '../../widgets/txt.dart';
 import '../island_art.dart';
+import '../landmark.dart';
 import '../scene/scenery.dart';
 import '../sea/sea_parts.dart' show SeaPic;
 import 'garden_parts.dart';
@@ -81,7 +84,7 @@ class GardenSceneState extends ConsumerState<GardenScene> {
 
   @override
   Widget build(BuildContext context) {
-    final (plots, house, barn, cloud, crew, sky) = ref.watch(
+    final (plots, house, barn, cloud, crew, sky, lit) = ref.watch(
       gameProvider.select((m) {
         final s = GardenRules.of(m.game!);
         return (
@@ -91,6 +94,7 @@ class GardenSceneState extends ConsumerState<GardenScene> {
           s.level(GardenUpgrade.cloud),
           s.level(GardenUpgrade.gardener),
           GardenRules.finishedCount(s),
+          TradeRules.level(m.game!, IslandId.stargarden),
         );
       }),
     );
@@ -198,6 +202,26 @@ class GardenSceneState extends ConsumerState<GardenScene> {
                       ),
                     ),
                   ),
+                Positioned.fill(
+                  child: IgnorePointer(
+                    child: RepaintBoundary(
+                      child: CustomPaint(
+                        painter: LandmarkLightsPainter(
+                          time,
+                          lights: LandmarkLights.garden,
+                          level: lit,
+                          unit: v.size.width * 0.011,
+                          scale: v.size,
+                        ),
+                      ),
+                    ),
+                  ),
+                ),
+                Positioned(
+                  left: v.size.width * 0.24 - LandmarkMedal.size / 2,
+                  top: v.size.height * 0.225 - LandmarkMedal.size / 2,
+                  child: const LandmarkMedal(IslandId.stargarden),
+                ),
                 ..._beds(v, time, plots),
                 _Visitor(time: time, area: v.size, onDust: _visited),
               ],

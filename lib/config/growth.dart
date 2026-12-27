@@ -42,16 +42,17 @@ abstract final class TownLevels {
     (7, 849),
     (9, 2499),
     (10, 15922),
-    (11, 13218),
-    (12, 12488),
-    (15, 4923),
-    (20, 69386),
-    (25, 820.0),
-    (30, 1.8e+5),
-    (40, 2.7e+5),
-    (45, 2.4e+5),
-    (50, 5.0e+5),
-    (60, 9.0e+5),
+    (11, 11404),
+    (12, 14168),
+    (15, 4161),
+    (20, 1.1e+5),
+    (25, 119.0),
+    (30, 3.0e+5),
+    (40, 1.0e+6),
+    (45, 1.0e+6),
+    (50, 1.8e+6),
+    (51, 4.5e+6),
+    (60, 7.5e+6),
   ];
 
   static double step(int level) => lerpPoints(steps, level.toDouble());
@@ -61,6 +62,13 @@ abstract final class TownLevels {
   static const double perLook = 0.05;
   static const double perMission = 0.02;
   static const double perDaily = 0.05;
+
+  /// Well rested: every hour away saves up this much of a level, up to
+  /// [restMost]. While it lasts, spending fills the bar twice as fast. So
+  /// three short visits a day keep up with many long ones.
+  static const double restPerHour = 1 / 60;
+  static const double restMost = 0.3;
+  static const int restFrom = 11;
 
   /// What a town makes a second when it reaches a level, as the simulator
   /// plays it (tool/calibrate.dart prints this table). Prices follow it.
@@ -75,21 +83,21 @@ abstract final class TownLevels {
     (8, 130000.0),
     (9, 280000.0),
     (10, 810000.0),
-    (11, 4.6e+7),
-    (12, 1.7e+8),
-    (13, 4.2e+8),
-    (15, 7.3e+9),
-    (17, 7.3e+10),
-    (19, 2.4e+12),
-    (22, 2.2e+14),
+    (11, 1.4e+7),
+    (12, 1.2e+8),
+    (13, 3.6e+8),
+    (15, 2.8e+9),
+    (17, 5.2e+10),
+    (19, 3.5e+12),
+    (22, 1.6e+14),
     (25, 6.8e+14),
-    (28, 1.2e+15),
-    (30, 2.4e+15),
-    (35, 2.3e+19),
-    (40, 3.1e+20),
-    (45, 3.9e+21),
-    (50, 4.3e+22),
-    (60, 8.4e+24),
+    (28, 1.5e+15),
+    (30, 2.7e+15),
+    (35, 1.2e+24),
+    (40, 1.3e+28),
+    (45, 1.2e+33),
+    (50, 1.5e+34),
+    (60, 5.6e+36),
   ];
 
   static double incomeAt(num level) =>

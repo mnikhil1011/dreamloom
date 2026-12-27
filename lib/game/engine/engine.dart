@@ -43,6 +43,7 @@ import 'sleepsea.dart';
 import 'social.dart';
 import 'first_days.dart';
 import 'stargarden.dart';
+import 'trade.dart';
 import 'stations.dart';
 import 'town_rules.dart';
 import 'unlocks.dart';
@@ -50,6 +51,7 @@ import 'venues.dart';
 
 export 'achievements.dart' show AchievementRules;
 export 'commissions.dart' show CommissionRules;
+export 'landmarks.dart' show LandmarkRules;
 export 'companions.dart' show CompanionRules, HatchResult;
 export 'dream_jar.dart' show DreamJarRules;
 export 'events.dart' show EventRules;
@@ -264,6 +266,7 @@ abstract final class Engine {
     next = EventRules.tick(next, dt, now);
     next = GardenRules.advance(SeaRules.tick(next, now), now);
     next = DunesRules.advance(DunesRules.play(next, dt), now);
+    next = TradeRules.tick(next, dt);
     next = LaunchRules.tick(_finishTutorialIfDone(next, now), now);
     next = OfferRules.tick(TapRules.tick(next), now);
     next = GoalRules.tick(NightRules.tick(next, now));
@@ -601,7 +604,9 @@ abstract final class Engine {
     next = GrowthRules.tick(UnlockRules.update(next), now);
     next = StationRules.finishResearch(next, now);
     next = GardenRules.advance(SeaRules.advance(next, now), now);
-    return DunesRules.advance(DunesRules.away(next, report.awaySeconds), now);
+    next = GrowthRules.rested(next, report.awaySeconds);
+    next = DunesRules.advance(DunesRules.away(next, report.awaySeconds), now);
+    return TradeRules.away(next, report.awaySeconds);
   }
 
   /// The integral of the time-varying multipliers (boost, lucid bonus,

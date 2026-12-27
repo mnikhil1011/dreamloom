@@ -3,9 +3,11 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../../app/game_controller.dart';
 import '../../../app/theme.dart';
+import '../../../config/islands.dart';
 import '../../../config/stargarden.dart';
 import '../../../core/number_format.dart';
 import '../../../game/engine/stargarden.dart';
+import '../../../game/engine/trade.dart';
 import '../../../game/model/garden_state.dart';
 import '../../widgets/common.dart';
 import '../../widgets/txt.dart';
@@ -74,7 +76,14 @@ class StarbookSheet extends ConsumerWidget {
                           : '?',
                       onTap: () => showGameDialog<void>(
                         context,
-                        (_) => StarCard(kind: k, state: s),
+                        (_) => StarCard(
+                          kind: k,
+                          state: s,
+                          landmark: TradeRules.placeBonus(
+                            ref.read(gameProvider).game!,
+                            IslandId.stargarden,
+                          ),
+                        ),
                       ),
                     ),
                 ],
@@ -88,10 +97,18 @@ class StarbookSheet extends ConsumerWidget {
 
 /// One star: what it gives, and where it comes from as far as is known.
 class StarCard extends StatelessWidget {
-  const StarCard({super.key, required this.kind, required this.state});
+  const StarCard({
+    super.key,
+    required this.kind,
+    required this.state,
+    this.landmark = 1,
+  });
 
   final int kind;
   final GardenState state;
+
+  /// What the Lamp Tree adds.
+  final double landmark;
 
   @override
   Widget build(BuildContext context) {
@@ -145,7 +162,9 @@ class StarCard extends StatelessWidget {
                 'cur_stardust',
                 tr('{0} stardust in {1}', [
                   formatNumber(
-                    Stargarden.dustOf(kind) * GardenRules.dustBonus(state),
+                    Stargarden.dustOf(kind) *
+                        GardenRules.dustBonus(state) *
+                        landmark,
                   ),
                   growTime(Stargarden.minutesOf(kind)),
                 ]),

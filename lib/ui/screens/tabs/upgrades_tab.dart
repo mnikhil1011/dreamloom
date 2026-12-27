@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../../app/game_controller.dart';
 import '../../../app/theme.dart';
+import '../../../config/landmarks.dart';
 import '../../../config/moon_tree.dart';
 import '../../../config/roster.dart';
 import '../../../config/stations.dart';
@@ -14,6 +15,7 @@ import '../../../game/model/game_state.dart';
 import '../../build/build_sheet.dart';
 import '../../build/builder_look.dart';
 import '../../build/group_tabs.dart';
+import '../../build/landmark_sheet.dart';
 import '../../home/go_to.dart';
 import '../../home/station_cards.dart';
 import '../../home/station_pictures.dart';
@@ -440,6 +442,10 @@ class UpgradeCard extends ConsumerWidget {
   }
 
   void _open(BuildContext context, WidgetRef ref) {
+    if (Landmarks.of(id) case final d?) {
+      LandmarkSheet.open(context, d);
+      return;
+    }
     if (Roster.venueOf(id) case final v?) {
       VenueSheet.open(context, v);
       return;
@@ -474,6 +480,8 @@ class _UpgradeLine extends ConsumerWidget {
         case UpKind.level:
           if (loom >= 0) {
             c.buyLoom(loom, mode: BuyMode.x1);
+          } else if (Landmarks.of(id) case final d?) {
+            c.levelLandmark(d);
           } else if (Roster.venueOf(id) case final v?) {
             c.buildVenue(v);
           } else {
