@@ -85,6 +85,8 @@ enum AdPlacement {
   // Special nights: a shower of lights, the last treat once more.
   nightShower,
   nightTreat,
+  // Half an hour of the weekend festival's takings.
+  festivalHaste,
 }
 
 /// Kinds of achievement goals; the engine knows how to measure each.

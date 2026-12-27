@@ -3,11 +3,12 @@ import 'dart:async';
 import 'package:firebase_remote_config/firebase_remote_config.dart';
 import 'package:flutter/foundation.dart';
 
+import '../../config/events.dart';
 import '../../config/nights.dart';
 import '../../config/tuning.dart';
 
-/// Firebase Remote Config, for [Tuning] and the festivals ([Nights]). A value fetched today is
-/// used from the next start on, so nothing changes under a player's hands
+/// Firebase Remote Config, for [Tuning] and the festivals ([Nights],
+/// [GameEvents]). A value fetched today is used from the next start on, so nothing changes under a player's hands
 /// and a start never waits for the network.
 abstract final class RemoteTuning {
   static const String _calendar = 'event_calendar';
@@ -35,7 +36,9 @@ abstract final class RemoteTuning {
           if (c.getValue(k.key).source == ValueSource.valueRemote)
             k.key: c.getDouble(k.key),
       });
-      Nights.apply(c.getString(_calendar));
+      final calendar = c.getString(_calendar);
+      Nights.apply(calendar);
+      GameEvents.apply(calendar);
     } catch (e) {
       debugPrint('Remote values not read: $e');
     }

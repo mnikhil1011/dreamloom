@@ -3,10 +3,13 @@ import 'dart:math' as math;
 import '../../config/balance.dart';
 import '../../config/events.dart';
 import '../../config/islands.dart';
+import '../../config/nights.dart';
+import '../../config/offers.dart';
 import '../../core/number_format.dart';
 import '../model/game_state.dart';
 import 'dunes.dart';
 import 'economy.dart';
+import 'offers.dart';
 import 'rewards.dart';
 import 'seeded.dart';
 import 'sleepsea.dart';
@@ -278,6 +281,47 @@ abstract final class EventRules {
       event: p
           .withLoom(i, l.copyWith(hasHelper: true, running: true))
           .copyWith(currency: p.currency - cost),
+    );
+  }
+
+  /// What one ad brings: [Offers.festivalMinutes] of what the helpers earn.
+  static double haste(GameState s, DateTime now) {
+    final e = active(now, s);
+    final p = _running(s, now);
+    return e == null || p == null
+        ? 0
+        : clampValue(automatedRate(e, p) * Offers.festivalMinutes * 60);
+  }
+
+  /// While a helper works there and a goal is left to reach.
+  static bool canHaste(GameState s, DateTime now) {
+    final e = active(now, s);
+    final p = _running(s, now);
+    return e != null &&
+        p != null &&
+        p.goalsReached < e.goals.length &&
+        haste(s, now) > 0 &&
+        OfferRules.left(s, now, AdPlacement.festivalHaste) > 0;
+  }
+
+  /// The ad was watched. When the festival ended meanwhile, some dreamlight
+  /// comes instead, as nobody watches an ad for nothing.
+  static GameState takeHaste(GameState s, DateTime now) {
+    final next = OfferRules.count(s, now, AdPlacement.festivalHaste);
+    final e = active(now, s);
+    final p = _running(s, now);
+    final gift = haste(s, now);
+    if (e == null || p == null || gift <= 0) {
+      return OfferRules.give(next, Nights.instead, now);
+    }
+    return _reachGoals(
+      next.copyWith(
+        event: p.copyWith(
+          currency: clampValue(p.currency + gift),
+          earned: clampValue(p.earned + gift),
+        ),
+      ),
+      e,
     );
   }
 

@@ -16,6 +16,7 @@ abstract final class Offers {
     AdPlacement.rush: 6,
     AdPlacement.nightShower: 2,
     AdPlacement.nightTreat: 1,
+    AdPlacement.festivalHaste: 3,
   };
 
   /// Ads in one sitting; after that the game stops offering them until the
@@ -61,6 +62,9 @@ abstract final class Offers {
     AdPlacement.islandHarvest: 45,
     AdPlacement.dreamVisitor: visitorSeconds,
   };
+
+  /// Minutes of a festival's own takings for one ad.
+  static const int festivalMinutes = 30;
 
   /// Smallest harvest worth offering twice: pearls, stars, minutes of a
   /// caravan's work don't matter below it.

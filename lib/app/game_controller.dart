@@ -2656,6 +2656,15 @@ class GameController extends Notifier<AppModel> {
   /// Joins the running event if the ticker hasn't yet.
   void joinEvent() => _apply((g) => EventRules.tick(g, 0, eventNow));
 
+  /// Half an hour of the festival's takings, for an ad.
+  Future<bool> festivalHaste() async =>
+      EventRules.canHaste(game, eventNow) &&
+      await _offerFor(
+        AdPlacement.festivalHaste,
+        null,
+        (g) => EventRules.takeHaste(g, eventNow),
+      );
+
   void eventTapLoom(int i) {
     if (_apply((g) => Engine.eventTapLoom(g, i, eventNow))) {
       _feedback(Sfx.tap);
