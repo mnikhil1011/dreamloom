@@ -404,11 +404,11 @@
  },
  "harbour_boat": {
   "file": "harbour/harbour_boat.png",
-  "w": 178,
-  "h": 404,
+  "w": 190,
+  "h": 309,
   "anchor": [
-   104,
-   335
+   95,
+   274
   ],
   "ppu": 240,
   "glow": true,
@@ -418,10 +418,10 @@
  "harbour_boat_small": {
   "file": "harbour/harbour_boat_small.png",
   "w": 283,
-  "h": 194,
+  "h": 177,
   "anchor": [
-   137,
-   152
+   138,
+   161
   ],
   "ppu": 240,
   "glow": true,
@@ -444,10 +444,10 @@
  "harbour_dock": {
   "file": "harbour/harbour_dock.png",
   "w": 797,
-  "h": 392,
+  "h": 566,
   "anchor": [
-   408,
-   270
+   398,
+   413
   ],
   "ppu": 240,
   "glow": true,
@@ -586,11 +586,11 @@
  },
  "mist_sign": {
   "file": "props/mist_sign.png",
-  "w": 412,
-  "h": 391,
+  "w": 300,
+  "h": 307,
   "anchor": [
-   85,
-   348
+   103,
+   263
   ],
   "ppu": 240,
   "glow": true,
@@ -5791,10 +5791,10 @@
  "moment_merchant_cart": {
   "file": "moments/moment_merchant_cart.png",
   "w": 436,
-  "h": 344,
+  "h": 408,
   "anchor": [
-   157,
-   244
+   189,
+   309
   ],
   "ppu": 240,
   "glow": true,
@@ -6339,10 +6339,10 @@
  "dream_boat": {
   "file": "islands/dream_boat.png",
   "w": 526,
-  "h": 569,
+  "h": 492,
   "anchor": [
    263,
-   547
+   472
   ],
   "ppu": 240,
   "glow": true,
@@ -6352,10 +6352,10 @@
  "dream_boat_wreck": {
   "file": "islands/dream_boat_wreck.png",
   "w": 538,
-  "h": 425,
+  "h": 357,
   "anchor": [
-   238,
-   324
+   221,
+   281
   ],
   "ppu": 240,
   "glow": true,
@@ -6521,10 +6521,10 @@
  "cove_wreck": {
   "file": "islands/cove_wreck.png",
   "w": 803,
-  "h": 517,
+  "h": 411,
   "anchor": [
-   402,
-   317
+   392,
+   238
   ],
   "ppu": 200,
   "glow": true,
@@ -6534,10 +6534,10 @@
  "cove_pier": {
   "file": "islands/cove_pier.png",
   "w": 802,
-  "h": 600,
+  "h": 574,
   "anchor": [
-   401,
-   400
+   392,
+   402
   ],
   "ppu": 200,
   "glow": true,
@@ -9510,11 +9510,11 @@
  },
  "opening_lantern": {
   "file": "islands/opening_lantern.png",
-  "w": 326,
-  "h": 583,
+  "w": 300,
+  "h": 464,
   "anchor": [
-   163,
-   526
+   152,
+   424
   ],
   "ppu": 200,
   "glow": true,
