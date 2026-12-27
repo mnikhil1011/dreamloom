@@ -35,7 +35,7 @@ Worst first.
 
 ## The night jar (came at the end of this round, 74698d8)
 It works as planned: 8 hours and 20 hours away pay the same, the jar says
-"Full!", and a night pays 16 to 42 % of the same hours played. The clock tower
+"Full!", and a night pays 16 to 37 % of the same hours played. The clock tower
 and the Moon Tree still promised the old, bigger bonus (#107), and on a small
 phone with large text the jar's line was cut (#109).
 
