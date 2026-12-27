@@ -35,10 +35,19 @@ final cardMoreProvider = NotifierProvider<CardMore, bool>(CardMore.new);
 /// goes in and comes out, one Upgrade button that says what it changes, how
 /// far the next doubling is, and who works there. Nothing to compare.
 class SimpleCard extends ConsumerWidget {
-  const SimpleCard({super.key, required this.station, this.loom = 0});
+  const SimpleCard({
+    super.key,
+    required this.station,
+    this.loom = 0,
+    this.busy = false,
+  });
 
   final StationId station;
   final int loom;
+
+  /// Builders are making its new look: only who works there (or could be
+  /// hired) shows, as nothing else can be bought until they are done.
+  final bool busy;
 
   static (String?, String) goods(StationId id) => switch (id) {
     StationId.well => (null, Goods.moon),
@@ -77,73 +86,75 @@ class SimpleCard extends ConsumerWidget {
     return Column(
       mainAxisSize: MainAxisSize.min,
       children: [
-        Row(
-          key: const Key('card-goods'),
-          mainAxisAlignment: MainAxisAlignment.center,
-          children: [
-            if (from != null) ...[
-              IslandPic('props/$from', height: 46),
-              const Padding(
-                padding: EdgeInsets.symmetric(horizontal: 10),
-                child: Icon(
-                  Icons.arrow_forward_rounded,
-                  color: Palette.moonGold,
-                  size: 26,
+        if (!busy) ...[
+          Row(
+            key: const Key('card-goods'),
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [
+              if (from != null) ...[
+                IslandPic('props/$from', height: 46),
+                const Padding(
+                  padding: EdgeInsets.symmetric(horizontal: 10),
+                  child: Icon(
+                    Icons.arrow_forward_rounded,
+                    color: Palette.moonGold,
+                    size: 26,
+                  ),
+                ),
+              ],
+              IslandPic('props/$to', height: 46),
+              const SizedBox(width: 8),
+              Flexible(
+                child: Txt(
+                  station == StationId.works
+                      ? tr('Dreams pay {0}', ['x${makes.toStringAsFixed(2)}'])
+                      : '${formatRate(makes)}/s',
+                  key: const Key('card-makes'),
+                  style: baloo(19, weight: 800).tabular,
                 ),
               ),
             ],
-            IslandPic('props/$to', height: 46),
-            const SizedBox(width: 8),
-            Flexible(
-              child: Txt(
-                station == StationId.works
-                    ? tr('Dreams pay {0}', ['x${makes.toStringAsFixed(2)}'])
-                    : '${formatRate(makes)}/s',
-                key: const Key('card-makes'),
-                style: baloo(19, weight: 800).tabular,
-              ),
-            ),
-          ],
-        ),
-        const SizedBox(height: 8),
-        if (starAt != null) ...[
-          Semantics(
-            label: tr('Twice as much at level {0}', [starAt]),
-            excludeSemantics: true,
-            child: Row(
-              children: [
-                Expanded(child: SoftBar(value: share, height: 12)),
-                const SizedBox(width: 6),
-                const Icon(Icons.star_rounded, color: Palette.moonGold),
-                Txt(
-                  'x2',
-                  style: baloo(16, weight: 800, color: Palette.moonGold),
-                ),
-              ],
-            ),
           ),
           const SizedBox(height: 8),
-        ],
-        if (step == null)
-          Txt(
-            'Fully upgraded!',
-            style: baloo(16, weight: 800, color: Palette.moonGold),
-          )
-        else
-          GuideTarget(
-            kind: 'upgrade',
-            child: _BigUpgrade(
-              key: const Key('card-up-x1'),
-              step: step,
-              look: newLook
-                  ? Duration(seconds: GrowthRules.lookSeconds(g).ceil())
-                  : null,
-              busy: newLook && !GrowthRules.canStartLook(g),
-              have: g.dreamlight,
-              format: (v) => Economy.format(v, g),
-              onStep: () => c.stepUp(station, loom: loom),
+          if (starAt != null) ...[
+            Semantics(
+              label: tr('Twice as much at level {0}', [starAt]),
+              excludeSemantics: true,
+              child: Row(
+                children: [
+                  Expanded(child: SoftBar(value: share, height: 12)),
+                  const SizedBox(width: 6),
+                  const Icon(Icons.star_rounded, color: Palette.moonGold),
+                  Txt(
+                    'x2',
+                    style: baloo(16, weight: 800, color: Palette.moonGold),
+                  ),
+                ],
+              ),
             ),
-          ),
+            const SizedBox(height: 8),
+          ],
+          if (step == null)
+            Txt(
+              'Fully upgraded!',
+              style: baloo(16, weight: 800, color: Palette.moonGold),
+            )
+          else
+            GuideTarget(
+              kind: 'upgrade',
+              child: _BigUpgrade(
+                key: const Key('card-up-x1'),
+                step: step,
+                look: newLook
+                    ? Duration(seconds: GrowthRules.lookSeconds(g).ceil())
+                    : null,
+                busy: newLook && !GrowthRules.canStartLook(g),
+                have: g.dreamlight,
+                format: (v) => Economy.format(v, g),
+                onStep: () => c.stepUp(station, loom: loom),
+              ),
+            ),
+        ],
         if (works || hiring) const SizedBox(height: 10),
         if (works)
           Row(
