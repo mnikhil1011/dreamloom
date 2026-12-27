@@ -1027,7 +1027,8 @@ abstract final class Engine {
   };
   static Set<String> get allProducts => {
     ...oneTimeProducts,
-    ...Balance.consumableProducts,
+    for (final id in Balance.consumableProducts)
+      if (!Balance.oldStarPacks.containsKey(id)) id,
   };
 
   /// Grants a confirmed purchase. A token that was already granted returns
@@ -1066,7 +1067,8 @@ abstract final class Engine {
       default:
         final island = IslandPacks.of(productId);
         if (island != null) return LaunchRules.givePack(next, island, now);
-        final stars = Balance.starPacks[productId];
+        final stars =
+            Balance.starPacks[productId] ?? Balance.oldStarPacks[productId];
         if (stars == null) return s;
         next = next.copyWith(stars: next.stars + stars);
     }

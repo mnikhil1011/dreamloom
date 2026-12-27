@@ -432,8 +432,19 @@ abstract final class Balance {
   /// Every consumable product id (consumed after granting).
   static Set<String> get consumableProducts => {
     ...starPacks.keys,
+    ...oldStarPacks.keys,
     dreamJarProductId,
     ...NightPass.products,
+  };
+
+  /// The packs sold before 1.9. Never on sale again, but a slow payment can
+  /// come through after the update: those stars are owed, as gems.
+  static const Map<String, int> oldStarPacks = {
+    'stars_20': 20,
+    'stars_80': 80,
+    'stars_300': 300,
+    'stars_1100': 1100,
+    'stars_3000': 3000,
   };
 
   /// Stars granted per consumable product id.
