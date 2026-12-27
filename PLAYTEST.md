@@ -3,7 +3,7 @@
 **Verdict: the first hour is now easy to follow, and the waits of the last
 round are gone. What was left came later in the evening: a button that didn't
 move the mission, and a loom hidden behind the theater. Each problem has its
-own fix, #97 to #106.**
+own fix, #97 to #108.**
 
 Played from an empty save to the first Dawn and one night away, on
 `intuitive-1.8` (636ad38, then d06f322). Same way as before: by script on the
@@ -25,16 +25,20 @@ Worst first.
 | 1 | "Make the Post a wonder, 50/60": the Post's only button says "Train Postmaster". I paid, the mission stayed at 50. Another one stood at 20/25 for five minutes. | #104 |
 | 2 | "Hire a helper for loom six": there is no loom six. It stands behind the theater, and its price of 6.40M hangs on the theater's roof. | #102 |
 | 3 | A wait of three minutes, no hand anywhere, while the theater was ready for a show worth a third of the mission. | #103 |
-| 4 | "All cosy! Rest well" can come while the hand still points at something to buy. | #97 |
-| 5 | The wait for the Moon Gate is the longest of the evening, and the only one without a time. | #105 |
-| 6 | "End the night?" says that looms and buildings start again. Not that the theater stays. | #106 |
-| 7 | Every building stands at the left edge of its picture. | #98 |
-| 8 | "Earn light to hire your first helper!": the bar jumps back from nearly full. | #99 |
-| 9 | "Tap a worker": everywhere else they are helpers. | #101 |
+| 4 | I upgraded the Loomworks for its mission, and the "+/s" under my light didn't move. It leaves out the Loomworks, the Market and the buns: +149M/s shown, 443M/s made. | #108 |
+| 5 | "All cosy! Rest well" can come while the hand still points at something to buy. | #97 |
+| 6 | The wait for the Moon Gate is the longest of the evening, and the only one without a time. | #105 |
+| 7 | "End the night?" says that looms and buildings start again. Not that the theater stays. | #106 |
+| 8 | Every building stands at the left edge of its picture. | #98 |
+| 9 | "Earn light to hire your first helper!": the bar jumps back from nearly full. | #99 |
+| 10 | "Tap a worker": everywhere else they are helpers. | #101 |
+
+## The night jar (came at the end of this round, 74698d8)
+It works as planned: 8 hours and 20 hours away pay the same, the jar says
+"Full!", and a night pays 16 to 42 % of the same hours played. The clock tower
+and the Moon Tree still promised the old, bigger bonus (#107).
 
 ## Not there yet
-- The 8-hour limit for away earnings and its "full" jar. Now nine hours away
-  still pay nine hours (999B after an evening that made about 30B).
 - The clock tower doesn't show the real time.
 
 ## Smaller things, not fixed
