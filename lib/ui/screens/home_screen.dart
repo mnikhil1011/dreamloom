@@ -241,6 +241,13 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
           _toast(Txt(next.message!));
         }
       }
+      if (next.followed != prev?.followed && !_dialogOpen) {
+        // Sheets close; a dive or a minigame goes on, and so does a card
+        // the home itself is showing.
+        Navigator.of(context)
+            .popUntil((r) => r.isFirst || r is! PopupRoute<Object?>);
+        home.select(null);
+      }
       final before = prev?.game?.growth.level;
       final level = next.game?.growth.level ?? 0;
       if (before != null && level > before) {
