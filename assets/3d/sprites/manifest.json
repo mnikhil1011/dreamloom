@@ -13137,5 +13137,70 @@
   "glow": true,
   "roof": false,
   "group": "district"
+ },
+ "comets_1_idle": {
+  "file": "venues/comets_1_idle.png",
+  "w": 692,
+  "h": 688,
+  "anchor": [
+   303,
+   528
+  ],
+  "ppu": 240,
+  "glow": true,
+  "roof": false,
+  "group": "district"
+ },
+ "moonmill_1_on": {
+  "file": "venues/moonmill_1_on.png",
+  "w": 780,
+  "h": 721,
+  "anchor": [
+   369,
+   522
+  ],
+  "ppu": 240,
+  "glow": true,
+  "roof": false,
+  "group": "district"
+ },
+ "maze_1_on": {
+  "file": "venues/maze_1_on.png",
+  "w": 860,
+  "h": 682,
+  "anchor": [
+   395,
+   484
+  ],
+  "ppu": 240,
+  "glow": true,
+  "roof": false,
+  "group": "district"
+ },
+ "towers_1_on": {
+  "file": "venues/towers_1_on.png",
+  "w": 760,
+  "h": 814,
+  "anchor": [
+   362,
+   628
+  ],
+  "ppu": 240,
+  "glow": true,
+  "roof": false,
+  "group": "district"
+ },
+ "airship_1_on": {
+  "file": "venues/airship_1_on.png",
+  "w": 840,
+  "h": 808,
+  "anchor": [
+   300,
+   648
+  ],
+  "ppu": 240,
+  "glow": true,
+  "roof": false,
+  "group": "district"
  }
 }
