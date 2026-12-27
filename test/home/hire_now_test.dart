@@ -2,6 +2,7 @@ import 'package:dreamloom/config/goals.dart';
 import 'package:dreamloom/config/stations.dart';
 import 'package:dreamloom/game/engine/engine.dart';
 import 'package:dreamloom/game/model/game_state.dart';
+import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import '../helpers/app_harness.dart';
@@ -61,4 +62,37 @@ void main() {
     await h.tap(tester, 'card-hire');
     expect(h.game.well.keeper, isTrue);
   });
+
+  for (final place in ['well', 'loom_1']) {
+    testWidgets('$place: hiring works while builders make its new look', (
+      tester,
+    ) async {
+      // The mission can come up in the middle of the work, which takes
+      // hours later on; the card showed nothing but the timer.
+      final start = at(0, 1e9);
+      final g = start
+          .withLoom(1, const LoomState(level: 9))
+          .copyWith(
+            unlocked: {...start.unlocked, 'loom_helper', 'well_keeper'},
+            growth: start.growth.copyWith(town: 12),
+          );
+      final h = AppHarness(
+        asIs: true,
+        save: GrowthRules.startJob(g, place, BuildKind.look, 600, appStart),
+      );
+      await h.pump(tester);
+      await h.settle(tester);
+      await h.openCard(tester, place);
+      expect(find.byKey(const Key('job-left')), findsOneWidget);
+      // Nothing that can't be bought now, and no More that shows no more.
+      expect(find.byKey(const Key('card-up-x1')), findsNothing);
+      expect(find.byKey(const Key('card-more')), findsNothing);
+      await h.tap(tester, 'card-hire');
+      expect(
+        place == 'well' ? h.game.well.keeper : h.game.looms[1].hasHelper,
+        isTrue,
+      );
+      expect(GrowthRules.jobAt(h.game, place), isNotNull);
+    });
+  }
 }

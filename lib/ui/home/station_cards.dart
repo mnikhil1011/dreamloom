@@ -205,7 +205,9 @@ class StationCard extends ConsumerWidget {
         !r.board &&
         (r.station != StationId.looms || g.looms[r.loom].owned) &&
         (r.station != StationId.post || Pipeline.postOpen(g));
-    final canMore = simple && Calm.cardMore(g);
+    final job = r.board ? null : GrowthRules.jobAt(g, r.spriteId);
+    // The timer takes the place of both the short and the long card.
+    final canMore = simple && job == null && Calm.cardMore(g);
     final brief = simple && !(canMore && ref.watch(cardMoreProvider));
     return Column(
       key: Key('card-${r.spriteId}'),
@@ -244,9 +246,11 @@ class StationCard extends ConsumerWidget {
             ),
           ],
         ),
-        if (r.board ? null : GrowthRules.jobAt(g, r.spriteId) case final job?)
-          JobPanel(job: job)
-        else if (brief)
+        if (job != null) ...[
+          JobPanel(job: job),
+          // It works on during a new look, and can use a helper.
+          if (simple) SimpleCard(station: r.station, loom: r.loom, busy: true),
+        ] else if (brief)
           SimpleCard(station: r.station, loom: r.loom)
         else
           ...body,
