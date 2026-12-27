@@ -19,6 +19,7 @@ import 'package:dreamloom/game/engine/stargarden.dart';
 import 'package:dreamloom/game/model/dunes_state.dart';
 import 'package:dreamloom/game/model/garden_state.dart';
 import 'package:dreamloom/game/model/launch_state.dart';
+import 'package:dreamloom/game/model/homecoming_state.dart';
 import 'package:dreamloom/game/model/nights_state.dart';
 import 'package:dreamloom/game/model/social_state.dart';
 import 'package:dreamloom/game/model/offers_state.dart';
@@ -149,6 +150,16 @@ GameState _rich() => gameWithLooms(level: 40, helpers: true).copyWith(
     twice: true,
     dayIndex: 20899,
     keepsakes: {'full_moon_2027-02-20'},
+  ),
+  homecoming: const HomecomingState(
+    startDay: 20890,
+    waiting: true,
+    glow: 512.5,
+    taken: 2,
+    step: 2,
+    baseline: 41,
+    target: 1,
+    day: 20898,
   ),
   social: const SocialState(
     taken: {'friend-1'},

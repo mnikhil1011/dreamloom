@@ -119,7 +119,7 @@ abstract final class MissionRules {
       s.looms.any((l) => l.owned && !l.hasHelper);
 
   /// Levels still to be bought at looms, the well and the Post.
-  static int _levelsLeft(GameState s) => [
+  static int levelsLeft(GameState s) => [
     for (final l in s.looms)
       if (l.owned) l.level,
     s.well.level,
@@ -152,7 +152,7 @@ abstract final class MissionRules {
       switch (t.metric) {
         MissionMetric.taps => handWork(s),
         MissionMetric.levelsBought ||
-        MissionMetric.upgradesBought => _levelsLeft(s) >= target * 2,
+        MissionMetric.upgradesBought => levelsLeft(s) >= target * 2,
         MissionMetric.helpersHired =>
           s.looms.where((l) => l.owned && !l.hasHelper).length >= target,
         MissionMetric.cardLevelUps => _cardsCanLevel(s, target),
