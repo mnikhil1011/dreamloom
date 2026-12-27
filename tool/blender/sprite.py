@@ -109,7 +109,7 @@ def _emits(m):
     return (b.inputs['Emission Color'].default_value[:], s) if s > 0 else None
 
 
-def render(name, folder, group, ppu=200, size=(5, 6.4), mid=2.0, samples=40,
+def render(name, folder, group, ppu=200, size=(5, 6.4), mid=2.0, samples=24,
            glow=.36, pool=1.0, pool_at=None, pool_col=(255, 176, 92), shadow=.5,
            roof=False, pivot=None, out=None, width=None, scale=None, extra=None, mppu=240, az=-70):
     """[ppu] pixels per model unit; [size] the view in model units, centred
@@ -217,7 +217,9 @@ def render(name, folder, group, ppu=200, size=(5, 6.4), mid=2.0, samples=40,
         G = G * (1 - .8 * np.asarray(mask).astype(np.float32)[..., None] / 255)
     gi = Image.fromarray(G.clip(0, 255).astype(np.uint8))
     halo = np.asarray(gi.filter(ImageFilter.GaussianBlur(ppu * .1))).astype(np.float32)
-    F = G * glow + halo * .3
+    # What is nearly white already gets less, or it burns out.
+    hot = (A[..., :3] * np.array([.3, .6, .1], np.float32)).sum(-1, keepdims=True)
+    F = G * glow * (1 - .55 * np.clip((hot - .55) / .3, 0, 1)) + halo * .3
     if pool:
         yy, xx = np.mgrid[0:H, 0:W].astype(np.float32)
         for (px, py, r) in (pool_at or [(0, -.2, 1.9)]):

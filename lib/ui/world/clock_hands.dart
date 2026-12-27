@@ -15,16 +15,20 @@ class ClockHands extends CustomPainter {
     now.value = t.hour * 60 + t.minute;
   }
 
-  /// The middle of the face in each full-size picture (all are lined up at
-  /// the top left), and how wide and high its ring of dots is.
-  static const Offset face = Offset(237, 446);
-  static const double _w = 79, _h = 68;
+  /// The middle of the face in each full-size picture, and how wide and
+  /// high its ring of dots is.
+  static const Map<String, Offset> faces = {
+    'clock_1_on': Offset(283, 422),
+    'clock_2_on': Offset(288, 500),
+    'clock_3_on': Offset(292, 512),
+  };
+  static const double _w = 84, _h = 72;
 
   /// Full height of the pictures, by name.
   static const Map<String, double> heights = {
-    'clock_1_on': 869,
-    'clock_2_on': 984,
-    'clock_3_on': 1098,
+    'clock_1_on': 816,
+    'clock_2_on': 957,
+    'clock_3_on': 1030,
   };
 
   /// The picture's name without its folder.
@@ -35,10 +39,10 @@ class ClockHands extends CustomPainter {
   static ({double hour, double minute}) turns(int minutes) =>
       (hour: (minutes % 720) / 720, minute: (minutes % 60) / 60);
 
-  /// Draws them with the picture's top left at the origin, [s] pixels per
+  /// Draws those of [picture] with its top left at the origin, [s] pixels per
   /// full-size pixel.
-  static void draw(Canvas canvas, double s, int minutes) {
-    final c = face * s;
+  static void draw(Canvas canvas, String picture, double s, int minutes) {
+    final c = faces[picture]! * s;
     final t = turns(minutes);
     Offset at(double turn, double far) {
       final a = turn * math.pi * 2;
@@ -56,7 +60,7 @@ class ClockHands extends CustomPainter {
 
   @override
   void paint(Canvas canvas, Size size) =>
-      draw(canvas, size.height / heights[picture]!, minutes);
+      draw(canvas, picture, size.height / heights[picture]!, minutes);
 
   @override
   bool shouldRepaint(ClockHands old) =>

@@ -636,7 +636,7 @@ class WorldPainter extends CustomPainter {
         ..translate(at.dx, at.dy)
         ..scale(sx, sy)
         ..translate(-f.anchor.dx * s, -f.anchor.dy * s);
-      ClockHands.draw(canvas, s, ClockHands.now.value);
+      ClockHands.draw(canvas, name, s, ClockHands.now.value);
       canvas.restore();
     }
   }

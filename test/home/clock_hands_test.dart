@@ -40,7 +40,7 @@ void main() {
 
     ClockHands.heights.forEach((name, height) {
       expect(of(name)['h'], height, reason: name);
-      expect((of(name)['anchor'] as List).first, ClockHands.face.dx);
+      expect((of(name)['anchor'] as List).first, ClockHands.faces[name]!.dx);
     });
   });
 

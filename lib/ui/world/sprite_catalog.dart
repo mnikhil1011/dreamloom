@@ -220,7 +220,55 @@ Set<String> get allReferencedSprites => {
   for (final s in storyFrames) s,
   ...islandSprites,
   ...venueSprites,
+  ...lateSprites,
+  ...landmarkSprites,
 };
+
+/// The late town's buildings (1.9), from tool/blender/late.py: every look
+/// lit, and resting too where something has to be taken.
+List<String> get lateSprites => [
+  for (final (id, rests) in const [
+    ('lofts', false),
+    ('couriers', true),
+    ('dairy', true),
+    ('train', true),
+    ('pillows', false),
+    ('apartments', false),
+    ('orchard', true),
+    ('balloons', true),
+    ('studio', true),
+    ('nightstage', true),
+    ('comets', true),
+    ('maze', true),
+    ('moonmill', false),
+    ('towers', false),
+    ('airship', true),
+    ('palace', false),
+    ('aurora', false),
+    ('archive', false),
+    ('forge', true),
+    ('bridge', false),
+  ])
+    for (var t = 1; t <= 3; t++) ...[
+      '${id}_${t}_on',
+      if (rests) '${id}_${t}_idle',
+    ],
+];
+
+/// The landmarks (1.9), from tool/blender/landmarks.py.
+List<String> get landmarkSprites => [
+  for (final id in const [
+    'hall_1',
+    'hall_2',
+    'hall_3',
+    'spring',
+    'tower',
+    'spire',
+    'carnival',
+    'great',
+  ])
+    for (var t = 1; t <= 3; t++) 'landmark_${id}_$t',
+];
 
 /// The places people visit (1.8), and what is on.
 const venueSprites = [
