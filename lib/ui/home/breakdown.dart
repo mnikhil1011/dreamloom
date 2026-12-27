@@ -6,6 +6,7 @@ import '../../app/theme.dart';
 import '../../config/balance.dart';
 import '../../config/moon_tree.dart';
 import '../../config/stations.dart';
+import '../../config/venues.dart';
 import '../../core/number_format.dart';
 import '../../game/engine/economy.dart';
 import '../../game/engine/engine.dart';
@@ -175,7 +176,8 @@ class Breakdown {
           perk(PerkEffect.incomeMult) *
               perk(PerkEffect.townIncomeMult, param: g.town),
         ),
-        Factor('Lullaby Bandstand', VenueRules.music(g)),
+        for (final d in Venues.all)
+          Factor(VenueRules.face(g, d).name, VenueRules.share(g, d)),
         Factor('Keepsake Museum', VenueRules.keepsakes(g)),
         Factor('Dream Diary', DiaryRules.bonus(g)),
         Factor('The Sleepsea', SeaRules.townBonus(g)),

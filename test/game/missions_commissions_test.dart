@@ -415,6 +415,89 @@ void main() {
       expect(late.commissions.single.seq, s.commissions.single.seq);
     });
 
+    group('a request that sat for 20 minutes gets easier', () {
+      GameState waiting(CommissionKind kind, {double dreamlight = 0}) {
+        var seq = 1;
+        while (CommissionRules.generate(base, seq)!.kind != kind) {
+          seq++;
+        }
+        return CommissionRules.tick(
+          base.copyWith(
+            dreamlight: dreamlight,
+            commissions: [CommissionRules.generate(base, seq)!],
+            commissionNextMs: ms(after(999)),
+          ),
+          now,
+        );
+      }
+
+      const stale = Commissions.staleMinutes;
+
+      test('a level too dear turns into a few dreams, same present', () {
+        final s = waiting(CommissionKind.reachLevel);
+        final c = s.commissions.single;
+        final before = CommissionRules.tick(s, after(stale - 0.1));
+        expect(before.commissions.single, c);
+        final t = CommissionRules.tick(s, after(stale));
+        final e = t.commissions.single;
+        expect(e.kind, CommissionKind.produce);
+        expect(e.reward, c.reward);
+        // Nothing knocks and nothing counts as a new request.
+        expect(e.seq, c.seq);
+        expect(t.commissionSeq, s.commissionSeq);
+        expect(t.commissionNextMs, s.commissionNextMs);
+        // The best loom does it in a couple of minutes.
+        final rate = Economy.loomRate(t, e.loom, boosted: false);
+        expect(e.target / rate, closeTo(Commissions.easyMinutes * 60, 1e-6));
+        final made = List<double>.filled(8, 0)..[e.loom] = e.target;
+        expect(
+          CommissionRules.addProduced(t, made).commissions.single.done,
+          isTrue,
+        );
+      });
+
+      test('a level that can be bought now is left alone', () {
+        final s = waiting(CommissionKind.reachLevel, dreamlight: 1e60);
+        final t = CommissionRules.tick(s, after(stale + 60));
+        expect(t.commissions.single, s.commissions.single);
+      });
+
+      test('a finished one still waits for its thanks', () {
+        final s = waiting(CommissionKind.produce);
+        final c = s.commissions.single;
+        final made = List<double>.filled(8, 0)..[c.loom] = c.target;
+        final done = CommissionRules.addProduced(s, made);
+        final t = CommissionRules.tick(done, after(stale * 9));
+        expect(t.commissions.single, done.commissions.single);
+        expect(t.commissions.single.done, isTrue);
+      });
+
+      test('dreams already spun still count', () {
+        final s = waiting(CommissionKind.produce);
+        final best = List.generate(
+          8,
+          (i) => Economy.loomRate(s, i, boosted: false),
+        );
+        final top = best.indexOf(best.reduce((a, b) => a > b ? a : b));
+        final c = Commission(
+          seq: 1,
+          town: 0,
+          loom: top,
+          kind: CommissionKind.produce,
+          target: best[top] * 1e6,
+          durationMs: 1,
+          reward: s.commissions.single.reward,
+          acceptedMs: ms(now),
+          progress: best[top] * 500,
+        );
+        final t = CommissionRules.tick(
+          s.copyWith(commissions: [c]),
+          after(stale),
+        );
+        expect(t.commissions.single.done, isTrue);
+      });
+    });
+
     test('a clock jump back repairs the schedule', () {
       final s = base.copyWith(commissionNextMs: ms(now) + 1000 * 3600 * 1000);
       final t = CommissionRules.tick(s, now);

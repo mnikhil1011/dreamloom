@@ -11,6 +11,9 @@ enum BuildKind {
 
   /// The next look of one that stands: it works on at its old pace.
   look,
+
+  /// Another choice on its plot: it works on until that stands.
+  swap,
 }
 
 class BuildJob {
@@ -20,6 +23,7 @@ class BuildJob {
     required this.startMs,
     required this.endMs,
     this.ads = 0,
+    this.to = '',
   });
 
   /// The building's map id ('loom_3', 'works', 'venue_inn').
@@ -31,12 +35,16 @@ class BuildJob {
   /// Ads that hurried it.
   final int ads;
 
+  /// What a rebuild turns it into (PlotChoice.id).
+  final String to;
+
   BuildJob copyWith({int? startMs, int? endMs, int? ads}) => BuildJob(
     id: id,
     kind: kind,
     startMs: startMs ?? this.startMs,
     endMs: endMs ?? this.endMs,
     ads: ads ?? this.ads,
+    to: to,
   );
 
   Map<String, Object?> toJson() => {
@@ -45,6 +53,7 @@ class BuildJob {
     'startMs': startMs,
     'endMs': endMs,
     'ads': ads,
+    if (to.isNotEmpty) 'to': to,
   };
 
   static BuildJob? fromJson(Object? json) {
@@ -53,12 +62,11 @@ class BuildJob {
     if (id is! String || id.isEmpty) return null;
     return BuildJob(
       id: id,
-      kind: json['kind'] == BuildKind.look.name
-          ? BuildKind.look
-          : BuildKind.build,
+      kind: BuildKind.values.asNameMap()[json['kind']] ?? BuildKind.build,
       startMs: readCount(json['startMs']),
       endMs: readCount(json['endMs']),
       ads: readIntIn(json['ads'], 0, Builders.adsPerBuild),
+      to: json['to'] is String ? json['to']! as String : '',
     );
   }
 
@@ -69,10 +77,11 @@ class BuildJob {
       other.kind == kind &&
       other.startMs == startMs &&
       other.endMs == endMs &&
-      other.ads == ads;
+      other.ads == ads &&
+      other.to == to;
 
   @override
-  int get hashCode => Object.hash(id, kind, startMs, endMs, ads);
+  int get hashCode => Object.hash(id, kind, startMs, endMs, ads, to);
 }
 
 class GrowthState {
@@ -88,6 +97,8 @@ class GrowthState {
     this.warpDay = -1,
     this.fresh = const [],
     this.letter = false,
+    this.picks = const {},
+    this.swapDay = -1,
   });
 
   /// The Town Level, its bar as the fraction: 10.35 is level 10, 35% full.
@@ -117,6 +128,13 @@ class GrowthState {
   /// A town from before 1.9: Luma's letter about what changed waits.
   final bool letter;
 
+  /// What stands on the plots with a choice, by map id; missing = the
+  /// first one.
+  final Map<String, String> picks;
+
+  /// The local day of the last free rebuild.
+  final int swapDay;
+
   int get level => town.floor().clamp(1, TownLevels.max);
 
   GrowthState copyWith({
@@ -131,6 +149,8 @@ class GrowthState {
     int? warpDay,
     List<String>? fresh,
     bool? letter,
+    Map<String, String>? picks,
+    int? swapDay,
   }) => GrowthState(
     town: town ?? this.town,
     jobs: jobs ?? this.jobs,
@@ -143,6 +163,8 @@ class GrowthState {
     warpDay: warpDay ?? this.warpDay,
     fresh: fresh ?? this.fresh,
     letter: letter ?? this.letter,
+    picks: picks ?? this.picks,
+    swapDay: swapDay ?? this.swapDay,
   );
 
   Map<String, Object?> toJson() => {
@@ -157,6 +179,8 @@ class GrowthState {
     'warpDay': warpDay,
     'fresh': fresh,
     'letter': letter,
+    'picks': picks,
+    'swapDay': swapDay,
   };
 
   factory GrowthState.fromJson(Object? raw) {
@@ -164,6 +188,7 @@ class GrowthState {
     final json = raw.cast<String, Object?>();
     final day = json['adDay'];
     final warp = json['warpDay'];
+    final swap = json['swapDay'];
     return GrowthState(
       town: readAmount(json['town']).clamp(1.0, TownLevels.max.toDouble()),
       jobs: List.unmodifiable([
@@ -183,6 +208,13 @@ class GrowthState {
             if (id is String) id,
       ]),
       letter: json['letter'] == true,
+      picks: Map.unmodifiable({
+        if (json['picks'] case final Map<Object?, Object?> m)
+          for (final e in m.entries.take(40))
+            if ((e.key, e.value) case (final String id, final String pick))
+              id: pick,
+      }),
+      swapDay: swap is num && swap.isFinite ? swap.toInt() : -1,
     );
   }
 }

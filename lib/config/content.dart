@@ -147,6 +147,11 @@ abstract final class Commissions {
   static const double reachIncomeSeconds = 240;
   static const int reachMinLevels = 3;
 
+  /// A request unfinished for this long turns into an easier one, quietly:
+  /// the same person and present, a small batch of dreams.
+  static const double staleMinutes = 20;
+  static const double easyMinutes = 2;
+
   /// Rewards: shards = base + Town Level / step (capped), stars on every
   /// [starsEvery]-th commission, one card with these rarity odds.
   static const int shardsBase = 2;
@@ -292,7 +297,7 @@ abstract final class MissionPool {
       MissionMetric.commissionsDone,
       1,
       _d,
-      text: 'Finish a dream commission',
+      text: 'Finish a dream request',
     ),
     MissionTemplate(
       'd_chest',
@@ -461,7 +466,7 @@ abstract final class MissionPool {
       MissionMetric.commissionsDone,
       8,
       _wc,
-      text: 'Finish {n} dream commissions',
+      text: 'Finish {n} dream requests',
     ),
     MissionTemplate(
       'w_lucid',

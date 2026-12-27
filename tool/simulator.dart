@@ -76,6 +76,10 @@ class Simulator {
         Pipeline.valueFactor(s, 0);
   }
 
+  /// Builds [b]; on a plot with a choice, the one marked "Suits you".
+  static GameState _build(GameState g, BuildingDef b, DateTime now) =>
+      GrowthRules.build(g, b, now, pick: GrowthRules.suits(g, b.id)?.id);
+
   /// Everything that can be bought now or saved for.
   List<SimOption> options(GameState s, DateTime now) {
     final base = effectiveIncome(s);
@@ -106,7 +110,7 @@ class Simulator {
           'build ${b.id}',
           GrowthRules.buildCost(s, b),
           (g) => GrowthRules.raise(g, b.id),
-          (g, n) => GrowthRules.build(g, b, n),
+          (g, n) => _build(g, b, n),
           // Something new to see is worth more than its light.
           bonus: 0.25,
         );
@@ -381,7 +385,7 @@ class Simulator {
       return s;
     }
     if (GoalRules.building(s, d) case final b?) {
-      return GrowthRules.build(s, b, now);
+      return _build(s, b, now);
     }
     return switch (d.kind) {
       GoalKind.loom => Engine.buyLevels(s, d.index, BuyMode.x1, now),
@@ -421,8 +425,9 @@ class Simulator {
       if (identical(next, g)) break;
       g = next;
     }
-    for (final d in Venues.all) {
-      if (g.venues.venue(d.id).level <= 0) continue;
+    for (final plot in Venues.all) {
+      if (g.venues.venue(plot.id).level <= 0) continue;
+      final d = VenueRules.face(g, plot);
       g = VenueRules.collect(g, d, now);
       final level = g.venues.venue(d.id).level;
       g = VenueRules.start(

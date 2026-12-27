@@ -24,7 +24,8 @@ void main() {
       for (var i = 1; i < log.goals; i++) {
         expect(
           log.goalTimes[i] - log.goalTimes[i - 1],
-          lessThanOrEqualTo(150),
+          // A builder at work is half a minute of it (1.9).
+          lessThanOrEqualTo(180),
           reason: 'mission $i (${log.goalNames[i]}) at ${log.goalTimes}',
         );
       }

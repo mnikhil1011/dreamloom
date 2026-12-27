@@ -13,6 +13,7 @@ class MinigameState {
     this.best = 0,
     this.startedMs = 0,
     this.runScore = 0,
+    this.held = true,
   });
 
   /// Building level; 0 = not built.
@@ -35,6 +36,11 @@ class MinigameState {
   /// replayed.
   final double runScore;
 
+  /// False in a save from before 1.9 for a game that had no limit then:
+  /// [plays] and [rechargeMs] mean nothing yet, it starts with a full
+  /// stash (MinigameRules.refresh).
+  final bool held;
+
   bool get built => level > 0;
   bool get playing => startedMs > 0;
 
@@ -45,6 +51,7 @@ class MinigameState {
     double? best,
     int? startedMs,
     double? runScore,
+    bool? held,
   }) => MinigameState(
     level: level ?? this.level,
     plays: plays ?? this.plays,
@@ -52,6 +59,7 @@ class MinigameState {
     best: best ?? this.best,
     startedMs: startedMs ?? this.startedMs,
     runScore: runScore ?? this.runScore,
+    held: held ?? this.held,
   );
 
   Map<String, Object?> toJson() => {
@@ -61,15 +69,20 @@ class MinigameState {
     'best': best,
     'startedMs': startedMs,
     'runScore': runScore,
+    'held': held,
   };
 
-  factory MinigameState.fromJson(Map<String, Object?> json) => MinigameState(
+  factory MinigameState.fromJson(
+    Map<String, Object?> json, {
+    bool held = true,
+  }) => MinigameState(
     level: readIntIn(json['level'], 0, Minigames.maxLevel),
     plays: readIntIn(json['plays'], 0, 99),
     rechargeMs: readInt(json['rechargeMs']),
     best: readAmount(json['best']),
     startedMs: readInt(json['startedMs']),
     runScore: readAmount(json['runScore']),
+    held: json['held'] is bool ? json['held']! as bool : held,
   );
 
   @override
@@ -80,12 +93,16 @@ class MinigameState {
       other.rechargeMs == rechargeMs &&
       other.best == best &&
       other.startedMs == startedMs &&
-      other.runScore == runScore;
+      other.runScore == runScore &&
+      other.held == held;
 
   @override
   int get hashCode =>
-      Object.hash(level, plays, rechargeMs, best, startedMs, runScore);
+      Object.hash(level, plays, rechargeMs, best, startedMs, runScore, held);
 }
+
+/// Games without a limit before 1.9.
+const _onceUnlimited = {'bottle', 'conveyor_sort'};
 
 /// Reads the minigame map: unknown ids are dropped.
 Map<String, MinigameState> readMinigames(Object? v) {
@@ -93,7 +110,10 @@ Map<String, MinigameState> readMinigames(Object? v) {
   return Map.unmodifiable({
     for (final e in raw.entries)
       if (Minigames.byId.containsKey(e.key) && e.value is Map)
-        e.key: MinigameState.fromJson((e.value as Map).cast<String, Object?>()),
+        e.key: MinigameState.fromJson(
+          (e.value as Map).cast<String, Object?>(),
+          held: !_onceUnlimited.contains(e.key),
+        ),
   });
 }
 

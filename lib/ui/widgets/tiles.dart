@@ -430,7 +430,15 @@ class TileHeading extends StatelessWidget {
             ],
           ),
         ),
-        ?trailing,
+        if (trailing != null)
+          Flexible(
+            child: Align(
+              alignment: Alignment.centerRight,
+              widthFactor: 1,
+              heightFactor: 1,
+              child: FittedBox(fit: BoxFit.scaleDown, child: trailing),
+            ),
+          ),
       ],
     ),
   );

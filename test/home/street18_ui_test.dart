@@ -1,5 +1,6 @@
 // Dream Street, second half (1.8): seen on the map, and one tap does it.
 import 'package:dreamloom/config/venues.dart';
+import 'package:dreamloom/game/engine/engine.dart';
 import 'package:dreamloom/game/model/game_state.dart';
 import 'package:dreamloom/game/model/venues_state.dart';
 import 'package:dreamloom/ui/home/town_map.dart';
@@ -79,7 +80,7 @@ void main() {
       h.world.tapVenue(d, sheet: true);
       await h.settle(tester);
       expect(find.byKey(const Key('venue-sheet')), findsOneWidget);
-      expect(find.text(d.name), findsOneWidget);
+      expect(find.text(VenueRules.face(h.game, d).name), findsOneWidget);
       expect(find.byKey(const Key('venue-buy')), findsOneWidget);
       await capture(tester, const Key('screen'), 'place_${d.id}');
       expect(tester.takeException(), isNull);

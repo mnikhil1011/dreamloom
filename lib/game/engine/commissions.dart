@@ -107,8 +107,46 @@ abstract final class CommissionRules {
   static GameState _replace(GameState s, List<Commission> list) =>
       s.copyWith(commissions: List.unmodifiable(list));
 
-  /// Arrivals and reach-level progress. A request never runs out. Same
-  /// state when nothing changes.
+  /// [c] has waited too long and its new level can't be bought now, or its
+  /// dreams hardly come: an easier one with the same present. Null while
+  /// [c] is fine. A new one keeps nothing back: what was spun counts.
+  static Commission? _easier(GameState s, Commission c, DateTime now) {
+    final ms = now.millisecondsSinceEpoch;
+    if (ms - c.acceptedMs < _minutesMs(Commissions.staleMinutes)) return null;
+    if (c.kind == CommissionKind.reachLevel) {
+      final level = s.looms[c.loom].level;
+      final cost = Economy.bulkCost(
+        Economy.loomDef(s, c.loom),
+        level,
+        math.max(0, c.target.toInt() - level),
+      );
+      if (cost <= s.dreamlight) return null;
+    }
+    // The loom that spins the most.
+    var best = c.loom;
+    var most = 0.0;
+    for (var i = 0; i < s.looms.length; i++) {
+      if (!s.looms[i].owned) continue;
+      final rate = Economy.loomRate(s, i, boosted: false);
+      if (rate > most) (best, most) = (i, rate);
+    }
+    return Commission(
+      seq: c.seq,
+      town: s.town,
+      loom: best,
+      kind: CommissionKind.produce,
+      target: math.max(1, most * Commissions.easyMinutes * 60),
+      durationMs: _minutesMs(Commissions.produceMinutes),
+      reward: c.reward,
+      acceptedMs: ms,
+      progress: c.kind == CommissionKind.produce && best == c.loom
+          ? c.progress
+          : 0,
+    );
+  }
+
+  /// Arrivals and reach-level progress. A request never runs out; one that
+  /// waits too long gets easier. Same state when nothing changes.
   static GameState tick(GameState s, DateTime now) {
     final ms = now.millisecondsSinceEpoch;
     var next = s;
@@ -136,8 +174,13 @@ abstract final class CommissionRules {
       if (c.kind == CommissionKind.reachLevel) {
         final level = next.looms[c.loom].level.toDouble();
         if (level > c.progress) {
-          (list ??= List.of(next.commissions))[i] = c.copyWith(progress: level);
+          c = c.copyWith(progress: level);
+          (list ??= List.of(next.commissions))[i] = c;
         }
+      }
+      if (!c.done) {
+        final easier = _easier(next, c, now);
+        if (easier != null) (list ??= List.of(next.commissions))[i] = easier;
       }
     }
     if (list != null) next = _replace(next, list);

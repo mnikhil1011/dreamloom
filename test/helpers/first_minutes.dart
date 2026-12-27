@@ -259,6 +259,10 @@ Future<FirstMinutesLog> playFirstMinutes(
         }
         if (h.game.dreamlight - cost < saveFor) break;
         await upgradesTab();
+        // Each kind of building has its tab.
+        await tapIfShown(
+          'group-${Upgrades.tabOf(key.substring('station-up-'.length)).name}',
+        );
         final was = spentMarker();
         if (!await tapIfShown(key) || spentMarker() == was) break;
       }

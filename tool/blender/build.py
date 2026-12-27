@@ -1,6 +1,6 @@
 """The first island's buildings as paper lanterns.
 
-  bl/bin/python tool/blender/town.py REGEX [draft | FOLDER]
+  bl/bin/python tool/blender/build.py REGEX [draft | FOLDER]
 
 draft renders quickly into the game; a folder gets quick pictures only.
 

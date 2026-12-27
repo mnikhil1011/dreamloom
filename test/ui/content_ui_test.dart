@@ -159,7 +159,7 @@ void main() {
     testWidgets('opens from the Dawn tab and shows the shards', (tester) async {
       final h = AppHarness(save: afterDawn(shards: 42));
       await h.pump(tester);
-      await h.openTab(tester, 'Build');
+      await h.openTab(tester, 'Upgrades');
       await h.tap(tester, 'open-tree');
       expect(key('moon-tree'), findsOneWidget);
       expect(tester.widget<Text>(key('tree-shards')).data, '42');

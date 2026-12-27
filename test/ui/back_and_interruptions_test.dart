@@ -60,7 +60,7 @@ void main() {
     testWidgets('closes the skill sheet, then the Moon Tree', (tester) async {
       final h = AppHarness(save: veteran());
       await h.pump(tester);
-      await h.openTab(tester, 'Build');
+      await h.openTab(tester, 'Upgrades');
       await h.tap(tester, 'open-tree');
       await h.tap(tester, 'node-inc_warm');
       expect(find.byKey(const Key('skill-detail')), findsOneWidget);
@@ -218,7 +218,7 @@ void main() {
     testWidgets('the Moon Tree and its nodes', (tester) async {
       final h = AppHarness(save: veteran());
       await h.pump(tester);
-      await h.openTab(tester, 'Build');
+      await h.openTab(tester, 'Upgrades');
       await h.scrollTo(tester, find.byKey(const Key('open-tree')));
       await doubleTap(tester, find.byKey(const Key('open-tree')));
       expect(find.byKey(const Key('moon-tree')), findsOneWidget);

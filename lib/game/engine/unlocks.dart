@@ -1,5 +1,6 @@
 import 'dart:math' as math;
 
+import '../../config/goals.dart';
 import '../../config/stations.dart';
 import '../../core/number_format.dart';
 import '../model/game_state.dart';
@@ -55,10 +56,25 @@ abstract final class UnlockRules {
     UnlockNeed.built => (s.growth.level.toDouble(), u.level.toDouble()),
   };
 
+  /// Whether the mission of the moment asks to hire [id]: then it can be
+  /// hired. Its amount is only for who comes there without the missions.
+  static bool _asked(GameState s, String id) {
+    final n = s.venues.goal;
+    if (n < 0 || n >= Goals.chain.length) return false;
+    final d = Goals.chain[n];
+    if (d.kind != GoalKind.keeper) return false;
+    return switch (d.station) {
+      StationId.well => id == 'well_keeper',
+      StationId.post => id == 'postmaster',
+      _ => false,
+    };
+  }
+
   /// Whether [u] opens by itself now. A building never does: it is bought
   /// and built (GrowthRules).
   static bool met(GameState s, UnlockDef u) {
     if (u.need == UnlockNeed.built) return false;
+    if (_asked(s, u.id)) return true;
     final (have, need) = measure(s, u);
     return have >= need;
   }

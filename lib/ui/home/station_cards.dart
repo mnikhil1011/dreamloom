@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import '../../game/engine/offers.dart';
+import '../build/choices_ui.dart';
 import '../islands/island_art.dart';
 import 'station_pictures.dart';
 
@@ -11,6 +12,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../app/game_controller.dart';
 import '../../app/theme.dart';
+import '../../config/choices.dart';
 import '../../config/stations.dart';
 import '../../core/number_format.dart';
 import '../../game/engine/economy.dart';
@@ -34,17 +36,28 @@ import '../../ui/widgets/txt.dart';
 /// Board.
 @immutable
 class StationRef {
-  const StationRef(this.station, {this.loom = 0, this.board = false});
+  const StationRef(
+    this.station, {
+    this.loom = 0,
+    this.board = false,
+    this.venue = '',
+  });
   const StationRef.loom(int i) : this(StationId.looms, loom: i);
   const StationRef.board() : this(StationId.market, board: true);
+
+  /// A place people visit (Venues), by id.
+  const StationRef.venue(String id) : this(StationId.boulevard, venue: id);
 
   final StationId station;
   final int loom;
   final bool board;
+  final String venue;
 
   /// The map sprite this card belongs to.
   String get spriteId => board
       ? 'board'
+      : venue.isNotEmpty
+      ? 'venue_$venue'
       : switch (station) {
           StationId.looms => 'loom_$loom',
           StationId.works => 'works',
@@ -78,10 +91,11 @@ class StationRef {
       other is StationRef &&
       other.station == station &&
       other.loom == loom &&
-      other.board == board;
+      other.board == board &&
+      other.venue == venue;
 
   @override
-  int get hashCode => Object.hash(station, loom, board);
+  int get hashCode => Object.hash(station, loom, board, venue);
 }
 
 /// Human names.
@@ -620,6 +634,7 @@ class StationCard extends ConsumerWidget {
             : 'The line is idle: run it!',
         'Dreams ride the belt through every machine',
       ),
+      const ChangeButton(id: Choices.works),
       if (!w.keeper)
         _ActButton(
           label: running ? 'Running…' : 'Run the line',
@@ -628,7 +643,7 @@ class StationCard extends ConsumerWidget {
         ),
       for (final m in Machine.values)
         _Row(
-          title: tr('{0} · Lv {1}', [name(m), w.track(m)]),
+          title: tr('{0} · Lv {1}', [name(m), Pipeline.machineLevel(g, m)]),
           subtitle: what(m),
           trailing: () {
             final cost = StationRules.machineCost(g, m);

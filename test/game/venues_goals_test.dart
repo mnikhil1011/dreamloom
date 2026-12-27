@@ -199,7 +199,10 @@ void main() {
     test('the bandstand helps for ever, and needs no tap', () {
       const d = Venues.bandstand;
       final g = street(d, level: 4);
-      expect(VenueRules.music(g), closeTo(1 + 4 * Venues.musicBonus, 1e-9));
+      expect(
+        VenueRules.music(g),
+        closeTo(1 + 4 * Venues.bandstand.perLevel, 1e-9),
+      );
       expect(
         Economy.globalMultiplier(g, boosted: false),
         closeTo(

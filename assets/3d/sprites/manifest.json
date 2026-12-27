@@ -507,43 +507,43 @@
   "group": "district"
  },
  "machine_polisher": {
-  "file": "loomworks/machine_polisher.png",
-  "w": 502,
-  "h": 474,
+  "file": "props/machine_polisher.png",
+  "w": 244,
+  "h": 259,
   "anchor": [
-   168,
-   387
+   141,
+   176
   ],
-  "ppu": 240,
+  "ppu": 160,
   "glow": true,
   "roof": false,
-  "group": "machine"
+  "group": "menu"
  },
  "machine_bottler": {
-  "file": "loomworks/machine_bottler.png",
-  "w": 558,
-  "h": 475,
+  "file": "props/machine_bottler.png",
+  "w": 244,
+  "h": 247,
   "anchor": [
-   168,
-   388
+   104,
+   213
   ],
-  "ppu": 240,
+  "ppu": 160,
   "glow": true,
   "roof": false,
-  "group": "machine"
+  "group": "menu"
  },
  "machine_ribboner": {
-  "file": "loomworks/machine_ribboner.png",
-  "w": 492,
-  "h": 474,
+  "file": "props/machine_ribboner.png",
+  "w": 207,
+  "h": 205,
   "anchor": [
-   168,
-   387
+   104,
+   171
   ],
-  "ppu": 240,
+  "ppu": 160,
   "glow": true,
   "roof": false,
-  "group": "machine"
+  "group": "menu"
  },
  "conveyor_x": {
   "file": "loomworks/conveyor_x.png",
@@ -9822,42 +9822,42 @@
  },
  "show_puppet": {
   "file": "props/show_puppet.png",
-  "w": 178,
-  "h": 169,
+  "w": 282,
+  "h": 272,
   "anchor": [
-   89,
-   146
+   138,
+   212
   ],
   "ppu": 160,
   "glow": true,
   "roof": false,
-  "group": "prop"
+  "group": "menu"
  },
  "show_nightmare": {
   "file": "props/show_nightmare.png",
-  "w": 189,
-  "h": 141,
+  "w": 282,
+  "h": 272,
   "anchor": [
-   111,
-   116
+   138,
+   212
   ],
   "ppu": 160,
   "glow": true,
   "roof": false,
-  "group": "prop"
+  "group": "menu"
  },
  "show_opera": {
   "file": "props/show_opera.png",
-  "w": 189,
-  "h": 200,
+  "w": 343,
+  "h": 272,
   "anchor": [
-   94,
-   166
+   199,
+   212
   ],
   "ppu": 160,
   "glow": true,
   "roof": false,
-  "group": "prop"
+  "group": "menu"
  },
  "fountain_1_idle": {
   "file": "venues/fountain_1_idle.png",
@@ -10963,5 +10963,1136 @@
   "glow": true,
   "roof": false,
   "group": "islands"
+ },
+ "hammocks_3_on": {
+  "file": "venues/hammocks_3_on.png",
+  "w": 953,
+  "h": 773,
+  "anchor": [
+   374,
+   598
+  ],
+  "ppu": 240,
+  "glow": true,
+  "roof": false,
+  "group": "district"
+ },
+ "mill_2_on": {
+  "file": "venues/mill_2_on.png",
+  "w": 994,
+  "h": 769,
+  "anchor": [
+   454,
+   593
+  ],
+  "ppu": 240,
+  "glow": true,
+  "roof": false,
+  "group": "district"
+ },
+ "well2_sky_1_idle": {
+  "file": "venues/well2_sky_1_idle.png",
+  "w": 750,
+  "h": 665,
+  "anchor": [
+   250,
+   537
+  ],
+  "ppu": 240,
+  "glow": true,
+  "roof": false,
+  "group": "district"
+ },
+ "well2_sky_1_on": {
+  "file": "venues/well2_sky_1_on.png",
+  "w": 749,
+  "h": 665,
+  "anchor": [
+   250,
+   537
+  ],
+  "ppu": 240,
+  "glow": true,
+  "roof": false,
+  "group": "district"
+ },
+ "well2_sky_2_idle": {
+  "file": "venues/well2_sky_2_idle.png",
+  "w": 898,
+  "h": 702,
+  "anchor": [
+   370,
+   563
+  ],
+  "ppu": 240,
+  "glow": true,
+  "roof": false,
+  "group": "district"
+ },
+ "well2_sky_2_on": {
+  "file": "venues/well2_sky_2_on.png",
+  "w": 896,
+  "h": 702,
+  "anchor": [
+   368,
+   563
+  ],
+  "ppu": 240,
+  "glow": true,
+  "roof": false,
+  "group": "district"
+ },
+ "well2_sky_3_idle": {
+  "file": "venues/well2_sky_3_idle.png",
+  "w": 946,
+  "h": 747,
+  "anchor": [
+   387,
+   590
+  ],
+  "ppu": 240,
+  "glow": true,
+  "roof": false,
+  "group": "district"
+ },
+ "well2_sky_3_on": {
+  "file": "venues/well2_sky_3_on.png",
+  "w": 945,
+  "h": 747,
+  "anchor": [
+   387,
+   590
+  ],
+  "ppu": 240,
+  "glow": true,
+  "roof": false,
+  "group": "district"
+ },
+ "well2_water_1_on": {
+  "file": "venues/well2_water_1_on.png",
+  "w": 769,
+  "h": 709,
+  "anchor": [
+   251,
+   580
+  ],
+  "ppu": 240,
+  "glow": true,
+  "roof": false,
+  "group": "district"
+ },
+ "well2_water_2_on": {
+  "file": "venues/well2_water_2_on.png",
+  "w": 906,
+  "h": 781,
+  "anchor": [
+   370,
+   642
+  ],
+  "ppu": 240,
+  "glow": true,
+  "roof": false,
+  "group": "district"
+ },
+ "well2_water_3_on": {
+  "file": "venues/well2_water_3_on.png",
+  "w": 943,
+  "h": 882,
+  "anchor": [
+   387,
+   726
+  ],
+  "ppu": 240,
+  "glow": true,
+  "roof": false,
+  "group": "district"
+ },
+ "well2_mist_1_idle": {
+  "file": "venues/well2_mist_1_idle.png",
+  "w": 744,
+  "h": 606,
+  "anchor": [
+   251,
+   477
+  ],
+  "ppu": 240,
+  "glow": true,
+  "roof": false,
+  "group": "district"
+ },
+ "well2_mist_1_on": {
+  "file": "venues/well2_mist_1_on.png",
+  "w": 744,
+  "h": 606,
+  "anchor": [
+   251,
+   477
+  ],
+  "ppu": 240,
+  "glow": true,
+  "roof": false,
+  "group": "district"
+ },
+ "well2_mist_2_idle": {
+  "file": "venues/well2_mist_2_idle.png",
+  "w": 879,
+  "h": 614,
+  "anchor": [
+   370,
+   474
+  ],
+  "ppu": 240,
+  "glow": true,
+  "roof": false,
+  "group": "district"
+ },
+ "well2_mist_2_on": {
+  "file": "venues/well2_mist_2_on.png",
+  "w": 879,
+  "h": 614,
+  "anchor": [
+   370,
+   474
+  ],
+  "ppu": 240,
+  "glow": true,
+  "roof": false,
+  "group": "district"
+ },
+ "well2_mist_3_idle": {
+  "file": "venues/well2_mist_3_idle.png",
+  "w": 914,
+  "h": 630,
+  "anchor": [
+   387,
+   473
+  ],
+  "ppu": 240,
+  "glow": true,
+  "roof": false,
+  "group": "district"
+ },
+ "well2_mist_3_on": {
+  "file": "venues/well2_mist_3_on.png",
+  "w": 914,
+  "h": 630,
+  "anchor": [
+   387,
+   473
+  ],
+  "ppu": 240,
+  "glow": true,
+  "roof": false,
+  "group": "district"
+ },
+ "post2_cards_1_idle": {
+  "file": "venues/post2_cards_1_idle.png",
+  "w": 803,
+  "h": 605,
+  "anchor": [
+   325,
+   462
+  ],
+  "ppu": 240,
+  "glow": true,
+  "roof": false,
+  "group": "district"
+ },
+ "post2_cards_1_on": {
+  "file": "venues/post2_cards_1_on.png",
+  "w": 803,
+  "h": 605,
+  "anchor": [
+   325,
+   462
+  ],
+  "ppu": 240,
+  "glow": true,
+  "roof": false,
+  "group": "district"
+ },
+ "post2_cards_2_idle": {
+  "file": "venues/post2_cards_2_idle.png",
+  "w": 843,
+  "h": 674,
+  "anchor": [
+   338,
+   529
+  ],
+  "ppu": 240,
+  "glow": true,
+  "roof": false,
+  "group": "district"
+ },
+ "post2_cards_2_on": {
+  "file": "venues/post2_cards_2_on.png",
+  "w": 844,
+  "h": 673,
+  "anchor": [
+   338,
+   529
+  ],
+  "ppu": 240,
+  "glow": true,
+  "roof": false,
+  "group": "district"
+ },
+ "post2_cards_3_idle": {
+  "file": "venues/post2_cards_3_idle.png",
+  "w": 883,
+  "h": 757,
+  "anchor": [
+   350,
+   605
+  ],
+  "ppu": 240,
+  "glow": true,
+  "roof": false,
+  "group": "district"
+ },
+ "post2_cards_3_on": {
+  "file": "venues/post2_cards_3_on.png",
+  "w": 883,
+  "h": 755,
+  "anchor": [
+   350,
+   605
+  ],
+  "ppu": 240,
+  "glow": true,
+  "roof": false,
+  "group": "district"
+ },
+ "post2_letters_1_idle": {
+  "file": "venues/post2_letters_1_idle.png",
+  "w": 806,
+  "h": 646,
+  "anchor": [
+   328,
+   511
+  ],
+  "ppu": 240,
+  "glow": true,
+  "roof": false,
+  "group": "district"
+ },
+ "post2_letters_1_on": {
+  "file": "venues/post2_letters_1_on.png",
+  "w": 806,
+  "h": 646,
+  "anchor": [
+   328,
+   511
+  ],
+  "ppu": 240,
+  "glow": true,
+  "roof": false,
+  "group": "district"
+ },
+ "post2_letters_2_idle": {
+  "file": "venues/post2_letters_2_idle.png",
+  "w": 843,
+  "h": 754,
+  "anchor": [
+   338,
+   611
+  ],
+  "ppu": 240,
+  "glow": true,
+  "roof": false,
+  "group": "district"
+ },
+ "post2_letters_2_on": {
+  "file": "venues/post2_letters_2_on.png",
+  "w": 843,
+  "h": 754,
+  "anchor": [
+   338,
+   611
+  ],
+  "ppu": 240,
+  "glow": true,
+  "roof": false,
+  "group": "district"
+ },
+ "post2_letters_3_idle": {
+  "file": "venues/post2_letters_3_idle.png",
+  "w": 883,
+  "h": 778,
+  "anchor": [
+   350,
+   629
+  ],
+  "ppu": 240,
+  "glow": true,
+  "roof": false,
+  "group": "district"
+ },
+ "post2_letters_3_on": {
+  "file": "venues/post2_letters_3_on.png",
+  "w": 883,
+  "h": 778,
+  "anchor": [
+   350,
+   629
+  ],
+  "ppu": 240,
+  "glow": true,
+  "roof": false,
+  "group": "district"
+ },
+ "post2_voice_1_on": {
+  "file": "venues/post2_voice_1_on.png",
+  "w": 849,
+  "h": 770,
+  "anchor": [
+   370,
+   636
+  ],
+  "ppu": 240,
+  "glow": true,
+  "roof": false,
+  "group": "district"
+ },
+ "post2_voice_2_on": {
+  "file": "venues/post2_voice_2_on.png",
+  "w": 877,
+  "h": 875,
+  "anchor": [
+   370,
+   733
+  ],
+  "ppu": 240,
+  "glow": true,
+  "roof": false,
+  "group": "district"
+ },
+ "post2_voice_3_on": {
+  "file": "venues/post2_voice_3_on.png",
+  "w": 903,
+  "h": 897,
+  "anchor": [
+   370,
+   747
+  ],
+  "ppu": 240,
+  "glow": true,
+  "roof": false,
+  "group": "district"
+ },
+ "dyes_dusk_1_idle": {
+  "file": "venues/dyes_dusk_1_idle.png",
+  "w": 870,
+  "h": 637,
+  "anchor": [
+   349,
+   466
+  ],
+  "ppu": 240,
+  "glow": true,
+  "roof": false,
+  "group": "district"
+ },
+ "dyes_dusk_1_on": {
+  "file": "venues/dyes_dusk_1_on.png",
+  "w": 870,
+  "h": 637,
+  "anchor": [
+   349,
+   466
+  ],
+  "ppu": 240,
+  "glow": true,
+  "roof": false,
+  "group": "district"
+ },
+ "dyes_dusk_2_idle": {
+  "file": "venues/dyes_dusk_2_idle.png",
+  "w": 870,
+  "h": 682,
+  "anchor": [
+   349,
+   510
+  ],
+  "ppu": 240,
+  "glow": true,
+  "roof": false,
+  "group": "district"
+ },
+ "dyes_dusk_2_on": {
+  "file": "venues/dyes_dusk_2_on.png",
+  "w": 870,
+  "h": 682,
+  "anchor": [
+   349,
+   510
+  ],
+  "ppu": 240,
+  "glow": true,
+  "roof": false,
+  "group": "district"
+ },
+ "dyes_dusk_3_idle": {
+  "file": "venues/dyes_dusk_3_idle.png",
+  "w": 870,
+  "h": 777,
+  "anchor": [
+   349,
+   602
+  ],
+  "ppu": 240,
+  "glow": true,
+  "roof": false,
+  "group": "district"
+ },
+ "dyes_dusk_3_on": {
+  "file": "venues/dyes_dusk_3_on.png",
+  "w": 870,
+  "h": 776,
+  "anchor": [
+   349,
+   602
+  ],
+  "ppu": 240,
+  "glow": true,
+  "roof": false,
+  "group": "district"
+ },
+ "dyes_dawn_1_on": {
+  "file": "venues/dyes_dawn_1_on.png",
+  "w": 870,
+  "h": 637,
+  "anchor": [
+   349,
+   466
+  ],
+  "ppu": 240,
+  "glow": true,
+  "roof": false,
+  "group": "district"
+ },
+ "dyes_dawn_2_on": {
+  "file": "venues/dyes_dawn_2_on.png",
+  "w": 870,
+  "h": 682,
+  "anchor": [
+   349,
+   510
+  ],
+  "ppu": 240,
+  "glow": true,
+  "roof": false,
+  "group": "district"
+ },
+ "dyes_dawn_3_on": {
+  "file": "venues/dyes_dawn_3_on.png",
+  "w": 869,
+  "h": 776,
+  "anchor": [
+   349,
+   602
+  ],
+  "ppu": 240,
+  "glow": true,
+  "roof": false,
+  "group": "district"
+ },
+ "hammocks_1_on": {
+  "file": "venues/hammocks_1_on.png",
+  "w": 953,
+  "h": 721,
+  "anchor": [
+   374,
+   546
+  ],
+  "ppu": 240,
+  "glow": true,
+  "roof": false,
+  "group": "district"
+ },
+ "hammocks_2_on": {
+  "file": "venues/hammocks_2_on.png",
+  "w": 953,
+  "h": 734,
+  "anchor": [
+   374,
+   560
+  ],
+  "ppu": 240,
+  "glow": true,
+  "roof": false,
+  "group": "district"
+ },
+ "houses_1_on": {
+  "file": "venues/houses_1_on.png",
+  "w": 767,
+  "h": 696,
+  "anchor": [
+   355,
+   514
+  ],
+  "ppu": 240,
+  "glow": true,
+  "roof": false,
+  "group": "district"
+ },
+ "houses_2_on": {
+  "file": "venues/houses_2_on.png",
+  "w": 956,
+  "h": 811,
+  "anchor": [
+   355,
+   630
+  ],
+  "ppu": 240,
+  "glow": true,
+  "roof": false,
+  "group": "district"
+ },
+ "houses_3_on": {
+  "file": "venues/houses_3_on.png",
+  "w": 956,
+  "h": 977,
+  "anchor": [
+   355,
+   796
+  ],
+  "ppu": 240,
+  "glow": true,
+  "roof": false,
+  "group": "district"
+ },
+ "grove_1_idle": {
+  "file": "venues/grove_1_idle.png",
+  "w": 725,
+  "h": 693,
+  "anchor": [
+   330,
+   525
+  ],
+  "ppu": 240,
+  "glow": true,
+  "roof": false,
+  "group": "district"
+ },
+ "grove_1_on": {
+  "file": "venues/grove_1_on.png",
+  "w": 876,
+  "h": 693,
+  "anchor": [
+   378,
+   525
+  ],
+  "ppu": 240,
+  "glow": true,
+  "roof": false,
+  "group": "district"
+ },
+ "grove_2_idle": {
+  "file": "venues/grove_2_idle.png",
+  "w": 877,
+  "h": 790,
+  "anchor": [
+   330,
+   622
+  ],
+  "ppu": 240,
+  "glow": true,
+  "roof": false,
+  "group": "district"
+ },
+ "grove_2_on": {
+  "file": "venues/grove_2_on.png",
+  "w": 925,
+  "h": 790,
+  "anchor": [
+   378,
+   622
+  ],
+  "ppu": 240,
+  "glow": true,
+  "roof": false,
+  "group": "district"
+ },
+ "grove_3_idle": {
+  "file": "venues/grove_3_idle.png",
+  "w": 877,
+  "h": 790,
+  "anchor": [
+   330,
+   622
+  ],
+  "ppu": 240,
+  "glow": true,
+  "roof": false,
+  "group": "district"
+ },
+ "grove_3_on": {
+  "file": "venues/grove_3_on.png",
+  "w": 925,
+  "h": 790,
+  "anchor": [
+   378,
+   622
+  ],
+  "ppu": 240,
+  "glow": true,
+  "roof": false,
+  "group": "district"
+ },
+ "net_1_idle": {
+  "file": "venues/net_1_idle.png",
+  "w": 869,
+  "h": 785,
+  "anchor": [
+   330,
+   619
+  ],
+  "ppu": 240,
+  "glow": true,
+  "roof": false,
+  "group": "district"
+ },
+ "net_1_on": {
+  "file": "venues/net_1_on.png",
+  "w": 867,
+  "h": 787,
+  "anchor": [
+   330,
+   622
+  ],
+  "ppu": 240,
+  "glow": true,
+  "roof": false,
+  "group": "district"
+ },
+ "net_2_idle": {
+  "file": "venues/net_2_idle.png",
+  "w": 898,
+  "h": 818,
+  "anchor": [
+   330,
+   652
+  ],
+  "ppu": 240,
+  "glow": true,
+  "roof": false,
+  "group": "district"
+ },
+ "net_2_on": {
+  "file": "venues/net_2_on.png",
+  "w": 898,
+  "h": 818,
+  "anchor": [
+   330,
+   652
+  ],
+  "ppu": 240,
+  "glow": true,
+  "roof": false,
+  "group": "district"
+ },
+ "net_3_idle": {
+  "file": "venues/net_3_idle.png",
+  "w": 931,
+  "h": 850,
+  "anchor": [
+   330,
+   685
+  ],
+  "ppu": 240,
+  "glow": true,
+  "roof": false,
+  "group": "district"
+ },
+ "net_3_on": {
+  "file": "venues/net_3_on.png",
+  "w": 931,
+  "h": 850,
+  "anchor": [
+   330,
+   685
+  ],
+  "ppu": 240,
+  "glow": true,
+  "roof": false,
+  "group": "district"
+ },
+ "planes_1_idle": {
+  "file": "venues/planes_1_idle.png",
+  "w": 915,
+  "h": 678,
+  "anchor": [
+   373,
+   508
+  ],
+  "ppu": 240,
+  "glow": true,
+  "roof": false,
+  "group": "district"
+ },
+ "planes_1_on": {
+  "file": "venues/planes_1_on.png",
+  "w": 1044,
+  "h": 678,
+  "anchor": [
+   501,
+   508
+  ],
+  "ppu": 240,
+  "glow": true,
+  "roof": false,
+  "group": "district"
+ },
+ "planes_2_idle": {
+  "file": "venues/planes_2_idle.png",
+  "w": 947,
+  "h": 826,
+  "anchor": [
+   373,
+   657
+  ],
+  "ppu": 240,
+  "glow": true,
+  "roof": false,
+  "group": "district"
+ },
+ "planes_2_on": {
+  "file": "venues/planes_2_on.png",
+  "w": 1076,
+  "h": 827,
+  "anchor": [
+   501,
+   657
+  ],
+  "ppu": 240,
+  "glow": true,
+  "roof": false,
+  "group": "district"
+ },
+ "planes_3_idle": {
+  "file": "venues/planes_3_idle.png",
+  "w": 974,
+  "h": 826,
+  "anchor": [
+   373,
+   657
+  ],
+  "ppu": 240,
+  "glow": true,
+  "roof": false,
+  "group": "district"
+ },
+ "planes_3_on": {
+  "file": "venues/planes_3_on.png",
+  "w": 1102,
+  "h": 826,
+  "anchor": [
+   501,
+   657
+  ],
+  "ppu": 240,
+  "glow": true,
+  "roof": false,
+  "group": "district"
+ },
+ "lodge_1_on": {
+  "file": "venues/lodge_1_on.png",
+  "w": 842,
+  "h": 630,
+  "anchor": [
+   354,
+   458
+  ],
+  "ppu": 240,
+  "glow": true,
+  "roof": false,
+  "group": "district"
+ },
+ "lodge_2_on": {
+  "file": "venues/lodge_2_on.png",
+  "w": 870,
+  "h": 684,
+  "anchor": [
+   354,
+   512
+  ],
+  "ppu": 240,
+  "glow": true,
+  "roof": false,
+  "group": "district"
+ },
+ "lodge_3_on": {
+  "file": "venues/lodge_3_on.png",
+  "w": 898,
+  "h": 768,
+  "anchor": [
+   354,
+   594
+  ],
+  "ppu": 240,
+  "glow": true,
+  "roof": false,
+  "group": "district"
+ },
+ "mill_1_on": {
+  "file": "venues/mill_1_on.png",
+  "w": 954,
+  "h": 701,
+  "anchor": [
+   443,
+   525
+  ],
+  "ppu": 240,
+  "glow": true,
+  "roof": false,
+  "group": "district"
+ },
+ "mill_3_on": {
+  "file": "venues/mill_3_on.png",
+  "w": 1037,
+  "h": 867,
+  "anchor": [
+   467,
+   691
+  ],
+  "ppu": 240,
+  "glow": true,
+  "roof": false,
+  "group": "district"
+ },
+ "show_socks": {
+  "file": "props/show_socks.png",
+  "w": 282,
+  "h": 272,
+  "anchor": [
+   138,
+   212
+  ],
+  "ppu": 160,
+  "glow": true,
+  "roof": false,
+  "group": "menu"
+ },
+ "show_parade": {
+  "file": "props/show_parade.png",
+  "w": 306,
+  "h": 228,
+  "anchor": [
+   152,
+   158
+  ],
+  "ppu": 160,
+  "glow": true,
+  "roof": false,
+  "group": "menu"
+ },
+ "show_aria": {
+  "file": "props/show_aria.png",
+  "w": 331,
+  "h": 272,
+  "anchor": [
+   187,
+   212
+  ],
+  "ppu": 160,
+  "glow": true,
+  "roof": false,
+  "group": "menu"
+ },
+ "show_gala": {
+  "file": "props/show_gala.png",
+  "w": 328,
+  "h": 335,
+  "anchor": [
+   184,
+   275
+  ],
+  "ppu": 160,
+  "glow": true,
+  "roof": false,
+  "group": "menu"
+ },
+ "show_cat": {
+  "file": "props/show_cat.png",
+  "w": 282,
+  "h": 272,
+  "anchor": [
+   138,
+   212
+  ],
+  "ppu": 160,
+  "glow": true,
+  "roof": false,
+  "group": "menu"
+ },
+ "show_shadows": {
+  "file": "props/show_shadows.png",
+  "w": 282,
+  "h": 272,
+  "anchor": [
+   138,
+   212
+  ],
+  "ppu": 160,
+  "glow": true,
+  "roof": false,
+  "group": "menu"
+ },
+ "pick_star": {
+  "file": "props/pick_star.png",
+  "w": 267,
+  "h": 228,
+  "anchor": [
+   134,
+   219
+  ],
+  "ppu": 160,
+  "glow": true,
+  "roof": false,
+  "group": "menu"
+ },
+ "pick_drop": {
+  "file": "props/pick_drop.png",
+  "w": 130,
+  "h": 199,
+  "anchor": [
+   68,
+   199
+  ],
+  "ppu": 160,
+  "glow": true,
+  "roof": false,
+  "group": "menu"
+ },
+ "pick_home": {
+  "file": "props/pick_home.png",
+  "w": 219,
+  "h": 271,
+  "anchor": [
+   110,
+   219
+  ],
+  "ppu": 160,
+  "glow": true,
+  "roof": false,
+  "group": "menu"
+ },
+ "pick_card": {
+  "file": "props/pick_card.png",
+  "w": 273,
+  "h": 174,
+  "anchor": [
+   117,
+   187
+  ],
+  "ppu": 160,
+  "glow": true,
+  "roof": false,
+  "group": "menu"
+ },
+ "pick_moth": {
+  "file": "props/pick_moth.png",
+  "w": 267,
+  "h": 142,
+  "anchor": [
+   134,
+   168
+  ],
+  "ppu": 160,
+  "glow": true,
+  "roof": false,
+  "group": "menu"
+ },
+ "pick_hammer": {
+  "file": "props/pick_hammer.png",
+  "w": 176,
+  "h": 201,
+  "anchor": [
+   73,
+   200
+  ],
+  "ppu": 160,
+  "glow": true,
+  "roof": false,
+  "group": "menu"
+ },
+ "pick_spool": {
+  "file": "props/pick_spool.png",
+  "w": 200,
+  "h": 264,
+  "anchor": [
+   91,
+   212
+  ],
+  "ppu": 160,
+  "glow": true,
+  "roof": false,
+  "group": "menu"
+ },
+ "pick_dusk": {
+  "file": "props/pick_dusk.png",
+  "w": 225,
+  "h": 258,
+  "anchor": [
+   113,
+   218
+  ],
+  "ppu": 160,
+  "glow": true,
+  "roof": false,
+  "group": "menu"
+ },
+ "pick_dawn": {
+  "file": "props/pick_dawn.png",
+  "w": 225,
+  "h": 258,
+  "anchor": [
+   113,
+   218
+  ],
+  "ppu": 160,
+  "glow": true,
+  "roof": false,
+  "group": "menu"
+ },
+ "plane_white": {
+  "file": "props/plane_white.png",
+  "w": 246,
+  "h": 118,
+  "anchor": [
+   126,
+   189
+  ],
+  "ppu": 160,
+  "glow": true,
+  "roof": false,
+  "group": "menu"
+ },
+ "plane_pink": {
+  "file": "props/plane_pink.png",
+  "w": 246,
+  "h": 118,
+  "anchor": [
+   126,
+   189
+  ],
+  "ppu": 160,
+  "glow": true,
+  "roof": false,
+  "group": "menu"
+ },
+ "plane_gold": {
+  "file": "props/plane_gold.png",
+  "w": 246,
+  "h": 118,
+  "anchor": [
+   126,
+   189
+  ],
+  "ppu": 160,
+  "glow": true,
+  "roof": false,
+  "group": "menu"
  }
 }

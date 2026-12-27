@@ -1064,9 +1064,17 @@ class GameController extends Notifier<AppModel> {
   // ------------------------------------------------------------- building
 
   /// Sends a builder to building [b].
-  bool buildPlot(BuildingDef b) {
-    if (!_apply((g) => GrowthRules.build(g, b, _now))) return false;
+  /// [pick] is what to put on a plot with a choice (1.9).
+  bool buildPlot(BuildingDef b, {String? pick}) {
+    if (!_apply((g) => GrowthRules.build(g, b, _now, pick: pick))) return false;
     _workBegan(b.id);
+    return true;
+  }
+
+  /// Turns the building on plot [id] into another choice.
+  bool swapPlot(String id, String pick) {
+    if (!_apply((g) => GrowthRules.swap(g, id, pick, _now))) return false;
+    _workBegan(id);
     return true;
   }
 

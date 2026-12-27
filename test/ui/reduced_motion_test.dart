@@ -108,7 +108,7 @@ void main() {
     await h.tap(tester, 'card-up-x1');
     expect(h.game.looms[0].level, 31);
     await expectStill(tester, 'after a purchase');
-    await h.openTab(tester, 'Build');
+    await h.openTab(tester, 'Upgrades');
     await h.tap(tester, 'open-tree');
     await h.tap(tester, 'node-inc_warm');
     await h.tap(tester, 'skill-buy');

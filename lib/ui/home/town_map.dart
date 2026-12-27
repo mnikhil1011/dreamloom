@@ -108,13 +108,13 @@ abstract final class TownMap {
   static const WorldPoint bench = WorldPoint(0.9, 1.7);
 
   /// Where dream drops float: open ground between the buildings, all in
-  /// the opening view.
+  /// the opening view and in sight of the biggest town too.
   static final drops = [
     uv(-1.6, 3.2, 0.7),
     uv(2.1, 3.4, 0.8),
     uv(-4.1, -5.6, 0.8),
-    uv(-1.3, 6.6, 0.7),
-    uv(4.3, -5.6, 0.8),
+    uv(-3.4, 5.0, 0.7),
+    uv(4.2, -7.0, 0.8),
   ];
 
   /// Where a worker stands at the building on [p]: just in front.
@@ -148,6 +148,17 @@ abstract final class TownMap {
     'mender': uv(2.0, 20.8),
     'museum': uv(-7.6, 19.4),
     'fairground': uv(11.2, 18.6),
+    // 1.9: behind the square, and on either side of the street.
+    'well2': uv(-7.2, -12.5),
+    'post2': uv(7.4, -12.8),
+    'hammocks': uv(-13.2, 11),
+    'grove': uv(-12.8, -9.6),
+    'lodge': uv(12.8, -9.6),
+    'dyes': uv(14.4, 11.2),
+    'planes': uv(13.6, -18.8),
+    'houses': uv(-14, 19.4),
+    'net': uv(-13.6, -18.8),
+    'mill': uv(17.4, 19.2),
   };
 
   /// The Request Board, on the square beside the well.
@@ -197,7 +208,7 @@ abstract final class TownMap {
       return (look.sprite, look.scale);
     }
     if (Roster.venueOf(id) case final v?) {
-      return (venueSprite(v, 1, null, on: true), 1.05);
+      return (venueSprite(VenueRules.face(g, v), 1, null, on: true), 1.05);
     }
     if (id == Unlocks.boardId) return ('request_board', 1);
     if (Roster.gameOf(id) case final m?) {
@@ -220,22 +231,31 @@ abstract final class TownMap {
     int level,
     int? show, {
     bool on = false,
-  }) => level <= 0
-      ? d.kind == VenueKind.show
-            ? 'venue_plot'
-            : 'street_plot'
-      : '${d.id}_${level >= 6
-                ? 3
-                : level >= 3
-                ? 2
-                : 1}_'
-            '${d.kind != VenueKind.show
-                ? on || d.kind.steady
-                      ? 'on'
-                      : 'idle'
-                : show == null
-                ? 'closed'
-                : 'show$show'}';
+  }) {
+    if (level <= 0) return 'street_plot';
+    final tier = level >= 6
+        ? 3
+        : level >= 3
+        ? 2
+        : 1;
+    // What a plot with a choice shows before anything was picked.
+    final pick = d.pick.isEmpty ? d.choices.firstOrNull?.pick ?? '' : d.pick;
+    if (d.id == Venues.theater.id) {
+      // Each troupe has its own play on the stage.
+      final act = switch (pick) {
+        'shadow' => 1,
+        'opera' => 2,
+        _ => 0,
+      };
+      return '${d.id}_${tier}_${show == null ? 'closed' : 'show$act'}';
+    }
+    if (d.id == Venues.fairground.id) {
+      return '${d.id}_${tier}_${show == null ? 'closed' : 'show$show'}';
+    }
+    final lit = on || show != null || d.kind.steady;
+    return '${d.id}_${pick.isEmpty ? '' : '${pick}_'}${tier}_'
+        '${lit ? 'on' : 'idle'}';
+  }
 
   /// Where the camera starts: the well, a little up so the looms behind
   /// it are in view.
@@ -657,7 +677,7 @@ class TownScene {
   ) {
     final shown = <String>{};
     for (final j in g.growth.jobs) {
-      if (j.kind != BuildKind.look) continue;
+      if (j.kind == BuildKind.build) continue;
       _scaffold(j, now, out);
     }
     if (g.tutorialStep < GameState.tutorialDone) return shown;
@@ -724,7 +744,7 @@ class TownScene {
     bool misted = false,
   }) {
     final at = TownMap.sitePoint(j.id);
-    final look = j.kind == BuildKind.look;
+    final look = j.kind != BuildKind.build;
     out.add(
       _Want(
         siteId(j.id),
@@ -757,8 +777,9 @@ class TownScene {
   /// The places people visit: a plot, then the building with its show on
   /// and a crowd before it while one plays.
   void _venues(GameState g, DateTime now, List<_Want> out) {
-    for (final d in Venues.all) {
-      if (g.venues.venue(d.id).level <= 0) continue;
+    for (final base in Venues.all) {
+      if (g.venues.venue(base.id).level <= 0) continue;
+      final d = VenueRules.face(g, base);
       final at = TownMap.venues[d.id]!;
       final v = g.venues.venue(d.id);
       final ready = VenueRules.ready(g, d, now);
@@ -779,7 +800,11 @@ class TownScene {
         ..icon = Icons.play_arrow_rounded.codePoint
         ..makes = ready
             ? Goods.light
-            : d.shows[v.playing ? v.show : _bestShow(d, v.level)].icon
+            : d
+                  .shows[v.playing
+                      ? v.show.clamp(0, d.shows.length - 1)
+                      : _bestShow(d, v.level)]
+                  .icon
         ..ready = ready || !v.playing ? ReadyKind.ready : ReadyKind.none
         ..offer(VenueRules.canBuild(g, d));
       out.add(
@@ -865,7 +890,7 @@ class TownScene {
       ),
     );
     // Townsfolk sway to the music.
-    if (d.kind != VenueKind.music) return;
+    if (d.icon != Venues.bandstand.icon) return;
     final n = math.min(6, 3 + v.level ~/ 2);
     for (var i = 0; i < n; i++) {
       final side = (i - (n - 1) / 2) * 0.5;
