@@ -102,7 +102,7 @@ jobs:
         run: npm run test:emulator
 
   # Integration tests on an Android emulator: the first ten minutes, the
-  # full play-through to Dawn, and the real app starting up. Runs on pushes
+  # full play-through to Town Level 10, and the real app starting up. Runs on pushes
   # to main and by hand (it takes a while).
   device:
     # The longest job (an emulator for up to an hour): run by hand, and

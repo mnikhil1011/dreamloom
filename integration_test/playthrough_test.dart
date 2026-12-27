@@ -10,11 +10,11 @@ import '../test/helpers/playthrough.dart';
 void main() {
   IntegrationTestWidgetsFlutterBinding.ensureInitialized();
 
-  testWidgets('new install to first Dawn on a device', (tester) async {
+  testWidgets('new install to Town Level 10 on a device', (tester) async {
     final h = AppHarness();
     await h.pump(tester);
-    final night = await runPlaythrough(tester, h);
-    expect(night, lessThan(const Duration(hours: 3)));
-    expect(h.game.dawnCount, 1);
+    final played = await runPlaythrough(tester, h);
+    expect(played, lessThan(const Duration(hours: 3)));
+    expect(h.game.growth.level, greaterThanOrEqualTo(10));
   }, timeout: const Timeout(Duration(minutes: 15)));
 }
