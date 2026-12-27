@@ -11,7 +11,9 @@ import '../widgets/calm_route.dart';
 import '../../app/game_controller.dart';
 import '../../app/theme.dart';
 import '../../config/islands.dart';
+import '../../config/trade.dart';
 import '../../game/engine/islands.dart';
+import '../../game/engine/trade.dart';
 import '../screens/whats_next_sheet.dart';
 import '../guide/game_guide.dart';
 import '../widgets/common.dart';
@@ -22,6 +24,7 @@ import 'island_ride.dart';
 import 'island_art.dart';
 import 'island_parts.dart';
 import 'island_status.dart';
+import 'landmark.dart';
 import 'garden/garden_scene.dart' show StarryPainter;
 import 'scene/scene_data.g.dart' show islandPics;
 import 'scene/scenery.dart';
@@ -69,6 +72,26 @@ class WorldMapPage extends ConsumerWidget {
             focus: const Offset(0.5, 0.5),
             air: (t) => StarryPainter(t, done: 0, share: 0.12),
             things: (v, time) => [
+              Positioned.fill(
+                child: IgnorePointer(
+                  child: RepaintBoundary(
+                    child: CustomPaint(
+                      painter: ThreadPainter(time, [
+                        for (final id in places.keys)
+                          if (known(id))
+                            (
+                              _thread(v, places[id]!.$1),
+                              TradeRules.level(g, id),
+                              id == null
+                                  ? Palette.moonGold
+                                  : Color(Islands.of(id).color),
+                            ),
+                      ]),
+                    ),
+                  ),
+                ),
+              ),
+              _GreatLoom(view: v, time: time, level: TradeRules.level(g, null)),
               Positioned.fill(
                 child: IgnorePointer(
                   child: RepaintBoundary(
@@ -227,6 +250,20 @@ class WorldMapPage extends ConsumerWidget {
     );
   }
 
+  /// The dream thread from the Great Loom down to [spot].
+  static Path _thread(SceneView v, String spot) {
+    final box = _GreatLoom.box(v);
+    final a = Offset(box.center.dx, box.bottom - box.height * 0.22);
+    final b = v.at(v.spots(spot).first);
+    final bend = Offset(
+      a.dx + (b.dx - a.dx) * 0.25,
+      a.dy + (b.dy - a.dy) * 0.75,
+    );
+    return Path()
+      ..moveTo(a.dx, a.dy)
+      ..quadraticBezierTo(bend.dx, bend.dy, b.dx, b.dy);
+  }
+
   /// The way from the station to [spot], bent like a wake.
   static Path _way(SceneView v, String spot) {
     final a = v.at(v.spots('station').first);
@@ -238,6 +275,141 @@ class WorldMapPage extends ConsumerWidget {
       ..moveTo(a.dx, a.dy)
       ..quadraticBezierTo(bend.dx, bend.dy, b.dx, b.dy);
   }
+}
+
+/// The Great Loom on its cloud (1.9): it weaves the night, and a thread
+/// runs from it to every place. Hour sand mends it.
+class _GreatLoom extends StatelessWidget {
+  const _GreatLoom({
+    required this.view,
+    required this.time,
+    required this.level,
+  });
+
+  final SceneView view;
+  final ValueNotifier<double> time;
+  final int level;
+
+  static String picture(int level) => level >= 20
+      ? 'great_loom_2'
+      : level >= 5
+      ? 'great_loom_1'
+      : 'great_loom_0';
+
+  static Rect box(SceneView v) {
+    final p = islandPics['great_loom_0']!;
+    return StandPic.box(
+      'great_loom_0',
+      Offset(v.size.width * 0.745, v.size.height * 0.262),
+      v.size.width * 0.265 / p.$1,
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final r = box(view);
+    return Positioned.fromRect(
+      rect: r,
+      child: Bob(
+        time: time,
+        phase: 3,
+        reach: 4,
+        pace: 0.6,
+        child: Builder(
+          builder: (context) => Semantics(
+            button: true,
+            label: tr(Trade.landmarkOf(null).name),
+            child: GestureDetector(
+              key: const Key('great-loom'),
+              behavior: HitTestBehavior.opaque,
+              onTap: () => unawaited(
+                showBubble<bool>(
+                  context,
+                  at: globalRect(context),
+                  builder: (_) => const LandmarkBubble(null),
+                ).then((mend) {
+                  if ((mend ?? false) && context.mounted) {
+                    ProviderScope.containerOf(
+                      context,
+                      listen: false,
+                    ).read(gameProvider.notifier).raiseLandmark(null);
+                  }
+                }),
+              ),
+              child: Stack(
+                clipBehavior: Clip.none,
+                alignment: Alignment.bottomCenter,
+                children: [
+                  IslandPic(picture(level), height: r.height),
+                  const Positioned(bottom: -14, child: LandmarkMedal(null)),
+                ],
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// The dream threads: frayed and pale at first, then brighter and thicker
+/// with each level of the landmark they feed. Light runs down them.
+class ThreadPainter extends CustomPainter {
+  ThreadPainter(this.time, this.threads) : super(repaint: time);
+
+  final ValueNotifier<double> time;
+
+  /// The way, the landmark's level and the colour of each.
+  final List<(Path, int, Color)> threads;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final u = size.width / 460;
+    for (final (path, level, color) in threads) {
+      final m = path.computeMetrics().first;
+      final whole = math.min(1.0, level / 30);
+      final p = Paint()
+        ..style = PaintingStyle.stroke
+        ..strokeCap = StrokeCap.round;
+      if (level == 0) {
+        // Only bits of it are left.
+        p
+          ..strokeWidth = 1.4 * u
+          ..color = color.withValues(alpha: 0.45);
+        for (var d = 0.0; d < m.length; d += 15 * u) {
+          canvas.drawPath(m.extractPath(d, d + 6 * u), p);
+        }
+        continue;
+      }
+      canvas
+        ..drawPath(
+          path,
+          p
+            ..strokeWidth = (5 + 5 * whole) * u
+            ..color = color.withValues(alpha: 0.16 + 0.12 * whole),
+        )
+        ..drawPath(
+          path,
+          p
+            ..strokeWidth = (1.6 + 1.6 * whole) * u
+            ..color = Color.lerp(
+              color,
+              Colors.white,
+              0.45,
+            )!.withValues(alpha: 0.85),
+        );
+      final gap = m.length / (1 + (3 * whole).round());
+      for (var d = (time.value * 26 * u) % gap; d < m.length; d += gap) {
+        final at = m.getTangentForOffset(d)!.position;
+        canvas
+          ..drawCircle(at, 5 * u, Paint()..color = color.withValues(alpha: 0.4))
+          ..drawCircle(at, 2.2 * u, Paint()..color = const Color(0xFFFFFFFF));
+      }
+    }
+  }
+
+  @override
+  bool shouldRepaint(ThreadPainter old) => true;
 }
 
 /// Dots of light that flow from the station to every place.

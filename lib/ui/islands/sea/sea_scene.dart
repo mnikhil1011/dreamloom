@@ -5,16 +5,19 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../../app/game_controller.dart';
 import '../../../app/theme.dart';
+import '../../../config/islands.dart';
 import '../../../config/sleepsea.dart';
 import '../../../core/number_format.dart';
 import '../../../game/engine/seeded.dart';
 import '../../../game/engine/sleepsea.dart';
+import '../../../game/engine/trade.dart';
 import '../../../game/model/sea_state.dart';
 import '../../widgets/bubble.dart';
 import '../../widgets/common.dart';
 import '../../widgets/fly.dart';
 import '../../widgets/txt.dart';
 import '../island_art.dart';
+import '../landmark.dart';
 import '../scene/scenery.dart';
 import 'sea_parts.dart';
 
@@ -99,13 +102,14 @@ class SeaScene extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     // The tank and the clock change ten times a second; the reef doesn't.
-    final (plots, bell, berths) = ref.watch(
+    final (plots, bell, berths, lit) = ref.watch(
       gameProvider.select((m) {
         final s = SeaRules.of(m.game!);
         return (
           ReefPlot.of(s).map((p) => p.pic).join(','),
           bellLook(s),
           s.level(SeaUpgrade.berths),
+          TradeRules.level(m.game!, IslandId.sleepsea),
         );
       }),
     );
@@ -125,6 +129,22 @@ class SeaScene extends ConsumerWidget {
         final bellW = bellH * 306 / 450;
         final bellX = u * 0.79;
         return [
+          Positioned.fill(
+            child: IgnorePointer(
+              child: RepaintBoundary(
+                child: CustomPaint(
+                  painter: LandmarkLightsPainter(
+                    time,
+                    lights: LandmarkLights.sea,
+                    ropes: LandmarkLights.seaRopes,
+                    level: lit,
+                    unit: u * 0.011,
+                    scale: v.size,
+                  ),
+                ),
+              ),
+            ),
+          ),
           Positioned(
             left: pier.dx - u * 0.13,
             top: pier.dy - u * 0.20,
@@ -258,6 +278,17 @@ class SeaScene extends ConsumerWidget {
                 ),
               ),
             ),
+          ),
+          Positioned(
+            left: u * 0.578 - LandmarkMedal.size / 2,
+            // Never behind the guide's strip on a short screen.
+            top:
+                math.max(
+                  v.size.height * 0.205,
+                  MediaQuery.paddingOf(context).top + 150,
+                ) -
+                LandmarkMedal.size / 2,
+            child: const LandmarkMedal(IslandId.sleepsea),
           ),
         ];
       },

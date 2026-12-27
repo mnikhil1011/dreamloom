@@ -14,6 +14,7 @@ import '../config/night_pass.dart';
 import '../config/events.dart';
 import '../config/moon_tree.dart';
 import '../config/sleepsea.dart';
+import '../config/trade.dart';
 import '../config/dunes.dart';
 import '../config/stargarden.dart';
 import '../config/social.dart';
@@ -30,6 +31,7 @@ import '../game/engine/sea_goals.dart';
 import '../game/engine/offers.dart';
 import '../game/engine/sea_haul.dart';
 import '../game/engine/sleepsea.dart';
+import '../game/engine/trade.dart';
 import '../game/engine/dune_goals.dart';
 import '../game/engine/dunes.dart';
 import '../game/engine/stargarden.dart';
@@ -1584,6 +1586,22 @@ class GameController extends Notifier<AppModel> {
     _s.music
       ..setHarbour(_harbour(game))
       ..setPlace(id?.name);
+    unawaited(_save());
+    return true;
+  }
+
+  /// Gives a landmark the goods for its next level (null: the Great Loom).
+  bool raiseLandmark(IslandId? place) {
+    if (!_apply((g) => TradeRules.raise(g, place))) return false;
+    final level = TradeRules.level(game, place);
+    final grand = Trade.looks.contains(level);
+    _feedback(grand ? Sfx.milestone : Sfx.lantern, strong: grand);
+    unawaited(
+      _s.analytics.logEvent('landmark_level', {
+        'place': place?.name ?? 'town',
+        'level': level,
+      }),
+    );
     unawaited(_save());
     return true;
   }

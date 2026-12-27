@@ -14,6 +14,7 @@ import 'lucid_moments.dart';
 import 'perks.dart';
 import 'sleepsea.dart';
 import 'stargarden.dart';
+import 'trade.dart';
 import 'pipeline.dart';
 import 'town_rules.dart';
 import 'social.dart';
@@ -193,7 +194,10 @@ abstract final class Economy {
     m *= inviteMultiplier(s.friendsWhoCount);
     m *= Perks.value(s, PerkEffect.incomeMult);
     m *= Perks.value(s, PerkEffect.townIncomeMult, param: s.town);
-    m *= SeaRules.townBonus(s) * GardenRules.townBonus(s);
+    m *=
+        SeaRules.townBonus(s) *
+        GardenRules.townBonus(s) *
+        TradeRules.townBonus(s);
     m *=
         DunesRules.townBonus(s) *
         VenueRules.music(s) *
