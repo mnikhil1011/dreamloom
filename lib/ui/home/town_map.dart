@@ -744,7 +744,25 @@ class TownScene {
         fx.point = kind != GoalKind.cheer;
       }
     }
+    if (best == null && !tapNow) _whileWaiting(g, now, wants);
   }
+
+  /// Nothing to buy, and the mission is a while away: the hand shows what
+  /// there is to do meanwhile: a show to put on, a wish, buns or a star.
+  void _whileWaiting(GameState g, DateTime now, List<_Want> wants) {
+    if ((GoalRules.waitSeconds(g, now) ?? 0) < waitWorthFilling) return;
+    if (wants.any((w) => w.fx?.point ?? false)) return;
+    for (final d in Venues.all) {
+      final fx = wants.where((w) => w.id == 'venue_${d.id}').firstOrNull?.fx;
+      if (fx == null || fx.ready == ReadyKind.none) continue;
+      fx.point = true;
+      return;
+    }
+    scene.handOn = wants.where((w) => w.id.startsWith('drop_')).firstOrNull?.id;
+  }
+
+  /// Shorter waits than this (in seconds) stay quiet: the hand would hop.
+  static const double waitWorthFilling = 20;
 
   /// The workers a hand may point at; the first one there gets it.
   Set<String> _pointAt = const {};

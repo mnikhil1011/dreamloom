@@ -381,6 +381,44 @@ void main() {
     expect(h.world.town.scene.handOn, isNull);
   });
 
+  testWidgets('a long wait has something to do: the hand shows it', (
+    tester,
+  ) async {
+    final q = playedFor(const Duration(minutes: 15));
+    final far = Goals.chain.indexWhere((d) => d.text == 'Build the last loom');
+    final h = AppHarness(
+      save: q.copyWith(
+        dreamlight: 0,
+        venues: q.venues.copyWith(
+          goal: far,
+          dropMs: const [],
+          venues: {'theater': const VenueState(level: 1)},
+        ),
+      ),
+    );
+    await h.pump(tester);
+    final scene = h.world.town.scene;
+    Future<List<String>> hands() async {
+      // The helpers earn a little all the time: still nothing to buy.
+      h.c.debugSetGame(h.game.copyWith(dreamlight: 0));
+      await tester.pump(const Duration(milliseconds: 50));
+      expect(GoalRules.bestBuy(h.game, h.clock.now()), isNull);
+      return [
+        for (final s in scene.sprites)
+          if ((s.fx?.best ?? false) || (s.fx?.point ?? false)) s.id,
+        ?scene.handOn,
+      ];
+    }
+
+    expect(GoalRules.waitSeconds(h.game, h.clock.now()), greaterThan(60));
+    expect(await hands(), ['venue_theater']);
+    // The show is on: next, a little star.
+    h.c.debugSetGame(
+      VenueRules.start(h.game, Venues.theater, 0, h.clock.now()),
+    );
+    expect((await hands()).single, startsWith('drop_'));
+  });
+
   test('a mission about someone shows them, not a building', () {
     final g = quietGame();
     for (final d in [...Goals.chain, ...Goals.endless]) {
