@@ -123,7 +123,7 @@ class NudgeBridge(private val activity: Activity, messenger: BinaryMessenger) {
     companion object {
         private const val TAG = "DreamloomNudges"
         private const val REQUEST = 4107
-        private const val KINDS = 7
+        private const val KINDS = 9
         const val PLACE = "place"
     }
 }

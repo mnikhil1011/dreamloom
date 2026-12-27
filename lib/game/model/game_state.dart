@@ -212,6 +212,7 @@ class Settings {
     this.notifyFriends = false,
     this.notifyTown = false,
     this.notifyIslands = false,
+    this.notifyChest = false,
   });
 
   final bool sound;
@@ -258,13 +259,15 @@ class Settings {
   /// Finished buildings, and news from the islands and their folk (1.9).
   final bool notifyTown;
   final bool notifyIslands;
+  final bool notifyChest;
 
   bool get anyNotifications =>
       notifyStorage ||
       notifyTries ||
       notifyEvents ||
       notifyTown ||
-      notifyIslands;
+      notifyIslands ||
+      notifyChest;
 
   Settings copyWith({
     bool? sound,
@@ -287,6 +290,7 @@ class Settings {
     bool? notifyFriends,
     bool? notifyTown,
     bool? notifyIslands,
+    bool? notifyChest,
   }) => Settings(
     sound: sound ?? this.sound,
     music: music ?? this.music,
@@ -308,6 +312,7 @@ class Settings {
     notifyFriends: notifyFriends ?? this.notifyFriends,
     notifyTown: notifyTown ?? this.notifyTown,
     notifyIslands: notifyIslands ?? this.notifyIslands,
+    notifyChest: notifyChest ?? this.notifyChest,
   );
 
   Map<String, Object?> toJson() => {
@@ -331,6 +336,7 @@ class Settings {
     'notifyFriends': notifyFriends,
     'notifyTown': notifyTown,
     'notifyIslands': notifyIslands,
+    'notifyChest': notifyChest,
   };
 
   static double _volume(Object? v) =>
@@ -366,6 +372,7 @@ class Settings {
     notifyFriends: _b(json['notifyFriends']),
     notifyTown: _b(json['notifyTown']),
     notifyIslands: _b(json['notifyIslands']),
+    notifyChest: _b(json['notifyChest']),
   );
 
   /// Everything but the chips, for comparing.
@@ -389,6 +396,7 @@ class Settings {
     notifyFriends,
     notifyTown,
     notifyIslands,
+    notifyChest,
   ];
 
   @override

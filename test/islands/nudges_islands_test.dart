@@ -3,6 +3,8 @@ import 'dart:io';
 
 import 'package:dreamloom/config/folk.dart';
 import 'package:dreamloom/config/islands.dart';
+import 'package:dreamloom/config/nights.dart';
+import 'package:dreamloom/core/clock.dart';
 import 'package:dreamloom/game/engine/nudges.dart';
 import 'package:dreamloom/game/model/folk_state.dart';
 import 'package:dreamloom/game/model/game_state.dart';
@@ -106,6 +108,52 @@ void main() {
       }
       expect(days.values.every((n) => n <= Nudges.perDay), isTrue);
     }
+  });
+
+  test('the full moon: that evening, once, with the event switch', () {
+    final g = game(town: false, islands: false);
+    final yes = g.copyWith(settings: g.settings.copyWith(notifyEvents: true));
+    Nudge? moon(GameState s, DateTime t) =>
+        Nudges.plan(s, t).where((n) => n.kind == NudgeKind.moon).firstOrNull;
+    // Full on 20 April 2027.
+    final day = DateTime(2027, 4, 18, 9);
+    expect(moon(yes, day)?.at, DateTime(2027, 4, 20, Nudges.moonHour));
+    expect(moon(g, day), isNull);
+    // A festival on that evening has the stage.
+    Nights.apply(
+      '{"festivals": [{"id": "holi", "from": "2027-04-19", "days": 3}]}',
+    );
+    addTearDown(Nights.reset);
+    expect(Nights.at(DateTime(2027, 4, 20, 19))?.def.id, 'holi');
+    expect(moon(yes, day), isNull);
+    Nights.reset();
+    // Over a year: always at 19:00 on a night that is really a full moon.
+    var told = 0;
+    for (var i = 0; i < 365; i++) {
+      final t = DateTime(2027, 4, 1 + i, 9);
+      final n = moon(yes, t);
+      if (n == null) continue;
+      told++;
+      expect(n.at.hour, Nudges.moonHour);
+      expect(n.until!.isAfter(n.at), isTrue);
+      expect(Nights.at(n.at)?.def.id, Nights.fullMoon.id);
+      expect(n.at.difference(t), lessThanOrEqualTo(Nudges.horizon));
+    }
+    expect(told, greaterThan(50));
+  });
+
+  test('the chest: tomorrow’s, and only when today’s was opened', () {
+    final g = game(town: false, islands: false);
+    final yes = g.copyWith(settings: g.settings.copyWith(notifyChest: true));
+    expect(of(yes.copyWith(chestLastDay: 0), NudgeKind.chest), isNull);
+    final opened = yes.copyWith(chestLastDay: localDayIndex(now));
+    final n = of(opened, NudgeKind.chest)!;
+    expect(n.at, DateTime(2027, 3, 11, Nudges.chestHour));
+    expect(n.place, Nudge.town);
+    expect(
+      of(g.copyWith(chestLastDay: localDayIndex(now)), NudgeKind.chest),
+      isNull,
+    );
   });
 
   test('the phone knows every kind', () {

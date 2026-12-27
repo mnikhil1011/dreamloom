@@ -200,6 +200,12 @@ class _SettingsSheetState extends ConsumerState<SettingsSheet> {
                   (v) => c.setNudges((s) => s.copyWith(notifyIslands: v)),
                 ),
                 toggle(
+                  'set-nudge-chest',
+                  'A new daily chest',
+                  st.notifyChest,
+                  (v) => c.setNudges((s) => s.copyWith(notifyChest: v)),
+                ),
+                toggle(
                   'set-nudge-tries',
                   'A game try is ready',
                   st.notifyTries,
@@ -207,7 +213,7 @@ class _SettingsSheetState extends ConsumerState<SettingsSheet> {
                 ),
                 toggle(
                   'set-nudge-events',
-                  'An event is starting',
+                  'Events and the full moon',
                   st.notifyEvents,
                   (v) => c.setNudges((s) => s.copyWith(notifyEvents: v)),
                 ),

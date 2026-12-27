@@ -1014,7 +1014,8 @@ Nikhil's wish: a zero-brain game, always something to do, with missions, places 
 - **Scenes open with the Town Level, a first visit or a landmark's level**, so lighting the landmarks is what moves the story on. The last one comes with the Great Loom at level 20.
 - **Nib** is the nightmare who only wanted to be dreamt about (`tool/blender/nib.py`). Until the Sandman says the name, Nib is only a dark shape. The end asks for a stage: the Nightmare Theater of round 6.
 - **Notifications speak in a character's voice** and name one thing: Luma for a finished building, Mossback, Ondo or Grain for their island, and whoever has a new favour to ask. A tap opens that place, except an island not visited yet. The limits stay: opt-in, two a day, never at night.
-- **Two new switches, off for old saves**: whoever said yes to other kinds has not said yes to these. New players get all of them with "Yes please", on a card that shows what one looks like.
+- **Three new switches, off for old saves**: whoever said yes to other kinds has not said yes to these. New players get all of them with "Yes please", on a card that shows what one looks like.
+- **The full moon is told at 19:00 on its day**, with the events' switch, unless a festival has that night. **The chest** has its own switch, comes last in line and is told at 10:00, only to somebody who opened today's.
 - **Badges**: somebody with a story or a thank-you counts in the Islands badge, and the map says who it is.
 
 ## 1.9 round 7: events

@@ -4,6 +4,7 @@ import '../../config/events.dart';
 import '../../config/folk.dart';
 import '../../config/islands.dart';
 import '../../config/minigames.dart';
+import '../../config/nights.dart';
 import '../../config/roster.dart';
 import '../model/game_state.dart';
 import 'economy.dart';
@@ -15,7 +16,17 @@ import 'stargarden.dart';
 import '../../core/i18n.dart';
 
 /// The order is also the notification's number on the phone (NudgeBridge.kt).
-enum NudgeKind { storage, tries, event, league, building, island, favour }
+enum NudgeKind {
+  storage,
+  tries,
+  event,
+  league,
+  building,
+  island,
+  favour,
+  moon,
+  chest,
+}
 
 /// One notification to show at [at] while the game is closed.
 class Nudge {
@@ -55,6 +66,10 @@ abstract final class Nudges {
 
   /// Nothing later than this: a player gone longer isn't nagged.
   static const Duration horizon = Duration(days: 7);
+
+  /// In the evening, when the moon can be seen.
+  static const int moonHour = 19;
+  static const int chestHour = 10;
 
   /// [t], or 08:00 after the night it falls in (local time).
   static DateTime outOfNight(DateTime t) {
@@ -107,6 +122,20 @@ abstract final class Nudges {
           DateTime.fromMillisecondsSinceEpoch(e.startMs),
           tr('{0} is starting', [e.name]),
           tr('Three days of {0} and rewards. Come and see!', [e.currency]),
+        );
+      }
+    }
+    if (st.notifyEvents) {
+      if (_fullMoon(s, now) case (final at, final end)?) {
+        wanted.add(
+          Nudge(
+            NudgeKind.moon,
+            at,
+            'Luma',
+            'The moon is full tonight. Rare dreams are out!',
+            until: end,
+            place: Nudge.town,
+          ),
         );
       }
     }
@@ -193,6 +222,19 @@ abstract final class Nudges {
       }
     }
 
+    if (st.notifyChest && s.tutorialStep >= GameState.tutorialDone) {
+      // Only the next one: a chest that waits already was seen.
+      if (!Engine.chestStatus(s, now).available) {
+        want(
+          NudgeKind.chest,
+          DateTime(now.year, now.month, now.day + 1, chestHour),
+          'Luma',
+          'There’s a new chest in town. I didn’t peek. Much.',
+          place: Nudge.town,
+        );
+      }
+    }
+
     // The server may send one about friends: two a day in all.
     final most = st.notifyFriends ? perDay - 1 : perDay;
     final out = <Nudge>[];
@@ -206,6 +248,22 @@ abstract final class Nudges {
     }
     out.sort((a, b) => a.at.compareTo(b.at));
     return out;
+  }
+
+  /// The evening of the next full moon inside the [horizon], and when its
+  /// night is over; null while a festival has the stage.
+  static (DateTime, DateTime)? _fullMoon(GameState s, DateTime now) {
+    for (final run in Nights.coming(now, days: horizon.inDays + 1)) {
+      if (run.def.id != Nights.fullMoon.id) continue;
+      final d = run.start;
+      final at = DateTime(d.year, d.month, d.day, moonHour);
+      if (at.isBefore(now.add(soonest)) || at.isAfter(now.add(horizon))) {
+        continue;
+      }
+      if (NightRules.running(s, at)?.def.id != Nights.fullMoon.id) continue;
+      return (at, run.end);
+    }
+    return null;
   }
 
   /// The first work to be finished while the player is away.

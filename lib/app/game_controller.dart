@@ -750,6 +750,7 @@ class GameController extends Notifier<AppModel> {
         notifyEvents: true,
         notifyTown: true,
         notifyIslands: true,
+        notifyChest: true,
       ),
     );
   }
@@ -777,6 +778,7 @@ class GameController extends Notifier<AppModel> {
         (next.notifyEvents && !had.notifyEvents) ||
         (next.notifyTown && !had.notifyTown) ||
         (next.notifyIslands && !had.notifyIslands) ||
+        (next.notifyChest && !had.notifyChest) ||
         (next.notifyFriends && !had.notifyFriends);
     if (turnsOn && !await _s.nudges.requestPermission()) {
       if (!_disposed) _say(Messages.nudgesBlocked);
