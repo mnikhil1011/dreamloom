@@ -15,7 +15,7 @@ class LandmarkState {
     this.nextMs = 0,
   });
 
-  /// LandmarkDef.id.
+  /// GrandWorkDef.id.
   final String id;
   final int level;
   final List<LandmarkPart> parts;

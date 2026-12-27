@@ -21,9 +21,9 @@ import 'choices_ui.dart';
 class LandmarkSheet extends ConsumerWidget {
   const LandmarkSheet({super.key, required this.def});
 
-  final LandmarkDef def;
+  final GrandWorkDef def;
 
-  static Future<void> open(BuildContext context, LandmarkDef d) =>
+  static Future<void> open(BuildContext context, GrandWorkDef d) =>
       showGameSheet<void>(context, (_) => LandmarkSheet(def: d));
 
   @override
@@ -79,7 +79,7 @@ class LandmarkSheet extends ConsumerWidget {
 class _Parts extends ConsumerWidget {
   const _Parts({required this.def});
 
-  final LandmarkDef def;
+  final GrandWorkDef def;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -152,7 +152,7 @@ class _Brings extends StatelessWidget {
 class _MergeButton extends ConsumerWidget {
   const _MergeButton({required this.def});
 
-  final LandmarkDef def;
+  final GrandWorkDef def;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -215,7 +215,7 @@ class _MergeButton extends ConsumerWidget {
 class _Standing extends ConsumerWidget {
   const _Standing({required this.def, required this.level});
 
-  final LandmarkDef def;
+  final GrandWorkDef def;
   final int level;
 
   @override
@@ -284,7 +284,7 @@ class _Standing extends ConsumerWidget {
 class _Present extends ConsumerWidget {
   const _Present({required this.def});
 
-  final LandmarkDef def;
+  final GrandWorkDef def;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -341,7 +341,7 @@ class _Present extends ConsumerWidget {
 class LandmarkTiles extends ConsumerWidget {
   const LandmarkTiles({super.key, required this.defs});
 
-  final List<LandmarkDef> defs;
+  final List<GrandWorkDef> defs;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {

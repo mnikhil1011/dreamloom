@@ -35,7 +35,7 @@ abstract final class LandmarkRules {
       GrowthRules.jobAt(s, Landmarks.mapId(id));
 
   /// Its name in this town: what was chosen on its plot decides.
-  static String nameOf(GameState s, LandmarkDef d) {
+  static String nameOf(GameState s, GrandWorkDef d) {
     if (d.names.isEmpty) return d.name;
     final st = stateOf(s, d.id);
     final pick = st == null
@@ -59,7 +59,7 @@ abstract final class LandmarkRules {
   }
 
   /// What would go into [d]: the building's ids and how far each is.
-  static List<({String id, double grown})> parts(GameState s, LandmarkDef d) {
+  static List<({String id, double grown})> parts(GameState s, GrandWorkDef d) {
     if (d.looms <= 0) {
       return [for (final id in d.parts) (id: id, grown: _grown(s, id))];
     }
@@ -78,18 +78,18 @@ abstract final class LandmarkRules {
   }
 
   /// Whether [d] is the next of its kind to work for (it may be far off).
-  static bool shown(GameState s, LandmarkDef d) =>
+  static bool shown(GameState s, GrandWorkDef d) =>
       !stands(s, d.id) &&
       !gone(s, d.id) &&
       s.growth.level >= d.level &&
       (d.after == null || stands(s, d.after!));
 
-  static double cost(GameState s, LandmarkDef d) =>
+  static double cost(GameState s, GrandWorkDef d) =>
       (Landmarks.price(d) * Perks.value(s, PerkEffect.buildCostMult))
           .ceilToDouble();
 
   /// All its parts are finished and none is being worked on.
-  static bool ready(GameState s, LandmarkDef d) =>
+  static bool ready(GameState s, GrandWorkDef d) =>
       shown(s, d) &&
       job(s, d.id) == null &&
       parts(
@@ -97,13 +97,13 @@ abstract final class LandmarkRules {
         d,
       ).every((p) => p.grown >= 1 && GrowthRules.jobAt(s, p.id) == null);
 
-  static bool canMerge(GameState s, LandmarkDef d) =>
+  static bool canMerge(GameState s, GrandWorkDef d) =>
       ready(s, d) &&
       GrowthRules.freeBuilders(s) > 0 &&
       s.dreamlight >= cost(s, d);
 
   /// The first landmark whose parts are finished.
-  static LandmarkDef? next(GameState s) {
+  static GrandWorkDef? next(GameState s) {
     for (final d in Landmarks.all) {
       if (ready(s, d)) return d;
     }
@@ -111,7 +111,7 @@ abstract final class LandmarkRules {
   }
 
   /// Whether building [id] is going into a landmark that is being built.
-  static LandmarkDef? into(GameState s, String id) {
+  static GrandWorkDef? into(GameState s, String id) {
     for (final j in s.growth.jobs) {
       if (j.kind == BuildKind.merge && j.to.split(',').contains(id)) {
         return Landmarks.of(j.id);
@@ -123,7 +123,7 @@ abstract final class LandmarkRules {
   static double seconds(GameState s) =>
       Landmarks.mergeSeconds * GrowthRules.pace(s);
 
-  static GameState merge(GameState s, LandmarkDef d, DateTime now) =>
+  static GameState merge(GameState s, GrandWorkDef d, DateTime now) =>
       !canMerge(s, d)
       ? s
       : GrowthRules.startJob(
@@ -137,7 +137,7 @@ abstract final class LandmarkRules {
 
   /// The builders are done: the parts go in, their plots are free, and
   /// nothing they made is lost.
-  static GameState finish(GameState s, LandmarkDef d, String to, int ms) {
+  static GameState finish(GameState s, GrandWorkDef d, String to, int ms) {
     if (stands(s, d.id)) return s;
     final ids = to.isEmpty
         ? [for (final p in parts(s, d)) p.id]
@@ -198,7 +198,7 @@ abstract final class LandmarkRules {
   // --------------------------------------------------------------- levels
 
   /// What the next level of [d] costs; null at the last one.
-  static double? levelCost(GameState s, LandmarkDef d) {
+  static double? levelCost(GameState s, GrandWorkDef d) {
     final l = stateOf(s, d.id);
     if (l == null || gone(s, d.id) || l.level >= Landmarks.maxLevel) {
       return null;
@@ -220,14 +220,14 @@ abstract final class LandmarkRules {
     );
   }
 
-  static GameState level(GameState s, LandmarkDef d) {
+  static GameState level(GameState s, GrandWorkDef d) {
     final cost = levelCost(s, d);
     if (cost == null || cost > s.dreamlight) return s;
     return raised(GrowthRules.pay(s, cost), d);
   }
 
   /// Up to [most] levels at once, as far as the light goes.
-  static GameState levels(GameState s, LandmarkDef d, {int most = 10}) {
+  static GameState levels(GameState s, GrandWorkDef d, {int most = 10}) {
     var next = s;
     for (var i = 0; i < most; i++) {
       final after = level(next, d);
@@ -240,7 +240,7 @@ abstract final class LandmarkRules {
   /// How many levels [light] buys, up to [most], and what they cost.
   static (int, double) worth(
     GameState s,
-    LandmarkDef d,
+    GrandWorkDef d,
     double light, {
     int most = 10,
   }) {
@@ -256,7 +256,7 @@ abstract final class LandmarkRules {
   }
 
   /// [s] with one level more at [d], paid or not.
-  static GameState raised(GameState s, LandmarkDef d) => s.copyWith(
+  static GameState raised(GameState s, GrandWorkDef d) => s.copyWith(
     growth: s.growth.copyWith(
       landmarks: List.unmodifiable([
         for (final l in s.growth.landmarks)
@@ -323,7 +323,7 @@ abstract final class LandmarkRules {
 
   // ------------------------------------------------------------- presents
 
-  static bool presentReady(GameState s, LandmarkDef d, DateTime now) {
+  static bool presentReady(GameState s, GrandWorkDef d, DateTime now) {
     final l = stateOf(s, d.id);
     if (l == null || gone(s, d.id)) return false;
     final ms = now.millisecondsSinceEpoch;
@@ -331,7 +331,7 @@ abstract final class LandmarkRules {
     return ms >= l.nextMs || l.nextMs - ms > Landmarks.presentSeconds * 1000;
   }
 
-  static Duration presentLeft(GameState s, LandmarkDef d, DateTime now) =>
+  static Duration presentLeft(GameState s, GrandWorkDef d, DateTime now) =>
       presentReady(s, d, now)
       ? Duration.zero
       : Duration(
@@ -354,7 +354,7 @@ abstract final class LandmarkRules {
   };
 
   /// The dreamlight in the present, now.
-  static double light(GameState s, LandmarkDef d, DateTime now) =>
+  static double light(GameState s, GrandWorkDef d, DateTime now) =>
       d.present == LandmarkPresent.light || d.present == LandmarkPresent.all
       ? (Engine.stationRates(
                   s.copyWith(lucid: const LucidState()),
@@ -364,7 +364,7 @@ abstract final class LandmarkRules {
             .roundToDouble()
       : 0;
 
-  static GameState take(GameState s, LandmarkDef d, DateTime now) {
+  static GameState take(GameState s, GrandWorkDef d, DateTime now) {
     if (!presentReady(s, d, now)) return s;
     final ms = now.millisecondsSinceEpoch;
     var next = Engine.addEarnings(s, light(s, d, now));
@@ -392,7 +392,7 @@ abstract final class LandmarkRules {
   }
 
   /// The town's income with and without landmark [d]'s next level.
-  static (double, double) gain(GameState s, LandmarkDef d, DateTime now) => (
+  static (double, double) gain(GameState s, GrandWorkDef d, DateTime now) => (
     Engine.stationRates(s, now).income,
     Engine.stationRates(raised(s, d), now).income,
   );

@@ -54,6 +54,15 @@ abstract final class AdUnitIds {
     defaultValue: _test,
   );
 
+  static const nightShower = String.fromEnvironment(
+    'AD_UNIT_NIGHT_SHOWER',
+    defaultValue: _test,
+  );
+  static const nightTreat = String.fromEnvironment(
+    'AD_UNIT_NIGHT_TREAT',
+    defaultValue: _test,
+  );
+
   static const rush = String.fromEnvironment(
     'AD_UNIT_RUSH',
     defaultValue: _test,
@@ -76,6 +85,8 @@ abstract final class AdUnitIds {
     AdPlacement.islandHarvest => islandHarvest,
     AdPlacement.dreamVisitor => dreamVisitor,
     AdPlacement.rush => rush,
+    AdPlacement.nightShower => nightShower,
+    AdPlacement.nightTreat => nightTreat,
   };
 
   static bool get usingTestIds =>

@@ -1324,7 +1324,7 @@ class WorldHomeState extends ConsumerState<WorldHome>
   }
 
   /// A landmark: its present if one waits, else its card.
-  void _tapLandmark(LandmarkDef d) {
+  void _tapLandmark(GrandWorkDef d) {
     final c = ref.read(gameProvider.notifier);
     final g = ref.read(gameProvider).game!;
     final at = TownMap.landmarks[d.id]!;

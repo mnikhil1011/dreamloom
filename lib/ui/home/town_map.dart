@@ -210,20 +210,20 @@ abstract final class TownMap {
   /// The sprite of landmark [d] at [level], its pack, and the width it is
   /// drawn at (0: as painted, a little bigger than a building).
   static (String pack, String sprite, double width) landmarkArt(
-    LandmarkDef d,
+    GrandWorkDef d,
     int level,
   ) => landmarksPainted.contains(d.id)
       ? ('landmarks', 'landmark_${d.id}_${Landmarks.look(level)}', 0)
       : _borrowed[d.id] ??
             ('showpieces', 'loom_workshop_t5', d.id == 'great' ? 1000 : 860);
 
-  static String landmarkPicture(LandmarkDef d, int level) {
+  static String landmarkPicture(GrandWorkDef d, int level) {
     final (pack, sprite, _) = landmarkArt(d, level);
     return '$pack/$sprite';
   }
 
   static double landmarkScale(
-    LandmarkDef d,
+    GrandWorkDef d,
     int level,
     SpriteManifest? manifest,
   ) {
@@ -1250,7 +1250,7 @@ class TownScene {
   // ----------------------------------------------------------- the square
 
   /// The sprite and scale of a landmark that took a station's place.
-  (String, double)? _grand(GameState g, LandmarkDef d) {
+  (String, double)? _grand(GameState g, GrandWorkDef d) {
     final level = LandmarkRules.stateOf(g, d.id)?.level;
     return level == null
         ? null

@@ -9,8 +9,8 @@ import 'roster.dart';
 import 'stations.dart';
 
 /// What a landmark is made of, and what waits there every few hours.
-class LandmarkDef {
-  const LandmarkDef({
+class GrandWorkDef {
+  const GrandWorkDef({
     required this.id,
     required this.name,
     required this.line,
@@ -82,7 +82,7 @@ enum LandmarkPresent {
 }
 
 abstract final class Landmarks {
-  static const hall1 = LandmarkDef(
+  static const hall1 = GrandWorkDef(
     id: 'hall_1',
     name: 'Grand Loom Hall',
     line: 'Two finished looms under one great roof.',
@@ -91,7 +91,7 @@ abstract final class Landmarks {
     looms: 2,
     present: LandmarkPresent.rare,
   );
-  static const spring = LandmarkDef(
+  static const spring = GrandWorkDef(
     id: 'spring',
     name: 'Moon Spring',
     line: 'Both wells in one. The moonlight never ends.',
@@ -108,7 +108,7 @@ abstract final class Landmarks {
     present: LandmarkPresent.light,
     icon: 'pick_drop',
   );
-  static const tower = LandmarkDef(
+  static const tower = GrandWorkDef(
     id: 'tower',
     name: 'Dream Post Tower',
     line: 'Both posts in one. Dreams fly out all night.',
@@ -125,7 +125,7 @@ abstract final class Landmarks {
     present: LandmarkPresent.shards,
     icon: 'pick_card',
   );
-  static const hall2 = LandmarkDef(
+  static const hall2 = GrandWorkDef(
     id: 'hall_2',
     name: 'Rainbow Loom Hall',
     line: 'Three finished looms weave every colour at once.',
@@ -135,7 +135,7 @@ abstract final class Landmarks {
     after: 'hall_1',
     present: LandmarkPresent.cards,
   );
-  static const spire = LandmarkDef(
+  static const spire = GrandWorkDef(
     id: 'spire',
     name: 'Sleeper Spire',
     line: 'Three homes, stacked up to the clouds.',
@@ -145,7 +145,7 @@ abstract final class Landmarks {
     present: LandmarkPresent.cards,
     icon: 'pick_home',
   );
-  static const carnival = LandmarkDef(
+  static const carnival = GrandWorkDef(
     id: 'carnival',
     name: 'Grand Dream Carnival',
     line: 'Theater, rides and tame nightmares, all in one place.',
@@ -161,7 +161,7 @@ abstract final class Landmarks {
     present: LandmarkPresent.gems,
     icon: 'show_puppet',
   );
-  static const hall3 = LandmarkDef(
+  static const hall3 = GrandWorkDef(
     id: 'hall_3',
     name: 'Starlight Loom Hall',
     line: 'Three finished looms, and thread made of stars.',
@@ -173,10 +173,10 @@ abstract final class Landmarks {
   );
 
   /// The Wonder: the end of the first story.
-  static const great = LandmarkDef(
+  static const great = GrandWorkDef(
     id: 'great',
-    name: 'The Great Loom',
-    line: 'The Wonder at the heart of Dreamloom.',
+    name: 'The Dreamloom',
+    line: 'The Wonder that gave the town its name.',
     tab: BuildGroup.weave,
     level: 60,
     parts: ['land_hall_1', 'land_hall_2', 'land_hall_3'],
@@ -196,11 +196,11 @@ abstract final class Landmarks {
     great,
   ];
 
-  static final Map<String, LandmarkDef> byId = {for (final d in all) d.id: d};
+  static final Map<String, GrandWorkDef> byId = {for (final d in all) d.id: d};
 
   /// The map id of a landmark, and back.
   static String mapId(String id) => 'land_$id';
-  static LandmarkDef? of(String mapId) =>
+  static GrandWorkDef? of(String mapId) =>
       mapId.startsWith('land_') ? byId[mapId.substring(5)] : null;
 
   // -------------------------------------------------------------- numbers
@@ -217,7 +217,7 @@ abstract final class Landmarks {
 
   /// What a merge costs, in seconds of the income usual at its Town Level.
   static const double priceSeconds = 3600;
-  static double price(LandmarkDef d) =>
+  static double price(GrandWorkDef d) =>
       TownLevels.incomeAt(d.level) * priceSeconds;
 
   /// A landmark's own levels, and the ones that bring a new look.

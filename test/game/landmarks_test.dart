@@ -49,7 +49,7 @@ GameState finished(int level) {
 
 double income(GameState g) => Economy.potentialIncome(g, boosted: false);
 
-GameState merged(GameState g, LandmarkDef d) => LandmarkRules.finish(
+GameState merged(GameState g, GrandWorkDef d) => LandmarkRules.finish(
   g,
   d,
   LandmarkRules.parts(g, d).map((p) => p.id).join(','),
@@ -178,7 +178,7 @@ void main() {
     }
   });
 
-  test('the Great Loom takes the three halls and keeps all they did', () {
+  test('the Dreamloom takes the three halls and keeps all they did', () {
     var g = finished(60);
     for (final d in [Landmarks.hall1, Landmarks.hall2, Landmarks.hall3]) {
       g = merged(g, d);
