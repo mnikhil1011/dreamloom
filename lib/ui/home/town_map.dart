@@ -5,6 +5,7 @@ import 'package:material_ui/material_ui.dart' show Icons;
 
 import '../../game/engine/offers.dart';
 import '../../app/theme.dart' show Palette;
+import '../../config/decor.dart';
 import '../../config/goals.dart';
 import '../../config/landmarks.dart';
 import '../../config/venues.dart';
@@ -195,6 +196,14 @@ abstract final class TownMap {
     'spire': uv(-14, 35),
     'carnival': uv(-22, 6.5),
   };
+
+  /// Where decorations go round a building.
+  static const decorSpots = [
+    (1.35, -0.35),
+    (-1.35, 0.55),
+    (0.55, 1.45),
+    (-0.45, -1.35),
+  ];
 
   /// The landmarks whose own pictures are painted
   /// (`landmark_<id>_<look>`). The rest borrow one until then.
@@ -654,6 +663,7 @@ class TownScene {
     _square(g, now, wants, walkers);
     _sited = _sites(g, now, open, wants);
     _landmarks(g, now, wants);
+    _decor(g, wants);
     for (final v in views) {
       if (v.def.id == DistrictId.square) continue;
       if (v.open) {
@@ -839,6 +849,33 @@ class TownScene {
           ..rate = formatDuration(GrowthRules.left(j, now)),
       ),
     );
+  }
+
+  /// Decorations stand round the buildings of their kind that are up.
+  void _decor(GameState g, List<_Want> out) {
+    for (final group in BuildGroup.values) {
+      final n = DecorRules.count(g, group);
+      if (n == 0) continue;
+      final at = [
+        for (final b in Roster.all)
+          if (b.tab == group && GrowthRules.isBuilt(g, b.id))
+            TownMap.sitePoint(b.id),
+      ];
+      if (at.isEmpty) continue;
+      for (var i = 0; i < n; i++) {
+        final c = at[i % at.length];
+        final (dx, dz) = TownMap.decorSpots[i ~/ at.length % 4];
+        final piece = Decor.pieces[i];
+        out.add(
+          _Want(
+            'decor_${group.name}_$i',
+            WorldPoint(c.x + dx, c.z + dz),
+            sprite: piece.sprite,
+            scale: piece.scale,
+          ),
+        );
+      }
+    }
   }
 
   /// Landmarks: a golden shape where one can be merged, then the landmark

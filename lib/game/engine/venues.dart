@@ -121,11 +121,29 @@ abstract final class VenueRules {
     ),
   );
 
+  /// What a place's level and the other places do to its pay.
+  static double _bonus(GameState s, int level) {
+    var places = 0;
+    for (final d in Venues.all) {
+      if (s.venues.venue(d.id).level <= 0) continue;
+      if (const {
+        VenueKind.show,
+        VenueKind.wish,
+        VenueKind.guests,
+      }.contains(face(s, d).kind)) {
+        places++;
+      }
+    }
+    return (1 +
+            Venues.levelBonus * math.min(level - 1, Venues.levelBonusMost)) *
+        math.sqrt(math.min(1, Venues.crowd / math.max(1, places)));
+  }
+
   /// What a wish, a giggle or the gifts of all guests pay now.
   static double wishPay(GameState s, VenueDef venue, DateTime now) {
     final d = face(s, venue);
     final level = math.max(1, s.venues.venue(d.id).level);
-    final bonus = 1 + Venues.levelBonus * (level - 1);
+    final bonus = _bonus(s, level);
     final gifts = d.kind == VenueKind.guests ? guests(s, d, now) : 1;
     return clampValue(
       math.max(20.0, _income(s, now) * d.pays) * bonus * math.max(1, gifts),
@@ -161,7 +179,7 @@ abstract final class VenueRules {
   static double pay(GameState s, VenueDef venue, int i, DateTime now) {
     final d = face(s, venue);
     final level = math.max(1, s.venues.venue(d.id).level);
-    final bonus = 1 + Venues.levelBonus * (level - 1);
+    final bonus = _bonus(s, level);
     return clampValue(
       math.max(
             20.0,

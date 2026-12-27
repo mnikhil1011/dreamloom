@@ -977,8 +977,15 @@ abstract final class Venues {
 
   static final Map<String, VenueDef> byId = {for (final v in all) v.id: v};
 
-  /// Each level adds this share to what shows earn.
+  /// Each level adds this share to what shows, wishes and guests pay, up to
+  /// [levelBonusMost] of them: tapping them stays a treat beside what the
+  /// town makes by itself.
   static const double levelBonus = 0.05;
+  static const int levelBonusMost = 20;
+
+  /// More places than this share the crowd: together they pay more, each a
+  /// little less (by the square root).
+  static const int crowd = 4;
 
   /// While the buns last everything earns this much more, for
   /// [hurrySeconds] and a little longer with every level.

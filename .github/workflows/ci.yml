@@ -39,7 +39,9 @@ jobs:
       - name: Engine coverage at least 90%
         run: dart run tool/check_coverage.dart coverage/lcov.info lib/game/ 90
       - name: Balance simulator
-        run: dart run tool/simulate.dart
+        run: |
+          dart compile exe tool/simulate.dart -o "$RUNNER_TEMP/players"
+          "$RUNNER_TEMP/players"
       - name: 180 days with the islands
         run: |
           dart compile exe tool/simulate_world.dart -o "$RUNNER_TEMP/world"
