@@ -252,4 +252,18 @@ void main() {
       expect(s.nightmareCount, inInclusiveRange(18, 40));
     });
   });
+
+  test('a boost that is over stays over when the clock is set back', () {
+    final hour = const Duration(hours: 1);
+    var s = Engine.addBoost(gameWithLooms(level: 5), t0, 1);
+    GameState at(DateTime t) =>
+        Engine.tick(s, 0.1, t, const FixedRandomSource(0.5));
+    s = at(t0.add(hour ~/ 2));
+    expect(Engine.boostRemaining(s, t0.add(hour ~/ 2)), hour ~/ 2);
+    s = at(t0.add(hour * 2));
+    expect(Engine.isBoosted(s, t0.add(hour * 2)), isFalse);
+    // Two days back: it was "2x 41h 22m" again, for as often as one likes.
+    s = at(t0.subtract(hour * 48));
+    expect(Engine.isBoosted(s, t0.subtract(hour * 48)), isFalse);
+  });
 }
