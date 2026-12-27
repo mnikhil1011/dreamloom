@@ -163,7 +163,8 @@ function clock(opt) {
   const f = grp(g, [0, y, W / 2 + 0.12]);
   add(f, cyl(0.46, 0.46, 0.08, 40), gold, [0, 0, 0], { rot: [Math.PI / 2, 0, 0] }); add(f, cyl(0.4, 0.4, 0.1, 40), G(0xfff0b8, 1.1), [0, 0, 0.01], { rot: [Math.PI / 2, 0, 0], glow: 0.8 });
   for (let i = 0; i < 12; i++) add(f, sph(i % 3 ? 0.018 : 0.032, 8, 6), M(0x5a4aa0), [Math.cos(i * Math.PI / 6) * 0.33, Math.sin(i * Math.PI / 6) * 0.33, 0.07]);
-  add(f, box(0.035, 0.24, 0.03, 0.01), M(0x3a2c78), [0.05, 0.1, 0.09], { rot: [0, 0, -0.45] }); add(f, box(0.03, 0.29, 0.03, 0.01), M(0x3a2c78), [-0.09, 0.09, 0.09], { rot: [0, 0, 0.8] }); add(f, sph(0.04, 10, 8), gold, [0, 0, 0.1]);
+  // no hands: the game draws them, at the player's own time (world_painter.dart)
+  add(f, sph(0.04, 10, 8), gold, [0, 0, 0.1]);
   eyes(f, 0.13, -0.09, 0.08, 0.024, true); add(f, tor(0.05, 0.011, 5, 12, Math.PI), M(P.ink), [0, -0.17, 0.08], { rot: [0, 0, Math.PI] });
   for (const e of [-1, 1]) add(f, sph(0.045, 10, 8), M(0xffa8b8), [e * 0.2, -0.15, 0.06], { scale: [1, 0.7, 0.3] });
   // the roof, a night cap

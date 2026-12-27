@@ -14,6 +14,7 @@ import '../../game/engine/engine.dart';
 import '../../game/engine/islands.dart';
 import '../../game/model/game_state.dart';
 import 'luma_guide.dart' show LumaGuideState;
+import '../world/clock_hands.dart';
 import '../world/crew.dart';
 import '../world/sprite_catalog.dart';
 import '../world/sprite_manifest.dart';
@@ -465,6 +466,7 @@ class TownScene {
 
   /// Brings the scene up to date with [g] at [now].
   SyncEvents sync(GameState g, DateTime now) {
+    ClockHands.tell(now);
     final ev = SyncEvents();
     final views = Engine.districts(g);
     final open = {

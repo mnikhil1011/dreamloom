@@ -9,6 +9,7 @@ import 'crew.dart';
 import 'frame_budget.dart';
 import 'sprite_atlas.dart';
 import 'sprite_bank.dart';
+import 'clock_hands.dart';
 import 'world_camera.dart';
 import 'world_effects.dart';
 import 'world_scene.dart';
@@ -270,6 +271,7 @@ class WorldPainter extends CustomPainter {
     _paintFireflies(canvas, batch);
     _paintParticles(canvas, batch);
     batch.flush(canvas);
+    _paintClock(canvas);
     _paintStationFx(canvas, view);
     _paintFlights(canvas, batch);
 
@@ -574,6 +576,26 @@ class WorldPainter extends CustomPainter {
       ),
     ),
   );
+
+  /// The clock tower's hands, after its light so they stay dark.
+  void _paintClock(Canvas canvas) {
+    for (final ws in scene.sprites) {
+      final name = ws.nameAt(time);
+      if (ws.silhouette || !ClockHands.heights.containsKey(name)) continue;
+      final f = bank.frame(name);
+      if (f == null) continue;
+      final (sx, sy) = reducedMotion ? (1.0, 1.0) : ws.squashScale(time);
+      final at = camera.toScreen(ws.pos);
+      final s = camera.spriteScale(f.info.ppu) * ws.scale;
+      canvas
+        ..save()
+        ..translate(at.dx, at.dy)
+        ..scale(sx, sy)
+        ..translate(-f.anchor.dx * s, -f.anchor.dy * s);
+      ClockHands.draw(canvas, s, ClockHands.now.value);
+      canvas.restore();
+    }
+  }
 
   /// Working animations, progress rings, queue pips, ready and blocked
   /// bubbles and upgrade badges over the stations (cheap vector shapes,

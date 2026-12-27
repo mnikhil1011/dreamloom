@@ -4,6 +4,7 @@ import 'package:flutter/foundation.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../config/islands.dart';
+import '../world/clock_hands.dart';
 import '../world/sprite_manifest.dart';
 import 'pack_look.dart';
 
@@ -78,7 +79,8 @@ class IslandPic extends StatelessWidget {
     final decoded = decodedHeight(height, dpr);
     (_sizes[name] ??= {}).add(decoded);
     final body = townPic(name);
-    final image = Image.asset(
+    final short = name.split('/').last;
+    final picture = Image.asset(
       asset(name),
       height: height,
       width: body == null ? null : height * body.$1.width / body.$1.height,
@@ -92,6 +94,16 @@ class IslandPic extends StatelessWidget {
       // A picture that can't be read leaves its room empty.
       errorBuilder: (_, _, _) => SizedBox(height: height),
     );
+    final image = silhouette || !ClockHands.heights.containsKey(short)
+        ? picture
+        : ValueListenableBuilder<int>(
+            valueListenable: ClockHands.now,
+            builder: (_, minutes, child) => CustomPaint(
+              foregroundPainter: ClockHands(short, minutes),
+              child: child,
+            ),
+            child: picture,
+          );
     final shown = body == null
         ? image
         : FittedBox(
