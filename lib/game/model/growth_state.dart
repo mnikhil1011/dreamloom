@@ -1,7 +1,9 @@
 /// Saved state of the Town Level and the builders (1.9).
 library;
 
+import '../../config/decor.dart';
 import '../../config/growth.dart';
+import '../../config/roster.dart';
 import 'content_state.dart';
 import 'landmark_state.dart';
 
@@ -107,6 +109,7 @@ class GrowthState {
     this.landmarks = const [],
     this.again = const {},
     this.rest = 0,
+    this.decor = const {},
   });
 
   /// The Town Level, its bar as the fraction: 10.35 is level 10, 35% full.
@@ -154,6 +157,9 @@ class GrowthState {
   /// How much of the bar still fills double, in levels.
   final double rest;
 
+  /// Decorations that stand, by kind of building (BuildGroup.name).
+  final Map<String, int> decor;
+
   int get level => town.floor().clamp(1, TownLevels.max);
 
   GrowthState copyWith({
@@ -173,6 +179,7 @@ class GrowthState {
     List<LandmarkState>? landmarks,
     Map<String, int>? again,
     double? rest,
+    Map<String, int>? decor,
   }) => GrowthState(
     town: town ?? this.town,
     jobs: jobs ?? this.jobs,
@@ -190,6 +197,7 @@ class GrowthState {
     landmarks: landmarks ?? this.landmarks,
     again: again ?? this.again,
     rest: rest ?? this.rest,
+    decor: decor ?? this.decor,
   );
 
   Map<String, Object?> toJson() => {
@@ -209,6 +217,7 @@ class GrowthState {
     'landmarks': [for (final l in landmarks) l.toJson()],
     'again': again,
     'rest': rest,
+    'decor': decor,
   };
 
   factory GrowthState.fromJson(Object? raw) {
@@ -251,6 +260,12 @@ class GrowthState {
           }.values)
             x,
       ]),
+      decor: Map.unmodifiable({
+        for (final b in BuildGroup.values)
+          if (json['decor'] case final Map<Object?, Object?> m)
+            if (readIntIn(m[b.name], 0, Decor.most) case final n when n > 0)
+              b.name: n,
+      }),
       rest: readAmount(json['rest']).clamp(0.0, TownLevels.restMost),
       again: Map.unmodifiable({
         if (json['again'] case final Map<Object?, Object?> m)

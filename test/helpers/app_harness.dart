@@ -112,10 +112,13 @@ class AppHarness {
 
     /// Keep [save] exactly (no [withTown] fitting).
     bool asIs = false,
+
+    /// When the game is opened; [appStart] by default.
+    DateTime? now,
   }) : showAll = showAll ?? save != null,
        sprites = sprites ?? slowSpriteBank,
        waitForTown = sprites != null,
-       clock = FakeClock(appStart),
+       clock = FakeClock(now ?? appStart),
        billing = billing ?? FakeBilling(),
        // Saves written by tests get the stations their looms need (see
        // withTown), so helper looms earn as they did before stations.

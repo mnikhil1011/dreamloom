@@ -6,6 +6,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../app/game_controller.dart';
 import '../../app/theme.dart';
+import '../screens/dialogs.dart';
 import '../../config/balance.dart';
 import '../../config/minigames.dart';
 import '../../config/stations.dart';
@@ -274,6 +275,36 @@ class _GameCardState extends ConsumerState<_GameCard> {
             ),
             icon: const Icon(Icons.play_circle_fill_rounded, size: 20),
             label: Txt('+1 play', style: baloo(14, weight: 700)),
+          ),
+        );
+      }
+      if (OfferRules.playGems(g, id, now) case final gems?) {
+        actions.add(
+          OutlinedButton.icon(
+            key: Key('mg-gems-$id'),
+            onPressed: gems > g.stars
+                ? null
+                : () async {
+                    if (await confirmSpend(
+                      context,
+                      ref,
+                      what: tr('+1 play of {0} today.', [tr(def.name)]),
+                      price: tr('{0} gems', [gems]),
+                      big: gems >= Balance.confirmStars,
+                    )) {
+                      c.buyPlay(id);
+                    }
+                  },
+            style: OutlinedButton.styleFrom(
+              foregroundColor: Palette.text,
+              minimumSize: const Size(48, 48),
+              side: const BorderSide(color: Palette.moonGold),
+            ),
+            icon: const GameIcon('cur_star', size: 20),
+            label: Txt(
+              tr('+1 play, {0}', [gems]),
+              style: baloo(14, weight: 700),
+            ),
           ),
         );
       }

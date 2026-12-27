@@ -245,19 +245,19 @@ abstract final class GameEvents {
     ],
     goals: [
       EventGoal(1.5e3, Reward(shards: 4)),
-      EventGoal(3e4, Reward(stars: 10, cards: 1)),
+      EventGoal(3e4, Reward(stars: 5, cards: 1)),
       EventGoal(3e5, Reward(shards: 8)),
-      EventGoal(3e6, Reward(stars: 20, cards: 1, cardRarity: Rarity.rare)),
+      EventGoal(3e6, Reward(stars: 10, cards: 1, cardRarity: Rarity.rare)),
       EventGoal(3e7, Reward(shards: 20)),
-      EventGoal(1.5e8, Reward(stars: 40, cards: 1, cardRarity: Rarity.epic)),
+      EventGoal(1.5e8, Reward(stars: 20, cards: 1, cardRarity: Rarity.epic)),
       EventGoal(
         6e8,
-        Reward(stars: 60, shards: 30, cards: 1, cardRarity: Rarity.legendary),
+        Reward(stars: 30, shards: 30, cards: 1, cardRarity: Rarity.legendary),
       ),
       // Three more (1.5), so the last day still has something to reach.
-      EventGoal(1.5e10, Reward(stars: 20)),
+      EventGoal(1.5e10, Reward(stars: 10)),
       EventGoal(5e10, Reward(shards: 20, cards: 1, cardRarity: Rarity.epic)),
-      EventGoal(1e11, Reward(stars: 30, shards: 30)),
+      EventGoal(1e11, Reward(stars: 15, shards: 30)),
     ],
   );
 
@@ -326,19 +326,19 @@ abstract final class GameEvents {
     ],
     goals: [
       EventGoal(1.5e3, Reward(shards: 4)),
-      EventGoal(3e4, Reward(stars: 10, cards: 1)),
+      EventGoal(3e4, Reward(stars: 5, cards: 1)),
       EventGoal(3e5, Reward(shards: 8)),
-      EventGoal(3e6, Reward(stars: 20, cards: 1, cardRarity: Rarity.rare)),
+      EventGoal(3e6, Reward(stars: 10, cards: 1, cardRarity: Rarity.rare)),
       EventGoal(3e7, Reward(shards: 20)),
-      EventGoal(1.5e8, Reward(stars: 40, cards: 1, cardRarity: Rarity.epic)),
+      EventGoal(1.5e8, Reward(stars: 20, cards: 1, cardRarity: Rarity.epic)),
       EventGoal(
         6e8,
-        Reward(stars: 60, shards: 30, cards: 1, cardRarity: Rarity.legendary),
+        Reward(stars: 30, shards: 30, cards: 1, cardRarity: Rarity.legendary),
       ),
       // Three more (1.5), so the last day still has something to reach.
-      EventGoal(1.5e10, Reward(stars: 20)),
+      EventGoal(1.5e10, Reward(stars: 10)),
       EventGoal(5e10, Reward(shards: 20, cards: 1, cardRarity: Rarity.epic)),
-      EventGoal(1e11, Reward(stars: 30, shards: 30)),
+      EventGoal(1e11, Reward(stars: 15, shards: 30)),
     ],
   );
 
@@ -407,19 +407,19 @@ abstract final class GameEvents {
     ],
     goals: [
       EventGoal(1.5e3, Reward(shards: 4)),
-      EventGoal(3e4, Reward(stars: 10, cards: 1)),
+      EventGoal(3e4, Reward(stars: 5, cards: 1)),
       EventGoal(3e5, Reward(shards: 8)),
-      EventGoal(3e6, Reward(stars: 20, cards: 1, cardRarity: Rarity.rare)),
+      EventGoal(3e6, Reward(stars: 10, cards: 1, cardRarity: Rarity.rare)),
       EventGoal(3e7, Reward(shards: 20)),
-      EventGoal(1.5e8, Reward(stars: 40, cards: 1, cardRarity: Rarity.epic)),
+      EventGoal(1.5e8, Reward(stars: 20, cards: 1, cardRarity: Rarity.epic)),
       EventGoal(
         6e8,
-        Reward(stars: 60, shards: 30, cards: 1, cardRarity: Rarity.legendary),
+        Reward(stars: 30, shards: 30, cards: 1, cardRarity: Rarity.legendary),
       ),
       // Three more (1.5), so the last day still has something to reach.
-      EventGoal(1.5e10, Reward(stars: 20)),
+      EventGoal(1.5e10, Reward(stars: 10)),
       EventGoal(5e10, Reward(shards: 20, cards: 1, cardRarity: Rarity.epic)),
-      EventGoal(1e11, Reward(stars: 30, shards: 30)),
+      EventGoal(1e11, Reward(stars: 15, shards: 30)),
     ],
   );
 
@@ -479,20 +479,20 @@ abstract final class GameEvents {
       ),
     ],
     goals: const [
-      EventGoal(1e3, Reward(stars: 10)),
+      EventGoal(1e3, Reward(stars: 5)),
       EventGoal(2e4, Reward(shards: 5, cards: 1)),
-      EventGoal(2e5, Reward(stars: 20)),
+      EventGoal(2e5, Reward(stars: 10)),
       EventGoal(2e6, Reward(shards: 10, cards: 1, cardRarity: Rarity.rare)),
-      EventGoal(2e7, Reward(stars: 40)),
+      EventGoal(2e7, Reward(stars: 20)),
       EventGoal(1e8, Reward(shards: 25, cards: 1, cardRarity: Rarity.epic)),
       EventGoal(
         4e8,
-        Reward(stars: 60, shards: 30, cards: 1, cardRarity: Rarity.legendary),
+        Reward(stars: 30, shards: 30, cards: 1, cardRarity: Rarity.legendary),
       ),
       // Three more (1.5), so the last day still has something to reach.
-      EventGoal(1e10, Reward(stars: 20)),
+      EventGoal(1e10, Reward(stars: 10)),
       EventGoal(5e10, Reward(shards: 20, cards: 1, cardRarity: Rarity.epic)),
-      EventGoal(1e11, Reward(stars: 30, shards: 30)),
+      EventGoal(1e11, Reward(stars: 15, shards: 30)),
     ],
   );
 
@@ -560,10 +560,10 @@ abstract final class OpeningNight {
     goals: [
       ...GameEvents.lanternFestival.goals,
       const EventGoal(2e12, Reward(shards: 25)),
-      const EventGoal(1e13, Reward(stars: 30, cards: 2)),
+      const EventGoal(1e13, Reward(stars: 15, cards: 2)),
       const EventGoal(
         4e13,
-        Reward(stars: 50, shards: 30, cards: 1, cardRarity: Rarity.epic),
+        Reward(stars: 25, shards: 30, cards: 1, cardRarity: Rarity.epic),
       ),
     ],
   );

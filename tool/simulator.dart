@@ -376,8 +376,9 @@ class Simulator {
     }
     g = Engine.tapPost(g, now);
     if (Pipeline.worksOpen(g)) g = Engine.runLine(g, now);
-    if (!moments) return g;
+    // Whoever taps nothing else still takes what is ready.
     g = story(g, now);
+    if (!moments) return g;
     // Someone who watches no ads: no rushes, a tap where it helps and the
     // dream motes.
     g = TapRules.catchMote(g, now);
@@ -485,6 +486,11 @@ class Simulator {
     DateTime now, {
     void Function(String label)? bought,
   }) {
+    // The dot on Build: today's decoration, and the Wednesday market.
+    if (DecorRules.ready(s, now) case final b?) s = DecorRules.add(s, b, now);
+    for (final d in MarketRules.stalls(s, now)) {
+      s = MarketRules.buy(s, d, now);
+    }
     for (var guard = 0; guard < 400; guard++) {
       final income = math.max(1e-9, effectiveIncome(s));
       double score(SimOption o) =>

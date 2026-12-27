@@ -479,11 +479,11 @@ abstract final class Goals {
   ];
 
   /// After the chain: these, one after the other, for ever. Counted from
-  /// when each begins.
+  /// when each begins. One of the four brings a gem.
   static const endless = <GoalDef>[
-    GoalDef(GoalKind.shows, 'Put on shows', amount: 2, stars: 1),
-    GoalDef(GoalKind.cheer, 'Speed up your helpers', amount: 25, stars: 1),
-    GoalDef(GoalKind.drops, 'Catch the little stars', amount: 20, stars: 1),
+    GoalDef(GoalKind.shows, 'Put on shows', amount: 2),
+    GoalDef(GoalKind.cheer, 'Speed up your helpers', amount: 25),
+    GoalDef(GoalKind.drops, 'Catch the little stars', amount: 20),
     GoalDef(
       GoalKind.station,
       'Buy any building upgrades',

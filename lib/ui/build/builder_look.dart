@@ -287,11 +287,12 @@ class TownLevelBadge extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final (level, share) = ref.watch(
+    final (level, share, rested) = ref.watch(
       gameProvider.select(
         (m) => (
           GrowthRules.level(m.game!),
           (GrowthRules.fraction(m.game!) * 200).floor() / 200,
+          m.game!.growth.rest > 0,
         ),
       ),
     );
@@ -336,6 +337,19 @@ class TownLevelBadge extends ConsumerWidget {
                   backgroundColor: const Color(0x44F4F1FF),
                 ),
               ),
+              // Well rested: the bar fills twice as fast.
+              if (rested)
+                const Positioned(
+                  key: Key('town-rested'),
+                  right: 0,
+                  top: 0,
+                  child: Icon(
+                    Icons.keyboard_double_arrow_up_rounded,
+                    size: 17,
+                    color: Palette.moonGold,
+                    shadows: [Shadow(color: Color(0xFF2F2468), blurRadius: 4)],
+                  ),
+                ),
               MediaQuery.withNoTextScaling(
                 child: Txt(
                   '$level',
@@ -383,6 +397,13 @@ class TownLevelSheet extends ConsumerWidget {
             textAlign: TextAlign.center,
             style: baloo(16, weight: 700),
           ),
+          if (!last && g.growth.rest > 0)
+            Txt(
+              'Well rested! It fills twice as fast.',
+              key: const Key('town-rested-line'),
+              textAlign: TextAlign.center,
+              style: baloo(16, weight: 700, color: Palette.moonGold),
+            ),
           if (!last) ...[
             const SizedBox(height: 8),
             Row(

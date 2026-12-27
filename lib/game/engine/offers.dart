@@ -59,6 +59,19 @@ abstract final class OfferRules {
 
   static const _onUs = 'onUs';
 
+  static int usedToday(GameState s, DateTime now, String key) =>
+      _today(s, now).used[key] ?? 0;
+
+  /// Notes that [key] was used today; no ad and no limit of the offers.
+  static GameState stamp(GameState s, DateTime now, String key) {
+    final o = _today(s, now);
+    return s.copyWith(
+      offers: o.copyWith(
+        used: Map.unmodifiable({...o.used, key: (o.used[key] ?? 0) + 1}),
+      ),
+    );
+  }
+
   /// Back after [away]: a new sitting, unless it was only a moment.
   static GameState sitDown(GameState s, Duration away) =>
       s.offers.session == 0 || away.abs() < Offers.sessionGap
@@ -503,6 +516,32 @@ abstract final class OfferRules {
       s.minigame(id).built &&
       MinigameRules.playsLeft(s, id, now) == 0 &&
       !MinigameRules.inProgress(s, id, now);
+
+  static String _gemPlays(String id) => 'gemPlay:$id';
+
+  /// What the next play costs in gems; null while there is another way to
+  /// play, or when today's are used up.
+  static int? playGems(GameState s, String id, DateTime now) {
+    if (!s.minigame(id).built ||
+        MinigameRules.playsLeft(s, id, now) != 0 ||
+        MinigameRules.inProgress(s, id, now) ||
+        canAddPlay(s, id, now)) {
+      return null;
+    }
+    return Offers.playGems.elementAtOrNull(
+      _today(s, now).used[_gemPlays(id)] ?? 0,
+    );
+  }
+
+  static GameState buyPlay(GameState s, String id, DateTime now) {
+    final gems = playGems(s, id, now);
+    if (gems == null || gems > s.stars) return s;
+    return MinigameRules.addPlay(
+      stamp(s.copyWith(stars: s.stars - gems), now, _gemPlays(id)),
+      id,
+      now,
+    );
+  }
 
   static GameState addPlay(GameState s, String id, DateTime now) {
     if (owed(s, now, AdPlacement.minigamePlay, id) <= 0) return s;

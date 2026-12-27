@@ -157,7 +157,7 @@ class LongSimResult {
     return null;
   }
 
-  /// Days up to [until] with no building, Town Level or look.
+  /// Days up to [until] with no building, Town Level, look or decoration.
   List<int> emptyDays(int until) {
     final seen = <int>{
       for (final e in events)
@@ -165,7 +165,8 @@ class LongSimResult {
       for (final e in levels.values) e.days.floor(),
     };
     return [
-      for (var d = 0; d < until && d < days.length; d++)
+      // The last day is cut short by the end of the run.
+      for (var d = 0; d < until && d < days.length - 1; d++)
         if (!seen.contains(d)) d + 1,
     ];
   }
@@ -249,7 +250,17 @@ class LongSimulator {
   final Map<String, int> gemsFrom = {};
   int _day = 1;
 
+  /// Light by where it came from, in seconds of the income of the moment.
+  final Map<String, double> lightFrom = {};
+
   void _gems(String from, GameState a, GameState b) {
+    if (b.dreamlight > a.dreamlight) {
+      final key = '${_day <= 7 ? 'week 1' : 'later'} $from';
+      lightFrom[key] =
+          (lightFrom[key] ?? 0) +
+          (b.dreamlight - a.dreamlight) /
+              Economy.potentialIncome(a, boosted: false);
+    }
     if (b.stars <= a.stars) return;
     final key = '${_day <= 7 ? 'week 1' : 'later'} $from';
     gemsFrom[key] = (gemsFrom[key] ?? 0) + b.stars - a.stars;
@@ -455,6 +466,7 @@ class LongSimulator {
         a.growth.looks -
         a.growth.jobs.where((j) => j.kind == BuildKind.look).length;
     if (instant > 0) event('look at once');
+    if (DecorRules.all(b) > DecorRules.all(a)) event('decoration');
     if (!identical(a.unlocked, b.unlocked)) {
       for (final id in b.unlocked.difference(a.unlocked)) {
         event('unlock $id');
@@ -499,6 +511,7 @@ class LongSimulator {
     } else {
       s = Engine.applyOffline(s, report, now);
     }
+    _gems('away', before, s);
     _note(r, before, s, now);
     s = DiaryRules.turn(s, now);
     s = Engine.refreshMissions(s, now);
@@ -591,6 +604,8 @@ class LongSimulator {
     if (b.growth.level > a.growth.level) 'town level',
     if (b.growth.built > a.growth.built) 'building',
     if (b.growth.looks > a.growth.looks) 'look',
+    if (b.growth.landmarks.length > a.growth.landmarks.length) 'landmark',
+    if (DecorRules.all(b) > DecorRules.all(a)) 'decoration',
     for (final id in b.unlocked.difference(a.unlocked)) 'unlock $id',
     if (keeperStations.any(
       (id) => b.station(id).keeperLevel > a.station(id).keeperLevel,
@@ -710,14 +725,47 @@ abstract final class Pacing {
     if (r.firstHourGap > 180) {
       f.add('${_d(r.firstHourGap)} s with nothing to buy in the first hour');
     }
-    // The town alone runs dry from about Town Level 45, until the merges and
-    // more buildings of 1.9's later rounds; the islands fill those days now
-    // (simulate_world.dart).
+    // Between two merges the town alone has quieter hours; the islands fill
+    // them (simulate_world.dart).
     if (r.longestGap > 500) {
       f.add('${_d(r.longestGap)} s with nothing to buy later');
     }
-    final empty = r.emptyDays(18);
-    if (empty.length > 1) f.add('days with nothing new: $empty');
+    final empty = r.emptyDays(30);
+    if (empty.isNotEmpty) f.add('days with nothing new: $empty');
+    return f;
+  }
+
+  /// What is wrong for the others: ads help but never replace playing,
+  /// money buys no lead, three short visits keep up, and nobody is through
+  /// in a month.
+  static List<String> otherFailures(Map<String, LongSimResult> all) {
+    final free = all['free'];
+    if (free == null) return const [];
+    final f = <String>[];
+    void ratio(String who, double lo, double hi) {
+      final r = all[who];
+      if (r == null || free.dayOf(35) == null) return;
+      final v = speed(r, free);
+      if (v < lo || v > hi) {
+        f.add('$who is ${v.toStringAsFixed(2)}x as fast (target $lo to $hi)');
+      }
+    }
+
+    ratio('watcher', 1.2, 1.7);
+    ratio('maximiser', 1.2, 2);
+    ratio('payer', 0.95, 1.3);
+    ratio('short', 0.55, 1);
+    void level(String who, int l, double lo, double hi) {
+      final r = all[who];
+      if (r == null) return;
+      final at = r.dayOf(l) ?? double.infinity;
+      if (at < lo || at > hi && r.days.length > hi) {
+        f.add('$who is at Town Level $l on day ${at.toStringAsFixed(1)}');
+      }
+    }
+
+    level('short', 40, 0, 22.5);
+    level('heavy', 60, 42, double.infinity);
     return f;
   }
 

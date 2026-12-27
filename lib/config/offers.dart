@@ -18,6 +18,10 @@ abstract final class Offers {
     AdPlacement.nightTreat: 1,
   };
 
+  /// More plays of a minigame for gems, after the one by ad: the price of
+  /// each one of the day.
+  static const List<int> playGems = [10, 20];
+
   /// So often a day an offer is paid though no ad could be shown.
   static const int onUsPerDay = 3;
 

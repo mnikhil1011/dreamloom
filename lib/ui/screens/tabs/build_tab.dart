@@ -3,10 +3,12 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../../app/game_controller.dart';
 import '../../../app/theme.dart';
+import '../../../config/decor.dart';
 import '../../../config/landmarks.dart';
 import '../../../config/roster.dart';
 import '../../../config/stations.dart';
 import '../../../core/number_format.dart';
+import '../../../game/engine/economy.dart';
 import '../../../game/engine/engine.dart';
 import '../../../game/model/game_state.dart';
 import '../../build/build_sheet.dart';
@@ -68,11 +70,13 @@ class _BuildTabState extends ConsumerState<BuildTab> {
     for (final b in can) {
       if (b.tab == group) BuildTab._seen.add(b.id);
     }
+    final c = ref.read(gameProvider.notifier);
     final dots = {
       for (final b in can)
         if (!BuildTab._seen.contains(b.id)) b.tab,
       for (final d in Landmarks.all)
         if (d.tab != group && LandmarkRules.canMerge(g, d)) d.tab,
+      if (DecorRules.ready(g, c.now) case final b? when b != group) b,
     };
     final works = [
       for (final d in Landmarks.all)
@@ -207,6 +211,51 @@ class _BuildTabState extends ConsumerState<BuildTab> {
                           null => null,
                         },
                       ),
+                  ],
+                ),
+              ],
+              if (DecorRules.next(g, group) case final piece?
+                  when GrowthRules.level(g) >= Decor.opensAt(group, 0) - 3) ...[
+                const TileHeading('Make it pretty'),
+                TileGrid(
+                  children: [
+                    PicTile(
+                      key: Key('decor-${group.name}'),
+                      picture: IslandPic(
+                        piece.picture,
+                        height: 80,
+                        silhouette: !DecorRules.open(g, group),
+                        mist: const Color(0xFF6F66B8),
+                      ),
+                      height: 82,
+                      accent: group.color,
+                      lit:
+                          !DecorRules.rests(g, c.now) &&
+                          g.dreamlight >=
+                              (DecorRules.cost(g, group) ?? double.infinity),
+                      name: piece.name,
+                      tag: '${DecorRules.count(g, group)}/${Decor.most}',
+                      line: DecorRules.open(g, group)
+                          ? tr('+{0}% for the town', [Decor.share * 100])
+                          : tr('Town Level {0}', [
+                              DecorRules.opensAt(g, group),
+                            ]),
+                      lineColor: Palette.moonGold,
+                      button: DecorRules.open(g, group)
+                          ? BuyButton(
+                              key: Key('decor-buy-${group.name}'),
+                              label: 'Add',
+                              semanticLabel: tr('Add: {0}', [tr(piece.name)]),
+                              cost: DecorRules.cost(g, group),
+                              have: g.dreamlight,
+                              format: (v) => Economy.format(v, g),
+                              lockedText: DecorRules.rests(g, c.now)
+                                  ? 'Tomorrow'
+                                  : null,
+                              onBuy: () => c.addDecor(group),
+                            )
+                          : null,
+                    ),
                   ],
                 ),
               ],

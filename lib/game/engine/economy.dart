@@ -10,6 +10,7 @@ import '../../config/moon_tree.dart';
 import '../../core/number_format.dart';
 import '../model/game_state.dart';
 import 'dunes.dart';
+import 'decor.dart';
 import 'helper_cards.dart';
 import 'landmarks.dart';
 import 'lucid_moments.dart';
@@ -210,6 +211,7 @@ abstract final class Economy {
         DunesRules.townBonus(s) *
         VenueRules.music(s) *
         LandmarkRules.multiplier(s) *
+        DecorRules.multiplier(s) *
         VenueRules.keepsakes(s) *
         VenueRules.archive(s) *
         DiaryRules.bonus(s);

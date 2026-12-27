@@ -261,6 +261,35 @@ class _ShopTabState extends ConsumerState<ShopTab> {
                   ? () => c.buyProduct(IslandPacks.ids[id]!)
                   : null,
             ),
+        if (MarketRules.stalls(g, now) case final stalls
+            when stalls.isNotEmpty) ...[
+          const TileHeading('Dream Market, only today'),
+          TileGrid(
+            children: [
+              for (final d in stalls)
+                PicTile(
+                  key: Key('market-${d.id}'),
+                  picture: IslandPic(d.picture, height: 84),
+                  height: 84,
+                  name: d.name,
+                  accent: Palette.moonGold,
+                  lit:
+                      !MarketRules.taken(g, d, now) &&
+                      g.dreamlight >= MarketRules.price(g, d),
+                  button: BuyButton(
+                    key: Key('market-buy-${d.id}'),
+                    label: '',
+                    semanticLabel: d.name,
+                    cost: MarketRules.price(g, d),
+                    have: g.dreamlight,
+                    format: fmt,
+                    lockedText: MarketRules.taken(g, d, now) ? 'Yours!' : null,
+                    onBuy: () => c.buyAtMarket(d),
+                  ),
+                ),
+            ],
+          ),
+        ],
         const TileHeading('Free'),
         TileGrid(
           children: [

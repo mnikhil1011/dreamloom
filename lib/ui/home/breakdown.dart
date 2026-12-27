@@ -190,6 +190,7 @@ class Breakdown {
         Factor('Keepsake Museum', VenueRules.keepsakes(g)),
         Factor('Dream Archive', VenueRules.archive(g)),
         Factor('Landmarks', LandmarkRules.multiplier(g)),
+        Factor('Decorations', DecorRules.multiplier(g)),
         Factor('Dream Diary', DiaryRules.bonus(g)),
         Factor('The Sleepsea', SeaRules.townBonus(g)),
         Factor('The Stargarden', GardenRules.townBonus(g)),

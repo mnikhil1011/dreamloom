@@ -51,6 +51,8 @@ import 'venues.dart';
 
 export 'achievements.dart' show AchievementRules;
 export 'commissions.dart' show CommissionRules;
+export 'decor.dart' show DecorRules;
+export 'dream_market.dart' show MarketRules;
 export 'landmarks.dart' show LandmarkRules;
 export 'companions.dart' show CompanionRules, HatchResult;
 export 'dream_jar.dart' show DreamJarRules;
