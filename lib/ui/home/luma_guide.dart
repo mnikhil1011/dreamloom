@@ -20,6 +20,7 @@ import '../world/world_camera.dart';
 import '../world/world_scene.dart';
 import 'ask_luma.dart';
 import '../screens/settings_sheet.dart';
+import '../widgets/banners.dart';
 import '../widgets/common.dart';
 import 'chip_dismissals.dart';
 import 'home_controller.dart';
@@ -160,6 +161,11 @@ class LumaGuideState extends ConsumerState<LumaGuide> {
     setState(() {
       _tag = tag;
       _steps = steps;
+    });
+    // While her finger points at something, no news talks over it.
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted) return;
+      ref.read(newsHoldProvider.notifier).hold('luma', on: _steps.isNotEmpty);
     });
   }
 

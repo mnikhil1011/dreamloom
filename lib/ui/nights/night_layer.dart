@@ -11,13 +11,12 @@ import '../../config/nights.dart';
 import '../../game/engine/engine.dart';
 import '../home/calm.dart';
 import '../home/home_controller.dart';
-import '../widgets/bounce.dart';
+import '../widgets/town_dock.dart';
 import '../widgets/txt.dart';
 import 'night_look.dart';
 import 'night_sheet.dart';
 
-/// A special night over the town: its air, the lights to catch and the
-/// button of its treats. Nothing at all on other days or while
+/// A special night over the town: its air and the lights to catch. Nothing at all on other days or while
 /// the first steps are learned. The home screen shows it with the town.
 class NightLayer extends ConsumerWidget {
   const NightLayer({super.key, required this.home});
@@ -96,15 +95,12 @@ class _NightState extends ConsumerState<_Night> {
   @override
   Widget build(BuildContext context) {
     final c = ref.read(gameProvider.notifier);
-    final (:lights, :caught, :ready, :next) = ref.watch(
+    final (:lights, :caught) = ref.watch(
       gameProvider.select((m) {
         final g = m.game!;
-        final t = NightRules.next(g, c.now);
         return (
           lights: m.welcomeBack == null ? NightRules.lights(g, c.now) : 0,
           caught: g.nights.caught,
-          ready: t?.$2 ?? false,
-          next: t?.$1.at ?? 0,
         );
       }),
     );
@@ -148,16 +144,6 @@ class _NightState extends ConsumerState<_Night> {
                               () => _pops.removeWhere((p) => p.$1 == id),
                             ),
                           ),
-                        Positioned(
-                          left: 8 + MediaQuery.paddingOf(context).left,
-                          top: top + 44,
-                          child: NightButton(
-                            def: widget.def,
-                            caught: caught,
-                            next: next,
-                            ready: ready,
-                          ),
-                        ),
                       ],
                     ),
                   ),
@@ -170,16 +156,17 @@ class _NightState extends ConsumerState<_Night> {
   static const double _size = 64;
 
   /// Light number [n] of the night has its own place, clear of the bars
-  /// above and the buttons at the right and below.
+  /// above, the icons at the sides and the mission below.
   Widget _light(int n, Size box, double top, NightStyle style) {
     double u(int k) {
       final v = math.sin(n * 91.7 + k * 47.3) * 9631.37;
       return v - v.floorToDouble();
     }
 
-    final from = top + 110;
+    final from = top + 56;
     final to = math.max(from, box.height - _size - 260);
-    final x = 16 + (box.width - _size - 112) * u(1);
+    const side = RoundButton.width + 8;
+    final x = side + math.max(0, box.width - _size - 2 * side) * u(1);
     final y = from + (to - from) * u(2);
     return AnimatedBuilder(
       key: ValueKey('light-$n'),
@@ -254,120 +241,37 @@ class _Pop extends StatelessWidget {
   );
 }
 
-/// The night's own button: its shape in a ring that fills towards the next
-/// treat, and a gift when one is waiting.
-class NightButton extends StatelessWidget {
-  const NightButton({
-    super.key,
-    required this.def,
-    required this.caught,
-    required this.next,
-    required this.ready,
-  });
-
-  final NightDef def;
-  final int caught;
-
-  /// Lights the next treat asks for; 0 when it is the first or all are
-  /// taken.
-  final int next;
-  final bool ready;
+/// The night's own button at the side: its shape in a ring that fills
+/// towards the next treat.
+class NightIcon extends ConsumerWidget {
+  const NightIcon({super.key});
 
   @override
-  Widget build(BuildContext context) {
-    final style = NightStyle.of(def.look);
-    final words = ready
-        ? tr('Open!')
-        : next == 0
-        ? tr('Tonight')
-        : '$caught/$next';
-    return MediaQuery.withClampedTextScaling(
-      maxScaleFactor: 1.2,
-      child: Semantics(
-        button: true,
-        label: ready
-            ? tr('{0}: a treat is waiting', [tr(def.name)])
-            : tr(def.name),
-        excludeSemantics: true,
-        child: Bounce(
-          key: const Key('night-button'),
-          onTap: () => unawaited(NightSheet.open(context)),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              SizedBox.square(
-                dimension: 56,
-                child: Stack(
-                  clipBehavior: Clip.none,
-                  children: [
-                    Positioned.fill(
-                      child: DecoratedBox(
-                        decoration: BoxDecoration(
-                          shape: BoxShape.circle,
-                          color: const Color(0xF02F2468),
-                          boxShadow: [
-                            BoxShadow(
-                              color: style.accent.withValues(
-                                alpha: ready ? 0.7 : 0.3,
-                              ),
-                              blurRadius: ready ? 16 : 8,
-                            ),
-                          ],
-                        ),
-                      ),
-                    ),
-                    Positioned.fill(
-                      child: CircularProgressIndicator(
-                        value: ready || next == 0
-                            ? 1
-                            : (caught / next).clamp(0.0, 1.0),
-                        strokeWidth: 4,
-                        color: style.accent,
-                        backgroundColor: const Color(0x33FFFFFF),
-                      ),
-                    ),
-                    Center(child: NightGlyph(def.look, size: 36)),
-                    if (ready)
-                      const Positioned(
-                        right: -4,
-                        top: -4,
-                        child: DecoratedBox(
-                          decoration: BoxDecoration(
-                            shape: BoxShape.circle,
-                            color: Palette.moonGold,
-                          ),
-                          child: Padding(
-                            padding: EdgeInsets.all(3),
-                            child: Icon(
-                              Icons.card_giftcard_rounded,
-                              size: 16,
-                              color: Palette.skyTop,
-                            ),
-                          ),
-                        ),
-                      ),
-                  ],
-                ),
-              ),
-              const SizedBox(height: 2),
-              DecoratedBox(
-                decoration: BoxDecoration(
-                  color: const Color(0xE62F2468),
-                  borderRadius: BorderRadius.circular(10),
-                ),
-                child: Padding(
-                  padding: const EdgeInsets.symmetric(horizontal: 8),
-                  child: Txt(
-                    words,
-                    key: const Key('night-count'),
-                    style: baloo(14, weight: 800, color: style.accent),
-                  ),
-                ),
-              ),
-            ],
-          ),
-        ),
-      ),
+  Widget build(BuildContext context, WidgetRef ref) {
+    final c = ref.read(gameProvider.notifier);
+    final g = ref.watch(gameProvider.select((m) => m.game!));
+    final def = NightRules.running(g, c.now)?.def;
+    if (def == null) return const SizedBox.shrink();
+    final t = NightRules.next(g, c.now);
+    final (caught, next, ready) = (
+      g.nights.caught,
+      t?.$1.at ?? 0,
+      t?.$2 ?? false,
+    );
+    return RoundButton(
+      key: const Key('night-button'),
+      textKey: const Key('night-count'),
+      label: ready
+          ? 'Open!'
+          : next == 0
+          ? 'Tonight'
+          : '$caught/$next',
+      say: ready ? tr('{0}: a treat is waiting', [tr(def.name)]) : tr(def.name),
+      icon: NightGlyph(def.look, size: 28),
+      edge: NightStyle.of(def.look).accent,
+      ring: ready || next == 0 ? 1 : caught / next,
+      dot: ready,
+      onTap: () => unawaited(NightSheet.open(context)),
     );
   }
 }

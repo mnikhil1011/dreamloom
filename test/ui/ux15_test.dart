@@ -29,7 +29,7 @@ void main() {
       Engine.claimChest(playedFor(const Duration(minutes: 12)), appStart);
 
   group('U1: a clear map', () {
-    testWidgets('with the card closed at least 70% of the screen is town', (
+    testWidgets('with the card closed most of the screen is town', (
       tester,
     ) async {
       // 1080x2400 at 3x.
@@ -39,11 +39,15 @@ void main() {
           ? 0
           : tester.getSize(f.first).width * tester.getSize(f.first).height;
       final covered =
-          // The top bar with the mission, across the whole width.
-          360 * (tester.getRect(key('goal-card')).bottom) +
+          // The counter and the three steps, across the whole width.
+          360 * (tester.getRect(key('flow-strip')).bottom) +
+          area(key('goal-card')) +
+          // The icons at the sides (2.0): they are what a player looks for.
+          area(key('side-left')) +
+          area(key('side-right')) +
           area(key('nav')) +
           area(key('open-minigames'));
-      expect(1 - covered / (360 * 800), greaterThanOrEqualTo(0.7));
+      expect(1 - covered / (360 * 800), greaterThanOrEqualTo(0.6));
     });
 
     testWidgets('an upgrade arrow shows only when you can pay', (tester) async {
@@ -334,12 +338,12 @@ void main() {
     await tester.pump(const Duration(milliseconds: 1));
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 400));
-    expect(find.byType(SnackBar), findsOneWidget);
+    expect(find.byKey(const Key('message')), findsOneWidget);
     await tester.pump(const Duration(seconds: 3));
     await h.settle(tester);
     expect(find.text(Messages.nothingToRestore), findsOneWidget);
     await tester.pump(const Duration(seconds: 3));
     await h.settle(tester);
-    expect(find.byType(SnackBar), findsNothing);
+    expect(find.byKey(const Key('message')), findsNothing);
   });
 }

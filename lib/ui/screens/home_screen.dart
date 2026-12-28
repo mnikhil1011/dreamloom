@@ -15,18 +15,17 @@ import '../../game/engine/offers.dart';
 import '../widgets/town_backdrop.dart';
 import '../widgets/common.dart';
 import '../widgets/home_overlay.dart';
-import '../bedtime/bedtime_sheet.dart';
+import '../widgets/banners.dart';
 import '../homecoming/homecoming_ui.dart';
 import '../nights/night_layer.dart';
 import '../home/flow_strip.dart';
-import '../shop/earn_buttons.dart';
-import '../home/hud.dart';
+import '../home/mission_slot.dart';
+import '../home/side_icons.dart';
 import '../widgets/top_bar.dart';
 import '../widgets/ui_zoom.dart';
 import '../islands/island_page.dart';
 import '../islands/travel.dart';
 import '../guide/luma_bubble.dart';
-import '../home/calm.dart';
 import '../home/home_controller.dart';
 import '../home/luma_guide.dart';
 import '../home/station_cards.dart';
@@ -202,39 +201,10 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
     Overlay.of(context, rootOverlay: true).insert(entry);
   }
 
-  int _toasts = 0;
-
-  /// Messages wait their turn instead of cutting each other off; past two
-  /// waiting, the oldest are dropped so nothing talks about old news.
-  void _toast(Widget content) {
-    final m = ScaffoldMessenger.of(context);
-    if (_toasts >= 3) {
-      m.clearSnackBars();
-      _toasts = 0;
-    }
-    _toasts++;
-    // Clear of an open offer: its buttons sit where messages come in.
-    final model = ref.read(gameProvider);
-    final offer =
-        model.tab == 0 &&
-        model.game != null &&
-        OfferRules.showing(
-              model.game!,
-              null,
-              ref.read(gameProvider.notifier).now,
-            ) !=
-            null;
-    m
-        .showSnackBar(
-          SnackBar(
-            duration: Duration(milliseconds: _toasts > 1 ? 1800 : 2800),
-            content: content,
-            margin: EdgeInsets.fromLTRB(15, 5, 15, offer ? 200 : 10),
-          ),
-        )
-        .closed
-        .then((_) => _toasts = _toasts > 0 ? _toasts - 1 : 0);
-  }
+  /// Messages wait their turn in the news line.
+  void _toast(String text, {required bool answer}) => ref
+      .read(newsProvider.notifier)
+      .say(News('message', text, answer: answer));
 
   @override
   Widget build(BuildContext context) {
@@ -246,7 +216,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
             !(ModalRoute.of(context)?.isCurrent ?? true)) {
           _answer(next.message!);
         } else {
-          _toast(Txt(next.message!));
+          _toast(next.message!, answer: next.messageAnswers);
         }
       }
       if (next.followed != prev?.followed && !_dialogOpen) {
@@ -260,6 +230,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
       final level = next.game?.growth.level ?? 0;
       if (before != null && level > before) {
         setState(() => _newLevel = level);
+        ref.read(newsHoldProvider.notifier).hold('level', on: true);
       }
       WidgetsBinding.instance.addPostFrameCallback((_) => _maybeShowDialog());
     });
@@ -294,9 +265,6 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
     // On an island its page covers the town, which stops drawing.
     final place = ref.watch(gameProvider.select((m) => m.game!.islands.place));
     final onTown = tab == 0 && place == null;
-    final learning = ref.watch(
-      gameProvider.select((m) => Calm.learning(m.game!)),
-    );
     // Back steps out one layer at a time (1.5): pop-ups and sheets are
     // their own routes; then Welcome back is collected, the station card
     // closes, another tab returns to the Town, and the Town asks before
@@ -402,8 +370,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                   ),
                 // Under the bars, so its light never dims the numbers.
                 if (onTown) Positioned.fill(child: NightLayer(home: home)),
-                if (onTown) Positioned.fill(child: HomecomingLayer(home: home)),
-                if (onTown) Positioned.fill(child: BedtimeLayer(home: home)),
+                if (onTown) Positioned.fill(child: MissionParcel(home: home)),
                 if (place == null)
                   Positioned(
                     left: 0,
@@ -448,30 +415,11 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                                           ? const SizedBox.shrink()
                                           : const FlowStrip(),
                                     ),
-                                  if (onTown && !learning)
-                                    MissionBar(home: home),
                                 ],
                               ),
                             ),
                           ),
-                          // What earns, right under the bars; an open card
-                          // needs the room.
-                          if (onTown)
-                            ListenableBuilder(
-                              listenable: home,
-                              builder: (_, _) => home.selected != null
-                                  ? const SizedBox.shrink()
-                                  : const Align(
-                                      alignment: Alignment.centerRight,
-                                      child: Padding(
-                                        padding: EdgeInsets.only(
-                                          top: 4,
-                                          right: 4,
-                                        ),
-                                        child: EarnButtons(),
-                                      ),
-                                    ),
-                            ),
+                          if (onTown) SideIcons(home: home),
                         ],
                       ),
                     ),
@@ -492,7 +440,12 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                     key: ValueKey('level-glow-$_newLevel'),
                     child: LevelGlow(
                       level: _newLevel,
-                      onDone: () => setState(() => _newLevel = 0),
+                      onDone: () {
+                        setState(() => _newLevel = 0);
+                        ref
+                            .read(newsHoldProvider.notifier)
+                            .hold('level', on: false);
+                      },
                     ),
                   ),
               ],

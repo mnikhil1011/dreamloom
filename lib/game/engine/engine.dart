@@ -1353,8 +1353,7 @@ abstract final class Engine {
 
   static GameState _finishTutorialIfDone(GameState s, DateTime now) {
     if (s.tutorialStep < GameState.tutorialDone ||
-        s.starterPackDeadlineMs != null ||
-        !FirstDays.extras(s, now)) {
+        s.starterPackDeadlineMs != null) {
       return s;
     }
     final hours = (Balance.starterPackOfferHours * 3600000).round();

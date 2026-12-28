@@ -248,23 +248,26 @@ void main() {
       ];
       await shot(tester, 'offer_buttons_${w.round()}_$text');
       await app.tap(tester, 'offer-no');
-      await app.settle(tester, frames: 30);
+      await app.settle(tester, frames: 12);
       expect(find.byType(OfferButtons), findsNothing);
+      // The mission comes back only when no late tap can be meant.
+      expect(find.byKey(const Key('goal-card')), findsNothing);
       final behind = [
         for (final f in [
-          find.byKey(const Key('goal-card')),
           find.byType(IslandsButton),
           find.byKey(const Key('open-minigames')),
         ])
           for (final e in f.evaluate())
             tester.getRect(find.byElementPredicate((x) => x == e)),
       ];
-      expect(behind, isNotEmpty);
       for (final r in behind) {
         for (final b in was) {
           expect(r.overlaps(b), isFalse, reason: '$r under $b');
         }
       }
+      await tester.pump(const Duration(seconds: 2));
+      await app.settle(tester);
+      expect(find.byKey(const Key('goal-card')), findsOneWidget);
       await shot(tester, 'offer_gone_${w.round()}_$text');
       expect(tester.takeException(), isNull);
     });

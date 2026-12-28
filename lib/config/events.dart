@@ -701,9 +701,6 @@ abstract final class OpeningNight {
   static const String id = 'opening';
   static const int days = 7;
 
-  /// It begins once the player knows the town.
-  static const double afterSeconds = 600;
-
   /// Players who start after this don't get one: 60 days after the public
   /// launch. 0 = no end yet (closed and open tests). Set by remote tuning.
   static int get untilMs =>

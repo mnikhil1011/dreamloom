@@ -297,10 +297,11 @@ void main() {
 
     testWidgets('a chest card pops a reveal with its rarity', (tester) async {
       final t = appStart;
-      final g = Engine.skipTutorial(
-        GameState.initial(ms(t)),
-        t,
-      ).copyWith(installMs: ms(t.subtract(const Duration(days: 2))));
+      final g = Engine.skipTutorial(GameState.initial(ms(t)), t).copyWith(
+        // No lesson: news waits while Luma's finger is out.
+        seenLessons: quietGame().seenLessons,
+        installMs: ms(t.subtract(const Duration(days: 2))),
+      );
       final h = AppHarness(save: g);
       await h.pump(tester);
       await h.tap(tester, 'claim-chest');

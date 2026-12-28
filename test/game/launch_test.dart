@@ -46,13 +46,12 @@ void main() {
       expect(identical(LaunchRules.tick(s, t0), s), isTrue);
     });
 
-    test('waits for the second day, unless it was paid for', () {
+    test('is there as soon as the lessons are over', () {
       final first = Engine.skipTutorial(
         GameState.initial(t0.millisecondsSinceEpoch),
         t0,
       );
-      expect(LaunchRules.tick(first, t0).launch.pass.season, 0);
-      expect(LaunchRules.tick(first, t0.add(_day)).launch.pass.season, 1);
+      expect(LaunchRules.tick(first, t0).launch.pass.season, 1);
       final paid = first.copyWith(
         launch: first.launch.copyWith(
           pass: first.launch.pass.copyWith(bought: true),
@@ -386,10 +385,11 @@ void main() {
   group('Opening Night', () {
     tearDown(Tuning.reset);
 
-    test('a week that begins ten minutes into the first day', () {
-      expect(LaunchRules.tick(played(seconds: 599), t0).launch.openingMs, 0);
+    test('a week that begins with the lessons over', () {
+      final fresh = GameState.initial(t0.millisecondsSinceEpoch);
+      expect(LaunchRules.tick(fresh, t0).launch.openingMs, 0);
       final s = Engine.tick(
-        played(seconds: 600),
+        played(seconds: 60),
         0.1,
         t0,
         FixedRandomSource(0.5),

@@ -4,10 +4,9 @@ import '../../game/engine/engine.dart';
 import '../../game/model/game_state.dart';
 
 /// What a beginner sees when (1.8): nothing shows before it is of use.
-/// The first minutes are the town, the light it pays and Luma's finger;
-/// bars, buttons and news come one by one. Whoever has played on (Town
-/// Level [settledAt], or the Loomworks) has everything, whatever the
-/// version they come from.
+/// The lessons are the town, the light it pays and Luma's finger; right
+/// after them every number, button and shop is there (2.0). Only news and
+/// the second story wait for Town Level [settledAt] or the Loomworks.
 abstract final class Calm {
   /// Luma still leads the way.
   static bool learning(GameState g) => g.tutorialStep < GameState.tutorialDone;
@@ -25,12 +24,12 @@ abstract final class Calm {
       learning(g) ? const [] : const [0, 3, 1, 2, 4];
 
   /// Everything beyond the first steps (FlowStrip shows from the start).
-  static bool numbers(GameState g) => !learning(g) && _settled(g);
+  static bool numbers(GameState g) => !learning(g);
 
   /// "More" on a building's card.
   static bool cardMore(GameState g) => debugAll || numbers(g);
 
-  /// The Journal: once the town has grown, or something in it was opened.
+  /// The Journal.
   static bool journal(GameState g) => debugAll || numbers(g);
 
   /// Tests of the menus' insides show their buttons on any save.
@@ -43,5 +42,5 @@ abstract final class Calm {
 
   /// Town news, achievements, and the wreck on the shore: a second story, for when the
   /// first one is understood.
-  static bool news(GameState g) => numbers(g);
+  static bool news(GameState g) => !learning(g) && _settled(g);
 }

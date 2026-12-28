@@ -82,15 +82,24 @@ class MoneyFlow {
 }
 
 /// The way from moonlight to dreamlight under the counter, always in sight.
-/// A tap explains it.
+/// Each step comes in when it first makes something; a tap flies to it.
 class FlowStrip extends ConsumerWidget {
   const FlowStrip({super.key});
 
   /// How much of the screen it takes, with its margin.
   static const double height = 48;
 
-  /// Where the bars end: counter, this strip, the mission.
-  static const double hud = 112 + height;
+  /// Where the bars end: the counter and this strip.
+  static const double hud = 58 + height;
+
+  /// Whether step [id] ever made anything.
+  static bool met(GameState g, StationId id) =>
+      !Calm.learning(g) ||
+      switch (id) {
+        StationId.well => g.stats.wellDraws > 0 || g.well.stock > 0,
+        StationId.looms => g.porch > 0 || g.totalEarned > 0,
+        _ => g.totalEarned > 0,
+      };
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -102,6 +111,11 @@ class FlowStrip extends ConsumerWidget {
     final now = ref.read(gameProvider.notifier).now;
     final f = MoneyFlow.of(g, now);
     final learning = Calm.learning(g);
+    final still = MediaQuery.maybeDisableAnimationsOf(context) ?? false;
+    // A small phone with large text: pictures and numbers only.
+    final short =
+        MediaQuery.sizeOf(context).width < 380 &&
+        MediaQuery.textScalerOf(context).scale(10) > 13;
     String fmt(double v) => Economy.format(v, g);
 
     Widget step(StationId id) {
@@ -123,48 +137,74 @@ class FlowStrip extends ConsumerWidget {
           : f.named || id == StationId.post
           ? tr(name)
           : '+${fmt(f.rate(id))}/s';
-      return Expanded(
-        child: HudPill(
-          key: Key('flow-${id.name}'),
-          radius: 14,
-          edge: slow ? _slowColor : const Color(0x4DF4F1FF),
-          padding: const EdgeInsets.fromLTRB(5, 2, 6, 2),
-          child: Row(
-            children: [
-              icon == 'cur_dreamlight'
-                  ? const GameIcon('cur_dreamlight', size: 26)
-                  : SizedBox(
-                      width: 26,
-                      child: IslandPic('props/$icon', height: 26),
-                    ),
-              const SizedBox(width: 4),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  mainAxisAlignment: MainAxisAlignment.center,
-                  children: [
-                    for (final (text, bold) in [(top, true), (line, false)])
-                      FittedBox(
-                        fit: BoxFit.scaleDown,
-                        child: Txt(
-                          text,
-                          maxLines: 1,
-                          style: baloo(
-                            bold ? 15 : 14,
-                            weight: bold || slow ? 800 : 600,
-                            height: 1.2,
-                            color: slow && !bold
-                                ? _slowColor
-                                : hand && !bold
-                                ? Palette.moonGold
-                                : Palette.text,
-                          ).tabular,
-                        ),
+      final met = FlowStrip.met(g, id);
+      final pill = HudPill(
+        key: Key('flow-${id.name}'),
+        radius: 14,
+        edge: slow ? _slowColor : const Color(0x4DF4F1FF),
+        padding: const EdgeInsets.fromLTRB(5, 2, 6, 2),
+        child: Row(
+          children: [
+            icon == 'cur_dreamlight'
+                ? const GameIcon('cur_dreamlight', size: 26)
+                : SizedBox(
+                    width: 26,
+                    child: IslandPic('props/$icon', height: 26),
+                  ),
+            const SizedBox(width: 4),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: [
+                  for (final (text, bold) in [
+                    (top, true),
+                    if (!short || slow) (line, false),
+                  ])
+                    FittedBox(
+                      fit: BoxFit.scaleDown,
+                      child: Txt(
+                        text,
+                        maxLines: 1,
+                        style: baloo(
+                          bold ? 15 : 14,
+                          weight: bold || slow ? 800 : 600,
+                          height: 1.2,
+                          color: slow && !bold
+                              ? _slowColor
+                              : hand && !bold
+                              ? Palette.moonGold
+                              : Palette.text,
+                        ).tabular,
                       ),
-                  ],
-                ),
+                    ),
+                ],
               ),
-            ],
+            ),
+          ],
+        ),
+      );
+      return Expanded(
+        child: AnimatedOpacity(
+          opacity: met ? 1 : 0,
+          duration: Duration(milliseconds: still ? 0 : 600),
+          child: Semantics(
+            button: true,
+            label: met
+                ? [tr(name), top, if (line != tr(name)) line].join(', ')
+                : null,
+            excludeSemantics: true,
+            child: GestureDetector(
+              key: Key('flow-tap-${id.name}'),
+              behavior: HitTestBehavior.opaque,
+              // Luma is showing it herself just now.
+              onTap: learning || !met
+                  ? null
+                  : () => ref
+                        .read(mapRequestProvider.notifier)
+                        .go(StationRef(id)),
+              child: pill,
+            ),
           ),
         ),
       );
@@ -172,38 +212,26 @@ class FlowStrip extends ConsumerWidget {
 
     return MediaQuery.withClampedTextScaling(
       maxScaleFactor: 1.15,
-      child: Semantics(
-        button: true,
-        label: tr(
-          'Moonlight {0}, dreams {1}, dreamlight {2} a second. '
-          'How your town earns',
-          [fmt(f.moon), fmt(f.dreams), fmt(f.income)],
-        ),
-        excludeSemantics: true,
-        child: GestureDetector(
-          key: const Key('flow-strip'),
-          behavior: HitTestBehavior.opaque,
-          // Luma is showing it herself just now.
-          onTap: learning ? null : () => unawaited(FlowSheet.open(context)),
-          child: Padding(
-            padding: const EdgeInsets.fromLTRB(12, 0, 12, 4),
-            child: SizedBox(
-              height: height - 4,
-              child: Row(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: [
-                  for (final id in MoneyFlow.steps) ...[
-                    if (id != StationId.well)
-                      const Icon(
-                        Icons.arrow_right_rounded,
-                        size: 20,
-                        color: Palette.moonGold,
-                      ),
-                    step(id),
-                  ],
-                ],
-              ),
-            ),
+      child: Padding(
+        key: const Key('flow-strip'),
+        padding: const EdgeInsets.fromLTRB(12, 0, 12, 0),
+        child: SizedBox(
+          height: height,
+          child: Row(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              for (final id in MoneyFlow.steps) ...[
+                if (id != StationId.well)
+                  Icon(
+                    Icons.arrow_right_rounded,
+                    size: 20,
+                    color: FlowStrip.met(g, id)
+                        ? Palette.moonGold
+                        : Colors.transparent,
+                  ),
+                step(id),
+              ],
+            ],
           ),
         ),
       ),
@@ -362,7 +390,7 @@ class FlowSteps extends ConsumerWidget {
   }
 }
 
-/// "How your town earns", from a tap on the strip.
+/// "How your town earns", from a tap on the dreamlight.
 class FlowSheet extends StatelessWidget {
   const FlowSheet({super.key});
 

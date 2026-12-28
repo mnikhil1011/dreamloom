@@ -4,6 +4,25 @@ SPEC.md says to ask when something is unclear. The owner gave Claude Code
 full authority to decide, so each call is written down here instead, with
 the reason, so it can be reviewed and changed.
 
+## 2.0: the game in view (round 1)
+
+- The lessons are the only gate left. Right after them the strip, the gem and
+  dreamlight +, the Journal, the Shop, the Night Pass, the starter pack and
+  Opening Night are all there, on the first evening. News and the second story
+  still wait for Town Level 6.
+- The strip has a step per chip. Each fades in when it first makes something,
+  the slowest is amber, and a tap opens its building. A tap on the dreamlight
+  says where it comes from; a long press explains it.
+- Side icons: money and gifts left, things to play right, at most four a side.
+- The mission sits right above the dock. An offer takes its place, and the
+  mission comes back 1.5 s after the offer so that a late tap never hits it.
+  A finished mission also drops a parcel into the town.
+- One line of news (`banners.dart`) for messages, discoveries, achievements and
+  places. An answer to a tap goes first. Nothing shows under a sheet, over
+  Luma's finger or over the Town Level glow: it waits, three at most.
+- The town keeps about two thirds of a 360 x 800 screen (it was 70%): the side
+  icons are what a player looks for.
+
 ## Balance
 | Spec value | Used | Why |
 |---|---|---|

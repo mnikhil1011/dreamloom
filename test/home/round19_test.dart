@@ -217,6 +217,14 @@ void main() {
     await h.play(tester, const Duration(seconds: 4));
     final ends = h.game.boostEndMs;
     expect(ends, greaterThan(h.clock.now().millisecondsSinceEpoch));
+    // The dream found first has its turn before it.
+    for (
+      var i = 0;
+      i < 40 && find.text(Messages.giftHour).evaluate().isEmpty;
+      i++
+    ) {
+      await tester.pump(const Duration(milliseconds: 250));
+    }
     expect(find.text(Messages.giftHour), findsOneWidget);
     await h.play(tester, const Duration(seconds: 4));
     expect(h.game.boostEndMs, ends);

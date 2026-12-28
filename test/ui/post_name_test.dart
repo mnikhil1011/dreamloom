@@ -1,3 +1,6 @@
+import 'dart:async';
+
+import 'package:dreamloom/ui/home/resources.dart';
 import 'package:dreamloom/config/stations.dart';
 import 'package:dreamloom/ui/home/station_cards.dart';
 import 'package:flutter/widgets.dart';
@@ -24,7 +27,7 @@ void main() {
         h.world.town.scene.byId('post')!.semanticLabel,
         startsWith('$name, level'),
       );
-      await h.tap(tester, 'info-dreamlight');
+      unawaited(ResourceSheet.open(h.world.context, Resource.dreamlight));
       await h.settle(tester, frames: 16);
       final sheet = find.byKey(const Key('resource-dreamlight'));
       expect(

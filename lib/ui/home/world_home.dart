@@ -5,6 +5,7 @@ import 'package:flutter/scheduler.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../widgets/banners.dart';
 import '../../app/game_controller.dart';
 import '../islands/folk_bubble.dart';
 import '../../app/theme.dart';
@@ -105,22 +106,17 @@ class WorldHomeState extends ConsumerState<WorldHome>
   final _fxFrame = ValueNotifier<int>(0);
   late final Ticker _fx = createTicker((elapsed) {
     _fxTime = _fxBase + elapsed.inMicroseconds / 1e6;
-    final hadBanner = _banner != null;
     _expire();
     _fxFrame.value++;
-    if (hadBanner != (_banner != null)) setState(() {});
-    if (_pops.isEmpty && _banner == null) {
+    if (_pops.isEmpty) {
       _fx.stop();
       _fxBase = _fxTime;
     }
   });
   Timer? _fxTimer;
 
-  void _expire() {
-    _pops.removeWhere((p) => _now - p.born > (p.big ? 2.2 : 1.4));
-    final b = _banner;
-    if (b != null && _now - b.$3 >= _bannerLife(b.$1)) _banner = null;
-  }
+  void _expire() =>
+      _pops.removeWhere((p) => _now - p.born > (p.big ? 2.2 : 1.4));
 
   /// Runs the effects: animated, or with reduced motion held still and
   /// cleared by a timer (no frames in between).
@@ -133,17 +129,21 @@ class WorldHomeState extends ConsumerState<WorldHome>
     _fxTimer?.cancel();
     _fxTimer = Timer(const Duration(milliseconds: 3200), () {
       if (!mounted) return;
-      setState(() {
-        _pops.clear();
-        _banner = null;
-      });
+      setState(_pops.clear);
     });
   }
 
   Map<String, int> _levels = {};
-  (String, String, double)? _banner;
 
-  static double _bannerLife(String id) => id == 'rest-well' ? 6 : 3.2;
+  /// Into the one line of news under the bars; [answer] to a tap.
+  void _say(
+    String id,
+    String text, {
+    bool answer = false,
+    Duration life = const Duration(milliseconds: 3200),
+  }) => ref
+      .read(newsProvider.notifier)
+      .say(News(id, text, answer: answer, life: life));
 
   /// Said once a visit: the next thing is a while away, so it is a good
   /// moment to put the phone down (1.8). Never a nudge to come back.
@@ -163,7 +163,7 @@ class WorldHomeState extends ConsumerState<WorldHome>
       _longSince = null;
     }
     final here = _stay;
-    if (here == null || _saidRest || _banner != null || !Calm.numbers(g)) {
+    if (here == null || _saidRest || !Calm.numbers(g)) {
       return;
     }
     final wait = GoalRules.waitSeconds(g, c.now);
@@ -177,15 +177,11 @@ class WorldHomeState extends ConsumerState<WorldHome>
     if (GoalRules.bestBuy(g, c.now) != null) return;
     if (ref.read(gameProvider).welcomeBack != null) return;
     _saidRest = true;
-    _banner = (
+    _say(
       'rest-well',
       tr('All cosy! Your helpers have it from here. Rest well.'),
-      _now,
+      life: const Duration(seconds: 6),
     );
-    _runFx();
-    WidgetsBinding.instance.addPostFrameCallback((_) {
-      if (mounted) setState(() {});
-    });
   }
 
   bool _loadFailed = false;
@@ -545,11 +541,10 @@ class WorldHomeState extends ConsumerState<WorldHome>
   /// Luma names each resource the first time it is earned (1.4), one at
   /// a time, once the tutorial's first steps are done.
   void _explainResource(GameState g) {
-    if (g.tutorialStep < 3 || _banner != null) return;
+    if (g.tutorialStep < 3 || ref.read(newsProvider).isNotEmpty) return;
     final r = resourceToExplain(g);
     if (r == null) return;
-    _banner = ('luma-${r.name}', tr('Luma: {0}', [r.luma]), _now);
-    _runFx();
+    _say('luma-${r.name}', tr('Luma: {0}', [r.luma]));
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (!mounted) return;
       ref.read(gameProvider.notifier).markHint(r.hint);
@@ -648,9 +643,7 @@ class WorldHomeState extends ConsumerState<WorldHome>
       cap: budget.particleCap,
       speed: 380,
     );
-    setState(
-      () => _banner = ('district-revealed', tr('{0} is open!', [name]), _now),
-    );
+    _say('district-revealed', tr('{0} is open!', [name]));
     pop(tr('{0}!', [name]), WorldPoint(c.x, c.z, 2.4), big: true);
   }
 
@@ -1035,13 +1028,11 @@ class WorldHomeState extends ConsumerState<WorldHome>
         zoom: 0.9,
       );
     final next = Engine.nextUnlock(g);
-    _banner = (
+    _say(
       'locked-info',
       next?.def.id == u.id ? nextUnlockText(g, next!) : tr(u.title),
-      _now,
+      answer: true,
     );
-    _runFx();
-    setState(() {});
   }
 
   /// Luma sits right where the well-keeper passes: a tap that hits [id],
@@ -1401,13 +1392,11 @@ class WorldHomeState extends ConsumerState<WorldHome>
     }
     final view = Engine.districts(g).firstWhere((v) => v.def.id == d);
     final p = view.progress;
-    _banner = (
+    _say(
       'mist-info',
       tr('{0}: {1}', [zone.title, p?.text ?? 'opening soon']),
-      _now,
+      answer: true,
     );
-    _runFx();
-    setState(() {});
   }
 
   /// Does what tapping map sprite [id] does.
@@ -1655,7 +1644,6 @@ class WorldHomeState extends ConsumerState<WorldHome>
       if (next != null) _sync(next);
     });
     final bank = _bank;
-    final size = MediaQuery.sizeOf(context);
     final card = home.panelSize;
     // No offer comes before the tutorial is over; until then Luma's hints
     // and hands need the room.
@@ -1755,17 +1743,6 @@ class WorldHomeState extends ConsumerState<WorldHome>
         // Below the HUD chips (1.4: they had covered the tier-up line).
         if (_pill != null && card == PanelSize.closed)
           Positioned.fill(child: _openCardPill(_pill!)),
-        if (_banner != null && _now - _banner!.$3 < _bannerLife(_banner!.$1))
-          Positioned(
-            left: 24,
-            right: 24,
-            top: size.height * 0.36,
-            child: IgnorePointer(
-              child: Center(
-                child: _BannerToast(key: Key(_banner!.$1), text: _banner!.$2),
-              ),
-            ),
-          ),
         // The active companion floats in the lower left, clear of the
         // HUD chips above and the station panel (which slides over it).
         Positioned.fill(
@@ -1775,7 +1752,7 @@ class WorldHomeState extends ConsumerState<WorldHome>
               12,
               FlowStrip.hud,
               12,
-              64 + MediaQuery.paddingOf(context).bottom,
+              64 + OfferButtons.reach + MediaQuery.paddingOf(context).bottom,
             ),
           ),
         ),
@@ -1976,32 +1953,6 @@ class _TownLoadingState extends State<TownLoading> {
 }
 
 /// A line of news in the middle of the map.
-class _BannerToast extends StatelessWidget {
-  const _BannerToast({super.key, required this.text});
-  final String text;
-
-  @override
-  Widget build(BuildContext context) => Container(
-    padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 10),
-    decoration: BoxDecoration(
-      color: const Color(0xE62F2468),
-      borderRadius: BorderRadius.circular(18),
-      border: Border.all(color: Palette.moonGold.withValues(alpha: 0.7)),
-      boxShadow: [
-        BoxShadow(
-          color: Palette.moonGold.withValues(alpha: 0.3),
-          blurRadius: 18,
-        ),
-      ],
-    ),
-    child: Txt(
-      text,
-      textAlign: TextAlign.center,
-      style: baloo(17, weight: 800, color: Palette.text),
-    ),
-  );
-}
-
 class _PopPainter extends CustomPainter {
   _PopPainter({
     required this.pops,
@@ -2275,8 +2226,9 @@ class EdgeArrows extends ConsumerWidget {
     return out;
   }
 
-  /// Keeps arrows clear of the HUD at the top and the panel below.
-  static const clear = EdgeInsets.fromLTRB(22, 185, 22, 200);
+  /// Keeps arrows clear of the HUD at the top, the icons at the sides and
+  /// the panel below.
+  static const clear = EdgeInsets.fromLTRB(108, 185, 108, 200);
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {

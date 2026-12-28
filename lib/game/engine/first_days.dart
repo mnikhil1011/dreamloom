@@ -16,7 +16,7 @@ abstract final class FirstDays {
       _grown(s) ||
       s.installMs.abs() < 8640000000000000 && IslandRules.day(s, now) >= n;
 
-  /// The Night Pass, offers and the Opening Night festival.
+  /// The special nights.
   static bool extras(GameState s, DateTime now) => day(s, now, 2);
 
   /// Nightmares come from the Nightmare Edge.

@@ -350,16 +350,16 @@ class AppHarness {
     final topLeft = tester.getTopLeft(find.byType(WorldHome));
     // The clear band of map: below the top bar and HUD chips, above an
     // open station card.
-    var top = view.height * 0.3;
-    // Below the mission.
+    final top = view.height * 0.3;
+    var bottom = view.height * 0.55;
+    // Above the mission.
     final mission = find.byKey(const Key('goal-card'));
     if (mission.evaluate().isNotEmpty) {
-      top = math.max(
-        top,
-        tester.getRect(mission.last).bottom - topLeft.dy + 24,
+      bottom = math.min(
+        bottom,
+        tester.getRect(mission.last).top - topLeft.dy - 36,
       );
     }
-    var bottom = view.height * 0.55;
     final panel = find.byKey(const Key('station-panel'));
     if (panel.evaluate().isNotEmpty) {
       bottom = math.min(
@@ -370,8 +370,9 @@ class AppHarness {
     if (bottom < top + 24) bottom = top + 24;
     final safe =
         at != null &&
-        at.dx > 40 &&
-        at.dx < view.width - 40 &&
+        // Clear of the icons at the sides.
+        at.dx > 88 &&
+        at.dx < view.width - 88 &&
         at.dy > top &&
         at.dy < bottom;
     if (!safe) {
@@ -400,16 +401,16 @@ class AppHarness {
     final topLeft = tester.getTopLeft(find.byType(WorldHome));
     // The badge in the clear band of map: below the HUD, above an open
     // card.
-    var top = view.height * 0.25;
-    // Below the mission.
+    final top = view.height * 0.25;
+    var bottom = view.height * 0.6;
+    // Above the mission.
     final mission = find.byKey(const Key('goal-card'));
     if (mission.evaluate().isNotEmpty) {
-      top = math.max(
-        top,
-        tester.getRect(mission.last).bottom - topLeft.dy + 24,
+      bottom = math.min(
+        bottom,
+        tester.getRect(mission.last).top - topLeft.dy - 30,
       );
     }
-    var bottom = view.height * 0.6;
     final panel = find.byKey(const Key('station-panel'));
     if (panel.evaluate().isNotEmpty) {
       bottom = math.min(
