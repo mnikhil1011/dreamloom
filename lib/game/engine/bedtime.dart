@@ -16,6 +16,12 @@ abstract final class BedtimeRules {
       s.tutorialStep >= GameState.tutorialDone &&
       (GrowthRules.level(s) >= Bedtime.level || s.bedtime.picked >= 0);
 
+  /// The day [now] belongs to. A night ends at [Bedtime.night], not at
+  /// midnight: who tucks the town in at half past twelve opens the dream
+  /// that same morning, and ten to twelve is not followed by "Good morning!".
+  static int dayOf(DateTime now) =>
+      localDayIndex(now.subtract(const Duration(hours: Bedtime.night)));
+
   static BuildGroup? favour(GameState s) => s.bedtime.today;
 
   static double income(GameState s) =>
@@ -27,26 +33,20 @@ abstract final class BedtimeRules {
 
   /// The dream of last night waits to be opened.
   static bool ready(GameState s, DateTime now) =>
-      open(s) &&
-      s.bedtime.dream != null &&
-      localDayIndex(now) > s.bedtime.picked;
+      open(s) && s.bedtime.dream != null && dayOf(now) > s.bedtime.picked;
 
   /// A dream can be picked for tonight: one a day, opened first.
   static bool canPick(GameState s, DateTime now) =>
-      open(s) &&
-      s.bedtime.dream == null &&
-      localDayIndex(now) > s.bedtime.picked;
+      open(s) && s.bedtime.dream == null && dayOf(now) > s.bedtime.picked;
 
   /// Picked for tonight; until the morning it can still be another one.
   static bool tucked(GameState s, DateTime now) =>
-      open(s) &&
-      s.bedtime.dream != null &&
-      localDayIndex(now) <= s.bedtime.picked;
+      open(s) && s.bedtime.dream != null && dayOf(now) <= s.bedtime.picked;
 
   /// Tonight's three: kinds the town knows, those with something still to
   /// build first. The same all day long.
   static List<BuildGroup> offered(GameState s, DateTime now) {
-    final day = localDayIndex(now);
+    final day = dayOf(now);
     final known = <BuildGroup>{BuildGroup.gather, BuildGroup.weave};
     final busy = <BuildGroup>{BuildGroup.gather, BuildGroup.weave};
     final level = GrowthRules.level(s);
@@ -84,7 +84,7 @@ abstract final class BedtimeRules {
     return s.copyWith(
       bedtime: BedtimeState(
         dream: dream,
-        picked: localDayIndex(now),
+        picked: dayOf(now),
         today: b.today,
         day: b.day,
         cards: b.cards,
@@ -119,7 +119,7 @@ abstract final class BedtimeRules {
     if (!ready(s, now)) return s;
     final b = s.bedtime;
     final dream = b.dream!;
-    final today = localDayIndex(now);
+    final today = dayOf(now);
     final next = Engine.addEarnings(s, found(s, now));
     const post = 'venue_post2';
     final office =
@@ -151,12 +151,12 @@ abstract final class BedtimeRules {
     );
   }
 
-  /// The day of a dream ends at midnight. Days noted while the phone's
-  /// clock was ahead count from today.
+  /// The day of a dream ends as the next morning begins ([dayOf]). Days
+  /// noted while the phone's clock was ahead count from today.
   static GameState tick(GameState s, DateTime now) {
     final b = s.bedtime;
     if (b.picked < 0) return s;
-    final today = localDayIndex(now);
+    final today = dayOf(now);
     final over = b.today != null && b.day < today;
     if (!over && b.picked <= today && b.day <= today) return s;
     return s.copyWith(
