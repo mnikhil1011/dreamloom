@@ -525,7 +525,11 @@ abstract final class GoalRules {
     final play = s.stats.playSeconds;
     if (v.small >= 0) {
       final g = current(s)!;
-      return g.have <= 0 && (waitSeconds(s, now) ?? double.infinity) <= 0
+      // Done meanwhile (its builder finished): its reward comes first.
+      final ready =
+          (mission(s)?.done ?? false) ||
+          (waitSeconds(s, now) ?? double.infinity) <= 0;
+      return g.have <= 0 && ready
           ? _with(s, v.copyWith(small: -1, nextSmall: play))
           : s;
     }
