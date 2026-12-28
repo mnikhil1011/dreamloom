@@ -407,19 +407,27 @@ class TownLevelSheet extends ConsumerWidget {
             ),
           if (!last) ...[
             const SizedBox(height: 8),
-            Row(
-              mainAxisAlignment: MainAxisAlignment.center,
+            // On two lines where big text needs it.
+            Wrap(
+              alignment: WrapAlignment.center,
+              crossAxisAlignment: WrapCrossAlignment.center,
+              spacing: 10,
               children: [
                 Txt(
                   tr('Level {0} brings', [level + 1]),
                   style: baloo(15, color: Palette.textDim),
                 ),
-                const SizedBox(width: 10),
-                ShardAmount(GrowthRules.levelShards(g, level + 1)),
-                const SizedBox(width: 10),
-                const GameIcon('cur_star', size: 20),
-                const SizedBox(width: 3),
-                Txt('${TownLevels.gems}', style: baloo(16, weight: 800)),
+                Row(
+                  key: const Key('town-level-brings'),
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    ShardAmount(GrowthRules.levelShards(g, level + 1)),
+                    const SizedBox(width: 10),
+                    const GameIcon('cur_star', size: 20),
+                    const SizedBox(width: 3),
+                    Txt('${TownLevels.gems}', style: baloo(16, weight: 800)),
+                  ],
+                ),
               ],
             ),
           ],
