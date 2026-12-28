@@ -51,10 +51,11 @@ L86 78 L10 78 Z" fill="{LIGHT}" {S}/>
 <path d="M48 22 L56 48 L48 74 L40 48 Z" fill="#FF8A80" {S}/>
 <path d="M40 48 L48 74 L56 48 Z" fill="{LIGHT}" {S}/>
 <circle cx="48" cy="48" r="4" fill="{INK}"/>''',
-    # Music dreams: a pair of notes.
+    # Music dreams: a pair of notes, light so that they show on dark.
     'loom_music': f'''
-<path d="M38 70 L38 24 L74 16 L74 62" fill="none" {S}/>
-<path d="M38 24 L74 16 L74 28 L38 36 Z" fill="{INK}"/>
+<path d="M38 70 L38 28 M74 62 L74 20" stroke="{INK}" stroke-width="12" stroke-linecap="round"/>
+<path d="M36 22 L76 13 L76 27 L36 36 Z" fill="{LIGHT}" {S}/>
+<path d="M38 70 L38 30 M74 62 L74 22" stroke="{LIGHT}" stroke-width="5" stroke-linecap="round"/>
 <ellipse cx="30" cy="72" rx="11" ry="9" fill="{LIGHT}" {S}/>
 <ellipse cx="66" cy="64" rx="11" ry="9" fill="{LIGHT}" {S}/>''',
     # Space dreams: a ringed planet.
@@ -197,11 +198,11 @@ stroke-linejoin="round"/>
 <path d="M18 56 L70 56 C70 74 60 84 44 84 C28 84 18 74 18 56 Z" fill="{LIGHT}" {S}/>
 <path d="M70 62 C82 60 84 74 70 74" fill="none" {S}/>''',
     # Faraway-port dreams: an anchor.
-    'loom_harbour_port': f'''
-<circle cx="48" cy="18" r="8" fill="{LIGHT}" {S}/>
-<path d="M48 26 L48 84 M34 38 L62 38" fill="none" {S}/>
-<path d="M16 58 C18 74 32 84 48 84 C64 84 78 74 80 58" fill="none" stroke="{INK}" stroke-width="6" stroke-linecap="round"/>
-<path d="M10 62 L16 52 L24 60 M86 62 L80 52 L72 60" fill="none" {S}/>''',
+    # Light lines in a dark outline, so that it shows on dark.
+    'loom_harbour_port': ''.join(f'''
+<path d="M48 26 L48 82 M34 38 L62 38 M16 58 C18 74 32 84 48 84 C64 84 78 74 80 58 M9 64 L16 54 L24 62 M87 64 L80 54 L72 62" fill="none" stroke="{c}" stroke-width="{w}" stroke-linejoin="round" stroke-linecap="round"/>'''
+        for c, w in ((INK, 12), (LIGHT, 5))) + f'''
+<circle cx="48" cy="18" r="8" fill="{LIGHT}" {S}/>''',
     # ----------------------------------------------- Floating Isles looms
     # Cloud-hopping dreams: a puffy cloud with a hop arc.
     'loom_isles_cloud': f'''
