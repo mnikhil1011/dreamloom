@@ -961,12 +961,18 @@ class WorldHomeState extends ConsumerState<WorldHome>
     final now = ref.read(gameProvider.notifier).now;
     final learning = Calm.learning(g);
     final out = <TownChip>[];
+    final first = g.tutorialStep == GameState.tutorialHire
+        ? ChipOffer.firstHire(g)?.spriteId
+        : null;
     for (final s in town.scene.sprites) {
       final fx = s.fx;
       if (fx == null) continue;
       fx.chip = false;
       final wanted =
-          s.id == home.focus || fx.best || learning && fx.badge && !fx.dot;
+          s.id == home.focus ||
+          s.id == first ||
+          fx.best ||
+          learning && fx.badge && !fx.dot;
       if (!wanted || s.silhouette) continue;
       final r = StationRef.fromSprite(s.id);
       final offer = r == null ? null : ChipOffer.of(g, r, now);
@@ -980,8 +986,8 @@ class WorldHomeState extends ConsumerState<WorldHome>
       ));
     }
     // The one the finger chose keeps its place under the building.
-    int first(TownChip t) => t.at.spriteId == home.focus ? 0 : 1;
-    return out..sort((a, b) => first(a) - first(b));
+    int turn(TownChip t) => t.at.spriteId == home.focus ? 0 : 1;
+    return out..sort((a, b) => turn(a) - turn(b));
   }
 
   /// An arrow's tap: its price tag comes out, or its card where there is
@@ -2031,10 +2037,17 @@ class WorldHomeState extends ConsumerState<WorldHome>
             onOpen: _open,
             crowd: () sync* {
               for (final s in town.scene.sprites) {
-                if (s.fx == null || !s.tappable) continue;
-                yield home.camera.toScreen(
+                if (!s.tappable) continue;
+                // What won't wait comes first: a nightmare, a little star.
+                final brief =
+                    TownScene.momentSeq(s.id) != null ||
+                    s.id.startsWith('drop_');
+                if (s.fx == null && !brief) continue;
+                final at = home.camera.toScreen(
                   WorldPoint(s.pos.x, s.pos.z, s.pos.y + 0.45),
                 );
+                yield at;
+                if (brief) yield* [at, at];
               }
             },
             placeOf: (id) =>

@@ -258,7 +258,10 @@ abstract final class AchievementRules {
             : tr('Open {0} whole weekly chests', [n]),
       AchievementKind.moonRanks =>
         a.target == 1 ? 'Buy a Moonlit rank' : tr('Buy {0} Moonlit ranks', [n]),
-      AchievementKind.perfectSpins => tr('Tap {0} perfect spins', [n]),
+      AchievementKind.perfectSpins => tr(
+        'Catch a loom right on time, {0} times',
+        [n],
+      ),
       AchievementKind.luckySpins => tr('Get {0} lucky spins', [n]),
       AchievementKind.researchDone => tr(
         'Finish {0} Library research projects',

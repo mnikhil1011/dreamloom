@@ -108,4 +108,14 @@ void main() {
       expect(formatDuration(const Duration(seconds: -5)), '0s');
     });
   });
+
+  test('the counter has a digit more', () {
+    String four(double v) => formatNumber(v, digits: 4);
+    expect(four(999), '999');
+    expect(four(1234), '1.234K');
+    expect(four(12345), '12.34K');
+    expect(four(123456), '123.4K');
+    expect(four(999999), '999.9K');
+    expect(four(1e15), '1.000aa');
+  });
 }

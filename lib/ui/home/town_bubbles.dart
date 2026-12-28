@@ -191,7 +191,9 @@ class TownBubbles extends ConsumerWidget {
                 best = r;
               }
             }
-            if (best == null) return null;
+            // Only over a nightmare or a little star: those won't wait, but
+            // the price will.
+            if (best == null || least >= 3) return null;
             taken.add(best);
             return Positioned.fromRect(rect: best, child: child);
           }

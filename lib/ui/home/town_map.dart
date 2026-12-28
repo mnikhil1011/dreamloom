@@ -838,7 +838,7 @@ class TownScene {
             ..color = locked ? const Color(0xFF9A96C8) : Palette.moonGold
             ..makes = stage == BuildingStage.open ? Goods.light : null
             ..rate = locked
-                ? tr('Level {0}', [b.level])
+                ? tr('Opens at Town Level {0}', [b.level])
                 : stage == BuildingStage.open
                 ? Economy.format(GrowthRules.buildCost(g, b), g)
                 : null

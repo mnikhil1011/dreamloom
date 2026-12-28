@@ -40,7 +40,10 @@ void main() {
         h.clock.now(),
         automatedOnly: true,
       ).income;
-      expect(find.text(formatNumber(h.game.dreamlight)), findsOneWidget);
+      expect(
+        find.text(formatNumber(h.game.dreamlight, digits: 4)),
+        findsOneWidget,
+      );
       expect(
         tester.widget<Text>(find.byKey(const Key('income'))).data,
         startsWith('+${formatNumber(income)}/s'),

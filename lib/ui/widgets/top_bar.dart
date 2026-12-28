@@ -44,6 +44,14 @@ class TopBar extends ConsumerWidget {
     final claim = Claimables.of(g);
     final learning = Calm.learning(g);
     String fmt(double v) => Economy.format(v, g);
+    // The counter itself has room for one digit more (2.0).
+    String count(double v) => formatNumber(
+      v,
+      style: g.settings.scientific
+          ? NumberStyle.scientific
+          : NumberStyle.letters,
+      digits: 4,
+    );
     // On narrow phones the gems stand over their number: the dreamlight
     // keeps room for its own.
     final width = MediaQuery.sizeOf(context).width;
@@ -110,7 +118,7 @@ class TopBar extends ConsumerWidget {
                                 child: CountUpText(
                                   key: const Key('dreamlight'),
                                   value: g.dreamlight,
-                                  format: fmt,
+                                  format: count,
                                   fit: true,
                                   style: baloo(
                                     22,

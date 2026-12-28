@@ -29,7 +29,13 @@ double clampValue(double value) {
 /// Formats an amount with three significant digits: 999, 1.00K, 12.3M,
 /// 1.00aa. Digits are truncated rather than rounded so the display never
 /// shows more than the player has.
-String formatNumber(double value, {NumberStyle style = NumberStyle.letters}) {
+///
+/// [digits] is 4 for the counter at the top, which has the room.
+String formatNumber(
+  double value, {
+  NumberStyle style = NumberStyle.letters,
+  int digits = 3,
+}) {
   final negative = !value.isNaN && value < 0;
   final v = clampValue(negative ? -value : value);
   final sign = negative ? '-' : '';
@@ -46,15 +52,15 @@ String formatNumber(double value, {NumberStyle style = NumberStyle.letters}) {
     tier += 1;
     scaled /= 1000;
   }
-  final String digits;
-  if (scaled >= 100) {
-    digits = _truncate(scaled, 0).toStringAsFixed(0);
-  } else if (scaled >= 10) {
-    digits = _truncate(scaled, 1).toStringAsFixed(1);
-  } else {
-    digits = _truncate(scaled, 2).toStringAsFixed(2);
-  }
-  return '$sign$digits${suffixForTier(tier)}';
+  final after =
+      digits -
+      (scaled >= 100
+          ? 3
+          : scaled >= 10
+          ? 2
+          : 1);
+  final shown = _truncate(scaled, after).toStringAsFixed(after);
+  return '$sign$shown${suffixForTier(tier)}';
 }
 
 /// A whole number inside a sentence: exact while it is short ("+1240%"),

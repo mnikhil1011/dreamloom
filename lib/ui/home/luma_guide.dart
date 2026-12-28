@@ -131,6 +131,10 @@ class LumaGuideState extends ConsumerState<LumaGuide> {
       if (!g.seenLessons.contains('upgrades')) {
         _finishing = true;
         _c.finishTutorial(skipped: false);
+        // What just appeared, in one line.
+        ref
+            .read(newsProvider.notifier)
+            .say(News('town-open', tr('The Shop and your Journal are open!')));
         WidgetsBinding.instance.addPostFrameCallback((_) => _update());
         return;
       }
@@ -162,6 +166,12 @@ class LumaGuideState extends ConsumerState<LumaGuide> {
       _tag = tag;
       _steps = steps;
     });
+    // The first upgrade is bought: back to the town (2.0).
+    if (tag.startsWith('tut-${GameState.tutorialHire}') &&
+        home.selected != null &&
+        !tag.contains('again')) {
+      WidgetsBinding.instance.addPostFrameCallback((_) => home.select(null));
+    }
     // While her finger points at something, no news talks over it.
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (!mounted) return;
@@ -231,10 +241,10 @@ class LumaGuideState extends ConsumerState<LumaGuide> {
         // One short line each: the finger and the town say the rest.
         lines: [
           switch (step) {
-            0 => const LumaLine('Moonlight collects in this well.'),
-            1 => const LumaLine('A loom spins moonlight into dreams.'),
+            0 => const LumaLine('Tap the well to fill it with moonlight.'),
+            1 => const LumaLine('Moonlight becomes dreams.'),
             2 => const LumaLine(
-              'The Dream Post brings dreams to sleepers. They pay with light!',
+              'Sleepers pay for dreams with golden dreamlight. It buys everything!',
               LumaMood.happy,
             ),
             3 => const LumaLine('A green arrow: you can make this better!'),

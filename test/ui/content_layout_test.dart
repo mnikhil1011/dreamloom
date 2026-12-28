@@ -94,6 +94,7 @@ void main() {
         for (final tab in ['Build', 'Upgrades', 'Helpers', 'Shop']) {
           await h.openTab(tester, tab);
           if (tab == 'Upgrades') {
+            await h.scrollTo(tester, find.byKey(const Key('commission-0')));
             expect(find.byKey(const Key('commission-0')), findsOneWidget);
           }
           await scrollAll(tester, h);
