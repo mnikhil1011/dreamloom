@@ -453,9 +453,12 @@ class UpgradeCard extends ConsumerWidget {
     ref.read(gameProvider.notifier).markHint(NewTag.hint(id));
     showGameSheet<void>(
       context,
-      (ctx) => StationCard(
-        selected: refOf(id)!,
-        onClose: () => Navigator.of(ctx).pop(),
+      // With "More" it is longer than a small phone's sheet.
+      (ctx) => SingleChildScrollView(
+        child: StationCard(
+          selected: refOf(id)!,
+          onClose: () => Navigator.of(ctx).pop(),
+        ),
       ),
     );
   }
