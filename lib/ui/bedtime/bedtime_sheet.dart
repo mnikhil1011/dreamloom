@@ -53,6 +53,23 @@ class _BedtimeSheetState extends ConsumerState<BedtimeSheet> {
   /// An older postcard, from the album.
   int? _shown;
   bool _canPin = false;
+  final ScrollController _scroll = ScrollController();
+
+  @override
+  void dispose() {
+    _scroll.dispose();
+    super.dispose();
+  }
+
+  /// Shows postcard [at] of the album, or none. It comes at the top, which
+  /// on a small phone may be scrolled away.
+  void _show([int? at]) {
+    setState(() {
+      _found = null;
+      _shown = at;
+    });
+    if (_scroll.hasClients) _scroll.jumpTo(0);
+  }
 
   @override
   void initState() {
@@ -89,6 +106,7 @@ class _BedtimeSheetState extends ConsumerState<BedtimeSheet> {
         Flexible(
           child: ListView(
             key: const Key('bed-sheet'),
+            controller: _scroll,
             shrinkWrap: true,
             padding: const EdgeInsets.only(bottom: 12),
             children: [
@@ -118,7 +136,7 @@ class _BedtimeSheetState extends ConsumerState<BedtimeSheet> {
                         excludeSemantics: true,
                         child: Bounce(
                           key: Key('bed-card-$at'),
-                          onTap: () => setState(() => _shown = at),
+                          onTap: () => _show(at),
                           child: PostcardView(
                             card: cards[at],
                             g: g,
@@ -215,10 +233,7 @@ class _BedtimeSheetState extends ConsumerState<BedtimeSheet> {
           PopButton(
             key: const Key('bed-done'),
             minWidth: 120,
-            onPressed: () => setState(() {
-              _found = null;
-              _shown = null;
-            }),
+            onPressed: _show,
             child: const Txt('Keep it'),
           ),
         ],
@@ -346,10 +361,14 @@ class _DreamCard extends StatelessWidget {
             children: [
               FittedBox(child: IslandPic(dreamPicture(dream), height: 84)),
               const SizedBox(height: 4),
-              Txt(
-                dream.label,
-                textAlign: TextAlign.center,
-                style: baloo(16, weight: 800),
+              // One word: smaller rather than broken in two.
+              FittedBox(
+                fit: BoxFit.scaleDown,
+                child: Txt(
+                  dream.label,
+                  softWrap: false,
+                  style: baloo(16, weight: 800),
+                ),
               ),
               SizedBox(
                 height: 24,
