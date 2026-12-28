@@ -713,7 +713,7 @@ class _Floating extends StatelessWidget {
       width: 180,
       top: float.at.dy - 46 - 34 * Curves.easeOut.transform(t),
       child: IgnorePointer(
-        child: Opacity(opacity: t < 0.7 ? 1 : (1 - t) / 0.3, child: child),
+        child: Opacity(opacity: fadeOut(t, 0.7), child: child),
       ),
     ),
     child: FittedBox(

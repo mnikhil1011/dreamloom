@@ -6,6 +6,12 @@ import 'package:material_ui/material_ui.dart';
 import 'common.dart';
 import 'txt.dart';
 
+/// How much of something that fades is still there at [t] of its time (0 to
+/// 1): all of it up to [from], none at the end. Never a hair above 1, which
+/// a plain division gives and Opacity refuses.
+double fadeOut(double t, double from) =>
+    t <= from ? 1 : ((1 - t) / (1 - from)).clamp(0.0, 1.0);
+
 /// The counters that rewards fly to, by the name of their icon. A counter
 /// on the page puts itself here while it shows.
 class Counters {
