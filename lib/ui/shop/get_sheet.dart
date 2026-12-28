@@ -127,7 +127,7 @@ class LightBags extends ConsumerWidget {
       context,
       ref,
       what: tr('+{0} dreamlight now.', [Economy.format(light, g)]),
-      price: tr('{0} gems', [gems]),
+      price: gemWords(gems),
       big: gems >= Balance.confirmStars,
     )) {
       c.buyLightBag(i, shown: light);

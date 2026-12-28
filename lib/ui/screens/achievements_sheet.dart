@@ -4,6 +4,7 @@ import 'package:material_ui/material_ui.dart';
 import '../../app/game_controller.dart';
 import '../../app/theme.dart';
 import '../../config/balance.dart';
+import '../../config/content.dart' show Reward;
 import '../../game/engine/engine.dart';
 import '../../game/model/game_state.dart';
 import '../islands/island_art.dart';
@@ -384,19 +385,22 @@ class _AchievementTile extends StatelessWidget {
           ? const DoneTick()
           : ClaimButton(
               key: Key('claim-${a.id}'),
-              semanticLabel: a.shards > 0
-                  ? tr('Claim {0} gems and {1} shards', [a.stars, a.shards])
-                  : tr('Claim {0} gems', [a.stars]),
+              semanticLabel: tr('Claim {0}', [
+                rewardText(Reward(stars: a.stars, shards: a.shards)),
+              ]),
               stars: a.stars,
               shards: a.shards,
               onPressed: done ? onClaim : null,
               child: Text.rich(
                 TextSpan(
                   children: [
-                    TextSpan(text: '${a.stars} '),
-                    iconSpan('cur_star', size: 18),
+                    // Most pay shards alone (1.9.1).
+                    if (a.stars > 0) ...[
+                      TextSpan(text: '${a.stars} '),
+                      iconSpan('cur_star', size: 18),
+                    ],
                     if (a.shards > 0) ...[
-                      TextSpan(text: '\n${a.shards} '),
+                      TextSpan(text: '${a.stars > 0 ? '\n' : ''}${a.shards} '),
                       iconSpan('cur_shard', size: 18),
                     ],
                   ],
