@@ -2694,6 +2694,26 @@ class GameController extends Notifier<AppModel> {
     }
   }
 
+  /// An event that just ended says so, and what became of the currency that
+  /// was left. Without a word it seemed lost.
+  void _revealOver(EventProgress? was, EventProgress? now) {
+    if (was == null || now == null || was.id != now.id) return;
+    final e = GameEvents.byId(now.id);
+    if (e == null || was.lastMs >= e.endMs || now.lastMs < e.endMs) return;
+    if (now.goalsReached == 0 || (was.currency <= 0 && now.earned <= 0)) return;
+    _reveal([
+      Reveal(
+        RevealKind.goal,
+        tr('{0} is over!', [tr(e.name)]),
+        tr('The {0} left became {1} min of dreamlight', [
+          tr(e.currency),
+          Week.leftMinutes * now.goalsReached,
+        ]),
+        serial: ++_revealSerial,
+      ),
+    ]);
+  }
+
   /// Rare dreams and festival goals reached during a tick.
   void _revealTick(GameState before, GameState after) {
     if (after.stats.rareDrops != before.stats.rareDrops) {
@@ -2744,7 +2764,9 @@ class GameController extends Notifier<AppModel> {
       unawaited(_save());
     }
     final was = before.event;
-    final now = after.event;
+    // One that ended while away may have the next one in its place already.
+    final now = after.event?.id == was?.id ? after.event : after.week.last;
+    _revealOver(was, now);
     if (now != null &&
         was != null &&
         was.id == now.id &&
