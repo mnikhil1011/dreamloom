@@ -91,6 +91,48 @@ void main() {
       expect(guide(tester).playing, isEmpty);
       await h.play(tester, WorldHomeState.arriveLimit);
       expect(guide(tester).playing, 'tut-0');
+      await tester.pump();
+      expect(
+        find.byKey(const Key('town-loading')),
+        findsNothing,
+        reason: 'she never speaks over the card',
+      );
+    });
+
+    // QA (2.0): on a slow phone the pictures take a minute or more.
+    testWidgets('pictures that come slowly: she waits for them all', (
+      tester,
+    ) async {
+      final waiting = <Completer<void>>[];
+      final h = AppHarness(
+        save: first(),
+        asIs: true,
+        sprites: () => SpriteBank(
+          manifest: loadManifest(),
+          loader: (asset) async {
+            final gate = Completer<void>();
+            waiting.add(gate);
+            await gate.future;
+            return Uint8List(0);
+          },
+        ),
+      );
+      await h.pump(tester);
+      final card = find.byKey(const Key('town-loading'));
+      var waited = 0;
+      for (var i = 0; i < 60 && card.evaluate().isNotEmpty; i++) {
+        expect(guide(tester).playing, isEmpty, reason: 'after $waited s');
+        if (waiting.isNotEmpty) waiting.removeAt(0).complete();
+        await tester.runAsync(
+          () => Future<void>.delayed(const Duration(milliseconds: 20)),
+        );
+        await h.play(tester, const Duration(seconds: 10));
+        waited += 10;
+      }
+      expect(waited, greaterThan(30));
+      expect(card, findsNothing);
+      await h.play(tester, const Duration(seconds: 1));
+      expect(guide(tester).playing, 'tut-0');
     });
   });
 

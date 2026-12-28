@@ -1,6 +1,7 @@
 import 'dart:async';
 import 'dart:math' as math;
 
+import 'package:flutter/foundation.dart' show ValueListenable;
 import 'package:flutter/scheduler.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
@@ -246,6 +247,7 @@ class WorldHomeState extends ConsumerState<WorldHome>
 
   @override
   void dispose() {
+    _gaveUp.dispose();
     _hold?.cancel();
     _pillTimer?.cancel();
     for (final t in _showTimers) {
@@ -1349,21 +1351,32 @@ class WorldHomeState extends ConsumerState<WorldHome>
   /// Widget tests with pictures that never come: nobody waits for them.
   static bool debugArrived = false;
 
-  /// Luma waits this long for the pictures at most: one that hangs must
-  /// not keep the tutorial from starting.
+  /// Luma waits this long for the next picture: one that hangs must not
+  /// keep the tutorial from starting. While they still come in, on a slow
+  /// phone, she goes on waiting (QA, 2.0: she spoke over the loading card).
   static const arriveLimit = Duration(seconds: 20);
 
   bool _arrived = false;
   DateTime? _arrivingSince;
+  double _arrivingShare = -1;
+
+  /// Nothing came for so long that the loading card gives way to Luma.
+  final _gaveUp = ValueNotifier(false);
 
   /// The town's first pictures are still on their way (its loading card is
   /// up). Once they are here it never says so again.
   bool get arriving {
     if (_arrived || debugArrived || _loadFailed) return false;
     final now = ref.read(gameProvider.notifier).now;
-    final since = _arrivingSince ??= now;
     final share = _bank?.share(town.scene.spriteNames) ?? 0;
-    _arrived = share >= 1 || now.difference(since).abs() >= arriveLimit;
+    if (share > _arrivingShare) {
+      _arrivingShare = share;
+      _arrivingSince = now;
+    }
+    final since = _arrivingSince ??= now;
+    final stuck = now.difference(since).abs() >= arriveLimit;
+    _arrived = share >= 1 || stuck;
+    if (stuck && share < 1) _gaveUp.value = true;
     return !_arrived;
   }
 
@@ -2068,6 +2081,7 @@ class WorldHomeState extends ConsumerState<WorldHome>
                 child: TownLoading(
                   bank: bank,
                   names: () => town.scene.spriteNames,
+                  gaveUp: _gaveUp,
                 ),
               ),
             ),
@@ -2243,10 +2257,18 @@ class CenterButton extends StatelessWidget {
 /// a cheap phone takes seconds, and an empty meadow looked broken (QA, 1.5
 /// playtest). Once everything is there it never comes back.
 class TownLoading extends StatefulWidget {
-  const TownLoading({super.key, required this.bank, required this.names});
+  const TownLoading({
+    super.key,
+    required this.bank,
+    required this.names,
+    this.gaveUp,
+  });
 
   final SpriteBank bank;
   final Iterable<String> Function() names;
+
+  /// Turns true when nobody waits for the rest any more.
+  final ValueListenable<bool>? gaveUp;
 
   @override
   State<TownLoading> createState() => _TownLoadingState();
@@ -2259,10 +2281,10 @@ class _TownLoadingState extends State<TownLoading> {
   Widget build(BuildContext context) {
     if (_done) return const SizedBox.shrink();
     return ListenableBuilder(
-      listenable: widget.bank,
+      listenable: Listenable.merge([widget.bank, widget.gaveUp]),
       builder: (context, _) {
         final share = widget.bank.share(widget.names());
-        if (share >= 1) _done = true;
+        if (share >= 1 || (widget.gaveUp?.value ?? false)) _done = true;
         if (_done) return const SizedBox.shrink();
         return MediaQuery.withClampedTextScaling(
           maxScaleFactor: 1.4,

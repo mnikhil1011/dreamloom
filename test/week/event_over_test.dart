@@ -17,6 +17,7 @@ void main() {
     WidgetTester tester, {
     int goals = 6,
     int daysLater = 0,
+    bool spent = false,
   }) async {
     final e = GameEvents.edition(2);
     final before = DateTime.fromMillisecondsSinceEpoch(e.endMs - 3600 * 1000);
@@ -27,11 +28,11 @@ void main() {
         lastSeenMs: before.millisecondsSinceEpoch,
         event: EventProgress(
           id: e.id,
-          currency: 5000,
+          currency: spent ? 0 : 5000,
           earned: goals == 0 ? 10 : e.goals[goals - 1].target,
           goalsReached: goals,
           looms: [
-            const EventLoom(level: 1),
+            EventLoom(level: spent ? 0 : 1),
             for (var i = 1; i < e.looms.length; i++) const EventLoom(),
           ],
           lastMs: before.millisecondsSinceEpoch,
@@ -70,5 +71,9 @@ void main() {
   testWidgets('no word when nothing came of it', (tester) async {
     final h = await back(tester, goals: 0);
     expect(over(h), isEmpty);
+  });
+
+  testWidgets('no word when it was all spent', (tester) async {
+    expect(over(await back(tester, spent: true)), isEmpty);
   });
 }

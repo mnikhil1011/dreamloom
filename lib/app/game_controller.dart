@@ -2700,7 +2700,9 @@ class GameController extends Notifier<AppModel> {
     if (was == null || now == null || was.id != now.id) return;
     final e = GameEvents.byId(now.id);
     if (e == null || was.lastMs >= e.endMs || now.lastMs < e.endMs) return;
-    if (now.goalsReached == 0 || (was.currency <= 0 && now.earned <= 0)) return;
+    // All spent, and nothing more came in: nothing was left to turn.
+    final left = was.currency > 0 || now.earned > was.earned;
+    if (now.goalsReached == 0 || !left) return;
     _reveal([
       Reveal(
         RevealKind.goal,
