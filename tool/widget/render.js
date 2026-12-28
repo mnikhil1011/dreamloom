@@ -1,5 +1,6 @@
-// The home-screen widget's pictures: node tool/widget/render.js
-// Needs Playwright with Chromium. Writes PNGs to the folder given.
+// The home-screen widget's jar: node tool/widget/render.js <folder>
+// Needs Playwright with Chromium. Writes PNGs to the folder given; then run
+// tool/widget/pictures.py.
 const fs = require('fs'), path = require('path');
 const { chromium } = require('playwright');
 (async () => {
