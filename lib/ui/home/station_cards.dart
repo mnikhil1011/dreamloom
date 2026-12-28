@@ -762,7 +762,7 @@ class StationCard extends ConsumerWidget {
             child: TextButton(
               key: const Key('card-rush'),
               onPressed: g.stars >= rush ? c.rushResearch : null,
-              child: Txt(tr('Finish now: {0} gems', [rush])),
+              child: Txt(tr('Finish now: {0}', [gemWords(rush)])),
             ),
           ),
       ] else

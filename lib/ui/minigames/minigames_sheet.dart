@@ -289,7 +289,7 @@ class _GameCardState extends ConsumerState<_GameCard> {
                       context,
                       ref,
                       what: tr('+1 play of {0} today.', [tr(def.name)]),
-                      price: tr('{0} gems', [gems]),
+                      price: gemWords(gems),
                       big: gems >= Balance.confirmStars,
                     )) {
                       c.buyPlay(id);

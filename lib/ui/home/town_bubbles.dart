@@ -305,7 +305,7 @@ class JobBubble extends ConsumerWidget {
       context,
       ref,
       what: tr('Finish the building now.'),
-      price: tr('{0} gems', [gems]),
+      price: gemWords(gems),
       big: gems >= Balance.confirmStars,
     )) {
       c.finishBuild(id);
@@ -418,7 +418,7 @@ class JobBubble extends ConsumerWidget {
         child: _Go(
           key: Key('job-gems-${job.id}'),
           color: Palette.gem,
-          say: tr('Finish with {0} gems', [gems]),
+          say: tr('Finish with {0}', [gemWords(gems)]),
           onTap: () => unawaited(finish(context, ref, job.id)),
           children: [
             const GameIcon('cur_star', size: 20),

@@ -601,7 +601,17 @@ void main() {
     testWidgets('debug preview: banner, screen, looms and a goal', (
       tester,
     ) async {
-      final h = AppHarness(save: quietGame());
+      // Opening Night, which goes before a preview, is long over.
+      final g = quietGame();
+      final h = AppHarness(
+        save: g.copyWith(
+          launch: g.launch.copyWith(
+            openingMs: appStart
+                .subtract(const Duration(days: 20))
+                .millisecondsSinceEpoch,
+          ),
+        ),
+      );
       await h.pump(tester);
       await openJournalTile(tester, h, 'event-preview');
       expect(h.container.read(gameProvider).eventPreview, isTrue);
