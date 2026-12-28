@@ -45,7 +45,9 @@ for who in played save_n1 late30; do
   else
     stop; f=$(find_save); own=$(adb shell stat -c %u:%g "$f" | tr -d '\r'); echo "save at $f of $own"
     gunzip -c tool/qa/saves/$who.json.gz > "$OUT/$who-put.json"
-    adb push "$OUT/$who-put.json" "$f"; adb shell "chown $own $f; rm -f $f.bak $f.tmp"
+    adb push "$OUT/$who-put.json" /data/local/tmp/put.json
+    # Into the file the game made, so that owner and label stay as they were.
+    adb shell "ls -lZ $f; cat /data/local/tmp/put.json > $f; ls -lZ $f; rm -f $f.bak $f.tmp"
     start 12 "$who old, save put in"
   fi
   shot $who-1-old; stop; log $who-1-old
