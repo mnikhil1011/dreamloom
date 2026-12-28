@@ -15,7 +15,7 @@ abstract final class Offers {
     AdPlacement.dreamVisitor: 10,
     AdPlacement.rush: 6,
     AdPlacement.nightShower: 2,
-    AdPlacement.nightTreat: 1,
+    AdPlacement.wheelSpin: 1,
     AdPlacement.festivalHaste: 3,
     AdPlacement.lightGift: 4,
     AdPlacement.cardGift: 2,
@@ -104,7 +104,7 @@ abstract final class Offers {
     AdPlacement.dreamVisitor: visitorSeconds,
   };
 
-  /// Minutes of a festival's own takings for one ad.
+  /// Minutes of play in which the main event pays double, for one ad.
   static const int festivalMinutes = 30;
 
   /// Smallest harvest worth offering twice: pearls, stars, minutes of a

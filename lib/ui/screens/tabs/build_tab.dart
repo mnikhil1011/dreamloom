@@ -20,7 +20,6 @@ import '../../islands/island_art.dart';
 import '../../widgets/common.dart';
 import '../../widgets/tiles.dart';
 import '../../widgets/txt.dart';
-import '../event_screen.dart';
 import 'upgrades_tab.dart' show tabPadding;
 
 /// What to build (1.9): the builders, then the six kinds of buildings. Of
@@ -123,7 +122,6 @@ class _BuildTabState extends ConsumerState<BuildTab> {
             key: const Key('build-tab'),
             padding: tabPadding(context),
             children: [
-              const EventBanner(),
               BuildersRow(onJob: job),
               const SizedBox(height: 4),
               if (jobs.isNotEmpty) ...[

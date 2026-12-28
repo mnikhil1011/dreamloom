@@ -2,7 +2,6 @@ import 'dart:io';
 
 import 'package:dreamloom/config/events.dart';
 import 'package:dreamloom/ui/islands/island_art.dart';
-import 'package:dreamloom/ui/widgets/common.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -14,16 +13,11 @@ void main() {
   testWidgets('every tile of the Journal has its picture', (tester) async {
     final h = AppHarness(save: quietGame(dreamlight: 4e12));
     await h.pump(tester, width: 411, height: 4000);
-    h.c.setEventPreview(true);
     await h.settle(tester);
     await h.tap(tester, 'journal');
     await h.settle(tester, frames: 16);
-    final event = find.byKey(const Key('journal-event'));
-    expect(event, findsOneWidget);
-    expect(
-      find.descendant(of: event, matching: find.byType(GameIcon)),
-      findsOneWidget,
-    );
+    // The festival's way in is the event button (2.0).
+    expect(find.byKey(const Key('journal-event')), findsNothing);
     final list = find.byKey(const Key('journal-list'));
     final pictures = find.descendant(
       of: list,

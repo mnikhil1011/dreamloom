@@ -39,7 +39,7 @@ void main() {
   }
 
   group('a whole event', () {
-    for (final n in [0, 1]) {
+    for (final n in [1, 2]) {
       final e = GameEvents.edition(n);
       test('${e.name}: every goal in reach with 3 short visits a day', () {
         var s = quietGame(now: at(e.startMs));
@@ -70,7 +70,7 @@ void main() {
       final late = s.copyWith(event: p.copyWith(lastMs: e.endMs - hour));
       final settled = EventRules.tick(late, 1, at(e.endMs + 48 * hour));
       expect(settled.event!.earned - p.earned, closeTo(rate * 3600, rate));
-      final again = EventRules.tick(settled, 1, at(e.endMs + 72 * hour));
+      final again = EventRules.tick(settled, 1, at(e.endMs + 60 * hour));
       expect(again, same(settled));
     });
 

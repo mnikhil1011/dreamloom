@@ -69,13 +69,6 @@ abstract final class Tuning {
     6,
     'Times the wait between dream visitors',
   );
-  static final Knob festivalShift = Knob(
-    'festival_shift_days',
-    0,
-    -13,
-    13,
-    'Moves every festival by whole days (change it between two only)',
-  );
   static final Knob openingUntil = Knob(
     'opening_until_day',
     0,
@@ -107,7 +100,6 @@ abstract final class Tuning {
     offersADay,
     offersAfter,
     visitorPace,
-    festivalShift,
     openingUntil,
     review,
     surveys,

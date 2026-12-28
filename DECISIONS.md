@@ -1064,7 +1064,7 @@ Nikhil's wish: a zero-brain game, always something to do, with missions, places 
 - **The real moon, worked out on the phone** (`config/moon.dart`): within minutes of the published times, no internet, no list to keep. A full moon brings rare dreams three times as often from noon to noon; a new moon brings Nightmare Night, twice as many.
 - **A night is a look, a bonus and six treats**, nothing to learn: a light comes by the town every 10 to 20 seconds, tap it. Treats wait at 0, 3, 8, 15, 25 and 40 lights, so the first is a present and all of them are about ten minutes of play. No currency, no shop, no missed streak.
 - **Festivals of the year** (`config/nights.dart`, 2027 and 2028 built in): lights, flowers, food and colours, never gods, prayer or religious symbols. Where calendars differ by a day, the festival lasts long enough for both. New dates can come through Remote Config (`event_calendar`, see `store/remote_config.md`) without an update.
-- **Two ads, both asked for**: ten lights at once (twice a day), and the last treat once more. They count towards the 20 a day and 8 a sitting. Every treat is reached without them.
+- **Two ads, both asked for**: ten lights at once (twice a day), and the last treat once more (that one went in 2.0). They count towards the 20 a day and 8 a sitting. Every treat is reached without them.
 - **Never on the first day**, nor while the hand is teaching. A festival goes before a moon night on the same date, so there is one thing at a time.
 - **The big festivals are weekends**: Friday to Sunday, every 14 days from 5 February 2027, in the order of `GameEvents.order`. Their id is the theme and its first day, so another calendar from Remote Config never mixes up what a save holds. Ids from before 1.9 keep their old dates.
 - **Dream Theater Night** is the fifth theme: sock puppets, shadow plays, moonlight bands and the grand show, for roses. Like the lanterns it comes once in sixteen weeks.
@@ -1108,3 +1108,17 @@ From Nikhil's play of 1.9.0 on 28 December: only the last currency was in sight,
 - **Ads**: still only when asked for, the gift named first. At most 60 a day and 20 a sitting (they were 20 and 8). A visitor with a gift comes every 4 to 6 minutes of play. The Gifts sheet lists every ad there is now, with how many are left. A player who watches 30 a day is 1.56 times as fast as one who watches none.
 - **Planned rupee prices show only in test builds** (`config/planned_prices.dart`); the store build shows what Google Play sends.
 - **Pacing** (simulated, free player): Town Level 10 after 25 minutes, 15 on day 1, 20 on day 3, 30 on day 7, 40 on day 14.
+
+## 2.0, round 6: an event every day
+
+From the approved plan. One button in the town, under Gifts and the Night Pass, always says what is on and how long.
+
+- **The week** (`config/events.dart`, `config/week.dart`), in the player's own time: Dream Rush on Monday and Tuesday, the Lantern Wheel on Wednesday, the main event from Thursday to Sunday, every week. Moon nights and festivals come on top. `test/week/week_test.dart` walks every hour of 2027 and finds something on in each.
+- **The main events come in turn**, five weeks a round; Remote Config `weekends` can change the order and nothing else. `festival_shift_days` is gone. Events of 1.9 keep their ids, so a festival that runs during the update goes on.
+- **Relaxed is enough**: three sittings of ten minutes a day, no ads and no money, reach every goal the first time (`test/week/pace_test.dart` plays it out).
+- **Badges, not ranks**: bronze, silver, gold and dream at 3, 5, 7 and 10 goals, the best one kept for each theme. Gold makes the same event harder next time, eight times a step, with more shards, three steps at most; the relaxed player still gets gold there. Nobody is compared with anybody.
+- **Dream Rush**: six tasks of the normal game, picked by the week, so everybody has the same. Each pays by itself when it is done, and gives a wheel ticket. Three of them can always be done.
+- **Lantern Wheel**: one free spin, one for an ad, the rest with tickets from the rush and the main event's goals, never for gems or money. The big prize is certain by the tenth spin, and the screen counts down to it. The prize is paid when the button is pressed, before the wheel stops, so closing the game loses nothing. Tickets keep.
+- **Two ads for events**: the main event pays double for the next half hour of play (it waits while the game is closed), and the shower of lights. The half hour at once and the second last treat went.
+- **Nothing is lost**: event looms go on while away, what is left at the end becomes dreamlight, and playing the town drops a little of the event's currency.
+- **The banner on the Build tab and the Journal's tile went**: the button is the one way in.

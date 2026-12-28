@@ -82,11 +82,12 @@ enum AdPlacement {
   // 1.9: a building x3 for a few minutes, half an hour off a build.
   rush,
   buildCut,
-  // Special nights: a shower of lights, the last treat once more.
+  // Special nights: a shower of lights.
   nightShower,
-  nightTreat,
-  // Half an hour of the weekend festival's takings.
+  // The main event pays double for half an hour of play.
   festivalHaste,
+  // One more spin of the Lantern Wheel.
+  wheelSpin,
   // 1.9.1, whenever the player likes: dreamlight, helper cards.
   lightGift,
   cardGift,

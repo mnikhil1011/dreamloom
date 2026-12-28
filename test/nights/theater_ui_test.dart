@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:dreamloom/config/balance.dart';
 import 'package:dreamloom/config/events.dart';
+import 'package:dreamloom/config/offers.dart';
 import 'package:dreamloom/game/model/game_state.dart';
 import 'package:dreamloom/ui/screens/event_screen.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -13,7 +14,7 @@ import '../world/world_test_utils.dart' show capture, captureScreens, loadFonts;
 /// Dream Theater Night, and half an hour of a festival for an ad.
 void main() {
   setUpAll(loadFonts);
-  final e = GameEvents.edition(6);
+  final e = GameEvents.edition(5);
   final now = DateTime.fromMillisecondsSinceEpoch(e.startMs + 36000000);
 
   Future<AppHarness> open(WidgetTester tester, {double scale = 1}) async {
@@ -43,7 +44,7 @@ void main() {
     return h;
   }
 
-  testWidgets('Dream Theater Night: its words, and roses for an ad', (
+  testWidgets('Dream Theater Night: its words, and twice the roses for an ad', (
     tester,
   ) async {
     final h = await open(tester);
@@ -63,11 +64,10 @@ void main() {
         pixelRatio: 1.5,
       );
     }
-    final before = h.game.event!.earned;
     await h.tap(tester, 'event-haste');
     await h.settle(tester);
     expect(h.ads.shown, [AdPlacement.festivalHaste]);
-    expect(h.game.event!.earned, greaterThan(before * 2));
+    expect(h.game.event!.twice, greaterThan(Offers.festivalMinutes * 60 - 5));
   });
 
   testWidgets('fits a small phone with big text', (tester) async {

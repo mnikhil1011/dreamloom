@@ -22,6 +22,7 @@ import 'package:dreamloom/game/model/launch_state.dart';
 import 'package:dreamloom/game/model/bedtime_state.dart';
 import 'package:dreamloom/game/model/homecoming_state.dart';
 import 'package:dreamloom/game/model/nights_state.dart';
+import 'package:dreamloom/game/model/week_state.dart';
 import 'package:dreamloom/game/model/social_state.dart';
 import 'package:dreamloom/game/model/offers_state.dart';
 import 'package:dreamloom/game/model/islands_state.dart';
@@ -148,9 +149,20 @@ GameState _rich() => gameWithLooms(level: 40, helpers: true).copyWith(
     taken: 3,
     nextAt: 812.5,
     shower: 4,
-    twice: true,
     dayIndex: 20899,
     keepsakes: {'full_moon_2027-02-20'},
+  ),
+  week: const WeekState(
+    monday: 20898,
+    tasks: [RushTask(id: 'rush_levels', baseline: 12, target: 20, done: true)],
+    tickets: 4,
+    spins: 23,
+    sinceBig: 6,
+    freeDay: 20900,
+    badges: {'star': 6},
+    tiers: {'star': 2},
+    deeds: 311,
+    last: EventProgress(id: 'old_event', earned: 12, lastMs: 77),
   ),
   homecoming: const HomecomingState(
     startDay: 20890,
@@ -609,7 +621,7 @@ void main() {
     });
 
     test('event looms are padded to the event and goals clamped', () {
-      final e = GameEvents.lanternFestival;
+      final e = GameEvents.edition(2);
       final during = DateTime.fromMillisecondsSinceEpoch(e.startMs + 3600000);
       final s = GameState.fromJson({
         'tutorialStep': 5,
@@ -709,7 +721,7 @@ void main() {
 
     test('random junk never throws and never loads NaN or infinity', () {
       final base = _rich().toJson();
-      final e = GameEvents.lanternFestival;
+      final e = GameEvents.edition(2);
       final times = [
         t0,
         DateTime.fromMillisecondsSinceEpoch(e.startMs + 7200000),

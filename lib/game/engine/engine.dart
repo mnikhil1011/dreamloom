@@ -33,6 +33,7 @@ import 'moon_tree.dart';
 import 'bedtime.dart';
 import 'homecoming.dart';
 import 'nights.dart';
+import 'week.dart';
 import 'morning_murmur.dart';
 import 'perks.dart';
 import 'launch.dart';
@@ -68,6 +69,7 @@ export 'lucid_moments.dart' show LucidMoments;
 export 'bedtime.dart' show BedtimeRules;
 export 'homecoming.dart' show HomecomingRules;
 export 'nights.dart' show NightRules;
+export 'week.dart' show WeekRules;
 export 'minigames.dart' show MinigameRules, MinigameResult;
 export 'missions.dart' show MissionRules;
 export 'moments.dart' show MomentRules, MomentView;
@@ -281,6 +283,7 @@ abstract final class Engine {
       loomSeconds: flow.loomSeconds,
     );
     next = EventRules.tick(next, dt, now);
+    next = WeekRules.tick(next, now);
     next = GardenRules.advance(SeaRules.tick(next, now), now);
     next = DunesRules.advance(DunesRules.play(next, dt), now);
     next = FolkRules.tick(TradeRules.tick(next, dt), ms);

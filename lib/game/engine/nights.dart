@@ -161,26 +161,4 @@ abstract final class NightRules {
     final n = _live(next, running(next, now), now)!;
     return next.copyWith(nights: n.copyWith(shower: Nights.shower));
   }
-
-  /// The last treat once more, once all are taken.
-  static bool canTwice(GameState s, DateTime now) {
-    final run = running(s, now);
-    final n = _live(s, run, now);
-    return n != null &&
-        !n.twice &&
-        n.taken == Nights.treats(run!.def).length &&
-        OfferRules.left(s, now, AdPlacement.nightTreat) > 0;
-  }
-
-  /// Pays the last treat of [def] again. The ad was watched, so it is paid
-  /// even when the night ended meanwhile.
-  static GameState twice(GameState s, NightDef def, DateTime now) {
-    final next = OfferRules.count(s, now, AdPlacement.nightTreat);
-    final n = _live(next, running(next, now), now);
-    return _give(
-      n == null ? next : next.copyWith(nights: n.copyWith(twice: true)),
-      Nights.treats(def).last.gift,
-      now,
-    );
-  }
 }

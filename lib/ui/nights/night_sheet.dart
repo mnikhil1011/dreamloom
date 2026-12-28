@@ -108,7 +108,6 @@ class _Tonight extends ConsumerWidget {
     final n = g.nights;
     final next = NightRules.next(g, now);
     final gift = next?.$1.gift ?? treats.last.gift;
-    final twice = NightRules.canTwice(g, now);
     final shower = NightRules.canShower(g, now);
     return TileCard(
       accent: style.accent,
@@ -129,7 +128,7 @@ class _Tonight extends ConsumerWidget {
           const SizedBox(height: 12),
           _Steps(treats: treats, taken: n.taken, style: style),
           const SizedBox(height: 12),
-          if (next != null || twice)
+          if (next != null)
             for (final (icon, text) in _words(gift, g, now))
               Padding(
                 padding: const EdgeInsets.symmetric(vertical: 1),
@@ -150,9 +149,7 @@ class _Tonight extends ConsumerWidget {
           const SizedBox(height: 8),
           if (next == null)
             Txt(
-              twice
-                  ? 'All treats are yours. This one can be had twice!'
-                  : 'All treats are yours. Sweet dreams!',
+              'All treats are yours. Sweet dreams!',
               key: const Key('night-done'),
               textAlign: TextAlign.center,
               style: baloo(15, weight: 700),
@@ -197,16 +194,6 @@ class _Tonight extends ConsumerWidget {
                 // The lights are over the town: the sheet makes room.
                 if (await c.nightShower() && sheet.mounted) sheet.pop();
               },
-            ),
-          ],
-          if (twice) ...[
-            const SizedBox(height: 10),
-            AdGiftButton(
-              id: 'night-twice',
-              free: g.removeAds,
-              label: tr('The same again'),
-              kind: AdPlacement.nightTreat,
-              onTap: c.nightTwice,
             ),
           ],
         ],

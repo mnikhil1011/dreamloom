@@ -9,7 +9,6 @@ class NightsState {
     this.taken = 0,
     this.nextAt = 0,
     this.shower = 0,
-    this.twice = false,
     this.dayIndex = -1,
     this.keepsakes = const {},
   });
@@ -27,9 +26,6 @@ class NightsState {
   /// Lights of a shower still in the air.
   final int shower;
 
-  /// The last treat was taken twice.
-  final bool twice;
-
   /// The local day of [day], so a clock set back brings no treats again.
   final int dayIndex;
 
@@ -42,7 +38,6 @@ class NightsState {
     int? taken,
     double? nextAt,
     int? shower,
-    bool? twice,
     int? dayIndex,
     Set<String>? keepsakes,
   }) => NightsState(
@@ -51,7 +46,6 @@ class NightsState {
     taken: taken ?? this.taken,
     nextAt: nextAt ?? this.nextAt,
     shower: shower ?? this.shower,
-    twice: twice ?? this.twice,
     dayIndex: dayIndex ?? this.dayIndex,
     keepsakes: keepsakes ?? this.keepsakes,
   );
@@ -62,7 +56,6 @@ class NightsState {
     'taken': taken,
     'nextAt': nextAt,
     'shower': shower,
-    'twice': twice,
     'dayIndex': dayIndex,
     'keepsakes': keepsakes.toList(),
   };
@@ -75,7 +68,6 @@ class NightsState {
       taken: readIntIn(json['taken'], 0, 20),
       nextAt: readAmount(json['nextAt']),
       shower: readIntIn(json['shower'], 0, 100),
-      twice: readBool(json['twice']),
       dayIndex: readInt(json['dayIndex'], -1),
       keepsakes: Set.unmodifiable({
         if (keep is List)

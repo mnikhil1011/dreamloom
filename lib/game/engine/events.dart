@@ -5,6 +5,7 @@ import '../../config/events.dart';
 import '../../config/islands.dart';
 import '../../config/nights.dart';
 import '../../config/offers.dart';
+import '../../config/week.dart';
 import '../../core/number_format.dart';
 import '../model/game_state.dart';
 import 'dunes.dart';
@@ -14,6 +15,7 @@ import 'rewards.dart';
 import 'seeded.dart';
 import 'sleepsea.dart';
 import 'stargarden.dart';
+import 'week.dart';
 
 /// Timed events: a mini-town of looms on the usual loom loop, earning the
 /// event's own currency. Goals pay out the moment they are reached. The
@@ -29,7 +31,19 @@ abstract final class EventRules {
       final e = GameEvents.opening(start);
       if (e.activeAt(ms)) return e;
     }
-    return GameEvents.activeAt(ms);
+    final e = GameEvents.activeAt(ms);
+    if (e == null || s == null) return e;
+    // As hard as it was when they joined; else as the last gold made it.
+    final mine = s.event == null ? null : GameEvents.byId(s.event!.id);
+    final theme = GameEvents.themeOf(e.id);
+    return GameEvents.harder(
+      e,
+      mine != null &&
+              mine.startMs == e.startMs &&
+              GameEvents.themeOf(mine.id) == theme
+          ? mine.tier
+          : s.week.tiers[theme] ?? 0,
+    );
   }
 
   /// The player's progress in [e], or null if they haven't joined it.
@@ -83,13 +97,15 @@ abstract final class EventRules {
     if (p != null && e != null && ms >= e.endMs) {
       final settled = p.lastMs >= e.endMs
           ? s
-          : _reachGoals(s.copyWith(event: _offline(e, p, e.endMs)), e);
-      if (running == null) return settled;
-      return settled.copyWith(event: _fresh(running, ms));
+          : _leftover(
+              _reachGoals(s.copyWith(event: _offline(e, p, e.endMs)), e),
+              now,
+            );
+      return running == null ? settled : _join(settled, running, ms);
     }
     if (running == null) return s;
     if (p == null || p.id != running.id) {
-      return s.copyWith(event: _fresh(running, ms));
+      return _join(s, running, ms);
     }
     final gapMs = ms - p.lastMs;
     if (gapMs <= 0) {
@@ -99,6 +115,51 @@ abstract final class EventRules {
         ? _offline(running, p, ms)
         : _run(running, p, gapMs / 1000, ms);
     return _reachGoals(s.copyWith(event: p), running);
+  }
+
+  /// The event before this one is kept: a clock set ahead and back again
+  /// neither loses it nor pays its goals twice.
+  static GameState _join(GameState s, EventDef e, int ms) {
+    final last = s.week.last;
+    return s.copyWith(
+      event: last != null && last.id == e.id
+          ? last.copyWith(lastMs: ms)
+          : _fresh(e, ms),
+      week: s.week.copyWith(last: s.event),
+    );
+  }
+
+  /// What was not spent turns into dreamlight at the end.
+  static GameState _leftover(GameState s, DateTime now) {
+    final p = s.event!;
+    if (p.currency <= 0) return s;
+    final next = s.copyWith(event: p.copyWith(currency: 0));
+    return p.goalsReached == 0
+        ? next
+        : OfferRules.give(next, {
+            'minutes': (Week.leftMinutes * p.goalsReached).toDouble(),
+          }, now);
+  }
+
+  /// [deeds] things were done in the town: some currency of the running
+  /// event with them.
+  static GameState drop(GameState s, int deeds, DateTime now) {
+    final e = active(now, s);
+    final p = _running(s, now);
+    if (e == null || p == null || deeds <= 0) return s;
+    final gift =
+        math.max(automatedRate(e, p), e.looms.first.output) *
+        Week.dropSeconds *
+        deeds;
+    return _reachGoals(
+      s.copyWith(
+        event: p.copyWith(
+          currency: clampValue(p.currency + gift),
+          earned: clampValue(p.earned + gift),
+        ),
+      ),
+      e,
+    );
   }
 
   static EventProgress _run(EventDef e, EventProgress p, double dt, int nowMs) {
@@ -126,11 +187,13 @@ abstract final class EventRules {
         }
       }
     }
+    if (p.twice > 0) earned *= 1 + math.min(1.0, p.twice / dt);
     return p.copyWith(
       looms: List.unmodifiable(looms),
       currency: clampValue(p.currency + earned),
       earned: clampValue(p.earned + earned),
       lastMs: nowMs,
+      twice: math.max(0, p.twice - dt),
     );
   }
 
@@ -217,6 +280,7 @@ abstract final class EventRules {
         event: p,
         stats: next.stats.copyWith(eventGoals: next.stats.eventGoals + 1),
       );
+      next = WeekRules.goal(next, e, p.goalsReached);
     }
     return next;
   }
@@ -284,45 +348,27 @@ abstract final class EventRules {
     );
   }
 
-  /// What one ad brings: [Offers.festivalMinutes] of what the helpers earn.
-  static double haste(GameState s, DateTime now) {
-    final e = active(now, s);
-    final p = _running(s, now);
-    return e == null || p == null
-        ? 0
-        : clampValue(automatedRate(e, p) * Offers.festivalMinutes * 60);
-  }
-
-  /// While a helper works there and a goal is left to reach.
+  /// While a goal is left to reach.
   static bool canHaste(GameState s, DateTime now) {
     final e = active(now, s);
     final p = _running(s, now);
     return e != null &&
         p != null &&
         p.goalsReached < e.goals.length &&
-        haste(s, now) > 0 &&
         OfferRules.left(s, now, AdPlacement.festivalHaste) > 0;
   }
 
-  /// The ad was watched. When the festival ended meanwhile, some dreamlight
-  /// comes instead, as nobody watches an ad for nothing.
+  /// The ad was watched: the event pays double for [Offers.festivalMinutes]
+  /// more of play. When it ended meanwhile, some dreamlight comes instead,
+  /// as nobody watches an ad for nothing.
   static GameState takeHaste(GameState s, DateTime now) {
     final next = OfferRules.count(s, now, AdPlacement.festivalHaste);
-    final e = active(now, s);
     final p = _running(s, now);
-    final gift = haste(s, now);
-    if (e == null || p == null || gift <= 0) {
-      return OfferRules.give(next, Nights.instead, now);
-    }
-    return _reachGoals(
-      next.copyWith(
-        event: p.copyWith(
-          currency: clampValue(p.currency + gift),
-          earned: clampValue(p.earned + gift),
-        ),
-      ),
-      e,
-    );
+    return p == null
+        ? OfferRules.give(next, Nights.instead, now)
+        : next.copyWith(
+            event: p.copyWith(twice: p.twice + Offers.festivalMinutes * 60),
+          );
   }
 
   /// Time left in the running event.
@@ -332,7 +378,7 @@ abstract final class EventRules {
     return Duration(milliseconds: e.endMs - now.millisecondsSinceEpoch);
   }
 
-  /// The next event to start after [now], if any (for a "coming soon").
-  static EventDef? upcoming(DateTime now) =>
+  /// The next main event to start after [now] (for a "coming soon").
+  static EventDef upcoming(DateTime now) =>
       GameEvents.nextAfter(now.millisecondsSinceEpoch);
 }

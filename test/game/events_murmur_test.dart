@@ -8,7 +8,7 @@ import 'package:flutter_test/flutter_test.dart';
 
 import '../helpers/fixtures.dart';
 
-final EventDef _e = GameEvents.lanternFestival;
+final EventDef _e = GameEvents.edition(2);
 final DateTime _start = DateTime.fromMillisecondsSinceEpoch(_e.startMs);
 final DateTime _end = DateTime.fromMillisecondsSinceEpoch(_e.endMs);
 const _rng = FixedRandomSource(0.5);
@@ -28,9 +28,9 @@ GameState _withLooms(
 
 void main() {
   group('event data', () {
-    test('the Lantern Festival runs three days in January 2027', () {
-      expect(_e.length, const Duration(days: 3));
-      expect(_start.toUtc(), DateTime.utc(2027, 1, 15));
+    test('the Lantern Festival runs four days in February 2027', () {
+      expect(_e.length, const Duration(days: 4));
+      expect(_start, DateTime(2027, 2, 11));
       expect(_e.looms.length, 4);
       expect(_e.goals.length, 10);
       for (var i = 1; i < _e.goals.length; i++) {
@@ -38,7 +38,7 @@ void main() {
       }
       final ids = _e.looms.map((l) => l.id).toSet();
       expect(ids.length, 4);
-      expect(GameEvents.byId('lantern_2027'), same(_e));
+      expect(GameEvents.byId(_e.id), same(_e));
       expect(GameEvents.byId('nope'), isNull);
     });
 
@@ -50,32 +50,17 @@ void main() {
       );
       expect(Engine.activeEvent(_end), isNull);
       expect(Engine.activeEvent(t0), isNull);
-      expect(EventRules.timeLeft(_start), const Duration(days: 3));
+      expect(EventRules.timeLeft(_start), const Duration(days: 4));
       expect(EventRules.timeLeft(t0), Duration.zero);
-      expect(
-        EventRules.upcoming(DateTime(2026, 12, 1)),
-        same(GameEvents.edition(-1)),
-      );
-      expect(EventRules.upcoming(DateTime(2027, 1, 8)), same(_e));
-      expect(EventRules.upcoming(_end), same(GameEvents.edition(1)));
+      expect(EventRules.upcoming(DateTime(2027, 2, 8)), same(_e));
+      expect(EventRules.upcoming(_end), same(GameEvents.edition(3)));
     });
   });
 
   group('a second event', () {
-    final next = EventDef(
-      id: 'test_next',
-      name: 'Next',
-      currency: 'tokens',
-      startMs: _e.endMs + 7 * Duration.millisecondsPerDay,
-      endMs: _e.endMs + 10 * Duration.millisecondsPerDay,
-      looms: _e.looms,
-      goals: _e.goals,
-      blurb: '',
-    );
+    final next = GameEvents.edition(3);
 
     test('joins after an earlier event was settled', () {
-      GameEvents.all.add(next);
-      addTearDown(() => GameEvents.all.remove(next));
       var s = _joined();
       expect(s.event!.id, _e.id);
       // Away until after the first event ended: settled on return.
@@ -90,8 +75,6 @@ void main() {
     });
 
     test('an unsettled old event is settled, then the new one joined', () {
-      GameEvents.all.add(next);
-      addTearDown(() => GameEvents.all.remove(next));
       var s = _withLooms(_joined(), [
         const EventLoom(level: 10, hasHelper: true),
         const EventLoom(),
@@ -238,14 +221,21 @@ void main() {
         event: s.event!.copyWith(lastMs: _e.endMs - 3600000),
       );
       final rate = EventRules.automatedRate(_e, s.event!);
-      final settled = EventRules.tick(late, 0.1, DateTime(2027, 3, 1));
+      final settled = EventRules.tick(
+        late,
+        0.1,
+        _end.add(const Duration(hours: 30)),
+      );
       expect(
         settled.event!.earned,
         closeTo(rate * 3600 * Balance.eventOfflineShare, 1e-6),
       );
       expect(settled.event!.lastMs, _e.endMs);
       expect(
-        identical(EventRules.tick(settled, 0.1, DateTime(2027, 3, 2)), settled),
+        identical(
+          EventRules.tick(settled, 0.1, _end.add(const Duration(hours: 50))),
+          settled,
+        ),
         isTrue,
       );
     });
@@ -253,18 +243,7 @@ void main() {
     test('after an event is settled, the next event is joined', () {
       // QA review: once the first event had been settled, tick returned
       // early and never joined a later event.
-      final next = EventDef(
-        id: 'qa_next_event',
-        name: 'Next',
-        currency: 'tokens',
-        startMs: _e.endMs + 86400000,
-        endMs: _e.endMs + 4 * 86400000,
-        looms: _e.looms,
-        goals: _e.goals,
-        blurb: '',
-      );
-      GameEvents.all.add(next);
-      addTearDown(() => GameEvents.all.remove(next));
+      final next = GameEvents.edition(3);
       final settled = EventRules.tick(
         _joined(),
         0.1,

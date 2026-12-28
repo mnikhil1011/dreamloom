@@ -236,20 +236,10 @@ void main() {
   });
 
   group('festivals on the islands', () {
-    test('each place in turn, every two weeks', () {
+    test('each place in turn, every week', () {
       expect(
-        [for (var n = 0; n < 9; n++) GameEvents.edition(n).host],
-        [
-          null,
-          IslandId.stargarden,
-          null,
-          IslandId.sleepsea,
-          IslandId.dunes,
-          IslandId.stargarden,
-          null,
-          IslandId.sleepsea,
-          IslandId.dunes,
-        ],
+        [for (var n = 1; n < 6; n++) GameEvents.edition(n).host],
+        [IslandId.stargarden, null, IslandId.sleepsea, IslandId.dunes, null],
       );
     });
 
