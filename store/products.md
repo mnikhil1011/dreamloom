@@ -46,9 +46,11 @@ Put each ID in `config/release.env` (never in git).
 | Minigame play | AD_UNIT_MINIGAME_PLAY | One more try |
 | Island speed-up | AD_UNIT_ISLAND_SPEED | Half an hour off an island's timers |
 | Island harvest | AD_UNIT_ISLAND_HARVEST | The same harvest again |
-| Dream visitor | AD_UNIT_DREAM_VISITOR | The visitor's gift |
+| Dream visitor | AD_UNIT_DREAM_VISITOR | A visitor's gift, every 4 to 6 minutes of play |
 | Rush | AD_UNIT_RUSH | One building x3 for 3 minutes |
-| Quicker builders | AD_UNIT_BUILD_CUT | Half an hour off a build |
+| Quicker builders | AD_UNIT_BUILD_CUT | Half an hour off a build (finishes a short one) |
+| Dreamlight gift | AD_UNIT_LIGHT_GIFT | 15 minutes of income, from the Gifts button and the Shop |
+| Card gift | AD_UNIT_CARD_GIFT | Two helper cards, from the Gifts button and the Shop |
 | Shower of lights | AD_UNIT_NIGHT_SHOWER | Ten lights at once on a special night |
 | Night treat | AD_UNIT_NIGHT_TREAT | The last treat of a special night again |
 | Festival, half an hour | AD_UNIT_FESTIVAL_HASTE | 30 minutes of the weekend festival's takings at once |

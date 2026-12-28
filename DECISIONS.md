@@ -1054,3 +1054,16 @@ Nikhil's wish: a zero-brain game, always something to do, with missions, places 
 - **One more play for gems** (10, then 20) once the day's ad play is used.
 - **CI measures one phone's download** (70 MB at most), not the bundle with all three processors in it.
 - **Two start-up crashes on CI's emulators, neither in the game's code**: once in the Android 7 emulator's own graphics library (`libEGL_emulation.so`, which no phone has), once in Android 14's WebView, opened by Google's consent check. The consent check stays at launch, as asking comes first. If the WebView one comes again, look at `webview`/`ads` library updates before anything else.
+
+## 1.9.1: the way of the money, gems and gifts in reach
+
+From Nikhil's play of 1.9.0 on 28 December: only the last currency was in sight, free gems were everywhere, the shop, the Night Pass and the ads were hard to find, and every build took five seconds.
+
+- **The three steps stand under the top bar** (`ui/home/flow_strip.dart`): moonlight, dreams, dreamlight, with arrows, what waits and what comes each second. The slowest step is orange and says "Slowest", or "By hand" when it has no helper; a tap goes to its building. This replaces the 1.8 rule of never saying it. One dialog after the tutorial shows the order once. The strip is away during Welcome back, and lying down while a card is open.
+- **Gems are rare for free**: about 17 a day in the first week and 15 after (they were 110 and 60). Most small rewards pay shards instead. New players start with 10. Prices of gem packs did not change.
+- **Builds**: 15 seconds at Town Level 1, 6 minutes at 10, half an hour at 15, two hours at 30, nine at 60. An ad takes half an hour off, four for a build and twelve a day; under 30 minutes it finishes the build. Only the last ten seconds are free to skip.
+- **Too little dreamlight or too few gems is never a dead end**: the button stays, and opens a sheet with gems for the missing dreamlight, an ad, and the shop. Dreamlight comes in bags of income time (`game/engine/light.dart`), so its price is fair at every level.
+- **Shop in the dock from the end of the tutorial**, the gem counter with a green plus at the top, and three buttons in the town: the builder's ad, Gifts and the Night Pass. The pass begins at Town Level 3. Its price and Midnight's stay ₹49 and ₹149.
+- **Ads**: still only when asked for, the gift named first. At most 60 a day and 20 a sitting (they were 20 and 8). A visitor with a gift comes every 4 to 6 minutes of play. The Gifts sheet lists every ad there is now, with how many are left. A player who watches 30 a day is 1.56 times as fast as one who watches none.
+- **Planned rupee prices show only in test builds** (`config/planned_prices.dart`); the store build shows what Google Play sends.
+- **Pacing** (simulated, free player): Town Level 10 after 25 minutes, 15 on day 1, 20 on day 3, 30 on day 7, 40 on day 14.

@@ -170,7 +170,7 @@ jobs:
 
           - The friends, clans and chat in it are practice players on your own phone, marked as such. Nothing is sent to anyone.
           - It installs over any 1.6 test build and keeps your progress. A phone with this preview can't go back to a 1.6 build without uninstalling, which deletes the progress on it.
-          - Friends: finish the first Dawn, then tap the Friends button on the town map (before that it is in the Journal)."
+          - Friends: from Town Level 6, tap the Friends button on the town map (before that it is in the Journal)."
           fi
           cp app-release.apk "dreamloom-test-$N.apk"
           gh release create "test-build-$N" "dreamloom-test-$N.apk" \
@@ -184,6 +184,6 @@ jobs:
 
           In this build:
           - Ads are Google's test ads (marked \"Test Ad\"). Rewards still work.
-          - Purchases won't work: the app isn't on Google Play yet.
+          - Purchases won't work: the app isn't on Google Play yet. The Shop shows the planned prices.
           - Invites, analytics and crash reports are off (no Firebase).
           - It is signed with a test key, so uninstall it before installing the Play Store version later."
