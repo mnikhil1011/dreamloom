@@ -87,7 +87,7 @@ void main() {
 
   testWidgets('the wheel shows how likely every prize is', (tester) async {
     final h = await start(tester, at(3), width: 320, height: 640, textScale: 2);
-    await tester.tap(key('week-button'));
+    await tester.tap(key('open-event'));
     await h.settle(tester, frames: 16);
     await h.scrollTo(tester, key('wheel-odds'));
     await h.tap(tester, 'wheel-odds');
