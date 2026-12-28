@@ -30,6 +30,7 @@ import 'minigames.dart';
 import 'missions.dart';
 import 'moments.dart';
 import 'moon_tree.dart';
+import 'bedtime.dart';
 import 'homecoming.dart';
 import 'nights.dart';
 import 'morning_murmur.dart';
@@ -63,6 +64,7 @@ export 'growth.dart' show GrowthRules, BuildingStage;
 export 'helper_cards.dart' show HelperCards;
 export 'lessons.dart' show LessonRules;
 export 'lucid_moments.dart' show LucidMoments;
+export 'bedtime.dart' show BedtimeRules;
 export 'homecoming.dart' show HomecomingRules;
 export 'nights.dart' show NightRules;
 export 'minigames.dart' show MinigameRules, MinigameResult;
@@ -280,7 +282,10 @@ abstract final class Engine {
     next = LaunchRules.tick(_finishTutorialIfDone(next, now), now);
     next = OfferRules.tick(TapRules.tick(next), now);
     next = GoalRules.tick(
-      HomecomingRules.tick(NightRules.tick(next, now), now),
+      HomecomingRules.tick(
+        BedtimeRules.tick(NightRules.tick(next, now), now),
+        now,
+      ),
     );
     return _checkTutorial(next, now);
   }
@@ -494,7 +499,7 @@ abstract final class Engine {
           paid,
           id,
           BuildKind.look,
-          GrowthRules.lookSeconds(s),
+          GrowthRules.lookSeconds(s, id),
           now,
         ),
         now,

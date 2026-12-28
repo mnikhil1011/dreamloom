@@ -5,6 +5,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../app/game_controller.dart';
 import '../../app/theme.dart';
+import '../../config/roster.dart';
 import '../../config/stations.dart';
 import '../../core/number_format.dart';
 import '../../game/engine/economy.dart';
@@ -146,7 +147,14 @@ class SimpleCard extends ConsumerWidget {
                 key: const Key('card-up-x1'),
                 step: step,
                 look: newLook
-                    ? Duration(seconds: GrowthRules.lookSeconds(g).ceil())
+                    ? Duration(
+                        seconds: GrowthRules.lookSeconds(
+                          g,
+                          station == StationId.looms
+                              ? Roster.loomId(loom)
+                              : station.name,
+                        ).ceil(),
+                      )
                     : null,
                 busy: newLook && !GrowthRules.canStartLook(g),
                 have: g.dreamlight,

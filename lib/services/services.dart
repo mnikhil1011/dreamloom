@@ -6,6 +6,7 @@ import 'billing_service.dart';
 import 'cloud_save.dart';
 import 'consent_service.dart';
 import 'device_services.dart';
+import 'home_widget_service.dart';
 import 'invite_service.dart';
 import 'music_service.dart';
 import 'nudge_service.dart';
@@ -33,6 +34,7 @@ class Services {
     this.cloud = const NoCloudSave(),
     this.social = const OfflineSocial(),
     this.nudges = const NoNudges(),
+    this.homeWidget = const NoHomeWidget(),
     this.push = const NoPush(),
     ReviewService? review,
     MusicService? music,
@@ -63,6 +65,7 @@ class Services {
     CloudSave? cloud,
     SocialService? social,
     NudgeService? nudges,
+    HomeWidgetService? homeWidget,
     PushService? push,
     ReviewService? review,
     MusicService? music,
@@ -82,6 +85,7 @@ class Services {
     cloud: cloud ?? const NoCloudSave(),
     social: social ?? PracticeSocial(),
     nudges: nudges ?? const NoNudges(),
+    homeWidget: homeWidget ?? const NoHomeWidget(),
     push: push ?? const NoPush(),
     review: review,
     music: music,
@@ -90,6 +94,9 @@ class Services {
 
   final Clock clock;
   final NudgeService nudges;
+
+  /// The dream jar on the phone's own home screen (1.9).
+  final HomeWidgetService homeWidget;
 
   /// What the server may send, once the player wants it.
   final PushService push;

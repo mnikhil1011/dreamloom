@@ -22,6 +22,7 @@ import 'services/frame_log.dart';
 import 'services/invite_service.dart';
 import 'services/practice_social.dart';
 import 'services/social_service.dart';
+import 'services/home_widget_service.dart';
 import 'services/nudge_service.dart';
 import 'services/real/admob_ads.dart';
 import 'services/real/device_impls.dart';
@@ -122,6 +123,7 @@ Future<void> main() async {
     ),
     cloud: cloud,
     nudges: const AndroidNudges(),
+    homeWidget: const AndroidHomeWidget(),
     review: const PlayReview(),
     analytics: analytics,
     ads: AdMobAds(),

@@ -2,6 +2,7 @@ import 'dart:async';
 import 'dart:typed_data';
 
 import 'package:dreamloom/app/game_controller.dart';
+import 'package:dreamloom/config/stations.dart';
 import 'package:dreamloom/game/model/game_state.dart';
 import 'package:dreamloom/ui/home/luma_guide.dart';
 import 'package:dreamloom/ui/home/world_home.dart';
@@ -97,5 +98,39 @@ void main() {
     final h = AppHarness(save: freshGame());
     await h.pump(tester);
     expect(find.byKey(const Key('income')), findsNothing);
+  });
+
+  testWidgets('back in a big town, her lesson waits for the pictures', (
+    tester,
+  ) async {
+    final quiet = quietGame(dreamlight: 0);
+    final gate = Completer<void>();
+    final h = AppHarness(
+      save: quiet.copyWith(
+        seenLessons: {for (final l in Lessons.all) l.id}..remove('works'),
+        unlocked: {...quiet.unlocked, 'works'},
+      ),
+      asIs: true,
+      sprites: () => SpriteBank(
+        manifest: loadManifest(),
+        loader: (asset) async {
+          await gate.future;
+          return Uint8List(0); // cannot be decoded: it still counts as in
+        },
+      ),
+    );
+    await h.pump(tester);
+    final guide = tester.state<LumaGuideState>(find.byType(LumaGuide));
+    await h.play(tester, const Duration(seconds: 3));
+    expect(find.byKey(const Key('town-loading')), findsOneWidget);
+    expect(guide.playing, isEmpty);
+    gate.complete();
+    for (var i = 0; i < 40 && guide.playing.isEmpty; i++) {
+      await tester.runAsync(
+        () => Future<void>.delayed(const Duration(milliseconds: 20)),
+      );
+      await h.play(tester, const Duration(milliseconds: 500));
+    }
+    expect(guide.playing, 'lesson-works');
   });
 }

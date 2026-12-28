@@ -10,6 +10,7 @@ import '../../config/venues.dart';
 import '../../core/clock.dart';
 import '../model/game_state.dart';
 import '../model/venues_state.dart';
+import 'bedtime.dart';
 import 'economy.dart';
 import 'landmarks.dart';
 import 'minigames.dart';
@@ -170,14 +171,24 @@ abstract final class GrowthRules {
       Perks.value(s, PerkEffect.buildTimeMult) * VenueRules.lodge(s);
 
   static double buildSeconds(GameState s, BuildingDef b) {
-    final v = b.seconds * pace(s);
+    final v = b.seconds * pace(s) * BedtimeRules.time(s, b.tab);
     return s.growth.built < Builders.quickBuilds
         ? math.min(v, Builders.quickSeconds)
         : v;
   }
 
-  static double lookSeconds(GameState s) =>
-      Builders.lookSeconds(level(s)) * pace(s);
+  /// A new look, of building [id] where today's dream may help.
+  static double lookSeconds(GameState s, [String? id]) =>
+      Builders.lookSeconds(level(s)) *
+      pace(s) *
+      BedtimeRules.time(s, id == null ? null : _tabOf(id));
+
+  static BuildGroup? _tabOf(String id) => switch (id) {
+    // These two always stood, so the roster doesn't have them.
+    'well' => BuildGroup.gather,
+    'post' => BuildGroup.deliver,
+    _ => Roster.byId[id]?.tab,
+  };
 
   /// Whether a builder can begin a new look now (one that takes no time
   /// needs nobody).

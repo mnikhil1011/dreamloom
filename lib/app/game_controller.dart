@@ -45,6 +45,7 @@ import '../game/model/dunes_state.dart';
 import '../game/engine/islands.dart';
 import '../game/engine/engine.dart';
 import '../game/engine/nudges.dart';
+import '../services/home_widget_service.dart';
 import '../game/model/game_state.dart';
 import '../game/model/offers_state.dart';
 import '../services/ads_service.dart';
@@ -669,6 +670,7 @@ class GameController extends Notifier<AppModel> {
                 ),
       ]),
     );
+    _showJar(away: true);
     await _save();
     // Keep the cloud copy fresh when the player leaves.
     final save = _s.save;
@@ -739,6 +741,7 @@ class GameController extends Notifier<AppModel> {
   void _clearNudges() {
     _set(game.copyWith(nudgeTimes: Nudges.remember(game, _now)));
     unawaited(_s.nudges.schedule(const []));
+    _showJar(away: false);
   }
 
   /// Whether this phone can show notifications (Settings shows the
@@ -2397,6 +2400,71 @@ class GameController extends Notifier<AppModel> {
     _feedback(Sfx.claim, strong: true);
     unawaited(_s.analytics.logEvent(Events.homecoming, {'step': n}));
     unawaited(_save());
+  }
+
+  // -------------------------------------------------------- bedtime dream
+
+  /// Tucks the town in with [dream]; until the morning another tap changes
+  /// it.
+  void pickDream(BuildGroup dream) {
+    if (!_apply((g) => BedtimeRules.pick(g, dream, _now))) return;
+    _feedback(Sfx.claim);
+    unawaited(_s.analytics.logEvent(Events.bedtime, {'pick': dream.name}));
+    unawaited(_save());
+  }
+
+  /// Opens last night's dream; the dreamlight found in it, null if there
+  /// is none.
+  double? openDream() {
+    final found = BedtimeRules.found(game, _now);
+    if (!_apply((g) => BedtimeRules.wake(g, _now))) return null;
+    _feedback(Sfx.chestOpen, strong: true);
+    unawaited(_s.analytics.logEvent(Events.bedtime, {'pick': 'open'}));
+    unawaited(_save());
+    return found;
+  }
+
+  /// The phone's share sheet with a Dream Postcard.
+  Future<void> sharePostcard(Uint8List png) async {
+    if (_sharing) return;
+    _sharing = true;
+    try {
+      await _s.share.sharePicture(
+        png,
+        '${tr('My town dreamt this last night!')} ${_s.storeUrl}',
+      );
+    } catch (e, st) {
+      unawaited(_s.analytics.recordError(e, st, reason: 'share'));
+    } finally {
+      _sharing = false;
+    }
+  }
+
+  Future<bool> canPinWidget() => _s.homeWidget.canPin();
+
+  void pinWidget() => unawaited(_s.homeWidget.pin());
+
+  /// The jar on the home screen: it fills while the player is away, for as
+  /// long as the town goes on by itself.
+  void _showJar({required bool away}) {
+    final fills = away && Economy.automatedIncome(game, boosted: false) > 0;
+    // Android's clock knows nothing of a tester's skipped days.
+    final from = fills
+        ? _now.subtract(Duration(days: game.testSkipDays))
+        : null;
+    unawaited(
+      _s.homeWidget.show(
+        JarLook(
+          start: from,
+          full: from?.add(
+            Duration(seconds: Economy.offlineCapSeconds(game).round()),
+          ),
+          filling: tr('Dreaming…'),
+          ready: tr('Full! Come and collect'),
+          empty: tr('Dreamloom'),
+        ),
+      ),
+    );
   }
 
   // ------------------------------------------------------- chest and goals

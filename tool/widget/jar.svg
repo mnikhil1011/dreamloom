@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 96 96" width="288" height="288">
+<defs>
+<linearGradient id="light" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FFE9A8"/><stop offset=".5" stop-color="#F2A3D8"/><stop offset="1" stop-color="#8C6BE8"/></linearGradient>
+<linearGradient id="cork" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#F2C48F"/><stop offset="1" stop-color="#C98B55"/></linearGradient>
+</defs>
+<g id="glass">
+<path d="M32 20 C18 28 16 40 16 56 C16 76 28 88 48 88 C68 88 80 76 80 56 C80 40 78 28 64 20 Z" fill="#F4F1FF" fill-opacity=".28" stroke="#E9E2FF" stroke-width="3" stroke-linejoin="round"/>
+<path d="M31 9 H65 V20 H31 Z" fill="url(#cork)" stroke="#E9E2FF" stroke-width="2" stroke-linejoin="round"/>
+</g>
+<g id="fill">
+<path d="M35 25 C23 32 20 42 20 56 C20 74 30 84 48 84 C66 84 76 74 76 56 C76 42 73 32 61 25 Z" fill="url(#light)"/>
+<g fill="#FFFFFF"><circle cx="36" cy="46" r="2.4"/><circle cx="58" cy="38" r="1.8"/><circle cx="62" cy="62" r="2.4"/><circle cx="44" cy="70" r="2"/><circle cx="31" cy="62" r="1.6"/></g>
+<path d="M48 44 l3.2 7 7.6 .8 -5.700 5.100 1.600 7.500 -6.700 -3.800 -6.700 3.800 1.600 -7.500 -5.700 -5.100 7.600 -.8 z" fill="#FFF6D8"/>
+</g>
+</svg>

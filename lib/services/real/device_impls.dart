@@ -1,3 +1,5 @@
+import 'dart:typed_data';
+
 import 'package:audioplayers/audioplayers.dart';
 import 'package:share_plus/share_plus.dart';
 
@@ -60,6 +62,18 @@ class SystemShare implements ShareService {
   @override
   Future<bool> share(String text) async {
     final r = await SharePlus.instance.share(ShareParams(text: text));
+    return r.status != ShareResultStatus.unavailable;
+  }
+
+  @override
+  Future<bool> sharePicture(Uint8List png, String text) async {
+    final r = await SharePlus.instance.share(
+      ShareParams(
+        text: text,
+        files: [XFile.fromData(png, mimeType: 'image/png')],
+        fileNameOverrides: const ['dreamloom.png'],
+      ),
+    );
     return r.status != ShareResultStatus.unavailable;
   }
 }

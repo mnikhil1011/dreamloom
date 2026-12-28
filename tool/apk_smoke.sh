@@ -133,10 +133,12 @@ adb logcat -c
 # Saved live, so the log survives the emulator itself dying.
 "$ADB" logcat > "$OUT/logcat.txt" 2>/dev/null &
 LOGPID=$!
-# Cold start, as when the icon is tapped.
+# Cold start, as when the icon is tapped. The extra asks the game to build
+# its home-screen widget once, as a home screen would (JarWidget.check).
 adb shell am force-stop "$PKG"
 adb shell am start -W -n "$PKG/.MainActivity" \
   -a android.intent.action.MAIN -c android.intent.category.LAUNCHER \
+  --ez widget_check true \
   || fail "could not start the activity"
 
 FIRST=1
@@ -171,6 +173,13 @@ kill "$LOGPID" 2>/dev/null
 if our_crash "$OUT/logcat.txt"; then
   fail "crash or ANR in logcat"
 fi
+grep -q "DreamloomWidget.*widget drawn" "$OUT/logcat.txt" || {
+  grep -A12 "DreamloomWidget" "$OUT/logcat.txt" | head -30
+  fail "the home-screen widget can't be drawn"
+}
+echo "Home-screen widget drawn"
+adb shell dumpsys appwidget | grep -q "$PKG" ||
+  fail "Android doesn't list the home-screen widget"
 FIRST=
 adb exec-out screencap -p > "$OUT/screen.png"
 restarts
