@@ -37,7 +37,6 @@ import '../../config/homecoming.dart';
 import '../bedtime/bedtime_sheet.dart';
 import '../homecoming/homecoming_ui.dart';
 import '../nights/night_sheet.dart';
-import 'event_screen.dart';
 import 'whats_next_sheet.dart';
 import 'moon_tree_screen.dart';
 import '../../ui/widgets/txt.dart';
@@ -75,7 +74,6 @@ class JournalSheet extends ConsumerWidget {
         Social.on &&
         ref.watch(socialDotsProvider.select((d) => d.friends > 0 || d.clan));
     final chest = Engine.chestStatus(g, c.now);
-    final event = Engine.activeEvent(c.eventNow, g);
     final survey = SurveyRules.due(g, c.now);
     final treeOpen = SkillRules.treeOpen(g);
     final daily = g.missions.daily;
@@ -135,19 +133,6 @@ class JournalSheet extends ConsumerWidget {
                       of: NightPass.steps,
                       badge: claim.pass,
                       onTap: () => sheet('pass', () => const NightPassSheet()),
-                    ),
-                  if (event != null)
-                    _JournalTile(
-                      key: const Key('journal-event'),
-                      icon: event.icon,
-                      color: Color(event.color),
-                      title: event.name,
-                      line: 'On now',
-                      dot: false,
-                      onTap: () {
-                        c.logJournal('event');
-                        unawaited(EventScreen.open(context));
-                      },
                     ),
                   if (g.homecoming.under)
                     _JournalTile(
@@ -312,8 +297,7 @@ class JournalSheet extends ConsumerWidget {
 class _JournalTile extends StatelessWidget {
   const _JournalTile({
     super.key,
-    this.picture = '',
-    this.icon,
+    required this.picture,
     required this.color,
     required this.title,
     required this.onTap,
@@ -326,9 +310,6 @@ class _JournalTile extends StatelessWidget {
   });
 
   final String picture;
-
-  /// A drawn icon in place of [picture]: the festivals have those.
-  final String? icon;
   final Color color;
   final String title;
   final VoidCallback onTap;
@@ -346,9 +327,11 @@ class _JournalTile extends StatelessWidget {
     onTap: onTap,
     accent: color,
     lit: badge > 0 || dot,
-    picture: icon != null
-        ? GameIcon(icon!, size: JournalSheet._picture)
-        : IslandPic(picture, height: JournalSheet._picture, silhouette: locked),
+    picture: IslandPic(
+      picture,
+      height: JournalSheet._picture,
+      silhouette: locked,
+    ),
     name: title,
     line: line,
     corner: Padding(

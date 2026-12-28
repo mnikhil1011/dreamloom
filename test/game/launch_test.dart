@@ -606,25 +606,15 @@ void main() {
 
     test('every knob does something', () {
       final s = played(seconds: 40 * 60);
-      final fest = GameEvents.edition(3).startMs;
       final income = Economy.globalMultiplier(s, boosted: false);
       Tuning.apply({
         'income': 1.5,
         'offers_a_day': 0,
         'offers_after_minutes': 60,
-        'festival_shift_days': 2,
       });
       expect(Economy.globalMultiplier(s, boosted: false), income * 1.5);
       expect(Offers.dailyCeiling, 0);
       expect(Offers.quietSeconds, 3600);
-      expect(
-        GameEvents.edition(3).startMs - fest,
-        2 * Duration.millisecondsPerDay,
-      );
-      expect(
-        GameEvents.nextAfter(fest)!.startMs,
-        GameEvents.edition(3).startMs,
-      );
     });
   });
 

@@ -59,7 +59,7 @@ void main() {
   });
 
   test('event goals, however often the event ticks', () {
-    final e = GameEvents.lanternFestival;
+    final e = GameEvents.edition(2);
     final start = DateTime.fromMillisecondsSinceEpoch(e.startMs);
     var s = EventRules.tick(
       freshGame(at: start).copyWith(lastSeenMs: e.startMs),

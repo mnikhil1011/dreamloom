@@ -192,17 +192,18 @@ abstract final class WhatsNext {
       );
     }
     final next = EventRules.upcoming(now);
-    if (next == null) return null;
     final wait = Duration(
       milliseconds: next.startMs - now.millisecondsSinceEpoch,
     );
-    if (wait > const Duration(days: 14)) return null;
     return NextThing(
       id: 'festival',
       picture: 'moments/moment_falling_star',
       title: next.name,
       line: tr('In {0}', [formatLongDuration(wait)]),
-      value: 1 - wait.inMinutes / const Duration(days: 14).inMinutes,
+      value: (1 - wait.inMinutes / const Duration(days: 7).inMinutes).clamp(
+        0.0,
+        1.0,
+      ),
       color: Color(next.color),
     );
   }

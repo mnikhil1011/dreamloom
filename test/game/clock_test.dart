@@ -78,7 +78,7 @@ void main() {
   });
 
   group('events and time away', () {
-    final e = GameEvents.lanternFestival;
+    final e = GameEvents.edition(2);
     DateTime at(int ms) => DateTime.fromMillisecondsSinceEpoch(ms);
 
     GameState joined() {

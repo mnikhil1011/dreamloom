@@ -10,7 +10,7 @@ import 'package:flutter_test/flutter_test.dart';
 /// towns' own dream sets.
 void main() {
   const day = Duration.millisecondsPerDay;
-  final t0 = DateTime.utc(2027, 1, 10, 12);
+  final t0 = DateTime.utc(2027, 1, 12, 12);
   GameState fresh() => GameState.initial(t0.millisecondsSinceEpoch);
   Set<String> branch(SkillBranch b) => {
     for (final n in MoonTree.nodes)
@@ -18,36 +18,19 @@ void main() {
   };
 
   group('events come round', () {
-    test('three days every two weeks, the themes taking turns', () {
-      final first = GameEvents.lanternFestival;
-      final friday = DateTime.utc(2027, 2, 5).millisecondsSinceEpoch;
-      for (var n = -1; n < 60; n++) {
+    test('Thursday to Sunday every week, the themes taking turns', () {
+      for (var n = -8; n < 120; n++) {
         final e = GameEvents.edition(n);
-        expect(
-          e.startMs,
-          n < 1 ? first.startMs + n * 14 * day : friday + (n - 1) * 14 * day,
-        );
-        expect(
-          DateTime.fromMillisecondsSinceEpoch(e.startMs, isUtc: true).weekday,
-          DateTime.friday,
-        );
-        expect(e.endMs - e.startMs, 3 * day);
+        final from = DateTime.fromMillisecondsSinceEpoch(e.startMs);
+        final to = DateTime.fromMillisecondsSinceEpoch(e.endMs);
+        expect((from.weekday, from.hour), (DateTime.thursday, 0));
+        expect((to.weekday, to.hour), (DateTime.monday, 0));
+        expect(to.difference(from).inHours, closeTo(96, 1));
         expect(
           e.name,
-          n < 0
-              ? 'Star Shower'
-              : [
-                  // Before the weekends, the first Lantern Festival.
-                  if (n == 0) 'Lantern Festival',
-                  'Star Shower',
-                  'Lantern Festival',
-                  'Pearl Regatta',
-                  'Caravan Fair',
-                  'Star Shower',
-                  'Dream Theater Night',
-                  'Pearl Regatta',
-                  'Caravan Fair',
-                ][n == 0 ? 0 : (n - 1) % 8],
+          GameEvents
+              .themes[GameEvents.order[(n - 1) % GameEvents.order.length]]!
+              .name,
         );
         expect(GameEvents.activeAt(e.startMs), same(e));
         expect(GameEvents.activeAt(e.endMs - 1), same(e));
@@ -57,21 +40,22 @@ void main() {
       }
     });
 
-    test('ids are unique, and the first festival keeps its old one', () {
+    test('ids are unique, and those of old saves are still known', () {
       final ids = {for (var n = -1; n < 200; n++) GameEvents.edition(n).id};
       expect(ids.length, 201);
-      expect(GameEvents.edition(0).id, 'lantern_2027');
+      for (final id in ['lantern_2027', 'star_r-1', 'star_2027-02-05']) {
+        final e = GameEvents.byId(id)!;
+        expect(e.endMs - e.startMs, 3 * day);
+      }
     });
 
-    test('there is always a next event, at most three weeks off', () {
-      for (var d = 0; d < 400; d++) {
-        final now = GameEvents.lanternFestival.startMs + d * day;
-        final next = GameEvents.nextAfter(now)!;
+    test('there is always a next event, at most a week off', () {
+      for (var h = 0; h < 24 * 400; h += 5) {
+        final now = DateTime(2026, 12, 28, h).millisecondsSinceEpoch;
+        final next = GameEvents.nextAfter(now);
         expect(next.startMs, greaterThan(now));
-        expect(next.startMs - now, lessThanOrEqualTo((d < 7 ? 21 : 14) * day));
+        expect(next.startMs - now, lessThanOrEqualTo(7 * day + 3600000));
       }
-      // Before the first one, the first one is next.
-      expect(GameEvents.nextAfter(0), same(GameEvents.edition(-1)));
     });
 
     test('made-up ids from a broken save are refused', () {
@@ -87,7 +71,9 @@ void main() {
         'star_theme_2027-02-05',
         'moon_2027-02-05',
         'star_2027-02-30',
-        'star_2026-02-05',
+        'star_2027-02-06',
+        'star_2027-02-05_t1',
+        'star_2027-02-04_t9',
         'star_2027-2-5',
       ]) {
         expect(GameEvents.byId(id), isNull, reason: id);

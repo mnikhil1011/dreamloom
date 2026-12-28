@@ -6,6 +6,7 @@ import '../../app/game_controller.dart';
 import '../../app/theme.dart';
 import '../../config/balance.dart';
 import '../../config/events.dart';
+import '../../config/offers.dart';
 import '../../config/islands.dart';
 import '../../game/engine/economy.dart';
 import '../../game/engine/engine.dart';
@@ -22,103 +23,6 @@ import '../../ui/widgets/txt.dart';
 
 /// The running event's colour.
 Color _tone(EventDef? e) => Color(e?.color ?? 0xFFFFC27A);
-
-/// On the Town tab while an event runs: its name, time left and goals,
-/// opening the Event screen. A few days before, a "coming soon" note.
-class EventBanner extends ConsumerWidget {
-  const EventBanner({super.key});
-
-  @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final g = ref.watch(gameProvider.select((m) => m.game!));
-    final c = ref.read(gameProvider.notifier);
-    final now = c.eventNow;
-    if (g.tutorialStep < GameState.tutorialDone) return const SizedBox.shrink();
-    final e = Engine.activeEvent(now, g);
-    if (e == null) {
-      final next = EventRules.upcoming(now);
-      if (next == null) return const SizedBox.shrink();
-      final wait = Duration(
-        milliseconds: next.startMs - now.millisecondsSinceEpoch,
-      );
-      if (wait > const Duration(days: 7)) return const SizedBox.shrink();
-      return Padding(
-        padding: const EdgeInsets.only(bottom: 8),
-        child: GlowCard(
-          key: const Key('event-soon'),
-          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
-          child: Row(
-            children: [
-              Icon(Icons.celebration_rounded, color: _tone(next)),
-              const SizedBox(width: 8),
-              Expanded(
-                child: Txt(
-                  tr('{0} begins in {1}', [
-                    next.name,
-                    formatLongDuration(wait),
-                  ]),
-                  style: baloo(14, weight: 700),
-                ),
-              ),
-            ],
-          ),
-        ),
-      );
-    }
-    final p = EventRules.progressIn(g, e);
-    final reached = p?.goalsReached ?? 0;
-    return Padding(
-      padding: const EdgeInsets.only(bottom: 8),
-      child: Material(
-        color: Colors.transparent,
-        child: InkWell(
-          key: const Key('event-banner'),
-          borderRadius: BorderRadius.circular(16),
-          onTap: () => EventScreen.open(context),
-          child: Container(
-            padding: const EdgeInsets.all(12),
-            decoration: BoxDecoration(
-              borderRadius: BorderRadius.circular(16),
-              gradient: const LinearGradient(
-                colors: [Color(0xFF5A2E6E), Color(0xFF43338F)],
-              ),
-              border: Border.all(color: _tone(e), width: 1.5),
-              boxShadow: [
-                BoxShadow(
-                  color: _tone(e).withValues(alpha: 0.4),
-                  blurRadius: 14,
-                ),
-              ],
-            ),
-            child: Row(
-              children: [
-                GameIcon(e.icon, size: 40),
-                const SizedBox(width: 10),
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Txt(e.name, style: baloo(16, weight: 800)),
-                      Txt(
-                        tr('Goals {0}/{1} · ends in {2}', [
-                          reached,
-                          e.goals.length,
-                          formatLongDuration(EventRules.timeLeft(now, g)),
-                        ]),
-                        style: baloo(14, color: Palette.textDim),
-                      ),
-                    ],
-                  ),
-                ),
-                Icon(Icons.chevron_right_rounded, color: _tone(e)),
-              ],
-            ),
-          ),
-        ),
-      ),
-    );
-  }
-}
 
 /// Beside the "i" on an island while a festival runs: opens it from there.
 class FestivalButton extends ConsumerWidget {
@@ -339,16 +243,15 @@ class _EventScreenState extends ConsumerState<EventScreen> {
             ],
           ),
         ),
-        // Half an hour at once; it says nothing until a helper works there.
         if (EventRules.canHaste(g, now)) ...[
           const SizedBox(height: 10),
           Center(
             child: AdGiftButton(
               id: 'event-haste',
               free: g.removeAds,
-              label: tr('+{0} {1}', [
-                fmt(EventRules.haste(g, now)),
+              label: tr('2x {0} for {1} min', [
                 e.currency,
+                Offers.festivalMinutes,
               ]),
               kind: AdPlacement.festivalHaste,
               onTap: ref.read(gameProvider.notifier).festivalHaste,

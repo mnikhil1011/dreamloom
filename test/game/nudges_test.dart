@@ -171,7 +171,7 @@ void main() {
 
   test('an event start inside a week is announced', () {
     final start = DateTime.fromMillisecondsSinceEpoch(
-      GameEvents.lanternFestival.startMs,
+      GameEvents.edition(2).startMs,
     );
     final g = town(storage: false, tries: false);
     List<Nudge> events(DateTime at) => Nudges.plan(g, at);
@@ -207,8 +207,8 @@ void main() {
       (within(2), end.subtract(const Duration(minutes: 30))),
     ]) {
       expect(
-        Nudges.plan(s, t).map((n) => n.kind),
-        isNot(contains(NudgeKind.event)),
+        Nudges.plan(s, t).map((n) => n.title),
+        isNot(contains('Star Shower ends soon')),
       );
     }
   });

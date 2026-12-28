@@ -94,11 +94,8 @@ abstract final class Nudges {
     if (p == null || p.goalsReached >= e!.goals.length) return;
     final end = DateTime.fromMillisecondsSinceEpoch(e.endMs);
     final at = leagueAt(end);
-    // One place on the phone for festivals; and whoever plays that late
-    // knows it already.
-    if (wanted.any((n) => n.kind == NudgeKind.event) ||
-        at.isBefore(now.add(soonest)) ||
-        at.isAfter(now.add(horizon))) {
+    // Whoever plays that late knows it already.
+    if (at.isBefore(now.add(soonest)) || at.isAfter(now.add(horizon))) {
       return;
     }
     wanted.add(
@@ -159,16 +156,19 @@ abstract final class Nudges {
 
     // Most useful first: that order decides who gets a day's two places.
     if (st.notifyEvents) {
+      // One place on the phone for events: the end of the one they are in
+      // comes before the start of the next.
+      _ending(s, now, wanted);
       final e = GameEvents.nextAfter(now.millisecondsSinceEpoch);
-      if (e != null) {
+      if (wanted.isEmpty) {
         want(
           NudgeKind.event,
+          // It begins at midnight; nobody is told before the morning.
           DateTime.fromMillisecondsSinceEpoch(e.startMs),
           tr('{0} is starting', [e.name]),
-          tr('Three days of {0} and rewards. Come and see!', [e.currency]),
+          tr('Four days of {0} and rewards. Come and see!', [e.currency]),
         );
       }
-      _ending(s, now, wanted);
       _night(s, now, wanted);
     }
     if (st.notifyFriends && leagueEnds != null) {

@@ -126,9 +126,7 @@ void main() {
     expect(NightRules.canShower(h.game, h.clock.now()), isTrue);
   });
 
-  testWidgets('all treats taken: once more for an ad, then a keepsake', (
-    tester,
-  ) async {
+  testWidgets('all treats taken: a keepsake', (tester) async {
     final base = NightRules.tick(player(full), full);
     final h = await start(
       tester,
@@ -142,10 +140,6 @@ void main() {
     await h.tap(tester, 'night-take');
     expect(h.game.stars, before + 3);
     expect(key('night-done'), findsOneWidget);
-    await h.tap(tester, 'night-twice');
-    await h.settle(tester);
-    expect(h.game.stars, before + 6);
-    expect(key('night-twice'), findsNothing);
     await h.scrollTo(tester, find.text('Your keepsakes'));
     expect(find.text('Your keepsakes'), findsOneWidget);
   });

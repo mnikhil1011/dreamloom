@@ -252,11 +252,11 @@ class AppHarness {
   /// Taps a widget by key after scrolling it into view.
   /// A goal chip that is not the one on the map is tapped in the goals
   /// sheet instead.
-  /// The running event, through the Journal.
+  /// The running event, through the event button.
   Future<void> openEvent(WidgetTester tester) async {
-    await tap(tester, 'journal');
+    await tap(tester, 'week-button');
     await settle(tester, frames: 16);
-    await tap(tester, 'journal-event');
+    await tap(tester, 'week-play');
     await settle(tester, frames: 16);
   }
 

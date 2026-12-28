@@ -462,9 +462,13 @@ class EventProgress {
     this.looms = const [],
     this.goalsReached = 0,
     this.lastMs = 0,
+    this.twice = 0,
   });
 
   final String id;
+
+  /// Seconds of play left in which it pays double.
+  final double twice;
 
   /// Spendable event currency.
   final double currency;
@@ -487,6 +491,7 @@ class EventProgress {
     looms: looms,
     goalsReached: goalsReached,
     lastMs: nowMs,
+    twice: twice,
   );
 
   EventProgress copyWith({
@@ -495,6 +500,7 @@ class EventProgress {
     List<EventLoom>? looms,
     int? goalsReached,
     int? lastMs,
+    double? twice,
   }) => EventProgress(
     id: id,
     currency: currency ?? this.currency,
@@ -502,6 +508,7 @@ class EventProgress {
     looms: looms ?? this.looms,
     goalsReached: goalsReached ?? this.goalsReached,
     lastMs: lastMs ?? this.lastMs,
+    twice: twice ?? this.twice,
   );
 
   EventProgress withLoom(int i, EventLoom loom) {
@@ -517,6 +524,7 @@ class EventProgress {
     'looms': [for (final l in looms) l.toJson()],
     'goalsReached': goalsReached,
     'lastMs': lastMs,
+    'twice': twice,
   };
 
   static EventProgress? fromJson(Object? raw) {
@@ -542,6 +550,7 @@ class EventProgress {
         def?.goals.length ?? 1 << 30,
       ),
       lastMs: readInt(json['lastMs']),
+      twice: math.min(readAmount(json['twice']), 6 * 3600),
     );
   }
 
@@ -553,6 +562,7 @@ class EventProgress {
       other.earned == earned &&
       _listEq(other.looms, looms) &&
       other.goalsReached == goalsReached &&
+      other.twice == twice &&
       other.lastMs == lastMs;
 
   @override
@@ -562,6 +572,7 @@ class EventProgress {
     earned,
     Object.hashAll(looms),
     goalsReached,
+    twice,
     lastMs,
   );
 }

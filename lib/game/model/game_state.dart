@@ -10,6 +10,7 @@ import 'islands_state.dart';
 import 'launch_state.dart';
 import 'bedtime_state.dart';
 import 'homecoming_state.dart';
+import 'week_state.dart';
 import 'nights_state.dart';
 import 'growth_state.dart';
 import 'venues_state.dart';
@@ -923,6 +924,7 @@ class GameState {
     this.offers = const OffersState(),
     this.launch = const LaunchState(),
     this.nights = const NightsState(),
+    this.week = const WeekState(),
     this.homecoming = const HomecomingState(),
     this.bedtime = const BedtimeState(),
     this.venues = const VenuesState(),
@@ -1108,6 +1110,9 @@ class GameState {
   /// Special nights: the real moon and the festivals of the year (1.9).
   final NightsState nights;
 
+  /// The Dream Rush, the Lantern Wheel, badges (2.0).
+  final WeekState week;
+
   /// The way home after three days away (1.9).
   final HomecomingState homecoming;
 
@@ -1201,6 +1206,7 @@ class GameState {
     OffersState? offers,
     LaunchState? launch,
     NightsState? nights,
+    WeekState? week,
     HomecomingState? homecoming,
     BedtimeState? bedtime,
     VenuesState? venues,
@@ -1269,6 +1275,7 @@ class GameState {
     offers: offers ?? this.offers,
     launch: launch ?? this.launch,
     nights: nights ?? this.nights,
+    week: week ?? this.week,
     homecoming: homecoming ?? this.homecoming,
     bedtime: bedtime ?? this.bedtime,
     venues: venues ?? this.venues,
@@ -1354,6 +1361,7 @@ class GameState {
     'offers': offers.toJson(),
     'launch': launch.toJson(),
     'nights': nights.toJson(),
+    'week': week.toJson(),
     'homecoming': homecoming.toJson(),
     'bedtime': bedtime.toJson(),
     'venues': venues.toJson(),
@@ -1469,6 +1477,7 @@ class GameState {
       offers: OffersState.fromJson(sub('offers')),
       launch: LaunchState.fromJson(sub('launch')),
       nights: NightsState.fromJson(sub('nights')),
+      week: WeekState.fromJson(sub('week')),
       homecoming: HomecomingState.fromJson(sub('homecoming')),
       bedtime: BedtimeState.fromJson(sub('bedtime')),
       venues: VenuesState.fromJson(sub('venues'), Venues.byId.containsKey),

@@ -1,11 +1,12 @@
 /// Timed events. Each is data: a window in UTC, a small set of looms that
 /// run on the usual loom loop with their own currency, and goals that pay
-/// out the moment they are reached. Add an [EventDef] to [GameEvents.all]
-/// to schedule another one; windows must not overlap.
+/// out the moment they are reached.
 library;
 
 import 'dart:convert';
+import 'dart:math' as math;
 
+import '../core/clock.dart';
 import 'tuning.dart';
 import 'balance.dart';
 import 'content.dart';
@@ -39,6 +40,7 @@ class EventDef {
     this.offlineCapHours = 8,
     this.host,
     this.keepsakeAt = 0,
+    this.tier = 0,
   });
 
   final String id;
@@ -83,6 +85,9 @@ class EventDef {
   /// The goal that also gives a keepsake for the town; 0 = none.
   final int keepsakeAt;
 
+  /// 0 the first time; more once the theme was finished to gold.
+  final int tier;
+
   bool activeAt(int nowMs) => nowMs >= startMs && nowMs < endMs;
 
   Duration get length => Duration(milliseconds: endMs - startMs);
@@ -90,70 +95,99 @@ class EventDef {
 
 int _utc(int y, int m, int d) => DateTime.utc(y, m, d).millisecondsSinceEpoch;
 
-/// Events come round for good (1.5): three days every two weeks. Since 1.9
-/// they are weekends, Friday to Sunday, from [firstWeekend] on, in the order
-/// of [order]. Edition 0 is the first Lantern Festival, with its own dates
-/// before the weekends begin; one edition runs before it.
+/// The main event of every week (2.0): Thursday to Sunday, in the player's
+/// own time, so that it starts and ends at midnight wherever they are. The
+/// rest of the week belongs to the Dream Rush and the Lantern Wheel
+/// (config/week.dart).
 abstract final class GameEvents {
-  static const int everyDays = 14;
-  static const int firstEdition = -1;
-  static const int lastEdition = 9999;
+  static const int days = 4;
   static const int _day = Duration.millisecondsPerDay;
 
-  /// Events with their own dates, before the weekends: the first festival
-  /// (its id is in players' saves).
+  /// Events with dates of their own that a save from before 2.0 may hold.
   static final List<EventDef> all = [lanternFestival];
 
-  /// Friday 5 February 2027.
-  static final int firstWeekend = _utc(2027, 2, 5);
-
-  /// The town and the islands take turns; the lanterns and the theater are
-  /// the rare ones.
+  /// The themes take turns, a week each.
   static const List<String> order = [
     'star',
     'lantern',
     'sea',
     'fair',
-    'star',
     'theater',
-    'sea',
-    'fair',
   ];
 
-  static int _first = firstWeekend;
   static List<String> _order = order;
 
-  /// By id: a weekend's id says its theme and its first day.
+  /// A theme once finished to gold comes back harder, up to this often.
+  static const int topTier = 3;
+
+  /// How many times further its goals are, for each step.
+  static const double tierFactor = 8;
+
+  /// The days since 1970 of the Monday of [time]'s week, in local time.
+  static int mondayOf(DateTime time) =>
+      localDayIndex(time) - (time.toLocal().weekday - 1);
+
+  /// Local midnight at the start of day [index] (days since 1970).
+  static DateTime dayStart(int index) {
+    final d = DateTime.utc(1970, 1, 1 + index);
+    return DateTime(d.year, d.month, d.day);
+  }
+
+  /// The main event of the week whose Monday is day [monday].
+  static EventDef ofWeek(int monday) => _weekly(
+    _order[(monday - _firstMonday) ~/ 7 % _order.length],
+    monday + 3,
+    0,
+  );
+
+  /// Monday 1 February 2027, when the turns of the themes begin.
+  static final int _firstMonday =
+      DateTime.utc(2027, 2, 1).millisecondsSinceEpoch ~/ _day;
+
+  /// The [n]th main event from there, starting with 1.
+  static EventDef edition(int n) => ofWeek(_firstMonday + 7 * (n - 1));
+
+  /// By id, for as long as its window is the same: another time zone moves
+  /// it.
   static final Map<String, EventDef> _editions = {};
 
-  /// Edition [n]: from 1 on, the weekends.
-  static EventDef edition(int n) {
-    if (n == 0) return lanternFestival;
-    if (n < 0) return _old('star', n);
-    return _weekend(_order[(n - 1) % _order.length], _startOf(n));
+  static EventDef _weekly(String theme, int thursday, int tier) {
+    final date = DateTime.utc(1970, 1, 1 + thursday).toIso8601String();
+    final id = '${theme}_${date.substring(0, 10)}${tier > 0 ? '_t$tier' : ''}';
+    final start = dayStart(thursday).millisecondsSinceEpoch;
+    final end = dayStart(thursday + days).millisecondsSinceEpoch;
+    final known = _editions[id];
+    if (known != null && known.startMs == start && known.endMs == end) {
+      return known;
+    }
+    return _editions[id] = _themed(themes[theme]!, id, start, end, tier);
   }
 
-  static int _startOf(int n) => _first + ((n - 1) * everyDays + _shift) * _day;
-
-  static EventDef _weekend(String theme, int startMs) {
-    final d = DateTime.fromMillisecondsSinceEpoch(startMs, isUtc: true);
-    final id = '${theme}_${d.toIso8601String().substring(0, 10)}';
-    return _editions[id] ??= _themed(themes[theme]!, id, startMs);
+  /// The same week's event, [tier] steps harder.
+  static EventDef harder(EventDef e, int tier) {
+    final m = _weeklyId.firstMatch(e.id);
+    if (m == null || tier == e.tier) return e;
+    return byId('${m[1]}_${m[2]}${tier > 0 ? '_t$tier' : ''}') ?? e;
   }
 
-  /// An edition of the rotation before 1.9, which a save may still hold.
-  static EventDef _old(String theme, int n) {
-    final id = '${theme}_r$n';
-    return _editions[id] ??= _themed(
-      themes[theme]!,
-      id,
-      lanternFestival.startMs + n * everyDays * _day,
-    );
-  }
+  static final RegExp _weeklyId = RegExp(
+    r'^([a-z]+)_(\d{4}-\d\d-\d\d)(?:_t(\d))?$',
+  );
 
-  /// Other weekends from Remote Config (`event_calendar`, "weekends"):
-  /// the first Friday and the order of the themes. What can't be read
-  /// stays as built.
+  /// The theme of an event's id, e.g. 'star'.
+  static String themeOf(String id) => id.split('_').first;
+
+  static EventDef _old(String theme, String id, int startMs) =>
+      _editions[id] ??= _themed(
+        themes[theme]!,
+        id,
+        startMs,
+        startMs + 3 * _day,
+        0,
+      );
+
+  /// Another order of the themes from Remote Config (`event_calendar`,
+  /// "weekends"). What can't be read stays as built.
   static void apply(String json) {
     reset();
     Object? raw;
@@ -165,8 +199,6 @@ abstract final class GameEvents {
     if (raw is! Map) return;
     final w = raw['weekends'];
     if (w is! Map) return;
-    final from = w['first'];
-    if (from is String) _first = _dayMs(from) ?? firstWeekend;
     final list = w['order'];
     if (list is List &&
         list.isNotEmpty &&
@@ -176,22 +208,15 @@ abstract final class GameEvents {
     }
   }
 
-  static void reset() {
-    _first = firstWeekend;
-    _order = order;
-  }
+  static void reset() => _order = order;
 
-  /// "2027-02-05" as UTC, or null. Nothing before day [earliest] of January
-  /// 2027: by then the first Lantern Festival is over, and [_shift] can take
-  /// 13 days off the first Friday.
-  static int? _dayMs(String text, {int earliest = 32}) {
-    final m = RegExp(r'^(20\d\d)-(\d\d)-(\d\d)$').firstMatch(text);
-    if (m == null) return null;
-    final [y, mo, d] = [for (var i = 1; i <= 3; i++) int.parse(m[i]!)];
+  /// "2027-02-05" as days since 1970, or null.
+  static int? _dayOf(String text) {
+    final [y, mo, d] = [for (final n in text.split('-')) int.parse(n)];
     final t = DateTime.utc(y, mo, d);
-    if (t.month != mo || t.day != d) return null;
-    final ms = t.millisecondsSinceEpoch;
-    return ms < _utc(2027, 1, earliest) ? null : ms;
+    return t.month != mo || t.day != d
+        ? null
+        : t.millisecondsSinceEpoch ~/ _day;
   }
 
   static final Map<String, EventDef> themes = {
@@ -209,16 +234,38 @@ abstract final class GameEvents {
     OpeningNight.theme,
     '${OpeningNight.id}_$startMs',
     startMs,
+    startMs + OpeningNight.days * _day,
+    0,
   );
 
-  static EventDef _themed(EventDef theme, String id, int startMs) => EventDef(
+  static EventDef _themed(
+    EventDef theme,
+    String id,
+    int startMs,
+    int endMs,
+    int tier,
+  ) => EventDef(
     id: id,
     name: theme.name,
     currency: theme.currency,
     startMs: startMs,
-    endMs: startMs + theme.endMs - theme.startMs,
+    endMs: endMs,
+    tier: tier,
     looms: theme.looms,
-    goals: theme.goals,
+    goals: tier == 0
+        ? theme.goals
+        : [
+            for (final g in theme.goals)
+              EventGoal(
+                g.target * math.pow(tierFactor, tier),
+                Reward(
+                  stars: g.reward.stars,
+                  shards: g.reward.shards + 3 * tier,
+                  cards: g.reward.cards,
+                  cardRarity: g.reward.cardRarity,
+                ),
+              ),
+          ],
     blurb: theme.blurb,
     icon: theme.icon,
     color: theme.color,
@@ -232,32 +279,11 @@ abstract final class GameEvents {
     keepsakeAt: theme.keepsakeAt,
   );
 
-  static int _editionAt(int nowMs) {
-    final n = 1 + ((nowMs - _startOf(1)) / (everyDays * _day)).floor();
-    if (n >= 1) return n;
-    final old = ((nowMs - lanternFestival.startMs) / (everyDays * _day))
-        .floor();
-    return old < 0 ? old : 0;
-  }
-
-  static int get _shift => Tuning.festivalShift.value.round();
-
-  static bool _inRotation(int n) => n >= firstEdition && n <= lastEdition;
-
-  /// The first event that starts after [nowMs], if one is planned.
-  static EventDef? nextAfter(int nowMs) {
-    EventDef? next;
-    void offer(EventDef e) {
-      if (e.startMs > nowMs && (next == null || e.startMs < next!.startMs)) {
-        next = e;
-      }
-    }
-
-    all.forEach(offer);
-    final n = _editionAt(nowMs);
-    final soon = n + 1 < firstEdition ? firstEdition : n + 1;
-    if (_inRotation(soon)) offer(edition(soon));
-    return next;
+  /// The first main event that starts after [nowMs].
+  static EventDef nextAfter(int nowMs) {
+    final now = DateTime.fromMillisecondsSinceEpoch(nowMs);
+    final e = ofWeek(mondayOf(now));
+    return e.startMs > nowMs ? e : ofWeek(mondayOf(now) + 7);
   }
 
   /// The Star Shower's theme (its editions take their dates from the
@@ -657,14 +683,10 @@ abstract final class GameEvents {
     ],
   );
 
-  /// The event running at [nowMs], or null.
+  /// The main event running at [nowMs], or null from Monday to Wednesday.
   static EventDef? activeAt(int nowMs) {
-    for (final e in all) {
-      if (e.activeAt(nowMs)) return e;
-    }
-    final n = _editionAt(nowMs);
-    if (_inRotation(n) && edition(n).activeAt(nowMs)) return edition(n);
-    return null;
+    final e = ofWeek(mondayOf(DateTime.fromMillisecondsSinceEpoch(nowMs)));
+    return e.activeAt(nowMs) ? e : null;
   }
 
   static EventDef? byId(String id) {
@@ -673,24 +695,31 @@ abstract final class GameEvents {
     }
     final own = RegExp('^${OpeningNight.id}_(\\d{1,15})\$').firstMatch(id);
     if (own != null) return opening(int.parse(own[1]!));
-    final w = RegExp(r'^([a-z]+)_(\d{4}-\d\d-\d\d)$').firstMatch(id);
+    final w = _weeklyId.firstMatch(id);
     if (w != null) {
-      final ms = _dayMs(w[2]!, earliest: 18);
-      return ms == null || !themes.containsKey(w[1])
-          ? null
-          : _weekend(w[1]!, ms);
+      final day = _dayOf(w[2]!);
+      final tier = int.parse(w[3] ?? '0');
+      if (day == null || !themes.containsKey(w[1]) || tier > topTier) {
+        return null;
+      }
+      return switch ((day + 3) % 7) {
+        3 => _weekly(w[1]!, day, tier),
+        // The weekends of 1.9 began on a Friday, everywhere at once.
+        4 when tier == 0 => _old(w[1]!, id, day * _day),
+        _ => null,
+      };
     }
     // Before 1.9 the four themes took turns; before 1.6 only the lanterns
     // and the stars did.
     final m = RegExp(r'^(lantern|star|sea|fair)_r(-?\d{1,4})$').firstMatch(id);
     if (m == null) return null;
     final n = int.parse(m[2]!);
-    if (n == 0 || !_inRotation(n)) return null;
+    if (n == 0 || n < -1) return null;
     final theme = n < 0
         ? 'star'
         : const ['lantern', 'star', 'sea', 'fair'][n % 4];
     return m[1] == theme || m[1] == (n.isEven ? 'lantern' : 'star')
-        ? _old(m[1]!, n)
+        ? _old(m[1]!, id, lanternFestival.startMs + n * 14 * _day)
         : null;
   }
 }

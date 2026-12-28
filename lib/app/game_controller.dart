@@ -25,6 +25,7 @@ import '../config/towns.dart';
 import '../config/growth.dart';
 import '../config/homecoming.dart';
 import '../config/islands.dart';
+import '../config/week.dart';
 import '../config/dream_market.dart';
 import '../config/landmarks.dart';
 import '../config/roster.dart';
@@ -2389,18 +2390,6 @@ class GameController extends Notifier<AppModel> {
         (g) => NightRules.shower(g, _now),
       );
 
-  /// The last treat of tonight once more, for an ad.
-  Future<bool> nightTwice() async {
-    final night = NightRules.running(game, _now);
-    return night != null &&
-        NightRules.canTwice(game, _now) &&
-        await _offerFor(
-          AdPlacement.nightTreat,
-          null,
-          (g) => NightRules.twice(g, night.def, _now),
-        );
-  }
-
   // ------------------------------------------------------- the way home
 
   /// Opens the dream that was kept for a player who was away for days.
@@ -2640,6 +2629,23 @@ class GameController extends Notifier<AppModel> {
           ),
         ]);
       }
+    }
+    final done = after.week.tasksDone;
+    if (after.week.monday == before.week.monday &&
+        done > before.week.tasksDone) {
+      for (var n = before.week.tasksDone; n < done; n++) {
+        _reveal([
+          Reveal(
+            RevealKind.goal,
+            tr('Dream Rush: {0} of {1}', [n + 1, Week.rush.length]),
+            rewardText(Week.rush[n]),
+            serial: ++_revealSerial,
+          ),
+        ]);
+        _revealCards(before, after, Week.rush[n].cardRarity);
+      }
+      unawaited(_s.analytics.logEvent(Events.rushTask, {'step': done}));
+      unawaited(_save());
     }
     final was = before.event;
     final now = after.event;
@@ -2892,10 +2898,7 @@ class GameController extends Notifier<AppModel> {
     if (!kDebugMode || !state.loaded || on == state.eventPreview) return;
     if (on) {
       final now = _now;
-      final e =
-          Engine.activeEvent(now, game) ??
-          EventRules.upcoming(now) ??
-          GameEvents.all.last;
+      final e = Engine.activeEvent(now, game) ?? EventRules.upcoming(now);
       _stashedEvent = game.event;
       // An hour into the event, so its clock reads like a real day one.
       _eventOffset = Duration(
@@ -2912,10 +2915,51 @@ class GameController extends Notifier<AppModel> {
     }
   }
 
+  /// The cards of a spin wait until the wheel stands still.
+  VoidCallback? _wheelCards;
+
+  /// Spins the Lantern Wheel, for an ad with [ad]; the field it lands on,
+  /// or null. The prize is paid at once: closing the game loses nothing.
+  Future<int?> spinWheel({bool ad = false}) async {
+    wheelStopped();
+    var before = game;
+    var field = WeekRules.next(before);
+    if (ad) {
+      final paid = await _offerFor(AdPlacement.wheelSpin, null, (g) {
+        before = g;
+        field = WeekRules.next(g);
+        return WeekRules.adSpin(g, _now);
+      });
+      if (!paid) return null;
+    } else if (!_apply((g) => WeekRules.spin(g, _now))) {
+      return null;
+    }
+    final after = game;
+    _wheelCards = () =>
+        _revealCards(before, after, Week.wheel[field].reward.cardRarity);
+    unawaited(
+      _s.analytics.logEvent(Events.wheelSpin, {
+        'field': field,
+        'ad': ad ? 1 : 0,
+      }),
+    );
+    unawaited(_save());
+    return field;
+  }
+
+  /// The wheel stands still: now the cards may show.
+  void wheelStopped() {
+    final show = _wheelCards;
+    if (show == null || _disposed) return;
+    _wheelCards = null;
+    _feedback(Sfx.chestOpen, strong: true);
+    show();
+  }
+
   /// Joins the running event if the ticker hasn't yet.
   void joinEvent() => _apply((g) => EventRules.tick(g, 0, eventNow));
 
-  /// Half an hour of the festival's takings, for an ad.
+  /// The event pays double for half an hour of play, for an ad.
   Future<bool> festivalHaste() async =>
       EventRules.canHaste(game, eventNow) &&
       await _offerFor(

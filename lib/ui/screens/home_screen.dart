@@ -18,6 +18,7 @@ import '../widgets/home_overlay.dart';
 import '../bedtime/bedtime_sheet.dart';
 import '../homecoming/homecoming_ui.dart';
 import '../nights/night_layer.dart';
+import '../week/week_button.dart';
 import '../home/flow_strip.dart';
 import '../shop/earn_buttons.dart';
 import '../home/hud.dart';
@@ -461,14 +462,30 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                               listenable: home,
                               builder: (_, _) => home.selected != null
                                   ? const SizedBox.shrink()
-                                  : const Align(
+                                  : Align(
                                       alignment: Alignment.centerRight,
                                       child: Padding(
-                                        padding: EdgeInsets.only(
+                                        padding: const EdgeInsets.only(
                                           top: 4,
                                           right: 4,
                                         ),
-                                        child: EarnButtons(),
+                                        child: Flex(
+                                          // Lying down there is no room
+                                          // for a second row.
+                                          direction:
+                                              MediaQuery.sizeOf(context)
+                                                      .height <
+                                                  500
+                                              ? Axis.horizontal
+                                              : Axis.vertical,
+                                          mainAxisSize: MainAxisSize.min,
+                                          crossAxisAlignment:
+                                              CrossAxisAlignment.end,
+                                          children: const [
+                                            EarnButtons(),
+                                            WeekButton(),
+                                          ],
+                                        ),
                                       ),
                                     ),
                             ),

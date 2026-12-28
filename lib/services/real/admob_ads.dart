@@ -58,8 +58,8 @@ abstract final class AdUnitIds {
     'AD_UNIT_NIGHT_SHOWER',
     defaultValue: _test,
   );
-  static const nightTreat = String.fromEnvironment(
-    'AD_UNIT_NIGHT_TREAT',
+  static const wheelSpin = String.fromEnvironment(
+    'AD_UNIT_WHEEL_SPIN',
     defaultValue: _test,
   );
 
@@ -100,7 +100,7 @@ abstract final class AdUnitIds {
     AdPlacement.dreamVisitor => dreamVisitor,
     AdPlacement.rush => rush,
     AdPlacement.nightShower => nightShower,
-    AdPlacement.nightTreat => nightTreat,
+    AdPlacement.wheelSpin => wheelSpin,
     AdPlacement.festivalHaste => festivalHaste,
     AdPlacement.lightGift => lightGift,
     AdPlacement.cardGift => cardGift,

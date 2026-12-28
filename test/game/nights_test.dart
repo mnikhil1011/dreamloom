@@ -306,18 +306,6 @@ void main() {
       expect(NightRules.canShower(s, _full), isFalse);
     });
 
-    test('the last treat once more, once', () {
-      var s = _catch(_player(_full), 40, _full);
-      expect(NightRules.canTwice(s, _full), isFalse);
-      while (NightRules.next(s, _full) != null) {
-        s = NightRules.take(s, _full);
-      }
-      expect(NightRules.canTwice(s, _full), isTrue);
-      final again = NightRules.twice(s, Nights.fullMoon, _full);
-      expect(again.stars - s.stars, 3);
-      expect(NightRules.canTwice(again, _full), isFalse);
-    });
-
     test('an ad is paid even if the night ended, or it was the last one of '
         'the sitting', () {
       final s = NightRules.tick(_player(_full), _full);
@@ -325,7 +313,6 @@ void main() {
       final paid = NightRules.shower(s, late);
       expect(paid.dreamlight, greaterThanOrEqualTo(s.dreamlight));
       expect(paid.offers.total, s.offers.total + 1);
-      expect(NightRules.twice(s, Nights.fullMoon, late).stars, s.stars + 3);
       final full = s.copyWith(
         offers: s.offers.copyWith(session: Offers.perSession),
       );

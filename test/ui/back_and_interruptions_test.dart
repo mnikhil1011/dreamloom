@@ -234,13 +234,13 @@ void main() {
       await h.pump(tester);
       h.c.setEventPreview(true);
       await h.settle(tester);
-      await h.tap(tester, 'journal');
+      await h.tap(tester, 'week-button');
       await h.settle(tester, frames: 16);
-      await doubleTap(tester, find.byKey(const Key('journal-event')));
+      await doubleTap(tester, find.byKey(const Key('week-play')));
       expect(find.byKey(const Key('event-screen')), findsOneWidget);
       await back(tester, h);
       expect(find.byKey(const Key('event-screen')), findsNothing);
-      // The Journal it came from.
+      // The week it came from.
       await back(tester, h);
       await h.openTab(tester, 'Build');
       final plot = find.byWidgetPredicate(
@@ -293,7 +293,7 @@ void main() {
       expect(tester.takeException(), isNull);
       await back(tester, h);
       expect(find.byKey(const Key('event-screen')), findsNothing);
-      // The Journal it came from.
+      // The week it came from.
       await back(tester, h);
       await tester.tap(find.byKey(const Key('collect')));
       await h.settle(tester);
