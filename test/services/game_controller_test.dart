@@ -356,7 +356,7 @@ void main() {
       await h.start();
       expect(h.model.showChest, isTrue);
       h.c.claimChest();
-      expect(h.game.stars, 3);
+      expect(h.game.stars, 1);
       expect(h.model.showChest, isFalse);
       expect(h.analytics.named(Events.dailyChestClaim).single.params, {
         'streak_day': 1,
@@ -669,13 +669,13 @@ void main() {
       h.dispose();
     });
 
-    test('free gems: 5 per ad, 3 a day', () async {
+    test('free gems: 3 per ad, 3 a day', () async {
       final h = Harness(save: readyGame(start));
       await h.start();
       for (var i = 0; i < 7; i++) {
         await h.c.freeStarsWithAd();
       }
-      expect(h.game.stars, 15);
+      expect(h.game.stars, 9);
       expect(h.ads.shown.length, 3);
       h.dispose();
     });
@@ -688,7 +688,7 @@ void main() {
       await h.start();
       await h.c.freeStarsWithAd();
       await h.c.boostWithAd();
-      expect(h.game.stars, 5);
+      expect(h.game.stars, 3);
       expect(Engine.isBoosted(h.game, h.now), isTrue);
       expect(h.ads.shown, isEmpty);
       expect(h.model.message, isNot(Messages.noAd));
@@ -774,9 +774,6 @@ void main() {
         final level = h.game.well.level;
         h.c.upgradeStation(StationId.well);
         expect(h.game.well.level, level + 1);
-        // Rushes come after the first half hour, for an ad (1.9).
-        await h.c.rush(StationId.well);
-        expect(h.game.stats.skillsUsed, 0);
         h.c.debugSetGame(
           h.game.copyWith(stats: h.game.stats.copyWith(playSeconds: 3600)),
         );

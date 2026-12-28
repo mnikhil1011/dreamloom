@@ -158,7 +158,7 @@ void main() {
     final h = AppHarness(save: g);
     await h.pump(tester);
     await h.tap(tester, 'claim-chest');
-    expect(h.game.stars, 250 + Balance.dailyChestStars.first);
+    expect(h.game.stars, Balance.startGems + Balance.dailyChestStars.first);
     expect(find.byKey(const Key('chest')), findsNothing);
   });
 
@@ -224,7 +224,7 @@ void main() {
     expect(find.text(Messages.purchasePending), findsOneWidget);
   });
 
-  testWidgets('shop: spend stars on a boost and a time warp', (tester) async {
+  testWidgets('shop: spend stars on a boost and on dreamlight', (tester) async {
     final g = quietGame()
         .withLoom(0, const LoomState(level: 1, hasHelper: true))
         .copyWith(stars: 100);
@@ -235,12 +235,12 @@ void main() {
     await h.tap(tester, 'spend-yes');
     expect(h.game.stars, 70);
     expect(Engine.isBoosted(h.game, h.clock.now()), isTrue);
-    await h.tap(tester, 'warp-go');
+    await h.tap(tester, 'bag-0-go');
     await h.tap(tester, 'spend-yes');
-    expect(h.game.stars, 50);
+    expect(h.game.stars, 70 - LightRules.bagGems(0));
     expect(h.game.dreamlight, closeTo(7200 * grown, 1), reason: 'boosted 1 h');
     await h.tap(tester, 'stars-ad-go');
-    expect(h.game.stars, 55);
+    expect(h.game.stars, 73 - LightRules.bagGems(0));
   });
 
   testWidgets('settings: toggles, credits, invite code, delete save', (
@@ -318,7 +318,7 @@ void main() {
     await h.settle(tester);
     await h.tap(tester, 'journal-achievements');
     await h.tap(tester, 'claim-own_flying');
-    expect(h.game.stars, 1);
+    expect(h.game.shards, greaterThan(0));
   });
 
   testWidgets('friends: share the invite', (tester) async {

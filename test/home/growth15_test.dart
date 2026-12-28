@@ -1,5 +1,6 @@
 import 'dart:io';
 
+import 'package:dreamloom/ui/home/flow_strip.dart';
 import 'package:dreamloom/config/stations.dart';
 import 'package:dreamloom/config/towns.dart';
 import 'package:dreamloom/game/engine/engine.dart';
@@ -59,8 +60,11 @@ void main() {
   });
 
   testWidgets('a town with decorations, and the album', (tester) async {
-    var g = playedFor(const Duration(minutes: 20));
-    g = Engine.claimChest(g, appStart).copyWith(stars: 0);
+    var g = playedFor(const Duration(minutes: 45));
+    g = Engine.markHint(
+      Engine.claimChest(g, appStart).copyWith(stars: 0),
+      FlowDialog.hint,
+    );
     for (var i = 0; i < g.looms.length; i++) {
       if (g.looms[i].owned) {
         g = g.withLoom(i, g.looms[i].copyWith(level: [40, 20, 60, 15][i % 4]));

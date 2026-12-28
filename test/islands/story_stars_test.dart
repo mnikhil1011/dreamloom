@@ -8,7 +8,7 @@ import 'package:material_ui/material_ui.dart';
 import '../helpers/app_harness.dart';
 import 'sea_test_utils.dart';
 
-/// QA 1.6: a bedtime story's last page pays 15 stars, and nothing said so.
+/// QA 1.6: a bedtime story's last page pays gems, and nothing said so.
 void main() {
   testWidgets('the haul shows the stars of a finished story', (tester) async {
     final h = AppHarness(
@@ -22,12 +22,12 @@ void main() {
       SeaFind(FindKind.page, id: 'lamp'),
     ], 1);
     final haul = SeaHaul.between(h.game, after);
-    expect(haul.stars, 15);
+    expect(haul.stars, 5);
     unawaitedShow(tester, haul);
     await h.settle(tester, frames: 20);
     expect(find.byKey(const Key('haul-page-lamp')), findsOneWidget);
     expect(find.byKey(const Key('haul-stars')), findsOneWidget);
-    expect(find.textContaining('+15 gems'), findsOneWidget);
+    expect(find.textContaining('+5 gems'), findsOneWidget);
     expect(tester.takeException(), isNull);
   });
 }

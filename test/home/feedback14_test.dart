@@ -314,7 +314,9 @@ void main() {
       expect(find.byKey(const Key('resource-dreamlight')), findsOneWidget);
       await tester.tapAt(const Offset(10, 10));
       await h.settle(tester);
-      await h.tap(tester, 'info-stars');
+      // Gems open where they can be had; a long press explains them.
+      await tester.longPress(find.byKey(const Key('info-stars')));
+      await h.settle(tester);
       expect(find.byKey(const Key('resource-stars')), findsOneWidget);
     });
 
@@ -488,11 +490,12 @@ void main() {
       expect(find.byKey(const Key('open-guide')), findsOneWidget);
     });
 
-    testWidgets('no ad offer before ten minutes', (tester) async {
+    testWidgets('no ad offer in the tutorial', (tester) async {
       final g = quietGame().copyWith(
         installMs: appStart.millisecondsSinceEpoch,
         nightmareLeft: 10,
         nightmareCount: 5,
+        tutorialStep: 2,
       );
       final r = Engine.tapNightmare(g, appStart);
       expect(r.offerAd, isFalse);

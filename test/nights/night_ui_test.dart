@@ -140,11 +140,11 @@ void main() {
     await h.settle(tester);
     final before = h.game.stars;
     await h.tap(tester, 'night-take');
-    expect(h.game.stars, before + 10);
+    expect(h.game.stars, before + 3);
     expect(key('night-done'), findsOneWidget);
     await h.tap(tester, 'night-twice');
     await h.settle(tester);
-    expect(h.game.stars, before + 20);
+    expect(h.game.stars, before + 6);
     expect(key('night-twice'), findsNothing);
     await h.scrollTo(tester, find.text('Your keepsakes'));
     expect(find.text('Your keepsakes'), findsOneWidget);

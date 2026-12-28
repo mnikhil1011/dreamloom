@@ -16,6 +16,10 @@ int gems(int steps) => MissionPool.weeklyChest
     .take(steps)
     .fold(0, (sum, s) => sum + s.reward.stars);
 
+int shardsOf(int steps) => MissionPool.weeklyChest
+    .take(steps)
+    .fold(0, (sum, s) => sum + s.reward.shards);
+
 void main() {
   Finder key(String k) => find.byKey(Key(k));
 
@@ -85,7 +89,7 @@ void main() {
     await h.tap(tester, 'weekly-chest-open');
     await h.tap(tester, 'weekly-chest-open');
     expect(h.game.stars, stars + gems(2));
-    expect(h.game.shards, shards + 10);
+    expect(h.game.shards, shards + shardsOf(2));
     expect(h.game.missions.chestSteps, 2);
     h.c.openWeeklyChest();
     expect(h.game.missions.chestSteps, 2);
@@ -101,7 +105,7 @@ void main() {
     }
     expect(g.missions.chestSteps, 5);
     expect(g.stars, before.stars + gems(5));
-    expect(g.shards, before.shards + 25);
+    expect(g.shards, before.shards + shardsOf(5));
     expect(g.companions.essence, greaterThan(before.companions.essence));
     g = Engine.refreshMissions(g, now.add(const Duration(days: 7)));
     expect(g.missions.chestSteps, 0);

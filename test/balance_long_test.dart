@@ -36,10 +36,10 @@ void main() {
     expect(Engine.unlockedTowns(short.s), contains(1));
   });
 
-  test('gems: enough for a builder in the first days, never piles', () {
+  test('gems are rare: about ten to twenty a day for nothing (1.9.1)', () {
     expect(free.s.growth.builders, greaterThanOrEqualTo(3));
     final week = free.days.take(7).fold(0, (a, d) => a + d.gems);
-    expect(week / 7, inInclusiveRange(40, 200));
+    expect(week / 7, inInclusiveRange(8, 25));
   });
 
   test('there is still plenty to do after 30 days', () {

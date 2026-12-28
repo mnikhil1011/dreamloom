@@ -150,7 +150,6 @@ void main() {
       expect(GrowthRules.isBuilt(done, theater.id), isTrue);
       expect(done.growth.jobs, isEmpty);
       expect(done.growth.fresh, [theater.id]);
-      expect(done.stars - going.stars, greaterThanOrEqualTo(1));
       expect(GrowthRules.seen(done, theater.id).growth.fresh, isEmpty);
     });
 
@@ -191,14 +190,14 @@ void main() {
     final going = GrowthRules.build(at(40, gems: 2000), museum, t0);
     final id = museum.id;
 
-    test('gems finish it, free under a minute', () {
+    test('gems finish it, free for the last moments', () {
       final gems = GrowthRules.skipGems(going, id, t0)!;
       expect(gems, Builders.skipGems(museum.seconds));
       final done = GrowthRules.skip(going, id, t0);
       expect(GrowthRules.isBuilt(done, id), isTrue);
       // The building itself brings a gem or, with a level, some.
       expect(done.stars, greaterThanOrEqualTo(2000 - gems));
-      expect(GrowthRules.skipGems(going, id, after(museum.seconds - 50)), 0);
+      expect(GrowthRules.skipGems(going, id, after(museum.seconds - 9)), 0);
       final poor = going.copyWith(stars: gems - 1);
       expect(identical(GrowthRules.skip(poor, id, t0), poor), isTrue);
     });
@@ -216,15 +215,20 @@ void main() {
       );
     });
 
-    test('ads: half an hour each, two for a build, four a day', () {
+    test('ads: half an hour each, four for a build, twelve a day', () {
       var g = GrowthRules.cut(going, id, t0);
       final job = GrowthRules.jobAt(going, id)!;
       expect(
         GrowthRules.jobAt(g, id)!.endMs,
         job.endMs - Builders.adSeconds * 1000,
       );
-      g = GrowthRules.cut(g, id, t0);
-      expect(GrowthRules.canCut(g, id, t0), isFalse);
+      for (var i = 1; i < Builders.adsPerBuild; i++) {
+        g = GrowthRules.cut(g, id, t0);
+      }
+      expect(
+        GrowthRules.jobAt(g, id) == null || !GrowthRules.canCut(g, id, t0),
+        isTrue,
+      );
       final spent = going.copyWith(
         growth: going.growth.copyWith(
           adDay: g.growth.adDay,
@@ -268,8 +272,8 @@ void main() {
       expect(identical(GrowthRules.hireBuilder(s), s), isTrue);
     });
 
-    test('the starting gems are the price of the first one', () {
-      expect(Balance.startGems, Builders.gems[3]);
+    test('the starting gems are a taste, not a builder (1.9.1)', () {
+      expect(Balance.startGems, inInclusiveRange(5, Builders.gems[3]! ~/ 10));
     });
   });
 

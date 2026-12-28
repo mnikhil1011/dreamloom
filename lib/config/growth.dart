@@ -152,10 +152,10 @@ abstract final class Builders {
   /// Seconds for a new building, by the Town Level it opens at.
   static const List<Point> _build = [
     (1, 15),
-    (3, 45),
-    (5, 120),
-    (8, 300),
-    (10, 600),
+    (3, 30),
+    (5, 75),
+    (8, 180),
+    (10, 360),
     (15, 1800),
     (30, 2 * 3600),
     (45, 5 * 3600),

@@ -164,9 +164,9 @@ void main() {
       expect(OfferRules.canRush(g, StationId.well, tomorrow), isTrue);
     });
 
-    test('not in the first half hour', () {
+    test('not while Luma leads', () {
       final g = town();
-      final young = g.copyWith(stats: g.stats.copyWith(playSeconds: 600));
+      final young = g.copyWith(tutorialStep: 2);
       expect(OfferRules.canRush(young, StationId.well, t0), isFalse);
     });
 

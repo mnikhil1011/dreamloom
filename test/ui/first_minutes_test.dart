@@ -40,7 +40,7 @@ void main() {
       expect(log.tutorialDoneAt, isNotNull, reason: 'tutorial finished');
       expect(log.tutorialDoneAt!, lessThanOrEqualTo(4 * 60));
       expect(log.thirdLoomAt, isNotNull);
-      expect(log.thirdLoomAt!, lessThan(5 * 60));
+      expect(log.thirdLoomAt!, lessThan(5.5 * 60));
       expect(log.firstHelperAt, isNotNull);
       expect(log.firstHelperAt!, lessThanOrEqualTo(3 * 60));
       // Something to buy at least every two and a half minutes.

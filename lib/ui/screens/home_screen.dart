@@ -436,7 +436,18 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                                 crossAxisAlignment: CrossAxisAlignment.start,
                                 children: [
                                   const TopBar(),
-                                  if (onTown) const FlowStrip(),
+                                  // Lying down, an open card needs it all.
+                                  if (onTown)
+                                    ListenableBuilder(
+                                      listenable: home,
+                                      builder: (context, _) =>
+                                          home.selected != null &&
+                                              MediaQuery.sizeOf(context)
+                                                      .height <
+                                                  500
+                                          ? const SizedBox.shrink()
+                                          : const FlowStrip(),
+                                    ),
                                   if (onTown && !learning)
                                     MissionBar(home: home),
                                 ],

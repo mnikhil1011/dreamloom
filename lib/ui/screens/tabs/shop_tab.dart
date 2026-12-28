@@ -34,7 +34,7 @@ class ShopTab extends ConsumerStatefulWidget {
 
   /// How long prices may take before the shop says the store is
   /// unavailable (offline, or no Play Store).
-  static const Duration storeTimeout = Duration(seconds: 8);
+  static const Duration storeTimeout = GetSheet.storeTimeout;
 
   @override
   ConsumerState<ShopTab> createState() => _ShopTabState();
@@ -326,7 +326,7 @@ class _ShopTabState extends ConsumerState<ShopTab> {
         ),
         // The card about it is far up by now.
         if (storeDown) const PricesNote(),
-        const GemPacks(),
+        GemPacks(down: storeDown),
         const TileHeading('Dreamlight for gems'),
         const LightBags(),
         TileGrid(

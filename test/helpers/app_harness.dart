@@ -62,6 +62,8 @@ GameState quietGame({double dreamlight = 0, DateTime? now}) {
       'intro',
       // Luma's hour of 2x is taken (1.9).
       'gift-2x',
+      // How the town earns, too (1.9.1).
+      'flow',
       for (final r in Resource.values) r.hint,
     },
     // Luma's lessons are heard: none covers the town unless a test asks.

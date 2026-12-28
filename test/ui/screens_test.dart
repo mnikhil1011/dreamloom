@@ -133,7 +133,11 @@ void main() {
       expect(find.text(Balance.looms[0].helperName), findsOneWidget);
       expect(find.byKey(const Key('hire-0')), findsNothing, reason: 'hired');
       expect(button(tester, 'hire-1').onPressed, isNotNull);
-      expect(button(tester, 'hire-2').onPressed, isNull, reason: 'too dear');
+      expect(
+        tester.widget<BuyButton>(find.byKey(const Key('hire-2'))).state,
+        BuyState.short,
+        reason: 'too dear',
+      );
       await h.scrollTo(tester, find.byKey(const Key('hire-5')));
       expect(button(tester, 'hire-5').onPressed, isNull, reason: 'no loom');
       expect(text('Build the ${Balance.looms[5].title} first'), findsOneWidget);
@@ -174,14 +178,17 @@ void main() {
       expect(find.textContaining('Free'), findsWidgets);
     });
 
-    testWidgets('spending stars is disabled without enough stars', (
+    testWidgets('without enough gems a tap says how to get them', (
       tester,
     ) async {
       final h = AppHarness(save: midGame().copyWith(stars: 0));
       await h.pump(tester);
       await h.openTab(tester, 'Shop');
       await h.scrollTo(tester, find.byKey(const Key('boost-stars-go')));
-      expect(button(tester, 'boost-stars-go').onPressed, isNull);
+      await h.tap(tester, 'boost-stars-go');
+      await h.settle(tester);
+      expect(find.byKey(const Key('short-shop')), findsOneWidget);
+      expect(h.game.stars, 0);
     });
   });
 }

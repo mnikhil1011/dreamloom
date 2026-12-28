@@ -153,7 +153,11 @@ class _ShortSheetState extends ConsumerState<ShortSheet> {
             ],
           ),
           const SizedBox(height: 6),
-          SoftBar(value: have / widget.cost, height: 12),
+          // A width of its own: an empty bar has none the dialog could ask.
+          SizedBox(
+            width: 260,
+            child: SoftBar(value: have / widget.cost, height: 12),
+          ),
           if (enough)
             line('short-buy', words('Buy it now'), _done, Palette.moonGold)
           else ...[

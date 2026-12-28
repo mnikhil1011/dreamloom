@@ -47,7 +47,7 @@ class EarnButtons extends ConsumerWidget {
             onTap: () => unawaited(BuildSheet.open(context, job.id)),
           ),
         RoundButton(
-          key: const Key('open-gifts'),
+          key: const Key('open-free'),
           label: 'Gifts',
           icon: const IslandPic('menu_gift', height: 34),
           film: !g.removeAds,

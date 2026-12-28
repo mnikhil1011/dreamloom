@@ -143,7 +143,10 @@ void main() {
   testWidgets('a new name: free once, then for stars', (tester) async {
     final h = await open(
       tester,
-      save: _old().copyWith(stars: 60, social: const SocialState(rules: true)),
+      save: _old().copyWith(
+        stars: Social.nameStars + 5,
+        social: const SocialState(rules: true),
+      ),
     );
     Future<void> rename(String to) async {
       await h.tap(tester, 'edit-me');
@@ -165,10 +168,10 @@ void main() {
     await tester.tap(find.byKey(const Key('dialog-close')));
     await h.settle(tester);
     await rename('Moon Baker');
-    expect(h.game.stars, 60, reason: 'the first is free');
+    expect(h.game.stars, Social.nameStars + 5, reason: 'the first is free');
     expect(model(h).me!.name, 'Moon Baker');
     await rename('Star Baker');
-    expect(h.game.stars, 60 - Social.nameStars);
+    expect(h.game.stars, Social.nameStars + 5 - Social.nameStars);
     await rename('Sun Baker');
     expect(find.text('Not enough gems'), findsOneWidget);
     expect(model(h).me!.name, 'Star Baker');

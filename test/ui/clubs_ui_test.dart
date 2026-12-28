@@ -133,7 +133,7 @@ void main() {
     final stars = h.game.stars;
     await h.tap(tester, 'open-chest');
     await h.settle(tester);
-    expect(h.game.stars, stars + 30, reason: 'two tiers');
+    expect(h.game.stars, stars + 6, reason: 'two tiers');
     expect(find.byKey(const Key('open-chest')), findsNothing);
     expect(model(h).clanDot, isFalse);
 

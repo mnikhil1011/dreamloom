@@ -42,7 +42,7 @@ void main() {
     await h.pump(tester);
     await h.openTab(tester, 'Shop');
     await h.scrollTo(tester, key('stars-ad'));
-    expect(find.text('All earnings'), findsOneWidget);
+    expect(find.text('Dreamlight, 10 left'), findsOneWidget);
     expect(
       find.text('${Balance.freeStarAdsPerDay} left today'),
       findsOneWidget,
@@ -51,7 +51,7 @@ void main() {
       h.c.debugSetGame(Engine.grantFreeStars(h.game, h.c.now));
     }
     await h.settle(tester);
-    expect(find.text('All taken. More tomorrow.'), findsOneWidget);
+    expect(find.text('More tomorrow'), findsOneWidget);
   });
 
   testWidgets('Settings has a help and feedback entry', (tester) async {

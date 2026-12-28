@@ -165,7 +165,7 @@ void main() {
         ],
       );
       final c = Engine.claimMission(s, weekly: false, index: 0);
-      expect(c.stars, 1);
+      expect(c.stars, 0, reason: 'gems are rare');
       expect(c.shards, 3);
       expect(c.stats.missionsDone, 1);
       expect(c.cards.values.fold<int>(0, (a, x) => a + x.level + x.copies), 1);
@@ -183,7 +183,7 @@ void main() {
         isTrue,
       );
       final w = Engine.claimMission(c, weekly: true, index: 0);
-      expect(w.stars, 5);
+      expect(w.stars, 2);
       expect(w.stats.missionsDone, 1); // weeklies don't count as dailies
       expect(w.cards.values.any((x) => x.rarity == Rarity.epic.index), isTrue);
     });
@@ -319,9 +319,9 @@ void main() {
         for (var i = 1; i < 30; i++) CommissionRules.generate(base, i)!.kind,
       };
       expect(kinds, CommissionKind.values.toSet());
-      // Every third pays stars.
+      // Every tenth pays gems.
       expect(
-        CommissionRules.generate(base, 3)!.reward.stars,
+        CommissionRules.generate(base, Commissions.starsEvery)!.reward.stars,
         Commissions.stars,
       );
       expect(CommissionRules.generate(base, 4)!.reward.stars, 0);
@@ -507,7 +507,7 @@ void main() {
     test('more slots with perks; patrons pay more', () {
       final s = base.copyWith(skills: {'help_desk', 'help_patron'});
       expect(CommissionRules.slots(s), 2);
-      final c = CommissionRules.generate(s, 3)!;
+      final c = CommissionRules.generate(s, Commissions.starsEvery)!;
       expect(c.reward.shards, (Commissions.shardsBase * 1.5).round());
       expect(c.reward.stars, (Commissions.stars * 1.5).round());
     });

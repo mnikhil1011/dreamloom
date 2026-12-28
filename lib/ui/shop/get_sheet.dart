@@ -35,7 +35,10 @@ abstract final class StorePrice {
 
 /// The six gem packs, for real money.
 class GemPacks extends ConsumerWidget {
-  const GemPacks({super.key});
+  const GemPacks({super.key, this.down = false});
+
+  /// The store sent nothing for a while: no price will come.
+  final bool down;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -51,7 +54,7 @@ class GemPacks extends ConsumerWidget {
 
   Widget _pack(AppModel m, GameController c, int i, String id, int gems) {
     final title = tr('{0} gems', [formatCount(gems)]);
-    final price = StorePrice.of(m, id) ?? (m.storeDown ? '—' : '…');
+    final price = StorePrice.of(m, id) ?? (down || m.storeDown ? '—' : '…');
     final best = id == 'gems_900';
     return PicTile(
       key: Key('product-$id'),
@@ -135,15 +138,42 @@ class LightBags extends ConsumerWidget {
 /// Gems, and dreamlight for gems, from anywhere (1.9.1): the + in the top
 /// bar and every button that is short of gems open it over the place the
 /// player is at.
-class GetSheet extends ConsumerWidget {
+class GetSheet extends ConsumerStatefulWidget {
   const GetSheet({super.key});
+
+  /// How long prices may take before the store counts as away.
+  static const Duration storeTimeout = Duration(seconds: 8);
 
   static Future<void> open(BuildContext context) =>
       showGameSheet<void>(context, (_) => const GetSheet());
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  ConsumerState<GetSheet> createState() => _GetSheetState();
+}
+
+class _GetSheetState extends ConsumerState<GetSheet> {
+  bool _late = false;
+  late final Timer _wait = Timer(GetSheet.storeTimeout, () {
+    if (mounted) setState(() => _late = true);
+  });
+
+  @override
+  void initState() {
+    super.initState();
+    _wait;
+  }
+
+  @override
+  void dispose() {
+    _wait.cancel();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
     final m = ref.watch(gameProvider);
+    final down =
+        (_late || m.storeDown) && m.products.isEmpty && !StorePrice.planned(m);
     final g = m.game!;
     return Column(
       key: const Key('get-sheet'),
@@ -159,9 +189,9 @@ class GetSheet extends ConsumerWidget {
             children: [
               if (StorePrice.planned(m))
                 const TestPricesNote()
-              else if (m.storeDown && m.products.isEmpty)
+              else if (down)
                 const PricesNote(),
-              const GemPacks(),
+              GemPacks(down: down),
               const TileHeading('Free'),
               const TileGrid(children: [GiftTile(Gift.gems), SizedBox()]),
               const TileHeading('Dreamlight for gems'),

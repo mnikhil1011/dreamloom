@@ -19,10 +19,10 @@ GameState _fresh([int step = 0]) =>
 
 void main() {
   group('Calm: nothing before its time', () {
-    test('the dock grows from nothing to five places', () {
+    test('the dock is empty for Luma, then whole: the Shop too (1.9.1)', () {
       expect(Calm.dock(_fresh()), isEmpty);
       final done = _fresh(GameState.tutorialDone);
-      expect(Calm.dock(done), [0, 3, 1, 2]);
+      expect(Calm.dock(done), [0, 3, 1, 2, 4]);
       expect(Calm.numbers(done), isFalse);
       final grown = done.copyWith(
         growth: GrowthState(town: Calm.settledAt.toDouble()),

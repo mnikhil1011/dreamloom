@@ -105,7 +105,7 @@ void main() {
     expect(key('reveal'), findsOneWidget);
     expect(find.text('First Blink'), findsWidgets);
     expect(garden(h).known, contains(1));
-    expect(h.game.stars, stars + 2);
+    expect(h.game.stars, stars + 1);
     await h.tap(tester, 'reveal-ok');
     await h.settle(tester);
     expect(key('reveal'), findsNothing);

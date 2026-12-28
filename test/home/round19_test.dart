@@ -1,3 +1,4 @@
+import 'package:dreamloom/ui/home/world_home.dart';
 import 'package:dreamloom/ui/build/build_sheet.dart';
 import 'package:dreamloom/app/game_controller.dart';
 import 'package:dreamloom/config/goals.dart';
@@ -83,7 +84,11 @@ void main() {
     );
     await h.pump(tester, width: 360, height: 800);
     await h.settle(tester);
-    final all = find.byType(RoundButton);
+    // Those of the places; what earns stands at the top.
+    final all = find.descendant(
+      of: find.byType(WorldHome),
+      matching: find.byType(RoundButton),
+    );
     expect(all, findsNWidgets(3));
     final xs = {
       for (final e in all.evaluate())

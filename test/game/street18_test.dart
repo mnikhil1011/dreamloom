@@ -85,9 +85,9 @@ void main() {
     final g = VenueRules.collect(street(d), d, now);
     expect(g.stars, street(d).stars + 1);
     expect(g.dreamlight, street(d).dreamlight);
-    expect(VenueRules.waitOf(d, 1), 900);
-    expect(VenueRules.waitOf(d, 2), lessThan(900));
-    expect(VenueRules.waitOf(d, 100), 450);
+    expect(VenueRules.waitOf(d, 1), 14400);
+    expect(VenueRules.waitOf(d, 2), lessThan(14400));
+    expect(VenueRules.waitOf(d, 100), 7200);
   });
 
   test('mender: a shard at a time, and it counts as earned', () {

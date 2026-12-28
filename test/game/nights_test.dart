@@ -314,7 +314,7 @@ void main() {
       }
       expect(NightRules.canTwice(s, _full), isTrue);
       final again = NightRules.twice(s, Nights.fullMoon, _full);
-      expect(again.stars - s.stars, 10);
+      expect(again.stars - s.stars, 3);
       expect(NightRules.canTwice(again, _full), isFalse);
     });
 
@@ -325,7 +325,7 @@ void main() {
       final paid = NightRules.shower(s, late);
       expect(paid.dreamlight, greaterThanOrEqualTo(s.dreamlight));
       expect(paid.offers.total, s.offers.total + 1);
-      expect(NightRules.twice(s, Nights.fullMoon, late).stars, s.stars + 10);
+      expect(NightRules.twice(s, Nights.fullMoon, late).stars, s.stars + 3);
       final full = s.copyWith(
         offers: s.offers.copyWith(session: Offers.perSession),
       );
@@ -333,10 +333,10 @@ void main() {
       expect(NightRules.shower(full, _full).nights.shower, 10);
     });
 
-    test('none in a new player’s first half hour', () {
+    test('none in a new player’s first minutes', () {
       final s = _player(_full);
       final fresh = NightRules.tick(
-        s.copyWith(stats: s.stats.copyWith(playSeconds: 600)),
+        s.copyWith(stats: s.stats.copyWith(playSeconds: 200)),
         _full,
       );
       expect(NightRules.canShower(fresh, _full), isFalse);

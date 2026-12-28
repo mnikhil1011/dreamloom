@@ -1,5 +1,7 @@
 // The launch's goals on screen: the Night Pass, What's next, island packs
 // and Opening Night (pictures with CAPTURE_SCREENSHOTS=1).
+import 'package:dreamloom/config/surveys.dart';
+
 import 'dart:async';
 
 import 'package:dreamloom/config/islands.dart';
@@ -308,7 +310,7 @@ void main() {
     await shot(tester, 'survey_done');
     await h.tap(tester, 'survey-claim');
     await h.settle(tester);
-    expect(h.game.stars, stars + 10);
+    expect(h.game.stars, stars + Surveys.stars);
     expect(h.analytics.named('survey_answer'), hasLength(5));
     expect(h.game.launch.surveys, {3});
     expect(tester.takeException(), isNull);

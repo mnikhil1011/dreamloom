@@ -25,17 +25,19 @@ void main() {
     expect(a.length, greaterThanOrEqualTo(100));
     expect(a.map((x) => x.id).toSet().length, a.length);
     for (final x in Balance.classicAchievements) {
-      expect(x.stars, inInclusiveRange(1, 3), reason: x.id);
+      expect(x.stars, inInclusiveRange(0, 1), reason: x.id);
     }
     for (final x in a) {
-      expect(x.stars, inInclusiveRange(1, 5), reason: x.id);
+      expect(x.stars, inInclusiveRange(0, 3), reason: x.id);
+      // Every one gives something.
+      expect(x.stars + x.shards, greaterThan(0), reason: x.id);
       expect(x.target, greaterThan(0), reason: x.id);
       expect(x.loomIndex, inInclusiveRange(0, 7), reason: x.id);
     }
   });
 
-  test('daily chest is 3, 3, 4, 4, 5, 5, 16', () {
-    expect(Balance.dailyChestStars, [3, 3, 4, 4, 5, 5, 16]);
+  test('daily chest is 1, 1, 1, 2, 1, 1, 8', () {
+    expect(Balance.dailyChestStars, [1, 1, 1, 2, 1, 1, 8]);
   });
 
   test('invite ladder is 1, 3, 5, 10, 25 friends', () {

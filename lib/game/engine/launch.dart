@@ -33,7 +33,9 @@ abstract final class LaunchRules {
         !pass.bought &&
         !pass.midnight &&
         pass.ahead + pass.aheadMidnight == 0 &&
-        GrowthRules.level(next) < NightPass.fromLevel) {
+        // At this Town Level, or on the second day for whoever is slower.
+        GrowthRules.level(next) < NightPass.fromLevel &&
+        !FirstDays.extras(next, now)) {
       return next;
     }
     return _opening(_packs(PassRules.tick(next, now), now), now);

@@ -25,8 +25,8 @@ const _slowColor = Color(0xFFFF9F5A);
 /// dreamlight. How much of each waits, how fast each step is, and which
 /// one holds the others up.
 @immutable
-class Flow {
-  const Flow._({
+class MoneyFlow {
+  const MoneyFlow._({
     required this.moon,
     required this.dreams,
     required this.rates,
@@ -36,7 +36,7 @@ class Flow {
     required this.named,
   });
 
-  factory Flow.of(GameState g, DateTime now) {
+  factory MoneyFlow.of(GameState g, DateTime now) {
     final r = Engine.stationRates(g, now, automatedOnly: true);
     final hand = {
       if (!g.well.keeper) StationId.well,
@@ -44,7 +44,7 @@ class Flow {
       if (!g.post.keeper) StationId.post,
     };
     final speeds = [r.well, r.loomsTotal, r.post]..sort();
-    return Flow._(
+    return MoneyFlow._(
       moon: g.well.stock,
       dreams: g.porch,
       rates: r,
@@ -87,7 +87,7 @@ class FlowStrip extends ConsumerWidget {
   const FlowStrip({super.key});
 
   /// How much of the screen it takes, with its margin.
-  static const double height = 50;
+  static const double height = 48;
 
   /// Where the bars end: counter, this strip, the mission.
   static const double hud = 112 + height;
@@ -95,8 +95,12 @@ class FlowStrip extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final g = ref.watch(gameProvider.select((m) => m.game!));
+    // Welcome back needs the room.
+    if (ref.watch(gameProvider.select((m) => m.welcomeBack != null))) {
+      return const SizedBox.shrink();
+    }
     final now = ref.read(gameProvider.notifier).now;
-    final f = Flow.of(g, now);
+    final f = MoneyFlow.of(g, now);
     final learning = Calm.learning(g);
     String fmt(double v) => Economy.format(v, g);
 
@@ -188,7 +192,7 @@ class FlowStrip extends ConsumerWidget {
               child: Row(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
-                  for (final id in Flow.steps) ...[
+                  for (final id in MoneyFlow.steps) ...[
                     if (id != StationId.well)
                       const Icon(
                         Icons.arrow_right_rounded,
@@ -218,9 +222,9 @@ class FlowSteps extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final g = ref.watch(gameProvider.select((m) => m.game!));
     final now = ref.read(gameProvider.notifier).now;
-    final f = Flow.of(g, now);
+    final f = MoneyFlow.of(g, now);
     String fmt(double v) => Economy.format(v, g);
-    final top = Flow.steps.map(f.rate).fold(0.0, math.max);
+    final top = MoneyFlow.steps.map(f.rate).fold(0.0, math.max);
 
     Widget money(String icon, String name) => Row(
       mainAxisSize: MainAxisSize.min,
@@ -335,7 +339,7 @@ class FlowSteps extends ConsumerWidget {
         mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          for (final id in Flow.steps) ...[
+          for (final id in MoneyFlow.steps) ...[
             if (id != StationId.well)
               const Icon(
                 Icons.arrow_drop_down_rounded,
@@ -386,7 +390,9 @@ class FlowDialog extends ConsumerWidget {
   /// Only for a town that has just begun.
   static bool due(GameState g) =>
       !Calm.learning(g) &&
-      g.growth.level <= Flow.namesUntil &&
+      // Not over an island.
+      g.islands.place == null &&
+      g.growth.level <= MoneyFlow.namesUntil &&
       !g.hintsSeen.contains(hint);
 
   @override

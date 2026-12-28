@@ -123,7 +123,7 @@ void main() {
         );
         expect(g.missions.daily.single.done, isTrue, reason: t.id);
         final paid = Engine.claimMission(g, weekly: false, index: 0);
-        expect(paid.stars, greaterThan(g.stars), reason: t.id);
+        expect(paid.shards, greaterThan(g.shards), reason: t.id);
       }
     });
   });

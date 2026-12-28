@@ -182,7 +182,7 @@ void main() {
       );
       expect(s.event!.goalsReached, 2);
       expect(s.stats.eventGoals, 2);
-      expect(s.stars, 5);
+      expect(s.stars, 1);
       expect(s.shards, 5);
       s = s.copyWith(event: s.event!.copyWith(earned: 1e12));
       s = EventRules.tick(

@@ -106,7 +106,11 @@ void main() {
     // The sheet shows the work, and goes when it is done.
     expect(find.byKey(const Key('job-panel')), findsOneWidget);
     expect(h.game.growth.jobs.single.id, 'venue_theater');
-    await h.play(tester, const Duration(seconds: 6));
+    await h.play(
+      tester,
+      GrowthRules.left(h.game.growth.jobs.single, h.clock.now()) +
+          const Duration(seconds: 1),
+    );
     await h.settle(tester);
     expect(find.byType(BuildSheet), findsNothing);
     expect(h.game.venues.venue('theater').level, 1);

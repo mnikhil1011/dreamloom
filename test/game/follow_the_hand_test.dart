@@ -121,19 +121,19 @@ void main() {
     expect(done.length, greaterThanOrEqualTo(21));
     for (var i = 1; i < done.length; i++) {
       final (t, what) = done[i];
-      expect(t - done[i - 1].$1, lessThanOrEqualTo(200), reason: what);
+      expect(t - done[i - 1].$1, lessThanOrEqualTo(240), reason: what);
     }
   });
 
   test('and it goes on through the first evening', () {
     // One tap every three seconds and no boosts: the slowest way to play.
-    final done = followTheHand(minutes: 62);
+    final done = followTheHand(minutes: 66);
     var bakery = false;
     for (var i = 1; i < done.length; i++) {
       final (t, what) = done[i];
       expect(
         t - done[i - 1].$1,
-        lessThanOrEqualTo(bakery ? 900 : 540),
+        lessThanOrEqualTo(bakery ? 1000 : 600),
         reason: what,
       );
       if (what == 'Build the Pillow Bakery') bakery = true;

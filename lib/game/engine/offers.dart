@@ -270,7 +270,7 @@ abstract final class OfferRules {
           seed,
         ),
         'minutes' => Engine.addEarnings(next, income(next, v, now)),
-        'boost' => Engine.addBoost(next, now, v / 60, most: Engine.boostCap),
+        'double' => Engine.addBoost(next, now, v / 60, most: Engine.boostCap),
         'glow' => next.copyWith(
           islands: next.islands.copyWith(
             sea: sea.copyWith(
@@ -430,7 +430,7 @@ abstract final class OfferRules {
     var gift = Offers.visitorGifts[o.visits % Offers.visitorGifts.length];
     // Helper cards come into the game on day 3; a full boost takes no more.
     if (gift.containsKey('cards') && !Engine.chestHasCards(next, now) ||
-        gift.containsKey('boost') && !Engine.canAddBoost(next, now)) {
+        gift.containsKey('double') && !Engine.canAddBoost(next, now)) {
       gift = Offers.visitorGifts.first;
     }
     next = _offer(next, now, AdPlacement.dreamVisitor, gift);

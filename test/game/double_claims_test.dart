@@ -21,7 +21,7 @@ void main() {
         ),
       );
       final once = Engine.claimMission(s, weekly: weekly, index: 0);
-      expect(once.stars, greaterThan(s.stars));
+      expect(once.stars + once.shards, greaterThan(s.stars + s.shards));
       final twice = Engine.claimMission(once, weekly: weekly, index: 0);
       expect(identical(twice, once), isTrue);
     }
@@ -30,7 +30,7 @@ void main() {
   test('an achievement', () {
     final s = freshGame();
     final once = Engine.claimAchievement(s, 'own_flying');
-    expect(once.stars, greaterThan(s.stars));
+    expect(once.stars + once.shards, greaterThan(s.stars + s.shards));
     expect(
       identical(Engine.claimAchievement(once, 'own_flying'), once),
       isTrue,

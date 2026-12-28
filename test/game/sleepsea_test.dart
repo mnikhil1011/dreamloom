@@ -391,7 +391,7 @@ void main() {
         g = SeaRules.bring(g, const [SeaFind(FindKind.page, id: 'lamp')], i);
         expect(sea(g).pages['lamp'], (1 << (i + 1)) - 1);
       }
-      expect(g.stars, stars + 15);
+      expect(g.stars, stars + 5);
       final again = SeaRules.bring(g, const [
         SeaFind(FindKind.page, id: 'lamp'),
       ], 9);

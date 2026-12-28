@@ -37,10 +37,20 @@ GameState settled({double play = 3600}) {
 
 void main() {
   group('limits', () {
-    test('nothing at all in the first half hour or the tutorial', () {
+    test('nothing by itself in the first minutes, nothing at all in the '
+        'tutorial', () {
       final early = settled(play: Offers.quietSeconds - 1);
       for (final k in Offers.perDay.keys) {
-        expect(OfferRules.left(early, t0, k), 0, reason: k.name);
+        expect(
+          OfferRules.left(early, t0, k) > 0,
+          Offers.asked.contains(k),
+          reason: k.name,
+        );
+        expect(
+          OfferRules.left(settled().copyWith(tutorialStep: 2), t0, k),
+          0,
+          reason: k.name,
+        );
         expect(OfferRules.left(settled(), t0, k), greaterThan(0));
       }
       expect(
@@ -95,18 +105,17 @@ void main() {
   });
 
   group('the dream visitor', () {
-    test('comes every 15 to 25 minutes of play, four a day', () {
+    test('comes every 4 to 6 minutes of play', () {
       var (g, wait) = untilVisitor(settled());
       final gifts = <Map<String, double>>[];
-      for (var i = 0; i < Offers.perDay[AdPlacement.dreamVisitor]!; i++) {
-        expect(wait, inInclusiveRange(14.9 * 60, 25.2 * 60));
+      for (var i = 0; i < Offers.visitorGifts.length; i++) {
+        expect(wait, inInclusiveRange(3.9 * 60, 6.2 * 60));
         final o = OfferRules.showing(g, null, t0)!;
         expect(o.kind, AdPlacement.dreamVisitor);
         gifts.add(o.gift);
         g = OfferRules.take(g, o, t0);
         (g, wait) = untilVisitor(g);
       }
-      expect(OfferRules.showing(g, null, t0), isNull);
       expect(gifts.toSet().length, greaterThanOrEqualTo(3));
     });
 
@@ -118,7 +127,7 @@ void main() {
       final no = OfferRules.decline(g, o, t0);
       expect(no.offers.open, isEmpty);
       expect(no.stars, g.stars);
-      expect(OfferRules.left(no, t0, AdPlacement.dreamVisitor), 4);
+      expect(OfferRules.left(no, t0, AdPlacement.dreamVisitor), 30);
     });
   });
 

@@ -34,7 +34,6 @@ abstract final class Offers {
     AdPlacement.cardGift,
     AdPlacement.rush,
     AdPlacement.minigamePlay,
-    AdPlacement.islandSpeed,
   };
 
   /// More plays of a minigame for gems, after the one by ad: the price of
@@ -74,10 +73,10 @@ abstract final class Offers {
   static const int visitorSeconds = 60;
 
   /// What visitors carry, in turn. "minutes" are minutes of income,
-  /// "boost" minutes of 2x.
+  /// "double" minutes of 2x.
   static const List<Map<String, double>> visitorGifts = [
     {'minutes': 10},
-    {'boost': 30},
+    {'double': 30},
     {'shards': 2},
     {'minutes': 10},
     {'cards': 1},

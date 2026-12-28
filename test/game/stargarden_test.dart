@@ -348,7 +348,7 @@ void main() {
       final stars = g.stars;
       g = GardenRules.place(g, 0, 2);
       expect(GardenRules.finished(of(g), 0), isTrue);
-      expect(g.stars, stars + 10);
+      expect(g.stars, stars + 3);
       expect(GardenRules.townBonus(g), closeTo(1.02 * 1.05, 1e-9));
       expect(
         Economy.globalMultiplier(g, boosted: false),
