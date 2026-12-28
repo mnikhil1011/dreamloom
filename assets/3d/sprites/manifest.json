@@ -482,14 +482,14 @@
  },
  "isles_kite": {
   "file": "isles/isles_kite.png",
-  "w": 106,
-  "h": 328,
+  "w": 140,
+  "h": 395,
   "anchor": [
-   55,
-   94
+   68,
+   95
   ],
   "ppu": 240,
-  "glow": false,
+  "glow": true,
   "roof": false,
   "group": "prop"
  },
@@ -6468,52 +6468,52 @@
  },
  "map_town": {
   "file": "islands/map_town.png",
-  "w": 262,
-  "h": 207,
+  "w": 640,
+  "h": 506,
   "anchor": [
-   131,
-   141
+   320,
+   343
   ],
-  "ppu": 100,
+  "ppu": 244,
   "glow": true,
   "roof": false,
   "group": "islands"
  },
  "map_sleepsea": {
   "file": "islands/map_sleepsea.png",
-  "w": 254,
-  "h": 176,
+  "w": 508,
+  "h": 352,
   "anchor": [
-   127,
-   123
+   254,
+   246
   ],
-  "ppu": 100,
+  "ppu": 200,
   "glow": true,
   "roof": false,
   "group": "islands"
  },
  "map_stargarden": {
   "file": "islands/map_stargarden.png",
-  "w": 280,
-  "h": 195,
+  "w": 560,
+  "h": 390,
   "anchor": [
-   139,
-   120
+   279,
+   240
   ],
-  "ppu": 100,
+  "ppu": 200,
   "glow": true,
   "roof": false,
   "group": "islands"
  },
  "map_dunes": {
   "file": "islands/map_dunes.png",
-  "w": 262,
-  "h": 201,
+  "w": 524,
+  "h": 403,
   "anchor": [
-   123,
-   155
+   246,
+   310
   ],
-  "ppu": 100,
+  "ppu": 200,
   "glow": true,
   "roof": false,
   "group": "islands"
@@ -8977,13 +8977,13 @@
  },
  "dune_caravan": {
   "file": "islands/dune_caravan.png",
-  "w": 424,
-  "h": 258,
+  "w": 560,
+  "h": 371,
   "anchor": [
-   188,
-   223
+   235,
+   337
   ],
-  "ppu": 170,
+  "ppu": 225,
   "glow": true,
   "roof": false,
   "group": "islands"
@@ -9562,91 +9562,91 @@
  },
  "goods_moon": {
   "file": "props/goods_moon.png",
-  "w": 146,
-  "h": 171,
+  "w": 219,
+  "h": 283,
   "anchor": [
-   73,
-   142
+   109,
+   247
   ],
-  "ppu": 160,
+  "ppu": 240,
   "glow": true,
   "roof": false,
   "group": "prop"
  },
  "goods_dream": {
   "file": "props/goods_dream.png",
-  "w": 177,
-  "h": 124,
+  "w": 266,
+  "h": 197,
   "anchor": [
-   86,
-   105
+   132,
+   177
   ],
-  "ppu": 160,
+  "ppu": 240,
   "glow": true,
   "roof": false,
   "group": "prop"
  },
  "goods_letter": {
   "file": "props/goods_letter.png",
-  "w": 147,
-  "h": 105,
+  "w": 588,
+  "h": 434,
   "anchor": [
-   73,
-   96
+   294,
+   380
   ],
-  "ppu": 160,
+  "ppu": 640,
   "glow": true,
   "roof": false,
   "group": "prop"
  },
  "goods_light": {
   "file": "props/goods_light.png",
-  "w": 136,
-  "h": 121,
+  "w": 204,
+  "h": 197,
   "anchor": [
-   68,
-   113
+   102,
+   188
   ],
-  "ppu": 160,
+  "ppu": 240,
   "glow": true,
   "roof": false,
   "group": "prop"
  },
  "goods_jar": {
   "file": "props/goods_jar.png",
-  "w": 106,
-  "h": 143,
+  "w": 159,
+  "h": 221,
   "anchor": [
-   53,
-   117
+   80,
+   187
   ],
-  "ppu": 160,
+  "ppu": 240,
   "glow": true,
   "roof": false,
   "group": "prop"
  },
  "goods_star": {
   "file": "props/goods_star.png",
-  "w": 161,
-  "h": 151,
+  "w": 242,
+  "h": 226,
   "anchor": [
-   83,
-   137
+   114,
+   207
   ],
-  "ppu": 160,
+  "ppu": 240,
   "glow": true,
   "roof": false,
   "group": "prop"
  },
  "goods_essence": {
   "file": "props/goods_essence.png",
-  "w": 116,
-  "h": 133,
+  "w": 174,
+  "h": 244,
   "anchor": [
-   58,
-   116
+   87,
+   216
   ],
-  "ppu": 160,
+  "ppu": 240,
   "glow": true,
   "roof": false,
   "group": "prop"
@@ -10069,52 +10069,52 @@
  },
  "street_bun": {
   "file": "props/street_bun.png",
-  "w": 170,
-  "h": 122,
+  "w": 255,
+  "h": 201,
   "anchor": [
-   85,
-   116
+   128,
+   151
   ],
-  "ppu": 160,
+  "ppu": 240,
   "glow": true,
   "roof": false,
   "group": "prop"
  },
  "street_wish": {
   "file": "props/street_wish.png",
-  "w": 136,
-  "h": 127,
+  "w": 204,
+  "h": 196,
   "anchor": [
-   68,
-   121
+   102,
+   188
   ],
-  "ppu": 160,
+  "ppu": 240,
   "glow": true,
   "roof": false,
   "group": "prop"
  },
  "street_lullaby": {
   "file": "props/street_lullaby.png",
-  "w": 146,
-  "h": 128,
+  "w": 219,
+  "h": 178,
   "anchor": [
-   65,
-   127
+   93,
+   164
   ],
-  "ppu": 160,
+  "ppu": 240,
   "glow": true,
   "roof": false,
   "group": "prop"
  },
  "street_frog": {
   "file": "props/street_frog.png",
-  "w": 140,
-  "h": 144,
+  "w": 210,
+  "h": 238,
   "anchor": [
-   70,
-   131
+   105,
+   197
   ],
-  "ppu": 160,
+  "ppu": 240,
   "glow": true,
   "roof": false,
   "group": "prop"
@@ -10160,65 +10160,65 @@
  },
  "street_clock": {
   "file": "props/street_clock.png",
-  "w": 140,
-  "h": 132,
+  "w": 210,
+  "h": 235,
   "anchor": [
-   70,
-   124
+   105,
+   214
   ],
-  "ppu": 160,
+  "ppu": 240,
   "glow": true,
   "roof": false,
   "group": "prop"
  },
  "drop_star_0": {
   "file": "props/drop_star_0.png",
-  "w": 202,
-  "h": 129,
+  "w": 345,
+  "h": 179,
   "anchor": [
-   101,
-   128
+   172,
+   191
   ],
-  "ppu": 160,
+  "ppu": 240,
   "glow": true,
   "roof": false,
   "group": "prop"
  },
  "drop_star_1": {
   "file": "props/drop_star_1.png",
-  "w": 194,
-  "h": 129,
+  "w": 309,
+  "h": 193,
   "anchor": [
-   97,
-   128
+   154,
+   206
   ],
-  "ppu": 160,
+  "ppu": 240,
   "glow": true,
   "roof": false,
   "group": "prop"
  },
  "gold_star_0": {
   "file": "props/gold_star_0.png",
-  "w": 202,
-  "h": 129,
+  "w": 345,
+  "h": 179,
   "anchor": [
-   101,
-   128
+   172,
+   192
   ],
-  "ppu": 160,
+  "ppu": 240,
   "glow": true,
   "roof": false,
   "group": "prop"
  },
  "gold_star_1": {
   "file": "props/gold_star_1.png",
-  "w": 194,
-  "h": 129,
+  "w": 308,
+  "h": 194,
   "anchor": [
-   97,
-   128
+   153,
+   206
   ],
-  "ppu": 160,
+  "ppu": 240,
   "glow": true,
   "roof": false,
   "group": "prop"
@@ -10771,104 +10771,104 @@
  },
  "street_tea": {
   "file": "props/street_tea.png",
-  "w": 176,
-  "h": 150,
+  "w": 255,
+  "h": 266,
   "anchor": [
-   73,
-   142
+   119,
+   209
   ],
-  "ppu": 160,
+  "ppu": 240,
   "glow": true,
   "roof": false,
   "group": "prop"
  },
  "street_giggle": {
   "file": "props/street_giggle.png",
-  "w": 146,
-  "h": 151,
+  "w": 219,
+  "h": 244,
   "anchor": [
-   73,
-   130
+   111,
+   217
   ],
-  "ppu": 160,
+  "ppu": 240,
   "glow": true,
   "roof": false,
   "group": "prop"
  },
  "street_gift": {
   "file": "props/street_gift.png",
-  "w": 112,
-  "h": 144,
+  "w": 189,
+  "h": 206,
   "anchor": [
-   56,
-   120
+   94,
+   166
   ],
-  "ppu": 160,
+  "ppu": 240,
   "glow": true,
   "roof": false,
   "group": "prop"
  },
  "street_keepsake": {
   "file": "props/street_keepsake.png",
-  "w": 126,
-  "h": 149,
+  "w": 177,
+  "h": 263,
   "anchor": [
-   63,
-   121
+   89,
+   222
   ],
-  "ppu": 160,
+  "ppu": 240,
   "glow": true,
   "roof": false,
   "group": "prop"
  },
  "street_carousel": {
   "file": "props/street_carousel.png",
-  "w": 118,
-  "h": 157,
+  "w": 177,
+  "h": 275,
   "anchor": [
-   59,
-   153
+   89,
+   258
   ],
-  "ppu": 160,
+  "ppu": 240,
   "glow": true,
   "roof": false,
   "group": "prop"
  },
  "street_wheel": {
   "file": "props/street_wheel.png",
-  "w": 164,
-  "h": 137,
+  "w": 225,
+  "h": 208,
   "anchor": [
-   82,
-   128
+   112,
+   197
   ],
-  "ppu": 160,
+  "ppu": 240,
   "glow": true,
   "roof": false,
   "group": "prop"
  },
  "street_coaster": {
   "file": "props/street_coaster.png",
-  "w": 112,
-  "h": 142,
+  "w": 177,
+  "h": 223,
   "anchor": [
-   56,
-   119
+   88,
+   190
   ],
-  "ppu": 160,
+  "ppu": 240,
   "glow": true,
   "roof": false,
   "group": "prop"
  },
  "street_shard": {
   "file": "props/street_shard.png",
-  "w": 121,
-  "h": 125,
+  "w": 188,
+  "h": 173,
   "anchor": [
-   60,
-   113
+   92,
+   138
   ],
-  "ppu": 160,
+  "ppu": 240,
   "glow": true,
   "roof": false,
   "group": "prop"

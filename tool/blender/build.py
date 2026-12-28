@@ -481,6 +481,8 @@ if __name__ == '__main__':
     menus.jobs(job)
     import boats
     boats.jobs(job)
+    import goods
+    goods.jobs(job)
     import places
     theirs(places)
     pre = sys.argv[2] if len(sys.argv) > 2 else None

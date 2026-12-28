@@ -311,9 +311,10 @@ def jobs(job):
         add(f'great_glass_{k}', lambda k=k: glass(k), 400, 180, 6.6, 2.1, **({'like': 'great_glass_0'} if k else {}))
     add('dune_market', night_market, 450, 170)
     add('sand_train', sand_train, 460, 170, 4, .7, az=-78)
-    add('map_town', map_town, 262, 100, shadow=0, mid=.7)
+    # Stories and trips show these over half the screen.
+    add('map_town', map_town, 640, 244, shadow=0, mid=.7)
     # These stand where the map's words leave room for them: a name must
     # not cover the pier.
-    add('map_sleepsea', map_sea, 254, 100, shadow=0, mid=.6, extra=dict(anchor=[127, 123]))
-    add('map_stargarden', map_garden, 280, 100, shadow=0, mid=.6)
-    add('map_dunes', map_dunes, 262, 100, shadow=0, mid=.7, extra=dict(anchor=[123, 155]))
+    add('map_sleepsea', map_sea, 508, 200, shadow=0, mid=.6, extra=dict(anchor=[254, 246]))
+    add('map_stargarden', map_garden, 560, 200, shadow=0, mid=.6)
+    add('map_dunes', map_dunes, 524, 200, shadow=0, mid=.7, extra=dict(anchor=[246, 310]))

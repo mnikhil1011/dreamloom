@@ -129,6 +129,7 @@ void main() {
     final stops = {
       for (final d in DistrictId.values) d.name: TownMap.centreOf(d),
       for (final e in TownMap.venues.entries) e.key: e.value,
+      for (final (i, h) in TownMap.homes.indexed) 'home_$i': h.$1,
       for (final e in TownMap.landmarks.entries) 'late_${e.key}': e.value,
     };
     for (final MapEntry(:key, :value) in stops.entries) {
