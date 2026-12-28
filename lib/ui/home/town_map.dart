@@ -143,7 +143,7 @@ abstract final class TownMap {
     (WorldPoint(-5.4, -4.3), 'a'),
     (WorldPoint(5.4, -1.0), 'b'),
     (WorldPoint(-4.6, 4.0), 'b'),
-    (WorldPoint(7.0, 1.6), 'a'),
+    (WorldPoint(6.4, -4.4), 'a'),
   ];
 
   /// Where the places people visit stand (1.8), by venue id.
