@@ -661,7 +661,6 @@ abstract final class Venues {
     icon: 'pick_home',
     share: 0.05,
     perLevel: 0.005,
-    looksLike: 'houses',
   );
 
   static const couriers = VenueDef(
@@ -675,7 +674,6 @@ abstract final class Venues {
     everySeconds: 180,
     pays: 15,
     thanks: 'The moths are back! +{0} dreamlight',
-    looksLike: 'grove',
   );
 
   static const dairy = VenueDef(
@@ -689,7 +687,6 @@ abstract final class Venues {
     everySeconds: 600,
     pays: 45,
     thanks: 'Fresh cloud milk! +{0} dreamlight',
-    looksLike: 'net',
   );
 
   static const train = VenueDef(
@@ -717,7 +714,6 @@ abstract final class Venues {
         level: 6,
       ),
     ],
-    looksLike: 'planes',
   );
 
   static const pillows = VenueDef(
@@ -730,7 +726,6 @@ abstract final class Venues {
     icon: 'pick_spool',
     share: 0.06,
     perLevel: 0.006,
-    looksLike: 'mill',
   );
 
   static const apartments = VenueDef(
@@ -743,7 +738,6 @@ abstract final class Venues {
     icon: 'pick_home',
     share: 0.06,
     perLevel: 0.006,
-    looksLike: 'houses',
   );
 
   static const orchard = VenueDef(
@@ -757,7 +751,6 @@ abstract final class Venues {
     everySeconds: 2700,
     pays: 45,
     thanks: 'Ripe dew fruit! +{0} dreamlight',
-    looksLike: 'net',
   );
 
   static const balloons = VenueDef(
@@ -769,7 +762,6 @@ abstract final class Venues {
     kind: VenueKind.shards,
     icon: 'street_shard',
     everySeconds: 3000,
-    looksLike: 'net',
   );
 
   static const studio = VenueDef(
@@ -783,7 +775,6 @@ abstract final class Venues {
     everySeconds: 1500,
     pays: 110,
     thanks: 'A masterpiece! +{0} dreamlight',
-    looksLike: 'grove',
   );
 
   static const nightstage = VenueDef(
@@ -795,7 +786,6 @@ abstract final class Venues {
     kind: VenueKind.shards,
     icon: 'street_shard',
     everySeconds: 2700,
-    looksLike: 'mender',
   );
 
   static const comets = VenueDef(
@@ -809,7 +799,6 @@ abstract final class Venues {
     everySeconds: 3600,
     pays: 260,
     thanks: 'Got a comet! +{0} dreamlight',
-    looksLike: 'net',
   );
 
   static const maze = VenueDef(
@@ -823,7 +812,6 @@ abstract final class Venues {
     everySeconds: 900,
     pays: 70,
     thanks: 'Found the way out! +{0} dreamlight',
-    looksLike: 'menagerie',
   );
 
   static const moonmill = VenueDef(
@@ -836,7 +824,6 @@ abstract final class Venues {
     icon: 'pick_spool',
     share: 0.07,
     perLevel: 0.007,
-    looksLike: 'mill',
   );
 
   static const towers = VenueDef(
@@ -849,7 +836,6 @@ abstract final class Venues {
     icon: 'pick_home',
     share: 0.07,
     perLevel: 0.007,
-    looksLike: 'houses',
   );
 
   static const airship = VenueDef(
@@ -863,7 +849,6 @@ abstract final class Venues {
     everySeconds: 3600,
     pays: 70,
     thanks: 'The airship is back! +{0} dreamlight',
-    looksLike: 'inn',
   );
 
   static const palace = VenueDef(
@@ -876,7 +861,6 @@ abstract final class Venues {
     icon: 'pick_home',
     share: 0.08,
     perLevel: 0.008,
-    looksLike: 'houses',
   );
 
   static const aurora = VenueDef(
@@ -890,7 +874,6 @@ abstract final class Venues {
     share: 0.04,
     perLevel: 0.002,
     perFun: 0.0008,
-    looksLike: 'bandstand',
   );
 
   static const archive = VenueDef(
@@ -901,7 +884,6 @@ abstract final class Venues {
     tab: BuildGroup.helpers,
     kind: VenueKind.archive,
     icon: 'street_keepsake',
-    looksLike: 'museum',
   );
 
   static const forge = VenueDef(
@@ -913,7 +895,6 @@ abstract final class Venues {
     kind: VenueKind.shards,
     icon: 'street_shard',
     everySeconds: 2100,
-    looksLike: 'mender',
   );
 
   static const bridge = VenueDef(
@@ -926,7 +907,6 @@ abstract final class Venues {
     icon: 'pick_star',
     share: 0.1,
     perLevel: 0.01,
-    looksLike: 'clock',
   );
 
   /// In the order they open.

@@ -452,12 +452,15 @@ def forge(t, on):
     f = brass()
     paved(1.6, .16, mat=M(0x54407E, .7))
     house(-.4, .45, .8, .95, B(0), P(LILAC), rh=.42, win=(-150,), who=('cat',), topq=.55, ribs=10)
-    # chimney with stars for smoke
-    cyl(.27, .2, 1.3 + .2 * t, M(0xB56A5A, .8), (-.75, .75, 1.6 + .1 * t), n=24, bevel=.03)
-    tor(.22, .05, f, (-.75, .75, 2.25 + .2 * t))
+    # chimney with stars for smoke: it grows stouter, not taller, or it
+    # would hide the houses behind it
+    q, top = .24 + .035 * t, 2.2 + .05 * t
+    cyl(q + .06, q - .02, top - .9, M(0xB56A5A, .8), (-.75, .75, .9 + (top - .9) / 2), n=24, bevel=.03)
+    for k in range(t):
+        tor(q + .01 * k, .05, f, (-.75, .75, top - .27 * k))
     if on:
-        for i in range(3 + t):
-            pixel_star(-.75 + .16 * math.sin(i * 2), .7, 2.42 + .2 * t + .2 * i, .17 + .02 * i)
+        for i in range(4):
+            pixel_star(-.75 + .16 * math.sin(i * 2), .7, top + .14 + .18 * i, .17 + .02 * i)
     # the crucible of wishes
     lamp(.62, .72, P((0x6A5AB8, 0x8A62E6), .35), f, (.55, -.45, .62), ribs=10, pw=2.6, cap=False)
     tor(.46, .07, f, (.55, -.45, .96))
