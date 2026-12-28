@@ -58,6 +58,7 @@ class JournalSheet extends ConsumerWidget {
     ('menu_cards', _picture),
     ('menu_tree', _picture),
     ('menu_friends', _picture),
+    ('menu_letter', _picture),
   ];
   static const double _picture = 80;
 
