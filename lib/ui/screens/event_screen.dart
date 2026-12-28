@@ -7,6 +7,8 @@ import '../../app/theme.dart';
 import '../../config/balance.dart';
 import '../../config/events.dart';
 import '../../config/offers.dart';
+import '../../config/week.dart';
+import '../week/lawn_prize.dart';
 import '../../config/islands.dart';
 import '../../game/engine/economy.dart';
 import '../../game/engine/engine.dart';
@@ -499,6 +501,8 @@ class _GoalRow extends StatelessWidget {
                   ],
                   const SizedBox(height: 4),
                   RewardChips(goal.reward, dim: reached),
+                  if (index + 1 == Week.goldAt && event.prize.isNotEmpty)
+                    LawnPrizeRow(event.prize),
                   if (event.keepsakeAt == index + 1)
                     Row(
                       key: const Key('event-keepsake'),

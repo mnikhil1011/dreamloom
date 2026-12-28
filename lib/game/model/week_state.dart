@@ -38,6 +38,7 @@ class WeekState {
     this.freeDay = -1,
     this.badges = const {},
     this.tiers = const {},
+    this.prizes = const {},
     this.deeds = -1,
     this.last,
   });
@@ -60,6 +61,9 @@ class WeekState {
   /// How hard each theme comes next time.
   final Map<String, int> tiers;
 
+  /// What stands on the Festival Lawn, [Week.prizes].
+  final Set<String> prizes;
+
   /// Deeds in the town already paid in the event's currency; -1 = none
   /// counted yet.
   final int deeds;
@@ -79,6 +83,7 @@ class WeekState {
     int? freeDay,
     Map<String, int>? badges,
     Map<String, int>? tiers,
+    Set<String>? prizes,
     int? deeds,
     EventProgress? last,
   }) => WeekState(
@@ -90,6 +95,7 @@ class WeekState {
     freeDay: freeDay ?? this.freeDay,
     badges: badges ?? this.badges,
     tiers: tiers ?? this.tiers,
+    prizes: prizes ?? this.prizes,
     deeds: deeds ?? this.deeds,
     last: last ?? this.last,
   );
@@ -103,15 +109,19 @@ class WeekState {
     'freeDay': freeDay,
     'badges': badges,
     'tiers': tiers,
+    'prizes': [...prizes],
     'deeds': deeds,
     'last': last?.toJson(),
   };
+
+  static final RegExp _theme = RegExp(r'^[a-z]{3,16}$');
 
   factory WeekState.fromJson(Map<String, Object?> json) {
     Map<String, int> themes(Object? raw, int most) => Map.unmodifiable({
       if (raw is Map)
         for (final e in raw.entries)
-          if (GameEvents.themes.containsKey(e.key))
+          // Also of a theme that Remote Config hasn't sent yet today.
+          if (e.key is String && _theme.hasMatch(e.key as String))
             e.key as String: readIntIn(e.value, 0, most),
     });
     final tasks = [
@@ -135,6 +145,11 @@ class WeekState {
       freeDay: readInt(json['freeDay'], -1),
       badges: themes(json['badges'], 4 * GameEvents.topTier + 3),
       tiers: themes(json['tiers'], GameEvents.topTier),
+      prizes: Set.unmodifiable({
+        if (json['prizes'] case final List<Object?> list)
+          for (final p in list)
+            if (Week.prizes.containsKey(p)) p! as String,
+      }),
       deeds: readInt(json['deeds'], -1),
       last: EventProgress.fromJson(json['last']),
     );

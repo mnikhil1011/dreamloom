@@ -2769,6 +2769,16 @@ class GameController extends Notifier<AppModel> {
           }),
         );
       }
+      for (final p in after.week.prizes.difference(before.week.prizes)) {
+        _reveal([
+          Reveal(
+            RevealKind.goal,
+            tr('New on your Festival Lawn!'),
+            tr(Week.prizes[p]!.name),
+            serial: ++_revealSerial,
+          ),
+        ]);
+      }
       _revealCards(
         before,
         after,

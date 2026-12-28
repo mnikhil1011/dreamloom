@@ -19,6 +19,7 @@ import '../widgets/common.dart';
 import '../widgets/tiles.dart';
 import '../widgets/txt.dart';
 import 'lantern_wheel.dart';
+import 'lawn_prize.dart';
 import 'week_button.dart';
 
 /// The events in one place: what is on today, the next days, the badges.
@@ -137,6 +138,10 @@ class _Main extends StatelessWidget {
                 RewardChips(e.goals[k].reward),
               ],
             ),
+          ],
+          if (e.prize.isNotEmpty && !g.week.prizes.contains(e.prize)) ...[
+            const SizedBox(height: 8),
+            LawnPrizeRow(e.prize, at: Week.goldAt),
           ],
           const SizedBox(height: 12),
           PopButton(
@@ -354,6 +359,11 @@ class WeekStrip extends StatelessWidget {
           child: Row(children: cells),
         ),
         const SizedBox(height: 6),
+        Txt(
+          tr('This month: {0}', [tr(MonthLook.of(now).name)]),
+          key: const Key('week-month'),
+          style: baloo(15, weight: 700),
+        ),
         if (next != null)
           Txt(
             tr('{0}: {1}', [tr('Thu'), tr(next.name)]),

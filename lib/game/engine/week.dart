@@ -190,6 +190,9 @@ abstract final class WeekRules {
         w = w.copyWith(badges: Map.unmodifiable({...w.badges, theme: value}));
       }
       if (badge >= EventBadge.gold.index) {
+        if (Week.prizes.containsKey(e.prize) && !w.prizes.contains(e.prize)) {
+          w = w.copyWith(prizes: Set.unmodifiable({...w.prizes, e.prize}));
+        }
         final tier = math.min(GameEvents.topTier, e.tier + 1);
         if (tier > (w.tiers[theme] ?? 0)) {
           w = w.copyWith(tiers: Map.unmodifiable({...w.tiers, theme: tier}));

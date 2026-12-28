@@ -53,6 +53,7 @@ import 'upgrade_chip.dart';
 import 'town_map.dart';
 import '../screens/dialogs.dart' show ChestDialog;
 import 'venue_sheet.dart';
+import '../week/week_sheet.dart';
 import 'welcome_show.dart';
 import '../widgets/town_dock.dart';
 import '../../ui/widgets/txt.dart';
@@ -1705,6 +1706,10 @@ class WorldHomeState extends ConsumerState<WorldHome>
     if (Landmarks.of(id) case final d?) return _tapLandmark(d);
     if (id.startsWith('drop_')) return _catchDrop(int.parse(id.substring(5)));
     if (id.startsWith('keeper_')) return cheer(id);
+    if (id.startsWith('lawn_')) {
+      unawaited(WeekSheet.open(context));
+      return;
+    }
     if (id.startsWith('venue_')) {
       return tapVenue(Venues.byId[id.substring(6)]!);
     }
