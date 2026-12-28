@@ -273,6 +273,8 @@ if [ "$services" -gt 0 ]; then
   echo "::warning::$services of $opened starts were closed by Android because Google Play services restarted"
 fi
 [ "$services" -le $((1 + opened / 10)) ] || fail "$services of $opened starts closed with Google Play services, too many"
-[ "$driver" -le $((1 + opened / 10)) ] || fail "$driver of $opened starts crashed in the emulator's driver, too many"
+# The Android 7 emulator does it in about one start of six (7 of 44 in
+# December 2026, with the town's memory the same as before): up to a third.
+[ "$driver" -le $((1 + opened / 3)) ] || fail "$driver of $opened starts crashed in the emulator's driver, too many"
 [ "$crashed" = "$driver" ] || fail "$crashed of $opened further starts crashed"
 echo "SMOKE OK"
