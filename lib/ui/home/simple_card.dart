@@ -319,7 +319,8 @@ class _BigUpgrade extends StatelessWidget {
           children: [
             Flexible(
               child: HoldBuy(
-                onBuy: onStep,
+                // Grey: a held finger buys no more than a tap does.
+                onBuy: short ? null : onStep,
                 builder: (context, tap) => PopButton(
                   minWidth: 230,
                   maxWidth: 320,
