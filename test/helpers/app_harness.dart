@@ -268,7 +268,7 @@ class AppHarness {
   /// sheet instead.
   /// The running event, through the event button.
   Future<void> openEvent(WidgetTester tester) async {
-    await tap(tester, 'week-button');
+    await tap(tester, 'open-event');
     await settle(tester, frames: 16);
     await tap(tester, 'week-play');
     await settle(tester, frames: 16);

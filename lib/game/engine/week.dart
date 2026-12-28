@@ -21,7 +21,7 @@ abstract final class WeekRules {
   static DayPlan? plan(GameState s, DateTime now) {
     if (s.tutorialStep < GameState.tutorialDone) return null;
     if (EventRules.active(now, s) != null) return DayPlan.main;
-    return FirstDays.extras(s, now) ? Week.planOf(now) : null;
+    return Week.planOf(now);
   }
 
   static int _seed(GameState s, int a, int b) =>

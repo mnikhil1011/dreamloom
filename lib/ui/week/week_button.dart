@@ -38,7 +38,8 @@ class PlanPic extends StatelessWidget {
   };
 }
 
-/// At the right of the town (2.0): what is on now, always, and how long.
+/// The first icon at the right of the town (2.0): what is on now, always,
+/// and how long.
 class WeekButton extends ConsumerWidget {
   const WeekButton({super.key});
 
@@ -58,6 +59,21 @@ class WeekButton extends ConsumerWidget {
     }
   }
 
+  /// How much of it is done.
+  static double? _part(GameState g, DayPlan plan, DateTime now) {
+    switch (plan) {
+      case DayPlan.main:
+        final e = EventRules.active(now, g)!;
+        return (EventRules.progressIn(g, e)?.goalsReached ?? 0) /
+            e.goals.length;
+      case DayPlan.rush:
+        return WeekRules.tasks(g, now).where((t) => t.done).length /
+            Week.rush.length;
+      case DayPlan.wheel:
+        return null;
+    }
+  }
+
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final c = ref.read(gameProvider.notifier);
@@ -72,6 +88,8 @@ class WeekButton extends ConsumerWidget {
             : (
                 plan: plan,
                 icon: EventRules.active(now, g)?.icon,
+                color: EventRules.active(now, g)?.color,
+                ring: _part(g, plan, now),
                 words: _words(g, plan, now),
                 spins: plan == DayPlan.wheel && WeekRules.canSpin(g, now)
                     ? g.week.tickets + (WeekRules.freeSpin(g, now) ? 1 : 0)
@@ -81,10 +99,12 @@ class WeekButton extends ConsumerWidget {
     );
     if (v == null) return const SizedBox.shrink();
     return RoundButton(
-      key: const Key('week-button'),
+      key: const Key('open-event'),
       label: v.words,
       say: '${tr('Events')}: ${v.words}',
       icon: PlanPic(v.plan, icon: v.icon, size: 34),
+      ring: v.ring,
+      edge: v.color == null ? null : Color(v.color!),
       count: v.spins,
       onTap: () => unawaited(WeekSheet.open(context)),
     );
