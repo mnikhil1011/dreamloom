@@ -39,6 +39,7 @@ import '../build/landmark_sheet.dart';
 import '../build/builder_look.dart';
 import 'ask_luma.dart';
 import 'calm.dart';
+import 'flow_strip.dart';
 import 'home_controller.dart';
 import 'hud.dart' show nextUnlockText;
 import 'minigame_entry.dart';
@@ -1772,7 +1773,7 @@ class WorldHomeState extends ConsumerState<WorldHome>
             animate: widget.animate,
             padding: EdgeInsets.fromLTRB(
               12,
-              110,
+              FlowStrip.hud,
               12,
               64 + MediaQuery.paddingOf(context).bottom,
             ),

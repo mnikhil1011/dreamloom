@@ -101,7 +101,7 @@ void main() {
         final report = Engine.computeOffline(g, later);
         expect(_ok(report.earned), isTrue);
         g = Engine.applyOffline(g, report, later, multiplier: 2);
-        g = Engine.timeWarp(g.copyWith(stars: 1000), later);
+        g = LightRules.buyBag(g.copyWith(stars: 1000), 2, later);
         g = Engine.tapNightmare(g.copyWith(nightmareLeft: 5), later).state;
         g = OfferRules.give(g, const {'minutes': 10}, later);
         expect(_ok(g.dreamlight), isTrue, reason: 'town $t');

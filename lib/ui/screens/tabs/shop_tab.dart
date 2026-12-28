@@ -1,5 +1,4 @@
 import 'dart:async';
-import 'dart:math' as math;
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
@@ -16,10 +15,11 @@ import '../../../game/model/game_state.dart';
 import '../../../game/engine/economy.dart';
 import '../../../game/engine/engine.dart';
 import '../../../game/engine/launch.dart';
-import '../../../game/engine/offers.dart';
 import '../../islands/island_art.dart';
 import '../../islands/pack_look.dart';
 import '../../islands/island_parts.dart' show Purse;
+import '../../shop/get_sheet.dart';
+import '../../shop/gifts.dart';
 import '../../widgets/card_odds.dart';
 import '../../widgets/common.dart';
 import '../../widgets/prices_note.dart';
@@ -65,35 +65,64 @@ class _ShopTabState extends ConsumerState<ShopTab> {
     super.dispose();
   }
 
-  Widget _passTile(GameState g, String Function(String) price) {
+  /// The Night Pass, first of all (1.9.1): what it is, in a glance.
+  Widget _passBanner(GameState g, String Function(String) price) {
     final now = ref.read(gameProvider.notifier).now;
     final offers = PassRules.offers(g, now);
     final next = PassRules.sellsNext(g, now);
-    return PicTile(
-      key: const Key('product-night_pass'),
-      picture: const IslandPic('menu_pass', height: 92),
-      height: 92,
-      name: 'Night Pass',
-      line: next
-          ? 'For the next season'
-          : offers.contains(NightPass.productId)
-          ? '30 gifts in 30 days'
-          : 'Midnight: more gifts',
-      accent: const Color(0xFF8F7BFF),
-      button: offers.isEmpty
-          ? Txt(
-              next ? 'Paid' : 'Owned',
-              style: baloo(16, weight: 800, color: Palette.moonGold),
-            )
-          : PopButton(
-              key: const Key('see-night_pass'),
-              semanticLabel: tr('Look at {0}, {1}', [
-                tr('Night Pass'),
-                price(offers.first),
-              ]),
-              onPressed: () => NightPassSheet.open(context),
-              child: Txt(price(offers.first)),
-            ),
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 8),
+      child: TileCard(
+        key: const Key('product-night_pass'),
+        lit: true,
+        accent: const Color(0xFF8F7BFF),
+        child: ShortWords(
+          max: 1.25,
+          child: Row(
+            children: [
+              // With large text the words need its room.
+              if (MediaQuery.textScalerOf(context).scale(14) < 17) ...[
+                const IslandPic('menu_pass', height: 84),
+                const SizedBox(width: 10),
+              ],
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Txt('Night Pass', style: baloo(18, weight: 800)),
+                    Txt(
+                      next
+                          ? 'For the next season'
+                          : offers.contains(NightPass.productId)
+                          ? '30 gifts in 30 days'
+                          : 'Midnight: more gifts',
+                      style: baloo(15, weight: 700, color: Palette.moonGold),
+                    ),
+                  ],
+                ),
+              ),
+              const SizedBox(width: 8),
+              PopButton(
+                key: const Key('see-night_pass'),
+                semanticLabel: offers.isEmpty
+                    ? tr('Look at {0}', [tr('Night Pass')])
+                    : tr('Look at {0}, {1}', [
+                        tr('Night Pass'),
+                        price(offers.first),
+                      ]),
+                onPressed: () => NightPassSheet.open(context),
+                child: Txt(
+                  offers.isNotEmpty
+                      ? price(offers.first)
+                      : next
+                      ? 'Paid'
+                      : 'Owned',
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
     );
   }
 
@@ -106,9 +135,12 @@ class _ShopTabState extends ConsumerState<ShopTab> {
     final c = ref.read(gameProvider.notifier);
     // Prices come from Play. Without them (offline, no Play Store) the
     // buttons used to say "…" for ever: after a while the shop says so.
-    final storeDown = (_timedOut || model.storeDown) && model.products.isEmpty;
+    final storeDown =
+        (_timedOut || model.storeDown) &&
+        model.products.isEmpty &&
+        !StorePrice.planned(model);
     String price(String id) =>
-        model.products[id]?.price ?? (storeDown ? '—' : '…');
+        StorePrice.of(model, id) ?? (storeDown ? '—' : '…');
     final pending = model.pendingProducts;
 
     Widget product(
@@ -137,7 +169,7 @@ class _ShopTabState extends ConsumerState<ShopTab> {
               semanticLabel: tr('Buy {0} for {1}', [title, price(id)]),
               // No price from Play yet: the button waits, so the price
               // always shows before a purchase.
-              onPressed: model.products.containsKey(id)
+              onPressed: StorePrice.ready(model, id)
                   ? () => c.buyProduct(id)
                   : null,
               child: Txt(price(id)),
@@ -183,16 +215,6 @@ class _ShopTabState extends ConsumerState<ShopTab> {
     );
 
     final canBoost = Engine.canAddBoost(g, now);
-    final adsLeft = Engine.freeStarAdsLeft(g, now);
-    // The last ad of this sitting was watched: a break first.
-    final enough = OfferRules.enough(g);
-    final adLabel = g.removeAds ? 'Free' : 'Watch ad';
-    final warp = Engine.rewardIncome(g, now) * Balance.timeWarpHours * 3600;
-    // Once a day.
-    final warped = !Engine.canWarp(
-      g.copyWith(stars: math.max(g.stars, Balance.timeWarpGems)),
-      now,
-    );
     String fmt(double v) => Economy.format(v, g);
 
     return ListView(
@@ -234,6 +256,10 @@ class _ShopTabState extends ConsumerState<ShopTab> {
           ),
           const SizedBox(height: 8),
         ],
+        if (StorePrice.planned(model)) const TestPricesNote(),
+        // Opens the pass itself: all its gifts are seen, and the odds of
+        // its cards, before it is bought there.
+        if (PassRules.running(g)) _passBanner(g, price),
         if (Engine.starterPackOffered(g, now))
           _StarterPack(
             price: price('starter_pack'),
@@ -242,7 +268,7 @@ class _ShopTabState extends ConsumerState<ShopTab> {
                   g.starterPackDeadlineMs! - now.millisecondsSinceEpoch,
             ),
             pending: pending.contains('starter_pack'),
-            onBuy: model.products.containsKey('starter_pack')
+            onBuy: StorePrice.ready(model, 'starter_pack')
                 ? () => c.buyProduct('starter_pack')
                 : null,
           ),
@@ -257,7 +283,7 @@ class _ShopTabState extends ConsumerState<ShopTab> {
                     g.launch.packUntil[id]! - now.millisecondsSinceEpoch,
               ),
               pending: pending.contains(IslandPacks.ids[id]),
-              onBuy: model.products.containsKey(IslandPacks.ids[id])
+              onBuy: StorePrice.ready(model, IslandPacks.ids[id]!)
                   ? () => c.buyProduct(IslandPacks.ids[id]!)
                   : null,
             ),
@@ -291,42 +317,18 @@ class _ShopTabState extends ConsumerState<ShopTab> {
           ),
         ],
         const TileHeading('Free'),
-        TileGrid(
-          children: [
-            spend(
-              'boost-ad',
-              tr('2x for {0} h', [Balance.boostHours.toInt()]),
-              !canBoost
-                  ? 'Boost is full'
-                  : enough
-                  ? 'Back after a break'
-                  : 'All earnings',
-              'menu_boost',
-              canBoost && !enough ? c.boostWithAd : null,
-              button: Txt(adLabel),
-              accent: Palette.aurora[0],
-            ),
-            spend(
-              'stars-ad',
-              tr('{0} gems', [Balance.freeStarsPerAd]),
-              adsLeft <= 0
-                  ? 'All taken. More tomorrow.'
-                  : enough
-                  ? 'Back after a break'
-                  : tr('{0} left today', [adsLeft]),
-              'menu_film',
-              adsLeft > 0 && !enough ? c.freeStarsWithAd : null,
-              button: Txt(adLabel),
-              accent: Palette.aurora[0],
-            ),
-          ],
-        ),
+        const GiftGrid(),
         TileHeading(
-          'Spend gems',
+          'Gems',
           trailing: Purse(
             items: [('cur_star', formatNumber(g.stars.toDouble()))],
           ),
         ),
+        // The card about it is far up by now.
+        if (storeDown) const PricesNote(),
+        const GemPacks(),
+        const TileHeading('Dreamlight for gems'),
+        const LightBags(),
         TileGrid(
           children: [
             spend(
@@ -352,41 +354,17 @@ class _ShopTabState extends ConsumerState<ShopTab> {
               stars: Balance.boostStarCost,
               full: !canBoost,
             ),
-            spend(
-              'warp',
-              tr('Time warp, {0} h', [Balance.timeWarpHours.toInt()]),
-              warped ? 'Used today' : tr('+{0} now', [fmt(warp)]),
-              'menu_warp',
-              () async {
-                if (await confirmSpend(
-                  context,
-                  ref,
-                  what: tr('Time warp: earn {0} now.', [fmt(warp)]),
-                  price: tr('{0} gems', [Balance.timeWarpGems]),
-                  big: Balance.timeWarpGems >= Balance.confirmStars,
-                )) {
-                  c.timeWarp();
-                }
-              },
-              stars: Balance.timeWarpGems,
-              full: warped,
-              fullText: 'Tomorrow',
-            ),
+            const SizedBox(),
           ],
         ),
         const TileHeading('Treasures'),
-        // The card about it is far up by now.
-        if (storeDown) const PricesNote(),
         _DreamJarCard(
           price: price(DreamJar.productId),
-          loaded: model.products.containsKey(DreamJar.productId),
+          loaded: StorePrice.ready(model, DreamJar.productId),
           pending: pending.contains(DreamJar.productId),
         ),
         TileGrid(
           children: [
-            // Opens the pass itself: all its gifts are seen, and the odds of
-            // its cards, before it is bought there.
-            if (PassRules.running(g)) _passTile(g, price),
             product(
               'golden_loom',
               'Golden loom',
@@ -402,14 +380,6 @@ class _ShopTabState extends ConsumerState<ShopTab> {
               owned: g.removeAds,
               accent: const Color(0xFFFF9F6B),
             ),
-            for (final (i, e) in Balance.starPacks.entries.indexed)
-              product(
-                e.key,
-                tr('{0} gems', [formatNumber(e.value.toDouble())]),
-                'menu_gems_$i',
-                best: e.key == 'gems_900',
-                accent: const Color(0xFFB98CFF),
-              ),
           ],
         ),
         const SizedBox(height: 12),

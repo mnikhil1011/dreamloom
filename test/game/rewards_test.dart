@@ -56,20 +56,48 @@ void main() {
     });
   });
 
-  group('time warp', () {
-    test('gives an hour of income for 20 gems, once a day', () {
-      final s = gameWithOneLoom(0, level: 1, helper: true).copyWith(stars: 100);
-      final one = Engine.timeWarp(s, t0);
-      expect(one.dreamlight, closeTo(3600 * grown, 1e-9));
-      expect(one.stars, 80);
-      expect(Engine.canWarp(one, t0), isFalse);
-      expect(identical(Engine.timeWarp(one, t0), one), isTrue);
-      expect(Engine.canWarp(one, t0.add(const Duration(days: 1))), isTrue);
+  group('dreamlight for gems', () {
+    test('a bag gives hours of income for its price', () {
+      final s = gameWithOneLoom(0, level: 1, helper: true).copyWith(stars: 500);
+      for (var i = 0; i < LightRules.bags.length; i++) {
+        final one = LightRules.buyBag(s, i, t0);
+        expect(
+          one.dreamlight - s.dreamlight,
+          closeTo(LightRules.bags[i] * 3600 * grown, 1e-6),
+        );
+        expect(one.stars, 500 - LightRules.bagGems(i));
+        // Bigger bags are never dearer by the hour.
+        if (i > 0) {
+          expect(
+            LightRules.bagGems(i) / LightRules.bags[i],
+            lessThanOrEqualTo(
+              LightRules.bagGems(i - 1) / LightRules.bags[i - 1],
+            ),
+          );
+        }
+      }
     });
 
-    test('refused without enough stars', () {
-      final s = gameWithOneLoom(0, level: 1).copyWith(stars: 19);
-      expect(identical(Engine.timeWarp(s, t0), s), isTrue);
+    test('refused without enough gems', () {
+      final s = gameWithOneLoom(0, level: 1).copyWith(stars: 0);
+      expect(identical(LightRules.buyBag(s, 0, t0), s), isTrue);
+      expect(identical(LightRules.fill(s, 1e6, t0), s), isTrue);
+    });
+
+    test('fills up exactly what is missing, and nothing when enough', () {
+      final s = gameWithOneLoom(
+        0,
+        level: 1,
+        helper: true,
+      ).copyWith(stars: 500, dreamlight: 100);
+      for (final cost in [101.0, 5000.0, 123456.7]) {
+        final n = LightRules.fill(s, cost, t0);
+        expect(n.dreamlight, greaterThanOrEqualTo(cost));
+        expect(n.dreamlight, closeTo(cost, cost * 1e-6));
+        expect(s.stars - n.stars, LightRules.fillGems(s, cost - 100, t0));
+        expect(s.stars - n.stars, greaterThan(0));
+      }
+      expect(identical(LightRules.fill(s, 90, t0), s), isTrue);
     });
   });
 

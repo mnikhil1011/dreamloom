@@ -12,11 +12,15 @@ const List<String> _roman = [
 ];
 
 /// Stars for the n-th tier (0-based) of a ladder.
-int _stars(int tier) =>
-    tier >= 15 ? 5 : const [1, 1, 1, 1, 2, 2, 2, 2, 3, 3, 3, 4, 4, 5, 5][tier];
+/// Gems are rare: only the long climbs end in some.
+int _stars(int tier) => tier >= 14
+    ? 3
+    : tier >= 9
+    ? 1
+    : 0;
 
 /// Shards from the third tier on.
-int _shards(int tier) => tier < 2 ? 0 : tier * 2;
+int _shards(int tier) => tier < 2 ? 1 : tier * 2;
 
 List<AchievementDef> _ladder(
   String id,

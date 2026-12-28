@@ -87,6 +87,9 @@ enum AdPlacement {
   nightTreat,
   // Half an hour of the weekend festival's takings.
   festivalHaste,
+  // 1.9.1, whenever the player likes: dreamlight, helper cards.
+  lightGift,
+  cardGift,
 }
 
 /// Kinds of achievement goals; the engine knows how to measure each.
@@ -157,7 +160,7 @@ class AchievementDef {
     this.title,
     this.kind,
     this.target, {
-    required this.stars,
+    this.stars = 0,
     this.loomIndex = 0,
     this.shards = 0,
     this.param = 0,
@@ -389,10 +392,6 @@ abstract final class Balance {
 
   static const int boostStarCost = 30;
 
-  /// A time warp: an hour of income at once, once a day.
-  static const double timeWarpHours = 1;
-  static const int timeWarpGems = 20;
-
   // ----------------------------------------------------------- nightmares
   static const double nightmareMinSeconds = 90;
   static const double nightmareMaxSeconds = 180;
@@ -404,17 +403,17 @@ abstract final class Balance {
   static const int nightmareAdsPerDay = 3;
 
   // ---------------------------------------------------------- daily chest
-  static const List<int> dailyChestStars = [3, 3, 4, 4, 5, 5, 16];
+  static const List<int> dailyChestStars = [1, 1, 1, 2, 1, 1, 8];
 
   // ---------------------------------------------------------------- ads
-  static const int freeStarsPerAd = 5;
+  static const int freeStarsPerAd = 3;
   static const int freeStarAdsPerDay = 3;
 
   /// Ads for the hour of 2x a day.
   static const int boostAdsPerDay = 6;
 
   /// A gift of gems for every new town.
-  static const int startGems = 250;
+  static const int startGems = 10;
   static const Duration adReadyTimeout = Duration(seconds: 5);
 
   // -------------------------------------------------------- welcome back
@@ -516,14 +515,14 @@ abstract final class Balance {
       'First thread',
       AchievementKind.ownLoom,
       1,
-      stars: 1,
+      shards: 1,
     ),
     AchievementDef(
       'own_sweet',
       'Sugar rush',
       AchievementKind.ownLoom,
       1,
-      stars: 1,
+      shards: 1,
       loomIndex: 1,
     ),
     AchievementDef(
@@ -531,7 +530,7 @@ abstract final class Balance {
       'Into the deep',
       AchievementKind.ownLoom,
       1,
-      stars: 1,
+      shards: 1,
       loomIndex: 2,
     ),
     AchievementDef(
@@ -539,7 +538,7 @@ abstract final class Balance {
       'Auld acquaintance',
       AchievementKind.ownLoom,
       1,
-      stars: 1,
+      shards: 1,
       loomIndex: 3,
     ),
     AchievementDef(
@@ -547,7 +546,7 @@ abstract final class Balance {
       'Off we go',
       AchievementKind.ownLoom,
       1,
-      stars: 2,
+      shards: 2,
       loomIndex: 4,
     ),
     AchievementDef(
@@ -555,7 +554,7 @@ abstract final class Balance {
       'Lullaby',
       AchievementKind.ownLoom,
       1,
-      stars: 2,
+      shards: 2,
       loomIndex: 5,
     ),
     AchievementDef(
@@ -563,7 +562,7 @@ abstract final class Balance {
       'Starbound',
       AchievementKind.ownLoom,
       1,
-      stars: 2,
+      shards: 2,
       loomIndex: 6,
     ),
     AchievementDef(
@@ -571,7 +570,7 @@ abstract final class Balance {
       'Once upon a time',
       AchievementKind.ownLoom,
       1,
-      stars: 2,
+      shards: 2,
       loomIndex: 7,
     ),
     AchievementDef(
@@ -579,154 +578,159 @@ abstract final class Balance {
       'Centurion',
       AchievementKind.anyLoomLevel,
       100,
-      stars: 2,
+      shards: 2,
     ),
     AchievementDef(
       'any_200',
       'Double century',
       AchievementKind.anyLoomLevel,
       200,
-      stars: 2,
+      shards: 2,
     ),
     AchievementDef(
       'any_400',
       'Master weaver',
       AchievementKind.anyLoomLevel,
       300,
-      stars: 3,
+      stars: 1,
+      shards: 2,
     ),
     AchievementDef(
       'all_25',
       'Whole workshop',
       AchievementKind.allLoomsLevel,
       25,
-      stars: 2,
+      shards: 2,
     ),
     AchievementDef(
       'all_100',
       'Town of dreamers',
       AchievementKind.allLoomsLevel,
       100,
-      stars: 3,
+      stars: 1,
+      shards: 2,
     ),
     AchievementDef(
       'helper_1',
       'An extra pair of hands',
       AchievementKind.helpers,
       1,
-      stars: 1,
+      shards: 1,
     ),
     AchievementDef(
       'helper_8',
       'Full night shift',
       AchievementKind.helpers,
       8,
-      stars: 2,
+      shards: 2,
     ),
     AchievementDef(
       'upgrade_1',
       'Sharper needles',
       AchievementKind.upgradesBought,
       1,
-      stars: 1,
+      shards: 1,
     ),
     AchievementDef(
       'upgrade_10',
       'Tinkerer',
       AchievementKind.upgradesBought,
       10,
-      stars: 2,
+      shards: 2,
     ),
     AchievementDef(
       'upgrade_24',
       'Fully tuned',
       AchievementKind.upgradesBought,
       24,
-      stars: 3,
+      stars: 1,
+      shards: 2,
     ),
     AchievementDef(
       'dawn_1',
       'First light',
       AchievementKind.townLevel,
       3,
-      stars: 2,
+      shards: 2,
     ),
     AchievementDef(
       'dawn_5',
       'Early riser',
       AchievementKind.townLevel,
       6,
-      stars: 2,
+      shards: 2,
     ),
     AchievementDef(
       'dawn_10',
       'Keeper of mornings',
       AchievementKind.townLevel,
       10,
-      stars: 3,
+      stars: 1,
+      shards: 2,
     ),
     AchievementDef(
       'earn_1m',
       'A million dreams',
       AchievementKind.totalEarned,
       1e6,
-      stars: 1,
+      shards: 1,
     ),
     AchievementDef(
       'earn_1b',
       'Billion-dream night',
       AchievementKind.totalEarned,
       1e9,
-      stars: 2,
+      shards: 2,
     ),
     AchievementDef(
       'earn_1t',
       'Trillion threads',
       AchievementKind.totalEarned,
       1e12,
-      stars: 2,
+      shards: 2,
     ),
     AchievementDef(
       'earn_1aa',
       'Beyond counting',
       AchievementKind.totalEarned,
       1e15,
-      stars: 3,
+      stars: 1,
+      shards: 2,
     ),
     AchievementDef(
       'tap_100',
       'Busy fingers',
       AchievementKind.taps,
       100,
-      stars: 1,
+      shards: 1,
     ),
     AchievementDef(
       'tap_1000',
       'Tireless spinner',
       AchievementKind.taps,
       1000,
-      stars: 2,
+      shards: 2,
     ),
     AchievementDef(
       'nightmare_10',
       'Night watch',
       AchievementKind.nightmares,
       10,
-      stars: 1,
+      shards: 1,
     ),
     AchievementDef(
       'nightmare_100',
       'Nightmare chaser',
       AchievementKind.nightmares,
       100,
-      stars: 2,
+      shards: 2,
     ),
     AchievementDef(
       'chest_7',
       'Week of wonders',
       AchievementKind.chestStreak,
       7,
-      stars: 2,
+      shards: 2,
     ),
   ];
 

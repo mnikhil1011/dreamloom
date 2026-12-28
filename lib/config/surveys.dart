@@ -14,7 +14,7 @@ abstract final class Surveys {
   static const List<int> days = [3, 10];
 
   /// What the answers are thanked with.
-  static const int stars = 10;
+  static const int stars = 3;
 
   static const Map<int, List<SurveyQuestion>> questions = {
     3: [

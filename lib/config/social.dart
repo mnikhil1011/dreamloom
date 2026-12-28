@@ -9,7 +9,7 @@ abstract final class Social {
   /// counts gaps of up to seven minutes.
   static const Duration ping = Duration(minutes: 5);
 
-  static const int nameStars = 50;
+  static const int nameStars = 10;
   static const int nameMin = 3;
   static const int nameMax = 20;
   static const int maxFriends = 100;
@@ -76,7 +76,7 @@ abstract final class Social {
 
   /// Stars in each tier of the clan chest, and for the three who brought
   /// most (CHEST_STARS and TOP_STARS in functions/src/clans.ts).
-  static const List<int> chestStars = [10, 20, 40];
+  static const List<int> chestStars = [2, 4, 8];
 
   /// The colours an emblem is made of.
   static const List<int> emblemColors = [

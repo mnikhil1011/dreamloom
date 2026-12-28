@@ -119,10 +119,9 @@ abstract final class Minigames {
       thresholds: [100, 400, 900],
       rewards: [
         MinigameReward(shards: 1, essence: 2),
-        MinigameReward(shards: 3, stars: 1, essence: 4),
+        MinigameReward(shards: 3, essence: 4),
         MinigameReward(
           shards: 6,
-          stars: 2,
           essence: 8,
           cards: 1,
           cardRarity: Rarity.rare,
@@ -224,8 +223,8 @@ abstract final class Minigames {
       thresholds: [1, 2, 3],
       rewards: [
         MinigameReward(shards: 1),
-        MinigameReward(stars: 1),
-        MinigameReward(stars: 2),
+        MinigameReward(shards: 2),
+        MinigameReward(shards: 4),
       ],
     ),
   ];

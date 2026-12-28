@@ -117,9 +117,10 @@ void main() {
               g = OfferRules.take(g, o, now);
             }
           case 11:
-            name = 'boost/warp';
+            name = 'boost/light';
             g = Engine.buyBoostWithStars(g, now);
-            g = Engine.timeWarp(g, now);
+            g = LightRules.buyBag(g, r.nextInt(3), now);
+            g = LightRules.fill(g, g.dreamlight * 1.5, now);
           case 12:
             name = 'chest/free stars';
             g = Engine.claimChest(Engine.grantFreeStars(g, now), now);

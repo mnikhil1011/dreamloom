@@ -210,12 +210,7 @@ abstract final class Goals {
       amount: 3,
     ),
     GoalDef(GoalKind.keeper, 'Hire a Well-keeper', station: StationId.well),
-    GoalDef(
-      GoalKind.cheer,
-      'Tap a helper to speed them up',
-      amount: 5,
-      stars: 2,
-    ),
+    GoalDef(GoalKind.cheer, 'Tap a helper to speed them up', amount: 5),
     GoalDef(GoalKind.loom, 'Upgrade the loom again', amount: 10),
     GoalDef(GoalKind.loom, 'Build a second loom', index: 1),
     GoalDef(GoalKind.keeper, 'Hire the Postmaster', station: StationId.post),
@@ -256,7 +251,6 @@ abstract final class Goals {
       'Give the well a new look',
       station: StationId.well,
       amount: 25,
-      stars: 2,
     ),
     GoalDef(
       GoalKind.drops,
@@ -270,7 +264,7 @@ abstract final class Goals {
       station: StationId.post,
       amount: 25,
     ),
-    GoalDef(GoalKind.venue, 'Build the Dream Theater', id: 'theater', stars: 2),
+    GoalDef(GoalKind.venue, 'Build the Dream Theater', id: 'theater'),
     GoalDef(GoalKind.shows, 'Put on a puppet show'),
     GoalDef(GoalKind.loom, 'Give the first loom a new look', amount: 25),
     GoalDef(
@@ -287,22 +281,17 @@ abstract final class Goals {
     ),
     GoalDef(GoalKind.loom, 'Build a fourth loom', index: 3),
     GoalDef(GoalKind.helper, 'Hire a helper for loom four', index: 3),
-    GoalDef(GoalKind.unlock, 'Build the Loomworks', id: 'works', stars: 2),
+    GoalDef(GoalKind.unlock, 'Build the Loomworks', id: 'works'),
     GoalDef(GoalKind.machine, 'Upgrade the Loomworks', amount: 2),
     GoalDef(GoalKind.venue, 'Build the Wish Fountain', id: 'fountain'),
     GoalDef(GoalKind.treat, 'Make a wish', id: 'fountain'),
-    GoalDef(GoalKind.venue, 'Build the Pillow Bakery', id: 'bakery', stars: 2),
+    GoalDef(GoalKind.venue, 'Build the Pillow Bakery', id: 'bakery'),
     GoalDef(GoalKind.treat, 'Share the fresh buns', id: 'bakery'),
     GoalDef(GoalKind.loom, 'Grow the fourth loom', index: 3, amount: 5),
     GoalDef(GoalKind.keeper, 'Hire the Foreman', station: StationId.works),
-    GoalDef(GoalKind.loom, 'Build a fifth loom', index: 4, stars: 2),
+    GoalDef(GoalKind.loom, 'Build a fifth loom', index: 4),
     GoalDef(GoalKind.helper, 'Hire a helper for loom five', index: 4),
-    GoalDef(
-      GoalKind.unlock,
-      'Build the Lantern Workshop',
-      id: 'lantern',
-      stars: 2,
-    ),
+    GoalDef(GoalKind.unlock, 'Build the Lantern Workshop', id: 'lantern'),
     GoalDef(GoalKind.drops, 'Catch four little stars', amount: 4, fresh: true),
     GoalDef(
       GoalKind.station,
@@ -311,12 +300,7 @@ abstract final class Goals {
       amount: 30,
     ),
     GoalDef(GoalKind.town, 'Grow the town to Level 10', amount: 10, stars: 2),
-    GoalDef(
-      GoalKind.unlock,
-      'Build Sleepwalk Boulevard',
-      id: 'boulevard',
-      stars: 2,
-    ),
+    GoalDef(GoalKind.unlock, 'Build Sleepwalk Boulevard', id: 'boulevard'),
     GoalDef(
       GoalKind.keeper,
       'Hire the Night Usher',
@@ -336,7 +320,7 @@ abstract final class Goals {
       amount: 40,
     ),
     GoalDef(GoalKind.cheer, 'Speed up your helpers', amount: 10, fresh: true),
-    GoalDef(GoalKind.venue, 'Build the Tea House', id: 'teahouse', stars: 2),
+    GoalDef(GoalKind.venue, 'Build the Tea House', id: 'teahouse'),
     GoalDef(GoalKind.venue, 'Make the bakery bigger', id: 'bakery', amount: 2),
     GoalDef(GoalKind.drops, 'Catch five little stars', amount: 5, fresh: true),
     GoalDef(
@@ -358,17 +342,12 @@ abstract final class Goals {
       id: 'fountain',
       amount: 2,
     ),
-    GoalDef(GoalKind.unlock, 'Build Market Square', id: 'market', stars: 2),
+    GoalDef(GoalKind.unlock, 'Build Market Square', id: 'market'),
     GoalDef(GoalKind.keeper, 'Hire the Stallkeeper', station: StationId.market),
     GoalDef(GoalKind.loom, 'Build a sixth loom', index: 5),
-    GoalDef(
-      GoalKind.venue,
-      'Build the Lullaby Bandstand',
-      id: 'bandstand',
-      stars: 2,
-    ),
+    GoalDef(GoalKind.venue, 'Build the Lullaby Bandstand', id: 'bandstand'),
     GoalDef(GoalKind.helper, 'Hire a helper for loom six', index: 5),
-    GoalDef(GoalKind.unlock, 'Build the Nightmare Edge', id: 'edge', stars: 2),
+    GoalDef(GoalKind.unlock, 'Build the Nightmare Edge', id: 'edge'),
     GoalDef(GoalKind.keeper, 'Hire the Warden', station: StationId.edge),
     GoalDef(
       GoalKind.loom,
@@ -376,7 +355,7 @@ abstract final class Goals {
       index: 3,
       amount: 25,
     ),
-    GoalDef(GoalKind.town, 'Grow the town to Level 15', amount: 15, stars: 2),
+    GoalDef(GoalKind.town, 'Grow the town to Level 15', amount: 15),
     GoalDef(
       GoalKind.loom,
       'Give the fifth loom a new look',
@@ -390,12 +369,7 @@ abstract final class Goals {
       amount: 2,
     ),
     GoalDef(GoalKind.cheer, 'Speed everyone up', amount: 20, fresh: true),
-    GoalDef(
-      GoalKind.venue,
-      'Build the Moon Clock Tower',
-      id: 'clock',
-      stars: 2,
-    ),
+    GoalDef(GoalKind.venue, 'Build the Moon Clock Tower', id: 'clock'),
     GoalDef(GoalKind.loom, 'Grow the sixth loom', index: 5, amount: 25),
     GoalDef(
       GoalKind.station,
@@ -404,20 +378,9 @@ abstract final class Goals {
       amount: 50,
     ),
     GoalDef(GoalKind.venue, 'Make the theater grand', id: 'theater', amount: 6),
-    GoalDef(
-      GoalKind.unlock,
-      'Build the Dream Library',
-      id: 'library',
-      stars: 2,
-    ),
+    GoalDef(GoalKind.unlock, 'Build the Dream Library', id: 'library'),
     GoalDef(GoalKind.keeper, 'Hire the Astronomer', station: StationId.library),
-    GoalDef(
-      GoalKind.venue,
-      'Raise the Clock Tower',
-      id: 'clock',
-      amount: 2,
-      stars: 2,
-    ),
+    GoalDef(GoalKind.venue, 'Raise the Clock Tower', id: 'clock', amount: 2),
     GoalDef(GoalKind.drops, 'Catch ten little stars', amount: 10, fresh: true),
     GoalDef(
       GoalKind.venue,
@@ -448,13 +411,8 @@ abstract final class Goals {
     ),
     GoalDef(GoalKind.venue, 'Make the bakery grand', id: 'bakery', amount: 3),
     GoalDef(GoalKind.town, 'Grow the town to Level 20', amount: 20, stars: 2),
-    GoalDef(
-      GoalKind.venue,
-      'Build the Nightmare Menagerie',
-      id: 'menagerie',
-      stars: 2,
-    ),
-    GoalDef(GoalKind.venue, 'Build the Sleepy Inn', id: 'inn', stars: 2),
+    GoalDef(GoalKind.venue, 'Build the Nightmare Menagerie', id: 'menagerie'),
+    GoalDef(GoalKind.venue, 'Build the Sleepy Inn', id: 'inn'),
     GoalDef(
       GoalKind.loom,
       'Grow the fourth loom to a tower',
@@ -474,7 +432,7 @@ abstract final class Goals {
       index: 4,
       amount: 50,
     ),
-    GoalDef(GoalKind.town, 'Grow the town to Level 22', amount: 22, stars: 2),
+    GoalDef(GoalKind.town, 'Grow the town to Level 22', amount: 22),
     GoalDef(GoalKind.unlock, 'Build the Moon Gate', id: 'gate', stars: 5),
   ];
 
@@ -484,12 +442,7 @@ abstract final class Goals {
     GoalDef(GoalKind.shows, 'Put on shows', amount: 2),
     GoalDef(GoalKind.cheer, 'Speed up your helpers', amount: 25),
     GoalDef(GoalKind.drops, 'Catch the little stars', amount: 20),
-    GoalDef(
-      GoalKind.station,
-      'Buy any building upgrades',
-      amount: 10,
-      stars: 1,
-    ),
+    GoalDef(GoalKind.station, 'Buy any building upgrades', amount: 10),
   ];
 
   /// A mission pays this many seconds of the town's income, or more.

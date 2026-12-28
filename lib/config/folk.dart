@@ -141,7 +141,7 @@ abstract final class FolkBook {
   static const int townFrom = 9;
 
   static const Reward reward = Reward(shards: 2);
-  static const Reward chapterReward = Reward(stars: 5, shards: 5);
+  static const Reward chapterReward = Reward(stars: 1, shards: 5);
 
   static FolkDef of(Folk f) => all[f.index];
 

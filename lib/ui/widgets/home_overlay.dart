@@ -50,7 +50,7 @@ class HomeOverlay extends ConsumerWidget {
           Positioned.fill(bottom: dock, child: const LucidBubble()),
         if (lucidActive)
           Positioned(
-            right: 10,
+            left: 10,
             top: 8,
             child: IgnorePointer(
               child: _Chip(

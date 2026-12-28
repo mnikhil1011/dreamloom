@@ -604,7 +604,8 @@ abstract final class Venues {
     line: 'Captain Reel fishes for fallen stars. Reel them in!',
     kind: VenueKind.stars,
     icon: 'goods_star',
-    everySeconds: 900,
+    // Gems are rare (1.9.1): a few bites a day.
+    everySeconds: 4 * 3600,
   );
 
   static const mender = VenueDef(

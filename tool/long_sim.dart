@@ -9,6 +9,7 @@ import 'package:dreamloom/config/growth.dart';
 import 'package:dreamloom/config/islands.dart';
 import 'package:dreamloom/config/minigames.dart';
 import 'package:dreamloom/config/moon_tree.dart';
+import 'package:dreamloom/config/offers.dart';
 import 'package:dreamloom/config/stations.dart';
 import 'package:dreamloom/core/clock.dart';
 import 'package:dreamloom/game/engine/economy.dart';
@@ -75,7 +76,7 @@ class PlayerProfile {
     name: 'maximiser',
     hours: _five,
     minutes: 8,
-    ads: 18,
+    ads: 30,
   );
 
   static const all = [free, watcher, payer, short, heavy, heavyFree, maximiser];
@@ -380,6 +381,11 @@ class LongSimulator {
       final offer = OfferRules.showing(s, place, now);
       if (offer != null && _ad(offer.kind.name)) {
         s = OfferRules.take(s, offer, now);
+      }
+    }
+    for (final kind in Offers.gifts.keys) {
+      if (OfferRules.canAsk(s, kind, now) && _ad(kind.name)) {
+        s = OfferRules.ask(s, kind, now);
       }
     }
     for (final id in IslandId.values) {

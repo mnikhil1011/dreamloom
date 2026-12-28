@@ -18,6 +18,8 @@ import '../widgets/home_overlay.dart';
 import '../bedtime/bedtime_sheet.dart';
 import '../homecoming/homecoming_ui.dart';
 import '../nights/night_layer.dart';
+import '../home/flow_strip.dart';
+import '../shop/earn_buttons.dart';
 import '../home/hud.dart';
 import '../widgets/top_bar.dart';
 import '../widgets/ui_zoom.dart';
@@ -99,6 +101,8 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
       dialog = const TownLetter();
     } else if (m.showChest) {
       dialog = ChestDialog(now: now);
+    } else if (m.game != null && FlowDialog.due(m.game!)) {
+      dialog = const FlowDialog();
     } else if (m.diaryPage >= 0) {
       dialog = DiaryPageDialog(page: m.diaryPage);
     } else if (m.askNudges) {
@@ -124,6 +128,8 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                 c.readLetter();
               case ChestDialog():
                 c.dismissChest();
+              case FlowDialog():
+                c.markHint(FlowDialog.hint);
               case DiaryPageDialog():
                 c.closeDiary();
               default:
@@ -135,6 +141,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
               HomecomingDialog() => m.game?.homecoming.waiting ?? false,
               TownLetter() => m.game?.growth.letter ?? false,
               ChestDialog() => m.showChest,
+              FlowDialog() => m.game != null && FlowDialog.due(m.game!),
               DiaryPageDialog() => m.diaryPage >= 0,
               _ => m.askNudges,
             },
@@ -429,12 +436,31 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                                 crossAxisAlignment: CrossAxisAlignment.start,
                                 children: [
                                   const TopBar(),
+                                  if (onTown) const FlowStrip(),
                                   if (onTown && !learning)
                                     MissionBar(home: home),
                                 ],
                               ),
                             ),
                           ),
+                          // What earns, right under the bars; an open card
+                          // needs the room.
+                          if (onTown)
+                            ListenableBuilder(
+                              listenable: home,
+                              builder: (_, _) => home.selected != null
+                                  ? const SizedBox.shrink()
+                                  : const Align(
+                                      alignment: Alignment.centerRight,
+                                      child: Padding(
+                                        padding: EdgeInsets.only(
+                                          top: 4,
+                                          right: 4,
+                                        ),
+                                        child: EarnButtons(),
+                                      ),
+                                    ),
+                            ),
                         ],
                       ),
                     ),
@@ -444,7 +470,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                     child: IslandPage(key: ValueKey(place), id: place),
                   ),
                 Positioned.fill(
-                  top: 112 + MediaQuery.paddingOf(context).top,
+                  top: FlowStrip.hud + MediaQuery.paddingOf(context).top,
                   bottom: 0,
                   child: HomeOverlay(home: home, town: onTown),
                 ),

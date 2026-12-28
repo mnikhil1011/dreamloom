@@ -1,6 +1,7 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../shop/gifts.dart' show WatchLabel;
 import '../../app/game_controller.dart';
 import '../../app/theme.dart';
 import '../../config/balance.dart';
@@ -267,11 +268,18 @@ class JobPanel extends ConsumerWidget {
             maxWidth: 280,
             color: Palette.aurora[0],
             onPressed: () => c.cutBuildWithAd(job.id),
-            child: Txt(
-              tr(
-                g.removeAds ? '{0} min less, free' : '{0} min less: watch ad',
-                [(Builders.adSeconds / 60).round()],
-              ),
+            child: WatchLabel(
+              free: g.removeAds,
+              text: GrowthRules.left(job, c.now).inSeconds <= Builders.adSeconds
+                  ? tr(
+                      g.removeAds ? 'Finish now, free' : 'Finish now: watch ad',
+                    )
+                  : tr(
+                      g.removeAds
+                          ? '{0} min less, free'
+                          : '{0} min less: watch ad',
+                      [(Builders.adSeconds / 60).round()],
+                    ),
             ),
           ),
         ],

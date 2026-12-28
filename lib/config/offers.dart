@@ -12,11 +12,29 @@ abstract final class Offers {
     AdPlacement.minigamePlay: 1,
     AdPlacement.islandSpeed: 3,
     AdPlacement.islandHarvest: 1,
-    AdPlacement.dreamVisitor: 4,
+    AdPlacement.dreamVisitor: 30,
     AdPlacement.rush: 6,
     AdPlacement.nightShower: 2,
     AdPlacement.nightTreat: 1,
     AdPlacement.festivalHaste: 3,
+    AdPlacement.lightGift: 10,
+    AdPlacement.cardGift: 2,
+  };
+
+  /// What the player can ask for whenever they like (1.9.1).
+  static const Map<AdPlacement, Map<String, double>> gifts = {
+    AdPlacement.lightGift: {'minutes': 15},
+    AdPlacement.cardGift: {'cards': 2},
+  };
+
+  /// Ads the player asks for by a button of their own: there from the end
+  /// of the tutorial. Those that come by themselves wait [quietSeconds].
+  static const Set<AdPlacement> asked = {
+    AdPlacement.lightGift,
+    AdPlacement.cardGift,
+    AdPlacement.rush,
+    AdPlacement.minigamePlay,
+    AdPlacement.islandSpeed,
   };
 
   /// More plays of a minigame for gems, after the one by ad: the price of
@@ -28,7 +46,7 @@ abstract final class Offers {
 
   /// Ads in one sitting; after that the game stops offering them until the
   /// player has been away for [sessionGap].
-  static const int perSession = 8;
+  static const int perSession = 20;
   static const Duration sessionGap = Duration(minutes: 30);
 
   /// The rush button glows when the next buy is this far off, in seconds.
@@ -38,7 +56,7 @@ abstract final class Offers {
   /// All the new offers together; past it they hide until tomorrow.
   static int get dailyCeiling => Tuning.offersADay.value.round();
 
-  /// None of them in a new player's first half hour of play.
+  /// None comes by itself in a new player's first minutes.
   static double get quietSeconds => Tuning.offersAfter.value * 60;
 
   /// A present before the first offer: this many hours of 2x after this
@@ -51,15 +69,18 @@ abstract final class Offers {
   static const int speedMinutes = 30;
 
   /// Minutes of play between two visitors, and how long one stays.
-  static const double visitorMinMinutes = 15;
-  static const double visitorMaxMinutes = 25;
+  static const double visitorMinMinutes = 4;
+  static const double visitorMaxMinutes = 6;
   static const int visitorSeconds = 60;
 
-  /// What visitors carry, in turn. "minutes" are minutes of income.
+  /// What visitors carry, in turn. "minutes" are minutes of income,
+  /// "boost" minutes of 2x.
   static const List<Map<String, double>> visitorGifts = [
-    {'minutes': 15},
-    {'cards': 2},
+    {'minutes': 10},
+    {'boost': 30},
     {'shards': 2},
+    {'minutes': 10},
+    {'cards': 1},
   ];
 
   /// How long the other strips wait to be taken, in seconds.

@@ -86,12 +86,13 @@ void main() {
       final s = at(18.9);
       final up = GrowthRules.addLevels(s, 0.2);
       expect(up.growth.level, 19);
-      expect(up.stars, TownLevels.gems);
+      expect(up.stars, 0);
       expect(up.shards, GrowthRules.levelShards(s, 19));
       expect(up.growth.builders, 2);
       final two = GrowthRules.addLevels(s, 2);
       expect(two.growth.level, 20);
-      expect(two.stars, 2 * TownLevels.gems);
+      expect(two.stars, TownLevels.gemsAt(20));
+      expect(TownLevels.gemsAt(20), greaterThan(0));
       expect(two.growth.builders, 3);
       // Who bought the third earlier keeps what they have.
       final had = s.copyWith(growth: s.growth.copyWith(builders: 4));

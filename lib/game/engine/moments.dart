@@ -421,17 +421,21 @@ abstract final class MomentRules {
       case MomentKind.mist:
         final edge = math.max(1, next.station(StationId.edge).level);
         final bonus = (edge - 1) ~/ Stations.edgeLevelsPerBonus;
-        final stars = m.seq % Stations.mistStarsEvery == 0 ? 1 + bonus : 0;
+        final stars = m.seq % Stations.mistStarsEvery == 0 ? 1 : 0;
         next = Rewards.grant(
           next,
           Reward(
-            // A shard on every other mist; Edge levels add stars.
+            // A shard on every other mist; a gem once in a while; Edge levels add
+            // essence.
             shards: ((m.seq.isEven ? Stations.mistShards : 0) * share).ceil(),
             stars: (stars * share).floor(),
           ),
           Seeded.hash(m.seq, 6),
         );
-        next = MinigameRules.addEssence(next, Stations.mistEssence * share);
+        next = MinigameRules.addEssence(
+          next,
+          Stations.mistEssence * (1 + bonus / 4) * share,
+        );
       case MomentKind.nightmare || MomentKind.lucid:
         return s;
     }

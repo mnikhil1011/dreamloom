@@ -233,7 +233,7 @@ abstract final class DunesRules {
     if (!findWaits(s, now)) return g;
     final o = buriedNext(s);
     return _with(
-      o == null ? g : g.copyWith(stars: g.stars + 5),
+      o == null ? g : g.copyWith(stars: g.stars + 1),
       _earn(s, findSand(g)).copyWith(
         finds: s.finds + 1,
         stormSeen: storm(s, now)!.seq + 1,

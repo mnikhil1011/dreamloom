@@ -42,8 +42,8 @@ abstract final class TownLevels {
     (7, 849),
     (9, 2499),
     (10, 15922),
-    (11, 23658),
-    (12, 15942),
+    (11, 20500),
+    (12, 14500),
     (15, 15747),
     (20, 46463),
     (25, 39661),
@@ -130,9 +130,11 @@ abstract final class TownLevels {
     return (v / unit).roundToDouble() * unit;
   }
 
-  /// Dream shards and gems for reaching [level].
+  /// Dream shards for reaching [level].
   static int shards(int level) => 6 + 2 * level;
-  static const int gems = 3;
+
+  /// Gems are rare (1.9.1): some at every fifth level.
+  static int gemsAt(int level) => level % 5 == 0 ? 3 : 0;
 }
 
 /// What builders do and how long it takes.
@@ -149,40 +151,44 @@ abstract final class Builders {
 
   /// Seconds for a new building, by the Town Level it opens at.
   static const List<Point> _build = [
-    (1, 5),
-    (5, 30),
-    (8, 120),
-    (15, 600),
-    (30, 3600),
-    (45, 4 * 3600),
-    (60, 8 * 3600),
+    (1, 15),
+    (3, 45),
+    (5, 120),
+    (8, 300),
+    (10, 600),
+    (15, 1800),
+    (30, 2 * 3600),
+    (45, 5 * 3600),
+    (60, 9 * 3600),
   ];
 
   /// Seconds for a new look, by the Town Level now. Before
   /// [looksTakeTimeAt] a look is there at once.
   static const int looksTakeTimeAt = 8;
   static const List<Point> _look = [
-    (8, 180),
-    (15, 900),
-    (30, 3600),
+    (8, 240),
+    (15, 1200),
+    (30, 4500),
     (45, 4 * 3600),
     (60, 6 * 3600),
   ];
 
-  /// The first builds are there almost at once.
-  static const int quickBuilds = 3;
-  static const double quickSeconds = 5;
+  /// The very first build shows what builders do, almost at once.
+  static const int quickBuilds = 1;
+  static const double quickSeconds = 8;
 
   static double buildSeconds(int level) => lerpPoints(_build, level.toDouble());
 
   static double lookSeconds(int townLevel) =>
       townLevel < looksTakeTimeAt ? 0 : lerpPoints(_look, townLevel.toDouble());
 
-  /// Gems to finish now what has this long to go: nothing under a minute.
-  static const double freeSeconds = 60;
+  /// Gems to finish now what has this long to go: nothing for the
+  /// last moments.
+  static const double freeSeconds = 10;
   static const List<Point> _skip = [
-    (60, 1),
-    (5 * 60, 3),
+    (10, 1),
+    (60, 2),
+    (5 * 60, 4),
     (15 * 60, 7),
     (3600, 20),
     (4 * 3600, 60),
@@ -190,22 +196,22 @@ abstract final class Builders {
     (12 * 3600, 140),
   ];
 
-  static int skipGems(double seconds) => seconds <= freeSeconds
-      ? 0
-      : seconds <= _skip.last.$1
+  static int skipGems(double seconds) =>
+      seconds <= freeSeconds ? 0 : gemsFor(seconds);
+
+  /// What [seconds] of time are worth in gems: of building, and of the
+  /// town's income (light.dart).
+  static int gemsFor(double seconds) => seconds <= _skip.last.$1
       ? lerpPoints(_skip, seconds).ceil()
       : (_skip.last.$2 * seconds / _skip.last.$1).ceil();
 
   /// An ad takes this much off a build.
   static const double adSeconds = 1800;
-  static const int adsPerBuild = 2;
-  static const int adsPerDay = 4;
+  static const int adsPerBuild = 4;
+  static const int adsPerDay = 12;
 
   /// Moon tea: every builder ten times as fast for an hour.
   static const int teaGems = 150;
   static const double teaSpeed = 10;
   static const double teaSeconds = 3600;
-
-  /// Gems for a new building.
-  static const int buildingGems = 1;
 }

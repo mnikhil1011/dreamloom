@@ -4,6 +4,7 @@ import 'dart:math' as math;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../home/flow_strip.dart';
 import '../../app/game_controller.dart';
 import '../../app/theme.dart';
 import '../../config/nights.dart';
@@ -108,7 +109,7 @@ class _NightState extends ConsumerState<_Night> {
       }),
     );
     final style = NightStyle.of(widget.def.look);
-    final top = MediaQuery.paddingOf(context).top + 112;
+    final top = MediaQuery.paddingOf(context).top + FlowStrip.hud;
     return Stack(
       children: [
         Positioned.fill(

@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -14,6 +16,7 @@ import '../home/calm.dart';
 import '../home/breakdown.dart';
 import '../home/resources.dart';
 import '../screens/settings_sheet.dart';
+import '../shop/get_sheet.dart';
 import 'common.dart';
 import 'fly.dart';
 import 'star_flights.dart';
@@ -134,11 +137,12 @@ class TopBar extends ConsumerWidget {
               ),
             ),
             const SizedBox(width: 6),
-            if (!learning && (g.stars > 0 || Calm.numbers(g)))
+            if (!learning)
               InkWell(
                 key: const Key('info-stars'),
                 borderRadius: BorderRadius.circular(12),
-                onTap: () => ResourceSheet.open(context, Resource.stars),
+                onTap: () => unawaited(GetSheet.open(context)),
+                onLongPress: () => ResourceSheet.open(context, Resource.stars),
                 child: ConstrainedBox(
                   constraints: const BoxConstraints(
                     minHeight: 48,
@@ -154,13 +158,24 @@ class TopBar extends ConsumerWidget {
                         direction: narrow ? Axis.vertical : Axis.horizontal,
                         mainAxisSize: MainAxisSize.min,
                         children: [
-                          Counter(
-                            icon: 'cur_star',
-                            child: GameIcon(
-                              key: ref.watch(starCounterKeyProvider),
-                              'cur_star',
-                              size: narrow ? 22 : 26,
-                            ),
+                          Row(
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              Counter(
+                                icon: 'cur_star',
+                                child: GameIcon(
+                                  key: ref.watch(starCounterKeyProvider),
+                                  'cur_star',
+                                  size: narrow ? 22 : 26,
+                                ),
+                              ),
+                              // More of them can be had here.
+                              const Icon(
+                                Icons.add_circle_rounded,
+                                size: 16,
+                                color: Color(0xFF7FE0B0),
+                              ),
+                            ],
                           ),
                           if (!narrow) const SizedBox(width: 3),
                           // Capped rather than Flexible: a Flexible took half the

@@ -16,6 +16,7 @@ import '../widgets/common.dart';
 import '../widgets/content_widgets.dart';
 import '../widgets/fly.dart';
 import '../widgets/tiles.dart';
+import '../shop/get_sheet.dart';
 import '../widgets/prices_note.dart';
 import '../widgets/txt.dart';
 
@@ -397,9 +398,13 @@ class _Offers extends ConsumerWidget {
             ),
           ),
         if (ref.watch(
-          gameProvider.select((m) => m.storeDown && m.products.isEmpty),
+          gameProvider.select(
+            (m) => m.storeDown && m.products.isEmpty && !StorePrice.planned(m),
+          ),
         ))
           const PricesNote(),
+        if (ref.watch(gameProvider.select(StorePrice.planned)))
+          const TestPricesNote(),
         if (!upgrade)
           _PassCard(
             id: NightPass.productId,
@@ -461,7 +466,7 @@ class _PassCard extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final model = ref.watch(gameProvider);
-    final price = model.products[id]?.price;
+    final price = StorePrice.of(model, id);
     return Padding(
       padding: const EdgeInsets.only(bottom: 8),
       child: TileCard(

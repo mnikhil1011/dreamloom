@@ -157,7 +157,7 @@ abstract final class Commissions {
   static const int shardsBase = 2;
   static const int shardsLevelStep = 12;
   static const int shardsMax = 6;
-  static const int starsEvery = 3;
+  static const int starsEvery = 10;
   static const int stars = 1;
   static const List<double> cardOdds = [0.70, 0.25, 0.05, 0];
   static const int cards = 2;
@@ -226,31 +226,31 @@ abstract final class MissionPool {
   static const int weeklyCount = 6;
 
   /// For claiming all of a day's missions.
-  static const Reward dailyBonus = Reward(stars: 2, shards: 2);
+  static const Reward dailyBonus = Reward(stars: 1, shards: 2);
 
   /// The weekly chest: one step for each weekly mission claimed.
   static const List<({Reward reward, double essence})> weeklyChest = [
-    (reward: Reward(stars: 3), essence: 0),
+    (reward: Reward(shards: 5), essence: 0),
     (reward: Reward(shards: 10), essence: 0),
     (reward: Reward(cards: 3), essence: 0),
-    (reward: Reward(stars: 3), essence: 60),
+    (reward: Reward(stars: 1), essence: 60),
     (
-      reward: Reward(stars: 10, shards: 15, cards: 1, cardRarity: Rarity.epic),
+      reward: Reward(stars: 5, shards: 15, cards: 1, cardRarity: Rarity.epic),
       essence: 0,
     ),
   ];
 
-  static const _d = Reward(stars: 1, shards: 3);
-  static const _dc = Reward(stars: 1, shards: 3, cards: 1);
-  static const _w = Reward(stars: 3, shards: 12);
+  static const _d = Reward(shards: 3);
+  static const _dc = Reward(shards: 3, cards: 1);
+  static const _w = Reward(stars: 1, shards: 12);
   static const _wc = Reward(
-    stars: 3,
+    stars: 1,
     shards: 12,
     cards: 1,
     cardRarity: Rarity.rare,
   );
   static const _we = Reward(
-    stars: 4,
+    stars: 2,
     shards: 15,
     cards: 1,
     cardRarity: Rarity.epic,

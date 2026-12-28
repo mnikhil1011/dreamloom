@@ -5,6 +5,7 @@ import 'package:flutter/rendering.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../home/flow_strip.dart';
 import '../../app/game_controller.dart';
 import '../../app/theme.dart';
 import '../../config/bedtime.dart';
@@ -426,7 +427,7 @@ class BedtimeLayer extends ConsumerWidget {
         children: [
           Positioned(
             left: 8 + pad.left,
-            top: pad.top + 156 + v.above * 92,
+            top: pad.top + FlowStrip.hud + 44 + v.above * 92,
             child: MediaQuery.withClampedTextScaling(
               maxScaleFactor: 1.2,
               child: Semantics(

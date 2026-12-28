@@ -919,8 +919,8 @@ class SkillButton extends ConsumerWidget {
     final now = c.now;
     final ms = now.millisecondsSinceEpoch;
     final active = Pipeline.skillActive(g, station, ms);
-    // Nothing is offered while the player is new.
-    if (!active && !OfferRules.settled(g)) return const SizedBox.shrink();
+    // Nothing is offered while Luma leads.
+    if (!active && Calm.learning(g)) return const SizedBox.shrink();
     final can = OfferRules.canRush(g, station, now);
     final mult = _times(Pipeline.skillMultiplier(g));
     final glow = can && OfferRules.rushHelps(g, now) == station;

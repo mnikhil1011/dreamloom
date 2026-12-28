@@ -20,16 +20,11 @@ abstract final class Calm {
   static const int settledAt = 6;
 
   /// The places along the bottom, by tab (HomeTabs), as they stand: none
-  /// while learning, then the town, what to build and upgrade and the
-  /// helpers, then the Shop.
-  static List<int> dock(GameState g) => learning(g)
-      ? const []
-      : _settled(g)
-      ? const [0, 3, 1, 2, 4]
-      : const [0, 3, 1, 2];
+  /// while learning, then all of them, the Shop too (1.9.1).
+  static List<int> dock(GameState g) =>
+      learning(g) ? const [] : const [0, 3, 1, 2, 4];
 
-  /// The stock numbers in a row under the counter: the piles in the town
-  /// tell a beginner the same.
+  /// Everything beyond the first steps (FlowStrip shows from the start).
   static bool numbers(GameState g) => !learning(g) && _settled(g);
 
   /// "More" on a building's card.

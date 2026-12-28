@@ -29,7 +29,7 @@ abstract final class SeaGoals {
       (s) => s.level(SeaUpgrade.hull) >= 1,
       glow: 40,
     ),
-    SeaGoal('Dive in Twilight', (s) => s.reached >= 1, glow: 60, stars: 5),
+    SeaGoal('Dive in Twilight', (s) => s.reached >= 1, glow: 60, stars: 1),
     SeaGoal(
       'Build a berth for your first diver',
       (s) => s.level(SeaUpgrade.berths) >= 1,
@@ -44,42 +44,42 @@ abstract final class SeaGoals {
       'Send a pearl home for the looms',
       (s) => s.inlay > 0,
       glow: 100,
-      stars: 5,
+      stars: 1,
     ),
     SeaGoal('Reach Sleepsea rank 2', (s) => SeaRules.rank(s) >= 2, glow: 150),
     SeaGoal('Fill the reef with 30 pearls', (s) => s.plantedCount >= 30),
     SeaGoal(
       'Hire a reef tender',
       (s) => s.level(SeaUpgrade.tender) >= 1,
-      stars: 5,
+      stars: 1,
     ),
     SeaGoal(
       'Open the pearl workshop',
       (s) => s.level(SeaUpgrade.workshop) >= 1,
     ),
-    SeaGoal('Reach Midnight', (s) => s.reached >= 2, stars: 10),
-    SeaGoal('Greet the Dream Whale', (s) => s.whales >= 1, stars: 10),
+    SeaGoal('Reach Midnight', (s) => s.reached >= 2, stars: 2),
+    SeaGoal('Greet the Dream Whale', (s) => s.whales >= 1, stars: 2),
     SeaGoal(
       'Read a whole bedtime story',
       (s) => s.pages.values.any((p) => p == 31),
-      stars: 10,
+      stars: 2,
     ),
-    SeaGoal('Reach the Abyss', (s) => s.reached >= 3, stars: 15),
+    SeaGoal('Reach the Abyss', (s) => s.reached >= 3, stars: 4),
     SeaGoal(
       'Meet all three sea companions',
       (s) => s.companions.length >= Sleepsea.companions.length,
-      stars: 15,
+      stars: 4,
     ),
-    SeaGoal('Reach the Trench', (s) => s.reached >= 4, stars: 20),
-    SeaGoal('Reach the Sleeping Heart', (s) => s.reached >= 5, stars: 30),
+    SeaGoal('Reach the Trench', (s) => s.reached >= 4, stars: 5),
+    SeaGoal('Reach the Sleeping Heart', (s) => s.reached >= 5, stars: 8),
     SeaGoal(
       'Find every sunken dream',
       (s) => s.dreams.length >= Sleepsea.dreams.length,
-      stars: 40,
+      stars: 10,
     ),
-    SeaGoal('Set your first Deep Record', (s) => s.records >= 1, stars: 20),
+    SeaGoal('Set your first Deep Record', (s) => s.records >= 1, stars: 5),
     for (final n in [5, 10, 20, 40])
-      SeaGoal('Set $n Deep Records', (s) => s.records >= n, stars: 25),
+      SeaGoal('Set $n Deep Records', (s) => s.records >= n, stars: 6),
   ];
 
   static SeaGoal? next(SeaState s) => s.goal < all.length ? all[s.goal] : null;

@@ -30,7 +30,7 @@ abstract final class Homecoming {
   static const int againAfterDays = 14;
 
   /// The dream that was kept.
-  static const Reward kept = Reward(stars: 5, shards: 5, cards: 2);
+  static const Reward kept = Reward(stars: 2, shards: 5, cards: 2);
 
   /// Twice the dreamlight for this long, only while the game is open.
   static const double glowSeconds = 1800;
@@ -76,13 +76,13 @@ abstract final class Homecoming {
   static const List<Reward> rewards = [
     Reward(shards: 4),
     Reward(cards: 2),
-    Reward(stars: 4),
+    Reward(stars: 1),
     Reward(cards: 1, cardRarity: Rarity.rare),
   ];
 
   /// One of these on the fifth day.
   static const List<Reward> choice = [
-    Reward(stars: 15),
+    Reward(stars: 5),
     Reward(shards: 25),
     Reward(cards: 1, cardRarity: Rarity.epic),
   ];

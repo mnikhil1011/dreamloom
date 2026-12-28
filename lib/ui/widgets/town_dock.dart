@@ -111,9 +111,17 @@ class RoundButton extends StatefulWidget {
     required this.icon,
     required this.onTap,
     this.count = 0,
+    this.say,
+    this.film = false,
   });
 
   final String label;
+
+  /// What a screen reader says instead of [label].
+  final String? say;
+
+  /// A small film sign: an ad is behind it.
+  final bool film;
   final Widget icon;
   final int count;
   final VoidCallback onTap;
@@ -131,14 +139,41 @@ class _RoundButtonState extends State<RoundButton> {
     if (mounted && _down != v) setState(() => _down = v);
   }
 
+  Widget _film(Widget disc) => !widget.film
+      ? disc
+      : Stack(
+          clipBehavior: Clip.none,
+          children: [
+            disc,
+            const Positioned(
+              right: -5,
+              bottom: -2,
+              child: DecoratedBox(
+                decoration: BoxDecoration(
+                  shape: BoxShape.circle,
+                  color: Color(0xFF2F2468),
+                ),
+                child: Icon(
+                  Icons.play_circle_fill_rounded,
+                  size: 20,
+                  color: Color(0xFF7FE0B0),
+                ),
+              ),
+            ),
+          ],
+        );
+
   @override
   Widget build(BuildContext context) => MediaQuery.withClampedTextScaling(
     maxScaleFactor: 1.2,
     child: Semantics(
       button: true,
       label: widget.count == 0
-          ? tr(widget.label)
-          : tr('{0}, {1} ready', [tr(widget.label), widget.count]),
+          ? widget.say ?? tr(widget.label)
+          : tr('{0}, {1} ready', [
+              widget.say ?? tr(widget.label),
+              widget.count,
+            ]),
       excludeSemantics: true,
       child: GestureDetector(
         behavior: HitTestBehavior.opaque,
@@ -158,26 +193,28 @@ class _RoundButtonState extends State<RoundButton> {
                 duration: const Duration(milliseconds: 90),
                 child: CountBadge(
                   count: widget.count,
-                  child: Container(
-                    width: RoundButton.size,
-                    height: RoundButton.size,
-                    alignment: Alignment.center,
-                    decoration: BoxDecoration(
-                      shape: BoxShape.circle,
-                      gradient: const LinearGradient(
-                        begin: Alignment.topCenter,
-                        end: Alignment.bottomCenter,
-                        colors: [Color(0xF24B3C92), Color(0xF22F2468)],
+                  child: _film(
+                    Container(
+                      width: RoundButton.size,
+                      height: RoundButton.size,
+                      alignment: Alignment.center,
+                      decoration: BoxDecoration(
+                        shape: BoxShape.circle,
+                        gradient: const LinearGradient(
+                          begin: Alignment.topCenter,
+                          end: Alignment.bottomCenter,
+                          colors: [Color(0xF24B3C92), Color(0xF22F2468)],
+                        ),
+                        border: Border.all(
+                          color: Palette.moonGold.withValues(alpha: 0.7),
+                          width: 1.5,
+                        ),
+                        boxShadow: const [
+                          BoxShadow(color: Color(0x66000010), blurRadius: 8),
+                        ],
                       ),
-                      border: Border.all(
-                        color: Palette.moonGold.withValues(alpha: 0.7),
-                        width: 1.5,
-                      ),
-                      boxShadow: const [
-                        BoxShadow(color: Color(0x66000010), blurRadius: 8),
-                      ],
+                      child: widget.icon,
                     ),
-                    child: widget.icon,
                   ),
                 ),
               ),

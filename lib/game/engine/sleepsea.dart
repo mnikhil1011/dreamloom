@@ -390,7 +390,7 @@ abstract final class SeaRules {
               s.copyWith(pages: Map.unmodifiable({...s.pages, f.id: now})),
             );
             // The last page: a postcard, and stars for the reader.
-            if (now == 31) next = next.copyWith(stars: next.stars + 15);
+            if (now == 31) next = next.copyWith(stars: next.stars + 5);
           }
         case FindKind.card:
           final berths = math.max(1, s.level(SeaUpgrade.berths));

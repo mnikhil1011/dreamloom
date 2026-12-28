@@ -80,6 +80,7 @@ abstract final class OfferText {
             n(v),
           ]),
         ),
+        'boost' => ('cur_dreamlight', tr('2x earnings for {0} min', [n(v)])),
         'glow' => ('cur_deepglow', tr('+{0} deepglow', [n(v)])),
         'dust' => ('cur_stardust', tr('+{0} stardust', [n(v)])),
         'fruit' => ('cur_starfruit', tr('+{0} starfruit', [n(v)])),

@@ -2226,10 +2226,35 @@ class GameController extends Notifier<AppModel> {
     }
   }
 
-  void timeWarp() {
-    if (_apply((g) => Engine.timeWarp(g, _now))) {
-      _feedback(Sfx.purchase, strong: true);
+  /// A bag of dreamlight for gems, from the Shop.
+  bool buyLightBag(int i) {
+    if (!_apply((g) => LightRules.buyBag(g, i, _now))) return false;
+    _feedback(Sfx.purchase, strong: true);
+    unawaited(_save());
+    return true;
+  }
+
+  /// Gems for exactly the dreamlight that is missing for [cost].
+  bool fillLight(double cost) {
+    if (!_apply((g) => LightRules.fill(g, cost, _now))) return false;
+    _feedback(Sfx.purchase);
+    unawaited(_save());
+    return true;
+  }
+
+  /// A gift the player asked for: [AdPlacement.lightGift] or cardGift.
+  Future<bool> askGift(AdPlacement kind) async {
+    if (!OfferRules.canAsk(game, kind, _now)) return false;
+    final before = game;
+    final paid = await _offerFor(
+      kind,
+      null,
+      (g) => OfferRules.ask(g, kind, _now),
+    );
+    if (paid && kind == AdPlacement.cardGift) {
+      _revealCards(before, game, Rarity.common);
     }
+    return paid;
   }
 
   Future<void> freeStarsWithAd() async {

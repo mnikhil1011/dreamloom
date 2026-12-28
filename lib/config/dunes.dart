@@ -477,7 +477,7 @@ abstract final class Dunes {
 
   /// Hours until a finished order is followed by the next.
   static const int contractGapHours = 3;
-  static const int contractStars = 2;
+  static const int contractStars = 1;
 
   /// Loads a contract asks for.
   static int contractNeed(int roll) => 2 + roll % 4;
@@ -502,12 +502,12 @@ abstract final class Dunes {
     WeekAsk.contracts => 6,
   };
   static WeekAsk askOf(int week) => WeekAsk.values[week % 3];
-  static const int weekStars = 25;
+  static const int weekStars = 5;
 
   /// Minutes in the Great Hourglass that wake the Sandman.
   static const int wakeMinutes = 180;
   static const double awakeBonus = 0.25;
-  static const int wakeStars = 200;
+  static const int wakeStars = 50;
 
   /// After he wakes: wishes, without end.
   static const double wishStep = 0.01;

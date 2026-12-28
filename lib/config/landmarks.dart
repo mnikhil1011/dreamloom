@@ -210,7 +210,7 @@ abstract final class Landmarks {
 
   /// What a merge gives at once.
   static const int moonstones = 5;
-  static const int gems = 10;
+  static const int gems = 5;
 
   /// How much of a Town Level it fills.
   static const double townLevels = 0.3;
@@ -246,7 +246,7 @@ abstract final class Landmarks {
 
   static const int presentSeconds = 4 * 3600;
   static const double lightSeconds = 600;
-  static const int presentGems = 2;
+  static const int presentGems = 1;
   static const int presentShards = 3;
   static const int presentCards = 3;
   static const double presentRare = 0.35;

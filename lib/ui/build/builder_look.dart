@@ -1,6 +1,7 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../shop/short_sheet.dart';
 import '../../app/game_controller.dart';
 import '../../app/theme.dart';
 import '../../config/growth.dart';
@@ -162,7 +163,12 @@ class BuildersRow extends ConsumerWidget {
               busy: false,
               onTap: () async {
                 if (g.stars < gems) {
-                  c.say(tr('Need {0} more gems', [gems - g.stars]));
+                  await ShortSheet.open(
+                    context,
+                    cost: gems.toDouble(),
+                    gems: true,
+                    what: tr('One more builder, for good.'),
+                  );
                   return;
                 }
                 if (await confirmSpend(
@@ -422,10 +428,13 @@ class TownLevelSheet extends ConsumerWidget {
                   mainAxisSize: MainAxisSize.min,
                   children: [
                     ShardAmount(GrowthRules.levelShards(g, level + 1)),
-                    const SizedBox(width: 10),
-                    const GameIcon('cur_star', size: 20),
-                    const SizedBox(width: 3),
-                    Txt('${TownLevels.gems}', style: baloo(16, weight: 800)),
+                    if (TownLevels.gemsAt(level + 1) case final gems
+                        when gems > 0) ...[
+                      const SizedBox(width: 10),
+                      const GameIcon('cur_star', size: 20),
+                      const SizedBox(width: 3),
+                      Txt('$gems', style: baloo(16, weight: 800)),
+                    ],
                   ],
                 ),
               ],

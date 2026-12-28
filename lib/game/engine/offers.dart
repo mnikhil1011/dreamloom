@@ -30,7 +30,7 @@ abstract final class OfferRules {
   static String key(AdPlacement kind, [String? what]) =>
       what == null ? kind.name : '${kind.name}:$what';
 
-  /// Nothing is offered in the first half hour of play.
+  /// Nothing comes by itself in the first minutes of play.
   static bool settled(GameState s) =>
       s.tutorialStep >= GameState.tutorialDone &&
       s.stats.playSeconds >= Offers.quietSeconds;
@@ -87,7 +87,11 @@ abstract final class OfferRules {
   /// The same for an ad that was just watched: it may have been the last of
   /// the sitting, and what it promised is still paid.
   static int owed(GameState s, DateTime now, AdPlacement kind, [String? what]) {
-    if (!settled(s)) return 0;
+    if (Offers.asked.contains(kind) || kind == AdPlacement.nightmare
+        ? s.tutorialStep < GameState.tutorialDone
+        : !settled(s)) {
+      return 0;
+    }
     if (kind == AdPlacement.nightmare) {
       return math.max(
         0,
@@ -266,6 +270,7 @@ abstract final class OfferRules {
           seed,
         ),
         'minutes' => Engine.addEarnings(next, income(next, v, now)),
+        'boost' => Engine.addBoost(next, now, v / 60, most: Engine.boostCap),
         'glow' => next.copyWith(
           islands: next.islands.copyWith(
             sea: sea.copyWith(
@@ -422,7 +427,12 @@ abstract final class OfferRules {
         left(next, now, AdPlacement.dreamVisitor) <= 0) {
       return next;
     }
-    final gift = Offers.visitorGifts[o.visits % Offers.visitorGifts.length];
+    var gift = Offers.visitorGifts[o.visits % Offers.visitorGifts.length];
+    // Helper cards come into the game on day 3; a full boost takes no more.
+    if (gift.containsKey('cards') && !Engine.chestHasCards(next, now) ||
+        gift.containsKey('boost') && !Engine.canAddBoost(next, now)) {
+      gift = Offers.visitorGifts.first;
+    }
     next = _offer(next, now, AdPlacement.dreamVisitor, gift);
     next = next.copyWith(
       offers: next.offers.copyWith(visits: next.offers.visits + 1),
@@ -469,6 +479,18 @@ abstract final class OfferRules {
       now,
     );
   }
+
+  // --------------------------------------------- whenever the player likes
+
+  /// Whether [kind] of [Offers.gifts] can be had now.
+  static bool canAsk(GameState s, AdPlacement kind, DateTime now) =>
+      left(s, now, kind) > 0 &&
+      (kind != AdPlacement.cardGift || Engine.chestHasCards(s, now));
+
+  static GameState ask(GameState s, AdPlacement kind, DateTime now) =>
+      owed(s, now, kind) <= 0
+      ? s
+      : give(_count(s, now, kind, null), Offers.gifts[kind]!, now);
 
   // ---------------------------------------------------------------- rush
 

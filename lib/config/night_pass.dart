@@ -9,6 +9,9 @@ abstract final class NightPass {
   static const int days = 30;
   static const int steps = 30;
 
+  /// The first season begins at this Town Level.
+  static const int fromLevel = 3;
+
   /// This close to the end, a payment counts for the next season: nobody
   /// buys a pass that is over in a few hours.
   static const int lastDays = 3;

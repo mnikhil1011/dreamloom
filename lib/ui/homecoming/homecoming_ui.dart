@@ -4,6 +4,7 @@ import 'dart:math' as math;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../home/flow_strip.dart';
 import '../../app/game_controller.dart';
 import '../../app/theme.dart';
 import '../../config/content.dart';
@@ -184,7 +185,7 @@ class HomecomingLayer extends ConsumerWidget {
           Positioned(
             left: 8 + pad.left,
             // Under the button of a special night.
-            top: pad.top + 156 + (v.night ? 92 : 0),
+            top: pad.top + FlowStrip.hud + 44 + (v.night ? 92 : 0),
             child: MediaQuery.withClampedTextScaling(
               maxScaleFactor: 1.2,
               child: Semantics(

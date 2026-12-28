@@ -284,7 +284,7 @@ abstract final class Nights {
     NightTreat(8, {'minutes': 10}),
     NightTreat(15, {'cards': 1}),
     NightTreat(25, {'shards': 5}),
-    NightTreat(40, {'stars': 10, 'rare': 1}),
+    NightTreat(40, {'stars': 3, 'rare': 1}),
   ];
   static const List<NightTreat> festivalTreats = [
     NightTreat(0, {'boost': 0.5}),
@@ -292,7 +292,7 @@ abstract final class Nights {
     NightTreat(8, {'minutes': 10}),
     NightTreat(15, {'cards': 1}),
     NightTreat(25, {'shards': 4}),
-    NightTreat(40, {'stars': 5, 'minutes': 20}),
+    NightTreat(40, {'stars': 2, 'minutes': 20}),
   ];
 
   static List<NightTreat> treats(NightDef d) =>

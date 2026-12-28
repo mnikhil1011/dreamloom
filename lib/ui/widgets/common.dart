@@ -5,6 +5,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../shop/short_sheet.dart';
 import '../../app/game_controller.dart';
 import '../../app/theme.dart';
 import '../../services/audio_service.dart';
@@ -441,6 +442,8 @@ class BuyButton extends StatelessWidget {
   Widget build(BuildContext context) {
     final st = state;
     final ready = st == BuyState.ready && onBuy != null;
+    // Out of reach, but there is a way to have it now (1.9.1).
+    final gems = st == BuyState.short && onBuy != null ? shortKind(icon) : null;
     final ink = ready ? Palette.skyTop : Palette.text;
     final mark = switch (st) {
       BuyState.ready => GameIcon(icon, size: label.isEmpty ? 22 : 18),
@@ -463,7 +466,20 @@ class BuyButton extends StatelessWidget {
       minWidth: minWidth,
       maxWidth: maxWidth,
       color: color,
-      onPressed: ready ? onBuy : null,
+      outline: gems != null,
+      onPressed: ready
+          ? onBuy
+          : gems != null
+          ? () => unawaited(
+              ShortSheet.open(
+                context,
+                cost: cost!,
+                gems: gems,
+                what: what,
+                onBuy: onBuy,
+              ),
+            )
+          : null,
       child: Column(
         mainAxisSize: MainAxisSize.min,
         children: [

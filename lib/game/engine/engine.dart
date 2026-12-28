@@ -62,6 +62,7 @@ export 'dream_jar.dart' show DreamJarRules;
 export 'events.dart' show EventRules;
 export 'growth.dart' show GrowthRules, BuildingStage;
 export 'helper_cards.dart' show HelperCards;
+export 'light.dart' show LightRules;
 export 'lessons.dart' show LessonRules;
 export 'lucid_moments.dart' show LucidMoments;
 export 'bedtime.dart' show BedtimeRules;
@@ -868,22 +869,6 @@ abstract final class Engine {
   /// non-stop, including the boost if active.
   static double rewardIncome(GameState s, DateTime now) =>
       Economy.potentialIncome(s, boosted: isBoosted(s, now));
-
-  /// One a day: more would undo the pace the town is built for.
-  static bool canWarp(GameState s, DateTime now) =>
-      localDayIndex(now) > s.growth.warpDay && s.stars >= Balance.timeWarpGems;
-
-  /// An hour of income at once.
-  static GameState timeWarp(GameState s, DateTime now) {
-    if (!canWarp(s, now)) return s;
-    return addEarnings(
-      s.copyWith(
-        stars: s.stars - Balance.timeWarpGems,
-        growth: s.growth.copyWith(warpDay: localDayIndex(now)),
-      ),
-      rewardIncome(s, now) * Balance.timeWarpHours * 3600,
-    );
-  }
 
   // ------------------------------------------------------------ nightmares
 

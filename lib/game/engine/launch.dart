@@ -33,7 +33,7 @@ abstract final class LaunchRules {
         !pass.bought &&
         !pass.midnight &&
         pass.ahead + pass.aheadMidnight == 0 &&
-        !FirstDays.extras(next, now)) {
+        GrowthRules.level(next) < NightPass.fromLevel) {
       return next;
     }
     return _opening(_packs(PassRules.tick(next, now), now), now);

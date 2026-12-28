@@ -499,7 +499,7 @@ abstract final class GardenRules {
     final child = s.crosses[basin]!.child;
     final isNew = !s.known.contains(child);
     return _with(
-      isNew ? g.copyWith(stars: g.stars + 2) : g,
+      isNew ? g.copyWith(stars: g.stars + 1) : g,
       s.copyWith(
         known: Set.unmodifiable({...s.known, child}),
         seeds: _add(s.seeds, child, crossSeeds(s)),
@@ -550,7 +550,7 @@ abstract final class GardenRules {
         c: (s.placed[c] ?? 0) | (1 << point),
       }),
     );
-    return _with(finished(next, c) ? g.copyWith(stars: g.stars + 10) : g, next);
+    return _with(finished(next, c) ? g.copyWith(stars: g.stars + 3) : g, next);
   }
 
   // ----------------------------------------------------------- upgrades

@@ -58,8 +58,8 @@ abstract final class Saga {
   ];
 
   /// Gems for hearing a scene, and for the last one.
-  static const int gems = 3;
-  static const int lastGems = 20;
+  static const int gems = 1;
+  static const int lastGems = 5;
 
   static String nameOf(Voice v) => switch (v) {
     Voice.luma => 'Luma',

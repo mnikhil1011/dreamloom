@@ -62,7 +62,7 @@ abstract final class GrowthRules {
     );
     for (var l = before + 1; l <= level(next); l++) {
       next = Rewards.addShards(
-        next.copyWith(stars: next.stars + TownLevels.gems),
+        next.copyWith(stars: next.stars + TownLevels.gemsAt(l)),
         levelShards(next, l),
       );
       next = SeaRules.tide(next);
@@ -383,10 +383,7 @@ abstract final class GrowthRules {
       return addLevels(next, TownLevels.perLook);
     }
     next = raise(next, id);
-    return addLevels(
-      next.copyWith(stars: next.stars + Builders.buildingGems),
-      TownLevels.perBuilding,
-    );
+    return addLevels(next, TownLevels.perBuilding);
   }
 
   /// Puts building [id] on the map (level 1), free of charge.

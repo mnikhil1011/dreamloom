@@ -68,6 +68,15 @@ abstract final class AdUnitIds {
     defaultValue: _test,
   );
 
+  static const lightGift = String.fromEnvironment(
+    'AD_UNIT_LIGHT_GIFT',
+    defaultValue: _test,
+  );
+  static const cardGift = String.fromEnvironment(
+    'AD_UNIT_CARD_GIFT',
+    defaultValue: _test,
+  );
+
   static const rush = String.fromEnvironment(
     'AD_UNIT_RUSH',
     defaultValue: _test,
@@ -93,6 +102,8 @@ abstract final class AdUnitIds {
     AdPlacement.nightShower => nightShower,
     AdPlacement.nightTreat => nightTreat,
     AdPlacement.festivalHaste => festivalHaste,
+    AdPlacement.lightGift => lightGift,
+    AdPlacement.cardGift => cardGift,
   };
 
   static bool get usingTestIds =>

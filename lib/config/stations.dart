@@ -223,7 +223,7 @@ abstract final class Stations {
   /// Boulevard: tips and parade prizes +25% per level above 1.
   static const double boulevardLevelTips = 0.25;
 
-  /// Nightmare Edge: mist star rewards +1 per two levels.
+  /// Nightmare Edge: a quarter more essence from mist per two levels.
   static const int edgeLevelsPerBonus = 2;
 
   // -------------------------------------------------------------- Loomworks
@@ -272,7 +272,7 @@ abstract final class Stations {
   static const double mistGraceSeconds = 20;
   static const double mistDim = 0.75;
   static const int mistShards = 1;
-  static const int mistStarsEvery = 3;
+  static const int mistStarsEvery = 20;
 
   /// Nightmare essence a chased mist creature leaves.
   static const double mistEssence = 1;
