@@ -165,7 +165,9 @@ class UpgradeChip extends ConsumerWidget {
             cost: now.cost,
             gems: false,
             what: tr(now.hires ? 'Hire' : 'Upgrade'),
-            onBuy: () => _buy(context, ref, held: true),
+            // What was paid for, even if a helper can be hired by now too.
+            onBuy: () =>
+                now.hires ? _buy(context, ref, held: false) : buy(c, at),
           ),
         );
       }
