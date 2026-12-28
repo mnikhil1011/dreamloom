@@ -331,6 +331,21 @@ abstract final class OfferRules {
     return next;
   }
 
+  /// What the gift [kind] holds. The dreamlight starts small and is whole
+  /// after an hour of play (2.0): it would skip the first evening.
+  static Map<String, double> held(GameState s, AdPlacement kind) {
+    final all = Offers.gifts[kind]!;
+    final minutes = all['minutes'];
+    return minutes == null
+        ? all
+        : {
+            ...all,
+            'minutes': (s.stats.playSeconds / 3600 * minutes)
+                .clamp(Offers.leastGiftMinutes, minutes)
+                .floorToDouble(),
+          };
+  }
+
   /// [minutes] of the town's income.
   static double income(GameState s, double minutes, DateTime now) =>
       Engine.rewardIncome(s, now) * minutes * 60;
@@ -507,7 +522,7 @@ abstract final class OfferRules {
   static GameState ask(GameState s, AdPlacement kind, DateTime now) =>
       owed(s, now, kind) <= 0
       ? s
-      : give(_count(s, now, kind, null), Offers.gifts[kind]!, now);
+      : give(_count(s, now, kind, null), held(s, kind), now);
 
   // ------------------------------------------- what a price is short of
 

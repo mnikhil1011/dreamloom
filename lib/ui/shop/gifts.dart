@@ -7,7 +7,6 @@ import '../../app/game_controller.dart';
 import '../../app/theme.dart';
 import '../../config/balance.dart';
 import '../../config/growth.dart';
-import '../../config/offers.dart';
 import '../../config/stations.dart';
 import '../../game/engine/economy.dart';
 import '../../game/engine/engine.dart';
@@ -73,7 +72,7 @@ class GiftView {
     switch (gift) {
       case Gift.light:
         final n = left(AdPlacement.lightGift);
-        final minutes = Offers.gifts[AdPlacement.lightGift]!['minutes']!;
+        final minutes = OfferRules.held(g, AdPlacement.lightGift)['minutes']!;
         return GiftView(
           gift,
           '+${Economy.format(OfferRules.income(g, minutes, now), g)}',
@@ -143,7 +142,7 @@ class GiftView {
         return GiftView(
           gift,
           tr('{0} helper cards', [
-            Offers.gifts[AdPlacement.cardGift]!['cards']!.round(),
+            OfferRules.held(g, AdPlacement.cardGift)['cards']!.round(),
           ]),
           line(n, 'More tomorrow'),
           'menu_cards',

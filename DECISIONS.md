@@ -1132,3 +1132,4 @@ From the approved plan. One button in the town, under Gifts and the Night Pass, 
 - **Price tags give way** to a nightmare or a little star: those won't wait.
 - **Weekly events pay about 15 gems a week at most**: the fourth goal gives 5 gems instead of 8, since the main event now comes every week instead of every second one.
 - **The Lantern Wheel shows the chance of every prize**, because a spin can be had for an ad.
+- **The dreamlight gift grows with play**: 3 minutes of income at first, 15 after an hour. It slows a player who takes every ad only a little (Town Level 10 at 8 minutes instead of 7, others about 18), and that is fine: later on they are 1.3 times as fast as a free player, no more.
