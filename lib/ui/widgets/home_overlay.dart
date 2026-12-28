@@ -7,6 +7,7 @@ import 'package:material_ui/material_ui.dart';
 import '../../app/game_controller.dart';
 import '../../app/theme.dart';
 import '../../config/balance.dart';
+import '../../config/content.dart' show Reward;
 import '../../config/towns.dart';
 import '../../core/number_format.dart';
 import '../../game/engine/engine.dart';
@@ -513,6 +514,7 @@ class _AchievementToastState extends ConsumerState<AchievementToast> {
       child = const SizedBox.shrink(key: ValueKey('none'));
     } else {
       final stars = fresh.fold<int>(0, (s, a) => s + a.stars);
+      final shards = fresh.fold<int>(0, (s, a) => s + a.shards);
       final title = fresh.length == 1
           ? tr('Achievement! {0}', [fresh.single.title])
           : tr('{0} achievements!', [fresh.length]);
@@ -520,7 +522,10 @@ class _AchievementToastState extends ConsumerState<AchievementToast> {
         key: const Key('achievement-toast'),
         button: true,
         liveRegion: true,
-        label: tr('{0}. {1} gems to claim in the Journal', [title, stars]),
+        label: tr('{0}. {1} to claim in the Journal', [
+          title,
+          rewardText(Reward(stars: stars, shards: shards)),
+        ]),
         excludeSemantics: true,
         child: GestureDetector(
           onTap: () {
@@ -555,8 +560,15 @@ class _AchievementToastState extends ConsumerState<AchievementToast> {
                   child: Text.rich(
                     TextSpan(
                       children: [
-                        TextSpan(text: tr('{0}  +{1} ', [title, stars])),
-                        iconSpan('cur_star', size: 14),
+                        TextSpan(text: title),
+                        for (final (n, icon) in [
+                          (stars, 'cur_star'),
+                          (shards, 'cur_shard'),
+                        ])
+                          if (n > 0) ...[
+                            TextSpan(text: '  +$n '),
+                            iconSpan(icon, size: 14),
+                          ],
                       ],
                     ),
                     maxLines: 2,

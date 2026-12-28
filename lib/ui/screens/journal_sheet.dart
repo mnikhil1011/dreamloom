@@ -107,7 +107,7 @@ class JournalSheet extends ConsumerWidget {
                     color: Palette.moonGold,
                     title: 'Daily chest',
                     line: chest.available
-                        ? tr('{0} gems waiting', [chest.stars])
+                        ? tr('{0} waiting', [gemWords(chest.stars)])
                         : 'More tomorrow',
                     badge: chest.available ? 1 : 0,
                     onTap: () {

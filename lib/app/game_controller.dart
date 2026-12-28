@@ -3453,8 +3453,9 @@ String rarityName(Rarity r) => switch (r) {
 /// "10 stars, 5 shards, 1 rare card".
 String rewardText(Reward r) {
   final parts = [
-    if (r.stars > 0) tr('{0} gems', [r.stars]),
-    if (r.shards > 0) tr('{0} shards', [r.shards]),
+    if (r.stars > 0) gemWords(r.stars),
+    if (r.shards > 0)
+      r.shards == 1 ? tr('1 shard') : tr('{0} shards', [r.shards]),
     if (r.cards > 0)
       tr('{0} {1} card{2}', [
         r.cards,
