@@ -30,6 +30,7 @@ class FirstMinutesLog {
   final goalNames = <String>[];
   int shows = 0;
   double? tutorialDoneAt;
+  double? secondLoomAt;
   double? thirdLoomAt;
   double? firstHelperAt;
 
@@ -282,6 +283,7 @@ Future<FirstMinutesLog> playFirstMinutes(
 
     if (spentMarker() > before) log.purchases.add(elapsed());
     final owned = h.game.looms.where((l) => l.owned).length;
+    if (owned >= 2) log.secondLoomAt ??= elapsed();
     if (owned >= 3) log.thirdLoomAt ??= elapsed();
     if (h.game.looms.any((l) => l.hasHelper) ||
         keeperStations.any((id) => h.game.station(id).keeper)) {

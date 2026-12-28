@@ -133,7 +133,7 @@ abstract final class Stations {
   /// their building's price. Loom helpers keep their own cost
   /// (LoomDef.helperCost).
   static const Map<StationId, double> keeperCost = {
-    StationId.well: 40,
+    StationId.well: 20,
     StationId.post: 100,
   };
   static const double keeperCostShare = 0.8;

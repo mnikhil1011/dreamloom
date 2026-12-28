@@ -35,7 +35,7 @@ abstract final class TownLevels {
   /// of each level. Level 10 is a brake on purpose: the first evening ends
   /// there, and the next day still has places to open.
   static List<Point> steps = const [
-    (1, 270),
+    (1, 220),
     (2, 451),
     (3, 653),
     (5, 678),
@@ -106,7 +106,9 @@ abstract final class TownLevels {
 
   /// What a new building costs, in seconds of income at its level.
   static const List<Point> _price = [
-    (1, 20),
+    (1, 14),
+    (2, 14),
+    (3, 40),
     (5, 60),
     (10, 150),
     (15, 360),

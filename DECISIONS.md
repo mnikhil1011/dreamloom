@@ -1129,6 +1129,7 @@ From the approved plan. The first icon at the right of the town always says what
 ## 2.0: the first ten minutes and the Upgrades menu (round 7)
 
 - **While Luma teaches hiring, the light is kept for it**: price tags sell only the first helper, the card's Upgrade button waits, and her finger points at the same tag that is lit, the cheapest one. "Skip" always ends it. Measured for a player who taps what is lit: first helper at 0:46, all three hand jobs done by themselves at 2:33 (tests allow 3 and 10 minutes).
+- **The second loom comes at about two minutes** (QA's slow player waited 6:50): the first helper costs 20 instead of 40, the second loom half as much, and Town Level 2 comes a little sooner. Measured: 1:31 with a tap round every 2 seconds, 3:20 every 5, 6:15 every 10.
 - **One "Best next" on top of Upgrades**, bought right there; two more under it show the way. Effects are said as "+20% dreams", and a machine that costs more than four times what is there stays hidden.
 - **The counter shows four digits, everything else three**.
 - **"Catch a loom right on time"** asks for 3, 10 and 25 instead of 10, 100 and 500: helpers do the tapping soon.

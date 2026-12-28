@@ -39,6 +39,9 @@ void main() {
       expect(log.purchases.first, lessThanOrEqualTo(60));
       expect(log.tutorialDoneAt, isNotNull, reason: 'tutorial finished');
       expect(log.tutorialDoneAt!, lessThanOrEqualTo(4 * 60));
+      // The second loom about two minutes in (2.0): 1:31 for quick taps.
+      expect(log.secondLoomAt, isNotNull);
+      expect(log.secondLoomAt!, lessThanOrEqualTo(2 * 60));
       expect(log.thirdLoomAt, isNotNull);
       expect(log.thirdLoomAt!, lessThan(5.5 * 60));
       expect(log.firstHelperAt, isNotNull);

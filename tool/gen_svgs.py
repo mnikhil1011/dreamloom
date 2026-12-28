@@ -84,10 +84,17 @@ L86 78 L10 78 Z" fill="{LIGHT}" {S}/>
 <path d="M14 30 L48 44 L82 30 M48 44 L48 88" fill="none" stroke="{INK}" stroke-width="2"/>
 <path d="M56 22 C44 24 38 36 42 48 C46 58 56 62 64 60 C56 66 42 64 34 54 C26 42 34 24 56 22 Z" fill="{LIGHT}"/>''',
     # Star: the premium currency.
-    'cur_star': f'''
-<path d="M48 8 L59 34 L87 36 L65 54 L72 82 L48 67 L24 82 L31 54 L9 36 L37 34 Z"
-fill="{GOLD}" {S}/>
-<path d="M40 30 L44 22" fill="none" stroke="#FFFFFF" stroke-width="4" stroke-linecap="round"/>''',
+    # The gem, a whole picture of its own size.
+    'cur_star': '''<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <path d="M20 8h24l14 16-26 34L6 24z" fill="#9B4DE8" stroke="#5B2A9E" stroke-width="3" stroke-linejoin="round"/>
+  <path d="M20 8h24l-6 16H26z" fill="#F3C6FF"/>
+  <path d="M20 8L6 24h20z" fill="#D88BFF"/>
+  <path d="M44 8l14 16H38z" fill="#C06BFF"/>
+  <path d="M26 24h12l-6 34z" fill="#C982FF"/>
+  <path d="M6 24h20l6 34z" fill="#B061F5"/>
+  <path d="M23 12l-7 8" stroke="#FFFFFF" stroke-width="3" stroke-linecap="round"/>
+</svg>
+''',
     # Deepglow: a drop of light from the Sleepsea (flat colours only).
     'cur_deepglow': f'''
 <path d="M48 6 C60 26 78 42 78 60 C78 78 64 90 48 90 C32 90 18 78 18 60 C18 42 36 26 48 6 Z" fill="#3FD8CC" {S}/>
@@ -379,12 +386,10 @@ stroke-linejoin="round"/>
 <path d="M40 22 L46 14" fill="none" stroke="#FFFFFF" stroke-width="4" stroke-linecap="round"/>
 <circle cx="80" cy="16" r="3" fill="{GLOW}"/><circle cx="14" cy="60" r="2.5" fill="{GLOW}"/>''',
     # Dream jar: a glass jar holding stars.
-    'dream_jar': f'''
-<path d="M30 10 L66 10 L66 20 L30 20 Z" fill="#E8B07A" {S}/>
-<path d="M32 20 C18 28 16 40 16 56 C16 76 28 88 48 88 C68 88 80 76 80 56 C80 40 78 28 64 20 Z" fill="{LIGHT}" fill-opacity="0.35" {S}/>
-<path d="M40 50 L43 57 L50 57 L45 62 L47 69 L40 65 L33 69 L35 62 L30 57 L37 57 Z" fill="{GOLD}"/>
-<path d="M60 62 L62 67 L67 67 L63 70 L65 75 L60 72 L55 75 L57 70 L53 67 L58 67 Z" fill="{GOLD}"/>
-<circle cx="58" cy="42" r="3" fill="{GLOW}"/><circle cx="30" cy="74" r="2.5" fill="{GLOW}"/>''',
+    'dream_jar': '''
+<path d="M30 10 L66 10 L66 20 L30 20 Z" fill="#E8B07A" stroke="#2B2560" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M32 20 C18 28 16 40 16 56 C16 76 28 88 48 88 C68 88 80 76 80 56 C80 40 78 28 64 20 Z" fill="#F4F1FF" fill-opacity="0.35" stroke="#2B2560" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M31 50 h14 l6 8 -13 15 -13 -15 z" fill="#B85CFF"/><path d="M31 50 h14 l-3 8 h-8 z" fill="#F0C8FF"/><path d="M56 58 h9 l4 6 -8.500 10 -8.500 -10 z" fill="#7FC8FF"/><path d="M56 58 h9 l-2 6 h-5 z" fill="#E0F4FF"/><circle cx="58" cy="42" r="3" fill="#FFE7A3"/><circle cx="30" cy="74" r="2.5" fill="#FFE7A3"/>''',
 }
 
 # Launcher icon foreground (108 dp safe zone: keep art in the middle 66).
@@ -406,7 +411,7 @@ def main():
     os.makedirs(OUT, exist_ok=True)
     for name, body in ICONS.items():
         with open(os.path.join(OUT, f'{name}.svg'), 'w') as f:
-            f.write(svg(body.strip()))
+            f.write(body if body.startswith('<svg') else svg(body.strip()))
     with open(os.path.join(OUT, 'launcher_foreground.svg'), 'w') as f:
         f.write(svg(LAUNCHER_FG.strip(), 108))
     with open(os.path.join(OUT, 'launcher_background.svg'), 'w') as f:
