@@ -268,7 +268,7 @@ void main() {
     }
   });
 
-  testWidgets('someone at work is cheered on; their building opens its card', (
+  testWidgets('someone at work is cheered on; their building shows its price', (
     tester,
   ) async {
     final g = beginner(goal: 3);
@@ -291,8 +291,8 @@ void main() {
     expect(h.world.town.scene.crew.any((c) => c.cheered), isTrue);
     await h.tapMap(tester, 'loom_0');
     await h.settle(tester);
-    // Too soon after the last to count, but the card opens.
-    expect(find.byKey(const Key('station-panel')), findsOneWidget);
+    // Too soon after the last to count, but the price tag comes out.
+    expect(find.byKey(const Key('chip-more-loom_0')), findsOneWidget);
     expect(h.game.venues.cheers, 1);
   });
 

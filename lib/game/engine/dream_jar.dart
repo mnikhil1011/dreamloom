@@ -14,8 +14,9 @@ abstract final class DreamJarRules {
 
   static bool isFull(GameState s) => s.jarStars >= capacity(s);
 
-  /// Whether the jar can be bought open now.
-  static bool canOpen(GameState s) => s.jarStars >= DreamJar.openMinimum;
+  /// Whether the jar can be bought open now: only when it is full, so its
+  /// price always buys the same.
+  static bool canOpen(GameState s) => isFull(s);
 
   /// Adds play points; every [DreamJar.pointsPerStar] make a star, up to
   /// the capacity (points stop counting when full).

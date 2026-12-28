@@ -55,6 +55,7 @@ class GoalCard extends ConsumerWidget {
     if (goal.def.stars > 0) {
       flyToCounter(overlay, icon: 'cur_star', from: from);
     }
+    if (goal.small) return;
     final from0 = Goals.chapterOf(goal.number);
     if (Goals.chapterOf(goal.number + 1) != from0) {
       unawaited(ChapterPage.open(overlay, from0));
@@ -91,7 +92,7 @@ class GoalCard extends ConsumerWidget {
     final reward = Economy.format(GoalRules.reward(g, c.now), g);
     final many = goal.need > 1 && goal.def.kind != GoalKind.unlock;
     // Something to buy: how much of its price is in hand.
-    final price = done || many ? null : GoalRules.cost(g);
+    final price = done || many || goal.small ? null : GoalRules.cost(g);
     final fraction = price == null
         ? goal.fraction
         : (g.dreamlight / price).clamp(0.0, 1.0);
@@ -103,7 +104,7 @@ class GoalCard extends ConsumerWidget {
               '${Economy.format(price, g)}'
         : null;
     // A wait says how long, not two big numbers (1.8).
-    final wait = done || many || goal.def.kind == GoalKind.unlock
+    final wait = done || many || goal.small || goal.def.kind == GoalKind.unlock
         ? null
         : GoalRules.waitSeconds(g, c.now);
     final soon = wait != null && wait >= 60 && wait < 24 * 3600
@@ -125,7 +126,7 @@ class GoalCard extends ConsumerWidget {
         child: FadeTransition(opacity: a, child: child),
       ),
       child: Semantics(
-        key: ValueKey(goal.number),
+        key: ValueKey((goal.number, goal.small)),
         button: true,
         label: trn(
           [

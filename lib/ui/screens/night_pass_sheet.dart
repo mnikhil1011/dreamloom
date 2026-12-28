@@ -8,7 +8,9 @@ import '../../app/theme.dart';
 import '../../config/content.dart';
 import '../../config/night_pass.dart';
 import '../../config/towns.dart';
+import '../../config/offers.dart';
 import '../../game/engine/launch.dart';
+import '../../game/engine/offers.dart';
 import '../../game/model/launch_state.dart';
 import '../islands/island_art.dart';
 import '../widgets/card_odds.dart';
@@ -17,6 +19,7 @@ import '../widgets/content_widgets.dart';
 import '../widgets/fly.dart';
 import '../widgets/tiles.dart';
 import '../shop/get_sheet.dart';
+import '../shop/gifts.dart';
 import '../widgets/prices_note.dart';
 import '../widgets/txt.dart';
 
@@ -86,6 +89,24 @@ class NightPassSheet extends ConsumerWidget {
                 const SizedBox(height: 10),
                 _Track(pass: p),
                 const SizedBox(height: 10),
+                if (OfferRules.canPass(g, c.now)) ...[
+                  PopButton(
+                    key: const Key('pass-ad'),
+                    maxWidth: 320,
+                    color: Palette.aurora[0],
+                    onPressed: () => unawaited(c.passPointsWithAd()),
+                    child: WatchLabel(
+                      free: g.removeAds,
+                      text: tr(
+                        g.removeAds
+                            ? '+{0} points, free'
+                            : 'Watch ad: +{0} points',
+                        [Offers.passPoints],
+                      ),
+                    ),
+                  ),
+                  const SizedBox(height: 10),
+                ],
                 if (PassRules.offers(g, c.now).isNotEmpty)
                   _Offers(pass: p, left: left)
                 else if (PassRules.sellsNext(g, c.now))
@@ -133,6 +154,68 @@ class NightPassSheet extends ConsumerWidget {
             ),
           ),
         const SizedBox(height: 8),
+      ],
+    );
+  }
+}
+
+/// Once when a season begins, and once near its end for whoever has the
+/// pass: one glance, and away with a tap.
+class PassCardDialog extends ConsumerWidget {
+  const PassCardDialog({super.key, required this.hint});
+
+  final String hint;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final c = ref.read(gameProvider.notifier);
+    final g = ref.watch(gameProvider.select((m) => m.game!));
+    final p = g.launch.pass;
+    final ends = hint.startsWith('pass-end');
+    return GameDialog(
+      key: const Key('pass-card'),
+      title: 'Night Pass',
+      centreActions: true,
+      onClose: () => c.markHint(hint),
+      content: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          const IslandPic('menu_pass', height: 96),
+          const SizedBox(height: 8),
+          Txt(
+            ends
+                ? tr('{0} left', [
+                    formatLongDuration(
+                      Duration(
+                        milliseconds:
+                            PassRules.endMs(p) - c.now.millisecondsSinceEpoch,
+                      ),
+                    ),
+                  ])
+                : '30 gifts in 30 days',
+            textAlign: TextAlign.center,
+            style: baloo(20, weight: 800, color: Palette.moonGold),
+          ),
+          if (ends)
+            Txt(
+              tr('{0} more gifts to reach', [
+                NightPass.steps - PassRules.reached(p),
+              ]),
+              textAlign: TextAlign.center,
+              style: baloo(16, weight: 700),
+            ),
+        ],
+      ),
+      actions: [
+        PopButton(
+          key: const Key('pass-card-see'),
+          onPressed: () {
+            final nav = Navigator.of(context)..pop();
+            c.markHint(hint);
+            unawaited(NightPassSheet.open(nav.context));
+          },
+          child: const Txt('See the gifts'),
+        ),
       ],
     );
   }

@@ -54,6 +54,7 @@ GameState quietGame({double dreamlight = 0, DateTime? now}) {
   return GoalRules.tick(Engine.claimChest(g, t)).copyWith(
     dreamlight: dreamlight,
     stars: 0,
+    shards: 0,
     cards: const {},
     // Luma's first word on each resource is heard too (1.4).
     hintsSeen: {
@@ -115,6 +116,9 @@ class AppHarness {
     /// Keep [save] exactly (no [withTown] fitting).
     bool asIs = false,
 
+    /// The Night Pass shows its card when a season begins (2.0).
+    bool passCard = false,
+
     /// When the game is opened; [appStart] by default.
     DateTime? now,
   }) : showAll = showAll ?? save != null,
@@ -125,7 +129,17 @@ class AppHarness {
        // Saves written by tests get the stations their looms need (see
        // withTown), so helper looms earn as they did before stations.
        saveService = MemorySaveService(
-         save == null ? null : encodeSave(asIs ? save : withTown(save)),
+         save == null
+             ? null
+             : encodeSave(
+                 (asIs ? save : withTown(save)).copyWith(
+                   hintsSeen: {
+                     ...save.hintsSeen,
+                     if (!passCard)
+                       for (var i = 1; i < 9; i++) 'pass-new-$i',
+                   },
+                 ),
+               ),
        ),
        invites = invites ?? FakeInviteService(),
        consent = consent ?? FakeConsent(),
@@ -425,9 +439,16 @@ class AppHarness {
       await tester.pump();
     }
     final badge = w.badgeOf(id);
-    if (badge != null) {
+    // The clock of a construction hangs over it then.
+    if (badge != null && find.byKey(Key('job-$id')).evaluate().isEmpty) {
       await tester.tapAt(topLeft + badge);
-    } else {
+    }
+    await tester.pump();
+    // A building with a price tag opens from its "…" (2.0).
+    final more = find.byKey(Key('chip-more-$id'));
+    if (more.hitTestable().evaluate().isNotEmpty) {
+      await tester.tap(more);
+    } else if (home.selected == null) {
       w.openCard(id);
     }
     await tester.pump();

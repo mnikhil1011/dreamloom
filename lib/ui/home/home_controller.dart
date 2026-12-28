@@ -30,6 +30,9 @@ class HomeController extends ChangeNotifier {
   final upgradeKey = GlobalKey(debugLabel: 'guide-upgrade');
   final hireKey = GlobalKey(debugLabel: 'guide-hire');
 
+  /// The buy side of each building's price tag (2.0), for Luma's finger.
+  final chipKeys = <String, GlobalKey>{};
+
   /// The bottom-bar destinations, by tab index.
   final navKeys = List.generate(5, (i) => GlobalKey(debugLabel: 'nav-$i'));
 
@@ -43,6 +46,17 @@ class HomeController extends ChangeNotifier {
   /// sliding away.
   int get cardGeneration => _generation;
   StationRef? get selected => _selected;
+
+  String? _focus;
+
+  /// The building tapped last: its chip stays out (2.0).
+  String? get focus => _focus;
+
+  void focusOn(String? id) {
+    if (_focus == id) return;
+    _focus = id;
+    notifyListeners();
+  }
 
   PanelSize _size = PanelSize.full;
 

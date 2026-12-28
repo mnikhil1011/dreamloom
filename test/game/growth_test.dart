@@ -82,7 +82,7 @@ void main() {
       expect(GrowthRules.pay(s, 1e9).growth.town, closeTo(6, 1e-6));
     });
 
-    test('a level brings shards and gems, and level 20 a third builder', () {
+    test('a level brings shards, no gems, and level 20 a third builder', () {
       final s = at(18.9);
       final up = GrowthRules.addLevels(s, 0.2);
       expect(up.growth.level, 19);
@@ -91,8 +91,7 @@ void main() {
       expect(up.growth.builders, 2);
       final two = GrowthRules.addLevels(s, 2);
       expect(two.growth.level, 20);
-      expect(two.stars, TownLevels.gemsAt(20));
-      expect(TownLevels.gemsAt(20), greaterThan(0));
+      expect(two.stars, 0);
       expect(two.growth.builders, 3);
       // Who bought the third earlier keeps what they have.
       final had = s.copyWith(growth: s.growth.copyWith(builders: 4));
@@ -267,13 +266,13 @@ void main() {
         s = GrowthRules.hireBuilder(s);
         paid.add(before - s.stars);
       }
-      expect(paid, [250, 600, 1200]);
+      expect(paid, [100, 200, 500]);
       expect(s.growth.builders, Builders.most);
       expect(identical(GrowthRules.hireBuilder(s), s), isTrue);
     });
 
-    test('the starting gems are a taste, not a builder (1.9.1)', () {
-      expect(Balance.startGems, inInclusiveRange(5, Builders.gems[3]! ~/ 10));
+    test('the starting gems are half a builder (2.0)', () {
+      expect(Balance.startGems, Builders.gems[3]! ~/ 2);
     });
   });
 

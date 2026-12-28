@@ -62,7 +62,7 @@ class GiftView {
 
   static GiftView of(GameState g, DateTime now, Gift gift) {
     // The last ad of this sitting was watched: a break first.
-    final rest = OfferRules.enough(g);
+    final rest = OfferRules.enough(g, now);
     String line(int left, String soon) => left <= 0
         ? tr(soon)
         : rest

@@ -318,6 +318,42 @@ class _WelcomeBackCardState extends ConsumerState<WelcomeBackCard> {
     final folds = made.length > WelcomeBackCard.fewLines;
     final away = Duration(seconds: report.awaySeconds.round());
     final capped = report.awaySeconds >= Economy.offlineCapSeconds(g);
+    final short = MediaQuery.sizeOf(context).height < 640;
+    Widget triple() => FilledButton(
+      key: const Key('collect-x3'),
+      onPressed: () => c.collectWelcomeBack(doubled: false, gems: true),
+      style: FilledButton.styleFrom(
+        minimumSize: const Size.fromHeight(48),
+        backgroundColor: Palette.gem,
+      ),
+      child: Semantics(
+        label: tr('Collect x{0} for {1} gems', [
+          Balance.offlineGemMultiplier.round(),
+          Balance.offlineGems,
+        ]),
+        excludeSemantics: true,
+        child: FittedBox(
+          fit: BoxFit.scaleDown,
+          child: Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Txt(
+                short
+                    ? 'x${Balance.offlineGemMultiplier.round()}  '
+                          '${Balance.offlineGems}'
+                    : tr('Collect x{0} for {1}', [
+                        Balance.offlineGemMultiplier.round(),
+                        Balance.offlineGems,
+                      ]),
+                style: baloo(16, weight: 800, color: Palette.skyTop),
+              ),
+              const SizedBox(width: 4),
+              const GameIcon('cur_star', size: 20),
+            ],
+          ),
+        ),
+      ),
+    );
     return Container(
       key: const Key('welcome-back'),
       decoration: BoxDecoration(
@@ -498,7 +534,7 @@ class _WelcomeBackCardState extends ConsumerState<WelcomeBackCard> {
                       ),
                     ),
                     // Not after the last ad of this sitting: x2 would pay x1.
-                    if (!OfferRules.enough(g)) ...[
+                    if (!OfferRules.enough(g, c.now)) ...[
                       const SizedBox(width: 10),
                       Expanded(
                         child: FilledButton(
@@ -534,8 +570,18 @@ class _WelcomeBackCardState extends ConsumerState<WelcomeBackCard> {
                         ),
                       ),
                     ],
+                    // On a short screen in the same row: the words above keep
+                    // their room.
+                    if (g.stars >= Balance.offlineGems && short) ...[
+                      const SizedBox(width: 8),
+                      Expanded(child: triple()),
+                    ],
                   ],
                 ),
+                if (g.stars >= Balance.offlineGems && !short) ...[
+                  const SizedBox(height: 8),
+                  triple(),
+                ],
               ],
             ),
           ),

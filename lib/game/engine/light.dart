@@ -9,7 +9,7 @@ import 'engine.dart';
 /// it would, by the same table as hurrying a builder.
 abstract final class LightRules {
   /// Hours of income in each bag of the Shop.
-  static const List<double> bags = [1, 4, 12];
+  static const List<double> bags = [1, 8, 24];
 
   static double _income(GameState s, DateTime now) =>
       math.max(1, Engine.rewardIncome(s, now));
@@ -25,6 +25,19 @@ abstract final class LightRules {
   /// Gems for [missing] dreamlight; at least one.
   static int fillGems(GameState s, double missing, DateTime now) =>
       Builders.gemsFor(math.max(1, missing / _income(s, now)));
+
+  /// Further away than this many hours of income gems are not offered:
+  /// something nearer is the better buy.
+  static const double farHours = 24;
+
+  /// The gems that finish [cost] now, for its button; null when it can be
+  /// paid already or is too far away.
+  static int? shortGems(GameState s, double cost, DateTime now) {
+    final missing = cost - s.dreamlight;
+    return missing <= 0 || missing > _income(s, now) * 3600 * farHours
+        ? null
+        : fillGems(s, missing, now);
+  }
 
   /// Pays gems so that the player has [cost].
   static GameState fill(GameState s, double cost, DateTime now) {

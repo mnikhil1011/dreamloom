@@ -46,7 +46,8 @@ void main() {
         startsWith('+${formatNumber(income)}/s'),
       );
       expect(find.text('145'), findsOneWidget);
-      expect(text('2x'), findsNothing, reason: 'no boost running');
+      expect(text('2x 3h'), findsNothing, reason: 'no boost running');
+      expect(text('2x 1h'), findsNothing, reason: 'no boost running');
     });
 
     testWidgets('a running boost shows its time left', (tester) async {

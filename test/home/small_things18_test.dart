@@ -48,7 +48,6 @@ void main() {
     final none = cards();
     g = Engine.claimChest(g, now);
     g = Engine.claimChest(g, now.add(const Duration(days: 1)));
-    expect(g.stars, greaterThan(0));
     expect(cards(), none);
     g = Engine.claimChest(g, now.add(const Duration(days: 2)));
     expect(cards(), greaterThan(none));

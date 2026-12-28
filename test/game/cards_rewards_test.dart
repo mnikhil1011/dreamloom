@@ -267,7 +267,10 @@ void main() {
         const Duration(seconds: 30),
       );
       expect(tapped.stats.lucidCaught, 1);
-      expect(tapped.jarPoints, DreamJar.pointsPerLucid);
+      expect(
+        tapped.jarStars * DreamJar.pointsPerStar + tapped.jarPoints,
+        DreamJar.pointsPerLucid,
+      );
       // Two cards; with no helper close to a level they go to seeded looms.
       expect(
         tapped.cards.values.fold<int>(0, (a, c) => a + c.level + c.copies),
@@ -434,15 +437,13 @@ void main() {
       expect(identical(DreamJarRules.addPoints(s, 10), s), isTrue);
     });
 
-    test('opens only from the minimum', () {
+    test('opens only when it is full', () {
       expect(
-        Engine.canOpenDreamJar(
-          base.copyWith(jarStars: DreamJar.openMinimum - 1),
-        ),
+        Engine.canOpenDreamJar(base.copyWith(jarStars: DreamJar.capacity - 1)),
         isFalse,
       );
       expect(
-        Engine.canOpenDreamJar(base.copyWith(jarStars: DreamJar.openMinimum)),
+        Engine.canOpenDreamJar(base.copyWith(jarStars: DreamJar.capacity)),
         isTrue,
       );
       expect(Engine.dreamJarCapacity(base), DreamJar.capacity);
@@ -467,7 +468,10 @@ void main() {
     test('manual payouts and nightmares add points', () {
       final s = gameWithOneLoom(0, level: 1).copyWith(nightmareLeft: 5);
       final n = Engine.tapNightmare(s, t0);
-      expect(n.state.jarPoints, DreamJar.pointsPerNightmare);
+      expect(
+        n.state.jarStars * DreamJar.pointsPerStar + n.state.jarPoints,
+        DreamJar.pointsPerNightmare,
+      );
     });
   });
 }

@@ -111,7 +111,7 @@ void main() {
   testWidgets('the builder on the map can be hurried by an ad', (tester) async {
     final h = AppHarness(save: _job(quietGame(), 25));
     await h.pump(tester);
-    expect(find.byKey(const Key('open-job')), findsOneWidget);
+    expect(find.byKey(const Key('job-loom_0')), findsOneWidget);
     await h.tap(tester, 'open-free');
     await h.settle(tester);
     // Less than an ad is worth is left: it will be done.

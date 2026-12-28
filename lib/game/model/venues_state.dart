@@ -91,6 +91,9 @@ class VenuesState {
   const VenuesState({
     this.goal = -1,
     this.mark = 0,
+    this.small = -1,
+    this.smallMark = 0,
+    this.nextSmall = 0,
     this.cheers = 0,
     this.boosts = const {},
     this.mote = '',
@@ -110,6 +113,13 @@ class VenuesState {
 
   /// What an endless mission's count stood at when it began.
   final double mark;
+
+  /// The small extra mission that fills a long wait (Goals.small, 2.0):
+  /// -1 = none, else how many there were before it. What its count stood at
+  /// when it began, and the play time from which the next may come.
+  final int small;
+  final double smallMark;
+  final double nextSmall;
 
   /// Taps that hurried a building, all in all.
   final int cheers;
@@ -152,6 +162,9 @@ class VenuesState {
   VenuesState copyWith({
     int? goal,
     double? mark,
+    int? small,
+    double? smallMark,
+    double? nextSmall,
     int? cheers,
     Map<String, TapBoost>? boosts,
     String? mote,
@@ -167,6 +180,9 @@ class VenuesState {
   }) => VenuesState(
     goal: goal ?? this.goal,
     mark: mark ?? this.mark,
+    small: small ?? this.small,
+    smallMark: smallMark ?? this.smallMark,
+    nextSmall: nextSmall ?? this.nextSmall,
     cheers: cheers ?? this.cheers,
     boosts: boosts ?? this.boosts,
     mote: mote ?? this.mote,
@@ -184,6 +200,9 @@ class VenuesState {
   Map<String, Object?> toJson() => {
     'goal': goal,
     'mark': mark,
+    'small': small,
+    'smallMark': smallMark,
+    'nextSmall': nextSmall,
     'cheers': cheers,
     'boosts': {for (final e in boosts.entries) e.key: e.value.toJson()},
     'mote': mote,
@@ -208,6 +227,9 @@ class VenuesState {
     return VenuesState(
       goal: readIntIn(json['goal'] ?? -1, -1, 1000000),
       mark: mark is num && mark.isFinite && mark > 0 ? mark.toDouble() : 0,
+      small: readIntIn(json['small'] ?? -1, -1, 1000000),
+      smallMark: readAmount(json['smallMark']),
+      nextSmall: readAmount(json['nextSmall']),
       cheers: readCount(json['cheers']),
       boosts: Map.unmodifiable({
         for (final e in readMap(json['boosts']).entries.take(12))

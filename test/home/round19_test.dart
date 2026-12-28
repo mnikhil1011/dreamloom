@@ -1,3 +1,4 @@
+import 'package:dreamloom/config/balance.dart';
 import 'package:dreamloom/ui/home/world_home.dart';
 import 'package:dreamloom/ui/build/build_sheet.dart';
 import 'package:dreamloom/app/game_controller.dart';
@@ -85,9 +86,12 @@ void main() {
     await h.pump(tester, width: 360, height: 800);
     await h.settle(tester);
     // Those of the places; what earns stands at the top.
+    // The 2x button stands alone at the bottom left (2.0).
     final all = find.descendant(
       of: find.byType(WorldHome),
-      matching: find.byType(RoundButton),
+      matching: find.byWidgetPredicate(
+        (w) => w is RoundButton && w.key != const Key('open-boost'),
+      ),
     );
     expect(all, findsNWidgets(3));
     final xs = {
@@ -136,7 +140,7 @@ void main() {
     });
   });
 
-  testWidgets('taps add up, a mote is caught, and the card stays', (
+  testWidgets('taps add up, a mote is caught, and no card opens', (
     tester,
   ) async {
     final h = AppHarness(save: veteran());
@@ -147,7 +151,8 @@ void main() {
     h.world.tapSprite('well');
     expect(n(), 1);
     expect(h.world.popTexts, contains('+10%'));
-    expect(h.world.widget.home.selected?.station, StationId.well);
+    expect(h.world.widget.home.selected, isNull);
+    expect(h.world.widget.home.focus, 'well');
     h.world.tapSprite('well'); // too fast: a bounce
     expect(n(), 1);
     await h.play(tester, const Duration(seconds: 2));
@@ -155,8 +160,17 @@ void main() {
     expect(n(), 2);
     await h.play(tester, const Duration(milliseconds: 200));
     expect(h.world.town.scene.byId('well')!.fx!.taps, 2);
+    // One that hurries; the golden ones pay light instead.
+    var turn = 1e6;
+    while (TapRules.moteIsLight(
+      h.game.copyWith(venues: h.game.venues.copyWith(nextMote: turn)),
+    )) {
+      turn++;
+    }
     h.c.debugSetGame(
-      h.game.copyWith(venues: h.game.venues.copyWith(mote: 'well')),
+      h.game.copyWith(
+        venues: h.game.venues.copyWith(mote: 'well', nextMote: turn),
+      ),
     );
     await h.play(tester, const Duration(milliseconds: 200));
     expect(h.world.town.scene.byId('well')!.fx!.mote, isTrue);
@@ -204,30 +218,29 @@ void main() {
     expect(TownMap.workplace('helper_3'), 'loom_3');
   });
 
-  testWidgets('a free hour of 2x after twenty minutes, once', (tester) async {
+  testWidgets('the first press of 2x is a free hour, once', (tester) async {
     final g = quietGame();
     final h = AppHarness(
-      save: g.copyWith(
-        hintsSeen: g.hintsSeen.difference({Offers.giftHint}),
-        stats: g.stats.copyWith(playSeconds: Offers.giftAfterSeconds - 2),
-      ),
+      save: g.copyWith(hintsSeen: g.hintsSeen.difference({Offers.giftHint})),
     );
     await h.pump(tester);
-    expect(h.game.hintsSeen, isNot(contains(Offers.giftHint)));
-    await h.play(tester, const Duration(seconds: 4));
+    expect(h.game.boostEndMs, 0);
+    expect(find.text('Free!'), findsOneWidget);
+    await h.tap(tester, 'open-boost');
+    await tester.pump(const Duration(milliseconds: 300));
     final ends = h.game.boostEndMs;
     expect(ends, greaterThan(h.clock.now().millisecondsSinceEpoch));
-    // The dream found first has its turn before it.
-    for (
-      var i = 0;
-      i < 40 && find.text(Messages.giftHour).evaluate().isEmpty;
-      i++
-    ) {
-      await tester.pump(const Duration(milliseconds: 250));
-    }
     expect(find.text(Messages.giftHour), findsOneWidget);
-    await h.play(tester, const Duration(seconds: 4));
+    expect(h.ads.shown, isEmpty);
+    // The next one is asked for, and only its own button plays the ad.
+    await h.tap(tester, 'open-boost');
+    await h.settle(tester);
+    expect(h.ads.shown, isEmpty);
     expect(h.game.boostEndMs, ends);
+    await h.tap(tester, 'ask-yes');
+    await h.settle(tester);
+    expect(h.ads.shown, [AdPlacement.boost]);
+    expect(h.game.boostEndMs, greaterThan(ends));
   });
 
   testWidgets('the first show is when the game asks about notifications', (

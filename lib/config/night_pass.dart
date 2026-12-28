@@ -16,6 +16,9 @@ abstract final class NightPass {
   /// buys a pass that is over in a few hours.
   static const int lastDays = 3;
 
+  /// Its card opens by itself, once a season, from this Town Level on.
+  static const int cardFrom = 8;
+
   /// Points each step takes. Three daily missions are a step and a half:
   /// playing on two days of three finishes the pass, without the islands.
   static const int stepPoints = 20;

@@ -200,6 +200,9 @@ class StationFx {
   /// A dream mote floats over it, waiting for a tap.
   bool mote = false;
 
+  /// It is a drop of dreamlight.
+  bool moteLight = false;
+
   /// The upgrade badge: shown, and gold when an upgrade is affordable.
   /// Since 1.5 it shows only then ([offer]), to keep the map calm.
   bool badge = false;
@@ -214,6 +217,16 @@ class StationFx {
 
   /// The mission is here: a hand points at the building.
   bool point = false;
+
+  /// An empty plot: once it can be paid it shakes gently; a building
+  /// that can be made better breathes (2.0).
+  bool plot = false;
+
+  /// Its price tag hangs under it (2.0): no arrow then.
+  bool chip = false;
+
+  /// The share of the way to its next doubling; null when there is none.
+  double? star;
 
   /// What it makes a second, beside its sign ("3.1/s").
   String? rate;

@@ -15,8 +15,8 @@ void main() {
   test('the first levels come fast', () {
     double minute(int l) => free.levels[l]!.play / 60;
     expect(minute(2), lessThanOrEqualTo(3));
-    expect(minute(5), inInclusiveRange(4.5, 13));
-    expect(minute(10), inInclusiveRange(20, 40));
+    expect(minute(5), inInclusiveRange(3, 13));
+    expect(minute(10), inInclusiveRange(15, 40));
     expect(free.first('look')!.play, lessThanOrEqualTo(5 * 60));
   });
 
@@ -28,7 +28,7 @@ void main() {
 
   test('the first evening builds a real town', () {
     final s = free.days.first.s;
-    for (final id in ['loom_3', 'works', 'board', 'lantern', 'boulevard']) {
+    for (final id in ['loom_3', 'works', 'board', 'lantern']) {
       expect(GrowthRules.isBuilt(s, id), isTrue, reason: id);
     }
     expect(s.growth.level, greaterThanOrEqualTo(10));

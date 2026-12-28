@@ -105,11 +105,17 @@ void main() {
   });
 
   group('the dream visitor', () {
-    test('comes every 4 to 6 minutes of play', () {
+    test('comes every 3 to 5 minutes at first, then every 8 to 10', () {
       var (g, wait) = untilVisitor(settled());
       final gifts = <Map<String, double>>[];
       for (var i = 0; i < Offers.visitorGifts.length; i++) {
-        expect(wait, inInclusiveRange(3.9 * 60, 6.2 * 60));
+        final early = g.stats.playSeconds < 3600;
+        expect(
+          wait,
+          early
+              ? inInclusiveRange(2.9 * 60, 5.2 * 60)
+              : inInclusiveRange(7.9 * 60, 10.2 * 60),
+        );
         final o = OfferRules.showing(g, null, t0)!;
         expect(o.kind, AdPlacement.dreamVisitor);
         gifts.add(o.gift);
@@ -127,7 +133,7 @@ void main() {
       final no = OfferRules.decline(g, o, t0);
       expect(no.offers.open, isEmpty);
       expect(no.stars, g.stars);
-      expect(OfferRules.left(no, t0, AdPlacement.dreamVisitor), 30);
+      expect(OfferRules.left(no, t0, AdPlacement.dreamVisitor), 10);
     });
   });
 

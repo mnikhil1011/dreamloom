@@ -4,6 +4,28 @@ SPEC.md says to ask when something is unclear. The owner gave Claude Code
 full authority to decide, so each call is written down here instead, with
 the reason, so it can be reviewed and changed.
 
+## 2.0: gems, ads, clocks and taps (rounds 2 to 5)
+
+- A free player gets 10 to 12 gems a day in the pacing run (`tool/simulate.dart`),
+  50 to start with. Pier stars come every 12 hours and a landmark gives 3.
+- A price that is too high turns purple and shows its gems. It opens the short
+  sheet (gems, an ad when little is missing, or the wait) instead of spending
+  gems at once, so nobody spends them by mistake.
+- The dream jar opens only when it is full: its price always buys all of it.
+- In a wait of more than three minutes a small mission fills in. Money still
+  goes to the main one, and the small one leaves when nobody began it.
+- One construction shows its two buttons, the others only their clock.
+- A tap on a building of the flow never opens its card. Its price tag comes
+  out: tap to buy, hold to go on buying, "…" for the card. The best buy has a
+  smaller tag. Tags go where they hide the fewest buildings.
+- A held button buys first after 450 ms, not on the press: a finger that only
+  wanted to drag the map must not spend anything. A new helper is never hired by
+  a held finger.
+- "Next star" stops one level before a new look, since a builder makes that one.
+- Long press on a price still says what the currency is; on the big Upgrade
+  button and on the tags a hold buys.
+- Unattended for 20 seconds far from the square, the view eases back.
+
 ## 2.0: the game in view (round 1)
 
 - The lessons are the only gate left. Right after them the strip, the gem and

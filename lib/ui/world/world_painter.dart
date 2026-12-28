@@ -386,7 +386,7 @@ class WorldPainter extends CustomPainter {
     final s = camera.spriteScale(f.info.ppu) * ws.scale;
     final p = ws.pos;
     final up = ws is CrewMember && !reducedMotion ? ws.hop : ws.bobAt(time);
-    final at = camera.toScreen(up == 0 ? p : WorldPoint(p.x, p.z, p.y + up));
+    var at = camera.toScreen(up == 0 ? p : WorldPoint(p.x, p.z, p.y + up));
     if (!f.screenRect(at, s).overlaps(view)) {
       st.culled++;
       return;
@@ -398,6 +398,18 @@ class WorldPainter extends CustomPainter {
       sx *= k;
       sy *= k;
     }
+    var shake = 0.0;
+    if (ws.fx case final fx? when !reducedMotion && fx.badgeGold && !fx.dot) {
+      if (fx.plot) {
+        final k = time % 4;
+        if (k < 0.5) shake = 2 * (1 - k / 0.5) * math.sin(k * 45);
+      } else {
+        final b = 0.012 * math.sin(time * 2.6);
+        sx *= 1 - b;
+        sy *= 1 + b;
+      }
+    }
+    if (shake != 0) at += Offset(shake, 0);
     final squashed = sx != 1 || sy != 1;
     final tinted = ws.tint != null && f.info.roof
         ? bank.tinted(f.name, ws.tint!)
@@ -721,7 +733,15 @@ class WorldPainter extends CustomPainter {
       }
       if (fx.queued > 0) _paintPips(canvas, fx, top);
       if (fx.taps > 0 || fx.moted) _paintTaps(canvas, fx, base);
-      if (fx.mote) _paintMote(canvas, StationFxLayout.mote(r, at, time));
+      if (fx.mote) {
+        _paintMote(
+          canvas,
+          StationFxLayout.mote(r, at, time),
+          light: fx.moteLight,
+        );
+      }
+      if (fx.star != null) _paintStar(canvas, fx.star!, at);
+      if (fx.chip) continue;
       if (fx.badge) _paintBadge(canvas, fx, StationFxLayout.badge(r, at));
       if (!scene.hands) continue;
       if (fx.best && fx.badge) {
@@ -1058,7 +1078,7 @@ class WorldPainter extends CustomPainter {
   }
 
   /// A dream mote: a small moonlit bubble with a star in it.
-  void _paintMote(Canvas canvas, Offset c) {
+  void _paintMote(Canvas canvas, Offset c, {bool light = false}) {
     final k = reducedMotion ? 0.7 : 0.7 + 0.3 * math.sin(time * 3);
     canvas
       ..drawCircle(
@@ -1066,8 +1086,10 @@ class WorldPainter extends CustomPainter {
         34,
         Paint()
           ..shader = ui.Gradient.radial(c, 34, [
-            Color.fromRGBO(199, 170, 255, 0.75 * k),
-            const Color(0x00C7AAFF),
+            light
+                ? Color.fromRGBO(255, 214, 110, 0.8 * k)
+                : Color.fromRGBO(199, 170, 255, 0.75 * k),
+            light ? const Color(0x00FFD66E) : const Color(0x00C7AAFF),
           ]),
       )
       ..drawCircle(
@@ -1077,7 +1099,17 @@ class WorldPainter extends CustomPainter {
           ..shader = ui.Gradient.radial(
             c - const Offset(5, 6),
             22,
-            const [Color(0xFFFFFFFF), Color(0xFFE2D2FF), Color(0xFF9A7BF0)],
+            light
+                ? const [
+                    Color(0xFFFFFFFF),
+                    Color(0xFFFFE9A8),
+                    Color(0xFFF2A93B),
+                  ]
+                : const [
+                    Color(0xFFFFFFFF),
+                    Color(0xFFE2D2FF),
+                    Color(0xFF9A7BF0),
+                  ],
             const [0, 0.4, 1],
           ),
       )
@@ -1128,6 +1160,25 @@ class WorldPainter extends CustomPainter {
             ],
             const [0, 0.6, 1],
           ),
+      )
+      ..restore();
+  }
+
+  /// A thin bar at a building's foot: how far to its next doubling (2.0).
+  void _paintStar(Canvas canvas, double share, Offset at) {
+    if (camera.zoom < 0.7) return;
+    final w = 40 * camera.zoom;
+    final box = RRect.fromRectAndRadius(
+      Rect.fromCenter(center: at + const Offset(0, 5), width: w, height: 5),
+      const Radius.circular(2.5),
+    );
+    canvas
+      ..drawRRect(box.inflate(1), Paint()..color = const Color(0x99100C2C))
+      ..save()
+      ..clipRRect(box)
+      ..drawRect(
+        Rect.fromLTWH(box.left, box.top, w * share, box.height),
+        Paint()..color = const Color(0xFFFFC94D),
       )
       ..restore();
   }

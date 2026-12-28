@@ -11,6 +11,8 @@ import '../../app/theme.dart';
 import '../../services/audio_service.dart';
 import '../guide/how_things_work.dart' show HowToButton;
 import '../../game/model/game_state.dart';
+import '../../game/engine/light.dart';
+import '../home/calm.dart';
 import '../home/resources.dart';
 import '../islands/island_art.dart';
 import '../islands/scene/scene_data.g.dart';
@@ -438,12 +440,26 @@ class BuyButton extends StatelessWidget {
     BuyState.done => doneText,
   };
 
+  int? _fillGems(BuildContext context) {
+    try {
+      final box = ProviderScope.containerOf(context, listen: false);
+      final g = box.read(gameProvider).game;
+      return g == null || Calm.learning(g)
+          ? null
+          : LightRules.shortGems(g, cost!, box.read(gameProvider.notifier).now);
+    } on StateError {
+      return null;
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     final st = state;
     final ready = st == BuyState.ready && onBuy != null;
     // Out of reach, but there is a way to have it now (1.9.1).
     final gems = st == BuyState.short && onBuy != null ? shortKind(icon) : null;
+    // Its price in gems, on a button that turns purple (2.0).
+    final fill = gems == false ? _fillGems(context) : null;
     final ink = ready ? Palette.skyTop : Palette.text;
     final mark = switch (st) {
       BuyState.ready => GameIcon(icon, size: label.isEmpty ? 22 : 18),
@@ -462,11 +478,13 @@ class BuyButton extends StatelessWidget {
       onLongPress: res == null || st == BuyState.done
           ? null
           : () => ResourceSheet.open(context, res),
-      semanticLabel: '${what.isEmpty ? '' : '$what: '}$line',
+      semanticLabel:
+          '${what.isEmpty ? '' : '$what: '}$line'
+          '${fill == null ? '' : '. ${tr('Finish with {0} gems', [fill])}'}',
       minWidth: minWidth,
       maxWidth: maxWidth,
-      color: color,
-      outline: gems != null,
+      color: fill != null ? Palette.gemDeep : color,
+      outline: gems != null && fill == null,
       onPressed: ready
           ? onBuy
           : gems != null
@@ -485,22 +503,37 @@ class BuyButton extends StatelessWidget {
         children: [
           if (label.isNotEmpty)
             Txt(label, style: baloo(14, weight: 800, color: ink)),
-          Row(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              mark,
-              const SizedBox(width: 3),
-              Txt(
-                line,
-                style: baloo(
-                  // A price alone is the whole button: bigger.
-                  ready && label.isEmpty ? 17 : 14,
-                  weight: ready ? 800 : 700,
-                  color: ink,
+          if (fill != null)
+            Row(
+              key: const Key('gem-price'),
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                GameIcon(icon, size: 14),
+                const SizedBox(width: 2),
+                Txt(format(cost!), style: baloo(14, weight: 700, color: ink)),
+                const SizedBox(width: 7),
+                const GameIcon('cur_star', size: 17),
+                const SizedBox(width: 2),
+                Txt('$fill', style: baloo(16, weight: 800, color: ink)),
+              ],
+            )
+          else
+            Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                mark,
+                const SizedBox(width: 3),
+                Txt(
+                  line,
+                  style: baloo(
+                    // A price alone is the whole button: bigger.
+                    ready && label.isEmpty ? 17 : 14,
+                    weight: ready ? 800 : 700,
+                    color: ink,
+                  ),
                 ),
-              ),
-            ],
-          ),
+              ],
+            ),
         ],
       ),
     );

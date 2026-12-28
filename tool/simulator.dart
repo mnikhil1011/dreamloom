@@ -458,7 +458,9 @@ class Simulator {
           g = TapRules.tap(g, id, now);
         }
       }
-      if (!goal.done) g = _mission(g, goal.def, now);
+      // A small one may show meanwhile; money goes to the mission.
+      final main = GoalRules.mission(g);
+      if (main != null && !main.done) g = _mission(g, main.def, now);
       final next = GoalRules.claim(g, now);
       if (identical(next, g)) break;
       g = next;

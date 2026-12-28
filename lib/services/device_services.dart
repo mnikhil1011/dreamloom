@@ -2,18 +2,27 @@ import 'package:flutter/services.dart';
 
 /// Haptic feedback, behind an interface so tests can count calls.
 abstract interface class HapticsService {
+  /// The phone's own click: a tap, a buy.
   Future<void> light();
+
+  /// A doubling, a new helper.
   Future<void> medium();
+
+  /// Once, for the biggest moments.
+  Future<void> heavy();
 }
 
 class SystemHaptics implements HapticsService {
   const SystemHaptics();
 
   @override
-  Future<void> light() => HapticFeedback.lightImpact();
+  Future<void> light() => HapticFeedback.selectionClick();
 
   @override
   Future<void> medium() => HapticFeedback.mediumImpact();
+
+  @override
+  Future<void> heavy() => HapticFeedback.heavyImpact();
 }
 
 class FakeHaptics implements HapticsService {
@@ -25,6 +34,11 @@ class FakeHaptics implements HapticsService {
 
   @override
   Future<void> medium() async => medium_++;
+
+  int heavy_ = 0;
+
+  @override
+  Future<void> heavy() async => heavy_++;
 }
 
 /// The phone's share sheet.

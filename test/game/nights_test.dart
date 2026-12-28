@@ -336,7 +336,9 @@ void main() {
     test('none in a new player’s first minutes', () {
       final s = _player(_full);
       final fresh = NightRules.tick(
-        s.copyWith(stats: s.stats.copyWith(playSeconds: 200)),
+        s.copyWith(
+          stats: s.stats.copyWith(playSeconds: Offers.quietSeconds - 1.0),
+        ),
         _full,
       );
       expect(NightRules.canShower(fresh, _full), isFalse);

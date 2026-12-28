@@ -90,6 +90,9 @@ enum AdPlacement {
   // 1.9.1, whenever the player likes: dreamlight, helper cards.
   lightGift,
   cardGift,
+  // 2.0: what a price is short of, points of the Night Pass.
+  fillGap,
+  passPoints,
 }
 
 /// Kinds of achievement goals; the engine knows how to measure each.
@@ -403,22 +406,30 @@ abstract final class Balance {
   static const int nightmareAdsPerDay = 3;
 
   // ---------------------------------------------------------- daily chest
-  static const List<int> dailyChestStars = [1, 1, 1, 2, 1, 1, 8];
+  /// Gems only on the seventh day (2.0); the others bring dreamlight, in
+  /// minutes of the town's income, and dream shards.
+  static const List<int> dailyChestStars = [0, 0, 0, 0, 0, 0, 10];
+  static const List<int> dailyChestMinutes = [0, 15, 15, 20, 20, 25, 30];
+  static const List<int> dailyChestShards = [5, 2, 0, 3, 0, 4, 5];
 
   // ---------------------------------------------------------------- ads
   static const int freeStarsPerAd = 3;
-  static const int freeStarAdsPerDay = 3;
+  static const int freeStarAdsPerDay = 2;
 
   /// Ads for the hour of 2x a day.
   static const int boostAdsPerDay = 6;
 
   /// A gift of gems for every new town.
-  static const int startGems = 10;
+  static const int startGems = 50;
   static const Duration adReadyTimeout = Duration(seconds: 5);
 
   // -------------------------------------------------------- welcome back
   static const double welcomeBackMinSeconds = 60;
   static const double offlineDoubleMultiplier = 2;
+
+  /// Or for gems.
+  static const double offlineGemMultiplier = 3;
+  static const int offlineGems = 20;
 
   // ------------------------------------------------------------- products
   static const double starterPackOfferHours = 72;

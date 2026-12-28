@@ -9,6 +9,7 @@ import '../../config/balance.dart';
 import '../../core/number_format.dart';
 import '../../game/engine/economy.dart';
 import '../../game/engine/engine.dart';
+import '../../game/engine/offers.dart';
 import '../home/calm.dart';
 import '../screens/dialogs.dart';
 import '../widgets/common.dart';
@@ -33,10 +34,6 @@ class ShortSheet extends ConsumerStatefulWidget {
 
   /// What it is for, already in the player's language.
   final String what;
-
-  /// Further away than this many hours of income, gems are not offered:
-  /// something nearer is the better buy.
-  static const double farHours = 24;
 
   /// Opens from a [BuyButton]; [onBuy] completes the purchase.
   static Future<void> open(
@@ -73,6 +70,13 @@ class _ShortSheetState extends ConsumerState<ShortSheet> {
     }
   }
 
+  Future<void> _watch() async {
+    if (await ref.read(gameProvider.notifier).fillWithAd(widget.cost) &&
+        mounted) {
+      _done();
+    }
+  }
+
   Future<void> _fill(int gems) async {
     final c = ref.read(gameProvider.notifier);
     if (gems > c.game.stars) return GetSheet.open(context);
@@ -96,13 +100,10 @@ class _ShortSheetState extends ConsumerState<ShortSheet> {
     final enough = missing <= 0;
     final income = Engine.stationRates(g, now, automatedOnly: true).income;
     final wait = income > 0 ? missing / income : double.infinity;
-    final cost = widget.gems || enough
-        ? 0
-        : LightRules.fillGems(g, missing, now);
-    final far =
-        missing >
-        Engine.rewardIncome(g, now) * 3600 * ShortSheet.farHours +
-            LightRules.bag(g, 0, now);
+    final cost = widget.gems ? null : LightRules.shortGems(g, widget.cost, now);
+    // Gems are short: the free ones. Dreamlight: an ad pays the rest when
+    // only a little is missing, or brings what it can.
+    final fills = !widget.gems && OfferRules.canFill(g, widget.cost, now);
     final gift = GiftView.of(g, now, widget.gems ? Gift.gems : Gift.light);
     String amount(double v) => widget.gems
         ? formatNumber(v.ceilToDouble())
@@ -161,28 +162,28 @@ class _ShortSheetState extends ConsumerState<ShortSheet> {
           if (enough)
             line('short-buy', words('Buy it now'), _done, Palette.moonGold)
           else ...[
-            if (!widget.gems && !far)
+            if (cost != null)
               line(
                 'short-gems',
                 Row(
                   mainAxisSize: MainAxisSize.min,
                   children: [
-                    words(tr('Get it now for {0}', [formatNumber(cost * 1.0)])),
+                    words(tr('Finish with {0}', [formatNumber(cost * 1.0)])),
                     const SizedBox(width: 4),
                     const GameIcon('cur_star', size: 22),
                   ],
                 ),
                 () => unawaited(_fill(cost)),
-                const Color(0xFFC9A8FF),
+                Palette.gem,
               ),
             if (widget.gems)
               line(
                 'short-shop',
                 words('Get gems'),
                 () => unawaited(GetSheet.open(context)),
-                const Color(0xFFC9A8FF),
+                Palette.gem,
               ),
-            if (gift.can)
+            if (fills || gift.can)
               line(
                 'short-ad',
                 Row(
@@ -197,14 +198,20 @@ class _ShortSheetState extends ConsumerState<ShortSheet> {
                       const SizedBox(width: 6),
                     ],
                     words(
-                      widget.gems
+                      fills
+                          ? tr(
+                              g.removeAds
+                                  ? 'The rest for free'
+                                  : 'Watch ad: the rest for free',
+                            )
+                          : widget.gems
                           ? '+${gift.title}'
                           : '${tr(g.removeAds ? 'Take it' : 'Watch ad')}: '
                                 '${gift.title}',
                     ),
                   ],
                 ),
-                () => unawaited(GiftView.take(c, gift.gift)),
+                () => unawaited(fills ? _watch() : GiftView.take(c, gift.gift)),
                 Palette.aurora[0],
               ),
             if (!widget.gems && wait.isFinite) ...[

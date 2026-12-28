@@ -178,6 +178,23 @@ abstract final class PassRules {
       endMs(s.launch.pass) - now.millisecondsSinceEpoch <=
           NightPass.lastDays * Duration.millisecondsPerDay;
 
+  /// The hint that marks a season's short card as seen, while that card is
+  /// due: once when a season begins, and three days before the end for
+  /// whoever has the pass. Nothing else of the pass opens by itself.
+  static String? card(GameState s, DateTime now) {
+    final p = s.launch.pass;
+    if (p.season == 0 || s.growth.level < NightPass.cardFrom) return null;
+    final ms = now.millisecondsSinceEpoch;
+    const day = Duration.millisecondsPerDay;
+    final (key, due) = sellsNext(s, now)
+        ? ('pass-end-${p.season}', p.bought && reached(p) < NightPass.steps)
+        : (
+            'pass-new-${p.season}',
+            !p.bought && ms - p.startMs < NightPass.lastDays * day,
+          );
+    return due && !s.hintsSeen.contains(key) ? key : null;
+  }
+
   /// The products to offer now, for the season they would count for.
   static List<String> offers(GameState s, DateTime now) {
     if (!running(s)) return const [];

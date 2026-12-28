@@ -42,8 +42,8 @@ class _BounceState extends ConsumerState<Bounce> {
     if (!widget.quiet) {
       final services = ref.read(servicesProvider);
       unawaited(services.audio.play(Sfx.tap));
-      if (ref.read(gameProvider).game?.settings.haptics ?? false) {
-        unawaited(services.haptics.light());
+      if (ref.read(gameProvider).game != null) {
+        ref.read(gameProvider.notifier).tick();
       }
     }
     widget.onTap?.call();

@@ -109,6 +109,7 @@ void main() {
     await h.settle(tester);
     expect(h.billing.bought, isEmpty, reason: 'looking is not buying');
     expect(find.byKey(const Key('pass-odds')), findsOneWidget);
+    await h.scrollTo(tester, find.byKey(const Key('buy-night_pass')));
     expect(find.text('₹149').hitTestable(), findsOneWidget);
     await shot(tester, 'night_pass_offer');
     await h.tap(tester, 'pass-1');
@@ -235,6 +236,7 @@ void main() {
     await h.pump(tester, width: 360, height: 760);
     await h.openTab(tester, 'Shop');
     await h.settle(tester);
+    await h.scrollTo(tester, find.byKey(const Key('product-pack_sleepsea')));
     for (final id in IslandId.values) {
       expect(find.byKey(Key('product-${IslandPacks.ids[id]}')), findsOneWidget);
     }

@@ -5,6 +5,7 @@ import 'package:flutter/scheduler.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../widgets/bounce.dart';
 import '../widgets/banners.dart';
 import '../../app/game_controller.dart';
 import '../islands/folk_bubble.dart';
@@ -47,6 +48,8 @@ import 'minigame_entry.dart';
 import 'resources.dart';
 import 'sprite_source.dart';
 import 'station_cards.dart';
+import 'town_bubbles.dart';
+import 'upgrade_chip.dart';
 import 'town_map.dart';
 import '../screens/dialogs.dart' show ChestDialog;
 import 'venue_sheet.dart';
@@ -78,8 +81,12 @@ class _Pop {
     this.born, {
     this.big = false,
     this.toCounter = false,
+    this.goods,
   });
   final String text;
+
+  /// What was made, as a small picture before the number.
+  final String? goods;
   final WorldPoint at;
   final Color color;
   final double born;
@@ -286,6 +293,10 @@ class WorldHomeState extends ConsumerState<WorldHome>
       _reveal(d);
     }
     if (prev != null) _tierUps(prev, g);
+    if (widget.animate && !Calm.learning(g)) {
+      earnings(g, now);
+      _easeBack(now);
+    }
     _finished(g);
     _explainResource(g);
     _restWell(g);
@@ -295,7 +306,12 @@ class WorldHomeState extends ConsumerState<WorldHome>
       // The Moon Well, the Post and the looms have their own tier-up show.
       final flow = id == 'well' || id == 'post' || id.startsWith('loom_');
       if (v > before) {
-        _celebrate(id, g, grew: !flow && ev.grew.contains(_spriteFor(id)));
+        _celebrate(
+          id,
+          g,
+          was: prev,
+          grew: !flow && ev.grew.contains(_spriteFor(id)),
+        );
       }
     });
     _levels = levels;
@@ -561,7 +577,7 @@ class WorldHomeState extends ConsumerState<WorldHome>
     };
   }
 
-  void _celebrate(String id, GameState g, {bool grew = false}) {
+  void _celebrate(String id, GameState g, {GameState? was, bool grew = false}) {
     final first =
         id.startsWith('helper_') ||
         id.startsWith('keeper_') &&
@@ -571,12 +587,32 @@ class WorldHomeState extends ConsumerState<WorldHome>
       final at = id.startsWith('helper_')
           ? 'loom_${id.substring(7)}'
           : id.substring(7);
-      return hired(id, at);
+      return _arrives(id, at, g);
     }
     final sprite = _spriteFor(id);
     final s = town.scene.byId(sprite);
     if (s == null) return;
-    final text = grew ? 'New storey!' : 'Level up!';
+    final (gain, star) = _gained(sprite, was, g);
+    // A new look has a show of its own.
+    if (star && _newLook(sprite, was!, g)) return;
+    if (star) {
+      // The doubling: the bar at its foot bursts (2.0).
+      _view?.poke(sprite, count: 14);
+      _view?.sparks(
+        WorldPoint(s.pos.x, s.pos.z, 0.5),
+        count: 42,
+        color: Palette.moonGold,
+        cap: budget.particleCap,
+        speed: 340,
+      );
+      return pop(
+        'x2!',
+        WorldPoint(s.pos.x, s.pos.z, 1.6),
+        color: Palette.moonGold,
+        big: true,
+      );
+    }
+    final text = grew ? 'New storey!' : gain ?? 'Better!';
     _view?.poke(sprite, count: grew ? 28 : 14);
     if (grew) {
       _view?.sparks(
@@ -588,6 +624,196 @@ class WorldHomeState extends ConsumerState<WorldHome>
       );
     }
     pop(text, WorldPoint(s.pos.x, s.pos.z, 1.6), big: grew);
+  }
+
+  /// What building [sprite] makes more than in [was] ("+12%"), and whether
+  /// it just doubled.
+  (String?, bool) _gained(String sprite, GameState? was, GameState g) {
+    final r = StationRef.fromSprite(sprite);
+    if (was == null ||
+        r == null ||
+        !ChipOffer.flow.contains(r.station) ||
+        r.station == StationId.looms && r.loom >= was.looms.length) {
+      return (null, false);
+    }
+    int stars(GameState s) => StepUps.stars(s, r.station, loom: r.loom);
+    final now = ref.read(gameProvider.notifier).now;
+    final a = StepUps.makes(was, r.station, r.loom, now);
+    final b = StepUps.makes(g, r.station, r.loom, now);
+    final more = a <= 0 ? 0 : ((b / a - 1) * 100).round();
+    return (more > 0 ? '+$more%' : null, stars(g) > stars(was));
+  }
+
+  static bool _newLook(String sprite, GameState was, GameState g) {
+    final r = StationRef.fromSprite(sprite)!;
+    int tier(GameState s) => Tiers.of(
+      r.station == StationId.looms
+          ? s.looms[r.loom].level
+          : StationRules.level(s, r.station),
+    );
+    return tier(g) > tier(was);
+  }
+
+  /// Who waits in a crate for a tap: the newcomer's id, and where.
+  final _crates = <String, String>{};
+
+  /// Someone new comes in a crate (2.0): a tap lets them out; left alone,
+  /// it opens by itself. While Luma teaches they come right away.
+  void _arrives(String crew, String building, GameState g) {
+    if (!widget.animate || Calm.learning(g)) return hired(crew, building);
+    deliver(crew, building);
+  }
+
+  @visibleForTesting
+  void deliver(String crew, String building) {
+    home.select(null);
+    setState(() => _crates[crew] = building);
+    _showTimers.add(Timer(const Duration(seconds: 5), () => unpack(crew)));
+  }
+
+  void unpack(String crew) {
+    if (!mounted) return;
+    final building = _crates[crew];
+    if (building == null) return;
+    setState(() => _crates.remove(crew));
+    hired(crew, building);
+  }
+
+  Widget _crate(String crew, String building) => ListenableBuilder(
+    listenable: home.camera,
+    builder: (context, _) {
+      final p = town.scene.byId(building)?.pos;
+      if (p == null) return const SizedBox.shrink();
+      final at = home.camera.toScreen(WorldPoint(p.x, p.z, 0.4));
+      return Stack(
+        children: [
+          Positioned(
+            left: at.dx - 40,
+            top: at.dy - 40,
+            width: 80,
+            height: 80,
+            child: Semantics(
+              button: true,
+              label: tr('Open the crate'),
+              excludeSemantics: true,
+              onTap: () => unpack(crew),
+              child: Bounce(
+                key: Key('crate-$crew'),
+                onTap: () => unpack(crew),
+                child: const Stack(
+                  clipBehavior: Clip.none,
+                  children: [
+                    Center(child: IslandPic('dream_crate', height: 72)),
+                    Positioned(left: 44, top: 44, child: PointingHand()),
+                  ],
+                ),
+              ),
+            ),
+          ),
+        ],
+      );
+    },
+  );
+
+  // ------------------------------------------------- what the town makes
+
+  /// Each building's number floats up this far apart at the soonest.
+  static const int earnEveryMs = 2600;
+
+  /// And two buildings' this far.
+  static const int earnApartMs = 650;
+
+  /// Every so many the light flies to the counter.
+  static const int earnFlies = 6;
+
+  final _earned = <String, (int, double)>{};
+  int _earnMs = 0;
+  int _earnPops = 0;
+
+  /// What works by itself still shows what it makes (2.0): small numbers
+  /// in the colour of the goods, one building after the other.
+  @visibleForTesting
+  void earnings(GameState g, DateTime now) {
+    final ms = now.millisecondsSinceEpoch;
+    if ((ms - _earnMs).abs() < earnApartMs || _pops.length >= 6) return;
+    if (home.selected != null) return;
+    final rates = Engine.stationRates(g, now);
+    (String, double, Color, WorldPoint, String)? next;
+    var since = ms;
+    void look(String id, bool works, double rate, Color color, String goods) {
+      final p = town.scene.byId(id)?.pos;
+      if (!works || rate <= 0 || p == null) return;
+      final (at, _) = _earned.putIfAbsent(id, () => (ms, g.totalEarned));
+      if (ms - at < earnEveryMs || at >= since) return;
+      since = at;
+      next = (id, rate, color, p, goods);
+    }
+
+    look(
+      'well',
+      g.well.keeper,
+      rates.well,
+      const Color(0xFFB8E8FF),
+      Goods.moon,
+    );
+    for (var i = 0; i < g.looms.length && i < rates.looms.length; i++) {
+      look(
+        'loom_$i',
+        g.looms[i].hasHelper,
+        rates.looms[i],
+        const Color(0xFFE3C8FF),
+        Goods.dream,
+      );
+    }
+    look('post', g.post.keeper, rates.post, Palette.moonGold, Goods.light);
+    final n = next;
+    if (n == null) return;
+    final (at, had) = _earned[n.$1]!;
+    // Back after a break: from now on.
+    final secs = math.min(ms - at, 4 * earnEveryMs) / 1000;
+    _earned[n.$1] = (ms, g.totalEarned);
+    _earnMs = ms;
+    final post = n.$1 == 'post';
+    final got = post ? g.totalEarned - had : n.$2 * secs;
+    if (got <= 0) return;
+    final flies = post && ++_earnPops % earnFlies == 0;
+    final amount = post
+        ? Economy.format(got, g)
+        : got < 10
+        ? formatRate(got)
+        : formatNumber(got);
+    final text = '+$amount';
+    pop(
+      text,
+      WorldPoint(n.$4.x, n.$4.z, 1.9),
+      color: n.$3,
+      goods: n.$5,
+      toCounter: flies,
+    );
+  }
+
+  double _panned = 0;
+  Offset _seenAt = Offset.zero;
+
+  /// Left alone far from the square, the view goes back by itself.
+  static const double idleSeconds = 20;
+
+  void _easeBack(DateTime now) {
+    final s = now.millisecondsSinceEpoch / 1000;
+    final at = home.camera.toScreen(home.camera.home);
+    if ((at - _seenAt).distance > 1 || home.selected != null || _hold != null) {
+      _seenAt = at;
+      _panned = s;
+      return;
+    }
+    if (s - _panned < idleSeconds || !CenterButton.lost(home)) return;
+    if (ModalRoute.of(context)?.isCurrent == false) return;
+    _panned = s;
+    home.flyTo(
+      home.camera.home,
+      zoom: 1,
+      duration: const Duration(milliseconds: 1400),
+    );
   }
 
   /// Someone just started (1.8): the card makes way, the camera leans in,
@@ -666,6 +892,7 @@ class WorldHomeState extends ConsumerState<WorldHome>
     Color color = Palette.windowGlow,
     bool big = false,
     bool toCounter = false,
+    String? goods,
   }) {
     // Big news keeps its place a moment: "Level up!" doesn't hide "x2".
     if (!big &&
@@ -676,7 +903,17 @@ class WorldHomeState extends ConsumerState<WorldHome>
     }
     _pops
       ..removeWhere((p) => p.at.distanceTo(at) < 0.9)
-      ..add(_Pop(text, at, color, _now, big: big, toCounter: toCounter));
+      ..add(
+        _Pop(
+          text,
+          at,
+          color,
+          _now,
+          big: big,
+          toCounter: toCounter,
+          goods: goods,
+        ),
+      );
     if (_pops.length > 12) _pops.removeAt(0);
     _runFx();
   }
@@ -694,7 +931,9 @@ class WorldHomeState extends ConsumerState<WorldHome>
   /// badge, if it has one and its art is loaded (tests and Luma).
   Offset? badgeOf(String id) {
     final s = town.scene.byId(id);
-    if (s == null || s.fx?.badge != true || s.silhouette) return null;
+    if (s == null || s.fx?.badge != true || s.fx!.chip || s.silhouette) {
+      return null;
+    }
     return StationFxLayout.badge(_screenRect(s), home.camera.toScreen(s.pos));
   }
 
@@ -716,10 +955,52 @@ class WorldHomeState extends ConsumerState<WorldHome>
     );
   }
 
+  /// The buildings with a price tag (2.0): the one tapped last, and the
+  /// one worth buying now. While Luma teaches, whatever has an arrow.
+  List<TownChip> chips(GameState g) {
+    final now = ref.read(gameProvider.notifier).now;
+    final learning = Calm.learning(g);
+    final out = <TownChip>[];
+    for (final s in town.scene.sprites) {
+      final fx = s.fx;
+      if (fx == null) continue;
+      fx.chip = false;
+      final wanted =
+          s.id == home.focus || fx.best || learning && fx.badge && !fx.dot;
+      if (!wanted || s.silhouette) continue;
+      final r = StationRef.fromSprite(s.id);
+      final offer = r == null ? null : ChipOffer.of(g, r, now);
+      if (offer == null) continue;
+      fx.chip = true;
+      out.add((
+        at: r!,
+        pos: s.pos,
+        offer: offer,
+        hand: fx.best && town.scene.hands,
+      ));
+    }
+    // The one the finger chose keeps its place under the building.
+    int first(TownChip t) => t.at.spriteId == home.focus ? 0 : 1;
+    return out..sort((a, b) => first(a) - first(b));
+  }
+
+  /// An arrow's tap: its price tag comes out, or its card where there is
+  /// none.
+  void _badgeTap(String id) {
+    final r = StationRef.fromSprite(id);
+    final c = ref.read(gameProvider.notifier);
+    if (r != null && ChipOffer.of(c.game, r, c.now) != null) {
+      c.softTap();
+      return home.focusOn(id);
+    }
+    openCard(id);
+  }
+
   /// A badge under [p] of a station whose art isn't loaded.
   WorldSprite? _badgeNear(Offset p) {
     for (final s in town.scene.sprites) {
-      if (s.fx?.badge != true || !s.tappable || s.silhouette) continue;
+      if (s.fx?.badge != true || s.fx!.chip) continue;
+      if (!s.tappable || s.silhouette) continue;
       if (_bank?.frame(s.nameAt(0)) != null) continue;
       final b = StationFxLayout.badge(
         _screenRect(s),
@@ -863,7 +1144,7 @@ class WorldHomeState extends ConsumerState<WorldHome>
   /// tap only bounces it.
   void tapBoost(String id, WorldPoint at) {
     final c = ref.read(gameProvider.notifier);
-    if (!c.tapBoost(id)) return;
+    if (!c.tapBoost(id)) return c.softTap();
     town.scene.crew
         .where((m) => TownMap.workplace(m.id) == id)
         .firstOrNull
@@ -886,16 +1167,23 @@ class WorldHomeState extends ConsumerState<WorldHome>
   /// Takes the dream mote if it floats over [id].
   bool _catchMote(String id) {
     final c = ref.read(gameProvider.notifier);
-    if (c.game.venues.mote != id || !c.catchMote()) return false;
+    final before = c.game;
+    final light = TapRules.moteIsLight(before)
+        ? TapRules.moteLight(before, c.now)
+        : 0.0;
+    if (before.venues.mote != id || !c.catchMote()) return false;
     final at = town.scene.byId(id)?.pos ?? TownMap.home;
     pop(
-      tr('Dream mote! x{0} for {1} s', [
-        Taps.moteMultiplier.round(),
-        Taps.moteSeconds.round(),
-      ]),
+      light > 0
+          ? tr('+{0} dreamlight', [Economy.format(light, before)])
+          : tr('Dream mote! x{0} for {1} s', [
+              Taps.moteMultiplier.round(),
+              Taps.moteSeconds.round(),
+            ]),
       WorldPoint(at.x, at.z, 1.9),
       big: true,
-      color: const Color(0xFFD8C6FF),
+      toCounter: light > 0,
+      color: light > 0 ? Palette.moonGold : const Color(0xFFD8C6FF),
     );
     _view?.sparks(
       at,
@@ -1075,7 +1363,7 @@ class WorldHomeState extends ConsumerState<WorldHome>
   void _onTap(WorldHit hit) {
     switch (hit) {
       case BadgeHit(:final sprite):
-        openCard(sprite.id);
+        _badgeTap(sprite.id);
       case CrewHit(:final member, :final screen):
         // A moment that won't wait, and the badges, go first; Luma, a
         // little star or a companion beside them can wait.
@@ -1085,7 +1373,7 @@ class WorldHomeState extends ConsumerState<WorldHome>
         }
         final badge = _badgeNear(screen);
         if (badge != null) {
-          openCard(badge.id);
+          _badgeTap(badge.id);
           return;
         }
         cheer(member.id);
@@ -1102,7 +1390,7 @@ class WorldHomeState extends ConsumerState<WorldHome>
             ? null
             : _badgeNear(screen);
         if (badge != null) {
-          openCard(badge.id);
+          _badgeTap(badge.id);
           return;
         }
         if (near != null) {
@@ -1131,7 +1419,7 @@ class WorldHomeState extends ConsumerState<WorldHome>
       home.select(null);
       return;
     }
-    if (!double) return;
+    if (!double) return home.focusOn(null);
     _lastGround = DateTime.fromMillisecondsSinceEpoch(0);
     final z = home.camera.zoom;
     home.flyTo(
@@ -1452,16 +1740,19 @@ class WorldHomeState extends ConsumerState<WorldHome>
     }
     final r = StationRef.fromSprite(id);
     if (r == null || _catchMote(id)) return;
-    // Someone at work: the tap hurries them, and the card opens. With it
-    // open, more taps add up.
+    // Someone at work: the tap hurries them, and the price tag comes out.
+    final tag = ChipOffer.of(g, r, c.now) != null;
+    if (tag) home.focusOn(id);
     if (TapRules.isWorking(g, id)) {
       tapBoost(id, WorldPoint(at.x, at.z, 1.5));
-      if (home.selected != r) _open(r);
+      if (!tag) _open(r);
       return;
     }
     // Worked by hand, a tap does its job; once someone works there (or it
     // has no job), a tap opens its card (1.8).
-    if (!_act(r, g, at)) _open(r);
+    if (_act(r, g, at)) return;
+    // Its price tag is out; the card has nothing to add to a tap (2.0).
+    tag ? c.softTap() : _open(r);
   }
 
   /// Whether a tap on [r] has a job of its own.
@@ -1652,6 +1943,10 @@ class WorldHomeState extends ConsumerState<WorldHome>
         (m) => m.game!.tutorialStep >= GameState.tutorialDone,
       ),
     );
+    // For a left thumb the round buttons change sides (2.0).
+    final left = ref.watch(
+      gameProvider.select((m) => m.game!.settings.leftHand),
+    );
     // Back closes the open card: HomeScreen owns the whole Back order.
     return Stack(
       key: const Key('world-home'),
@@ -1691,7 +1986,7 @@ class WorldHomeState extends ConsumerState<WorldHome>
                 final alive = near != null && town.scene.byId(near)?.fx == null;
                 final badge = alive ? null : _badgeNear(d.localPosition);
                 if (badge != null) {
-                  openCard(badge.id);
+                  _badgeTap(badge.id);
                   return;
                 }
                 final asks =
@@ -1716,6 +2011,7 @@ class WorldHomeState extends ConsumerState<WorldHome>
             child: CustomPaint(
               painter: _PopPainter(
                 pops: _pops,
+                bank: _bank,
                 camera: home.camera,
                 clock: () => _now,
                 repaint: Listenable.merge([_fxFrame, home.camera]),
@@ -1728,6 +2024,24 @@ class WorldHomeState extends ConsumerState<WorldHome>
             child: EdgeArrows(home: home, town: town),
           ),
         if (offers) Positioned.fill(child: TownFolk(home: home)),
+        Positioned.fill(
+          child: TownBubbles(
+            home: home,
+            chips: chips,
+            onOpen: _open,
+            crowd: () sync* {
+              for (final s in town.scene.sprites) {
+                if (s.fx == null || !s.tappable) continue;
+                yield home.camera.toScreen(
+                  WorldPoint(s.pos.x, s.pos.z, s.pos.y + 0.45),
+                );
+              }
+            },
+            placeOf: (id) =>
+                (town.scene.byId(TownScene.siteId(id)) ?? town.scene.byId(id))
+                    ?.pos,
+          ),
+        ),
         if (bank != null)
           Positioned.fill(
             child: IgnorePointer(
@@ -1748,14 +2062,24 @@ class WorldHomeState extends ConsumerState<WorldHome>
         Positioned.fill(
           child: ActiveCompanionOverlay(
             animate: widget.animate,
+            alignment: left ? Alignment.bottomRight : Alignment.bottomLeft,
             padding: EdgeInsets.fromLTRB(
               12,
               FlowStrip.hud,
               12,
-              64 + OfferButtons.reach + MediaQuery.paddingOf(context).bottom,
+              132 + OfferButtons.reach + MediaQuery.paddingOf(context).bottom,
             ),
           ),
         ),
+        for (final e in _crates.entries)
+          Positioned.fill(child: _crate(e.key, e.value)),
+        if (card == PanelSize.closed && offers)
+          Positioned(
+            left: left ? null : 4 + MediaQuery.paddingOf(context).left,
+            right: left ? 10 + MediaQuery.paddingOf(context).right : null,
+            bottom: MediaQuery.paddingOf(context).bottom + OfferButtons.reach,
+            child: const BoostButton(),
+          ),
         // Clear of side system bars (landscape), and not too wide on
         // tablets.
         Positioned(
@@ -1771,18 +2095,20 @@ class WorldHomeState extends ConsumerState<WorldHome>
               // above the card (1.5): Center, Games, friends.
               child: Column(
                 mainAxisSize: MainAxisSize.min,
-                crossAxisAlignment: CrossAxisAlignment.end,
+                crossAxisAlignment: left
+                    ? CrossAxisAlignment.start
+                    : CrossAxisAlignment.end,
                 children: [
                   if (card == PanelSize.closed) ...[
                     Padding(
-                      padding: const EdgeInsets.only(right: 10),
+                      padding: const EdgeInsets.symmetric(horizontal: 10),
                       child: CenterButton(home: home),
                     ),
                     if (ref.watch(
                       gameProvider.select((m) => _minigamesOpen(m.game!)),
                     ))
                       Padding(
-                        padding: const EdgeInsets.only(right: 10, top: 4),
+                        padding: const EdgeInsets.fromLTRB(10, 4, 10, 0),
                         child: RoundButton(
                           key: const Key('open-minigames'),
                           label: 'Games',
@@ -1792,11 +2118,11 @@ class WorldHomeState extends ConsumerState<WorldHome>
                         ),
                       ),
                     const Padding(
-                      padding: EdgeInsets.only(right: 10, top: 4),
+                      padding: EdgeInsets.fromLTRB(10, 4, 10, 0),
                       child: FriendsButton(),
                     ),
                     const Padding(
-                      padding: EdgeInsets.only(right: 10, top: 4),
+                      padding: EdgeInsets.fromLTRB(10, 4, 10, 0),
                       child: IslandsButton(),
                     ),
                   ],
@@ -1956,12 +2282,14 @@ class _TownLoadingState extends State<TownLoading> {
 class _PopPainter extends CustomPainter {
   _PopPainter({
     required this.pops,
+    required this.bank,
     required this.camera,
     required this.clock,
     required Listenable repaint,
   }) : super(repaint: repaint);
 
   final List<_Pop> pops;
+  final SpriteBank? bank;
   final WorldCamera camera;
   final double Function() clock;
 
@@ -2011,6 +2339,20 @@ class _PopPainter extends CustomPainter {
       canvas.save();
       canvas.translate(at.dx, at.dy);
       canvas.scale(scale * shrink);
+      final f = p.goods == null ? null : bank?.frame(p.goods!);
+      if (f != null) {
+        final from = f.color.rect;
+        const h = 22.0;
+        final w = h * from.width / from.height;
+        canvas.drawImageRect(
+          f.color.page,
+          from,
+          Rect.fromLTWH(-tp.width / 2 - w - 3, -h / 2, w, h),
+          Paint()
+            ..filterQuality = FilterQuality.medium
+            ..color = Color.fromRGBO(255, 255, 255, alpha),
+        );
+      }
       tp.paint(canvas, Offset(-tp.width / 2, -tp.height / 2));
       canvas.restore();
     }

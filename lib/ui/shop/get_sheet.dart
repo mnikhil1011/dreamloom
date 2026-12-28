@@ -55,7 +55,8 @@ class GemPacks extends ConsumerWidget {
   Widget _pack(AppModel m, GameController c, int i, String id, int gems) {
     final title = tr('{0} gems', [formatCount(gems)]);
     final price = StorePrice.of(m, id) ?? (down || m.storeDown ? '—' : '…');
-    final best = id == 'gems_900';
+    // The most gems for the money.
+    final best = i == Balance.starPacks.length - 1;
     return PicTile(
       key: Key('product-$id'),
       picture: IslandPic('menu_gems_$i', height: 92),
@@ -80,7 +81,7 @@ class GemPacks extends ConsumerWidget {
   }
 }
 
-/// Dreamlight for gems: an hour of it, four, twelve.
+/// Dreamlight for gems: an hour of it, eight, a day.
 class LightBags extends ConsumerWidget {
   const LightBags({super.key});
 

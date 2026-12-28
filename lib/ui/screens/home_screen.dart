@@ -11,6 +11,7 @@ import '../islands/island_art.dart';
 import '../../app/game_controller.dart';
 import '../../app/theme.dart';
 import '../../config/roster.dart';
+import '../../game/engine/launch.dart';
 import '../../game/engine/offers.dart';
 import '../widgets/town_backdrop.dart';
 import '../widgets/common.dart';
@@ -106,6 +107,12 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
       dialog = DiaryPageDialog(page: m.diaryPage);
     } else if (m.askNudges) {
       dialog = const NudgeDialog();
+    } else if (m.game != null &&
+        c.steps > 0 &&
+        m.tab == 0 &&
+        home.selected == null) {
+      final hint = PassRules.card(m.game!, now);
+      if (hint != null) dialog = PassCardDialog(hint: hint);
     }
     if (dialog == null) return;
     _dialogOpen = true;
@@ -131,6 +138,8 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                 c.markHint(FlowDialog.hint);
               case DiaryPageDialog():
                 c.closeDiary();
+              case PassCardDialog(:final hint):
+                c.markHint(hint);
               default:
                 unawaited(c.answerNudges(yes: false));
             }
@@ -142,6 +151,8 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
               ChestDialog() => m.showChest,
               FlowDialog() => m.game != null && FlowDialog.due(m.game!),
               DiaryPageDialog() => m.diaryPage >= 0,
+              PassCardDialog(:final hint) =>
+                !(m.game?.hintsSeen.contains(hint) ?? true),
               _ => m.askNudges,
             },
             child: shown,
@@ -655,19 +666,16 @@ class _AnswerState extends State<_Answer> {
       alignment: Alignment.topCenter,
       child: Padding(
         padding: const EdgeInsets.fromLTRB(15, 8, 15, 8),
+        // It may lie over a page's Back button: touches go through.
         child: Semantics(
           liveRegion: true,
-          child: Material(
-            color: Palette.cardHigh,
-            elevation: 6,
-            shape: RoundedRectangleBorder(
-              borderRadius: BorderRadius.circular(14),
-              side: const BorderSide(color: Palette.moonGold),
-            ),
-            child: InkWell(
-              onTap: widget.onDone,
-              customBorder: RoundedRectangleBorder(
+          child: IgnorePointer(
+            child: Material(
+              color: Palette.cardHigh,
+              elevation: 6,
+              shape: RoundedRectangleBorder(
                 borderRadius: BorderRadius.circular(14),
+                side: const BorderSide(color: Palette.moonGold),
               ),
               child: Padding(
                 padding: const EdgeInsets.symmetric(

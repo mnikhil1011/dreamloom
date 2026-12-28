@@ -48,11 +48,19 @@ class _MissionSlotState extends ConsumerState<MissionSlot> {
       m.game != null &&
       m.welcomeBack == null &&
       !m.showChest &&
-      OfferRules.showing(m.game!, null, ref.read(gameProvider.notifier).now) !=
+      cardOffer(
+            OfferRules.showing(
+              m.game!,
+              null,
+              ref.read(gameProvider.notifier).now,
+            ),
+            ref.read(openVisitorProvider),
+          ) !=
           null;
 
   @override
   Widget build(BuildContext context) {
+    ref.watch(openVisitorProvider);
     ref.listen<bool>(gameProvider.select(_offers), (was, on) {
       _back?.cancel();
       if (!on && (was ?? false)) {
@@ -98,6 +106,22 @@ class MissionParcel extends ConsumerWidget {
 
   static const double size = 68;
 
+  /// Where it lies: by the well, between the icons at the sides, the bars
+  /// and the mission.
+  static Rect rectOf(HomeController home, Size box, EdgeInsets pad) {
+    final well = TownMap.home;
+    final at = home.camera.toScreen(WorldPoint(well.x + 1.1, well.z + 0.9, 0));
+    const side = 84.0;
+    final low = box.height - pad.bottom - 96 - size;
+    final top = pad.top + FlowStrip.hud + 60;
+    return Rect.fromLTWH(
+      (at.dx - size / 2).clamp(side, math.max(side, box.width - side - size)),
+      (at.dy - size).clamp(top, math.max(top, low)),
+      size,
+      size,
+    );
+  }
+
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final number = ref.watch(
@@ -115,22 +139,10 @@ class MissionParcel extends ConsumerWidget {
         listenable: Listenable.merge([home, home.camera]),
         builder: (context, child) {
           if (home.selected != null) return const SizedBox.shrink();
-          final well = TownMap.home;
-          final at = home.camera.toScreen(
-            WorldPoint(well.x + 1.1, well.z + 0.9, 0),
-          );
-          // Between the icons at the sides, the bars and the mission.
-          const side = 84.0;
-          final low = box.maxHeight - pad.bottom - 96 - size;
-          final top = pad.top + FlowStrip.hud + 60;
           return Stack(
             children: [
-              Positioned(
-                left: (at.dx - size / 2).clamp(
-                  side,
-                  math.max(side, box.maxWidth - side - size),
-                ),
-                top: (at.dy - size).clamp(top, math.max(top, low)),
+              Positioned.fromRect(
+                rect: rectOf(home, box.biggest, pad),
                 child: child!,
               ),
             ],

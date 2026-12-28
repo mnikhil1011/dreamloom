@@ -7,13 +7,10 @@ import '../../config/events.dart';
 import '../../app/game_controller.dart';
 import '../../app/theme.dart';
 import '../../config/night_pass.dart';
-import '../../core/number_format.dart';
 import '../../game/engine/engine.dart';
 import '../../game/engine/launch.dart';
 import '../../game/model/game_state.dart';
 import '../bedtime/bedtime_sheet.dart';
-import '../build/build_sheet.dart';
-import '../build/builder_look.dart';
 import '../homecoming/homecoming_ui.dart';
 import '../islands/island_art.dart';
 import '../nights/night_layer.dart';
@@ -92,7 +89,6 @@ class SideIcons extends ConsumerWidget {
     }
 
     final p = g.launch.pass;
-    final job = GiftView.job(g, now);
     return [
       if (PassRules.running(g))
         RoundButton(
@@ -126,18 +122,6 @@ class SideIcons extends ConsumerWidget {
           say: tr('Starter pack'),
           icon: const IslandPic('menu_gems_1', height: 34),
           onTap: shop,
-        ),
-      // A builder with a real wait ahead; the quick ones end by themselves.
-      if (job != null && GrowthRules.left(job, now).inSeconds >= 60)
-        RoundButton(
-          key: const Key('open-job'),
-          label: formatDuration(GrowthRules.left(job, now)),
-          say: tr('Hurry the builder, {0} left', [
-            formatDuration(GrowthRules.left(job, now)),
-          ]),
-          icon: IslandPic(buildingPicture(g, job.id), height: 34),
-          film: !g.removeAds,
-          onTap: () => unawaited(BuildSheet.open(context, job.id)),
         ),
       if (g.jarStars >= DreamJarRules.capacity(g))
         RoundButton(

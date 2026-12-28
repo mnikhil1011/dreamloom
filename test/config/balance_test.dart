@@ -36,8 +36,8 @@ void main() {
     }
   });
 
-  test('daily chest is 1, 1, 1, 2, 1, 1, 8', () {
-    expect(Balance.dailyChestStars, [1, 1, 1, 2, 1, 1, 8]);
+  test('daily chest gems come on the seventh day', () {
+    expect(Balance.dailyChestStars, [0, 0, 0, 0, 0, 0, 10]);
   });
 
   test('invite ladder is 1, 3, 5, 10, 25 friends', () {

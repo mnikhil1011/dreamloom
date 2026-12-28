@@ -842,6 +842,7 @@ class TownScene {
                 : stage == BuildingStage.open
                 ? Economy.format(GrowthRules.buildCost(g, b), g)
                 : null
+            ..plot = true
             ..offer(can),
         ),
       );
@@ -878,8 +879,8 @@ class TownScene {
         fx: StationFx(StationFxKind.venue)
           ..working = true
           ..progress = GrowthRules.progress(j, now)
-          ..color = Palette.moonGold
-          ..rate = formatDuration(GrowthRules.left(j, now)),
+          // How long still is on its bubble (TownBubbles).
+          ..color = Palette.moonGold,
       ),
     );
   }
@@ -1140,6 +1141,7 @@ class TownScene {
         ?..taps = TapRules.stack(g, w.id, ms)
         ..moted = TapRules.moteActive(g, w.id, ms)
         ..mote = g.venues.mote == w.id
+        ..moteLight = TapRules.moteIsLight(g)
         ..skillReady = rush == w.id;
     }
   }
@@ -1923,6 +1925,7 @@ class TownScene {
       ..color = const Color(0xFF8FD8FF)
       ..queued = w.keeper ? 0 : w.queued
       ..keeper = w.keeper
+      ..star = _star(g, StationId.well)
       ..icon = Icons.water_drop_rounded.codePoint
       ..makes = Goods.moon
       ..rate = null
@@ -1952,6 +1955,7 @@ class TownScene {
       ..queued = l.hasHelper ? 0 : l.queued
       ..keeper = l.hasHelper
       ..from = TownMap.well
+      ..star = l.owned ? _star(g, StationId.looms, loom: i) : null
       ..icon = Icons.autorenew_rounded.codePoint
       ..makes = Goods.dream
       ..rate = null
@@ -1981,6 +1985,7 @@ class TownScene {
       ..color = const Color(0xFFF6C75A)
       ..queued = p.keeper ? 0 : p.queued
       ..keeper = p.keeper
+      ..star = Pipeline.postOpen(g) ? _star(g, StationId.post) : null
       ..icon = Icons.mail_rounded.codePoint
       ..makes = Goods.letter
       ..rate = null
@@ -2645,6 +2650,14 @@ class TownScene {
       ..addAll(keep);
   }
 
+  /// How far to the next doubling; none once all are behind it, and none
+  /// while Luma still teaches.
+  static double? _star(GameState g, StationId id, {int loom = 0}) {
+    if (Calm.learning(g)) return null;
+    final (share, next) = StepUps.star(g, id, loom: loom);
+    return next == null ? null : share;
+  }
+
   /// Keeps the bubble's bounce clock when a station's fx is refreshed.
   static StationFx? _mergeFx(StationFx? old, StationFx? next) {
     if (next == null || old == null || old.kind != next.kind) return next;
@@ -2658,6 +2671,8 @@ class TownScene {
       ..icon = next.icon
       ..makes = next.makes
       ..rate = next.rate
+      ..star = next.star
+      ..plot = next.plot
       ..gain = next.gain
       ..need = next.need
       ..keeper = next.keeper
@@ -2665,6 +2680,7 @@ class TownScene {
       ..taps = next.taps
       ..moted = next.moted
       ..mote = next.mote
+      ..moteLight = next.moteLight
       ..badge = next.badge
       ..best = next.best
       ..dot = next.dot

@@ -8,6 +8,10 @@ import 'package:material_ui/material_ui.dart';
 abstract final class Palette {
   static const skyTop = Color(0xFF1F1547);
   static const skyBottom = Color(0xFF43338F);
+
+  /// Whatever gems pay for.
+  static const Color gem = Color(0xFFC9A8FF);
+  static const Color gemDeep = Color(0xFF7A55C7);
   static const moonGold = Color(0xFFFFCF66);
   static const windowGlow = Color(0xFFFFEBB5);
   static const text = Color(0xFFFFFAF2);
