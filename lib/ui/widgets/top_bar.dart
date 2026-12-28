@@ -133,9 +133,11 @@ class TopBar extends ConsumerWidget {
                                   alignment: Alignment.centerLeft,
                                   child: Txt(
                                     [
-                                      // Too long for a small phone: the
-                                      // chain below has the income too.
-                                      if (income > 0 && !(narrow && boosted))
+                                      // Too long for a phone, where the +
+                                      // takes room too: the chain below has
+                                      // the income as well.
+                                      if (income > 0 &&
+                                          !(width < 480 && boosted))
                                         '+${fmt(income)}/s',
                                       if (boosted)
                                         '2x ${formatDuration(Engine.boostRemaining(g, now))}',
