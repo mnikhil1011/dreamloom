@@ -45,17 +45,24 @@ void main() {
     final sheet = Breakdown.income(h.game, now, byHand: false).total;
     expect(shown(tester), startsWith('+${formatNumber(sheet)}/s'));
 
-    // And the town makes that in the next minute, without a tap.
+    // And the town makes that without a tap: the middle one of three
+    // minutes, as a present now and then falls into one of them.
     var s = h.game;
-    for (var t = 1; t <= 60; t++) {
-      s = Engine.tick(
-        s,
-        1,
-        now.add(Duration(seconds: t)),
-        const FixedRandomSource(0.5),
-      );
+    final minutes = <double>[];
+    for (var m = 0; m < 3; m++) {
+      final before = s.totalEarned;
+      for (var t = 1; t <= 60; t++) {
+        s = Engine.tick(
+          s,
+          1,
+          now.add(Duration(seconds: m * 60 + t)),
+          const FixedRandomSource(0.5),
+        );
+      }
+      minutes.add((s.totalEarned - before) / 60);
     }
-    expect((s.totalEarned - h.game.totalEarned) / 60 / sheet, closeTo(1, 0.15));
+    minutes.sort();
+    expect(minutes[1] / sheet, closeTo(1, 0.05));
   });
 
   testWidgets('twice as much after a homecoming shows', (tester) async {
