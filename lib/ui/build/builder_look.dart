@@ -175,7 +175,7 @@ class BuildersRow extends ConsumerWidget {
                   context,
                   ref,
                   what: tr('One more builder, for good.'),
-                  price: tr('{0} gems', [gems]),
+                  price: gemWords(gems),
                   big: true,
                 )) {
                   c.hireBuilder();
@@ -208,7 +208,7 @@ class _Builder extends StatelessWidget {
   Widget build(BuildContext context) => Semantics(
     button: onTap != null,
     label: gems != null
-        ? tr('Hire a builder for {0} gems', [gems])
+        ? tr('Hire a builder for {0}', [gemWords(gems ?? 0)])
         : busy
         ? tr('Builder at work, {0} left', [line])
         : tr('Builder: ready to work'),

@@ -84,5 +84,8 @@ String tr(String text, [List<Object?> args = const []]) {
   });
 }
 
+/// "1 gem", "5 gems".
+String gemWords(int n) => n == 1 ? tr('1 gem') : tr('{0} gems', [n]);
+
 /// [tr] for text that may be missing.
 String? trn(String? text) => text == null ? null : tr(text);

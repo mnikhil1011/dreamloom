@@ -99,7 +99,7 @@ class GiftView {
         final n = Engine.freeStarAdsLeft(g, now);
         return GiftView(
           gift,
-          tr('{0} gems', [Balance.freeStarsPerAd]),
+          gemWords(Balance.freeStarsPerAd),
           line(n, 'More tomorrow'),
           'menu_film',
           n > 0 && !rest,
