@@ -144,7 +144,13 @@ class _Brings extends StatelessWidget {
     children: [
       GameIcon(icon, size: 22),
       const SizedBox(width: 4),
-      Txt(text, style: baloo(17, weight: 800, color: Palette.moonGold)),
+      // Two lines rather than off the edge, with big text.
+      Flexible(
+        child: Txt(
+          text,
+          style: baloo(17, weight: 800, color: Palette.moonGold),
+        ),
+      ),
     ],
   );
 }
