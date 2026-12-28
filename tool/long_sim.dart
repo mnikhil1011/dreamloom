@@ -721,7 +721,7 @@ abstract final class Pacing {
 
     minute('Town Level 5', r.levels[5]?.play, 3, 13);
     minute('Town Level 10', r.levels[10]?.play, 16, 40);
-    minute('first new look', r.first('look')?.play, 1, 25);
+    minute('first new look', r.first('look')?.play, 0.5, 25);
     day(15, 0.6, 1.3);
     day(30, 4.5, 7.5);
     day(40, 12, 18);

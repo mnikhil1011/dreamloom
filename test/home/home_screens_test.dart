@@ -51,8 +51,8 @@ void main() {
     await capture(tester, _screen, 'home_start');
   });
 
-  testWidgets('after 18 minutes: the Loomworks is open', (tester) async {
-    final g = playedFor(const Duration(minutes: 18));
+  testWidgets('after 20 minutes: the Loomworks is open', (tester) async {
+    final g = playedFor(const Duration(minutes: 20));
     expect(g.unlocked, contains('works'));
     final h = await _open(tester, g);
     final w = tester.state<WorldHomeState>(find.byType(WorldHome));
@@ -95,7 +95,7 @@ void main() {
   });
 
   testWidgets('a lesson', (tester) async {
-    final played = playedFor(const Duration(minutes: 18));
+    final played = playedFor(const Duration(minutes: 20));
     final g = played.copyWith(
       seenLessons: {...played.seenLessons}..remove('works'),
     );

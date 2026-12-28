@@ -7,7 +7,7 @@ import '../helpers/app_harness.dart';
 
 /// QA (1.5 UX review): arrows show only when something is affordable, but
 /// that looked at upgrades alone. Luma's hire step says "Tap the arrow
-/// badge", and with a well at Lv 8 the keeper (40) is affordable before
+/// badge", and with a well at Lv 8 the keeper is affordable before
 /// the next level (62): no arrow, and a tap on the well only draws.
 void main() {
   Future<AppHarness> town(WidgetTester tester, double dreamlight) async {
@@ -41,7 +41,7 @@ void main() {
   });
 
   testWidgets('no arrow while neither is affordable', (tester) async {
-    final h = await town(tester, 20);
+    final h = await town(tester, 15);
     expect(arrow(h), isFalse);
   });
 }

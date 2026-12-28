@@ -154,7 +154,7 @@ void main() {
     );
     g = GoalRules.tick(g);
     final helper = Goals.chain.indexWhere(
-      (d) => d.kind == GoalKind.helper && d.index == 1,
+      (d) => d.kind == GoalKind.helper && d.index == 2,
     );
     g = g.copyWith(
       venues: g.venues.copyWith(goal: helper),
@@ -165,8 +165,9 @@ void main() {
       },
       looms: [
         g.looms[0].copyWith(level: 20, hasHelper: true),
-        g.looms[1].copyWith(level: 1),
-        ...g.looms.skip(2),
+        g.looms[1].copyWith(level: 10, hasHelper: true),
+        g.looms[2].copyWith(level: 1),
+        ...g.looms.skip(3),
       ],
       unlocked: {...g.unlocked, 'post', 'loom_helper', 'postmaster'},
     );
@@ -180,7 +181,7 @@ void main() {
     final near = g.copyWith(dreamlight: want - income * 5);
     expect(GoalRules.bestBuy(near, now), isNull);
     // There: the mission.
-    expect(GoalRules.bestBuy(g.copyWith(dreamlight: want), now), 'loom_1');
+    expect(GoalRules.bestBuy(g.copyWith(dreamlight: want), now), 'loom_2');
   });
 
   test('the one button of a building moves the mission about it', () {
