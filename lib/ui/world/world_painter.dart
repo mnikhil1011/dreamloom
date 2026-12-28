@@ -238,7 +238,7 @@ class WorldPainter extends CustomPainter {
     for (final g in scene.grounds) {
       final f = bank.frame(g.sprite);
       if (f == null) continue;
-      final s = camera.spriteScale(f.info.ppu);
+      final s = camera.spriteScale(f.info.ppu) * g.scale;
       final at = camera.toScreen(g.pos);
       if (!f.screenRect(at, s).overlaps(view)) continue;
       _addRegion(

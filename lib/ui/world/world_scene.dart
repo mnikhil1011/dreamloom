@@ -337,10 +337,11 @@ class Walker extends WorldSprite {
 
 /// A flat ground backdrop (a district's meadow disc), drawn first.
 class GroundPatch {
-  const GroundPatch(this.sprite, this.pos, {this.opacity = 1});
+  const GroundPatch(this.sprite, this.pos, {this.opacity = 1, this.scale = 1});
   final String sprite;
   final WorldPoint pos;
   final double opacity;
+  final double scale;
 }
 
 /// A locked district under drifting mist, with its "?" sign and hint.

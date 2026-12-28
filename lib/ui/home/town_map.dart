@@ -127,6 +127,8 @@ abstract final class TownMap {
       ),
   };
 
+  static final WorldPoint lawnCentre = uv(4.4, 30.3);
+
   static const Map<String, double> lawnScale = {
     'parade_float_star': 0.66,
     'parade_float_moon': 0.63,
@@ -809,6 +811,9 @@ class TownScene {
               TownMap.centreOf(d),
               opacity: open.contains(d) ? 1 : 0.55,
             ),
+        // Stones under the Festival Lawn, from its first prize on.
+        if (g.week.prizes.isNotEmpty)
+          GroundPatch('ground_hill', TownMap.lawnCentre, scale: 1.28),
       ]);
     final hash = Object.hashAllUnordered(scene.spriteNames.toSet());
     ev.namesChanged = hash != _namesHash;

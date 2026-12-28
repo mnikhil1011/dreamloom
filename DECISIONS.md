@@ -1122,7 +1122,7 @@ From the approved plan. The first icon at the right of the town always says what
 - **Two ads for events**: the main event pays double for the next half hour of play (it waits while the game is closed), and the shower of lights. The half hour at once and the second last treat went.
 - **Nothing is lost**: event looms go on while away, what is left at the end becomes dreamlight, and playing the town drops a little of the event's currency.
 - **The banner on the Build tab and the Journal's tile went**: the button is the one way in.
-- **Gold leaves something in the town**: each theme has one prize, a piece that stands on the Festival Lawn south of the town for good. A tap on it opens the badges. The plan spoke of building skins and outfits; pieces from pictures the game already has need no new art and stand in plain sight.
+- **Gold leaves something in the town**: each theme has one prize, a piece that stands on the Festival Lawn south of the town for good. A tap on it opens the badges. The plan spoke of building skins and outfits; pieces from pictures the game already has need no new art and stand in plain sight. Its first prize lays the lawn's stones.
 - **Every month dresses the town**: its trees and every other lamp of the roads change, Winter Lights in January, blossom in spring, gifts in December. Swapped pictures only, so nothing new stands in the way.
 - **Badges of a sent theme are kept** when Remote Config stops sending it, and its progress waits when the game starts before the config is there.
 
