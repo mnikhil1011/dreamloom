@@ -50,6 +50,10 @@ fail() {
     grep -E " F DEBUG +: +#0[0-5] pc " "$OUT/logcat.txt" | head -6
     [ -n "$LOGPID" ] && kill "$LOGPID" 2>/dev/null
     cp "$OUT/logcat.txt" "$OUT/crash-1.txt"
+    # "Dreamloom has stopped" of the first would lie over the second.
+    timeout 15 "$ADB" shell am force-stop com.dreamloom.idle || true
+    timeout 15 "$ADB" shell am broadcast -a android.intent.action.CLOSE_SYSTEM_DIALOGS >/dev/null 2>&1 || true
+    sleep 2
     AGAIN=1 exec bash "$0" "$APK" "$OUT"
   fi
   echo "SMOKE FAIL: $*"
