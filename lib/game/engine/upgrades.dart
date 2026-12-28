@@ -263,7 +263,8 @@ abstract final class Upgrades {
               : math.max(0.0, _income(TapRules.still(u.after!), now) - base);
           var worth = gain / math.max(u.cost!, 1e-9) * math.max(base, 1);
           if (u.kind == UpKind.hire) worth = 1e6;
-          if (id == hand && u.kind != UpKind.hire) worth += 1e7;
+          // There someone to hire comes first, as on the town's price tag.
+          if (id == hand) worth += u.kind == UpKind.hire ? 2e7 : 1e7;
           if (!u.ready(s)) worth *= 1e-12;
           if (worth > 0) list.add((worth, u));
         }
