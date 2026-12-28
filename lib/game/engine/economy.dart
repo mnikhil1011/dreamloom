@@ -9,6 +9,7 @@ import '../../config/venues.dart';
 import '../../config/moon_tree.dart';
 import '../../core/number_format.dart';
 import '../model/game_state.dart';
+import 'bedtime.dart';
 import 'dunes.dart';
 import 'decor.dart';
 import 'helper_cards.dart';
@@ -214,7 +215,8 @@ abstract final class Economy {
         DecorRules.multiplier(s) *
         VenueRules.keepsakes(s) *
         VenueRules.archive(s) *
-        DiaryRules.bonus(s);
+        DiaryRules.bonus(s) *
+        BedtimeRules.income(s);
     if (boosted) m *= Balance.boostMultiplier;
     return m * Tuning.income.value;
   }

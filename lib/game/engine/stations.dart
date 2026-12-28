@@ -200,7 +200,7 @@ abstract final class StationRules {
             paid,
             id.name,
             BuildKind.look,
-            GrowthRules.lookSeconds(s),
+            GrowthRules.lookSeconds(s, id.name),
             now,
           )
         : levelUp(paid, id);

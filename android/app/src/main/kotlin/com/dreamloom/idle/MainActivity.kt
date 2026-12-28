@@ -20,7 +20,7 @@ import io.flutter.plugin.common.MethodChannel
  *  - links: opens a web page (privacy policy, store page) in the browser.
  *  - referrer: reads the Play Install Referrer once, for invite codes.
  *  - device: Android version and memory, to pick the sprite quality.
- * Notifications live in [NudgeBridge].
+ * Notifications live in [NudgeBridge], the home-screen widget in [JarWidget].
  * Cloud save (Play Games saved games) lives in [CloudSaveBridge].
  */
 class MainActivity : FlutterActivity() {
@@ -30,6 +30,9 @@ class MainActivity : FlutterActivity() {
         super.onCreate(savedInstanceState)
         // The volume keys change the game's sound even while it is quiet.
         volumeControlStream = AudioManager.STREAM_MUSIC
+        if (intent?.getBooleanExtra("widget_check", false) == true) {
+            JarWidget.check(applicationContext)
+        }
     }
 
     /** A tap on a notification while the game is open: see [NudgeBridge]. */
@@ -80,6 +83,7 @@ class MainActivity : FlutterActivity() {
         }
 
         nudges = NudgeBridge(this, messenger)
+        WidgetBridge(this, messenger)
 
         MethodChannel(messenger, "com.dreamloom.idle/device").setMethodCallHandler { call, result ->
             if (call.method != "info") {

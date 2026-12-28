@@ -192,6 +192,7 @@ class Breakdown {
         Factor('Landmarks', LandmarkRules.multiplier(g)),
         Factor('Decorations', DecorRules.multiplier(g)),
         Factor('Dream Diary', DiaryRules.bonus(g)),
+        Factor('Last night’s dream', BedtimeRules.income(g)),
         Factor('The Sleepsea', SeaRules.townBonus(g)),
         Factor('The Stargarden', GardenRules.townBonus(g)),
         Factor('The Hourglass Dunes', DunesRules.townBonus(g)),

@@ -1703,6 +1703,9 @@ class _OneAtATimeShare implements ShareService {
   void close() => _open?.complete(true);
 
   @override
+  Future<bool> sharePicture(Uint8List png, String text) => share(text);
+
+  @override
   Future<bool> share(String text) {
     if (fail) {
       return Future.error(PlatformException(code: 'no-activity'));

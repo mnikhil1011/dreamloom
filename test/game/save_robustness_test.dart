@@ -19,6 +19,7 @@ import 'package:dreamloom/game/engine/stargarden.dart';
 import 'package:dreamloom/game/model/dunes_state.dart';
 import 'package:dreamloom/game/model/garden_state.dart';
 import 'package:dreamloom/game/model/launch_state.dart';
+import 'package:dreamloom/game/model/bedtime_state.dart';
 import 'package:dreamloom/game/model/homecoming_state.dart';
 import 'package:dreamloom/game/model/nights_state.dart';
 import 'package:dreamloom/game/model/social_state.dart';
@@ -160,6 +161,21 @@ GameState _rich() => gameWithLooms(level: 40, helpers: true).copyWith(
     baseline: 41,
     target: 1,
     day: 20898,
+  ),
+  bedtime: const BedtimeState(
+    dream: BuildGroup.fun,
+    picked: 20899,
+    today: BuildGroup.weave,
+    day: 20899,
+    cards: [
+      Postcard(
+        day: 20899,
+        dream: BuildGroup.weave,
+        town: 12,
+        places: ['loom_0', 'works'],
+        framed: true,
+      ),
+    ],
   ),
   social: const SocialState(
     taken: {'friend-1'},

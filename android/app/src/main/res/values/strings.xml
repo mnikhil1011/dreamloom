@@ -1,4 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="nudge_channel">Town news</string>
+    <string name="widget_name">Dream jar</string>
+    <string name="widget_about">Your sleeping town. The jar fills while you are away.</string>
 </resources>

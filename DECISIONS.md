@@ -1034,6 +1034,11 @@ Nikhil's wish: a zero-brain game, always something to do, with missions, places 
 - **Five missions, one a day**, with a Go button. A day not played is no day lost, nothing runs out. What can't be done here (no Request Board yet, nothing left to buy) becomes "Earn N dreamlight", which always can.
 - **On the fifth day one of three**: 15 gems, 25 moon shards or an epic helper card.
 
+- **The bedtime dream** (`config/bedtime.dart`), from Town Level 5: three pictures in the evening, one tap; one tap in the morning opens it. Its day brings 10% more dreamlight, whatever was picked, and that kind of building goes up 1.5 times as fast, so no pick is a wrong one. It waits as long as it takes: no streak, nothing lost.
+- **Its button** stands in the town only when there is something to do (from 18:00, and in the morning); the Journal has it all day. No pop-up of its own: the morning has enough of those.
+- **The Dream Postcard** is drawn from a few saved facts, not kept as a picture: 30 fit in the album at no cost. The one shared is the one on screen, with the store link. The Postcard Office gives it a golden frame.
+- **The home-screen widget** (`JarWidget.kt`): the town and a jar that fills for the eight hours helpers earn. Written without the `home_widget` package: one small file does it. It is told once, on leaving, from when to when; it never starts the game and wakes no phone. `tool/apk_smoke.sh` builds it on every Android version, as a home screen would.
+
 ## 1.9 round 6: Grand Works, a full town, the Dream Market
 
 - **Grand Works**: finished buildings merge into eight landmarks. Everything the parts made is kept for good and still flows, the plots are free again, and the next loom on them is 40 times as strong and as dear. So a merge never sets anyone back, and there is no second currency to understand. 5 moonstones, 10 gems, a present every four hours, 300 small levels.

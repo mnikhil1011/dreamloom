@@ -34,6 +34,7 @@ import '../home/calm.dart';
 import '../survey/survey_sheet.dart';
 import '../../config/moon.dart';
 import '../../config/homecoming.dart';
+import '../bedtime/bedtime_sheet.dart';
 import '../homecoming/homecoming_ui.dart';
 import '../nights/night_sheet.dart';
 import 'event_screen.dart';
@@ -159,6 +160,21 @@ class JournalSheet extends ConsumerWidget {
                       ]),
                       badge: HomecomingRules.ready(g) ? 1 : 0,
                       onTap: () => sheet('home', () => const HomecomingSheet()),
+                    ),
+                  if (BedtimeRules.open(g))
+                    _JournalTile(
+                      key: const Key('journal-bedtime'),
+                      picture: 'menu_letter',
+                      color: Palette.lilac,
+                      title: 'Bedtime dream',
+                      line: BedtimeRules.ready(g, c.now)
+                          ? 'Open last night’s dream'
+                          : BedtimeRules.tucked(g, c.now)
+                          ? 'Opens in the morning'
+                          : 'Pick one for tonight',
+                      badge: BedtimeRules.ready(g, c.now) ? 1 : 0,
+                      dot: BedtimeRules.canPick(g, c.now),
+                      onTap: () => sheet('bedtime', () => const BedtimeSheet()),
                     ),
                   if (NightRules.open(g, c.now))
                     _JournalTile(

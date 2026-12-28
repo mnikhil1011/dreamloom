@@ -30,10 +30,20 @@ class FakeHaptics implements HapticsService {
 /// The phone's share sheet.
 abstract interface class ShareService {
   Future<bool> share(String text);
+
+  /// A picture (PNG) with a line of text.
+  Future<bool> sharePicture(Uint8List png, String text);
 }
 
 class FakeShare implements ShareService {
   final shared = <String>[];
+  final pictures = <Uint8List>[];
+
+  @override
+  Future<bool> sharePicture(Uint8List png, String text) async {
+    pictures.add(png);
+    return share(text);
+  }
 
   @override
   Future<bool> share(String text) async {
