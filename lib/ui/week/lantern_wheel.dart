@@ -266,27 +266,37 @@ class WheelOdds extends StatelessWidget {
       mainAxisSize: MainAxisSize.min,
       children: [
         const SheetTitle(Week.wheelName),
-        for (final f in Week.wheel)
-          Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 6),
-            child: Row(
-              children: [
-                Expanded(
-                  child: FittedBox(
-                    alignment: Alignment.centerLeft,
-                    fit: BoxFit.scaleDown,
-                    child: WheelPrize(f),
+        Flexible(
+          child: ListView(
+            shrinkWrap: true,
+            padding: const EdgeInsets.only(bottom: 16),
+            children: [
+              for (final f in Week.wheel)
+                Padding(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 20,
+                    vertical: 6,
+                  ),
+                  child: Row(
+                    children: [
+                      Expanded(
+                        child: FittedBox(
+                          alignment: Alignment.centerLeft,
+                          fit: BoxFit.scaleDown,
+                          child: WheelPrize(f),
+                        ),
+                      ),
+                      const SizedBox(width: 12),
+                      Txt(
+                        '${(100 * f.weight / all).round()}%',
+                        style: baloo(17, weight: 800).tabular,
+                      ),
+                    ],
                   ),
                 ),
-                const SizedBox(width: 12),
-                Txt(
-                  '${(100 * f.weight / all).round()}%',
-                  style: baloo(17, weight: 800).tabular,
-                ),
-              ],
-            ),
+            ],
           ),
-        const SizedBox(height: 16),
+        ),
       ],
     );
   }

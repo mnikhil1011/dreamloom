@@ -2582,8 +2582,8 @@ class EdgeArrows extends ConsumerWidget {
   }
 
   /// Keeps arrows clear of the HUD at the top, the icons at the sides and
-  /// the panel below.
-  static const clear = EdgeInsets.fromLTRB(108, 185, 108, 200);
+  /// the mission below.
+  static const clear = EdgeInsets.fromLTRB(108, 185, 108, 220);
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -2592,7 +2592,16 @@ class EdgeArrows extends ConsumerWidget {
       builder: (context, box) => ListenableBuilder(
         listenable: Listenable.merge([home, home.camera]),
         builder: (context, _) {
-          final list = arrows(town, home, box.biggest, clear);
+          // The bars start under the phone's own, and the mission needs a
+          // second line on a narrow one.
+          final pad = MediaQuery.paddingOf(context);
+          final line = box.maxWidth < 350 ? 36.0 : 0.0;
+          final list = arrows(
+            town,
+            home,
+            box.biggest,
+            clear + EdgeInsets.only(top: pad.top, bottom: pad.bottom + line),
+          );
           return Stack(
             children: [
               for (final (i, (at, world, ready)) in list.indexed)

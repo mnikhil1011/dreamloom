@@ -1,6 +1,7 @@
 import 'package:dreamloom/config/offers.dart';
 import 'package:dreamloom/game/model/game_state.dart';
 import 'package:dreamloom/ui/widgets/common.dart';
+import 'package:dreamloom/ui/shop/gifts.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -73,7 +74,8 @@ void main() {
       }
       expect(
         find.text('Back after a break'),
-        on ? findsNothing : findsNWidgets(2),
+        // All but the builder's: nobody is building.
+        on ? findsNothing : findsNWidgets(Gift.values.length - 1),
       );
     });
   }

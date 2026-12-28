@@ -87,7 +87,7 @@ class _ShortSheetState extends ConsumerState<ShortSheet> {
       price: tr('{0} gems', [gems]),
       big: gems >= Balance.confirmStars,
     );
-    if (ok && mounted && c.fillLight(widget.cost)) _done();
+    if (ok && mounted && c.fillLight(widget.cost, agreed: gems)) _done();
   }
 
   @override
