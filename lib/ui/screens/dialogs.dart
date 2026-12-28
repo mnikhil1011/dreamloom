@@ -225,7 +225,9 @@ class ChestDialog extends ConsumerWidget {
                   }
                 : close,
             child: Txt(
-              status.available ? tr('Claim {0} gems', [status.stars]) : 'Close',
+              status.available
+                  ? tr('Claim {0}', [gemWords(status.stars)])
+                  : 'Close',
             ),
           ),
         ),
