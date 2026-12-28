@@ -7,21 +7,33 @@ mkdir -p "$OUT"; bad=0
 adb root; sleep 5; adb wait-for-device
 find_save() { adb shell "find $DIR -name save.json" | tr -d '\r' | head -1; }
 start() {
-  adb logcat -c; adb shell am start -W -n $PKG/.MainActivity
+  adb logcat -c; adb shell rm -f /sdcard/ui.xml; adb shell am start -W -n $PKG/.MainActivity
   for _ in $(seq 45); do
-    sleep 2; adb shell uiautomator dump /sdcard/ui.xml >/dev/null 2>&1
+    sleep 2; adb shell rm -f /sdcard/ui.xml; adb shell uiautomator dump /sdcard/ui.xml >/dev/null 2>&1
     adb shell cat /sdcard/ui.xml 2>/dev/null | grep -q Town && { sleep "${1:-8}"; return; }
   done
   echo "FAIL: the town never came ($2)"; bad=1
 }
-shot() { adb exec-out screencap -p > "$OUT/$1.png"; adb shell uiautomator dump /sdcard/ui.xml >/dev/null 2>&1; adb shell cat /sdcard/ui.xml > "$OUT/$1.xml"; }
+shot() {
+  adb exec-out screencap -p > "$OUT/$1.png"
+  python3 -c "
+import base64, io, sys
+from PIL import Image
+i = Image.open(sys.argv[1]).convert('RGB').resize((360, 760)); b = io.BytesIO(); i.save(b, 'JPEG', quality=60)
+print('PIC', sys.argv[2], base64.b64encode(b.getvalue()).decode())" "$OUT/$1.png" "$1"
+  adb shell rm -f /sdcard/ui.xml; adb shell uiautomator dump /sdcard/ui.xml >/dev/null 2>&1
+  echo "TEXTS $1: $(adb shell cat /sdcard/ui.xml 2>/dev/null | grep -oE '(text|content-desc)="[^"]+"' | cut -d'"' -f2 | tr '\n' '|' | cut -c1-500)"
+}
 log() {
   adb logcat -d > "$OUT/$1.log"; grep -oE "DREAMLOOM start.*" "$OUT/$1.log" | tail -1
   if grep -qE "FATAL EXCEPTION|ANR in $PKG|>>> $PKG" "$OUT/$1.log"; then
     echo "FAIL: crash in $1"; grep -A12 -E "FATAL EXCEPTION|ANR in|>>> " "$OUT/$1.log" | head -40; bad=1; fi
-  grep -E "E/flutter|E flutter" "$OUT/$1.log" | head -10
+  grep -E "[EW][ /]flutter" "$OUT/$1.log" | head -20; grep -E " $PKG|ActivityManager.*dreamloom" "$OUT/$1.log" | tail -5 | cut -c1-200
 }
-stop() { adb shell input keyevent HOME; sleep 6; adb shell am force-stop $PKG; sleep 2; }
+stop() {
+  adb shell input keyevent HOME; sleep 6; adb shell "date; ls -la --full-time $DIR/app_flutter" ; adb shell am force-stop $PKG; sleep 2
+  adb shell cat "$DIR/app_flutter/save.json" | python3 -c "import json,sys; d=json.load(sys.stdin); print('SAVED lastSeen', d['lastSeenMs'], 'light', d['dreamlight'], 'earned', d['totalEarned'], 'play', d['stats'].get('playSeconds'), 'TL', d.get('growth', {}).get('town'))"
+}
 size=$(adb shell wm size | grep -oE '[0-9]+x[0-9]+' | tail -1); W=${size%x*}; H=${size#*x}; echo "Screen $size"
 for who in played save_n1 late30; do
   echo "==== $who ===="

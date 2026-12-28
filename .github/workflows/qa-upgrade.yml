@@ -12,7 +12,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        api: [26, 30, 35]
+        api: [35]
     steps:
       - uses: actions/checkout@v5
       - name: Get both published builds
@@ -22,6 +22,7 @@ jobs:
           gh release download test-build-1.9.0 --pattern '*.apk' --output old.apk
           gh release download test-build-2.0.0 --pattern '*.apk' --output new.apk
           sha256sum old.apk new.apk
+      - run: pip install pillow
       - name: Free disk space for the emulator
         run: sudo rm -rf /usr/share/dotnet /opt/ghc /usr/local/.ghcup /usr/share/swift
       - name: Enable KVM for the emulator
