@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:math' as math;
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -213,6 +214,19 @@ class _LanternWheelState extends ConsumerState<LanternWheel>
             reward: Reward(stars: 5, cards: 1, cardRarity: Rarity.epic),
           ),
         ),
+        const SizedBox(height: 4),
+        TextButton(
+          key: const Key('wheel-odds'),
+          onPressed: () =>
+              unawaited(showGameSheet<void>(context, (_) => const WheelOdds())),
+          child: Txt(
+            'All prizes and chances',
+            style: baloo(
+              14,
+              color: Palette.textDim,
+            ).copyWith(decoration: TextDecoration.underline),
+          ),
+        ),
       ],
     );
   }
@@ -238,6 +252,54 @@ class WheelPrize extends StatelessWidget {
           ],
         )
       : RewardChips(field.reward);
+}
+
+/// How likely each prize of the wheel is.
+class WheelOdds extends StatelessWidget {
+  const WheelOdds({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    final all = Week.wheel.fold(0, (n, f) => n + f.weight);
+    return Column(
+      key: const Key('wheel-odds-sheet'),
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        const SheetTitle(Week.wheelName),
+        Flexible(
+          child: ListView(
+            shrinkWrap: true,
+            padding: const EdgeInsets.only(bottom: 16),
+            children: [
+              for (final f in Week.wheel)
+                Padding(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 20,
+                    vertical: 6,
+                  ),
+                  child: Row(
+                    children: [
+                      Expanded(
+                        child: FittedBox(
+                          alignment: Alignment.centerLeft,
+                          fit: BoxFit.scaleDown,
+                          child: WheelPrize(f),
+                        ),
+                      ),
+                      const SizedBox(width: 12),
+                      Txt(
+                        '${(100 * f.weight / all).round()}%',
+                        style: baloo(17, weight: 800).tabular,
+                      ),
+                    ],
+                  ),
+                ),
+            ],
+          ),
+        ),
+      ],
+    );
+  }
 }
 
 /// The wheel without its prizes, for a button or a day.

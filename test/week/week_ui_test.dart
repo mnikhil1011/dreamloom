@@ -85,6 +85,19 @@ void main() {
     expect(find.text('Today'), findsOneWidget);
   });
 
+  testWidgets('the wheel shows how likely every prize is', (tester) async {
+    final h = await start(tester, at(3), width: 320, height: 640, textScale: 2);
+    await tester.tap(key('week-button'));
+    await h.settle(tester, frames: 16);
+    await h.scrollTo(tester, key('wheel-odds'));
+    await h.tap(tester, 'wheel-odds');
+    await h.settle(tester, frames: 16);
+    expect(key('wheel-odds-sheet'), findsOneWidget);
+    expect(find.text('22%'), findsOneWidget);
+    expect(find.text('3%'), findsOneWidget);
+    expect(tester.takeException(), isNull);
+  });
+
   testWidgets('the week says when the moon is full', (tester) async {
     final h = await start(tester, at(9));
     await tester.tap(key('open-event'));

@@ -279,6 +279,8 @@ void main() {
     );
     final h = AppHarness(save: g);
     await h.pump(tester, width: 320, height: 568, textScale: 2);
+    // A tick: the price tags find their places on this screen.
+    await h.play(tester, const Duration(milliseconds: 300));
     await h.tapMap(tester, 'moment_${MomentView.nightmareSeq}');
     await h.settle(tester);
     // The offer has the mission's place.

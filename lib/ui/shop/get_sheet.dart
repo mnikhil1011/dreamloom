@@ -122,16 +122,15 @@ class LightBags extends ConsumerWidget {
     final c = ref.read(gameProvider.notifier);
     final g = ref.read(gameProvider).game!;
     final gems = LightRules.bagGems(i);
+    final light = LightRules.bag(g, i, c.now);
     if (await confirmSpend(
       context,
       ref,
-      what: tr('+{0} dreamlight now.', [
-        Economy.format(LightRules.bag(g, i, c.now), g),
-      ]),
+      what: tr('+{0} dreamlight now.', [Economy.format(light, g)]),
       price: tr('{0} gems', [gems]),
       big: gems >= Balance.confirmStars,
     )) {
-      c.buyLightBag(i);
+      c.buyLightBag(i, shown: light);
     }
   }
 }

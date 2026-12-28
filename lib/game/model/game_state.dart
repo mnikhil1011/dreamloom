@@ -1157,6 +1157,9 @@ class GameState {
 
   TownDef get townDef => Towns.all[town];
 
+  /// The lesson that saves up for the first helper (2.0).
+  static const int tutorialHire = 4;
+
   static const int tutorialDone = 5;
 
   bool get nightmareVisible => nightmareLeft > 0;

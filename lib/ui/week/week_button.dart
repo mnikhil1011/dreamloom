@@ -6,10 +6,10 @@ import 'package:material_ui/material_ui.dart';
 import '../../app/game_controller.dart';
 import '../../app/theme.dart';
 import '../../config/week.dart';
-import '../widgets/content_widgets.dart';
 import '../../game/engine/engine.dart';
 import '../../game/model/game_state.dart';
 import '../home/calm.dart';
+import '../home/side_icons.dart' show formatShortTime;
 import '../widgets/common.dart';
 import '../widgets/town_dock.dart';
 import '../widgets/txt.dart';
@@ -46,14 +46,14 @@ class WeekButton extends ConsumerWidget {
   static String _words(GameState g, DayPlan plan, DateTime now) {
     switch (plan) {
       case DayPlan.main:
-        return formatLongDuration(EventRules.timeLeft(now, g));
+        return formatShortTime(EventRules.timeLeft(now, g));
       case DayPlan.rush:
         final done = WeekRules.tasks(g, now).where((t) => t.done).length;
         return '$done/${Week.rush.length}';
       case DayPlan.wheel:
         if (WeekRules.canSpin(g, now)) return tr('Spin!');
         final t = now.toLocal();
-        return formatLongDuration(
+        return formatShortTime(
           DateTime(t.year, t.month, t.day + 1).difference(t),
         );
     }

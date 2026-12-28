@@ -77,9 +77,17 @@ void main() {
     expect(best, hasLength(3));
     final first = key('best-${best.first.building}');
     expect(first, findsOneWidget);
-    await tester.tap(
-      find.descendant(of: first, matching: find.text('Go')).first,
+    // The first is bought right here (2.0).
+    final light = h.game.dreamlight;
+    await tester.tap(key('best-buy'));
+    await h.settle(tester);
+    expect(h.game.dreamlight, lessThan(light));
+    // The others show the way.
+    final go = find.descendant(
+      of: key('recommended'),
+      matching: find.text('Go'),
     );
+    await tester.tap(go.first);
     await h.settle(tester, frames: 20);
     expect(key('upgrades-list').hitTestable(), findsNothing);
     expect(tester.takeException(), isNull);

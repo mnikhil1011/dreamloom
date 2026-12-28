@@ -359,7 +359,7 @@ abstract final class GameEvents {
       EventGoal(1.5e8, Reward(stars: 4, cards: 1, cardRarity: Rarity.epic)),
       EventGoal(
         6e8,
-        Reward(stars: 8, shards: 30, cards: 1, cardRarity: Rarity.legendary),
+        Reward(stars: 5, shards: 30, cards: 1, cardRarity: Rarity.legendary),
       ),
       // Three more (1.5), so the last day still has something to reach.
       EventGoal(1.5e10, Reward(stars: 2)),
@@ -440,7 +440,7 @@ abstract final class GameEvents {
       EventGoal(1.5e8, Reward(stars: 4, cards: 1, cardRarity: Rarity.epic)),
       EventGoal(
         6e8,
-        Reward(stars: 8, shards: 30, cards: 1, cardRarity: Rarity.legendary),
+        Reward(stars: 5, shards: 30, cards: 1, cardRarity: Rarity.legendary),
       ),
       // Three more (1.5), so the last day still has something to reach.
       EventGoal(1.5e10, Reward(stars: 2)),
@@ -521,7 +521,7 @@ abstract final class GameEvents {
       EventGoal(1.5e8, Reward(stars: 4, cards: 1, cardRarity: Rarity.epic)),
       EventGoal(
         6e8,
-        Reward(stars: 8, shards: 30, cards: 1, cardRarity: Rarity.legendary),
+        Reward(stars: 5, shards: 30, cards: 1, cardRarity: Rarity.legendary),
       ),
       // Three more (1.5), so the last day still has something to reach.
       EventGoal(1.5e10, Reward(stars: 2)),
@@ -601,7 +601,7 @@ abstract final class GameEvents {
       EventGoal(1.5e8, Reward(stars: 4, cards: 1, cardRarity: Rarity.epic)),
       EventGoal(
         6e8,
-        Reward(stars: 8, shards: 30, cards: 1, cardRarity: Rarity.legendary),
+        Reward(stars: 5, shards: 30, cards: 1, cardRarity: Rarity.legendary),
       ),
       // Three more (1.5), so the last day still has something to reach.
       EventGoal(1.5e10, Reward(stars: 2)),
@@ -674,7 +674,7 @@ abstract final class GameEvents {
       EventGoal(1e8, Reward(shards: 25, cards: 1, cardRarity: Rarity.epic)),
       EventGoal(
         4e8,
-        Reward(stars: 8, shards: 30, cards: 1, cardRarity: Rarity.legendary),
+        Reward(stars: 5, shards: 30, cards: 1, cardRarity: Rarity.legendary),
       ),
       // Three more (1.5), so the last day still has something to reach.
       EventGoal(1e10, Reward(stars: 2)),

@@ -8,6 +8,7 @@ import '../../config/stations.dart';
 import '../../core/number_format.dart';
 import '../../game/engine/economy.dart';
 import '../../game/engine/engine.dart';
+import '../../game/model/game_state.dart';
 import '../islands/island_art.dart';
 import '../widgets/bounce.dart';
 import '../widgets/common.dart';
@@ -163,6 +164,7 @@ class SimpleCard extends ConsumerWidget {
                       )
                     : null,
                 busy: newLook && !GrowthRules.canStartLook(g),
+                saving: g.tutorialStep == GameState.tutorialHire,
                 have: g.dreamlight,
                 format: (v) => Economy.format(v, g),
                 level: level,
@@ -247,6 +249,7 @@ class _BigUpgrade extends StatelessWidget {
     required this.step,
     this.look,
     this.busy = false,
+    this.saving = false,
     required this.have,
     required this.format,
     required this.onStep,
@@ -259,6 +262,9 @@ class _BigUpgrade extends StatelessWidget {
 
   /// It brings a new look, which takes a builder so long.
   final Duration? look;
+
+  /// The light is for the first helper now.
+  final bool saving;
 
   /// No builder is free for it.
   final bool busy;
@@ -289,7 +295,7 @@ class _BigUpgrade extends StatelessWidget {
     final s = step;
     final up = s.before <= 0 ? 0 : ((s.after / s.before - 1) * 100).round();
     final poor = s.cost > have;
-    final short = poor || busy;
+    final short = poor || busy || saving;
     final look = this.look;
     final what = look != null
         ? tr('A new look!')
@@ -369,7 +375,14 @@ class _BigUpgrade extends StatelessWidget {
             ],
           ],
         ),
-        if (busy) ...[
+        if (saving) ...[
+          const SizedBox(height: 4),
+          Txt(
+            'First hire a helper!',
+            key: const Key('card-saving'),
+            style: baloo(14, weight: 700, color: Palette.moonGold),
+          ),
+        ] else if (busy) ...[
           const SizedBox(height: 4),
           Txt(
             'The builders are busy',

@@ -81,7 +81,7 @@ void main() {
         'open-pass',
         'open-free',
         'open-starter',
-        'open-event',
+        'week-button',
         'journal',
       ]) {
         expect(key(k), findsOneWidget, reason: k);

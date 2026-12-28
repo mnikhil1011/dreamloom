@@ -347,9 +347,9 @@ List<AchievementDef> tieredAchievements() => [
     50,
   ]),
   ..._ladder('perfect', 'Right on time', AchievementKind.perfectSpins, [
+    3,
     10,
-    100,
-    500,
+    25,
   ]),
   ..._ladder('lucky', 'Lucky thread', AchievementKind.luckySpins, [
     3,

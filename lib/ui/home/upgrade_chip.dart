@@ -39,6 +39,34 @@ class ChipOffer {
     StationId.works,
   };
 
+  /// Whether someone could start at [r], were there the light.
+  static bool hirable(GameState g, StationRef r) => r.station == StationId.looms
+      ? g.looms[r.loom].owned &&
+            !g.looms[r.loom].hasHelper &&
+            UnlockRules.isOpen(g, 'loom_helper')
+      : StationRules.keeperAvailable(g, r.station);
+
+  /// The cheapest first helper: where the hiring lesson happens.
+  static StationRef? firstHire(GameState g) {
+    StationRef? best;
+    var least = double.infinity;
+    for (final r in const [
+      StationRef.loom(0),
+      StationRef(StationId.well),
+      StationRef(StationId.post),
+    ]) {
+      if (!hirable(g, r)) continue;
+      final cost = r.station == StationId.looms
+          ? Economy.helperCostFor(g, r.loom)
+          : StationRules.keeperCost(g, r.station) ?? double.infinity;
+      if (cost < least) {
+        least = cost;
+        best = r;
+      }
+    }
+    return best;
+  }
+
   /// Null: nothing to buy here now (not built, being built, all bought).
   static ChipOffer? of(GameState g, StationRef r, DateTime now) {
     if (!flow.contains(r.station)) return null;
@@ -47,7 +75,11 @@ class ChipOffer {
       return null;
     }
     if (GrowthRules.jobAt(g, r.spriteId) != null) return null;
-    if (looms
+    // While Luma teaches hiring, the light is saved for that (2.0).
+    final saving = g.tutorialStep == GameState.tutorialHire;
+    if (saving
+        ? hirable(g, r)
+        : looms
         ? Engine.canHire(g, r.loom)
         : StationRules.canHireKeeper(g, r.station)) {
       return ChipOffer.hire(
@@ -56,6 +88,7 @@ class ChipOffer {
             : StationRules.keeperCost(g, r.station) ?? 0,
       );
     }
+    if (saving) return null;
     final step = StepUps.next(g, r.station, now, loom: r.loom);
     return step == null ? null : ChipOffer.up(step);
   }
@@ -249,13 +282,19 @@ class UpgradeChip extends ConsumerWidget {
                                     ),
                                   ),
                                 ),
-                                if (!offer.hires)
+                                if (!offer.hires || !can)
                                   Padding(
                                     padding: const EdgeInsets.symmetric(
                                       horizontal: 4,
                                     ),
                                     child: SoftBar(
-                                      value: share,
+                                      // Towards someone new: the light.
+                                      value: offer.hires
+                                          ? (g.dreamlight / offer.cost).clamp(
+                                              0.0,
+                                              1.0,
+                                            )
+                                          : share,
                                       height: 6,
                                       color: const Color(0xFFE79A1C),
                                     ),

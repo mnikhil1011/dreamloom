@@ -43,6 +43,9 @@ void main() {
       expect(log.thirdLoomAt!, lessThan(5.5 * 60));
       expect(log.firstHelperAt, isNotNull);
       expect(log.firstHelperAt!, lessThanOrEqualTo(3 * 60));
+      // The three jobs of the hand are over within ten minutes (2.0).
+      expect(log.handsFreeAt, isNotNull);
+      expect(log.handsFreeAt!, lessThanOrEqualTo(10 * 60));
       // Something to buy at least every two and a half minutes.
       expect(log.longestWait, lessThanOrEqualTo(100));
       // Progress grows every minute: never fewer looms than the minute

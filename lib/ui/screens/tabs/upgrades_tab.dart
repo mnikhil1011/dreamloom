@@ -194,14 +194,17 @@ class _RecommendedRowState extends ConsumerState<RecommendedRow> {
     }
     _light = g.dreamlight;
     if (_best.isEmpty) return const SizedBox.shrink();
+    final rest = _best.skip(1).toList();
     return Column(
       key: const Key('recommended'),
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        const TileHeading('Best to buy'),
+        const SizedBox(height: 4),
+        _BestNext(_best.first, onBought: () => setState(() => _at = null)),
+        if (rest.isNotEmpty) const TileHeading('Good too'),
         // Large text: one line each, so the list below stays near.
         if (MediaQuery.textScalerOf(context).scale(14) > 18.5)
-          for (final u in _best)
+          for (final u in rest)
             Padding(
               key: Key('best-${u.building}'),
               padding: const EdgeInsets.symmetric(vertical: 3),
@@ -246,9 +249,9 @@ class _RecommendedRowState extends ConsumerState<RecommendedRow> {
         else
           TileGrid(
             tile: 96,
-            most: 3,
+            most: 2,
             children: [
-              for (final u in _best)
+              for (final u in rest)
                 PicTile(
                   key: Key('best-${u.building}'),
                   picture: IslandPic(
@@ -275,7 +278,86 @@ class _RecommendedRowState extends ConsumerState<RecommendedRow> {
         Engine.stationRates(g, now).income;
     return light > 0
         ? tr('+{0}/s', [Economy.format(light, g)])
-        : upgradeWhat(g, u);
+        : upgradeGain(g, u);
+  }
+}
+
+/// The one to buy next, over everything else (2.0): a picture, what it
+/// brings, and the price as one wide button.
+class _BestNext extends ConsumerWidget {
+  const _BestNext(this.upgrade, {required this.onBought});
+
+  final Upgrade upgrade;
+  final VoidCallback onBought;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final g = ref.watch(gameProvider.select((m) => m.game!));
+    final c = ref.read(gameProvider.notifier);
+    final u = upgrade;
+    final name = buildingName(g, u.building);
+    return TileCard(
+      key: Key('best-${u.building}'),
+      accent: Palette.moonGold,
+      lit: u.ready(g),
+      padding: const EdgeInsets.fromLTRB(8, 8, 10, 10),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Row(
+            children: [
+              SizedBox(
+                width: 84,
+                child: IslandPic(buildingPicture(g, u.building), height: 76),
+              ),
+              const SizedBox(width: 10),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Txt(
+                      'Best next',
+                      style: baloo(14, weight: 800, color: Palette.moonGold),
+                    ),
+                    Txt(name, style: baloo(18, weight: 800, height: 1.1)),
+                    Txt(
+                      u.kind == UpKind.level
+                          ? upgradeGain(g, u)
+                          : [
+                              tr(upgradeName(g, u)),
+                              if (u.kind != UpKind.hire) upgradeGain(g, u),
+                            ].where((t) => t.isNotEmpty).join('  '),
+                      key: const Key('best-gain'),
+                      style: baloo(
+                        15,
+                        weight: 700,
+                        color: const Color(0xFF8FE3B0),
+                      ).tabular,
+                    ),
+                  ],
+                ),
+              ),
+              if (refOf(u.building) case final r?) ShowOnMap(station: r),
+            ],
+          ),
+          const SizedBox(height: 8),
+          BuyButton(
+            key: const Key('best-buy'),
+            label: u.kind == UpKind.hire ? 'Hire' : 'Upgrade',
+            semanticLabel: '$name: ${tr(upgradeName(g, u))}',
+            cost: u.cost,
+            have: g.dreamlight,
+            format: (v) => Economy.format(v, g),
+            minWidth: 240,
+            maxWidth: 420,
+            onBuy: () {
+              buyUpgrade(c, u);
+              onBought();
+            },
+          ),
+        ],
+      ),
+    );
   }
 }
 
@@ -300,6 +382,58 @@ String upgradeName(GameState g, Upgrade u) {
     },
     UpKind.study => Research.byId[u.study]?.name ?? '',
   };
+}
+
+/// Buys [u].
+void buyUpgrade(GameController c, Upgrade u) {
+  final id = u.building;
+  final loom = Roster.loomOf(id);
+  final station = Roster.stationOf(id);
+  switch (u.kind) {
+    case UpKind.level:
+      if (loom >= 0) {
+        c.buyLoom(loom, mode: BuyMode.x1);
+      } else if (Landmarks.of(id) case final d?) {
+        c.levelLandmark(d);
+      } else if (Roster.venueOf(id) case final v?) {
+        c.buildVenue(v);
+      } else {
+        c.upgradeStation(station!);
+      }
+    case UpKind.hire:
+      loom >= 0 ? c.hireHelper(loom) : c.hireKeeper(station!);
+    case UpKind.train:
+      c.trainKeeper(station!);
+    case UpKind.carrier:
+      c.buyCarrier();
+    case UpKind.slippers:
+      c.buyCarrierSpeed();
+    case UpKind.machine:
+      c.buyMachine(u.machine!);
+    case UpKind.study:
+      c.startResearch(u.study!);
+  }
+}
+
+/// What it brings in plain words: "+20% dreams" (2.0).
+String upgradeGain(GameState g, Upgrade u) {
+  if (u.kind == UpKind.hire) return tr('Works without your taps');
+  if (u.unit == UpUnit.none || u.after == null || u.before <= 0) {
+    return upgradeWhat(g, u);
+  }
+  final p = (u.then / u.before - 1) * 100;
+  if (p < 0.005) return '';
+  final more = p >= 100
+      ? formatCount(p.round())
+      : p.toStringAsFixed(p < 1 ? 2 : 1).replaceFirst(RegExp(r'\.0$'), '');
+  final what = u.unit == UpUnit.rate
+      ? switch (Roster.stationOf(u.building)) {
+          StationId.well => 'moonlight',
+          StationId.post => 'deliveries',
+          _ => 'dreams',
+        }
+      : 'dreamlight';
+  return tr('+{0}% {1}', [more, tr(what)]);
 }
 
 /// What it brings: the number now and then, or words.
@@ -339,7 +473,7 @@ class UpgradeCard extends ConsumerWidget {
     final c = ref.read(gameProvider.notifier);
     final list = [
       for (final u in Upgrades.of(g, id, c.now))
-        if (!canOnly || u.ready(g)) u,
+        if ((!canOnly || u.ready(g)) && _near(g, u)) u,
     ];
     final level = buildingLevel(g, id);
     final job = GrowthRules.jobAt(g, id);
@@ -427,6 +561,13 @@ class UpgradeCard extends ConsumerWidget {
     );
   }
 
+  /// A machine far out of reach stays out of sight (2.0): it would only be
+  /// one more price.
+  static bool _near(GameState g, Upgrade u) =>
+      u.kind != UpKind.machine ||
+      u.machine == StationRules.nextMachine(g) ||
+      (u.cost ?? 0) <= g.dreamlight * 4;
+
   /// The way to the next look, for what has looks.
   (double, int)? _look(GameState g, int? level) {
     if (level == null || Roster.venueOf(id) != null) return null;
@@ -478,36 +619,9 @@ class _UpgradeLine extends ConsumerWidget {
     final loom = Roster.loomOf(id);
     final station = Roster.stationOf(id);
     final name = upgradeName(g, u);
-    void buy() {
-      switch (u.kind) {
-        case UpKind.level:
-          if (loom >= 0) {
-            c.buyLoom(loom, mode: BuyMode.x1);
-          } else if (Landmarks.of(id) case final d?) {
-            c.levelLandmark(d);
-          } else if (Roster.venueOf(id) case final v?) {
-            c.buildVenue(v);
-          } else {
-            c.upgradeStation(station!);
-          }
-        case UpKind.hire:
-          loom >= 0 ? c.hireHelper(loom) : c.hireKeeper(station!);
-        case UpKind.train:
-          c.trainKeeper(station!);
-        case UpKind.carrier:
-          c.buyCarrier();
-        case UpKind.slippers:
-          c.buyCarrierSpeed();
-        case UpKind.machine:
-          c.buyMachine(u.machine!);
-        case UpKind.study:
-          c.startResearch(u.study!);
-      }
-    }
-
     return _Line(
       name: name,
-      what: upgradeWhat(g, u),
+      what: upgradeGain(g, u),
       dim: !u.ready(g),
       picture: switch (u.kind) {
         UpKind.hire || UpKind.train when loom < 0 => keeperPicture(
@@ -538,7 +652,7 @@ class _UpgradeLine extends ConsumerWidget {
             : u.kind == UpKind.hire
             ? 'Not yet'
             : 'Builders busy',
-        onBuy: buy,
+        onBuy: () => buyUpgrade(c, u),
       ),
     );
   }
