@@ -28,7 +28,7 @@ draw = ImageDraw.Draw(card)
 for y in range(size):
     f = 2 * y / (size - 1)
     a, b = (sky[0], sky[1]) if f < 1 else (sky[1], sky[2])
-    f %= 1 if f < 2 else 2
+    f = f if f < 1 else f - 1
     draw.line((0, y, size, y), fill=tuple(round(p + (q - p) * f) for p, q in zip(a, b)) + (255,))
 wide = town.resize((300, round(300 * town.height / town.width)), Image.LANCZOS)
 card.alpha_composite(wide, (25, 45))
