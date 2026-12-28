@@ -68,7 +68,8 @@ class GiftView {
         : rest
         ? tr('Back after a break')
         : tr('{0} left today', [left]);
-    int left(AdPlacement kind) => OfferRules.left(g, now, kind);
+    // What the day still holds: after a break it can be had again.
+    int left(AdPlacement kind) => OfferRules.owed(g, now, kind);
     switch (gift) {
       case Gift.light:
         final n = left(AdPlacement.lightGift);
@@ -76,7 +77,9 @@ class GiftView {
         return GiftView(
           gift,
           '+${Economy.format(OfferRules.income(g, minutes, now), g)}',
-          n > 0 ? tr('Dreamlight, {0} left', [n]) : line(0, 'More tomorrow'),
+          n > 0 && !rest
+              ? tr('Dreamlight, {0} left', [n])
+              : line(n, 'More tomorrow'),
           'menu_dawn',
           OfferRules.canAsk(g, AdPlacement.lightGift, now),
         );
@@ -115,6 +118,8 @@ class GiftView {
                       ? 'Nobody is building'
                       : 'More tomorrow',
                 )
+              : rest
+              ? tr('Back after a break')
               : ends
               ? tr('Finish now!')
               : tr('{0} min less', [(Builders.adSeconds / 60).round()]),
@@ -128,7 +133,7 @@ class GiftView {
           gift,
           tr('Slowest building x{0}', [mult.round()]),
           id == null
-              ? tr('Back soon')
+              ? tr(rest ? 'Back after a break' : 'Back soon')
               : tr('For {0} min', [(Pipeline.skillSeconds(g) / 60).round()]),
           'menu_upgrade',
           id != null,
