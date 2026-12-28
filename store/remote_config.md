@@ -54,8 +54,34 @@ Nights and Nightmare Nights need nothing: the phone works out the moon.
   star_rain, onam, diwali, winter; `off` also takes full_moon and new_moon.
 - `weekends` sets the main events, Thursday to Sunday of every week: the
   themes of `order` take turns, round and round. Themes: star, lantern, sea,
-  fair, theater. Left out, they are as above. Change it between Monday and
+  fair, theater, kite, picnic, treasure, lullaby, beacon, and any sent in
+  `themes`. Left out, they are as above. Change it between Monday and
   Wednesday: an event that runs would stop.
+- `themes` sends whole new main events (12 at most); put their `id` into
+  `order` too, or they never come:
+
+  ```json
+  {"id": "snowball", "name": "Snowball Fair", "currency": "flakes",
+   "blurb": "Snow fell in the middle of a dream. Come and play.",
+   "thanks": "It melted. Thank you!",
+   "icon": "loom_isles_cloud", "color": "#BFE2FF", "prize": "street_frog",
+   "verb": "Throw", "verbs": "throws", "first": "Roll",
+   "looms": [
+     {"name": "Snowballs", "helper": "Pat", "icon": "loom_sweet", "color": "#FFFFFF"},
+     {"name": "Snow forts", "helper": "Bo", "icon": "loom_isles_giant", "color": "#D9B8FF"},
+     {"name": "Sledges", "helper": "Zip", "icon": "loom_flying", "color": "#9FD8FF"},
+     {"name": "Snow moons", "helper": "Luma", "icon": "loom_space", "color": "#FFF1A8"}]}
+  ```
+
+  `id` is 3 to 16 small letters and not one of the built themes. Letters at
+  most: name 24, currency 14, blurb 160, thanks 90, the three words 12 each,
+  a loom's name 22, a helper's 12. Exactly four looms. The pictures are those
+  of `GameEvents.icons` (`lib/config/events.dart`), the prizes those of
+  `Week.prizes` (`lib/config/week.dart`); street_frog, street_coaster and
+  show_cat are kept free for new themes. Costs and goals are the usual ones
+  and can't be sent. The words show as sent, in every language. A theme with
+  a mistake in it is left out whole. Leave a theme in place until its event
+  is over.
 - What can't be read is left out, never shown broken. Days begin at the
   player's own midnight. Change a festival before it begins, not during it.
 - Dates that follow the moon: check them each year. Eid may move by a day

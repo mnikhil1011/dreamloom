@@ -1114,7 +1114,7 @@ From Nikhil's play of 1.9.0 on 28 December: only the last currency was in sight,
 From the approved plan. The first icon at the right of the town always says what is on and how long.
 
 - **The week** (`config/events.dart`, `config/week.dart`), in the player's own time: Dream Rush on Monday and Tuesday, the Lantern Wheel on Wednesday, the main event from Thursday to Sunday, every week. Moon nights and festivals come on top. `test/week/week_test.dart` walks every hour of 2027 and finds something on in each.
-- **The main events come in turn**, five weeks a round; Remote Config `weekends` can change the order and nothing else. `festival_shift_days` is gone. Events of 1.9 keep their ids, so a festival that runs during the update goes on.
+- **The main events come in turn**, ten themes, ten weeks a round; Remote Config can change the order and send whole themes with pictures the app has, but no costs or goals. `festival_shift_days` is gone. Events of 1.9 keep their ids, so a festival that runs during the update goes on.
 - **Relaxed is enough**: three sittings of ten minutes a day, no ads and no money, reach every goal the first time (`test/week/pace_test.dart` plays it out).
 - **Badges, not ranks**: bronze, silver, gold and dream at 3, 5, 7 and 10 goals, the best one kept for each theme. Gold makes the same event harder next time, eight times a step, with more shards, three steps at most; the relaxed player still gets gold there. Nobody is compared with anybody.
 - **Dream Rush**: six tasks of the normal game, other ones every week and for every player. Each pays by itself when it is done, and gives a wheel ticket. Three of them can always be done.
@@ -1122,6 +1122,9 @@ From the approved plan. The first icon at the right of the town always says what
 - **Two ads for events**: the main event pays double for the next half hour of play (it waits while the game is closed), and the shower of lights. The half hour at once and the second last treat went.
 - **Nothing is lost**: event looms go on while away, what is left at the end becomes dreamlight, and playing the town drops a little of the event's currency.
 - **The banner on the Build tab and the Journal's tile went**: the button is the one way in.
+- **Gold leaves something in the town**: each theme has one prize, a piece that stands on the Festival Lawn south of the town for good. A tap on it opens the badges. The plan spoke of building skins and outfits; pieces from pictures the game already has need no new art and stand in plain sight.
+- **Every month dresses the town**: its trees and every other lamp of the roads change, Winter Lights in January, blossom in spring, gifts in December. Swapped pictures only, so nothing new stands in the way.
+- **Badges of a sent theme are kept** when Remote Config stops sending it, and its progress waits when the game starts before the config is there.
 
 ## 2.0: the first ten minutes and the Upgrades menu (round 7)
 

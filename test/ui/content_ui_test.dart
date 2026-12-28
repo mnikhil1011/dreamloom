@@ -615,13 +615,13 @@ void main() {
       await h.pump(tester);
       await openJournalTile(tester, h, 'event-preview');
       expect(h.container.read(gameProvider).eventPreview, isTrue);
-      // The next one of the weekends: a Star Shower.
+      // The next one of the weekends: Kite Day.
       expect(h.game.event?.id, GameEvents.edition(6).id);
       await tester.tap(find.byTooltip('Close').last);
       await h.settle(tester);
       await h.openEvent(tester);
       expect(key('event-screen'), findsOneWidget);
-      expect(find.textContaining('sparkles'), findsWidgets);
+      expect(find.textContaining(GameEvents.edition(6).currency), findsWidgets);
       expect(key('event-time-left'), findsOneWidget);
       // Tap the first stall and get close to goal 1.
       h.c.debugSetGame(
@@ -635,7 +635,7 @@ void main() {
       expect(h.game.shards, GameEvents.edition(6).goals[0].reward.shards);
       await h.scrollTo(tester, key('event-goal-done-0'));
       expect(key('event-goal-done-0'), findsOneWidget);
-      // Buy levels and hire with sparkles.
+      // Buy levels and hire with its currency.
       final level = h.game.event!.looms[0].level;
       await h.tap(tester, 'event-buy-0');
       expect(h.game.event!.looms[0].level, level + 1);

@@ -15,6 +15,7 @@ import '../../config/balance.dart';
 import '../../config/roster.dart';
 import '../../config/stations.dart';
 import '../../config/towns.dart';
+import '../../config/week.dart';
 import '../../core/number_format.dart';
 import '../../game/engine/economy.dart';
 import '../../game/engine/engine.dart';
@@ -112,6 +113,34 @@ abstract final class TownMap {
       WorldPoint(post.x - 2.3, post.z + 0.2),
       WorldPoint(post.x + 2.4, post.z - 0.8),
     ],
+  };
+
+  /// The Festival Lawn (2.0), on the open ground south of the town: where
+  /// each prize of [Week.prizes] stands, in rows, and how big it is.
+  static final Map<String, (WorldPoint, double)> lawn = {
+    for (final (i, p) in Week.prizes.keys.indexed)
+      p: (
+        i < 4
+            ? uv(1.4 + 1.82 * i, 24.3)
+            : uv(3.22 + 1.82 * ((i - 4) % 3), 27.4 + 3.25 * ((i - 4) ~/ 3)),
+        lawnScale[p] ?? 1,
+      ),
+  };
+
+  static const Map<String, double> lawnScale = {
+    'parade_float_star': 0.66,
+    'parade_float_moon': 0.63,
+    'harbour_boat_small': 1.04,
+    'street_wheel': 1.1,
+    'show_gala': 0.52,
+    'isles_kite': 0.8,
+    'parade_float_sheep': 0.61,
+    'chest_star': 0.87,
+    'street_lullaby': 1.1,
+    'harbour_lighthouse': 0.44,
+    'street_frog': 1.1,
+    'street_coaster': 1.1,
+    'show_cat': 0.7,
   };
 
   /// The Kindred Lantern of friends brought to the game (1.7).
@@ -715,6 +744,19 @@ class TownScene {
           ),
         );
       }
+    }
+    for (final p in g.week.prizes) {
+      final (at, scale) = TownMap.lawn[p]!;
+      wants.add(
+        _Want(
+          'lawn_$p',
+          at,
+          sprite: p,
+          scale: scale,
+          tappable: true,
+          label: tr(Week.prizes[p]!.name),
+        ),
+      );
     }
     if (g.social.lanterns > 0) {
       // Brighter with every friend who came all the way.
@@ -2312,6 +2354,14 @@ class TownScene {
     return true;
   }
 
+  /// Piece [i] of the scenery as [month] has it.
+  static (String, double) _dressed(String sprite, int i, MonthLook month) =>
+      sprite.startsWith('tree_')
+      ? (month.trees[i % month.trees.length], 1)
+      : sprite == 'lamp_post_friendly' && i.isOdd
+      ? (month.piece, month.scale)
+      : (sprite, 1);
+
   void _scenery(
     GameState g,
     Set<DistrictId> open,
@@ -2319,10 +2369,12 @@ class TownScene {
     required bool bay,
   }) {
     final items = _sceneryCache ??= _buildScenery();
+    final month = MonthLook.of(_syncedAt);
     for (var i = 0; i < items.length; i++) {
       // Nothing grows in the water.
       if (bay && items[i].$2.distanceTo(TownMap.cove) < 2.6) continue;
-      out.add(_Want('scn_$i', items[i].$2, sprite: items[i].$1));
+      final (sprite, scale) = _dressed(items[i].$1, i, month);
+      out.add(_Want('scn_$i', items[i].$2, sprite: sprite, scale: scale));
     }
     // Cottages of the town (their look changes with the town).
     // Once hired, a keeper moves into one: it grows with their level (1.5).

@@ -11,6 +11,7 @@ import 'tuning.dart';
 import 'balance.dart';
 import 'content.dart';
 import 'islands.dart';
+import 'week.dart';
 
 class EventGoal {
   const EventGoal(this.target, this.reward);
@@ -40,6 +41,7 @@ class EventDef {
     this.offlineCapHours = 8,
     this.host,
     this.keepsakeAt = 0,
+    this.prize = '',
     this.tier = 0,
   });
 
@@ -85,6 +87,9 @@ class EventDef {
   /// The goal that also gives a keepsake for the town; 0 = none.
   final int keepsakeAt;
 
+  /// What gold leaves on the Festival Lawn (config/week.dart), or ''.
+  final String prize;
+
   /// 0 the first time; more once the theme was finished to gold.
   final int tier;
 
@@ -113,6 +118,11 @@ abstract final class GameEvents {
     'sea',
     'fair',
     'theater',
+    'kite',
+    'picnic',
+    'treasure',
+    'lullaby',
+    'beacon',
   ];
 
   static List<String> _order = order;
@@ -186,8 +196,8 @@ abstract final class GameEvents {
         0,
       );
 
-  /// Another order of the themes from Remote Config (`event_calendar`,
-  /// "weekends"). What can't be read stays as built.
+  /// From Remote Config (`event_calendar`): whole new themes ("themes") and
+  /// another order of them ("weekends"). What can't be read stays as built.
   static void apply(String json) {
     reset();
     Object? raw;
@@ -197,6 +207,14 @@ abstract final class GameEvents {
       return;
     }
     if (raw is! Map) return;
+    if (raw['themes'] case final List<Object?> list) {
+      themes = Map.unmodifiable({
+        ..._built,
+        for (final t in list.take(mostSent))
+          if (_read(t) case final e? when !_built.containsKey(themeOf(e.id)))
+            themeOf(e.id): e,
+      });
+    }
     final w = raw['weekends'];
     if (w is! Map) return;
     final list = w['order'];
@@ -208,7 +226,178 @@ abstract final class GameEvents {
     }
   }
 
-  static void reset() => _order = order;
+  static void reset() {
+    _order = order;
+    themes = _built;
+    // What was made of a sent theme goes with it.
+    _editions.removeWhere((id, _) => !_known(themeOf(id)));
+  }
+
+  static bool _known(String theme) =>
+      _built.containsKey(theme) || theme == OpeningNight.id;
+
+  /// Themes sent at one time.
+  static const int mostSent = 12;
+
+  /// A theme from Remote Config, or null if anything in it is missing, too
+  /// long, or a picture this app doesn't have. It pays and costs what the
+  /// built ones do: only its looks and words are sent.
+  static EventDef? _read(Object? raw) {
+    if (raw is! Map) return null;
+    String? text(Object? v, int most) {
+      final t = v is String ? v.trim() : '';
+      return t.isEmpty || t.length > most ? null : t;
+    }
+
+    int? color(Object? v) =>
+        v is String && RegExp(r'^#[0-9a-fA-F]{6}$').hasMatch(v)
+        ? 0xFF000000 | int.parse(v.substring(1), radix: 16)
+        : null;
+    String? icon(Object? v) => icons.contains(v) ? v! as String : null;
+
+    final id = raw['id'];
+    if (id is! String || !RegExp(r'^[a-z]{3,16}$').hasMatch(id)) return null;
+    if (id == OpeningNight.id) return null;
+    final name = text(raw['name'], 24);
+    final currency = text(raw['currency'], 14);
+    final blurb = text(raw['blurb'], 160);
+    final thanks = text(raw['thanks'], 90);
+    final pic = icon(raw['icon']);
+    final tone = color(raw['color']);
+    final prize = raw['prize'];
+    final list = raw['looms'];
+    if (name == null ||
+        currency == null ||
+        blurb == null ||
+        thanks == null ||
+        pic == null ||
+        tone == null ||
+        !Week.prizes.containsKey(prize) ||
+        list is! List ||
+        list.length != 4) {
+      return null;
+    }
+    final looms = <(String, String, String, int)>[];
+    for (final l in list) {
+      if (l is! Map) return null;
+      final name = text(l['name'], 22);
+      final helper = text(l['helper'], 12);
+      final pic = icon(l['icon']);
+      final tone = color(l['color']);
+      if (name == null || helper == null || pic == null || tone == null) {
+        return null;
+      }
+      looms.add((name, helper, pic, tone));
+    }
+    return _dressed(
+      id,
+      name: name,
+      currency: currency,
+      icon: pic,
+      color: tone,
+      prize: prize as String,
+      verb: text(raw['verb'], 12) ?? 'Win',
+      verbs: text(raw['verbs'], 12) ?? 'wins',
+      first: text(raw['first'], 12) ?? 'Open',
+      blurb: blurb,
+      thanks: thanks,
+      looms: looms,
+    );
+  }
+
+  /// The pictures a theme can use.
+  static const List<String> icons = [
+    'event_fair_box',
+    'event_fair_carpet',
+    'event_fair_dates',
+    'event_fair_wheel',
+    'event_lantern_moon',
+    'event_lantern_paper',
+    'event_lantern_river',
+    'event_lantern_sky',
+    'event_sea_buoy',
+    'event_sea_cup',
+    'event_sea_shell',
+    'event_sea_swan',
+    'event_star_comet',
+    'event_star_crown',
+    'event_star_jar',
+    'event_star_spark',
+    'event_theater_mask',
+    'event_theater_puppet',
+    'event_theater_shadow',
+    'event_theater_violin',
+    'loom_adventure',
+    'loom_flying',
+    'loom_friends',
+    'loom_harbour_chowder',
+    'loom_harbour_ferry',
+    'loom_harbour_gull',
+    'loom_harbour_lighthouse',
+    'loom_harbour_mermaid',
+    'loom_harbour_port',
+    'loom_harbour_storm',
+    'loom_harbour_treasure',
+    'loom_isles_aurora',
+    'loom_isles_cloud',
+    'loom_isles_comet',
+    'loom_isles_garden',
+    'loom_isles_giant',
+    'loom_isles_kite',
+    'loom_isles_picnic',
+    'loom_isles_whale',
+    'loom_music',
+    'loom_ocean',
+    'loom_space',
+    'loom_sweet',
+    'loom_time',
+  ];
+
+  /// A theme that differs from the Star Shower in looks and words only.
+  /// [looms] are name, helper, picture and colour.
+  static EventDef _dressed(
+    String id, {
+    required String name,
+    required String currency,
+    required String icon,
+    required int color,
+    required String prize,
+    required String blurb,
+    required String thanks,
+    required List<(String, String, String, int)> looms,
+    String verb = 'Win',
+    String verbs = 'wins',
+    String first = 'Open',
+  }) => EventDef(
+    id: '${id}_theme',
+    name: name,
+    currency: currency,
+    startMs: 0,
+    endMs: days * _day,
+    icon: icon,
+    color: color,
+    prize: prize,
+    verb: verb,
+    verbs: verbs,
+    first: first,
+    blurb: blurb,
+    thanks: thanks,
+    looms: List.unmodifiable([
+      for (final (i, (name, helper, icon, color)) in looms.indexed)
+        LoomDef(
+          id: '${id}_$i',
+          name: name,
+          baseCost: starShower.looms[i].baseCost,
+          output: starShower.looms[i].output,
+          cycleSeconds: starShower.looms[i].cycleSeconds,
+          growth: starShower.looms[i].growth,
+          color: color,
+          icon: icon,
+          helperName: helper,
+        ),
+    ]),
+    goals: starShower.goals,
+  );
 
   /// "2027-02-05" as days since 1970, or null.
   static int? _dayOf(String text) {
@@ -219,13 +408,122 @@ abstract final class GameEvents {
         : t.millisecondsSinceEpoch ~/ _day;
   }
 
-  static final Map<String, EventDef> themes = {
+  /// The built ones, and those sent by Remote Config.
+  static Map<String, EventDef> themes = _built;
+
+  static final Map<String, EventDef> _built = Map.unmodifiable({
     'lantern': lanternFestival,
     'star': starShower,
     'sea': pearlRegatta,
     'fair': caravanFair,
     'theater': theaterNight,
-  };
+    // Five more (2.0), with pictures the game had for its other towns.
+    'kite': _dressed(
+      'kite',
+      name: 'Kite Day',
+      currency: 'feathers',
+      icon: 'loom_isles_kite',
+      color: 0xFFFFB3A8,
+      prize: 'isles_kite',
+      verb: 'Catch',
+      verbs: 'catches',
+      first: 'Fly',
+      blurb:
+          'A warm wind has come to town and won’t go home. Fly kites, tidy '
+          'clouds and catch feathers for prizes.',
+      thanks: 'The wind lies down to sleep. Thank you for every kite!',
+      looms: const [
+        ('Paper kites', 'Tails', 'loom_isles_kite', 0xFFFFB3A8),
+        ('Cloud ferries', 'Puff', 'loom_isles_cloud', 0xFFBFE2FF),
+        ('Sky whales', 'Bluey', 'loom_isles_whale', 0xFF8EC5FF),
+        ('Ribbons of light', 'Glim', 'loom_isles_aurora', 0xFFA0FFE0),
+      ],
+    ),
+    'picnic': _dressed(
+      'picnic',
+      name: 'Moon Picnic',
+      currency: 'crumbs',
+      icon: 'loom_isles_picnic',
+      color: 0xFFFFF4C8,
+      prize: 'parade_float_sheep',
+      verb: 'Collect',
+      verbs: 'collects',
+      first: 'Unpack',
+      blurb:
+          'The whole town takes its supper outside. Unpack baskets, bake for '
+          'the giants and collect crumbs for prizes.',
+      thanks: 'The blankets are folded. Thank you for every bite!',
+      looms: const [
+        ('Honey buns', 'Bun', 'loom_sweet', 0xFFFFC9DE),
+        ('Berry gardens', 'Fern', 'loom_isles_garden', 0xFFB8F0A0),
+        ('Picnic blankets', 'Selene', 'loom_isles_picnic', 0xFFFFF4C8),
+        ('Suppers for giants', 'Olo', 'loom_isles_giant', 0xFFD9B8FF),
+      ],
+    ),
+    'treasure': _dressed(
+      'treasure',
+      name: 'Treasure Tide',
+      currency: 'doubloons',
+      icon: 'loom_harbour_treasure',
+      color: 0xFFE8C07A,
+      prize: 'chest_star',
+      verb: 'Find',
+      verbs: 'finds',
+      first: 'Search',
+      blurb:
+          'The tide went out and left its pockets behind. Follow the maps, '
+          'sail out and find doubloons for prizes.',
+      thanks: 'The tide is back in. Thank you for every map!',
+      looms: const [
+        ('Treasure maps', 'Patch', 'loom_harbour_treasure', 0xFFE8C07A),
+        ('Night ferries', 'Wren', 'loom_harbour_ferry', 0xFFB0B8FF),
+        ('Teacup storms', 'Squall', 'loom_harbour_storm', 0xFFC6A8FF),
+        ('Faraway ports', 'Atlas', 'loom_harbour_port', 0xFFFFB0C8),
+      ],
+    ),
+    'lullaby': _dressed(
+      'lullaby',
+      name: 'Lullaby Concert',
+      currency: 'notes',
+      icon: 'loom_music',
+      color: 0xFFFFB4D2,
+      prize: 'street_lullaby',
+      verb: 'Play',
+      verbs: 'plays',
+      first: 'Tune',
+      blurb:
+          'Every window hums tonight. Tune the music boxes, lead the choir '
+          'and play notes for prizes.',
+      thanks: 'The last note is asleep. Thank you for every song!',
+      looms: const [
+        ('Music boxes', 'Chime', 'loom_music', 0xFFFFB4D2),
+        ('Pillow choirs', 'Humm', 'loom_friends', 0xFFFFD98F),
+        ('Clock orchestras', 'Tock', 'loom_time', 0xFFB8F0D8),
+        ('Songs of the moon', 'Luma', 'loom_space', 0xFFC9A6FF),
+      ],
+    ),
+    'beacon': _dressed(
+      'beacon',
+      name: 'Night of Beacons',
+      currency: 'beams',
+      icon: 'loom_harbour_lighthouse',
+      color: 0xFFFFF09A,
+      prize: 'harbour_lighthouse',
+      verb: 'Light',
+      verbs: 'lights',
+      first: 'Wake',
+      blurb:
+          'Small boats are coming home late. Warm the soup, wake the '
+          'lighthouses and light beams for prizes.',
+      thanks: 'Everyone is home. Thank you for every light!',
+      looms: const [
+        ('Gull post', 'Skip', 'loom_harbour_gull', 0xFF9FD8FF),
+        ('Warm chowder', 'Mags', 'loom_harbour_chowder', 0xFFFFD1A8),
+        ('Lighthouses', 'Beacon', 'loom_harbour_lighthouse', 0xFFFFF09A),
+        ('Mermaid lamps', 'Coral', 'loom_harbour_mermaid', 0xFF8FF0D0),
+      ],
+    ),
+  });
 
   static final Map<int, EventDef> _openings = {};
 
@@ -277,6 +575,7 @@ abstract final class GameEvents {
     offlineCapHours: theme.offlineCapHours,
     host: theme.host,
     keepsakeAt: theme.keepsakeAt,
+    prize: theme.prize,
   );
 
   /// The first main event that starts after [nowMs].
@@ -292,6 +591,7 @@ abstract final class GameEvents {
     id: 'star_theme',
     host: IslandId.stargarden,
     name: 'Star Shower',
+    prize: 'parade_float_star',
     currency: 'sparkles',
     startMs: 0,
     endMs: 3 * _day,
@@ -373,6 +673,7 @@ abstract final class GameEvents {
     id: 'sea_theme',
     host: IslandId.sleepsea,
     name: 'Pearl Regatta',
+    prize: 'harbour_boat_small',
     currency: 'ribbons',
     startMs: 0,
     endMs: 3 * _day,
@@ -454,6 +755,7 @@ abstract final class GameEvents {
     id: 'fair_theme',
     host: IslandId.dunes,
     name: 'Caravan Fair',
+    prize: 'street_wheel',
     currency: 'fair tokens',
     startMs: 0,
     endMs: 3 * _day,
@@ -534,6 +836,7 @@ abstract final class GameEvents {
   static final EventDef theaterNight = const EventDef(
     id: 'theater_theme',
     name: 'Dream Theater Night',
+    prize: 'show_gala',
     currency: 'roses',
     startMs: 0,
     endMs: 3 * _day,
@@ -612,6 +915,7 @@ abstract final class GameEvents {
 
   static final EventDef lanternFestival = EventDef(
     id: 'lantern_2027',
+    prize: 'parade_float_moon',
     name: 'Lantern Festival',
     currency: 'lanterns',
     startMs: _utc(2027, 1, 15),
