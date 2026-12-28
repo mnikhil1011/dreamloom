@@ -15,6 +15,7 @@ import 'package:dreamloom/services/services.dart';
 import 'package:dreamloom/services/save_service.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -176,6 +177,47 @@ void main() {
       expect(tester.takeException(), isNull);
     });
   }
+
+  testWidgets('small phone, big text: whole words, and an old postcard is '
+      'seen when tapped', (tester) async {
+    final h = await town(
+      tester,
+      now: evening,
+      width: 320,
+      height: 570,
+      textScale: 2,
+      bedtime: BedtimeState(
+        cards: [
+          for (var d = 0; d < 3; d++)
+            Postcard(day: d, dream: BuildGroup.weave, town: 8),
+        ],
+      ),
+    );
+    await tester.tap(key('bed-button'));
+    await h.settle(tester, frames: 16);
+    for (final d in BedtimeRules.offered(h.game, h.c.now)) {
+      final word = find.descendant(
+        of: key('bed-pick-${d.name}'),
+        matching: find.text(d.label),
+      );
+      final lines = tester.renderObject<RenderParagraph>(
+        find.descendant(of: word, matching: find.byType(RichText)),
+      );
+      expect(
+        lines.getBoxesForSelection(
+          TextSelection(baseOffset: 0, extentOffset: d.label.length),
+        ),
+        hasLength(1),
+        reason: '${d.label} is broken in two',
+      );
+    }
+    await tester.drag(key('bed-sheet'), const Offset(0, -900));
+    await h.settle(tester, frames: 16);
+    await h.tap(tester, 'bed-card-1');
+    final sheet = tester.getRect(key('bed-sheet'));
+    final card = tester.getRect(key('bed-postcard'));
+    expect(card.top, greaterThanOrEqualTo(sheet.top - 1));
+  });
 
   test('every kind of dream has its picture and its words', () {
     for (final g in BuildGroup.values) {
