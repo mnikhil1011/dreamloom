@@ -477,6 +477,10 @@ if __name__ == '__main__':
     districts.jobs(job, sys.modules[__name__])
     import isles
     isles.jobs(job)
+    import menus
+    menus.jobs(job)
+    import boats
+    boats.jobs(job)
     import places
     theirs(places)
     pre = sys.argv[2] if len(sys.argv) > 2 else None

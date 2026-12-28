@@ -9,6 +9,7 @@ import '../../config/balance.dart';
 import '../../game/engine/engine.dart';
 import '../guide/luma_bubble.dart';
 import '../islands/island_art.dart';
+import '../widgets/chest_show.dart';
 import '../widgets/common.dart';
 import '../widgets/fly.dart';
 import '../widgets/content_widgets.dart';
@@ -125,6 +126,8 @@ class ChestDialog extends ConsumerWidget {
     final status = Engine.chestStatus(g, now);
     final c = ref.read(gameProvider.notifier);
     final days = Balance.dailyChestStars.length;
+    // The week's big day comes in a finer chest.
+    final look = status.day % days == 0 ? ChestLook.star : ChestLook.moon;
     void close() =>
         browse ? Navigator.of(context).maybePop() : c.dismissChest();
     Widget tile(int i) {
@@ -188,7 +191,7 @@ class ChestDialog extends ConsumerWidget {
       content: Column(
         mainAxisSize: MainAxisSize.min,
         children: [
-          _WaitingChest(ready: status.available),
+          _WaitingChest(ready: status.available, look: look),
           Txt(
             tr('Day {0} of {1}', [status.day, days]),
             style: baloo(16, weight: 800),
@@ -216,6 +219,7 @@ class ChestDialog extends ConsumerWidget {
             key: const Key('claim-chest'),
             onPressed: status.available
                 ? () {
+                    playChest(context, look);
                     flyReward(context, stars: status.stars);
                     c.claimChest();
                   }
@@ -232,9 +236,10 @@ class ChestDialog extends ConsumerWidget {
 
 /// The chest itself: while something is inside it cannot keep still.
 class _WaitingChest extends StatefulWidget {
-  const _WaitingChest({required this.ready});
+  const _WaitingChest({required this.ready, required this.look});
 
   final bool ready;
+  final ChestLook look;
 
   @override
   State<_WaitingChest> createState() => _WaitingChestState();
@@ -292,7 +297,7 @@ class _WaitingChestState extends State<_WaitingChest>
         ),
       );
     },
-    child: IslandPic('menu_chest', height: widget.ready ? 104 : 72),
+    child: IslandPic(widget.look.shut, height: widget.ready ? 104 : 72),
   );
 }
 

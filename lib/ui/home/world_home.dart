@@ -5,7 +5,6 @@ import 'package:flutter/scheduler.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
-import '../../ui/guide/luma_lessons.dart';
 import '../../app/game_controller.dart';
 import '../islands/folk_bubble.dart';
 import '../../app/theme.dart';
@@ -34,7 +33,6 @@ import '../widgets/offer_strip.dart';
 import '../world/world_view.dart';
 import '../../config/minigames.dart';
 import '../companions/active_companion_overlay.dart';
-import '../guide/luma_bubble.dart';
 import '../islands/island_art.dart';
 import '../build/build_sheet.dart';
 import '../build/landmark_sheet.dart';
@@ -1958,8 +1956,8 @@ class _TownLoadingState extends State<TownLoading> {
             child: Column(
               mainAxisSize: MainAxisSize.min,
               children: [
-                const LumaPortrait(size: 84, mood: LumaMood.happy),
-                const SizedBox(height: 8),
+                const IslandPic('brand_mark', height: 128),
+                const SizedBox(height: 6),
                 Txt(
                   'Luma is lighting the lamps…',
                   textAlign: TextAlign.center,
