@@ -67,7 +67,7 @@ class FriendsSheet extends ConsumerWidget {
                     picture: const IslandPic('menu_gems_0', height: 60),
                     height: 60,
                     name: 'Both of you',
-                    line: tr('{0} gems', [Balance.inviterStarsPerFriend]),
+                    line: gemWords(Balance.inviterStarsPerFriend),
                     lineColor: Palette.moonGold,
                   ),
                   PicTile(

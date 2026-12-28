@@ -1,4 +1,6 @@
+import 'package:dreamloom/config/balance.dart';
 import 'package:dreamloom/game/engine/engine.dart';
+import 'package:dreamloom/game/engine/offers.dart';
 import 'package:dreamloom/game/model/game_state.dart';
 import 'package:dreamloom/ui/home/upgrade_chip.dart';
 import 'package:dreamloom/ui/screens/tabs/upgrades_tab.dart';
@@ -71,6 +73,23 @@ void main() {
     await h.settle(tester);
     expect(h.game.dreamlight, lessThan(light));
     expect(tester.takeException(), isNull);
+  });
+
+  test('the dreamlight gift grows over the first hour', () {
+    double minutes(double played) {
+      final g = quietGame();
+      return OfferRules.held(
+        g.copyWith(stats: g.stats.copyWith(playSeconds: played)),
+        AdPlacement.lightGift,
+      )['minutes']!;
+    }
+
+    expect(
+      [
+        for (final m in [0, 30, 60, 600]) minutes(m * 60.0),
+      ],
+      [3, 7, 15, 15],
+    );
   });
 
   test('what an upgrade brings is said in plain words', () {

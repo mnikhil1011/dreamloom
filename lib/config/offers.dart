@@ -29,6 +29,9 @@ abstract final class Offers {
     AdPlacement.cardGift: {'cards': 2},
   };
 
+  /// The dreamlight gift of a town that just began.
+  static const double leastGiftMinutes = 3;
+
   /// Ads the player asks for by a button of their own: there from the end
   /// of the tutorial. Those that come by themselves wait [quietSeconds].
   static const Set<AdPlacement> asked = {

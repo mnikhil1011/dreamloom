@@ -97,7 +97,7 @@ class _StarFlightsState extends ConsumerState<StarFlights>
                         border: Border.all(color: Palette.moonGold, width: 2),
                       ),
                       child: Txt(
-                        _gain == 1 ? '+1 gem' : tr('+{0} gems', [_gain]),
+                        '+${gemWords(_gain)}',
                         style: baloo(18, weight: 800, color: Palette.moonGold),
                       ),
                     ),
