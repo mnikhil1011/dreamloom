@@ -234,7 +234,7 @@ void main() {
       await h.pump(tester);
       h.c.setEventPreview(true);
       await h.settle(tester);
-      await h.tap(tester, 'week-button');
+      await h.tap(tester, 'open-event');
       await h.settle(tester, frames: 16);
       await doubleTap(tester, find.byKey(const Key('week-play')));
       expect(find.byKey(const Key('event-screen')), findsOneWidget);

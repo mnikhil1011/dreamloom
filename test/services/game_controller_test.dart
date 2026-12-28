@@ -143,7 +143,12 @@ GameState readyGame(DateTime now, {double dreamlight = 0}) =>
     Engine.skipTutorial(
       GameState.initial(now.millisecondsSinceEpoch),
       now,
-    ).copyWith(dreamlight: dreamlight, stars: 0);
+    ).copyWith(
+      dreamlight: dreamlight,
+      stars: 0,
+      // Luma's hour of 2x is taken.
+      hintsSeen: {Offers.giftHint},
+    );
 
 void main() {
   final start = DateTime(2027, 3, 10, 12);
@@ -355,8 +360,10 @@ void main() {
       final h = Harness(save: readyGame(start));
       await h.start();
       expect(h.model.showChest, isTrue);
+      final shards = h.game.shards;
       h.c.claimChest();
-      expect(h.game.stars, 1);
+      expect(h.game.stars, 0, reason: 'gems on the seventh day');
+      expect(h.game.shards, shards + Balance.dailyChestShards[0]);
       expect(h.model.showChest, isFalse);
       expect(h.analytics.named(Events.dailyChestClaim).single.params, {
         'streak_day': 1,
@@ -665,18 +672,18 @@ void main() {
       final before = h.game.dreamlight;
       expect(await h.c.takeOffer(offer), isTrue);
       expect(h.game.dreamlight, greaterThan(before));
-      expect(OfferRules.enough(h.game), isTrue);
+      expect(OfferRules.enough(h.game, h.c.now), isTrue);
       h.dispose();
     });
 
-    test('free gems: 3 per ad, 3 a day', () async {
+    test('free gems: 3 per ad, 2 a day', () async {
       final h = Harness(save: readyGame(start));
       await h.start();
       for (var i = 0; i < 7; i++) {
         await h.c.freeStarsWithAd();
       }
-      expect(h.game.stars, 9);
-      expect(h.ads.shown.length, 3);
+      expect(h.game.stars, 6);
+      expect(h.ads.shown.length, 2);
       h.dispose();
     });
 

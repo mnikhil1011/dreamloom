@@ -42,6 +42,19 @@ abstract final class OfferText {
     },
   };
 
+  /// The same in one glance, for a small bubble.
+  static (String, String) short(Map<String, double> gift) {
+    final e = gift.entries.first;
+    final n = formatNumber(e.value);
+    return switch (e.key) {
+      'minutes' => ('cur_dreamlight', tr('{0} min', [n])),
+      'double' => ('cur_dreamlight', '2x'),
+      'shards' => ('cur_shard', '+$n'),
+      'cards' || 'rare' => ('helper', '+$n'),
+      _ => ('cur_star', '+$n'),
+    };
+  }
+
   /// Icon and words of everything in a gift.
   static List<(String, String)> gift(
     Map<String, double> gift,
@@ -150,6 +163,21 @@ class OfferButtons extends StatelessWidget {
   );
 }
 
+/// The dream visitor whose bubble was tapped, by when they leave.
+class OpenVisitor extends Notifier<int> {
+  @override
+  int build() => 0;
+
+  void open(int untilMs) => state = untilMs;
+}
+
+final openVisitorProvider = NotifierProvider<OpenVisitor, int>(OpenVisitor.new);
+
+/// The offer whose card is up: a visitor's only once their bubble was
+/// tapped.
+Offer? cardOffer(Offer? o, int openVisitor) =>
+    o?.kind == AdPlacement.dreamVisitor && o!.untilMs != openVisitor ? null : o;
+
 /// The one offer that can be taken here now, on a small strip that leaves
 /// by itself. Nothing opens over the game.
 class OfferStrip extends ConsumerWidget {
@@ -160,12 +188,15 @@ class OfferStrip extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final c = ref.read(gameProvider.notifier);
-    final offer = ref.watch(
-      gameProvider.select(
-        (m) => m.game == null || m.welcomeBack != null || m.showChest
-            ? null
-            : OfferRules.showing(m.game!, place, c.now),
+    final offer = cardOffer(
+      ref.watch(
+        gameProvider.select(
+          (m) => m.game == null || m.welcomeBack != null || m.showChest
+              ? null
+              : OfferRules.showing(m.game!, place, c.now),
+        ),
       ),
+      ref.watch(openVisitorProvider),
     );
     final still = MediaQuery.maybeDisableAnimationsOf(context) ?? false;
     // "The same again" waits until the haul on top of it is closed.

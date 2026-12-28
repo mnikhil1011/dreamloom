@@ -4,6 +4,47 @@ SPEC.md says to ask when something is unclear. The owner gave Claude Code
 full authority to decide, so each call is written down here instead, with
 the reason, so it can be reviewed and changed.
 
+## 2.0: gems, ads, clocks and taps (rounds 2 to 5)
+
+- A free player gets 10 to 12 gems a day in the pacing run (`tool/simulate.dart`),
+  50 to start with. Pier stars come every 12 hours and a landmark gives 3.
+- A price that is too high turns purple and shows its gems. It opens the short
+  sheet (gems, an ad when little is missing, or the wait) instead of spending
+  gems at once, so nobody spends them by mistake.
+- The dream jar opens only when it is full: its price always buys all of it.
+- In a wait of more than three minutes a small mission fills in. Money still
+  goes to the main one, and the small one leaves when nobody began it.
+- One construction shows its two buttons, the others only their clock.
+- A tap on a building of the flow never opens its card. Its price tag comes
+  out: tap to buy, hold to go on buying, "…" for the card. The best buy has a
+  smaller tag. Tags go where they hide the fewest buildings.
+- A held button buys first after 450 ms, not on the press: a finger that only
+  wanted to drag the map must not spend anything. A new helper is never hired by
+  a held finger.
+- "Next star" stops one level before a new look, since a builder makes that one.
+- Long press on a price still says what the currency is; on the big Upgrade
+  button and on the tags a hold buys.
+- Unattended for 20 seconds far from the square, the view eases back.
+
+## 2.0: the game in view (round 1)
+
+- The lessons are the only gate left. Right after them the strip, the gem and
+  dreamlight +, the Journal, the Shop, the Night Pass, the starter pack and
+  Opening Night are all there, on the first evening. News and the second story
+  still wait for Town Level 6.
+- The strip has a step per chip. Each fades in when it first makes something,
+  the slowest is amber, and a tap opens its building. A tap on the dreamlight
+  says where it comes from; a long press explains it.
+- Side icons: money and gifts left, things to play right, at most four a side.
+- The mission sits right above the dock. An offer takes its place, and the
+  mission comes back 1.5 s after the offer so that a late tap never hits it.
+  A finished mission also drops a parcel into the town.
+- One line of news (`banners.dart`) for messages, discoveries, achievements and
+  places. An answer to a tap goes first. Nothing shows under a sheet, over
+  Luma's finger or over the Town Level glow: it waits, three at most.
+- The town keeps about two thirds of a 360 x 800 screen (it was 70%): the side
+  icons are what a player looks for.
+
 ## Balance
 | Spec value | Used | Why |
 |---|---|---|
@@ -1070,13 +1111,13 @@ From Nikhil's play of 1.9.0 on 28 December: only the last currency was in sight,
 
 ## 2.0, round 6: an event every day
 
-From the approved plan. One button in the town, under Gifts and the Night Pass, always says what is on and how long.
+From the approved plan. The first icon at the right of the town always says what is on and how long.
 
 - **The week** (`config/events.dart`, `config/week.dart`), in the player's own time: Dream Rush on Monday and Tuesday, the Lantern Wheel on Wednesday, the main event from Thursday to Sunday, every week. Moon nights and festivals come on top. `test/week/week_test.dart` walks every hour of 2027 and finds something on in each.
 - **The main events come in turn**, five weeks a round; Remote Config `weekends` can change the order and nothing else. `festival_shift_days` is gone. Events of 1.9 keep their ids, so a festival that runs during the update goes on.
 - **Relaxed is enough**: three sittings of ten minutes a day, no ads and no money, reach every goal the first time (`test/week/pace_test.dart` plays it out).
 - **Badges, not ranks**: bronze, silver, gold and dream at 3, 5, 7 and 10 goals, the best one kept for each theme. Gold makes the same event harder next time, eight times a step, with more shards, three steps at most; the relaxed player still gets gold there. Nobody is compared with anybody.
-- **Dream Rush**: six tasks of the normal game, picked by the week, so everybody has the same. Each pays by itself when it is done, and gives a wheel ticket. Three of them can always be done.
+- **Dream Rush**: six tasks of the normal game, other ones every week and for every player. Each pays by itself when it is done, and gives a wheel ticket. Three of them can always be done.
 - **Lantern Wheel**: one free spin, one for an ad, the rest with tickets from the rush and the main event's goals, never for gems or money. The big prize is certain by the tenth spin, and the screen counts down to it. The prize is paid when the button is pressed, before the wheel stops, so closing the game loses nothing. Tickets keep.
 - **Two ads for events**: the main event pays double for the next half hour of play (it waits while the game is closed), and the shower of lights. The half hour at once and the second last treat went.
 - **Nothing is lost**: event looms go on while away, what is left at the end becomes dreamlight, and playing the town drops a little of the event's currency.

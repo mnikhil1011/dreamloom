@@ -429,6 +429,7 @@ class GoalView {
     this.have,
     this.need, {
     this.gift = true,
+    this.small = false,
   });
 
   final GoalDef def;
@@ -440,6 +441,9 @@ class GoalView {
 
   /// Comes with a reward; a new place to build is one itself.
   final bool gift;
+
+  /// One of the small ones that fill a wait: the story goes on after it.
+  final bool small;
 
   bool get done => have >= need;
 
@@ -493,8 +497,67 @@ abstract final class GoalRules {
     return !_isEndless(i) && _count(s, d, endless: false) >= d.amount;
   }
 
-  /// The mission now; none before the tutorial is done.
+  static GoalDef _smallDef(int n) => Goals.small[n % Goals.small.length];
+
+  /// What is on the card now: a small one while a wait is filled, else the
+  /// mission itself.
   static GoalView? current(GameState s) {
+    final n = s.venues.small;
+    if (n < 0) return mission(s);
+    if (s.venues.goal < 0 || s.tutorialStep < GameState.tutorialDone) {
+      return null;
+    }
+    final d = _smallDef(n);
+    return GoalView(
+      d,
+      s.venues.goal,
+      math.max(0, _count(s, d, endless: true) - s.venues.smallMark),
+      d.amount,
+      small: true,
+    );
+  }
+
+  /// Starts a small one in a long wait, and drops one nobody began as soon
+  /// as the mission can go on.
+  static GameState fill(GameState s, DateTime now) {
+    final v = s.venues;
+    if (v.goal < 0 || s.tutorialStep < GameState.tutorialDone) return s;
+    final play = s.stats.playSeconds;
+    if (v.small >= 0) {
+      final g = current(s)!;
+      return g.have <= 0 && (waitSeconds(s, now) ?? double.infinity) <= 0
+          ? _with(s, v.copyWith(small: -1, nextSmall: play))
+          : s;
+    }
+    // Looked at once every few seconds: it costs a little to work out.
+    if (play < v.nextSmall) return s;
+    final long = _waitsLong(s, now);
+    // The one after the last, kept in the count of what was done.
+    final n = ((play / Goals.smallEvery).floor()) % 999999;
+    return _with(
+      s,
+      long
+          ? v.copyWith(
+              small: n,
+              smallMark: _count(s, _smallDef(n), endless: true),
+            )
+          : v.copyWith(nextSmall: play + 10),
+    );
+  }
+
+  /// Whether nothing can be done for the mission for a while: saving up, or
+  /// its builder is at work.
+  static bool _waitsLong(GameState s, DateTime now) {
+    final g = mission(s);
+    if (g == null || g.done) return false;
+    final job = GrowthRules.jobAt(s, building(s, g.def)?.id ?? '');
+    return job != null
+        ? GrowthRules.left(job, now).inSeconds > Goals.smallAfter
+        : (waitSeconds(s, now) ?? 0) > Goals.smallAfter;
+  }
+
+  /// The mission now; none before the tutorial is done.
+  static GoalView? mission(GameState s) {
     final i = s.venues.goal;
     if (i < 0 || s.tutorialStep < GameState.tutorialDone) return null;
     if (_isEndless(i)) {
@@ -587,6 +650,9 @@ abstract final class GoalRules {
   }
 
   static double reward(GameState s, DateTime now) {
+    if (s.venues.small >= 0) {
+      return math.max(25, _income(s, now) * Goals.smallPays).roundToDouble();
+    }
     final i = s.venues.goal;
     return clampValue(
       math.max(
@@ -605,12 +671,21 @@ abstract final class GoalRules {
     final g = current(s);
     if (g == null || !g.done) return s;
     final paid = Engine.addEarnings(s, reward(s, now));
+    if (g.small) {
+      return _with(
+        paid,
+        paid.venues.copyWith(
+          small: -1,
+          nextSmall: s.stats.playSeconds + Goals.smallEvery,
+        ),
+      );
+    }
     return _goTo(paid.copyWith(stars: paid.stars + g.def.stars), g.number + 1);
   }
 
   /// What the next step costs, when it is something to buy.
   static double? cost(GameState s) {
-    final g = current(s);
+    final g = mission(s);
     if (g == null || g.done) return null;
     if (_isEndless(g.number) && g.gift) return null;
     final d = g.def;
@@ -636,7 +711,7 @@ abstract final class GoalRules {
   /// How long until the next step can be paid for with what the helpers
   /// make by themselves; null when it is not a matter of waiting.
   static double? waitSeconds(GameState s, DateTime now) {
-    final g = current(s);
+    final g = mission(s);
     if (g == null || g.done) return null;
     final price = cost(s);
     final left = price == null ? null : price - s.dreamlight;
@@ -652,7 +727,7 @@ abstract final class GoalRules {
   /// Whether the next step can be taken right now.
   static bool canAct(GameState s) {
     final c = cost(s);
-    final d = current(s)?.def;
+    final d = (c == null ? current(s) : mission(s))?.def;
     if (c != null) {
       return s.dreamlight >= c &&
           (building(s, d!) == null || GrowthRules.freeBuilders(s) > 0);
@@ -677,7 +752,7 @@ abstract final class GoalRules {
     if (s.tutorialStep < GameState.tutorialDone) return null;
     final want = cost(s);
     if (want != null && s.dreamlight >= want) {
-      return canAct(s) ? place(s) : null;
+      return canAct(s) ? _placeOf(s, mission(s)) : null;
     }
     if (!Pipeline.postOpen(s)) return null;
     // As the town runs by itself: a tap must not move the arrow.
@@ -805,12 +880,15 @@ abstract final class GoalRules {
   }
 
   /// The map sprite the mission is about.
-  static String? place(GameState s) {
-    final g = current(s);
+  static String? place(GameState s) => _placeOf(s, current(s));
+
+  static String? _placeOf(GameState s, GoalView? g) {
     if (g == null) return null;
     final d = g.def;
     String station(StationId id) => id == StationId.looms ? 'loom_0' : id.name;
-    if (_isEndless(g.number) && d.kind == GoalKind.station) return null;
+    if (d.kind == GoalKind.station && (g.small || _isEndless(g.number))) {
+      return null;
+    }
     return switch (d.kind) {
       GoalKind.loom || GoalKind.helper => 'loom_${d.index}',
       GoalKind.station || GoalKind.keeper => station(d.station!),

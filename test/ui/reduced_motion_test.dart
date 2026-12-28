@@ -75,10 +75,10 @@ void main() {
     final t = appStart;
     final h = AppHarness(
       // Day 3: cards are in the chest.
-      save: Engine.skipTutorial(
-        GameState.initial(ms(t)),
-        t,
-      ).copyWith(installMs: ms(t.subtract(const Duration(days: 2)))),
+      save: Engine.skipTutorial(GameState.initial(ms(t)), t).copyWith(
+        seenLessons: quietGame().seenLessons,
+        installMs: ms(t.subtract(const Duration(days: 2))),
+      ),
     );
     await h.pump(tester, reduceMotion: true);
     await h.tap(tester, 'claim-chest');

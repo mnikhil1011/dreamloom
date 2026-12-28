@@ -216,6 +216,8 @@ class Settings {
     this.notifyTown = false,
     this.notifyIslands = false,
     this.notifyChest = false,
+    this.leftHand = false,
+    this.buyMode = 0,
   });
 
   final bool sound;
@@ -264,6 +266,12 @@ class Settings {
   final bool notifyIslands;
   final bool notifyChest;
 
+  /// The bottom buttons of the town change sides (2.0).
+  final bool leftHand;
+
+  /// How much the card's Upgrade button buys: an index of BuyMode.
+  final int buyMode;
+
   bool get anyNotifications =>
       notifyStorage ||
       notifyTries ||
@@ -294,6 +302,8 @@ class Settings {
     bool? notifyTown,
     bool? notifyIslands,
     bool? notifyChest,
+    bool? leftHand,
+    int? buyMode,
   }) => Settings(
     sound: sound ?? this.sound,
     music: music ?? this.music,
@@ -316,6 +326,8 @@ class Settings {
     notifyTown: notifyTown ?? this.notifyTown,
     notifyIslands: notifyIslands ?? this.notifyIslands,
     notifyChest: notifyChest ?? this.notifyChest,
+    leftHand: leftHand ?? this.leftHand,
+    buyMode: buyMode ?? this.buyMode,
   );
 
   Map<String, Object?> toJson() => {
@@ -340,6 +352,8 @@ class Settings {
     'notifyTown': notifyTown,
     'notifyIslands': notifyIslands,
     'notifyChest': notifyChest,
+    'leftHand': leftHand,
+    'buyMode': buyMode,
   };
 
   static double _volume(Object? v) =>
@@ -349,6 +363,8 @@ class Settings {
     sound: _b(json['sound'], true),
     music: _b(json['music'], true),
     haptics: _b(json['haptics'], true),
+    leftHand: _b(json['leftHand']),
+    buyMode: readIntIn(json['buyMode'] ?? 0, 0, 4),
     scientific: _b(json['scientific']),
     goalChips: _b(json['goalChips'], true),
     closedChips: switch (json['closedChips']) {
@@ -400,6 +416,8 @@ class Settings {
     notifyTown,
     notifyIslands,
     notifyChest,
+    leftHand,
+    buyMode,
   ];
 
   @override

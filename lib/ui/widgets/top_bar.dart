@@ -14,6 +14,7 @@ import '../islands/island_parts.dart' show HudPill;
 import '../screens/journal_sheet.dart';
 import '../home/calm.dart';
 import '../home/breakdown.dart';
+import '../home/flow_strip.dart' show FlowSheet;
 import '../home/resources.dart';
 import '../screens/settings_sheet.dart';
 import '../shop/get_sheet.dart';
@@ -45,7 +46,10 @@ class TopBar extends ConsumerWidget {
     String fmt(double v) => Economy.format(v, g);
     // On narrow phones the gems stand over their number: the dreamlight
     // keeps room for its own.
-    final narrow = MediaQuery.sizeOf(context).width < 400;
+    final width = MediaQuery.sizeOf(context).width;
+    final narrow = width < 400;
+    // Dreamlight for gems: on the smallest phones it is behind the gems' +.
+    final plus = !learning && width >= 340;
     // The bar is a dense row of numbers and buttons: past 1.5x its text
     // stops growing, and numbers shrink to fit instead of turning into
     // "4...".
@@ -65,7 +69,8 @@ class TopBar extends ConsumerWidget {
               child: InkWell(
                 key: const Key('info-dreamlight'),
                 borderRadius: BorderRadius.circular(12),
-                onTap: () => ResourceSheet.open(context, Resource.dreamlight),
+                // Where it comes from, and the slowest step (2.0).
+                onTap: () => unawaited(FlowSheet.open(context)),
                 onLongPress: () => BreakdownSheet.open(
                   context,
                   (g, now) => Breakdown.income(g, now, byHand: income <= 0),
@@ -76,7 +81,12 @@ class TopBar extends ConsumerWidget {
                   child: HudPill(
                     radius: 20,
                     edge: boosted ? Palette.moonGold : const Color(0x4DF4F1FF),
-                    padding: EdgeInsets.fromLTRB(5, 3, narrow ? 8 : 12, 3),
+                    padding: EdgeInsets.fromLTRB(
+                      5,
+                      3,
+                      plus ? 0 : (narrow ? 8 : 12),
+                      3,
+                    ),
                     child: Row(
                       children: [
                         Counter(
@@ -114,8 +124,14 @@ class TopBar extends ConsumerWidget {
                                   fit: BoxFit.scaleDown,
                                   alignment: Alignment.centerLeft,
                                   child: Txt(
-                                    '${income > 0 ? '+${fmt(income)}/s' : ''}'
-                                    '${boosted ? '  •  2x ${formatDuration(Engine.boostRemaining(g, now))}' : ''}',
+                                    [
+                                      // Too long for a small phone: the
+                                      // chain below has the income too.
+                                      if (income > 0 && !(narrow && boosted))
+                                        '+${fmt(income)}/s',
+                                      if (boosted)
+                                        '2x ${formatDuration(Engine.boostRemaining(g, now))}',
+                                    ].join('  •  '),
                                     key: const Key('income'),
                                     style: baloo(
                                       14,
@@ -130,6 +146,24 @@ class TopBar extends ConsumerWidget {
                             ],
                           ),
                         ),
+                        if (plus)
+                          Semantics(
+                            button: true,
+                            label: tr('Get dreamlight'),
+                            excludeSemantics: true,
+                            child: InkResponse(
+                              key: const Key('get-light'),
+                              radius: 24,
+                              onTap: () => unawaited(
+                                GetSheet.open(context, light: true),
+                              ),
+                              child: const SizedBox(
+                                width: 48,
+                                height: 48,
+                                child: Center(child: _Plus()),
+                              ),
+                            ),
+                          ),
                       ],
                     ),
                   ),
@@ -170,11 +204,7 @@ class TopBar extends ConsumerWidget {
                                 ),
                               ),
                               // More of them can be had here.
-                              const Icon(
-                                Icons.add_circle_rounded,
-                                size: 16,
-                                color: Color(0xFF7FE0B0),
-                              ),
+                              const _Plus(size: 16),
                             ],
                           ),
                           if (!narrow) const SizedBox(width: 3),
@@ -234,4 +264,18 @@ class TopBar extends ConsumerWidget {
       ),
     );
   }
+}
+
+/// More of it can be had here.
+class _Plus extends StatelessWidget {
+  const _Plus({this.size = 24});
+
+  final double size;
+
+  @override
+  Widget build(BuildContext context) => Icon(
+    Icons.add_circle_rounded,
+    size: size,
+    color: const Color(0xFF7FE0B0),
+  );
 }

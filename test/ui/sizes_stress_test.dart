@@ -281,9 +281,8 @@ void main() {
     await h.pump(tester, width: 320, height: 568, textScale: 2);
     await h.tapMap(tester, 'moment_${MomentView.nightmareSeq}');
     await h.settle(tester);
-    // The mission leaves the town in view.
-    final card = tester.getSize(find.byKey(const Key('goal-card')));
-    expect(card.height, lessThan(568 * 0.3));
+    // The offer has the mission's place.
+    expect(find.byKey(const Key('goal-card')), findsNothing);
     expect(find.byKey(const Key('offer-nightmare')), findsOneWidget);
     expect(tester.takeException(), isNull);
     expect(find.byKey(const Key('offer-yes')).hitTestable(), findsOne);

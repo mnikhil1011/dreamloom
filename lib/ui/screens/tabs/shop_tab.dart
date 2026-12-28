@@ -257,9 +257,8 @@ class _ShopTabState extends ConsumerState<ShopTab> {
           const SizedBox(height: 8),
         ],
         if (StorePrice.planned(model)) const TestPricesNote(),
-        // Opens the pass itself: all its gifts are seen, and the odds of
-        // its cards, before it is bought there.
-        if (PassRules.running(g)) _passBanner(g, price),
+        const TileHeading('Free'),
+        const GiftGrid(),
         if (Engine.starterPackOffered(g, now))
           _StarterPack(
             price: price('starter_pack'),
@@ -316,8 +315,9 @@ class _ShopTabState extends ConsumerState<ShopTab> {
             ],
           ),
         ],
-        const TileHeading('Free'),
-        const GiftGrid(),
+        // Opens the pass itself: all its gifts are seen, and the odds of
+        // its cards, before it is bought there.
+        if (PassRules.running(g)) _passBanner(g, price),
         TileHeading(
           'Gems',
           trailing: Purse(
@@ -329,6 +329,7 @@ class _ShopTabState extends ConsumerState<ShopTab> {
         GemPacks(down: storeDown),
         const TileHeading('Dreamlight for gems'),
         const LightBags(),
+        const TileHeading('Treasures'),
         TileGrid(
           children: [
             spend(
@@ -354,17 +355,6 @@ class _ShopTabState extends ConsumerState<ShopTab> {
               stars: Balance.boostStarCost,
               full: !canBoost,
             ),
-            const SizedBox(),
-          ],
-        ),
-        const TileHeading('Treasures'),
-        _DreamJarCard(
-          price: price(DreamJar.productId),
-          loaded: StorePrice.ready(model, DreamJar.productId),
-          pending: pending.contains(DreamJar.productId),
-        ),
-        TileGrid(
-          children: [
             product(
               'golden_loom',
               'Golden loom',
@@ -372,6 +362,16 @@ class _ShopTabState extends ConsumerState<ShopTab> {
               detail: '2x income, forever',
               owned: g.goldenLoom,
             ),
+          ],
+        ),
+        _DreamJarCard(
+          price: price(DreamJar.productId),
+          loaded: StorePrice.ready(model, DreamJar.productId),
+          pending: pending.contains(DreamJar.productId),
+        ),
+        const SizedBox(height: 8),
+        TileGrid(
+          children: [
             product(
               'remove_ads',
               'Remove ads',
@@ -380,6 +380,7 @@ class _ShopTabState extends ConsumerState<ShopTab> {
               owned: g.removeAds,
               accent: const Color(0xFFFF9F6B),
             ),
+            const SizedBox(),
           ],
         ),
         const SizedBox(height: 12),
@@ -442,11 +443,37 @@ class _StarterPack extends StatelessWidget {
           if (pending)
             Txt('Waiting…', style: baloo(14, color: Palette.textDim))
           else
-            PopButton(
-              key: const Key('buy-starter_pack'),
-              semanticLabel: tr('Buy {0} for {1}', [tr('Starter pack'), price]),
-              onPressed: onBuy,
-              child: Txt(price),
+            Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                // What its gems and hours of 2x cost one by one.
+                if (price.startsWith('₹'))
+                  Txt(
+                    '₹399',
+                    key: const Key('starter-worth'),
+                    semanticsLabel: tr('Worth {0}', ['₹399']),
+                    style: baloo(
+                      16,
+                      weight: 700,
+                      color: Palette.textDim,
+                    ).copyWith(decoration: TextDecoration.lineThrough),
+                  )
+                else
+                  Txt(
+                    '4x value',
+                    key: const Key('starter-worth'),
+                    style: baloo(14, weight: 700, color: Palette.moonGold),
+                  ),
+                PopButton(
+                  key: const Key('buy-starter_pack'),
+                  semanticLabel: tr('Buy {0} for {1}', [
+                    tr('Starter pack'),
+                    price,
+                  ]),
+                  onPressed: onBuy,
+                  child: Txt(price),
+                ),
+              ],
             ),
         ],
       ),
@@ -569,7 +596,7 @@ Widget starPrice(int stars) => Text.rich(
   ),
 );
 
-/// The dream jar: fills with stars as you play; from 20 stars it can be
+/// The dream jar: fills with gems as you play; full, it can be
 /// opened with a small purchase (stars plus a rare helper card).
 class _DreamJarCard extends ConsumerWidget {
   const _DreamJarCard({
@@ -637,20 +664,10 @@ class _DreamJarCard extends ConsumerWidget {
                 const SizedBox(height: 3),
                 SoftBar(value: fill),
                 const SizedBox(height: 3),
-                SoftBar(
-                  key: const Key('jar-points'),
-                  value: g.jarPoints / DreamJar.pointsPerStar,
-                  color: Palette.windowGlow,
-                  height: 3,
-                ),
-                const SizedBox(height: 3),
                 Txt(
                   canOpen
                       ? 'Open it for every gem inside plus 1 rare helper card.'
-                      : tr(
-                          'Fills as you spin, chase nightmares and catch lucid moments. Opens from {0} gems.',
-                          [DreamJar.openMinimum],
-                        ),
+                      : 'It fills while you play. Open it when it is full.',
                   key: const Key('jar-state'),
                   style: baloo(14, color: Palette.textDim),
                 ),
@@ -673,18 +690,7 @@ class _DreamJarCard extends ConsumerWidget {
               onPressed: canOpen && loaded
                   ? ref.read(gameProvider.notifier).buyDreamJar
                   : null,
-              child: canOpen
-                  ? Txt(price)
-                  : Text.rich(
-                      TextSpan(
-                        children: [
-                          TextSpan(
-                            text: tr('From\n{0}', [DreamJar.openMinimum]),
-                          ),
-                          iconSpan('cur_star', size: 14),
-                        ],
-                      ),
-                    ),
+              child: canOpen ? Txt(price) : Txt('${(fill * 100).floor()}%'),
             ),
         ],
       ),

@@ -4,9 +4,8 @@ import '../model/venues_state.dart';
 import '../../config/stations.dart';
 import '../../config/taps.dart';
 import '../model/game_state.dart';
-import 'pipeline.dart';
+import 'engine.dart';
 import 'seeded.dart';
-import 'venues.dart';
 
 /// Tapping a building at work, and the dream motes over them. Buildings
 /// go by their map id: `well`, `post`, `loom_3`.
@@ -94,10 +93,30 @@ abstract final class TapRules {
 
   static Stats _spedUp(Stats s) => s.copyWith(skillsUsed: s.skillsUsed + 1);
 
+  /// Whether the mote floating now is a drop of dreamlight. Sure from the
+  /// moment it comes, so it can look like one.
+  static bool moteIsLight(GameState s) =>
+      Seeded.unit(s.installMs ~/ 1000, s.venues.nextMote.round(), 78) <
+      Taps.moteLightShare;
+
+  /// What such a drop brings.
+  static double moteLight(GameState s, DateTime now) =>
+      math.max(1, Engine.rewardIncome(s, now)) * Taps.moteLightSeconds;
+
   /// Catches the mote, wherever it floats.
   static GameState catchMote(GameState s, DateTime now) {
     final id = s.venues.mote;
     if (id.isEmpty) return s;
+    if (moteIsLight(s)) {
+      final paid = Engine.addEarnings(s, moteLight(s, now));
+      return paid.copyWith(
+        venues: paid.venues.copyWith(
+          mote: '',
+          nextMote: s.stats.playSeconds + Taps.moteEverySeconds,
+        ),
+        stats: _spedUp(paid.stats),
+      );
+    }
     final b = s.venues.boosts[id] ?? const TapBoost();
     final next = _with(
       s,

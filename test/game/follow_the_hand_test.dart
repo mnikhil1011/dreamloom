@@ -80,6 +80,7 @@ List<(int, String)> followTheHand({int minutes = 30}) {
     }
     final price = GoalRules.cost(s);
     if (price != null && s.dreamlight >= price) {
+      final d = GoalRules.mission(s)!.def;
       final b = GoalRules.building(s, d);
       if (b != null) {
         s = GrowthRules.build(s, b, now);
@@ -127,7 +128,7 @@ void main() {
 
   test('and it goes on through the first evening', () {
     // One tap every three seconds and no boosts: the slowest way to play.
-    final done = followTheHand(minutes: 66);
+    final done = followTheHand(minutes: 90);
     var bakery = false;
     for (var i = 1; i < done.length; i++) {
       final (t, what) = done[i];

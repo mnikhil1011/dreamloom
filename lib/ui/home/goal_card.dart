@@ -42,6 +42,26 @@ class GoalCard extends ConsumerWidget {
         (w < 400 && MediaQuery.textScalerOf(context).scale(10) > 11.5);
   }
 
+  /// Takes the reward of [goal], which is done; it flies up from the middle
+  /// of [context]'s box.
+  static void take(BuildContext context, WidgetRef ref, GoalView goal) {
+    final overlay = Navigator.of(context, rootNavigator: true).context;
+    final box = context.findRenderObject()! as RenderBox;
+    final from = box.localToGlobal(box.size.center(Offset.zero));
+    if (!ref.read(gameProvider.notifier).claimGoal() || !overlay.mounted) {
+      return;
+    }
+    flyToCounter(overlay, icon: 'cur_dreamlight', from: from);
+    if (goal.def.stars > 0) {
+      flyToCounter(overlay, icon: 'cur_star', from: from);
+    }
+    if (goal.small) return;
+    final from0 = Goals.chapterOf(goal.number);
+    if (Goals.chapterOf(goal.number + 1) != from0) {
+      unawaited(ChapterPage.open(overlay, from0));
+    }
+  }
+
   static String picture(GameState g, GoalDef d) => switch (d.kind) {
     GoalKind.loom => stationPicture(g, StationRef.loom(d.index)),
     // About someone: them, not their building (1.8).
@@ -72,7 +92,7 @@ class GoalCard extends ConsumerWidget {
     final reward = Economy.format(GoalRules.reward(g, c.now), g);
     final many = goal.need > 1 && goal.def.kind != GoalKind.unlock;
     // Something to buy: how much of its price is in hand.
-    final price = done || many ? null : GoalRules.cost(g);
+    final price = done || many || goal.small ? null : GoalRules.cost(g);
     final fraction = price == null
         ? goal.fraction
         : (g.dreamlight / price).clamp(0.0, 1.0);
@@ -84,7 +104,7 @@ class GoalCard extends ConsumerWidget {
               '${Economy.format(price, g)}'
         : null;
     // A wait says how long, not two big numbers (1.8).
-    final wait = done || many || goal.def.kind == GoalKind.unlock
+    final wait = done || many || goal.small || goal.def.kind == GoalKind.unlock
         ? null
         : GoalRules.waitSeconds(g, c.now);
     final soon = wait != null && wait >= 60 && wait < 24 * 3600
@@ -94,21 +114,6 @@ class GoalCard extends ConsumerWidget {
                 : tr('{0} h', [(wait / 3600).ceil()]),
           ])
         : count;
-    void take() {
-      final overlay = Navigator.of(context, rootNavigator: true).context;
-      final box = context.findRenderObject()! as RenderBox;
-      final from = box.localToGlobal(box.size.centerRight(Offset.zero));
-      if (!c.claimGoal() || !overlay.mounted) return;
-      flyToCounter(overlay, icon: 'cur_dreamlight', from: from);
-      if (goal.def.stars > 0) {
-        flyToCounter(overlay, icon: 'cur_star', from: from);
-      }
-      final from0 = Goals.chapterOf(goal.number);
-      if (Goals.chapterOf(goal.number + 1) != from0) {
-        unawaited(ChapterPage.open(overlay, from0));
-      }
-    }
-
     final still = MediaQuery.disableAnimationsOf(context);
     final slim = GoalCard.slim(context);
     return AnimatedSwitcher(
@@ -121,7 +126,7 @@ class GoalCard extends ConsumerWidget {
         child: FadeTransition(opacity: a, child: child),
       ),
       child: Semantics(
-        key: ValueKey(goal.number),
+        key: ValueKey((goal.number, goal.small)),
         button: true,
         label: trn(
           [
@@ -135,7 +140,7 @@ class GoalCard extends ConsumerWidget {
         child: Bounce(
           key: const Key('goal-card'),
           onTap: done
-              ? take
+              ? () => take(context, ref, goal)
               : () => home.worldHomeKey.currentState?.showGoal(goal),
           child: Container(
             constraints: const BoxConstraints(minHeight: 58),

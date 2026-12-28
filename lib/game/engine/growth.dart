@@ -12,6 +12,7 @@ import '../model/game_state.dart';
 import '../model/venues_state.dart';
 import 'bedtime.dart';
 import 'economy.dart';
+import 'islands.dart';
 import 'landmarks.dart';
 import 'minigames.dart';
 import 'perks.dart';
@@ -61,10 +62,7 @@ abstract final class GrowthRules {
       s.growth.copyWith(town: math.min(town, TownLevels.max.toDouble())),
     );
     for (var l = before + 1; l <= level(next); l++) {
-      next = Rewards.addShards(
-        next.copyWith(stars: next.stars + TownLevels.gemsAt(l)),
-        levelShards(next, l),
-      );
+      next = Rewards.addShards(next, levelShards(next, l));
       next = SeaRules.tide(next);
       if (l >= Builders.freeThirdAt && next.growth.builders < 3) {
         next = _with(next, next.growth.copyWith(builders: 3));
@@ -475,12 +473,18 @@ abstract final class GrowthRules {
             .clamp(0.0, 1.0)
             .toDouble();
 
+  /// The third builder comes by itself on the fifth day too.
+  static bool _thirdDue(GameState s, DateTime now) =>
+      s.growth.builders < 3 &&
+      s.tutorialStep >= GameState.tutorialDone &&
+      IslandRules.day(s, now) >= Builders.freeThirdDay;
+
   /// Finishes what is due. A clock set back can't make a build longer than
   /// it was.
   static GameState tick(GameState s, DateTime now) {
-    if (s.growth.jobs.isEmpty) return s;
+    var next = _thirdDue(s, now) ? _with(s, s.growth.copyWith(builders: 3)) : s;
+    if (s.growth.jobs.isEmpty) return next;
     final ms = now.millisecondsSinceEpoch;
-    var next = s;
     for (final j in s.growth.jobs) {
       if (ms >= j.endMs) {
         next = _done(next, j.id, j.kind, ms);

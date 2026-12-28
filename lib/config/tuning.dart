@@ -50,15 +50,15 @@ abstract final class Tuning {
   );
   static final Knob offersADay = Knob(
     'offers_a_day',
-    60,
+    20,
     0,
-    60,
-    'Most optional ad offers a day (0 turns them off)',
+    40,
+    'Most rewarded ads a day (0 turns them off)',
   );
   static final Knob offersAfter = Knob(
     'offers_after_minutes',
-    5,
-    5,
+    3,
+    3,
     600,
     'Minutes of play before an ad offer comes by itself',
   );

@@ -6,7 +6,7 @@ import 'package:dreamloom/game/model/game_state.dart';
 import 'package:dreamloom/services/billing_service.dart';
 import 'package:dreamloom/game/model/launch_state.dart';
 import 'package:dreamloom/ui/screens/tabs.dart';
-import 'package:dreamloom/ui/widgets/home_overlay.dart';
+import 'package:dreamloom/ui/widgets/banners.dart';
 import 'package:dreamloom/ui/screens/night_pass_sheet.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
@@ -61,7 +61,7 @@ void main() {
         await h.settle(tester, frames: 4);
         expect(key('reveal-dream'), findsOneWidget);
         expect(find.textContaining('New in your collection'), findsOneWidget);
-        await tester.pump(RevealToast.showFor);
+        await tester.pump(NewsBanner.revealFor);
         await h.settle(tester, frames: 4);
         expect(key('reveal-dream'), findsNothing);
         expect(key('reveal-chip'), findsNothing);
@@ -94,7 +94,7 @@ void main() {
       expect(find.textContaining('Sugar rush'), findsOneWidget);
       expect(ring('journal-pulse'), findsOneWidget);
       // A short toast; the pulse stays until claimed.
-      await tester.pump(AchievementToast.showFor);
+      await tester.pump(NewsBanner.achievementFor);
       await h.settle(tester, frames: 6);
       expect(key('achievement-toast'), findsNothing);
       expect(ring('journal-pulse'), findsOneWidget);
@@ -117,7 +117,7 @@ void main() {
       await h.pump(tester);
       await h.buildLoom(tester, 1);
       h.c.finishBuild('loom_1');
-      await h.settle(tester, frames: 2);
+      await h.settle(tester, frames: 12);
       await tester.tap(key('achievement-toast'));
       await h.settle(tester);
       expect(key('journal-achievements'), findsOneWidget);

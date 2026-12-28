@@ -6,7 +6,10 @@ import 'package:material_ui/material_ui.dart';
 import '../../app/game_controller.dart';
 import '../../app/theme.dart';
 import '../../config/balance.dart';
+import '../../game/engine/economy.dart';
 import '../../game/engine/engine.dart';
+import '../../game/engine/offers.dart';
+import '../../game/model/game_state.dart';
 import '../guide/luma_bubble.dart';
 import '../islands/island_art.dart';
 import '../widgets/chest_show.dart';
@@ -118,6 +121,20 @@ class ChestDialog extends ConsumerWidget {
   static Future<void> open(BuildContext context, DateTime now) =>
       showGameDialog<void>(context, (_) => ChestDialog(now: now, browse: true));
 
+  /// What the chest of day [day] holds, besides its card.
+  static List<(String, String)> holds(GameState g, int day, DateTime now) {
+    final c = ChestStatus(available: true, day: day);
+    return [
+      if (c.stars > 0) ('cur_star', '${c.stars}'),
+      if (c.minutes > 0)
+        (
+          'cur_dreamlight',
+          Economy.format(OfferRules.income(g, c.minutes * 1.0, now), g),
+        ),
+      if (c.shards > 0) ('cur_shard', '${c.shards}'),
+    ];
+  }
+
   static const _weekdays = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
 
   @override
@@ -163,15 +180,18 @@ class ChestDialog extends ConsumerWidget {
             if (today && !status.available)
               const Icon(Icons.check_circle_rounded, color: Palette.moonGold)
             else
-              Text.rich(
-                TextSpan(
-                  children: [
-                    TextSpan(text: '${Balance.dailyChestStars[day - 1]}'),
-                    iconSpan('cur_star', size: big ? 20 : 14),
-                  ],
+              for (final (icon, text) in holds(g, day, now))
+                FittedBox(
+                  fit: BoxFit.scaleDown,
+                  child: Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      GameIcon(icon, size: big ? 20 : 16),
+                      const SizedBox(width: 3),
+                      Txt(text, style: baloo(big ? 17 : 15, weight: 700)),
+                    ],
+                  ),
                 ),
-                style: baloo(big ? 20 : 15, weight: 700),
-              ),
             if (Engine.chestHasCards(g, date.add(const Duration(hours: 12))))
               Txt(
                 big ? '+ rare card' : '+ card',
@@ -220,13 +240,15 @@ class ChestDialog extends ConsumerWidget {
             onPressed: status.available
                 ? () {
                     playChest(context, look);
-                    flyReward(context, stars: status.stars);
+                    flyReward(
+                      context,
+                      stars: status.stars,
+                      shards: status.shards,
+                    );
                     c.claimChest();
                   }
                 : close,
-            child: Txt(
-              status.available ? tr('Claim {0} gems', [status.stars]) : 'Close',
-            ),
+            child: Txt(status.available ? 'Open the chest' : 'Close'),
           ),
         ),
       ],

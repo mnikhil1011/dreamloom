@@ -104,7 +104,7 @@ void main() {
   group('daily chest', () {
     final day = const Duration(days: 1);
 
-    test('7-day streak gives 1, 1, 1, 2, 1, 1, 8', () {
+    test('7-day streak gives ten gems, on the seventh', () {
       var s = freshGame();
       final got = <int>[];
       for (var i = 0; i < 7; i++) {
@@ -116,7 +116,7 @@ void main() {
         s = Engine.claimChest(s, now);
         got.add(s.stars - before);
       }
-      expect(got, [1, 1, 1, 2, 1, 1, 8]);
+      expect(got, [0, 0, 0, 0, 0, 0, 10]);
       expect(s.stats.bestChestStreak, 7);
     });
 
@@ -145,7 +145,8 @@ void main() {
         final status = Engine.chestStatus(s, t0.add(day * gap));
         expect(status.available, isTrue);
         expect((status.day, status.waited), (3, true));
-        expect(status.stars, 1);
+        expect(status.stars, 0);
+        expect(status.minutes, Balance.dailyChestMinutes[2]);
       }
       expect(Engine.chestStatus(s, t0.add(day * 2)).waited, isFalse);
     });
@@ -195,18 +196,18 @@ void main() {
   });
 
   group('free stars from ads', () {
-    test('3 gems per ad, 3 a day, resets the next day', () {
+    test('3 gems per ad, 2 a day, resets the next day', () {
       var s = freshGame();
-      for (var i = 0; i < 3; i++) {
-        expect(Engine.freeStarAdsLeft(s, t0), 3 - i);
+      for (var i = 0; i < 2; i++) {
+        expect(Engine.freeStarAdsLeft(s, t0), 2 - i);
         s = Engine.grantFreeStars(s, t0);
       }
-      expect(s.stars, 9);
+      expect(s.stars, 6);
       expect(Engine.freeStarAdsLeft(s, t0), 0);
       expect(identical(Engine.grantFreeStars(s, t0), s), isTrue);
       final tomorrow = t0.add(const Duration(days: 1));
-      expect(Engine.freeStarAdsLeft(s, tomorrow), 3);
-      expect(Engine.grantFreeStars(s, tomorrow).stars, 12);
+      expect(Engine.freeStarAdsLeft(s, tomorrow), 2);
+      expect(Engine.grantFreeStars(s, tomorrow).stars, 9);
     });
   });
 

@@ -54,6 +54,7 @@ GameState quietGame({double dreamlight = 0, DateTime? now}) {
   return GoalRules.tick(Engine.claimChest(g, t)).copyWith(
     dreamlight: dreamlight,
     stars: 0,
+    shards: 0,
     cards: const {},
     // Luma's first word on each resource is heard too (1.4).
     hintsSeen: {
@@ -115,6 +116,9 @@ class AppHarness {
     /// Keep [save] exactly (no [withTown] fitting).
     bool asIs = false,
 
+    /// The Night Pass shows its card when a season begins (2.0).
+    bool passCard = false,
+
     /// When the game is opened; [appStart] by default.
     DateTime? now,
   }) : showAll = showAll ?? save != null,
@@ -125,7 +129,17 @@ class AppHarness {
        // Saves written by tests get the stations their looms need (see
        // withTown), so helper looms earn as they did before stations.
        saveService = MemorySaveService(
-         save == null ? null : encodeSave(asIs ? save : withTown(save)),
+         save == null
+             ? null
+             : encodeSave(
+                 (asIs ? save : withTown(save)).copyWith(
+                   hintsSeen: {
+                     ...save.hintsSeen,
+                     if (!passCard)
+                       for (var i = 1; i < 9; i++) 'pass-new-$i',
+                   },
+                 ),
+               ),
        ),
        invites = invites ?? FakeInviteService(),
        consent = consent ?? FakeConsent(),
@@ -254,7 +268,7 @@ class AppHarness {
   /// sheet instead.
   /// The running event, through the event button.
   Future<void> openEvent(WidgetTester tester) async {
-    await tap(tester, 'week-button');
+    await tap(tester, 'open-event');
     await settle(tester, frames: 16);
     await tap(tester, 'week-play');
     await settle(tester, frames: 16);
@@ -350,16 +364,16 @@ class AppHarness {
     final topLeft = tester.getTopLeft(find.byType(WorldHome));
     // The clear band of map: below the top bar and HUD chips, above an
     // open station card.
-    var top = view.height * 0.3;
-    // Below the mission.
+    final top = view.height * 0.3;
+    var bottom = view.height * 0.55;
+    // Above the mission.
     final mission = find.byKey(const Key('goal-card'));
     if (mission.evaluate().isNotEmpty) {
-      top = math.max(
-        top,
-        tester.getRect(mission.last).bottom - topLeft.dy + 24,
+      bottom = math.min(
+        bottom,
+        tester.getRect(mission.last).top - topLeft.dy - 36,
       );
     }
-    var bottom = view.height * 0.55;
     final panel = find.byKey(const Key('station-panel'));
     if (panel.evaluate().isNotEmpty) {
       bottom = math.min(
@@ -370,8 +384,9 @@ class AppHarness {
     if (bottom < top + 24) bottom = top + 24;
     final safe =
         at != null &&
-        at.dx > 40 &&
-        at.dx < view.width - 40 &&
+        // Clear of the icons at the sides.
+        at.dx > 88 &&
+        at.dx < view.width - 88 &&
         at.dy > top &&
         at.dy < bottom;
     if (!safe) {
@@ -400,16 +415,16 @@ class AppHarness {
     final topLeft = tester.getTopLeft(find.byType(WorldHome));
     // The badge in the clear band of map: below the HUD, above an open
     // card.
-    var top = view.height * 0.25;
-    // Below the mission.
+    final top = view.height * 0.25;
+    var bottom = view.height * 0.6;
+    // Above the mission.
     final mission = find.byKey(const Key('goal-card'));
     if (mission.evaluate().isNotEmpty) {
-      top = math.max(
-        top,
-        tester.getRect(mission.last).bottom - topLeft.dy + 24,
+      bottom = math.min(
+        bottom,
+        tester.getRect(mission.last).top - topLeft.dy - 30,
       );
     }
-    var bottom = view.height * 0.6;
     final panel = find.byKey(const Key('station-panel'));
     if (panel.evaluate().isNotEmpty) {
       bottom = math.min(
@@ -424,9 +439,16 @@ class AppHarness {
       await tester.pump();
     }
     final badge = w.badgeOf(id);
-    if (badge != null) {
+    // The clock of a construction hangs over it then.
+    if (badge != null && find.byKey(Key('job-$id')).evaluate().isEmpty) {
       await tester.tapAt(topLeft + badge);
-    } else {
+    }
+    await tester.pump();
+    // A building with a price tag opens from its "…" (2.0).
+    final more = find.byKey(Key('chip-more-$id'));
+    if (more.hitTestable().evaluate().isNotEmpty) {
+      await tester.tap(more);
+    } else if (home.selected == null) {
       w.openCard(id);
     }
     await tester.pump();

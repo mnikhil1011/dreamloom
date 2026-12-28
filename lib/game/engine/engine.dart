@@ -89,8 +89,8 @@ export 'venues.dart' show VenueRules, GoalRules, GoalView;
 export 'upgrades.dart';
 export 'unlocks.dart' show UnlockRules, UnlockProgress, DistrictView;
 
-/// How many levels a Buy button buys.
-enum BuyMode { x1, x10, x100, max }
+/// How many levels a Buy button buys; [star] all up to the next doubling.
+enum BuyMode { x1, x10, x100, max, star }
 
 /// Result of coming back after time away.
 class OfflineReport {
@@ -194,6 +194,10 @@ class ChestStatus {
   final bool waited;
 
   int get stars => Balance.dailyChestStars[day - 1];
+
+  /// Minutes of the town's income, and dream shards.
+  int get minutes => Balance.dailyChestMinutes[day - 1];
+  int get shards => Balance.dailyChestShards[day - 1];
 }
 
 /// The pure-Dart game engine. Every method takes the state and returns a
@@ -285,11 +289,14 @@ abstract final class Engine {
     next = FolkRules.tick(TradeRules.tick(next, dt), ms);
     next = LaunchRules.tick(_finishTutorialIfDone(next, now), now);
     next = OfferRules.tick(TapRules.tick(next), now);
-    next = GoalRules.tick(
-      HomecomingRules.tick(
-        BedtimeRules.tick(NightRules.tick(next, now), now),
-        now,
+    next = GoalRules.fill(
+      GoalRules.tick(
+        HomecomingRules.tick(
+          BedtimeRules.tick(NightRules.tick(next, now), now),
+          now,
+        ),
       ),
+      now,
     );
     return _checkTutorial(next, now);
   }
@@ -445,6 +452,7 @@ abstract final class Engine {
       BuyMode.x1 => 1,
       BuyMode.x10 => math.min(10, room),
       BuyMode.x100 => math.min(100, room),
+      BuyMode.star => math.min(room, Economy.levelsToStar(owned)),
       BuyMode.max => math.max(
         1,
         Economy.maxAffordable(
@@ -966,7 +974,11 @@ abstract final class Engine {
       ),
     );
     final minutes = Perks.value(s, PerkEffect.chestBoostMinutes);
-    final boosted = minutes > 0 ? addBoost(next, now, minutes / 60) : next;
+    final paid = Rewards.addShards(
+      addEarnings(next, OfferRules.income(s, status.minutes * 1.0, now)),
+      status.shards,
+    );
+    final boosted = minutes > 0 ? addBoost(paid, now, minutes / 60) : paid;
     return OfferRules.afterChest(
       chestHasCards(s, now)
           ? Rewards.grant(boosted, chestCards(status), Seeded.hash(today, 55))
@@ -1356,8 +1368,7 @@ abstract final class Engine {
 
   static GameState _finishTutorialIfDone(GameState s, DateTime now) {
     if (s.tutorialStep < GameState.tutorialDone ||
-        s.starterPackDeadlineMs != null ||
-        !FirstDays.extras(s, now)) {
+        s.starterPackDeadlineMs != null) {
       return s;
     }
     final hours = (Balance.starterPackOfferHours * 3600000).round();

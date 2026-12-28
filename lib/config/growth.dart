@@ -132,9 +132,6 @@ abstract final class TownLevels {
 
   /// Dream shards for reaching [level].
   static int shards(int level) => 6 + 2 * level;
-
-  /// Gems are rare (1.9.1): some at every fifth level.
-  static int gemsAt(int level) => level % 5 == 0 ? 3 : 0;
 }
 
 /// What builders do and how long it takes.
@@ -143,23 +140,23 @@ abstract final class Builders {
   static const int start = 2;
   static const int most = 5;
 
-  /// The third comes by itself at this Town Level.
+  /// The third comes by itself at this Town Level, or on this day.
   static const int freeThirdAt = 20;
+  static const int freeThirdDay = 5;
 
   /// Gems for the third, the fourth and the fifth.
-  static const Map<int, int> gems = {3: 250, 4: 600, 5: 1200};
+  static const Map<int, int> gems = {3: 100, 4: 200, 5: 500};
 
   /// Seconds for a new building, by the Town Level it opens at.
   static const List<Point> _build = [
-    (1, 15),
-    (3, 30),
-    (5, 75),
-    (8, 180),
-    (10, 360),
-    (15, 1800),
-    (30, 2 * 3600),
-    (45, 5 * 3600),
-    (60, 9 * 3600),
+    (1, 20),
+    (3, 60),
+    (5, 180),
+    (8, 600),
+    (15, 45 * 60),
+    (30, 3 * 3600),
+    (45, 8 * 3600),
+    (60, 12 * 3600),
   ];
 
   /// Seconds for a new look, by the Town Level now. Before
@@ -173,9 +170,9 @@ abstract final class Builders {
     (60, 6 * 3600),
   ];
 
-  /// The very first build shows what builders do, almost at once.
-  static const int quickBuilds = 1;
-  static const double quickSeconds = 8;
+  /// The first builds show what builders do, almost at once.
+  static const int quickBuilds = 3;
+  static const double quickSeconds = 5;
 
   static double buildSeconds(int level) => lerpPoints(_build, level.toDouble());
 
@@ -188,12 +185,12 @@ abstract final class Builders {
   static const List<Point> _skip = [
     (10, 1),
     (60, 2),
-    (5 * 60, 4),
+    (5 * 60, 3),
     (15 * 60, 7),
     (3600, 20),
     (4 * 3600, 60),
-    (8 * 3600, 100),
-    (12 * 3600, 140),
+    (8 * 3600, 120),
+    (24 * 3600, 300),
   ];
 
   static int skipGems(double seconds) =>
@@ -207,8 +204,8 @@ abstract final class Builders {
 
   /// An ad takes this much off a build.
   static const double adSeconds = 1800;
-  static const int adsPerBuild = 4;
-  static const int adsPerDay = 12;
+  static const int adsPerBuild = 2;
+  static const int adsPerDay = 6;
 
   /// Moon tea: every builder ten times as fast for an hour.
   static const int teaGems = 150;

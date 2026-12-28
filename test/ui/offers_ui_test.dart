@@ -35,6 +35,16 @@ GameState _with(
   ),
 );
 
+/// The dream visitor waits in a bubble over the square (2.0): a tap on it
+/// brings the choice.
+Future<void> meet(WidgetTester tester) async {
+  final bubble = find.byKey(const Key('visitor-bubble'));
+  if (bubble.evaluate().isEmpty) return;
+  await tester.tap(bubble);
+  await tester.pump();
+  await tester.pump(const Duration(milliseconds: 400));
+}
+
 void main() {
   Future<void> shot(WidgetTester tester, String name) async {
     for (var i = 0; i < 3; i++) {
@@ -55,6 +65,7 @@ void main() {
       await tester.runAsync(loadFonts);
       final h = AppHarness(save: _with(quietGame(), kind, gift));
       await h.pump(tester, width: 360, height: 760);
+      await meet(tester);
       expect(find.byKey(Key('offer-${kind.name}')), findsOneWidget);
       await shot(tester, 'offer_${kind.name}');
       final no = tester.getSize(find.byKey(const Key('offer-no')));
@@ -75,6 +86,7 @@ void main() {
       save: _with(quietGame(), AdPlacement.dreamVisitor, const {'shards': 2}),
     );
     await h.pump(tester, width: 320, height: 568, textScale: 2);
+    await meet(tester);
     expect(tester.takeException(), isNull);
     final shards = h.game.shards;
     await h.tap(tester, 'offer-no');
@@ -93,6 +105,7 @@ void main() {
       ),
     );
     await h.pump(tester);
+    await meet(tester);
     expect(find.text('Take it'), findsOneWidget);
     final shards = h.game.shards;
     await h.tap(tester, 'offer-yes');
@@ -111,6 +124,7 @@ void main() {
         ),
       );
       await h.pump(tester);
+      await meet(tester);
       final had = h.game.shards;
       final at = tester.getCenter(find.byKey(const Key('offer-yes')));
       // The strip still takes taps while it fades away.
@@ -141,6 +155,7 @@ void main() {
           ),
         );
         await h.pump(tester);
+        await meet(tester);
         final at = tester.getCenter(find.byKey(Key(button)));
         await tester.tapAt(at);
         await tester.pump();
@@ -168,6 +183,7 @@ void main() {
       asIs: true,
     );
     await h.pump(tester, width: 360, height: 760);
+    await meet(tester);
     expect(find.byKey(const Key('offer-islandHarvest')), findsOneWidget);
     await shot(tester, 'offer_sea');
     await h.tap(tester, 'offer-yes');
@@ -202,6 +218,7 @@ void main() {
       asIs: true,
     );
     await h.pump(tester, width: 360, height: 760);
+    await meet(tester);
     final strip = find.byKey(const Key('offer-islandHarvest'));
     expect(strip, findsOneWidget);
     unawaited(
@@ -242,29 +259,33 @@ void main() {
         }),
       );
       await app.pump(tester, width: w, height: h, textScale: text);
+      await meet(tester);
       final was = [
         for (final k in ['offer-no', 'offer-yes'])
           tester.getRect(find.byKey(Key(k))),
       ];
       await shot(tester, 'offer_buttons_${w.round()}_$text');
       await app.tap(tester, 'offer-no');
-      await app.settle(tester, frames: 30);
+      await app.settle(tester, frames: 12);
       expect(find.byType(OfferButtons), findsNothing);
+      // The mission comes back only when no late tap can be meant.
+      expect(find.byKey(const Key('goal-card')), findsNothing);
       final behind = [
         for (final f in [
-          find.byKey(const Key('goal-card')),
           find.byType(IslandsButton),
           find.byKey(const Key('open-minigames')),
         ])
           for (final e in f.evaluate())
             tester.getRect(find.byElementPredicate((x) => x == e)),
       ];
-      expect(behind, isNotEmpty);
       for (final r in behind) {
         for (final b in was) {
           expect(r.overlaps(b), isFalse, reason: '$r under $b');
         }
       }
+      await tester.pump(const Duration(seconds: 2));
+      await app.settle(tester);
+      expect(find.byKey(const Key('goal-card')), findsOneWidget);
       await shot(tester, 'offer_gone_${w.round()}_$text');
       expect(tester.takeException(), isNull);
     });

@@ -297,10 +297,11 @@ void main() {
 
     testWidgets('a chest card pops a reveal with its rarity', (tester) async {
       final t = appStart;
-      final g = Engine.skipTutorial(
-        GameState.initial(ms(t)),
-        t,
-      ).copyWith(installMs: ms(t.subtract(const Duration(days: 2))));
+      final g = Engine.skipTutorial(GameState.initial(ms(t)), t).copyWith(
+        // No lesson: news waits while Luma's finger is out.
+        seenLessons: quietGame().seenLessons,
+        installMs: ms(t.subtract(const Duration(days: 2))),
+      );
       final h = AppHarness(save: g);
       await h.pump(tester);
       await h.tap(tester, 'claim-chest');
@@ -549,7 +550,7 @@ void main() {
       },
     );
 
-    testWidgets('below 20 gems it shows its fill and waits', (tester) async {
+    testWidgets('until it is full it shows its fill and waits', (tester) async {
       final h = AppHarness(
         save: quietGame().copyWith(jarStars: 12),
         billing: jarBilling(),
@@ -561,13 +562,14 @@ void main() {
         tester.widget<Text>(key('jar-stars')).data,
         startsWith('12 / ${DreamJar.capacity} gems'),
       );
-      expect(find.textContaining('Opens from 20 gems'), findsOneWidget);
+      expect(find.textContaining('when it is full'), findsOneWidget);
+      expect(find.text('6%'), findsOneWidget);
       expect(tester.widget<PopButton>(key('buy-dream_jar')).onPressed, isNull);
     });
 
-    testWidgets('from 20 stars it can be bought open', (tester) async {
+    testWidgets('full it can be bought open', (tester) async {
       final h = AppHarness(
-        save: quietGame().copyWith(jarStars: 25),
+        save: quietGame().copyWith(jarStars: DreamJar.capacity),
         billing: jarBilling(),
       );
       await h.pump(tester);
@@ -582,7 +584,7 @@ void main() {
       await h.tap(tester, 'buy-dream_jar');
       await h.settle(tester);
       expect(h.billing.bought, ['dream_jar']);
-      expect(h.game.stars, 25);
+      expect(h.game.stars, DreamJar.capacity);
       expect(h.game.jarStars, 0);
       expect(h.game.stats.jarsOpened, 1);
       expect(h.container.read(gameProvider).reveals.first.rarity, Rarity.rare);

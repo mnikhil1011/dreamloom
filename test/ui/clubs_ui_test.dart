@@ -611,8 +611,13 @@ void main() {
       final why = find.text('No links, numbers or addresses here');
       expect(why, findsOneWidget);
       // Above the page, not dimmed behind it.
+      expect(ModalRoute.of(tester.element(why)), isNull);
+      // A Back button under it still works.
       final hit = tester.hitTestOnBinding(tester.getCenter(why));
-      expect(hit.path.map((e) => e.target), contains(tester.renderObject(why)));
+      expect(
+        hit.path.map((e) => e.target),
+        isNot(contains(tester.renderObject(why))),
+      );
       if (scale == 1) await shot(tester, 'social_answer');
       // It leaves by itself, and what was typed stays to be changed.
       for (var i = 0; i < 40; i++) {

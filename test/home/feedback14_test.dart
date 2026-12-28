@@ -311,7 +311,7 @@ void main() {
       final h = AppHarness(save: _early());
       await h.pump(tester);
       await h.tap(tester, 'info-dreamlight');
-      expect(find.byKey(const Key('resource-dreamlight')), findsOneWidget);
+      expect(find.byKey(const Key('flow-sheet')), findsOneWidget);
       await tester.tapAt(const Offset(10, 10));
       await h.settle(tester);
       // Gems open where they can be had; a long press explains them.
@@ -518,7 +518,9 @@ void main() {
           textScale: scale,
           reduceMotion: reduce,
         );
-        expect(find.byKey(const Key('goal-card')), findsOneWidget);
+        // An offer has the mission's place.
+        expect(find.byKey(const Key('goal-card')), findsNothing);
+        expect(find.byKey(const Key('offer-no')), findsOneWidget);
         // A spin, its ring and the bubbles.
         await h.tapMap(tester, 'well');
         await h.play(tester, const Duration(seconds: 2));

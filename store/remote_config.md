@@ -15,8 +15,8 @@ Try income values in the simulator before publishing them:
 | `sea_income` | 1 | 0.5 to 2 | Times the Sleepsea’s deepglow |
 | `garden_income` | 1 | 0.5 to 2 | Times the Stargarden’s stardust |
 | `dunes_income` | 1 | 0.5 to 2 | Times the caravans’ loads |
-| `offers_a_day` | 20 | 0 to 20 | Most optional ad offers a day (0 turns them off) |
-| `offers_after_minutes` | 30 | 30 to 600 | Minutes of play before the first ad offer |
+| `offers_a_day` | 20 | 0 to 40 | Most rewarded ads a day (0 turns them off) |
+| `offers_after_minutes` | 3 | 3 to 600 | Minutes of play before the first ad offer |
 | `visitor_pace` | 1 | 1 to 6 | Times the wait between dream visitors |
 | `opening_until_day` | 0 | 0 to 40000 | Opening Night starts for new players until this day (days since 1970; 0 = always) |
 | `review_on` | 1 | 0 to 1 | Whether the store’s review window may be asked for |

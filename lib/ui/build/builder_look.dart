@@ -428,13 +428,6 @@ class TownLevelSheet extends ConsumerWidget {
                   mainAxisSize: MainAxisSize.min,
                   children: [
                     ShardAmount(GrowthRules.levelShards(g, level + 1)),
-                    if (TownLevels.gemsAt(level + 1) case final gems
-                        when gems > 0) ...[
-                      const SizedBox(width: 10),
-                      const GameIcon('cur_star', size: 20),
-                      const SizedBox(width: 3),
-                      Txt('$gems', style: baloo(16, weight: 800)),
-                    ],
                   ],
                 ),
               ],

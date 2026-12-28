@@ -36,10 +36,10 @@ void main() {
   ) async {
     final h = AppHarness(save: save());
     await h.pump(tester);
-    final before = h.game.stars;
+    final before = h.game.shards;
     await tester.tap(find.byKey(const Key('claim-chest')));
     await tester.pump();
-    expect(h.game.stars, greaterThan(before));
+    expect(h.game.shards, greaterThan(before));
     expect(find.byType(ChestShow), findsOneWidget);
     expect(
       find.descendant(

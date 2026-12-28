@@ -113,6 +113,10 @@ class RoundButton extends StatefulWidget {
     this.count = 0,
     this.say,
     this.film = false,
+    this.ring,
+    this.dot = false,
+    this.edge,
+    this.textKey,
   });
 
   final String label;
@@ -126,7 +130,18 @@ class RoundButton extends StatefulWidget {
   final int count;
   final VoidCallback onTap;
 
+  /// Something waits there, but not how many.
+  final bool dot;
+
+  /// How far something is, 0 to 1, drawn round the disc.
+  final double? ring;
+
+  /// The colour of its rim and words, for something special.
+  final Color? edge;
+  final Key? textKey;
+
   static const double size = 44;
+  static const double width = 76;
 
   @override
   State<RoundButton> createState() => _RoundButtonState();
@@ -138,6 +153,24 @@ class _RoundButtonState extends State<RoundButton> {
   void _press(bool v) {
     if (mounted && _down != v) setState(() => _down = v);
   }
+
+  Widget _ring(Widget disc) => widget.ring == null
+      ? disc
+      : Stack(
+          children: [
+            disc,
+            Positioned.fill(
+              child: Padding(
+                padding: const EdgeInsets.all(2),
+                child: CircularProgressIndicator(
+                  value: widget.ring!.clamp(0.0, 1.0),
+                  strokeWidth: 4,
+                  color: widget.edge ?? Palette.moonGold,
+                ),
+              ),
+            ),
+          ],
+        );
 
   Widget _film(Widget disc) => !widget.film
       ? disc
@@ -184,7 +217,7 @@ class _RoundButtonState extends State<RoundButton> {
           widget.onTap();
         },
         child: ConstrainedBox(
-          constraints: const BoxConstraints.tightFor(width: 76),
+          constraints: const BoxConstraints.tightFor(width: RoundButton.width),
           child: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
@@ -192,28 +225,33 @@ class _RoundButtonState extends State<RoundButton> {
                 scale: _down ? 0.88 : 1,
                 duration: const Duration(milliseconds: 90),
                 child: CountBadge(
-                  count: widget.count,
+                  count: widget.dot ? null : widget.count,
+                  show: widget.dot || widget.count > 0,
                   child: _film(
-                    Container(
-                      width: RoundButton.size,
-                      height: RoundButton.size,
-                      alignment: Alignment.center,
-                      decoration: BoxDecoration(
-                        shape: BoxShape.circle,
-                        gradient: const LinearGradient(
-                          begin: Alignment.topCenter,
-                          end: Alignment.bottomCenter,
-                          colors: [Color(0xF24B3C92), Color(0xF22F2468)],
+                    _ring(
+                      Container(
+                        width: RoundButton.size,
+                        height: RoundButton.size,
+                        alignment: Alignment.center,
+                        decoration: BoxDecoration(
+                          shape: BoxShape.circle,
+                          gradient: const LinearGradient(
+                            begin: Alignment.topCenter,
+                            end: Alignment.bottomCenter,
+                            colors: [Color(0xF24B3C92), Color(0xF22F2468)],
+                          ),
+                          border: Border.all(
+                            color: (widget.edge ?? Palette.moonGold).withValues(
+                              alpha: widget.ring == null ? 0.7 : 0.25,
+                            ),
+                            width: widget.ring == null ? 1.5 : 4,
+                          ),
+                          boxShadow: const [
+                            BoxShadow(color: Color(0x66000010), blurRadius: 8),
+                          ],
                         ),
-                        border: Border.all(
-                          color: Palette.moonGold.withValues(alpha: 0.7),
-                          width: 1.5,
-                        ),
-                        boxShadow: const [
-                          BoxShadow(color: Color(0x66000010), blurRadius: 8),
-                        ],
+                        child: widget.icon,
                       ),
-                      child: widget.icon,
                     ),
                   ),
                 ),
@@ -228,8 +266,14 @@ class _RoundButtonState extends State<RoundButton> {
                 ),
                 child: Txt(
                   widget.label,
+                  key: widget.textKey,
                   maxLines: 1,
-                  style: baloo(14, weight: 700, height: 1.25),
+                  style: baloo(
+                    14,
+                    weight: 700,
+                    height: 1.25,
+                    color: widget.edge ?? Palette.text,
+                  ),
                 ),
               ),
             ],

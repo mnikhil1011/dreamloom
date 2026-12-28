@@ -433,17 +433,31 @@ abstract final class Goals {
       amount: 50,
     ),
     GoalDef(GoalKind.town, 'Grow the town to Level 22', amount: 22),
-    GoalDef(GoalKind.unlock, 'Build the Moon Gate', id: 'gate', stars: 5),
+    GoalDef(GoalKind.unlock, 'Build the Moon Gate', id: 'gate', stars: 2),
   ];
 
   /// After the chain: these, one after the other, for ever. Counted from
-  /// when each begins. One of the four brings a gem.
+  /// when each begins.
   static const endless = <GoalDef>[
     GoalDef(GoalKind.shows, 'Put on shows', amount: 2),
     GoalDef(GoalKind.cheer, 'Speed up your helpers', amount: 25),
     GoalDef(GoalKind.drops, 'Catch the little stars', amount: 20),
     GoalDef(GoalKind.station, 'Buy any building upgrades', amount: 10),
   ];
+
+  /// Small ones that fill a wait of more than [smallAfter] seconds for the
+  /// mission itself (2.0), in turn: there is always something to do.
+  static const small = <GoalDef>[
+    GoalDef(GoalKind.cheer, 'Tap your helpers', amount: 5),
+    GoalDef(GoalKind.drops, 'Catch the little stars', amount: 3),
+    GoalDef(GoalKind.station, 'Buy any building upgrades', amount: 3),
+  ];
+  static const double smallAfter = 180;
+
+  /// Play seconds between two of them, and what one pays in seconds of the
+  /// town's income.
+  static const double smallEvery = 120;
+  static const double smallPays = 45;
 
   /// A mission pays this many seconds of the town's income, or more.
   /// The share of the next mission's price a story reward pays at least:

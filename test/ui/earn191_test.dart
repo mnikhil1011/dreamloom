@@ -43,7 +43,7 @@ void main() {
     // Luma leads: no gifts, no pass, no shop yet, and the strip rests.
     expect(find.byKey(const Key('open-free')), findsNothing);
     expect(find.byKey(const Key('info-stars')), findsNothing);
-    await h.tap(tester, 'flow-strip');
+    await tester.tapAt(tester.getCenter(find.byKey(const Key('flow-strip'))));
     await h.settle(tester);
     expect(find.byKey(const Key('flow-sheet')), findsNothing);
     expect(tester.takeException(), isNull);
@@ -72,20 +72,21 @@ void main() {
     expect(by.slow, isNull);
   });
 
-  testWidgets('the strip explains itself, and Go leads to a building', (
-    tester,
-  ) async {
-    final h = AppHarness(save: quietGame());
-    await h.pump(tester, width: 320, height: 640, textScale: 1.6);
-    await h.tap(tester, 'flow-strip');
-    await h.settle(tester);
-    expect(find.byKey(const Key('flow-sheet')), findsOneWidget);
-    await h.tap(tester, 'flow-go-well');
-    await h.settle(tester);
-    expect(find.byKey(const Key('flow-sheet')), findsNothing);
-    expect(find.byKey(const Key('station-panel')), findsOneWidget);
-    expect(tester.takeException(), isNull);
-  });
+  testWidgets(
+    'the dreamlight says where it comes from, and Go leads to a building',
+    (tester) async {
+      final h = AppHarness(save: quietGame());
+      await h.pump(tester, width: 320, height: 640, textScale: 1.6);
+      await h.tap(tester, 'info-dreamlight');
+      await h.settle(tester);
+      expect(find.byKey(const Key('flow-sheet')), findsOneWidget);
+      await h.tap(tester, 'flow-go-well');
+      await h.settle(tester);
+      expect(find.byKey(const Key('flow-sheet')), findsNothing);
+      expect(find.byKey(const Key('station-panel')), findsOneWidget);
+      expect(tester.takeException(), isNull);
+    },
+  );
 
   testWidgets('gifts: each ad is asked for, pays once and is counted', (
     tester,
@@ -110,7 +111,7 @@ void main() {
   testWidgets('the builder on the map can be hurried by an ad', (tester) async {
     final h = AppHarness(save: _job(quietGame(), 25));
     await h.pump(tester);
-    expect(find.byKey(const Key('open-job')), findsOneWidget);
+    expect(find.byKey(const Key('job-loom_0')), findsOneWidget);
     await h.tap(tester, 'open-free');
     await h.settle(tester);
     // Less than an ad is worth is left: it will be done.

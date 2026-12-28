@@ -4,7 +4,6 @@ import 'dart:math' as math;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
-import '../home/flow_strip.dart';
 import '../../app/game_controller.dart';
 import '../../app/theme.dart';
 import '../../config/content.dart';
@@ -14,15 +13,14 @@ import '../../game/engine/engine.dart';
 import '../../game/model/game_state.dart';
 import '../guide/luma_bubble.dart';
 import '../guide/luma_lessons.dart';
-import '../home/calm.dart';
 import '../home/go_to.dart';
-import '../home/home_controller.dart';
 import '../home/station_cards.dart';
 import '../screens/missions_sheet.dart';
 import '../widgets/bounce.dart';
 import '../widgets/common.dart';
 import '../widgets/content_widgets.dart';
 import '../widgets/tiles.dart';
+import '../widgets/town_dock.dart';
 import '../widgets/txt.dart';
 
 /// What a reward is, in words and pictures big enough to want.
@@ -140,140 +138,38 @@ class HomecomingDialog extends ConsumerWidget {
   }
 }
 
-/// Over the town: the button of the way home, while there is something to
-/// do on it today or the glow lasts.
-class HomecomingLayer extends ConsumerWidget {
-  const HomecomingLayer({super.key, required this.home});
+/// The way home at the side of the town, while there is something to do on
+/// it today or the glow lasts.
+class HomecomingIcon extends ConsumerWidget {
+  const HomecomingIcon({super.key});
 
-  final HomeController home;
+  static bool shows(GameState g) =>
+      HomecomingRules.mission(g) != null || g.homecoming.glow > 0;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final c = ref.read(gameProvider.notifier);
-    final v = ref.watch(
-      gameProvider.select((m) {
-        final g = m.game;
-        if (g == null || m.welcomeBack != null || Calm.learning(g)) return null;
-        final mission = HomecomingRules.mission(g) != null;
-        final minutes = (g.homecoming.glow / 60).ceil();
-        if (!mission && minutes == 0) return null;
-        return (
-          mission: mission,
-          ready: HomecomingRules.ready(g),
-          // In hundredths: the ring moves, the screen isn't rebuilt all day.
-          part: mission
-              ? (100 * HomecomingRules.have(g) / g.homecoming.target).floor()
-              : 100,
-          minutes: minutes,
-          night: NightRules.running(g, c.now) != null,
-        );
-      }),
-    );
-    if (v == null) return const SizedBox.shrink();
-    final pad = MediaQuery.paddingOf(context);
-    final words = v.ready
-        ? tr('Open!')
-        : v.minutes > 0
-        ? tr('2x {0}m', [v.minutes])
-        : tr('Home');
-    return ListenableBuilder(
-      listenable: home,
-      builder: (context, child) =>
-          home.selected != null ? const SizedBox.shrink() : child!,
-      child: Stack(
-        children: [
-          Positioned(
-            left: 8 + pad.left,
-            // Under the button of a special night.
-            top: pad.top + FlowStrip.hud + 44 + (v.night ? 92 : 0),
-            child: MediaQuery.withClampedTextScaling(
-              maxScaleFactor: 1.2,
-              child: Semantics(
-                button: true,
-                label: v.ready
-                    ? tr('Welcome home: a reward is waiting')
-                    : tr('Welcome home'),
-                excludeSemantics: true,
-                child: Bounce(
-                  key: const Key('home-button'),
-                  onTap: () => unawaited(HomecomingSheet.open(context)),
-                  child: Column(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      _Ring(part: v.part / 100, ready: v.ready),
-                      const SizedBox(height: 2),
-                      DecoratedBox(
-                        decoration: BoxDecoration(
-                          color: const Color(0xE62F2468),
-                          borderRadius: BorderRadius.circular(10),
-                        ),
-                        child: Padding(
-                          padding: const EdgeInsets.symmetric(horizontal: 8),
-                          child: Txt(
-                            words,
-                            key: const Key('home-words'),
-                            style: baloo(
-                              14,
-                              weight: 800,
-                              color: Palette.moonGold,
-                            ),
-                          ),
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
-              ),
-            ),
-          ),
-        ],
-      ),
+    final g = ref.watch(gameProvider.select((m) => m.game!));
+    final ready = HomecomingRules.ready(g);
+    final minutes = (g.homecoming.glow / 60).ceil();
+    return RoundButton(
+      key: const Key('home-button'),
+      textKey: const Key('home-words'),
+      label: ready
+          ? 'Open!'
+          : minutes > 0
+          ? tr('2x {0}m', [minutes])
+          : 'Home',
+      say: ready ? tr('Welcome home: a reward is waiting') : tr('Welcome home'),
+      icon: const Icon(Icons.home_rounded, size: 26, color: Palette.moonGold),
+      ring: HomecomingRules.mission(g) != null
+          ? HomecomingRules.have(g) / g.homecoming.target
+          : 1,
+      dot: ready,
+      onTap: () => unawaited(HomecomingSheet.open(context)),
     );
   }
 }
 
-class _Ring extends StatelessWidget {
-  const _Ring({required this.part, required this.ready});
-
-  final double part;
-  final bool ready;
-
-  @override
-  Widget build(BuildContext context) => SizedBox.square(
-    dimension: 56,
-    child: Stack(
-      children: [
-        Positioned.fill(
-          child: DecoratedBox(
-            decoration: BoxDecoration(
-              shape: BoxShape.circle,
-              color: const Color(0xF02F2468),
-              boxShadow: [
-                BoxShadow(
-                  color: Palette.moonGold.withValues(alpha: ready ? 0.7 : 0.3),
-                  blurRadius: ready ? 16 : 8,
-                ),
-              ],
-            ),
-          ),
-        ),
-        Positioned.fill(
-          child: CircularProgressIndicator(
-            value: ready ? 1 : part.clamp(0.0, 1.0),
-            strokeWidth: 4,
-            color: Palette.moonGold,
-            backgroundColor: const Color(0x33FFFFFF),
-          ),
-        ),
-        const Center(
-          child: Icon(Icons.home_rounded, size: 32, color: Palette.moonGold),
-        ),
-      ],
-    ),
-  );
-}
-
-/// The five missions, one a day, and the choice at the end.
 class HomecomingSheet extends ConsumerWidget {
   const HomecomingSheet({super.key});
 

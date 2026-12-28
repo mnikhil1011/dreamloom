@@ -370,6 +370,22 @@ class WorldViewState extends State<WorldView>
     _wake();
   }
 
+  double _pressed = -1;
+
+  /// A finger comes down at [local]: what is under it answers at once
+  /// (2.0), whatever the tap turns out to be.
+  void pressAt(Offset local) {
+    final hit = hitTestWorld(
+      scene: widget.scene,
+      bank: widget.bank,
+      camera: camera,
+      p: local,
+      time: time,
+      walkerCap: budget.walkerCap,
+    );
+    if (hit is SpriteHit) hit.sprite.squashAt = _pressed = time;
+  }
+
   /// Taps at [local] as if the player did (squash, sparks, callback).
   void tapAt(Offset local) {
     _wake();
@@ -383,7 +399,8 @@ class WorldViewState extends State<WorldView>
     );
     final now = _clock.elapsed;
     if (hit is SpriteHit) {
-      hit.sprite.squashAt = time;
+      // Once for a quick tap: it already gave way under the finger.
+      if (_pressed < 0 || time - _pressed > 0.3) hit.sprite.squashAt = time;
       if (widget.tapSparks && !_reduce) {
         particles.burst(hit.sprite.pos, count: 10, cap: budget.particleCap);
       }
@@ -427,10 +444,11 @@ class WorldViewState extends State<WorldView>
       image: true,
       child: ExcludeSemantics(
         child: Listener(
-          onPointerDown: (_) {
+          onPointerDown: (e) {
             _pointers++;
             _wake();
             camera.stop();
+            if (_pointers == 1) pressAt(e.localPosition);
           },
           onPointerUp: (_) => _pointers = (_pointers - 1).clamp(0, 10),
           onPointerCancel: (_) => _pointers = (_pointers - 1).clamp(0, 10),

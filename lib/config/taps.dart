@@ -13,7 +13,12 @@ abstract final class Taps {
 
   /// A dream mote floats over a building after this much play, and waits
   /// there. Caught, it makes the building x[moteMultiplier] for a while.
-  static const double moteEverySeconds = 600;
+  static const double moteEverySeconds = 150;
   static const double moteMultiplier = 3;
-  static const double moteSeconds = 30;
+  static const double moteSeconds = 15;
+
+  /// This share of them brings a drop of dreamlight instead: so many
+  /// seconds of the town's income.
+  static const double moteLightShare = 0.5;
+  static const double moteLightSeconds = 60;
 }

@@ -15,7 +15,7 @@ abstract final class PlannedPrices {
     'night_pass': '₹49',
     'midnight_pass': '₹149',
     'midnight_upgrade': '₹99',
-    'dream_jar': '₹49',
+    'dream_jar': '₹99',
     'pack_sleepsea': '₹149',
     'pack_stargarden': '₹149',
     'pack_dunes': '₹149',

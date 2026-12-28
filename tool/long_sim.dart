@@ -76,7 +76,7 @@ class PlayerProfile {
     name: 'maximiser',
     hours: _five,
     minutes: 8,
-    ads: 30,
+    ads: 20,
   );
 
   static const all = [free, watcher, payer, short, heavy, heavyFree, maximiser];
@@ -531,7 +531,9 @@ class LongSimulator {
       final a = s;
       now = now.add(Duration(seconds: dt));
       _play += dt;
-      s = OfferRules.gift(Engine.tick(s, dt.toDouble(), now, _rng), now);
+      s = Engine.tick(s, dt.toDouble(), now, _rng);
+      // Luma hands her present over at the end of the lessons.
+      if (_play >= 180) s = OfferRules.gift(s, now);
       _gems('levels and builds', a, s);
       _note(r, a, s, now);
     }
@@ -717,8 +719,8 @@ abstract final class Pacing {
       }
     }
 
-    minute('Town Level 5', r.levels[5]?.play, 4.5, 13);
-    minute('Town Level 10', r.levels[10]?.play, 24, 40);
+    minute('Town Level 5', r.levels[5]?.play, 3, 13);
+    minute('Town Level 10', r.levels[10]?.play, 16, 40);
     minute('first new look', r.first('look')?.play, 1, 25);
     day(15, 0.6, 1.3);
     day(30, 4.5, 7.5);

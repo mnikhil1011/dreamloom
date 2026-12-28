@@ -55,7 +55,8 @@ class GemPacks extends ConsumerWidget {
   Widget _pack(AppModel m, GameController c, int i, String id, int gems) {
     final title = tr('{0} gems', [formatCount(gems)]);
     final price = StorePrice.of(m, id) ?? (down || m.storeDown ? '—' : '…');
-    final best = id == 'gems_900';
+    // The most gems for the money.
+    final best = i == Balance.starPacks.length - 1;
     return PicTile(
       key: Key('product-$id'),
       picture: IslandPic('menu_gems_$i', height: 92),
@@ -80,7 +81,7 @@ class GemPacks extends ConsumerWidget {
   }
 }
 
-/// Dreamlight for gems: an hour of it, four, twelve.
+/// Dreamlight for gems: an hour of it, eight, a day.
 class LightBags extends ConsumerWidget {
   const LightBags({super.key});
 
@@ -139,13 +140,16 @@ class LightBags extends ConsumerWidget {
 /// bar and every button that is short of gems open it over the place the
 /// player is at.
 class GetSheet extends ConsumerStatefulWidget {
-  const GetSheet({super.key});
+  const GetSheet({super.key, this.light = false});
+
+  /// Dreamlight is wanted: its bags come first.
+  final bool light;
 
   /// How long prices may take before the store counts as away.
   static const Duration storeTimeout = Duration(seconds: 8);
 
-  static Future<void> open(BuildContext context) =>
-      showGameSheet<void>(context, (_) => const GetSheet());
+  static Future<void> open(BuildContext context, {bool light = false}) =>
+      showGameSheet<void>(context, (_) => GetSheet(light: light));
 
   @override
   ConsumerState<GetSheet> createState() => _GetSheetState();
@@ -180,13 +184,17 @@ class _GetSheetState extends ConsumerState<GetSheet> {
       mainAxisSize: MainAxisSize.min,
       children: [
         SheetTitle(
-          'Gems',
+          widget.light ? 'Dreamlight' : 'Gems',
           purse: Purse(items: [('cur_star', formatNumber(g.stars.toDouble()))]),
         ),
         Flexible(
           child: ListView(
             shrinkWrap: true,
             children: [
+              if (widget.light) ...[
+                const LightBags(),
+                const TileHeading('Gems'),
+              ],
               if (StorePrice.planned(m))
                 const TestPricesNote()
               else if (down)
@@ -194,8 +202,10 @@ class _GetSheetState extends ConsumerState<GetSheet> {
               GemPacks(down: down),
               const TileHeading('Free'),
               const TileGrid(children: [GiftTile(Gift.gems), SizedBox()]),
-              const TileHeading('Dreamlight for gems'),
-              const LightBags(),
+              if (!widget.light) ...[
+                const TileHeading('Dreamlight for gems'),
+                const LightBags(),
+              ],
               const SizedBox(height: 12),
             ],
           ),

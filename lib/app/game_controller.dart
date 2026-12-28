@@ -67,6 +67,8 @@ abstract final class Messages {
   static const noAd = 'No ad right now, try later';
   static const adOnUs = 'No video right now. This one is on us!';
   static const enoughAds = 'That’s plenty of ads for now. Go play!';
+  static const enoughAdsToday =
+      'You watched all of today’s ads. More tomorrow!';
   static const giftHour = 'A present from Luma: 2x dreamlight for 1 hour!';
   static const purchaseDone = 'Thank you! Your purchase is ready.';
   static const purchasePending =
@@ -368,7 +370,8 @@ class GameController extends Notifier<AppModel> {
   void _grew(int before) {
     final now = _now;
     final g = game;
-    _feedback(Sfx.milestone, strong: true);
+    unawaited(_s.audio.play(Sfx.milestone));
+    thump();
     final gifted = Engine.grantInviteeGift(
       ReviewRules.happy(
         g.copyWith(growth: g.growth.copyWith(town: before.toDouble())),
@@ -584,7 +587,6 @@ class GameController extends Notifier<AppModel> {
         after = Engine.tick(before, dt, now, _s.random);
       }
       _set(after);
-      _giftHour();
       if (after.tutorialStep != before.tutorialStep) {
         _logTutorial(after, before.tutorialStep);
       }
@@ -618,18 +620,6 @@ class GameController extends Notifier<AppModel> {
     if (sinceSave.isNegative || sinceSave >= Balance.autosaveInterval) {
       unawaited(_save());
     }
-  }
-
-  /// Luma's present after twenty minutes of play: an hour of 2x, so that
-  /// the player knows what it does before anything asks for an ad.
-  void _giftHour() {
-    if (_inBackground || state.welcomeBack != null) return;
-    final next = OfferRules.gift(game, _now);
-    if (identical(next, game)) return;
-    _set(next);
-    _feedback(Sfx.milestone, strong: true);
-    _say(Messages.giftHour);
-    unawaited(_save());
   }
 
   static bool _manualSpinFinished(GameState before, GameState after) {
@@ -796,7 +786,7 @@ class GameController extends Notifier<AppModel> {
         (next.notifyChest && !had.notifyChest) ||
         (next.notifyFriends && !had.notifyFriends);
     if (turnsOn && !await _s.nudges.requestPermission()) {
-      if (!_disposed) _say(Messages.nudgesBlocked);
+      if (!_disposed) _say(Messages.nudgesBlocked, answers: true);
       return;
     }
     if (_disposed) return;
@@ -972,6 +962,21 @@ class GameController extends Notifier<AppModel> {
 
   void setBuyMode(BuyMode mode) => state = state.copyWith(buyMode: mode);
 
+  /// How much the card's Upgrade button buys, and the next choice (2.0).
+  static const cardModes = [BuyMode.x1, BuyMode.x10, BuyMode.star, BuyMode.max];
+
+  static BuyMode cardMode(GameState g) {
+    final m = BuyMode.values[g.settings.buyMode];
+    return cardModes.contains(m) ? m : BuyMode.x1;
+  }
+
+  void nextCardMode() {
+    final at = cardModes.indexOf(cardMode(game));
+    final next = cardModes[(at + 1) % cardModes.length];
+    updateSettings((s) => s.copyWith(buyMode: next.index));
+    tick();
+  }
+
   void clearMessage() => state = state.copyWith(message: '');
 
   /// Once the Wish Fountain stands the day's chest waits there instead.
@@ -988,8 +993,19 @@ class GameController extends Notifier<AppModel> {
   int _tapRun = 0;
   int _lastTapMs = 0;
 
-  /// Quick taps climb in pitch over five, then stay there.
+  int _buyRun = 0;
+  int _lastBuyMs = 0;
+
+  /// Quick taps climb in pitch over five, then stay there; buys in a row
+  /// climb by semitones, an octave at most (2.0).
   double _tapPitch(Sfx sfx) {
+    if (sfx == Sfx.buy) {
+      final ms = _now.millisecondsSinceEpoch;
+      final row = ms - _lastBuyMs >= 0 && ms - _lastBuyMs < 600;
+      _buyRun = row && _lastBuyMs > 0 ? math.min(_buyRun + 1, 12) : 0;
+      _lastBuyMs = ms;
+      return math.pow(2, _buyRun / 12).toDouble();
+    }
     if (!_tapSounds.contains(sfx)) return 1;
     final ms = _now.millisecondsSinceEpoch;
     final quick = ms - _lastTapMs >= 0 && ms - _lastTapMs < 700;
@@ -1008,10 +1024,27 @@ class GameController extends Notifier<AppModel> {
   void _feedback(Sfx sfx, {bool strong = false}) {
     steps++;
     unawaited(_s.audio.play(sfx, pitch: _tapPitch(sfx)));
-    if (game.settings.haptics) {
-      unawaited(strong ? _s.haptics.medium() : _s.haptics.light());
-    }
+    strong ? _buzz(_s.haptics.medium) : tick();
   }
+
+  void _buzz(Future<void> Function() how) {
+    if (game.settings.haptics) unawaited(how());
+  }
+
+  int _lastClick = -1000;
+  final _ticks = Stopwatch()..start();
+
+  /// The phone's click under a tap or a buy: five a second at most, so a
+  /// held button never turns into a buzz (2.0).
+  void tick() {
+    final ms = _ticks.elapsedMilliseconds;
+    if (ms - _lastClick < 200) return;
+    _lastClick = ms;
+    _buzz(_s.haptics.light);
+  }
+
+  /// Once, for the biggest moments: a new Town Level.
+  void thump() => _buzz(_s.haptics.heavy);
 
   /// Logs every tutorial step passed from [from] to [g] (one action can
   /// finish two: a keeper hire is also the first purchase).
@@ -1080,9 +1113,15 @@ class GameController extends Notifier<AppModel> {
   }
 
   /// Takes the next step at a building of the flow, whatever it is.
-  bool stepUp(StationId id, {int loom = 0}) {
-    final step = StepUps.next(game, id, _now, loom: loom);
+  bool stepUp(StationId id, {int loom = 0, BuyMode mode = BuyMode.x1}) {
+    final step = StepUps.next(game, id, _now, loom: loom, mode: mode);
     if (step == null || step.cost > game.dreamlight) return false;
+    if (step.count > 1) {
+      id == StationId.looms
+          ? buyLoom(loom, mode: mode)
+          : upgradeStationBy(id, mode);
+      return true;
+    }
     switch (step.kind) {
       case StepKind.level:
         id == StationId.looms
@@ -1269,6 +1308,12 @@ class GameController extends Notifier<AppModel> {
     return true;
   }
 
+  /// A tap that came too soon to count still answers (2.0).
+  void softTap() {
+    unawaited(_s.audio.play(Sfx.tap, pitch: _tapPitch(Sfx.tap)));
+    tick();
+  }
+
   /// Catches the dream mote.
   bool catchMote() {
     if (!_apply((g) => TapRules.catchMote(g, _now))) return false;
@@ -1352,7 +1397,7 @@ class GameController extends Notifier<AppModel> {
     });
     if (!ok) return;
     if (game.station(id).level == before) return _workBegan(id.name);
-    _feedback(plan.count > 1 ? Sfx.milestone : Sfx.buy, strong: plan.count > 1);
+    _feedback(Sfx.buy);
     _logStation(StationEvents.stationLevel, {
       'station': id.name,
       'level': game.station(id).level,
@@ -1372,6 +1417,11 @@ class GameController extends Notifier<AppModel> {
       BuyMode.x1 => 1,
       BuyMode.x10 => 10,
       BuyMode.x100 => 100,
+      // Every doubling is a new look: it stops one before.
+      BuyMode.star =>
+        StationRules.hasLooks(id)
+            ? Economy.levelsToStar(StationRules.level(g, id))
+            : 10,
       BuyMode.max => 1000,
     };
     // Like the looms: a purchase stops before a new look, which a builder
@@ -2100,8 +2150,13 @@ class GameController extends Notifier<AppModel> {
   Future<bool> _rewardedAd(AdPlacement placement) async {
     if (game.removeAds) return true;
     if (_adInFlight) return false;
-    if (OfferRules.enough(game)) {
-      _say(Messages.enoughAds);
+    if (OfferRules.enough(game, _now)) {
+      _say(
+        OfferRules.doneToday(game, _now)
+            ? Messages.enoughAdsToday
+            : Messages.enoughAds,
+        answers: true,
+      );
       return false;
     }
     _adInFlight = true;
@@ -2109,7 +2164,7 @@ class GameController extends Notifier<AppModel> {
       final earned = await _showRewardedAd(placement);
       if (earned == null || _disposed) return false;
       // Something given though no ad came doesn't count as one.
-      if (earned) _set(OfferRules.watched(game));
+      if (earned) _set(OfferRules.watched(game, _now));
       return true;
     } finally {
       _adInFlight = false;
@@ -2142,11 +2197,11 @@ class GameController extends Notifier<AppModel> {
         unawaited(_s.analytics.logEvent(Events.adFailed, p));
         final kind = OfferRules.onUs(game, _now);
         if (kind == null) {
-          _say(Messages.noAd);
+          _say(Messages.noAd, answers: true);
           return null;
         }
         _set(kind);
-        _say(Messages.adOnUs);
+        _say(Messages.adOnUs, answers: true);
         return false;
       case AdOutcome.dismissed:
         return null;
@@ -2155,13 +2210,20 @@ class GameController extends Notifier<AppModel> {
 
   /// Collect (x1) or Collect x2 (rewarded ad) on the Welcome back screen.
   /// If the ad isn't available the player still collects x1.
-  Future<void> collectWelcomeBack({required bool doubled}) async {
+  /// With [gems] it is three times as much, for [Balance.offlineGems].
+  Future<void> collectWelcomeBack({
+    required bool doubled,
+    bool gems = false,
+  }) async {
     final report = state.welcomeBack;
     if (report == null || _adInFlight) return;
+    if (gems && game.stars < Balance.offlineGems) return;
     final serial = _welcomeBackSerial;
     final parts = _welcomeBackParts.length;
     var multiplier = 1.0;
-    if (doubled && await _rewardedAd(AdPlacement.welcomeBack)) {
+    if (gems) {
+      multiplier = Balance.offlineGemMultiplier;
+    } else if (doubled && await _rewardedAd(AdPlacement.welcomeBack)) {
       multiplier = Balance.offlineDoubleMultiplier;
     }
     if (_disposed) return;
@@ -2169,7 +2231,11 @@ class GameController extends Notifier<AppModel> {
     if (current == null || serial != _welcomeBackSerial) return; // collected
     // If the player was away again while the ad played, that time was
     // added to this pop-up: it is paid too, at x1, like any absence.
-    var g = Engine.collectOffline(game, report, multiplier: multiplier);
+    var g = Engine.collectOffline(
+      gems ? game.copyWith(stars: game.stars - Balance.offlineGems) : game,
+      report,
+      multiplier: multiplier,
+    );
     for (final later in _welcomeBackParts.skip(parts)) {
       g = Engine.collectOffline(g, later);
     }
@@ -2203,6 +2269,14 @@ class GameController extends Notifier<AppModel> {
   }
 
   Future<void> boostWithAd() async {
+    final gift = OfferRules.gift(game, _now);
+    if (!identical(gift, game)) {
+      _set(gift);
+      _feedback(Sfx.milestone, strong: true);
+      _say(Messages.giftHour, answers: true);
+      unawaited(_save());
+      return;
+    }
     if (!Engine.canAddBoost(game, _now) ||
         OfferRules.boostsLeft(game, _now) <= 0) {
       return;
@@ -2242,6 +2316,24 @@ class GameController extends Notifier<AppModel> {
     unawaited(_save());
     return true;
   }
+
+  /// An ad pays what is missing for [cost].
+  Future<bool> fillWithAd(double cost) async =>
+      OfferRules.canFill(game, cost, _now) &&
+      await _offerFor(
+        AdPlacement.fillGap,
+        null,
+        (g) => OfferRules.fill(g, cost, _now),
+      );
+
+  /// An ad for a few points of the Night Pass.
+  Future<bool> passPointsWithAd() async =>
+      OfferRules.canPass(game, _now) &&
+      await _offerFor(
+        AdPlacement.passPoints,
+        null,
+        (g) => OfferRules.passPoints(g, _now),
+      );
 
   /// A gift the player asked for: [AdPlacement.lightGift] or cardGift.
   Future<bool> askGift(AdPlacement kind) async {
@@ -3062,7 +3154,7 @@ class GameController extends Notifier<AppModel> {
     }
     if (_disposed) return;
     if (!started) {
-      _say(Messages.billingUnavailable);
+      _say(Messages.billingUnavailable, answers: true);
       unawaited(
         _s.analytics.logEvent(Events.purchaseFailed, {
           'product_id': id,
@@ -3118,7 +3210,7 @@ class GameController extends Notifier<AppModel> {
         if (_disposed) return;
         if (changed) {
           _feedback(Sfx.purchase, strong: true);
-          _say(Messages.purchaseDone);
+          _say(Messages.purchaseDone, answers: true);
           unawaited(
             _s.analytics.logEvent(Events.purchaseDone, {
               'product_id': e.productId,
@@ -3145,7 +3237,9 @@ class GameController extends Notifier<AppModel> {
         _revealCards(before, game, DreamJar.bonusCard);
         final saved = await _save();
         if (_disposed) return;
-        if (!identical(before, game)) _say(Messages.purchaseDone);
+        if (!identical(before, game)) {
+          _say(Messages.purchaseDone, answers: true);
+        }
         if (saved) await _complete(e);
       case PurchaseStatus.restored:
         final before = game;
@@ -3154,7 +3248,7 @@ class GameController extends Notifier<AppModel> {
         final saved = await _save();
         if (_disposed) return;
         if (!identical(before, game)) {
-          _say(Messages.restored);
+          _say(Messages.restored, answers: true);
           _updatePayerProperties();
         }
         if (saved) await _complete(e);
@@ -3162,10 +3256,10 @@ class GameController extends Notifier<AppModel> {
         state = state.copyWith(
           pendingProducts: {...state.pendingProducts, e.productId},
         );
-        _say(Messages.purchasePending);
+        _say(Messages.purchasePending, answers: true);
       case PurchaseStatus.cancelled:
         state = state.copyWith(pendingProducts: pending);
-        _say(Messages.purchaseCancelled);
+        _say(Messages.purchaseCancelled, answers: true);
         unawaited(
           _s.analytics.logEvent(Events.purchaseFailed, {
             'product_id': e.productId,
@@ -3174,7 +3268,7 @@ class GameController extends Notifier<AppModel> {
         );
       case PurchaseStatus.error:
         state = state.copyWith(pendingProducts: pending);
-        _say(Messages.purchaseFailed);
+        _say(Messages.purchaseFailed, answers: true);
         unawaited(
           _s.analytics.logEvent(Events.purchaseFailed, {
             'product_id': e.productId,
@@ -3306,9 +3400,9 @@ class GameController extends Notifier<AppModel> {
     switch (r) {
       case ApplyCodeResult.ok:
         _set(game.copyWith(invite: inv.copyWith(codeConfirmed: true)));
-        if (!quiet) _say(Messages.codeOk);
+        if (!quiet) _say(Messages.codeOk, answers: true);
       case ApplyCodeResult.queued:
-        if (!quiet) _say(Messages.codeQueued);
+        if (!quiet) _say(Messages.codeQueued, answers: true);
       case ApplyCodeResult.invalid:
       case ApplyCodeResult.ownCode:
       case ApplyCodeResult.alreadyApplied:
@@ -3320,7 +3414,7 @@ class GameController extends Notifier<AppModel> {
             ApplyCodeResult.alreadyApplied => Messages.codeAlready,
             ApplyCodeResult.windowClosed => Messages.codeClosed,
             _ => Messages.codeInvalid,
-          });
+          }, answers: true);
         }
     }
   }
@@ -3328,16 +3422,16 @@ class GameController extends Notifier<AppModel> {
   /// A code typed in Settings (first 7 days only).
   Future<void> enterInviteCode(String text) async {
     if (!Engine.canEnterInviteCode(game, _now)) {
-      _say(Messages.codeClosed);
+      _say(Messages.codeClosed, answers: true);
       return;
     }
     final code = normaliseInviteCode(text);
     if (code == null) {
-      _say(Messages.codeInvalid);
+      _say(Messages.codeInvalid, answers: true);
       return;
     }
     if (code == game.invite.myCode) {
-      _say(Messages.codeOwn);
+      _say(Messages.codeOwn, answers: true);
       return;
     }
     _set(game.copyWith(invite: game.invite.copyWith(appliedCode: code)));
@@ -3359,7 +3453,10 @@ class GameController extends Notifier<AppModel> {
   Future<void> retryInviteCode() async {
     await syncInvites();
     if (_disposed || game.invite.myCode != null) return;
-    _say('Still no connection. Check your internet and try again.');
+    _say(
+      'Still no connection. Check your internet and try again.',
+      answers: true,
+    );
   }
 
   /// The store page, carrying this player's code to whoever installs.
@@ -3387,6 +3484,7 @@ class GameController extends Notifier<AppModel> {
       if (game.invite.myCode == null) {
         _say(
           'You’re offline. Your invite code will appear when you’re back online.',
+          answers: true,
         );
         return;
       }

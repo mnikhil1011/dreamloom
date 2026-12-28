@@ -1,5 +1,3 @@
-import 'dart:async';
-
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -11,11 +9,15 @@ import '../../core/number_format.dart';
 import '../../game/engine/economy.dart';
 import '../../game/engine/engine.dart';
 import '../islands/island_art.dart';
+import '../widgets/bounce.dart';
 import '../widgets/common.dart';
+import '../widgets/hold_buy.dart';
 import '../widgets/txt.dart';
 import '../world/crew.dart';
+import 'calm.dart';
 import 'station_cards.dart';
 import 'station_pictures.dart';
+import 'upgrade_chip.dart';
 
 /// Whether the cards show every number and button ("More"), kept while
 /// the game is open.
@@ -63,7 +65,10 @@ class SimpleCard extends ConsumerWidget {
     final c = ref.read(gameProvider.notifier);
     final (from, to) = goods(station);
     final looms = station == StationId.looms;
-    final step = StepUps.next(g, station, c.now, loom: loom);
+    // Several at once is for when the lessons are over (2.0).
+    final modes = station != StationId.works && !Calm.learning(g);
+    final mode = modes ? GameController.cardMode(g) : BuyMode.x1;
+    final step = StepUps.next(g, station, c.now, loom: loom, mode: mode);
     final makes = StepUps.makes(g, station, loom, c.now);
     final (share, starAt) = StepUps.star(g, station, loom: loom);
     final works = looms ? g.looms[loom].hasHelper : g.station(station).keeper;
@@ -72,6 +77,7 @@ class SimpleCard extends ConsumerWidget {
     final newLook =
         station != StationId.works &&
         step?.kind == StepKind.level &&
+        step!.count == 1 &&
         Economy.lookNext(level);
     final hiring =
         !works &&
@@ -159,7 +165,14 @@ class SimpleCard extends ConsumerWidget {
                 busy: newLook && !GrowthRules.canStartLook(g),
                 have: g.dreamlight,
                 format: (v) => Economy.format(v, g),
-                onStep: () => c.stepUp(station, loom: loom),
+                level: level,
+                mode: modes ? mode : null,
+                onMode: c.nextCardMode,
+                onStep: (_) => UpgradeChip.buy(
+                  c,
+                  StationRef(station, loom: loom),
+                  mode: mode,
+                ),
               ),
             ),
         ],
@@ -228,7 +241,7 @@ class SimpleCard extends ConsumerWidget {
 
 /// The one button: what it does, from what to what, and the price. Held
 /// down it goes on buying, so nobody has to tap fast.
-class _BigUpgrade extends StatefulWidget {
+class _BigUpgrade extends StatelessWidget {
   const _BigUpgrade({
     super.key,
     required this.step,
@@ -237,6 +250,9 @@ class _BigUpgrade extends StatefulWidget {
     required this.have,
     required this.format,
     required this.onStep,
+    required this.level,
+    required this.mode,
+    required this.onMode,
   });
 
   final StepUp step;
@@ -248,37 +264,14 @@ class _BigUpgrade extends StatefulWidget {
   final bool busy;
   final double have;
   final String Function(double) format;
-  final bool Function() onStep;
+  final Bought Function(bool held) onStep;
 
-  @override
-  State<_BigUpgrade> createState() => _BigUpgradeState();
-}
+  /// The level it has.
+  final int level;
 
-class _BigUpgradeState extends State<_BigUpgrade> {
-  Timer? _hold;
-  bool _held = false;
-
-  void _down() {
-    _held = false;
-    _hold?.cancel();
-    _hold = Timer(const Duration(milliseconds: 450), () {
-      _held = true;
-      _hold = Timer.periodic(const Duration(milliseconds: 150), (_) {
-        if (!mounted || !widget.onStep()) _hold?.cancel();
-      });
-    });
-  }
-
-  void _up() {
-    _hold?.cancel();
-    _hold = null;
-  }
-
-  @override
-  void dispose() {
-    _hold?.cancel();
-    super.dispose();
-  }
+  /// How much it buys, with the switch beside it; null: always one.
+  final BuyMode? mode;
+  final VoidCallback onMode;
 
   static String _what(StepUp s) => switch (s.kind) {
     StepKind.level => tr('Upgrade'),
@@ -293,11 +286,16 @@ class _BigUpgradeState extends State<_BigUpgrade> {
 
   @override
   Widget build(BuildContext context) {
-    final s = widget.step;
-    final poor = s.cost > widget.have;
-    final short = poor || widget.busy;
-    final look = widget.look;
-    final what = look == null ? _what(s) : tr('A new look!');
+    final s = step;
+    final up = s.before <= 0 ? 0 : ((s.after / s.before - 1) * 100).round();
+    final poor = s.cost > have;
+    final short = poor || busy;
+    final look = this.look;
+    final what = look != null
+        ? tr('A new look!')
+        : s.count > 1
+        ? tr('Upgrade to Lv {0}', [level + s.count])
+        : _what(s);
     final ink = short ? Palette.text : Palette.skyTop;
     final change = s.station == StationId.works
         ? tr('Dreams pay {0}', [
@@ -305,66 +303,73 @@ class _BigUpgradeState extends State<_BigUpgrade> {
           ])
         : '${formatRate(s.before)}/s → ${formatRate(s.after)}/s';
     final price = poor
-        ? tr('Need {0} more', [
-            widget.format((s.cost - widget.have).ceilToDouble()),
-          ])
-        : widget.format(s.cost);
+        ? tr('Need {0} more', [format((s.cost - have).ceilToDouble())])
+        : format(s.cost);
     return Column(
       mainAxisSize: MainAxisSize.min,
       children: [
-        Listener(
-          onPointerDown: (_) => _down(),
-          onPointerUp: (_) => _up(),
-          onPointerCancel: (_) => _up(),
-          child: PopButton(
-            minWidth: 260,
-            maxWidth: 320,
-            semanticLabel: '$what, $change, $price',
-            onPressed: short
-                ? null
-                : () {
-                    if (!_held) widget.onStep();
-                  },
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                Txt(what, style: baloo(17, weight: 800, color: ink)),
-                if (look != null && look > Duration.zero)
-                  Row(
+        Row(
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: [
+            Flexible(
+              child: HoldBuy(
+                onBuy: onStep,
+                builder: (context, tap) => PopButton(
+                  minWidth: 230,
+                  maxWidth: 320,
+                  semanticLabel: '$what, $change, $price',
+                  onPressed: short ? null : tap,
+                  child: Column(
                     mainAxisSize: MainAxisSize.min,
                     children: [
-                      Icon(Icons.schedule_rounded, size: 16, color: ink),
-                      const SizedBox(width: 4),
                       Txt(
-                        formatDuration(look),
-                        key: const Key('card-look-time'),
-                        style: baloo(14, weight: 700, color: ink),
+                        up > 0 ? '$what  +$up%' : what,
+                        key: const Key('card-what'),
+                        style: baloo(17, weight: 800, color: ink),
+                      ),
+                      if (look != null && look > Duration.zero)
+                        Row(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            Icon(Icons.schedule_rounded, size: 16, color: ink),
+                            const SizedBox(width: 4),
+                            Txt(
+                              formatDuration(look),
+                              key: const Key('card-look-time'),
+                              style: baloo(14, weight: 700, color: ink),
+                            ),
+                          ],
+                        ),
+                      Txt(
+                        change,
+                        key: const Key('card-change'),
+                        style: baloo(15, weight: 700, color: ink).tabular,
+                      ),
+                      Row(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          const GameIcon('cur_dreamlight', size: 18),
+                          const SizedBox(width: 4),
+                          Flexible(
+                            child: Txt(
+                              price,
+                              style: baloo(16, weight: 800, color: ink),
+                            ),
+                          ),
+                        ],
                       ),
                     ],
                   ),
-                Txt(
-                  change,
-                  key: const Key('card-change'),
-                  style: baloo(15, weight: 700, color: ink).tabular,
                 ),
-                Row(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    const GameIcon('cur_dreamlight', size: 18),
-                    const SizedBox(width: 4),
-                    Flexible(
-                      child: Txt(
-                        price,
-                        style: baloo(16, weight: 800, color: ink),
-                      ),
-                    ),
-                  ],
-                ),
-              ],
+              ),
             ),
-          ),
+            if (mode != null) ...[
+              const SizedBox(width: 8),
+              _HowMany(mode: mode!, onTap: onMode),
+            ],
+          ],
         ),
-        if (widget.busy) ...[
+        if (busy) ...[
           const SizedBox(height: 4),
           Txt(
             'The builders are busy',
@@ -375,13 +380,61 @@ class _BigUpgradeState extends State<_BigUpgrade> {
           const SizedBox(height: 4),
           SizedBox(
             width: 220,
-            child: SoftBar(
-              value: (widget.have / s.cost).clamp(0.0, 1.0),
-              height: 6,
-            ),
+            child: SoftBar(value: (have / s.cost).clamp(0.0, 1.0), height: 6),
           ),
         ],
       ],
+    );
+  }
+}
+
+/// The small round switch beside the button: one, ten, up to the next
+/// star, or as many as the dreamlight buys. It is remembered.
+class _HowMany extends StatelessWidget {
+  const _HowMany({required this.mode, required this.onTap});
+
+  final BuyMode mode;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final (short, long) = switch (mode) {
+      BuyMode.x10 => ('x10', tr('Ten at once')),
+      BuyMode.star => ('', tr('Up to the next star')),
+      BuyMode.max => (tr('Max'), tr('As many as you can pay')),
+      _ => ('x1', tr('One at a time')),
+    };
+    return Semantics(
+      button: true,
+      label: long,
+      excludeSemantics: true,
+      onTap: onTap,
+      child: Bounce(
+        key: const Key('card-mode'),
+        quiet: true,
+        onTap: onTap,
+        child: Container(
+          width: 52,
+          height: 52,
+          alignment: Alignment.center,
+          padding: const EdgeInsets.all(4),
+          decoration: BoxDecoration(
+            shape: BoxShape.circle,
+            color: Palette.cardHigh,
+            border: Border.all(color: Palette.moonGold, width: 2),
+          ),
+          child: FittedBox(
+            fit: BoxFit.scaleDown,
+            child: mode == BuyMode.star
+                ? const Icon(
+                    Icons.star_rounded,
+                    color: Palette.moonGold,
+                    size: 30,
+                  )
+                : Txt(short, style: baloo(17, weight: 800)),
+          ),
+        ),
+      ),
     );
   }
 }

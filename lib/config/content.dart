@@ -108,13 +108,10 @@ abstract final class DreamJar {
   static const int pointsPerManualPayout = 1;
   static const int pointsPerNightmare = 8;
   static const int pointsPerLucid = 15;
-  static const int pointsPerStar = 25;
+  static const int pointsPerStar = 8;
 
   /// Stars the jar holds before it stops filling.
-  static const int capacity = 60;
-
-  /// The jar can be opened (bought) once it holds at least this many.
-  static const int openMinimum = 20;
+  static const int capacity = 200;
 
   /// Opening it also gives one card of this rarity.
   static const Rarity bonusCard = Rarity.rare;
@@ -226,7 +223,7 @@ abstract final class MissionPool {
   static const int weeklyCount = 6;
 
   /// For claiming all of a day's missions.
-  static const Reward dailyBonus = Reward(stars: 1, shards: 2);
+  static const Reward dailyBonus = Reward(shards: 4);
 
   /// The weekly chest: one step for each weekly mission claimed.
   static const List<({Reward reward, double essence})> weeklyChest = [

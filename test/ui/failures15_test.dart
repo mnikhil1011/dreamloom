@@ -42,7 +42,7 @@ void main() {
     await h.pump(tester);
     await h.openTab(tester, 'Shop');
     await h.scrollTo(tester, key('stars-ad'));
-    expect(find.text('Dreamlight, 10 left'), findsOneWidget);
+    expect(find.text('2x for 1 h'), findsOneWidget);
     expect(
       find.text('${Balance.freeStarAdsPerDay} left today'),
       findsOneWidget,

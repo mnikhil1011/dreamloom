@@ -11,8 +11,6 @@ import 'home_test_utils.dart';
 
 /// The smaller things of QA's 1.8 playtest.
 void main() {
-  Finder key(String k) => find.byKey(Key(k));
-
   testWidgets('the Wish Fountain says when the next wish comes', (
     tester,
   ) async {
@@ -34,7 +32,7 @@ void main() {
     );
     final h = AppHarness(save: g);
     await h.pump(tester);
-    VenueSheet.open(tester.element(key('goal-card')), d);
+    VenueSheet.open(h.world.context, d);
     await h.settle(tester, frames: 20);
     expect(find.textContaining(RegExp(r'^Next in 1m')), findsOneWidget);
     await h.play(tester, const Duration(seconds: 95));
@@ -50,7 +48,6 @@ void main() {
     final none = cards();
     g = Engine.claimChest(g, now);
     g = Engine.claimChest(g, now.add(const Duration(days: 1)));
-    expect(g.stars, greaterThan(0));
     expect(cards(), none);
     g = Engine.claimChest(g, now.add(const Duration(days: 2)));
     expect(cards(), greaterThan(none));

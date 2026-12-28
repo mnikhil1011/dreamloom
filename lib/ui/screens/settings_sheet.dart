@@ -179,6 +179,12 @@ class _SettingsSheetState extends ConsumerState<SettingsSheet> {
                 st.haptics,
                 (v) => c.updateSettings((s) => s.copyWith(haptics: v)),
               ),
+              toggle(
+                'set-left',
+                'Buttons for the left hand',
+                st.leftHand,
+                (v) => c.updateSettings((s) => s.copyWith(leftHand: v)),
+              ),
               if (c.nudgesSupported) ...[
                 head('Notifications'),
                 toggle(

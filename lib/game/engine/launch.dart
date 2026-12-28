@@ -25,19 +25,9 @@ abstract final class LaunchRules {
 
   static GameState tick(GameState s, DateTime now) {
     if (s.tutorialStep < GameState.tutorialDone) return s;
+    // From the end of the lessons on (2.0): the pass, the packs and the
+    // Opening Night are there on the first evening.
     final next = _clockBack(s, now);
-    final pass = next.launch.pass;
-    // The first evening is the town's own (1.8). A pass that was paid for
-    // is always there.
-    if (pass.season == 0 &&
-        !pass.bought &&
-        !pass.midnight &&
-        pass.ahead + pass.aheadMidnight == 0 &&
-        // At this Town Level, or on the second day for whoever is slower.
-        GrowthRules.level(next) < NightPass.fromLevel &&
-        !FirstDays.extras(next, now)) {
-      return next;
-    }
     return _opening(_packs(PassRules.tick(next, now), now), now);
   }
 
@@ -78,10 +68,7 @@ abstract final class LaunchRules {
 
   static GameState _opening(GameState s, DateTime now) {
     final ms = now.millisecondsSinceEpoch;
-    if (s.launch.openingMs > 0 ||
-        !OpeningNight.openAt(ms) ||
-        s.stats.playSeconds < OpeningNight.afterSeconds ||
-        !FirstDays.extras(s, now)) {
+    if (s.launch.openingMs > 0 || !OpeningNight.openAt(ms)) {
       return s;
     }
     // A festival the player is in runs out first.
@@ -190,6 +177,23 @@ abstract final class PassRules {
       running(s) &&
       endMs(s.launch.pass) - now.millisecondsSinceEpoch <=
           NightPass.lastDays * Duration.millisecondsPerDay;
+
+  /// The hint that marks a season's short card as seen, while that card is
+  /// due: once when a season begins, and three days before the end for
+  /// whoever has the pass. Nothing else of the pass opens by itself.
+  static String? card(GameState s, DateTime now) {
+    final p = s.launch.pass;
+    if (p.season == 0 || s.growth.level < NightPass.cardFrom) return null;
+    final ms = now.millisecondsSinceEpoch;
+    const day = Duration.millisecondsPerDay;
+    final (key, due) = sellsNext(s, now)
+        ? ('pass-end-${p.season}', p.bought && reached(p) < NightPass.steps)
+        : (
+            'pass-new-${p.season}',
+            !p.bought && ms - p.startMs < NightPass.lastDays * day,
+          );
+    return due && !s.hintsSeen.contains(key) ? key : null;
+  }
 
   /// The products to offer now, for the season they would count for.
   static List<String> offers(GameState s, DateTime now) {

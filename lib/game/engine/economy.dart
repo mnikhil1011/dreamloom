@@ -40,6 +40,14 @@ abstract final class Economy {
     return 0;
   }
 
+  /// Levels from [level] up to its next doubling; one before it where a
+  /// builder has to put it up.
+  static int levelsToStar(int level) {
+    final look = math.max(1, levelsToLook(level));
+    final star = nextMilestone(level);
+    return star == null ? look : math.min(look, star - level);
+  }
+
   /// Whether the next level of something at [level] is a new look.
   static bool lookNext(int level) =>
       level > 0 && level < Balance.maxLevel && levelsToLook(level) == 0;

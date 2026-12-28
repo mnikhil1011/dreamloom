@@ -47,6 +47,8 @@ void main() {
     );
     final h = AppHarness(save: g);
     await h.pump(tester);
+    h.c.dismissChest();
+    await h.settle(tester);
     final wait = GoalRules.waitSeconds(h.game, h.clock.now());
     expect(wait, isNotNull);
     expect(wait, greaterThan(GoalRules.restSeconds));
@@ -56,7 +58,7 @@ void main() {
     for (var i = 0; i < 20 && rest.evaluate().isEmpty; i++) {
       h.c.debugSetGame(h.game.copyWith(dreamlight: 0));
       await h.play(tester, const Duration(seconds: 10));
-      await tester.pump(const Duration(milliseconds: 50));
+      await tester.pump(const Duration(milliseconds: 500));
     }
     expect(rest, findsOneWidget);
     expect(tester.takeException(), isNull);
@@ -88,7 +90,7 @@ void main() {
       for (var i = 0; i < rounds; i++) {
         h.c.debugSetGame(h.game.copyWith(dreamlight: light));
         await h.play(tester, const Duration(seconds: 5));
-        await tester.pump(const Duration(milliseconds: 50));
+        await tester.pump(const Duration(milliseconds: 500));
         if (rest.evaluate().isNotEmpty) return true;
       }
       return false;
@@ -98,6 +100,8 @@ void main() {
       const light = 1e6;
       final h = AppHarness(save: saving(light));
       await h.pump(tester);
+      h.c.dismissChest();
+      await h.settle(tester);
       expect(GoalRules.bestBuy(h.game, h.clock.now()), isNotNull);
       expect(
         GoalRules.waitSeconds(h.game, h.clock.now()),
@@ -109,6 +113,8 @@ void main() {
     testWidgets('and not at once after a night away', (tester) async {
       final h = AppHarness(save: saving(0));
       await h.pump(tester);
+      h.c.dismissChest();
+      await h.settle(tester);
       expect(await said(tester, h, 0, 60), isTrue);
       for (var i = 0; i < 80; i++) {
         await tester.pump(const Duration(milliseconds: 100));

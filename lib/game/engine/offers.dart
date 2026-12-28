@@ -4,6 +4,7 @@ import '../../config/stations.dart';
 import '../../config/balance.dart';
 import '../../config/content.dart';
 import '../../config/islands.dart';
+import '../../config/night_pass.dart';
 import '../../config/tuning.dart';
 import '../../config/offers.dart';
 import '../../core/clock.dart';
@@ -11,6 +12,7 @@ import '../model/game_state.dart';
 import '../model/offers_state.dart';
 import 'dunes.dart';
 import 'engine.dart';
+import 'launch.dart';
 import 'seeded.dart';
 import 'stargarden.dart';
 
@@ -36,12 +38,25 @@ abstract final class OfferRules {
       s.stats.playSeconds >= Offers.quietSeconds;
 
   /// Enough ads for one sitting. With Remove ads there are none to count.
-  static bool enough(GameState s) =>
-      !s.removeAds && s.offers.session >= Offers.perSession;
+  /// The day has its own end.
+  static bool enough(GameState s, DateTime now) =>
+      !s.removeAds &&
+      (s.offers.session >= Offers.perSession ||
+          usedToday(s, now, _ads) >= Offers.dailyCeiling);
+
+  /// Whether that end is the day's, not only this sitting's.
+  static bool doneToday(GameState s, DateTime now) =>
+      !s.removeAds && usedToday(s, now, _ads) >= Offers.dailyCeiling;
 
   /// An ad was watched to its end.
-  static GameState watched(GameState s) =>
-      s.copyWith(offers: s.offers.copyWith(session: s.offers.session + 1));
+  static GameState watched(GameState s, DateTime now) {
+    final next = stamp(s, now, _ads);
+    return next.copyWith(
+      offers: next.offers.copyWith(session: next.offers.session + 1),
+    );
+  }
+
+  static const _ads = 'ads';
 
   /// No ad came in time: the gift is on us, [Offers.onUsPerDay] times a day.
   /// Null when that is used up.
@@ -80,7 +95,7 @@ abstract final class OfferRules {
 
   /// How often this can still be taken today.
   static int left(GameState s, DateTime now, AdPlacement kind, [String? what]) {
-    if (enough(s)) return 0;
+    if (enough(s, now)) return 0;
     return owed(s, now, kind, what);
   }
 
@@ -326,7 +341,9 @@ abstract final class OfferRules {
   static GameState afterChest(GameState s, ChestStatus chest, DateTime now) {
     final cards = Engine.chestCards(chest);
     return _offer(s, now, AdPlacement.dailyChest, {
-      'stars': chest.stars.toDouble(),
+      if (chest.stars > 0) 'stars': chest.stars.toDouble(),
+      if (chest.minutes > 0) 'minutes': chest.minutes.toDouble(),
+      if (chest.shards > 0) 'shards': chest.shards.toDouble(),
       if (cards.cards > 0 && Engine.chestHasCards(s, now))
         (cards.cardRarity == Rarity.rare ? 'rare' : 'cards'): cards.cards
             .toDouble(),
@@ -390,11 +407,11 @@ abstract final class OfferRules {
   // ------------------------------------------------------------ visitor
 
   static double _visitGap(GameState s) {
+    final early = s.stats.playSeconds < Offers.visitorEarlySeconds;
+    final from = early ? Offers.visitorEarlyMin : Offers.visitorMinMinutes;
+    final to = early ? Offers.visitorEarlyMax : Offers.visitorMaxMinutes;
     final roll = Seeded.unit(s.installMs & 0x7FFFFFFF, s.offers.visits, 31);
-    return 60 *
-        Tuning.visitorPace.value *
-        (Offers.visitorMinMinutes +
-            roll * (Offers.visitorMaxMinutes - Offers.visitorMinMinutes));
+    return 60 * Tuning.visitorPace.value * (from + roll * (to - from));
   }
 
   /// Drops what has run out and sends the next visitor.
@@ -492,6 +509,40 @@ abstract final class OfferRules {
       ? s
       : give(_count(s, now, kind, null), Offers.gifts[kind]!, now);
 
+  // ------------------------------------------- what a price is short of
+
+  /// Whether an ad may pay the rest of [cost]: only a little is missing.
+  static bool canFill(GameState s, double cost, DateTime now) {
+    final missing = cost - s.dreamlight;
+    return missing > 0 &&
+        missing <= income(s, Offers.fillMinutes, now) &&
+        left(s, now, AdPlacement.fillGap) > 0;
+  }
+
+  /// Pays it after the ad: the income of a few seconds may have come
+  /// meanwhile, but never less than what was shown is missing.
+  static GameState fill(GameState s, double cost, DateTime now) {
+    if (owed(s, now, AdPlacement.fillGap) <= 0) return s;
+    final missing = cost - s.dreamlight;
+    final next = _count(s, now, AdPlacement.fillGap, null);
+    return missing <= 0 ? next : Engine.addEarnings(next, missing * (1 + 1e-9));
+  }
+
+  // ------------------------------------------------ points of the pass
+
+  static bool canPass(GameState s, DateTime now) =>
+      PassRules.running(s) &&
+      s.launch.pass.points < NightPass.points &&
+      left(s, now, AdPlacement.passPoints) > 0;
+
+  static GameState passPoints(GameState s, DateTime now) =>
+      owed(s, now, AdPlacement.passPoints) <= 0
+      ? s
+      : PassRules.add(
+          _count(s, now, AdPlacement.passPoints, null),
+          Offers.passPoints,
+        );
+
   // ---------------------------------------------------------------- rush
 
   static bool canRush(GameState s, StationId id, DateTime now) =>
@@ -517,14 +568,14 @@ abstract final class OfferRules {
     return canRush(s, slow, now) ? slow : null;
   }
 
-  /// Luma's present after the first twenty minutes: an hour of 2x, once.
-  /// Same state when it is not (or no longer) due.
+  /// Luma's present: the first hour of 2x is free, at the first press of
+  /// its button, so everyone sees what it does before an ad is asked for.
+  static bool giftReady(GameState s) =>
+      s.tutorialStep >= GameState.tutorialDone &&
+      !s.hintsSeen.contains(Offers.giftHint);
+
   static GameState gift(GameState s, DateTime now) {
-    if (s.stats.playSeconds < Offers.giftAfterSeconds ||
-        s.tutorialStep < GameState.tutorialDone ||
-        s.hintsSeen.contains(Offers.giftHint)) {
-      return s;
-    }
+    if (!giftReady(s) || !Engine.canAddBoost(s, now)) return s;
     return Engine.addBoost(
       Engine.markHint(s, Offers.giftHint),
       now,

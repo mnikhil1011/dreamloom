@@ -13,11 +13,11 @@ void main() {
     final h = AppHarness();
     await h.pump(tester);
     final took = await runPlaythrough(tester, h);
-    // The simulator's players reach level 10 after 25 to 28 minutes.
+    // The simulator's players reach level 10 after 17 to 28 minutes.
     final minutes = took.inSeconds / 60;
     expect(minutes, inInclusiveRange(15, 50));
     final sim = LongSimulator(PlayerProfile.free).run(days: 1);
-    expect(sim.levels[10]!.play / 60, inInclusiveRange(20, 40));
+    expect(sim.levels[10]!.play / 60, inInclusiveRange(15, 40));
     expect(h.analytics.named(Events.tutorialStep).length, 5);
     // Progress was saved along the way and survives a reload.
     await h.c.saveNow();

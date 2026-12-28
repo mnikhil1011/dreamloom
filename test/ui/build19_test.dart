@@ -123,13 +123,13 @@ void main() {
     testWidgets('without the gems it says how many are missing', (
       tester,
     ) async {
-      final h = await open(tester, town(8, gems: 200));
+      final h = await open(tester, town(8, gems: 60));
       await h.tap(tester, 'hire-builder');
       await h.settle(tester);
-      expect(find.text('Need 50 more'), findsOneWidget);
+      expect(find.text('Need 40 more'), findsOneWidget);
       expect(key('short-shop'), findsOneWidget);
       expect(h.game.growth.builders, 2);
-      expect(h.game.stars, 200);
+      expect(h.game.stars, 60);
     });
   });
 
@@ -193,7 +193,7 @@ void main() {
     await tester.pump(const Duration(milliseconds: 100));
     await tester.pump(const Duration(milliseconds: 300));
     expect(key('level-glow-6').evaluate(), hasLength(1));
-    expect(h.game.stars, gems + TownLevels.gemsAt(6));
+    expect(h.game.stars, gems);
     expect(h.game.shards, greaterThan(shards));
     // It goes by itself: nothing to press.
     for (var i = 0; i < 80; i++) {

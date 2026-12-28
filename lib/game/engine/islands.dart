@@ -15,7 +15,12 @@ abstract final class IslandRules {
     1,
     1 +
         localDayIndex(now) -
-        localDayIndex(DateTime.fromMillisecondsSinceEpoch(s.installMs)),
+        localDayIndex(
+          // A damaged save may hold any number.
+          DateTime.fromMillisecondsSinceEpoch(
+            s.installMs.clamp(0, 8640000000000000),
+          ),
+        ),
   );
 
   /// Layers of the Sleepsea reached.

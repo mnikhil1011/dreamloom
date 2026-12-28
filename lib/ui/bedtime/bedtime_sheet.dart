@@ -5,7 +5,6 @@ import 'package:flutter/rendering.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
-import '../home/flow_strip.dart';
 import '../../app/game_controller.dart';
 import '../../app/theme.dart';
 import '../../config/bedtime.dart';
@@ -15,12 +14,11 @@ import '../../game/engine/engine.dart';
 import '../../game/model/game_state.dart';
 import '../guide/luma_bubble.dart';
 import '../guide/luma_lessons.dart';
-import '../home/calm.dart';
-import '../home/home_controller.dart';
 import '../islands/island_art.dart';
 import '../widgets/bounce.dart';
 import '../widgets/common.dart';
 import '../widgets/tiles.dart';
+import '../widgets/town_dock.dart';
 import '../widgets/txt.dart';
 import 'postcard_view.dart';
 
@@ -388,110 +386,34 @@ class _DreamCard extends StatelessWidget {
   }
 }
 
-/// Over the town, only when there is something to do: in the morning the
-/// dream to open, in the evening the town to tuck in.
-class BedtimeLayer extends ConsumerWidget {
-  const BedtimeLayer({super.key, required this.home});
+/// At the side of the town, only when there is something to do: in the
+/// morning the dream to open, in the evening the town to tuck in.
+class BedtimeIcon extends ConsumerWidget {
+  const BedtimeIcon({super.key});
 
-  final HomeController home;
+  static bool shows(GameState g, DateTime now) =>
+      BedtimeRules.ready(g, now) ||
+      Bedtime.isEvening(now) && BedtimeRules.canPick(g, now);
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final c = ref.read(gameProvider.notifier);
-    final v = ref.watch(
-      gameProvider.select((m) {
-        final g = m.game;
-        if (g == null || m.welcomeBack != null || Calm.learning(g)) return null;
-        final now = c.now;
-        final ready = BedtimeRules.ready(g, now);
-        if (!ready &&
-            !(Bedtime.isEvening(now) && BedtimeRules.canPick(g, now))) {
-          return null;
-        }
-        final above =
-            (NightRules.running(g, now) != null ? 1 : 0) +
-            (HomecomingRules.mission(g) != null || g.homecoming.glow > 0
-                ? 1
-                : 0);
-        // Two round buttons are enough: the Journal has it too.
-        return above > 1 ? null : (ready: ready, above: above);
-      }),
+    final ready = ref.watch(
+      gameProvider.select((m) => BedtimeRules.ready(m.game!, c.now)),
     );
-    if (v == null) return const SizedBox.shrink();
-    final pad = MediaQuery.paddingOf(context);
-    return ListenableBuilder(
-      listenable: home,
-      builder: (context, child) =>
-          home.selected != null ? const SizedBox.shrink() : child!,
-      child: Stack(
-        children: [
-          Positioned(
-            left: 8 + pad.left,
-            top: pad.top + FlowStrip.hud + 44 + v.above * 92,
-            child: MediaQuery.withClampedTextScaling(
-              maxScaleFactor: 1.2,
-              child: Semantics(
-                button: true,
-                label: v.ready
-                    ? tr('Open last night’s dream')
-                    : tr('Pick a dream for tonight'),
-                excludeSemantics: true,
-                child: Bounce(
-                  key: const Key('bed-button'),
-                  onTap: () => unawaited(BedtimeSheet.open(context)),
-                  child: Column(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      Container(
-                        width: 56,
-                        height: 56,
-                        decoration: BoxDecoration(
-                          shape: BoxShape.circle,
-                          color: const Color(0xF02F2468),
-                          border: Border.all(color: Palette.moonGold, width: 3),
-                          boxShadow: [
-                            BoxShadow(
-                              color: Palette.moonGold.withValues(
-                                alpha: v.ready ? 0.7 : 0.3,
-                              ),
-                              blurRadius: v.ready ? 16 : 8,
-                            ),
-                          ],
-                        ),
-                        child: Icon(
-                          v.ready
-                              ? Icons.wb_twilight_rounded
-                              : Icons.bedtime_rounded,
-                          size: 30,
-                          color: Palette.moonGold,
-                        ),
-                      ),
-                      const SizedBox(height: 2),
-                      DecoratedBox(
-                        decoration: BoxDecoration(
-                          color: const Color(0xE62F2468),
-                          borderRadius: BorderRadius.circular(10),
-                        ),
-                        child: Padding(
-                          padding: const EdgeInsets.symmetric(horizontal: 8),
-                          child: Txt(
-                            v.ready ? tr('Open!') : tr('Bedtime'),
-                            style: baloo(
-                              14,
-                              weight: 800,
-                              color: Palette.moonGold,
-                            ),
-                          ),
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
-              ),
-            ),
-          ),
-        ],
+    return RoundButton(
+      key: const Key('bed-button'),
+      label: ready ? 'Open!' : 'Bedtime',
+      say: ready
+          ? tr('Open last night’s dream')
+          : tr('Pick a dream for tonight'),
+      icon: Icon(
+        ready ? Icons.wb_twilight_rounded : Icons.bedtime_rounded,
+        size: 26,
+        color: Palette.moonGold,
       ),
+      dot: ready,
+      onTap: () => unawaited(BedtimeSheet.open(context)),
     );
   }
 }

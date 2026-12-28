@@ -99,7 +99,7 @@ void main() {
   });
 
   group('dream motes', () {
-    test('one every ten minutes of play; it waits; x3 for 30 s', () {
+    test('one every few minutes of play; it waits; x3 or a drop of light', () {
       var g = TapRules.tick(town());
       expect(g.venues.mote, isEmpty);
       g = g.copyWith(
@@ -115,11 +115,28 @@ void main() {
         g.copyWith(stats: g.stats.copyWith(playSeconds: 1e5)),
       );
       expect(late.venues.mote, id);
+      // Which of the two it is, is sure from the start.
+      GameState kind({required bool light}) {
+        for (var i = 0; ; i++) {
+          final x = g.copyWith(venues: g.venues.copyWith(nextMote: 200.0 + i));
+          if (TapRules.moteIsLight(x) == light) return x;
+        }
+      }
+
+      final drop = kind(light: true);
+      final paid = TapRules.catchMote(drop, t0);
+      expect(
+        paid.dreamlight - drop.dreamlight,
+        closeTo(TapRules.moteLight(drop, t0), 1),
+      );
+      expect(TapRules.factor(paid, id, t0.millisecondsSinceEpoch), 1);
+      expect(paid.venues.mote, isEmpty);
+      g = kind(light: false);
       g = TapRules.catchMote(g, t0);
       int ms(double s) => at(s).millisecondsSinceEpoch;
       expect(g.venues.mote, isEmpty);
       expect(TapRules.factor(g, id, ms(1)), Taps.moteMultiplier);
-      expect(TapRules.factor(g, id, ms(31)), 1);
+      expect(TapRules.factor(g, id, ms(Taps.moteSeconds + 1)), 1);
       expect(TapRules.tick(g).venues.mote, isEmpty);
       expect(identical(TapRules.catchMote(g, t0), g), isTrue);
     });
@@ -188,21 +205,31 @@ void main() {
   });
 
   group('ads in one sitting', () {
-    test('eight, then none until a break of half an hour', () {
+    test('twelve, then none until a break of half an hour', () {
       var g = town();
       for (var i = 0; i < Offers.perSession; i++) {
-        expect(OfferRules.enough(g), isFalse);
-        g = OfferRules.watched(g);
+        expect(OfferRules.enough(g, t0), isFalse);
+        g = OfferRules.watched(g, t0);
       }
-      expect(OfferRules.enough(g), isTrue);
+      expect(OfferRules.enough(g, t0), isTrue);
       expect(OfferRules.left(g, t0, AdPlacement.rush), 0);
       expect(OfferRules.left(g, t0, AdPlacement.nightmare), 0);
       final short = OfferRules.sitDown(g, const Duration(minutes: 29));
-      expect(OfferRules.enough(short), isTrue);
+      expect(OfferRules.enough(short, t0), isTrue);
       final rested = OfferRules.sitDown(g, const Duration(minutes: 30));
-      expect(OfferRules.enough(rested), isFalse);
+      expect(OfferRules.enough(rested, t0), isFalse);
+      // Twenty a day, however many breaks.
+      while (OfferRules.usedToday(g, t0, 'ads') < Offers.dailyCeiling) {
+        expect(OfferRules.doneToday(g, t0), isFalse);
+        g = OfferRules.watched(g, t0);
+      }
+      final again = OfferRules.sitDown(g, const Duration(hours: 1));
+      expect(OfferRules.doneToday(again, t0), isTrue);
+      expect(OfferRules.enough(again, t0), isTrue);
+      final tomorrow = t0.add(const Duration(days: 1));
+      expect(OfferRules.enough(again, tomorrow), isFalse);
       // Without ads there is nothing to have enough of.
-      expect(OfferRules.enough(g.copyWith(removeAds: true)), isFalse);
+      expect(OfferRules.enough(g.copyWith(removeAds: true), t0), isFalse);
     });
   });
 

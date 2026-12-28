@@ -20,6 +20,7 @@ import '../world/world_camera.dart';
 import '../world/world_scene.dart';
 import 'ask_luma.dart';
 import '../screens/settings_sheet.dart';
+import '../widgets/banners.dart';
 import '../widgets/common.dart';
 import 'chip_dismissals.dart';
 import 'home_controller.dart';
@@ -161,6 +162,11 @@ class LumaGuideState extends ConsumerState<LumaGuide> {
       _tag = tag;
       _steps = steps;
     });
+    // While her finger points at something, no news talks over it.
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted) return;
+      ref.read(newsHoldProvider.notifier).hold('luma', on: _steps.isNotEmpty);
+    });
   }
 
   // ------------------------------------------------------------ the tutorial
@@ -196,16 +202,17 @@ class LumaGuideState extends ConsumerState<LumaGuide> {
       0 => 'Tap the well!',
       1 => 'Tap the loom!',
       2 => 'Tap the Dream Post!',
-      3 => home.selected == null ? 'Tap the arrow!' : 'Tap Upgrade!',
-      _ => home.selected == null ? 'Tap the arrow!' : 'Tap Hire!',
+      3 => home.selected == null ? 'Tap the green arrow!' : 'Tap Upgrade!',
+      _ => 'Tap Hire!',
     };
     if (again) {
       final line = switch (step) {
         0 => 'Tap the well!',
         1 => 'First moonlight from the well, then tap the loom.',
         2 => 'First spin a dream, then tap the Dream Post.',
-        3 => home.selected == null ? 'Tap the gold arrow.' : 'Now tap Upgrade!',
-        _ => home.selected == null ? 'Tap the gold arrow.' : 'Now tap Hire!',
+        3 =>
+          home.selected == null ? 'Tap the green arrow.' : 'Now tap Upgrade!',
+        _ => 'Now tap Hire!',
       };
       return [
         GuideStep(
@@ -230,7 +237,7 @@ class LumaGuideState extends ConsumerState<LumaGuide> {
               'The Dream Post brings dreams to sleepers. They pay with light!',
               LumaMood.happy,
             ),
-            3 => const LumaLine('A gold arrow: you can make this better!'),
+            3 => const LumaLine('A green arrow: you can make this better!'),
             _ => const LumaLine(
               'Tired of tapping? Hire someone who does it for you!',
               LumaMood.happy,
@@ -304,6 +311,7 @@ class LumaGuideState extends ConsumerState<LumaGuide> {
   /// A circle round sprite [id]'s upgrade badge (which opens its card).
   Rect? _badgeRect(String id, RenderBox overlay) {
     final state = home.worldHomeKey.currentState;
+    if (_chipRect(id, overlay) case final r?) return r;
     final p = state?.badgeOf(id);
     final box = home.worldHomeKey.currentContext?.findRenderObject();
     if (p == null || box is! RenderBox || !box.attached) return null;
@@ -314,6 +322,14 @@ class LumaGuideState extends ConsumerState<LumaGuide> {
       return null;
     }
     return r;
+  }
+
+  /// The buy side of sprite [id]'s price tag (2.0), if it is out.
+  Rect? _chipRect(String id, RenderBox overlay) {
+    final ctx = home.chipKeys[id]?.currentContext;
+    final box = ctx?.findRenderObject();
+    if (box is! RenderBox || !box.attached || !box.hasSize) return null;
+    return overlay.globalToLocal(box.localToGlobal(Offset.zero)) & box.size;
   }
 
   /// The button under [key] on the open station card, scrolled into view

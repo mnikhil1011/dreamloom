@@ -60,7 +60,7 @@ void main() {
     final h = await start(tester, at(1));
     expect(find.text('0/6'), findsOneWidget);
     await shot(tester, 'week_town');
-    await tester.tap(key('week-button'));
+    await tester.tap(key('open-event'));
     await h.settle(tester, frames: 16);
     expect(find.text('Dream Rush'), findsOneWidget);
     expect(key('rush-task-0'), findsOneWidget);
@@ -87,7 +87,7 @@ void main() {
 
   testWidgets('the week says when the moon is full', (tester) async {
     final h = await start(tester, at(9));
-    await tester.tap(key('week-button'));
+    await tester.tap(key('open-event'));
     await h.settle(tester, frames: 16);
     await h.scrollTo(tester, key('week-day-6'));
     expect(find.textContaining('Full Moon Night'), findsOneWidget);
@@ -98,7 +98,7 @@ void main() {
   ) async {
     final h = await start(tester, at(3), week: const WeekState(tickets: 1));
     expect(find.text('Spin!'), findsOneWidget);
-    await tester.tap(key('week-button'));
+    await tester.tap(key('open-event'));
     await h.settle(tester, frames: 16);
     expect(find.text('Free spin!'), findsOneWidget);
     await h.tap(tester, 'wheel-spin');
@@ -123,7 +123,7 @@ void main() {
     tester,
   ) async {
     final h = await start(tester, at(3));
-    await tester.tap(key('week-button'));
+    await tester.tap(key('open-event'));
     await h.settle(tester, frames: 16);
     await h.tap(tester, 'wheel-spin');
     await tester.tap(find.byTooltip('Close').last);
@@ -139,7 +139,7 @@ void main() {
       week: const WeekState(badges: {'sea': 5, 'star': 2}),
     );
     final e = GameEvents.activeAt(at(4).millisecondsSinceEpoch)!;
-    await tester.tap(key('week-button'));
+    await tester.tap(key('open-event'));
     await h.settle(tester, frames: 16);
     expect(find.text(e.name), findsWidgets);
     await shot(tester, 'week_main');
@@ -167,7 +167,7 @@ void main() {
           height: h0,
           textScale: scale,
         );
-        await tester.tap(key('week-button'));
+        await tester.tap(key('open-event'));
         await h.settle(tester, frames: 16);
         expect(tester.takeException(), isNull, reason: '$w @$scale day $day');
         expect(key('week-sheet'), findsOneWidget);

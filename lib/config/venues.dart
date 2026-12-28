@@ -605,7 +605,7 @@ abstract final class Venues {
     kind: VenueKind.stars,
     icon: 'goods_star',
     // Gems are rare (1.9.1): a few bites a day.
-    everySeconds: 4 * 3600,
+    everySeconds: 12 * 3600,
   );
 
   static const mender = VenueDef(

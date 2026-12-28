@@ -77,6 +77,15 @@ abstract final class AdUnitIds {
     defaultValue: _test,
   );
 
+  static const fillGap = String.fromEnvironment(
+    'AD_UNIT_FILL_GAP',
+    defaultValue: _test,
+  );
+  static const passPoints = String.fromEnvironment(
+    'AD_UNIT_PASS_POINTS',
+    defaultValue: _test,
+  );
+
   static const rush = String.fromEnvironment(
     'AD_UNIT_RUSH',
     defaultValue: _test,
@@ -104,6 +113,8 @@ abstract final class AdUnitIds {
     AdPlacement.festivalHaste => festivalHaste,
     AdPlacement.lightGift => lightGift,
     AdPlacement.cardGift => cardGift,
+    AdPlacement.fillGap => fillGap,
+    AdPlacement.passPoints => passPoints,
   };
 
   static bool get usingTestIds =>

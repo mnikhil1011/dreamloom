@@ -12,13 +12,15 @@ abstract final class Offers {
     AdPlacement.minigamePlay: 1,
     AdPlacement.islandSpeed: 3,
     AdPlacement.islandHarvest: 1,
-    AdPlacement.dreamVisitor: 30,
+    AdPlacement.dreamVisitor: 10,
     AdPlacement.rush: 6,
     AdPlacement.nightShower: 2,
     AdPlacement.wheelSpin: 1,
     AdPlacement.festivalHaste: 3,
-    AdPlacement.lightGift: 10,
+    AdPlacement.lightGift: 4,
     AdPlacement.cardGift: 2,
+    AdPlacement.fillGap: 3,
+    AdPlacement.passPoints: 3,
   };
 
   /// What the player can ask for whenever they like (1.9.1).
@@ -34,7 +36,15 @@ abstract final class Offers {
     AdPlacement.cardGift,
     AdPlacement.rush,
     AdPlacement.minigamePlay,
+    AdPlacement.fillGap,
+    AdPlacement.passPoints,
   };
+
+  /// An ad pays what a price is short of, up to this many minutes of income.
+  static const double fillMinutes = 10;
+
+  /// Points of the Night Pass for one ad.
+  static const int passPoints = 5;
 
   /// More plays of a minigame for gems, after the one by ad: the price of
   /// each one of the day.
@@ -44,23 +54,22 @@ abstract final class Offers {
   static const int onUsPerDay = 3;
 
   /// Ads in one sitting; after that the game stops offering them until the
-  /// player has been away for [sessionGap].
-  static const int perSession = 20;
+  /// player has been away for [sessionGap]. A day has [dailyCeiling].
+  static const int perSession = 12;
   static const Duration sessionGap = Duration(minutes: 30);
 
   /// The rush button glows when the next buy is this far off, in seconds.
   static const double rushGlowFrom = 60;
   static const double rushGlowTo = 300;
 
-  /// All the new offers together; past it they hide until tomorrow.
+  /// All ads of a day together; past it the offers hide until tomorrow.
   static int get dailyCeiling => Tuning.offersADay.value.round();
 
   /// None comes by itself in a new player's first minutes.
   static double get quietSeconds => Tuning.offersAfter.value * 60;
 
-  /// A present before the first offer: this many hours of 2x after this
-  /// much play.
-  static const double giftAfterSeconds = 20 * 60;
+  /// A present before the first offer: this many hours of 2x, handed over
+  /// at the first press of the 2x button.
   static const double giftHours = 1;
   static const String giftHint = 'gift-2x';
 
@@ -68,17 +77,22 @@ abstract final class Offers {
   static const int speedMinutes = 30;
 
   /// Minutes of play between two visitors, and how long one stays.
-  static const double visitorMinMinutes = 4;
-  static const double visitorMaxMinutes = 6;
+  static const double visitorMinMinutes = 8;
+  static const double visitorMaxMinutes = 10;
+
+  /// The same in the first hour.
+  static const double visitorEarlyMin = 3;
+  static const double visitorEarlyMax = 5;
+  static const double visitorEarlySeconds = 3600;
   static const int visitorSeconds = 60;
 
   /// What visitors carry, in turn. "minutes" are minutes of income,
   /// "double" minutes of 2x.
   static const List<Map<String, double>> visitorGifts = [
-    {'minutes': 10},
+    {'minutes': 30},
     {'double': 30},
-    {'shards': 2},
-    {'minutes': 10},
+    {'shards': 3},
+    {'minutes': 30},
     {'cards': 1},
   ];
 

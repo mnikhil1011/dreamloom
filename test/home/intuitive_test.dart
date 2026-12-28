@@ -23,7 +23,8 @@ void main() {
       expect(Calm.dock(_fresh()), isEmpty);
       final done = _fresh(GameState.tutorialDone);
       expect(Calm.dock(done), [0, 3, 1, 2, 4]);
-      expect(Calm.numbers(done), isFalse);
+      expect(Calm.numbers(done), isTrue);
+      expect(Calm.news(done), isFalse);
       final grown = done.copyWith(
         growth: GrowthState(town: Calm.settledAt.toDouble()),
       );
