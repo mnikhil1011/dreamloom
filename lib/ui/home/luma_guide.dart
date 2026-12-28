@@ -149,6 +149,8 @@ class LumaGuideState extends ConsumerState<LumaGuide> {
         GoalRules.cost(g) != null && GoalRules.canAct(g);
     final held = _c.now.difference(_heldSince ??= _c.now).abs();
     if (busy && held < lessonHold) return;
+    // Nor over the loading card: there is nothing to point at yet.
+    if (home.worldHomeKey.currentState?.arriving ?? false) return;
     _heldSince = null;
     _startLesson(due.id);
   }
