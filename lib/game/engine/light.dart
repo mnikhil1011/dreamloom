@@ -19,20 +19,24 @@ abstract final class LightRules {
 
   static int bagGems(int i) => Builders.gemsFor(bags[i] * 3600);
 
-  static GameState buyBag(GameState s, int i, DateTime now) =>
-      _buy(s, bag(s, i, now), bagGems(i));
+  /// [shown] is what the player was just promised: a boost may have ended
+  /// while the game asked.
+  static GameState buyBag(GameState s, int i, DateTime now, {double? shown}) =>
+      _buy(s, math.max(shown ?? 0, bag(s, i, now)), bagGems(i));
 
   /// Gems for [missing] dreamlight; at least one.
   static int fillGems(GameState s, double missing, DateTime now) =>
       Builders.gemsFor(math.max(1, missing / _income(s, now)));
 
-  /// Pays gems so that the player has [cost].
-  static GameState fill(GameState s, double cost, DateTime now) {
-    // A hair more, so that rounding never leaves it short.
+  /// Pays gems so that the player has [cost]: never more than the [agreed]
+  /// price, which a boost that just ended would raise.
+  static GameState fill(GameState s, double cost, DateTime now, {int? agreed}) {
     final missing = cost - s.dreamlight;
+    final gems = fillGems(s, missing, now);
+    // A hair more, so that rounding never leaves it short.
     return missing <= 0
         ? s
-        : _buy(s, missing * (1 + 1e-9), fillGems(s, missing, now));
+        : _buy(s, missing * (1 + 1e-9), math.min(gems, agreed ?? gems));
   }
 
   static GameState _buy(GameState s, double light, int gems) => gems > s.stars

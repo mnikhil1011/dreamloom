@@ -2227,16 +2227,20 @@ class GameController extends Notifier<AppModel> {
   }
 
   /// A bag of dreamlight for gems, from the Shop.
-  bool buyLightBag(int i) {
-    if (!_apply((g) => LightRules.buyBag(g, i, _now))) return false;
+  bool buyLightBag(int i, {double? shown}) {
+    if (!_apply((g) => LightRules.buyBag(g, i, _now, shown: shown))) {
+      return false;
+    }
     _feedback(Sfx.purchase, strong: true);
     unawaited(_save());
     return true;
   }
 
   /// Gems for exactly the dreamlight that is missing for [cost].
-  bool fillLight(double cost) {
-    if (!_apply((g) => LightRules.fill(g, cost, _now))) return false;
+  bool fillLight(double cost, {int? agreed}) {
+    if (!_apply((g) => LightRules.fill(g, cost, _now, agreed: agreed))) {
+      return false;
+    }
     _feedback(Sfx.purchase);
     unawaited(_save());
     return true;
