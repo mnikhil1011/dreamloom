@@ -1,6 +1,5 @@
 import 'package:dreamloom/config/bedtime.dart';
 import 'package:dreamloom/config/roster.dart';
-import 'package:dreamloom/core/clock.dart';
 import 'package:dreamloom/config/stations.dart';
 import 'package:dreamloom/game/engine/economy.dart';
 import 'package:dreamloom/game/engine/engine.dart';
@@ -87,6 +86,26 @@ void main() {
     expect(BedtimeRules.ready(s, day(30)), isTrue);
   });
 
+  test('a night goes on after midnight', () {
+    // The button calls until four, so a night owl picks at half past twelve.
+    DateTime at(int d, int h, int m) => DateTime(2027, 6, d, h, m);
+    GameState pick(DateTime now) =>
+        BedtimeRules.pick(town(), BedtimeRules.offered(town(), now).first, now);
+    final late = pick(at(11, 0, 30));
+    expect(BedtimeRules.tucked(late, at(11, 3, 59)), isTrue);
+    expect(BedtimeRules.ready(late, at(11, 8, 0)), isTrue);
+    // Ten to twelve: no morning at midnight.
+    final s = pick(at(10, 23, 50));
+    expect(BedtimeRules.ready(s, at(11, 0, 1)), isFalse);
+    expect(BedtimeRules.tucked(s, at(11, 0, 1)), isTrue);
+    expect(BedtimeRules.ready(s, at(11, 7, 0)), isTrue);
+    // Opened, it lasts all day, and the next is picked that evening.
+    final up = BedtimeRules.wake(s, at(11, 7, 0));
+    expect(BedtimeRules.canPick(up, at(11, 18, 0)), isTrue);
+    expect(BedtimeRules.income(BedtimeRules.tick(up, at(11, 23, 59))), 1.1);
+    expect(BedtimeRules.income(BedtimeRules.tick(up, at(12, 7, 0))), 1);
+  });
+
   test('its day: a little more for all, its kind goes up faster', () {
     final s = tucked();
     final up = BedtimeRules.wake(s, day(1));
@@ -115,7 +134,7 @@ void main() {
     );
     expect(GrowthRules.lookSeconds(up, 'well'), GrowthRules.lookSeconds(s));
 
-    // Over at midnight.
+    // Over the next morning.
     final same_ = BedtimeRules.tick(up, day(1));
     expect(same_, same(up));
     final later = BedtimeRules.tick(up, day(2));
@@ -127,7 +146,7 @@ void main() {
     final far = BedtimeRules.offered(town(), day(100)).first;
     var s = BedtimeRules.pick(town(), far, day(100));
     s = BedtimeRules.tick(s, day(0));
-    expect(s.bedtime.picked, localDayIndex(day(0)));
+    expect(s.bedtime.picked, BedtimeRules.dayOf(day(0)));
     expect(BedtimeRules.ready(s, day(0)), isFalse);
     expect(BedtimeRules.ready(BedtimeRules.tick(s, day(1)), day(1)), isTrue);
     // The day of a dream can't be stretched to months.
@@ -143,7 +162,10 @@ void main() {
       s = BedtimeRules.pick(s, BedtimeRules.offered(s, now).first, now);
     }
     expect(s.bedtime.cards, hasLength(Bedtime.album));
-    expect(s.bedtime.cards.last.day, localDayIndex(day(Bedtime.album + 4)));
+    expect(
+      s.bedtime.cards.last.day,
+      BedtimeRules.dayOf(day(Bedtime.album + 4)),
+    );
   });
 
   test('a broken save loses the card, not the game', () {
