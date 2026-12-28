@@ -33,6 +33,9 @@ class FirstMinutesLog {
   double? thirdLoomAt;
   double? firstHelperAt;
 
+  /// Water, first loom and letters all go by themselves.
+  double? handsFreeAt;
+
   /// Longest stretch without buying anything, in seconds.
   double get longestWait {
     var last = 0.0;
@@ -289,6 +292,11 @@ Future<FirstMinutesLog> playFirstMinutes(
     }
 
     await h.play(tester, Duration(seconds: roundSeconds));
+    if (h.game.well.keeper &&
+        h.game.post.keeper &&
+        h.game.looms.first.hasHelper) {
+      log.handsFreeAt ??= elapsed();
+    }
     await onRound?.call(elapsed());
     if (elapsed() >= nextMinute) {
       nextMinute += 60;

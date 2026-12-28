@@ -278,7 +278,7 @@ class _RecommendedRowState extends ConsumerState<RecommendedRow> {
         Engine.stationRates(g, now).income;
     return light > 0
         ? tr('+{0}/s', [Economy.format(light, g)])
-        : upgradeWhat(g, u);
+        : upgradeGain(g, u);
   }
 }
 

@@ -28,6 +28,7 @@ import 'station_cards.dart';
 import 'town_map.dart';
 import 'world_home.dart';
 import '../../ui/widgets/txt.dart';
+import 'upgrade_chip.dart';
 
 /// Luma over the whole home: the opening story (once), the five guided
 /// first steps (a finger and a circle on the thing to tap, the rest
@@ -297,11 +298,8 @@ class LumaGuideState extends ConsumerState<LumaGuide> {
         }
         return _badgeRect(sprite, overlay) ?? _spriteRect(sprite, overlay);
       default:
-        sprite = Engine.canHire(g, 0)
-            ? 'loom_0'
-            : StationRules.canHireKeeper(g, StationId.well)
-            ? 'well'
-            : 'post';
+        // The one with the big price tag: the cheapest (2.0).
+        sprite = ChipOffer.firstHire(g)?.spriteId ?? 'post';
         if (home.selected?.spriteId == sprite) {
           // Hire lives on the whole card: open it out from a peek.
           if (home.panelSize == PanelSize.peek) {
