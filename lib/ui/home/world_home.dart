@@ -1623,7 +1623,7 @@ class WorldHomeState extends ConsumerState<WorldHome>
       light > 0
           ? tr('A present! +{0} dreamlight', [Economy.format(light, after)])
           : after.stars > g.stars
-          ? tr('A present! +{0} gems', [after.stars - g.stars])
+          ? tr('A present! +{0}', [gemWords(after.stars - g.stars)])
           : after.shards > g.shards
           ? tr('A present! +{0} shards', [after.shards - g.shards])
           : d.present == LandmarkPresent.rare

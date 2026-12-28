@@ -248,9 +248,9 @@ class _Contract extends ConsumerWidget {
                 k.need,
                 formatDuration(ends),
               ]),
-        tr('Pays {0} glimmer sand and {1} gems', [
+        tr('Pays {0} glimmer sand and {1}', [
           formatNumber(DunesRules.contractSand(g, k)),
-          Dunes.contractStars,
+          gemWords(Dunes.contractStars),
         ]),
       ],
       trailing: k.done

@@ -549,12 +549,12 @@ class SocialController extends Notifier<SocialModel> {
     for (final i in items) {
       if (i.kind == 'league') {
         return i.zone == 'up'
-            ? tr('Dream League: you moved up! +{0} gems', [i.stars])
+            ? tr('Dream League: you moved up! +{0}', [gemWords(i.stars)])
             : tr('Dream League: place {0}, +{1} gems', [i.place, i.stars]);
       }
     }
     if (items.any((i) => i.kind == 'chest')) {
-      return tr('The clan chest: +{0} gems', [stars]);
+      return tr('The clan chest: +{0}', [gemWords(stars)]);
     }
     final helper = items.where((i) => i.kind == 'help').firstOrNull;
     if (helper != null) return tr('{0} helped you!', [helper.from]);
@@ -568,7 +568,7 @@ class SocialController extends Notifier<SocialModel> {
     if (from.length == 1 && stars > 0) {
       return tr('{0} keeps dreaming with you: +{1} gems', [from.first, stars]);
     }
-    if (stars > 0) return tr('Your friends bring you {0} gems', [stars]);
+    if (stars > 0) return tr('Your friends bring you {0}', [gemWords(stars)]);
     if (items.every((i) => i.kind == 'thanks')) {
       return 'Dream dust for your kindness!';
     }

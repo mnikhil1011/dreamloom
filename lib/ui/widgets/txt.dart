@@ -2,7 +2,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../core/i18n.dart';
 
-export '../../core/i18n.dart' show tr, trn;
+export '../../core/i18n.dart' show gemWords, tr, trn;
 
 /// A [Text] in the player's language. The game uses it for every text, so
 /// a plain `Txt('Settings')`, const or not, is translated where it shows.

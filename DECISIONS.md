@@ -1125,3 +1125,14 @@ From the approved plan. The first icon at the right of the town always says what
 - **Gold leaves something in the town**: each theme has one prize, a piece that stands on the Festival Lawn south of the town for good. A tap on it opens the badges. The plan spoke of building skins and outfits; pieces from pictures the game already has need no new art and stand in plain sight.
 - **Every month dresses the town**: its trees and every other lamp of the roads change, Winter Lights in January, blossom in spring, gifts in December. Swapped pictures only, so nothing new stands in the way.
 - **Badges of a sent theme are kept** when Remote Config stops sending it, and its progress waits when the game starts before the config is there.
+
+## 2.0: the first ten minutes and the Upgrades menu (round 7)
+
+- **While Luma teaches hiring, the light is kept for it**: price tags sell only the first helper, the card's Upgrade button waits, and her finger points at the same tag that is lit, the cheapest one. "Skip" always ends it. Measured for a player who taps what is lit: first helper at 0:46, all three hand jobs done by themselves at 2:33 (tests allow 3 and 10 minutes).
+- **One "Best next" on top of Upgrades**, bought right there; two more under it show the way. Effects are said as "+20% dreams", and a machine that costs more than four times what is there stays hidden.
+- **The counter shows four digits, everything else three**.
+- **"Catch a loom right on time"** asks for 3, 10 and 25 instead of 10, 100 and 500: helpers do the tapping soon.
+- **Price tags give way** to a nightmare or a little star: those won't wait.
+- **Weekly events pay about 15 gems a week at most**: the fourth goal gives 5 gems instead of 8, since the main event now comes every week instead of every second one.
+- **The Lantern Wheel shows the chance of every prize**, because a spin can be had for an ad.
+- **The dreamlight gift grows with play**: 3 minutes of income at first, 15 after an hour. It slows a player who takes every ad only a little (Town Level 10 at 8 minutes instead of 7, others about 18), and that is fine: later on they are 1.3 times as fast as a free player, no more.

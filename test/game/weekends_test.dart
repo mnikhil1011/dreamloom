@@ -49,7 +49,10 @@ void main() {
   test('every theme can be told apart and has its own looms', () {
     final all = GameEvents.themes.values;
     expect(all.map((e) => e.currency).toSet(), hasLength(all.length));
-    expect(all.expand((e) => e.looms).map((l) => l.id).toSet(), hasLength(4 * all.length));
+    expect(
+      all.expand((e) => e.looms).map((l) => l.id).toSet(),
+      hasLength(4 * all.length),
+    );
     for (final e in all) {
       expect(e.goals, hasLength(10));
     }
