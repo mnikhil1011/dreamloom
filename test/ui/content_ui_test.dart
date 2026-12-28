@@ -601,12 +601,14 @@ void main() {
     testWidgets('debug preview: banner, screen, looms and a goal', (
       tester,
     ) async {
-      // A town whose Opening Night is long over: it goes before the others.
+      // Opening Night, which goes before a preview, is long over.
       final g = quietGame();
       final h = AppHarness(
         save: g.copyWith(
           launch: g.launch.copyWith(
-            openingMs: g.installMs - 30 * Duration.millisecondsPerDay,
+            openingMs: appStart
+                .subtract(const Duration(days: 20))
+                .millisecondsSinceEpoch,
           ),
         ),
       );

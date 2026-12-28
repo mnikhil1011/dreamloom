@@ -253,7 +253,7 @@ class JobPanel extends ConsumerWidget {
                 context,
                 ref,
                 what: tr('Finish the building now.'),
-                price: tr('{0} gems', [gems]),
+                price: gemWords(gems),
                 big: gems >= Balance.confirmStars,
               )) {
                 c.finishBuild(job.id);
@@ -314,7 +314,7 @@ class JobPanel extends ConsumerWidget {
                 what: tr('Every builder works {0} times as fast for an hour.', [
                   Builders.teaSpeed.round(),
                 ]),
-                price: tr('{0} gems', [Builders.teaGems]),
+                price: gemWords(Builders.teaGems),
                 big: true,
               )) {
                 c.brewTea();

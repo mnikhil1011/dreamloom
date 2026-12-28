@@ -480,7 +480,7 @@ class BuyButton extends StatelessWidget {
           : () => ResourceSheet.open(context, res),
       semanticLabel:
           '${what.isEmpty ? '' : '$what: '}$line'
-          '${fill == null ? '' : '. ${tr('Finish with {0} gems', [fill])}'}',
+          '${fill == null ? '' : '. ${tr('Finish with {0}', [gemWords(fill)])}'}',
       minWidth: minWidth,
       maxWidth: maxWidth,
       color: fill != null ? Palette.gemDeep : color,

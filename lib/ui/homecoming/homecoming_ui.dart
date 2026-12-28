@@ -52,10 +52,7 @@ class _RewardWords extends StatelessWidget {
       mainAxisSize: MainAxisSize.min,
       children: [
         if (r.stars > 0)
-          line(
-            const GameIcon('cur_star', size: 24),
-            tr('+{0} gems', [r.stars]),
-          ),
+          line(const GameIcon('cur_star', size: 24), '+${gemWords(r.stars)}'),
         if (r.shards > 0)
           line(
             const GameIcon('cur_shard', size: 24),

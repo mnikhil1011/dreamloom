@@ -346,7 +346,7 @@ class _ShopTabState extends ConsumerState<ShopTab> {
                   what: tr('2x boost for {0} hours', [
                     Balance.boostHours.toInt(),
                   ]),
-                  price: tr('{0} gems', [Balance.boostStarCost]),
+                  price: gemWords(Balance.boostStarCost),
                   big: Balance.boostStarCost >= Balance.confirmStars,
                 )) {
                   c.boostWithStars();
