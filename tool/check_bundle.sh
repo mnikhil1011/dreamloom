@@ -19,6 +19,11 @@ is /manifest/@android:versionName "$name"
 is /manifest/@android:versionCode "$code"
 is /manifest/uses-sdk/@android:targetSdkVersion 36
 [ "$(xpath /manifest/application/@android:debuggable)" != true ] || fail "it is debuggable"
+# The game's own texts sit in libapp.so.
+so=$(mktemp)
+unzip -p "$aab" base/lib/arm64-v8a/libapp.so > "$so"
+grep -qaF "${SITE_URL:?}/privacy.html" "$so" || fail "the privacy policy link is not $SITE_URL"
+rm -f "$so"
 key="$(dirname "$0")/../android/test-signing/dreamloom-test-public.jks"
 rm -f "$out.apks"
 java -jar "$jar" build-apks --bundle "$aab" --output "$out.apks" --mode universal \

@@ -35,6 +35,10 @@ on:
 permissions:
   contents: read
 
+env:
+  # The website with the privacy policy: only the owner can hold this address.
+  SITE_URL: https://${{ github.repository_owner }}.github.io
+
 jobs:
   build:
     if: inputs.from_run == ''
@@ -100,7 +104,7 @@ jobs:
         env:
           SOCIAL: ${{ inputs.social }}
         run: |
-          flutter build apk --release --build-name "$BUILD_NAME" --build-number "$BUILD_CODE" --dart-define=TEST_TOOLS=true --dart-define=SOCIAL="$SOCIAL"
+          flutter build apk --release --build-name "$BUILD_NAME" --build-number "$BUILD_CODE" --dart-define=TEST_TOOLS=true --dart-define=SOCIAL="$SOCIAL" --dart-define=APP_VERSION="$BUILD_NAME" --dart-define=SITE_URL="$SITE_URL"
           tool/check_apk.sh build/app/outputs/flutter-apk/app-release.apk
       # Same certificate every time, or the build won't install over the last.
       - name: Signed with the fixed test key
@@ -151,7 +155,7 @@ jobs:
       - name: Unsigned bundle
         env:
           DREAMLOOM_UNSIGNED: 'true'
-        run: flutter build appbundle --release --build-name "$BUILD_NAME" --build-number "$BUILD_CODE"
+        run: flutter build appbundle --release --build-name "$BUILD_NAME" --build-number "$BUILD_CODE" --dart-define=APP_VERSION="$BUILD_NAME" --dart-define=SITE_URL="$SITE_URL"
       - name: Check it, and make an APK from this very bundle
         run: |
           curl -sSfL -o "$RUNNER_TEMP/bundletool.jar" https://github.com/google/bundletool/releases/download/1.18.3/bundletool-all-1.18.3.jar
