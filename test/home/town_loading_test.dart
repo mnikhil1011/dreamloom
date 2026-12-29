@@ -136,6 +136,49 @@ void main() {
     });
   });
 
+  // QA, 2.0: a call while a slow phone loads the town, and the loading card
+  // was gone with Luma pointing at an empty meadow.
+  group('time that is no waiting does not make Luma give up', () {
+    GameState first() =>
+        GameState.initial(appStart.millisecondsSinceEpoch)
+            .copyWith(hintsSeen: {GameController.introHint});
+    LumaGuideState guide(WidgetTester tester) =>
+        tester.state<LumaGuideState>(find.byType(LumaGuide));
+    SpriteBank slow() => SpriteBank(
+      manifest: loadManifest(),
+      loader: (asset) => Completer<Uint8List>().future,
+    );
+
+    testWidgets('a minute in another app while the town loads', (tester) async {
+      final h = AppHarness(save: first(), asIs: true, sprites: slow);
+      await h.pump(tester);
+      await h.play(tester, const Duration(seconds: 3));
+      final card = find.byKey(const Key('town-loading'));
+      expect(card, findsOneWidget);
+      void go(List<AppLifecycleState> states) =>
+          states.forEach(tester.binding.handleAppLifecycleStateChanged);
+      go([
+        AppLifecycleState.inactive,
+        AppLifecycleState.hidden,
+        AppLifecycleState.paused,
+      ]);
+      h.clock.advance(const Duration(minutes: 1));
+      go([
+        AppLifecycleState.hidden,
+        AppLifecycleState.inactive,
+        AppLifecycleState.resumed,
+      ]);
+      await h.play(tester, const Duration(seconds: 3));
+      expect(card, findsOneWidget);
+      expect(guide(tester).playing, isEmpty);
+      // A picture that hangs still doesn't keep her for good.
+      await h.play(tester, const Duration(seconds: 21));
+      await h.play(tester, const Duration(seconds: 1));
+      expect(card, findsNothing);
+      expect(guide(tester).playing, 'tut-0');
+    });
+  });
+
   testWidgets('no "+1/s" before anything earns by itself', (tester) async {
     final h = AppHarness(save: freshGame());
     await h.pump(tester);
