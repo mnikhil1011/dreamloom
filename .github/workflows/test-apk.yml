@@ -208,11 +208,10 @@ jobs:
         with:
           name: play-kit
       - name: Unzip into a folder with a space in its name
-        shell: bash
+        shell: pwsh
         run: |
-          mkdir "my folder"
-          unzip -q dreamloom-google-play-*.zip -d "my folder"
-          mv "my folder"/dreamloom-google-play-* "my folder/kit"
+          Expand-Archive (Get-Item dreamloom-google-play-*.zip) "my folder"
+          Move-Item "my folder/dreamloom-google-play-*" "my folder/kit"
       - name: Sign twice (a new key, then the same one)
         if: runner.os != 'Windows'
         run: |
