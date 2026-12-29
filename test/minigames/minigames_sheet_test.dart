@@ -1,8 +1,12 @@
+import 'package:dreamloom/config/companions.dart';
 import 'package:dreamloom/game/engine/engine.dart';
+import 'package:dreamloom/game/engine/offers.dart';
 import 'package:dreamloom/game/model/game_state.dart';
 import 'package:dreamloom/ui/minigames/minigame_session.dart';
 import 'package:dreamloom/ui/minigames/minigames_sheet.dart';
 import 'package:dreamloom/ui/minigames/nightmare_run_screen.dart';
+import 'package:dreamloom/ui/widgets/card_odds.dart';
+import 'package:dreamloom/ui/widgets/txt.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -58,6 +62,49 @@ void main() {
     expect(tokens(tester, 'bottle'), 4);
     await scrollTo(tester, 'minigame-haggle');
     expect(find.text('Coming in a later update'), findsWidgets);
+  });
+
+  /// No play left today, and the one by ad is used up: gems are next.
+  GameState soldOut() {
+    var g = edgeGame().copyWith(stars: 50);
+    for (final id in ['nightmare_run', 'bottle']) {
+      g = OfferRules.addPlay(g, id, t0);
+      g = g.copyWith(
+        minigames: {
+          ...g.minigames,
+          id: MinigameState(
+            level: 1,
+            rechargeMs: t0.add(const Duration(hours: 3)).millisecondsSinceEpoch,
+          ),
+        },
+      );
+    }
+    return g;
+  }
+
+  testWidgets('a play for gems shows its odds before it is bought', (
+    tester,
+  ) async {
+    final h = await openSheet(tester, soldOut);
+    expect(find.byKey(const Key('mg-gems-nightmare_run')), findsOneWidget);
+    final run = tester.widget<Txt>(
+      find.byKey(const Key('mg-odds-nightmare_run')),
+    );
+    expect(run.data, contains(cardOdds(h.game)));
+    await scrollTo(tester, 'mg-gems-bottle');
+    final bottle = tester
+        .widget<Txt>(find.byKey(const Key('mg-odds-bottle')))
+        .data;
+    for (final c in Companions.all) {
+      expect(bottle, contains(c.name));
+    }
+    expect(bottle, contains('silver 2%, gold 5%'));
+  });
+
+  testWidgets('no odds where nothing is sold', (tester) async {
+    await openSheet(tester, () => edgeGame());
+    expect(find.byKey(const Key('mg-gems-nightmare_run')), findsNothing);
+    expect(find.byKey(const Key('mg-odds-nightmare_run')), findsNothing);
   });
 
   testWidgets('a game not built yet shows its cost; a builder makes it', (

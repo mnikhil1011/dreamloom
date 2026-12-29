@@ -69,6 +69,15 @@ abstract final class RareDreams {
     );
   }
 
+  /// The chance (0 to 1) that the next rare dream is one not found yet.
+  static double newShare(GameState s) {
+    final all = lateOpen(s) ? Collections.allDreams : Collections.earlyDreams;
+    final unfound = all.where((d) => !s.collection.contains(d.id)).length;
+    if (unfound == 0) return 0;
+    return Collections.unfoundBias +
+        (1 - Collections.unfoundBias) * unfound / all.length;
+  }
+
   static double _draw(GameState s, RandomSource rng) =>
       meanThreshold(s) * (0.5 + rng.nextDouble().clamp(0.0, 1.0));
 
