@@ -277,6 +277,20 @@ abstract final class MinigameRules {
     return MinigameResult(paid.$1, tier, dreamlight: paid.$2);
   }
 
+  /// What the building's level and the companions make of a reward.
+  static double _multiplier(GameState s, MinigameDef def, MinigameState st) {
+    final m = 1 + Minigames.levelRewardBonus * (math.max(1, st.level) - 1);
+    return switch (def.id) {
+      'nightmare_run' => m * Perks.value(s, PerkEffect.runRewardMult),
+      'bottle' => m * Perks.value(s, PerkEffect.bottleYieldMult),
+      _ => m,
+    };
+  }
+
+  /// The chance (0 to 1) that a play paid with [r] brings a rare dream.
+  static double rareChance(GameState s, MinigameDef def, MinigameReward r) =>
+      math.min(1, r.rareChance * _multiplier(s, def, s.minigame(def.id)));
+
   static (GameState, double) _pay(
     GameState s,
     MinigameDef def,
@@ -286,12 +300,7 @@ abstract final class MinigameRules {
     bool partial,
   ) {
     final ms = _ms(now);
-    var m = 1 + Minigames.levelRewardBonus * (math.max(1, st.level) - 1);
-    if (def.id == 'nightmare_run') {
-      m *= Perks.value(s, PerkEffect.runRewardMult);
-    } else if (def.id == 'bottle') {
-      m *= Perks.value(s, PerkEffect.bottleYieldMult);
-    }
+    var m = _multiplier(s, def, st);
     if (partial) m *= 0.5;
     var next = s;
     final income = Economy.potentialIncome(s, boosted: ms < s.boostEndMs);

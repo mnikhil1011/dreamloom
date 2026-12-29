@@ -14,6 +14,7 @@ import '../../core/number_format.dart';
 import '../../game/engine/engine.dart';
 import '../../game/engine/offers.dart';
 import '../widgets/offer_strip.dart';
+import '../widgets/play_odds.dart';
 import '../../game/model/game_state.dart';
 import '../build/build_sheet.dart';
 import '../guide/luma_bubble.dart';
@@ -198,6 +199,7 @@ class _GameCardState extends ConsumerState<_GameCard> {
     // Only what is out has a card of its own.
     final Widget status;
     final List<Widget> actions = [];
+    String? odds;
     final plot = MinigameRules.plotOf(def);
     if (!available) {
       final unlock = Unlocks.byId[def.unlock];
@@ -279,6 +281,8 @@ class _GameCardState extends ConsumerState<_GameCard> {
         );
       }
       if (OfferRules.playGems(g, id, now) case final gems?) {
+        // On the card itself: a small price is not asked about again.
+        odds = playOdds(g, def);
         actions.add(
           OutlinedButton.icon(
             key: Key('mg-gems-$id'),
@@ -412,6 +416,14 @@ class _GameCardState extends ConsumerState<_GameCard> {
                     )
                   : const SizedBox(width: double.infinity),
             ),
+            if (odds != null) ...[
+              const SizedBox(height: 8),
+              Txt(
+                odds,
+                key: Key('mg-odds-$id'),
+                style: baloo(14, color: Palette.textDim),
+              ),
+            ],
             if (actions.isNotEmpty) ...[
               const SizedBox(height: 8),
               SizedBox(
