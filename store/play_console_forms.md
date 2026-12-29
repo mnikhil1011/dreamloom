@@ -29,11 +29,11 @@ when the player taps a button to watch one.
 - Language: **No**
 - Controlled substances (drugs, alcohol, tobacco): **No**
 - Gambling, simulated gambling: **No**, in our view. Nothing is staked, and nothing can be won back as money. If the form asks about prize wheels: the Lantern Wheel (Wednesdays) gives one free spin; more spins come from event tasks or an ad. Spins are not sold for money or gems, and the chance of every prize is shown.
-- Random items bought with money: **Yes.** Three things can lead to a random helper card:
+- Random items bought with money: **Yes.** Three things can lead to something random:
   - the **dream jar**: a known number of gems plus one rare card;
   - the **Night Pass** and **Midnight Pass** (and its upgrade): a known number of cards of known rarity;
-  - an **extra minigame play for gems**: some prizes hold a card.
-  In each case the rarity is known and which helper it is for is random. The Payments policy asks for the odds before the purchase. The dream jar and the passes show them. **The extra minigame play does not yet: fix that in the game before it goes on Play.** Companions are not sold.
+  - an **extra minigame play for gems**: a gold run in Nightmare Run wins a card. Bottle the Nightmare can bring a random companion or a rare dream; the chances are on its card too.
+  The rarity of a card is always known; which helper it is for is random. The Payments policy asks for the odds before the purchase. All three show them before you buy.
 - User-generated content or user interaction / chat: **Yes (social)**, else No (player and clan names, a clan room and a room for everyone; filtered, with report, block and mute; no private messages, pictures or voice)
 - Shares user location: **No**
 - Allows purchase of digital goods: **Yes**
