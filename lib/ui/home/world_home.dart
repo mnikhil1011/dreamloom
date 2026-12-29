@@ -194,6 +194,7 @@ class WorldHomeState extends ConsumerState<WorldHome>
   }
 
   bool _loadFailed = false;
+  late final AppLifecycleListener _away;
 
   HomeController get home => widget.home;
   double get _now => _fxTime;
@@ -204,6 +205,8 @@ class WorldHomeState extends ConsumerState<WorldHome>
     super.initState();
     home.animate = widget.animate;
     home.addListener(_onHome);
+    // Back from another app, the wait for the next picture begins anew.
+    _away = AppLifecycleListener(onHide: () => _arrivingSince = null);
     final g = ref.read(gameProvider).game!;
     town.sync(g, ref.read(gameProvider.notifier).now);
     _levels = _fingerprint(g);
@@ -247,6 +250,7 @@ class WorldHomeState extends ConsumerState<WorldHome>
 
   @override
   void dispose() {
+    _away.dispose();
     _gaveUp.dispose();
     _hold?.cancel();
     _pillTimer?.cancel();
@@ -1372,6 +1376,12 @@ class WorldHomeState extends ConsumerState<WorldHome>
     if (share > _arrivingShare) {
       _arrivingShare = share;
       _arrivingSince = now;
+    }
+    // Nothing loads while the player is in another app.
+    if (WidgetsBinding.instance.lifecycleState
+        case AppLifecycleState.hidden || AppLifecycleState.paused) {
+      _arrivingSince = null;
+      return true;
     }
     final since = _arrivingSince ??= now;
     final stuck = now.difference(since).abs() >= arriveLimit;
