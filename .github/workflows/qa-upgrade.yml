@@ -1,48 +1,38 @@
-# QA only, never merged: the published 1.9.0 test build, then 2.0.0 over it.
-name: qa-upgrade
+# QA only, never merged: slow loading, town-2.0 and the fix after it.
+name: qa-slow
 on:
   push:
     branches: [qa/20-upgrade-check]
 permissions:
   contents: read
+  actions: read
 jobs:
-  upgrade:
+  slow:
     runs-on: ubuntu-latest
-    timeout-minutes: 45
-    strategy:
-      fail-fast: false
-      matrix:
-        api: [30, 35]
+    timeout-minutes: 40
     steps:
       - uses: actions/checkout@v5
-      - name: Get both published builds
-        env:
+      - env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          gh release download test-build-1.9.0 --pattern '*.apk' --output old.apk
-          gh release download test-build-2.0.0 --pattern '*.apk' --output new.apk
-          sha256sum old.apk new.apk
+          gh run download 52351414140 --name ci-release-apk --dir a
+          gh run download 52454170419 --name ci-release-apk --dir b
+          mv "$(ls a/*.apk | head -1)" old.apk; mv "$(ls b/*.apk | head -1)" new.apk
       - run: pip install pillow
-      - name: Free disk space for the emulator
-        run: sudo rm -rf /usr/share/dotnet /opt/ghc /usr/local/.ghcup /usr/share/swift
-      - name: Enable KVM for the emulator
-        run: |
+      - run: sudo rm -rf /usr/share/dotnet /opt/ghc /usr/local/.ghcup /usr/share/swift
+      - run: |
           echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
           sudo udevadm control --reload-rules
           sudo udevadm trigger --name-match=kvm
       - uses: reactivecircus/android-emulator-runner@v2
         with:
-          api-level: ${{ matrix.api }}
+          api-level: 35
           arch: x86_64
           target: google_apis
           profile: pixel_4
           ram-size: 3072M
           disk-size: 4096M
           disable-animations: true
-          script: bash tool/qa/upgrade.sh old.apk new.apk out
-      - if: always()
-        uses: actions/upload-artifact@v5
-        with:
-          name: upgrade-api${{ matrix.api }}
-          path: out
-          retention-days: 7
+          script: |
+            bash tool/qa/slow.sh town old.apk
+            bash tool/qa/slow.sh fix new.apk
