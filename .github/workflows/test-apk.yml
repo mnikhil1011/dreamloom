@@ -24,6 +24,10 @@ on:
         description: 'Publish it once it passed the check. Off: build and check only'
         type: boolean
         default: true
+      play:
+        description: 'Also make the unsigned Google Play bundle, with the scripts to sign it at home'
+        type: boolean
+        default: false
       from_run:
         description: 'Publish the APK of this earlier "Test APK" run (its id), built and checked with the same number, without building again'
         default: ''
@@ -116,11 +120,119 @@ jobs:
     with:
       artifact: test-apk
 
+  # The same commit as Google Play wants it: a bundle, without the testers'
+  # menu and without practice players. No key ever comes here: the owner
+  # signs it on their own computer (tool/play_signing/).
+  play:
+    if: inputs.play && inputs.from_run == ''
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v5
+      - name: Version code from the build number
+        env:
+          N: ${{ inputs.number }}
+        run: |
+          [[ "$N" =~ ^[0-9]+\.[0-9]{1,2}\.[0-9]{1,2}$ ]] || { echo "number must be major.minor.patch"; exit 1; }
+          IFS=. read -r a b c <<< "$N"
+          echo "BUILD_NAME=$N" >> "$GITHUB_ENV"
+          echo "BUILD_CODE=$(( 10#$a * 10000 + 10#$b * 100 + 10#$c ))" >> "$GITHUB_ENV"
+      - uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: '21'
+          cache: gradle
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          flutter-version: '3.50.3'
+          cache: true
+      - run: flutter pub get
+      - name: Unsigned bundle
+        env:
+          DREAMLOOM_UNSIGNED: 'true'
+        run: flutter build appbundle --release --build-name "$BUILD_NAME" --build-number "$BUILD_CODE"
+      - name: Check it, and make an APK from this very bundle
+        run: |
+          curl -sSfL -o "$RUNNER_TEMP/bundletool.jar" https://github.com/google/bundletool/releases/download/1.18.3/bundletool-all-1.18.3.jar
+          echo "a099cfa1543f55593bc2ed16a70a7c67fe54b1747bb7301f37fdfd6d91028e29  $RUNNER_TEMP/bundletool.jar" | sha256sum -c
+          mkdir -p out
+          tool/check_bundle.sh build/app/outputs/bundle/release/app-release.aab "$BUILD_NAME" "$BUILD_CODE" "$RUNNER_TEMP/bundletool.jar" out/app-release.apk
+          tool/check_apk.sh out/app-release.apk
+      - name: Pack it with the signing scripts
+        run: |
+          kit="dreamloom-google-play-$BUILD_NAME"
+          mkdir "$kit"
+          cp tool/play_signing/* "$kit/"
+          cp build/app/outputs/bundle/release/app-release.aab "$kit/dreamloom-play-$BUILD_NAME-unsigned.aab"
+          zip -r "$kit.zip" "$kit"
+      - uses: actions/upload-artifact@v5
+        with:
+          name: play-kit
+          path: dreamloom-google-play-*.zip
+          retention-days: 14
+      - uses: actions/upload-artifact@v5
+        with:
+          name: play-bundle-apk
+          path: out/app-release.apk
+          retention-days: 14
+
+  play-smoke:
+    needs: play
+    uses: ./.github/workflows/apk-smoke.yml
+    with:
+      artifact: play-bundle-apk
+
+  # The owner runs these scripts alone, so they are tried here on every kind
+  # of computer, with a key that is thrown away.
+  play-signing:
+    needs: play
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [windows-latest, macos-latest, ubuntu-latest]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 20
+    env:
+      DREAMLOOM_PASS: only-for-this-check
+    steps:
+      - uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: '21'
+      - uses: actions/download-artifact@v5
+        with:
+          name: play-kit
+      - name: Unzip into a folder with a space in its name
+        shell: bash
+        run: |
+          mkdir "my folder"
+          unzip -q dreamloom-google-play-*.zip -d "my folder"
+          mv "my folder"/dreamloom-google-play-* "my folder/kit"
+      - name: Sign twice (a new key, then the same one)
+        if: runner.os != 'Windows'
+        run: |
+          export DREAMLOOM_KEY="$RUNNER_TEMP/throwaway key.jks"
+          bash "my folder/kit/sign-mac-linux.sh"
+          bash "my folder/kit/sign-mac-linux.sh"
+      - name: Sign twice (a new key, then the same one), on Windows
+        if: runner.os == 'Windows'
+        shell: cmd
+        run: |
+          set "DREAMLOOM_KEY=%RUNNER_TEMP%\throwaway key.jks"
+          call "my folder\kit\sign-windows.bat" || exit /b 1
+          call "my folder\kit\sign-windows.bat" || exit /b 1
+      - name: The signed bundle is there
+        shell: bash
+        run: |
+          ls -l "my folder/kit"
+          jarsigner -verify "my folder/kit"/*-signed.aab | grep "jar verified"
+
   publish:
-    needs: smoke
+    needs: [smoke, play-smoke, play-signing]
     # With from_run the two jobs before are skipped, and that run's own
     # result counts (below).
-    if: ${{ !cancelled() && inputs.publish && (needs.smoke.result == 'success' || (inputs.from_run != '' && needs.smoke.result == 'skipped')) }}
+    if: ${{ !cancelled() && inputs.publish && (needs.smoke.result == 'success' || (inputs.from_run != '' && needs.smoke.result == 'skipped')) && (!inputs.play || inputs.from_run != '' || (needs.play-smoke.result == 'success' && needs.play-signing.result == 'success')) }}
     runs-on: ubuntu-latest
     permissions:
       contents: write
@@ -147,6 +259,12 @@ jobs:
           name: test-apk
           run-id: ${{ inputs.from_run || github.run_id }}
           github-token: ${{ github.token }}
+      - uses: actions/download-artifact@v5
+        if: inputs.play
+        with:
+          name: play-kit
+          run-id: ${{ inputs.from_run || github.run_id }}
+          github-token: ${{ github.token }}
       # The number is part of the APK, so a wrong one is caught here.
       - name: It is the build that was asked for
         env:
@@ -161,6 +279,7 @@ jobs:
           GH_REPO: ${{ github.repository }}
           N: ${{ inputs.number }}
           SOCIAL: ${{ inputs.social }}
+          PLAY: ${{ inputs.play }}
         run: |
           title="Test build $N"
           first="Test build from commit $BUILT_SHA, for trying the game on a phone. Not for the store."
@@ -169,11 +288,19 @@ jobs:
             first="Preview of $N from commit $BUILT_SHA. Not for the store, and not for the closed test.
 
           - The friends, clans and chat in it are practice players on your own phone, marked as such. Nothing is sent to anyone.
-          - It installs over any 1.6 test build and keeps your progress. A phone with this preview can't go back to a 1.6 build without uninstalling, which deletes the progress on it.
+          - It installs over any test build from 1.3 on and keeps your progress. A phone with this preview can't go back to an older build without uninstalling, which deletes the progress on it.
           - Friends: from Town Level 6, tap the Friends button on the town map (before that it is in the Journal)."
           fi
           cp app-release.apk "dreamloom-test-$N.apk"
-          gh release create "test-build-$N" "dreamloom-test-$N.apk" \
+          files=("dreamloom-test-$N.apk")
+          kit=""
+          if [ "$PLAY" = true ]; then
+            files+=("dreamloom-google-play-$N.zip")
+            kit="
+
+          For Google Play: dreamloom-google-play-$N.zip (for the owner, on a laptop) holds the same game as an app bundle, not signed yet, with steps and a script to sign it. It has no practice players and no testers' menu. It still uses test ads and no online services, so it is for the first upload and the test tracks, not for the public launch."
+          fi
+          gh release create "test-build-$N" "${files[@]}" \
             --prerelease --target "$BUILT_SHA" \
             --title "$title" \
             --notes "$first
@@ -186,4 +313,4 @@ jobs:
           - Ads are Google's test ads (marked \"Test Ad\"). Rewards still work.
           - Purchases won't work: the app isn't on Google Play yet. The Shop shows the planned prices.
           - Invites, analytics and crash reports are off (no Firebase).
-          - It is signed with a test key, so uninstall it before installing the Play Store version later."
+          - It is signed with a test key, so uninstall it before installing the Play Store version later.$kit"

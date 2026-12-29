@@ -1,0 +1,29 @@
+DREAMLOOM FOR GOOGLE PLAY
+
+This folder holds the game as Google Play wants it (the .aab file). It is not
+signed yet: only you may sign it, with a key that only you have.
+
+SIGN IT (about five minutes, on your laptop)
+1. Install Java if you do not have it: https://adoptium.net (all defaults;
+   on Windows leave "Add to PATH" switched on).
+2. Unzip this whole folder.
+3. Windows: double-click sign-windows.bat. If Windows warns you, choose
+   "More info", then "Run anyway".
+   Mac or Linux: open a terminal in this folder and type
+       bash sign-mac-linux.sh
+4. The first time it makes your upload key and asks you to choose a password.
+   Then it asks for that password again to sign.
+5. You get a new file ending in "-signed.aab". That one goes to Play Console.
+
+KEEP SAFE
+- The key is the file dreamloom-upload.jks in your home folder. Back it up,
+  with its password, somewhere safe. You need the same key for every update.
+- Never send the key or the password to anyone, and never put them on GitHub.
+- In Play Console keep "Play App Signing" on (it is on for new apps). Then a
+  lost upload key can be replaced.
+
+WHAT THIS VERSION IS FOR
+Use it for the first upload and for the test tracks (internal and closed
+testing). It still shows Google's TEST ads, which earn nothing, and has no
+online services. For the public launch a new version is built with your AdMob
+and Firebase details. Do not send this one to production.

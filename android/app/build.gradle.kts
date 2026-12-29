@@ -84,7 +84,11 @@ android {
     buildTypes {
         release {
             manifestPlaceholders["admobAppId"] = admobAppId
-            signingConfig = if (hasReleaseKey) {
+            signingConfig = if (System.getenv("DREAMLOOM_UNSIGNED") == "true") {
+                // The Play bundle that the owner signs on their own computer
+                // (tool/play_signing/).
+                null
+            } else if (hasReleaseKey) {
                 signingConfigs.getByName("release")
             } else if (signingConfigs.findByName("test") != null) {
                 signingConfigs.getByName("test")

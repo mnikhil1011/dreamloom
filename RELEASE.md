@@ -75,7 +75,7 @@ Everything between players is off unless the build has `SOCIAL=true` in
 ```
 cp config/release.env.example config/release.env
 ```
-Fill in the four AdMob rewarded ad unit IDs, the Firebase values from
+Fill in the AdMob rewarded ad unit IDs, the Firebase values from
 `firebase apps:sdkconfig android`, and `SITE_URL`.
 
 ## 4. Website (privacy policy + app-ads.txt)
@@ -104,6 +104,12 @@ flutter build appbundle --release --dart-define-from-file=config/release.env
 ```
 The bundle is at `build/app/outputs/bundle/release/app-release.aab`.
 
+**The first upload, before AdMob and Firebase exist:** run "Test APK" with
+"play" switched on. Its release then also holds
+`dreamloom-google-play-<version>.zip`: the bundle, unsigned, with steps and a
+script (`tool/play_signing/`) that makes the upload key and signs on your own
+computer. It uses test ads, so it is for the test tracks only.
+
 **Without Android Studio:** the "Release bundle" GitHub Actions workflow
 builds it in the cloud. Add these repository secrets (Settings > Secrets and
 variables > Actions): `UPLOAD_KEYSTORE_BASE64` (`base64 -w0 dreamloom-upload.jks`),
@@ -118,7 +124,7 @@ workflow from the Actions tab and download the `.aab` artifact.
 4. App content: paste the answers from `store/play_console_forms.md`.
 5. Store listing: `store/listing.md`, `store/description.txt`, icon, feature graphic, screenshots.
 6. Internal testing: upload the `.aab`, add yourself, install, check a test ad and a licence-tester purchase.
-7. Create the 15 products and the 10 ad units from `store/products.md`.
+7. Create the products and ad units from `store/products.md`.
 8. Closed test: 12+ testers opted in for 14 days in a row.
 9. Apply for production; then link the app in AdMob.
 10. Production: staged rollout 20%, watch crashes and reviews 2–3 days, then 100%.

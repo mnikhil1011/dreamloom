@@ -122,6 +122,7 @@ jobs:
         if: always()
         uses: actions/upload-artifact@v5
         with:
-          name: smoke-api${{ matrix.api }}
+          # One run can check two builds.
+          name: smoke-${{ inputs.artifact || 'apk' }}-api${{ matrix.api }}
           path: smoke-out
           retention-days: 14
