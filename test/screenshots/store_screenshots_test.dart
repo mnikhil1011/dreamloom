@@ -4,10 +4,13 @@ import 'dart:ui' as ui;
 
 import 'package:dreamloom/config/companions.dart';
 import 'package:dreamloom/config/islands.dart';
+import 'package:dreamloom/config/week.dart';
 import 'package:dreamloom/game/engine/dive.dart';
 import 'package:dreamloom/game/model/game_state.dart';
 import 'package:dreamloom/game/model/launch_state.dart';
+import 'package:dreamloom/game/model/offers_state.dart';
 import 'package:dreamloom/ui/companions/companion_nook.dart';
+import 'package:dreamloom/ui/home/town_map.dart';
 import 'package:dreamloom/ui/home/world_home.dart';
 import 'package:dreamloom/ui/islands/island_art.dart';
 import 'package:dreamloom/ui/islands/sea/dive_screen.dart';
@@ -20,6 +23,7 @@ import 'package:material_ui/material_ui.dart';
 import '../helpers/app_harness.dart';
 import '../helpers/fixtures.dart';
 import '../home/home_test_utils.dart';
+import '../home/round19_test.dart' show veteran;
 import '../islands/dunes_test_utils.dart';
 import '../islands/garden_test_utils.dart';
 import '../islands/sea_test_utils.dart';
@@ -28,6 +32,7 @@ import '../world/world_test_utils.dart';
 /// The eight store pictures (1080 x 1920): the running game with its real
 /// font, and a caption above it. Written to store/screenshots/ only with
 ///   CAPTURE_SCREENSHOTS=1 flutter test test/screenshots/store_screenshots_test.dart
+///   python3 tool/store_png.py
 /// Without it, the test still renders every one and checks its size.
 void main() {
   setUp(() => Islands.previewUnbuilt = true);
@@ -111,8 +116,10 @@ void main() {
       c.restore();
       final out = await rec.endRecording().toImage(1080, 1920);
       if (captureScreens) {
-        final data = await out.toByteData(format: ui.ImageByteFormat.png);
-        File('store/screenshots/$name.png')
+        // Google Play takes JPEG or PNG without see-through only: the raw
+        // picture goes to tool/store_png.py, which writes such a PNG.
+        final data = await out.toByteData();
+        File('store/screenshots/$name.rgba')
             .writeAsBytesSync(data!.buffer.asUint8List());
       }
       game.dispose();
@@ -149,8 +156,23 @@ void main() {
     );
   }
 
+  /// A town as it is after [d] of play, its builders done for the evening.
+  GameState played(Duration d) {
+    final g = playedFor(d);
+    return g.copyWith(
+      stars: 145,
+      launch: const LaunchState(surveys: {3, 10}),
+      growth: g.growth.copyWith(jobs: const []),
+      week: g.week.copyWith(prizes: Week.prizes.keys.toSet()),
+      // No visitor with an offer stands in front of the town.
+      offers: const OffersState(nextVisit: 1e9),
+    );
+  }
+
   testWidgets('1 the town', (tester) async {
-    await open(tester, town());
+    final h = await open(tester, played(const Duration(minutes: 45)));
+    h.world.widget.home.flyTo(TownMap.uv(0, 4), zoom: 0.72);
+    await h.settle(tester, frames: 40);
     await shoot(tester, '1_town', 'Spin dreams for\na sleeping town');
   });
 
@@ -216,20 +238,27 @@ void main() {
     await shoot(tester, '5_companions', 'Take in companions\nof every kind');
   });
 
-  testWidgets('6 a new look', (tester) async {
-    final h = await open(tester, town());
-    tester.state<WorldHomeState>(find.byType(WorldHome)).openCard('well');
-    await h.settle(tester, frames: 20);
-    await h.tap(tester, 'card-album');
-    await settleReal(tester, ms: 600);
-    await h.settle(tester);
-    await shoot(tester, '6_new_look', 'Watch every\nbuilding grow up');
+  testWidgets('6 the prizes of the events', (tester) async {
+    // The Market is open: its mist would lie over the lawn.
+    final g = veteran();
+    final h = await open(
+      tester,
+      g.copyWith(
+        dreamlight: 8.42e9,
+        stars: 145,
+        offers: const OffersState(nextVisit: 1e9),
+        week: g.week.copyWith(prizes: Week.prizes.keys.toSet()),
+      ),
+    );
+    h.world.widget.home.flyTo(TownMap.uv(4.4, 26.5), zoom: 1.05);
+    await h.settle(tester, frames: 40);
+    await shoot(tester, '6_events', 'Win prizes for\nyour town every week');
   });
 
   testWidgets('7 welcome back', (tester) async {
     await open(
       tester,
-      town().copyWith(
+      played(const Duration(minutes: 60)).copyWith(
         lastSeenMs: appStart
             .subtract(const Duration(hours: 7, minutes: 12))
             .millisecondsSinceEpoch,

@@ -1,13 +1,13 @@
 #!/usr/bin/env node
-// The store page's art: three icon versions, the feature graphic and the
-// mark on the loading screen. Luma comes from her model here; the moon and
-// the islands are the big pictures of tool/blender/parts.py (store/parts/).
+// The store page's art: three icon versions and the mark on the loading
+// screen (the feature graphic: tool/feature_graphic.js). Luma comes from her
+// model here; the moon and the islands are the big pictures of
+// tool/blender/parts.py (store/parts/).
 //
 //   node tool/render3d/store_art.js [out folder]   (default: store)  [--app]
 //
 // Writes icon_whale.png, icon_town.png (512 x 512, no
-// see-through), icon_512.png (the one in use: Luma) and feature_graphic.png
-// (1024 x 500). With --app also the app's own icon in android/ and
+// see-through), icon_512.png (the one in use: Luma). With --app also the app's own icon in android/ and
 // store/parts/mark.png.
 const http = require('http');
 const fs = require('fs');
@@ -56,21 +56,6 @@ const icons = {
     ${pic(img, 'brand_moon', 'left:250px;top:22px;width:210px', 'lit')}${pic(img, 'map_sleepsea', 'left:-14px;top:150px;width:540px', 'lit')}</div>`,
   town: img => `<div id="a" style="width:512px;height:512px;background:${dusk}">${stars(30, 512, 260, 5)}
     ${pic(img, 'brand_moon', 'left:150px;top:-6px;width:250px', 'lit')}${pic(img, 'map_town', 'left:10px;top:110px;width:492px', 'lit')}</div>`,
-};
-
-const feature = img => {
-  // The islands are only shapes in the mist: something to find.
-  const far = (n, css) => `<img src="${img[n].color}" style="${css};filter:brightness(0) saturate(100%) invert(24%) sepia(38%) saturate(2200%) hue-rotate(226deg) brightness(92%);opacity:.88">`;
-  const mist = css => `<div style="${css};border-radius:50%;background:radial-gradient(closest-side,#c9a4e8aa,#c9a4e800)"></div>`;
-  return `<div id="a" style="width:1024px;height:500px;background:linear-gradient(#17113f,#3b2c8a 38%,#8a5cc0 66%,#e79ac9 84%,#5a49b8 85%,#241b62)">${stars(90, 1024, 260, 3)}
-    ${pic(img, 'brand_moon', 'left:660px;top:112px;width:150px', 'lit')}
-    ${far('map_dunes', 'left:752px;top:214px;width:210px')}${far('map_stargarden', 'left:52px;top:112px;width:190px')}${far('map_sleepsea', 'left:92px;top:300px;width:160px')}
-    ${mist('left:20px;top:200px;width:300px;height:110px')}${mist('left:40px;top:372px;width:270px;height:84px')}${mist('left:690px;top:340px;width:360px;height:120px')}
-    <div style="left:0;right:0;top:425px;height:75px;background:linear-gradient(#5a49b8,#241b62)"></div>
-    ${mist('left:300px;top:390px;width:424px;height:90px')}
-    ${pic(img, 'map_town', 'left:322px;top:118px;width:380px', 'lit')}
-    <div style="left:0;right:0;top:20px;text-align:center;font-size:104px;line-height:1;font-weight:800;color:#fff6dc;letter-spacing:1px;
-      -webkit-text-stroke:14px #2a1f6e;paint-order:stroke fill;text-shadow:0 10px 0 #17113f">Dreamloom</div></div>`;
 };
 
 // Android's icon: a back layer (sky and moon) and a front one (Luma), each
@@ -128,7 +113,6 @@ async function appIcon(page, base, img) {
     };
     for (const n of ['whale', 'town']) await shoot(icons[n](img), `icon_${n}.png`);
     await shoot(icons.luma(img), 'icon_512.png');
-    await shoot(feature(img), 'feature_graphic.png');
     if (APP) {
       await appIcon(page, base, img);
       await page.setContent(`<base href="${base}/">${BASE}<div id="a" style="width:512px;height:512px">${mark(img, 'luma_portrait_happy')}</div>`, { waitUntil: 'load' });
