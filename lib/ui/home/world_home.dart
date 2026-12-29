@@ -232,6 +232,8 @@ class WorldHomeState extends ConsumerState<WorldHome>
   }
 
   void _retry() {
+    // What passed before this try is no waiting for it.
+    _arrivingSince = null;
     setState(() => _loadFailed = false);
     unawaited(_loadBank());
   }
@@ -1366,7 +1368,10 @@ class WorldHomeState extends ConsumerState<WorldHome>
   /// The town's first pictures are still on their way (its loading card is
   /// up). Once they are here it never says so again.
   bool get arriving {
-    if (_arrived || debugArrived || _loadFailed) return false;
+    if (_arrived || debugArrived) return false;
+    // "The town pictures could not load" and its Retry: there is no town to
+    // talk about, and her lesson would lie over the button.
+    if (_loadFailed) return true;
     final now = ref.read(gameProvider.notifier).now;
     final share = _bank?.share(town.scene.spriteNames) ?? 0;
     if (share > _arrivingShare) {
@@ -2001,7 +2006,8 @@ class WorldHomeState extends ConsumerState<WorldHome>
                   semanticLabel: 'Town map',
                 ),
         ),
-        if (bank == null)
+        // Not over the Retry button: this took its taps.
+        if (bank == null && !_loadFailed)
           Positioned.fill(
             child: GestureDetector(
               behavior: HitTestBehavior.translucent,
